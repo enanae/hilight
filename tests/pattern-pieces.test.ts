@@ -90,6 +90,40 @@ describe('a pattern whose steps give only words (sein + participle, -er als, …
   });
 });
 
+describe('a participle pattern is not found at a noun, an adjective or a name (break test, 18 Dec)', () => {
+  // Modern Norwegian news: about 8% of "ha/bli + participle" places were such words, with a participle's ending.
+  const notFound: [string, string][] = [
+    ['ha + participle', 'Hun har mulighet til å komme.'],
+    ['ha + participle', 'Vi har lyst til å reise.'],
+    ['ha + participle', 'De har plikt til å svare.'],
+    ['bli + participle', 'Det ble svært kaldt.'],
+    ['bli + participle', 'Hun ble størst i klassen.'],
+    ['ha + participle', 'Saken har Arbeiderpartiet tatt opp.'],
+  ];
+  const found: [string, string, string[]][] = [
+    ['ha + participle', 'Hun har lest boka.', ['har']],
+    ['ha + participle', 'Har han snakket med deg?', ['Har']],
+  ];
+  for (const [name, sentence] of notFound) {
+    it(`nb ${name} is not in “${sentence}”`, async () => {
+      const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+      await loadPatterns('nb');
+      const pattern = patternNamed('nb', name)!;
+      const formOf = (word: string) => ({ har: 'ha', ble: 'bli' })[word] ?? word;
+      expect(patternPiecesIn(sentence, 'nb', row('nb', pattern.shown, patternWords(pattern)), formOf)).toBeNull();
+    });
+  }
+  for (const [name, sentence, own] of found) {
+    it(`nb ${name} is in “${sentence}”`, async () => {
+      const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+      await loadPatterns('nb');
+      const pattern = patternNamed('nb', name)!;
+      const formOf = (word: string) => (word === 'har' ? 'ha' : word);
+      expect(patternPiecesIn(sentence, 'nb', row('nb', pattern.shown, patternWords(pattern)), formOf)?.filter((p) => p.own).map((p) => p.text)).toEqual(own);
+    });
+  }
+});
+
 describe('a word that may stand between a pattern\'s words is not one of them (break test, 18 Dec)', () => {
   // Hamsun, Markens grøde: "ha + participle" blanked "hadde ikke" and "hadde hun" at Produce, so the answer shown
   // after Show held a "not" and a "she" that the definition ("had done") never asked for.

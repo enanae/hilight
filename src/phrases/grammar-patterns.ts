@@ -535,6 +535,15 @@ function gapMayFollow(before: string, acrossCommas: boolean): boolean {
   return acrossCommas || !COMMA.test(before);
 }
 
+/**
+ * Whether the word starts with a capital letter and does not start its sentence: a name (or an older spelling's noun,
+ * Hamsun's "Barnet"), never the verb or participle a step's end or start stands for: "har Arbeiderpartiet" is no "ha +
+ * participle" (break test, 18 Dec 2026).
+ */
+function capitalInside(word: PatternWord): boolean {
+  return /^\p{Lu}/u.test(word.printed) && word.before !== '' && !holdsStop(word.before);
+}
+
 /** The first of a step's shapes that the word takes; null for none. */
 function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWord, gluedNegatives = false): Shape | null {
   const word = foldedWord(given);
@@ -543,7 +552,9 @@ function shapeOf(step: Extract<PatternStep, { kind: 'words' }>, given: PatternWo
   if (step.shapes[0]?.kind === 'not') return step.shapes.some((shape) => fits({ ...shape, kind: 'form' }, printed, word.forms, whole)) ? null : step.shapes[0];
   // A word named with "!" after the other shapes is never one of them: "-ir|!plaisir" is an infinitive, but not plaisir.
   if (step.shapes.some((shape) => shape.kind === 'not' && !fits(shape, printed, word.forms, whole))) return null;
-  return candidatesFor(step, printed).find((shape) => shape.kind !== 'not' && fits(shape, printed, word.forms, whole)) ?? (gluedNegatives ? gluedNegativeEnd(step, printed) : null);
+  const named = capitalInside(given);
+  const takes = (shape: Shape) => shape.kind !== 'not' && !(named && (shape.kind === 'end' || shape.kind === 'begin')) && fits(shape, printed, word.forms, whole);
+  return candidatesFor(step, printed).find(takes) ?? (gluedNegatives && !named ? gluedNegativeEnd(step, printed) : null);
 }
 
 /**
