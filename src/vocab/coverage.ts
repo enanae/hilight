@@ -47,16 +47,54 @@ export class CoverageTally {
     private readonly levelOf: (word: string) => Level,
     private readonly config: LevelConfig,
     private readonly aside: ReadonlySet<Level> = new Set(),
-    private readonly phrases: PhraseCover | null = null,
+    private phrases: PhraseCover | null = null,
+    counted = true,
   ) {
-    for (const [word, inside] of phrases?.inside ?? []) {
+    this.indexPhrases();
+    if (counted) for (const word of counts.keys()) this.add(word, this.addsOf(word));
+  }
+
+  /**
+   * The same tally, its words counted a few at a time with `pause()` between them: a long book's first count was one
+   * task of 200-300 ms at 4x slower, seconds after the app opened, wherever the reader was (speed budget, 18 Dec).
+   */
+  static async inSlices(
+    counts: ReadonlyMap<string, number>,
+    levelOf: (word: string) => Level,
+    config: LevelConfig,
+    aside: ReadonlySet<Level>,
+    phrases: PhraseCover | null,
+    pause: () => Promise<void> | void,
+  ): Promise<CoverageTally> {
+    const tally = new CoverageTally(counts, levelOf, config, aside, phrases, false);
+    for (const word of counts.keys()) {
+      tally.add(word, tally.addsOf(word));
+      const paused = pause();
+      if (paused) await paused;
+    }
+    return tally;
+  }
+
+  /**
+   * Count with these phrases from now on (the book's saved phrases found again): only the words inside the old or the
+   * new ones are looked at again, never the whole book. Whether any count changed.
+   */
+  setPhrases(phrases: PhraseCover | null): boolean {
+    const before = [...(this.phrases?.inside.keys() ?? [])];
+    this.phrases = phrases;
+    this.wordsOf.clear();
+    this.indexPhrases();
+    return this.recount([...before, ...(phrases?.inside.keys() ?? [])]);
+  }
+
+  private indexPhrases(): void {
+    for (const [word, inside] of this.phrases?.inside ?? []) {
       for (const phrase of inside.keys()) {
         const words = this.wordsOf.get(phrase);
         if (words) words.push(word);
         else this.wordsOf.set(phrase, [word]);
       }
     }
-    for (const word of counts.keys()) this.add(word, this.addsOf(word));
   }
 
   /** Look again at these words' levels; words not in the book are passed over. Whether any count changed. */

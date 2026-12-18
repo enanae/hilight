@@ -9,7 +9,7 @@ import type { LevelConfig } from '../levels/config';
 import { phrasesInside, type PhrasesInside } from '../phrases/book-cover';
 import { phraseStore, type PhraseChange, type SavedPhrase } from '../phrases/store';
 import { readBook } from '../vocab/book-scan';
-import { slicePauses } from '../reader/slices';
+import { slicePauses, whenIdle } from '../reader/slices';
 import { chunkSource, reader } from './actions';
 import { CoverageTally, type Coverage } from '../vocab/coverage';
 import { vocabulary } from '../vocab/vocabulary';
@@ -39,6 +39,12 @@ interface Live {
   words: CoverageTally;
   /** Words, and words inside saved phrases at the phrase's level where further along: the top strip (BookStrip.tsx). */
   strip: CoverageTally;
+  /** What the tallies were made from, so that phrases found later change only the strip's words inside them. */
+  counted: ReadonlyMap<string, number>;
+  config: LevelConfig;
+  aside: ReadonlySet<Level>;
+  /** The phrases found that the strip counts now. */
+  found: Found | null;
 }
 
 /** The open book's tallies, made once per book, language, set of levels and Other levels, then kept up to date by marks. */
@@ -69,6 +75,30 @@ export function openBookStripCoverage(): Coverage | null {
   return stripTallied.value;
 }
 
+/**
+ * The first count of a book, in slices (CoverageTally.inSlices): the bar's figure shows once it is done. Levels that
+ * change while it runs are counted again at its end (`missed`), as `follow` would have.
+ */
+async function tallyInSlices(words: ReadonlyMap<string, number>, lang: string, config: LevelConfig, aside: ReadonlySet<Level>): Promise<Live> {
+  // Each word's level looked up once for the two tallies while they are made, as tallyOf does; later recounts ask the vocabulary.
+  const firstLevels = new Map<string, Level>();
+  let making = true;
+  const levelOf = (word: string): Level => {
+    if (!making) return vocabulary.level(lang, word);
+    let level = firstLevels.get(word);
+    if (level === undefined) firstLevels.set(word, (level = vocabulary.level(lang, word)));
+    return level;
+  };
+  // After the opening's own work: in slices beside it, the reopen took 100-150 ms more time blocked at 4x slower.
+  await whenIdle(1000);
+  const found = phrasesFound.peek();
+  const pause = slicePauses();
+  const counted = await CoverageTally.inSlices(words, levelOf, config, aside, null, pause);
+  const strip = await CoverageTally.inSlices(words, levelOf, config, aside, coverOf(found, words, lang), pause);
+  making = false;
+  return { language: lang, words: counted, strip, counted: words, config, aside, found };
+}
+
 function tallyOf(words: ReadonlyMap<string, number>, lang: string, config: LevelConfig, aside: ReadonlySet<Level>): Live {
   // Both tallies look up every word of the book when they are made: each level is looked up once for the two (on
   // reopening a long book that was one 250 ms task at 4x slower, reopen-smoothness). Later recounts ask the vocabulary.
@@ -80,12 +110,37 @@ function tallyOf(words: ReadonlyMap<string, number>, lang: string, config: Level
     if (level === undefined) firstLevels.set(word, (level = vocabulary.level(lang, word)));
     return level;
   };
-  const inside = phrasesFound.value;
-  const cover = inside && inside.words === words && inside.language === lang ? { inside: inside.inside, levelOf: (id: string) => phraseStore.get(lang, id)?.level ?? UNKNOWN } : null;
-  const made = { language: lang, words: new CoverageTally(words, levelOf, config, aside), strip: new CoverageTally(words, levelOf, config, aside, cover) };
+  const found = phrasesFound.value;
+  const made = {
+    language: lang,
+    words: new CoverageTally(words, levelOf, config, aside),
+    strip: new CoverageTally(words, levelOf, config, aside, coverOf(found, words, lang)),
+    counted: words,
+    config,
+    aside,
+    found,
+  };
   making = false;
   return made;
 }
+
+/** Whether two counts of a book's words are the same: the same words, each as often. */
+function sameCounts(a: ReadonlyMap<string, number>, b: ReadonlyMap<string, number>): boolean {
+  if (a === b) return true;
+  if (a.size !== b.size) return false;
+  for (const [word, count] of a) if (b.get(word) !== count) return false;
+  return true;
+}
+
+/** The saved phrases found in these words, as the strip counts them; null when they are of other words. */
+function coverOf(found: Found | null, words: ReadonlyMap<string, number>, lang: string) {
+  return found && found.words === words && found.language === lang ? { inside: found.inside, levelOf: (id: string) => phraseStore.get(lang, id)?.level ?? UNKNOWN } : null;
+}
+
+/** The first count running in slices: its number, so that a newer count or a closed book drops it. */
+let counting = 0;
+/** While it runs, the words whose levels changed meanwhile ('all' when any may have), to count again at its end. */
+let missed: Set<string> | 'all' | null = null;
 
 function show(): void {
   tallied.value = live?.words.coverage() ?? null;
@@ -105,6 +160,8 @@ function start(): void {
     void phrasesFound.value;
     if (!words) {
       live = null;
+      counting++;
+      missed = null;
       // While the same book is counted again (an Ignore or a fix splits its text anew), the last count stays drawn, so
       // the strip does not blink out; the new count then moves it to where it now is.
       if (book === null || book !== countedBook || lang !== countedLanguage) show();
@@ -112,7 +169,46 @@ function start(): void {
     }
     countedBook = book;
     countedLanguage = lang;
-    // Counted by the one rule (known-share.ts), with the levels read now.
+    const found = untracked(() => phrasesFound.value);
+    if (live && live.language === lang && live.config === config && live.aside === aside && sameCounts(live.counted, words)) {
+      // The book's words read again with the same counts (on reopening, the counts kept from the last visit, then the
+      // book's own read seconds later): the tallies stand as they are.
+      live.counted = words;
+      // Only the book's phrases were found (again): the strip looks again at the words inside them. Counting the
+      // whole book again here was a 250-450 ms task at 4x slower, seconds after a reopen, wherever the reader was.
+      if (live.found !== found) {
+        live.found = found;
+        if (live.strip.setPhrases(coverOf(found, words, lang))) show();
+      }
+      return;
+    }
+    // Counted by the one rule (known-share.ts), with the levels read now. The book's first count runs in slices; a
+    // book counted before (another set of levels, a split) is counted again at once, so that its figure never lags.
+    if (!live) {
+      const run = ++counting;
+      missed = new Set();
+      void untracked(() => tallyInSlices(words, lang, config, aside)).then((made) => {
+        if (run !== counting) return;
+        live = made;
+        const again = missed;
+        missed = null;
+        if (again === 'all') live = tallyOf(words, lang, config, aside);
+        else if (again && again.size > 0) {
+          live.words.recount(again);
+          live.strip.recount(again);
+        }
+        // Phrases found while it ran are counted as they would have been.
+        const now = phrasesFound.peek();
+        if (live.found !== now) {
+          live.found = now;
+          live.strip.setPhrases(coverOf(now, words, lang));
+        }
+        show();
+      });
+      return;
+    }
+    counting++;
+    missed = null;
     live = untracked(() => tallyOf(words, lang, config, aside));
     show();
   });
@@ -124,10 +220,13 @@ function start(): void {
 
 /** After a change of levels: the words it names looked at again, as the reader repaints them (reader.ts); every word when it says any may have changed. */
 function follow(change: VocabChange): void {
+  const words = change.all ? undefined : changedWords(change);
+  if (!live && missed !== null && missed !== 'all' && change.language === countedLanguage) {
+    if (words === undefined) missed = 'all';
+    else for (const word of words) missed.add(word);
+    return;
+  }
   if (!live || change.language !== live.language) return;
-  const words = change.all
-    ? undefined
-    : [...change.entries.map((entry) => entry.word), ...(change.forms ?? []), ...(change.moved ?? []).flatMap((move) => [move.from, move.to])];
   if (words === undefined) {
     const counted = untracked(openBookWords);
     if (!counted) return;
@@ -138,6 +237,11 @@ function follow(change: VocabChange): void {
   const a = live.words.recount(words);
   const b = live.strip.recount(words);
   if (a || b) show();
+}
+
+/** The words a change of levels names, its forms and the words moved from and to. */
+function changedWords(change: VocabChange): string[] {
+  return [...change.entries.map((entry) => entry.word), ...(change.forms ?? []), ...(change.moved ?? []).flatMap((move) => [move.from, move.to])];
 }
 
 // --- Saved phrases in the whole book (src/phrases/book-cover.ts) ---

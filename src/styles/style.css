@@ -973,6 +973,9 @@ input[type='range'] {
   display: block;
   font-family: var(--font-ui);
   font-size: var(--text-sm);
+  /* A one-line name with its note fits the row's height, so the rows below do not move when a note comes or goes
+     ("Viewing" after a jump on a laptop moved them 0.8 px; stability probe, 18 Dec). */
+  line-height: 1.2;
   color: var(--text-muted);
 }
 
