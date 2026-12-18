@@ -92,7 +92,9 @@ describe('a gap filled from the sentence translation reads as part of the defini
     return fillDefinition(definition, [filling], [false])!.parts.map((p) => ('gap' in p ? p.gap : p.text)).join('');
   };
   it('drops a word at the edge of the filling that the definition already says', async () => {
-    expect(await text('to …, for … to hear: 念給他聽 read to him', 'who to')).toBe('to who');
+    expect(await text('to …, for … to hear: 念給他聽 read to him', 'who to')).toBe('to whom');
+    expect(await text('to …', 'he')).toBe('to him');
+    expect(await text('while …', 'he')).toBe('while he');
     expect(await text('gives … (something) to eat', 'to him')).toBe('gives him (something) to eat');
   });
   it('never drops the whole filling, nor words inside it', async () => {

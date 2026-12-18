@@ -113,6 +113,15 @@ describe('single characters from the table', () => {
     expect(word('和').reading).toBe('hé');
     expect(word('了').reading).toBe('le');
     expect(word('水').reading).toBe('shuǐ');
+    expect(word('更').reading).toBe('gèng');
+  });
+
+  it('reads a character as the word after it says: 長成 zhǎng, 種出 zhòng, 數了數 shǔ, and 長 alone cháng', () => {
+    const reading = (text: string, character: string) => withTable.tokenize(text).find((t) => t.text === character)?.reading;
+    expect(reading('小樹長成了大樹。', '長')).toBe('zhǎng');
+    expect(reading('她種出大樹。', '種')).toBe('zhòng');
+    expect(withTable.tokenize('他數了數錢。').filter((t) => t.text === '數').map((t) => t.reading)).toEqual(['shǔ', 'shǔ']);
+    expect(reading('他做了一個很長的鋤柄。', '長')).toBe('cháng');
   });
 
   it('gives the traditional form when it is the only one', () => {

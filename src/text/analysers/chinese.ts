@@ -61,6 +61,7 @@ import { joinSplitWords } from './chinese-split-words';
 import { chineseWords, keyOf } from './chinese-words';
 import { doubledEnding } from '../doubled-words';
 import { noteVariantMet } from './chinese-variants';
+import { characterReadingHere } from './chinese-character-readings';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
 
@@ -189,6 +190,7 @@ export function placedTokens(text: string, placed: readonly Placed[], table?: Ha
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
   const joined = withoutThrice(withFourCharacterDoubles(tokens));
   splitEndings(joined, table);
+  readCharactersHere(joined, table);
   return joinSplitWords(joined, (character) => table !== undefined && isVerbCharacter(table.get(character)));
 }
 
@@ -237,6 +239,24 @@ function withFourCharacterDoubles(tokens: Token[]): Token[] {
     out.push(a);
   }
   return out;
+}
+
+/** A lone character of several readings read as the word after it says (chinese-character-readings.ts). */
+function readCharactersHere(tokens: Token[], table: HanziTable | undefined): void {
+  if (!table) return;
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (!token.isWord || [...token.text].length !== 1) continue;
+    const entry = table.get(token.text);
+    if (!entry?.gloss.includes('\n')) continue;
+    const next = tokens[i + 1]?.isWord ? tokens[i + 1]!.text : null;
+    // Said twice with 了 or 一 between (數了數, 看一看): the second as the first.
+    const first = tokens[i - 2];
+    const twice = first?.text === token.text && (tokens[i - 1]?.text === '了' || tokens[i - 1]?.text === '一') ? first.reading : undefined;
+    const reading = characterReadingHere(token.text, next, readingsOf(entry));
+    if (twice) token.reading = twice;
+    else if (reading) token.reading = characterReading(reading);
+  }
 }
 
 /**

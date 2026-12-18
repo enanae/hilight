@@ -88,7 +88,7 @@ function filled(sense: string, fillings: readonly string[], dictionaryForms: rea
   let k = 0;
   for (const match of sense.matchAll(PLACE)) {
     if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
-    const filling = withoutEchoes(fillings[k]!, sense);
+    const filling = asObject(withoutEchoes(fillings[k]!, sense), sense.slice(0, match.index));
     const place = match[0] === '…' ? null : (match[0].slice(1, -1) as VerbPlace);
     parts.push({ gap: place && dictionaryForms[k] ? verbFor(place, filling) : filling });
     k++;
@@ -128,4 +128,13 @@ export function inDefinition(words: string, sentence: string): string {
   const first = words.split(/\s+/u)[0] ?? '';
   if (!sentence.startsWith(first) || !SENTENCE_STARTS.has(first.toLocaleLowerCase())) return words;
   return first.toLocaleLowerCase() + words.slice(first.length);
+}
+
+/** A pronoun after a preposition takes its object form: "to whom", "for him" (Ane's card read "to who", 18 Dec 2026). */
+const OBJECT_FORMS: Readonly<Record<string, string>> = { who: 'whom', he: 'him', she: 'her', they: 'them', we: 'us', i: 'me' };
+const PREPOSITION_BEFORE = /\b(?:to|for|with|by|from|at|about|of)\s*$/iu;
+
+function asObject(filling: string, before: string): string {
+  const object = OBJECT_FORMS[filling.toLocaleLowerCase()];
+  return object && PREPOSITION_BEFORE.test(before) ? object : filling;
 }
