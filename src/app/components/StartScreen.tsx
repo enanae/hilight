@@ -1,4 +1,3 @@
-import type { ComponentChildren } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { percentOf } from '../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
@@ -81,6 +80,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
           <Inspiration />
           <Links returning={returning} />
         </footer>
+        <StartBand returning={returning} />
       </div>
     </div>
   );
@@ -144,22 +144,34 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </section>
-      {/* The main button in the bottom band, always in sight while the page scrolls above it (story GS1). */}
-      {starter && (
-        <BottomBand>
-          <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
-            Start with this book
-            <Icon name="chevron-right" class="btn-arrow" />
-          </button>
-        </BottomBand>
-      )}
     </div>
   );
 }
 
-/** The start page's bottom band: its one main button, pinned at the foot of the screen in thumb reach, on the desk tone. */
-function BottomBand({ children }: { children: ComponentChildren }) {
-  return <div class="start-band">{children}</div>;
+/**
+ * The start page's bottom band: its one main button, pinned at the foot of the screen in thumb reach, on the desk tone,
+ * always in sight while the page scrolls above it (story GS1). It is the last thing on the page, after About HiLight: a
+ * pinned band stays at the foot only inside the box it is in, so a band placed above the footer was left behind when the
+ * reader scrolled to the footer, and its card, drawn to meet the foot of the screen, ended in a straight cut in the
+ * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with the last
+ * book in the language the page is about, not the last of all (R22 hana-3: French picked, and Continue reading opened
+ * the Norwegian book).
+ */
+function StartBand({ returning }: { returning: boolean }) {
+  if (!returning) {
+    const starter = starterBook(language.value);
+    if (!starter) return null;
+    return (
+      <div class="start-band">
+        <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
+          Start with this book
+          <Icon name="chevron-right" class="btn-arrow" />
+        </button>
+      </div>
+    );
+  }
+  const book = goOnWith(shelf.value, language.value, learningChosenAt.value);
+  return book && <GoOnReading book={book} />;
 }
 
 /**
@@ -356,9 +368,6 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
       <CopiesLine />
       <AnotherBook books={books} />
       <HomeScreenNote />
-      {/* The last book in the language the page is about, not the last of all (R22 hana-3: French picked, and
-          Continue reading opened the Norwegian book). */}
-      {goOnWith(books, language.value, learningChosenAt.value) && <GoOnReading book={goOnWith(books, language.value, learningChosenAt.value)!} />}
     </div>
   );
 }
@@ -385,13 +394,13 @@ export function goOnWith(books: readonly ShelfBook[], lang: string, chosenAt: nu
 
 function GoOnReading({ book }: { book: ShelfBook }) {
   return (
-    <BottomBand>
+    <div class="start-band">
       <section class="start-current" aria-label={`Continue reading ${book.title}`}>
         <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
           Continue reading
         </button>
       </section>
-    </BottomBand>
+    </div>
   );
 }
 
