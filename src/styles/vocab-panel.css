@@ -1542,6 +1542,104 @@
   font: inherit;
   cursor: pointer;
 }
+/* The Forms tab's tables for words that keep one form (WordTables.tsx): every word opens its page. */
+.vt-table-word {
+  text-align: start;
+}
+.vt-table-word-current .panel-word,
+.vt-table-word-current .vt-form-unmet {
+  font-weight: 700;
+  color: var(--text);
+}
+.vt-doubled .vt-table-word {
+  font: var(--text-lg) var(--font-book);
+}
+/* Nouns counted with a counting word: the noun, then its short definition in the second ink. */
+.vt-counted-table td {
+  padding-inline-end: 10px;
+  white-space: nowrap;
+}
+.vt-counted-table td.vt-counted-gloss {
+  width: 100%;
+  padding-inline-end: 0;
+  font: var(--text-base) / 1.3 var(--font-ui, inherit);
+  color: var(--ink2, var(--text));
+  white-space: normal;
+}
+.vt-counted-all {
+  margin-top: var(--space-4);
+}
+/* Vietnamese family words: the page's own pair first, then all of them, older people above "You" (design guideline 6). */
+.vt-address-lead {
+  margin: var(--space-4) 0 0;
+}
+.vt-address-lead .vt-address-pair {
+  font: 22px / 1.3 var(--font-book);
+}
+.vt-address-line {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text);
+}
+.vt-address-key {
+  margin: var(--space-5) 0 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--ink2, var(--text));
+}
+.vt-address-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-address-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-5);
+  padding: var(--space-2) var(--space-2);
+  margin-inline: calc(-1 * var(--space-2));
+  border-bottom: 1px solid var(--border);
+}
+.vt-address-pair {
+  font: var(--text-lg) var(--font-book);
+  white-space: nowrap;
+}
+.vt-address-who {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--ink2, var(--text));
+}
+.vt-address-arrow {
+  margin: 0 var(--space-3);
+  font: var(--text-base) var(--font-ui, inherit);
+  color: var(--ink2, var(--text));
+}
+.vt-address-or {
+  margin: 0 2px;
+  color: var(--ink2, var(--text));
+}
+.vt-address-current {
+  border-radius: var(--radius);
+  background: var(--fill);
+}
+.vt-address-you {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  font: 600 var(--text-sm) var(--font-ui, inherit);
+  color: var(--ink2, var(--text));
+}
+.vt-address-you::before,
+.vt-address-you::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border-control);
+}
 .vt-plain-forms {
   display: flex;
   flex-wrap: wrap;

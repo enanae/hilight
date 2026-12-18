@@ -29,3 +29,21 @@ HiLight word lists (files <lang>.txt.gz)
    Changes: only words of two to six Chinese characters; senses that only point to another entry ("variant
    of", "see") left out; one entry per Simplified spelling; reformatted as Simplified, Traditional, pinyin
    and senses, tab-separated; sorted and gzipped (tools/build-chinese-words.mjs). This file is under CC BY-SA 4.0.
+
+4. Counting words (counting.zh.txt.gz, counting.th.txt.gz, counting.vi.txt.gz)
+   Which nouns each measure word (Chinese) or classifier (Thai, Vietnamese) counts, with a short definition of
+   each noun. From Wiktionary (https://en.wiktionary.org/), as extracted by Wiktextract and published at
+   https://kaikki.org/ (Thai and Vietnamese dumps fetched 2026-12-18), and from HiLight's offline Chinese,
+   Thai and Vietnamese dictionaries, which come from the same source. Licence: Creative Commons
+   Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/); these files are
+   under CC BY-SA 4.0. The nouns are put in order of use with the counts of zh.txt.gz (1) and th.txt.gz (2),
+   with vi_50k.txt of FrequencyWords by Hermit Dave (https://github.com/hermitdave/FrequencyWords, CC BY-SA 4.0)
+   and with how often each word is a noun in the Universal Dependencies Vietnamese VTB treebank
+   (https://github.com/UniversalDependencies/UD_Vietnamese-VTB, CC BY-SA 4.0).
+   Changes: Mandarin measure words only; definitions shortened and those that only point to another entry left
+   out; one line per counting word, tab-separated; gzipped (tools/build-counting-words.py).
+
+5. Vietnamese describing words (src/text/vietnamese-describing-words.ts, in the app's code)
+   The one-syllable Vietnamese words that Wiktionary lists as adjectives, from the Wiktextract Vietnamese dump
+   at https://kaikki.org/ (fetched 2026-12-18), used to find softer doubled words such as "đo đỏ".
+   Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/) (tools/build-vietnamese-describing-words.py).

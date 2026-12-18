@@ -1069,7 +1069,7 @@ function WordPanelBody(props: {
   const split = low && !inExpression ? joinedSplit(lang, printed, entry?.word ?? null, lowBase ?? entry?.word ?? null) : null;
   const formRow = useFormRow(lang, low && !inExpression ? (split?.core ?? printed) : null, low && !inExpression ? (lowBase ?? null) : null, entry);
   // A Japanese verb whose end is a pattern's names the pattern in that row: 変えなければ, "must", not 〜ない + 〜ば.
-  const parts = split ? joinedRow(split, formRow) : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang)) ?? formRow);
+  const parts = split ? joinedRow(split, formRow) : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang), lowSense?.partOfSpeech || null) ?? formRow);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
   if (low) {

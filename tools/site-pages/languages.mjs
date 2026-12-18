@@ -6,9 +6,10 @@ import { ENGLISH_NAMES, NATIVE_NAMES } from './language-names.mjs';
 /** Extras a few languages have because of how they are written, as Features and Help describe them. */
 const EXTRAS = [
   { code: 'ja', items: ['Words split automatically', 'Readings above the words', 'Vertical text', 'Verb endings explained one by one'] },
-  { code: 'zh', items: ['Words split automatically', 'Pinyin, Zhuyin or both', 'Words added after verbs explained'] },
+  { code: 'zh', items: ['Words split automatically', 'Pinyin, Zhuyin or both', 'Words added after verbs explained', 'Measure words with the nouns they count', 'Doubled words linked to the word inside'] },
   { code: 'ko', items: ['Verb endings explained one by one'] },
-  { code: 'th', items: ['Words split automatically'] },
+  { code: 'th', items: ['Words split automatically', 'Classifiers with the nouns they count', 'Words doubled with ๆ explained'] },
+  { code: 'vi', items: ['Classifiers with the nouns they count', 'Family words for “you” and “I”', 'Doubled words linked to the word inside'] },
   { code: 'ar', items: ['Right-to-left text'] },
 ];
 

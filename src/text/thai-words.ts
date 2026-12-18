@@ -15,6 +15,7 @@
  */
 import { gunzipText } from '../forms/download';
 import { bestSplit, parseWordCounts, wordCountsOf, type WordCounts } from './best-split';
+import { doubledEnding } from './doubled-words';
 import type { Token } from './tokenizer';
 
 /** At most this many of the browser's pieces are joined into one word. */
@@ -155,7 +156,7 @@ function withMarksApart(tokens: readonly Token[]): Token[] {
 export function withThaiCompounds(input: Token[]): Token[] {
   const tokens = withEndsJoined(withMarksApart(input));
   const words = thaiWords;
-  if (!words) return tokens;
+  if (!words) return withRepeatMarks(tokens);
   const out: Token[] = [];
   for (let i = 0; i < tokens.length; ) {
     const count = Math.max(1, runLength(tokens, i));
@@ -163,7 +164,28 @@ export function withThaiCompounds(input: Token[]): Token[] {
     else out.push(...splitRun(tokens.slice(i, i + count), words));
     i += count;
   }
-  return out;
+  return withRepeatMarks(out);
+}
+
+/** ต่าง "different", which said twice is "various" (ต่างๆ, in every new Thai story measured on 18 Dec 2026). */
+const VARIOUS = 'ต่าง';
+
+/** A space before the repeat mark: รอบ ๆ is written so as often as รอบๆ. */
+const BEFORE_MARK = /^\s*$/u;
+
+/**
+ * A word before the repeat mark ๆ is said twice (doubled-words.ts): it is still saved and looked up as itself, and the
+ * word panel's row says what the doubling adds ("ๆ said twice: more than one, as a group" for เด็กๆ). Whether the word
+ * is a noun, a verb or a describing word is known only from its definition, so the panel picks the meaning then.
+ */
+function withRepeatMarks(tokens: Token[]): Token[] {
+  return tokens.map((token, i) => {
+    if (!token.isWord || !THAI.test(token.text)) return token;
+    const next = tokens[i + 1];
+    const after = next && !next.isWord && BEFORE_MARK.test(next.text) ? tokens[i + 2] : next;
+    if (!after || after.isWord || !after.text.trimStart().startsWith(MAI_YAMOK)) return token;
+    return { ...token, endings: [doubledEnding(MAI_YAMOK, token.text === VARIOUS ? 'K' : '')] };
+  });
 }
 
 /**

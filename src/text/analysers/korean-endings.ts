@@ -12,6 +12,7 @@
  */
 
 import { chineseEndingMeaning } from './chinese-endings';
+import { doubledMeaning, isDoubledTag } from '../doubled-words';
 import { japaneseEndingMeaning } from './japanese-endings';
 import { boundNounGloss } from './korean-bound-nouns';
 
@@ -405,9 +406,9 @@ export function isEndingTag(tag: string): boolean {
  * A word's endings as the word panel shows them, from Token.endings ("었/EP 더니/EC"): each as printed with a hyphen
  * before it ("-었"), with its meaning; an ending and the helping verb or bound noun after it as one piece ("-어 주다
  * for someone"). The plain statement ending -다 is left out, since the dictionary form already ends in it. Null when
- * nothing is left to show.
+ * nothing is left to show. `partOfSpeech`: the word type of the definition shown, for a Thai doubled word (doubled-words.ts).
  */
-export function shownEndings(endings: string | undefined): EndingPart[] | null {
+export function shownEndings(endings: string | undefined, partOfSpeech: string | null = null): EndingPart[] | null {
   if (!endings) return null;
   const pieces = endings.split(' ').map((piece) => {
     const slash = piece.lastIndexOf('/');
@@ -428,6 +429,9 @@ export function shownEndings(endings: string | undefined): EndingPart[] | null {
       const will = keyOf(form, tag) === 'ᆯ/ETM' && THING.has(next.form) && copula;
       parts.push({ text: `${shownForm(form)} ${next.form}${will ? '이다' : ''}`, meaning: will ? 'will; is going to' : (boundNounGloss(next.form, true) ?? null) });
       i += will ? 2 : 1;
+    } else if (isDoubledTag(tag)) {
+      // A word said twice (doubled-words.ts): "看 said twice: a little, give it a go"; a Thai one's meaning by its definition's word type.
+      parts.push({ text: form, meaning: doubledMeaning(tag, partOfSpeech) });
     } else if (tag === 'ZH') {
       // A Chinese verb's result or direction (chinese-endings.ts): …不懂 "can't understand".
       parts.push({ text: form.endsWith('…') ? form : `…${form.replace(/^[=+]/, '')}`, meaning: chineseEndingMeaning(form) });

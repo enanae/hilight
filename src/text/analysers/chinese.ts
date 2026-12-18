@@ -56,8 +56,10 @@ import { glossOfSenses, pinyinWithToneMarks, shownSenses } from './pinyin';
 import { numberedOf } from './zhuyin';
 import { readingText } from '../chinese-reading-style';
 import { readingsOf, type HanziEntry, type HanziTable } from './hanzi-entries';
-import { aroundEndings, aspectAt, chineseEndings, isVerbCharacter } from './chinese-endings';
+import { aroundEndings, aspectAt, chineseEndings, doubledWord, isVerbCharacter, SAID_TWICE } from './chinese-endings';
 import { joinSplitWords } from './chinese-split-words';
+import { chineseWords, keyOf } from './chinese-words';
+import { doubledEnding } from '../doubled-words';
 import { noteVariantMet } from './chinese-variants';
 
 export { parseHanziTable, type HanziEntry, type HanziTable } from './hanzi-entries';
@@ -143,7 +145,8 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   const gloss = glossOf(piece.details.slice(7));
   if (gloss) token.gloss = gloss;
   // What a verb's result or direction adds (看不懂: -不懂 "can't understand"), for the word panel's row.
-  const endings = chineseEndings(text, gloss, table);
+  const doubled = doubledWord(text, gloss, isListed);
+  const endings = doubled ? [doubled] : chineseEndings(text, gloss, table);
   if (endings.length > 0) token.endings = endings;
   const senses = allSensesOf(piece.details.slice(7));
   if (senses) token.senses = senses;
@@ -176,8 +179,56 @@ export function placedTokens(text: string, placed: readonly Placed[], table?: Ha
     position = end;
   }
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
-  splitEndings(tokens, table);
-  return joinSplitWords(tokens, (character) => table !== undefined && isVerbCharacter(table.get(character)));
+  const joined = withoutThrice(withFourCharacterDoubles(tokens));
+  splitEndings(joined, table);
+  return joinSplitWords(joined, (character) => table !== undefined && isVerbCharacter(table.get(character)));
+}
+
+/**
+ * A two-character word said twice the AABB way, which the dictionary does not list and the analyser cuts as A | AB | B
+ * (干 | 干净 | 净 for 干干净净 "spotlessly clean"): one word, saved and looked up as AB, which has the definitions, and
+ * marked for the word panel's row (doubled-words.ts).
+ */
+/** Whether the word list has a word; every word counts while the list is not loaded. */
+const isListed = (word: string): boolean => chineseWords()?.counts.has(keyOf(word)) ?? true;
+
+/**
+ * A word said three times (好好好 "OK, OK, OK", cut as 好好 | 好) is not one said twice: its doubled mark goes, so the
+ * row says nothing.
+ */
+function withoutThrice(tokens: Token[]): Token[] {
+  const textAt = (i: number) => (tokens[i]?.isWord ? tokens[i]!.text : null);
+  tokens.forEach((token, i) => {
+    const base = token.endings?.find((ending) => ending.includes('/TW'))?.split('/')[0];
+    if (!base || [...base].length !== 1) return;
+    if (textAt(i + 1)?.startsWith(base) || textAt(i - 1)?.endsWith(base)) token.endings = token.endings!.filter((ending) => !ending.includes('/TW'));
+    if (token.endings?.length === 0) delete token.endings;
+  });
+  return tokens;
+}
+
+function withFourCharacterDoubles(tokens: Token[]): Token[] {
+  const out: Token[] = [];
+  const single = (token: Token | undefined) => token?.isWord === true && [...token.text].length === 1;
+  for (let i = 0; i < tokens.length; i++) {
+    const [a, ab, b, d] = [tokens[i]!, tokens[i + 1], tokens[i + 2], tokens[i + 3]];
+    const pair = ab?.isWord ? [...ab.text] : [];
+    if (single(a) && single(b) && pair.length === 2 && a.text === pair[0] && b!.text === pair[1] && pair[0] !== pair[1]) {
+      out.push({ ...ab!, text: a.text + ab!.text + b!.text, endings: [doubledWord(a.text + ab!.text + b!.text, ab!.gloss)!] });
+      i += 2;
+      continue;
+    }
+    // 说 | 说 | 笑 | 笑: cut into its characters, where AB (说笑) is a listed word or both are verbs often said twice. Its
+    // type is known once it is looked up.
+    if (single(a) && single(ab) && single(b) && single(d) && a.text === ab!.text && b!.text === d!.text && a.text !== b!.text && (chineseWords()?.counts.has(keyOf(a.text + b!.text)) || (SAID_TWICE.has(a.text) && SAID_TWICE.has(b!.text)))) {
+      const base = a.text + b!.text;
+      out.push({ text: a.text + ab!.text + b!.text + d!.text, isWord: true, lemma: normalizeWord(base, 'zh'), endings: [doubledEnding(base, 'Q')] });
+      i += 3;
+      continue;
+    }
+    out.push(a);
+  }
+  return out;
 }
 
 /**
