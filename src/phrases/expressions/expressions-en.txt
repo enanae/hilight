@@ -698,7 +698,7 @@ be friends	^ To be in a state of friendship (with someone); to be friendly with 
 be good for	^ To be fit, to be useful.
 be here to stay	to be permanent
 be in a good mood	to feel happy
-be in on	to share a secret
+be in on	to know about a secret plan
 be in orders	^ To be an ordained priest; to have taken the holy orders, the sacrament to become a priest
 be in the mood for	to want to do
 be inclined to	to tend to; to be likely to
@@ -717,7 +717,7 @@ be on someone's nuts	Synonym of dickride.; Synonym of get on someone's case.
 be on the same page	to agree
 be one's own man	To behave independently without the influence of others.
 be oneself	To behave or act naturally, without regard to how this behavior is perceived by others.
-be out of * league	to be much better than the other person
+be out of * league	to be far too good for someone
 be out of the question	to be impossible
 be out of touch	to lack up-to-date knowledge
 be quiet	Remain silent. Sometimes used as a more polite synonym of shut up.
@@ -733,7 +733,7 @@ be taken ill	^ To become ill.
 be taken sick	^ To become ill.
 be the case	^ To exist as an independent fact of (external) reality.
 be up for	to be willing to do
-be up to something	to plan something bad
+be up to something	to be secretly planning something
 be used to	to be accustomed to
 be worried	Synonym of be bothered (“to have the enthusiasm (to do something)”).
 beaked off	Angry; annoyed.
@@ -1516,7 +1516,7 @@ catch the eye	^ To attract the attention
 catch the light	^ To shine or reflect in the light.
 catch the sun	^ To sunbathe.; To become sunburned.
 catch up	To pick up suddenly.; To entangle (something).
-catch up with	to reach someone ahead; to get news from
+catch up with	to reach someone ahead; to hear someone's news
 cats and dogs	Heavily; copiously; a lot.
 caught and bowled	Out by being caught by the bowler.
 caught behind	^ Out by being caught by the wicketkeeper.
@@ -1831,7 +1831,7 @@ come to terms	^ To reach an agreement or settle a dispute.
 come to terms with	^ To resolve a conflict with.; To accept or resign oneself to something emotionally painful.
 come to that	^ for that matter
 come to the conclusion	to decide after thinking
-come to think of it	now that I remember
+come to think of it	now that I think of it
 come to time	^ To maintain an appointment; to meet expectations.
 come true	to really happen
 come under	^ To come underneath.; To be included or classified under.
@@ -2234,7 +2234,7 @@ do ill	^ To harm, to injure.
 do justice	^ To allow to be apprehended in its full scope.; To enjoy to the full.
 do justice to	to treat fairly
 do lunch	To have a lunchtime meeting, usually at a restaurant.
-do me a favor	to help me
+do me a favor	please help me
 do not want	Used to indicate that the speaker does not like something they have seen or heard.
 do number one	^ To urinate.
 do number two	^ To defecate.
@@ -5232,7 +5232,7 @@ let in on	^ To disclose or tell to; to share with; to inform of. See Usage notes
 let into	^ To install something in a flat surface such that it does not stick out.; To attack.
 let it be known	^ To ensure that others are aware, even if not telling them directly.
 let it go	to stop worrying
-let me see	I am thinking
+let me see	let me think
 let off	^ To cause to explode or come out; to release.; To forgive and not punish.
 let out	^ To release.; Of a school: to finish for the day or term, allowing the pupils to go home.
 let someone down gently	To reject or refuse someone in a way that avoids causing hurt or disappointment.
@@ -5248,7 +5248,7 @@ let well enough alone	^ To leave something alone; to avoid trying to correct, fi
 let's face it	we must accept the truth
 let's go	Let us begin or get started. (a call to put a plan into action); Hurry up; be quick.
 let's say	Used to introduce a hypothetical.
-let's see	I am thinking
+let's see	let me think
 letter by letter	^ Taking each letter in turn.
 level out	^ To become even.; To cause (something) to be even.
 level to the ground	^ To completely demolish, to raze.
@@ -5622,7 +5622,7 @@ make the welkin ring	To make a loud noise.; To celebrate or revel.
 make to order	^ To make based on the specifications of a particular customer.
 make up	To constitute, to compose.; To compensate, to fill in, to catch up.
 make up * mind	to decide
-make up for	to repay or balance a loss
+make up for	to make amends for, to compensate for
 make up one's mind	To decide; to reach a conclusion.
 make up the numbers	^ To provide sufficient people to make an event worthwhile.
 mala fide	In bad faith.
@@ -7221,7 +7221,7 @@ pull on	^ To put on (clothes) by tugging.
 pull one over	^ To succeed in a deception.; To fool, trick, or deceive.
 pull one's head in	To withdraw; to discontinue what one is doing or saying; to back off.
 pull one's socks up	To start making an effort; to renew or redouble one's efforts.
-pull over	to stop a car at the side
+pull over	to stop a car at the side of the road
 pull short up	^ Synonym of pull short.
 pull the fire alarm	To cause the fire alarm to go off, by pulling the lever on the fire alarm pull station.
 pull the long bow	Synonym of draw the long bow (“to exaggerate; to tell tall tales”).
@@ -8036,7 +8036,7 @@ set up someone's birse	To make someone angry.
 set upon	^ To attack someone.; To begin an activity; to embark upon a course of action.
 settle a score	To even the score.
 settle accounts with	To bring (an argument, etc.) to a peaceful but resigned conclusion.
-settle down	to calm; to start a stable life
+settle down	to calm down; to start a settled life
 settle for	To accept or allow something, especially something not entirely desirable.
 settle into	To become comfortable with a place or routine.
 settle the score	To seek or obtain revenge against someone.
@@ -8159,7 +8159,7 @@ si liao	Synonym of die liao.
 sial ah	Interjection, used to express discontent, shock, exasperation or surprise.
 sic pro	Used to note an error in text as quoted and to supply the supposed intended meaning
 sic semper tyrannis	Thus always to tyrants; tyrannical leaders will inevitably be overthrown.
-sick and tired of	very bored with
+sick and tired of	fed up with
 sick as a cat	^ Very ill.
 sick as a dog	^ Very ill.
 sick as a horse	^ Very ill.
@@ -8939,7 +8939,7 @@ tag up	Of a baserunner, when a fly ball is hit
 tail away	To gradually subside or diminish.
 tail in	To fasten by one of the ends into a wall or some other support.
 tail off	To gradually subside or diminish.
-take * word for it	to believe what I say
+take * word for it	to believe what someone says
 take a back seat	^ To adopt a position of noninvolvement.
 take a bath	To bathe.; To lose a large amount of money in an investment.
 take a bead on	To aim a gun at something.
@@ -9042,7 +9042,7 @@ take out of context	To report (something) without taking into account the contex
 take out the trash	Often used other than figuratively or idiomatically: see take out, trash.
 take part in	to join in, to be part of
 take place	to happen
-take responsibility for	to accept blame for
+take responsibility for	to accept that you are responsible for
 take some air	^ Synonym of get some air.
 take some beating	To be difficult to beat; to be difficult to do better than.
 take some doing	^ To be hard work, to require a lot of effort.
@@ -9446,7 +9446,7 @@ to arms	^ Used to order an attack, a summons to war or battle.
 to be expected	^ likely to happen; typical, predictable
 to be fair	^ As a counterpoint; for the sake of balance; to lessen the harm.
 to be frank	^ Synonym of frankly.
-to be honest	to say what one really thinks
+to be honest	honestly, to tell the truth
 to be precise	Used to correct or modify an earlier statement.
 to be reckoned with	Too powerful or important to be ignored.
 to be truthful	Synonym of to be honest.
@@ -10120,7 +10120,7 @@ what's with	^ What is wrong with.; What is the reason for.
 what's wrong	what is the problem
 what's yours	^ What do you want to drink?
 whatcha know good	What's happening? How are you doing?
-whatever you say	I agree to avoid argument
+whatever you say	fine, I won't argue
 wheel about	To change direction quickly, turn, pivot, whirl about.
 wheel away	To run around in celebration
 wheels are turning	Progress is currently being made with respect to an ongoing process or other matter.

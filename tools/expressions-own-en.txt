@@ -50,14 +50,14 @@ back when	at the time when
 be in a good mood	to feel happy
 are you kidding me	you cannot be serious
 be inclined to	to tend to; to be likely to
-to be honest	to say what one really thinks
+to be honest	honestly, to tell the truth
 at the end of the day	when everything is considered
 get along with	to have a good relationship with
 run out of	to have no more of
 give up on	to stop hoping for or trying
 break up with	to end a romantic relationship with
-make up for	to repay or balance a loss
-catch up with	to reach someone ahead; to get news from
+make up for	to make amends for, to compensate for
+catch up with	to reach someone ahead; to hear someone's news
 make fun of	to laugh at in an unkind way
 pay attention to	to watch or listen carefully to
 bear in mind	to remember and consider
@@ -87,7 +87,7 @@ to make matters worse	to add to the problem
 what is more	and also
 oh well	used to accept a bad result
 come on	hurry; please; stop that
-come to think of it	now that I remember
+come to think of it	now that I think of it
 come across	to find by chance
 come true	to really happen
 come in handy	to be useful
@@ -108,7 +108,7 @@ make * best of	to do as well as possible with
 make a scene	to cause an embarrassing fuss
 make * mind up	to decide
 make peace with	to accept
-pull over	to stop a car at the side
+pull over	to stop a car at the side of the road
 pull together	to work as a team
 put * foot down	to be firm
 stick around	to stay
@@ -116,8 +116,8 @@ stick with	to continue with
 take turns	to do something one after another
 take it easy	to relax
 take it or leave it	accept it as it is
-take * word for it	to believe what I say
-take responsibility for	to accept blame for
+take * word for it	to believe what someone says
+take responsibility for	to accept that you are responsible for
 tell apart	to see the difference between
 think twice	to consider carefully
 think straight	to reason clearly
@@ -126,7 +126,7 @@ turn out to be	to prove to be
 work out	to exercise; to solve; to succeed
 do away with	to get rid of
 do without	to manage without
-do me a favor	to help me
+do me a favor	please help me
 do the trick	to work well
 do justice to	to treat fairly
 have a word with	to speak briefly with
@@ -141,12 +141,12 @@ be about to	to be going to very soon
 be bound to	to be certain to
 be supposed to	to be expected to
 be meant to	to be intended to
-be up to something	to plan something bad
+be up to something	to be secretly planning something
 be up for	to be willing to do
 be fed up with	to be tired of
 be sick of	to be tired of
 be in the mood for	to want to do
-be in on	to share a secret
+be in on	to know about a secret plan
 be on the same page	to agree
 be out of the question	to be impossible
 be out of touch	to lack up-to-date knowledge
@@ -157,7 +157,7 @@ be no big deal	to be unimportant
 be all ears	to listen eagerly
 be a piece of cake	to be easy
 be none of * business	to be private
-be out of * league	to be much better than the other person
+be out of * league	to be far too good for someone
 break the ice	to start a conversation
 break the news	to tell bad news
 break a leg	good luck
@@ -217,8 +217,8 @@ it serves you right	you deserve it
 it goes without saying	it is obvious
 just kidding	I am joking
 let's face it	we must accept the truth
-let's see	I am thinking
-let me see	I am thinking
+let's see	let me think
+let me see	let me think
 like I said	as I said before
 look on the bright side	to be positive
 mind your own business	do not interfere
@@ -231,9 +231,9 @@ on and off	sometimes
 on and on	without stopping
 once and for all	finally
 out of * mind	crazy
-settle down	to calm; to start a stable life
+settle down	to calm down; to start a settled life
 shoot the breeze	to chat
-sick and tired of	very bored with
+sick and tired of	fed up with
 so what if	why does it matter if
 somewhere along the line	at some point
 stay tuned	keep watching
@@ -242,7 +242,7 @@ the thing is	the main problem is
 there is no way	it is impossible
 to sum up	in summary
 to put it mildly	to say it gently
-whatever you say	I agree to avoid argument
+whatever you say	fine, I won't argue
 without a doubt	certainly
 would you mind	a polite request
 you got it	certainly
