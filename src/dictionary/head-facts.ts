@@ -55,7 +55,8 @@ const ROOTLESS = /^(?:conjunction|preposition|particle|pronoun|determiner|interj
  * Which Arabic root box (ar-rootbox, a link to the root's appendix page) a headword line stands under. Wiktionary puts
  * a box in the first etymology of a root and seldom repeats it in the later ones of the same root (تراجع: the verb's
  * box, then "verbal noun of تَرَاجَعَ" under Etymology 2), so a box holds for the headwords after it, until an
- * etymology with a box of its own (مصر: م ص ر, then ص ر ر under Etymology 3). A headword before every box has none:
+ * etymology with a box of its own (مصر: م ص ر, then ص ر ر under Etymology 3). A headword before every box has one only
+ * when the first box starts with its first letter (laterRoot):
  * أَسَد "lion" is not of س د د, the root of the أَسَدّ under Etymology 2 (Arabic starter check, 18 Dec 2026). An
  * etymology's later boxes (أَنَّ lists ء ن ن and ه م م) do not replace its first.
  */
@@ -64,6 +65,9 @@ class RootBoxes {
   private etymology: string | null = null;
   private boxed: string | null | undefined = undefined;
 
+  /** The page's first box, for a headword before every box (see laterRoot). */
+  first: string | null = null;
+
   heading(text: string): void {
     const major = /^Etymology\s+(\d+)/iu.exec(text)?.[1];
     if (major !== undefined && major !== this.etymology) this.etymology = major;
@@ -71,10 +75,23 @@ class RootBoxes {
 
   element(element: Element): void {
     const letters = element.querySelector('a[title^="Appendix:Arabic roots/"]')?.textContent?.trim();
-    if (!letters || this.boxed === this.etymology) return;
+    if (!letters) return;
+    this.first ??= letters;
+    if (this.boxed === this.etymology) return;
     this.boxed = this.etymology;
     this.current = letters;
   }
+}
+
+/**
+ * The page's first root box for a headword that stands before every box, when the root starts with the headword's
+ * first letter: جَدَّة "grandmother" is of ج د د, whose box Wiktionary puts under Etymology 2 only. أَسَد "lion" is not
+ * of س د د for the same reason that rule keeps it from the box: its first letter is not the root's.
+ */
+function laterRoot(line: Element, first: string | null): string | null {
+  const headword = line.querySelector('.headword')?.textContent ?? line.textContent ?? '';
+  const letter = (text: string) => [...text.normalize('NFC').replace(/[\u064B-\u0652\u0670\u0640]/gu, '').trim()][0]?.replace(/[أإآ]/u, 'ء');
+  return first !== null && letter(headword) !== undefined && letter(headword) === letter(first) ? first : null;
 }
 
 /** The facts of each headword line in a language section's HTML (a section answer of the MediaWiki API). */
@@ -82,6 +99,7 @@ export function headFactsFromSectionHtml(data: unknown): HeadFacts[] {
   const root = sectionRoot(data);
   if (!root) return [];
   const facts: HeadFacts[] = [];
+  const beforeEveryBox: { fact: HeadFacts; line: Element }[] = [];
   let heading = '';
   const roots = new RootBoxes();
   for (const element of root.children) {
@@ -103,8 +121,11 @@ export function headFactsFromSectionHtml(data: unknown): HeadFacts[] {
     const partner = perfective ? { aspect: 'perfective' as const, word: perfective } : imperfective ? { aspect: 'imperfective' as const, word: imperfective } : null;
     // A grammar word (أَنْ, مِنْ, بَلْ) is not made from a root, whatever box stands in its etymology.
     const rootLetters = ROOTLESS.test(heading) ? null : roots.current;
-    facts.push({ partOfSpeech: heading, genders, pluralNoun, plural: plural || null, hanja: labelledForm(line, 'hanja'), partner, root: rootLetters });
+    const fact = { partOfSpeech: heading, genders, pluralNoun, plural: plural || null, hanja: labelledForm(line, 'hanja'), partner, root: rootLetters };
+    facts.push(fact);
+    if (rootLetters === null && roots.first === null && !ROOTLESS.test(heading)) beforeEveryBox.push({ fact, line });
   }
+  for (const { fact, line } of beforeEveryBox) fact.root = laterRoot(line, roots.first);
   return facts;
 }
 

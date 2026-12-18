@@ -46,6 +46,9 @@ describe("a noun's head facts from its Wiktionary page (WP4)", () => {
     // أسد: the noun "lion" has no box; Etymology 2's س د د is the verb's and the adjective's.
     const lion = section(etymology('1') + head('Noun', 'أَسَد') + etymology('2') + box('س د د') + head('Verb', 'أَسَدَّ') + head('Adjective', 'أَسَدّ'));
     expect(headFactsFromSectionHtml(lion).map((f) => f.root)).toEqual([null, 'س د د', 'س د د']);
+    // جدة: "grandmother" has no box either, but it starts with the root's first letter, so Etymology 2's ج د د is its too.
+    const grandmother = section(etymology('1') + head('Noun', 'جَدَّة') + etymology('2') + box('ج د د') + head('Noun', 'جُدَّة'));
+    expect(headFactsFromSectionHtml(grandmother).map((f) => f.root)).toEqual(['ج د د', 'ج د د']);
     // ذهب: a box above the first etymology is the whole page's; تراجع's noun under Etymology 2 keeps Etymology 1's box,
     // and مصر's Etymology 3 has a box of its own.
     const go = section(box('ذ ه ب') + etymology('1') + head('Verb', 'ذَهَبَ') + etymology('3') + head('Noun', 'ذَهَب'));
