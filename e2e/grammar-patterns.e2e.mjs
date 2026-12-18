@@ -201,7 +201,13 @@ export async function phoneAGrammarWordShowsOneSenseOfItsPatternAroundItsNeighbo
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-de-panel.png`);
   const card = await page.evaluate(() => {
     const at = (selector) => window.__e2e.popup()?.querySelector(selector)?.textContent ?? '';
-    return { words: at('.pattern-card-words'), definition: at('.pattern-card-definition'), rest: at('.pattern-card-rest') };
+    // The words as printed, without the pinyin over them.
+    const printed = (selector) => {
+      const element = window.__e2e.popup()?.querySelector(selector)?.cloneNode(true);
+      element?.querySelectorAll('rt').forEach((rt) => rt.remove());
+      return element?.textContent ?? '';
+    };
+    return { words: printed('.pattern-card-words'), definition: at('.pattern-card-definition'), rest: at('.pattern-card-rest') };
   });
   assert.equal(card.words.replace(/\s/gu, ''), '河馬的解釋', `only the word before 的 describes the word after it (${JSON.stringify(card)})`);
   assert.match(card.definition, /describes the word after it/, 'the first sense on the card');
@@ -462,7 +468,12 @@ export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
   assert.ok(before, 'the word before the pattern is on the page');
   await page.click(before.x, before.y);
   await page.waitFor(() => !!window.__e2e.button('Next word', '.hl-popup'), { message: 'the panel of the word before', timeout: 10_000 });
-  const showsPattern = () => /一邊閒逛一邊/.test((window.__e2e.popup()?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.word-panel-low-times, .pattern-card-words');
+  // The panel's text as printed, without the pinyin over the card's words.
+  const showsPattern = () => {
+    const popup = window.__e2e.popup()?.cloneNode(true);
+    popup?.querySelectorAll('rt').forEach((rt) => rt.remove());
+    return /一邊閒逛一邊/.test((popup?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.word-panel-low-times, .pattern-card-words');
+  };
   // The words by their place among the chapter's words, from the pattern's first 一邊.
   const first = await page.evaluate(() => window.__e2e.words().findIndex((s) => s.textContent === '一邊'));
   const texts = await page.evaluate((f) => window.__e2e.words().slice(f, f + 4).map((s) => s.textContent), first);

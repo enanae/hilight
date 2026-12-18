@@ -16,6 +16,7 @@ import { peekDefinition } from '../../../dictionary/definition-memory';
 import { asFilling, fillDefinition, inDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
 import type { GapPiece, PatternPiece, SlotWord } from '../../expression-here';
 import { LevelMark } from '../LevelMark';
+import { HanReading } from '../HanReading';
 import { Icon } from '../Icon';
 import { shortGloss } from '../vocab/meaning';
 import { glossSenses, meaningParts } from './senses';
@@ -54,11 +55,11 @@ export function PatternCard(props: {
             </span>
           ) : level !== null ? (
             <LevelMark key={i} level={level} class="pattern-card-own">
-              <OwnWords text={piece.own} tapped={i === mark ? tapped : undefined} />
+              <OwnWords text={piece.own} tapped={i === mark ? tapped : undefined} lang={lang} />
             </LevelMark>
           ) : (
             <span key={i} class="pattern-card-own">
-              <OwnWords text={piece.own} tapped={i === mark ? tapped : undefined} />
+              <OwnWords text={piece.own} tapped={i === mark ? tapped : undefined} lang={lang} />
             </span>
           ),
         )}
@@ -102,16 +103,16 @@ export function PatternCard(props: {
   );
 }
 
-/** A piece's own words, with the tapped word among them marked. */
-function OwnWords({ text, tapped }: { text: string; tapped: string | undefined }) {
+/** A piece's own words, with the tapped word among them marked, and their pinyin over them in Chinese. */
+function OwnWords({ text, tapped, lang }: { text: string; tapped: string | undefined; lang: string }) {
   const at = tapped ? text.indexOf(tapped) : -1;
-  if (!tapped || at < 0) return <>{text}</>;
+  if (!tapped || at < 0) return <HanReading text={text} lang={lang} />;
   return (
-    <>
+    <HanReading text={text} lang={lang}>
       {text.slice(0, at)}
       <span class="pattern-card-tapped">{tapped}</span>
       {text.slice(at + tapped.length)}
-    </>
+    </HanReading>
   );
 }
 

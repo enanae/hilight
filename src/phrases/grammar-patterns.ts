@@ -52,6 +52,7 @@
  * sein"). A line with neither is a set phrase (GrammarPattern.setPhrase): Korean ones such as 어이가 없다, written as
  * words and dictionary forms because Korean words take endings the fixed expressions of expressions.ts cannot read.
  */
+import { withoutBarePlaces } from './pattern-filling';
 import { foldSpelling } from './japanese-spellings';
 import { signal } from '@preact/signals';
 import { primary } from '../forms/table';
@@ -299,7 +300,7 @@ function stepWords(pattern: GrammarPattern): string[] {
 
 /** A grammar pattern's definition, kept as a dictionary's entry for a phrase is; the phrase is named as the pattern is written. */
 export function patternDefinition(pattern: GrammarPattern): PhraseDefinition {
-  return { text: pattern.definition, from: 'dictionary' };
+  return { text: withoutBarePlaces(pattern.definition), from: 'dictionary' };
 }
 
 /** A piece of a pattern's name as Vocabulary shows it: its own words, or the place for the reader's word. */

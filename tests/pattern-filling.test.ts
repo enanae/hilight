@@ -109,3 +109,16 @@ describe('a gap filled from the sentence translation reads as part of the defini
     expect(inDefinition('The hippo', 'When the hippo came')).toBe('The hippo');
   });
 });
+
+describe('a pattern that is mostly the words it is built around (Ane, 18 Dec: 把 led with "(puts what is acted on before the verb)")', () => {
+  it('leads with what the words mean in this sentence, the note under them', async () => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    expect(fillDefinition('…; puts what is acted on before the verb', ['took the cow away'], [false])).toEqual({
+      parts: [{ gap: 'took the cow away' }],
+      rest: 'puts what is acted on before the verb',
+    });
+  });
+  it('shows the note alone when nothing fills it', () => {
+    expect(unfilledDefinition('…; puts what is acted on before the verb')).toEqual({ parts: [{ text: 'puts what is acted on before the verb' }], rest: '' });
+  });
+});

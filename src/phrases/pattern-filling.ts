@@ -51,8 +51,18 @@ export function fillDefinition(definition: string, fillings: readonly string[], 
  * 2026: three senses with their examples in one block of five lines was "a bit chaotic").
  */
 export function unfilledDefinition(definition: string): FilledDefinition {
-  const [first = '', ...others] = sensesOf(definition, ';');
+  const [first = '', ...others] = sensesOf(withoutBarePlaces(definition), ';');
   return { parts: [{ text: first }], rest: others.join('; ') };
+}
+
+/**
+ * A definition without the senses that are only the place of the pattern's words: "…; puts what is acted on before the
+ * verb" (把) is "puts what is acted on before the verb" wherever no sentence fills it, as in Vocabulary and Practice.
+ */
+export function withoutBarePlaces(definition: string): string {
+  return sensesOf(definition, ';')
+    .filter((sense) => sense.replace(PLACE, '').trim() !== '')
+    .join('; ');
 }
 
 /** The senses of a definition, split at commas and semicolons (or only at `stops`) outside brackets. */
