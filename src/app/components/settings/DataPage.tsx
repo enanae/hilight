@@ -40,7 +40,7 @@ import { BookSection, TickRow, CardSection, SmallAction } from './parts';
 import type { SettingsPage } from '../../settings-book';
 import { wifiHint } from './DictionaryChoices';
 import { WhereDataGoes } from './WhereDataGoes';
-import { freePart, nearlyFull, spaceParts, spaceUse, type SpacePart, type SpaceUse } from '../../space';
+import { freePart, nearlyFull, otherPart, spaceParts, spaceUse, type SpacePart, type SpaceUse } from '../../space';
 
 export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Element {
   // "your dictionary" only once a link is saved: until then words still go to Wiktionary (F-039).
@@ -98,13 +98,28 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
  */
 function SpaceCard(): JSX.Element {
   const [use, setUse] = useState<SpaceUse | null>(null);
-  const [parts, setParts] = useState<SpacePart[] | null>(null);
+  const [kept, setKept] = useState<SpacePart[] | null>(null);
+  const [translation, setTranslation] = useState<number | null>(null);
+  const [voiceBytes, setVoiceBytes] = useState(0);
   const [confirming, setConfirming] = useState<string | null>(null);
   const refresh = () => {
     void spaceUse().then(setUse);
-    void spaceParts().then(setParts);
+    void spaceParts().then(setKept);
+    void translationDataOnDevice().then(({ bytes }) => setTranslation(bytes), () => setTranslation(0));
+    void storedVoiceData().then(({ bytes }) => setVoiceBytes(bytes), () => setVoiceBytes(0));
+    void refreshFormTables();
+    for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
+    for (const { code } of LANGUAGES) if (dictionarySize(code) > 0) void refreshDictionary(code);
   };
   useEffect(refresh, []);
+  // Every download on the device, in every language, beside what else is kept: the list adds up to the total (Ane,
+  // 18 Dec 2026: the language packs and voices were only listed under Privacy, so 669 MB showed as about 10 MB).
+  const downloads: SpacePart[] = [...storedRows(translation, refresh), ...voiceRows(voiceBytes, refresh)]
+    .filter((row) => row.bytes > 0 && row.remove)
+    .map((row) => ({ key: row.key, name: row.name, hint: 'You can download it again later.', bytes: row.bytes, freeLabel: 'Remove', free: row.remove }));
+  const listed = kept === null ? null : [...kept, ...downloads].sort((a, b) => b.bytes - a.bytes);
+  const other = listed && use ? otherPart(use.usage, listed) : null;
+  const parts = listed && other ? [...listed, other] : listed;
   const noun = deviceNoun();
   const free = async (part: SpacePart) => {
     setConfirming(null);
