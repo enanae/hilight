@@ -29,7 +29,7 @@ const wiktionaryDe: DictionaryEntry = {
 describe('grammar senses', () => {
   it('every language file is well formed: three fields, a known word class, lower-case keys, at most 4 uses, plain words', () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith('.txt'));
-    expect(files.length).toBeGreaterThanOrEqual(19);
+    expect(files.length).toBeGreaterThanOrEqual(20);
     for (const file of files) {
       const language = file.replace('.txt', '');
       const text = readFileSync(`${DIR}/${file}`, 'utf8');
@@ -42,7 +42,8 @@ describe('grammar senses', () => {
         expect(JARGON.test(fields[2]!), `${language}: ${line}`).toBe(false);
       }
       const senses = parseGrammarSenses(text);
-      expect(senses.size, language).toBeGreaterThan(100);
+      // Korean writes its particles onto their nouns: only the few a quote mark can cut off stand as words (ko.txt).
+      expect(senses.size, language).toBeGreaterThan(language === 'ko' ? 20 : 100);
       for (const [word, uses] of senses) expect(uses.length, `${language} ${word}`).toBeLessThanOrEqual(4);
     }
   });
