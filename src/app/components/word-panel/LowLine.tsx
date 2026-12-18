@@ -8,7 +8,8 @@ import { ACTION_KEYS } from '../../action-keys';
 import { listen, voiceWorking } from '../../../voice/listen';
 import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { percentText } from '../../percent';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
@@ -428,6 +429,15 @@ function lineText(result: LookupResult | null, sense: Sense | null, machine: str
 }
 
 /**
+ * What a phrase's line says while the download its Download button started runs: how much has arrived, then that it
+ * translates. Before the first progress comes, the download is said to be starting, not "Translating…".
+ */
+function downloadingLine(progress: number, arrived: boolean): string {
+  if (progress >= 0) return `Downloading: ${percentText(progress)}`;
+  return arrived ? 'Translating…' : 'Downloading…';
+}
+
+/**
  * A phrase's low line (as a word's, stories LP1 to LP7): the phrase in the book's face on its first line, its
  * definition under it with its source (PD1), each cut with an ellipsis. With no definition, the second line says
  * "No translation yet:" and why (PD3), and a row of buttons under it offers what can fix it: Download (which starts
@@ -468,26 +478,55 @@ export function PhraseLowLine(props: {
   useEffect(() => {
     if (made.kind === 'done') onTranslated(made.text);
   }, [made]);
-  const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : null);
+  // Download pressed: the download starts at once and the translation follows, in the line itself (A-009).
+  const [fetching, setFetching] = useState(false);
+  // The download's progress, said in the line where "Download needed" stood: 0 to 1 downloading, -1 translating
+  // (or not yet started), null not working. No second line comes and goes under it, so the panel keeps its height.
+  const [progress, setProgress] = useState<number | null>(null);
+  const downloaded = useRef(false);
+  // The translation made after that download: the line shows it at once, saved or not (Ane, 18 Dec: the line still
+  // said "Download needed" with the translation under it).
+  const [fetched, setFetched] = useState<string | null>(null);
+  // Why the download or its translation stopped: the line says it failed, the whole reason is its title, and Download
+  // is offered again (it went back to "Download needed", as if nothing had been tried).
+  const [failure, setFailure] = useState<string | null>(null);
+  const shown = definition ?? (made.kind === 'done' ? translationShown(made.text) : fetched !== null ? translationShown(fetched) : null);
   const reason = useNoTranslation(lang, shown === null && !looking && made.kind === 'none');
   const [box, setBox] = useState<string | null>(null);
-  // Download pressed: the download starts at once and the translation follows, in the panel itself (A-009).
-  const [fetching, setFetching] = useState(false);
   useEffect(() => {
     setBox(null);
     setFetching(false);
+    setProgress(null);
+    setFetched(null);
+    setFailure(null);
+    downloaded.current = false;
   }, [text]);
   const wentAway = useBackFromLink(() => setBox(''));
-  const standIn = looking || made.kind === 'working' ? 'Looking up…' : reason ? shortLine(reason, languageName(lang), saved) : '';
+  const working = fetching && progress !== null;
+  const standIn = working
+    ? downloadingLine(progress, downloaded.current)
+    : looking || made.kind === 'working'
+      ? 'Looking up…'
+      : failure !== null && reason?.kind === 'download'
+        ? 'Download failed'
+        : reason
+          ? shortLine(reason, languageName(lang), saved)
+          : '';
   // The whole line, with what happens next once saved, for the line's title and screen readers.
-  const whole = reason && !looking && made.kind !== 'working' ? noTranslationLine(reason, languageName(lang), saved) : standIn;
+  const whole =
+    failure !== null && !working && reason?.kind === 'download'
+      ? failure
+      : reason && !working && !looking && made.kind !== 'working'
+        ? noTranslationLine(reason, languageName(lang), saved)
+        : standIn;
   const missing = shown === null && reason !== null;
-  // What a missing definition needs (PD3, PD4), unless the download runs or the reader writes their own.
+  // What a missing definition needs (PD3, PD4), unless the reader writes their own. While the download runs, its
+  // button stays where it was pressed, greyed out, so that the row and the panel keep their place; the line says how far it is.
   const needs =
-    !covered && missing && !fetching && box === null ? (
+    !covered && missing && box === null ? (
       <span class="phrase-low-actions">
         {reason.kind === 'download' && (
-          <button type="button" class="panel-button" onClick={() => setFetching(true)}>
+          <button type="button" class="panel-button" aria-disabled={fetching} aria-busy={fetching} onClick={() => setFetching(true)}>
             Download
           </button>
         )}
@@ -540,7 +579,14 @@ export function PhraseLowLine(props: {
             </span>
           ) : (
             <span class="word-panel-low-gloss word-panel-low-fact" title={whole || undefined} aria-label={whole || undefined}>
-              {standIn}
+              {working && reason ? (
+                // As wide as the line it replaces, so that the line stays beside the phrase or under it as it was.
+                <span class="phrase-low-progress" data-room={shortLine(reason, languageName(lang), saved)}>
+                  <span>{standIn}</span>
+                </span>
+              ) : (
+                standIn
+              )}
             </span>
           )}
         </div>
@@ -548,11 +594,7 @@ export function PhraseLowLine(props: {
         </div>
       </div>
       {!card && !covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}
-      {!covered && fetching && missing ? (
-        <div class="word-panel-low-translation phrase-low-download">
-          <PhraseTranslation text={text} sentence={sentence} noun="phrase" saved={saved} language={lang} compact startDownload onResize={onResize} onTranslated={onTranslated} onNone={() => setFetching(false)} />
-        </div>
-      ) : !covered && box !== null ? (
+      {!covered && box !== null ? (
         <DefinitionBox
           class="phrase-low-box"
           buttonClass="panel-button"
@@ -570,6 +612,35 @@ export function PhraseLowLine(props: {
       {/* Translating the sentence needs the same download as the phrase: Download, right above, says so once. */}
       {(needs !== null || (sentence !== null && !(missing && reason?.kind === 'download')) || onVocabulary || times !== null) && (
         <ActionRow actions={{ say: text, sentence: missing && reason?.kind === 'download' ? null : sentence, onResize, onHold }} onVocabulary={onVocabulary} times={times} lead={needs} />
+      )}
+      {/* Drawn while the download runs, though it shows nothing: the progress is said in the line.
+          Last, so that it parts nothing that stands 8 px under the line. */}
+      {!covered && fetching && missing && (
+        <div class="word-panel-low-translation phrase-low-download">
+          <PhraseTranslation
+            text={text}
+            sentence={sentence}
+            noun="phrase"
+            saved={saved}
+            language={lang}
+            compact
+            startDownload
+            onResize={onResize}
+            onWorking={(now) => {
+              if (now !== null) setFailure(null);
+              if (now !== null && now >= 0) downloaded.current = true;
+              setProgress(now);
+            }}
+            onTranslated={(translated) => {
+              setFetched(translated);
+              onTranslated(translated);
+            }}
+            onNone={(why) => {
+              setFailure(why ?? null);
+              setFetching(false);
+            }}
+          />
+        </div>
       )}
     </>
   );

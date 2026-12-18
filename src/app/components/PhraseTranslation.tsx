@@ -127,8 +127,8 @@ export function PhraseTranslation({
   language?: string;
   /** What a phrase's sheet says when this device has no translator, in place of the panel's line. */
   noneLine?: string;
-  /** Hears that no translation came: none can be made here, the reader said No thanks, or it failed. */
-  onNone?(): void;
+  /** Hears that no translation came: none can be made here, the reader said No thanks, or it failed (with why). */
+  onNone?(failure?: string): void;
   /**
    * The button that asked for the translation shows its progress (the low word panel, word panel check 8 Dec): then
    * no line says "Translating..." or the download's progress, and the panel keeps its height. Hears 0 to 1 while
@@ -156,7 +156,7 @@ export function PhraseTranslation({
   }, [state]);
   useEffect(() => () => onWorking?.(null), []);
   useEffect(() => {
-    if (state.kind === 'link' || state.kind === 'declined' || state.kind === 'failed' || state.kind === 'offline') onNone?.();
+    if (state.kind === 'link' || state.kind === 'declined' || state.kind === 'failed' || state.kind === 'offline') onNone?.(state.kind === 'failed' ? state.message : undefined);
   }, [state.kind]);
   // Said through the sheet's live region (DefinitionPopup.tsx): the download's progress at most every quarter, and the
   // end (the translation, or why there is none). Emptied when the sheet closes, so nothing more is said after it.
