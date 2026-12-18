@@ -142,7 +142,7 @@ class Speaker implements BigWorker {
     await new Promise<void>((resolve, reject) => {
       worker.onmessage = (event: MessageEvent<VoiceReply>) => {
         const reply = event.data;
-        if (reply.type === 'loading') mark(`loaded ${reply.step}`);
+        if (reply.type === 'loading') mark(reply.step);
         else if (reply.type === 'loaded') {
           mark('ready');
           resolve();
@@ -160,6 +160,7 @@ class Speaker implements BigWorker {
   }
 
   private answer(reply: VoiceReply): void {
+    if (reply.type === 'loading') mark(reply.step);
     if (reply.type === 'loaded' || reply.type === 'loading' || reply.id === undefined) return;
     const waiting = this.waiting.get(reply.id);
     this.waiting.delete(reply.id);

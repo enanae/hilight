@@ -42,7 +42,7 @@ export type VoiceReply = { type: 'loaded' } | { type: 'loading'; step: string } 
 
 interface Speaker {
   sampleRate: number;
-  say(text: string, lang: string): Promise<Float32Array>;
+  say(text: string, lang: string, onStep?: (step: string) => void): Promise<Float32Array>;
 }
 
 let speaker: Speaker | null = null;
@@ -106,7 +106,7 @@ async function load({ engine, cache, files: list, engineFiles }: VoiceLoadReques
   const models: Partial<Record<(typeof SUPERTONIC_MODELS)[number], ort.InferenceSession>> = {};
   for (const model of SUPERTONIC_MODELS) {
     models[model] = await session(await files.take(`${model}.int8.onnx`));
-    reply({ type: 'loading', step: model });
+    reply({ type: 'loading', step: `loaded ${model}` });
   }
   const voice = new SupertonicVoice(
     ort,
@@ -115,7 +115,7 @@ async function load({ engine, cache, files: list, engineFiles }: VoiceLoadReques
     new Int32Array(await files.take('unicode_indexer.bin')),
     await files.take('voice.bin'),
   );
-  return { sampleRate: voice.sampleRate, say: (text, lang) => voice.say(text, lang) };
+  return { sampleRate: voice.sampleRate, say: (text, lang, onStep) => voice.say(text, lang, onStep) };
 }
 
 self.onmessage = async (event: MessageEvent<VoiceLoadRequest | VoiceSayRequest>) => {
@@ -131,7 +131,7 @@ self.onmessage = async (event: MessageEvent<VoiceLoadRequest | VoiceSayRequest>)
   }
   try {
     if (!speaker) throw new Error('The voice is not loaded');
-    const samples = await speaker.say(request.text, request.lang);
+    const samples = await speaker.say(request.text, request.lang, (step) => reply({ type: 'loading', step }));
     reply({ type: 'said', id: request.id, samples, sampleRate: speaker.sampleRate }, [samples.buffer]);
   } catch (error) {
     reply({ type: 'failed', id: request.id, message: error instanceof Error ? error.message : String(error) });
