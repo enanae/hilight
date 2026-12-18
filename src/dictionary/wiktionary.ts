@@ -200,10 +200,15 @@ function objectBracketAround(el: Element, body: HTMLElement): Element | null {
   return null;
 }
 
-/** What a usage note's template leaves behind once its tag is gone: empty brackets ("(+ )", "[ ]"), and a note left without its point. */
+/**
+ * What a usage note's template leaves behind once its tag is gone: empty brackets ("(+ )", "[ ]"), and a "[with …]"
+ * note, which says what the word is used with, never what it means. A note written straight into the line, its tags
+ * not inside one element, kept its words once the tags went: Finnish pyytää read "to ask (for), request [with or ‘who
+ * is asked’, along with ‘for something’ …]" (hand check of modern Finnish pages, 18 Dec 2026).
+ */
 export function withoutEmptyNotes(text: string): string {
   return text
-    .replace(/\s*\[with\b[^\]]*\(\s*\+?\s*\)[^\]]*\]/gu, '')
+    .replace(/\s*\[with\b[^\]]*\]/gu, '')
     .replace(/\s*\(\s*\+?\s*\)|\s*\[\s*\]/gu, '')
     .replace(/\s+([,;.])/gu, '$1')
     .replace(/[\s,;]+$/u, '')

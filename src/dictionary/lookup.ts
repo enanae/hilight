@@ -9,7 +9,7 @@ import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, nameForms, tableSplit } fr
 import { primary } from '../forms/table';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
-import { arabicAfterFuture, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
+import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
 import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelSource, type PrintRules } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } from './casing';
 import { fetchJson } from './fetch-json';
@@ -370,6 +370,15 @@ function formLookup(
 /** Whether every line of the entry names a form of a verb: a reading the print's other readings go before. */
 function onlyVerbForms(entry: DictionaryEntry): boolean {
   return entry.definitions.length > 0 && entry.definitions.every((d) => d.formOf && /^verb$/iu.test(d.partOfSpeech));
+}
+
+/** The lookup of a shorter form of an Arabic word, found only when it reads as the word with something joined to it (arabicJoinedReading). */
+function joinedReading(language: string, word: string, form: string, template: string | null, limit: Limit): FormLookup {
+  const lookup = formLookup(language, form, template, limit);
+  return async (signal) => {
+    const found = await lookup(signal);
+    return found.ok && !arabicJoinedReading(word, form, found.entry) ? { ok: false, reason: 'not-found' } : found;
+  };
 }
 
 /** A shorter form of a vowelled print looked up by the print's own vowels on it (printOfForm), or as it is. */
@@ -801,6 +810,14 @@ async function findAsAlone(
   }
   if (notFound(result) && tried.length > 0) {
     result = await firstSettled(tried.map((form) => formLookup(language, form, template, limit)), signal);
+  }
+  if (result.ok && !vowelled && !exact && language === 'ar' && onlyVerbForms(result.entry) && tried.length > 0) {
+    // An unvowelled word whose page, or whose first shorter form's page, is only a rare form of a verb is far more often
+    // a common word with something written onto it: لحسن الحظ is "fortunately" (ل + حسن), not لَحِسْنَ "they licked";
+    // الحظ is "the luck"; لحياة is "for a life", not لحيا, a form of لحى "to strip bark" (hand check of modern Arabic
+    // pages, 18 Dec 2026). See arabicJoinedReading.
+    const joined = await firstSettled(tried.map((form) => joinedReading(language, word, form, template, limit)), signal);
+    if (joined.ok) result = joined;
   }
   // After أَنْ or لَمْ the page's own verb (a past) is wrong, not just unlisted: its table of forms is asked first.
   const wholePageLast = present;

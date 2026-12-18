@@ -5,6 +5,8 @@
 import { ARABIC_MARKS } from '../text/word-key';
 import { analysedHead } from '../text/tokenizer';
 import { koreanForms } from './korean-particles';
+import { tableForm } from '../forms/registry';
+import type { DictionaryEntry } from '../types';
 
 const MIN_ARABIC_LETTERS = 2;
 /** The fewest letters a stem keeps once a particle, a joined pronoun or an ending is taken off: Arabic roots have three. */
@@ -115,7 +117,10 @@ function arabicForms(word: string): string[] {
   const unjoined = withoutConjunction(word);
   const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
   const front = withoutFront(base);
-  const forms = [bare, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  // A first و or ف the table of forms knows as the word's own letter goes before the word without it: فكرتي "my idea"
+  // is فكرة, not ف + كرتي, a form of كرى "to dig" (hand check of modern Arabic pages, 18 Dec 2026).
+  const own = base !== bare ? tableForm('ar', bare) : null;
+  const forms = [bare, ...(own ? [own] : []), ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 
@@ -127,6 +132,34 @@ export function arabicAfterFuture(word: string, form: string): boolean {
   const unjoined = withoutConjunction(word);
   return /^س[أاتين]/.test(unjoined) && form === unjoined.slice(1);
 }
+
+/** A kind of word that names a verb, and one that names a pronoun or a name: never "adverb", "pronominal adjective". */
+const VERB_KIND = /^verb$/iu;
+const PRONOUN_OR_NAME = /^(?:pronoun|personal pronoun|proper noun)$/iu;
+
+/**
+ * Whether the entry of `form`, a shorter form of the unvowelled Arabic word, reads as the word with something written
+ * onto it, where the word's own page is only a form of a verb (findAsAlone): لحسن is ل + حسن "good", الحظ the article
+ * and حظ "luck". A preposition or the article written onto the front goes with a noun, an adjective or a particle such
+ * as أنّ (بأنه), never with a verb, a name or a pronoun (but الأنا, "the ego"): كانت is "she was", not ك + انت "like you". Only a pronoun or a particle
+ * is taken from a word with a pronoun on its end alone (أناك, "your ego", is أنا with ـك): كتبنا is "we wrote" as often
+ * as "our books". A conjunction is never taken off for this: فتحت is "she opened", not ف + تحت "and under".
+ */
+export function arabicJoinedReading(word: string, form: string, entry: DictionaryEntry): boolean {
+  const bare = word.replace(ARABIC_MARKS, '');
+  const kinds = entry.definitions.filter((d) => !d.formOf || !VERB_KIND.test(d.partOfSpeech)).map((d) => d.partOfSpeech);
+  // The form may end otherwise than in the word: فكرتي is فكرة with ـي.
+  const at = bare.includes(form) ? bare.indexOf(form) : bare.indexOf(form.slice(0, -1));
+  if (at < 0) return false;
+  if (at === 0) return kinds.some((kind) => /pronoun|particle|preposition|conjunction/iu.test(kind));
+  const front = bare.slice(0, at);
+  if (!ARABIC_FRONT.test(front)) return false;
+  // The article goes with a pronoun made a noun: الأنا is "the ego".
+  return kinds.some((kind) => !VERB_KIND.test(kind) && (!PRONOUN_OR_NAME.test(kind) || (/ال$/u.test(front) && /pronoun/iu.test(kind))));
+}
+
+/** What may be written onto the front of an Arabic word, without a conjunction: the article, or one of ب ل ك. */
+const ARABIC_FRONT = /^(?:[بلك]?ال|لل|[بلك])$/u;
 
 /**
  * Whether `form` is the Arabic word without ـي "my" (and what is written onto its front): أُمِّي is أم, جَدَّتِي is

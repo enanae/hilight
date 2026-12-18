@@ -1753,6 +1753,9 @@ describe('labels, headings and references are not definitions (first-page check,
   it('never shows the empty brackets a usage note leaves behind', () => {
     expect(withoutEmptyNotes("to try, to endeavor [with de (+ ) 'to do something']")).toBe('to try, to endeavor');
     expect(withoutEmptyNotes('to fall (+ ), to drop')).toBe('to fall, to drop');
+    // A note written straight into the line, its words left once its tags were taken (Finnish pyytää, 18 Dec 2026).
+    expect(withoutEmptyNotes('to ask (for), request [with or ‘who is asked’, along with ‘for something’]')).toBe('to ask (for), request');
+    expect(withoutEmptyNotes('to ask [with and ‘about’]; to inquire')).toBe('to ask; to inquire');
     expect(withoutEmptyNotes('at or to the (+ plural noun)')).toBe('at or to the (+ plural noun)');
   });
 

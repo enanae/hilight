@@ -552,11 +552,16 @@ function StarterCompared({ starter }: { starter: StarterBook }) {
   );
 }
 
-/** For a returning reader: the starter book when it is not on the shelf yet, and a free library. */
+/**
+ * For a returning reader: the starter book when it is not on the shelf yet, and a free library. With neither (the
+ * starter already opened, in a language with few free books on Gutenberg) there is no card at all: a card holding
+ * only its heading looks like a button that does nothing.
+ */
 function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
   const lang = language.value;
   const starter = starterBook(lang);
   const showStarter = starter && !books.some((book) => book.name === starter.file);
+  if (!showStarter && freeBooksUrl(lang) === null) return null;
   return (
     <section class="start-tile start-another" aria-labelledby="start-find-title">
       <h2 id="start-find-title" class="start-label">
