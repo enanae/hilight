@@ -43,8 +43,8 @@ Released on 18 December 2026, with the changes from 15 to 18 December.
 
 ### Other
 
-- The wording all through the app is plainer, and every error now says what happened and what you can do next.
-- The website has a new Languages page, where you can see what works in each language.
+- The wording all through the app was made plainer, and in every error message you are now told what happened and what you can do next.
+- A Languages page was added to the website, where you can see what works in each language.
 
 ## HiLight 2.0.0
 
