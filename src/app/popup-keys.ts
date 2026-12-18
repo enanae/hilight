@@ -17,7 +17,7 @@ import { wordTab } from './panel-state';
 import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
 import { blockOf } from '../text/blocks';
-import { extendSelection, reader } from './actions';
+import { defineWord, extendSelection, reader } from './actions';
 import { definition } from './state';
 import type { Level } from '../types';
 import {
@@ -28,8 +28,7 @@ import {
   repeatLastLevel,
   stepLine,
   stepWord,
-  stopAtKnown,
-  switchHighlightedOnly,
+  switchEveryWord,
   takeSentence,
   toggleName,
   wordModeNote,
@@ -113,7 +112,7 @@ export const phraseLevelChooser: { current: ((level: Level) => void) | null } = 
 /** A digit while a phrase's sheet is open (not a chunk the word-by-word mode stopped on): the phrase's level, as in a word's popup. */
 function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   const shown = shownPhrase();
-  if (!shown || shown.stop || !phraseLevelChooser.current || event.ctrlKey || event.metaKey || event.altKey) return false;
+  if (!shown || !phraseLevelChooser.current || event.ctrlKey || event.metaKey || event.altKey) return false;
   const digit = digitOf(event);
   if (digit === null) return false;
   event.preventDefault();
@@ -133,6 +132,18 @@ function pressPanelButton(key: string, event: KeyboardEvent): boolean {
   if (!button) return false;
   event.preventDefault();
   if (!event.repeat) button.click();
+  return true;
+}
+
+/**
+ * W on the sheet that Show the whole phrase opened: back to the word it was opened from, so that W goes to the phrase
+ * and back again (Ane, 18 Dec). True when there was such a word.
+ */
+function backToWordShownFrom(event: KeyboardEvent): boolean {
+  const from = definition.value ? null : shownPhrase()?.shownFrom;
+  if (!from?.isConnected) return false;
+  event.preventDefault();
+  if (!event.repeat) defineWord(from);
   return true;
 }
 
@@ -192,9 +203,10 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       clearWordModeNote();
       toggleName();
       return true;
+    case letter('wholePhrase'):
+      return backToWordShownFrom(event) || pressPanelButton(event.key.toUpperCase(), event);
     case letter('listen'):
     case letter('translate'):
-    case letter('wholePhrase'):
     case letter('vocabulary'):
       return pressPanelButton(event.key.toUpperCase(), event);
     case letter('fix'):
@@ -209,15 +221,10 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       clearWordModeNote();
       takeSentence();
       return true;
-    case letter('highlightedOnly'):
-      // The step buttons show the change: they wear the highlight while Next goes to highlighted words only.
-      event.preventDefault();
-      switchHighlightedOnly(false);
-      return true;
-    case 'a':
+    case letter('everyWord'):
       event.preventDefault();
       clearWordModeNote();
-      stopAtKnown.value = !stopAtKnown.value;
+      switchEveryWord(false);
       return true;
   }
   return false;

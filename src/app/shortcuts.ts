@@ -10,12 +10,12 @@ import { closeBook, markChapterKnown, reader } from './actions';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
-import { moveAfterMark, startWordMode, stepRule, switchHighlightedOnly } from './word-mode';
+import { moveAfterMark, startWordMode, stepRule, switchEveryWord } from './word-mode';
 import { shownLevels } from './level-order';
 import { openSort } from './sort';
 import { closePopup, shownPhrase } from '../phrases/selection';
 import { lowerName } from '../levels/config';
-import { closeDialog, escapeDialog, definition, levels, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
+import { closeDialog, escapeDialog, definition, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 
 export type ShortcutSection = 'Reading' | 'In a definition' | 'General';
 
@@ -198,20 +198,13 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'A',
-    get help() {
-      return `Choose whether Next word skips ${lowerName(levels.value.at(-1)!)} words`;
-    },
-    run: () => {},
-  },
-  {
     mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+T, S, L, W',
     help: 'Open Contents, Sort or Practice, or close the book, while a word is open',
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.highlightedOnly,
-    help: 'Switch Next and Previous between every word and only highlighted words',
+    mode: 'popup', section: 'In a definition', keys: [], label: ACTION_KEYS.everyWord,
+    help: 'Switch Next and Previous between every word and only Unknown and highlighted words',
     run: () => {},
   },
   {
@@ -280,9 +273,9 @@ export const SHORTCUTS: Shortcut[] = [
   },
   {
     // The same key as in the word panel: Tab then starts at the first highlighted word.
-    mode: 'reading', section: 'Reading', keys: ['m', 'M'], label: ACTION_KEYS.highlightedOnly,
-    help: 'Switch Next and Previous between every word and only highlighted words', letter: true, needsBook: true,
-    run: () => switchHighlightedOnly(true),
+    mode: 'reading', section: 'Reading', keys: ['m', 'M'], label: ACTION_KEYS.everyWord,
+    help: 'Switch Next and Previous between every word and only Unknown and highlighted words', letter: true, needsBook: true,
+    run: () => switchEveryWord(true),
   },
   {
     // The comma, as many programs open their settings (⌘ comma on a Mac, which the browser keeps for its own): Settings

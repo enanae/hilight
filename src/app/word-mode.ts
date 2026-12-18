@@ -20,11 +20,10 @@ import { shownLevels } from './level-order';
 import { computed, effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
 import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
-import { chunkWordsAround } from '../phrases/chunks';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { StopRule } from '../reader/word-stops';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
-import { defineWord, forgetMoveOn, nextOpenMovesOn, nextOpenSteps, openChunk, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
+import { defineWord, nextOpenMovesOn, nextOpenSteps, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
 import { addName, addNameRun, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
@@ -42,30 +41,23 @@ import { forgetNextWords, lookUpNextWords } from './next-words-ahead';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
-/** Stored as 'on' when Next and Previous stop only at the highlighted words. */
-export const HIGHLIGHTED_ONLY_KEY = 'hilight-word-mode-highlighted-only';
 /** Stored as 'on' when marking a word moves on to the next. */
 export const MOVE_AFTER_MARK_KEY = 'hilight-word-mode-move-on';
 
-/** The mode stops on every word, known ones too; off: only on words not known. */
+/**
+ * Next and Previous go into every word, Known words, names and grammar words too; off (the default), into the Unknown
+ * and highlighted words only. Word by word inside saved phrases either way (Ane, 18 Dec: "default is highlighted words
+ * and unknown words only, and word by word inside phrases. m means all words including known and unknown and levels").
+ * M switches it, from the book or from the word panel, as does the tick in Settings.
+ */
 export const stopAtKnown = signal(readStored(STOP_AT_KNOWN_KEY) === 'on');
-/**
- * Next and Previous stop only at the highlighted words, those at one of the reader's levels between Unknown and Known
- * (Ane, 17 Dec: a key "changing the setting from every word to only highlighted words when you press next and
- * previous, kind of like giving it the VIM feeling"). M switches it, from the book or from the word panel; the step
- * buttons wear the highlight while it is on (PanelControls.tsx), so the reader sees which way Next goes.
- */
-export const highlightedOnly = signal(readStored(HIGHLIGHTED_ONLY_KEY) === 'on');
-/**
- * Switch highlightedOnly. From the book, with no word open, a message says which way Next goes now (`say`); in the word
- * panel the step buttons show it.
- */
-export function switchHighlightedOnly(say: boolean): void {
-  highlightedOnly.value = !highlightedOnly.value;
-  if (say) showNotice(highlightedOnly.value ? 'Next and Previous now go to highlighted words only.' : 'Next and Previous now go to every word again.');
+/** Switch stopAtKnown (M). From the book, with no word open, a message says which way Next goes now (`say`). */
+export function switchEveryWord(say: boolean): void {
+  stopAtKnown.value = !stopAtKnown.value;
+  if (say) showNotice(stopAtKnown.value ? 'Next and Previous now go to every word, Known words too.' : 'Next and Previous now go to Unknown and highlighted words only.');
 }
 /** Which words Next and Previous stop at now (word-stops.ts). */
-export const stepRule = computed<StopRule>(() => (highlightedOnly.value ? 'highlighted' : stopAtKnown.value ? 'every' : 'not-known'));
+export const stepRule = computed<StopRule>(() => (stopAtKnown.value ? 'every' : 'not-known'));
 /**
  * Marking a word (a digit, a level button in the popup) moves on to the next word.
  * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
@@ -79,7 +71,6 @@ export function marksMoveOn(chosen: Level, current: Level | null, on: boolean = 
   return on && (chosen !== UNKNOWN || current === UNKNOWN);
 }
 effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off'));
-effect(() => void writeStored(HIGHLIGHTED_ONLY_KEY, highlightedOnly.value ? 'on' : 'off'));
 effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
 
 /**
@@ -165,58 +156,26 @@ export function startWordMode(): boolean {
 }
 
 /**
- * Open a word's definition, or the sheet of the saved phrase drawn around it
- * (a chunk is one stop): at once when it is on screen, or on a phone (the
- * sheet scrolls it into view); else scrolled to first.
+ * Open a word's definition: at once when it is on screen, or on a phone (the sheet scrolls it into view); else scrolled
+ * to first. A word of a saved phrase opens as itself: the steps go word by word inside phrases (Ane, 18 Dec).
  */
 function open(span: HTMLElement, onScreen: boolean): void {
-  if (onScreen || (window.innerWidth <= SHEET_UP_TO_WIDTH && reader.vertical?.value !== true)) openStop(span);
+  if (onScreen || (window.innerWidth <= SHEET_UP_TO_WIDTH && reader.vertical?.value !== true)) defineWord(span);
   else goTo(span);
 }
 
-function openStop(span: HTMLElement): void {
-  if (openChunk(span, true)) forgetMoveOn();
-  else defineWord(span);
-}
-
 /**
- * Where a step starts from: the word in focus, or the end of the phrase shown that the step leaves by. A saved phrase
- * drawn on the page (a chunk) is left by the end it was entered by, so that the step goes on to the words between its
- * own words (Ane, 17 Dec: Next on 一邊……一邊 jumped past 閒逛, the word in its gap); its own words are passed over
- * (enteredBy).
+ * Where a step starts from: the word in focus; on a phrase's sheet, the word it was opened from (Show the whole phrase,
+ * or a word of a saved phrase), else the end of the phrase that the step leaves by.
  */
-function stepFrom(dir: 1 | -1, alongTheText = true): HTMLElement | null {
+function stepFrom(dir: 1 | -1): HTMLElement | null {
   const word = definition.value ? focusedWord() : null;
   if (word) return word;
   if (!onPhraseSheet()) return null;
   const shown = shownPhrase()!;
-  const chunk = alongTheText && shown.savedId !== undefined && shown.words[0] ? chunkWordsAround(shown.words[0]) : null;
-  if (chunk) return (dir === 1 ? chunk.words[0] : chunk.words.at(-1)) ?? null;
+  const openedFrom = shown.shownFrom ?? shown.pressed;
+  if (openedFrom?.isConnected) return firstPiece(openedFrom);
   return (dir === 1 ? shown.words.at(-1) : shown.words[0]) ?? null;
-}
-
-/**
- * Whether a step in direction `dir` stops at a word: not at a saved phrase's own word other than the one a step in
- * that direction enters it by (its first going forward, its last going back), so that a phrase is one stop and the
- * words in its gaps are stops of their own.
- */
-function enteredBy(span: HTMLElement, dir: 1 | -1): boolean {
-  const chunk = chunkWordsAround(span);
-  if (!chunk) return true;
-  return firstPiece(span) === (dir === 1 ? chunk.words[0] : chunk.words.at(-1));
-}
-
-/** `found`, or the first stop after it that is not one of `words`. */
-function stopPast(words: readonly HTMLElement[], found: { span: HTMLElement; onScreen: boolean } | null, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): { span: HTMLElement; onScreen: boolean } | null {
-  while (found && words.includes(firstPiece(found.span))) found = find(found.span);
-  return found;
-}
-
-/** The stop a step reaches from `from` with `find`, past the saved phrases' own words that are no way in. */
-function stopFound(from: HTMLElement, dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): { span: HTMLElement; onScreen: boolean } | null {
-  let found = find(from);
-  while (found && !enteredBy(found.span, dir)) found = find(found.span);
-  return found;
 }
 
 /** Whether a phrase of the page is shown in its sheet (a chunk the mode stopped on, a phrase chosen, a sentence): Previous and Next step from its ends. */
@@ -246,6 +205,14 @@ interface Step {
 const trail: Step[] = [];
 /** Enough steps back for a long session; the oldest are let go. */
 const TRAIL_LIMIT = 500;
+
+// Steps taken under another rule are not walked back: once M had switched which words Next and Previous go to,
+// Previous went back through the words the steps before had passed, as the other rule took them (Ane, 18 Dec: "the m
+// button isn't working correctly ... when going both back and forth").
+effect(() => {
+  void stepRule.value;
+  trail.length = 0;
+});
 
 function rememberStep(from: HTMLElement, to: HTMLElement): void {
   trail.push({ from: firstPiece(from), to: firstPiece(to) });
@@ -283,7 +250,7 @@ export function wordAStepReaches(dir: 1 | -1): string | null {
   if (!from) return null;
   const last = trail.at(-1);
   const justLeft = dir === -1 && last && wordsInFocus().includes(last.to) && last.from.isConnected ? last.from : null;
-  const span = justLeft ?? stopFound(from, dir, (word) => reader.wordBeside(word, dir, stepRule.value))?.span ?? null;
+  const span = justLeft ?? reader.wordBeside(from, dir, stepRule.value)?.span ?? null;
   return span ? wordText(span) : null;
 }
 
@@ -312,8 +279,7 @@ function isOnScreen(span: HTMLElement): boolean {
 
 /** The nearest word on the next (1) or previous (-1) line; in vertical text the next column is to the left. */
 export function stepLine(dir: 1 | -1): void {
-  // A line step may land on any word of a saved phrase, which then opens: only its neighbours in that phrase are passed.
-  step(dir, (from) => reader.wordOnLine(from, dir, stepRule.value), false);
+  step(dir, (from) => reader.wordOnLine(from, dir, stepRule.value));
 }
 
 /** Open the stop a step reached. */
@@ -323,8 +289,8 @@ function stepTo(span: HTMLElement, onScreen: boolean): void {
   open(span, onScreen);
 }
 
-function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null, alongTheText = true): void {
-  const from = stepFrom(dir, alongTheText);
+function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onScreen: boolean } | null): void {
+  const from = stepFrom(dir);
   if (!from) return;
   if (crossing && dir === -1) {
     clearWordModeNote();
@@ -332,10 +298,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
     return;
   }
   clearWordModeNote();
-  // A word in focus inside a chunk (opened on its own from the chunk's sheet): its neighbours in the chunk are passed
-  // over; along the text, so are a chunk's own words after a word in its gap.
-  const around = definition.value ? chunkWordsAround(from) : null;
-  const found = alongTheText ? stopFound(from, dir, find) : stopPast(around?.words ?? [], find(from), find);
+  const found = find(from);
   if (found) {
     if (dir === 1) rememberStep(from, found.span);
     tipDone('word-by-word');
@@ -599,5 +562,5 @@ export function takeSentence(): void {
 function goTo(span: HTMLElement): void {
   if (!span.isConnected) return;
   span.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
-  openStop(span);
+  defineWord(span);
 }

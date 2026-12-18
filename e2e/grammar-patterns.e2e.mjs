@@ -451,8 +451,8 @@ export async function laptopASavedPatternIsNamedInPlainWordsWithItsFormsInTheBoo
 
 export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
   // Ane, 17 Dec 2026: on 一邊……一邊, saved, Next word went straight on to 找 and never stopped at 閒逛, the word in the
-  // pattern's gap. Now the pattern is one stop, the words in its gap are stops of their own, and its own words are
-  // passed over; Previous walks back the same way.
+  // pattern's gap. Since 18 Dec Next and Previous go word by word inside phrases ("word by word inside phrases"): each
+  // 一邊 is a stop, its panel showing the pattern, and 閒逛 between them; Previous walks back the same way.
   const page = await openWithAnalyser(ctx, ctx.books.chineseBothWhile, 'zh');
   const rect = await page.wordRect('一邊', 0, { scroll: true });
   assert.ok(rect, '一邊 is on the page');
@@ -468,19 +468,53 @@ export async function phoneNextWordGoesIntoTheGapOfASavedPattern(ctx) {
   assert.ok(before, 'the word before the pattern is on the page');
   await page.click(before.x, before.y);
   await page.waitFor(() => !!window.__e2e.button('Next word', '.hl-popup'), { message: 'the panel of the word before', timeout: 10_000 });
-  const step = async (name, test, what) => {
-    await page.clickButton(name, { within: '.hl-popup' });
-    await page.waitFor(test, { message: what, timeout: 10_000 });
-  };
   // The panel's text as printed, without the pinyin over the card's words.
   const showsPattern = () => {
     const popup = window.__e2e.popup()?.cloneNode(true);
     popup?.querySelectorAll('rt').forEach((rt) => rt.remove());
     return /一邊閒逛一邊/.test((popup?.textContent ?? '').replace(/[\s，]/g, '')) && !!window.__e2e.popup()?.querySelector('.word-panel-low-times, .pattern-card-words');
   };
-  await step('Next word', showsPattern, 'Next word: the pattern');
-  await step('Next word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('閒逛'); }, 'Next word: 閒逛, the word in its gap');
-  await step('Next word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('找') && !p.textContent.includes('閒逛'); }, 'Next word: 找, past the second 一邊');
-  await step('Previous word', () => { const p = window.__e2e.popup(); return !!p && !p.querySelector('.pattern-card, .word-panel-low-times') && p.textContent.includes('閒逛'); }, 'Previous: back to 閒逛');
-  await step('Previous word', showsPattern, 'Previous: back to the pattern');
+  // The words by their place among the chapter's words, from the pattern's first 一邊.
+  const first = await page.evaluate(() => window.__e2e.words().findIndex((s) => s.textContent === '一邊'));
+  const texts = await page.evaluate((f) => window.__e2e.words().slice(f, f + 4).map((s) => s.textContent), first);
+  const second = texts.indexOf('一邊', 1);
+  assert.deepEqual([texts[1], texts[second + 1]], ['閒逛', '找'], `the pattern's words and the one after it (${texts.join(' ')})`);
+  const onWord = (index, what) => page.waitFor((i) => window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed')) === i, { message: what, timeout: 10_000 }, index);
+  const stepTo = async (name, offset, what) => {
+    await page.clickButton(name, { within: '.hl-popup' });
+    await onWord(first + offset, what);
+  };
+  await stepTo('Next word', 0, 'Next word: the first 一邊');
+  await page.waitFor(showsPattern, { message: "the first 一邊's panel shows the pattern", timeout: 10_000 });
+  await stepTo('Next word', 1, 'Next word: 閒逛, the word in its gap');
+  await stepTo('Next word', second, 'Next word: the second 一邊');
+  await page.waitFor(showsPattern, { message: "the second 一邊's panel shows the pattern", timeout: 10_000 });
+  await stepTo('Next word', second + 1, 'Next word: on past the pattern');
+  await stepTo('Previous word', second, 'Previous: back to the second 一邊');
+  await stepTo('Previous word', 1, 'Previous: back to 閒逛');
+  await stepTo('Previous word', 0, 'Previous: back to the first 一邊');
+}
+
+/**
+ * W on a laptop (Ane, 18 Dec): the pattern's card shows its key beside its arrow, W opens the pattern's sheet, and W
+ * pressed again goes back to the word it was opened from. Close shows its key, esc, as the arrows show theirs.
+ */
+export async function laptopWOpensThePatternAndGoesBackToTheWord(ctx) {
+  const page = await openWithAnalyser(ctx, ctx.books.spanishTratarDe, 'es', { formTables: 'real', width: 1280, height: 800, mobile: false });
+  const rect = await page.wordRect('tratando', 0, { scroll: true });
+  await page.longPress(rect.x, rect.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('button.pattern-card'), { message: "the pattern's card", timeout: 10_000 });
+  // The chips are in the panel; the test's Chrome hides them as a touch screen would (.key-chip), the arrows' N and P too.
+  const shown = (selector) => page.evaluate((s) => window.__e2e.popup()?.querySelector(s)?.textContent.trim() ?? null, selector);
+  assert.equal(await shown('button.pattern-card kbd'), 'W', 'the card shows W beside its arrow');
+  assert.equal(await shown('.panel-nav-close kbd'), 'esc', 'Close shows esc');
+  await page.key('w');
+  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'W opened the pattern', timeout: 10_000 });
+  await page.key('w');
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of tratando' && window.__e2e.words('tratando')[0].classList.contains('hl-pressed'), { message: 'W again went back to tratando', timeout: 10_000 });
+  // And there again, and closed with esc.
+  await page.key('w');
+  await page.waitFor(() => !!window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: 'W opened the pattern a second time', timeout: 10_000 });
+  await page.key('Escape');
+  await page.waitFor(() => !window.__e2e.popup(), { message: 'esc closed the sheet', timeout: 5_000 });
 }

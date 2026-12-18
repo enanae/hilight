@@ -2,7 +2,7 @@
  * Where the word-by-word mode stops (src/app/word-mode.ts): which words, and
  * the word on the next or previous line.
  */
-import { KNOWN, UNKNOWN } from '../types';
+import { KNOWN } from '../types';
 import { linePosition } from './axis';
 import { isVocabularySpan } from './highlighter';
 import { CHUNK_CLASS } from '../phrases/chunks';
@@ -11,28 +11,21 @@ import { CHUNK_CLASS } from '../phrases/chunks';
 const LINE_TOLERANCE_PX = 5;
 
 /**
- * Which words Next and Previous stop at: every word, the words not known (the default), or only the highlighted words,
- * those at one of the reader's levels between Unknown and Known (Ane, 17 Dec: "only highlighted words when you press
- * next and previous").
+ * Which words Next and Previous stop at (Ane, 18 Dec): every word, whatever its level, names and grammar words too
+ * (M); or, by default, the Unknown and highlighted words. Word by word inside saved phrases either way.
  */
-export type StopRule = 'every' | 'not-known' | 'highlighted';
+export type StopRule = 'every' | 'not-known';
 
 /**
- * Whether the mode stops at a word span: names and grammar words never, known words only with the rule 'every',
- * unknown words not with 'highlighted'. Every word of a saved phrase (a chunk) the rule takes is a stop too, even when
- * the word itself is known, a name or a grammar word ("sin embargo"); the stop opens the phrase.
+ * Whether the mode stops at a word span: with the rule 'every', at every word. Otherwise not at names, grammar words or
+ * known words, except that every word of a saved phrase (a chunk) that is not known is a stop, even when the word itself
+ * is known, a name or a grammar word ("sin embargo"): the phrase is highlighted, and the steps go through it word by word.
  */
 export function stopsAt(span: HTMLElement, rule: StopRule): boolean {
+  if (rule === 'every') return true;
   const chunk = span.closest<HTMLElement>(`.${CHUNK_CLASS}`);
   if (chunk !== null && chunk.dataset.level !== String(KNOWN)) return true;
-  return isVocabularySpan(span) && takes(rule, span.dataset.level);
-}
-
-/** Whether a rule takes a word at this level (data-level). */
-function takes(rule: StopRule, level: string | undefined): boolean {
-  if (rule === 'every') return true;
-  if (level === String(KNOWN)) return false;
-  return rule === 'not-known' || (level !== undefined && level !== String(UNKNOWN));
+  return isVocabularySpan(span) && span.dataset.level !== String(KNOWN);
 }
 
 /**

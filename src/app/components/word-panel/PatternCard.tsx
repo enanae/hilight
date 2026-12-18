@@ -93,6 +93,11 @@ export function PatternCard(props: {
       }}
     >
       {body}
+      {/* Its key beside the arrow, where a keyboard is likely (key chips hide on touch screens): the card has no words of
+          its own to say that W opens it (Ane, 18 Dec). */}
+      <kbd class="key-chip pattern-card-key" aria-hidden="true">
+        {ACTION_KEYS.wholePhrase}
+      </kbd>
       <Icon name="chevron-right" size={18} class="pattern-card-chevron" />
     </button>
   );
