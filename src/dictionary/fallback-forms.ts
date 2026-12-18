@@ -50,6 +50,9 @@ const ARABIC_ENDINGS: [RegExp, string][] = [
 
 const letters = (word: string) => [...word].length;
 
+/** The feminine, dual and plural endings of an adjective in ـيّ (وحشية, وحشيات, وحشيتان, وحشيين), after its ي. */
+const NISBA_ENDING = /ي(?:ة|ات|تان|تين|ين|ون)$/;
+
 /** A word printed ending in a doubled ي (a shadda on it), as عَلَيَّ "on me" and إِلَيَّ "to me" are. */
 const DOUBLED_YA_END = /ي[\u064B-\u0650\u0652]*\u0651[\u064B-\u0650\u0652]*$/u;
 
@@ -132,7 +135,10 @@ function arabicForms(word: string): string[] {
   // A word with the article has no pronoun on its end: without the article it is most likely the word itself
   // (الياباني is ياباني "Japanese", not اليابان "Japan" with ـي), so that form comes before any end is taken off.
   const article = ARABIC_ARTICLE.test(base) ? [base, front] : [];
-  const forms = [bare, ...(own ? [own] : []), ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  // A first و with a fatha may still be the word's own when the word is an adjective in ـيّ with its feminine or plural
+  // ending: وَحْشِيَّةٍ is وحشي "wild", not و "and" with حشية (Arabic starter check, 18 Dec 2026).
+  const nisba = base !== bare && NISBA_ENDING.test(bare) ? [bare.replace(NISBA_ENDING, 'ي')] : [];
+  const forms = [bare, ...(own ? [own] : []), ...nisba, ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 

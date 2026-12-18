@@ -617,6 +617,8 @@ describe('fallback forms', () => {
     // الياباني is ياباني "Japanese", not اليابان "Japan" with ـي; الحملة is حملة "campaign", not الحمل with its ending.
     expect(fallbackForms('ar', 'الياباني')[0]).toBe('ياباني');
     expect(fallbackForms('ar', 'الحملة')[0]).toBe('حملة');
+    // وَحْشِيَّةٍ is وحشي "wild" with its feminine ending, not و "and" with حشية.
+    expect(fallbackForms('ar', 'وَحْشِيَّةٍ')[0]).toBe('وحشي');
   });
 
   it('takes a joined pronoun and an ending off an Arabic word, the end before the front (first-page check, 8 Dec 2026)', () => {
