@@ -11,7 +11,7 @@ import { playClip } from '../../../sound/player';
 import { listenVoiceChoice, readsAloud, soundsOn, vibrationOn } from '../../../sound/settings';
 import { canSpeak } from '../../../sound/speech';
 import { canVibrate } from '../../../sound/vibration';
-import { builtInVoice, ENGINE_NAMES, hasBuiltInVoices } from '../../../voice/voice-table';
+import { builtInVoice, ENGINE_NAMES, hasBuiltInVoices, voiceLeftOut } from '../../../voice/voice-table';
 import { gestureScheme, setTapMarks, tapGivesMeaning } from '../../gesture-scheme';
 import { hasMouse, hasTouch } from '../../input-modality';
 import { clickChangesLevel } from '../../level-ring';
@@ -56,7 +56,7 @@ function VoiceRow(): JSX.Element {
   return (
     <ChoiceRow
       label="Voice for reading aloud"
-      hint={lang && voice === null ? `No Piper or Supertonic voice reads ${languageName(lang)} yet.` : undefined}
+      hint={lang && voice === null ? noVoiceHint(lang) : undefined}
       options={[
         { value: 'device', label: "Your device's" },
         { value: 'hilight', label: voice ? ENGINE_NAMES[voice.engine] : 'Downloaded' },
@@ -65,6 +65,12 @@ function VoiceRow(): JSX.Element {
       onChange={(value) => (listenVoiceChoice.value = value)}
     />
   );
+}
+
+/** Why choosing the downloaded voice changes nothing for this language: none reads it, or not on this device. */
+function noVoiceHint(lang: string): string {
+  const leftOut = voiceLeftOut(lang);
+  return leftOut ? `The ${ENGINE_NAMES[leftOut]} ${languageName(lang)} voice can't be used on iPhone or iPad yet.` : `No Piper or Supertonic voice reads ${languageName(lang)} yet.`;
 }
 
 /** The levels as the level row draws them: an "Aa" in each level's mark (style guide 2.11). */

@@ -4,6 +4,7 @@
  * voices"). The voices come to more than one GitHub Pages site may hold, so each voice names its site by number.
  * Without the variable no language has a built-in voice, and Listen uses the device's voices only.
  */
+import { currentPlace } from '../app/home-screen';
 import type { ExpectedFile } from '../translate/files';
 import table from './voices.json';
 
@@ -50,11 +51,28 @@ export function voiceSites(): string[] {
 export function builtInVoice(lang: string): BuiltInVoice | null {
   const id = languages[lang.toLowerCase().split('-')[0]!];
   const entry = id ? voices[id] : undefined;
+  if (entry && !fitsThisDevice(entry.engine)) return null;
   const site = entry ? voiceSites()[entry.site - 1] : undefined;
   if (!id || !entry || !site) return null;
   const files = entry.files.filter((file) => !NOT_LOADED.has(file.name)).map((file) => ({ url: new URL(`${id}/${file.name}`, new URL(site, location.href)).href, size: file.size, sha256: file.sha256 }));
   const bytes = files.reduce((sum, file) => sum + file.size, 0);
   return { id, engine: entry.engine, files, downloadMb: Math.round(bytes / 1e6), memoryMb: MEMORY_MB[entry.engine] };
+}
+
+/**
+ * Whether this device has the memory for the engine. Supertonic crashed a Korean book on an iPhone (Ane, 17 Dec 2026),
+ * and in the iPhone simulator (18 Dec) it took the page to about 600 MB while it spoke: on an iPhone or iPad those
+ * languages use the device's own voice until it is tested there with a language pack running.
+ */
+function fitsThisDevice(engine: VoiceEngine): boolean {
+  return engine !== 'supertonic' || currentPlace() === 'elsewhere';
+}
+
+/** The model of a voice the language has but this device leaves out (Supertonic on an iPhone), or null. */
+export function voiceLeftOut(lang: string): VoiceEngine | null {
+  const id = languages[lang.toLowerCase().split('-')[0]!];
+  const entry = id ? voices[id] : undefined;
+  return entry && !fitsThisDevice(entry.engine) ? entry.engine : null;
 }
 
 /** The voice model's own name, as readers see it (Ane, 18 Dec 2026: name the models, not "HiLight's voice"). */

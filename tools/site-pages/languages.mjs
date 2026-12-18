@@ -68,8 +68,8 @@ ${contactFoot('Is something here wrong for your language, or is there another la
   }
 
   function voice(kind) {
-    if (kind === 'piper') return yes('Piper');
-    if (kind === 'supertonic') return yes('Supertonic');
+    if (kind === 'hilight') return yes('Piper');
+    if (kind === 'hilight-not-ios') return yes('Supertonic, not on iPhone or iPad');
     return no('Your browser’s voice only');
   }
 }

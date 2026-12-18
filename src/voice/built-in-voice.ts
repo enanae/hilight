@@ -52,12 +52,22 @@ export function voiceDownloadMb(voice: BuiltInVoice): number {
   return Math.round(voice.downloadMb + engine / 1e6);
 }
 
+/**
+ * Voices found on this device in this visit. Looking a voice's files up in the cache made iPhone Safari hold them in
+ * memory, about 140 MB more for each word read aloud with Supertonic (iPhone simulator, 18 Dec 2026): they are looked
+ * up once a visit.
+ */
+const knownStored = new Set<string>();
+
 /** Whether the language's built-in voice is on this device, so it can speak with no download. */
 export async function voiceStored(lang: string): Promise<boolean> {
   const voice = builtInVoice(lang);
   if (!voice) return false;
+  if (knownStored.has(voice.id)) return true;
   const found = await voiceFiles.storedOf(voice.files);
-  return found.size === voice.files.length;
+  const stored = found.size === voice.files.length;
+  if (stored) knownStored.add(voice.id);
+  return stored;
 }
 
 /** How many voice files are on this device and how many bytes they take (Settings, Data). */
@@ -65,6 +75,7 @@ export const storedVoiceData = (): Promise<StoredData> => voiceFiles.storedData(
 
 /** Delete every downloaded voice (Settings, Data). */
 export async function removeVoices(): Promise<void> {
+  knownStored.clear();
   speaker?.stop();
   speaker = null;
   sounds.clear();
@@ -113,6 +124,8 @@ class Speaker implements BigWorker {
         this.heard();
       });
     } catch (error) {
+      // Looked up again next time: the browser may have cleared the files.
+      knownStored.delete(this.voice.id);
       this.end();
       throw error;
     } finally {

@@ -24,7 +24,7 @@ const PARTLY = {
 /**
  * Each language's support, `{ code, beta, phraseHelp }` in, one record out per language:
  * definitions and phrases are 'yes' or 'beta'; translation 'yes' or 'not-english', with translationMb its download; tables 'yes', 'unneeded' or 'no';
- * families 'yes' or 'no'; voice 'piper', 'supertonic' or 'browser'; `notes` holds the partly-there notes by feature.
+ * families 'yes' or 'no'; voice 'hilight', 'hilight-not-ios' or 'browser'; `notes` holds the partly-there notes by feature.
  */
 export function languageSupport(root, languages) {
   const file = (path) => existsSync(new URL(path, root));
@@ -57,12 +57,13 @@ function downloadMb(pair) {
 }
 
 /**
- * The voice model HiLight downloads for a language, from the table the app reads (src/voice/voice-table.ts): 'piper'
- * or 'supertonic', on every device since 18 Dec 2026 (Supertonic now fits an iPhone's memory); 'browser' when none.
+ * HiLight's own voice for a language, from the table the app reads (src/voice/voice-table.ts). The larger Supertonic
+ * voices are not used on an iPhone or iPad, where they ran out of memory (fitsThisDevice there).
  */
 function voiceOf(voices, code) {
   const id = voices.languages[code];
-  return id ? voices.voices[id].engine : 'browser';
+  if (!id) return 'browser';
+  return voices.voices[id].engine === 'supertonic' ? 'hilight-not-ios' : 'hilight';
 }
 
 /** The page says every language has a free starter book and an offline dictionary; stop the build if one does not. */

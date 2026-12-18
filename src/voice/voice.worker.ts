@@ -83,15 +83,8 @@ class VoiceFiles {
   }
 }
 
-const session = (bytes: ArrayBuffer, graphOptimizationLevel: 'all' | 'disabled' = 'all') => ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: ['wasm'], graphOptimizationLevel });
+const session = (bytes: ArrayBuffer) => ort.InferenceSession.create(new Uint8Array(bytes), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
 
-/**
- * Supertonic's vocoder is quantised with QuantizeLinear/DequantizeLinear pairs, which the runtime's optimiser joins
- * into integer convolutions (QLinearConv). In iPhone Safari its first run took the page to about 1 GB and the worker
- * died (iPhone simulator, 18 Dec 2026), while Chrome needs no extra memory for it. Unjoined, it runs the plain float
- * convolutions instead, at the cost of about 0.2 s more a word in Chrome.
- */
-const VOCODER_OPTIMISATION = 'disabled';
 
 /**
  * Supertonic's four models, largest first: ONNX Runtime copies a model into its memory to read it and frees the copy
@@ -113,7 +106,7 @@ async function load({ engine, cache, files: list, engineFiles }: VoiceLoadReques
   }
   const models: Partial<Record<(typeof SUPERTONIC_MODELS)[number], ort.InferenceSession>> = {};
   for (const model of SUPERTONIC_MODELS) {
-    models[model] = await session(await files.take(`${model}.int8.onnx`), model === 'vocoder' ? VOCODER_OPTIMISATION : 'all');
+    models[model] = await session(await files.take(`${model}.int8.onnx`));
     reply({ type: 'loading', step: `loaded ${model}` });
   }
   const voice = new SupertonicVoice(

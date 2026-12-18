@@ -169,6 +169,10 @@ describe('what taps and clicks do, on Reading', () => {
       expect(group('Voice for reading aloud')).toBeTruthy();
       expect(screen.queryByText(/voice reads .* yet/)).toBeNull();
       expect(within(group('Voice for reading aloud')).getByRole('button', { name: 'Supertonic' })).toBeTruthy();
+      cleanup();
+      vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });
+      render(<ReadingPage onGo={() => {}} />);
+      expect(screen.getByText("The Supertonic Korean voice can't be used on iPhone or iPad yet.")).toBeTruthy();
     } finally {
       language.value = learning;
       vi.unstubAllEnvs();
