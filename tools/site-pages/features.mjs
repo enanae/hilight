@@ -1,17 +1,15 @@
 // The Features page: what HiLight does today, then the roadmap. Every card names something the app has now;
 // check the app's code before adding one.
-import { ENGLISH_NAMES, list } from './language-names.mjs';
+import { ENGLISH_NAMES, NATIVE_NAMES, list } from './language-names.mjs';
 
 const READING_LOG_DAYS = [2, 3, 5, 9, 10, 11, 15, 17, 18];
-/** Each reading language by its own name, in the order the chips show them. */
-const NATIVE_NAMES = {
-  es: 'Español', pt: 'Português', da: 'Dansk', zh: '中文', it: 'Italiano', fr: 'Français', ru: 'Русский', sv: 'Svenska', nb: 'Norsk',
-  vi: 'Tiếng Việt', de: 'Deutsch', ko: '한국어', fi: 'Suomi', ja: '日本語', hi: 'हिन्दी', pl: 'Polski', nl: 'Nederlands', th: 'ไทย',
-  ar: 'العربية', en: 'English', tr: 'Türkçe',
-};
 
-/** `languages`: every reading language, `{ code, beta, phraseHelp }`, from src/app/language-scores.ts. */
-export function featuresPage({ icon, feature, contactFoot, starFoot }, languages) {
+/**
+ * `languages`: every reading language, `{ code, beta, phraseHelp }`, from src/app/language-scores.ts. `support`: what
+ * each language has, from language-support.mjs, for the counts on the tables and word families cards.
+ */
+export function featuresPage({ icon, feature, contactFoot, starFoot }, languages, support) {
+  const countWith = (feature) => support.filter((l) => l[feature] === 'yes').length;
   const tested = languages.filter((l) => !l.beta);
   const beta = languages.filter((l) => l.beta);
   // Only the languages that pass the rule for expression and grammar help (hasPhraseHelp), by English name.
@@ -32,8 +30,8 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
     phraseHelp.length && { ic: 'tab-words', title: 'Expressions and grammar', line: `Common expressions are marked as one, with what they mean together, and grammar such as “tener que” + verb is explained. Give a grammar pattern a level, as you would a word. In ${list(phraseHelp)} now, and in more languages soon.`, vis: '<span class="book" lang="es" style="font-size:19px">Ella <span class="l">tiene que</span> irse.</span>' },
     { ic: 'sort', title: 'Most common words in the book', line: 'Before you start a book, go through the most common words in it and mark the ones you already know.', vis: '<div class="mini"><b class="book">casa</b></div><span class="pill ink">Know it</span><span class="pill">Not sure</span>' },
     { ic: 'practice', title: 'Flashcards with spaced repetition', line: 'Review your saved words. Each time you get a word right, you see it again after a longer wait: 1, 3, 7, 16, then 35 days. A word you miss comes back in your next session.', vis: '<div class="dots"><span><i class="dot" style="background:#cfc6b4"></i>Recognise</span><span><i class="dot" style="background:#9d927c"></i>Remember</span><span><i class="dot" style="background:#6f6553"></i>Choose</span><span><i class="dot" style="background:var(--text)"></i>Produce</span></div>' },
-    { ic: 'tab-forms', title: 'Verb conjugation tables', line: 'See all forms of a word, with the ones you have seen in your books marked. Available for 17 languages, including Spanish, French, German, Japanese and Korean.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:15px">hablar</b> hablo · hablas · <span class="l book">habla</span></div>' },
-    { ic: 'tab-family', title: 'Word families and etymology', line: 'See related words and, for many words, where they come from. Available for 19 languages, including Spanish, German, Japanese, Korean and Norwegian.', vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:16px">hacer</b> deshacer · rehacer · <span class="l book">satisfacer</span></div>' },
+    { ic: 'tab-forms', title: 'Verb conjugation tables', line: `See all forms of a word, with the ones you have seen in your books marked. Available for ${countWith('tables')} languages, including Spanish, French, German, Japanese and Korean.`, vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:15px">hablar</b> hablo · hablas · <span class="l book">habla</span></div>' },
+    { ic: 'tab-family', title: 'Word families and etymology', line: `See related words and, for many words, where they come from. Available for ${countWith('families')} languages, including Spanish, German, Japanese, Korean and Norwegian.`, vis: '<div class="mini" style="font-size:13px"><b class="book" style="font-size:16px">hacer</b> deshacer · rehacer · <span class="l book">satisfacer</span></div>' },
     { ic: 'vocabulary', title: 'Vocabulary list', line: 'See all the words you have saved, from every book, in one list, and how many words you know.', vis: '<div class="levelbar"><i style="flex:46;background:var(--known)"></i><i style="flex:14;background:var(--learning-bg)"></i><i style="flex:40;background:#d9cff5"></i></div><div class="counts"><span><b style="color:var(--known)">1,240</b> known</span><span><b style="color:var(--learning)">380</b> learning</span></div>' },
     { ic: 'diary', title: 'Reading log', line: 'See which new words you saw each time you read.', vis: `<div class="cal">${Array.from({ length: 21 }, (_, i) => `<i${READING_LOG_DAYS.includes(i) ? ' class="r"' : ''}></i>`).join('')}</div>` },
     { ic: 'tab-word', title: 'Japanese, Korean and Chinese', line: 'Text is split into words automatically, with readings for Japanese and pinyin for Chinese. The endings on Japanese and Korean verbs, and the words added after Chinese verbs, are explained one by one.', vis: '<div class="mini"><b class="book">食べなかった</b> → 食べる</div>' },
@@ -43,7 +41,7 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
     { ic: 'tab-keys', title: 'Keyboard shortcuts', line: 'Turn pages, look up words and mark them without using the mouse.', vis: '<span style="display:flex;gap:6px;align-items:center"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>Space</kbd><kbd>→</kbd></span>' },
     { ic: 'add-square', title: 'Install as an app', line: 'Add HiLight to your home screen or dock, and open it like any other app.', vis: ['iPhone', 'Android', 'Mac', 'Windows'].map((p) => pill(p)).join('') },
     { ic: 'import', title: 'Look up words offline', line: 'Download a dictionary for the language you read, and look up words with no internet connection. Word families and conjugation tables work offline too, once you have opened them online.', vis: '<div class="mini"><b class="book">ventana</b>window</div>' + pill(`${icon('import', 16)}Spanish dictionary`, ' style="display:inline-flex;gap:6px;align-items:center"'), size: 'fill' },
-    { ic: 'language', title: `${languages.length} languages`, line: beta.length ? `Read books in ${languages.length} languages. ${tested.length} are well tested. ${beta.length} are in beta, so more of their definitions are wrong.` : `Read books in ${languages.length} languages, all well tested.`, vis: `<div class="chips">${[...tested, ...beta].map(chip).join('')}</div>`, size: 'full' },
+    { ic: 'language', title: `${languages.length} languages`, line: beta.length ? `Read books in ${languages.length} languages. ${tested.length} are well tested. ${beta.length} are in beta, so more of their definitions are wrong. <a href="../languages/">See what works in each language</a>` : `Read books in ${languages.length} languages, all well tested. <a href="../languages/">See what works in each language</a>`, vis: `<div class="chips">${[...tested, ...beta].map(chip).join('')}</div>`, size: 'full' },
     { ic: 'back-up', title: 'Works offline, no account needed', line: 'Your books and words are stored on your device. Words from your book are sent to Wiktionary to get their definitions. <a href="../privacy/">Read more about privacy</a>', vis: ['Free', 'No account', 'No ads', 'Works offline', 'Backup and restore'].map((p) => pill(p)).join(''), size: 'full' },
   ];
   // The card marked 'fill' fills the rest of the small cards' last row of three, so that no cell is left empty beside it

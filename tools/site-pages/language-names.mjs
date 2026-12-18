@@ -9,3 +9,10 @@ export const ENGLISH_NAMES = {
 export function list(names) {
   return names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
+
+/** Each reading language by its own name. */
+export const NATIVE_NAMES = {
+  es: 'Español', pt: 'Português', da: 'Dansk', zh: '中文', it: 'Italiano', fr: 'Français', ru: 'Русский', sv: 'Svenska', nb: 'Norsk',
+  vi: 'Tiếng Việt', de: 'Deutsch', ko: '한국어', fi: 'Suomi', ja: '日本語', hi: 'हिन्दी', pl: 'Polski', nl: 'Nederlands', th: 'ไทย',
+  ar: 'العربية', en: 'English', tr: 'Türkçe',
+};

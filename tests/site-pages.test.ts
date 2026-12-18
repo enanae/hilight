@@ -1,14 +1,15 @@
 /**
- * The static site pages (Features, Compare, Help, Privacy), written by tools/site-pages/build.mjs into public/:
+ * The static site pages (Features, Languages, Compare, Help, Privacy), written by tools/site-pages/build.mjs into public/:
  * each one is found by search engines (in the sitemap, linked from index.html's noscript text), says what it is in
  * its own title and description, and links to the others and to the app.
  */
 import { describe, expect, it, vi } from 'vitest';
+import { LANGUAGE_SCORES } from '../src/app/language-scores';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 
 const SITE = 'https://enanae.github.io/hilight/';
-const PAGES = ['features', 'compare', 'help', 'privacy'];
+const PAGES = ['features', 'languages', 'compare', 'help', 'privacy'];
 
 function read(path: string): string {
   return new TextDecoder().decode(readFileSync(path));
@@ -67,6 +68,23 @@ describe('the Privacy page', () => {
     const privacy = parse('public/privacy/index.html');
     const services = [...privacy.querySelectorAll('.service h3')].map((h) => h.firstChild?.textContent?.trim());
     expect(services).toEqual(['Wiktionary', 'GoatCounter', 'GitHub', 'Google Translate', 'Online voices', 'An app you choose']);
+  });
+});
+
+describe('the Languages page', () => {
+  const rows = [...parse('public/languages/index.html').querySelectorAll('table.langs tr')].slice(1);
+  const cellOf = (language: string, column: number) =>
+    rows.find((row) => row.querySelector('td.lang b')?.textContent === language)?.querySelectorAll('td')[column]?.textContent ?? '';
+
+  it('has one row for every reading language the app has', () => {
+    expect(rows).toHaveLength(Object.keys(LANGUAGE_SCORES).length);
+  });
+
+  it('follows the files the app loads: no word families for Thai, no tables needed for Chinese', () => {
+    // Column 5 is Word families, column 4 Conjugation tables (column 0 is the language).
+    expect(cellOf('Thai', 5)).toBe('–');
+    expect(cellOf('Spanish', 5)).toBe('✓');
+    expect(cellOf('Chinese', 4)).toContain('Not needed');
   });
 });
 

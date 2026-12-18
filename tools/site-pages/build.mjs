@@ -1,4 +1,4 @@
-// Writes the static site pages (Features, Compare, Help, Privacy) into public/<page>/index.html, with their shared
+// Writes the static site pages (Features, Languages, Compare, Help, Privacy) into public/<page>/index.html, with their shared
 // stylesheet and book font in public/site/. Run after changing a page, an icon or a keyboard shortcut, and commit
 // what it writes:   node tools/site-pages/build.mjs
 //
@@ -12,6 +12,8 @@ import { featuresPage } from './features.mjs';
 import { comparePage } from './compare.mjs';
 import { helpPage } from './help.mjs';
 import { privacyPage } from './privacy.mjs';
+import { languagesPage } from './languages.mjs';
+import { languageSupport } from './language-support.mjs';
 
 const ROOT = new URL('../../', import.meta.url);
 const HERE = new URL('./', import.meta.url);
@@ -32,10 +34,18 @@ try {
   }));
   // Which languages are in beta follows their measured scores (Must 4.9), as in the app's language menu.
   // So does which languages are promised expression and grammar help (hasPhraseHelp).
-  const { LANGUAGE_SCORES, isBeta, hasPhraseHelp } = await server.ssrLoadModule('/src/app/language-scores.ts');
-  const languages = Object.keys(LANGUAGE_SCORES).map((code) => ({ code, beta: isBeta(code), phraseHelp: hasPhraseHelp(code) }));
+  const scores = await server.ssrLoadModule('/src/app/language-scores.ts');
+  const languages = Object.keys(scores.LANGUAGE_SCORES).map((code) => ({ code, beta: scores.isBeta(code), phraseHelp: scores.hasPhraseHelp(code) }));
+  // What each language has (grammar tables, word families, voices, translation), read from the files the app loads.
+  const support = languageSupport(ROOT, languages);
   const kit = makeKit(icons);
-  const bodies = { features: featuresPage(kit, languages), compare: comparePage(kit, languages), help: helpPage(kit, shortcuts, languages), privacy: privacyPage(kit) };
+  const bodies = {
+    features: featuresPage(kit, languages, support),
+    languages: languagesPage(kit, support, rulesOf(scores)),
+    compare: comparePage(kit, languages),
+    help: helpPage(kit, shortcuts, languages),
+    privacy: privacyPage(kit),
+  };
   for (const { slug } of PAGES) {
     const dir = new URL(`public/${slug}/`, ROOT);
     mkdirSync(dir, { recursive: true });
@@ -45,6 +55,19 @@ try {
   console.log(`Wrote ${PAGES.map((p) => p.slug).join(', ')}`);
 } finally {
   await server.close();
+}
+
+/** The thresholds a language must pass to leave beta, and the date of the latest measurement, for the Languages page. */
+function rulesOf(scores) {
+  const dates = [...Object.values(scores.LANGUAGE_SCORES), ...Object.values(scores.PHRASE_HELP_SCORES)].map((s) => s.measured);
+  return {
+    leastFit: scores.LEAST_FIT,
+    mostMisleading: scores.MOST_MISLEADING,
+    leastPhrasesRight: scores.LEAST_PHRASES_RIGHT,
+    mostPhrasesMisleading: scores.MOST_PHRASES_MISLEADING,
+    mostPhrasesMissed: scores.MOST_PHRASES_MISSED,
+    checked: dates.sort().at(-1),
+  };
 }
 
 /** Every icon the app draws, as SVG markup, by name. */
