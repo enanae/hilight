@@ -46,6 +46,11 @@ export function firstGloss(text: string): string {
   return text.trim();
 }
 
+/** A meaning that only describes what a grammar word does, in brackets ("(marks the object)"), rather than translating it. */
+function describes(meaning: string): boolean {
+  return /^\(.*\)$/u.test(meaning.trim());
+}
+
 /** A number from a text, the same each time: picks and orders choices without chance. */
 function hash(text: string): number {
   let h = 2166136261;
@@ -55,16 +60,19 @@ function hash(text: string): number {
 
 /**
  * The three choices for an item: `right` and two others from `pool` that differ from it and from each other
- * (case aside). Meanings in `avoid` (those of the round's other cards) are taken only when the pool has too few
+ * (case aside), of its own shape first (a description in brackets beside descriptions), and never the right one
+ * alone of its shape. Meanings in `avoid` (those of the round's other cards) are taken only when the pool has too few
  * others, so a card can't be answered by elimination (FS11). `seed` places them; `shownBefore` (how often the
  * card was shown earlier in the session) moves the right one to a new place each time, and draws new wrong ones
- * when it can. Null when the pool has fewer than two such meanings.
+ * when it can. Null when the pool has fewer than two such meanings, or none of the right one's shape.
  */
 export function threeChoices(right: string, pool: readonly string[], seed: string, avoid: ReadonlySet<string> = new Set(), shownBefore = 0): string[] | null {
   const seen = new Set([right.toLowerCase()]);
   const others: string[] = [];
   const draw = `${seed}#${shownBefore}`;
-  const order = (meaning: string) => (avoid.has(meaning) ? 1 : 0);
+  // A wrong meaning of another shape than the right one comes last: beside two translations, the one description in
+  // brackets is the answer ("(marks the topic: as for)" for Japanese は, break test 18 Dec 2026).
+  const order = (meaning: string) => (describes(meaning) !== describes(right) ? 2 : 0) + (avoid.has(meaning) ? 1 : 0);
   for (const meaning of [...pool].sort((a, b) => order(a) - order(b) || hash(draw + a) - hash(draw + b))) {
     const key = meaning.toLowerCase();
     if (seen.has(key)) continue;
@@ -72,7 +80,8 @@ export function threeChoices(right: string, pool: readonly string[], seed: strin
     others.push(meaning);
     if (others.length === 2) break;
   }
-  if (others.length < 2) return null;
+  // The right one alone of its shape would give itself away: no choices then, as for too few.
+  if (others.length < 2 || others.every((other) => describes(other) !== describes(right))) return null;
   return placeRight(right, others, seed, shownBefore);
 }
 
