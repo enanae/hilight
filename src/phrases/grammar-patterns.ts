@@ -619,8 +619,17 @@ function fits(written: Shape, printed: string, forms: readonly string[], whole =
     case 'not':
       // "!-ly" after a step's other shapes: no word with that end (English "can reasonably" is no "can" + verb).
       if (shape.text.length > 1 && shape.text.startsWith('-')) return !endsWith(printed, shape.text.slice(1));
+      // "!+et": no word that is only ever one of its dictionary forms with that ending ("resultatet": resultat + et).
+      if (shape.text.length > 1 && shape.text.startsWith('+')) return !onlyFormPlus(printed, forms, shape.text.slice(1));
       return !fits({ ...shape, kind: 'form' }, printed, forms, whole);
   }
+}
+
+/** Whether the word has dictionary forms besides itself, and every one is the word without `ending`. */
+function onlyFormPlus(printed: string, forms: readonly string[], ending: string): boolean {
+  const word = printed.toLowerCase();
+  const others = forms.map((form) => form.toLowerCase()).filter((form) => form !== word);
+  return others.length > 0 && others.every((form) => form + ending === word);
 }
 
 /**

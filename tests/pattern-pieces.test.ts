@@ -99,6 +99,9 @@ describe('a participle pattern is not found at a noun, an adjective or a name (b
     ['bli + participle', 'Det ble svært kaldt.'],
     ['bli + participle', 'Hun ble størst i klassen.'],
     ['ha + participle', 'Saken har Arbeiderpartiet tatt opp.'],
+    // A noun with the article on its end: its only dictionary form is itself without -et.
+    ['ha + participle', 'Vi har resultatet nå.'],
+    ['bli + participle', 'Stasjonen blir knutepunktet i byen.'],
   ];
   const found: [string, string, string[]][] = [
     ['ha + participle', 'Hun har lest boka.', ['har']],
@@ -109,7 +112,7 @@ describe('a participle pattern is not found at a noun, an adjective or a name (b
       const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
       await loadPatterns('nb');
       const pattern = patternNamed('nb', name)!;
-      const formOf = (word: string) => ({ har: 'ha', ble: 'bli' })[word] ?? word;
+      const formOf = (word: string) => ({ har: 'ha', ble: 'bli', blir: 'bli', resultatet: 'resultat', knutepunktet: 'knutepunkt' })[word] ?? word;
       expect(patternPiecesIn(sentence, 'nb', row('nb', pattern.shown, patternWords(pattern)), formOf)).toBeNull();
     });
   }
@@ -118,7 +121,7 @@ describe('a participle pattern is not found at a noun, an adjective or a name (b
       const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
       await loadPatterns('nb');
       const pattern = patternNamed('nb', name)!;
-      const formOf = (word: string) => (word === 'har' ? 'ha' : word);
+      const formOf = (word: string) => ({ har: 'ha', Har: 'ha', snakket: 'snakke' })[word] ?? word;
       expect(patternPiecesIn(sentence, 'nb', row('nb', pattern.shown, patternWords(pattern)), formOf)?.filter((p) => p.own).map((p) => p.text)).toEqual(own);
     });
   }
