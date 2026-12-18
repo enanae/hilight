@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chineseEndingMeaning, chineseEndings, splitEnding } from '../src/text/analysers/chinese-endings';
+import { aroundEndings, chineseEndingMeaning, chineseEndings, splitEnding } from '../src/text/analysers/chinese-endings';
 import { parseHanziTable } from '../src/text/analysers/hanzi-entries';
 import { shownEndings } from '../src/text/analysers/korean-endings';
 
@@ -57,5 +57,19 @@ describe('chinese verb endings', () => {
     expect(splitEnding({ text: '有', gloss: 'to have' }, '好', null, table)).toBeNull();
     expect(splitEnding({ text: '走路', gloss: 'to walk' }, '走', null, table)).toBeNull();
     expect(splitEnding({ text: '看' }, '不', '起', table)).toBeNull();
+  });
+
+  it('puts 了, 着 and 过, 一 before a quick move and a verb said twice in the verb\'s row (Ane, 18 Dec 2026)', () => {
+    expect(aroundEndings({ text: '看' }, null, ['了', '书', null], table)).toEqual({ endings: ['了/ZH'], covered: 1 });
+    expect(aroundEndings({ text: '看' }, null, ['不', '到', '了', '他'], table)).toEqual({ endings: ['不到/ZH', '了/ZH'], covered: 3 });
+    expect(aroundEndings({ text: '看' }, null, ['了', null], table)).toEqual({ endings: [], covered: 0 });
+    expect(aroundEndings({ text: '看' }, null, ['看', '他'], table)).toEqual({ endings: ['=看/ZH'], covered: 1 });
+    expect(aroundEndings({ text: '摆手', gloss: 'to wave one\'s hand' }, '一', [null], table).endings).toEqual(['一…/ZH']);
+    expect(chineseEndingMeaning('了')).toBe('done (did, has done)');
+    expect(chineseEndingMeaning('一…')).toBe('one quick move; as soon as');
+    expect(shownEndings('一…/ZH =看/ZH')).toEqual([
+      { text: '一…', meaning: 'one quick move; as soon as' },
+      { text: '…看', meaning: 'said twice: a little, give it a go' },
+    ]);
   });
 });

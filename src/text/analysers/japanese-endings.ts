@@ -112,6 +112,16 @@ const AS_ENDING: Record<string, string> = {
   込む: 'into; thoroughly',
   そびれる: 'misses the chance to',
   まくる: 'again and again, like crazy',
+  かける: 'half done; about to; starts to',
+  掛ける: 'half done; about to; starts to',
+  こなす: 'handles with skill',
+  おおせる: 'manages to (do it to the end)',
+  果せる: 'manages to (do it to the end)',
+  切る: 'completely, to the end',
+  きる: 'completely, to the end',
+  損なう: 'fails to; misses the chance to',
+  そこなう: 'fails to; misses the chance to',
+  忘れる: 'forgets to',
 };
 
 /** Whether the second half of a compound works as an ending (やすい in 受けやすい). */

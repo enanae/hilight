@@ -177,8 +177,81 @@ export function splitEnding(head: { text: string; gloss?: string }, next: string
   return COMPLEMENTS.get(next)?.result ? `${next}/ZH` : null;
 }
 
+/**
+ * Aspect words right after a verb (18 Dec 2026, Ane: what changes the word next to it belongs in that word's row, as
+ * Korean particles do): 吃了 "did eat", 站着 "standing", 去过 "has been".
+ */
+const ASPECT: Record<string, string> = {
+  了: 'done (did, has done)',
+  着: 'is doing; in that state',
+  著: 'is doing; in that state',
+  过: 'has done before, has ever',
+  過: 'has done before, has ever',
+};
+
+/** One-character verbs, and verbs with their object, that 一 before makes one quick move: 一摆手, 一愣. */
+const QUICK_MOVES = new Set([
+  ...'愣怔笑摆擺挥揮拍拉推抬指抿咬跺踢震惊驚抖歪扭甩伸缩縮皱皺眯瞇瞪瞥瞅扫掃摸按抓扯拽扔丢丟撇扬揚叹嘆吼喊怒慌闪閃碰撞晃转轉摊攤耸聳弯彎跪躺扑撲拧擰捏掐揉吸吹想挑拂戳敲踩蹬扶搂摟抱亮僵',
+  ...['点头', '點頭', '摆手', '擺手', '挥手', '揮手', '抿嘴', '跺脚', '跺腳', '咬牙', '皱眉', '皺眉', '摇头', '搖頭', '低头', '低頭',
+    '侧身', '側身', '摊手', '攤手', '耸肩', '聳肩', '瞪眼', '抬手', '扬手', '揚手', '拍手', '弯腰', '彎腰', '叹气', '嘆氣', '挑眉',
+    '撇嘴', '歪头', '歪頭', '转头', '轉頭', '扭头', '扭頭', '抬眼', '闭眼', '閉眼', '眯眼', '瞇眼', '回神', '愣神', '拍桌子', '抬腿',
+    '伸手', '招手', '甩手', '顿住', '頓住', '怔住', '愣住'],
+]);
+
+/** One-character verbs said twice for "a little, give it a go": 问问, 聊聊 (not 等等 "and so on", nor names). */
+const SAID_TWICE = new Set([...'问問聊看想试試走说說听聽谈談找玩歇坐摸尝嘗洗帮幫学學练練查讲講算揉敲逛转轉笑动動']);
+
+/** The ending form for 一 before a quick move (一摆手): shown before the verb, not after. */
+export const QUICK_MOVE_FORM = '一…';
+
+/** The ending form for a verb said twice (问问), shown as …问. */
+const twice = (verb: string) => `=${verb}`;
+
+/**
+ * The endings a verb takes from the words printed around it: a result or direction (splitEnding), then 了, 着 or 过
+ * after that; 一 before a quick move; the verb said twice. `before` is the word right before the verb, `after` the
+ * words after it, null where punctuation comes first. Returns "form/ZH" pieces for Token.endings, and how many of the
+ * words after the verb they stand for (看 不 到 了: 3), so that those are not read as verbs of their own.
+ */
+export function aroundEndings(head: { text: string; gloss?: string }, before: string | null, after: readonly (string | null)[], table?: HanziTable): { endings: string[]; covered: number } {
+  const endings: string[] = [];
+  if (before === '一' && QUICK_MOVES.has(head.text)) endings.push(`${QUICK_MOVE_FORM}/ZH`);
+  const isVerb = [...head.text].length === 1 ? table !== undefined && isVerbCharacter(table.get(head.text)) : startsVerb(head.gloss);
+  if (!isVerb || NOT_HEAD.has(head.text)) return { endings, covered: 0 };
+  let at = 0;
+  if (after[0] === head.text && SAID_TWICE.has(head.text)) {
+    endings.push(`${twice(head.text)}/ZH`);
+    at = 1;
+  } else {
+    const result = splitEnding(head, after[0] ?? null, after[1] ?? null, table);
+    if (result) {
+      endings.push(result);
+      // 看 不 到 is three words, 看 不到 and 吃 下 two.
+      at = POTENTIAL[after[0]!] ? 2 : 1;
+    }
+  }
+  if (aspectAt(after, at)) {
+    endings.push(`${after[at]}/ZH`);
+    at++;
+  }
+  return { endings, covered: at };
+}
+
+/**
+ * Whether after[at] is 了, 着 or 过 said of the verb. 了 at the end of a clause (吃了。) says the news "now" as much as
+ * "done", and its own grammar mark tells that, so it is left to the mark.
+ */
+export function aspectAt(after: readonly (string | null)[], at: number): boolean {
+  const word = after[at];
+  if (!word || !ASPECT[word]) return false;
+  return !(word === '了' && after[at + 1] === null);
+}
+
 /** What one of chineseEndings' pieces adds ("不懂/ZH": can't understand). */
 export function chineseEndingMeaning(form: string): string | null {
+  if (form === QUICK_MOVE_FORM) return 'one quick move; as soon as';
+  if (form.startsWith('=')) return 'said twice: a little, give it a go';
+  if (ASPECT[form]) return ASPECT[form];
   const potential = POTENTIAL[form[0]!];
   const rest = form.slice(1);
   if (potential && COMPLEMENTS.get(rest)?.can) return `${potential} ${COMPLEMENTS.get(rest)!.can}`;

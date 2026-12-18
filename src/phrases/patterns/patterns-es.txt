@@ -63,7 +63,7 @@ necesitar + infinitive	need to (necesito dormir: I need to sleep)	@HABER =necesi
 pensar + infinitive	plan to, intend to (pienso viajar: I plan to travel)	@HABER =pensar @INF
 tener … años	be … years old (tengo veinte años: I am twenty)	=tener …2 años
 hace + weather	it is cold, hot, sunny … (hace frío: it is cold)	hace|hacía|hizo|hará frío|calor|sol|viento|buen|mal|fresco
-más … que	more … than (más alto que: taller than)	más …3 que !nunca
+más … que	more … than (más alto que: taller than)	más …3 que >!nunca
 menos … que	less … than, fewer … than	menos …3 que
 tan … como	as … as (tan alto como: as tall as)	tan …3 como
 tan … que	so … that (tan cansado que se durmió: so tired that he fell asleep)	tan …3 que

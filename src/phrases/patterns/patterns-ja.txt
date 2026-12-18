@@ -94,7 +94,7 @@
 〜とすれば	if we suppose …, if …	… と すれば|したら|すると
 〜だけでなく	not only … (but also)	… だけ で|じゃ? なく|なくて|でなく|でなくて|じゃなく
 〜ということで	so, since …; on the grounds that …	という こと|事 で
-〜ことで	by (doing) …	… こと で !は|!も|!す|!し
+〜ことで	by (doing) …	… こと で >!は|!も|!す|!し
 〜ことから	because …, from the fact that …	… こと から
 〜の代わりに	instead of …	… の 代わり|かわり に
 〜場合	in case …, when …	… 場合|ばあい
@@ -228,7 +228,7 @@
 〜べく	in order to (written)	… べく
 〜はもちろん	not to mention …, … of course	… は もちろん|勿論
 〜を込めて	with (a feeling), putting (a feeling) into	… を =込める|=こめる
-〜にしては	for …, considering …	… に して は !なら|!ならない|!ならぬ|!いけない|!いけません|!ならず
+〜にしては	for …, considering …	… に して は >!なら|!ならない|!ならぬ|!いけない|!いけません|!ならず
 〜だけのことはある	as expected of …, lives up to …	… だけ の こと|事 は =ある
 〜までもない	no need to (even) …	… まで も ない|なく
 〜というものだ	that is what … is, that is (just) …	… という もの だ|です|である
@@ -280,12 +280,12 @@
 〜上は	now that …, since …	… 上 は
 〜ばかりだ	keeps (getting) …, nothing but …	-る ばかり だ|です|の
 〜ざるを得ない	cannot help but, have no choice but to	… ざる|せざる を 得ない|得ません|えない|得なかった
-〜に難くない	it is easy to (imagine)	… に 難く|かたく ない
+〜に難くない	it is easy to (imagine)	… に 難く|かたく|難くない|かたくない ない?
 〜を余儀なくされる	be forced to, have no choice but to	… を 余儀なく|余儀
 〜を禁じ得ない	cannot help feeling, cannot hold back	… を 禁じ|禁じ得ない|禁じえない
 〜ずにはおかない	will surely, cannot fail to	-ず に は =おく|=置く
 〜にもまして	even more than …	… に も まして
-〜をものともせず	braving …, undaunted by …	… を もの とも せず|しない
+〜をものともせず	braving …, undaunted by …	… を もの とも せず|せずに|しない
 〜ともあろう	someone (as important) as …	… とも あろう
 〜にあって	in (a time or situation of) …	… に あって
 〜までだ	(I'll) just …, simply …	-る まで だ|の
@@ -313,11 +313,11 @@
 〜ならまだしも	… would be one thing, but	… なら まだしも
 〜ならいざ知らず	… might be one thing, but	… なら いざ 知らず
 〜としたところで	even if (we suppose) …	… と した ところ|所 で
-〜ほどの	such (a) …, of that degree	… ほど の !こと|!もの
+〜ほどの	such (a) …, of that degree	… ほど の >!こと|!もの
 〜ずもがな	(better) left unsaid; not to mention	-ず も がな
-〜を兼ねて	(doing) also as …, combined with …	… を =兼ねる|=かねる !揃える|!備える|!そなえる|!そろえる
+〜を兼ねて	(doing) also as …, combined with …	… を =兼ねる|=かねる >!揃える|!備える|!そなえる|!そろえる
 〜にして初めて	only when (one is) …	… に して 初めて|はじめて
-〜ながらの	(as it was) …, unchanged since …	… ながら の
+〜ながらの	(as it was) …, unchanged since …	… ながら|さながら の
 〜にもほどがある	there is a limit to …, … goes too far	… に も ほど|程 が =ある
 〜もなんともない	not at all …	… も なんとも|何とも ない
 〜に定評がある	is well known for …	… に 定評 が =ある
@@ -1208,7 +1208,7 @@
 〜しか〜ない	only …, nothing but …	… しか …3? -ない|-ません|-なかった
 どの〜ても	no matter which …, whichever …	どの|どんな|何|誰|どこ|いつ|どれ|どう …4 -て|-で も
 〜ことなく	without …ing	… こと|事 なく|無く
-〜までに	by (a time), before …	… まで に !も
+〜までに	by (a time), before …	… まで に >!も
 〜なくなる	can no longer …, stops …ing	-なく|なく =なる
 〜でさえ	even …	… で さえ
 〜の中でも	among …, even among …	… の 中 で も
@@ -1410,7 +1410,7 @@
 それはない	no way, that's not it, that can't be	それ は =ない
 〜とでもいうように	as if to say …	と でも|で も? いう|言う ように|よう
 何でもない	it's nothing, nothing at all	何|なん で|でも も? ない|ありません|なかった
-〜でも (even)	even …: 雨の日でも even on a rainy day	!何|!なん|!誰|!どこ|!いつ で も !ある|!あり-|!あっ-|!ない|!なく-
+〜でも (even)	even …: 雨の日でも even on a rainy day	!何|!なん|!誰|!どこ|!いつ で も >!ある|!あり-|!あっ-|!ない|!なく-
 〜ものなのだ	that's just how it is, … is like that	もの|もん な の だ|です|でした
 〜のこと (about)	(after a person) him, her; about …: 彼のことが好き likes him	… の こと|事 を|が|は|も
 # Added 17 Dec 2026 evening, round 22 (held-out Kakuyomu stories)
@@ -1494,3 +1494,6 @@
 視線を向ける	turn your eyes to, look at	視線 を =向ける
 悪いことをした	did someone wrong; feel bad about it	悪い こと|事 を =する
 〜途中	on the way …, in the middle of …ing	-る|-ている|-てる 途中 だ|で|に
+あとは (the rest)	the rest is …, all that's left is …	^ あと|後 は
+〜めく	with a touch of …, seeming like …: 春めく feel like spring	… めいた|めいて|めく|めいている|めかして|めかした|めかす
+〜っぱなし	left …ing, keeps …ing: つけっぱなし left on	-っぱなし で|だ|の|に|だった
