@@ -10,7 +10,7 @@
 就要……了	about to, going to (very soon)	=就要 …4 =了 @AFTER_LE $
 太……了	too …, so … (!)	=太 …2 =了
 # The word after 一 in 一……就…… is a verb (一看就懂), never a measure word: 一隻狗就跑了 is "a dog then ran".
-@NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只
+@NOT_MEASURE	!鍋|!锅|!盒|!袋|!包|!桶|!箱|!盤|!盘|!壺|!壶|!罐|!滴|!步|!眼|!聲|!下|!個|!个|!隻|!只|!條|!条|!本|!張|!张|!件|!位|!次|!天|!年|!頭|!头|!匹|!棵|!把|!輛|!辆|!枝|!支|!朵|!塊|!块|!片|!杯|!碗|!瓶|!家|!座|!間|!间|!種|!种|!群|!雙|!双|!對|!对|!句|!聲|!声|!口|!顆|!颗|!根|!封|!首|!部|!台|!臺|!場|!场|!陣|!阵|!套|!層|!层|!些|!堆|!串|!份|!幅|!架|!艘|!條|!道|!扇|!所|!棟|!栋|!只|!团|!團
 一……就……	as soon as, no sooner … than	=一 @NOT_MEASURE …,3? =就|=便 …
 一邊……一邊……	(doing) … while (doing) …	=一邊|=一边 …,6 =一邊|=一边
 邊……邊……	(doing) … while (doing) …	=邊|=边 …3 =邊|=边
@@ -30,7 +30,7 @@
 不僅……而且……	not only … but also …	=不僅|=不仅 …,8 =而且|=還|=还|=也
 因為……所以……	because … (so) …	=因為|=因为 …,14 =所以
 雖然……但是……	although …, still …	=雖然|=虽然|=雖|=虽|=雖說|=虽说|=雖是|=虽是 …,24 =但是|=可是|=但|=卻|=却|=然而|=可|=也|=還|=还
-如果……就……	if … then …	=如果 …,14 =就|=便|=就是
+如果……就……	if … then …	=如果 …,14 =就|=便|=就是|=那|=那麼|=那么
 要是……就……	if … then …	=要是 …,20 =就
 假如……就……	if … then …	=假如 …,14 =就
 只要……就……	as long as …, …	=只要 …,24 =就|=也就|=便
@@ -72,7 +72,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……中	in …, among …, during …	=在 …8 =中|=當中|=当中|=之中
 好像……似的	as if …, seem to …	=好像|=好象|=彷彿|=仿佛|=似乎 …6 =似的|=一樣|=一样
 如果……的話	if …	=如果|=要是|=假如|=假如說|=假如说 …,8 =的話|=的话
-哪怕……也……	even if … (still) …	=哪怕 …,8 =也|=都|=還|=还
+哪怕……也……	even if … (still) …	=哪怕 …,14 =也|=都|=還|=还
 難道……嗎	surely … not?, do you mean to say …?	=難道|=难道 …8 =嗎|=吗
 之所以……是因為……	the reason … is that …	=之所以 …,8 =是因為|=是因为|=因為|=因为
 與其……不如……	rather than …, better …	=與其|=与其 …,8 =不如|=倒不如|=還不如|=还不如
@@ -127,7 +127,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……的路上	on the way (to) …	=在 …6 =的 =路上
 是……的意思	means …	=是 …6 =的 =意思
 # After a person or an adverb, 得 is "have to" (我得回家, read děi), not the 得 that says how something is done.
-……得……	(says how, or how well, something is done, what it led to, or that it can be done: 跑得很快 runs fast, 爬得上去 can climb up)	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!也|!就|!還|!还|!都|!總|!总|!又|!才|!只|!可|!真|!算|!能|!容|!感|!衹|!只|!祇|!聽|!听|!收|!以|!永|!暫|!暂|!而|!想 =得 !了|!到|!什麼|!什么|!多
+……得……	(says how, or how well, something is done, what it led to, or that it can be done: 跑得很快 runs fast, 爬得上去 can climb up)	!我|!你|!您|!他|!她|!它|!我們|!你們|!他們|!她們|!我们|!你们|!他们|!她们|!咱們|!咱们|!大家|!誰|!谁|!也|!就|!還|!还|!都|!總|!总|!又|!才|!只|!可|!真|!算|!能|!容|!感|!衹|!只|!祇|!聽|!听|!收|!以|!永|!暫|!暂|!而|!想|!所以|!那 =得 !了|!到|!什麼|!什么|!多
 得 (must)	have to, must (this 得 is read děi)	=我|=你|=您|=他|=她|=它|=我們|=你們|=他們|=她們|=我们|=你们|=他们|=她们|=咱們 =得 !到|!很|!太|!不|!好|!多|!非常|!真|!更|!最 …?
 ……來……去	(doing) … back and forth, … around	… =來|=来 … =去
 該……了	it is time to …, should … now	=該|=该 …3 =了 @AFTER_LE $
@@ -147,7 +147,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 被……所 + verb	is …ed by …, in writing	=被|=為|=为|=受 …3 =所
 自從……以來	ever since …	=自從|=自从 …,12 =以來|=以来|=以後|=以后|=之後|=之后
 從……看來	judging from …	=從|=从 …4 =看來|=看来
-先……然後……	first … then …	=先 …,16 =然後|=然后|=后来|=後來
+先……然後……	first … then …	=先 …,16 =然後|=然后|=后来|=後來|=隨後|=随后|=接著|=接着
 多麼……啊	how … (it is)!	=多麼|=多么 …3 =啊|=呀|=呵|=哪
 或者……或者……	either … or …	=或者 …,6 =或者|=或
 是……還是……	is it … or …?	=是 !这样|!這樣 …,5? =還是|=还是
@@ -160,7 +160,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 在……面前	in front of …	=在 …4 =面前
 沒有……的意思	has no intention of …	=沒有|=没有 …4 =的 =意思
 不能不	has to, cannot help (doing)	=不能 =不
-不過……而已	only …, merely …	=不過|=不过|=只是|=只 …,6 =而已|=罷了|=罢了
+不過……而已	only …, merely …	=不過|=不过|=只是|=只|=就是 …,8 =而已|=罷了|=罢了
 用……來……	use … to do …	=用 …,8 !走|!跑|!飛|!飞|!爬|!回 =來|=来
 與……相同	the same as … (with 不同: different from …)	=與|=与|=和|=跟 …4 =相同|=不同
 離……遠	far from … (with 近: near …)	=離|=离 …3 =很? =遠|=远|=近|=不遠|=不远
@@ -203,7 +203,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……似的	like …, as if …	…2 =似的
 還是……好	had better …	=還是|=还是 …3 =好|=罷|=罢|=吧 $
 從……中	from (among) …	=從|=从 …4 =中
-在……之間	between …, among …	=在|=於|=于 …4 =之間|=之间
+在……之間	between …, among …	=在|=於|=于 …10 =之間|=之间
 同……一樣	the same as …, as … as	=同 …8 =一樣|=一样
 ……比……	(compares) more … than …: 比我大 older than me	=比 …2
 由……	(written) by …, from …: 由他負責 he is in charge of it	=由 …2
@@ -249,7 +249,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 不如……	not as good as …, (would) rather …	=不如 …2
 首先……其次	first …, second …	=首先 …,12 =其次|=然後|=然后
 ……來 (about)	about, a little over (with numbers): 三十來歲 about thirty	-十|-百|-千|-萬|-万 =來|=来 …1
-把……一	(does it) in one quick move: 把手一揮 waved a hand	=把 …3 =一 …1
+把……一	(does it) in one quick move: 把手一揮 waved a hand	=把 …3 =一 @NOT_MEASURE
 或是……或是	either … or …	=或是 …,8 =或是
 萬一……就	if by any chance …, (then) …	=萬一|=万一 …,8 =就
 不但不……反而	not only not …, but on the contrary …	=不但|=不僅|=不仅 …2? =不|=沒|=没 …,8 =反而
@@ -264,14 +264,14 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 剛……就……	as soon as …, just … and then	=剛|=刚|=剛剛|=刚刚 …,12 =就
 跟……說	tells …, says to …	=跟|=給|=给|=對|=对 …3 =說|=说
 用……的方式	in a … way, by means of …	=用|=以 …5 =的 =方式
-在……之下	under …	=在 …5 =之下|=下
+在……之下	under …	=在 …6 =之下|=下|=下面|=底下
 ……以來	since …, over the past …	…3 =以來|=以来
 ……之內	within …	…3 =之內|=之内
 從……裡	from inside …, out of …	=從|=从 …4 =裡|=里|=裏
 更名為	renamed (as) …	=更名|=改名 =為|=为
 怎麼能……	how could …	=怎麼|=怎么 =能|=可以
 由於……因此	because …, (so) therefore …	=由於|=由于 …,12 =故|=因此|=所以
-……過……來 (direction, split)	(after a verb) shows the direction, with a word in between: 拿出一本書來 take a book out, 探過身來 lean over (toward the speaker), 跑回家去 run back home	=進|=进|=出|=回|=過|=过|=上|=下|=起|=拿出|=拿回|=帶回|=带回|=走進|=走进|=跑回|=爬上|=搬進|=搬进|=送回|=拿起|=抬起|=取出|=掏出|=走出|=跑出|=伸出|=伸過|=伸过|=轉過|=转过|=爬起|=站起|=坐起 …3 =來|=来|=去
+……過……來 (direction, split)	(after a verb) shows the direction, with a word in between: 拿出一本書來 take a book out, 探過身來 lean over (toward the speaker), 跑回家去 run back home	=進|=进|=出|=回|=過|=过|=上|=下|=起|=拿出|=拿回|=帶回|=带回|=走進|=走进|=跑回|=爬上|=搬進|=搬进|=送回|=拿起|=抬起|=取出|=掏出|=走出|=跑出|=伸出|=伸過|=伸过|=轉過|=转过|=爬起|=站起|=坐起 …2? !前 =來|=来|=去
 ……死了 (very)	(after a feeling) to death, extremely: 嚇死我了 scared me to death, 累死了 dead tired	=嚇|=吓|=笑|=氣|=气|=累|=餓|=饿|=急|=忙|=熱|=热|=冷|=煩|=烦|=想|=疼|=痛|=困|=悶|=闷|=渴|=羨慕|=羡慕|=擔心|=担心|=高興|=高兴|=開心|=开心 =死 …2? =了
 ……成 (into)	(after a verb) into, as: 設計成 designed as, 翻譯成 translated into, 看成 take as	=變|=变|=設計|=设计|=做|=寫|=写|=翻譯|=翻译|=改|=看|=當|=当|=分|=換|=换|=拍|=畫|=画|=建|=製|=制|=打造|=譯|=译|=剪|=切|=折|=說|=说|=聽|=听|=織|=织|=編|=编|=断|=斷|=碎|=摔|=砍|=撕|=劈|=拆|=揉|=捏|=搓|=折叠|=堆|=排|=围|=圍|=连|=連 =成
 ……得…… / ……不…… (can or can't do it)	(after a verb) can do it with 得, can't with 不: 上不去 can't get up, 回不來 can't come back, 進得去 can get in	=上|=下|=進|=进|=出|=回|=過|=过|=起|=看|=聽|=听|=吃|=買|=买|=找|=做|=睡|=走|=拿|=跑|=想|=說|=说|=猜 =不|=得 =來|=来|=去|=了|=到|=見|=见|=懂|=完|=動|=动|=起|=著|=着|=上|=下|=出|=開|=开|=住|=清楚|=清|=透
@@ -520,7 +520,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 有什麼辦法呢	what can you do?, nothing can be done	=有 =什麼|=什么 =辦法|=办法 …1? =呢
 有……就夠了	… is enough, all you need is …	=有 …5 =就 =夠|=够 =了
 沒有比……更……了	nothing is more … than …	=沒有|=没有 =比 …4 =更 …3 =了
-和……差不多	about the same as …, about as … as …	=和|=跟|=與|=与 …4 =差不多
+和……差不多	about the same as …, about as … as …	=和|=跟|=與|=与 …,16 =差不多
 再來一……	another …, please: 再來一盤 another plate	=再 =來|=来 一-|一
 # Added 17 Dec 2026 evening, round 23 (held-out Chinese Reading Practice intermediate stories 25-36)
 就算……還……	even if …, still …	=就算|=即使|=哪怕 …,14 =还|=還|=还是|=還是
@@ -534,7 +534,7 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 # Added 17 Dec 2026 evening, round 24 (held-out Chinese Reading Practice intermediate stories 37-48)
 到……裡	into …: 塞到她手里 pushed into her hand	=到 …3 =手里|=手裡|=心里|=心裡|=怀里|=懷裡|=嘴里|=嘴裡|=眼里|=眼裡|=家里|=家裡|=屋里|=屋裡
 好不容易……才……	only after a lot of effort, finally …	=好不容易|=好容易 …6? =才
-等……就……	once …, …; when …, …	=等 …,10 =就
+等……就……	once …, …; when …, …	=等 !着|!著|!了|!一下 …,9? =就
 就行了	that will do, that is enough, all you need to do is …	=就 =行 =了
 一看, 一聽	on seeing, on hearing: 一听 on hearing this	=一 =看|=听|=聽|=瞧|=问|=問|=回头|=回頭|=抬头|=抬頭|=转身|=轉身
 到……去	to …, off to …: 卖到外县去 sold off to another county	=到 …5 =去
@@ -551,3 +551,14 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 有意思的是	what is interesting is …, interestingly	=有意思|=奇怪|=重要|=可惜|=幸运|=幸運|=遗憾|=遺憾|=没想到|=沒想到|=更重要|=最重要|=好笑|=可笑 =的 =是
 辛苦了	thanks for your trouble, you must be tired	=辛苦 =了
 我是說	I mean …	=我 =是 =说|=說
+不管……多……	no matter how …	=不管|=无论|=無論 …4 =多|=多麼|=多么
+有多……	how …!, how very …	=有 多 !少|!久|!了
+要不是……	if it weren't for …, …	=要不是 …,16 =就|=早就|=早|=已經|=已经|=也|=還|=还
+眼看……就要……	just about to …, on the point of …	=眼看 …6 =就要|=就|=快要|=要
+不能再……了	can't … any more	=不能 =再 …4 =了
+不都……嗎	aren't … all …?, don't … all …?	=不 =都 …6 =嗎|=吗
+……向 (toward)	(after a verb) toward: 看向他 looked toward him	看|望|瞥|瞪|轉|转|撲|扑|衝|冲|飛|飞|射|伸|指 =向
+……著呢	really …, quite …, in speech; still …ing: 好著呢 really fine	=著|=着 =呢
+……就……了 (so what)	… and that's that, so what if …, with the verb said twice: 打就打了 so I hit him, so what	!的|!了|!是 =就 &2 =了
+……沒有 (or not?)	… or not?, at the end of a question: 聽見沒有 did you hear me?	!我|!你|!他|!她|!還|!还|!也|!都|!並|!并|!可|!就|!從|!从|!再|!又|!根本|!並沒|!有 =沒有|=没有 $
+白了……一眼	gave … a scornful look	白 =了 …2? 一眼
