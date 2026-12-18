@@ -35,6 +35,20 @@ describe('compound splits that are inflection, not compounds', () => {
   });
 });
 
+describe('Swedish first parts that drop their last vowel', () => {
+  // gräddtårtan had no definition on a page of Harry Potter in Swedish (18 Dec 2026): grädd is grädde.
+  it('offers the first part with its vowel back, after the splits as printed', () => {
+    const splits = read('sv', 'gräddtårtan');
+    expect(splits).toContain('grädde+tårta');
+    expect(splits.indexOf('grädde+tårta')).toBeGreaterThan(splits.indexOf('grädd+tårta'));
+    expect(read('sv', 'kyrkklocka')).toContain('kyrka+klocka');
+  });
+
+  it('is Swedish only', () => {
+    expect(read('nb', 'gräddtårtan')).not.toContain('grädde+tårta');
+  });
+});
+
 describe('real compounds joined at a doubled consonant still split', () => {
   const cases: [string, string, string, string][] = [
     ['de', 'Fahrrad', 'Fahr', 'Rad'],

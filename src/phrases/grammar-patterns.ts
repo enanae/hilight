@@ -39,7 +39,11 @@
  *   ("it could even be") is not after a time, "<!-時": 三時まであります is "there is class until three".
  *
  * A line "@NAME <TAB> step" names a step for the lines after it to use as "@NAME", or "@NAME?" where it may be left
- * out: Spanish has one for an infinitive, with the pronouns it may take ("@INF").
+ * out: Spanish has one for an infinitive, with the pronouns it may take ("@INF"). A named step for a word of an open
+ * class (SLOTS: a verb, an infinitive, a participle) is a place the pattern is built around, as a gap is: its word is
+ * never one of the pattern's own words, even one written out in it because no end finds it (Swedish "tro" in @V).
+ * Tapped, "tro" in "kunde inte tro" is "believe", not "modal verb + verb" (18 Dec 2026, a hand check of modern Swedish
+ * pages), and the pattern is drawn, practised and named by its own words alone (kunde), as with "kunde inte komma".
  *
  * Between two neighbouring steps' words there may be nothing but spaces, and a pattern never runs across the end of a
  * sentence (sentence-stops.ts). A pattern has at least one end, start, gap or "!" step (a word it is built around)
@@ -84,7 +88,7 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
 
 /** One step of a pattern; see above. */
 export type PatternStep =
-  | { kind: 'words'; shapes: readonly Shape[]; optional: boolean }
+  | { kind: 'words'; shapes: readonly Shape[]; optional: boolean; slot?: boolean }
   | { kind: 'gap'; least: number; most: number; acrossCommas: boolean }
   | { kind: 'clause-end' }
   | { kind: 'sentence-start' }
@@ -175,6 +179,9 @@ export function knownPatterns(language: string): readonly GrammarPattern[] | nul
 }
 
 /** The patterns of a file (see the top of this file); a line that cannot be read is left out. */
+/** Named steps for a word of an open class: the verb, infinitive or participle a pattern is built around (see the top of this file). */
+const SLOTS = new Set(['@INF', '@V', '@VERB', '@PART', '@PARTS', '@SUP', '@GER', '@ING', '@NUT', '@TTU', '@IMPF', '@DIK', '@MEK']);
+
 export function parsePatterns(text: string): GrammarPattern[] {
   const patterns: GrammarPattern[] = [];
   const named = new Map<string, string>();
@@ -187,12 +194,17 @@ export function parsePatterns(text: string): GrammarPattern[] {
     }
     const [shown, definition, steps] = fields;
     if (!shown || !definition || !steps) continue;
-    const parsed = steps.split(/\s+/u).map((step) => parseStep(namedStep(named, step)));
+    const parsed = steps.split(/\s+/u).map((step) => slotOf(step, parseStep(namedStep(named, step))));
     const placed = parsed.some((step) => step.kind === 'gap' || step.kind === 'repeat' || (step.kind === 'words' && (step.shapes[0]?.kind === 'not' || step.shapes.some((shape) => shape.kind === 'end' || shape.kind === 'begin'))));
     if (placed || NAMED_PLACE.test(shown)) patterns.push({ shown, definition, steps: parsed });
     else if (parsed.filter((step) => step.kind === 'words').length >= 2) patterns.push({ shown, definition, steps: parsed, setPhrase: true });
   }
   return patterns;
+}
+
+/** The step written `written` in a pattern's line, marked as a slot where it names one (SLOTS), also where it may be left out. */
+function slotOf(written: string, step: PatternStep): PatternStep {
+  return step.kind === 'words' && SLOTS.has(written.replace(/\?$/u, '')) ? { ...step, slot: true } : step;
 }
 
 /**
@@ -449,7 +461,7 @@ function matchSteps(steps: readonly PatternStep[], i: number, words: readonly Pa
   const afterGap = i > 0 && steps[i - 1]!.kind === 'gap';
   const shape = at < words.length && joined(at) ? shapeOf(step, words[at]!, afterGap) : null;
   if (shape) {
-    const own = shape.kind === 'end' || shape.kind === 'begin' || shape.kind === 'not' ? taken : [...taken, at];
+    const own = step.slot || shape.kind === 'end' || shape.kind === 'begin' || shape.kind === 'not' ? taken : [...taken, at];
     const found = matchSteps(steps, i + 1, words, at + 1, own, at, shape.kind === 'end' ? [...ends, { index: at, text: shape.text }] : ends);
     if (found) return found;
   }

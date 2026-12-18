@@ -310,7 +310,11 @@ async function checkLanguage(ctx, lang, dictionary, out) {
     });
     if (!next) break;
     chapter++;
-    await page.waitFor((was) => { const w = window.__e2e.words(); return w.length > 0 && w[0].textContent + w.length !== was && !window.__e2e.busy(); }, { timeout: 30_000, message: 'the next chapter' }, firstWord);
+    // A book shorter than the words wanted ends here: past its last chapter comes the book's end, with no words.
+    const turned = await page
+      .waitFor((was) => { const w = window.__e2e.words(); return w.length > 0 && w[0].textContent + w.length !== was && !window.__e2e.busy(); }, { timeout: 30_000, message: 'the next chapter' }, firstWord)
+      .then(() => true, () => false);
+    if (!turned) break;
     await page.settled({ atLeast: 600 });
     await dictionary.quiet(500);
   }
