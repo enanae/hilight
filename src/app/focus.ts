@@ -4,7 +4,7 @@
  * panel. Keeping Tab inside a dialog is left to the browser (Modal.tsx).
  */
 import { useLayoutEffect } from 'preact/hooks';
-import { focusedByKeyboard } from './input-modality';
+import { focusedByKeyboard, lastInput } from './input-modality';
 
 type ElementRef = { readonly current: HTMLElement | null };
 
@@ -123,4 +123,20 @@ export function findControl(root: Element, mark: ControlMark): HTMLElement | nul
     .filter(({ el }) => el.tagName === mark.tag && (el.textContent ?? '').trim() === mark.text)
     .sort((a, b) => Math.abs(a.index - mark.index) - Math.abs(b.index - mark.index));
   return same[0]?.el ?? all[mark.index] ?? null;
+}
+
+/** A row of a list in a step of the word panel (Fix's rows, the Definitions to pick from), which ↑ and ↓ move between (popup-keys.ts). */
+export const PANEL_ROW = '[data-panel-row]';
+
+/**
+ * A step of the word panel that lists rows, opened from the keyboard (F, or Enter on Fix's Definition row): focus starts
+ * on its chosen row, else its first, once its rows are there (`ready`), so that Enter presses it and ↑ ↓ move on (Ane, 18 Dec: "all actions should be
+ * possible to navigate intuitively with the keyboard").
+ */
+export function useRowsFromKeys(root: ElementRef, ready = true): void {
+  useLayoutEffect(() => {
+    if (!ready || lastInput() !== 'keyboard' || !root.current) return;
+    const rows = [...root.current.querySelectorAll<HTMLElement>(PANEL_ROW)];
+    (rows.find((row) => row.getAttribute('aria-pressed') === 'true') ?? rows[0])?.focus();
+  }, [ready]);
 }

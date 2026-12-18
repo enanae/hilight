@@ -14,6 +14,7 @@
  */
 import { ACTION_KEYS, type Action } from './action-keys';
 import { wordTab } from './panel-state';
+import { PANEL_ROW } from './focus';
 import { shownLevels } from './level-order';
 import { blockWords, phrase, shownPhrase } from '../phrases/selection';
 import { blockOf } from '../text/blocks';
@@ -147,6 +148,23 @@ function backToWordShownFrom(event: KeyboardEvent): boolean {
   return true;
 }
 
+/**
+ * ↑ and ↓ in a step of the word panel that lists rows (Fix, Definitions): from row to row, Enter then pressing the row
+ * as a button does (Ane, 18 Dec: "pressing enter here to enter the definition menu does not work"). With no row in
+ * focus, ↓ goes to the first and ↑ to the last. True when the key moved focus.
+ */
+function moveAmongRows(event: KeyboardEvent): boolean {
+  if (event.shiftKey || (event.key !== 'ArrowDown' && event.key !== 'ArrowUp')) return false;
+  const rows = [...document.querySelectorAll<HTMLButtonElement>(`.hl-popup:not(.leaving) ${PANEL_ROW}`)].filter((row) => !row.disabled && row.getClientRects().length > 0);
+  if (rows.length === 0) return false;
+  event.preventDefault();
+  const at = rows.indexOf(event.composedPath()[0] as HTMLButtonElement);
+  const down = event.key === 'ArrowDown';
+  const to = at < 0 ? (down ? 0 : rows.length - 1) : Math.min(rows.length - 1, Math.max(0, at + (down ? 1 : -1)));
+  rows[to]!.focus();
+  return true;
+}
+
 /** Enter and Space on a control inside the popup press the control. */
 function onControl(event: KeyboardEvent): boolean {
   const target = event.target;
@@ -179,6 +197,7 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
     repeatLastLevel();
     return true;
   }
+  if (moveAmongRows(event)) return true;
   const arrow = event.shiftKey ? null : arrowMove(event.key);
   if (arrow) {
     event.preventDefault();

@@ -11,7 +11,8 @@
  *
  */
 import { Fragment } from 'preact';
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { useRowsFromKeys } from '../../focus';
 import { normalizeWord } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
 import { correctionBehind, describeCorrection, joinWords, moveDictionaryForm, removeCorrection, setDictionaryForm, splitWord, type Correction } from '../../corrections';
@@ -99,10 +100,12 @@ export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: Dictio
 function FixList({ popup, onOpen }: { popup: DefinitionPopup; onOpen(view: View): void }) {
   const lang = language.value;
   const behind = correctionBehind(lang, popup.context!);
+  const list = useRef<HTMLDivElement>(null);
+  useRowsFromKeys(list);
   return (
-    <div class="fix-tab" role="group" aria-label="Fix" data-sheet-whole="">
+    <div ref={list} class="fix-tab" role="group" aria-label="Fix" data-sheet-whole="">
       {behind && (
-        <button type="button" class="fix-row fix-row-undo" onClick={() => act(() => removeCorrection(lang, behind))}>
+        <button type="button" class="fix-row fix-row-undo" data-panel-row="" onClick={() => act(() => removeCorrection(lang, behind))}>
           {/* Worded as Settings lists the correction: "Undo: 骆闻舟 is treated as one word". */}
           <span class="fix-row-title">Undo: {describeCorrection(behind)}</span>
         </button>
@@ -124,7 +127,7 @@ function FixList({ popup, onOpen }: { popup: DefinitionPopup; onOpen(view: View)
 /** `lineWords`: the book's words the line names ("Now looked up as casa"), drawn in the book's face. */
 export function Row({ icon, title, line, lineWords = [], onClick }: { icon: IconName; title: string; line?: string; lineWords?: readonly string[]; onClick(): void }) {
   return (
-    <button type="button" class="fix-row" onClick={onClick} title={line}>
+    <button type="button" class="fix-row" data-panel-row="" onClick={onClick} title={line}>
       <Icon name={icon} size={24} class="fix-row-icon" />
       <span class="fix-row-text">
         <span class="fix-row-title">{title}</span>
