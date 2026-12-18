@@ -148,3 +148,15 @@ describe('"more … than" is not found where its "que" is not the comparison (br
     });
   }
 });
+
+describe('Chinese 對…… "to, toward" is not 對 "right" or 對門 "across the way" (Lu Xun, 18 Dec)', () => {
+  it('is not found in 對麼 or 斜對門, and is in 對我說', async () => {
+    const { patternNamed, patternWords } = await import('../src/phrases/grammar-patterns');
+    await loadPatterns('zh');
+    const pattern = patternNamed('zh', '對……')!;
+    const saved = row('zh', pattern.shown, patternWords(pattern));
+    expect(patternPiecesIn('吃人的事，對麼？', 'zh', saved, (word) => word)).toBeNull();
+    expect(patternPiecesIn('早看見對門的王九媽在街上。', 'zh', saved, (word) => word)).toBeNull();
+    expect(patternPiecesIn('他對我說了一句話。', 'zh', saved, (word) => word)?.filter((p) => p.own).map((p) => p.text)).toEqual(['對']);
+  });
+});
