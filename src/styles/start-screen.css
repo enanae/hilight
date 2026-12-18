@@ -732,6 +732,20 @@ nav.start-group-card {
 .start-current {
   margin: 0;
 }
+/* The band is the last thing on the page and meets the foot of the screen even when the page has scrolled to its end:
+   a pinned band holds to the foot only inside the box it is in, and its card is drawn square at the bottom to meet the
+   screen's edge, so any space under it showed as a straight cut with page under it (Ane, 18 Dec). The page's own
+   padding at the foot goes, and on a page shorter than the screen the space left goes above the band, never under it.
+   e2e/start-band.e2e.mjs checks the band meets the foot at the top and the end of the page. */
+.upload-content:has(> .start-band) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding-bottom: 0;
+}
+.upload-content:has(> .start-band) > .start-footer {
+  margin-bottom: auto;
+}
 
 /* Backups (GS2): what is kept where, with Back up now beside it. */
 .start-copies {
