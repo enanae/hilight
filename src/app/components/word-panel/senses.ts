@@ -82,10 +82,22 @@ function lettersLast(senses: readonly Sense[]): Sense[] {
 function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolean {
   const lemma = lemmaOf(entry, entry.word)?.toLowerCase();
   const followed = follows?.toLowerCase();
+  if (participleWithMeaning(entry)) return false;
   if (lemma !== undefined && followed === lemma) return true;
   if (followed !== undefined && entry.lemmaDefinitions?.some((d) => d.of?.toLowerCase() === followed)) return true;
   if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
   return entry.definitions[0]?.formOf ?? false;
+}
+
+/**
+ * Whether the word is a participle with a meaning of its own under the same heading: ذَاهِب is "active participle of
+ * ذَهَبَ", then "going", and "going" is what it means in a sentence, before the verb's "to go, to travel", also once its
+ * level follows the verb (Arabic starter check, 18 Dec 2026: marking ذَاهِبُونَ changed "going" to "to go").
+ */
+function participleWithMeaning(entry: DictionaryEntry): boolean {
+  return entry.definitions.some(
+    (d) => d.formOf && /^participle$/iu.test(d.partOfSpeech.trim()) && /\bparticiple of\b/iu.test(d.text) && entry.definitions.some((own) => !own.formOf && own.group === d.group),
+  );
 }
 
 /** The meanings of the word its level follows first, where the word is a form of more than one ("baja": bajo's, then bajar's). */
