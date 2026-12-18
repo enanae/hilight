@@ -73,3 +73,18 @@ käydä kylässä	visit (someone)
 saada tietää	find out, learn
 olla vastuussa	be responsible
 pitää kiirettä	hurry, be busy
+# Added 18 Dec 2026: everyday expressions a hand check of modern Finnish pages (two novels) found missing.
+sillä aikaa kun	while, at the same time as
+minkä takia	why; which is why
+minkä vuoksi	why; which is why
+hyvän aikaa	for a good while
+joksikin aikaa	for a while
+noin vain	just like that
+pahaksi onneksi	unfortunately; as bad luck would have it
+omalla tavallaan	in its own way
+kuukauden päivät	for a whole month
+teki mieleni	I felt like having or doing something
+tekee mieleni	I feel like having or doing something
+tekisi mieleni	I would like to have or do something
+kuoli nälkään	starved to death
+kuolla nälkään	to starve to death
