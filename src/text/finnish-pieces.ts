@@ -7,13 +7,13 @@ import type { WordPart } from '../families/word-parts';
 
 /** Particles written onto the end, longest first, with what they add. */
 const PARTICLES: [ending: string, meaning: string][] = [
-  ['kaan', 'either, even (after "not")'],
-  ['kään', 'either, even (after "not")'],
+  ['kaan', 'either, even, after a “not”'],
+  ['kään', 'either, even, after a “not”'],
   ['kin', 'too, also'],
   ['han', 'you know'],
   ['hän', 'you know'],
-  ['ko', '(a question)'],
-  ['kö', '(a question)'],
+  ['ko', 'makes it a question'],
+  ['kö', 'makes it a question'],
 ];
 
 /** Endings for whose it is, longest first. */
