@@ -1561,7 +1561,7 @@
 }
 /* Nouns counted with a counting word: the noun, then its short definition in the second ink. */
 .vt-counted-table td {
-  padding-inline-end: 10px;
+  padding-inline-end: var(--space-5);
   white-space: nowrap;
 }
 .vt-counted-table td.vt-counted-gloss {

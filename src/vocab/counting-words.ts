@@ -4,7 +4,7 @@
  * (cuốn, con, cái). Each noun takes its own, and the dictionary names a noun's counting word under the noun; the Forms
  * tab of a counting word's page lists the other way round, the nouns that take it.
  *
- * The lists (public/words/counting.<lang>.txt.gz, built by tools/build-counting-words.py from Wiktionary, the most used
+ * The lists (public/counting/<lang>.txt.gz, built by tools/build-counting-words.py from Wiktionary, the most used
  * nouns first) are fetched the first time such a page opens, and kept for the session (and by the browser's cache).
  * A line: the counting word's spellings ("條|条"), then each noun ("書|书") and its short definition, tab separated.
  */
@@ -61,7 +61,7 @@ const loaded = new Map<string, Promise<CountingWords | null>>();
 /** The folder of the word lists, ending in "/". */
 function base(): string {
   const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}words/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
+  return new URL(`${root}counting/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
 }
 
 /** The language's lists, fetched once; null where it has none or the file cannot be fetched (tried again next time). */
@@ -70,7 +70,7 @@ export function loadCountingWords(language: string, fetchFile: (url: string) => 
   if (!LANGUAGES.has(lang)) return Promise.resolve(null);
   let loading = loaded.get(lang);
   if (!loading) {
-    loading = fetchFile(`${base()}counting.${lang}.txt.gz`)
+    loading = fetchFile(`${base()}${lang}.txt.gz`)
       .then(async (response) => (response.ok ? parseCountingWords(await gunzipText(new Uint8Array(await response.arrayBuffer())), lang) : null))
       .catch(() => null)
       .then((lists) => {

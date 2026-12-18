@@ -5,7 +5,7 @@
  * for "I": an older sister says chị for "I" and em for her younger brother. The Forms tab of each word's page shows the
  * whole set, older people at the top, with the word each one answers with.
  *
- * Facts from Wikipedia, "Pronouns in Vietnamese" (https://en.wikipedia.org/wiki/Pronouns_in_Vietnamese), and the
+ * Facts from the English Wikipedia article "Pronouns in Vietnamese", and the
  * Wiktionary entries of the words; the wording is HiLight's own.
  */
 

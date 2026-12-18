@@ -1,5 +1,5 @@
 """
-Builds public/words/counting.<lang>.txt.gz for Chinese, Thai and Vietnamese: for each counting word (a measure word or
+Builds public/counting/<lang>.txt.gz for Chinese, Thai and Vietnamese: for each counting word (a measure word or
 classifier: Chinese 本, Thai เล่ม, Vietnamese cuốn), the nouns counted with it, the most used first, each with a short
 English definition. The Forms tab of a counting word's page lists them (src/vocab/counting-words.ts).
 
@@ -246,7 +246,7 @@ def write(lang, found, score):
         nouns = sorted(found[counter].items(), key=lambda item: (-score(counter, item[0]), item[0]))
         lines.append('\t'.join([counter, *(field for noun, gloss in nouns for field in (noun, gloss.replace('\t', ' ')))]))
     data = ('\n'.join(lines) + '\n').encode('utf-8')
-    path = WORDS / f'counting.{lang}.txt.gz'
+    path = ROOT / 'public' / 'counting' / f'{lang}.txt.gz'
     with open(path, 'wb') as f:
         f.write(gzip.compress(data, mtime=0))
     print(f'{lang}: {len(found)} counting words, {sum(len(n) for n in found.values())} nouns, {path.stat().st_size} bytes')

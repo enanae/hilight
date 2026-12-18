@@ -84,7 +84,7 @@ describe('doubled words', () => {
 });
 
 describe('counting words', () => {
-  const lists = (language: string) => parseCountingWords(strFromU8(gunzipSync(new Uint8Array(readFileSync(`public/words/counting.${language}.txt.gz`)))), language);
+  const lists = (language: string) => parseCountingWords(strFromU8(gunzipSync(new Uint8Array(readFileSync(`public/counting/${language}.txt.gz`)))), language);
 
   it('lists the nouns a Chinese measure word counts, under both its spellings, the most used first', () => {
     const zh = lists('zh');
