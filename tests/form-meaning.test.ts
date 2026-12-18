@@ -53,3 +53,15 @@ describe('the row in every language with verb tables (17 Dec)', () => {
     expect(formMeaning(found('Adjective', 'comparative'))).toBeNull();
   });
 });
+
+describe('a Finnish place case (Ane, 18 Dec 2026)', () => {
+  it('says what the case adds, and "more than one" for a plural', () => {
+    expect(formMeaning(found('Cases', 'singular inessive (in)'))).toBe('in (inessive)');
+    expect(formMeaning(found('Cases', 'plural illative (into)'))).toBe('into, more than one (illative plural)');
+    expect(formMeaning(found('Cases', 'singular allative (onto, to)'))).toBe('onto, to (allative)');
+  });
+  it('has nothing to say about the plain cases', () => {
+    expect(formMeaning(found('Cases', 'singular partitive'))).toBeNull();
+    expect(formMeaning(found('Cases', 'plural nominative'))).toBeNull();
+  });
+});

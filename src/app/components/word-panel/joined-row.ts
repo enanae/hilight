@@ -1,0 +1,69 @@
+/**
+ * The row of parts for a word with other words written onto it (Ane, 18 Dec 2026: "isn't there grammar in the Arabic
+ * text?", then "any other languages missing the same?"): Arabic وَ "and" + جَدَّة + ـي "my", Turkish ev + -ler + -den,
+ * Finnish talossa + -ni + -kin, Spanish dá + -me + -lo. Korean, Japanese and Chinese have their endings row
+ * (korean-endings.ts) and keep it. What the word's own form adds (form-meaning.ts) is asked for the word without what
+ * is written onto it, and shown with it.
+ */
+import type { WordPart } from '../../../families/word-parts';
+import { primary } from '../../../forms/table';
+import { arabicPieces } from '../../../text/arabic-pieces';
+import { finnishSplit } from '../../../text/finnish-pieces';
+import { romancePieces } from '../../../text/romance-pieces';
+import { turkishPieces } from '../../../text/turkish-pieces';
+import type { ShownParts } from './use-word-parts';
+
+export interface JoinedSplit {
+  /** The word as printed without what is written onto it, for the form tables (talossa of talossanikin). */
+  core: string;
+  /** The parts to show, in the order they are written; the form's meaning goes in at `formAt`. */
+  parts: WordPart[];
+  /** The place of the word itself among the parts, where its form's meaning goes; null where the parts already say it all (Turkish). */
+  formAt: number | null;
+}
+
+/**
+ * The split of a printed word into the word and what is written onto it. `found`: the form the dictionary found it
+ * under (Arabic جدة for وَجَدَّتِي); `lemma`: the dictionary form the panel shows. Null when nothing is written onto it.
+ */
+export function joinedSplit(language: string, printed: string, found: string | null, lemma: string | null): JoinedSplit | null {
+  switch (primary(language)) {
+    case 'ar': {
+      const parts = found ? arabicPieces(printed, found) : null;
+      const at = parts ? parts.findIndex((part) => part.meaning === null) : -1;
+      return parts && at >= 0 ? { core: printed, parts, formAt: at } : null;
+    }
+    case 'tr': {
+      const parts = lemma ? turkishPieces(printed, lemma) : null;
+      return parts ? { core: printed, parts, formAt: null } : null;
+    }
+    case 'fi': {
+      const split = lemma ? finnishSplit(printed, lemma) : null;
+      return split ? { core: split.core, parts: [{ text: split.core, meaning: null }, ...split.ends], formAt: 0 } : null;
+    }
+    case 'es':
+    case 'it':
+    case 'pt': {
+      const parts = lemma ? romancePieces(language, printed, lemma) : null;
+      return parts ? { core: parts[0]!.text, parts, formAt: 0 } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/**
+ * The row: the split's parts with the form's meaning after the word itself (a Finnish case: talossa "in"). Where the
+ * form row says what the word's own form is, it stands in the word's place (Finnish "in (inessive)" for talossa).
+ */
+export function joinedRow(split: JoinedSplit, formRow: ShownParts): ShownParts {
+  const form = formRow?.kind === 'parts' && split.formAt !== null ? formRow.parts : [];
+  const parts = [...split.parts];
+  const at = split.formAt;
+  if (form.length > 0 && at !== null && parts[at]) {
+    const word = parts[at]!;
+    // A form row's part has its meaning alone: the word's own text goes with it.
+    parts.splice(at, 1, ...form.map((part, i) => (i === 0 && part.text === '' ? { text: word.text, meaning: part.meaning } : part)));
+  }
+  return { kind: 'parts', parts };
+}
