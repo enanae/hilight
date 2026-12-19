@@ -3,7 +3,7 @@
  * operations that change several of them at once are in actions.ts.
  */
 import { formatCount } from './format';
-import { computed, effect, signal } from '@preact/signals';
+import { computed, effect, signal, untracked } from '@preact/signals';
 import type { TextLengthStore } from '../reader/text-lengths';
 import { languageOfScript } from '../text/script';
 import { languageOfWords } from '../text/language-of-words';
@@ -1177,15 +1177,23 @@ export const analyserHeld = signal<Readonly<Record<string, boolean>>>({});
 /** The language the analyser question is about, while modal.value is 'analyser'. */
 export const analyserQuestion = signal<string | null>(null);
 /**
- * Changes whenever an analyser is loaded or unloaded; `language` is the one
- * that changed. Anything that keeps words split from text depends on it.
- */
-/**
  * Bumped when a language's words are split differently: an analyser loaded, or the reader's corrections changed.
  * `texts`: when only these printed texts are split differently (a correction), only the blocks that hold them are
- * split again; without it, the whole section.
+ * split again; without it, the whole section. `outsideBook`: none of `texts` is a block of the open book (the
+ * language pack's later answer for a word or sentence the word panel looked up), so the book's words stay as read.
  */
-export const wordSplitting = signal<{ count: number; language: string | null; texts?: readonly string[] }>({ count: 0, language: null });
+export const wordSplitting = signal<{ count: number; language: string | null; texts?: readonly string[]; outsideBook?: true }>({ count: 0, language: null });
+
+/**
+ * Bumped with wordSplitting, unless the change is outside the open book. Whatever reads the whole book (its word
+ * counts, Vocabulary, Sort) reads it again when this changes. Ane, 18 Dec 2026: 默读, about a million characters, closed
+ * on her iPhone after a few Next words, because each word the Chinese pack answered for started a new read of the book.
+ */
+export const bookSplitting = signal(0);
+effect(() => {
+  const { count, outsideBook } = wordSplitting.value;
+  if (count > 0 && !outsideBook) bookSplitting.value = untracked(() => bookSplitting.value) + 1;
+});
 
 // ─── Vocabulary, made reactive ───────────────────────────────────────
 

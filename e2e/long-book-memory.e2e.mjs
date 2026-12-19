@@ -1,0 +1,160 @@
+/**
+ * A very long book with a huge Vocabulary keeps its memory flat while the reader reads (Ane, 18 Dec 2026: 默读, a
+ * Chinese novel of about a million characters, closed on her iPhone after a few Next words, read aloud or not, and
+ * opened again at its loading page; "we need to never allow memory crashes like this").
+ *
+ * The cause then: at each Next word the Chinese language pack sent back its own split of the word looked up, and that
+ * started a new read of the whole book, chapter by chapter. Each read made the book's pages anew, and Safari held them
+ * all: 655 to 1,156 MB in 15 words in Chrome, past the 1,060 MB at which an iPhone closes a page.
+ *
+ * Each check opens a book of about a million characters (fixtures/long-books.mjs) for a reader with 30,000 saved
+ * words, as a reader moving to a new device does, then steps through 30 words, scrolls on through several screens,
+ * goes to another chapter and opens Vocabulary. Each chapter file the page reads is counted: once the book has been
+ * read through after opening, reading on reads only the chapters it shows, never the whole book again. Chrome's page
+ * memory, where `ps` can tell, is checked against a growth budget too.
+ */
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { CHAPTER_MARK, longBookReader } from './fixtures/long-books.mjs';
+
+export const knownDefects = {};
+export const timeouts = { aLongChineseBookKeepsItsMemoryFlat: 300_000, aLongSpanishBookKeepsItsMemoryFlat: 300_000 };
+
+const STEPS = 30;
+/** How much Chrome's page may grow while the reader reads on, in MB: a whole-book read at each word grew it 500 MB in 15 words. */
+const GROWTH_BUDGET_MB = 150;
+/** Chapters the page may read while reading on: the one shown, the one gone to, and those next to them (a chapter's end looks the next one's first words up). */
+const CHAPTERS_READ_ON = 6;
+
+/** Every chapter file of the long book the page reads is counted in window.__chaptersRead. */
+const COUNT_CHAPTER_READS = `
+  window.__chaptersRead = 0;
+  const parse = DOMParser.prototype.parseFromString;
+  DOMParser.prototype.parseFromString = function (text, type) {
+    if (typeof text === 'string' && text.includes('${CHAPTER_MARK}')) window.__chaptersRead++;
+    return parse.call(this, text, type);
+  };
+`;
+
+/** A short entry for every word, so that each step shows a definition and looks the next words up. */
+function anEntryForEveryWord(language) {
+  return (request) => {
+    const url = new URL(request.url);
+    if (!url.hostname.endsWith('wiktionary.org')) return null;
+    if (request.method === 'OPTIONS') return [204, ''];
+    const REST = '/api/rest_v1/page/definition/';
+    if (!url.pathname.startsWith(REST)) return [200, JSON.stringify({ error: { code: 'missingtitle' } })];
+    const word = decodeURIComponent(url.pathname.slice(REST.length));
+    return [200, JSON.stringify({ [language]: [{ partOfSpeech: 'Noun', language, definitions: [{ definition: `the word ${word}` }] }] })];
+  };
+}
+
+/** The memory of Chrome's largest page process in MB, or null where `ps` cannot tell. */
+function pageProcessMb() {
+  try {
+    const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n');
+    const sizes = lines.filter((line) => line.includes('--type=renderer')).map((line) => Number(line.trim().split(/\s+/)[0]) / 1024);
+    return sizes.length > 0 ? Math.round(Math.max(...sizes)) : null;
+  } catch {
+    return null;
+  }
+}
+
+const chaptersRead = (page) => page.evaluate(() => window.__chaptersRead);
+
+/** Wait until the page has read no chapter for `quietMs`: the book's one read after opening is done. */
+async function untilReadingStops(page, quietMs = 4000, timeout = 180_000) {
+  const deadline = Date.now() + timeout;
+  let last = await chaptersRead(page);
+  let since = Date.now();
+  while (Date.now() - since < quietMs) {
+    assert.ok(Date.now() < deadline, 'the book is read through within 3 minutes of opening');
+    await sleep(500);
+    const now = await chaptersRead(page);
+    if (now !== last) [last, since] = [now, Date.now()];
+  }
+  return last;
+}
+
+/** Open the long book for the reader with the huge Vocabulary: Restore from backup, then Continue reading. */
+async function openLongBook(ctx, language, { pack = false } = {}) {
+  const { backup, chapters } = longBookReader(language);
+  const path = join(tmpdir(), `hilight-long-${language}.json`);
+  writeFileSync(path, JSON.stringify(backup));
+  const page = await ctx.newPage({ width: 393, height: 852 });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: COUNT_CHAPTER_READS });
+  page.answerOutside(anEntryForEveryWord(language));
+  await page.goto(ctx.appUrl);
+  if (pack) {
+    await page.evaluate((code) => localStorage.setItem('hilight-analysers', JSON.stringify({ [code]: 'yes' })), language);
+    await page.reload();
+  }
+  await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
+  await page.setInputFiles('.start-back .backup-open-input', [path]);
+  await page.clickButton('Add from this backup', { reveal: true, timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') || null, { timeout: 60_000, message: 'the backup added' });
+  await page.escapeOut({ message: 'Backups closed' });
+  await page.clickButton('Continue reading', { timeout: 10_000 });
+  await page.waitForBook({ timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the book ready to read' });
+  const opened = await untilReadingStops(page);
+  assert.ok(opened >= chapters, `the book is read through once after opening (${opened} chapter reads, ${chapters} chapters)`);
+  return { page, chapters };
+}
+
+/** Step through words, scroll on, go to the second chapter and open Vocabulary; return the most Chrome's page grew meanwhile. */
+async function readOn(page) {
+  const start = pageProcessMb();
+  let most = start;
+  const sample = () => {
+    const now = pageProcessMb();
+    if (now !== null && most !== null) most = Math.max(most, now);
+  };
+  const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
+  await page.click(first.x, first.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+  for (let i = 0; i < STEPS; i++) {
+    await page.clickButton('Next word', { partial: true });
+    await sleep(400);
+    sample();
+  }
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  for (let i = 0; i < 6; i++) {
+    await page.evaluate(() => document.querySelector('.epub-scroller')?.scrollBy(0, window.innerHeight * 0.8));
+    await page.scrollSettled();
+    sample();
+  }
+  await page.goToChapter('2', { message: 'the second chapter' });
+  await sleep(1000);
+  sample();
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { timeout: 30_000, message: 'Vocabulary open' });
+  await sleep(2000);
+  sample();
+  await untilReadingStops(page, 3000, 60_000);
+  return start === null ? null : most - start;
+}
+
+async function keepsItsMemoryFlat(ctx, language, options) {
+  const { page, chapters } = await openLongBook(ctx, language, options);
+  const before = await chaptersRead(page);
+  const grew = await readOn(page);
+  const readOnChapters = (await chaptersRead(page)) - before;
+  if (grew !== null) ctx.measure(`page memory growth reading on (${language})`, grew, 'MB');
+  ctx.measure(`chapters read reading on (${language})`, readOnChapters, 'chapters');
+  assert.ok(readOnChapters <= CHAPTERS_READ_ON, `reading on reads only the chapters shown, not the book's ${chapters} again (read ${readOnChapters})`);
+  if (grew !== null) assert.ok(grew <= GROWTH_BUDGET_MB, `the page grows at most ${GROWTH_BUDGET_MB} MB while the reader reads on (grew ${grew} MB)`);
+}
+
+export async function aLongChineseBookKeepsItsMemoryFlat(ctx) {
+  await keepsItsMemoryFlat(ctx, 'zh', { pack: true });
+}
+
+export async function aLongSpanishBookKeepsItsMemoryFlat(ctx) {
+  await keepsItsMemoryFlat(ctx, 'es');
+}

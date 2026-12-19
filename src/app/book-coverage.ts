@@ -16,7 +16,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';
 import { bookCoverageNow } from './known-share';
 import { offPath } from './level-order';
-import { language, levels, vocabularyVersion, wordSplitting } from './state';
+import { language, levels, vocabularyVersion, bookSplitting } from './state';
 
 /**
  * A book's words in their levels (known-share.ts), worked out again when a level, the levels left out of practice or a
@@ -289,7 +289,7 @@ function findPhrases(): void {
     phrasesFound.value = { words, language: lang, inside: new Map(), shapes };
     return;
   }
-  void readBook(book, lang, wordSplitting.peek().count)
+  void readBook(book, lang, bookSplitting.peek())
     .then((sections) => phrasesInside(sections.map((section) => section.stream), patterns, slicePauses()))
     .then(
       (inside) => {

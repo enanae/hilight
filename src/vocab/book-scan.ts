@@ -152,6 +152,8 @@ interface BookRead {
   done: SectionRead[] | null;
   progress: number;
   listeners: Set<(fraction: number) => void>;
+  /** The blocks of text read so far, to tell whether a block the language pack split again is the book's (bookHoldsBlock). */
+  blocks: Set<string>;
 }
 
 /** Per book: its one read, for the language and word splitting it was made with (a read made before an analyser loaded is stale). */
@@ -167,12 +169,14 @@ export function readBook(book: Book, language: string, splitting: number, onProg
   const key = `${language}\n${splitting}`;
   let read = reads.get(book)?.key === key ? reads.get(book)!.read : null;
   if (!read) {
-    const made: BookRead = { sections: Promise.resolve([]), done: null, progress: 0, listeners: new Set() };
+    const made: BookRead = { sections: Promise.resolve([]), done: null, progress: 0, listeners: new Set(), blocks: new Set() };
     made.sections = (async () => {
       const sections: SectionRead[] = [];
       const pause = slicePauses();
       for (let i = 0; i < book.sectionCount; i++) {
-        sections.push(await readSectionInSlices(await book.textBlocks(i).catch(() => []), language, pause));
+        const blocks = await book.textBlocks(i).catch(() => []);
+        blocks.forEach((block) => made.blocks.add(block));
+        sections.push(await readSectionInSlices(blocks, language, pause));
         made.progress = (i + 1) / book.sectionCount;
         for (const listener of made.listeners) listener(made.progress);
       }
@@ -189,6 +193,17 @@ export function readBook(book: Book, language: string, splitting: number, onProg
     read.listeners.add(onProgress);
   }
   return read.sections;
+}
+
+/**
+ * Whether any of these texts is a block of the book, as read so far (with any white space run made one space, as the
+ * language packs keep them). A text that is not changes none of the book's words: a section read later is read with
+ * the new splitting anyway. False before the book is read.
+ */
+export function bookHoldsBlock(book: Book, texts: readonly string[]): boolean {
+  const blocks = reads.get(book)?.read.blocks;
+  if (!blocks) return false;
+  return texts.some((text) => blocks.has(text) || blocks.has(text.replace(/\s+/g, ' ').trim()));
 }
 
 /** The book's read, if it is done; null while it runs or before it started. */
