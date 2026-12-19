@@ -304,7 +304,7 @@ export async function storedParts(): Promise<SpacePart[]> {
     sum(leftovers),
   ]);
   const parts: SpacePart[] = [];
-  if (words > 0) parts.push({ key: 'words', name: 'Your words and phrases', hint: 'With copies kept in case something goes wrong. Removed only with Delete everything.', bytes: words });
+  if (words > 0) parts.push({ key: 'words', name: 'Your words and phrases', hint: 'Including backups made before each new version. Removed only with Delete everything.', bytes: words });
   if (definitions > 0) parts.push({ key: 'definitions', name: 'Definitions you looked up', hint: 'Kept so that words tapped before are shown at once.', bytes: definitions });
   if (app > 0) {
     parts.push({
