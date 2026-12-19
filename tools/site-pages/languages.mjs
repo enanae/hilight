@@ -79,7 +79,7 @@ ${contactFoot('Is something here wrong for your language, or is there another la
 function notes({ leastFit, mostMisleading, leastPhrasesRight, mostPhrasesMisleading, mostPhrasesMissed, checked }) {
   const date = new Date(`${checked}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   return [
-    `We check each language on text we didn’t previously tune it on. Definitions work well when at least ${leastFit} of 100 words get a definition that fits the sentence, and no more than ${mostMisleading} get a wrong one.`,
+    `Each language is checked on new text, not on the text used to improve it. Definitions work well when at least ${leastFit} of 100 words get a definition that fits the sentence, and no more than ${mostMisleading} get a wrong one.`,
     `Expressions and grammar work well when at least ${leastPhrasesRight} of 100 marked expressions are right, no more than ${mostPhrasesMisleading} are wrong, and no more than ${mostPhrasesMissed} common ones are left unmarked in 25 sentences.`,
     'Sentences are translated on your device into your device’s language, or into English when the book is in your device’s language. Your browser’s own translator is used where it has one. Otherwise HiLight uses Bergamot, the translation models made for Firefox, downloaded once for each language.',
     'Read aloud: Piper and Supertonic are voice models that HiLight downloads and runs on your device. Every language can also be read aloud by your browser’s voice.',
