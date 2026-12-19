@@ -304,22 +304,22 @@ export async function storedParts(): Promise<SpacePart[]> {
     sum(leftovers),
   ]);
   const parts: SpacePart[] = [];
-  if (words > 0) parts.push({ key: 'words', name: 'Your words and phrases', hint: 'Including backups made before each new version. Removed only with Delete everything.', bytes: words });
-  if (definitions > 0) parts.push({ key: 'definitions', name: 'Definitions you looked up', hint: 'Kept so that words tapped before are shown at once.', bytes: definitions });
+  if (words > 0) parts.push({ key: 'words', name: 'Your words and phrases', hint: 'This includes backups made before each new version. They are removed only if you choose Delete everything.', bytes: words });
+  if (definitions > 0) parts.push({ key: 'definitions', name: 'Definitions you looked up', hint: 'Kept so that, when you tap a word again, the definition is shown at once.', bytes: definitions });
   if (app > 0) {
     parts.push({
       key: 'app',
       name: 'HiLight itself',
-      hint: 'So that HiLight opens without the internet. The version before this one is kept too.',
+      hint: 'Kept so that HiLight works without the internet. The version before this one is kept too.',
       bytes: app,
     });
   }
-  if (offline > 0) parts.push({ key: 'offline', name: 'Word lists and word families', hint: 'Kept for reading offline.', bytes: offline });
+  if (offline > 0) parts.push({ key: 'offline', name: 'Word families and grammar tables', hint: 'Kept so that you can read offline.', bytes: offline });
   if (old > 0) {
     parts.push({
       key: 'leftovers',
       name: 'Files from older versions of HiLight',
-      hint: 'No longer used. Removing them changes nothing.',
+      hint: 'HiLight no longer uses these files. You can remove them safely.',
       bytes: old,
       freeLabel: 'Remove',
       free: async () => {
@@ -337,7 +337,7 @@ export async function storedParts(): Promise<SpacePart[]> {
 export function otherPart(usage: number, parts: readonly Pick<SpacePart, 'bytes'>[]): SpacePart | null {
   const rest = usage - parts.reduce((sum, part) => sum + part.bytes, 0);
   if (rest < Math.max(1e6, usage * 0.02)) return null;
-  return { key: 'other', name: 'Other', hint: 'Counted by the browser beyond the parts above. It can’t be measured more closely.', bytes: rest };
+  return { key: 'other', name: 'Other', hint: 'Space your browser counts for HiLight that is not in the rows above. HiLight cannot see what it holds.', bytes: rest };
 }
 
 /** Files left in the caches that nothing uses any more: voices this device cannot use (dropUnusableVoices). */

@@ -116,7 +116,7 @@ function SpaceCard(): JSX.Element {
   // 18 Dec 2026: the language packs and voices were only listed under Privacy, so 669 MB showed as about 10 MB).
   const downloads: SpacePart[] = [...storedRows(translation, refresh), ...voiceRows(voiceBytes, refresh)]
     .filter((row) => row.bytes > 0 && row.remove)
-    .map((row) => ({ key: row.key, name: row.name, hint: 'You can download it again later.', bytes: row.bytes, freeLabel: 'Remove', free: row.remove }));
+    .map((row) => ({ key: row.key, name: row.name, hint: 'If you remove it, you can download it again.', bytes: row.bytes, freeLabel: 'Remove', free: row.remove }));
   const listed = kept === null ? null : [...kept, ...downloads].sort((a, b) => b.bytes - a.bytes);
   const other = listed && use ? otherPart(use.usage, listed) : null;
   const parts = listed && other ? [...listed, other] : listed;
