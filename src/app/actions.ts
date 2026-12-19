@@ -58,6 +58,7 @@ import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { dropWords, forgetChange, recordChange, rowLevels } from '../vocab/changes';
+import { bookHoldsBlock } from '../vocab/book-scan';
 import { changedRows } from './changed-rows';
 import { moveRecords } from '../practice/store';
 import { characterParts } from '../text/character-parts';
@@ -509,6 +510,11 @@ effect(() => {
 });
 
 /** Every block of the book shown, for an analyser that splits a whole book while it starts (Kiwi). */
+analyserBookText.holdsAny = (texts) => {
+  const book = reader.book.peek();
+  return book !== null && bookHoldsBlock(book, texts);
+};
+
 analyserBookText.blocks = async () => {
   const book = reader.book.peek();
   if (!book) return [];

@@ -56,7 +56,7 @@ import { useComesInFirstTime } from '../comes-in';
 import { canSuggestNames, suggestsNames } from '../names';
 import { notForMe, notForMeVersion, setNotForMe } from '../../vocab/not-for-me';
 import { nameSearchOf, startNameSearch } from '../name-search';
-import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, wordSplitting } from '../state';
+import { language, languageName, lastLooked, levels, panel, vocabularySeek, sayInPlace, showError, vocabFilter, vocabularyVersion, bookSplitting } from '../state';
 import { hasFamilies } from '../../families/families';
 import { FamilyTree, useFamiliesLoad } from './vocab/FamilyTree';
 import { WordSheet } from './vocab/WordSheet';
@@ -114,7 +114,7 @@ export function VocabPanel(): JSX.Element {
   const shownVersion = useRef({ version, sittings: sittings.value });
   if (open) shownVersion.current = { version, sittings: sittings.value };
   const listVersion = shownVersion.current.version;
-  const splitting = wordSplitting.value.count;
+  const splitting = bookSplitting.value;
   const config = levels.value;
 
   // Words or saved phrases (the title row's pick-one); phrases are never counted with words.

@@ -23,7 +23,7 @@ import { isVocabulary, wordKey } from '../text/tokenizer';
 import { isVocabularySpan } from '../reader/highlighter';
 import { addName, isNameKey, removeName } from './corrections';
 import { bookIdOf, sittings } from './diary';
-import { language, languagePackLoading, levels, modal, wordSplitting } from './state';
+import { language, languagePackLoading, levels, modal, bookSplitting } from './state';
 import { waitingMarks, type QuickMark } from '../vocab/quick-marks';
 
 const SORT_KEY = 'hilight-sort';
@@ -188,7 +188,7 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   if (!book) return null;
   const lang = language.peek();
   const id = bookIdOf(book);
-  const sections = await bookSections(book, lang, wordSplitting.peek().count);
+  const sections = await bookSections(book, lang, bookSplitting.peek());
   const records = metIn(sittings.peek(), lang, id);
   const place = readerPlace();
   const outside = notForMe(lang);

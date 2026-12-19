@@ -12,7 +12,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, refreshShelf, shelf } from './shelf';
-import { language, levels, wordSplitting } from './state';
+import { language, levels, bookSplitting } from './state';
 import { sittings } from './diary';
 import { levelsThen } from '../diary/then-levels';
 import { namesOfBook, setBookNames } from '../text/book-names';
@@ -33,7 +33,7 @@ export function openBookWords(): ReadonlyMap<string, number> | null {
   watch();
   const done = scan.value;
   const book = reader.book.value;
-  if (!done || !book || done.book !== book || done.language !== language.value || done.splitting !== wordSplitting.value.count) return null;
+  if (!done || !book || done.book !== book || done.language !== language.value || done.splitting !== bookSplitting.value) return null;
   return done.words;
 }
 
@@ -68,7 +68,7 @@ function watch(): void {
 function readOpenBook(): (() => void) | undefined {
   const book = reader.book.value;
   const lang = language.value;
-  const splitting = wordSplitting.value.count;
+  const splitting = bookSplitting.value;
   // The last book's names are not this one's (text/book-names.ts): none until this book is read.
   setBookNames(null, null);
   if (!book) return;
