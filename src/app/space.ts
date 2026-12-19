@@ -5,6 +5,11 @@
  * everything.
  */
 import { readSittings } from '../diary/sittings';
+import { SPLITS_CACHE } from '../text/analysers/kept-splits';
+import { DICTIONARY_CACHE } from '../dictionary/offline-dictionary';
+import { FORMS_CACHE } from '../forms/download';
+import { TRANSLATION_CACHE } from '../translate/files';
+import { dropUnusableVoices, VOICE_CACHE } from '../voice/built-in-voice';
 import { storedNotes } from '../notes/store';
 import { readStored, removeStored, retrySaving } from '../storage';
 import { BEFORE_FORMS_KEY } from '../vocab/vocabulary';
@@ -167,7 +172,177 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
   }
   const notes = await storedNotes().catch(() => []);
   if (notes.length > 0) parts.push({ key: 'notes', name: 'Notes', hint: 'Your own notes cannot be removed here.', bytes: jsonBytes(notes) });
+  parts.push(...(await storedParts()));
   return parts.sort((a, b) => b.bytes - a.bytes);
+}
+
+// ─── The rest of what is stored: databases and file caches ───────────
+
+/** The app's own files, one cache per version (offline-plugin.ts), and the service worker's record of them. */
+export const APP_CACHE_PREFIX = 'hilight-app-';
+const APP_STATE_CACHE = 'hilight-versions';
+/** Language data files the service worker keeps for offline use (service-worker.js, DATA_CACHE). */
+const DATA_FILES_CACHE = 'hilight-data-files';
+/** The analysers' files (text/analysers/download.ts). */
+const WORD_DATA_CACHE = 'hilight-word-data';
+
+/** The caches the Downloads rows measure and remove, each its own way: translation, voices, language packs, forms, dictionaries. */
+export const DOWNLOAD_CACHES: readonly string[] = [TRANSLATION_CACHE, VOICE_CACHE, WORD_DATA_CACHE, FORMS_CACHE, DICTIONARY_CACHE];
+
+/** Every cache this version of HiLight uses; any other one is left from an earlier version. */
+function inUse(name: string): boolean {
+  return name.startsWith(APP_CACHE_PREFIX) || [APP_STATE_CACHE, DATA_FILES_CACHE, SPLITS_CACHE, ...DOWNLOAD_CACHES].includes(name);
+}
+
+/** A stored response's size: the length it was stored with, else what it holds; an opaque one cannot be read. */
+async function responseBytes(response: Response): Promise<number> {
+  const header = Number(response.headers.get('Content-Length'));
+  if (Number.isSafeInteger(header) && header > 0) return header;
+  if (response.type === 'opaque') return 0;
+  return (await response.blob()).size;
+}
+
+/** How many bytes the files in a cache take; 0 for one that cannot be read. */
+export async function cacheBytes(name: string): Promise<number> {
+  let total = 0;
+  try {
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) {
+      const hit = await cache.match(request);
+      if (hit) total += await responseBytes(hit);
+    }
+  } catch {
+    // What could not be read is not counted.
+  }
+  return total;
+}
+
+/** About how many bytes a stored value takes: a file its size, anything else two bytes a character of its JSON. */
+function valueBytes(value: unknown): number {
+  if (value instanceof Blob) return value.size;
+  if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) return value.byteLength;
+  try {
+    return (JSON.stringify(value)?.length ?? 0) * 2;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * About how many bytes the stores of a database take, without creating it: an open that would create it is stopped.
+ * 0 when it is not there or cannot be read.
+ */
+export function databaseBytes(name: string, stores: readonly string[]): Promise<number> {
+  return new Promise((resolve) => {
+    let request: IDBOpenDBRequest;
+    try {
+      request = indexedDB.open(name);
+    } catch {
+      resolve(0);
+      return;
+    }
+    request.onupgradeneeded = () => request.transaction?.abort();
+    request.onerror = () => resolve(0);
+    request.onblocked = () => resolve(0);
+    request.onsuccess = () => {
+      const db = request.result;
+      const present = stores.filter((store) => db.objectStoreNames.contains(store));
+      if (present.length === 0) {
+        db.close();
+        resolve(0);
+        return;
+      }
+      let total = 0;
+      const tx = db.transaction(present, 'readonly');
+      for (const store of present) {
+        const cursor = tx.objectStore(store).openCursor();
+        cursor.onsuccess = () => {
+          if (!cursor.result) return;
+          total += valueBytes(cursor.result.value);
+          cursor.result.continue();
+        };
+      }
+      tx.oncomplete = () => {
+        db.close();
+        resolve(total);
+      };
+      tx.onerror = tx.onabort = () => {
+        db.close();
+        resolve(total);
+      };
+    };
+  });
+}
+
+/** The names of the caches HiLight has on this device. */
+async function cacheNames(): Promise<string[]> {
+  if (typeof caches === 'undefined') return [];
+  return caches.keys().catch(() => []);
+}
+
+/**
+ * What the device keeps besides books, the log, copies and notes, and besides the downloads (which the Data page adds
+ * from its own rows): the words and phrases, the definitions looked up, the app itself, the files kept for reading
+ * offline, and caches no longer used. Each part is measured, so that the list adds up to what the browser reports
+ * (Ane, 18 Dec 2026: 669 MB said, about 10 MB listed).
+ */
+export async function storedParts(): Promise<SpacePart[]> {
+  const names = await cacheNames();
+  const sum = async (list: string[]) => (await Promise.all(list.map(cacheBytes))).reduce((a, b) => a + b, 0);
+  // Only HiLight's own: other pages of the same site (enanae.github.io) keep their caches beside these.
+  const leftovers = names.filter((name) => name.startsWith('hilight') && !inUse(name));
+  const [words, definitions, app, offline, old] = await Promise.all([
+    Promise.all([
+      databaseBytes('hilight-vocab', ['words']),
+      databaseBytes('hilight-phrases', ['phrases']),
+      databaseBytes('hilight-changes', ['changes']),
+      databaseBytes('hilight-copies', ['copies']),
+    ]).then((sizes) => sizes.reduce((a, b) => a + b, 0)),
+    databaseBytes('hilight-vocab', ['definition-cache', 'lemma-cache']),
+    sum(names.filter((name) => name.startsWith(APP_CACHE_PREFIX) || name === APP_STATE_CACHE)),
+    sum(names.filter((name) => name === DATA_FILES_CACHE || name === SPLITS_CACHE)),
+    sum(leftovers),
+  ]);
+  const parts: SpacePart[] = [];
+  if (words > 0) parts.push({ key: 'words', name: 'Your words and phrases', hint: 'This includes backups made before each new version. They are removed only if you choose Delete everything.', bytes: words });
+  if (definitions > 0) parts.push({ key: 'definitions', name: 'Definitions you looked up', hint: 'Kept so that, when you tap a word again, the definition is shown at once.', bytes: definitions });
+  if (app > 0) {
+    parts.push({
+      key: 'app',
+      name: 'HiLight itself',
+      hint: 'Kept so that HiLight works without the internet. The version before this one is kept too.',
+      bytes: app,
+    });
+  }
+  if (offline > 0) parts.push({ key: 'offline', name: 'Word families and grammar tables', hint: 'Kept so that you can read offline.', bytes: offline });
+  if (old > 0) {
+    parts.push({
+      key: 'leftovers',
+      name: 'Files from older versions of HiLight',
+      hint: 'HiLight no longer uses these files. You can remove them safely.',
+      bytes: old,
+      freeLabel: 'Remove',
+      free: async () => {
+        await Promise.all(leftovers.map((name) => caches.delete(name).catch(() => false)));
+      },
+    });
+  }
+  return parts;
+}
+
+/**
+ * What the browser reports beyond the parts listed: the room it takes to keep them, which no page can measure. Named
+ * in the list so that the sizes add up to the total; null when it is too small to mention.
+ */
+export function otherPart(usage: number, parts: readonly Pick<SpacePart, 'bytes'>[]): SpacePart | null {
+  const rest = usage - parts.reduce((sum, part) => sum + part.bytes, 0);
+  if (rest < Math.max(1e6, usage * 0.02)) return null;
+  return { key: 'other', name: 'Other', hint: 'Space your browser counts for HiLight that is not in the rows above. HiLight cannot see what it holds.', bytes: rest };
+}
+
+/** Files left in the caches that nothing uses any more: voices this device cannot use (dropUnusableVoices). */
+export async function dropUnusedFiles(): Promise<void> {
+  await dropUnusableVoices();
 }
 
 /** Free a part, then save what waited for room at once (storage.ts). */
