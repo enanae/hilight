@@ -22,4 +22,5 @@ jobs:
           npx vite build --outDir /tmp/site/hilight
           (cd /tmp/site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve.log 2>&1 &)
           for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4175/hilight/ && break; sleep 1; done
-          node tools/webkit-open-timeline.mjs http://127.0.0.1:4175/hilight/
+          node tools/webkit-open-timeline.mjs http://127.0.0.1:4175/hilight/ short
+          node tools/webkit-open-timeline.mjs http://127.0.0.1:4175/hilight/ long

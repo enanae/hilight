@@ -25,11 +25,21 @@ const page = await context.newPage();
 const events = [];
 page.on('console', (m) => events.push({ t: Date.now(), what: `console ${m.type()}: ${m.text().slice(0, 120)}` }));
 page.on('request', (r) => events.push({ t: Date.now(), what: `fetch ${r.url().split('/').slice(-1)[0].slice(0, 60)}` }));
+const short = process.argv[3] === 'short';
 await page.goto(app);
-await page.locator('.start-back .backup-open-input').setInputFiles(path);
-await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 120_000 });
-await page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), null, { timeout: 600_000 });
-await page.keyboard.press('Escape');
+if (!short) {
+  await page.locator('.start-back .backup-open-input').setInputFiles(path);
+  await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 120_000 });
+  await page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), null, { timeout: 600_000 });
+  await page.keyboard.press('Escape');
+} else {
+  // The Spanish starter book: a short book, opened from the start page.
+  const pill = page.locator('[aria-label^="Language you are learning"]').first();
+  if (!(await pill.textContent()).includes('Spanish')) {
+    await pill.click();
+    await page.locator('.ink-menu button, .ink-menu [role^=menuitem]').filter({ hasText: /^Spanish/ }).first().click();
+  }
+}
 await sleep(20000);
 console.log('settled before open', mb(), 'MB');
 events.length = 0;
@@ -46,7 +56,7 @@ const nodes = setInterval(async () => {
     events.push({ t: Date.now(), what: `elements ${n}` });
   } catch {}
 }, 1000);
-await page.getByRole('button', { name: 'Continue reading' }).first().evaluate((e) => e.click(), null, { timeout: 10_000 });
+await page.getByRole('button', { name: short ? 'Start with this book' : 'Continue reading' }).first().evaluate((e) => e.click(), null, { timeout: 10_000 });
 await sleep(40000);
 clearInterval(timer);
 clearInterval(nodes);
@@ -55,6 +65,7 @@ for (let at = t0; at < t0 + 40000; at += 500) {
   const s = samples.filter((x) => x.t >= at && x.t < at + 500);
   if (!s.length) continue;
   const e = events.filter((x) => x.t >= at && x.t < at + 500).map((x) => x.what);
+  if (at - t0 > 12000 && !e.some((w) => w.startsWith('fetch') || w.startsWith('console'))) continue;
   console.log(`T ${String(((at - t0) / 1000).toFixed(1)).padStart(5)} s  ${String(Math.max(...s.map((x) => x.mb))).padStart(5)} MB  ${e.join(' | ').slice(0, 400)}`);
 }
 await browser.close();
