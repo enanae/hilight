@@ -637,11 +637,13 @@ const SCENES = [
     name: 'popup-loading',
     keys: ['popup-loading'],
     async run(page, ctx) {
-      await ctx.ensureBook('es');
+      // Held back before the book opens: looking up the words on screen in advance (fetch-ahead, PR 1153) would
+      // otherwise answer the word first.
       await page.evaluate(() => {
         const orig = window.fetch.bind(window);
         window.fetch = (input, init) => (String(input?.url ?? input).includes('wiktionary.org') ? new Promise(() => {}) : orig(input, init));
       });
+      await ctx.ensureBook('es');
       // Words no other scene looks up: an answer (or a miss) already remembered would show at once.
       const word = await firstPresent(page, ['remitente', 'muelle', 'diminuta', 'brillante', 'antiguos', 'mano', 'puerta']);
       const rect = await page.wordRect(word, 0, { scroll: true });
@@ -850,7 +852,10 @@ const SCENES = [
       await page.evaluate(() => document.querySelector('.practice-end-rows li:last-child')?.scrollIntoView({ block: 'end' }));
       await pause(page, 300);
       await ctx.capture('practice-moves-end-2');
+      // Escape at a session's end steps back to Practice's start (PR 1135), and a second Escape closes Practice.
       await page.key('Escape');
+      await page.waitFor(() => document.querySelector('.practice-end') === null, { message: "back at Practice's start" });
+      if (await page.evaluate(() => document.querySelector('.modal') !== null)) await page.key('Escape');
       await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
       await openSettingsAt(page, 'study');
       await page.evaluate(() => document.querySelector('.practice-choices')?.scrollIntoView({ block: 'start' }));
@@ -1927,6 +1932,13 @@ async function main() {
       });
       await page.init();
       await page.clearStorage();
+      // A new reader is never told what changed since an earlier version (the app tells only readers with a reading place
+      // stored). On the tab's first page that is stored up front, as the app itself does for a new reader: a reading place
+      // the tab before still writes after the clear would bring the card over the menu button. A scene that removes it
+      // and reloads still gets the card.
+      await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+        source: `try { if (sessionStorage.getItem('e2e-first-page') === null) { sessionStorage.setItem('e2e-first-page', '1'); for (const k of ['hilight-told-quieter-screen', 'hilight-told-known-hidden']) if (localStorage.getItem(k) === null) localStorage.setItem(k, '1'); } } catch (e) {}`,
+      });
       // The pages before reading (the setup page and the title page, story SP5) have their own tests: the scenes show the book.
       // The test on Learning words is turned on, so that the Recall scenes can show it (it is off unless chosen).
       await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
@@ -2093,6 +2105,9 @@ async function main() {
         liveRequests += wiktionary.length;
         if (process.env.SCREENS_DEBUG) for (const r of wiktionary) console.log(`    live: ${decodeURIComponent(r).slice(0, 160)}`);
         if (page.unexpectedRequests.length) console.log(`  blocked requests: ${page.unexpectedRequests.join(', ')}`);
+        // Left before the tab closes, so that what the page stores as it goes (the reading place) is written now and not
+        // into the next scene's cleared storage, where the card for readers from before would cover the menu button.
+        await page.goto('about:blank').catch(() => {});
         await page.close();
       }
       console.log(`${size}: ${((Date.now() - sizeStarted) / 1000).toFixed(0)} s\n`);
