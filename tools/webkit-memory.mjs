@@ -5,10 +5,12 @@
  * million characters (e2e/fixtures/long-books.mjs) is restored from its backup at phone size; then the tool steps
  * through words, scrolls and opens Vocabulary, and prints the memory of WebKit's page process after each step.
  *
- *   node tools/webkit-memory.mjs --app http://127.0.0.1:4173/hilight/ --language ko --words 100000 --steps 40 --budget 400
+ *   node tools/webkit-memory.mjs --app http://127.0.0.1:4173/hilight/ --language ko --words 100000 --steps 120 --budget 300
  * --online lets the page reach Wiktionary, as on a phone; without it, outside requests fail. --budget fails the run
- * (exit 1) when WebKit's processes grow by more than that many MB from the book's opening to the end, or the page
- * crashes. Linux only (`ps`). Run on every pull request that changes the app by .github/workflows/speed-budget.yml.
+ * (exit 1) when the most WebKit's processes hold while the reader reads on passes the most they held while the book
+ * was opened by more than that many MB, or the page crashes. Peak against peak: WebKit collects garbage late, so its
+ * memory rises and falls by hundreds of MB while stepping (20 Dec run: 1,480-1,990 MB over 160 words, levelling off
+ * below the opening's 2,140), and a low point after opening is no fair start. Linux only (`ps`). Run on every pull request that changes the app by .github/workflows/speed-budget.yml.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -73,12 +75,12 @@ async function main() {
   await page.getByRole('button', { name: 'Continue reading' }).first().evaluate((e) => e.click(), null, { timeout: 10_000 });
   await page.waitForFunction(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-word'), null, { timeout: 120_000 });
   await page.waitForFunction(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, null, { timeout: 300_000 });
-  let opened = null;
   for (let i = 0; i < 6; i++) {
     await sleep(5000);
-    opened = report(`opened +${(i + 1) * 5} s`);
+    report(`opened +${(i + 1) * 5} s`);
   }
-  most = opened.all;
+  const opening = most;
+  most = 0;
 
   const centre = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
   const word = await page.evaluate(() => {
@@ -112,8 +114,8 @@ async function main() {
   await sleep(10_000);
   report('at rest');
   await browser.close();
-  const grew = most - opened.all;
-  console.log(`WebKit grew ${grew} MB while reading on (${opened.all} MB once the book was open, at most ${most} MB).`);
+  const grew = most - opening;
+  console.log(`WebKit held at most ${most} MB while reading on, ${grew} MB more than its most while opening the book (${opening} MB).`);
   if (crashed || (budget !== null && grew > Number(budget))) {
     console.log(crashed ? 'The page crashed.' : `Over the budget of ${budget} MB. See e2e/long-book-memory.e2e.mjs for the same steps in Chrome.`);
     process.exitCode = 1;
