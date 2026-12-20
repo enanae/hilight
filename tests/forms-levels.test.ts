@@ -3,7 +3,7 @@ import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as db from '../src/vocab/db';
 import { closeDatabases, getWords, putWords } from '../src/vocab/db';
-import { createVocabulary, MOST_STORED_WITH_BEFORE_FORMS, undoSet } from '../src/vocab/vocabulary';
+import { createVocabulary, LONGEST_BEFORE_FORMS_COPY, MOST_STORED_WITH_BEFORE_FORMS, undoSet } from '../src/vocab/vocabulary';
 import { createFormStore, entryForms } from '../src/phrases/forms';
 import { moveRecords, records, saveRecord } from '../src/practice/store';
 import type { Level, VocabChange } from '../src/types';
@@ -326,6 +326,16 @@ describe('the copy kept before levels move', () => {
     const second = setUp({ es: { casas: 'casa' } });
     await second.vocab.load('es');
     expect(Object.fromEntries(JSON.parse(localStorage.getItem('hilight-words-before-forms:es')!).words)).toEqual({ casas: 1, casa: 2 });
+  });
+
+  it('is not kept for a Vocabulary of many thousand words, so that localStorage never grows with the words', async () => {
+    localStorage.removeItem('hilight-words-before-forms:es');
+    const many = Array.from({ length: Math.ceil(LONGEST_BEFORE_FORMS_COPY / 10) }, (_, i) => ({ language: 'es', word: `palabra${i}`, level: 1 as const }));
+    await putWords([...many, { language: 'es', word: 'casas', level: 1 }]);
+    const { vocab } = setUp({ es: { casas: 'casa' } });
+    await vocab.load('es');
+    expect(localStorage.getItem('hilight-words-before-forms:es')).toBeNull();
+    expect((await storedRows('es')).casa).toBe(1);
   });
 
   it('is not kept when it would crowd the settings out of localStorage', async () => {
