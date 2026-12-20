@@ -6,7 +6,7 @@
  * vocabulary survives the rewrite.
  */
 import { openDB, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
-import { isQuotaError, onConnectionLost, readStored, writeStored } from '../storage';
+import { isQuotaError, onBeforeRetry, onConnectionLost, readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
 import { slicePauses } from '../reader/slices';
 
@@ -183,7 +183,17 @@ export async function open<T>(
   forgetWhenLost.get(name)?.();
   forgetWhenLost.set(name, onConnectionLost(forget));
   const repairedTo = Number(readStored(repairedKey(name))) || 0;
-  const db = await openWithin<T>(name, Math.max(version, repairedTo), upgrade, forget);
+  const db = await openWithin<T>(name, Math.max(version, repairedTo), upgrade, forget).catch((error: unknown) => {
+    // The caller keeps a blocked or hung open as failed, so that each use does not wait again; the next retry of
+    // waiting changes (storage.ts, every 20 seconds) forgets it, so that the database is opened again then.
+    if (error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError) {
+      const stop = onBeforeRetry(() => {
+        stop();
+        forget();
+      });
+    }
+    throw error;
+  });
   if (stores.every((store) => (db.objectStoreNames as DOMStringList).contains(store))) return db;
   const repaired = db.version + 1;
   db.close();
@@ -264,7 +274,7 @@ function vocab(): Promise<IDBPDatabase<VocabSchema>> {
     () => (vocabDb = null),
     ['words', 'lemma-cache', 'definition-cache'],
   ).catch((error: unknown) => {
-    // An open that was blocked or hung is not tried again this session: every use would wait again.
+    // An open that was blocked or hung is kept as failed until the next retry of waiting changes (see open): every use would wait again.
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) vocabDb = null;
     throw error;
   });
