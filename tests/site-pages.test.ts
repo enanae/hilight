@@ -60,6 +60,19 @@ describe('the Help page', () => {
     const help = read('public/help/index.html');
     for (const label of ['Space', 'Esc', '<kbd>R</kbd>', '<kbd>?</kbd>']) expect(help).toContain(label);
   });
+
+  // The page is written from src/app/shortcuts.ts, but the written page is committed: a key changed in the app without
+  // running tools/site-pages/build.mjs again would leave the site promising the old key (promise E-107, 17 Dec).
+  it('lists exactly the keys the app has, section by section, as the in-app Help lists them', async () => {
+    const { SHORTCUTS, SHORTCUT_SECTIONS } = await import('../src/app/shortcuts');
+    const cards = [...parse('public/help/index.html').querySelectorAll('.card')].filter((card) => card.querySelector('table.keys'));
+    const onSite = cards.map((card) => ({
+      section: card.querySelector('h3')?.textContent,
+      keys: [...card.querySelectorAll('table.keys tr')].map((row) => [row.querySelector('kbd')?.textContent, row.querySelectorAll('td')[1]?.textContent]),
+    }));
+    const inApp = SHORTCUT_SECTIONS.map((section) => ({ section, keys: SHORTCUTS.filter((s) => s.section === section).map((s) => [s.label, s.help]) }));
+    expect(onSite).toEqual(inApp);
+  });
 });
 
 describe('the Privacy page', () => {
