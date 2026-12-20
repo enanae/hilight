@@ -19,13 +19,14 @@ import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { CHAPTER_MARK, LARGEST_VOCABULARY, longBookReader } from './fixtures/long-books.mjs';
+import { CHAPTER_MARK, HUGE_VOCABULARY, LARGEST_VOCABULARY, longBookReader } from './fixtures/long-books.mjs';
 
 export const knownDefects = {};
 export const timeouts = {
   aLongChineseBookKeepsItsMemoryFlat: 300_000,
   aLongSpanishBookKeepsItsMemoryFlat: 300_000,
   theLargestStackKeepsItsMemoryFlat: 600_000,
+  nothingInTheSmallStoreGrowsWithTheWords: 600_000,
 };
 
 const STEPS = 30;
@@ -172,4 +173,35 @@ export async function aLongSpanishBookKeepsItsMemoryFlat(ctx) {
  */
 export async function theLargestStackKeepsItsMemoryFlat(ctx) {
   await keepsItsMemoryFlat(ctx, 'ko', { pack: true, words: LARGEST_VOCABULARY });
+}
+
+/**
+ * localStorage holds about 5 MB for the whole site on an iPhone, and a full one stops settings from being saved (20
+ * Dec 2026: at 200,000 words a list of every changed word and a copy of every word filled it, and the app said "This
+ * device is full"). Rule: nothing that grows with the number of saved words is kept there. The same reading is done
+ * for a reader with 1,000 words and one with 30,000: each stored key may differ by at most a few characters.
+ */
+const STORED_GROWTH_CHARS = 2_000;
+
+async function storedSizes(ctx, words) {
+  const { page } = await openLongBook(ctx, 'es', { words });
+  await readOn(page);
+  await page.reload();
+  await page.waitForBook({ timeout: 60_000 });
+  await sleep(3000);
+  const sizes = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((key) => [key, key.length + (localStorage.getItem(key) ?? '').length])));
+  await page.close();
+  return sizes;
+}
+
+export async function nothingInTheSmallStoreGrowsWithTheWords(ctx) {
+  const few = await storedSizes(ctx, 1_000);
+  const many = await storedSizes(ctx, HUGE_VOCABULARY);
+  const total = (sizes) => Object.values(sizes).reduce((sum, size) => sum + size, 0);
+  ctx.measure('localStorage with 1,000 words', total(few), 'characters');
+  ctx.measure(`localStorage with ${HUGE_VOCABULARY.toLocaleString('en')} words`, total(many), 'characters');
+  const grown = Object.entries(many)
+    .map(([key, size]) => [key, size - (few[key] ?? 0)])
+    .filter(([, growth]) => growth > STORED_GROWTH_CHARS);
+  assert.deepEqual(grown, [], `no localStorage key grows with the number of saved words (keys that grew, in characters: ${JSON.stringify(grown)})`);
 }
