@@ -4,7 +4,7 @@
 # SHOT-BEGIN and SHOT-END) in the job's log, which `gh api repos/{owner}/{repo}/actions/jobs/{id}/logs` reads.
 # Start it with: gh api -X POST repos/enanae/hilight/actions/workflows/iphone-probe.yml/dispatches -f ref=<branch>
 # (add -f inputs[probe]=file-types.js to open one file of every kind the start page names, pack-memory.js with
-# -f inputs[pack]=ko (or ja-ipadic, ja-sudachi, zh, es) to measure a language pack's memory, or voice-memory.js to
+# -f inputs[pack]=ko (or ja-ipadic, ja-sudachi, zh, es, ko-cycles) to measure a language pack's memory, or voice-memory.js to
 # measure HiLight's big voice with a Korean book open).
 # Edit probe.js on that branch for other steps. The arm64 Macs often wait for a machine; the Intel ones start at once.
 name: iPhone Safari probe

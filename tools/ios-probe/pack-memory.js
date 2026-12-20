@@ -1,6 +1,6 @@
 // Memory of each language pack in the iPhone's own Safari (thread "Make the app stable and keep its promises", 20 Dec
 // 2026): Settings tells the reader how much memory a pack uses, measured in Chrome and Node. Opens the starter book in
-// one language (?pack=es|ko|ja-ipadic|ja-sudachi|zh in the address; es has no pack and is the baseline) with its
+// one language (?pack=es|ko|ja-ipadic|ja-sudachi|zh|ko-cycles in the address; es has no pack and is the baseline) with its
 // language pack, then steps through 20 words with Next word. Reports the memory of Safari's page processes (server.mjs
 // samples them) after each step, and whether iOS closed the page. Run with the iphone-probe workflow. Runs in the page.
 (() => {
