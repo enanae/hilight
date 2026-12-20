@@ -475,6 +475,10 @@
   margin-inline-start: auto;
 }
 
+.footline-words-waiting {
+  visibility: hidden;
+}
+
 .footline-bar {
   display: flex;
   flex: none;
