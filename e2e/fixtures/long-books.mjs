@@ -16,6 +16,8 @@ import { epub, paragraphs } from './books.mjs';
 export const LONG_BOOK_CHARACTERS = 1_000_000;
 /** How many saved words the reader has. */
 export const HUGE_VOCABULARY = 30_000;
+/** Far more than a keen reader saves in years in one language: the stack check of e2e/long-book-memory.e2e.mjs. */
+export const LARGEST_VOCABULARY = 100_000;
 /** Paragraphs in a chapter. */
 const PARAGRAPHS_PER_CHAPTER = 120;
 /** In every chapter file, so that a test can count how often the book's chapters are read. */
@@ -106,10 +108,10 @@ function savedWords(language, chapters, count) {
 }
 
 /**
- * A long book in `language` and a backup holding it with HUGE_VOCABULARY saved words, dated around `now`.
+ * A long book in `language` and a backup holding it with `words` saved words, dated around `now`.
  * @returns {{ backup: object, title: string, chapters: number }}
  */
-export function longBookReader(language, { now = Date.now() } = {}) {
+export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY } = {}) {
   const chapters = longChapters(language);
   const title = `Long book (${language})`;
   const author = 'Memory check';
@@ -126,7 +128,7 @@ export function longBookReader(language, { now = Date.now() } = {}) {
     })),
   });
   const next = random(7);
-  const words = savedWords(language, chapters, HUGE_VOCABULARY).map((word) => ({
+  const words = savedWords(language, chapters, count).map((word) => ({
     language,
     word,
     level: next() < 0.6 ? 2 : 1,

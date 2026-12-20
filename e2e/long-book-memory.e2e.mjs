@@ -19,10 +19,14 @@ import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { CHAPTER_MARK, longBookReader } from './fixtures/long-books.mjs';
+import { CHAPTER_MARK, LARGEST_VOCABULARY, longBookReader } from './fixtures/long-books.mjs';
 
 export const knownDefects = {};
-export const timeouts = { aLongChineseBookKeepsItsMemoryFlat: 300_000, aLongSpanishBookKeepsItsMemoryFlat: 300_000 };
+export const timeouts = {
+  aLongChineseBookKeepsItsMemoryFlat: 300_000,
+  aLongSpanishBookKeepsItsMemoryFlat: 300_000,
+  theLargestStackKeepsItsMemoryFlat: 600_000,
+};
 
 const STEPS = 30;
 /** How much Chrome's page may grow while the reader reads on, in MB: a whole-book read at each word grew it 500 MB in 15 words. */
@@ -81,8 +85,8 @@ async function untilReadingStops(page, quietMs = 4000, timeout = 180_000) {
 }
 
 /** Open the long book for the reader with the huge Vocabulary: Restore from backup, then Continue reading. */
-async function openLongBook(ctx, language, { pack = false } = {}) {
-  const { backup, chapters } = longBookReader(language);
+async function openLongBook(ctx, language, { pack = false, words } = {}) {
+  const { backup, chapters } = longBookReader(language, { words });
   const path = join(tmpdir(), `hilight-long-${language}.json`);
   writeFileSync(path, JSON.stringify(backup));
   const page = await ctx.newPage({ width: 393, height: 852 });
@@ -95,8 +99,10 @@ async function openLongBook(ctx, language, { pack = false } = {}) {
   }
   await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
   await page.setInputFiles('.start-back .backup-open-input', [path]);
-  await page.clickButton('Add from this backup', { reveal: true, timeout: 30_000 });
-  await page.waitFor(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') || null, { timeout: 60_000, message: 'the backup added' });
+  await page.waitFor(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Add from this backup')) || null, { timeout: 120_000, message: 'the backup read' });
+  // Pressed without a touch: adding a very large backup holds the page for seconds, longer than a touch is waited for.
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Add from this backup')).click());
+  await page.waitFor(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') || null, { timeout: 300_000, message: 'the backup added' });
   await page.escapeOut({ message: 'Backups closed' });
   await page.clickButton('Continue reading', { timeout: 10_000 });
   await page.waitForBook({ timeout: 60_000 });
@@ -157,4 +163,13 @@ export async function aLongChineseBookKeepsItsMemoryFlat(ctx) {
 
 export async function aLongSpanishBookKeepsItsMemoryFlat(ctx) {
   await keepsItsMemoryFlat(ctx, 'es');
+}
+
+/**
+ * The most that is stacked on a phone at once (Ane, 20 Dec 2026: "think of ways to avoid those crashes way before we
+ * reach the limit"): the largest language pack (Korean, Kiwi), a book of a million characters, and 100,000 saved words
+ * in its language, far more than a keen reader saves in years.
+ */
+export async function theLargestStackKeepsItsMemoryFlat(ctx) {
+  await keepsItsMemoryFlat(ctx, 'ko', { pack: true, words: LARGEST_VOCABULARY });
 }

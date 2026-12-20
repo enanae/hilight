@@ -238,6 +238,7 @@ describe('the reader draws chunks', () => {
       set: async () => [],
       importRows: async () => 0,
       exportRows: () => [],
+      inMemory: () => false,
       apart: () => [],
       matchForms: async () => {},
       subscribe: (_listener: (change: VocabChange) => void) => () => {},
