@@ -5,6 +5,7 @@
  * after that, as it keeps the rest of the site.
  */
 import { gunzipText } from './download';
+import { readParadigmsAside } from './paradigm-aside';
 import { withCompoundHeads } from './compound-heads';
 import { withLastVerbs } from './last-verb';
 import { slicePauses } from '../reader/slices';
@@ -78,8 +79,8 @@ export function parseParadigms(text: string): ParadigmTable {
  * too, so that no word panel has to make it while the reader waits: made on first use, the Spanish one held a phone
  * for 3 s at the first Next word after opening, and Ane's iPhone for longer (13 Dec).
  */
-export async function parseParadigmsInSlices(text: string): Promise<ParadigmTable> {
-  const steps = readParadigms(text);
+export async function parseParadigmsInSlices(text: string, formIndex?: FormIndex): Promise<ParadigmTable> {
+  const steps = readParadigms(text, formIndex);
   const pause = slicePauses();
   let read: Read | null = null;
   for (;;) {
@@ -98,10 +99,12 @@ interface Read {
   table: ParadigmTable;
   /** Makes the index of every form, stopping every few words; lemmasOf makes it in one go if asked first. */
   indexSteps(): Generator<void, void, void>;
+  /** The index once made, else null. */
+  lemmasIndex(): Map<string, string[]> | null;
 }
 
 /** The reading, stopping every LINES_A_STEP lines so that a caller can give the page a turn. */
-function* readParadigms(text: string): Generator<void, Read, void> {
+function* readParadigms(text: string, formIndex?: FormIndex): Generator<void, Read, void> {
   const cellsOf = new Map<string, string[]>();
   const lines = new Map<string, string[]>();
   // Words the file spells with a capital, by their lower case (German Haus).
@@ -141,7 +144,7 @@ function* readParadigms(text: string): Generator<void, Read, void> {
   let lemmas: Map<string, string[]> | null = null;
   /** Every form of every word, in lower case, to the dictionary words that have it, read from the lines themselves. */
   function* indexSteps(): Generator<void, void, void> {
-    if (lemmas) return;
+    if (lemmas || formIndex) return;
     const index = new Map<string, string[]>();
     let words = 0;
     for (const [word, wordLines] of lines) {
@@ -187,12 +190,78 @@ function* readParadigms(text: string): Generator<void, Read, void> {
       });
     },
     lemmasOf(form) {
+      if (formIndex) return lemmasInIndex(formIndex, indexKey(form));
       if (!lemmas) for (const steps = indexSteps(); !steps.next().done; );
       return lemmas!.get(indexKey(form)) ?? [];
     },
     ...(unsplit && { unsplit }),
   };
-  return { table, indexSteps };
+  return { table, indexSteps, lemmasIndex: () => lemmas };
+}
+
+/**
+ * The index of every form (lemmasOf) as one text and the start of each of its lines: "form<tab>word<tab>word", one line
+ * a form, in the order of the forms' letters. Made beside the page (paradigm-index.worker.ts): made in the page, the
+ * Spanish index took about 290 MB of short-lived strings and lists in the first seconds of every opened book, which
+ * Chrome gives back at once but Safari on iPhone holds for long after (20 Dec, the long Spanish book that closed on
+ * Ane's iPhone). The finished index is about 15 MB.
+ */
+export interface FormIndex {
+  text: string;
+  starts: Uint32Array;
+}
+
+const TAB = 9;
+
+/** A table file's index of every form, as FormIndex. */
+export function makeFormIndex(fileText: string): FormIndex {
+  const steps = readParadigms(fileText);
+  let step = steps.next();
+  while (!step.done) step = steps.next();
+  const read = step.value;
+  for (const index = read.indexSteps(); !index.next().done; );
+  const lemmas = read.lemmasIndex() ?? new Map<string, string[]>();
+  const keys = [...lemmas.keys()].sort();
+  const starts = new Uint32Array(keys.length);
+  const parts: string[] = [];
+  let at = 0;
+  keys.forEach((key, i) => {
+    starts[i] = at;
+    const line = `${key}\t${lemmas.get(key)!.join('\t')}`;
+    parts.push(line);
+    at += line.length + 1;
+  });
+  return { text: parts.join('\n'), starts };
+}
+
+/** The words an index has for a form's key, found by halving (no strings are made but the answer). */
+export function lemmasInIndex({ text, starts }: FormIndex, key: string): string[] {
+  let low = 0;
+  let high = starts.length - 1;
+  while (low <= high) {
+    const middle = (low + high) >>> 1;
+    const order = compareKey(text, starts[middle]!, key);
+    if (order === 0) {
+      const from = starts[middle]! + key.length + 1;
+      const end = text.indexOf('\n', from);
+      return text.slice(from, end < 0 ? text.length : end).split('\t');
+    }
+    if (order < 0) low = middle + 1;
+    else high = middle - 1;
+  }
+  return [];
+}
+
+/** How the key of the line at `start` sorts against `key`, by UTF-16 code units, as Array.prototype.sort does. */
+function compareKey(text: string, start: number, key: string): number {
+  for (let i = 0; ; i++) {
+    const own = text.charCodeAt(start + i);
+    const ended = own === TAB;
+    if (i === key.length) return ended ? 0 : 1;
+    if (ended) return -1;
+    const other = key.charCodeAt(i);
+    if (own !== other) return own - other;
+  }
 }
 
 /**
@@ -276,8 +345,15 @@ export function languageParadigms(language: string, text: string): ParadigmTable
 }
 
 /** As languageParadigms, read in slices: for the app, which reads a file while the reader reads. */
-async function languageParadigmsInSlices(language: string, text: string): Promise<ParadigmTable> {
-  return withCompoundHeads(language, withLastVerbs(language, await parseParadigmsInSlices(text)));
+async function languageParadigmsInSlices(language: string, text: string, formIndex?: FormIndex): Promise<ParadigmTable> {
+  return withCompoundHeads(language, withLastVerbs(language, await parseParadigmsInSlices(text, formIndex)));
+}
+
+/** A fetched file's tables: its index of every form made in a worker where one can be started, else in slices here. */
+async function readFile(language: string, file: Uint8Array): Promise<ParadigmTable> {
+  const aside = await readParadigmsAside(file);
+  if (aside) return languageParadigmsInSlices(language, aside.text, aside.index);
+  return languageParadigmsInSlices(language, await gunzipText(file));
 }
 
 const loads = new Map<string, Promise<ParadigmTable | null>>();
@@ -297,7 +373,7 @@ export function loadParadigms(tag: string, fetcher: typeof fetch = (url) => fetc
   if (!pending) {
     const base = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
     pending = fetcher(`${base}forms/paradigms.${language}.txt.gz`)
-      .then(async (response) => (response.ok ? languageParadigmsInSlices(language, await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
+      .then(async (response) => (response.ok ? readFile(language, new Uint8Array(await response.arrayBuffer())) : null))
       .catch(() => null)
       .then((table) => {
         if (!table) loads.delete(language);
