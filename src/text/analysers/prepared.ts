@@ -78,7 +78,7 @@ export interface PreparedOptions<Piece> {
 
 /** How many texts go to the worker in one message, so that progress can be told while a book is prepared. */
 const BATCH = 40;
-/** At most this many texts' tokens are kept; the oldest go first. */
+/** At most this many texts' tokens are kept besides the shown book's blocks; the oldest go first. */
 const MAX_TEXTS = 60_000;
 /** How long after the last answer from the worker the page is told its words were refined. */
 const REFINE_DELAY_MS = 300;
@@ -94,6 +94,13 @@ const SLICE_MS = 8;
  */
 export class PreparedAnalyser<Piece> implements Analyser {
   private readonly texts = new Map<string, Token[]>();
+  /**
+   * The shown book's blocks, whose words are kept whatever else is split (holdBook), and the other texts, oldest first,
+   * which go when there are more than MAX_TEXTS. Ane, 20 Dec 2026: with 100,000 saved words in Korean, splitting them
+   * pushed the book's own blocks out; asked for again, each changed block started a new read of the whole book.
+   */
+  private bookTexts = new Set<string>();
+  private readonly others = new Set<string>();
   /** Pieces kept on the device (restore), not made into words yet. */
   private readonly unread = new Map<string, Piece[]>();
   private reading: Promise<void> | null = null;
@@ -159,6 +166,13 @@ export class PreparedAnalyser<Piece> implements Analyser {
         if (!this.texts.has(text)) this.unread.set(text, part.pieces[i] ?? []);
       });
     }
+  }
+
+  /** Keep the words of these blocks of the book shown, however many other texts are split; those of the book before may go. */
+  holdBook(texts: readonly string[]): void {
+    for (const text of this.bookTexts) if (this.texts.has(text)) this.others.add(text);
+    this.bookTexts = new Set(texts);
+    for (const text of this.bookTexts) this.others.delete(text);
   }
 
   /** Keep what the worker splits from now on with this book. */
@@ -272,10 +286,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
   private forgetTextsWith(words: readonly string[]): void {
     if (words.length === 0) return;
     const forgotten = [...this.texts.keys()].filter((text) => words.some((word) => text.includes(word)));
-    for (const text of forgotten) {
-      this.texts.delete(text);
-      this.pieces.delete(text);
-    }
+    for (const text of forgotten) this.forget(text);
     for (const [printed, token] of [...this.words]) if (words.some((word) => printed.includes(word) || token.lemma?.includes(word))) this.words.delete(printed);
     if (forgotten.length > 0) this.refined(forgotten);
   }
@@ -284,15 +295,21 @@ export class PreparedAnalyser<Piece> implements Analyser {
   remake(): void {
     for (const [text, pieces] of this.pieces) if (!this.unread.has(text)) this.unread.set(text, [...pieces]);
     this.texts.clear();
+    this.others.clear();
     this.words.clear();
+  }
+
+  private forget(text: string): void {
+    this.texts.delete(text);
+    this.others.delete(text);
+    this.pieces.delete(text);
   }
 
   private store(text: string, pieces: readonly Piece[]): void {
     const tokens = this.options.tokens(text, pieces);
-    if (this.texts.size >= MAX_TEXTS) {
-      const oldest = this.texts.keys().next().value!;
-      this.texts.delete(oldest);
-      this.pieces.delete(oldest);
+    if (!this.texts.has(text) && !this.bookTexts.has(text)) {
+      while (this.others.size >= MAX_TEXTS) this.forget(this.others.values().next().value!);
+      this.others.add(text);
     }
     if (this.options.remakeable) this.pieces.set(text, pieces);
     this.texts.set(text, tokens);
@@ -613,6 +630,7 @@ export async function readyForBook<Piece>(
   onProgress: (fraction: number) => void,
 ): Promise<LoadedAnalyser> {
   const openBook = async (texts: readonly string[]) => {
+    analyser.holdBook(texts);
     const book = kept ? await kept.open(texts) : null;
     if (book) analyser.restore(book.parts);
     analyser.keepIn(book);

@@ -315,9 +315,25 @@ export async function getWordRows(language: string, words: readonly string[]): P
   return rows.filter((row): row is VocabRow => row !== undefined);
 }
 
-/** The saved words of every language, for a backup. */
+/** The saved words of every language at once: for small checks in tests. The app reads them a language at a time. */
 export async function getAllWords(): Promise<VocabRow[]> {
   return (await vocab()).getAll('words');
+}
+
+/** The languages with saved words on this device, any code at all, read from the index without reading the words. */
+export async function storedLanguages(): Promise<string[]> {
+  const found: string[] = [];
+  let cursor = await (await vocab()).transaction('words').store.index('by_language').openKeyCursor(null, 'nextunique');
+  while (cursor) {
+    found.push(String(cursor.key));
+    cursor = await cursor.continue();
+  }
+  return found;
+}
+
+/** Whether any word is saved on this device, without reading the words. */
+export async function hasSavedWords(): Promise<boolean> {
+  return (await (await vocab()).count('words')) > 0;
 }
 
 export async function putWords(rows: VocabRow[]): Promise<void> {
