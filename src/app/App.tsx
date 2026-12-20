@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
@@ -7,8 +8,9 @@ import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreen
 import { Header } from './components/Header';
 import { OpeningPage } from './components/OpeningPage';
 import { Toasts } from './components/Toasts';
-import { frameIsDialog } from './components/practice/PracticeFrame';
+import { frameIsDialog, PracticeFrame } from './components/practice/PracticeFrame';
 import { LevelRing } from './components/LevelRing';
+import { ContentsWaiting, VocabularyWaiting } from './components/frame/PanelWaiting';
 import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { startPageScrollReset } from './page-scroll';
@@ -20,6 +22,8 @@ import { readingPart } from './reading-part-loader';
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
+/** Sort's frame while its code is on the way: its low sheet on a phone, its wider column on a computer (SortView). */
+const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren }) => <PracticeFrame {...props} columnClass="sort-column" low />;
 // The word panel needs a book and a tap: its code comes after the start page is drawn (felt speed, 9 Dec).
 const DefinitionPopup = lazyComponent(() => import('./components/DefinitionPopup').then((m) => m.DefinitionPopup));
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
@@ -27,10 +31,10 @@ const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) 
 const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'Reading log', onClose: closeFrame } });
 const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: 'Backups', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
-const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
-const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
-const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: 'Sort words', onClose: closeFrame } });
-const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame } });
+const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
+const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
+const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: 'Sort words', onClose: closeFrame, shell: SortShell } });
+const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame, shell: PracticeFrame } });
 
 // A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
 function closePanel(which: 'toc' | 'vocab'): void {

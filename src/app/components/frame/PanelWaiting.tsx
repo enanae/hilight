@@ -1,0 +1,49 @@
+/**
+ * Contents and Vocabulary while their code is on its way (lazy.tsx; launch checklist F6, 20 Dec 2026): the panel's
+ * own element, frame, title and Close, with grey bars where its rows will be, so that the tap is answered at once and
+ * the rows take the bars' place. Before, a first visit on a slow connection showed nothing for 1.4 to 2 s.
+ */
+import type { JSX } from 'preact';
+import { panel } from '../../state';
+import { FrameHandle, FrameLastRow } from './FrameParts';
+
+function Bars(): JSX.Element {
+  return (
+    <div class="modal-frame-body panel-waiting-body">
+      <span class="visually-hidden">Loading…</span>
+      {['70%', '90%', '60%', '80%'].map((width) => (
+        <span key={width} class="hl-ph-line" aria-hidden="true" style={{ width }} />
+      ))}
+    </div>
+  );
+}
+
+const close = () => (panel.value = null);
+
+export function ContentsWaiting(): JSX.Element {
+  return (
+    <div id="toc-panel" class="toc-panel frame frame-page frame-low frame-footline-closes open" role="region" aria-label="Contents">
+      <FrameHandle />
+      <div class="toc-header frame-head">
+        <h2 class="sheet-title frame-title">Contents</h2>
+      </div>
+      <Bars />
+      <FrameLastRow onClose={close} closeName="Close contents" />
+    </div>
+  );
+}
+
+export function VocabularyWaiting(): JSX.Element {
+  return (
+    <div id="vocab-panel" class="vocab-panel frame frame-page frame-footline-closes open" role="region" aria-label="Vocabulary">
+      {/* The title scrolls with the list, as in the panel (except beside the list on a short, wide screen). */}
+      <div class="vocab-scroll vt-paper">
+        <div class="vocab-header frame-head vt-bar">
+          <h2 class="panel-title frame-title">Vocabulary</h2>
+        </div>
+        <Bars />
+      </div>
+      <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />
+    </div>
+  );
+}
