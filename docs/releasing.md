@@ -10,7 +10,7 @@ HiLight gets a new version number every Friday, with notes on what changed that 
 
 ## Each Friday
 
-While a sprint's work waits on `dev` ([`branches.md`](branches.md)), readers get nothing new, so there is no Friday version that week. The version is raised in the pull request that takes `dev` into `main`, with notes on everything it brings.
+Only what is on `main` reaches readers ([`branches.md`](branches.md)). While a sprint's work waits on `dev`, the Friday version holds the week's urgent fixes, which went into `main` directly (Ane, 20 Dec 2026: "urgent fixes still go in on Fridays"). A week with no urgent fix on `main` has no Friday version. When `dev` reaches `main`, that pull request raises the version, with notes on everything it brings, and the Friday version pull request goes into `main` like an urgent fix.
 
 1. List what reached `main` since the last version: `git log v<last version>..origin/main --format='%s'`.
 2. Write a new section at the top of [`release-notes.md`](release-notes.md), under `## HiLight <new version>`, starting with the line `Released on <day> <month> <year>, with the changes from <first day> to <last day>.`
