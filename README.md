@@ -96,7 +96,7 @@ Some browsers do not let a page store anything: private windows in some browsers
 
 For Japanese, Korean and Chinese, hilight can download a word analyser: a dictionary that runs in your browser (WebAssembly) and splits text into words. In Japanese it joins a verb or adjective with its endings (食べなかった is one word, saved as 食べる). In Korean it joins a word with the particles and endings attached to it. In Chinese it splits text by dictionary words and shows pinyin and a short definition without a network request. Without an analyser, text is split by the browser's `Intl.Segmenter`.
 
-The app calls these language packs. Korean uses Kiwi (102.8 MB to download); Japanese uses lindera with IPADIC (17.8 MB) or, as a choice in Settings, Sudachi (77.7 MB); Chinese uses lindera with CC-CEDICT (12.4 MB). Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The files are kept in the browser's cache storage, and Settings, on the Data tab, lists each download with a button that removes it.
+The app calls these language packs. Korean uses Kiwi (46.9 MB to download); Japanese uses lindera with IPADIC (17.8 MB) or, as a choice in Settings, Sudachi (77.7 MB, not on an iPhone or iPad, where it needs more memory than Safari gives a page); Chinese uses lindera with CC-CEDICT (12.4 MB). Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The files are kept in the browser's cache storage, and Settings, on the Data tab, lists each download with a button that removes it.
 
 Credits and licences:
 
@@ -242,7 +242,7 @@ Book content is untrusted: chapters go through [DOMPurify](https://github.com/cu
 ## Limits
 
 - Definitions come from the English Wiktionary. A word it does not have, or a language it covers thinly, shows that no definition was found. A custom dictionary URL can fill the gap.
-- A language pack holds 75 to 750 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, or 700 MB with Sudachi, Korean about 750 MB). On an older phone the larger ones can be too much. Settings, on the Data tab, removes a pack.
+- A language pack holds 75 to 700 MB of memory while it is in use (Chinese about 75 MB, Japanese about 115 MB, or 700 MB with Sudachi, Korean about 370 MB). On an older phone the larger ones can be too much. Settings, on the Data tab, removes a pack.
 - The first lookup of a word, and the download of a word analyser, need a network.
 - A book's own page layout is not applied: a chapter is shown as one scrolling page.
 - Name suggestions exist for Chinese only (**Find names in this book**). In other languages, a name is set aside by hand with **Ignore** in the word's panel (the I key).

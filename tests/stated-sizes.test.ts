@@ -2,7 +2,7 @@
  * Every download size the app states is the size of the files it downloads (launch checklist F11). On 17 Dec 2026
  * the Korean language pack still said "about 103 MB" for a model it no longer downloaded; it was 46.9 MB.
  */
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { allAnalysers } from '../src/text/analysers';
@@ -37,5 +37,14 @@ describe('the sizes the language packs state', () => {
 
   it('Chinese: the lindera CC-CEDICT WebAssembly', () => {
     expect(stated('CC-CEDICT')).toBe(inMb(bytesOf('node_modules/lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm')));
+  });
+
+  // The README said 102.8 MB for Kiwi and 750 MB of memory for Korean for days after the app said 46.9 and 370 (20 Dec).
+  it('are the sizes and memory the README states', () => {
+    const readme = new TextDecoder().decode(readFileSync(join(process.cwd(), 'README.md')));
+    for (const info of allAnalysers()) {
+      expect(readme).toContain(`(${info.sizeMb} MB`);
+      expect(readme).toMatch(new RegExp(`(about|or) ${info.memoryMb} MB`));
+    }
   });
 });

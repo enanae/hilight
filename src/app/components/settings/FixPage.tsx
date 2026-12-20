@@ -13,7 +13,7 @@ import { correctionList, correctionsOf, joinNames, removeCorrections, unjoinName
 import { formatCount } from '../../format';
 import { pressWord } from '../../input-modality';
 import { canSuggestNames, suggestsNames } from '../../names';
-import { setAnalyserEnabled } from '../../analysers';
+import { largeJapanesePackFits, setAnalyserEnabled } from '../../analysers';
 import { acceptName, markNamesConfirmed, nameSearchOf, rejectName, startNameSearch, type NameSearchState } from '../../name-search';
 import { writeStored } from '../../../storage';
 import { CHINESE_VARIANT_KEY, LANGUAGES, analyserStates, languageName, chineseReadingStyle, showsHanja, chineseVariant, defaultBookLanguage, japaneseWordData, language, learningLanguage } from '../../state';
@@ -38,6 +38,8 @@ function extraMemoryNote(extraMb: number): string {
   return `The more accurate pack uses about ${Math.round(extraMb / 50) * 50} MB more memory while you read, which may slow down an older phone.`;
 }
 const JAPANESE_MEMORY_NOTE = extraMemoryNote(languagePackMemoryMb('ja', 'sudachi') - languagePackMemoryMb('ja', 'ipadic'));
+/** On an iPhone or iPad, where the more accurate pack needs more memory than Safari gives a page (analysers.ts). */
+const LARGE_JAPANESE_LEFT_OUT = "The more accurate Japanese language pack can't be used on iPhone or iPad yet, because it needs more memory than Safari allows a page.";
 const HANJA_OPTIONS = [
   { value: 'yes', label: 'show' },
   { value: 'no', label: "don't show" },
@@ -136,7 +138,8 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
             the hanja behind Korean words.
           </>
         )}
-        {language.value === 'ja' && (
+        {language.value === 'ja' && !largeJapanesePackFits() && <> Japanese words are split with the smaller language pack.</>}
+        {language.value === 'ja' && largeJapanesePackFits() && (
           <>
             {' '}Split Japanese words with the{' '}
             <InkPill
@@ -159,7 +162,7 @@ function LanguageSentence({ hasBook }: { hasBook: boolean }): JSX.Element {
           </button>
         </>
       )}
-      {language.value === 'ja' && <p class="ink-note">{JAPANESE_MEMORY_NOTE}</p>}
+      {language.value === 'ja' && <p class="ink-note">{largeJapanesePackFits() ? JAPANESE_MEMORY_NOTE : LARGE_JAPANESE_LEFT_OUT}</p>}
       {language.value === 'zh' && <PlacedMessage place="setting" itemKey="zh-variant" class="setting-message" />}
     </div>
   );
