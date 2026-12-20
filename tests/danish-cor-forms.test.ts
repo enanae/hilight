@@ -13,6 +13,9 @@ describe("Danish forms from COR, after Wiktionary's table (18 Dec 2026)", () => 
     expect(tableForm('da', 'stråler')).toBe('stråle');
     expect(tableForm('da', 'lækkert')).toBe('lækker');
     expect(tableForm('da', 'programmet')).toBe('program');
+    // Forms of the words with our own definitions (glosses-da-own.txt, 20 Dec 2026).
+    expect(tableForm('da', 'pressemeddelelsen')).toBe('pressemeddelelse');
+    expect(tableForm('da', 'abonnenter')).toBe('abonnent');
     setFormTable('da', table('forms.da.txt.gz'));
     const before = tableForm('da', 'huset');
     setFormTable('da', joinTables([table('forms.da.txt.gz'), table('forms.da.cor.txt.gz')]));
