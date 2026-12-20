@@ -103,7 +103,9 @@ jobs:
         # million characters and 100,000 saved words; tools/webkit-memory.mjs fails when WebKit grows past the budget.
         run: |
           npm run kiwi-model
-          npx vite build --outDir /tmp/dist-memory
-          (npx vite preview --outDir /tmp/dist-memory --host 127.0.0.1 --port 4175 --strictPort > /tmp/preview-memory.log 2>&1 &)
+          npx vite build --outDir /tmp/memory-site/hilight
+          # A plain file server: a second Vite preview in this project would not start beside the ones above.
+          (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve-memory.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
+          curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
           node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 40 --budget 400

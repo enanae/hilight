@@ -121,6 +121,7 @@ async function main() {
 }
 
 main().catch((error) => {
+  // Exit at once: an open browser would keep Node, and the CI job, waiting until its timeout.
   console.error(error);
-  process.exitCode = 1;
+  process.exit(1);
 });
