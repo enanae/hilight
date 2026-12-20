@@ -51,6 +51,11 @@ CORRECTED = {
     'laptop': ['laptop, notebook computer'],
     'repertoire': ['repertoire, selection'],
     'menneskevæsen': ['human being, human'],
+    # Read when glosses-da-own.txt let more words in (20 Dec 2026).
+    'afskum': ['scum, vermin, lowlife'],
+    'afsoner': ['inmate, convict'],
+    'drillesyge': ['love of teasing, mischief'],
+    'species': ['species'],
 }
 
 
@@ -61,6 +66,13 @@ def dictionary_words():
         for line in gzip.open(part, 'rt', encoding='utf-8'):
             words.add(line.split('\t', 1)[0].lower())
     return words
+
+
+def own_words():
+    """The words of the app's own Danish definitions (glosses-da-own.txt), written where DanNet has no English."""
+    path = ROOT / 'src/dictionary/glosses/glosses-da-own.txt'
+    if not path.exists(): return set()
+    return {line.split('\t', 1)[0] for line in path.read_text(encoding='utf-8').splitlines() if line}
 
 
 def table_forms(path):
@@ -161,18 +173,23 @@ def main():
     entries = json.load(open(sys.argv[1], encoding='utf-8'))['entries']
     known = dictionary_words()
     wiktionary = table_forms(ROOT / 'public/forms/forms.da.txt.gz')
-    # A spelling that is also another word's form is read as that form in text far more often (koster: koste "to cost",
-    # not koster "stolen goods"; samles: samle), and the app's own definitions are asked before the table of forms.
-    other_forms = {form for form, lemmas in wiktionary.items() if lemmas - {form}}
+    # A spelling that is also another defined word's form is read as that form in text far more often (koster: koste
+    # "to cost", not koster "stolen goods"; samles: samle), and the app's own definitions are asked before the table of
+    # forms. Where the other word has no definition (design: designe), the spelling keeps its own.
+    own = own_words()
+    english = {entry['headword'] for entry in entries if any(s.get('headwordTranslations') for s in entry.get('senses', []))}
+    defined_elsewhere = known | english | own
+    lemmas_of_form = {form: set(lemmas) - {form} for form, lemmas in wiktionary.items()}
     for entry in entries:
         for form in entry.get('inflectedForms', []):
-            if form['text'].lower() != entry['headword']: other_forms.add(form['text'].lower())
+            if form['text'].lower() != entry['headword']: lemmas_of_form.setdefault(form['text'].lower(), set()).add(entry['headword'])
+    other_forms = {form for form, lemmas in lemmas_of_form.items() if lemmas & defined_elsewhere}
     glossed = {}
     lines = []
     for entry in entries:
         word = entry['headword']
         kinds = entry.get('partsOfSpeech', [])
-        if not WORD.match(word) or word != word.lower() or word in known or word in other_forms or not kinds or kinds[0] not in HEADINGS: continue
+        if not WORD.match(word) or word != word.lower() or word in known or word in own or word in other_forms or not kinds or kinds[0] not in HEADINGS: continue
         found = CORRECTED.get(word) or definitions(entry, wordnet)
         if not found: continue
         glossed[word] = True
@@ -182,7 +199,7 @@ def main():
     out.write_text(''.join('\t'.join([word, heading, *found]) + '\n' for word, heading, found in lines), encoding='utf-8')
     print(len(lines), 'definitions of', len(glossed), 'words', file=sys.stderr)
 
-    defined = known | set(glossed)
+    defined = known | set(glossed) | own
     lemmas_of = {}
     for entry in entries:
         lemma = entry['headword']
