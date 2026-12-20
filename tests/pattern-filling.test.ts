@@ -146,3 +146,19 @@ describe('a sense that ends in its doing word takes the words in its place (20 D
     expect(await text('be (doing), be about to', 'on foot', false)).toBe('be on foot');
   });
 });
+
+describe('a gap is never filled with the word itself or a dictionary note (20 Dec: "try to 飲む")', () => {
+  it('takes the English after the word\'s own spellings, readings and dates', async () => {
+    const { asFilling, isVerbDefinition } = await import('../src/phrases/pattern-filling');
+    expect(asFilling('飲む, 呑む:[note 1] to drink, to gulp, to swallow; to eat')).toBe('drink');
+    expect(isVerbDefinition('飲む, 呑む:[note 1] to drink, to gulp')).toBe(true);
+    expect(asFilling('【河馬】 [from 1816] a hippopotamus')).toBe('a hippopotamus');
+    expect(asFilling('【刷る】 print')).toBe('print');
+  });
+  it('gives nothing when no English is left, so the definition is shown without a gap', async () => {
+    const { asFilling } = await import('../src/phrases/pattern-filling');
+    expect(asFilling('飲む')).toBe('');
+    expect(asFilling('mange')).toBe('mange');
+    expect(asFilling('café, coffee')).toBe('café');
+  });
+});
