@@ -79,6 +79,7 @@ import { useRowGloss } from './components/vocab/meaning';
 import { undoLabel } from './message-words';
 import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
 import { bookText } from '../text/script';
+import { useArrivesAfterWait } from './use-arrives-after-wait';
 
 /**
  * The book runs to the left (right-to-left text, vertical text): an arrow on the way on points left, as "Go on to … ←"
@@ -168,9 +169,15 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
       live = false;
     };
   }, [sectionIndex, lang]);
-  const unmarked = useUnmarked() ?? 0;
+  const counted = useUnmarked();
   const questions = useSignal(0);
-  if (!book || ahead === undefined) return null;
+  // Drawn whole once the next chapter is found and the words are counted, and faded in when that took a while: before,
+  // the title and the main button came first and the counts and "Show your words and what’s next" popped in under them,
+  // in a short chapter on screen (launch checklist F4, 20 Dec 2026).
+  const waiting = ahead === undefined || counted === null;
+  const arrived = useArrivesAfterWait(waiting);
+  if (!book || waiting) return null;
+  const unmarked = counted;
   // Pages before the story (a title page, a notice) have no chapter end: "End of <book>" stood under them (SP5).
   const edges = storyEdges.value;
   if (edges && edges.start !== 'file' && sectionIndex < edges.start.sectionIndex) return null;
@@ -179,7 +186,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   if (ahead === null || sectionIndex === storyLastSection(reader.sectionLengths.value, storyEdges.value)) {
     return (
       <OpenQuestions.Provider value={questions}>
-        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} />
+        <BookEnd book={book} sectionIndex={sectionIndex} unmarked={unmarked} noun={noun} arrived={arrived} />
       </OpenQuestions.Provider>
     );
   }
@@ -187,7 +194,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   const here = entriesIn(book.toc, sectionIndex).at(-1)?.label ?? null;
   return (
     <OpenQuestions.Provider value={questions}>
-      <section class="hl-chapter-end" aria-label={here ? `End of ${here}` : `End of this ${noun}`}>
+      <section class={arrived ? 'hl-chapter-end hl-arrived' : 'hl-chapter-end'} aria-label={here ? `End of ${here}` : `End of this ${noun}`}>
         <EndOrnament />
         <p class="hl-end-title">
           {here ? (
@@ -1061,7 +1068,7 @@ function nameInSentence(name: string): string {
 }
 
 /** The end of the book (story Q14), in place of the end of a chapter. */
-function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIndex: number; unmarked: number; noun: string }): JSX.Element {
+function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; sectionIndex: number; unmarked: number; noun: string; arrived: boolean }): JSX.Element {
   const lang = language.value;
   // Worked out over the whole book: a frame after a mark, so that the mark paints first.
   settledVocabularyVersion.value;
@@ -1080,7 +1087,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun }: { book: Book; sectionIn
   const from = entry?.start?.known ?? null;
   const area = useEndInView();
   return (
-    <section class="hl-chapter-end hl-book-end" aria-label={`The end of ${titleOf(book)}`}>
+    <section class={arrived ? 'hl-chapter-end hl-book-end hl-arrived' : 'hl-chapter-end hl-book-end'} aria-label={`The end of ${titleOf(book)}`}>
       <p class="hl-end-fin">The End</p>
       <EndOrnament />
       <p class="hl-end-title">
