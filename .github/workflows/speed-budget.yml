@@ -108,4 +108,4 @@ jobs:
           (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve-memory.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
           curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
-          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 40 --budget 400
+          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 160 --budget 400
