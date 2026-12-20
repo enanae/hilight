@@ -115,7 +115,7 @@ async function main() {
   report('at rest');
   await browser.close();
   const grew = most - opening;
-  console.log(`WebKit held at most ${most} MB while reading on, ${grew} MB more than its most while opening the book (${opening} MB).`);
+  console.log(`WebKit held at most ${most} MB while reading on and at most ${opening} MB while opening the book (${grew > 0 ? `${grew} MB more` : 'no more'}).`);
   if (crashed || (budget !== null && grew > Number(budget))) {
     console.log(crashed ? 'The page crashed.' : `Over the budget of ${budget} MB. See e2e/long-book-memory.e2e.mjs for the same steps in Chrome.`);
     process.exitCode = 1;
