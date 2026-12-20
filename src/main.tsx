@@ -36,7 +36,8 @@ import './styles/rtl-columns.css';
 import { render } from 'preact';
 import { App } from './app/App';
 import { readingPartWhenItComes } from './app/reading-part-loader';
-import { expectLastBook } from './app/opening';
+import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
+import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
 import { vocabulary } from './vocab/vocabulary';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
@@ -90,6 +91,9 @@ async function start(): Promise<void> {
   // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
   // The first screen takes over from the page index.html drew, with no fade of its own (motion.css 4; App.tsx ends it).
   document.documentElement.setAttribute('data-first-screen', '');
+  // After iOS closed the page while it was read: a light visit, or the start page after two closes in a row. Asked
+  // without waiting, so that the first screen is drawn at once; decided before the last book is opened.
+  const guarded = startCrashGuard();
   const returning = expectLastBook();
   const reading = returning ? readingPartWhenItComes() : null;
   render(<App />, root);
@@ -104,7 +108,10 @@ async function start(): Promise<void> {
   part.startReading();
   // Levels are read from here on: the book is marked with the words the reader knows.
   await vocabularyLoaded;
-  await part.restoreLastBook();
+  await guarded;
+  if (skipLastBook()) dropExpectedBook();
+  else await part.restoreLastBook();
+  tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.offerAnalyser(language.value)) });
   reportStarted();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
   // Room on the device (R22 mats-2): copies of words no longer needed go, and a nearly full device is said before saves fail.

@@ -53,6 +53,7 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
     return { worker, backend: await startAnalyserWorker<Placed>(worker, { message, transfer: [message.wasm] }, 'CC-CEDICT') };
   };
   const worker = new SleepingWorker(start);
+  worker.what = { kind: 'pack', language: 'zh' };
   const analyser = new PreparedChinese(worker, (texts) => analyserRefined.notify('zh', texts), await tablePromise);
   const kept = new KeptSplits<Placed>('zh', `cedict-${CEDICT_PLACES_VERSION}`);
   const loaded = await readyForBook(analyser, worker, kept, SHARES, onProgress);

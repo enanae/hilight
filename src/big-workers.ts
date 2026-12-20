@@ -8,9 +8,29 @@
 export interface BigWorker {
   /** End the worker now unless it is answering; it starts again when next asked. */
   sleepNow(): void;
+  /** What the worker is, as the reader knows it; told to onTurnChange (crash-guard.ts names it after a crash). */
+  readonly what?: BigWorkerKind;
+}
+
+/** A big worker as the reader knows it: a language's pack or voice, or translation on the device. */
+export interface BigWorkerKind {
+  kind: 'pack' | 'voice' | 'translation';
+  language: string;
 }
 
 let holder: BigWorker | null = null;
+let turnListener: (holder: BigWorkerKind | null) => void = () => {};
+
+/** Follow who holds the turn (crash-guard.ts keeps it, so that a page closed by iOS is known to have held it). */
+export function onTurnChange(listener: (holder: BigWorkerKind | null) => void): void {
+  turnListener = listener;
+}
+
+function setHolder(worker: BigWorker | null): void {
+  if (holder === worker) return;
+  holder = worker;
+  turnListener(worker?.what ?? null);
+}
 let waiting: (() => void)[] = [];
 
 /** Whether another worker waits for the turn: the holder ends as soon as it has answered. */
@@ -29,13 +49,13 @@ export async function takeTurn(worker: BigWorker): Promise<void> {
     busy.sleepNow();
     if (holder === busy) await new Promise<void>((resolve) => waiting.push(resolve));
   }
-  holder = worker;
+  setHolder(worker);
 }
 
 /** Give the turn back: the worker has ended. */
 export function endTurn(worker: BigWorker): void {
   if (holder !== worker) return;
-  holder = null;
+  setHolder(null);
   const woken = waiting;
   waiting = [];
   for (const wake of woken) wake();

@@ -47,6 +47,7 @@ export async function loadSudachi(onProgress: (fraction: number) => void): Promi
     return startWorker(wasm!, dictionary!);
   };
   const worker = new SleepingWorker(start);
+  worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedSudachi(worker, (texts) => analyserRefined.notify('ja', texts));
   const kept = new KeptSplits<SudachiPiece>('ja', `sudachi-${list.version}-${SUDACHI_PIECES_VERSION}`);
   return readyForBook(analyser, worker, kept, { downloaded: SUDACHI_DOWNLOAD_SHARE, started: SUDACHI_DOWNLOAD_SHARE + START_SHARE }, onProgress);

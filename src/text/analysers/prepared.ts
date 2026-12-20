@@ -25,7 +25,7 @@
  * background, and the worker starts only for a text never split before
  * (Ane, 15 Dec 2026: the language pack loaded at every launch of the app).
  */
-import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../../big-workers';
+import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../../big-workers';
 import type { Analyser, Token } from '../tokenizer';
 import { analyserBookText, type LoadedAnalyser } from './index';
 import type { KeptBook, KeptPart, KeptSplits } from './kept-splits';
@@ -498,6 +498,8 @@ export interface StartedWorker<Piece> {
  * it starts asleep: a book whose splits were kept opens without it.
  */
 export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
+  /** The language pack it runs, for crash-guard.ts (set by the pack's loader). */
+  what?: BigWorkerKind;
   private current: Promise<StartedWorker<Piece>> | null;
   private asking = 0;
   private timer: ReturnType<typeof setTimeout> | null = null;

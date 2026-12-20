@@ -6,6 +6,7 @@
  */
 import { computed, effect, signal } from '@preact/signals';
 import { currentPlace } from './home-screen';
+import { lightVisit } from './crash-guard';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
 import {
@@ -118,8 +119,10 @@ export function offerAnalyser(language: string): void {
   }
   const answer = analyserAnswer(language);
   void refreshAnalyserDownloaded(language);
-  if (answer === 'yes') void startAnalyser(language);
-  else if (answer === null) {
+  // A light visit after HiLight closed unexpectedly (crash-guard.ts): the reader turns it back on from the message.
+  if (answer === 'yes') {
+    if (!lightVisit.value) void startAnalyser(language);
+  } else if (answer === null) {
     analyserQuestion.value = language;
     modal.value = 'analyser';
   }
