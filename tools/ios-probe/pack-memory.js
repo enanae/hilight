@@ -67,7 +67,14 @@
     if (step === null) {
       const pack = new URLSearchParams(location.search).get('pack') ?? 'ko';
       localStorage.clear();
-      for (const db of (await indexedDB.databases?.()) ?? []) if (db.name) indexedDB.deleteDatabase(db.name);
+      // Each deletion is waited for: a page that reloads while one is still under way can find its database blocked.
+      for (const db of (await indexedDB.databases?.()) ?? []) {
+        if (!db.name) continue;
+        await new Promise((done) => {
+          const request = indexedDB.deleteDatabase(db.name);
+          request.onsuccess = request.onerror = request.onblocked = () => done();
+        });
+      }
       for (const key of await caches.keys()) await caches.delete(key);
       const [, japanese] = PACKS[pack];
       if (japanese) localStorage.setItem('hilight-japanese-word-data', japanese);
