@@ -15,7 +15,8 @@ const WORKER_FILE = 'sw.js';
 
 /**
  * The files the worker stores at install, sorted: the page, scripts,
- * styles and the book font (about 0.8 MB, so books look the same offline),
+ * styles, the book font (about 0.8 MB, so books look the same offline), the
+ * sound clips (fetched when first played, not written into the first script),
  * and from `public/` the manifest and icons. Not the analyser WASM
  * files (12 to 38 MB, optional, stored by the page itself), not the tables of
  * word forms in public/forms/ (about 1 MB per language, fetched and kept by
@@ -23,7 +24,7 @@ const WORKER_FILE = 'sw.js';
  * not the worker itself.
  */
 export function precacheFiles(bundleFiles: string[], publicFiles: string[] = []): string[] {
-  const shell = bundleFiles.filter((name) => /\.(html|m?js|css|woff2)$/.test(name) && name !== WORKER_FILE);
+  const shell = bundleFiles.filter((name) => /\.(html|m?js|css|woff2|mp3)$/.test(name) && name !== WORKER_FILE);
   // Not preview.png: the picture for link previews, which the app never shows.
   const extras = publicFiles.filter((name) => /\.(webmanifest|svg|png|ico)$/.test(name) && name !== 'preview.png');
   return [...new Set([...shell, ...extras])].sort();
