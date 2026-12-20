@@ -18,9 +18,18 @@ const { backup } = longBookReader('es', { words: 0 });
 const path = join(mkdtempSync(join(tmpdir(), 'hl-')), 'long-es.json');
 writeFileSync(path, JSON.stringify(backup));
 const playwright = createRequire(import.meta.url)('playwright');
+// A variant leaves one thing out, to see what it costs: scale1 (pictures drawn at 1x, not 3x), lazy (the screens
+// fetched ahead: Settings, Help...), forms (the tables of word forms), phrases (the expressions lists).
+const variant = process.argv[4] ?? 'all';
+const LAZY = /SettingsBook|HelpModal|DiaryBook|StudyPage|PlaceTabs|WhereDataGoes|CopiesPlace|SortView|PracticeView|VocabPanel|TocPanel|AnalyserQuestion|EmptyPage|card-sentence|look-ups|comes-in/;
 const browser = await playwright.webkit.launch();
-const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
+const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: variant === 'scale1' ? 1 : 3 });
 await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+await context.route('**/*', (route) => {
+  const url = route.request().url();
+  if ((variant === 'lazy' && LAZY.test(url)) || (variant === 'forms' && /\/forms\//.test(url)) || (variant === 'phrases' && /expressions-|patterns-/.test(url))) return route.abort();
+  return route.fallback();
+});
 const page = await context.newPage();
 const events = [];
 page.on('console', (m) => events.push({ t: Date.now(), what: `console ${m.type()}: ${m.text().slice(0, 120)}` }));
@@ -60,6 +69,12 @@ await page.getByRole('button', { name: short ? 'Start with this book' : 'Continu
 await sleep(40000);
 clearInterval(timer);
 clearInterval(nodes);
+const settled = samples.filter((x) => x.t > t0 + 30000).map((x) => x.mb);
+console.log(`SUMMARY ${short ? 'short' : 'long'} ${variant.padEnd(8)} before ${samples[0]?.mb} MB, peak ${Math.max(...samples.map((x) => x.mb))} MB, after 30 s ${Math.round(settled.reduce((a, b) => a + b, 0) / settled.length)} MB`);
+if (process.env.QUIET) {
+  await browser.close();
+  process.exit(0);
+}
 // One line per 500 ms: memory, and what happened in it.
 for (let at = t0; at < t0 + 40000; at += 500) {
   const s = samples.filter((x) => x.t >= at && x.t < at + 500);
