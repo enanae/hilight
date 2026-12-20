@@ -75,7 +75,7 @@ function starterParagraphs(language) {
 }
 
 /** The chapters of a long book in `language`: each a fixed-seed shuffle of the starter's paragraphs. */
-function longChapters(language) {
+export function longChapters(language) {
   const source = starterParagraphs(language);
   const next = random(18_12_2026);
   const chapters = [];
