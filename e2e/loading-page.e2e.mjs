@@ -135,3 +135,29 @@ export async function phoneKoreanBookWaitsForItsPackUnderTheLoadingPage(ctx) {
   await page.waitFor(() => document.querySelector('.hl-loading-overlay.first') === null, { timeout: 120_000, message: 'the loading page lifted' });
   assert.ok((await page.evaluate(() => window.__e2e.words().length)) > 0, 'the page has its words');
 }
+
+/**
+ * A first visit (launch checklist F2): the start page takes over from index.html's header with no fade of its own.
+ * It faded in once under the header, from the page's bare colour, before 20 Dec.
+ */
+export async function phoneFirstVisitStartPageDoesNotFadeIn(ctx) {
+  const page = await ctx.newPage();
+  // Motion as most phones have it: the tests start with reduced motion, which has no fades to see.
+  await page.setReducedMotion(false);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.__fades = [];
+(function sample() {
+  const start = document.querySelector('.upload-area:not(.hidden)');
+  if (start) window.__fades.push(start.getAnimations().map((a) => a.animationName ?? '').join(',') || '-');
+  if (window.__fades.length < 600) requestAnimationFrame(sample);
+})();`,
+  });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area .upload-browse'), { timeout: 30_000, message: 'the start page' });
+  await page.settled({ atLeast: 500 });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const fades = await page.evaluate(() => window.__fades);
+  assert.ok(fades.length > 0, 'the start page was never seen');
+  assert.deepEqual(distinct(fades), ['-'], `the start page animated as it first showed: ${distinct(fades).join(' ')}`);
+}
