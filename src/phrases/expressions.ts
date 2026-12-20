@@ -176,7 +176,17 @@ export async function loadExpressions(language: string): Promise<ReadonlyMap<str
   const expressions = load ? await load().then(parseExpressions, () => new Map<string, string>()) : new Map<string, string>();
   loaded.set(code, expressions);
   expressionsVersion.value++;
+  indexWhenIdle(expressions, code);
   return expressions;
+}
+
+/**
+ * Builds the index of the expressions by first word in a pause, not at the reader's first tap: on a phone slowed
+ * four times it took 15 to 35 ms of the tap (lookups:fetchAheadTargetOnASlowedPhone, 20 Dec 2026).
+ */
+function indexWhenIdle(expressions: ReadonlyMap<string, string>, language: string): void {
+  if (expressions.size === 0 || typeof requestIdleCallback !== 'function') return;
+  requestIdleCallback(() => void indexed(expressions, language), { timeout: 5000 });
 }
 
 /** The language's expressions as far as they have arrived (starting their load), or null; reads expressionsVersion. */

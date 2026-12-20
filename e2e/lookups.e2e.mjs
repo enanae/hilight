@@ -20,13 +20,14 @@ export const runsAlone = true;
  */
 const FETCH_SCRIPT = `(() => {
   const orig = window.fetch.bind(window);
-  const s = (window.__dict = { count: 0, words: new Set(), running: 0, peak: 0, hold: false, fail: false, delayMs: 0, held: [] });
+  const s = (window.__dict = { count: 0, words: new Set(), asked: [], running: 0, peak: 0, hold: false, fail: false, delayMs: 0, held: [] });
   window.fetch = (input, init) => {
     const url = String(input && input.url ? input.url : input);
     if (!url.includes('wiktionary.org')) return orig(input, init);
     s.count++;
     const at = url.indexOf('/page/definition/');
     if (at >= 0) s.words.add(decodeURIComponent(url.slice(at + 17).split('?')[0]));
+    if (at >= 0) s.asked.push(decodeURIComponent(url.slice(at + 17).split('?')[0]));
     s.running++;
     s.peak = Math.max(s.peak, s.running);
     const done = (p) => p.finally(() => s.running--);
@@ -164,16 +165,45 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
   ctx.measure('fetch-ahead target | "casa" asked for within 6 s', String(askedBy6s), '');
   await page.waitFor(() => window.__dict.words.has('casa'), { timeout: 30_000, message: 'fetch-ahead asks for "casa"' });
   await page.settled({ atLeast: 4000 });
+  // Three presses, judged by their median as the speed budget judges every step: one press on a busy, 4x slowed
+  // machine varied from 190 to 470 ms with the same work to do (a garbage collection or a late layout lands in it).
+  const presses = [];
+  for (let round = 0; round < 3; round++) {
+    presses.push(await pressShowsCachedDefinition(page, casa));
+    await closePopup(page);
+    await page.settled({ atLeast: 500 });
+  }
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const lifts = presses.map((press) => press.fromLift).sort((a, b) => a - b);
+  const lift = lifts[1];
+  ctx.measure('fetch-ahead target | long press to definition shown, slowed phone, word on screen 6 s (includes the long-press hold of 1,200 ms)', Math.round(presses[0].fromPress), 'ms');
+  presses.forEach((press, i) => ctx.measure(`fetch-ahead target | the same, from the finger lifting, press ${i + 1} of 3`, press.fromLift, 'ms'));
+  // What fetch-ahead decides: the definition was already on the device, so no lift asks the dictionary for it and
+  // the panel never shows its waiting lines.
+  for (const press of presses) {
+    assert.equal(press.askedAgain, false, 'the dictionary is not asked for "casa" after the finger lifts');
+    assert.equal(press.waited, false, 'the panel never waits for the definition');
+  }
+  // What is left is drawing the panel, which the speed budget judges for every tap on a word (on its own budget, at
+  // the same 4x slower processor). The old fixed 100 ms here measured that drawing, not fetch-ahead: it held on a
+  // fast Mac and failed on every cloud machine (145-363 ms) with the definition already cached.
+  const budget = BUDGETS['tap a word'].frame;
+  assert.ok(lift < budget, `the definition shows within the speed budget's ${budget} ms for opening a word after the finger lifts (median of ${lifts.join(', ')} ms)`);
+}
+
+/** Long-press `at` ("casa") and time, from the events themselves, how long its cached definition takes to show. */
+async function pressShowsCachedDefinition(page, at) {
   await page.evaluate(() => {
     window.__shown = null;
     window.__lifted = null;
+    window.__waited = false;
     // Timed from the events themselves: the test's own messages to the browser take some milliseconds each, so the
     // finger lifts a little later than the hold it was asked for.
     window.addEventListener(
       'pointerup',
       (event) => {
         window.__lifted = event.timeStamp;
-        window.__requestsAtLift = window.__dict.count;
+        window.__askedAtLift = window.__dict.asked.length;
       },
       { capture: true, once: true },
     );
@@ -192,25 +222,20 @@ export async function fetchAheadTargetOnASlowedPhone(ctx) {
       { capture: true, once: true },
     );
   });
-  await page.longPress(casa.x, casa.y, { ms: 1200 });
+  // The press itself takes the long-press time (gestures.ts, 500 ms) before the popup can open. On touch the
+  // definition opens when the finger lifts (a hold that then slides opens the level ring), so the time that is the
+  // app's own starts at the lift.
+  await page.longPress(at.x, at.y, { ms: 1200 });
   const shown = await page.waitFor(() => window.__shown, { timeout: 20_000, message: 'the definition' });
-  // The press itself takes the long-press time (gestures.ts, 500 ms) before the popup can open.
-  // On touch the definition opens when the finger lifts (a hold that then slides opens the level ring), so the
-  // time that is the app's own starts at the lift.
-  const lift = Math.round(shown.fromLift);
-  ctx.measure('fetch-ahead target | long press to definition shown, slowed phone, word on screen 6 s (includes the long-press hold of 1,200 ms)', Math.round(shown.fromPress), 'ms');
-  ctx.measure('fetch-ahead target | the same, from the finger lifting', lift, 'ms');
-  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
-  // What fetch-ahead decides: the definition was already on the device, so the lift asks the dictionary nothing and
-  // the panel never shows its waiting lines.
-  const { requests, waited } = await page.evaluate(() => ({ requests: window.__dict.count - window.__requestsAtLift, waited: window.__waited === true }));
-  assert.equal(requests, 0, 'no dictionary request after the finger lifts');
-  assert.equal(waited, false, 'the panel never waits for the definition');
-  // What is left is drawing the panel, which the speed budget judges for every tap on a word (on its own budget, at
-  // the same 4x slower processor). The old fixed 100 ms here measured that drawing, not fetch-ahead: it held on a
-  // fast Mac and failed on every cloud machine (145-363 ms) with the definition already cached.
-  const budget = BUDGETS['tap a word'].frame;
-  assert.ok(lift < budget, `the definition shows within the speed budget's ${budget} ms for opening a word after the finger lifts (was ${lift} ms)`);
+  // Fetch-ahead goes on asking for other words on screen while the panel opens; only a request for "casa" counts.
+  const { askedAgain, waited } = await page.evaluate(() => ({ askedAgain: window.__dict.asked.slice(window.__askedAtLift).includes('casa'), waited: window.__waited === true }));
+  return { fromPress: Math.round(shown.fromPress), fromLift: Math.round(shown.fromLift), askedAgain, waited };
+}
+
+async function closePopup(page) {
+  const close = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.panel-nav-close, .hl-popup-close')));
+  await page.click(close.x, close.y);
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
 }
 
 /**
