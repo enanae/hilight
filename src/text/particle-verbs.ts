@@ -86,6 +86,11 @@ export function separableParts(verb: string, language: string): { particle: stri
   return null;
 }
 
+/** Whether a word is one a joined verb leaves at the end of its clause in this language ("vor" of vorlesen). */
+export function isClauseEndParticle(word: string, language: string): boolean {
+  return CLAUSE_END[primary(language)]?.has(word) ?? false;
+}
+
 /** Whether the language has verbs whose particle stands apart from them. */
 export function hasParticleVerbs(language: string): boolean {
   const code = primary(language);

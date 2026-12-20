@@ -19,7 +19,7 @@ import { primary } from '../forms/table';
 import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
-import { separableParts } from '../text/particle-verbs';
+import { isClauseEndParticle, separableParts } from '../text/particle-verbs';
 import { expressionMatching, verbFacts, type ReflexiveFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
@@ -176,7 +176,17 @@ export async function loadExpressions(language: string): Promise<ReadonlyMap<str
   const expressions = load ? await load().then(parseExpressions, () => new Map<string, string>()) : new Map<string, string>();
   loaded.set(code, expressions);
   expressionsVersion.value++;
+  indexWhenIdle(expressions, code);
   return expressions;
+}
+
+/**
+ * Builds the index of the expressions by first word in a pause, not at the reader's first tap: on a phone slowed
+ * four times it took 15 to 35 ms of the tap (lookups:fetchAheadTargetOnASlowedPhone, 20 Dec 2026).
+ */
+function indexWhenIdle(expressions: ReadonlyMap<string, string>, language: string): void {
+  if (expressions.size === 0 || typeof requestIdleCallback !== 'function') return;
+  requestIdleCallback(() => void indexed(expressions, language), { timeout: 5000 });
 }
 
 /** The language's expressions as far as they have arrived (starting their load), or null; reads expressionsVersion. */
@@ -289,6 +299,7 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
   let index = byFirstWord.get(expressions);
   if (!index) {
     const built = new Map<string, string[]>();
+    const turnedHere = new Map<string, string>();
     const add = (first: string, text: string) => {
       const list = built.get(first);
       if (list) list.push(text);
@@ -305,10 +316,12 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
       if (verb) add(verb, text);
       // "zur Verfügung stellen" is also found from "stellt", as "stellen zur verfügung" or with words between.
       for (const { verb, turned, particle } of turnedExpressions(text, expressions, language)) {
-        // "sich anhängen" with its particle apart reads as "sich an hängen" turned: the one written apart wins.
-        const before = turnedFrom.get(turned);
+        // "sich anhängen" with its particle apart reads as "sich an hängen" turned: the one written apart wins. Decided
+        // within this file: a turned form met in another file before (a second German list) is still indexed here.
+        const before = turnedHere.get(turned);
         if (before !== undefined && before !== text && (particle || !particleLast.has(turned))) continue;
         if (before === undefined) add(verb, turned);
+        turnedHere.set(turned, text);
         turnedFrom.set(turned, text);
         if (particle) particleLast.add(turned);
         else particleLast.delete(turned);
@@ -567,6 +580,7 @@ export function expressionAt(
       if (particleLast.has(text) && !endsClause(words, parts[found.end]!.from, language)) continue;
       if (isVerbLast(language) && verbLookalike(words, found.own.map((at) => parts[at]!), pattern, asWritten, language)) continue;
       if (turnedFrom.has(text) && reflexiveOfAnother(words, found.own.map((at) => parts[at]!.from), language)) continue;
+      if (turnedFrom.has(text) && !particleLast.has(text) && joinedVerbAtEnd(words, found.end, language)) continue;
       if (turnedFrom.has(text) && joinsClauses(words, parts[found.own[0]!]!.from, parts[found.end]!.from, found.own.map((at) => parts[at]!.from), language)) continue;
       if (passiveBy(words, found.own.map((at) => parts[at]!), pattern, expressions.get(asWritten) ?? '', language)) continue;
       if (participleBeforeParticle(found.own.map((at) => parts[at]!), pattern, language)) continue;
@@ -789,6 +803,20 @@ function reflexiveOfAnother(words: readonly string[], own: readonly number[], la
 function joinsClauses(words: readonly string[], first: number, last: number, own: readonly number[], language: string): boolean {
   const lists = grammarLists(language);
   for (let at = first + 1; at < last; at++) if (!own.includes(at) && lists.has('conjunctions', words[at]!.toLocaleLowerCase(language))) return true;
+  return false;
+}
+
+/**
+ * Whether a German clause whose verb an expression found turned to the front goes on to end in a joined verb's
+ * particle: the verb is then the joined one, and the expression of the verb alone is not in the sentence ("Ich lese mir
+ * selbst vor" is vorlesen, to read aloud, not sich lesen; word panel check, 20 Dec 2026).
+ */
+function joinedVerbAtEnd(words: readonly string[], end: number, language: string): boolean {
+  if (primary(language) !== 'de') return false;
+  for (let at = end + 1; at < words.length; at++) {
+    // Printed in lower case: "in einem illiberalen Zustande" ends in a noun, not zustande.
+    if (endsClause(words, at, language)) return words[at] === words[at]!.toLocaleLowerCase(language) && isClauseEndParticle(words[at]!, language);
+  }
   return false;
 }
 
