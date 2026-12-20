@@ -256,6 +256,20 @@ export function readStored(key: string): string | null {
   }
 }
 
+/** How many characters the site keeps in localStorage, keys included; 0 where it cannot be read. */
+export function storedLength(): number {
+  try {
+    let length = 0;
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i) ?? '';
+      length += key.length + (window.localStorage.getItem(key)?.length ?? 0);
+    }
+    return length;
+  } catch {
+    return 0;
+  }
+}
+
 /** Store a string; false when it was kept in memory only. */
 export function writeStored(key: string, value: string): boolean {
   try {

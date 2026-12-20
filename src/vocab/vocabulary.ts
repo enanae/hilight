@@ -33,7 +33,7 @@
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordHow, type WordLevel } from '../types';
-import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
+import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedLength, storedOnce, writeStored } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWordRows, getWords, putWords, writeWords } from './db';
 import { formsLeft } from './forms-left';
 import { levelForms } from './level-forms';
@@ -172,6 +172,14 @@ const WORK_OUT_IN_SLICES_FROM = 300;
 export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
 
 /**
+ * The most localStorage may hold (characters) with a safety copy written. It holds about 5 MB for the whole site,
+ * settings and place in the book included: a copy of 200,000 words took 2.9 MB, so a second language that size left no
+ * room for them, and every setting written after it failed with "This device is full" (20 Dec 2026). A copy that
+ * would pass this is not kept; the words stay in the database as they are.
+ */
+export const MOST_STORED_WITH_BEFORE_FORMS = 2_000_000;
+
+/**
  * The language's rows as they were the first time this version read them,
  * before any level moved from a printed form to its dictionary form: kept
  * once, in localStorage, so that the earlier state can be brought back by
@@ -181,7 +189,8 @@ function keepBeforeForms(forms: WordForms | undefined, language: string, rows: V
   if (!forms || rows.length === 0) return;
   const key = `${BEFORE_FORMS_KEY}:${language}`;
   if (readStored(key) !== null) return;
-  writeStored(key, JSON.stringify({ kept: new Date().toISOString(), words: rows.map((row) => [row.word, row.level]) }));
+  const copy = JSON.stringify({ kept: new Date().toISOString(), words: rows.map((row) => [row.word, row.level]) });
+  if (storedLength() + key.length + copy.length <= MOST_STORED_WITH_BEFORE_FORMS) writeStored(key, copy);
 }
 
 /** An export file's rows by language: each valid row with its level, date and `how`, the rest left out. */
