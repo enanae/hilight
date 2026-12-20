@@ -156,7 +156,7 @@ Credits and licences:
 - Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence. It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the next words is made ahead while the reader is listening, and about 450 MB of memory.
 - Chinese and Thai have no voice yet: no open-licence voice was found.
 
-The voice runs in a worker that ends after 30 s unused. It and a language pack's worker (Korean, Japanese) never run at the same time (`src/big-workers.ts`), since together they would pass what an iPhone allows a page.
+The voice runs in a worker that ends after 30 s unused. It, a language pack's worker (Korean, Japanese) and the on-device translation engine take turns and never run at the same time (`src/big-workers.ts`), since together they would pass what an iPhone allows a page. The translation engine ends a minute after its last translation.
 
 The feature is only on when the build is told where the voices are, with `VITE_VOICES`: the voice sites' addresses, in order, separated by commas. Without it, Listen uses the device's voices only.
 
