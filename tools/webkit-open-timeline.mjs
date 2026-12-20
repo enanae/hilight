@@ -1,0 +1,60 @@
+#!/usr/bin/env node
+// TEMPORARY experiment (not to merge): WebKit's page memory, every 100 ms, while the long book opens, beside what the
+// page did then (scripts and files fetched, the page's own console lines, how many elements it holds).
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { longBookReader } from '../e2e/fixtures/long-books.mjs';
+
+const app = process.argv[2] ?? 'http://127.0.0.1:4175/hilight/';
+const mb = () => {
+  const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n').filter((l) => /WebProcess/.test(l));
+  return Math.round(Math.max(0, ...lines.map((l) => Number(l.trim().split(/\s+/)[0]) / 1024)));
+};
+const { backup } = longBookReader('es', { words: 0 });
+const path = join(mkdtempSync(join(tmpdir(), 'hl-')), 'long-es.json');
+writeFileSync(path, JSON.stringify(backup));
+const playwright = createRequire(import.meta.url)('playwright');
+const browser = await playwright.webkit.launch();
+const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
+await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+const page = await context.newPage();
+const events = [];
+page.on('console', (m) => events.push({ t: Date.now(), what: `console ${m.type()}: ${m.text().slice(0, 120)}` }));
+page.on('request', (r) => events.push({ t: Date.now(), what: `fetch ${r.url().split('/').slice(-1)[0].slice(0, 60)}` }));
+await page.goto(app);
+await page.locator('.start-back .backup-open-input').setInputFiles(path);
+await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 120_000 });
+await page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), null, { timeout: 600_000 });
+await page.keyboard.press('Escape');
+await sleep(20000);
+console.log('settled before open', mb(), 'MB');
+events.length = 0;
+const samples = [];
+const t0 = Date.now();
+const timer = setInterval(() => samples.push({ t: Date.now(), mb: mb() }), 100);
+const nodes = setInterval(async () => {
+  try {
+    const n = await page.evaluate(() => {
+      let c = document.getElementsByTagName('*').length;
+      for (const e of document.querySelectorAll('*')) if (e.shadowRoot) c += e.shadowRoot.querySelectorAll('*').length;
+      return c;
+    });
+    events.push({ t: Date.now(), what: `elements ${n}` });
+  } catch {}
+}, 1000);
+await page.getByRole('button', { name: 'Continue reading' }).first().evaluate((e) => e.click(), null, { timeout: 10_000 });
+await sleep(40000);
+clearInterval(timer);
+clearInterval(nodes);
+// One line per 500 ms: memory, and what happened in it.
+for (let at = t0; at < t0 + 40000; at += 500) {
+  const s = samples.filter((x) => x.t >= at && x.t < at + 500);
+  if (!s.length) continue;
+  const e = events.filter((x) => x.t >= at && x.t < at + 500).map((x) => x.what);
+  console.log(`T ${String(((at - t0) / 1000).toFixed(1)).padStart(5)} s  ${String(Math.max(...s.map((x) => x.mb))).padStart(5)} MB  ${e.join(' | ').slice(0, 400)}`);
+}
+await browser.close();

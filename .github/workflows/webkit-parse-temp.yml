@@ -3,7 +3,7 @@ name: TEMPORARY WebKit parse probe
 on:
   push:
     branches: [claude/project-thread-42lezx]
-    paths: [.github/workflows/webkit-parse-temp.yml, tools/webkit-parse-probe.mjs]
+    paths: [.github/workflows/webkit-parse-temp.yml, tools/webkit-parse-probe.mjs, tools/webkit-open-timeline.mjs]
 jobs:
   probe:
     runs-on: ubuntu-24.04
@@ -18,4 +18,8 @@ jobs:
       - run: |
           npm install --no-save playwright@1.57.0
           npx playwright install --with-deps webkit
-      - run: node tools/webkit-parse-probe.mjs
+      - run: |
+          npx vite build --outDir /tmp/site/hilight
+          (cd /tmp/site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:4175/hilight/ && break; sleep 1; done
+          node tools/webkit-open-timeline.mjs http://127.0.0.1:4175/hilight/
