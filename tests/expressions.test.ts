@@ -161,6 +161,17 @@ describe('German expressions written with the verb last (14 Dec)', () => {
     expect(expressionAt(['Ich', 'hüte', 'mich', 'davor'], 1, 'de', de, formOf)?.text).toBe('sich hüten');
   });
 
+  it('take no reflexive verb turned to the front whose clause ends in a joined verb particle (20 Dec)', async () => {
+    // "Ich lese mir selbst vor" is vorlesen, to read aloud: it showed sich lesen, "to read" (word panel check).
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('de');
+    const de = parseExpressions('sich lesen\tto read (of a text)\nsich setzen\tto sit down\n');
+    const formOf = (word: string) => ({ lese: ['lesen'], setzte: ['setzen'] })[word] ?? [word];
+    expect(expressionAt(['Ich', 'lese', 'mir', 'selbst', 'vor'], 2, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['Ich', 'lese', 'mir', 'selbst', 'vor'], 1, 'de', de, formOf)).toBeNull();
+    expect(expressionAt(['Sie', 'setzte', 'sich', 'auf', 'den', 'Bettrand'], 1, 'de', de, formOf)?.text).toBe('sich setzen');
+  });
+
   it('take no particle that does not end its clause, no word spelt as the bare stem, nor words past "und" (17 Dec)', async () => {
     const { loadGrammarLists } = await import('../src/text/grammar-lists');
     await loadGrammarLists('de');
