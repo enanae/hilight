@@ -869,6 +869,17 @@
   min-height: 44px;
   border-radius: 10px;
 }
+.vt-share-waiting {
+  position: relative;
+}
+.vt-share-ghost {
+  visibility: hidden;
+}
+.vt-share-waiting > .vocab-scan-status {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+}
 .vt-share-line {
   display: flex;
   align-items: center;
