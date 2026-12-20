@@ -15,6 +15,7 @@ import { TOP_STRIP_KEY, isTopStrip, topStrip } from './top-strip';
 import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
+import { addToGroup } from '../groups';
 import { SHELF_MAX, getWords, shelfBooks, storedLanguages } from '../vocab/db';
 import { cleanPhrase, phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
@@ -926,7 +927,7 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
   const byLanguage = new Map<string, VocabRow[]>();
   for (const row of valid) {
     const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(typeof row.changed === 'number' && { changed: row.changed }) };
-    byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), clean]);
+    addToGroup(byLanguage, row.language, clean);
   }
   let words = 0;
   let kept = 0;
@@ -1244,7 +1245,7 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
   // Each word once, as Vocabulary and Practice count them (src/vocab/word-count.ts): forms of one word kept apart are one.
   const byLanguage = new Map<string, VocabRow[]>();
-  for (const row of backup.words) byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), row]);
+  for (const row of backup.words) addToGroup(byLanguage, row.language, row);
   const counts = [...byLanguage].map(([language, rows]) => ({ language, n: rowsWordCount(language, rows) })).filter(({ n }) => n > 0);
   // With words in more than one language, each is named with its count, the most first (R23 nina-5: a reader of three
   // languages added the counts up in her head to trust that the newest one was in it).
@@ -1409,7 +1410,7 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
   const byLanguage = new Map<string, VocabRow[]>();
   for (const row of rows) {
     const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(typeof row.changed === 'number' && { changed: row.changed }) };
-    byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), clean]);
+    addToGroup(byLanguage, row.language, clean);
   }
   const config = levels.peek();
   const known = config.at(-1)!.id;
