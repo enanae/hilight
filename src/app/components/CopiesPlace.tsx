@@ -3,6 +3,7 @@
  * copy was last saved and how many words changed since, saves and opens copies, shows what a copy would do before it
  * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
  */
+import { addToGroup } from '../../groups';
 import { Fragment, type JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
@@ -232,7 +233,7 @@ function copyRowsByLanguage(rows: readonly unknown[]): Map<string, WordLevel[]> 
     if (typeof row !== 'object' || row === null) continue;
     const { language, word, level } = row as Record<string, unknown>;
     if (typeof language !== 'string' || !codes.has(language) || typeof word !== 'string' || !isStoredLevel(level)) continue;
-    byLanguage.set(language, [...(byLanguage.get(language) ?? []), { word, level }]);
+    addToGroup(byLanguage, language, { word, level });
   }
   return byLanguage;
 }

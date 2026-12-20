@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -98,3 +98,12 @@ jobs:
       - name: First open after an update, WebKit (reported)
         if: always()
         run: node tools/update-probe.mjs --engine webkit --old /tmp/dist-base --new /tmp/dist-head
+      - name: Memory of the largest stack, WebKit
+        # Ane, 20 Dec 2026: no memory crash on a phone, even with the most stacked at once. The Korean pack, a book of a
+        # million characters and 100,000 saved words; tools/webkit-memory.mjs fails when WebKit grows past the budget.
+        run: |
+          npm run kiwi-model
+          npx vite build --outDir /tmp/dist-memory
+          (npx vite preview --outDir /tmp/dist-memory --host 127.0.0.1 --port 4175 --strictPort > /tmp/preview-memory.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
+          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 40 --budget 400
