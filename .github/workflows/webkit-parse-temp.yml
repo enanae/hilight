@@ -15,5 +15,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps webkit
+      - run: |
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps webkit
       - run: node tools/webkit-parse-probe.mjs
