@@ -38,6 +38,7 @@ import { App } from './app/App';
 import { readingPartWhenItComes } from './app/reading-part-loader';
 import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
 import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
+import { PartGuard } from './app/components/PartGuard';
 import { vocabulary } from './vocab/vocabulary';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
@@ -96,7 +97,13 @@ async function start(): Promise<void> {
   const guarded = startCrashGuard();
   const returning = expectLastBook();
   const reading = returning ? readingPartWhenItComes() : null;
-  render(<App />, root);
+  // The last guard: an error no part caught leaves a plain message with Reload, not a blank page.
+  render(
+    <PartGuard name="HiLight" plain>
+      <App />
+    </PartGuard>,
+    root,
+  );
   // The first screen is drawn: index.html's safe start screen is not needed (docs/keeping-words-safe.md, threat 1).
   window.__hilightStarted?.();
   refreshShelf();
