@@ -7,6 +7,7 @@
 // Run with the iphone-probe workflow (probe long-book.js). Runs in the page.
 (() => {
   const STEP_KEY = 'hilight-probe-long-book';
+  // ?words=0 restores the book alone, to tell the book's memory from the saved words'.
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const post = (path, data) => fetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) }).catch(() => {});
   const memory = async (reset) => (await fetch(`/probe/memory${reset ? '?reset=1' : ''}`)).json();
@@ -93,7 +94,7 @@
 
     localStorage.setItem(STEP_KEY, 'adding the backup');
     const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
-    const blob = await (await fetch(`/probe/long-book.json?language=${language}`)).blob();
+    const blob = await (await fetch(`/probe/long-book.json?language=${language}&words=${params.get('words') ?? '30000'}`)).blob();
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], `long-${language}.json`, { type: 'application/json' }));
     input.files = transfer.files;
@@ -101,6 +102,8 @@
     (await until(() => button('Add from this backup'), 'the backup read', 300000)).click();
     await until(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), 'the backup added', 600000);
     await report('backup-added');
+    await sleep(30000);
+    await report('backup-added-30s');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await sleep(1000);
 
