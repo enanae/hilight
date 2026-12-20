@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
+import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -76,6 +77,11 @@ createServer(async (request, response) => {
     const answer = { ...memory };
     if (url.searchParams.has('reset')) memory.peak = memory.now;
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+  }
+  // The long-book reader's backup (long-book.js): a book of about a million characters and 30,000 saved words.
+  if (url.pathname === '/probe/long-book.json') {
+    const { backup } = longBookReader(url.searchParams.get('language') ?? 'es');
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(backup));
   }
   if (url.pathname === '/probe/probe.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
   if (url.pathname === '/probe/report') {
