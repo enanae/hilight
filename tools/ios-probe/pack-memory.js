@@ -59,7 +59,7 @@
   };
   const button = (text, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text) && b.getClientRects().length > 0);
 
-  const PACKS = { es: ['Spanish', null], ko: ['Korean', null], 'ja-ipadic': ['Japanese', 'ipadic'], 'ja-sudachi': ['Japanese', 'sudachi'], zh: ['Chinese', null] };
+  const PACKS = { es: ['Spanish', null], ko: ['Korean', null], 'ja-ipadic': ['Japanese', 'ipadic'], 'ja-sudachi': ['Japanese', 'sudachi'], zh: ['Chinese', null], 'ko-cycles': ['Korean', null] };
 
   async function run() {
     const step = localStorage.getItem(STEP_KEY);
@@ -143,17 +143,33 @@
     await report('book-open', { pack, words: e2e().words().length, firstWords: e2e().words().slice(0, 15).map((w) => w.textContent), packFiles });
     await shot(`${pack}-open`);
 
+    const openedAt = performance.now();
     localStorage.setItem(STEP_KEY, 'stepping words');
     const word = e2e().words().find((w) => e2e().inView(w) && w.textContent.length > 1);
     tap(word);
     await until(() => e2e().popup(), 'the word panel', 15000);
-    for (let i = 1; i <= 20; i++) {
+    // ko-cycles: one word, then a pause longer than the language pack's sleep (20 s, prepared.ts), eight times over, so
+    // that its worker ends and starts again each time: does memory come back each time, or pile up?
+    if (pack.endsWith('-cycles')) {
+      for (let i = 1; i <= 8; i++) {
+        const next = document.querySelector('.panel-nav-next');
+        if (!next) break;
+        tap(next);
+        await sleep(5000);
+        await report(`cycle-${i}-word`, { pack });
+        await sleep(22000);
+        await report(`cycle-${i}-asleep`, { pack });
+      }
+    }
+    for (let i = 1; i <= (pack.endsWith('-cycles') ? 0 : 20); i++) {
       const next = document.querySelector('.panel-nav-next');
       if (!next) break;
       tap(next);
       await sleep(1500);
     }
-    await report('after-20-next-words', { pack, word: e2e().popup()?.textContent.slice(0, 30) });
+    // What the page fetched after the book was open: per-language data the word panel loads, and its size.
+    const later = performance.getEntriesByType('resource').filter((r) => r.startTime > openedAt).map((r) => `${r.name.split('/').pop().split('?')[0]} ${Math.round((r.decodedBodySize || 0) / 1e3)}kB`);
+    await report('after-20-next-words', { pack, word: e2e().popup()?.textContent.slice(0, 30), later });
     localStorage.setItem(STEP_KEY, 'idle');
     await sleep(30000);
     await report('idle-30s', { pack });
