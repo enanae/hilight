@@ -10,6 +10,8 @@ HiLight gets a new version number every Friday, with notes on what changed that 
 
 ## Each Friday
 
+While a sprint's work waits on `dev` ([`branches.md`](branches.md)), readers get nothing new, so there is no Friday version that week. The version is raised in the pull request that takes `dev` into `main`, with notes on everything it brings.
+
 1. List what reached `main` since the last version: `git log v<last version>..origin/main --format='%s'`.
 2. Write a new section at the top of [`release-notes.md`](release-notes.md), under `## HiLight <new version>`, starting with the line `Released on <day> <month> <year>, with the changes from <first day> to <last day>.`
    - Write for readers, not for us: what they can now do or will notice, in plain English (style guide 2.9 and [`interface-text.md`](interface-text.md)). Leave out tests, tooling, the website's internals and changes that were undone in the same week.

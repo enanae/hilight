@@ -2,9 +2,17 @@
 # requests ran only the speed budget: a type error reached main on 15 Dec (the deploy of b4d1fd1 failed), and changes
 # that broke unit tests were only caught at deploy. Both checks here are the same ones deploy.yml runs before it
 # publishes, so a pull request that passes them will not stop the deploy.
+#
+# The dev branch (Ane, 20 Dec 2026: "use a dev branch consistently for better ci"): every pull request goes into dev,
+# and dev goes to main only when the sprint's updates are done and proven (docs/branches.md). So the checks also run
+# on every push to dev, where pull requests that each passed alone meet for the first time. On a push to dev, and on
+# the pull request that takes dev into main, the built app is also opened in a browser, as deploy.yml does before it
+# publishes: dev that passes here will not stop the deploy when it reaches main.
 name: Checks
 on:
   pull_request:
+  push:
+    branches: [dev]
   workflow_dispatch:
 permissions:
   contents: read
@@ -42,3 +50,20 @@ jobs:
       - run: npm ci
       # The language packs (Kiwi's Korean model, Sudachi's Japanese dictionary) are fetched and checked by "pretest".
       - run: npm test
+
+  built-app:
+    # The same browser check deploy.yml runs on the files that go live, so a problem is found on dev, not at deploy.
+    if: ${{ github.event_name == 'push' || github.base_ref == 'main' || github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run kiwi-model
+      - run: npm run sudachi-files
+      - run: npm run build
+      - run: node e2e/run.mjs --dist --files=release-check.e2e.mjs,safe-start.e2e.mjs
