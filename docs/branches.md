@@ -22,7 +22,13 @@ Ane, 20 Dec 2026: "let's use a dev branch consistently for better CI", and "we d
 
 ## Urgent fixes
 
-A fix that readers need before the sprint is done (a crash, lost words) may go straight into `main` as its own pull request, as an urgent version (the last number goes up, [`releasing.md`](releasing.md)). Then merge `main` into `dev` at once, so `dev` has it too.
+Ane, 20 Dec 2026: "urgent fixes still go in on Fridays". A fix that readers need before the sprint is done (a crash, lost words, a promise the app breaks) does not wait for `dev`:
+
+1. Start its branch from `origin/main` and open the pull request into `main`, with the same checks as any other.
+2. Once it merges, merge `main` into `dev` at once (a pull request from `main` into `dev`), so `dev` has the fix too.
+3. On Friday, the week's urgent fixes on `main` come out as that week's version ([`releasing.md`](releasing.md)).
+
+Anything that is not urgent goes into `dev`.
 
 ## After `dev` reaches `main`
 
