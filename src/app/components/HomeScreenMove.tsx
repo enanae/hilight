@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
-import { getAllWords, shelfBooks } from '../../vocab/db';
+import { hasSavedWords, shelfBooks } from '../../vocab/db';
 import { changeLanguage, openShelfBook } from '../later-actions';
 import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../home-screen';
 import { Icon } from './Icon';
@@ -83,8 +83,8 @@ export function useHomeScreenWelcome(): WelcomeState {
   useEffect(() => {
     if (place !== 'ios-home-screen') return;
     let current = true;
-    Promise.all([getAllWords(), shelfBooks()]).then(
-      ([words, books]) => current && setEmpty(words.length === 0 && books.length === 0),
+    Promise.all([hasSavedWords(), shelfBooks()]).then(
+      ([words, books]) => current && setEmpty(!words && books.length === 0),
       () => current && setEmpty(false),
     );
     return () => {
@@ -105,7 +105,7 @@ async function bringFromSafari(file: File): Promise<void> {
     await openShelfBook(latest);
   } else {
     // Words only: the start page, with them.
-    welcomePutAway.value = (await getAllWords().catch(() => [])).length > 0;
+    welcomePutAway.value = await hasSavedWords().catch(() => false);
   }
 }
 

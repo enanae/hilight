@@ -115,6 +115,11 @@ export interface Vocabulary {
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as an export file holds them. */
   exportRows(language: string): VocabRow[];
+  /**
+   * Whether the language's words are in memory (read, or changed in this visit, which reads them first). A language
+   * that is not holds nothing beyond its stored rows, so a backup can take those without reading the words in.
+   */
+  inMemory(language: string): boolean;
   // The three below are optional for stand-ins of the vocabulary in tests; the vocabulary itself has them.
   /** How the word got its level, where that is kept with it (src/vocab/word-hows.ts); undefined otherwise. */
   how?(language: string, word: string): WordHow | undefined;
@@ -702,6 +707,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     },
 
     exportRows: (language) => exportedRows(language, loaded.get(language), dates.get(language), hows),
+    inMemory: (language) => loaded.has(language),
 
     how: hows.get,
     hows: hows.all,

@@ -113,6 +113,21 @@ describe('PreparedAnalyser', () => {
     expect(asked).toEqual(['Neu hier']);
   });
 
+  it("keeps the shown book's blocks however many other texts are split (100,000 saved words, Ane 20 Dec 2026)", async () => {
+    const analyse = vi.fn(splitLetters.analyse);
+    const refined = vi.fn();
+    const analyser = letterWords(refined, { analyse });
+    analyser.holdBook(['Der Hund schläft.']);
+    await analyser.prepare(['Der Hund schläft.']);
+    const words = Array.from({ length: 61_000 }, (_, i) => `wort${String.fromCharCode(97 + (i % 26))}${i.toString(36)}`.replace(/\d/g, 'x') + i);
+    await analyser.prepare(words);
+    analyse.mockClear();
+    expect(analyser.tokenize('Der Hund schläft.').filter((t) => t.isWord).map((t) => t.lemma)).toEqual(['der', 'hund', 'schläft']);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(analyse).not.toHaveBeenCalled();
+    expect(refined).not.toHaveBeenCalled();
+  });
+
   it('takes the tokens of a part of a text only where it does not cut a word', () => {
     const tokens = [
       { text: 'Ein', isWord: true },

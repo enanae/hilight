@@ -13,12 +13,13 @@ export default defineConfig({
   // page, main.tsx). Every browser HiLight supports has modulepreload, so the 0.5 kB polyfill is left out.
   // license: the licences of the npm packages in the bundle, written beside the hand-kept ones (public/licences/README.txt).
   // assetsInlineLimit: pdf.js's character maps stay files of their own, fetched only by a PDF that needs one
-  // (src/import/convert.ts), not written into the code as text.
+  // (src/import/convert.ts), not written into the code as text. The sound clips too: written in, they were 6 kB of the
+  // start page's first download, fetched now when sounds are first played (launch checklist 4.7).
   build: {
     sourcemap: true,
     modulePreload: { polyfill: false },
     license: { fileName: 'licences/packages.md' },
-    assetsInlineLimit: (file: string) => (file.endsWith('.bcmap') ? false : undefined),
+    assetsInlineLimit: (file: string) => (file.endsWith('.bcmap') || file.endsWith('.mp3') ? false : undefined),
   },
   test: {
     environment: 'jsdom',

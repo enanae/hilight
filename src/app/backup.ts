@@ -15,7 +15,7 @@ import { TOP_STRIP_KEY, isTopStrip, topStrip } from './top-strip';
 import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
-import { SHELF_MAX, getAllWords, shelfBooks } from '../vocab/db';
+import { SHELF_MAX, getWords, shelfBooks, storedLanguages } from '../vocab/db';
 import { cleanPhrase, phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
 import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
@@ -978,6 +978,23 @@ function readSetting({ key, format, read }: Setting): unknown {
   }
 }
 
+/**
+ * Every saved word for a backup, each with the date its level was set, so that a copy opened elsewhere keeps the newer
+ * change (story KW1). A language in memory gives its words with this visit's changes on top, those the database
+ * refused included (a forgotten word too). Any other is taken as stored, a language at a time, and not read into
+ * memory: a backup (also the one made before each update) read every language's words in at once and kept them there
+ * (Ane, 20 Dec 2026: "think of ways to avoid those crashes way before we reach the limit").
+ */
+async function backupWordRows(codes: ReadonlySet<string>): Promise<VocabRow[]> {
+  const stored = await storedLanguages().catch(() => [...codes]);
+  const rows: VocabRow[] = [];
+  for (const language of new Set([...stored, ...[...codes].filter((code) => vocabulary.inMemory(code))])) {
+    if (vocabulary.inMemory(language)) rows.push(...vocabulary.exportRows(language));
+    else rows.push(...(await getWords(language).catch(() => [])));
+  }
+  return rows;
+}
+
 export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
   await loadSittings();
   const settings: Record<string, unknown> = {};
@@ -987,16 +1004,8 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
     const value = setting.clean(readSetting(setting));
     if (value !== undefined) settings[setting.name] = value;
   }
-  // Memory holds the stored words with this session's changes on top, those the database refused included
-  // (a forgotten word too), so it is the whole list for each of the app's languages. Rows stored under
-  // other codes are kept as stored.
   const codes = new Set<string>(LANGUAGES.map(({ code }) => code));
-  const stored = await getAllWords().catch(() => []);
-  const rows = stored.filter((row) => !codes.has(row.language));
-  await Promise.all([...codes].map((code) => vocabulary.load(code)));
-  for (const code of codes) rows.push(...vocabulary.exportRows(code));
-  // Each word with the date its level was set, so that a copy opened elsewhere keeps the newer change (story KW1).
-  const words = rows.map(({ language, word, level, changed, how }) => ({ language, word, level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) }));
+  const words = (await backupWordRows(codes)).map(({ language, word, level, changed, how }) => ({ language, word, level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) }));
   // The same for phrases.
   const phraseRows = (await storedPhrases().catch(() => [])).filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => phraseStore.load(code)));
