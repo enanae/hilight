@@ -103,6 +103,9 @@ async function practise(page) {
     await sleep(150);
   }
   await page.waitFor(() => document.querySelector('.practice-end-title'), { timeout: 10_000, message: 'the end of the session' });
+  // Escape at a session's end steps back to Practice's start (PR 1135), and a second Escape closes Practice.
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.practice-end-title'), { message: "back at Practice's start" });
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.practice-content:is([open], .practice-column)'), { message: 'practice closed' });
 }
