@@ -6,8 +6,14 @@
  * their SHA-256 and kept in the 'hilight-translation-data' cache, so later
  * translations work offline. The engine runs in a worker, one per language
  * pair: a new pair stops the old worker and starts a fresh engine.
+ *
+ * The engine holds 130 to 330 MB while it runs, so it is one of the big workers that take turns (big-workers.ts): on
+ * an iPhone, Safari has no translator of its own, and a Korean book's language pack, a built-in voice and this engine
+ * together would pass the 1 GB at which iOS closes the page. It ends once it has answered when another big worker
+ * waits, and after a minute unasked, and starts again from the files kept on the device when next asked.
  */
 import type { WorkerReply, WorkerRequest } from './bergamot.worker';
+import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../big-workers';
 import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
 import { asModelReadsIt } from './model-text';
@@ -60,16 +66,47 @@ interface Engine {
   waiting: Map<number, { resolve(text: string): void; reject(error: Error): void }>;
   /** Aborted when the engine is stopped, which ends its download. */
   download: AbortController;
+  /** Translations asked of this engine and not yet answered, counted from the ask, through loading. */
+  asking: number;
+  /** Rejects the start and every translation waiting. */
+  fail(error: Error): void;
 }
 let engine: Engine | null = null;
 let nextId = 1;
 
+/** How long the engine stays loaded with nothing asked of it: about the time a reader spends on a few words. */
+export const SLEEP_AFTER_MS = 60_000;
+let sleepTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** The engine's place among the big workers: it sleeps at once when it is not translating. */
+const turn: BigWorker = {
+  sleepNow() {
+    if (engine && engine.asking === 0) stopEngine();
+  },
+};
+
+function cancelSleep(): void {
+  if (sleepTimer !== null) clearTimeout(sleepTimer);
+  sleepTimer = null;
+}
+
+/** Once a translation is answered: end at once when another big worker waits for the turn, else after a while unasked. */
+function afterAnswer(answered: Engine): void {
+  if (engine !== answered || answered.asking > 0) return;
+  cancelSleep();
+  if (someoneWaits()) stopEngine();
+  else sleepTimer = setTimeout(() => turn.sleepNow(), SLEEP_AFTER_MS);
+}
+
 function stopEngine(): void {
+  cancelSleep();
   if (!engine) return;
-  engine.worker.terminate();
-  engine.download.abort();
-  for (const { reject } of engine.waiting.values()) reject(new Error('The translation engine was stopped'));
+  const stopped = engine;
   engine = null;
+  stopped.worker.terminate();
+  stopped.download.abort();
+  stopped.fail(new Error('The translation engine was stopped'));
+  endTurn(turn);
 }
 
 function startEngine(from: string, to: string, onProgress?: DownloadProgress): Engine {
@@ -80,6 +117,8 @@ function startEngine(from: string, to: string, onProgress?: DownloadProgress): E
   let started: { resolve(): void; reject(error: Error): void } | null = null;
   const download = new AbortController();
   const ready = new Promise<void>((resolve, reject) => (started = { resolve, reject }));
+  // Stopped before anyone waited for it, a failed start is nobody's error.
+  ready.catch(() => undefined);
   const fail = (error: Error) => {
     started?.reject(error);
     for (const { reject } of waiting.values()) reject(error);
@@ -105,6 +144,13 @@ function startEngine(from: string, to: string, onProgress?: DownloadProgress): E
   void (async () => {
     const modelLists = steps.map(modelFiles);
     const bytes = await fetchFiles([...engineFiles(), ...modelLists.flat()], onProgress, download.signal);
+    // The memory is taken when the engine loads its models: wait for the turn among the big workers first.
+    await takeTurn(turn);
+    if (download.signal.aborted) {
+      // The turn is shared by every engine: give it back only when no newer engine holds it.
+      if (engine === null) endTurn(turn);
+      throw new Error('The translation engine was stopped before it started');
+    }
     const [glue, wasm, ...rest] = bytes;
     const models = steps.map((key, i) => ({
       from: engineCode(key.slice(0, 2)),
@@ -115,7 +161,7 @@ function startEngine(from: string, to: string, onProgress?: DownloadProgress): E
     worker.postMessage(request, [wasm!, ...models.flatMap((model) => model.files.map((file) => file.bytes))]);
   })().catch((error: unknown) => fail(error instanceof Error ? error : new Error(String(error))));
 
-  return { pair: `${from}>${to}`, worker, ready, waiting, download };
+  return { pair: `${from}>${to}`, worker, ready, waiting, download, asking: 0, fail };
 }
 
 /**
@@ -126,22 +172,30 @@ function startEngine(from: string, to: string, onProgress?: DownloadProgress): E
  */
 export async function translateOnDevice(text: string, from: string, to: string, onProgress?: DownloadProgress, html = false): Promise<string> {
   const pair = `${from}>${to}`;
+  cancelSleep();
   if (engine?.pair !== pair) {
     stopEngine();
     engine = startEngine(from, to, onProgress);
   }
   const current = engine;
+  current.asking++;
   try {
-    await current.ready;
-  } catch (error) {
-    if (engine === current) stopEngine();
-    throw error;
+    try {
+      await current.ready;
+    } catch (error) {
+      if (engine === current) stopEngine();
+      throw error;
+    }
+    if (engine !== current) throw new Error('The translation engine was stopped');
+    const id = nextId++;
+    const result = new Promise<string>((resolve, reject) => current.waiting.set(id, { resolve, reject }));
+    const request: WorkerRequest = { type: 'translate', id, text: asModelReadsIt(text, from), ...(html && { html }) };
+    current.worker.postMessage(request);
+    return await result;
+  } finally {
+    current.asking--;
+    afterAnswer(current);
   }
-  const id = nextId++;
-  const result = new Promise<string>((resolve, reject) => current.waiting.set(id, { resolve, reject }));
-  const request: WorkerRequest = { type: 'translate', id, text: asModelReadsIt(text, from), ...(html && { html }) };
-  current.worker.postMessage(request);
-  return result;
 }
 
 /** Stop the engine and the download it waits for (a download that has not started to arrive); the next translation starts over. */
