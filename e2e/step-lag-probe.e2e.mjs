@@ -48,16 +48,28 @@ const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta
 const WATCH = `(() => {
   const L = { presses: [], frames: [], defs: [] };
   window.__lag = L;
+  // The word in the panel, and which word in the book it is: two "de" in a row are two different words.
+  const ids = new WeakMap();
+  let lastId = 0;
+  const idOf = (el) => {
+    if (!el) return '';
+    if (!ids.has(el)) ids.set(el, ++lastId);
+    return ids.get(el);
+  };
   const shown = () => {
     const popup = document.querySelector('.hl-popup');
     const word = popup && popup.querySelector('.word-panel-low-word');
-    return word ? word.textContent : null;
+    if (!word) return null;
+    const book = document.querySelector('.epub-scroller > div')?.shadowRoot;
+    return word.textContent + '#' + idOf(book?.querySelector('.hl-pressed'));
   };
   const gloss = () => {
     const popup = document.querySelector('.hl-popup');
     return popup ? popup.querySelector('.word-panel-low-gloss:not(.hl-wait-words)') !== null : false;
   };
-  const press = (kind, t) => L.presses.push({ kind, t, before: shown(), shownAt: null, painted: null });
+  const press = (kind, t) => {
+    L.presses.push({ kind, t, before: shown(), shownAt: null, painted: null });
+  };
   addEventListener('keydown', (e) => { if (e.key === 'n' || e.key === 'p') press(e.key === 'n' ? 'next' : 'previous', e.timeStamp); }, true);
   addEventListener('pointerup', (e) => {
     const b = e.composedPath().find((n) => n instanceof Element && n.matches('.panel-nav-next, .panel-nav-prev'));
@@ -293,6 +305,7 @@ async function measureSteps(page, input) {
       defMedian: median(defWaits),
       unshown,
       longest: longest.map((f) => `${f.ms}ms ${f.what} (layout ${f.layout})`),
+      each: steady.map((p) => `${p.kind === 'next' ? '>' : '<'}${p.painted === null ? '-' : Math.round(p.painted - p.t)}${p.word ? ` ${p.word.split('#')[0]}` : ''}`),
     };
   } finally {
     await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
@@ -305,7 +318,10 @@ function report(name, input, r) {
       `(next ${r.next}, prev ${r.previous})  blocked-after med ${String(r.blockedMedian).padStart(4)} worst ${String(r.blockedWorst).padStart(4)}  ` +
       `burst last ${r.burstCatch} ms  definition med ${r.defMedian}${r.unshown ? `  UNSHOWN ${r.unshown}` : ''}`,
   );
-  if (process.env.PROBE_DETAIL) for (const l of r.longest) console.log(`      ${l}`);
+  if (process.env.PROBE_DETAIL) {
+    console.log(`      each press: ${r.each.join('  ')}`);
+    for (const l of r.longest) console.log(`      ${l}`);
+  }
 }
 
 async function newWatchedPage(ctx, size) {
