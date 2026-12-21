@@ -307,3 +307,34 @@ export async function aSlowDefinitionSaysLookingUpOnlyAfterAMoment(ctx) {
   assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-gloss').classList.contains('hl-arrived')), 'the definition ends the seen wait with a fade');
   await page.close();
 }
+
+/**
+ * Look-ahead never stands in front of the word the reader taps (red-team lag list, 21 Dec 2026): with the look-ahead
+ * lookups stuck on a slow network (their answers never come), a word tapped is asked for at once, not after them.
+ */
+export async function aTappedWordIsNotQueuedBehindLookAhead(ctx) {
+  const page = await openPage(ctx);
+  await page.evaluate(() => localStorage.setItem('hilight-fetch-ahead', 'always'));
+  await page.reload();
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => (window.__dict.hold = true));
+  await page.waitFor(() => window.__dict.running >= 2, { timeout: 20_000, message: 'look-ahead lookups on their way' });
+  const stuck = await page.evaluate(() => window.__dict.running);
+  // A word on screen that look-ahead has not asked for.
+  const word = await page.evaluate(() => {
+    const h = window.__e2e;
+    const span = h.words().find((s) => h.inView(s) && s.textContent.length > 3 && !window.__dict.words.has(s.textContent.toLowerCase()) && !window.__dict.words.has(s.textContent));
+    return span ? { ...h.rect(span), text: span.textContent } : null;
+  });
+  assert.ok(word, 'a word on screen not yet looked up');
+  await page.evaluate(() => (window.__tappedAt = window.__dict.asked.length));
+  const tapped = Date.now();
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the panel' });
+  const asked = await page.waitFor(() => window.__dict.asked.slice(window.__tappedAt).length > 0 || null, { timeout: 5000, message: 'the tapped word asked for' }).catch(() => null);
+  const waited = Date.now() - tapped;
+  ctx.measure('look-ahead | tapped word asked for, with look-ahead lookups stuck', waited, 'ms');
+  assert.ok(asked, `"${word.text}" was not asked for while ${stuck} look-ahead lookups were stuck`);
+  assert.ok(waited < 1500, `"${word.text}" was asked for ${waited} ms after the tap`);
+  await page.evaluate(() => window.__cut());
+}
