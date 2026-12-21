@@ -49,11 +49,15 @@ describe('sizeCells with words never practised (R22 lucia-1, graham-4)', () => {
     expect(sizeCells(4, 20, 2)).toMatchObject({ chosen: 5, count: 4 });
   });
 
-  it('greys out All due when nothing is due, and shows the largest number open chosen in its place', () => {
+  it('lets All take every word waiting when nothing is due (walks of 21 Dec 2026: All was greyed out, a tap did nothing)', () => {
     const { cells, chosen, count } = sizeCells(30, 'all', 0);
-    expect(cells.map((c) => c.dimmed)).toEqual([false, false, false, true]);
-    expect(chosen).toBe(20);
-    expect(count).toBe(20);
+    expect(cells.map((c) => c.dimmed)).toEqual([false, false, false, false]);
+    expect(chosen).toBe('all');
+    expect(count).toBe(30);
+    // Eleven waiting, none due: the numbers would give no more than All, so they are greyed out and All takes the 11.
+    const eleven = sizeCells(11, 5, 0);
+    expect(eleven.cells.map((c) => c.dimmed)).toEqual([false, true, true, false]);
+    expect(sizeCells(11, 20, 0)).toMatchObject({ chosen: 'all', count: 11 });
   });
 });
 

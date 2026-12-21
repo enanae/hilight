@@ -16,6 +16,9 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { epub, paragraphs } from './fixtures/books.mjs';
 
+/** A word's pinyin as a table cell prints it after the characters: letters with tone marks, no spaces. */
+const PINYIN = '[a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü]+';
+
 export const knownDefects = {};
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
@@ -93,12 +96,13 @@ export async function phoneAChineseVerbSaidTwiceAndTheNounsAMeasureWordCounts(ct
   const words = { 走: ['Verb', 'to walk'], 本: ['Classifier', 'measure word for books'], 书: ['Noun', 'book'], 干净: ['Adjective', 'clean'], 乾淨: ['Adjective', 'clean'] };
   const page = await open(ctx, 'zh', ['我们去走走。', '房间干干净净的。', '他有一本书。'], words, true);
   const row = await rowOf(page, '走');
-  assert.match(row, /走\s*said twice: a little, give it a go/, row);
+  // With its pinyin after it since PR 1160 (走zǒu).
+  assert.match(row, new RegExp(`走\\s*(?:${PINYIN}\\s*)?said twice: a little, give it a go`, 'u'), row);
   await shot(page, 'zh-doubled-row');
   await page.tapOutsidePopup();
   await wait(page, 400);
   const clean = await rowOf(page, '干干净净');
-  assert.match(clean, /干净\s*said twice: very, vividly/, clean);
+  assert.match(clean, new RegExp(`干净\\s*(?:${PINYIN}\\s*)?said twice: very, vividly`, 'u'), clean);
   await page.tapOutsidePopup();
   await wait(page, 400);
 

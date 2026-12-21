@@ -111,6 +111,10 @@ export async function phoneMarkingAFormMarksEveryFormInTheSameFrame(ctx) {
   assert.equal(owner, null);
   await shot(page, 'phone-status-of-mostrar');
   await page.key('Escape');
+  // Closing the panel goes back in the page's history: a reload sent before that has ended is dropped by Chrome, and
+  // no load event ever comes (failed 4 runs in 5 on 20 Dec 2026).
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the popup closed' });
+  await page.settled({ atLeast: 300 });
 
   // After a reload: the level is on mostrar, and the forms still know it from the lemma cache.
   await page.reload();

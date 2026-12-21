@@ -201,6 +201,37 @@ export async function crossingBackOverAChapterOfKnownWordsGoesOn(ctx) {
   assert.ok(await page.evaluate(() => window.__e2e.popup() !== null), 'the mode is still on after crossing back over a chapter of known words');
 }
 
+/**
+ * A chapter shorter than the screen, opened from Contents, shows its text (full run, 21 Dec 2026): it is at its start
+ * and its end at once, was held at its end, and once the chapter's end was drawn under it the page scrolled the text off
+ * the top, two times in three, after the chapter before was marked known.
+ */
+export async function aShortChapterOpenedFromContentsShowsItsText(ctx) {
+  const file = join(ctx.tempDir(), 'short.epub');
+  writeFileSync(file, epubBytes({
+    sections: [
+      { title: 'Uno', body: '<p>Marta vivía en una casa pequeña junto al río. Cada mañana abría la ventana.</p>' },
+      { title: 'Dos', body: '<p>Tomás arreglaba relojes viejos mientras llovía sobre el pueblo.</p>' },
+      { title: 'Tres', body: '<p>Una carta llegó sin remitente un día de otoño.</p>' },
+    ],
+  }));
+  const page = await openApp(ctx, DESKTOP, { book: file });
+  for (const [n, text, known] of [[1, 'relojes', true], [2, 'remitente', false], [1, 'relojes', false], [2, 'remitente', false]]) {
+    await page.evaluate(() => document.querySelector('#toc-panel.open') && document.querySelector('#btn-desk').click());
+    await page.openPlace('Contents');
+    await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
+    await page.settled({ atLeast: 400 });
+    await page.evaluate((i) => [...document.querySelectorAll('#toc-panel .toc-link')][i].click(), n);
+    await page.waitFor((t) => window.__e2e.root().textContent.includes(t) && !window.__e2e.busy(), { message: `chapter ${n + 1}` }, text);
+    await page.key('Escape');
+    // Every word of the chapter known (K), as a reader who skims a chapter they know: its end is drawn again.
+    if (known) await page.key('k');
+    await page.settled({ atLeast: 1500 });
+    const shown = await page.evaluate((t) => window.__e2e.words().filter((s) => window.__e2e.inView(s)).map((s) => s.textContent).includes(t), text);
+    assert.ok(shown, `"${text}" is on screen after chapter ${n + 1} was opened from Contents`);
+  }
+}
+
 /** A book with no text at all is not opened: its own screen says so (story O4), and no book is shown. */
 export async function aBookWithoutTextIsNotOpenedAndSaysSo(ctx) {
   const books = await booksIn(ctx);

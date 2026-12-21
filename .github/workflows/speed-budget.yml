@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -52,6 +52,9 @@ jobs:
       - run: npm ci
       - name: WebKit and Playwright's Chrome
         run: |
+          # WebKit's system packages come from Ubuntu's own archive. The runner's other package sources are not needed,
+          # and one refusing (packages.microsoft.com answered 403 on 21 Dec 2026) failed the job before any test ran.
+          sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
           npm install --no-save playwright@1.57.0
           npx playwright install --with-deps webkit chromium
       - name: Build this change and its base
@@ -98,3 +101,59 @@ jobs:
       - name: First open after an update, WebKit (reported)
         if: always()
         run: node tools/update-probe.mjs --engine webkit --old /tmp/dist-base --new /tmp/dist-head
+      - name: Memory of the largest stack, WebKit
+        # Ane, 20 Dec 2026: no memory crash on a phone, even with the most stacked at once. The Korean pack, a book of a
+        # million characters and 100,000 saved words; tools/webkit-memory.mjs fails when WebKit, reading on, holds more than 300 MB above its most while opening the book.
+        run: |
+          npm run kiwi-model
+          npx vite build --outDir /tmp/memory-site/hilight
+          # A plain file server: a second Vite preview in this project would not start beside the ones above.
+          (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve-memory.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
+          curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
+          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 120 --budget 300
+  webkit-memory:
+    # Ane, 20 Dec 2026: "covering safely against all kinds of crash causes systematically". Each stack that once grew
+    # without end in WebKit, or might: a long book with the Chinese or Japanese language pack, the translation on the
+    # device (grew about 80 MB a word until 21 Dec), the Piper voice reading each word, and a big backup being added.
+    # tools/webkit-memory.mjs fails when reading on holds more than --budget MB above the most held while the book was
+    # opened (and the voice or engine loaded), or adding the backup more than --backup-budget MB above the start page.
+    # The translation and the voice are fetched from their hosts (enanae.github.io), as on a reader's phone.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chinese pack
+            run: --language zh --words 30000 --steps 60 --budget 300
+          - name: Japanese pack
+            run: --language ja --words 30000 --steps 60 --budget 300
+          - name: translation on the device
+            run: --language es --words 1000 --steps 30 --online --translate --budget 250
+          - name: Piper voice
+            run: --language es --words 1000 --steps 30 --online --voice --budget 250
+          - name: a backup of 30,000 words
+            run: --language es --words 30000 --steps 10 --backup-budget 450
+    name: webkit-memory (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: WebKit
+        run: |
+          # WebKit's system packages come from Ubuntu's own archive. The runner's other package sources are not needed,
+          # and one refusing (packages.microsoft.com answered 403 on 21 Dec 2026) failed the job before any test ran.
+          sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps webkit
+      - name: Memory in WebKit
+        run: |
+          npx vite build --outDir /tmp/memory-site/hilight
+          (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve-memory.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
+          curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
+          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.run }}

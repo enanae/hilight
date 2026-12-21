@@ -122,3 +122,43 @@ describe('a pattern that is mostly the words it is built around (Ane, 18 Dec: �
     expect(unfilledDefinition('…; puts what is acted on before the verb')).toEqual({ parts: [{ text: 'puts what is acted on before the verb' }], rest: '' });
   });
 });
+
+describe('a sense that ends in its doing word takes the words in its place (20 Dec: "is doing go", "be onning foot")', () => {
+  const text = async (definition: string, filling: string, verb: boolean) => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    return fillDefinition(definition, [filling], [verb])!.parts.map((p) => ('gap' in p ? p.gap : p.text)).join('');
+  };
+  it('puts a verb in the form the sense ends in', async () => {
+    expect(await text('is doing, are doing; with था, was doing (वह पढ़ रहा है: he is reading)', 'go', true)).toBe('is going');
+    expect(await text('was done, is done (by someone)', 'cook', true)).toBe('was cooked');
+    expect(await text('has done, have done (the perfect)', 'eat', true)).toBe('has eaten');
+  });
+  it('puts the sentence translation\'s words in the place as they are', async () => {
+    expect(await text('has done, have done (the perfect)', 'seen', false)).toBe('has seen');
+  });
+  it('still puts the words after a sense with no doing word at its end', async () => {
+    expect(await text('must, have to', 'go', true)).toBe('must go');
+  });
+  it('never makes a verb form of a definition that is not a verb\'s', async () => {
+    const { isVerbDefinition } = await import('../src/phrases/pattern-filling');
+    expect(isVerbDefinition('on foot')).toBe(false);
+    expect(isVerbDefinition('to walk, to go on foot')).toBe(true);
+    expect(await text('be (doing), be about to', 'on foot', false)).toBe('be on foot');
+  });
+});
+
+describe('a gap is never filled with the word itself or a dictionary note (20 Dec: "try to 飲む")', () => {
+  it('takes the English after the word\'s own spellings, readings and dates', async () => {
+    const { asFilling, isVerbDefinition } = await import('../src/phrases/pattern-filling');
+    expect(asFilling('飲む, 呑む:[note 1] to drink, to gulp, to swallow; to eat')).toBe('drink');
+    expect(isVerbDefinition('飲む, 呑む:[note 1] to drink, to gulp')).toBe(true);
+    expect(asFilling('【河馬】 [from 1816] a hippopotamus')).toBe('a hippopotamus');
+    expect(asFilling('【刷る】 print')).toBe('print');
+  });
+  it('gives nothing when no English is left, so the definition is shown without a gap', async () => {
+    const { asFilling } = await import('../src/phrases/pattern-filling');
+    expect(asFilling('飲む')).toBe('');
+    expect(asFilling('mange')).toBe('mange');
+    expect(asFilling('café, coffee')).toBe('café');
+  });
+});

@@ -2303,6 +2303,19 @@ kbd,
 .modal-frame-body .hl-ph-line {
   height: 1em;
 }
+/* In a low sheet (Contents, Sort on a phone), sized to what it holds: the frame is about as tall as the sheet usually
+   is once its content arrives, so that its top edge hardly moves then (launch checklist F6, 20 Dec 2026: it rose
+   68 px). */
+.frame-low .modal-frame-body {
+  min-height: 228px;
+}
+.toc-panel .panel-waiting-body {
+  min-height: 158px;
+  padding: 0 var(--space-6);
+}
+.vocab-panel .panel-waiting-body {
+  padding: var(--space-6);
+}
 /* "Try again": the popup's one secondary button (see Buttons). */
 .hl-popup-forms {
   margin-top: var(--space-3);

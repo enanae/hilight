@@ -4,6 +4,9 @@
  * At a chapter end, "Sort them now" sorts that chapter's words still unknown.
  */
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { epub, paragraphs, SPANISH_CHAPTER_ONE, SPANISH_CHAPTER_THREE, SPANISH_CHAPTER_TWO } from './fixtures/books.mjs';
 import { answerSetup, setupButton, setupText, startFromTitlePage, titlePage, waitForSetup } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
@@ -177,6 +180,10 @@ export async function phoneNewReaderGetsTheTitlePage(ctx) {
   assert.ok(face.startLow, 'Start reading at the bottom of the screen, in the thumb zone');
   assert.ok(Math.abs(face.top) <= 2, `the title page fills the screen from its top (${face.top})`);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-sort-first-shown'))), ['es'], 'shown in Spanish');
+  // Nothing is read while the title page covers the text (walk of 21 Dec 2026: the first chapter was ticked read).
+  await page.settled({ atLeast: 1500 });
+  const read = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).flatMap((entry) => entry.read ?? []));
+  assert.deepEqual(read, [], 'no chapter read on the title page');
   await startFromTitlePage(page);
   await page.close();
 }
@@ -460,4 +467,32 @@ export async function desktopMostCommonGoesOnByUseAndKeepsWordsWhole(ctx) {
     await shot(page, `most-common-desktop-${theme}-second-round`);
     await page.close();
   }
+}
+
+/**
+ * After Start reading, the bottom bar's pages left agree with Contents' (walk of 21 Dec 2026: the bar kept "2 pages left"
+ * worked out under the title page, while Contents said "1 page left", until the reader scrolled). First chapters of a
+ * few lengths, as the gap shows only where a chapter's last page is nearly full.
+ */
+export async function phoneStartReadingPagesLeftAgreeWithContents(ctx) {
+  const all = [...SPANISH_CHAPTER_ONE, ...SPANISH_CHAPTER_TWO, ...SPANISH_CHAPTER_THREE];
+  const differ = [];
+  for (const count of [5, 6, 7, 8, 9, 10, 11, 12]) {
+    const file = join(ctx.tempDir(), `pages-${count}.epub`);
+    writeFileSync(file, epub({ id: `e2e-pages-${count}`, title: `Páginas ${count}`, author: 'Prueba E2E', lang: 'es',
+      sections: [{ file: 'c1.xhtml', title: 'Uno', body: `<h1>Uno</h1>\n${paragraphs(all.slice(0, count))}` }, { file: 'c2.xhtml', title: 'Dos', body: `<h1>Dos</h1>\n${paragraphs(all.slice(count, count + 4))}` }],
+      toc: [{ label: 'Uno', href: 'c1.xhtml' }, { label: 'Dos', href: 'c2.xhtml' }] }));
+    const page = await openRaton(ctx, { book: file });
+    await startReading(page);
+    await page.settled({ atLeast: 800 });
+    const bar = await page.evaluate(() => document.querySelector('#footline .footline-how')?.textContent ?? '');
+    await page.openPlace('Contents');
+    await page.waitFor(() => /You are here/.test(document.querySelector('#toc-panel.open')?.innerText ?? ''), { message: 'Contents with the place' });
+    await page.settled({ atLeast: 400 });
+    const here = await page.evaluate(() => document.querySelector('#toc-panel.open')?.innerText.split('\n').find((line) => /pages? left|last page/i.test(line)) ?? '');
+    const left = (text) => (/last page/i.test(text) ? 0 : Number(text.match(/([\d,]+) pages? left/)?.[1] ?? NaN));
+    if (left(bar) !== left(here)) differ.push(`${count} paragraphs: the bar "${bar}", Contents "${here}"`);
+    await page.close();
+  }
+  assert.deepEqual(differ, [], 'the bar and Contents agree on the pages left');
 }

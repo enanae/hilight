@@ -27,6 +27,13 @@ export const BACKUP_REMINDER_KEY = 'hilight-backup-reminder';
 export const REMIND_AFTER_MS = 7 * 24 * 60 * 60 * 1000;
 /** How many changed words count as many. */
 export const REMIND_AFTER_CHANGES = 20;
+/**
+ * The most words listed with their level before (see Tally.words); words changed after that are counted only. The
+ * list is kept in localStorage, which holds about 5 MB for the whole site: adding a backup of 200,000 words listed
+ * them all (4 MB), so every setting written after it failed with "This device is full", and each level set wrote the
+ * 4 MB again (20 Dec 2026). Past this many, the reminder is long due and an undo matters little to the count.
+ */
+export const MOST_LISTED = 1_000;
 
 /** A word's level and the date it was set (0: none), as the last backup holds it; null: not known. */
 type Was = [level: number, changed: number] | null;
@@ -85,8 +92,10 @@ function read(): Tally {
 function parse(text: string | null): Tally {
   try {
     const parsed = JSON.parse(text ?? 'null') as Record<string, unknown> | null;
-    const changed = count(parsed?.changed);
-    const words = cleanWords(parsed?.words);
+    const listed = cleanWords(parsed?.words);
+    const keys = Object.keys(listed);
+    const words = keys.length > MOST_LISTED ? Object.fromEntries(keys.slice(0, MOST_LISTED).map((key) => [key, listed[key]!])) : listed;
+    const changed = count(parsed?.changed) + Math.max(0, keys.length - MOST_LISTED);
     return {
       changed,
       words,
@@ -137,16 +146,25 @@ export function countWordChanges(language: string, changes: readonly WordChanged
   if (changes.length === 0) return;
   const tally = read();
   const words = { ...tally.words };
+  let listedCount = Object.keys(words).length;
+  let unlisted = 0;
   const stamp = (state: { level: number; changed?: number }): [number, number] => [state.level, state.level === 0 ? 0 : (state.changed ?? 0)];
   for (const { word, before, after } of changes) {
     const key = `${language}\n${word}`;
     const was = key in words ? words[key]! : before ? stamp(before) : null;
     const now = stamp(after);
-    if (was !== null && was[0] === now[0] && was[1] === now[1]) delete words[key];
-    else words[key] = was;
+    if (was !== null && was[0] === now[0] && was[1] === now[1]) {
+      if (key in words) listedCount--;
+      delete words[key];
+    } else if (key in words) words[key] = was;
+    else if (listedCount < MOST_LISTED) {
+      words[key] = was;
+      listedCount++;
+    } else unlisted++;
   }
-  const counted = total({ changed: tally.changed, words });
-  write({ ...tally, words, since: counted === 0 ? undefined : (tally.since ?? Date.now()) });
+  const changed = tally.changed + unlisted;
+  const counted = total({ changed, words });
+  write({ ...tally, changed, words, since: counted === 0 ? undefined : (tally.since ?? Date.now()) });
   remindIfDue(busy, backUp);
 }
 

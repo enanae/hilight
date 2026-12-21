@@ -351,8 +351,8 @@ export async function phoneHomeScreenAppWelcomesWithTheFileFromSafari(ctx) {
     },
     { message: 'the welcome' },
   );
-  assert.deepEqual(welcome, { title: 'Welcome to HiLight on your Home Screen', buttons: ['Choose the backup file', 'Go to Home'], start: false });
-  await page.clickButton('Go to Home');
+  assert.deepEqual(welcome, { title: 'Welcome to HiLight on your Home Screen', buttons: ['Copy', 'Choose the backup file', 'Start fresh'], start: false });
+  await page.clickButton('Start fresh');
   await page.waitFor(() => !document.querySelector('.home-screen-welcome') && document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
 }
 

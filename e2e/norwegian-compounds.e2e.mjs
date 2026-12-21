@@ -2,7 +2,9 @@
  * Norwegian compounds split where Norsk ordbank splits them (12 Dec, story N5): landsveien is land + vei and årstallet
  * år + tall, read at the linking s. Before, the guess took the s into the head when the head with it was also a word
  * (land + svei "swing", år + stall "stable"). The split comes from public/forms/compounds.nb.txt.gz
- * (tools/build-compound-splits.ts). COMPOUND_SHOTS=dir saves pictures, in dark mode.
+ * (tools/build-compound-splits.ts). Årstallet has had a definition of its own since 17 Dec (glosses-nb.txt), so the
+ * second word is now arbeidslaget, arbeid + lag at the linking s, not arbeid + slag "blow", printed first in its
+ * sentence. COMPOUND_SHOTS=dir saves pictures, in dark mode.
  */
 import assert from 'node:assert/strict';
 
@@ -29,9 +31,9 @@ export async function aCompoundIsSplitAtItsLinkingS(ctx) {
     land: entry('country'),
     vei: entry('road'),
     svei: entry('swing, curve'),
-    år: entry('year'),
-    tall: entry('number'),
-    stall: entry('stable'),
+    arbeid: entry('work'),
+    lag: entry('team'),
+    slag: entry('blow'),
   };
   Object.assign(definitions, added);
   try {
@@ -49,7 +51,7 @@ export async function aCompoundIsSplitAtItsLinkingS(ctx) {
     await again.reload();
     await again.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
     await again.openBook(ctx.books.norwegianLinkingS);
-    assert.equal(await partsOf(again, 'Årstallet', 'arstallet'), 'år year + tall number');
+    assert.equal(await partsOf(again, 'Arbeidslaget', 'arbeidslaget'), 'arbeid work + lag team');
     await again.close();
   } finally {
     for (const word of Object.keys(added)) delete definitions[word];

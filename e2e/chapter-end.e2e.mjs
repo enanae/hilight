@@ -813,3 +813,39 @@ export async function theEndOrnamentIsSetAsItComesIntoView(ctx) {
   const after = await page.evaluate(() => getComputedStyle(window.__e2e.root().querySelector('.hl-chapter-end .hl-end-ornament')).opacity);
   assert.equal(after, '1', 'the ornament is plainly there once set');
 }
+
+/**
+ * A phrase the reader marked is listed in "What you marked" with the words (interviews of 21 Dec 2026: a reader who
+ * marked "Marta vivía en" asked where the phrase went at the chapter end).
+ */
+export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  const run = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
+    return words.slice(first, first + 3).map((s) => h.rect(s));
+  });
+  await page.touch('touchStart', [run[0]]);
+  for (let k = 1; k <= 12; k++) {
+    await new Promise((done) => setTimeout(done, 16));
+    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * k) / 12, y: run[0].y + ((run[2].y - run[0].y) * k) / 12 }]);
+  }
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
+  await page.clickButton('Unknown', { within: '.hl-popup' });
+  await page.escapeOut({ message: 'the sheet closed' });
+  await page.markWord('ventana');
+  await page.escapeOut({ message: 'the card closed' });
+  await scrollToEnd(page);
+  const rows = await page.waitFor(
+    () => {
+      const texts = [...window.__e2e.root().querySelectorAll('.hl-this-sitting .hl-end-row')].map((row) => row.firstElementChild?.textContent);
+      return texts.includes('Marta vivía en') ? texts : null;
+    },
+    { message: 'the phrase in What you marked' },
+  );
+  assert.ok(rows.includes('ventana'), `the word too (${rows})`);
+  if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.escapeOut({ message: 'the card closed' });
+  await shot(page, 'chapter-end-phrase');
+}

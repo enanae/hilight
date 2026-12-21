@@ -1,7 +1,8 @@
 import { signal } from '@preact/signals';
-import { h, type ComponentType } from 'preact';
+import { h, type ComponentChildren, type ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Modal } from './components/Modal';
+import { PartGuard } from './components/PartGuard';
 import { afterOpening } from './opening';
 import { showError } from './state';
 
@@ -35,7 +36,14 @@ const loaders: (() => Promise<unknown>)[] = [];
 export interface DialogFrame {
   title: string;
   onClose(): void;
+  /**
+   * The place's own frame, where it is not a plain dialog: Sort's low sheet on a phone and Practice and Sort's column
+   * beside the book on a computer (PracticeFrame). Drawn in a dialog instead, Sort moved from a whole page to its low
+   * sheet when its code arrived (launch checklist F6, 20 Dec 2026).
+   */
+  shell?: ComponentType<{ title: string; onClose(): void; children: ComponentChildren }>;
 }
+
 
 /**
  * A component whose code is fetched the first time it is rendered, and kept
@@ -52,7 +60,7 @@ export interface DialogFrame {
  */
 export function lazyComponent<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  options: { frame?: DialogFrame } = {},
+  options: { frame?: DialogFrame; waiting?: ComponentType; name?: string } = {},
 ): ComponentType<P & { when?: boolean; onFail?: () => void }> {
   let component: ComponentType<P> | null = null;
   let pending: Promise<unknown> | null = null;
@@ -79,6 +87,20 @@ export function lazyComponent<P extends object>(
     const again = tryAgain.value;
     const latestOnFail = useRef(onFail);
     latestOnFail.current = onFail;
+    // A part that stopped working (PartGuard) is drawn afresh at the reader's next open. One that works is kept as it
+    // was left: Vocabulary keeps its list's place, the word page open in it and its filters (full run of 21 Dec 2026).
+    const tries = useRef(0);
+    const failed = useRef(false);
+    const wasWanted = useRef(when);
+    if (when && !wasWanted.current && failed.current) {
+      tries.current++;
+      failed.current = false;
+    }
+    wasWanted.current = when;
+    const fail = () => {
+      failed.current = true;
+      latestOnFail.current?.();
+    };
 
     // Drawn without the part: its code may arrive before this effect runs (the idle preload landing in between), and
     // then nothing else would draw it again, leaving the frame's grey bars for good.
@@ -110,21 +132,33 @@ export function lazyComponent<P extends object>(
     }, [when, again]);
 
     if (!wanted.current) return null;
-    if (component) return h(component, props as unknown as P);
-    return options.frame ? h(FramePlaceholder, options.frame) : null;
+    if (component) return h(PartGuard, { key: tries.current, name: options.name ?? 'A part of the screen', onFail: fail }, h(component, props as unknown as P));
+    if (options.frame) return h(FramePlaceholder, options.frame);
+    // A panel's own frame while its code is on its way (Contents, Vocabulary: frame/PanelWaiting.tsx), while it is open.
+    return options.waiting && when ? h(options.waiting, {}) : null;
   };
 }
 
 /** A dialog's title bar and close button over a body of grey bars (style.css, .hl-ph-line), for a screen reader "Loading". */
-function FramePlaceholder({ title, onClose }: DialogFrame) {
+function FramePlaceholder({ title, onClose, shell: Shell }: DialogFrame) {
+  const body = (
+    <div class="modal-frame-body">
+      <span class="visually-hidden">Loading…</span>
+      {['70%', '90%', '60%', '80%'].map((width) => (
+        <span key={width} class="hl-ph-line" aria-hidden="true" style={{ width }} />
+      ))}
+    </div>
+  );
+  if (Shell) {
+    return (
+      <Shell title={title} onClose={onClose}>
+        {body}
+      </Shell>
+    );
+  }
   return (
     <Modal title={title} class="modal-frame" onClose={onClose} moves={false}>
-      <div class="modal-frame-body">
-        <span class="visually-hidden">Loading…</span>
-        {['70%', '90%', '60%', '80%'].map((width) => (
-          <span key={width} class="hl-ph-line" aria-hidden="true" style={{ width }} />
-        ))}
-      </div>
+      {body}
     </Modal>
   );
 }

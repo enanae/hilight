@@ -648,6 +648,28 @@ const OPEN_FIRST = {
     tracked: [{ name: 'sheet', get: fn(() => document.querySelector('#text-sheet')) }],
     book: true,
   },
+  toc: {
+    title: '6f first open of Contents',
+    start: async (page) => {
+      await page.openDesk();
+      return { name: 'Contents', within: '#desk' };
+    },
+    frame: fn(() => document.querySelector('#toc-panel.open') !== null),
+    done: fn(() => document.querySelector('#toc-panel.open .toc-entry') !== null),
+    tracked: [{ name: 'panel', get: fn(() => document.querySelector('#toc-panel')) }],
+    book: true,
+  },
+  sort: {
+    title: '6g first open of Sort words',
+    start: async (page) => {
+      await page.openDesk();
+      return { name: 'Sort words', within: '#desk' };
+    },
+    frame: fn(() => document.querySelector('dialog[open], .sort-column[open]') !== null),
+    done: fn(() => (document.querySelector('dialog[open], .sort-column[open]')?.textContent.trim().length ?? 0) > 60 && !document.querySelector('.modal-frame')),
+    tracked: [{ name: 'dialog', get: fn(() => document.querySelector('dialog[open], .sort-column[open]')) }],
+    book: true,
+  },
   practice: {
     title: '6e first open of Practice (from the start screen)',
     // The link is at the foot of the start screen, below the first screen.
@@ -691,6 +713,12 @@ export async function phone6Text(ctx) {
 }
 export async function phone6Practice(ctx) {
   await firstOpen(ctx, PHONE, true, 'practice');
+}
+export async function phone6Contents(ctx) {
+  await firstOpen(ctx, PHONE, true, 'toc');
+}
+export async function phone6Sort(ctx) {
+  await firstOpen(ctx, PHONE, true, 'sort');
 }
 export async function desktop6Settings(ctx) {
   await firstOpen(ctx, DESKTOP, false, 'settings');

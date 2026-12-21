@@ -7,7 +7,7 @@
  * after each, so that another book opens and its words can be marked.
  */
 import assert from 'node:assert/strict';
-import { writeHostileBooks } from './hostile-books.mjs';
+import { STRANGE_WORDS, writeHostileBooks } from './hostile-books.mjs';
 import { DESKTOP, PHONE, openApp, sleep } from './edge-lib.mjs';
 
 export const knownDefects = {};
@@ -119,5 +119,62 @@ export async function oddBooksLeaveTheAppUsable(ctx) {
   assert.match(message, /damaged or unsafe/);
   assert.equal(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'Deep', 'the book open before stays');
   await stillUsable(page);
+  assert.equal(await pwned(page), null);
+}
+
+/**
+ * Strange text (red-team crash list, 21 Dec 2026): one "word" of 40,000 letters, zero-width spaces, a letter under 500
+ * accents, 2,000 emoji families, direction marks and a number of 50,000 digits. The book opens quickly, each strange
+ * word that is a word opens its panel and takes a level, Next word steps over all of them, and Vocabulary opens with
+ * them in it.
+ */
+export async function strangeTextLeavesTheAppUsable(ctx) {
+  const files = await books(ctx);
+  const opened = Date.now();
+  const page = await openApp(ctx, PHONE, { book: files['strange.epub'] });
+  const openMs = Date.now() - opened;
+  const problems = [];
+  if (openMs > 15_000) problems.push(`the book took ${openMs} ms to open`);
+  // The spans the strange words became: those whose text is part of one of them, longest first.
+  const spans = await page.evaluate((words) => {
+    const parts = window.__e2e.words().map((s, i) => ({ i, text: s.textContent })).filter(({ text }) => Object.values(words).some((w) => text.length > 2 && w.includes(text) && w !== text.repeat(1)) || text.length > 100);
+    return parts.sort((a, b) => b.text.length - a.text.length).slice(0, 6).map(({ i, text }) => ({ i, length: text.length }));
+  }, STRANGE_WORDS);
+  for (const { i, length } of spans) {
+    const rect = await page.evaluate((n) => {
+      const span = window.__e2e.words()[n];
+      // A word of many lines is tapped on its first line, brought to the middle of the screen.
+      const first = () => span.getClientRects()[0];
+      const scroller = window.__e2e.scroller();
+      scroller.scrollTop += first().top - scroller.clientHeight / 2;
+      const r = first();
+      return r ? { x: r.left + Math.min(r.width, 40) / 2, y: r.top + r.height / 2 } : null;
+    }, i);
+    if (!rect) continue;
+    await page.settled({ atLeast: 300 });
+    const tapped = Date.now();
+    await page.click(rect.x, rect.y);
+    const shown = await page.waitFor(() => window.__e2e.popup(), { message: `a panel for a word of ${length} characters`, timeout: 10_000 }).catch(() => null);
+    if (!shown) {
+      problems.push(`a word of ${length} characters opened no panel`);
+      continue;
+    }
+    if (Date.now() - tapped > 3000) problems.push(`a word of ${length} characters took ${Date.now() - tapped} ms to open its panel`);
+    await page.clickButton('Known', { within: '.hl-popup .level-band', partial: true });
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closes' });
+  }
+  // Next word from the top, over every strange paragraph.
+  await page.evaluate(() => { window.__e2e.scroller().scrollTop = 0; });
+  await page.startStepping();
+  for (let step = 0; step < 60; step++) await page.key('ArrowRight');
+  await page.waitFor(() => window.__e2e.popup(), { message: 'Next word still steps', timeout: 10_000 }).catch(() => problems.push('Next word stopped'));
+  await page.key('Escape');
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word, #vocab-panel.open [class*="row"]'), { message: 'Vocabulary open with words', timeout: 15_000 }).catch(() => problems.push('Vocabulary did not open'));
+  await page.key('Escape');
+  await page.settled({ atLeast: 300 });
+  assert.deepEqual(problems, [], 'strange text leaves the app usable');
+  assert.ok(spans.length >= 3, `the strange words became words (${JSON.stringify(spans)})`);
   assert.equal(await pwned(page), null);
 }

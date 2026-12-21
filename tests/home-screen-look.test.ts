@@ -4,6 +4,7 @@
  * manifest name are there, the iPhone's launch pictures come in light and dark for every screen, and the
  * colours the phone shows while the app opens are the light scheme's page, not the old near black.
  */
+import { inflateSync } from 'node:zlib';
 import { describe, expect, it, vi } from 'vitest';
 import { SCHEME_COLOURS } from '../src/app/theme';
 
@@ -93,5 +94,61 @@ describe("the band clear of iOS's own blur at the top of a Home Screen app", () 
   it('draws the launch pictures with the same band, so that nothing moves when the app takes over', () => {
     const blur = Number(/--top-blur:\s*(\d+)px/.exec(STYLE.slice(STYLE.indexOf('display-mode: standalone')))?.[1]);
     expect(TOOL).toContain(`const TOP_BLUR = ${blur};`);
+  });
+});
+
+/** A PNG's pixels as RGB rows, for the 8-bit pictures headless Chrome writes (RGB or RGBA, not interlaced). */
+function decodePng(bytes: Buffer): { width: number; height: number; at(x: number, y: number): string } {
+  const width = bytes.readUInt32BE(16);
+  const height = bytes.readUInt32BE(20);
+  const channels = bytes[25] === 6 ? 4 : 3;
+  const parts: Buffer[] = [];
+  for (let at = 8; at < bytes.length; ) {
+    const length = bytes.readUInt32BE(at);
+    if (bytes.toString('latin1', at + 4, at + 8) === 'IDAT') parts.push(bytes.subarray(at + 8, at + 8 + length));
+    at += length + 12;
+  }
+  const raw = inflateSync(Buffer.concat(parts));
+  const stride = width * channels;
+  const rows: Uint8Array[] = [];
+  for (let y = 0; y < height; y++) {
+    const filter = raw[y * (stride + 1)];
+    const line = raw.subarray(y * (stride + 1) + 1, (y + 1) * (stride + 1));
+    const row = new Uint8Array(stride);
+    const up = rows[y - 1] ?? new Uint8Array(stride);
+    for (let i = 0; i < stride; i++) {
+      const a = i >= channels ? row[i - channels]! : 0;
+      const b = up[i]!;
+      const c = i >= channels ? up[i - channels]! : 0;
+      const p = a + b - c;
+      const paeth = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
+      const add = [0, a, b, (a + b) >> 1, paeth][filter!]!;
+      row[i] = (line[i]! + add) & 0xff;
+    }
+    rows.push(row);
+  }
+  const hex = (n: number) => n.toString(16).padStart(2, '0');
+  return { width, height, at: (x, y) => `#${[0, 1, 2].map((k) => hex(rows[y]![x * channels + k]!)).join('')}` };
+}
+
+describe('the launch pictures are the first frame of today’s app (launch checklist F3)', () => {
+  const TOKENS = read('src/styles/theme-tokens.css');
+  /** A colour of the scheme, as theme-tokens.css declares it. */
+  const token = (scheme: 'light' | 'dark', name: string) => {
+    const block = scheme === 'light' ? TOKENS.slice(TOKENS.indexOf(":root[data-theme='light'] {")) : TOKENS.slice(TOKENS.indexOf(":root[data-theme='dark'] {"));
+    return new RegExp(`--${name}:\\s*(#[0-9a-f]{6});`).exec(block)?.[1];
+  };
+
+  it.each(['light', 'dark'] as const)('in %s: the black status bar, the page colour, the desk band, then the page; the desk again at the bottom', (scheme) => {
+    // Before, the tool drew its own copy of the frame, which kept the look of before 15 Dec (design check 17 Dec, I1).
+    const picture = decodePng(fs.readFileSync(`public/launch/iphone-16-portrait-${scheme}.png`) as Buffer);
+    const middle = picture.width >> 1;
+    const runs: string[] = [];
+    for (let y = 0; y < picture.height; y++) {
+      const colour = picture.at(middle, y);
+      if (runs.at(-1) !== colour) runs.push(colour);
+    }
+    expect(runs.slice(0, 4)).toEqual(['#000000', token(scheme, 'bg'), token(scheme, 'desk'), token(scheme, 'bg')]);
+    expect(runs.at(-1)).toBe(token(scheme, 'desk'));
   });
 });

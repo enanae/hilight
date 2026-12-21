@@ -116,6 +116,11 @@ export interface Book {
   vertical?: boolean;
   toc: TocItem[];
   sectionCount: number;
+  /**
+   * Which part of its file the section is, when the file was too long to show at once and is shown in parts
+   * (epub/long-files.ts): number counts from 1. Null for a section that is a whole file. Absent in books made by tests.
+   */
+  partOf?(index: number): { number: number; of: number } | null;
   section(index: number): Promise<Section>;
   /**
    * The section's text, one string per block of text (paragraph, heading,

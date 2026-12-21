@@ -25,6 +25,10 @@ async function markBoth(ctx, size, motion = false) {
   await page.evaluate(() => {
     localStorage.setItem('hilight-fetch-ahead', 'off');
     localStorage.setItem('hilight-theme', 'dark');
+    // The beginner's message ("Lots of underlined words?") is not under test. The word page is opened here by a click
+    // in the page's script, which is no reader's press, so the message stayed and covered "Show 17 more" on a small
+    // phone once Back took its own row above Close (PR 1135).
+    localStorage.setItem('hilight-beginner-slip-shown', JSON.stringify(['es']));
   });
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });

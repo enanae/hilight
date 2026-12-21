@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { openBookFiles } from './later-actions';
 import { opening } from './opening';
@@ -7,8 +8,10 @@ import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreen
 import { Header } from './components/Header';
 import { OpeningPage } from './components/OpeningPage';
 import { Toasts } from './components/Toasts';
-import { frameIsDialog } from './components/practice/PracticeFrame';
+import { PartGuard } from './components/PartGuard';
+import { frameIsDialog, PracticeFrame } from './components/practice/PracticeFrame';
 import { LevelRing } from './components/LevelRing';
+import { ContentsWaiting, VocabularyWaiting } from './components/frame/PanelWaiting';
 import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { startPageScrollReset } from './page-scroll';
@@ -20,6 +23,8 @@ import { readingPart } from './reading-part-loader';
 // is fetched when first used (and fetched ahead, when idle, by preloadLazyParts).
 // Settings, Help and Practice show their frame at once while their code is still on its way (lazy.tsx).
 const closeFrame = () => (modal.value = null);
+/** Sort's frame while its code is on the way: its low sheet on a phone, its wider column on a computer (SortView). */
+const SortShell = (props: { title: string; onClose(): void; children: ComponentChildren }) => <PracticeFrame {...props} columnClass="sort-column" low />;
 // The word panel needs a book and a tap: its code comes after the start page is drawn (felt speed, 9 Dec).
 const DefinitionPopup = lazyComponent(() => import('./components/DefinitionPopup').then((m) => m.DefinitionPopup));
 const SettingsBook = lazyComponent(() => import('./components/settings/SettingsBook').then((m) => m.SettingsBook), { frame: { title: 'Settings', onClose: closeFrame } });
@@ -27,10 +32,10 @@ const HelpModal = lazyComponent(() => import('./components/HelpModal').then((m) 
 const DiaryBook = lazyComponent(() => import('./components/diary/DiaryBook').then((m) => m.DiaryBook), { frame: { title: 'Reading log', onClose: closeFrame } });
 const CopiesPlace = lazyComponent(() => import('./components/CopiesPlace').then((m) => m.CopiesPlace), { frame: { title: 'Backups', onClose: closeFrame } });
 const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuestion').then((m) => m.AnalyserQuestion));
-const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel));
-const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel));
-const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: 'Sort words', onClose: closeFrame } });
-const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame } });
+const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
+const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
+const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: 'Sort words', onClose: closeFrame, shell: SortShell } });
+const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame, shell: PracticeFrame } });
 
 // A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
 function closePanel(which: 'toc' | 'vocab'): void {
@@ -92,12 +97,24 @@ export function App() {
 
   return (
     <div class="app">
-      <Header />
+      <PartGuard name="The toolbar">
+        <Header />
+      </PartGuard>
       <main class="main-area">
         {/* An empty Home Screen app on an iPhone opens on its welcome, in the start page's place (story O6). */}
-        {!hasBook && welcome === 'shown' && <HomeScreenWelcome />}
-        <StartScreen hidden={hasBook || welcome !== 'hidden'} onBrowse={chooseBook} />
-        {reading && <reading.ReaderArea open={hasBook} onOpenBook={chooseBook} />}
+        {!hasBook && welcome === 'shown' && (
+          <PartGuard name="The Home Screen welcome">
+            <HomeScreenWelcome />
+          </PartGuard>
+        )}
+        <PartGuard name="The start page">
+          <StartScreen hidden={hasBook || welcome !== 'hidden'} onBrowse={chooseBook} />
+        </PartGuard>
+        {reading && (
+          <PartGuard name="The reading screen">
+            <reading.ReaderArea open={hasBook} onOpenBook={chooseBook} />
+          </PartGuard>
+        )}
         <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
         {/* In the column beside the book on a computer, a dialog on a phone (PracticeFrame.tsx). */}
@@ -137,11 +154,22 @@ export function App() {
       {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
       {/* Fetched once a book is open, or when a word or a phrase is opened elsewhere (Vocabulary). */}
       <DefinitionPopup when={definition.value !== null || shownPhrase() !== null || (hasBook && opening.value === null)} />
-      <Toasts />
-      {reading && <reading.ReadingExtras />}
+      {/* Drawn plain if it fails: it is where every other failure is said. */}
+      <PartGuard name="The messages" plain>
+        <Toasts />
+      </PartGuard>
+      {reading && (
+        <PartGuard name="The reading screen's extras">
+          <reading.ReadingExtras />
+        </PartGuard>
+      )}
       {/* The settings book, and practice or Sort on a phone, are modal dialogs above the page: each draws its own strip of
           levels (SettingsBook.tsx, PracticeFrame.tsx). */}
-      {modal.value !== 'settings' && !frameIsDialog.value && <LevelRing />}
+      {modal.value !== 'settings' && !frameIsDialog.value && (
+        <PartGuard name="The level ring">
+          <LevelRing />
+        </PartGuard>
+      )}
     </div>
   );
 }

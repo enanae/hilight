@@ -794,7 +794,10 @@ export function VocabPanel(): JSX.Element {
   const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
-  const shareLine = !showingPhrases && !search && coverage && coverage.total > 0 ? <ShareLine coverage={coverage} book={book} /> : null;
+  const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
+  const shareShown = !showingPhrases && !search;
+  const shareWaiting = shareShown && bookMode && coverage === null;
+  const shareLine = shareShown && (shareWaiting || (coverage && coverage.total > 0)) ? <ShareRoom coverage={coverage} book={book} reading={reading} /> : null;
   const orders: ListOrder[] = bookMode && !showingPhrases ? ['recent', 'frequent', 'az'] : ['recent', 'az'];
   const rows = keyRows;
   const rowProps: RowProps = {
@@ -815,7 +818,6 @@ export function VocabPanel(): JSX.Element {
   };
   /** The rows chosen, in the list's order, wherever the list has moved since. */
   const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
-  const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
   // Words / Phrases: the tab look, sideways in the title row (shared parts SP2): a 22 px icon beside the word, the soft
   // pill around both on the one chosen.
   // The count lives in the search field, not in the level row (one thing per cell, SP2): "Search 1,335 words". With one
@@ -951,7 +953,7 @@ export function VocabPanel(): JSX.Element {
           search={jumping ? '' : search}
           bySentence={view.bySentence}
           frequentFromHere={order === 'frequent'}
-          reading={reading}
+          reading={shareWaiting ? '' : reading}
           onMoveAll={groups.length > 0 && chosen === null ? () => setChosen(new Set(groups.map((group) => group.key))) : null}
           onShowAllMarked={() => refilter(() => setMarkedFilter(null))}
           onShowAllNotes={() => refilter(() => setNotesOnly(false))}
@@ -1184,9 +1186,40 @@ export function VocabPanel(): JSX.Element {
 }
 
 /** How much of this book's text the reader has marked Known, and when they began (story GT3); then the note (PG4). */
-function ShareLine({ coverage, book }: { coverage: Coverage; book: Book | null }): JSX.Element {
+/** The share's room while the book is counted: drawn hidden, at the size it will have. */
+const NOTHING_COUNTED: Coverage = { total: 0, shares: [] };
+
+/**
+ * The share of the book marked Known, or its room while the book is still being read through (the panel opened right
+ * after the book): the share then fades in there once counted. Before, the list was drawn at the top and pushed 139 px
+ * down a moment later (launch checklist F4 and F6, 20 Dec 2026).
+ */
+function ShareRoom({ coverage, book, reading }: { coverage: Coverage | null; book: Book | null; reading: string }): JSX.Element {
+  const waited = useRef(false);
+  if (coverage) {
+    return (
+      <div class={waited.current ? 'hl-arrived' : undefined}>
+        <ShareLine coverage={coverage} book={book} />
+      </div>
+    );
+  }
+  waited.current = true;
+  return (
+    <div class="vt-share-waiting">
+      <div class="vt-share-ghost" aria-hidden="true" inert>
+        <ShareLine coverage={NOTHING_COUNTED} book={book} waiting />
+      </div>
+      {/* "Reading through the book…" in the share's room, not on a line of its own above it: a quick read added the
+          line and took it away a frame later, moving everything under it twice. */}
+      {reading && <p class="vt-info vocab-scan-status hl-wait-words">{reading}</p>}
+    </div>
+  );
+}
+
+function ShareLine({ coverage, book, waiting = false }: { coverage: Coverage; book: Book | null; waiting?: boolean }): JSX.Element {
   // Dated (R21 B): "40% on 4 October", the day the book was first opened; a book kept before that was says "when you began".
-  const began = openBookBegan();
+  // Waiting (hidden, keeping the room), the day is not known yet but its line will be there once the book is counted.
+  const began = openBookBegan() ?? (waiting ? { start: { known: 0 }, at: null } : null);
   return (
     <KnownTextShare known={knownShare(coverage)} before={began && { share: began.start.known, when: began.at === null ? 'when you began' : `on ${dateSaid(began.at)}` }} strip={stripOf(book, null)}>
       {book && <KnownNote book={book} />}

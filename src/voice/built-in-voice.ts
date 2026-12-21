@@ -8,7 +8,7 @@
 import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
-import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../big-workers';
+import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
 import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type StoredData } from '../translate/files';
 import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
 import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
@@ -52,22 +52,11 @@ export function voiceDownloadMb(voice: BuiltInVoice): number {
   return Math.round(voice.downloadMb + engine / 1e6);
 }
 
-/**
- * Voices found on this device in this visit. Looking a voice's files up in the cache made iPhone Safari hold them in
- * memory, about 140 MB more for each word read aloud with Supertonic (iPhone simulator, 18 Dec 2026): they are looked
- * up once a visit.
- */
-const knownStored = new Set<string>();
-
-/** Whether the language's built-in voice is on this device, so it can speak with no download. */
+/** Whether the language's built-in voice is on this device, so it can speak with no download (its files are looked up once a visit: files.ts). */
 export async function voiceStored(lang: string): Promise<boolean> {
   const voice = builtInVoice(lang);
   if (!voice) return false;
-  if (knownStored.has(voice.id)) return true;
-  const found = await voiceFiles.storedOf(voice.files);
-  const stored = found.size === voice.files.length;
-  if (stored) knownStored.add(voice.id);
-  return stored;
+  return (await voiceFiles.storedOf(voice.files)).size === voice.files.length;
 }
 
 /** How many voice files are on this device and how many bytes they take (Settings, Data). */
@@ -87,7 +76,6 @@ export async function dropUnusableVoices(): Promise<void> {
 
 /** Delete every downloaded voice (Settings, Data). */
 export async function removeVoices(): Promise<void> {
-  knownStored.clear();
   speaker?.stop();
   speaker = null;
   sounds.clear();
@@ -118,7 +106,15 @@ class Speaker implements BigWorker {
   /** Ends the worker when it has been silent too long while asked something (SILENT_FOR_MS). */
   private watchdog: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(readonly voice: BuiltInVoice) {}
+  /** The voice and the language it was started for, for crash-guard.ts. */
+  readonly what: BigWorkerKind;
+
+  constructor(
+    readonly voice: BuiltInVoice,
+    language: string,
+  ) {
+    this.what = { kind: 'voice', language };
+  }
 
   get running(): boolean {
     return this.worker !== null;
@@ -137,7 +133,7 @@ class Speaker implements BigWorker {
       });
     } catch (error) {
       // Looked up again next time: the browser may have cleared the files.
-      knownStored.delete(this.voice.id);
+      voiceFiles.forget(this.voice.files);
       this.end();
       throw error;
     } finally {
@@ -295,10 +291,10 @@ export function stopVoiceDownload(): void {
 /** What was said lately, by language and text, oldest first. */
 const sounds = new Map<string, Promise<Sound>>();
 
-function speakerFor(voice: BuiltInVoice): Speaker {
+function speakerFor(voice: BuiltInVoice, lang: string): Speaker {
   if (speaker?.voice.id !== voice.id) {
     speaker?.stop();
-    speaker = new Speaker(voice);
+    speaker = new Speaker(voice, lang);
   }
   return speaker;
 }
@@ -317,7 +313,7 @@ export function soundOf(text: string, lang: string, onProgress?: DownloadProgres
     sounds.set(key, kept);
     return kept;
   }
-  const made = speakerFor(voice).say(text, lang, onProgress);
+  const made = speakerFor(voice, lang).say(text, lang, onProgress);
   sounds.set(key, made);
   made.catch(() => sounds.delete(key));
   while (sounds.size > KEPT_SOUNDS) sounds.delete(sounds.keys().next().value!);

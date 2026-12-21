@@ -10,16 +10,20 @@
  *   - launch/*.png: the iPhone's and iPad's launch pictures, the reading screen's empty frame in light
  *     and dark, one for each screen size and orientation (I3), and prints the <link> tags for index.html.
  *
- *   node tools/home-screen-images.mjs
+ *   npx vite build && node tools/home-screen-images.mjs
  *
- * The launch pictures are drawn by headless Chrome (the e2e suite's own, e2e/lib/chrome.mjs) at each
- * device's size and pixel ratio. The frame has the reading screen's heights (reading-screen.css: the running
- * head 2rem, the footline 3.25rem and the home indicator under it; book-theme.css: the column), so
- * nothing moves when the app takes over; the title and the text are grey bars of the studies page's thickness. The footline
- * is on --surface, as the app's own, where the studies page left it on the page's colour.
+ * The launch pictures are the app's own first frame, taken from the built page (dist/) by headless Chrome
+ * (the e2e suite's own, e2e/lib/chrome.mjs) at each device's size, pixel ratio and safe areas, under the black
+ * status bar (index.html's apple-mobile-web-app-status-bar-style): index.html's
+ * frame before the script (#boot-frame, style.css), as it shows when a book was open last time, with the
+ * book's name and the opening steps left out. The app's script is not served, so the frame stays as it is.
+ * So the picture changes with the app's look: before, a hand-drawn copy of the frame fell behind the 15 Dec look
+ * and the app jumped from the old frame to the new one as it opened (design check 17 Dec, I1; launch checklist F3).
  */
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deflateSync, crc32 } from 'node:zlib';
 import { Connection } from '../e2e/lib/cdp.mjs';
@@ -28,21 +32,12 @@ import { findChrome, launchChrome } from '../e2e/lib/chrome.mjs';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
 const LAUNCH = join(PUBLIC, 'launch');
+const DIST = join(ROOT, 'dist');
 
 // ─── Colours ───────────────────────────────────────────────────────────
 
 /** The icon's colours: public/icon.svg's paper, ink and band (the learning tint). */
 const ICON = { paper: [0xfb, 0xfa, 0xf6], ink: [0x1c, 0x1b, 0x18], band: [0xfd, 0xe3, 0xa0] };
-
-/**
- * The launch frame's colours per scheme: the page and the footline are theme-tokens.css's --bg and
- * --surface, the rules and the grey bars the studies page's (light: --border; dark a step lighter than
- * --border, so the bars show on the dark page).
- */
-const SCHEMES = {
-  light: { bg: '#fbfaf7', surface: '#f3f0e9', grey: '#e3dfd6' },
-  dark: { bg: '#141416', surface: '#232327', grey: '#34343a' },
-};
 
 // ─── The tab icon (I2) ─────────────────────────────────────────────────
 
@@ -164,39 +159,35 @@ const SCREENS = [
 /** style.css's --top-blur in a Home Screen app on an iPhone or iPad, in CSS px. */
 const TOP_BLUR = 24;
 
-/** The lengths of the text's lines, in % of the column, as on the studies page; 0 is the gap between paragraphs. */
-const LINES = [92, 88, 95, 60, 0, 90, 94, 85, 91, 70, 0, 93, 89, 92, 40, 0];
-
-/** One screen's frame as an HTML page of its CSS size. */
-function frameHtml({ width, height, top, bottom, side }, scheme) {
-  const colours = SCHEMES[scheme];
-  const wide = width >= 1024;
-  const pad = width <= 600 ? 16 : 24;
-  const size = wide ? 21 : 18;
-  const pitch = size * 1.6;
-  const column = Math.min(34 * size, width - 2 * side - 2 * pad);
-  const head = 32;
-  const foot = 52;
-  const bar = 13;
-  // The band the page leaves under the status bar in a Home Screen app, clear of iOS's own blur (style.css, --top-blur).
-  const blur = TOP_BLUR;
-  const textTop = top + blur + head + 24 + (pitch - bar) / 2;
-  const textBottom = height - bottom - foot - 16;
-  const count = Math.max(0, Math.floor((textBottom - textTop) / pitch));
-  const lines = Array.from({ length: count }, (_, i) => LINES[i % LINES.length])
-    .map((length, i) => (length ? `<i style="top:${(textTop + i * pitch).toFixed(1)}px;width:${(column * length) / 100}px"></i>` : ''))
-    .join('');
-  return `<!doctype html><html><head><style>
-*{margin:0;box-sizing:border-box}
-html,body{width:${width}px;height:${height}px;overflow:hidden;background:${colours.bg}}
-.head{position:absolute;left:0;right:0;top:${top + blur}px;height:${head}px;border-bottom:1px solid ${colours.grey};display:flex;align-items:center;justify-content:center}
-.head b{display:block;width:${Math.min(240, width * 0.35)}px;height:14px;border-radius:7px;background:${colours.grey}}
-i{position:absolute;left:${(width - column) / 2}px;height:${bar}px;border-radius:${bar / 2}px;background:${colours.grey}}
-.foot{position:absolute;left:0;right:0;bottom:0;height:${foot + bottom}px;padding:0 ${16 + side}px ${bottom}px;background:${colours.surface};border-top:1px solid ${colours.grey};display:flex;align-items:center;gap:10px}
-.foot b{display:block;flex:none;height:11px;border-radius:5.5px;background:${colours.grey}}
-.foot span{flex:1;height:7px;border-radius:3.5px;background:${colours.grey}}
-</style></head><body><div class="head"><b></b></div>${lines}<div class="foot"><b style="width:${Math.min(160, width * 0.22)}px"></b><span></span><b style="width:37px"></b></div></body></html>`;
+/** The built app, served at /hilight/ as on the site, without its scripts: what shows before they run. */
+function serveFrame() {
+  const TYPES = { '.html': 'text/html', '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png' };
+  const server = createServer(async (req, res) => {
+    const path = new URL(req.url ?? '/', 'http://x').pathname.replace(/^\/hilight\//, '') || 'index.html';
+    const type = TYPES[extname(path)];
+    if (!type) return void res.writeHead(404).end();
+    try {
+      res.writeHead(200, { 'content-type': type }).end(await readFile(join(DIST, path)));
+    } catch {
+      res.writeHead(404).end();
+    }
+  });
+  return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
+
+/** Before the page loads: a book was open last time, so the frame is the reading screen's (index.html's boot script). */
+const BOOK_WAS_OPEN = `try { localStorage.setItem('hilight-last-title', ' '); } catch (e) {}`;
+
+/**
+ * After it loads: the band a Home Screen app leaves under the status bar (style.css sets it only in a Home Screen app
+ * on iOS, which Chrome is not), and the frame without the book's name and the opening steps, which differ by book.
+ */
+const EMPTY_FRAME = `(() => {
+  const style = document.createElement('style');
+  style.textContent = ':root { --top-blur: ${TOP_BLUR}px !important; } #boot-frame .boot-title, #boot-frame .boot-page > * { visibility: hidden !important; }';
+  document.head.append(style);
+  return document.fonts.ready.then(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+})()`;
 
 /** Both orientations of a screen, with the safe areas of each. */
 function orientations(screen) {
@@ -214,8 +205,11 @@ function orientations(screen) {
 }
 
 async function writeLaunchPictures() {
+  if (!existsSync(join(DIST, 'index.html'))) throw new Error('Run `npx vite build` first: the launch pictures are taken from dist/.');
   rmSync(LAUNCH, { recursive: true, force: true });
   mkdirSync(LAUNCH, { recursive: true });
+  const server = await serveFrame();
+  const url = `http://127.0.0.1:${server.address().port}/hilight/`;
   const chrome = await launchChrome(findChrome());
   const connection = await Connection.open(chrome.url);
   const links = [];
@@ -224,13 +218,27 @@ async function writeLaunchPictures() {
     const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
     const session = connection.session(sessionId);
     await session.send('Page.enable');
+    await session.send('Runtime.enable');
+    await session.send('Page.addScriptToEvaluateOnNewDocument', { source: BOOK_WAS_OPEN });
     for (const screen of SCREENS) {
       for (const view of orientations(screen)) {
-        for (const scheme of Object.keys(SCHEMES)) {
-          await session.send('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.height, deviceScaleFactor: screen.ratio, mobile: false });
+        for (const scheme of ['light', 'dark']) {
+          // The page starts under the status bar, which index.html makes opaque black: the page's own height is the
+          // screen's less the bar, with no inset at its top, and the bar is black in the picture.
+          const page = view.height - view.top;
+          await session.send('Emulation.setDeviceMetricsOverride', { width: view.width, height: page, deviceScaleFactor: screen.ratio, mobile: true });
+          await session.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, bottom: view.bottom, left: view.side, right: view.side } });
+          await session.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
           const loaded = session.once('Page.loadEventFired', { timeout: 10_000 });
-          await session.send('Page.navigate', { url: `data:text/html;base64,${Buffer.from(frameHtml(view, scheme)).toString('base64')}` });
+          await session.send('Page.navigate', { url });
           await loaded;
+          await session.send('Runtime.evaluate', { expression: EMPTY_FRAME, awaitPromise: true });
+          const shot = await session.send('Page.captureScreenshot', { format: 'png' });
+          await session.send('Emulation.setDeviceMetricsOverride', { width: view.width, height: view.height, deviceScaleFactor: screen.ratio, mobile: false });
+          const placed = session.once('Page.loadEventFired', { timeout: 10_000 });
+          const under = `<!doctype html><html><head><style>*{margin:0}html,body{background:#000;overflow:hidden}img{position:absolute;left:0;top:${view.top}px;width:${view.width}px;height:${page}px}</style></head><body><img src="data:image/png;base64,${shot.data}"></body></html>`;
+          await session.send('Page.navigate', { url: `data:text/html;base64,${Buffer.from(under).toString('base64')}` });
+          await placed;
           const { data } = await session.send('Page.captureScreenshot', { format: 'png' });
           const file = `${screen.name}-${view.orientation}-${scheme}.png`;
           writeFileSync(join(LAUNCH, file), Buffer.from(data, 'base64'));
@@ -242,6 +250,7 @@ async function writeLaunchPictures() {
   } finally {
     connection.close?.();
     await chrome.stop();
+    server.close();
   }
   return links;
 }

@@ -47,6 +47,7 @@ async function startWorker(wasm: Uint8Array): Promise<StartedWorker<Token>> {
 export async function loadJapanese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   const start = async (progress: (fraction: number) => void = () => {}) => startWorker(await download(wasmUrl, progress));
   const worker = new SleepingWorker(start);
+  worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedIpadic(worker, (texts) => analyserRefined.notify('ja', texts));
   const kept = new KeptSplits<Token>('ja', `ipadic-${IPADIC_WORDS_VERSION}`);
   return readyForBook(analyser, worker, kept, SHARES, onProgress);

@@ -11,6 +11,8 @@ async function open(ctx, book, size) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  // The language pack's question (Chinese, Japanese, Korean books) answered beforehand: without the pack, as other tests.
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'no', ja: 'no', ko: 'no' })));
   await page.openBook(book);
   await page.settled({ atLeast: 600 });
   await setMotion(page, false);

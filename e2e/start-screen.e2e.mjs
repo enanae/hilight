@@ -298,3 +298,24 @@ export async function aPlaceOpenedFromTheStartPageTakesTheOpenOnesPlace(ctx) {
   await page.waitFor(() => !document.querySelector('dialog.practice-content')?.open, { message: 'Practice closed' });
   assert.deepEqual(await open(), { vocabulary: true, practice: false }, 'Vocabulary in Practice’s place');
 }
+
+/**
+ * Walks of 21 Dec 2026: a reader coming back found no invitation to practise, and Practice's All was greyed out beside
+ * "There are only 11 words and phrases to practise". Settled by interviews: the start page offers one round under
+ * Practice (never the size of the whole pile), and it starts at once.
+ */
+export async function phoneTheStartPageOffersOneRoundOfPractice(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.markWord('ventana');
+  await page.markWord('casa');
+  await page.key('Escape');
+  await page.moreBooks();
+  const round = await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-round')?.textContent.trim() ?? null, { message: 'the round under Practice' });
+  assert.equal(round, 'Review the 2 new words from your reading');
+  if (process.env.SHOTS) await page.screenshot(`${process.env.SHOTS}/start-page-round.png`);
+  await page.clickButton(round, { within: '#upload-area' });
+  const word = await page.waitFor(() => document.querySelector('.practice-card .practice-word')?.textContent ?? null, { message: 'a card of the round, at once' });
+  assert.ok(['ventana', 'casa'].includes(word), `the round asks one of the words marked, not ${word}`);
+}

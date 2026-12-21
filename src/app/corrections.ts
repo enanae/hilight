@@ -7,7 +7,9 @@
 import { signal } from '@preact/signals';
 import { isLocalStorage, readStored, writeStored } from '../storage';
 import { isEmpty, keepsCase, printedName, setCorrections, type Corrections } from '../text/corrections';
-import { normalizeWord, setSkippedWords } from '../text/tokenizer';
+// Not the tokenizer itself: this module is in the start page's first download (main.tsx), the word splitter is not.
+import { normalizeWord } from '../text/normalize-word';
+import { setSkippedWords } from '../text/skipped-words';
 import { allNotForMe, notForMeVersion } from '../vocab/not-for-me';
 import { openSettingsAt, showUndo, wordSplitting, type MessagePlace, type WordContext } from './state';
 

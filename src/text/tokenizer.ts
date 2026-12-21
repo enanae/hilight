@@ -6,11 +6,16 @@
  * word's dictionary form.
  */
 import { withListedHyphens } from './hyphenated-words';
-import { wordKeyOf } from './word-key';
 import { applyCorrections, correctionsFor } from './corrections';
 import { joinVietnameseWords } from './vietnamese-words';
 import { withParticleVerbs } from './particle-verbs';
 import { withThaiCompounds } from './thai-words';
+import { normalizeWord } from './normalize-word';
+import { skippedWordsIn } from './skipped-words';
+
+// Their homes are small modules of their own (launch checklist 4.7); every caller of the tokenizer still finds them here.
+export { normalizeWord } from './normalize-word';
+export { setSkippedWords } from './skipped-words';
 
 export interface Token {
   text: string;
@@ -169,18 +174,9 @@ export function tokenize(text: string, locale: string): Token[] {
   const normalize = (word: string) => normalizeWord(word, locale);
   // The reader's corrections first, so that a word they gave a form keeps it; then verbs whose particle stands apart.
   const corrected = withParticleVerbs(corrections ? applyCorrections(tokens, corrections, normalize) : tokens, locale, normalize);
-  const skipped = skippedWords.get(primaryTag(locale));
+  const skipped = skippedWordsIn(locale);
   if (!skipped || skipped.size === 0) return corrected;
   return corrected.map((token) => (token.isWord && !token.isName && skipped.has(wordKey(token, locale)) ? { ...token, isSkipped: true } : token));
-}
-
-/** Per language (primary subtag): the words put outside the levels with Not for me, by key. */
-const skippedWords = new Map<string, ReadonlySet<string>>();
-
-/** Use these Not for me words for a language from now on (story SP11); an empty set drops them. */
-export function setSkippedWords(language: string, words: ReadonlySet<string>): void {
-  if (words.size > 0) skippedWords.set(primaryTag(language), words);
-  else skippedWords.delete(primaryTag(language));
 }
 
 /** A word with digits or underscores stuck to its start or end: the gap before, the word, the gap after. */
@@ -330,24 +326,6 @@ function withoutPrintedReadings(tokens: Token[]): Token[] {
     i = close;
   }
   return out;
-}
-
-/** normalizeWord's answers by locale: a chapter repeats its words, and each of its tens of thousands is normalised as it is marked. */
-const normalised = new Map<string, Map<string, string>>();
-/** Past this many words a locale's answers are dropped and kept again from the start, so that the map stays small. */
-const MAX_NORMALISED = 50_000;
-
-/** The word's key in the language (src/text/word-key.ts), remembered. */
-export function normalizeWord(word: string, locale: string): string {
-  let known = normalised.get(locale);
-  if (!known) normalised.set(locale, (known = new Map()));
-  let key = known.get(word);
-  if (key === undefined) {
-    if (known.size >= MAX_NORMALISED) known.clear();
-    key = wordKeyOf(word, locale);
-    known.set(word, key);
-  }
-  return key;
 }
 
 /** The keys (see wordKey) of a text's words, in order, with repeats. */

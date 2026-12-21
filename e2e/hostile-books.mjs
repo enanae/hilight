@@ -12,6 +12,19 @@ import { epubBytes } from './edge-books.mjs';
 /** A sentence of ordinary text, so that each book has words to read. */
 const TEXT = '<p>Marta vivía en una casa pequeña junto al río y miraba el agua cada mañana.</p>';
 
+/** The strange words of strange.epub, each in a paragraph of its own between ordinary sentences. */
+export const STRANGE_WORDS = {
+  long: 'casa'.repeat(10_000),
+  cut: 'pe\u200bque\u200bña',
+  zeroWidth: '\u200b'.repeat(10_000),
+  accents: `c${'\u0301\u0300\u0308\u0327\u0303'.repeat(100)}asa`,
+  emoji: '👩‍👩‍👧‍👦'.repeat(2_000),
+  direction: '\u202ecasa\u202c \u2067agua\u2069',
+  digits: '1234567890'.repeat(5_000),
+};
+
+const STRANGE_TEXT = Object.values(STRANGE_WORDS).map((word) => `${TEXT}<p>río ${word} agua</p>`).join('\n') + TEXT;
+
 /** An address no test answers: a request to it fails the test (lib/network.mjs). */
 export const EVIL = 'https://evil.example';
 
@@ -81,5 +94,9 @@ export function writeHostileBooks(dir) {
     sections: [{ body: `${TEXT}<p><img src="bomb.png" alt=""/></p>` }],
     extra: [['OEBPS/bomb.png', Buffer.alloc(50 * 2 ** 20), { deflate: true }]],
   }));
+  // Text no book should hold but some do (red-team crash list, 21 Dec 2026): one "word" of 40,000 letters, a word cut by
+  // zero-width spaces and a run of them, a letter under 500 accents, 2,000 emoji families, direction marks, and a number
+  // of 50,000 digits.
+  put('strange.epub', epubBytes({ title: 'Strange', sections: [{ body: STRANGE_TEXT }] }));
   return files;
 }

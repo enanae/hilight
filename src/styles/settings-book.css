@@ -1442,12 +1442,12 @@ button.settings-row {
 }
 .settings-row-choice > .joined-row {
   /* As wide as its cells' names on one line, at least 196 px: a name that does not fit beside the row's own name puts
-     the joined row under it, rather than breaking a cell's name over two lines ("Your device's", 17 Dec). */
+     the joined row under it, rather than breaking a cell's name over two lines ("Your device's", 17 Dec). Never wider
+     than the row: with text at twice its size a phone has no room for "Show definition" and "Set level" on one line,
+     and the cells ran off the screen (20 Dec); only then does a name break over two lines. */
   flex: 1 0 auto;
-  min-width: 196px;
-}
-.settings-row-choice > .joined-row .cell-label {
-  white-space: nowrap;
+  min-width: min(196px, 100%);
+  max-width: 100%;
 }
 
 /* A page row's name wraps beside a value that keeps its size (the levels' samples): on a phone "Levels and how they

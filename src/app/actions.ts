@@ -75,7 +75,6 @@ import { followVariantSpellings } from './variant-spellings';
 import { allJustSaved, joinSameWords } from './join-words';
 import { foldPhrasesIntoPatterns } from './fold-patterns';
 import { ask } from './requests';
-import { wordListOffer } from './offers';
 import { openChange, openCopies } from './copies';
 import { changesSinceBackup, countWordChanges, remindIfDue } from './backup-reminder';
 import { keptHereMessage, tellKeptHereNow } from './kept-here';
@@ -128,6 +127,8 @@ import {
   showNotice,
   languageName,
   showUndo,
+  asUpdateWork,
+  tellUpdateChange,
   showWordsChanged,
   toasts,
   textLengthStore,
@@ -143,6 +144,7 @@ import {
   type MessagePlace,
 } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';
+import { firstClickToTell, tellFirstClick } from './tips';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -218,7 +220,9 @@ export const reader = createReader({
       showMeaning(span);
       return true;
     }
-    if (!definition.value && !shownPhrase()) {
+    // The first click that marks a word opens its card too, once, with a tip on how to see a definition (tips.ts).
+    const firstClick = !finger && !meaningFirst && isVocabularySpan(span) && firstClickToTell();
+    if (!definition.value && !shownPhrase() && !firstClick) {
       if (meaningFirst) {
         showMeaning(span);
         return true;
@@ -234,6 +238,7 @@ export const reader = createReader({
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
     if (!finger && !meaningFirst && isVocabularySpan(span)) {
       levelSetBy('tap', span);
+      if (firstClick) tellFirstClick();
       return false;
     }
     return true;
@@ -444,12 +449,16 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
   const levelAfter = new Map(merged.map((m) => [m.word, m.level]));
   const recorded = recordChange(lang, cause, earlier, (word) => levelAfter.get(word) ?? 0);
-  showUndo(message, async () => {
+  const takeBack = async () => {
     const back = await undo();
     const id = await recorded;
     if (id) await forgetChange(id);
     return back;
-  }, onCard);
+  };
+  // Forms joined as the whole list was tidied (an update's table of forms came into use) are one of the update's
+  // changes, told on the What's new card with the others; forms met while reading are said where they were met.
+  if (joined && !onCard) tellUpdateChange({ key: `${lang}-forms-levels`, message, undo: takeBack });
+  else showUndo(message, takeBack, onCard);
 });
 /**
  * What joining forms at different levels says (promise D-004): the level they have now, by name for one word, and how
@@ -482,14 +491,13 @@ function sayJoined(lang: string, moved: readonly { from: string; to: string }[])
       ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
       : // Short, as it stays beside its button on a small phone until put away.
         `${formatCount(n)} saved ${languageName(lang)} words are now listed under their dictionary forms, such as ${first.from} under ${first.to}.`;
-  // It stays until the reader puts it away, and its button opens the list of those words, wherever it is kept, so
-  // that no place has to be named (R23 nina-3: "Backups, under Recent changes" is not where a reader looks for words).
-  void recorded.then((id) => {
-    wordListOffer.value = {
-      message,
-      label: n === 1 ? 'Show the word' : 'Show the words',
-      run: () => (id ? openChange(id) : openCopies()),
-    };
+  // A row on the What's new card, with the update's other changes (Ane, 21 Dec 2026), until the card is closed. Its
+  // button opens the list of those words, wherever it is kept, so that no place has to be named (R23 nina-3:
+  // "Backups, under Recent changes" is not where a reader looks for words).
+  tellUpdateChange({
+    key: `${lang}-listed-under`,
+    message,
+    action: { label: n === 1 ? 'Show the word' : 'Show the words', run: () => void recorded.then((id) => (id ? openChange(id) : openCopies())) },
   });
 }
 
@@ -1075,6 +1083,11 @@ async function useThaiWords(code: string): Promise<void> {
  * and join words saved under two apostrophes ("don’t" and "don't").
  */
 async function useFormTable(code: string): Promise<void> {
+  // The What's new card and the line's offers wait until this one-time work is done (state.ts, asUpdateWork).
+  await asUpdateWork(() => formTableWork(code));
+}
+
+async function formTableWork(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
   await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));
@@ -1345,8 +1358,9 @@ export function scrollerOf(span: HTMLElement): HTMLElement | null {
 let picks = 0;
 
 /**
- * Open the sheet of the words a drag picked. Words picked inside a grammar pattern are the pattern, with all of its
- * words, saved as it is (Ane, 13 Dec: "vuelto a perder" was a phrase of its own, without its "he"). The language's
+ * Open the sheet of the words a drag picked. Words picked inside a grammar pattern take in all of the pattern's words on
+ * the page (Ane, 13 Dec: "vuelto a perder" was a phrase of its own, without its "he"), and are saved as those words, the
+ * pattern shown beside them (walks of 21 Dec 2026: a phrase picked by hand is saved as picked). The language's
  * patterns are read first: at once once they have arrived.
  */
 function openPicked(from: HTMLElement, to: HTMLElement): void {
@@ -1355,7 +1369,7 @@ function openPicked(from: HTMLElement, to: HTMLElement): void {
   void loadPatterns(lang).then(() => {
     if (pick !== picks || lang !== language.value) return;
     const pattern = patternPicked(from, to, lang);
-    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { grammar: pattern.pattern });
+    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { inPattern: pattern.pattern });
     else openPhrase(from, to);
   });
 }

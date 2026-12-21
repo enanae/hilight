@@ -11,6 +11,7 @@ import { readStored, writeStored } from '../storage';
 import { lastCopySaved } from './backup-reminder';
 import { deviceHere, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
 import { currentPlace } from './home-screen';
+import { deletesAfterSevenDays, isSafari, riskClues, riskToWords, type RiskClues } from './backup-risk';
 
 /** "Kept on this iPhone" (at a chapter end, beside a tick). */
 export function keptHere(kind: DeviceKind = thisDevice()): string {
@@ -35,7 +36,13 @@ function openAsApp(): boolean {
  * The message said once: where the words are, and what keeps them safe. Opened from the Home Screen, the reader sees
  * no browser, so the words are said to be in the HiLight app (D-003), as persist.ts says it.
  */
-export function keptHereMessage(kind: DeviceKind = thisDevice(), app = openAsApp()): string {
+export function keptHereMessage(kind: DeviceKind = thisDevice(), app = openAsApp(), clues: RiskClues | null = riskClues()): string {
+  // Where the browser deletes the words after seven days without a visit, that is said first: the reader learnt it
+  // only on the start page, after the words were gone (walk of 21 Dec 2026).
+  if (!app && clues && deletesAfterSevenDays(clues)) {
+    const browser = isSafari(clues.userAgent) ? 'Safari' : 'this browser';
+    return `Your words are saved in ${browser} on ${deviceHere(kind)}, not online. ${riskToWords(clues)} Make a backup so that you don’t lose them.`;
+  }
   const other = sendsCopies(kind) ? `if you get a new ${kind === 'iPad' || kind === 'Android tablet' ? 'tablet' : 'phone'}` : app ? 'if this computer is lost' : 'if this computer is lost or the browser is cleared';
   return `Your words are kept on ${deviceHere(kind)}, ${app ? 'in the HiLight app' : 'in this browser'}, not online. Back up to keep them ${other}.`;
 }

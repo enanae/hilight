@@ -157,6 +157,25 @@ describe('start-up timings and memory', () => {
     expect(analyserWasStarted('ja')).toBe(true);
   });
 
+  it('deletes the stored files of a pack that would not start, so that they are downloaded again', async () => {
+    const cache = fakeCaches();
+    cache.cache.match.mockImplementation(async () => new Response(new Uint8Array(1)));
+    loader.mockImplementation(async () => {
+      throw new Error('the stored file is damaged');
+    });
+    await expect(loadAnalyser('ja')).rejects.toThrow('damaged');
+    expect(cache.cache.delete).toHaveBeenCalled();
+  });
+
+  it('keeps the stored files when the pack was not stored before (a download that failed stores nothing)', async () => {
+    const cache = fakeCaches();
+    loader.mockImplementation(async () => {
+      throw new Error('network down');
+    });
+    await expect(loadAnalyser('ja')).rejects.toThrow('network down');
+    expect(cache.cache.delete).not.toHaveBeenCalled();
+  });
+
   it('keeps the memory flag after unloading', async () => {
     const { finish } = controlledLoad();
     const loading = loadAnalyser('ja');

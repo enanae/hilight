@@ -156,6 +156,7 @@ export async function aBookWithNoLanguageNeverSaysUndefined(ctx) {
   const line = await page.waitFor(openedLine, { message: 'the line "Opened …" in the book' });
   if (process.env.APP_LINES_SHOT) await page.screenshot(process.env.APP_LINES_SHOT.replace(/\.png$/, '-no-language.png'), { clip: { x: 0, y: 0, width: 390, height: 360 } });
   assert.doesNotMatch(line.text, /undefined|null/i, `no missing value in the line (${line.text})`);
-  assert.match(line.text, /Could not read the book’s language from the file, so [^.]+\.$/, `the line says the file named no language (${line.text})`);
+  // Worded as "HiLight could not tell …" since PR 1121 (who could not tell).
+  assert.match(line.text, /HiLight could not tell from the file which language the book is in, so [^.]+\.$/, `the line says the file named no language (${line.text})`);
   await page.close();
 }

@@ -606,6 +606,7 @@ export async function loadKiwi(onProgress: (fraction: number) => void): Promise<
     return startWorker(wasm!, model, modelBytes);
   };
   const worker = new SleepingWorker(start);
+  worker.what = { kind: 'pack', language: 'ko' };
   const analyser = new PreparedKiwi(worker, (texts) => analyserRefined.notify('ko', texts));
   const kept = new KeptSplits<KiwiMorpheme>('ko', `kiwi-${list.version}-${KIWI_PIECES_VERSION}`);
   return readyForBook(analyser, worker, kept, { downloaded: DOWNLOAD_SHARE, started: DOWNLOAD_SHARE + START_SHARE }, onProgress);

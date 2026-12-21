@@ -203,6 +203,16 @@ function perScreenMeasure(content: HTMLElement, scroller: HTMLElement, chars: nu
  * end at once, and was held at the end: the starter book reloaded at the end of its first story, the chapter's end card
  * on screen (Must 4.3, 15 Dec).
  */
+/**
+ * Whether a page is held at its section's end while it settles. A section shorter than the screen is at its start and
+ * its end at once: it is held at its start, where its title is, unless it was arrived at from below (Previous from the
+ * next section). Held at its end, its text went off the top once the chapter's end was drawn under it (full run, 21 Dec:
+ * a one-line chapter opened from Contents showed only its end, and Tab found no word on screen).
+ */
+function heldAtEnd(atStart: boolean, atEnd: boolean, fromBelow: boolean): boolean {
+  return atEnd && (fromBelow || !atStart);
+}
+
 function heldText(arrival: Arrival): number | undefined {
   if (typeof arrival !== 'object' || !('fraction' in arrival)) return undefined;
   return arrival.textOffset ?? (arrival.fraction === 0 ? 0 : undefined);
@@ -240,10 +250,12 @@ export interface Reader {
    */
   readonly marking: ReadonlySignal<boolean>;
   /**
-   * Counts up each time a long section's far paragraphs are all laid out (late-layout.ts). Pages counted before then
-   * were partly guessed from characters: a count shown then (the bottom bar's pages left) is worked out again.
+   * Counts up each time the shown section's pages change with no scroll: a long section's far paragraphs all laid out
+   * (late-layout.ts; pages counted before then were partly guessed from characters), or a book's title page taken away
+   * (walk of 21 Dec 2026: the bottom bar kept "2 pages left" from under the title page while Contents said 1). A count
+   * shown then (the bottom bar's pages left) is worked out again.
    */
-  readonly farParagraphsLaidOut: ReadonlySignal<number>;
+  readonly pagesChanged: ReadonlySignal<number>;
   /** How much of the shown section's text is marked, 0..1, while marking. */
   readonly markProgress: ReadonlySignal<number>;
   /** Different words in the part of the shown section on screen (see partLabel), by the level they are shown as, each counted once; names and grammar words are not counted. */
@@ -313,7 +325,10 @@ export interface Reader {
   position(): ReadingPlace;
   /** How far through the shown section the place is (0..1), by its text rather than the scroll (see textFraction). */
   placeInSection(): number;
-  /** The shown section's text on screen (see ScreenSpan), or null while a section loads or nothing is laid out. */
+  /**
+   * The shown section's text on screen (see ScreenSpan), or null while a section loads, nothing is laid out, or no word
+   * is seen under a book's title page (walk of 21 Dec 2026: the first chapter was ticked read on the title page).
+   */
   screenSpan(): ScreenSpan | null;
   /**
    * How many screens of the chapter on screen are still below the screen, at the reader's own text size: 0 when the
@@ -515,7 +530,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const sectionIndex = signal(0);
   const busy = signal(false);
   const marking = signal(false);
-  const farParagraphsLaidOut = signal(0);
+  const pagesChanged = signal(0);
   const markProgress = signal(1);
   const counts = signal<WordCounts>(noCounts(levels()));
   const partLabel = signal<string | null>(null);
@@ -583,7 +598,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     marking: () => markJob !== null,
   });
   /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
-  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countWords, slices });
+  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countWords, firstOnScreen: () => firstVisibleWord(words.spans), slices });
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
@@ -612,7 +627,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * chapter buttons under the text: keeping the first word there let a
    * reflow push the text and that row down off the screen.
    */
-  function holdPlace(textOffset?: number, lineShift = 0): void {
+  function holdPlace(textOffset?: number, lineShift = 0, fromBelow = false): void {
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
@@ -633,7 +648,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (textOffset === 0) return axis().setOffset(scroller, 0);
     // A place given by its text before that text is laid out: brought to the top once it is.
     const waiting = textOffset !== undefined && !restored;
-    const atEnd = !restored && !waiting && atSectionEnd();
+    const atEnd = !restored && !waiting && heldAtEnd(atSectionStart(), atSectionEnd(), fromBelow);
     // A page at the section's start, with the row above the text, stays at its start: holding its first word let a
     // rewrap (a larger text size) move the page by a pixel, the place was then saved as that word, and the next
     // visit opened with the chapter's title scrolled away (surprise probe, laptop, 10 Dec).
@@ -920,7 +935,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       const arrival = shown.arrival;
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
-        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0);
+        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0, arrival === 'bottom');
       }
       // The new section's pages, from where it was opened.
       pages?.measure();
@@ -939,7 +954,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (token !== navigation || !mounted || mounted.view.content.dataset.hlLong === undefined) return;
       more = layOutSome(mounted.view.content, mounted.scroller, vertical.value, LAY_OUT_CHARS);
     }
-    farParagraphsLaidOut.value++;
+    pagesChanged.value++;
   }
 
   /** Put the held blocks back into the layout a slice a frame, once the first screens are drawn. */
@@ -1609,7 +1624,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     sectionIndex,
     busy,
     marking,
-    farParagraphsLaidOut,
+    pagesChanged,
     markProgress,
     counts,
     partLabel,
@@ -1901,6 +1916,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const seen = reader.wordsOnScreen();
       const first = seen[0]?.span;
       const last = seen.at(-1)?.span;
+      if (!last && lead !== null && !atSectionEnd()) return null;
       const from = atSectionStart() || !first ? 0 : share(first);
       const to = atSectionEnd() || !last ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
       const parts = words.parts.length > 1 ? words.parts.map((part) => ({ fragment: part.fragment ?? null, from: part.start ? share(part.start) : 0 })) : [];
@@ -1993,6 +2009,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           if (scrolledInto) scrollToStartOf(under);
           holdPlace();
         }
+        pagesChanged.value++;
       };
       lead = { host, remove };
       releasePlace?.();

@@ -67,7 +67,7 @@ const NUMBER = /\d+(?:[.,:]\d+)+|\d+\.(?=\s*\p{Ll})/gu;
 const endsClause = (text: string) => CLAUSE_BREAK.test(text.replace(NUMBER, ''));
 
 /** A gap that ends a sentence, after which a word is capitalised whatever it is. */
-const SENTENCE_START = /[.!?:…"«»„“”‹›]\s*$/u;
+const SENTENCE_START = /[.!?:…"«»„“”‹›¿¡]\s*$/u;
 
 /**
  * A joined verb's particle and the verb after it, in a language whose particle stands alone at the end of the clause
@@ -84,6 +84,11 @@ export function separableParts(verb: string, language: string): { particle: stri
     if (particles.has(particle) && facts.infinitive.test(rest) && rest.length >= 3) return { particle, verb: rest };
   }
   return null;
+}
+
+/** Whether a word is one a joined verb leaves at the end of its clause in this language ("vor" of vorlesen). */
+export function isClauseEndParticle(word: string, language: string): boolean {
+  return CLAUSE_END[primary(language)]?.has(word) ?? false;
 }
 
 /** Whether the language has verbs whose particle stands apart from them. */

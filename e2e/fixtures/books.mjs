@@ -491,7 +491,7 @@ function pictures() {
  * number on every page, a word broken by a hyphen at a line's end, and two chapters set larger. `pages` are lists of
  * lines; a line starting "# " is a chapter's heading. A page with no lines has no text, like a scan.
  */
-function pdf(title, pages, { password = false } = {}) {
+export function pdf(title, pages, { password = false } = {}) {
   // Helvetica in the Windows code page: Spanish letters as octal escapes.
   const winAnsi = (text) => [...text].map((c) => (c.charCodeAt(0) < 128 ? c.replace(/[()\\]/, '\\$&') : `\\${c.charCodeAt(0).toString(8)}`)).join('');
   const objects = [];
@@ -685,7 +685,7 @@ export function writeBooks(dir) {
     norwegianOwnGlosses: oneChapterBook('nb', 'Kapittel 1', 'Hun var nødt til å gå dit, men han sa tvert nei. Det var tross alt hans samvittighet det gjaldt.'),
     norwegianNounOrVerb: oneChapterBook('nb', 'Kapittel 1', 'Regjeringen frykter krig. Folket levde lenge i frykt.'),
     norwegianModern: oneChapterBook('nb', 'Kapittel 1', 'Rakel sto i døren og så på ham. Hun var trøtt, men hun gjorde det likevel. Hans jakke hang på stolen, og Rakel fant ikke nøklene.'),
-    norwegianLinkingS: oneChapterBook('nb', 'Kapittel 1', 'Vi gikk langs landsveien hele dagen. Årstallet sto hogd inn i steinen.'),
+    norwegianLinkingS: oneChapterBook('nb', 'Kapittel 1', 'Vi gikk langs landsveien hele dagen. Arbeidslaget sto ved steinen.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], passwordPdf: ['con-clave.pdf', PASSWORD_PDF], damagedPdf: ['cortado.pdf', DAMAGED_PDF], scannedPdf: ['escaneado.pdf', SCANNED_PDF], kindle: ['La casa del rio.azw3', kindle()] };
   const paths = {};

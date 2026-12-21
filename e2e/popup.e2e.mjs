@@ -412,3 +412,48 @@ export async function desktopCardTranslatesTheSentenceInPlace(ctx) {
   await new Promise((r) => setTimeout(r, 500));
   assert.notEqual(await level('jardín'), from, 'the click set its level');
 }
+
+/**
+ * A laptop card opened before its definition has arrived keeps its levels where they were drawn: the answer grows it
+ * upwards, the book scrolling the word up when the card is under it (Ane's rule: a control never moves under the
+ * pointer). Before, a card under its word grew downwards as the answer and the verb form's line arrived, and its
+ * levels moved 28 px down, so a quick press landed on the row above (full browser run, 21 Dec 2026).
+ */
+export async function laptopCardLevelsStayPutAsTheAnswerArrives(ctx) {
+  for (const fraction of [0.25, 0.8]) {
+    const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, formTables: 'real' });
+    const release = page.holdRequests('hablaba');
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
+    const rect = await page.evaluate((f) => {
+      const span = window.__e2e.words('hablaba')[0];
+      span.scrollIntoView({ block: 'center' });
+      document.querySelector('.epub-scroller').scrollBy(0, span.getBoundingClientRect().top - f * innerHeight);
+      return window.__e2e.rect(span);
+    }, fraction);
+    await page.rightClick(rect.x, rect.y);
+    const learning = () =>
+      page.evaluate(() => {
+        const button = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((b) => (b.getAttribute('aria-label') ?? '').startsWith('Learning'));
+        if (!button) return null;
+        const r = button.getBoundingClientRect();
+        return { x: Math.round(r.left), y: Math.round(r.top) };
+      });
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band') !== null, { message: 'the card, still looking up' });
+    await page.settled({ atLeast: 300 });
+    const before = await learning();
+    release();
+    await page.waitFor(() => (window.__e2e.popup()?.textContent ?? '').includes('was doing'), { message: "the answer and the form's line" });
+    await page.settled({ atLeast: 400 });
+    const after = await learning();
+    assert.deepEqual(after, before, `for a word at ${fraction * 100} % of the height, Learning stays where it was drawn`);
+    const clear = await page.evaluate(() => {
+      const word = window.__e2e.words('hablaba')[0].getBoundingClientRect();
+      const card = window.__e2e.popup().getBoundingClientRect();
+      return word.bottom <= card.top || word.top >= card.bottom || word.right <= card.left || word.left >= card.right;
+    });
+    assert.ok(clear, `for a word at ${fraction * 100} % of the height, the card leaves the word clear`);
+    await page.close();
+  }
+}

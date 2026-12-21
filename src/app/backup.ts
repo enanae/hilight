@@ -15,7 +15,8 @@ import { TOP_STRIP_KEY, isTopStrip, topStrip } from './top-strip';
 import { BOTTOM_BAR_KEY, BOTTOM_BAR_KNOWN_KEY, bottomBarKnown, bottomBarShows, isBottomBarKnown, isBottomBarShows, type BottomBarShows } from './bottom-bar';
 import { FETCH_AHEAD_KEY, fetchAheadSetting, isFetchAheadValue, type FetchAheadValue } from '../dictionary/settings';
 import { readStored, writeStored } from '../storage';
-import { SHELF_MAX, getAllWords, shelfBooks } from '../vocab/db';
+import { addToGroup } from '../groups';
+import { SHELF_MAX, getWords, shelfBooks, storedLanguages } from '../vocab/db';
 import { cleanPhrase, phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
 import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
@@ -66,7 +67,7 @@ import {
   START_STEPS_KEY,
   type SessionSize,
 } from '../practice/settings';
-import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
+import { FORM_TABLES_KEY, formTablesOff, offerFormTable } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
 import { backupMade, lastCopySaved } from './backup-reminder';
@@ -849,6 +850,9 @@ const SETTINGS: Setting[] = [
 ];
 
 /** The localStorage keys a backup holds: each setting's, and those of the records kept in the file's own fields. */
+/** The names of the settings in a backup's `settings`, as the file holds them. */
+export const BACKED_UP_SETTINGS: readonly string[] = SETTINGS.map(({ name }) => name);
+
 export const BACKED_UP_KEYS: readonly string[] = [...SETTINGS.map(({ key }) => key), ...RECORD_KEYS];
 
 /** The stored values a file saved by the safe start screen holds (index.html): HiLight's own keys with string values. */
@@ -926,7 +930,7 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
   const byLanguage = new Map<string, VocabRow[]>();
   for (const row of valid) {
     const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(typeof row.changed === 'number' && { changed: row.changed }) };
-    byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), clean]);
+    addToGroup(byLanguage, row.language, clean);
   }
   let words = 0;
   let kept = 0;
@@ -978,6 +982,23 @@ function readSetting({ key, format, read }: Setting): unknown {
   }
 }
 
+/**
+ * Every saved word for a backup, each with the date its level was set, so that a copy opened elsewhere keeps the newer
+ * change (story KW1). A language in memory gives its words with this visit's changes on top, those the database
+ * refused included (a forgotten word too). Any other is taken as stored, a language at a time, and not read into
+ * memory: a backup (also the one made before each update) read every language's words in at once and kept them there
+ * (Ane, 20 Dec 2026: "think of ways to avoid those crashes way before we reach the limit").
+ */
+async function backupWordRows(codes: ReadonlySet<string>): Promise<VocabRow[]> {
+  const stored = await storedLanguages().catch(() => [...codes]);
+  const rows: VocabRow[] = [];
+  for (const language of new Set([...stored, ...[...codes].filter((code) => vocabulary.inMemory(code))])) {
+    if (vocabulary.inMemory(language)) rows.push(...vocabulary.exportRows(language));
+    else rows.push(...(await getWords(language).catch(() => [])));
+  }
+  return rows;
+}
+
 export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
   await loadSittings();
   const settings: Record<string, unknown> = {};
@@ -987,16 +1008,8 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
     const value = setting.clean(readSetting(setting));
     if (value !== undefined) settings[setting.name] = value;
   }
-  // Memory holds the stored words with this session's changes on top, those the database refused included
-  // (a forgotten word too), so it is the whole list for each of the app's languages. Rows stored under
-  // other codes are kept as stored.
   const codes = new Set<string>(LANGUAGES.map(({ code }) => code));
-  const stored = await getAllWords().catch(() => []);
-  const rows = stored.filter((row) => !codes.has(row.language));
-  await Promise.all([...codes].map((code) => vocabulary.load(code)));
-  for (const code of codes) rows.push(...vocabulary.exportRows(code));
-  // Each word with the date its level was set, so that a copy opened elsewhere keeps the newer change (story KW1).
-  const words = rows.map(({ language, word, level, changed, how }) => ({ language, word, level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) }));
+  const words = (await backupWordRows(codes)).map(({ language, word, level, changed, how }) => ({ language, word, level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) }));
   // The same for phrases.
   const phraseRows = (await storedPhrases().catch(() => [])).filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => phraseStore.load(code)));
@@ -1235,7 +1248,7 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
   const plural = (n: number, noun: string) => `${formatCount(n)} ${noun}${n === 1 ? '' : 's'}`;
   // Each word once, as Vocabulary and Practice count them (src/vocab/word-count.ts): forms of one word kept apart are one.
   const byLanguage = new Map<string, VocabRow[]>();
-  for (const row of backup.words) byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), row]);
+  for (const row of backup.words) addToGroup(byLanguage, row.language, row);
   const counts = [...byLanguage].map(([language, rows]) => ({ language, n: rowsWordCount(language, rows) })).filter(({ n }) => n > 0);
   // With words in more than one language, each is named with its count, the most first (R23 nina-5: a reader of three
   // languages added the counts up in her head to trust that the newest one was in it).
@@ -1394,13 +1407,31 @@ function wordRowsOf(data: unknown): VocabRow[] {
   return inKnownLanguage(rows).filter((row): row is VocabRow => isObject(row) && typeof row.word === 'string' && isStoredLevel(row.level));
 }
 
+/** The longest a restore's preview waits for a language's table of word forms before it counts without it. */
+const TABLE_WAIT_MS = 5000;
+
+/**
+ * The language's table of word forms in use, or TABLE_WAIT_MS gone: the preview counts words as the screens will once
+ * the table joins a form and its dictionary form. Restored on the start page, before any book opened the table, the
+ * plan counted "durmiendo" here and "dormir" in the copy as two new words and promised Known 9 → 13; the screens then
+ * showed 10 (walk of 21 Dec 2026). Only where this device has words of its own in the language: with none, nothing here
+ * can be joined to the copy, and the table (with the level moves it starts) stays for the first book, not stacked on a
+ * big restore (WebKit memory check: 30,000 words went over the restore's budget).
+ */
+async function tableOrWait(language: string): Promise<void> {
+  if (!vocabulary.saved(language).some((w) => w.level !== 0)) return;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([offerFormTable(language).catch(() => {}), new Promise<void>((done) => (timer = setTimeout(done, TABLE_WAIT_MS)))]);
+  clearTimeout(timer);
+}
+
 /** Plan a parsed copy against this device's words, changing nothing. */
 export async function previewCopy(data: unknown, now = Date.now()): Promise<CopyPreview> {
   const rows = wordRowsOf(data);
   const byLanguage = new Map<string, VocabRow[]>();
   for (const row of rows) {
     const clean: VocabRow = { language: row.language, word: row.word, level: row.level, ...(typeof row.changed === 'number' && { changed: row.changed }) };
-    byLanguage.set(row.language, [...(byLanguage.get(row.language) ?? []), clean]);
+    addToGroup(byLanguage, row.language, clean);
   }
   const config = levels.peek();
   const known = config.at(-1)!.id;
@@ -1408,6 +1439,7 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
   let lastChangeHere: number | undefined;
   for (const [language, languageRows] of byLanguage) {
     await vocabulary.load(language);
+    await tableOrWait(language);
     const here = wordsHere(language);
     const plan = planImport(language, languageRows, here, now);
     const saved = vocabulary.saved(language).filter((w) => w.level !== 0);
@@ -1426,7 +1458,8 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
       inCopy: rowsWordCount(language, languageRows),
       // Each word once, as Vocabulary counts them (R22 mats-5: "Words on this iPhone 19,574" beside 19,575 elsewhere).
       here: rowsWordCount(language, saved),
-      added: plan.added,
+      // New words as Vocabulary will count them: a form here and its dictionary form in the copy are one word.
+      added: Math.max(0, rowsWordCount(language, rowsAfter(saved, plan.rows)) - rowsWordCount(language, saved)),
       newer: plan.newer,
       keptHere: plan.keptHere,
       knownBefore,

@@ -68,8 +68,10 @@ afrohår	Noun	Afro
 afrydder	Noun	waiter's assistant
 afsats	Noun	ledge, shelf	landing
 afsenderadresse	Noun	return address
+afskiber	Noun	consignor
 afskrivning	Noun	devaluation	depreciation rate, rate of depreciation
 afskrækkelsesmiddel	Noun	lesson, example
+afskum	Noun	scum, vermin, lowlife
 afskyde	Verb	to shoot, to blast
 afskydningsrampe	Noun	launch area, launch pad, launching pad
 afskære	Verb	to avoid, to avert, to head off
@@ -77,6 +79,7 @@ afskærme	Verb	to shield, to screen
 afskærmning	Noun	barrier
 afslag	Noun	refusal
 afsondring	Noun	secretion
+afsoner	Noun	inmate, convict
 afsoningstid	Noun	sentence, prison term, time
 afspadsering	Noun	compensatory time
 afspændingsmiddel	Noun	softener
@@ -117,6 +120,7 @@ akrobatik	Noun	acrobatics, tumbling
 akryl	Noun	acrylic
 akselafstand	Noun	wheelbase
 aktieanalytiker	Noun	market analyst
+aktiehandler	Noun	stock trader
 aktiekurs	Noun	equity
 aktiemarked	Noun	stock market, stock exchange, securities market
 aktieudbytte	Noun	dividend
@@ -233,6 +237,7 @@ anetavle	Noun	family tree, genealogy
 anfordring	Noun	demand
 angelik	Noun	angelica, angelique
 angina	Noun	angina
+angler	Noun	Angle
 anglikaner	Noun	Anglican
 angloman	Noun	anglophile
 angoraged	Noun	Angora
@@ -289,7 +294,6 @@ antigen	Noun	antigen
 antiguaner	Noun	Antiguan
 antihelt	Noun	antihero
 antihistamin	Noun	antihistamine
-antik	Noun	antiquity	antique
 antiklimaks	Noun	anticlimax
 antikvitet	Noun	antique	relic	antiquity
 antiluftskyts	Noun	flak, flack, pom-pom
@@ -556,6 +560,7 @@ brøle	Verb	to roar, to bellow
 buffet	Noun	buffet
 bukkar	Noun	woodruff
 buksestrømper	Noun	hose, hosiery
+buldermørke	Noun	blackness, total darkness, black
 bule	Noun	joint
 bulletin	Noun	bulletin
 butikslokale	Noun	store, shop
@@ -568,6 +573,7 @@ bådehavn	Noun	marina
 bådeværft	Noun	shipyard
 båndbredde	Noun	bandwidth
 båndkassette	Noun	cassette
+bælgmørke	Noun	blackness, total darkness, black
 bælgplante	Noun	legume
 bællevin	Noun	plonk
 bæltekøretøj	Noun	tracked vehicle
@@ -716,6 +722,7 @@ dotere	Verb	to donate
 douche	Noun	shower
 drabant	Noun	satellite, orbiter
 drikkelse	Noun	drink, beverage, potable
+drillesyge	Noun	love of teasing, mischief
 drivaksel	Noun	rotating shaft, shaft
 drivkraft	Noun	incentive, inducement, motivator
 drivværk	Noun	incentive, inducement, motivator
@@ -786,6 +793,7 @@ fartpilot	Noun	cruise control
 fartsynder	Noun	road hog
 farvefjernsyn	Noun	color TV, color television, colour TV
 farvning	Noun	coloring, colouring
+fax	Noun	fax, facsimile machine, facsimile
 fedtstof	Noun	fat
 fejlbehæftet	Adjective	flawed
 felttog	Noun	campaign
@@ -819,12 +827,15 @@ folkedanser	Noun	folk dancer
 folkekirke	Noun	established church
 folkemål	Noun	dialect, idiom, accent
 forbogstav	Noun	initial
+forbrug	Noun	use, economic consumption, consumption
+forbruger	Noun	consumer
 forbrugsafgift	Noun	levy
 forbrugsskat	Noun	levy
 force	Noun	forte, specialty, strength
 fordobling	Noun	double
 fordrejning	Noun	distortion
 fordybning	Noun	hole, hollow
+foredrag	Noun	lecturing, lecture
 foredragsrejse	Noun	itineration
 foredragsturné	Noun	itineration
 forhistorie	Noun	prehistoric culture, prehistory
@@ -866,6 +877,7 @@ fremstød	Noun	push	cause, campaign, drive
 fremtidsbillede	Noun	scenario
 fremtidsscenarie	Noun	scenario
 fremtoning	Noun	appearance, visual aspect
+fremviser	Noun	projector
 fremvækst	Noun	growth
 frigivelse	Noun	waiver, release, discharge
 frikende	Verb	to exonerate, to acquit, to discharge
@@ -874,6 +886,7 @@ fritidsinteresse	Noun	hobby, by-line, spare-time activity
 fruentimmer	Noun	woman, adult female
 frugtkompot	Noun	fruit compote
 frugtkød	Noun	pulp, flesh
+fræser	Noun	tiller
 frøanlæg	Noun	ovule
 fuglefjer	Noun	plumage, plume
 fuglegræs	Noun	common chickweed
@@ -946,6 +959,7 @@ godhed	Noun	good, goodness
 goutere	Verb	to like
 granddanois	Noun	Great Dane
 griffel	Noun	style	slate pencil
+grill	Noun	grill, grille
 grillbar	Noun	grill
 grind	Noun	black whale, pilot whale, blackfish
 grinebider	Noun	laugher
@@ -1007,6 +1021,7 @@ havemand	Noun	gardener
 haveselskab	Noun	garden party, lawn party
 havesnegl	Noun	garden snail
 havestol	Noun	garden chair, lawn chair
+havesyge	Noun	avarice
 heldagsskole	Noun	day school
 helfigur	Noun	full-length
 helsebringende	Adjective	good
@@ -1383,6 +1398,7 @@ livsalder	Noun	time of life
 lodsejer	Noun	landowner
 loftsvindue	Noun	skylight
 loge	Noun	box
+logerende	Noun	boarder, lodger
 logisk	Adjective	logical
 logo	Noun	logo
 lokalmiljø	Noun	community
@@ -1431,10 +1447,13 @@ lunke	Noun	dimple
 luntetrav	Noun	trot, jog, lope
 lup	Noun	magnifying glass, hand glass, simple microscope
 lupus	Noun	lupus
+lur	Noun	short sleep, nap, snooze
 lurendrejer	Noun	monkey, imp, rascal	con artist
 luskebuks	Noun	fox, dodger
+lusker	Noun	prowler, stalker, sneak
 lutheraner	Noun	Lutheran
 lutheranisme	Noun	Lutheranism
+luv	Noun	weather side, windward side
 luvart	Noun	weather side, windward side
 lydeffekt	Noun	sound property
 lydlære	Noun	acoustics
@@ -1524,6 +1543,7 @@ middelvej	Noun	medium
 midtby	Noun	central city, city center, city centre
 mikrobe	Noun	micro-organism
 mikroorganisme	Noun	micro-organism
+mikser	Noun	electric mixer
 milepæl	Noun	milestone
 milesten	Noun	milestone
 miliegræs	Noun	millet
@@ -1745,6 +1765,7 @@ prale	Verb	to boast, to brag, to bluster
 presseloge	Noun	press box
 primat	Noun	primate
 primærvalg	Noun	primary
+printer	Noun	printer
 prioritetslån	Noun	mortgage
 privatkapitalisme	Noun	capitalism, capitalist economy
 privatlærer	Noun	tutor, private instructor, coach
@@ -1790,6 +1811,8 @@ radiotjeneste	Noun	radio link, link
 radise	Noun	radish
 rampe	Noun	launch area, launch pad, launching pad
 raslen	Noun	rattle, rattling
+rasp	Noun	breadcrumb
+rasp	Noun	wood file
 rastafari	Noun	Rastafarianism	Rasta
 rasteplads	Noun	rest stop, rest area, pull-off
 rastested	Noun	rest stop, rest area, pull-off
@@ -1824,7 +1847,9 @@ restemad	Noun	leftovers
 retskaffenhed	Noun	righteousness
 retsmyndighed	Noun	judicial system, judiciary
 ricinusolie	Noun	castor oil
+ringeagt	Noun	slight
 rivejern	Noun	bitch, cunt
+rock	Noun	rock
 rockmusik	Noun	rock music, rock-and-roll, rock and roll
 rollebesætning	Noun	cast
 romantisk	Adjective	romantic, amorous
@@ -1896,6 +1921,7 @@ sensitivitet	Noun	sensitivity
 separation	Noun	separation
 serie	Noun	series	strip
 seriøs	Adjective	serious, sober
+servere	Verb	to serve, to dish up, to dish out
 sesam	Noun	sesame seed	sesame, benny
 sesamfrø	Noun	sesame seed
 session	Noun	session
@@ -1969,6 +1995,7 @@ slyngelstue	Noun	dive
 slægtstavle	Noun	family tree, genealogy
 slægtstræ	Noun	family tree, genealogy
 smadre	Verb	to break	to demolish	to shatter
+smugler	Noun	smuggler, runner
 smuthul	Noun	loophole
 småblad	Noun	leaflet	tabloid, sheet, rag
 småbåd	Noun	small boat
@@ -2018,6 +2045,7 @@ sparsommelighed	Noun	economy
 spasmager	Noun	joker
 spasme	Noun	spasm, cramp
 specialist	Noun	specialist
+species	Noun	species
 spejlbillede	Noun	reflection
 spillebræt	Noun	board
 spilleplads	Noun	stage
@@ -2036,6 +2064,7 @@ spjæld	Noun	prison
 splittelse	Noun	schism, split
 sportshold	Noun	team, squad
 sportskamp	Noun	match
+spray	Noun	spray can, aerosol can, aerosol bomb
 spraydåse	Noun	spray can, aerosol can, aerosol bomb
 spændkraft	Noun	resilience, resiliency
 spændskive	Noun	lock ring, lock washer
@@ -2077,6 +2106,7 @@ strejkebryder	Noun	rat, scab
 streptokok	Noun	strep, streptococcus
 stridshandske	Noun	metal glove, gauntlet
 strigle	Noun	currycomb	tartar, dragon
+stripper	Noun	stripper, exotic dancer, striptease
 stripteasedanser	Noun	striptease, exotic dancer, stripper
 stroboskop	Noun	strobe
 strubekatar	Noun	laryngitis
@@ -2101,6 +2131,7 @@ strækkemuskel	Noun	extensor
 strækmærke	Noun	stretch mark
 strøelse	Noun	bedding material, litter, bedding
 strømfordeler	Noun	electrical distributor, distributor
+strømlinet	Adjective	streamlined, sleek, flowing
 strømpebuks	Noun	hose, hosiery
 studenterkollegium	Noun	hall, dormitory, student residence
 stueplante	Noun	houseplant
@@ -2242,6 +2273,7 @@ trimaran	Noun	trimaran
 trinbræt	Noun	way station, flag stop, whistle stop
 trinvis	Adjective	gradual
 trio	Noun	trio	trinity, threesome (three people considered as a unit)
+trip	Noun	trip
 triptykon	Noun	triptych
 trisse	Noun	pulley, block
 triumfbue	Noun	triumphal arch
@@ -2402,6 +2434,7 @@ wienerpølse	Noun	Vienna sausage
 wienerschnitzel	Noun	schnitzel
 wienerstige	Noun	step ladder
 wigwam	Noun	wigwam
+windsurfer	Noun	surfboard
 wonderbra	Noun	uplift
 workshop	Noun	workshop
 wrestler	Noun	wrestler

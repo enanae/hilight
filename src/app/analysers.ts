@@ -4,7 +4,9 @@
  * forms the first time one is in use. The page follows through wordSplitting
  * (see actions.ts).
  */
-import { effect, signal } from '@preact/signals';
+import { computed, effect, signal } from '@preact/signals';
+import { currentPlace } from './home-screen';
+import { lightVisit } from './crash-guard';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
 import {
@@ -117,8 +119,10 @@ export function offerAnalyser(language: string): void {
   }
   const answer = analyserAnswer(language);
   void refreshAnalyserDownloaded(language);
-  if (answer === 'yes') void startAnalyser(language);
-  else if (answer === null) {
+  // A light visit after HiLight closed unexpectedly (crash-guard.ts): the reader turns it back on from the message.
+  if (answer === 'yes') {
+    if (!lightVisit.value) void startAnalyser(language);
+  } else if (answer === null) {
     analyserQuestion.value = language;
     modal.value = 'analyser';
   }
@@ -350,7 +354,16 @@ effect(() => {
  * that reloads the page when the old one's memory is held (see
  * reloadForAnalyser).
  */
-followLanguagePackPick('ja', japaneseWordData);
+followLanguagePackPick('ja', computed(() => (largeJapanesePackFits() ? japaneseWordData.value : 'ipadic')));
+
+/**
+ * Whether this device has the memory for the more accurate Japanese pack (Sudachi). In the iPhone simulator (20 Dec
+ * 2026) it took Safari's page past 1,500 MB after 20 words, where iOS closes a page at about 1,060 MB; the smaller pack
+ * stayed near 700 MB. On an iPhone or iPad the smaller pack is used, whatever was picked on another device.
+ */
+export function largeJapanesePackFits(): boolean {
+  return currentPlace() === 'elsewhere';
+}
 
 function followLanguagePackPick<L extends ChoiceLanguage>(language: L, pick: { value: LanguagePackChoices[L]; peek(): LanguagePackChoices[L] }): void {
   let current = pick.peek();

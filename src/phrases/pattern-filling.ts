@@ -23,6 +23,8 @@ export interface FilledDefinition {
 
 /** Where a definition takes the pattern's words: "…", or a doing word in brackets. */
 const PLACE = /…|\((?:do|does|doing|done|did)\)/g;
+/** A sense that ends in a doing word without brackets, after a word or two: "is doing", "would have done". */
+const BARE_PLACE = /^(\S.*\s)(doing|done|did|does)$/u;
 
 /**
  * The definition with its gaps filled by `fillings`, one for each gap in order; null when they do not fit it.
@@ -39,6 +41,13 @@ export function fillDefinition(definition: string, fillings: readonly string[], 
   // No sense says where the words go: one gap goes after the first sense ("want to" + "eat"), unless that sense
   // explains instead of translating ("(the action is done: did, has done)" for 了): the words would trail the note.
   if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0] && !explains(senses[0])) {
+    // A sense that ends in the doing word itself ("is doing", "has done") takes the words in its place, in that form:
+    // after it they read "is doing go", "is done cook" (Hindi starter's first page, 20 Dec 2026).
+    const bare = BARE_PLACE.exec(senses[0]);
+    if (bare) {
+      const place = bare[2] as VerbPlace;
+      return { parts: [{ text: bare[1]! }, { gap: dictionaryForms[0] ? verbFor(place, fillings[0]!) : fillings[0]! }], rest: senses.slice(1).join(', ') };
+    }
     return { parts: [{ text: `${senses[0]} ` }, { gap: fillings[0]! }], rest: senses.slice(1).join(', ') };
   }
   return null;
@@ -108,10 +117,36 @@ function filled(sense: string, fillings: readonly string[], dictionaryForms: rea
   return parts;
 }
 
-/** A dictionary definition of one word made to fill a gap: "to keep" fills "try to …" as "keep". */
+/**
+ * Whether a word's definition is a verb's ("to keep"), whose words can take the form a place asks for. Any other
+ * filling is left as it is: "on foot" (caminando) read "be onning foot" (Spanish starter's first page, 20 Dec 2026).
+ */
+export function isVerbDefinition(definition: string): boolean {
+  return /^to\s/iu.test(sensesOf(englishOf(definition))[0] ?? '');
+}
+
+/**
+ * A dictionary definition of one word made to fill a gap: "to keep" fills "try to …" as "keep". '' when it has no
+ * English of its own to give: a definition that starts with the word's own spellings ("飲む, 呑む:[note 1] to drink")
+ * put "飲む" in the gap, "try to 飲む", and one with a reading and a date, "toward 【河馬】 [from 1816] a
+ * hippopotamus" (Japanese starter's first page, 20 Dec 2026).
+ */
 export function asFilling(definition: string): string {
-  const first = sensesOf(definition)[0] ?? '';
-  return first.replace(/^to\s+/i, '');
+  const first = (sensesOf(englishOf(definition))[0] ?? '').replace(/^to\s+/i, '');
+  return NOT_ENGLISH.test(first) ? '' : first;
+}
+
+/** Letters of any script but the Latin one. */
+const NOT_ENGLISH = /(?![\p{Script=Latin}])\p{L}/u;
+
+/** A definition without what comes before its English: a reading in 【】, a date or note in [], the word's own spellings and a colon. */
+function englishOf(definition: string): string {
+  return definition
+    .replace(/【[^】]*】/gu, ' ')
+    .replace(/\[(?:from|note)\b[^\]]*\]/giu, ' ')
+    .replace(/^[^:：]*(?![\p{Script=Latin}])\p{L}[^:：]*[:：]/u, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
 }
 
 /**

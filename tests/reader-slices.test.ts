@@ -150,6 +150,7 @@ function fakeVocabulary() {
     }),
     importRows: async () => 0,
     exportRows: () => [],
+    inMemory: () => false,
     apart: () => [],
     matchForms: async () => {},
     subscribe: (listener: (change: VocabChange) => void) => {
