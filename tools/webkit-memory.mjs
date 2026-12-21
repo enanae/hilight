@@ -97,7 +97,8 @@ async function main() {
     },
     { code: language, pack: language === 'zh' || language === 'ja' || language === 'ko', voice },
   );
-  await page.reload();
+  // The first visit's service worker may still be storing the app: the page's own markup is enough to go on.
+  await page.reload({ waitUntil: 'domcontentloaded', timeout: 120_000 });
   const start = report('start page');
   await page.locator('.start-back .backup-open-input').setInputFiles(path);
   await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 120_000 });
