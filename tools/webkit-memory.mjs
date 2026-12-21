@@ -6,6 +6,12 @@
  * through words, scrolls and opens Vocabulary, and prints the memory of WebKit's page process after each step.
  *
  *   node tools/webkit-memory.mjs --app http://127.0.0.1:4173/hilight/ --language ko --words 100000 --steps 120 --budget 300
+ *
+ * --voice reads each word aloud with the Piper voice of the language (Settings > Reading, "Voice for reading aloud"),
+ * fetched from the voices' site; --translate presses "Translate the sentence" at the first word, which fetches the
+ * translation models, and then every 10 words. Both need --online. --backup-budget fails the run when WebKit, while
+ * the backup is added, holds more than that many MB above the start page (20 Dec 2026: about 300 MB for 30,000 words
+ * in the iPhone simulator).
  * --online lets the page reach Wiktionary, as on a phone; without it, outside requests fail. --budget fails the run
  * (exit 1) when the most WebKit's processes hold while the reader reads on passes the most they held while the book
  * was opened by more than that many MB, or the page crashes. Peak against peak: WebKit collects garbage late, so its
@@ -38,6 +44,9 @@ async function main() {
   const language = value('--language', 'es');
   const steps = Number(value('--steps', '40'));
   const budget = value('--budget', null);
+  const backupBudget = value('--backup-budget', null);
+  const voice = args.includes('--voice');
+  const translate = args.includes('--translate');
   const { backup } = longBookReader(language, { words: Number(value('--words', '30000')) });
   const path = join(mkdtempSync(join(tmpdir(), 'hilight-long-')), `long-${language}.json`);
   writeFileSync(path, JSON.stringify(backup));
@@ -61,17 +70,32 @@ async function main() {
   };
 
   await page.goto(app);
-  if (language === 'zh' || language === 'ja' || language === 'ko') {
-    await page.evaluate((code) => localStorage.setItem('hilight-analysers', JSON.stringify({ [code]: 'yes' })), language);
-    await page.reload();
-  }
-  report('start page');
+  await page.evaluate(
+    ({ code, pack, voice }) => {
+      if (pack) localStorage.setItem('hilight-analysers', JSON.stringify({ [code]: 'yes' }));
+      if (voice) {
+        localStorage.setItem('hilight-listen-voice', 'hilight');
+        localStorage.setItem('hilight-read-aloud', 'on');
+      }
+    },
+    { code: language, pack: language === 'zh' || language === 'ja' || language === 'ko', voice },
+  );
+  await page.reload();
+  const start = report('start page');
   await page.locator('.start-back .backup-open-input').setInputFiles(path);
   await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 120_000 });
-  await page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), null, { timeout: 600_000 });
+  // Sampled each second while the backup is added: its most, not only where it ends.
+  let adding = start.all;
+  const added = page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), null, { timeout: 600_000 });
+  for (let done = false; !done; ) {
+    done = await Promise.race([added.then(() => true), sleep(1000).then(() => false)]);
+    adding = Math.max(adding, webkitMb().all);
+  }
   await page.keyboard.press('Escape');
   await sleep(500);
   report('backup added');
+  const addGrew = adding - start.all;
+  console.log(`WebKit held at most ${adding} MB while the backup was added, ${addGrew} MB above the start page.`);
   await page.getByRole('button', { name: 'Continue reading' }).first().evaluate((e) => e.click(), null, { timeout: 10_000 });
   await page.waitForFunction(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-word'), null, { timeout: 120_000 });
   await page.waitForFunction(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, null, { timeout: 300_000 });
@@ -91,6 +115,23 @@ async function main() {
   await page.touchscreen.tap(centre(word).x, centre(word).y);
   await page.waitForFunction(() => document.querySelector('.hl-popup[role="dialog"] .word-panel-low-word'), null, { timeout: 60_000 });
   report('word tapped');
+  const pressTranslate = async () => {
+    const pressed = await page.evaluate(() => {
+      const button = [...document.querySelectorAll('.hl-popup button')].find((b) => b.textContent?.trim() === 'Translate the sentence');
+      button?.click();
+      return button !== undefined;
+    });
+    if (!pressed) return false;
+    for (let i = 0; i < 600; i++) {
+      await sleep(500);
+      if (!(await page.evaluate(() => /Translating|Downloading/u.test(document.querySelector('.hl-popup')?.innerText ?? '')))) return true;
+    }
+    return false;
+  };
+  if (translate) {
+    console.log(`translation at the first word: ${(await pressTranslate()) ? 'done' : 'not offered or not done in 5 min'}`);
+    report('translated');
+  }
   for (let i = 1; i <= steps; i++) {
     const next = await page.evaluate(() => {
       const b = [...document.querySelectorAll('.hl-popup button')].find((b) => /Next word/.test(b.textContent) && b.getBoundingClientRect().width > 0);
@@ -98,7 +139,8 @@ async function main() {
       return { left: r.left, top: r.top, width: r.width, height: r.height };
     });
     await page.touchscreen.tap(centre(next).x, centre(next).y);
-    await sleep(800);
+    await sleep(voice ? 2000 : 800);
+    if (translate && i % 10 === 0) await pressTranslate();
     report(`Next word ${i}`);
   }
   for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
@@ -118,6 +160,10 @@ async function main() {
   console.log(`WebKit held at most ${most} MB while reading on and at most ${opening} MB while opening the book (${grew > 0 ? `${grew} MB more` : 'no more'}).`);
   if (crashed || (budget !== null && grew > Number(budget))) {
     console.log(crashed ? 'The page crashed.' : `Over the budget of ${budget} MB. See e2e/long-book-memory.e2e.mjs for the same steps in Chrome.`);
+    process.exitCode = 1;
+  }
+  if (backupBudget !== null && addGrew > Number(backupBudget)) {
+    console.log(`Adding the backup went over its budget of ${backupBudget} MB.`);
     process.exitCode = 1;
   }
 }

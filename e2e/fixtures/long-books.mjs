@@ -93,15 +93,17 @@ export function longChapters(language) {
   return chapters;
 }
 
-/** Words to save: the book's own words (runs of letters; for Chinese, pairs of characters), then made-up ones. */
+/** Words to save: the book's own words (runs of letters; for Chinese and Japanese, pairs of characters), then made-up ones. */
 function savedWords(language, chapters, count) {
   const text = chapters.flat().join('\n');
-  const own = language === 'zh' ? [...text.matchAll(/(?=(\p{Script=Han}{2}))/gu)].map((m) => m[1]) : [...text.matchAll(/\p{L}+/gu)].map((m) => m[0].toLowerCase());
+  // Chinese and Japanese are written without spaces: two characters at a time stand in for words.
+  const cjk = language === 'zh' || language === 'ja';
+  const own = cjk ? [...text.matchAll(/(?=([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2}))/gu)].map((m) => m[1]) : [...text.matchAll(/\p{L}+/gu)].map((m) => m[0].toLowerCase());
   const words = new Set(own);
-  const letters = language === 'zh' ? [...new Set(text.match(/\p{Script=Han}/gu))] : [...'abcdefghijlmnoprstuvz'];
+  const letters = cjk ? [...new Set(text.match(/\p{Script=Han}/gu))] : [...'abcdefghijlmnoprstuvz'];
   const next = random(30_000);
   while (words.size < count) {
-    const length = language === 'zh' ? 2 + Math.floor(next() * 2) : 4 + Math.floor(next() * 6);
+    const length = cjk ? 2 + Math.floor(next() * 2) : 4 + Math.floor(next() * 6);
     words.add(Array.from({ length }, () => letters[Math.floor(next() * letters.length)]).join(''));
   }
   return [...words].slice(0, count);
