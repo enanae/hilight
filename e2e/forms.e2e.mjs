@@ -221,7 +221,10 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   // Fix is a step of its own, without the levels (Ane, 10 Dec): back on the word's low panel, ser becomes Known; Undo
   // on the top row takes back that last step (round A, MA1), and the popup stays on era.
   const backToTheWord = async () => {
-    if (await page.evaluate(() => window.__e2e.button('Back to the Fix list', '.hl-popup') !== null)) await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+    // Opened from the definitions, the tool steps back to them, then to the Fix list, then to the word.
+    for (const step of ['Back to the definitions', 'Back to the Fix list']) {
+      if (await page.evaluate((name) => window.__e2e.button(name, '.hl-popup') !== null, step)) await page.clickButton(step, { within: '.hl-popup' });
+    }
     await page.clickButton('Back to the word', { within: '.hl-popup' });
     await page.waitFor(() => window.__e2e.popup()?.classList.contains('word-panel-low-sheet'), { message: 'the low word panel' });
   };

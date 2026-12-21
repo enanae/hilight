@@ -24,6 +24,13 @@ describe('a block in another language than the book’s', () => {
     expect(isForeignBlock('下人 (gennin) は', 'ja')).toBe(false);
   });
 
+  it('is another script only in a book in Latin letters (red team 21 Dec, F4)', () => {
+    expect(isForeignBlock('胡同里的老槐树', 'en')).toBe(true);
+    expect(isForeignBlock('في السوق القديمة', 'es')).toBe(true);
+    expect(isForeignBlock('The old 胡同 was quiet.', 'en')).toBe(false);
+    expect(isForeignBlock('El mercado abre temprano.', 'es')).toBe(false);
+  });
+
   it('is never English in an English book', () => {
     expect(isForeignBlock('Produced by Rick Davis and the team', 'en')).toBe(false);
   });

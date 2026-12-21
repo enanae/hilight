@@ -54,7 +54,7 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
   if (!failure) return null;
   // With no book kept to remove, the advice is to make room on the device itself.
   const noBooks = full && stored.value?.length === 0;
-  const text = noBooks ? { ...FAILURE_TEXT.full, what: () => FULL_WITH_NO_BOOKS.what, next: FULL_WITH_NO_BOOKS.next } : FAILURE_TEXT[failure.cause];
+  const text = noBooks ? { ...FAILURE_TEXT.full, what: () => FULL_WITH_NO_BOOKS.what, next: () => FULL_WITH_NO_BOOKS.next } : FAILURE_TEXT[failure.cause];
   const book = reader.book.value;
   const close = () => (openFailure.value = null);
   async function tryAgain(): Promise<void> {
@@ -94,7 +94,7 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
         </div>
       )}
       <p>{text.what(failure.file.kind)}</p>
-      <p class="open-failure-next">{text.next}</p>
+      <p class="open-failure-next">{text.next(failure.file.kind)}</p>
       <div class="open-failure-actions">
         {/* Offline, the file opens again once connected (N-reading-02): Try again opens it, and its screen goes away. */}
         <button

@@ -82,6 +82,19 @@ export async function starterBookOpensAtOnce(ctx) {
   assert.match(title, /^Cuentos de Global Storybooks/);
 }
 
+/** The first Tab on the start page goes to its one main button, which is last on the page (red team 21 Dec, L8). */
+export async function laptopTheFirstTabGoesToTheMainButton(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  await page.choose('Language you are learning', 'es', { within: '.start-language' });
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.key('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), 'Start with this book');
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('.reader-area.open') && document.querySelector('#upload-area.hidden'), { timeout: 30_000, message: 'the starter book open' });
+}
+
 export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);

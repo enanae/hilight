@@ -64,11 +64,19 @@ describe('the failure screen', () => {
     render(<OpenFailurePage onChooseFile={choose} />);
     expect(screen.getByRole('heading').textContent).toBe('This PDF has no text to read');
     expect(screen.getByText('3.0 MB')).toBeTruthy();
-    expect(screen.getByText(FAILURE_TEXT.scanned.next)).toBeTruthy();
+    expect(screen.getByText(FAILURE_TEXT.scanned.next('PDF'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
     expect(choose).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Home' }));
     expect(openFailure.value).toBeNull();
+  });
+
+  it('an empty .txt is not told to save itself as .txt, and its size is in bytes (red team 21 Dec, F9)', () => {
+    openFailure.value = { cause: 'empty', file: { name: 'empty.txt', kind: 'TXT', size: 4 } };
+    render(<OpenFailurePage onChooseFile={vi.fn()} />);
+    expect(screen.getByText('4 bytes')).toBeTruthy();
+    expect(screen.getByText(/Save it again as plain text \(UTF-8\)/u)).toBeTruthy();
+    expect(screen.queryByText(/plain text file \(\.txt\)/u)).toBeNull();
   });
 
   it('with no room, lists the stored books, finished first, each with Remove; Try again closes it once the book is kept', async () => {

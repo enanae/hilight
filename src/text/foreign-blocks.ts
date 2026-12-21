@@ -26,14 +26,20 @@ const LATIN = /\p{Script=Latin}/u;
 
 /**
  * Whether a block of text is in another language than the book's. A book in another script (Japanese, Korean,
- * Arabic...) has a block of Latin letters only as foreign; a book in Latin letters other than English, a block whose
- * little words are mostly English ones.
+ * Arabic...) has a block of Latin letters only as foreign; a book in Latin letters, a block with no Latin letter, and
+ * one other than English, a block whose little words are mostly English ones.
  */
 export function isForeignBlock(text: string, language: string): boolean {
   const code = primary(language);
   if (NOT_LATIN.has(code)) {
     const letters = text.match(LETTER) ?? [];
     return letters.length > 0 && letters.every((char) => LATIN.test(char));
+  }
+  // A book in Latin letters: a block with letters and none of them Latin is in another script, so another language
+  // (red team 21 Dec, F4: a Chinese, Arabic or Korean chapter of a book labelled English was sorted and marked as English).
+  if (code !== '') {
+    const letters = text.match(LETTER) ?? [];
+    if (letters.length > 0 && !letters.some((char) => LATIN.test(char))) return true;
   }
   if (code === 'en') return false;
   // Project Gutenberg's own lines around a book (its title line, "*** START OF THE PROJECT GUTENBERG EBOOK …",
