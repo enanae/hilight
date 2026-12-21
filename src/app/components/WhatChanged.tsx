@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { lastInput, pressWord } from '../input-modality';
-import { definition, messageAt, modal, placedMessage } from '../state';
-import { PlacedMessage } from './PlacedMessage';
+import { definition, modal, undoUpdateChange, whatChangedOnScreen, updateChanges, updateChangesReady, updateChangesSeen, type UpdateChange } from '../state';
 import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } from '../what-changed';
 import { phrase } from '../../phrases/selection';
 
@@ -20,14 +19,35 @@ const KNOWN_HIDDEN = { picture: '2 pages left · ⋯', text: 'The bottom bar no 
 function seen(): void {
   if (whatChangedDue.peek()) whatChangedSeen();
   if (knownHiddenToTell.peek()) knownHiddenSeen();
+  updateChangesSeen();
 }
 
 /**
- * Whether the card shows now: once, over an open book, when nothing else is open over the page; and while it says that
- * levels were given back after an update (MA4).
+ * Whether the card shows now: over an open book, when nothing else is open over the page, once for the old reading
+ * screen, and with what an update changed in the reader's words (state.ts, updateChanges), once that work is done, so
+ * that its rows come together rather than one after another.
  */
 export function whatChangedShown(): boolean {
-  return (whatChangedDue.value || knownHiddenToTell.value || messageAt('what-changed') !== null) && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
+  return (whatChangedDue.value || knownHiddenToTell.value || updateChanges.value.length > 0) && updateChangesReady.value && reader.book.value !== null && modal.value === null && definition.value === null && phrase.value === null;
+}
+
+/** A change an update made to the reader's words: what it did, then Undo or its own button, until the card closes. */
+function ChangeRow({ change }: { change: UpdateChange }) {
+  return (
+    <p class="what-changed-row what-changed-change" role="status">
+      <span class="what-changed-change-text">{change.message}</span>
+      {change.undo && !change.undone && (
+        <button type="button" class="btn btn-secondary btn-small" onClick={() => undoUpdateChange(change)}>
+          Undo
+        </button>
+      )}
+      {change.action && !change.undone && (
+        <button type="button" class="btn btn-secondary btn-small" onClick={() => change.action!.run()}>
+          {change.action.label}
+        </button>
+      )}
+    </p>
+  );
 }
 
 /**
@@ -38,6 +58,12 @@ export function WhatChanged() {
   const shown = whatChangedShown();
   const back = useRef<HTMLButtonElement>(null);
   useEffect(() => {
+    whatChangedOnScreen.value = shown;
+    return () => {
+      whatChangedOnScreen.value = false;
+    };
+  }, [shown]);
+  useEffect(() => {
     if (!shown) return;
     if (lastInput() === 'keyboard') back.current?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
@@ -45,7 +71,6 @@ export function WhatChanged() {
       event.preventDefault();
       event.stopImmediatePropagation();
       seen();
-      placedMessage.value = null;
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -53,16 +78,15 @@ export function WhatChanged() {
   if (!shown) return null;
   const due = whatChangedDue.value;
   const knownHidden = knownHiddenToTell.value;
-  const close = () => {
-    seen();
-    placedMessage.value = null;
-  };
+  const close = () => seen();
   return (
     <section class="what-changed" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
       <h2 id="what-changed-title" class="what-changed-title">
         What’s new
       </h2>
-      <PlacedMessage place="what-changed" class="what-changed-row" />
+      {updateChanges.value.map((change) => (
+        <ChangeRow key={change.key} change={change} />
+      ))}
       {due && CHANGES.map((change) => (
         <div key={change.picture} class="what-changed-row">
           <span class="what-changed-picture" aria-hidden="true">

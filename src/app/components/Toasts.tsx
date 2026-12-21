@@ -1,7 +1,7 @@
 import { signal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { tipInSlip, toastsAside } from '../slip';
-import { actionToast, backUpUnsaved, changedList, dismissToast, modal, panel, putAwayUnsaved, readOn, sayUndone, shownBook, showError, stepTaken, toasts, unsavedWarning } from '../state';
+import { actionToast, backUpUnsaved, changedList, dismissToast, modal, panel, putAwayUnsaved, readOn, sayUndone, shownBook, showError, stepTaken, toasts, unsavedWarning, updateChangesReady, whatChangedOnScreen } from '../state';
 import type { ChangedWords, Toast } from '../state';
 import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
@@ -51,7 +51,7 @@ function undo(toast: Toast): void {
 const PINNED_FOOTERS =
   // A dialog's own footer under its body (Modal.tsx `footer`), such as Before you start's Open the book, which the
   // offline message covered on a first visit.
-  '.start-band, .modal[open] > .frame-body + :not(.frame-last), .modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
+  '.start-band, .what-changed, .modal[open] > .frame-body + :not(.frame-last), .modal[open] .practice-actions, .frame-column[open] .practice-actions, .modal[open] .sort-band, .frame-column[open] .sort-band, .vocab-panel.open .vocab-actions, .vocab-panel.open .vt-bottom, .modal[open] > .frame-last, .modal[open] .book-tabs, :is(.vocab-panel, .toc-panel, .text-sheet).open .frame-last, .desk .frame-last, .vt-word .vt-word-last, .vt-review .vt-review-last, .word-list-question .word-list-actions, .open-failure .open-failure-actions';
 /** The same in the book's shadow root (story MA7): Go on to … under a chapter's end, which scrolls with the page. */
 const PINNED_IN_BOOK = '.hl-banner-row-end:not([hidden])';
 
@@ -208,7 +208,9 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   // A message with a button is about the page ("Opened where the story starts", "Back up"): it waits while Contents or
   // the vocabulary panel is open, where it covered their last rows for minutes.
   // On a phone a word's sheet lies over the slip: the message goes in the line above the sheet instead (PanelHead.tsx).
-  const actionInSlip = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value ? action : null;
+  // It waits, too, while an update's one-time work runs and while the What's new card tells what it changed: a return
+  // after several updates showed the card and three messages in the first second (Ane, 21 Dec 2026).
+  const actionInSlip = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value && updateChangesReady.value && !whatChangedOnScreen.value ? action : null;
 
   // The footline comes with the reading app, after the start page (reading-part-loader.ts), and then stays mounted;
   // the toasts keep above it.

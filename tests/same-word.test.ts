@@ -68,7 +68,8 @@ describe('in the app', () => {
     const { notes } = await import('../src/notes/notes');
     const { phraseStore } = await import('../src/phrases/store');
     const { records, saveRecord, PRACTICE_KEY } = await import('../src/practice/store');
-    const { placedMessage } = await import('../src/app/state');
+    const { updateChanges } = await import('../src/app/state');
+    const told = () => updateChanges.value.at(-1);
     const { joinSameWords, WORDS_JOINED_KEY } = await import('../src/app/join-words');
     await putWords([
       { language: 'en', word: "don't", level: 1, changed: 1000 },
@@ -98,11 +99,10 @@ describe('in the app', () => {
     expect(records('en')['don’t']).toBeUndefined();
     expect(phraseStore.get('en', "don't worry")?.words).toEqual(["don't", 'worry']);
     expect(phraseStore.get('en', 'don’t worry')).toBeUndefined();
-    expect(placedMessage.value?.place).toBe('what-changed');
-    expect(placedMessage.value?.message).toBe('Joined 1 word written with different apostrophes (“don\'t”)');
+    expect(told()?.message).toBe('Joined 1 word written with different apostrophes (“don\'t”)');
     expect(JSON.parse(localStorage.getItem(WORDS_JOINED_KEY)!).en.version).toBe(2);
 
-    await placedMessage.value!.undo!();
+    await told()!.undo!();
     expect(vocabulary.saved('en').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
       { word: "don't", level: 1 },
       { word: 'don’t', level: 3 },
@@ -124,7 +124,8 @@ describe('in the app', () => {
   it('joins Arabic words saved with different vowel marks, shows the first vowels, and undoes exactly', async () => {
     const { putWords } = await import('../src/vocab/db');
     const { vocabulary } = await import('../src/vocab/vocabulary');
-    const { placedMessage } = await import('../src/app/state');
+    const { updateChanges } = await import('../src/app/state');
+    const told = () => updateChanges.value.at(-1);
     const { settleFormTable } = await import('../src/forms/registry');
     const { joinSameWords } = await import('../src/app/join-words');
     const { shownForm } = await import('../src/vocab/shown-forms');
@@ -153,8 +154,8 @@ describe('in the app', () => {
     expect(records('ar')['كَتَبَ']).toBeUndefined();
     expect(shownForm('ar', 'كتب')).toBe('كَتَبَ');
     expect(shownForm('ar', 'الدرس')).toBe('الدَّرْسَ');
-    expect(placedMessage.value?.message).toBe('Joined 1 Arabic word written with different vowel marks (“كتب”)');
-    await placedMessage.value!.undo!();
+    expect(told()?.message).toBe('Joined 1 Arabic word written with different vowel marks (“كتب”)');
+    await told()!.undo!();
     expect(vocabulary.saved('ar').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
       { word: 'الدَّرْسَ', level: 1 },
       { word: 'كتب', level: 4 },

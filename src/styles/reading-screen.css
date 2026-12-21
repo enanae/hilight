@@ -953,14 +953,15 @@
   border-top: 1px solid var(--border);
 }
 
-/* The message about a change made for the reader (an Undo with it) is a row of its own: its text, then Undo and the
-   cross, not the picture-and-words grid of the rows below, which put the text in the 64 px picture column. */
-.what-changed-row.placed-message {
+/* A change an update made to the reader's words (an Undo or its own button with it) is a row of its own: its text,
+   then the button, not the picture-and-words grid of the rows below, which put the text in the 64 px picture column. */
+.what-changed-change {
   display: flex;
   align-items: center;
   gap: 12px;
+  margin: 0;
 }
-.what-changed-row.placed-message .placed-message-text {
+.what-changed-change-text {
   flex: 1;
   min-width: 0;
 }

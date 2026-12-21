@@ -156,11 +156,13 @@ A new screen uses the shared part. It does not draw its own.
 - One line, one message: a word's own message (with its Undo) comes first; an offer such as "Reload to update" waits behind it and gets the line as soon as the word's message has gone, by the next step or by reading on. Errors always come first.
 - After Undo the line stays until the next step and says what was taken back, "casa: back to Unknown", with × and no button, so a second press cannot undo something else (motion round 9, 2B).
 - Every message can be dismissed.
-- Asks (storage, backup, Home Screen) wait for a chapter end or 30 minutes.
+- Asks (storage, backup, Home Screen) wait for a chapter end or 30 minutes of reading. The 30 minutes add up across visits, but an ask never comes before the reader has read for two minutes in this visit.
+- **Coming back after updates: one card, then one message at a time** (Ane, 21 Dec: "a lot of overlapping notices"). Everything HiLight changed in the reader's words by itself as an update's one-time work ran (forms listed under their dictionary form, forms at different levels joined, levels given back, phrases folded into their grammar pattern, spellings joined) is one row each on the What's new card, each with its own Undo or button. The card comes once that work is done, so its rows come together, and stays until the reader closes it. While the work runs and while the card is up, the line holds no offer ("Reload to update", "HiLight closed unexpectedly"); the line never lies over the card, but sits above it, as above any band. A change met while reading (a form looked up) is still said in the line, where it happened.
 - A message never covers the button the reader is about to press.
 - Tips show only when the reader used a longer way.
 
 **Why:**
+- Coming back after several updates, a reader saw six messages: three replaced each other in the first second, one lay over the What's new card and hid it, and the rest came one after another as each was closed (21 Dec, e2e/return-after-updates).
 - Toasts covered "Go on to …", the Sort buttons and the chapter-end buttons.
 - Outlined "try this word" tips read as a stray selection in three rounds.
 - Readers want to know before something changes.
@@ -628,7 +630,8 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 - **Where:** in the place they are about.
 - **How long:** until the next step. No timers.
 - **Errors:** stay until closed.
-- **Asks** wait for a chapter end or 30 minutes.
+- **Asks** wait for a chapter end or 30 minutes, and never come in the reader's first two minutes back.
+- **After updates:** what HiLight changed in the reader's words is told on one What's new card, one row each, once; other messages wait until it is closed (2.7).
 - **The chapter-end "This sitting" summary** is shown in full once, then as one line.
 - **Messages read "Word: State"** with the state capitalised ("Rosa: Ignored").
 - **The message line** (shared components, 7 Dec) is the one place a message shows. **It always sits just above the bar, panel or band it belongs to, never inside it:**
