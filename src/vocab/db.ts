@@ -608,7 +608,9 @@ function sameBytes(a: ArrayBuffer, b: ArrayBuffer): boolean {
   if (a.byteLength !== b.byteLength) return false;
   const left = new Uint8Array(a);
   const right = new Uint8Array(b);
-  return left.every((byte, i) => byte === right[i]);
+  // A plain loop, not a call for each of a book's millions of bytes.
+  for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) return false;
+  return true;
 }
 
 async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {

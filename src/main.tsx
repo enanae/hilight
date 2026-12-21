@@ -50,6 +50,7 @@ import './app/corrections';
 import './app/note-corrections';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
 import { registerServiceWorker, reportStarted } from './app/service-worker';
+import { keepShelfOffline } from './app/keep-offline';
 import { reportFailure } from './app/async-errors';
 import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
@@ -73,6 +74,7 @@ startLevelMarks();
 startBookFonts();
 startSoundFeedback();
 registerServiceWorker();
+keepShelfOffline();
 void countVisit();
 
 // The one place that reports failed async work; handlers do not catch their own errors.

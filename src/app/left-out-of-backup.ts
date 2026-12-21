@@ -87,7 +87,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-translation-data': 'downloaded translation files, in the browser’s file cache',
   'hilight-voice-data': 'downloaded voices for reading aloud, in the browser’s file cache',
   'hilight-app-': 'the app’s own files, in the browser’s file cache',
-  'hilight-versions': 'which versions of the app started well on this device, kept by the service worker',
+  'hilight-versions': 'which versions of the app started well on this device, and the languages read here, kept by the service worker',
   'hilight-repaired-': 'a note that this device repaired a damaged database',
 
   // Changes kept for 30 days so that each can be undone (story KW4). Undo works on this device's words as they were

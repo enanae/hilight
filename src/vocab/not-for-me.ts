@@ -35,6 +35,18 @@ function stored(): Stored {
   }
 }
 
+/** The stored text last read and its words, so that asking of each word of a list does not read the whole list again each time. */
+let lastRead: { text: string | null; words: Map<string, ReadonlySet<string>> } | null = null;
+
+/** The words of a language put outside the levels. */
+export function notForMe(language: string): ReadonlySet<string> {
+  const text = readStored(NOT_FOR_ME_KEY);
+  if (lastRead?.text !== text) lastRead = { text, words: new Map(Object.entries(stored()).map(([lang, words]) => [lang, new Set(words)])) };
+  return lastRead!.words.get(language) ?? NO_WORDS;
+}
+
+const NO_WORDS: ReadonlySet<string> = new Set();
+
 function write(all: Stored): void {
   writeStored(NOT_FOR_ME_KEY, JSON.stringify(all));
   notForMeVersion.value++;
@@ -45,13 +57,8 @@ export function allNotForMe(): Readonly<Record<string, readonly string[]>> {
   return stored();
 }
 
-/** The words of a language put outside the levels. */
-export function notForMe(language: string): ReadonlySet<string> {
-  return new Set(stored()[language] ?? []);
-}
-
 export function isNotForMe(language: string, word: string): boolean {
-  return (stored()[language] ?? []).includes(word);
+  return notForMe(language).has(word);
 }
 
 /** Put words outside the levels (`on`), or give them back. */

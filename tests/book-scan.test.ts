@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setAnalyser, type Token } from '../src/text/tokenizer';
 import type { Book } from '../src/types';
-import { bookHoldsBlock, findExamples, readBook, scanBookWords } from '../src/vocab/book-scan';
+import { bookHoldsBlock, readBook, scanBookWords } from '../src/vocab/book-scan';
 
 /** A book whose sections hold the given blocks; a null section fails to load. */
 function fakeBook(sections: (string[] | null)[]): Book {
@@ -53,7 +53,7 @@ describe('bookHoldsBlock', () => {
 describe('with an analyser', () => {
   afterEach(() => setAnalyser('en', null));
 
-  it('counts and finds words by their dictionary form', async () => {
+  it('counts words by their dictionary form', async () => {
     // Every word is saved under its first letter, so "cat" and "cats" are one word.
     setAnalyser('en', {
       tokenize: (text) =>
@@ -63,7 +63,6 @@ describe('with an analyser', () => {
     });
     const book = fakeBook([['cat cats.', 'Cows moo.']]);
     expect(await scanBookWords(book, 'en')).toEqual(new Map([['c', 3], ['m', 1]]));
-    expect(await findExamples(book, 'en', 'm', 5)).toEqual(['Cows moo.']);
   });
 
   it('leaves grammar words out of the count', async () => {

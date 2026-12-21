@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { isVocabulary, setSkippedWords, tokenize } from '../src/text/tokenizer';
 import { cleanNotForMe, isNotForMe, mergeNotForMe, notForMe, setNotForMe } from '../src/vocab/not-for-me';
 
@@ -25,5 +25,19 @@ describe('Not for me (SP11)', () => {
     mergeNotForMe({ es: ['pie'], fr: ['chat'] });
     expect([...notForMe('es')].sort()).toEqual(['cola', 'pie']);
     expect(cleanNotForMe({ es: ['a', 3, ''], de: [] })).toEqual({ es: ['a'] });
+  });
+
+  it('is read once for a whole list of words, and again when what is stored changes in any way', () => {
+    setNotForMe('es', ['ratón'], true);
+    isNotForMe('es', 'ratón');
+    const parse = vi.spyOn(JSON, 'parse');
+    for (const word of ['ratón', 'cola', 'pie']) isNotForMe('es', word);
+    expect(parse).not.toHaveBeenCalled();
+    parse.mockRestore();
+    // As another tab or "Delete everything" changes it.
+    localStorage.setItem('hilight-not-for-me', JSON.stringify({ es: ['cola'] }));
+    expect(isNotForMe('es', 'cola')).toBe(true);
+    localStorage.clear();
+    expect(isNotForMe('es', 'cola')).toBe(false);
   });
 });
