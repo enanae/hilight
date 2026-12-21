@@ -75,7 +75,6 @@ import { followVariantSpellings } from './variant-spellings';
 import { allJustSaved, joinSameWords } from './join-words';
 import { foldPhrasesIntoPatterns } from './fold-patterns';
 import { ask } from './requests';
-import { wordListOffer } from './offers';
 import { openChange, openCopies } from './copies';
 import { changesSinceBackup, countWordChanges, remindIfDue } from './backup-reminder';
 import { keptHereMessage, tellKeptHereNow } from './kept-here';
@@ -128,6 +127,8 @@ import {
   showNotice,
   languageName,
   showUndo,
+  asUpdateWork,
+  tellUpdateChange,
   showWordsChanged,
   toasts,
   textLengthStore,
@@ -448,12 +449,16 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
   const levelAfter = new Map(merged.map((m) => [m.word, m.level]));
   const recorded = recordChange(lang, cause, earlier, (word) => levelAfter.get(word) ?? 0);
-  showUndo(message, async () => {
+  const takeBack = async () => {
     const back = await undo();
     const id = await recorded;
     if (id) await forgetChange(id);
     return back;
-  }, onCard);
+  };
+  // Forms joined as the whole list was tidied (an update's table of forms came into use) are one of the update's
+  // changes, told on the What's new card with the others; forms met while reading are said where they were met.
+  if (joined && !onCard) tellUpdateChange({ key: `${lang}-forms-levels`, message, undo: takeBack });
+  else showUndo(message, takeBack, onCard);
 });
 /**
  * What joining forms at different levels says (promise D-004): the level they have now, by name for one word, and how
@@ -486,14 +491,13 @@ function sayJoined(lang: string, moved: readonly { from: string; to: string }[])
       ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
       : // Short, as it stays beside its button on a small phone until put away.
         `${formatCount(n)} saved ${languageName(lang)} words are now listed under their dictionary forms, such as ${first.from} under ${first.to}.`;
-  // It stays until the reader puts it away, and its button opens the list of those words, wherever it is kept, so
-  // that no place has to be named (R23 nina-3: "Backups, under Recent changes" is not where a reader looks for words).
-  void recorded.then((id) => {
-    wordListOffer.value = {
-      message,
-      label: n === 1 ? 'Show the word' : 'Show the words',
-      run: () => (id ? openChange(id) : openCopies()),
-    };
+  // A row on the What's new card, with the update's other changes (Ane, 21 Dec 2026), until the card is closed. Its
+  // button opens the list of those words, wherever it is kept, so that no place has to be named (R23 nina-3:
+  // "Backups, under Recent changes" is not where a reader looks for words).
+  tellUpdateChange({
+    key: `${lang}-listed-under`,
+    message,
+    action: { label: n === 1 ? 'Show the word' : 'Show the words', run: () => void recorded.then((id) => (id ? openChange(id) : openCopies())) },
   });
 }
 
@@ -1079,6 +1083,11 @@ async function useThaiWords(code: string): Promise<void> {
  * and join words saved under two apostrophes ("don’t" and "don't").
  */
 async function useFormTable(code: string): Promise<void> {
+  // The What's new card and the line's offers wait until this one-time work is done (state.ts, asUpdateWork).
+  await asUpdateWork(() => formTableWork(code));
+}
+
+async function formTableWork(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
   await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));

@@ -95,12 +95,12 @@ describe('phrases the reader kept apart with Undo', () => {
   it('are not folded again when an update brings new patterns', async () => {
     const { phraseStore } = await import('../src/phrases/store');
     const { foldPhrasesIntoPatterns, PATTERNS_FOLDED_KEY } = await import('../src/app/fold-patterns');
-    const { placedMessage } = await import('../src/app/state');
+    const { updateChanges } = await import('../src/app/state');
     const voy = { language: 'es', id: 'voy a leer', text: 'voy a leer', words: ['voy', 'a', 'leer'], translation: 'I am going to read', sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
     await phraseStore.put(voy);
     (await import('../src/forms/registry')).settleFormTable('es');
     expect(await foldPhrasesIntoPatterns('es')).toBe(1);
-    await placedMessage.value!.undo!();
+    await updateChanges.value.at(-1)!.undo!();
     expect(phraseStore.get('es', 'voy a leer')).toEqual(voy);
     // An update with another list of Spanish patterns.
     const stored = JSON.parse(localStorage.getItem(PATTERNS_FOLDED_KEY)!);
@@ -121,7 +121,7 @@ describe('two folds at once (a book opened as the language changes)', () => {
   it('fold once, and Undo puts everything back', async () => {
     const { phraseStore } = await import('../src/phrases/store');
     const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
-    const { placedMessage } = await import('../src/app/state');
+    const { updateChanges } = await import('../src/app/state');
     await phraseStore.load('es');
     for (const left of phraseStore.list('es')) await phraseStore.remove('es', left.id);
     const row = { language: 'es', id: 'vamos a cantar', text: 'vamos a cantar', words: ['vamos', 'a', 'cantar'], translation: null, sentence: null, book: null, level: 2 as Level, saved: '2026-12-01T00:00:00.000Z' };
@@ -132,7 +132,7 @@ describe('two folds at once (a book opened as the language changes)', () => {
     expect(a + b).toBe(1);
     const folded = ids();
     expect(folded).not.toContain('vamos a cantar');
-    await placedMessage.value!.undo!();
+    await updateChanges.value.at(-1)!.undo!();
     expect(phraseStore.get('es', 'vamos a cantar')).toEqual(row);
     expect(ids()).toEqual(['vamos a cantar']);
   });
@@ -197,9 +197,9 @@ describe('a pattern saved as only words, before it was kept with its "…" (pat2
     const { phraseStore } = await import('../src/phrases/store');
     const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
     const { records, saveRecord, PHRASE_PRACTICE_KEY } = await import('../src/practice/store');
-    const { placedMessage } = await import('../src/app/state');
+    const { updateChanges } = await import('../src/app/state');
     await clean('de');
-    const card = placedMessage.value;
+    const card = updateChanges.value;
     const sein = { language: 'de', id: 'bin gegangen', text: 'sein + participle', words: ['bin', 'gegangen'], translation: 'I went', definition: { text: 'has gone, have come (the perfect of verbs of moving or changing)', from: 'dictionary' as const }, sentence: 'Ich bin nach Hause gegangen.', book: 'Emil', level: 3 as Level, saved: '2026-12-17T09:00:00.000Z', note: 'mine' };
     await phraseStore.put(sein);
     saveRecord('de', 'bin gegangen', { box: 2, due: 77 }, PHRASE_PRACTICE_KEY);
@@ -212,7 +212,7 @@ describe('a pattern saved as only words, before it was kept with its "…" (pat2
     expect(records('de', PHRASE_PRACTICE_KEY)[now]).toEqual({ box: 2, due: 77 });
     expect(records('de', PHRASE_PRACTICE_KEY)['bin gegangen']).toBeUndefined();
     // A silent move: nothing to undo, and no What changed card.
-    expect(placedMessage.value).toBe(card);
+    expect(updateChanges.value).toBe(card);
   });
 
   it('joins the old row into the one saved again under today’s words, which keeps its level', async () => {
@@ -278,7 +278,7 @@ describe('a pattern saved as only words, before it was kept with its "…" (pat2
   it('then takes in a phrase the pattern also takes, and Undo puts the phrase back but keeps the pattern moved', async () => {
     const { phraseStore } = await import('../src/phrases/store');
     const { foldPhrasesIntoPatterns } = await import('../src/app/fold-patterns');
-    const { placedMessage } = await import('../src/app/state');
+    const { updateChanges } = await import('../src/app/state');
     await clean('de');
     const now = await idOf('de', 'sein + participle');
     const sein = { language: 'de', id: 'bin gegangen', text: 'sein + participle', words: ['bin', 'gegangen'], translation: null, sentence: null, book: null, level: 4 as Level, saved: '2026-12-17T09:00:00.000Z' };
@@ -289,7 +289,7 @@ describe('a pattern saved as only words, before it was kept with its "…" (pat2
     expect(await foldPhrasesIntoPatterns('de')).toBe(1);
     expect(phraseStore.list('de').map((row) => row.id)).toEqual([now]);
     expect(phraseStore.get('de', now)).toMatchObject({ level: 4, text: 'sein + participle' });
-    await placedMessage.value!.undo!();
+    await updateChanges.value.at(-1)!.undo!();
     expect(phraseStore.list('de').map((row) => row.id).sort()).toEqual([now, 'ist gekommen'].sort());
     expect(phraseStore.get('de', 'ist gekommen')).toEqual(phrase);
     expect(phraseStore.get('de', now)).toMatchObject({ level: 4, text: 'sein + participle', words: ['bin', 'gegangen', '…'] });
