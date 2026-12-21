@@ -344,6 +344,12 @@ describe('App', () => {
     act(() => void (language.value = 'de'));
     expect(card().lang).toBe('de');
     expect(card().textContent).toBe(fontSample('de').text);
+    // Split as the book splits its words: never the whole of a Japanese sentence one word (walk of 21 Dec 2026).
+    act(() => void (language.value = 'ja'));
+    const words = [...card().querySelectorAll<HTMLElement>('.hl-word')].map((span) => span.textContent);
+    expect(card().textContent).toBe(fontSample('ja').text);
+    expect(words.length).toBeGreaterThan(3);
+    expect(words.every((word) => word !== null && [...word].length < 6)).toBe(true);
   });
 
   it('shows an undo toast whose button runs the undo and dismisses it', async () => {

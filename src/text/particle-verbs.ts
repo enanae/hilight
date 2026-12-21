@@ -67,7 +67,7 @@ const NUMBER = /\d+(?:[.,:]\d+)+|\d+\.(?=\s*\p{Ll})/gu;
 const endsClause = (text: string) => CLAUSE_BREAK.test(text.replace(NUMBER, ''));
 
 /** A gap that ends a sentence, after which a word is capitalised whatever it is. */
-const SENTENCE_START = /[.!?:…"«»„“”‹›]\s*$/u;
+const SENTENCE_START = /[.!?:…"«»„“”‹›¿¡]\s*$/u;
 
 /**
  * A joined verb's particle and the verb after it, in a language whose particle stands alone at the end of the clause

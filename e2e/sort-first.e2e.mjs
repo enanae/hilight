@@ -177,6 +177,10 @@ export async function phoneNewReaderGetsTheTitlePage(ctx) {
   assert.ok(face.startLow, 'Start reading at the bottom of the screen, in the thumb zone');
   assert.ok(Math.abs(face.top) <= 2, `the title page fills the screen from its top (${face.top})`);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-sort-first-shown'))), ['es'], 'shown in Spanish');
+  // Nothing is read while the title page covers the text (walk of 21 Dec 2026: the first chapter was ticked read).
+  await page.settled({ atLeast: 1500 });
+  const read = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).flatMap((entry) => entry.read ?? []));
+  assert.deepEqual(read, [], 'no chapter read on the title page');
   await startFromTitlePage(page);
   await page.close();
 }

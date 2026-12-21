@@ -1901,6 +1901,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const seen = reader.wordsOnScreen();
       const first = seen[0]?.span;
       const last = seen.at(-1)?.span;
+      // No word seen while a book's title page is above the text is not the whole section seen (walk, 21 Dec 2026).
+      if (!last && lead !== null && !atSectionEnd()) return null;
       const from = atSectionStart() || !first ? 0 : share(first);
       const to = atSectionEnd() || !last ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
       const parts = words.parts.length > 1 ? words.parts.map((part) => ({ fragment: part.fragment ?? null, from: part.start ? share(part.start) : 0 })) : [];
