@@ -145,6 +145,7 @@ import {
 } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';
 import { firstClickToTell, tellFirstClick } from './tips';
+import { inVerticalText } from '../text/vertical-text';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -253,7 +254,7 @@ export const reader = createReader({
     const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
     const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
     // On the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
-    const orientation = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'vertical' : 'horizontal';
+    const orientation = inVerticalText(span) ? 'vertical' : 'horizontal';
     showRing(word, box, Number(span.dataset.level) || 0, levels.value.length, orientation);
     holdTook();
     return true;
@@ -1417,7 +1418,7 @@ export function defineWord(span: HTMLElement): void {
   const lookup = pieces.find((piece) => piece.dataset.lookup)?.dataset.lookup;
   const joined = pieces.find((piece) => piece.dataset.joined)?.dataset.joined;
   const popup: Omit<DefinitionPopup, 'result'> = { word, anchor };
-  if (getComputedStyle(span).writingMode?.startsWith('vertical')) popup.vertical = true;
+  if (inVerticalText(span)) popup.vertical = true;
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;
   if (popup.printed !== undefined && reading) {

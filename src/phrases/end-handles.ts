@@ -20,6 +20,7 @@
  */
 import { padAlongFor, textBoxes } from './outline';
 import type { PhraseEnd } from './selection';
+import { inVerticalText } from '../text/vertical-text';
 
 export interface EndHandleCallbacks {
   /**
@@ -59,7 +60,7 @@ interface Shown {
 
 /** Whether handles drawn for one writing direction can be moved to `first` (the same lines, across or down). */
 function sameDirection(drawn: Shown, first: HTMLElement): boolean {
-  return drawn.vertical === (first.ownerDocument.defaultView?.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false);
+  return drawn.vertical === inVerticalText(first);
 }
 
 /** The handles drawn now. */
@@ -148,7 +149,7 @@ export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks:
   hideEndHandles();
   const view = first.ownerDocument.defaultView;
   if (!content || !view || typeof first.ownerDocument.createRange !== 'function') return;
-  const vertical = view.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false;
+  const vertical = inVerticalText(first);
   const doc = first.ownerDocument;
   const overlay = doc.createElement('div');
   overlay.className = vertical ? `${OVERLAY_CLASS} ${OVERLAY_CLASS}-vertical` : OVERLAY_CLASS;
