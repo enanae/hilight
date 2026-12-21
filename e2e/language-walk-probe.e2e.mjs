@@ -21,7 +21,10 @@ const ONLY = process.env.WALK_ONLY ? new Set(process.env.WALK_ONLY.split(',')) :
 const INPUTS = (process.env.WALK_INPUTS ?? 'touch,mouse').split(',');
 const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
 const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
-const SIZES = { touch: { width: 375, height: 812 }, mouse: { width: 1280, height: 800 } };
+const SIZES = { touch: { width: 375, height: 812 }, mouse: { width: 1280, height: 800 }, keyboard: { width: 1280, height: 800 } };
+
+/** Every key a reader might press on the reading screen by chance or on purpose: the shortcuts and the rest. */
+const ANY_KEY = [...'abcdefghijklmnopqrstuvwxyz0123456789', ',', '?', '+', '=', '/', ' ', 'Enter', 'Tab', 'PageDown', 'PageUp', 'Home', 'End', 'ArrowUp', 'ArrowDown', 'Backspace'];
 
 /** A small seeded random number generator, so that a walk that found something can be walked again. */
 function random(seed) {
@@ -55,7 +58,28 @@ const openState = (page) =>
     place: [...document.querySelectorAll('#vocab-panel.open, #toc-panel.open, #text-sheet.open, .practice-content[open], dialog[open]')].map((e) => e.id || e.className.split(' ')[0]),
   }));
 
+/** The same actions with the keyboard alone, as a reader who never takes the mouse does. */
+function keyActions(page, r) {
+  const press = async (key, shift = r() < 0.15) => {
+    // With Shift, a letter comes as its capital, as a keyboard sends it.
+    await page.key(shift && /^[a-z]$/.test(key) ? key.toUpperCase() : key, { shift });
+    return `${shift ? 'Shift+' : ''}${key === ' ' ? 'Space' : key}`;
+  };
+  const pick = (list) => list[Math.floor(r() * list.length)];
+  return {
+    tapWord: () => press(pick(['Tab', 'Enter']), false),
+    holdWord: () => press(pick(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']), true),
+    markLevel: () => press(pick(['1', '2', '3', '4', '5', '0']), r() < 0.3),
+    nextWord: () => press(pick(['ArrowRight', 'ArrowLeft', 'n', 'p', 'm']), false),
+    openPlace: () => press(pick(['t', 'v', 's', 'l', 'k', 'r', 'h', 'w', '?', ','])),
+    scroll: () => press(pick([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'])),
+    escape: () => press('Escape', false),
+    reload: () => press(pick(ANY_KEY)),
+  };
+}
+
 function actions(page, input, r) {
+  if (input === 'keyboard') return keyActions(page, r);
   const touch = input === 'touch';
   return {
     async tapWord() {
@@ -119,8 +143,11 @@ function actions(page, input, r) {
   };
 }
 
-/** Not the app's faults: the stand-in dictionary has no page for most words, and Chrome holds back vibration before a tap. */
-const NOISE = /Failed to load resource: the server responded with a status of 404|navigator\.vibrate/;
+/**
+ * Not the app's faults: the stand-in dictionary has no page for most words, Chrome holds back vibration before a tap,
+ * and the test browser blocks the voice download (the reader is told and offered Try again).
+ */
+const NOISE = /Failed to load resource: the server responded with a status of 404|navigator\.vibrate|ERR_BLOCKED_BY_CLIENT|the built-in voice could not speak: DownloadError/;
 
 const WEIGHTS = [['tapWord', 6], ['holdWord', 2], ['markLevel', 5], ['nextWord', 6], ['openPlace', 2], ['scroll', 2], ['escape', 3], ['reload', 0.5]];
 
