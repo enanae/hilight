@@ -78,6 +78,25 @@ import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEE
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
 
+/** What the sheet keeps clear: the whole expression the word is read inside, when it fits between `top` and the sheet; else the word. */
+function wordOrExpression(word: DOMRect, top: number, sheetTop: number): DOMRect {
+  const whole = pressedExpressionRect();
+  return whole !== null && whole.bottom - whole.top + 2 * GAP <= sheetTop - top ? whole : word;
+}
+
+/**
+ * A vertical page's columns end above the low panel (VR1): a new height for it lays the columns out again, and the
+ * words before the pressed one take more of them. The pressed word is kept where it was across the page, so that it
+ * stays on screen (red team 21 Dec, S-1: the first tap in a Japanese vertical book moved the word off the left edge).
+ */
+function keepWordInColumns(word: () => DOMRect | null, scroller: () => HTMLElement | null, relayout: () => void): void {
+  const before = word();
+  relayout();
+  const after = word();
+  const box = scroller();
+  if (before && after && box && Math.abs(after.left - before.left) >= 1) box.scrollBy({ left: after.left - before.left, behavior: 'instant' });
+}
+
 /**
  * The dictionary entry of a word, next to the word, placed again when the
  * visible area changes. It is the word-by-word mode (word-mode.ts): it closes
@@ -86,12 +105,6 @@ const close = closePopup;
  * keyboard it takes focus, opened by a pointer it leaves focus where it is
  * until Tab moves it in; on closing, focus goes back to where it was.
  */
-/** What the sheet keeps clear: the whole expression the word is read inside, when it fits between `top` and the sheet; else the word. */
-function wordOrExpression(word: DOMRect, top: number, sheetTop: number): DOMRect {
-  const whole = pressedExpressionRect();
-  return whole !== null && whole.bottom - whole.top + 2 * GAP <= sheetTop - top ? whole : word;
-}
-
 export function DefinitionPopup() {
   const popup = definition.value;
   // A phrase's sheet (src/phrases/) uses the same surface, placed next to its words.
@@ -583,7 +596,7 @@ export function DefinitionPopup() {
     // The foot margin of a vertical page keeps room for the low panel without its state line, with a definition of
     // the most lines it shows (VR1): a longer definition than this word's then covers no text and moves none.
     const growth = lowShown && surface?.vertical ? lowDefinitionGrowth(el) : null;
-    if (growth !== null) lowPanelDrawn(height - stateHeight(el) + growth);
+    if (growth !== null) keepWordInColumns(liveRect, liveScroller, () => lowPanelDrawn(height - stateHeight(el) + growth));
     drawnFor.current = surface?.anchor ?? null;
     // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the
     // least scroll (story RT1); reveal does nothing when it is clear.
