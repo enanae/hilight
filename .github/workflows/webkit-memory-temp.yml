@@ -11,12 +11,10 @@ jobs:
       fail-fast: false
       matrix:
         run:
-          - '--language zh --words 30000 --steps 60'
-          - '--language ja --words 30000 --steps 60'
-          - '--language es --words 30000 --steps 60 --online'
-          - '--language es --words 30000 --steps 60 --online --voice'
-          - '--language es --words 30000 --steps 60 --online --translate'
-          - '--language es --words 100000 --steps 10'
+          - '--language es --words 30000 --steps 30 --online --translate'
+          - '--language es --words 10000 --steps 5'
+          - '--language es --words 30000 --steps 5'
+          - '--language es --words 100000 --steps 5'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:

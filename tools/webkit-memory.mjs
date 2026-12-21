@@ -117,14 +117,21 @@ async function main() {
   report('word tapped');
   const pressTranslate = async () => {
     const pressed = await page.evaluate(() => {
-      const button = [...document.querySelectorAll('.hl-popup button')].find((b) => b.textContent?.trim() === 'Translate the sentence');
+      const button = document.querySelector('.hl-popup button[aria-label="Translate the sentence"]');
       button?.click();
-      return button !== undefined;
+      return button !== null;
     });
     if (!pressed) return false;
     for (let i = 0; i < 600; i++) {
       await sleep(500);
-      if (!(await page.evaluate(() => /Translating|Downloading/u.test(document.querySelector('.hl-popup')?.innerText ?? '')))) return true;
+      // Where the download is asked about first, its Download button is pressed.
+      const state = await page.evaluate(() => {
+        const popup = document.querySelector('.hl-popup');
+        const download = [...(popup?.querySelectorAll('button') ?? [])].find((b) => /^Download/u.test(b.textContent?.trim() ?? ''));
+        download?.click();
+        return download ? 'asked' : /Translating|Downloading|%/u.test(popup?.innerText ?? '') ? 'working' : 'done';
+      });
+      if (state === 'done') return true;
     }
     return false;
   };
