@@ -54,6 +54,22 @@ async function main() {
   const browser = await playwright.webkit.launch();
   const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
   if (!args.includes('--online')) await context.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (route) => route.abort());
+  if (translate) {
+    // What the translation engine reports of its own memory (bergamot.worker.ts: started, translated, failed).
+    await context.addInitScript(() => {
+      const engine = [];
+      Object.defineProperty(window, '__engine', { value: engine });
+      const Base = window.Worker;
+      window.Worker = class extends Base {
+        constructor(...args) {
+          super(...args);
+          this.addEventListener('message', ({ data }) => {
+            if (data && (typeof data.memoryBytes === 'number' || data.type === 'failed')) engine.push(data.type === 'failed' ? `failed: ${String(data.error).slice(0, 80)}` : `${data.type} ${Math.round(data.memoryBytes / 1048576)} MB`);
+          });
+        }
+      };
+    });
+  }
   const page = await context.newPage();
   page.on('pageerror', (e) => console.log('page error:', e.message));
   let crashed = false;
@@ -149,6 +165,12 @@ async function main() {
     await sleep(voice ? 2000 : 800);
     if (translate && i % 10 === 0) await pressTranslate();
     report(`Next word ${i}`);
+    if (translate) console.log(`  engine: ${(await page.evaluate(() => window.__engine.splice(0))).join(', ') || 'nothing'}`);
+  }
+  if (voice) {
+    // The voice marks its steps (hilight-voice-…): proof that the Piper voice was loaded and spoke, not the device's.
+    const marks = await page.evaluate(() => performance.getEntriesByType('mark').map((m) => m.name).filter((name) => name.startsWith('hilight-voice')));
+    console.log(`voice steps marked: ${marks.length > 0 ? [...new Set(marks)].join(', ') : 'none'}`);
   }
   for (let i = 0; i < 3; i++) await page.keyboard.press('Escape');
   await page.mouse.move(196, 560);
