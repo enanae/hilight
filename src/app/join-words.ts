@@ -213,7 +213,7 @@ export async function joinSameWords(language: string): Promise<number> {
   };
   // Said in the What changed card, with its Undo (MA4).
   const spellings = joins.flatMap(({ from }) => from);
-  showUndo(joinedMessage(joinedWords, phrases.joined, language, spellings), undo, { place: 'what-changed', key: language });
+  showUndo(joinedMessage(joinedWords, phrases.joined, language, spellings), undo, { place: 'what-changed', key: `${language}-same-words` });
   return joined;
 }
 

@@ -156,8 +156,8 @@ A new screen uses the shared part. It does not draw its own.
 - One line, one message: a word's own message (with its Undo) comes first; an offer such as "Reload to update" waits behind it and gets the line as soon as the word's message has gone, by the next step or by reading on. Errors always come first.
 - After Undo the line stays until the next step and says what was taken back, "casa: back to Unknown", with × and no button, so a second press cannot undo something else (motion round 9, 2B).
 - Every message can be dismissed.
-- Asks (storage, backup, Home Screen) wait for a chapter end or 30 minutes of reading. The 30 minutes add up across visits, but an ask never comes before the reader has read for two minutes in this visit.
-- **Coming back after updates: one card, then one message at a time** (Ane, 21 Dec: "a lot of overlapping notices"). Everything HiLight changed in the reader's words by itself as an update's one-time work ran (forms listed under their dictionary form, forms at different levels joined, levels given back, phrases folded into their grammar pattern, spellings joined) is one row each on the What's new card, each with its own Undo or button. The card comes once that work is done, so its rows come together, and stays until the reader closes it. While the work runs and while the card is up, the line holds no offer ("Reload to update", "HiLight closed unexpectedly"); the line never lies over the card, but sits above it, as above any band. A change met while reading (a form looked up) is still said in the line, where it happened.
+- Asks (storage, backup, Home Screen) wait for a chapter end or 30 minutes of reading. The 30 minutes add up across visits, but an ask never comes before the reader has read for a minute in this visit (a reader who opens the app for a minute a day still hears it within a few days).
+- **Coming back after updates: one card, then one message at a time** (Ane, 21 Dec: "a lot of overlapping notices"). Everything HiLight changed in the reader's words by itself as an update's one-time work ran (forms listed under their dictionary form, forms at different levels joined, levels given back, phrases folded into their grammar pattern, spellings joined) is one row each on the What's new card, each with its own Undo or button. The card comes once that work is done, so its rows come together, or after 8 seconds if the work waits on a slow download (rows that come later join the card, which stays up), and stays until the reader closes it. Each kind of change in each language has its own row, so no change hides another; after any number of updates there are at most a handful of rows, as each piece of one-time work runs once. While the work runs and while the card is up, the line holds no offer ("Reload to update", "HiLight closed unexpectedly"); the line never lies over the card, but sits above it, as above any band. A change met while reading (a form looked up) is still said in the line, where it happened.
 - A message never covers the button the reader is about to press.
 - Tips show only when the reader used a longer way.
 
@@ -630,7 +630,7 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 - **Where:** in the place they are about.
 - **How long:** until the next step. No timers.
 - **Errors:** stay until closed.
-- **Asks** wait for a chapter end or 30 minutes, and never come in the reader's first two minutes back.
+- **Asks** wait for a chapter end or 30 minutes, and never come in the reader's first minute back.
 - **After updates:** what HiLight changed in the reader's words is told on one What's new card, one row each, once; other messages wait until it is closed (2.7).
 - **The chapter-end "This sitting" summary** is shown in full once, then as one line.
 - **Messages read "Word: State"** with the state capitalised ("Rosa: Ignored").
