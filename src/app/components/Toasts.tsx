@@ -174,7 +174,10 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
   const error = [...all].reverse().find((toast) => toast.kind === 'error');
   if (error) return error;
   if (slipTaken() || tipInSlip.value) return null;
-  return all.at(-1) ?? null;
+  // A notice ("You are offline") waits while the What's new card is up, one message at a time; an undo of the
+  // reader's own action does not.
+  const shown = whatChangedOnScreen.value ? all.filter((toast) => toast.kind !== 'notice') : all;
+  return shown.at(-1) ?? null;
 }
 
 /** The message with a button put away with ×: it hears of it. */
