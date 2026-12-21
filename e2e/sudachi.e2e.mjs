@@ -50,3 +50,29 @@ export async function ipadicStaysTheDefaultJapanesePack(ctx) {
   await page.goto(ctx.appUrl);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-japanese-word-data')), 'ipadic');
 }
+
+/**
+ * On an iPhone the smaller pack splits the book even when Sudachi was picked (a backup from a laptop, say): in the
+ * iPhone simulator Sudachi took Safari's page past 1,500 MB, where iOS closes a page at about 1,060 MB (20 Dec 2026).
+ * Settings says so instead of offering the choice.
+ */
+export async function anIphoneSplitsJapaneseWithTheSmallerPack(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });`,
+  });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
+    localStorage.setItem('hilight-japanese-word-data', 'sudachi');
+  });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(STARTER, { timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the Japanese language pack ready' });
+  const fetched = await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name.split('/').pop()));
+  assert.ok(!fetched.some((name) => /sudachi/i.test(name)), `no Sudachi file is fetched (fetched ${fetched.filter((n) => /wasm|worker/.test(n)).join(', ')})`);
+  assert.ok(fetched.some((name) => /lindera|ipadic/i.test(name)), 'the smaller pack is fetched');
+  // The pick itself is kept, for the reader's other devices.
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-japanese-word-data')), 'sudachi');
+}

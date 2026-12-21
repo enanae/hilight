@@ -15,7 +15,12 @@ const FILES: Readonly<Record<string, () => Promise<string>>> = {
   nb: async () => (await import('./glosses/glosses-nb.txt?raw')).default,
   // Danish words English Wiktionary has no entry for (stråle, kampagne, program), from DanNet's English equivalents
   // (tools/build-danish-dannet.py, 18 Dec 2026).
-  da: async () => (await import('./glosses/glosses-da.txt?raw')).default,
+  // Then about 1,000 common words neither defines (pressemeddelelse, fremover, iflg), written from DanNet's Danish
+  // definitions (tools/build-word-glosses.mjs, 20 Dec 2026), first, so a word in both shows these first.
+  da: async () => {
+    const files = await Promise.all([import('./glosses/glosses-da-own.txt?raw'), import('./glosses/glosses-da.txt?raw')]);
+    return files.map((file) => file.default).join('\n');
+  },
   // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts; and about 25,000
   // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs;
   // then about 5,400 words neither has, from Kengdic (천운 "destiny, fortune", 부지하다 "to endure"; Ane, 15 Dec 2026),

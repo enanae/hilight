@@ -251,6 +251,12 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
       if (fraction >= 1 && downloadedAt === null) downloadedAt = performance.now();
       listeners.forEach((listener) => listener(fraction));
     })
+    .catch(async (error: unknown) => {
+      // Files stored on the device that would not start may be damaged: they are downloaded again next time, instead
+      // of failing the same way at every start (crash red team, 21 Dec 2026).
+      if (await wasStored) await Promise.all(entry.urls.map(removeDownload));
+      throw error;
+    })
     .then(async (result) => {
       const end = performance.now();
       // Settled long ago; awaited before the checks so nothing can change between them and the registration.

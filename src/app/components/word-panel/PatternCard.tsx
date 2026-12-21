@@ -13,7 +13,7 @@ import type { Level } from '../../../types';
 import { knownWordTranslation, targetLanguage, translateWord, translationSupport } from '../../../translate/translator';
 import { lookupWord } from '../../../dictionary/lookup';
 import { peekDefinition } from '../../../dictionary/definition-memory';
-import { asFilling, fillDefinition, inDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
+import { asFilling, isVerbDefinition, fillDefinition, inDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
 import type { GapPiece, PatternPiece, SlotWord } from '../../expression-here';
 import { LevelMark } from '../LevelMark';
 import { HanReading } from '../HanReading';
@@ -150,13 +150,16 @@ function useFillings(gaps: readonly GapPiece[], lang: string): { words: string[]
     const known = knownWordTranslation(gap.before, gap.gap, gap.after, lang, to);
     const words = known?.words ?? [];
     if (known && words.length > 0) return { text: inDefinition(words.join(' '), known.sentence), dictionary: false };
-    return { text: gap.slots.length === 1 && lone ? loneDefinition : '', dictionary: true };
+    return { text: gap.slots.length === 1 && lone ? loneDefinition.text : '', dictionary: loneDefinition.verb };
   });
   return fillings.every((filling) => filling.text) ? { words: fillings.map((filling) => filling.text), dictionaryForms: fillings.map((filling) => filling.dictionary) } : null;
 }
 
-/** A gap word's short definition: the analyser's own first, as on its own line, then the dictionary's; '' until found. */
-function useSlotDefinition(lang: string, slot: SlotWord | null): string {
+/**
+ * A gap word's short definition: the analyser's own first, as on its own line, then the dictionary's; '' until found.
+ * `verb` when it is a verb's ("to go"), which takes the form its place asks for ("is going").
+ */
+function useSlotDefinition(lang: string, slot: SlotWord | null): { text: string; verb: boolean } {
   const own = slot ? glossSenses(slot.gloss)[0] : undefined;
   const word = slot && !own ? (slot.lookup ?? slot.word) : null;
   const [entry, setEntry] = useState(() => (word ? peekDefinition(lang, word) : null));
@@ -166,6 +169,6 @@ function useSlotDefinition(lang: string, slot: SlotWord | null): string {
     void lookupWord(lang, word, { signal: controller.signal }).then((found) => controller.signal.aborted || setEntry(found.ok ? found.entry : null));
     return () => controller.abort();
   }, [lang, word]);
-  if (own) return asFilling(meaningParts(own.text).gloss);
-  return entry ? asFilling(shortGloss(entry)) : '';
+  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(entry) : '';
+  return { text: asFilling(definition), verb: isVerbDefinition(definition) };
 }

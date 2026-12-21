@@ -12,7 +12,7 @@
  * opens the strip of levels above it, or gives the meaning, and a right-click
  * does the opposite of a click. A level set here is the word's real level.
  */
-import { wordKeyOf } from '../../../text/word-key';
+import { tokenize, wordKey } from '../../../text/tokenizer';
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -177,21 +177,23 @@ function isHeading(block: Element): boolean {
   return wordSpans(block).length < RUNNING_TEXT_WORDS;
 }
 
-/** The language's sample sentence, each word a span as the book's words are. */
+/**
+ * The language's sample sentence, each word a span as the book's words are, split by the book's own word splitter: a
+ * split at spaces made the whole of a Japanese or Chinese sample one "word", which a click then saved (walk of 21 Dec 2026).
+ */
 function sampleBlock(lang: string): Node[] {
   const { text, dir } = fontSample(lang);
   const p = document.createElement('p');
   p.dir = dir;
-  for (const piece of text.split(/(\s+)/)) {
-    const word = piece.replace(/[.,!?;:«»"“”。、]/g, '');
-    if (!word.trim()) {
-      p.append(piece);
+  for (const token of tokenize(text, lang)) {
+    if (!token.isWord) {
+      p.append(token.text);
       continue;
     }
     const span = document.createElement('span');
     span.className = 'hl-word';
-    span.dataset.word = wordKeyOf(word, lang);
-    span.textContent = piece;
+    span.dataset.word = wordKey(token, lang);
+    span.textContent = token.text;
     p.append(span);
   }
   return [p];

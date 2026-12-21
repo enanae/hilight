@@ -59,4 +59,14 @@ describe('the app\'s own definitions of words Wiktionary lacks', () => {
     expect(await glossEntry('da', 'koster')).toBeNull();
     expect(await glossEntry('da', 'hus')).toBeNull();
   });
+
+  it('has about 1,000 common Danish words neither Wiktionary nor DanNet defines, in our own words (20 Dec 2026)', async () => {
+    expect((await glossEntry('da', 'pressemeddelelse'))?.definitions[0]).toEqual({ partOfSpeech: 'Noun', text: 'press release' });
+    expect((await glossEntry('da', 'fremover'))?.definitions[0]?.text).toMatch(/from now on/u);
+    expect((await glossEntry('da', 'iflg'))?.definitions[0]?.partOfSpeech).toBe('Abbreviation');
+    // A form found through the table of forms: pressemeddelelsen is pressemeddelelse.
+    expect((await glossEntry('da', 'pressemeddelelsen', ['pressemeddelelse']))?.word).toBe('pressemeddelelse');
+    // Our own definition comes before DanNet's where both have the word: antik is mostly "ancient".
+    expect((await glossEntry('da', 'antik'))?.definitions[0]?.partOfSpeech).toBe('Adjective');
+  });
 });

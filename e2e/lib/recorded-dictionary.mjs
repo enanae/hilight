@@ -107,6 +107,9 @@ export class RecordedDictionary {
     if (href.pathname.startsWith('/api/rest_v1/')) return [404, JSON.stringify({ title: 'Not found (read from the page)' })];
     const params = href.searchParams;
     if (params.get('list') === 'allpages') return this.subpagesFromRenderedPage(params.get('apprefix') ?? '');
+    // A search is asked of the API itself, which answers the cloud (20 Dec 2026): answered empty, every Finnish word
+    // found only by searching for its lemma ("rakenneta": rakentaa) read as a word with no definition.
+    if (params.get('list') === 'search') return this.searched(href);
     if (params.get('action') !== 'parse') return [200, JSON.stringify({ batchcomplete: '', query: { search: [], allpages: [] } })];
     const title = params.get('page') ?? '';
     const html = await this.renderedPage(title);
@@ -125,6 +128,13 @@ export class RecordedDictionary {
     const next = headings.slice(i + 1).find((h) => h.level <= heading.level);
     const text = `<div class="mw-content-ltr mw-parser-output" lang="en" dir="ltr">${html.slice(heading.at, next ? next.at : undefined)}</div>`;
     return [200, JSON.stringify({ parse: { title, text: { '*': text } } })];
+  }
+
+  /** A search's answer from the API; null when Wiktionary did not answer. */
+  async searched(href) {
+    const res = await fetch(href, { headers: { 'User-Agent': USER_AGENT } }).catch(() => null);
+    if (!res || !res.ok) return null;
+    return [200, await res.text()];
   }
 
   /** The subpages a split page links to ("i/languages M to Z"), as the allpages list answers them. */

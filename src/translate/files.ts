@@ -78,6 +78,8 @@ export interface StoredData {
 export interface FileStore {
   /** Which of the files are stored on this device (see storedOf below). */
   storedOf(files: (string | ExpectedFile)[]): Promise<Set<string>>;
+  /** Look these files up in the cache again next time (they may have been cleared by the browser). */
+  forget(files: (string | ExpectedFile)[]): void;
   /** How many files are stored and how many bytes they take. */
   storedData(): Promise<StoredData>;
   /** Delete every stored file. */
@@ -92,6 +94,14 @@ export interface FileStore {
 
 /** The store of the files kept in the cache named, whose failed downloads throw what `failure` makes. */
 export function createFileStore(cacheName: string, failure: (reason: DownloadFailure, detail: string) => DownloadError): FileStore {
+  /**
+   * Files found stored, at their expected size, in this visit: looked up in the cache once. Each look-up made iPhone
+   * Safari hold the whole file in memory: with translation on the device, the engine's and model's 40 MB at each of
+   * the two checks a word makes (about 80 MB more for each word in WebKit, 21 Dec 2026), as the voices' files did
+   * before (18 Dec). A file deleted here is forgotten; one deleted by another tab is found missing when it is read,
+   * and fetched again.
+   */
+  const known = new Set<string>();
   async function openCache(): Promise<Cache | null> {
     try {
       return typeof caches === 'undefined' ? null : await caches.open(cacheName);
@@ -107,6 +117,7 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
   }
 
   async function discard(url: string): Promise<void> {
+    known.delete(url);
     try {
       await (await openCache())?.delete(url);
     } catch {
@@ -126,10 +137,17 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
       if (!cache) return found;
       for (const file of files) {
         const url = typeof file === 'string' ? file : file.url;
+        if (known.has(url)) {
+          found.add(url);
+          continue;
+        }
         const hit = await cache.match(url);
         if (hit === undefined) continue;
         if (typeof file !== 'string' && (await sizeOf(hit)) !== file.size) await discard(url);
-        else found.add(url);
+        else {
+          found.add(url);
+          if (typeof file !== 'string') known.add(url);
+        }
       }
     } catch {
       // Treated as not stored.
@@ -157,6 +175,7 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
 
   /** Delete every stored translation file. */
   async function removeStored(): Promise<void> {
+    known.clear();
     try {
       if (typeof caches !== 'undefined') await caches.delete(cacheName);
     } catch {
@@ -170,6 +189,7 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
       const cache = await openCache();
       if (!cache) return;
       const wanted = new Set(keep.map((url) => new URL(url, location.href).href));
+      for (const url of known) if (!wanted.has(url)) known.delete(url);
       for (const request of await cache.keys()) if (!wanted.has(request.url)) await cache.delete(request);
     } catch {
       // Housekeeping only.
@@ -322,8 +342,12 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
     return bytes;
   }
 
-  return { storedOf, storedData, removeStored, pruneStored, fetchFiles, keepFiles };
+  function forget(files: (string | ExpectedFile)[]): void {
+    for (const file of files) known.delete(typeof file === 'string' ? file : file.url);
+  }
+
+  return { storedOf, forget, storedData, removeStored, pruneStored, fetchFiles, keepFiles };
 }
 
 const translationFiles = createFileStore(TRANSLATION_CACHE, (reason, detail) => new TranslationDownloadError(reason, detail));
-export const { storedOf, storedData, removeStored, pruneStored, fetchFiles } = translationFiles;
+export const { storedOf, forget: forgetStored, storedData, removeStored, pruneStored, fetchFiles } = translationFiles;

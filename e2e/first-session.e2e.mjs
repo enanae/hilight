@@ -216,3 +216,42 @@ export async function laptopContentsThatFailsToLoadTwiceSaysSoBothTimes(ctx) {
   await page.settled({ atLeast: 1500 });
   assert.deepEqual((await page.evaluate(messages)).filter((m) => m === PANEL), [PANEL], 'the second open that fails says so too');
 }
+
+/**
+ * Walks of 21 Dec 2026 (laptop reader A3): the start page drew a definition for "Click an underlined word", but on a
+ * laptop a click marks the word (Ane, 2 Dec) and nothing said how to see a definition. Settled by reader and expert
+ * interviews: the start page says what a click does, and the first click that marks a word opens its card once, with a
+ * tip on the right-click and the choice to swap.
+ */
+export async function laptopFirstClickSaysWhatAClickDoes(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try { if (localStorage.getItem('hilight-tips') === null) localStorage.setItem('hilight-tips', '{"off":false,"done":[]}'); } catch {}`,
+  });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-step'), { message: 'the start page' });
+  // Headless Chrome reports no hovering pointer: a click on the page's empty margin tells the app a mouse is in use.
+  await page.click(4, 400, { pointer: 'mouse' });
+  const steps = await page.waitFor(() => [...document.querySelectorAll('.start-step')].map((s) => s.textContent.trim()).filter(Boolean).join(' | ') || null, { message: 'the start page steps' });
+  assert.match(steps, /Right-click a word to see its definition \| Click a word to mark how well you know it/);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ quietMs: 300 });
+  const first = 'ventana';
+  const at = await page.wordRect(first);
+  await page.click(at.x, at.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the card opens with the first click' });
+  const tip = await page.waitFor(() => [...document.querySelectorAll('.slip-tip')].find((t) => t.textContent.includes('right-click'))?.textContent ?? null, { message: 'the first-click tip' });
+  assert.match(tip, /Show definitions on click/);
+  assert.notEqual((await page.wordRect(first)).level, '0', 'the click still marked the word');
+  await page.clickButton('Show definitions on click');
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-tap-changes-level')), 'off');
+  // Once ever: the next click shows the definition and marks nothing.
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  const second = 'casa';
+  const next = await page.wordRect(second);
+  await page.click(next.x, next.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the card for the second word' });
+  await page.settled({ quietMs: 300 });
+  assert.equal((await page.wordRect(second)).level, '0', 'a click now only shows the definition');
+}

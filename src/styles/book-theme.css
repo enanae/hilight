@@ -581,6 +581,21 @@
     animation: none;
   }
 }
+/* A chapter end that waited for its counts fades in whole, in its place (chapter-end.tsx; style.css .hl-arrived, which
+   does not reach into the book). */
+.hl-chapter-end.hl-arrived {
+  animation: hl-end-arrive var(--dur-fast) var(--ease-arrive);
+}
+@keyframes hl-end-arrive {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hl-chapter-end.hl-arrived {
+    animation: none;
+  }
+}
 .hl-end-title {
   margin: 0 0 var(--space-6) !important;
   font: 600 var(--text-base) / 1.3 var(--font-ui);

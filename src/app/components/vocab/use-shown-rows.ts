@@ -38,7 +38,7 @@ export function useShownRows(open: boolean, book: Book | null, lang: string, see
   }
   const dateNow = (group: WordGroup) => {
     let newest: number | undefined;
-    for (const word of [group.key, ...group.words.map((w) => w.word)]) {
+    for (const word of [...(keyIsItsOwn(lang, group) ? [group.key] : []), ...group.words.map((w) => w.word)]) {
       const key = vocabulary.levelWord(lang, word);
       const at = vocabulary.changedAt(lang, key) ?? diaryDates.get(key) ?? diaryDates.get(word);
       if (at !== undefined && (newest === undefined || at > newest)) newest = at;
@@ -68,9 +68,18 @@ export function useShownRows(open: boolean, book: Book | null, lang: string, see
  * reader's words takes it (src/vocab/word-count.ts), so that the level totals add up to the words listed (R22 hana-2).
  */
 export function groupLevel(language: string, group: WordGroup): Level {
-  const own = vocabulary.level(language, group.key);
+  const own = keyIsItsOwn(language, group) ? vocabulary.level(language, group.key) : 0;
   if (own !== 0 || group.words.some((w) => w.word === group.key)) return own;
   let best: Level = 0;
   for (const { level } of group.words) if (level !== 0 && (best === 0 || levelOrder(level) > levelOrder(best))) best = level;
   return best;
+}
+
+/**
+ * Whether a row's dictionary form, spelled alone, is that word: German "meinen" (to mean) is also a printed form of
+ * "mein" (my), so the verb's row took the level and date of a saved "mein" and showed as a second word marked today
+ * (walk of 21 Dec 2026). A row is its own word's only when its spelling's level is kept under it, or it lists itself.
+ */
+function keyIsItsOwn(language: string, group: WordGroup): boolean {
+  return vocabulary.levelWord(language, group.key) === group.key || group.words.some((w) => w.word === group.key);
 }

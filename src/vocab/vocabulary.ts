@@ -33,7 +33,7 @@
  */
 import { DEFAULT_LEVELS, levelRank } from '../levels/config';
 import { isStoredLevel, type Level, type LevelMerge, type VocabChange, type VocabRow, type WordHow, type WordLevel } from '../types';
-import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedOnce, writeStored } from '../storage';
+import { onRetrySaving, saveFailed, readStored, reportStorageProblem, storedLength, storedOnce, writeStored } from '../storage';
 import { DatabaseBlockedError, deleteWords, getWordRows, getWords, putWords, writeWords } from './db';
 import { formsLeft } from './forms-left';
 import { levelForms } from './level-forms';
@@ -115,6 +115,11 @@ export interface Vocabulary {
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as an export file holds them. */
   exportRows(language: string): VocabRow[];
+  /**
+   * Whether the language's words are in memory (read, or changed in this visit, which reads them first). A language
+   * that is not holds nothing beyond its stored rows, so a backup can take those without reading the words in.
+   */
+  inMemory(language: string): boolean;
   // The three below are optional for stand-ins of the vocabulary in tests; the vocabulary itself has them.
   /** How the word got its level, where that is kept with it (src/vocab/word-hows.ts); undefined otherwise. */
   how?(language: string, word: string): WordHow | undefined;
@@ -167,16 +172,33 @@ const WORK_OUT_IN_SLICES_FROM = 300;
 export const BEFORE_FORMS_KEY = 'hilight-words-before-forms';
 
 /**
+ * The most localStorage may hold (characters) with a safety copy written. It holds about 5 MB for the whole site,
+ * settings and place in the book included: a copy of 200,000 words took 2.9 MB, so a second language that size left no
+ * room for them, and every setting written after it failed with "This device is full" (20 Dec 2026). A copy that
+ * would pass this is not kept; the words stay in the database as they are.
+ */
+export const MOST_STORED_WITH_BEFORE_FORMS = 2_000_000;
+
+/**
+ * The longest safety copy kept (characters, about 4,000 words): nothing in localStorage may grow with the number of
+ * saved words (e2e/long-book-memory.e2e.mjs). A larger Vocabulary keeps its safety in the backups made before each
+ * update (src/app/update-copy.ts), which are kept in the database.
+ */
+export const LONGEST_BEFORE_FORMS_COPY = 60_000;
+
+/**
  * The language's rows as they were the first time this version read them,
  * before any level moved from a printed form to its dictionary form: kept
  * once, in localStorage, so that the earlier state can be brought back by
- * hand if the move turns out wrong for someone's data. Never read by the app.
+ * hand if the move turns out wrong for someone's data (src/app/give-back-levels.ts reads it). Only a short one.
  */
 function keepBeforeForms(forms: WordForms | undefined, language: string, rows: VocabRow[]): void {
   if (!forms || rows.length === 0) return;
   const key = `${BEFORE_FORMS_KEY}:${language}`;
   if (readStored(key) !== null) return;
-  writeStored(key, JSON.stringify({ kept: new Date().toISOString(), words: rows.map((row) => [row.word, row.level]) }));
+  const copy = JSON.stringify({ kept: new Date().toISOString(), words: rows.map((row) => [row.word, row.level]) });
+  if (copy.length > LONGEST_BEFORE_FORMS_COPY) return;
+  if (storedLength() + key.length + copy.length <= MOST_STORED_WITH_BEFORE_FORMS) writeStored(key, copy);
 }
 
 /** An export file's rows by language: each valid row with its level, date and `how`, the rest left out. */
@@ -702,6 +724,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     },
 
     exportRows: (language) => exportedRows(language, loaded.get(language), dates.get(language), hows),
+    inMemory: (language) => loaded.has(language),
 
     how: hows.get,
     hows: hows.all,

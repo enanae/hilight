@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { bothCasings, lookupCasing, opensSentence, ordinaryOrName } from '../src/dictionary/casing';
+import { bothCasings, lookupCasing, opensSentence, opensSentenceAt, ordinaryOrName } from '../src/dictionary/casing';
 import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered, peekDefinition } from '../src/dictionary/definition-memory';
@@ -90,6 +90,12 @@ describe('which entries a German word printed with a capital may be', () => {
   it('starts a sentence after its end, a colon, an opening quotation mark or nothing', () => {
     for (const before of ['', 'Er schlief. ', 'Sie rief: ', 'Er sagte: „', '(']) expect(opensSentence(before), before).toBe(true);
     for (const before of ['Ich lese ', 'Drei Büffel und vier ', 'Er sagte, ']) expect(opensSentence(before), before).toBe(false);
+  });
+
+  it("starts a sentence after Spanish's opening question and exclamation marks (walk of 21 Dec 2026)", () => {
+    for (const before of ['¿', 'Y entonces dijo: ¿', '—¡', 'Lo vio. ¡']) expect(opensSentence(before), before).toBe(true);
+    for (const [text, at] of [['¿Quién es?', 1], ['dijo ¡Basta!', 6]] as const) expect(opensSentenceAt(text, at), text).toBe(true);
+    expect(lookupCasing('es', 'quién', 'Quién', opensSentence('¿'))).toBeNull();
   });
 });
 

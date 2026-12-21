@@ -3,9 +3,9 @@
  * each waits for the next chapter end, the book's own pause, and shows there as a card above Go on to …, one per
  * chapter end, the most urgent first (the storage note, then the backup reminder, then where the words are kept, then the Home Screen invite, then the offer of the translation for
  * better definitions).
- *
  * A request about words at risk that has waited 30 minutes of reading with no chapter end reached shows above the
- * bottom bar instead, until it is answered or put away (overdueRequest).
+ * bottom bar instead, once the reader has read for two minutes in this visit, until it is answered or put away
+ * (overdueRequest).
  */
 import { computed, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
@@ -55,8 +55,17 @@ function setReadSinceEnd(ms: number): void {
   writeStored(READ_SINCE_END_KEY, String(ms));
 }
 
+/**
+ * Reading time in this visit before a request that waited too long shows. The wait is counted across visits (B3), so
+ * on a return it was often over before the first line was read, and the request came in the first second with
+ * everything else an update had to say (Ane, 21 Dec 2026). The reader first gets back into the book.
+ */
+export const SETTLE_IN_MS = 2 * 60 * 1000;
+/** Reading time in this visit, in ms (not stored). */
+const readThisVisit = signal(0);
+
 /** The request about words at risk that waited too long: it shows above the bottom bar (Toasts.tsx). */
-export const overdueRequest = computed(() => (readSinceEnd.value >= READING_CAP_MS ? (waitingRequests.value.find((r) => r.atRisk) ?? null) : null));
+export const overdueRequest = computed(() => (readSinceEnd.value >= READING_CAP_MS && readThisVisit.value >= SETTLE_IN_MS ? (waitingRequests.value.find((r) => r.atRisk) ?? null) : null));
 
 /** The request a chapter end shows now: the most urgent waiting. */
 export const requestForChapterEnd = computed(() => waitingRequests.value[0] ?? null);
@@ -97,6 +106,7 @@ export function chapterEndReached(): void {
 
 /** `ms` more of reading (a book open and the page in view, see watchReadingTime). */
 export function addReadingTime(ms: number): void {
+  if (readThisVisit.peek() < SETTLE_IN_MS) readThisVisit.value = readThisVisit.peek() + ms;
   if (waitingRequests.peek().some((r) => r.atRisk)) setReadSinceEnd(readSinceEnd.peek() + ms);
 }
 

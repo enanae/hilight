@@ -62,10 +62,10 @@ function spaced(between: string): boolean {
   return /^\s+$/u.test(between);
 }
 
-/** Whether a word starts a sentence: the first of its block, or after a full stop, question or exclamation mark. */
+/** Whether a word starts a sentence: the first of its block, or after a full stop, question or exclamation mark (Spanish's opening ¿ and ¡ too). */
 export function startsSentence(words: readonly TextWord[], index: number): boolean {
   const before = words[index - 1];
-  return before === undefined || /[.!?…]/u.test(before.after);
+  return before === undefined || /[.!?…¿¡]/u.test(before.after);
 }
 
 /**

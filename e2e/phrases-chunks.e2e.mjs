@@ -138,7 +138,11 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
   await page.waitFor(() => window.__e2e.root().querySelectorAll('.hl-chunk').length === 0, { message: 'no chunks once the phrase is forgotten' });
 }
 
-export async function desktopWordModeStopsOnAChunkOnce(ctx) {
+/**
+ * Next and Previous go word by word inside a saved phrase (Ane, 18 Dec, PR 1156): until then the phrase was one stop.
+ * The whole rule, with and without M, is wordmode:nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords.
+ */
+export async function desktopNextGoesWordByWordInsideAChunk(ctx) {
   const page = await openChapterThree(ctx, DESKTOP);
   const words = await phraseWords(page, 'mostraba');
   await select(page, words, false);
@@ -150,15 +154,10 @@ export async function desktopWordModeStopsOnAChunkOnce(ctx) {
   const before = await page.wordRect('suelo', 1, { scroll: true });
   await page.longPress(before.x, before.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the definition of suelo' });
-  await page.key('n');
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraba señales', { message: 'the mode stopped on the chunk' });
-  assert.ok(await page.evaluate(() => window.__e2e.popup().querySelector('.hl-popup-moves')), 'the sheet has the mode’s moves');
-  await page.key('n');
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of de', { message: 'the next word after the chunk' });
-  await page.key('p');
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: no mostraba señales', { message: 'back on the chunk' });
-  await page.key('p');
-  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the word before the chunk' });
+  for (const [key, word] of [['n', 'no'], ['n', 'mostraba'], ['n', 'señales'], ['n', 'de'], ['p', 'señales'], ['p', 'mostraba'], ['p', 'no'], ['p', 'suelo']]) {
+    await page.key(key);
+    await page.waitFor((w) => window.__e2e.popupLabel() === `Definition of ${w}`, { message: `${key.toUpperCase()} to ${word}` }, word);
+  }
 }
 
 /** A saved phrase is drawn where a word of it is joined with the next ("del" is de + el), in the same level (Ane, 10 Dec). */

@@ -1,0 +1,8592 @@
+{
+ "aar": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "year (old spelling of år)"
+   ]
+  }
+ ],
+ "abonnent": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "subscriber"
+   ]
+  }
+ ],
+ "action": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "action, excitement (in films and the like)"
+   ]
+  }
+ ],
+ "adm": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "administration, administrative (administration, administrerende)"
+   ]
+  }
+ ],
+ "administrator": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "administrator, manager"
+   ]
+  }
+ ],
+ "administrere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to manage, to administer, to run"
+   ]
+  }
+ ],
+ "adoptere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to adopt"
+   ]
+  }
+ ],
+ "adskillig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "several, quite a few",
+    "a good deal of, considerable"
+   ]
+  }
+ ],
+ "afbud": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cancellation, message that one cannot come"
+   ]
+  }
+ ],
+ "afd": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "department, branch (afdeling)"
+   ]
+  }
+ ],
+ "afdække": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to uncover, to reveal",
+    "to cover up (for protection)"
+   ]
+  }
+ ],
+ "affyre": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to fire, to shoot (a weapon)",
+    "to fire off (a remark)"
+   ]
+  }
+ ],
+ "afgrænse": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to limit, define",
+    "to mark off, fence off"
+   ]
+  }
+ ],
+ "afkast": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "return, yield (on an investment)"
+   ]
+  }
+ ],
+ "aflægge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to give, make (a report, exam, oath)",
+    "to pay (a visit)",
+    "to give up (a habit)"
+   ]
+  }
+ ],
+ "afsige": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to pronounce, to deliver (a verdict)"
+   ]
+  }
+ ],
+ "afspejle": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to reflect, mirror"
+   ]
+  }
+ ],
+ "afvikling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "winding down, phasing out",
+    "holding, running (of an event)",
+    "repayment (of a debt)"
+   ]
+  }
+ ],
+ "agtig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "-ish, -like (in compounds)"
+   ]
+  }
+ ],
+ "agtigt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "-ish, -like (in compounds like barnagtigt)"
+   ]
+  }
+ ],
+ "aha": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "aha, I see"
+   ]
+  }
+ ],
+ "air": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "air, aura, touch",
+    "air, simple tune"
+   ]
+  }
+ ],
+ "ak": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "alas, oh (a sigh of sorrow)"
+   ]
+  }
+ ],
+ "aktør": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "player, participant (in a field)",
+    "actor, performer"
+   ]
+  }
+ ],
+ "alias": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "alias, also known as"
+   ]
+  }
+ ],
+ "aller": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "of all, very (before superlatives, as in aller bedst)"
+   ]
+  }
+ ],
+ "allerbedste": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "very best"
+   ]
+  }
+ ],
+ "allerførste": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "very first"
+   ]
+  }
+ ],
+ "allermest": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "most of all, the very most"
+   ]
+  }
+ ],
+ "allierede": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "allies (plural of allieret)"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "allied"
+   ]
+  }
+ ],
+ "alm": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "ordinary, usual (almindelig)"
+   ]
+  }
+ ],
+ "alternative": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "alternative, other"
+   ]
+  }
+ ],
+ "alternativt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "alternatively"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "alternative (form of alternativ)"
+   ]
+  }
+ ],
+ "altså": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "so, that is to say",
+    "really, honestly (adding emphasis)"
+   ]
+  }
+ ],
+ "amen": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "amen"
+   ]
+  }
+ ],
+ "ammunition": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "ammunition"
+   ]
+  }
+ ],
+ "amor": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Cupid, love"
+   ]
+  }
+ ],
+ "andenplads": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "second place"
+   ]
+  }
+ ],
+ "andetsteds": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "elsewhere, somewhere else"
+   ]
+  }
+ ],
+ "andres": [
+  {
+   "class": "DET",
+   "glosses": [
+    "others', other people's"
+   ]
+  }
+ ],
+ "anliggende": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "matter, affair, concern"
+   ]
+  }
+ ],
+ "annonce": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "advertisement, ad, notice"
+   ]
+  }
+ ],
+ "antik": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "ancient, antique, classical"
+   ]
+  }
+ ],
+ "arbejdsopgave": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "task, work assignment"
+   ]
+  }
+ ],
+ "asiatisk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "Asian"
+   ]
+  }
+ ],
+ "atlas": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "atlas"
+   ]
+  }
+ ],
+ "atletik": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "athletics, track and field"
+   ]
+  }
+ ],
+ "attitude": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "attitude, swagger (often defiant)"
+   ]
+  }
+ ],
+ "au": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "ouch, ow"
+   ]
+  }
+ ],
+ "audition": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "audition"
+   ]
+  }
+ ],
+ "aura": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "aura, air"
+   ]
+  }
+ ],
+ "babe": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "babe, attractive young woman (informal)"
+   ]
+  }
+ ],
+ "back": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "back, defender (in football)"
+   ]
+  }
+ ],
+ "backup": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "backup, copy (of data)",
+    "backup, support",
+    "reserve, standby (in case of failure)"
+   ]
+  }
+ ],
+ "bagerst": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "at the back, rearmost"
+   ]
+  }
+ ],
+ "bagfra": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "from behind, from the back",
+    "backwards"
+   ]
+  }
+ ],
+ "baghave": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "back garden, backyard"
+   ]
+  }
+ ],
+ "baglæns": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "backwards"
+   ]
+  }
+ ],
+ "bal": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "ball, dance (party)",
+    "bocce ball"
+   ]
+  }
+ ],
+ "banebrydende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "groundbreaking, pioneering"
+   ]
+  }
+ ],
+ "banner": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "banner"
+   ]
+  }
+ ],
+ "basale": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "basic, fundamental"
+   ]
+  }
+ ],
+ "basere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to base (on)"
+   ]
+  }
+ ],
+ "baseret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "based, built (on something)",
+    "based, located (of a company or group)"
+   ]
+  }
+ ],
+ "basic": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "basic, simple, plain (informal)"
+   ]
+  }
+ ],
+ "beat": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "beat (in music)"
+   ]
+  }
+ ],
+ "beføjelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "authority, power (to decide or act)"
+   ]
+  }
+ ],
+ "belastning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "load, strain",
+    "burden"
+   ]
+  }
+ ],
+ "belønning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "reward"
+   ]
+  }
+ ],
+ "bemærkelsesværdigt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "remarkably, notably"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "remarkable"
+   ]
+  }
+ ],
+ "beordre": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to order, to command"
+   ]
+  }
+ ],
+ "ber": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "asks, begs (informal spelling of beder)"
+   ]
+  }
+ ],
+ "beskadige": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to damage"
+   ]
+  }
+ ],
+ "beskudt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "shot at, under fire"
+   ]
+  }
+ ],
+ "bestseller": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bestseller"
+   ]
+  }
+ ],
+ "besætning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "crew",
+    "livestock, herd (on a farm)",
+    "trimming (on clothes)"
+   ]
+  }
+ ],
+ "bet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "defeat, failure (as in gå bet, to fail)"
+   ]
+  }
+ ],
+ "beta": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "beta (Greek letter)",
+    "beta version (of software)"
+   ]
+  }
+ ],
+ "betragtning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "consideration, reflection, observation",
+    "view (as in taking into account)"
+   ]
+  }
+ ],
+ "betrygge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to reassure"
+   ]
+  }
+ ],
+ "betænkning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "report (from a committee)",
+    "consideration, time to think"
+   ]
+  }
+ ],
+ "bikini": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bikini"
+   ]
+  }
+ ],
+ "billed": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "picture, image (form used in compounds)"
+   ]
+  }
+ ],
+ "billedkunst": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "visual arts",
+    "art (school subject)"
+   ]
+  }
+ ],
+ "billedkunstner": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "visual artist, painter"
+   ]
+  }
+ ],
+ "bitch": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bitch (rude, of a woman)"
+   ]
+  }
+ ],
+ "bk": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "ball club, football club (boldklub)"
+   ]
+  }
+ ],
+ "bl": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "among (blandt, as in bl.a.)"
+   ]
+  }
+ ],
+ "bla": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "among other things, including (blandt andet)"
+   ]
+  }
+ ],
+ "blir": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "becomes, gets, is (informal spelling of bliver)"
+   ]
+  }
+ ],
+ "blogindlæg": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "blog post"
+   ]
+  }
+ ],
+ "body": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "body, bodysuit (garment)"
+   ]
+  }
+ ],
+ "boldklub": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "football club, ball club"
+   ]
+  }
+ ],
+ "boligområde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "residential area, housing estate",
+    "housing (as an area of policy)"
+   ]
+  }
+ ],
+ "boogie": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "boogie (music or dance)"
+   ]
+  }
+ ],
+ "booket": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "booked, reserved"
+   ]
+  }
+ ],
+ "boost": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "boost, lift"
+   ]
+  }
+ ],
+ "bortset": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "apart (used in the phrase apart from)"
+   ]
+  }
+ ],
+ "bosætte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to settle, to take up residence",
+    "to house, to resettle (refugees etc.)",
+    "resident, living in (as bosat)"
+   ]
+  }
+ ],
+ "branding": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "branding (marketing)",
+    "surf, breaking waves"
+   ]
+  }
+ ],
+ "brandvæsen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "fire service, fire brigade"
+   ]
+  }
+ ],
+ "bravo": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "bravo, well done"
+   ]
+  }
+ ],
+ "break": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "break, pause",
+    "break, short solo passage (in music)"
+   ]
+  }
+ ],
+ "bum": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "bang, boom"
+   ]
+  }
+ ],
+ "business": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "business, trade",
+    "profitable business, money-maker",
+    "affair, task, one's business"
+   ]
+  }
+ ],
+ "butler": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "butler"
+   ]
+  }
+ ],
+ "bæredygtigt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "sustainable (form of bæredygtig)"
+   ]
+  },
+  {
+   "class": "ADV",
+   "glosses": [
+    "sustainably"
+   ]
+  }
+ ],
+ "børne": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "children's (first part of a compound)"
+   ]
+  }
+ ],
+ "ca": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "about, approximately (circa)"
+   ]
+  }
+ ],
+ "camp": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "camp, training camp"
+   ]
+  }
+ ],
+ "campus": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "campus"
+   ]
+  }
+ ],
+ "cand": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "graduate with a master's degree (candidatus)"
+   ]
+  }
+ ],
+ "cannabis": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cannabis"
+   ]
+  }
+ ],
+ "canyon": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "canyon"
+   ]
+  }
+ ],
+ "cap": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cap, baseball cap",
+    "cap, appearance on a national team"
+   ]
+  }
+ ],
+ "cape": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cape, cloak"
+   ]
+  }
+ ],
+ "case": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "case, case study, example"
+   ]
+  }
+ ],
+ "casino": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "casino"
+   ]
+  }
+ ],
+ "cc": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "cc, copy to (in emails)"
+   ]
+  }
+ ],
+ "center": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "centre, place where activities are gathered",
+    "shopping centre, complex of shops",
+    "centre (in the brain or body)"
+   ]
+  }
+ ],
+ "ceo": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "CEO, chief executive"
+   ]
+  }
+ ],
+ "certificeret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "certified"
+   ]
+  }
+ ],
+ "champagne": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "champagne"
+   ]
+  }
+ ],
+ "champion": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "champion, winner",
+    "champion (title for show animals)"
+   ]
+  }
+ ],
+ "chatte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to chat (online)"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "chat, online conversation"
+   ]
+  }
+ ],
+ "chefredaktør": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "editor-in-chief"
+   ]
+  }
+ ],
+ "cheftræner": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "head coach, manager"
+   ]
+  }
+ ],
+ "coach": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "coach, trainer",
+    "coach, mentor"
+   ]
+  }
+ ],
+ "college": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "college"
+   ]
+  }
+ ],
+ "cookie": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cookie (biscuit)",
+    "cookie (on a website)"
+   ]
+  }
+ ],
+ "cool": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "cool, great, smart (informal)",
+    "calm, relaxed, unbothered",
+    "cool (of jazz)"
+   ]
+  }
+ ],
+ "copyright": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "copyright"
+   ]
+  }
+ ],
+ "cover": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cover, sleeve (of a record, CD or book)",
+    "cover version (of a song)"
+   ]
+  }
+ ],
+ "covid": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "covid, COVID-19"
+   ]
+  }
+ ],
+ "cpr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Danish personal ID number (Det Centrale Personregister)"
+   ]
+  }
+ ],
+ "crack": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "crack (cocaine)"
+   ]
+  }
+ ],
+ "crew": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "crew, team"
+   ]
+  }
+ ],
+ "csr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "corporate social responsibility (CSR)"
+   ]
+  }
+ ],
+ "cup": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cup, cup tournament (in sport)",
+    "cup, trophy"
+   ]
+  }
+ ],
+ "cutte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to cut, cut off, drop (informal)"
+   ]
+  }
+ ],
+ "cykelrytter": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "racing cyclist"
+   ]
+  }
+ ],
+ "dankort": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Dankort, Danish debit card"
+   ]
+  }
+ ],
+ "dating": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "dating"
+   ]
+  }
+ ],
+ "deadline": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "deadline"
+   ]
+  }
+ ],
+ "deal": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "deal, agreement"
+   ]
+  }
+ ],
+ "dec": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "December (december)"
+   ]
+  }
+ ],
+ "decideret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "downright, outright, real"
+   ]
+  }
+ ],
+ "dedikeret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "dedicated"
+   ]
+  }
+ ],
+ "defensiv": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "defensive"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "defensive (on the defensive)"
+   ]
+  }
+ ],
+ "definition": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "definition"
+   ]
+  }
+ ],
+ "definitionen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the definition"
+   ]
+  }
+ ],
+ "deluxe": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "deluxe, luxury"
+   ]
+  }
+ ],
+ "demens": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "dementia"
+   ]
+  }
+ ],
+ "demo": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "demo, demo recording",
+    "demo, demonstration (protest)"
+   ]
+  }
+ ],
+ "dennes": [
+  {
+   "class": "DET",
+   "glosses": [
+    "his, her, its, this person's"
+   ]
+  },
+  {
+   "class": "ABBR",
+   "glosses": [
+    "of this month, inst. (in dates)"
+   ]
+  }
+ ],
+ "departementschef": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "permanent secretary (of a ministry)"
+   ]
+  }
+ ],
+ "derby": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "derby (match between local rivals)",
+    "derby (horse race)"
+   ]
+  }
+ ],
+ "deriblandt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "including, among them"
+   ]
+  }
+ ],
+ "derind": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "in there"
+   ]
+  }
+ ],
+ "dernæst": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "then, next, after that"
+   ]
+  }
+ ],
+ "dertil": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "in addition, besides, moreover",
+    "to that, there, for that"
+   ]
+  }
+ ],
+ "derud": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "out there"
+   ]
+  }
+ ],
+ "designe": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to design"
+   ]
+  }
+ ],
+ "designer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "designer"
+   ]
+  }
+ ],
+ "detaljerede": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "detailed"
+   ]
+  }
+ ],
+ "detaljeret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "detailed"
+   ]
+  }
+ ],
+ "diesel": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "diesel, diesel fuel",
+    "diesel car"
+   ]
+  }
+ ],
+ "digitalisering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "digitization, going digital"
+   ]
+  }
+ ],
+ "diktator": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "dictator"
+   ]
+  }
+ ],
+ "direktion": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "management, executive board"
+   ]
+  }
+ ],
+ "div": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "various, miscellaneous (diverse)"
+   ]
+  }
+ ],
+ "dkk": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Danish kroner, DKK (danske kroner)"
+   ]
+  }
+ ],
+ "dmi": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Danish Meteorological Institute (Danmarks Meteorologiske Institut)"
+   ]
+  }
+ ],
+ "dna": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "DNA"
+   ]
+  }
+ ],
+ "do": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "toilet, loo (informal)"
+   ]
+  }
+ ],
+ "dokumentar": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "documentary"
+   ]
+  }
+ ],
+ "dokumentarfilm": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "documentary film"
+   ]
+  }
+ ],
+ "dominere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to dominate",
+    "to control, prevail over"
+   ]
+  }
+ ],
+ "domæne": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "domain, territory",
+    "field, area (of expertise)",
+    "domain (internet)"
+   ]
+  }
+ ],
+ "donna": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "woman, girl (informal)"
+   ]
+  }
+ ],
+ "doping": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "doping (drugs in sport)"
+   ]
+  }
+ ],
+ "double": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "doubles (in tennis, badminton)"
+   ]
+  }
+ ],
+ "dr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Dr, doctor (doktor)"
+   ]
+  }
+ ],
+ "dude": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "dude, guy (informal)"
+   ]
+  }
+ ],
+ "duo": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "duo, pair (of musicians)",
+    "duet (piece of music)",
+    "pair working closely together"
+   ]
+  }
+ ],
+ "dvd": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "DVD",
+    "DVD film"
+   ]
+  }
+ ],
+ "dvs": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "that is, i.e. (det vil sige)"
+   ]
+  }
+ ],
+ "dynamik": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "dynamics (in music)",
+    "dynamism, energy, drive"
+   ]
+  }
+ ],
+ "dén": [
+  {
+   "class": "DET",
+   "glosses": [
+    "that, that one (stressed)"
+   ]
+  }
+ ],
+ "dét": [
+  {
+   "class": "PRON",
+   "glosses": [
+    "that, it (stressed)"
+   ]
+  }
+ ],
+ "een": [
+  {
+   "class": "NUM",
+   "glosses": [
+    "one (old spelling of en)"
+   ]
+  }
+ ],
+ "ef": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "EC, European Community (De Europæiske Fællesskaber)"
+   ]
+  }
+ ],
+ "efterkommer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "descendant",
+    "future generations",
+    "follower, heir (of an idea)"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "to comply with, to fulfil (present tense)"
+   ]
+  }
+ ],
+ "efterretning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "information, news, report",
+    "intelligence (secret information)"
+   ]
+  }
+ ],
+ "efterspørge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to ask for, to seek, to demand"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "in demand, sought-after"
+   ]
+  }
+ ],
+ "efteruddannelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "further education, further training"
+   ]
+  }
+ ],
+ "efterårsferie": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "autumn holiday, half-term"
+   ]
+  }
+ ],
+ "egner": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to be suitable, to be fit (for something)"
+   ]
+  }
+ ],
+ "ehf": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "European Handball Federation (sports body)"
+   ]
+  }
+ ],
+ "ekstraudstyr": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "extra equipment, optional extras, accessories"
+   ]
+  }
+ ],
+ "email": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "email"
+   ]
+  }
+ ],
+ "endegyldigt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "finally, once and for all, definitively"
+   ]
+  }
+ ],
+ "endvidere": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "furthermore, moreover, also"
+   ]
+  }
+ ],
+ "ensarte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to make uniform, standardize"
+   ]
+  }
+ ],
+ "ensartet": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "uniform, alike, consistent"
+   ]
+  }
+ ],
+ "entreprenør": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "contractor, building contractor",
+    "entrepreneur"
+   ]
+  }
+ ],
+ "ep": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "EP, extended play record"
+   ]
+  }
+ ],
+ "episode": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "episode (of a series)",
+    "incident, event"
+   ]
+  }
+ ],
+ "ergo": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "therefore, so, ergo"
+   ]
+  }
+ ],
+ "erhvervsuddannelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "vocational education, vocational training"
+   ]
+  }
+ ],
+ "etc": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "etc., and so on (et cetera)"
+   ]
+  }
+ ],
+ "eur": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "euro, euros (money)"
+   ]
+  }
+ ],
+ "evakuering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "evacuation"
+   ]
+  }
+ ],
+ "evaluering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "evaluation, assessment"
+   ]
+  }
+ ],
+ "evidens": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "evidence, proof (especially scientific)"
+   ]
+  }
+ ],
+ "evt": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "possibly, if necessary, if any (eventuelt)"
+   ]
+  }
+ ],
+ "ex": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "ex, former partner"
+   ]
+  }
+ ],
+ "exit": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "exit, way out"
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "facts"
+   ]
+  }
+ ],
+ "fagfolk": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "experts, professionals, specialists"
+   ]
+  }
+ ],
+ "fair": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "fair, just",
+    "fair, sporting, decent"
+   ]
+  }
+ ],
+ "fake": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "fake, false (informal)"
+   ]
+  }
+ ],
+ "fan": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "fan, supporter"
+   ]
+  }
+ ],
+ "fandme": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "damn well, bloody (swear word)"
+   ]
+  }
+ ],
+ "fastholde": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to hold firmly, to hold in place",
+    "to keep, to maintain, to stick to",
+    "to hold someone to (a promise)"
+   ]
+  }
+ ],
+ "fastlægge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to fix, to set, to decide (a time etc.)"
+   ]
+  }
+ ],
+ "feat": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "featuring (in music credits)"
+   ]
+  }
+ ],
+ "feb": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "February (februar)"
+   ]
+  }
+ ],
+ "feks": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "for example (for eksempel)"
+   ]
+  }
+ ],
+ "feste": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to party, celebrate"
+   ]
+  }
+ ],
+ "fight": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "fight, struggle, battle"
+   ]
+  }
+ ],
+ "final": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "final (sports match)"
+   ]
+  }
+ ],
+ "finale": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "final (in sport)",
+    "finale, ending"
+   ]
+  }
+ ],
+ "finansiering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "financing, funding"
+   ]
+  }
+ ],
+ "finansministerium": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Ministry of Finance"
+   ]
+  }
+ ],
+ "fit": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "fit, in good shape"
+   ]
+  }
+ ],
+ "fitness": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "fitness training, gym workout"
+   ]
+  }
+ ],
+ "fix": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "fix (dose of a drug)",
+    "quick fix, solution"
+   ]
+  }
+ ],
+ "fl": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "more, others (flere, as in m.fl.)"
+   ]
+  }
+ ],
+ "flair": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "flair, talent"
+   ]
+  }
+ ],
+ "flex": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "flexitime (flexible working hours)"
+   ]
+  }
+ ],
+ "flint": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "flint (stone)"
+   ]
+  }
+ ],
+ "flot": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "fine, great, impressive",
+    "good-looking, handsome",
+    "generous, lavish"
+   ]
+  }
+ ],
+ "flow": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "flow"
+   ]
+  }
+ ],
+ "flytning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "move, moving (house)",
+    "moving, transfer"
+   ]
+  }
+ ],
+ "fodboldhold": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "football team"
+   ]
+  }
+ ],
+ "fodboldkamp": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "football match"
+   ]
+  }
+ ],
+ "fog": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "drifting snow or sand (in strong wind)"
+   ]
+  }
+ ],
+ "folkeparti": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "people's party (in party names)"
+   ]
+  }
+ ],
+ "folkeskole": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "state primary and lower secondary school"
+   ]
+  }
+ ],
+ "forbløffende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "astonishing, amazing"
+   ]
+  },
+  {
+   "class": "ADV",
+   "glosses": [
+    "astonishingly"
+   ]
+  }
+ ],
+ "forebyggelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "prevention"
+   ]
+  }
+ ],
+ "foreligge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to be available, to exist, to be at hand"
+   ]
+  }
+ ],
+ "forestå": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to be in charge of, to run",
+    "to be about to happen, to lie ahead"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "upcoming, forthcoming"
+   ]
+  }
+ ],
+ "forfra": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "from the beginning, over again",
+    "from the front"
+   ]
+  }
+ ],
+ "forfriske": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to refresh"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "refreshing"
+   ]
+  }
+ ],
+ "forholdsvis": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "relatively, comparatively"
+   ]
+  }
+ ],
+ "forhåbentligt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "hopefully"
+   ]
+  }
+ ],
+ "forhånd": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "advance (with på: in advance, beforehand)",
+    "forehand (in tennis and the like)"
+   ]
+  }
+ ],
+ "forinden": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "beforehand, before that, first"
+   ]
+  }
+ ],
+ "forlove": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to get engaged (to marry)",
+    "engaged (as forlovet)"
+   ]
+  }
+ ],
+ "forløber": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "forerunner, precursor"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "goes, proceeds, takes place"
+   ]
+  }
+ ],
+ "formidling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "communication, sharing (of knowledge)",
+    "arranging, brokering (of a deal)"
+   ]
+  }
+ ],
+ "fornødne": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "necessary, required"
+   ]
+  }
+ ],
+ "forordning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "regulation, decree"
+   ]
+  }
+ ],
+ "forrygende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "tremendous, terrific, great",
+    "raging, very fast or violent"
+   ]
+  }
+ ],
+ "forskningsprojekt": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "research project"
+   ]
+  }
+ ],
+ "forsvarsminister": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "defence minister"
+   ]
+  }
+ ],
+ "forsætte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to continue (common misspelling of fortsætte)",
+    "to move, to shift (to another place)"
+   ]
+  }
+ ],
+ "fortjene": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to deserve",
+    "to earn (money)"
+   ]
+  }
+ ],
+ "foruden": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "besides, in addition to",
+    "without (old-fashioned)"
+   ]
+  }
+ ],
+ "forudsætte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to assume, to presuppose",
+    "to require"
+   ]
+  }
+ ],
+ "forvandlet": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "transformed, changed, turned (into)"
+   ]
+  }
+ ],
+ "forvejen": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "already, beforehand, in advance"
+   ]
+  }
+ ],
+ "foundation": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "foundation (make-up)"
+   ]
+  }
+ ],
+ "fr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Mrs (fru)",
+    "Friday (fredag)"
+   ]
+  }
+ ],
+ "fremfor": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "rather than, instead of"
+   ]
+  }
+ ],
+ "fremmest": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "foremost, front, leading"
+   ]
+  }
+ ],
+ "fremover": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "from now on, in future"
+   ]
+  }
+ ],
+ "fremskridt": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "progress, advance, improvement"
+   ]
+  }
+ ],
+ "fremsætte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to put forward, to present (a proposal or claim)"
+   ]
+  }
+ ],
+ "frigive": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to release, to give off",
+    "to set free, to release (from duties)",
+    "to release, to make available"
+   ]
+  }
+ ],
+ "frk": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Miss (frøken)"
+   ]
+  }
+ ],
+ "fusion": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "merger (of companies)",
+    "fusion"
+   ]
+  }
+ ],
+ "fy": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "ugh, yuck, shame on you"
+   ]
+  }
+ ],
+ "fødselsdagsgave": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "birthday present"
+   ]
+  }
+ ],
+ "følgere": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "followers (on social media)"
+   ]
+  }
+ ],
+ "førstepladsen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "first place"
+   ]
+  }
+ ],
+ "game": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "game, computer game",
+    "game, contest"
+   ]
+  }
+ ],
+ "gaming": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "gaming, playing computer games"
+   ]
+  }
+ ],
+ "gangster": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "gangster"
+   ]
+  }
+ ],
+ "gay": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "gay, homosexual"
+   ]
+  }
+ ],
+ "generalforsamling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "general meeting, annual meeting"
+   ]
+  }
+ ],
+ "generalsekretær": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "secretary-general, general secretary"
+   ]
+  }
+ ],
+ "gennemskue": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to see through, to understand (a plan or trick)"
+   ]
+  }
+ ],
+ "genoptage": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to resume, to take up again"
+   ]
+  }
+ ],
+ "genvinde": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to regain, recover",
+    "to recycle"
+   ]
+  }
+ ],
+ "gi": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to give (informal spelling of give)"
+   ]
+  }
+ ],
+ "gin": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "gin"
+   ]
+  }
+ ],
+ "gl": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "old (gammel)"
+   ]
+  }
+ ],
+ "glip": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "missing out (in the phrase to miss out on)"
+   ]
+  }
+ ],
+ "global": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "global, worldwide"
+   ]
+  }
+ ],
+ "go": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "drive, energy, get-up-and-go",
+    "go (Japanese board game)"
+   ]
+  }
+ ],
+ "gps": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "GPS, satnav"
+   ]
+  }
+ ],
+ "gr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "grams (gram)",
+    "degrees (grader)"
+   ]
+  }
+ ],
+ "grand": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "grand (a bid in some card games)"
+   ]
+  }
+ ],
+ "gravsted": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "grave, burial place"
+   ]
+  }
+ ],
+ "grundspillet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the regular season (sports)"
+   ]
+  }
+ ],
+ "gruppering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "group, faction",
+    "grouping, arrangement"
+   ]
+  }
+ ],
+ "gruppespillet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the group stage (of a tournament)"
+   ]
+  }
+ ],
+ "gu": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "by God, really (informal emphasis)"
+   ]
+  }
+ ],
+ "gudinde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "goddess",
+    "very beautiful, admired woman"
+   ]
+  }
+ ],
+ "gymnastik": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "gymnastics, exercises",
+    "PE, physical education (school subject)"
+   ]
+  }
+ ],
+ "gængse": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "usual, common, current (definite or plural form)"
+   ]
+  }
+ ],
+ "gøremål": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "task, chore, activity"
+   ]
+  }
+ ],
+ "haha": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "haha (laughter)"
+   ]
+  }
+ ],
+ "halloween": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Halloween"
+   ]
+  }
+ ],
+ "halvleg": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "half (of a match)",
+    "half-time"
+   ]
+  }
+ ],
+ "halvvejs": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "halfway"
+   ]
+  }
+ ],
+ "handball": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "handball (the game)"
+   ]
+  }
+ ],
+ "handicappet": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "disabled"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "disabled person"
+   ]
+  }
+ ],
+ "hank": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "handle (of a jug or basket)"
+   ]
+  }
+ ],
+ "hardcore": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "hardcore, extreme",
+    "hardcore (of pornography)"
+   ]
+  }
+ ],
+ "hd": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "HD, high definition"
+   ]
+  }
+ ],
+ "heat": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "heat (qualifying race)"
+   ]
+  }
+ ],
+ "heavy": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "heavy, serious, intense (informal)",
+    "heavy metal (music style)"
+   ]
+  }
+ ],
+ "henblik": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "view, purpose (in the phrase with a view to)"
+   ]
+  }
+ ],
+ "henhold": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "accordance (in the phrase according to)"
+   ]
+  }
+ ],
+ "henover": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "over, across",
+    "during, over (of time)"
+   ]
+  }
+ ],
+ "hentyder": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to allude to, to hint at (present tense)"
+   ]
+  }
+ ],
+ "heraf": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "of this, of these, from this",
+    "hence, as a result of this"
+   ]
+  }
+ ],
+ "herhjemme": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "here at home, in this country"
+   ]
+  }
+ ],
+ "heri": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "herein, in this"
+   ]
+  }
+ ],
+ "heriblandt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "among them, including"
+   ]
+  }
+ ],
+ "heros": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "hero"
+   ]
+  }
+ ],
+ "herpå": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "after this, then",
+    "on this, to this"
+   ]
+  }
+ ],
+ "herred": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "district, hundred (old local division)"
+   ]
+  }
+ ],
+ "herudover": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "in addition, besides this"
+   ]
+  }
+ ],
+ "hestekraft": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "horsepower, hp",
+    "engine power"
+   ]
+  }
+ ],
+ "hey": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "hey, hi"
+   ]
+  }
+ ],
+ "hf": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "higher preparatory exam, two-year upper secondary course (højere forberedelseseksamen)"
+   ]
+  }
+ ],
+ "high": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "high (on drugs), elated (informal)"
+   ]
+  }
+ ],
+ "hinandens": [
+  {
+   "class": "PRON",
+   "glosses": [
+    "each other's, one another's"
+   ]
+  }
+ ],
+ "hiphop": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "hip-hop"
+   ]
+  }
+ ],
+ "hjemmefra": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "from home, away from home"
+   ]
+  }
+ ],
+ "hjemmehold": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "home team"
+   ]
+  }
+ ],
+ "hjemsted": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "home, residence",
+    "home base, seat (of an organization)",
+    "native habitat (of a plant or animal)"
+   ]
+  }
+ ],
+ "hm": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "hmm (thinking or doubting)"
+   ]
+  }
+ ],
+ "hmm": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "hmm"
+   ]
+  }
+ ],
+ "holocaust": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the Holocaust"
+   ]
+  }
+ ],
+ "homo": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "gay man, homosexual (informal, can be offensive)"
+   ]
+  }
+ ],
+ "horror": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "horror (film or book genre)"
+   ]
+  }
+ ],
+ "house": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "house music"
+   ]
+  }
+ ],
+ "hovedpart": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "main part, majority, most"
+   ]
+  }
+ ],
+ "hovedsageligt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "mainly, chiefly, mostly"
+   ]
+  }
+ ],
+ "hovedvej": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "main road, highway"
+   ]
+  }
+ ],
+ "hr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Mr (herr)",
+    "HR, human resources"
+   ]
+  }
+ ],
+ "htx": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "technical upper secondary school (højere teknisk eksamen)"
+   ]
+  }
+ ],
+ "hub": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "hub, centre"
+   ]
+  }
+ ],
+ "huh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "huh, what"
+   ]
+  }
+ ],
+ "humoristisk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "humorous, funny"
+   ]
+  }
+ ],
+ "hurra": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "hurray, hooray"
+   ]
+  }
+ ],
+ "hva": [
+  {
+   "class": "PRON",
+   "glosses": [
+    "what (informal spelling of hvad)"
+   ]
+  }
+ ],
+ "hvert": [
+  {
+   "class": "DET",
+   "glosses": [
+    "every, each"
+   ]
+  }
+ ],
+ "hvoraf": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "of which, of whom"
+   ]
+  }
+ ],
+ "hvori": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "in which, wherein"
+   ]
+  }
+ ],
+ "hvormed": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "with which, by which"
+   ]
+  }
+ ],
+ "hvortil": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "to which, where to"
+   ]
+  }
+ ],
+ "hvorved": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "whereby, by which, through which"
+   ]
+  }
+ ],
+ "hér": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "here (stressed)"
+   ]
+  }
+ ],
+ "højhed": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Highness (royal title)",
+    "loftiness, greatness"
+   ]
+  }
+ ],
+ "høring": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "hearing (public meeting)",
+    "consultation (on a proposed law)",
+    "hearing (the sense)"
+   ]
+  }
+ ],
+ "ialt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "in all, in total (spelling of i alt)"
+   ]
+  }
+ ],
+ "ic": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "InterCity train (IC)"
+   ]
+  }
+ ],
+ "idag": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "today (nonstandard spelling)"
+   ]
+  }
+ ],
+ "idrætsforening": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sports club, athletics club"
+   ]
+  }
+ ],
+ "idømme": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to sentence (to a punishment)",
+    "to impose (a fine or sentence)"
+   ]
+  }
+ ],
+ "iflg": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "according to (ifølge)"
+   ]
+  }
+ ],
+ "ifm": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "in connection with (i forbindelse med)"
+   ]
+  }
+ ],
+ "ift": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "in relation to, compared with (i forhold til)"
+   ]
+  }
+ ],
+ "igang": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "going, under way (nonstandard spelling)"
+   ]
+  }
+ ],
+ "igangværende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "ongoing, current, in progress"
+   ]
+  }
+ ],
+ "igår": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "yesterday (nonstandard spelling of i går)"
+   ]
+  }
+ ],
+ "ihvertfald": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "at least, anyway (nonstandard spelling of i hvert fald)"
+   ]
+  }
+ ],
+ "ii": [
+  {
+   "class": "NUM",
+   "glosses": [
+    "II, the second (Roman numeral 2)"
+   ]
+  }
+ ],
+ "ikk": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "not (informal spelling of ikke)",
+    "right?, isn't it? (informal)"
+   ]
+  }
+ ],
+ "image": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "image, public reputation"
+   ]
+  }
+ ],
+ "imorgen": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "tomorrow (nonstandard spelling of i morgen)"
+   ]
+  }
+ ],
+ "indbefatter": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "includes"
+   ]
+  }
+ ],
+ "indblanding": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "interference, meddling"
+   ]
+  }
+ ],
+ "inddele": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to divide into groups, classify",
+    "to divide into parts"
+   ]
+  }
+ ],
+ "inddragelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "involvement, inclusion (of someone)",
+    "withdrawal, confiscation (of a licence)"
+   ]
+  }
+ ],
+ "indefra": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "from inside, from within"
+   ]
+  }
+ ],
+ "indeklima": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "indoor climate, indoor air quality"
+   ]
+  }
+ ],
+ "inderst": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "innermost, deep down"
+   ]
+  }
+ ],
+ "inderste": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "innermost, deepest"
+   ]
+  }
+ ],
+ "indførelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "introduction, bringing in"
+   ]
+  }
+ ],
+ "indkalde": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to summon, to call (to a meeting)",
+    "to call for, to invite (applications, proposals)",
+    "to call up (for military service)"
+   ]
+  }
+ ],
+ "indlede": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to begin, start, open",
+    "to introduce, preface"
+   ]
+  }
+ ],
+ "indleder": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to begin, to open, to introduce (present tense)"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "opening speaker"
+   ]
+  }
+ ],
+ "indlæg": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "contribution, speech, post (in a debate)",
+    "insert, insole, lining",
+    "insert (in a book or paper)"
+   ]
+  }
+ ],
+ "indsamle": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to collect, to gather (data, things)",
+    "to collect, to raise (money for a cause)"
+   ]
+  }
+ ],
+ "indsamler": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "collector",
+    "fundraiser, charity collector"
+   ]
+  }
+ ],
+ "indsamling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "collection, fundraising",
+    "gathering, collecting (of data and the like)"
+   ]
+  }
+ ],
+ "indsende": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to send in, to submit"
+   ]
+  }
+ ],
+ "indslag": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "item, feature, segment (in a programme)",
+    "contribution, input (to a debate)",
+    "element, touch"
+   ]
+  }
+ ],
+ "indspil": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "pass to a nearby teammate (sport)",
+    "new idea, contribution (in a debate)"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "recorded (of music or film)"
+   ]
+  }
+ ],
+ "indsprøjtning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "injection"
+   ]
+  }
+ ],
+ "indtagelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "intake, consumption (of food or drink)"
+   ]
+  }
+ ],
+ "indvie": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to open officially, to inaugurate",
+    "to consecrate, to dedicate",
+    "to let in on, to initiate"
+   ]
+  }
+ ],
+ "indvielse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "opening, inauguration",
+    "consecration (of a church)"
+   ]
+  }
+ ],
+ "info": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "info, information"
+   ]
+  }
+ ],
+ "inkl": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "including, incl. (inklusive)"
+   ]
+  }
+ ],
+ "inklusiv": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "including, inclusive of"
+   ]
+  }
+ ],
+ "inklusive": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "including, inclusive of"
+   ]
+  }
+ ],
+ "input": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "input, contribution",
+    "input, data (for a computer)"
+   ]
+  }
+ ],
+ "intakt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "intact, undamaged"
+   ]
+  }
+ ],
+ "intention": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "intention, aim"
+   ]
+  }
+ ],
+ "interiør": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "interior, decor",
+    "interior (picture of a room)"
+   ]
+  }
+ ],
+ "interviewe": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to interview"
+   ]
+  }
+ ],
+ "intro": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "intro, introduction"
+   ]
+  }
+ ],
+ "islamisk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "Islamic"
+   ]
+  }
+ ],
+ "istedet": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "instead (nonstandard spelling of i stedet)"
+   ]
+  }
+ ],
+ "iøvrigt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "by the way, besides (spelling of i øvrigt)"
+   ]
+  }
+ ],
+ "jamme": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to jam, to play music unrehearsed"
+   ]
+  }
+ ],
+ "jeps": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "yep, yes (informal)"
+   ]
+  }
+ ],
+ "jet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "jet, jet plane",
+    "jet (black stone)"
+   ]
+  }
+ ],
+ "jf": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "compare, cf. (jævnfør)"
+   ]
+  }
+ ],
+ "jobcenter": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "job centre, employment office"
+   ]
+  }
+ ],
+ "joint": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "joint (cannabis cigarette)"
+   ]
+  }
+ ],
+ "jr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "junior, Jr. (junior)"
+   ]
+  }
+ ],
+ "jun": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "June (juni)",
+    "junior"
+   ]
+  }
+ ],
+ "junior": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "junior (younger age group in sport)",
+    "son, youngest child",
+    "junior, Jr (after a name)"
+   ]
+  }
+ ],
+ "justitsministerium": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Ministry of Justice"
+   ]
+  }
+ ],
+ "jævnligt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "regularly, often, now and then"
+   ]
+  }
+ ],
+ "ka": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "can (informal spelling of kan)"
+   ]
+  }
+ ],
+ "kampagne": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "campaign",
+    "season, working period"
+   ]
+  }
+ ],
+ "kampfly": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "fighter plane, warplane"
+   ]
+  }
+ ],
+ "kane": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sleigh, horse-drawn sledge",
+    "bed, bunk (informal)"
+   ]
+  }
+ ],
+ "karma": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "karma"
+   ]
+  }
+ ],
+ "katolsk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "Catholic"
+   ]
+  }
+ ],
+ "kfum": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "YMCA (Kristelig Forening for Unge Mænd)"
+   ]
+  }
+ ],
+ "khi": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "chi (Greek letter)"
+   ]
+  }
+ ],
+ "kilo": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "kilo, kilogram"
+   ]
+  }
+ ],
+ "kinky": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "kinky"
+   ]
+  }
+ ],
+ "kl": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "at, o'clock (klokken)"
+   ]
+  }
+ ],
+ "klassetrin": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "school year, grade, form"
+   ]
+  }
+ ],
+ "klik": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "click, clicking sound",
+    "click (with a mouse)"
+   ]
+  }
+ ],
+ "klikke": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to click (with a mouse)",
+    "to click, to make a clicking sound",
+    "to snap, to go wrong (informal)"
+   ]
+  }
+ ],
+ "kobbel": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "pack (of dogs or wolves)",
+    "pack, gang (of people)"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "connected, linked, coupled (as printed koblet)"
+   ]
+  }
+ ],
+ "kognitiv": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "cognitive"
+   ]
+  }
+ ],
+ "kollektivt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "collectively, together"
+   ]
+  }
+ ],
+ "kommando": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "command, order",
+    "command (to a computer)",
+    "commando, military unit"
+   ]
+  }
+ ],
+ "kommentator": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "commentator"
+   ]
+  }
+ ],
+ "kommunalbestyrelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "municipal council, town council"
+   ]
+  }
+ ],
+ "kommunalvalg": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "local election, municipal election"
+   ]
+  }
+ ],
+ "kommunikere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to communicate"
+   ]
+  }
+ ],
+ "kompas": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "compass"
+   ]
+  }
+ ],
+ "kompleksitet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "complexity"
+   ]
+  }
+ ],
+ "konkurrent": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "competitor, rival"
+   ]
+  }
+ ],
+ "konkurrere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to compete"
+   ]
+  }
+ ],
+ "konstruere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to construct, to design, to build",
+    "to make up, to invent (a story)",
+    "to construct (a geometric figure)"
+   ]
+  }
+ ],
+ "kontanthjælp": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "social security, welfare (cash benefit)"
+   ]
+  }
+ ],
+ "kontanthjælpsmodtager": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "person on social welfare benefits"
+   ]
+  }
+ ],
+ "kontra": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "versus, against, compared with"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Contra (Nicaraguan rebel)"
+   ]
+  }
+ ],
+ "kontrollere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to check, inspect",
+    "to control"
+   ]
+  }
+ ],
+ "koordinater": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "coordinates"
+   ]
+  }
+ ],
+ "koranen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the Koran, the Quran"
+   ]
+  }
+ ],
+ "korrespondent": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "correspondent (news reporter abroad)",
+    "foreign-language secretary (in a company)"
+   ]
+  }
+ ],
+ "korruption": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "corruption"
+   ]
+  }
+ ],
+ "kosttilskud": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "dietary supplement, food supplement"
+   ]
+  }
+ ],
+ "kr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "kroner, Danish crowns (money)"
+   ]
+  }
+ ],
+ "kredit": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "credit, recognition, praise",
+    "credit, loan"
+   ]
+  }
+ ],
+ "krimi": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "crime novel, detective story",
+    "crime film or TV series"
+   ]
+  }
+ ],
+ "kristi": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "of Christ, Christ's (old form)"
+   ]
+  }
+ ],
+ "kronik": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "feature article, opinion piece (in a newspaper)"
+   ]
+  }
+ ],
+ "krydderi": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "spice, seasoning"
+   ]
+  }
+ ],
+ "kundeservice": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "customer service"
+   ]
+  }
+ ],
+ "kunstmuseum": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "art museum"
+   ]
+  }
+ ],
+ "kurdiske": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "Kurdish"
+   ]
+  }
+ ],
+ "kv": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "municipal and regional elections (kommunal- og regionsvalg)"
+   ]
+  }
+ ],
+ "kvalificere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to qualify, to make suitable",
+    "to qualify (for a final or contest)"
+   ]
+  }
+ ],
+ "kvalifikation": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "qualification, skill",
+    "qualifying, qualification (in sport)"
+   ]
+  }
+ ],
+ "kvartfinale": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "quarter-final"
+   ]
+  }
+ ],
+ "kviklån": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "payday loan, quick high-interest loan"
+   ]
+  }
+ ],
+ "kystnære": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "coastal, near the coast"
+   ]
+  }
+ ],
+ "la": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "let (informal spelling of lad, as in la være, leave it)"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "la, the sixth note of the scale (music)"
+   ]
+  }
+ ],
+ "lady": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "lady, British noblewoman",
+    "lady, elegant woman"
+   ]
+  }
+ ],
+ "lancerede": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to launch, to introduce (past tense)"
+   ]
+  }
+ ],
+ "lancerer": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "launches (present of lancere, to launch)"
+   ]
+  }
+ ],
+ "lanceret": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "launched, introduced (form of lancere)"
+   ]
+  }
+ ],
+ "landing": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "landing"
+   ]
+  }
+ ],
+ "landsdækkende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "nationwide, national"
+   ]
+  }
+ ],
+ "landshold": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "national team"
+   ]
+  }
+ ],
+ "landskamp": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "international match (between national teams)"
+   ]
+  }
+ ],
+ "landsret": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "high court, court of appeal"
+   ]
+  }
+ ],
+ "landstræner": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "national team coach"
+   ]
+  }
+ ],
+ "latte": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "latte (coffee)"
+   ]
+  }
+ ],
+ "lava": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "lava"
+   ]
+  }
+ ],
+ "layout": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "layout"
+   ]
+  }
+ ],
+ "letbane": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "light rail, tram line"
+   ]
+  }
+ ],
+ "level": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "level, standard (informal)"
+   ]
+  }
+ ],
+ "licens": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "TV licence fee, media licence",
+    "licence, permit",
+    "licence (to use a patent or brand)"
+   ]
+  }
+ ],
+ "liga": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "league (in sport)",
+    "league, alliance",
+    "gang, criminal ring"
+   ]
+  }
+ ],
+ "ligemegen": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "no matter, it doesn't matter (spelling of lige meget)"
+   ]
+  }
+ ],
+ "ligeså": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "just as, equally",
+    "likewise, too"
+   ]
+  }
+ ],
+ "light": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "light, low-fat, low-calorie (of food, drink)",
+    "toned-down, mild version (informal)"
+   ]
+  }
+ ],
+ "lillebitte": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "tiny, very small"
+   ]
+  }
+ ],
+ "linie": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "line (old spelling of linje)"
+   ]
+  }
+ ],
+ "litra": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "letter (used with a number, as in 3a)"
+   ]
+  }
+ ],
+ "lodret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "vertical, upright",
+    "flat, outright (as in a flat no)"
+   ]
+  }
+ ],
+ "lodtrækning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "draw, drawing lots",
+    "draw, result of drawing lots"
+   ]
+  }
+ ],
+ "logge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to log in or out (on a computer)",
+    "to log, to record"
+   ]
+  }
+ ],
+ "login": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "login"
+   ]
+  }
+ ],
+ "lokalavis": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "local newspaper"
+   ]
+  }
+ ],
+ "look": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "look, style, appearance"
+   ]
+  }
+ ],
+ "lord": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "lord, British nobleman"
+   ]
+  }
+ ],
+ "lovforslag": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bill, proposed law"
+   ]
+  }
+ ],
+ "lovgivning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "legislation, laws",
+    "lawmaking"
+   ]
+  }
+ ],
+ "lp": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "LP, long-playing record"
+   ]
+  }
+ ],
+ "lukning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "closure, closing down",
+    "fastening (on clothes)"
+   ]
+  }
+ ],
+ "læbestift": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "lipstick"
+   ]
+  }
+ ],
+ "lægemiddel": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "medicine, drug, medication"
+   ]
+  }
+ ],
+ "læring": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "learning"
+   ]
+  }
+ ],
+ "læsning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "reading",
+    "reading (school subject)"
+   ]
+  }
+ ],
+ "løsladt": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "released, set free (form of løslade)"
+   ]
+  }
+ ],
+ "madame": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "madam, lady",
+    "Madame, Mrs (before a name)"
+   ]
+  }
+ ],
+ "madlavning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cooking",
+    "cookery (school subject)"
+   ]
+  }
+ ],
+ "madonna": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Madonna, picture of the Virgin Mary",
+    "pure, saintly young woman"
+   ]
+  }
+ ],
+ "major": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "major (army officer)"
+   ]
+  }
+ ],
+ "makeup": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "make-up, cosmetics"
+   ]
+  }
+ ],
+ "maks": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "maximum, at most (maksimum)"
+   ]
+  }
+ ],
+ "mama": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mum, mama (child's word)"
+   ]
+  }
+ ],
+ "management": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "management"
+   ]
+  }
+ ],
+ "manager": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "manager, coach (of a team)",
+    "manager (of an artist)"
+   ]
+  }
+ ],
+ "mandat": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "seat (in parliament)",
+    "mandate, authority to act"
+   ]
+  }
+ ],
+ "marathon": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "marathon"
+   ]
+  }
+ ],
+ "marketing": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "marketing"
+   ]
+  }
+ ],
+ "massiv": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "solid, massive",
+    "massive, huge, heavy"
+   ]
+  }
+ ],
+ "massive": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "massive, huge, solid (form of massiv)"
+   ]
+  }
+ ],
+ "massivt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "massively, heavily, on a large scale"
+   ]
+  }
+ ],
+ "match": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "match, game (in sport)"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "to match, to be equal to"
+   ]
+  }
+ ],
+ "md": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "month (måned)"
+   ]
+  }
+ ],
+ "mdr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "months (måneder)"
+   ]
+  }
+ ],
+ "medicinsk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "medical",
+    "medicinal"
+   ]
+  }
+ ],
+ "medina": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "medina, old Arab quarter (of a city)"
+   ]
+  }
+ ],
+ "medstifter": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "co-founder"
+   ]
+  }
+ ],
+ "megabyte": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "megabyte (MB)"
+   ]
+  }
+ ],
+ "mellemtid": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "meantime (as in in the meantime)",
+    "intermediate time, split time (in sport)"
+   ]
+  }
+ ],
+ "menneskeliv": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "human life, lives (lost or saved)"
+   ]
+  }
+ ],
+ "mer": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "more (informal spelling of mere)"
+   ]
+  }
+ ],
+ "messenger": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "messenger app, Messenger"
+   ]
+  }
+ ],
+ "meste": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "most, the greatest part"
+   ]
+  }
+ ],
+ "mg": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "milligram (milligram)",
+    "very good, a school mark (meget godt, old scale)"
+   ]
+  }
+ ],
+ "mht": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "with regard to, regarding (med hensyn til)"
+   ]
+  }
+ ],
+ "midaldrende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "middle-aged"
+   ]
+  }
+ ],
+ "midte": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "middle, centre",
+    "midfield (in football)",
+    "political centre"
+   ]
+  }
+ ],
+ "miks": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mix, mixture, combination",
+    "mix (of music)"
+   ]
+  }
+ ],
+ "mindfulness": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mindfulness"
+   ]
+  }
+ ],
+ "mini": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mini, miniskirt",
+    "little one, small child",
+    "small version, mini"
+   ]
+  }
+ ],
+ "minoritet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "minority"
+   ]
+  }
+ ],
+ "mio": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "million, millions (millioner)"
+   ]
+  }
+ ],
+ "miss": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "beauty queen, beauty contestant"
+   ]
+  }
+ ],
+ "mission": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mission, important task",
+    "mission, delegation sent abroad",
+    "religious mission"
+   ]
+  }
+ ],
+ "ml": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "millilitre, ml (milliliter)"
+   ]
+  }
+ ],
+ "modsætning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "opposite, contrast",
+    "conflict, disagreement"
+   ]
+  }
+ ],
+ "modtagelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "receipt, receiving",
+    "reception, welcome",
+    "reception, response (to a book, idea)"
+   ]
+  }
+ ],
+ "moment": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "factor, element, aspect",
+    "moment, instant",
+    "torque (of an engine)"
+   ]
+  }
+ ],
+ "monsieur": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Mr, sir (French title for a man)"
+   ]
+  }
+ ],
+ "most": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "must, unfermented fruit juice"
+   ]
+  }
+ ],
+ "motel": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "motel"
+   ]
+  }
+ ],
+ "motorskib": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "motor ship, MS (before ship names)"
+   ]
+  }
+ ],
+ "mv": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "and more, etc. (med videre)"
+   ]
+  }
+ ],
+ "målsætninger": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "goals, aims, targets"
+   ]
+  }
+ ],
+ "naar": [
+  {
+   "class": "SCONJ",
+   "glosses": [
+    "when (old spelling of når)"
+   ]
+  }
+ ],
+ "nationalpark": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "national park"
+   ]
+  }
+ ],
+ "naturgas": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "natural gas"
+   ]
+  }
+ ],
+ "navigation": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "navigation"
+   ]
+  }
+ ],
+ "nazi": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Nazi"
+   ]
+  }
+ ],
+ "nazist": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "Nazi"
+   ]
+  }
+ ],
+ "nb": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "note well, NB (nota bene)"
+   ]
+  }
+ ],
+ "nedenstående": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "following, below (in a text)"
+   ]
+  }
+ ],
+ "nedlægge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to close down, shut down, abolish",
+    "to kill, bring down (game)",
+    "to lay down, stop (work)"
+   ]
+  }
+ ],
+ "nedrykning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "relegation (sport)"
+   ]
+  }
+ ],
+ "nedslag": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "impact, hit (e.g. of a bomb)",
+    "discount, price reduction",
+    "glimpse, look at a chosen point"
+   ]
+  }
+ ],
+ "nedsætte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to reduce, to lower, to cut",
+    "to set up, to appoint (a committee)"
+   ]
+  }
+ ],
+ "nedtur": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "downer, letdown, bad time",
+    "descent, trip down"
+   ]
+  }
+ ],
+ "neglelak": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "nail polish, nail varnish"
+   ]
+  }
+ ],
+ "netto": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "net, after deductions"
+   ]
+  }
+ ],
+ "nice": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "nice, lovely, good (informal)"
+   ]
+  }
+ ],
+ "nogens": [
+  {
+   "class": "PRON",
+   "glosses": [
+    "anyone's, somebody's"
+   ]
+  }
+ ],
+ "nordpå": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "north, northward, up north"
+   ]
+  }
+ ],
+ "notat": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "note",
+    "memo, memorandum"
+   ]
+  }
+ ],
+ "nov": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "November (november)"
+   ]
+  }
+ ],
+ "nova": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "nova (exploding star)"
+   ]
+  }
+ ],
+ "nr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "number, no. (nummer)"
+   ]
+  }
+ ],
+ "nyhedsbrev": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "newsletter"
+   ]
+  }
+ ],
+ "nyligt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "recently (as in for nyligt)"
+   ]
+  }
+ ],
+ "nytænkning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "new thinking, fresh ideas"
+   ]
+  }
+ ],
+ "nåh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "oh, well, oh I see"
+   ]
+  }
+ ],
+ "næh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "no, nah (informal)"
+   ]
+  }
+ ],
+ "nærliggende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "obvious, likely, natural",
+    "nearby, neighbouring"
+   ]
+  }
+ ],
+ "næstbedste": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "second-best"
+   ]
+  }
+ ],
+ "næstformand": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "vice-chairman, deputy chair"
+   ]
+  }
+ ],
+ "nødigt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "reluctantly, rather not"
+   ]
+  }
+ ],
+ "objekt": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "object, thing",
+    "object (in grammar)"
+   ]
+  }
+ ],
+ "obligation": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bond (security)"
+   ]
+  }
+ ],
+ "odds": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "odds, chances"
+   ]
+  }
+ ],
+ "officer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "officer (in the army, navy and the like)",
+    "officer (on a merchant ship)"
+   ]
+  }
+ ],
+ "official": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "official (at a sports event)"
+   ]
+  }
+ ],
+ "offline": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "offline"
+   ]
+  }
+ ],
+ "ogsaa": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "also, too (old spelling of også)"
+   ]
+  }
+ ],
+ "ok": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "OK, all right"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "OK, fine, all right"
+   ]
+  }
+ ],
+ "okay": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "okay, all right, fine"
+   ]
+  },
+  {
+   "class": "INTJ",
+   "glosses": [
+    "okay, all right"
+   ]
+  }
+ ],
+ "ombord": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "on board, aboard"
+   ]
+  }
+ ],
+ "omdannet": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "converted, transformed (into)"
+   ]
+  }
+ ],
+ "omega": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "omega (last letter of the Greek alphabet)"
+   ]
+  }
+ ],
+ "omhandlede": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "in question, concerned"
+   ]
+  }
+ ],
+ "omhandler": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "deals with, is about, concerns"
+   ]
+  }
+ ],
+ "omkreds": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "surrounding area, radius",
+    "circumference, perimeter"
+   ]
+  }
+ ],
+ "omløb": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "orbit, revolution",
+    "circulation (of blood or money)"
+   ]
+  }
+ ],
+ "omringe": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to surround, to encircle"
+   ]
+  }
+ ],
+ "omsider": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "at last, finally"
+   ]
+  }
+ ],
+ "omstilling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "change, adjustment, transition",
+    "switchboard"
+   ]
+  }
+ ],
+ "omsætning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "turnover, sales, revenue"
+   ]
+  }
+ ],
+ "omsætte": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to convert, to transform",
+    "to put into practice",
+    "to sell, to have a turnover of"
+   ]
+  }
+ ],
+ "omtrent": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "about, approximately, roughly"
+   ]
+  }
+ ],
+ "omverden": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "surroundings, the outside world"
+   ]
+  }
+ ],
+ "online": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "online, on the internet"
+   ]
+  }
+ ],
+ "opad": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "up, upward, upwards"
+   ]
+  }
+ ],
+ "opbakning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "support, backing"
+   ]
+  }
+ ],
+ "opbevare": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to keep, to store"
+   ]
+  }
+ ],
+ "opbevaring": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "storage, keeping"
+   ]
+  }
+ ],
+ "opdatering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "update, updating"
+   ]
+  }
+ ],
+ "opdateringer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "updates"
+   ]
+  }
+ ],
+ "opdele": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to divide, split up",
+    "to sort, classify"
+   ]
+  }
+ ],
+ "opdeling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "division, splitting up"
+   ]
+  }
+ ],
+ "opera": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "opera",
+    "opera house"
+   ]
+  }
+ ],
+ "opfølgning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "follow-up"
+   ]
+  }
+ ],
+ "opførelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "performance (of a play or music)",
+    "construction, building (of a building)"
+   ]
+  }
+ ],
+ "opgradere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to upgrade"
+   ]
+  }
+ ],
+ "opgraderet": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "upgraded"
+   ]
+  }
+ ],
+ "opgradering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "upgrade, upgrading"
+   ]
+  }
+ ],
+ "opgør": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "showdown, confrontation, clash",
+    "match, game (sports)"
+   ]
+  }
+ ],
+ "opholde": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to stay, to be (somewhere)",
+    "to delay, to hold up"
+   ]
+  }
+ ],
+ "opholder": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "stays, is staying (somewhere)"
+   ]
+  }
+ ],
+ "opholdt": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "stayed (past of opholde sig)",
+    "held up, delayed"
+   ]
+  }
+ ],
+ "opkald": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "call, phone call"
+   ]
+  }
+ ],
+ "opkaldt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "named (after someone or something)"
+   ]
+  }
+ ],
+ "oplæg": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "presentation, talk, introduction",
+    "proposal, draft",
+    "pass, assist (in sport)"
+   ]
+  }
+ ],
+ "oprettelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "establishment, setting up, creation"
+   ]
+  }
+ ],
+ "oprydning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "tidying up, clean-up"
+   ]
+  }
+ ],
+ "oprykning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "promotion (to a higher league or class)"
+   ]
+  }
+ ],
+ "opsamling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "collection, gathering, pick-up",
+    "summary, recap",
+    "compilation (album)"
+   ]
+  }
+ ],
+ "opsparing": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "savings",
+    "saving (of money)"
+   ]
+  }
+ ],
+ "opstart": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "start-up, start, launch"
+   ]
+  }
+ ],
+ "opstille": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to set up, put up, arrange",
+    "to draw up, formulate",
+    "to stand, run (as a candidate)"
+   ]
+  }
+ ],
+ "opstilling": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "setup, arrangement, layout",
+    "list, table, statement",
+    "line-up, nomination (of candidates)"
+   ]
+  }
+ ],
+ "opsving": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "upturn, boom, recovery"
+   ]
+  }
+ ],
+ "opsøge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to go to, visit, look up",
+    "to seek out"
+   ]
+  }
+ ],
+ "optegnelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "notes, records (written down)"
+   ]
+  }
+ ],
+ "optimal": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "optimal, best possible"
+   ]
+  }
+ ],
+ "optimalt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "optimally, in the best way"
+   ]
+  }
+ ],
+ "opvarmning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "heating",
+    "warm-up (before exercise)"
+   ]
+  }
+ ],
+ "opvokset": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "grown up, raised (in a place)"
+   ]
+  }
+ ],
+ "organisering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "organization, organizing",
+    "structure, setup"
+   ]
+  }
+ ],
+ "osv": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "and so on, etc. (og så videre)"
+   ]
+  }
+ ],
+ "outfit": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "outfit, clothes"
+   ]
+  }
+ ],
+ "ovenpå": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "upstairs",
+    "on top, doing well again",
+    "after, on top of (something happening)"
+   ]
+  }
+ ],
+ "overfald": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "assault, attack"
+   ]
+  }
+ ],
+ "overgreb": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "abuse, assault, violation",
+    "encroachment, abuse of power"
+   ]
+  }
+ ],
+ "overskrift": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "headline, heading, title"
+   ]
+  }
+ ],
+ "overvågning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "surveillance, monitoring"
+   ]
+  }
+ ],
+ "paa": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "on, at, in (old spelling of på)"
+   ]
+  }
+ ],
+ "page": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "page, pageboy (young servant at a court)"
+   ]
+  }
+ ],
+ "part": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "party, side (in an agreement or dispute)",
+    "share, part (of a property)",
+    "partner (in a couple)"
+   ]
+  }
+ ],
+ "party": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "party, big celebration (informal)"
+   ]
+  }
+ ],
+ "passion": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "passion, strong interest",
+    "passion (strong feeling)",
+    "Passion (music about Jesus' suffering)"
+   ]
+  }
+ ],
+ "pastor": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "pastor, vicar (as a title)"
+   ]
+  }
+ ],
+ "pc": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "PC, personal computer"
+   ]
+  }
+ ],
+ "pct": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "per cent (procent)"
+   ]
+  }
+ ],
+ "pdf": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "PDF, PDF file"
+   ]
+  }
+ ],
+ "pensionere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to retire, pension off"
+   ]
+  }
+ ],
+ "performance": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "performance (show or event)",
+    "performance (how well something works)"
+   ]
+  }
+ ],
+ "pervers": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "perverted, perverse"
+   ]
+  }
+ ],
+ "pga": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "because of (på grund af)"
+   ]
+  }
+ ],
+ "placering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "place, position (in a ranking)",
+    "location, position",
+    "placing, putting"
+   ]
+  }
+ ],
+ "plejehjem": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "nursing home, care home"
+   ]
+  }
+ ],
+ "po": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "bottom, bum (childish)"
+   ]
+  }
+ ],
+ "podcast": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "podcast"
+   ]
+  }
+ ],
+ "pokalturnering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "cup tournament (sport)"
+   ]
+  }
+ ],
+ "politifolk": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "police officers, policemen"
+   ]
+  }
+ ],
+ "pommes": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "French fries, chips (pommes frites)"
+   ]
+  }
+ ],
+ "pool": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "pool, shared fund or group",
+    "swimming pool",
+    "pool (billiards game)"
+   ]
+  }
+ ],
+ "poolen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the pool, the swimming pool"
+   ]
+  }
+ ],
+ "popkorn": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "popcorn"
+   ]
+  }
+ ],
+ "portal": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "portal, grand doorway, gateway",
+    "portal, website (on the internet)"
+   ]
+  }
+ ],
+ "potentiale": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "potential"
+   ]
+  }
+ ],
+ "potentiel": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "potential, possible"
+   ]
+  }
+ ],
+ "potentielle": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "potential, possible (plural or definite form)"
+   ]
+  }
+ ],
+ "potentielt": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "potentially"
+   ]
+  }
+ ],
+ "power": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "power, energy, drive (informal)"
+   ]
+  }
+ ],
+ "pr": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "per, for each, a"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "PR, public relations"
+   ]
+  }
+ ],
+ "praktik": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "work placement, internship, practical training",
+    "practice, method"
+   ]
+  }
+ ],
+ "premiere": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "premiere, first night"
+   ]
+  }
+ ],
+ "pressemeddelelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "press release"
+   ]
+  }
+ ],
+ "primo": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "at the beginning of (a month)"
+   ]
+  }
+ ],
+ "print": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "circuit board",
+    "printout, print"
+   ]
+  }
+ ],
+ "prioritet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "priority",
+    "mortgage (loan on property)"
+   ]
+  }
+ ],
+ "pro": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "pro, professional (informal)"
+   ]
+  }
+ ],
+ "produktivitet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "productivity"
+   ]
+  }
+ ],
+ "professionel": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "professional"
+   ]
+  }
+ ],
+ "profil": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "prominent person, well-known figure",
+    "profile, outline, side view",
+    "profile (on a website or app)"
+   ]
+  }
+ ],
+ "profit": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "profit"
+   ]
+  }
+ ],
+ "programmering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "programming (of computers)",
+    "programming, conditioning (of behaviour)"
+   ]
+  }
+ ],
+ "projektleder": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "project manager, project leader"
+   ]
+  }
+ ],
+ "protokol": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "minutes, record",
+    "register, ledger",
+    "protocol, rules of ceremony"
+   ]
+  }
+ ],
+ "provokere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to provoke"
+   ]
+  }
+ ],
+ "præ": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "edge, advantage (as in have et præ)"
+   ]
+  }
+ ],
+ "præsidentkandidat": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "presidential candidate"
+   ]
+  }
+ ],
+ "ps": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "P.S., postscript (post scriptum)"
+   ]
+  }
+ ],
+ "pt": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "at present, for now (pro tempore)"
+   ]
+  }
+ ],
+ "pudsigt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "funny, odd, strange"
+   ]
+  }
+ ],
+ "pulje": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "group, pool (of teams in a tournament)",
+    "pool, jackpot (of money)",
+    "pool, fund (combined amount)"
+   ]
+  }
+ ],
+ "punk": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "punk (person)",
+    "punk, punk rock"
+   ]
+  }
+ ],
+ "pusher": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "drug dealer, pusher"
+   ]
+  }
+ ],
+ "pyt": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "never mind, oh well"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "puddle"
+   ]
+  }
+ ],
+ "påvise": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to prove, to show, to demonstrate",
+    "to detect"
+   ]
+  }
+ ],
+ "pædagogisk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "educational, teaching, to do with education",
+    "good at explaining, instructive"
+   ]
+  }
+ ],
+ "reagere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to react, respond"
+   ]
+  }
+ ],
+ "real": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "real, actual, genuine",
+    "fair, decent, honest (informal)"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "former school exam after year 10"
+   ]
+  }
+ ],
+ "realitet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "reality, fact"
+   ]
+  }
+ ],
+ "reality": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "reality TV, reality show"
+   ]
+  }
+ ],
+ "refererer": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to refer (to) (present tense)",
+    "to report, to summarize"
+   ]
+  }
+ ],
+ "reformationen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the Reformation"
+   ]
+  }
+ ],
+ "regi": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "framework, auspices (under the auspices of)"
+   ]
+  }
+ ],
+ "regulering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "adjustment",
+    "regulation, control by rules"
+   ]
+  }
+ ],
+ "release": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "release (of a record or film)"
+   ]
+  }
+ ],
+ "remix": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "remix"
+   ]
+  }
+ ],
+ "renovering": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "renovation"
+   ]
+  }
+ ],
+ "reparation": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "repair, repairing",
+    "repaired spot, patch"
+   ]
+  }
+ ],
+ "research": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "research, thorough investigation"
+   ]
+  }
+ ],
+ "reservedel": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "spare part"
+   ]
+  }
+ ],
+ "resterende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "remaining, left over"
+   ]
+  }
+ ],
+ "resultere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to result (in)"
+   ]
+  }
+ ],
+ "resulterer": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to result in, to lead to (present tense)"
+   ]
+  }
+ ],
+ "retur": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "back, in return"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "return ticket",
+    "rebound (in football)"
+   ]
+  }
+ ],
+ "review": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "review"
+   ]
+  }
+ ],
+ "revision": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "audit, auditing",
+    "revision, amendment",
+    "auditors, audit department"
+   ]
+  }
+ ],
+ "rival": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "rival"
+   ]
+  }
+ ],
+ "robust": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "robust, sturdy, strong",
+    "tough, resilient"
+   ]
+  }
+ ],
+ "rocket": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "rocky, rock-style (of music)"
+   ]
+  }
+ ],
+ "roulette": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "roulette (gambling game)"
+   ]
+  }
+ ],
+ "rækkevidde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "range, reach",
+    "scope, implications"
+   ]
+  }
+ ],
+ "saa": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "so, then (old spelling of så)"
+   ]
+  }
+ ],
+ "saga": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "saga"
+   ]
+  }
+ ],
+ "samfundsfag": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "social studies (school subject)",
+    "social sciences"
+   ]
+  }
+ ],
+ "sammenlægge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to merge, to combine",
+    "to add up (results)"
+   ]
+  }
+ ],
+ "sammensat": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "composite, made up of parts",
+    "complex, mixed (of a person or thing)"
+   ]
+  }
+ ],
+ "scanner": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "scanner"
+   ]
+  }
+ ],
+ "scanning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "scan, scanning (medical or digital)"
+   ]
+  }
+ ],
+ "sct": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Saint, St. (sankt)"
+   ]
+  }
+ ],
+ "sdr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "south, southern (sønder, in place names)"
+   ]
+  }
+ ],
+ "sdu": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "University of Southern Denmark (Syddansk Universitet)"
+   ]
+  }
+ ],
+ "sejlads": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sailing, navigation",
+    "voyage, trip by sea"
+   ]
+  }
+ ],
+ "sek": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "second, sec (sekund)"
+   ]
+  }
+ ],
+ "selvejende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "self-owning, independent (of institutions)",
+    "owning one's own land (of farmers)"
+   ]
+  }
+ ],
+ "selvfølge": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "matter of course, something taken for granted"
+   ]
+  }
+ ],
+ "selvsamme": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "very same"
+   ]
+  }
+ ],
+ "seminar": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "seminar"
+   ]
+  }
+ ],
+ "sensor": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sensor"
+   ]
+  }
+ ],
+ "seo": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "search engine optimisation (SEO)"
+   ]
+  }
+ ],
+ "sep": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "Sept., September (september)"
+   ]
+  }
+ ],
+ "sept": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "September (september)"
+   ]
+  }
+ ],
+ "setup": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "setup, arrangement"
+   ]
+  }
+ ],
+ "sexy": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "sexy, attractive"
+   ]
+  }
+ ],
+ "sfo": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "after-school club (skolefritidsordning)"
+   ]
+  }
+ ],
+ "sherry": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sherry"
+   ]
+  }
+ ],
+ "shirts": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "T-shirts, shirts"
+   ]
+  }
+ ],
+ "shit": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "shit, damn (swear word)"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "crap, rubbish (vulgar)"
+   ]
+  }
+ ],
+ "shoppe": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to shop, to go shopping"
+   ]
+  }
+ ],
+ "shopping": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "shopping"
+   ]
+  }
+ ],
+ "shot": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "shot (small drink of spirits)"
+   ]
+  }
+ ],
+ "sidenhen": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "later, afterwards"
+   ]
+  }
+ ],
+ "sidstnævnte": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "the latter, last-mentioned"
+   ]
+  }
+ ],
+ "signatur": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "signature",
+    "symbol (on a map)"
+   ]
+  }
+ ],
+ "site": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "website, site"
+   ]
+  }
+ ],
+ "situation": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "situation, circumstances",
+    "moment, scene, incident"
+   ]
+  }
+ ],
+ "ska": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "shall, must, will (informal spelling of skal)"
+   ]
+  }
+ ],
+ "skribent": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "writer"
+   ]
+  }
+ ],
+ "skrå": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "slanting, sloping, diagonal"
+   ]
+  },
+  {
+   "class": "ADV",
+   "glosses": [
+    "at an angle, diagonally"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "chewing tobacco, plug of tobacco"
+   ]
+  }
+ ],
+ "skt": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "saint, St. (sankt)"
+   ]
+  }
+ ],
+ "skype": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to Skype, to video call"
+   ]
+  }
+ ],
+ "skønneste": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "most beautiful, loveliest"
+   ]
+  }
+ ],
+ "slam": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mud, sludge, sewage sludge"
+   ]
+  }
+ ],
+ "slutrunde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "finals, final tournament (sport)"
+   ]
+  }
+ ],
+ "slutspil": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "play-offs, final stage (sport)"
+   ]
+  }
+ ],
+ "slutspillet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the play-offs, the finals"
+   ]
+  }
+ ],
+ "smartphone": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "smartphone"
+   ]
+  }
+ ],
+ "smartphones": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "smartphones"
+   ]
+  }
+ ],
+ "snack": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "snack, crisps, nuts",
+    "light snack, small meal"
+   ]
+  }
+ ],
+ "snavs": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "dirt, filth"
+   ]
+  }
+ ],
+ "sneakers": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sneakers, trainers"
+   ]
+  }
+ ],
+ "soccer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "soccer, football"
+   ]
+  }
+ ],
+ "socialdemokratisk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "Social Democratic"
+   ]
+  }
+ ],
+ "sognepræst": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "parish priest, vicar"
+   ]
+  }
+ ],
+ "sollys": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sunlight"
+   ]
+  }
+ ],
+ "solo": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "solo"
+   ]
+  },
+  {
+   "class": "ADV",
+   "glosses": [
+    "solo, alone, on one's own"
+   ]
+  }
+ ],
+ "somme": [
+  {
+   "class": "DET",
+   "glosses": [
+    "some (as in somme tider, sometimes)"
+   ]
+  }
+ ],
+ "sommerferie": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "summer holiday, summer vacation"
+   ]
+  }
+ ],
+ "soundtrack": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "soundtrack"
+   ]
+  }
+ ],
+ "sovjetisk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "Soviet"
+   ]
+  }
+ ],
+ "spa": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "spa, hot tub",
+    "spa, health resort"
+   ]
+  }
+ ],
+ "spaghetti": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "spaghetti"
+   ]
+  }
+ ],
+ "speciale": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "master's thesis, final thesis",
+    "specialty, special field (in medicine or science)",
+    "speciality, what someone is best at"
+   ]
+  }
+ ],
+ "specialiseret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "specialised"
+   ]
+  }
+ ],
+ "specifikation": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "specification, detailed description"
+   ]
+  }
+ ],
+ "speed": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "speed, pace (informal)",
+    "speed, amphetamine (drug)"
+   ]
+  }
+ ],
+ "spillefilm": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "feature film"
+   ]
+  }
+ ],
+ "sportsgren": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sport, branch of sport"
+   ]
+  }
+ ],
+ "sr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "senior, Sr. (senior)"
+   ]
+  }
+ ],
+ "st": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "ground floor, in addresses (stuen)",
+    "Saint, St (sankt)"
+   ]
+  }
+ ],
+ "stabilitet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "stability"
+   ]
+  }
+ ],
+ "stadie": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "stage, phase"
+   ]
+  }
+ ],
+ "star": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "star, celebrity, top performer"
+   ]
+  }
+ ],
+ "statslig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "state, government, public",
+    "national"
+   ]
+  }
+ ],
+ "stede": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "present (in the phrase being present)"
+   ]
+  }
+ ],
+ "stejle": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "steep (plural or definite form)"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "to rear up (of a horse)",
+    "to bristle, to react angrily"
+   ]
+  }
+ ],
+ "stemmeret": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "right to vote, vote"
+   ]
+  }
+ ],
+ "stemning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "mood, atmosphere",
+    "mood, state of mind",
+    "cosy, pleasant atmosphere"
+   ]
+  }
+ ],
+ "stilart": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "style (in art, music or writing)"
+   ]
+  }
+ ],
+ "still": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "still, still photo from a film"
+   ]
+  }
+ ],
+ "sting": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "stitch",
+    "sharp pain, stab of pain"
+   ]
+  }
+ ],
+ "stk": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "piece, pieces, each (stykke, stykker)"
+   ]
+  }
+ ],
+ "story": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "story, news story"
+   ]
+  }
+ ],
+ "str": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "size (størrelse)"
+   ]
+  }
+ ],
+ "streaming": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "streaming (of video or music)"
+   ]
+  }
+ ],
+ "strækning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "stretch, section (of road or route)",
+    "stretch of land, area"
+   ]
+  }
+ ],
+ "studio": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "studio"
+   ]
+  }
+ ],
+ "stueetage": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "ground floor"
+   ]
+  }
+ ],
+ "styring": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "management, control, governance",
+    "steering (of a vehicle)"
+   ]
+  }
+ ],
+ "størstedel": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "majority, most, greater part"
+   ]
+  }
+ ],
+ "su": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "state student grant (Statens Uddannelsesstøtte)"
+   ]
+  }
+ ],
+ "sundhedsstyrelse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the Danish Health Authority, national health board"
+   ]
+  }
+ ],
+ "sundhedsvæsen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "health service, health care system"
+   ]
+  }
+ ],
+ "superliga": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "top division, premier league (in sport)",
+    "elite, top group"
+   ]
+  }
+ ],
+ "support": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "support, backing"
+   ]
+  }
+ ],
+ "swing": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "swing (rhythm in jazz)",
+    "swing (in golf or boxing)"
+   ]
+  }
+ ],
+ "switch": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "switch (network device)"
+   ]
+  }
+ ],
+ "syddansk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "southern Danish, of South Denmark"
+   ]
+  }
+ ],
+ "sydpå": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "south, southward, down south"
+   ]
+  }
+ ],
+ "symboliserer": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "symbolizes (present of symbolisere)"
+   ]
+  }
+ ],
+ "såmænd": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "really, actually, indeed (softening)"
+   ]
+  }
+ ],
+ "såvel": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "both ... and, as well as"
+   ]
+  }
+ ],
+ "tablet": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "tablet, pill",
+    "tablet computer"
+   ]
+  }
+ ],
+ "tackle": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to tackle, deal with",
+    "to tackle (in sport)"
+   ]
+  }
+ ],
+ "takt": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "beat, rhythm, time (in music)",
+    "tact, sensitivity",
+    "step, rhythm (of movement)"
+   ]
+  }
+ ],
+ "taktisk": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "tactical"
+   ]
+  },
+  {
+   "class": "ADV",
+   "glosses": [
+    "tactically"
+   ]
+  }
+ ],
+ "taletid": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "speaking time",
+    "talk time (on a phone)"
+   ]
+  }
+ ],
+ "tar": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "takes (informal spelling of tager)"
+   ]
+  }
+ ],
+ "team": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "team, group working closely together"
+   ]
+  }
+ ],
+ "temp": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "temperature (temperatur)"
+   ]
+  }
+ ],
+ "terrorisme": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "terrorism"
+   ]
+  }
+ ],
+ "thriller": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "thriller"
+   ]
+  }
+ ],
+ "tide": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "time (old, in set phrases such as in time)"
+   ]
+  }
+ ],
+ "tidende": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "tidings, news (old)"
+   ]
+  }
+ ],
+ "tidl": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "former, formerly, earlier (tidligere)"
+   ]
+  }
+ ],
+ "tidskrævende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "time-consuming"
+   ]
+  }
+ ],
+ "tidsrum": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "period, space of time"
+   ]
+  }
+ ],
+ "tilbageholde": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to hold back, withhold",
+    "to detain"
+   ]
+  }
+ ],
+ "tilbagevendende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "recurring, returning"
+   ]
+  }
+ ],
+ "tilbehør": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "side dish, accompaniment (to food)",
+    "accessories"
+   ]
+  }
+ ],
+ "tilløb": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "run-up (before a jump)",
+    "first sign, beginning (of something)",
+    "stream flowing into a lake"
+   ]
+  }
+ ],
+ "tilmeld": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "sign up, register (command form of tilmelde)"
+   ]
+  }
+ ],
+ "tilmelde": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to sign up, to register, to enrol"
+   ]
+  }
+ ],
+ "tilmelding": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "registration, sign-up, enrolment"
+   ]
+  }
+ ],
+ "tilskud": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "grant, subsidy, allowance",
+    "supplement (such as vitamins)",
+    "addition, contribution"
+   ]
+  }
+ ],
+ "tilskuer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "spectator, member of the audience",
+    "onlooker, observer"
+   ]
+  }
+ ],
+ "tilslutning": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "support, approval",
+    "connection (to a network or supply)",
+    "attendance, turnout"
+   ]
+  }
+ ],
+ "tilstede": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "present (spelling of til stede)"
+   ]
+  }
+ ],
+ "tilsvarende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "corresponding, similar, equivalent"
+   ]
+  },
+  {
+   "class": "ADV",
+   "glosses": [
+    "correspondingly, likewise"
+   ]
+  }
+ ],
+ "tiltrængt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "much-needed, needed"
+   ]
+  }
+ ],
+ "tiltænke": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to intend (for), to mean for someone"
+   ]
+  }
+ ],
+ "timing": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "timing"
+   ]
+  }
+ ],
+ "tips": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "football pools (betting)",
+    "tips, hints, advice"
+   ]
+  }
+ ],
+ "tlf": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "telephone, phone number (telefon)"
+   ]
+  }
+ ],
+ "tolerance": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "tolerance, acceptance of others",
+    "tolerance, allowed deviation",
+    "tolerance (to a drug)"
+   ]
+  }
+ ],
+ "topscorer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "top scorer",
+    "top performer, bestseller"
+   ]
+  }
+ ],
+ "touch": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "touch, flair, personal note"
+   ]
+  }
+ ],
+ "tour": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "tour, concert tour",
+    "the Tour de France (cycling)"
+   ]
+  }
+ ],
+ "touren": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the tour, the trip",
+    "the Tour de France (cycling race)"
+   ]
+  }
+ ],
+ "transfer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "transfer (e.g. from airport to hotel)",
+    "transfer fee (sports)"
+   ]
+  }
+ ],
+ "transport": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "transport, carrying of goods or people",
+    "transfer of a claim to money (law)"
+   ]
+  }
+ ],
+ "transportere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to transport, to carry",
+    "to move, to carry along"
+   ]
+  }
+ ],
+ "trend": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "trend"
+   ]
+  }
+ ],
+ "trivia": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "trivia"
+   ]
+  }
+ ],
+ "trofæ": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "trophy"
+   ]
+  }
+ ],
+ "tropper": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "troops, soldiers (plural of trop)"
+   ]
+  }
+ ],
+ "trup": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "squad (in sport)",
+    "troupe (of performers)"
+   ]
+  }
+ ],
+ "trusser": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "knickers, panties"
+   ]
+  }
+ ],
+ "tune": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to tune, to soup up (an engine)"
+   ]
+  }
+ ],
+ "turbo": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "turbo, turbocharger",
+    "high speed, extra power (informal)"
+   ]
+  }
+ ],
+ "turnere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to tour (with a show)",
+    "to phrase, to turn (elegantly)"
+   ]
+  }
+ ],
+ "tværgående": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "cross-cutting, across departments or fields",
+    "transverse, crosswise"
+   ]
+  }
+ ],
+ "twist": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "twist (dance)",
+    "twist, unexpected turn (in a story)"
+   ]
+  }
+ ],
+ "uafgjort": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "drawn, tied (in a game)",
+    "undecided, unsettled"
+   ]
+  }
+ ],
+ "udbetale": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to pay out, pay"
+   ]
+  }
+ ],
+ "udbyde": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to offer (courses, services, goods)",
+    "to put out to tender"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "provider, supplier (as udbyder)"
+   ]
+  }
+ ],
+ "udebane": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "away ground (sports)",
+    "unfamiliar ground (figurative)"
+   ]
+  }
+ ],
+ "udenom": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "around, round (avoiding something)"
+   ]
+  }
+ ],
+ "udfordre": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to challenge"
+   ]
+  }
+ ],
+ "udfordrer": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "challenger"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "challenges (form of udfordre)"
+   ]
+  }
+ ],
+ "udforme": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to design, shape",
+    "to draw up, formulate"
+   ]
+  }
+ ],
+ "udfra": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "from, based on, judging by"
+   ]
+  }
+ ],
+ "udkant": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "outskirts, edge",
+    "remote area, rural fringe"
+   ]
+  }
+ ],
+ "udkig": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "lookout, watch (as in keep a lookout)",
+    "lookout (person or place)"
+   ]
+  }
+ ],
+ "udlevere": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to hand out, hand over, issue",
+    "to extradite, hand over (a person)"
+   ]
+  }
+ ],
+ "udlægge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to lay out, place",
+    "to set aside (land for a purpose)",
+    "to interpret, explain"
+   ]
+  }
+ ],
+ "udløb": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "expiry, end (of a period or contract)",
+    "outlet, mouth (of a river)",
+    "vent, outlet (for feelings)"
+   ]
+  }
+ ],
+ "udløber": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to run out, to expire (present tense)"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "runner, offshoot (of a plant)",
+    "extension, spur",
+    "consequence, outgrowth"
+   ]
+  }
+ ],
+ "udløse": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to trigger, to set off",
+    "to bring about (a payment, a reward)"
+   ]
+  }
+ ],
+ "udløser": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "trigger, release (mechanism)",
+    "shutter release (on a camera)"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "triggers, sets off (form of udløse)"
+   ]
+  }
+ ],
+ "udover": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "besides, apart from, in addition to",
+    "beyond, out over"
+   ]
+  }
+ ],
+ "udpege": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to appoint, to choose",
+    "to point out, to identify"
+   ]
+  }
+ ],
+ "udpræget": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "marked, pronounced, distinct"
+   ]
+  }
+ ],
+ "udsnit": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "sample, cross-section, selection",
+    "section, detail, part (of a picture)"
+   ]
+  }
+ ],
+ "udsolgt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "sold out"
+   ]
+  }
+ ],
+ "udspil": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "proposal, move, initiative",
+    "lead (in card games)",
+    "new release (record, book)"
+   ]
+  }
+ ],
+ "udspring": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "source (of a river), origin",
+    "dive (from a diving board)"
+   ]
+  }
+ ],
+ "udspringer": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "originates, springs from, comes from"
+   ]
+  }
+ ],
+ "udstille": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to display, to exhibit",
+    "to expose, to show up (someone)"
+   ]
+  }
+ ],
+ "udstiller": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "exhibitor"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "to exhibit, to display (present tense)"
+   ]
+  }
+ ],
+ "udtag": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "select, pick (for a team or squad; command form of udtage)",
+    "take out, remove (command form of udtage)"
+   ]
+  }
+ ],
+ "udvej": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "way out, solution"
+   ]
+  }
+ ],
+ "udøve": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to practise, to pursue (an art or sport)",
+    "to commit, to carry out",
+    "to exercise (power, influence)"
+   ]
+  }
+ ],
+ "udøver": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "practitioner, performer (of a sport or art)"
+   ]
+  },
+  {
+   "class": "VERB",
+   "glosses": [
+    "exercises, practises, carries out"
+   ]
+  }
+ ],
+ "uh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "uh, er, ooh"
+   ]
+  }
+ ],
+ "uha": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "ooh, oh dear (fear or delight)"
+   ]
+  }
+ ],
+ "ultimative": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "ultimate, final (form of ultimativ)"
+   ]
+  }
+ ],
+ "um": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "um, er (hesitation)"
+   ]
+  }
+ ],
+ "underlægge": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to subject to, place under (as in subject to rules)"
+   ]
+  }
+ ],
+ "undertegne": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to sign (a document)"
+   ]
+  },
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the undersigned, I (formal, in letters)"
+   ]
+  }
+ ],
+ "undervejs": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "on the way, along the way",
+    "during, in the course of"
+   ]
+  }
+ ],
+ "uni": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "uni, university (informal)"
+   ]
+  }
+ ],
+ "unit": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "unit"
+   ]
+  }
+ ],
+ "update": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "update"
+   ]
+  }
+ ],
+ "urban": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "urban, city"
+   ]
+  }
+ ],
+ "usb": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "USB, USB port or memory stick"
+   ]
+  }
+ ],
+ "usd": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "US dollars (currency code)"
+   ]
+  }
+ ],
+ "uv": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "ultraviolet (UV)"
+   ]
+  }
+ ],
+ "uvedkommende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "irrelevant, of no concern",
+    "unauthorized (of people)"
+   ]
+  }
+ ],
+ "uændret": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "unchanged"
+   ]
+  }
+ ],
+ "uønsket": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "unwanted, undesired"
+   ]
+  }
+ ],
+ "vandtæt": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "waterproof, watertight",
+    "watertight, with no weak points"
+   ]
+  }
+ ],
+ "varemærke": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "hallmark, signature feature",
+    "trademark, brand"
+   ]
+  }
+ ],
+ "vedr": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "regarding, concerning (vedrørende)"
+   ]
+  }
+ ],
+ "velegnet": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "well suited, suitable"
+   ]
+  }
+ ],
+ "velfungerende": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "well-functioning, working well"
+   ]
+  }
+ ],
+ "velkomne": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "welcome (plural of velkommen)"
+   ]
+  }
+ ],
+ "vellykket": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "successful"
+   ]
+  }
+ ],
+ "venstrefløj": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the left wing (in politics)",
+    "left wing (in sports)"
+   ]
+  }
+ ],
+ "verdenen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "the world (nonstandard form of verden)"
+   ]
+  }
+ ],
+ "verdensklasse": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "world class"
+   ]
+  }
+ ],
+ "verdensplan": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "world scale (as in på verdensplan, worldwide)"
+   ]
+  }
+ ],
+ "vester": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "west, to the west (mainly in names)"
+   ]
+  }
+ ],
+ "vestindiske": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "West Indian"
+   ]
+  }
+ ],
+ "vestpå": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "westward, to the west"
+   ]
+  }
+ ],
+ "vha": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "by means of, using (ved hjælp af)"
+   ]
+  }
+ ],
+ "vicepræsident": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "vice president"
+   ]
+  }
+ ],
+ "videregående": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "higher, further (of education)",
+    "advanced, going beyond"
+   ]
+  }
+ ],
+ "vidnesbyrd": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "evidence, proof",
+    "testimony, witness account"
+   ]
+  }
+ ],
+ "vintage": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "vintage (old and of good quality)"
+   ]
+  }
+ ],
+ "vinyl": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "vinyl record",
+    "vinyl (plastic)"
+   ]
+  }
+ ],
+ "vision": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "vision, idea of the future",
+    "vision, dream, mental image"
+   ]
+  }
+ ],
+ "voksenuddannelsescenter": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "adult education centre (VUC)"
+   ]
+  }
+ ],
+ "volt": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "volt"
+   ]
+  }
+ ],
+ "volumen": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "volume, size, amount",
+    "volume, loudness",
+    "volume (one book in a set)"
+   ]
+  }
+ ],
+ "vs": [
+  {
+   "class": "ABBR",
+   "glosses": [
+    "versus, against (versus)"
+   ]
+  }
+ ],
+ "vægttab": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "weight loss"
+   ]
+  }
+ ],
+ "værdipapir": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "security, bond, share (finance)"
+   ]
+  }
+ ],
+ "wauw": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "wow"
+   ]
+  }
+ ],
+ "web": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "web, World Wide Web"
+   ]
+  }
+ ],
+ "webside": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "web page, website"
+   ]
+  }
+ ],
+ "websted": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "website"
+   ]
+  }
+ ],
+ "western": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "western (cowboy film)"
+   ]
+  }
+ ],
+ "wifi": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "wifi, wireless internet"
+   ]
+  }
+ ],
+ "wing": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "winger (in sport)"
+   ]
+  }
+ ],
+ "wow": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "wow (showing surprise or delight)"
+   ]
+  }
+ ],
+ "yderst": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "extremely, highly"
+   ]
+  },
+  {
+   "class": "ADJ",
+   "glosses": [
+    "outermost, furthest out",
+    "utmost, extreme"
+   ]
+  }
+ ],
+ "zoome": [
+  {
+   "class": "VERB",
+   "glosses": [
+    "to zoom (in or out)"
+   ]
+  }
+ ],
+ "á": [
+  {
+   "class": "ADP",
+   "glosses": [
+    "at, each (in prices, misspelling of à)"
+   ]
+  }
+ ],
+ "åh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "oh, ah"
+   ]
+  }
+ ],
+ "åhh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "oh, ooh (a sigh or surprise)"
+   ]
+  }
+ ],
+ "årgang": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "year group, class (born or finishing same year)",
+    "vintage, year (of wine, cars)"
+   ]
+  }
+ ],
+ "årh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "oh, aw, come on (protest or disappointment)"
+   ]
+  }
+ ],
+ "årig": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "-year-old (in compounds like 5-årig)"
+   ]
+  }
+ ],
+ "årige": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "-year-old (in compounds like 10-årige)"
+   ]
+  }
+ ],
+ "årsmøde": [
+  {
+   "class": "NOUN",
+   "glosses": [
+    "annual meeting, AGM"
+   ]
+  }
+ ],
+ "øhh": [
+  {
+   "class": "INTJ",
+   "glosses": [
+    "er, um (hesitation)"
+   ]
+  }
+ ],
+ "øko": [
+  {
+   "class": "ADJ",
+   "glosses": [
+    "organic, eco (short for økologisk)"
+   ]
+  }
+ ],
+ "øster": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "east, eastern (mainly in place names)"
+   ]
+  }
+ ],
+ "østpå": [
+  {
+   "class": "ADV",
+   "glosses": [
+    "eastwards, to the east"
+   ]
+  }
+ ]
+}

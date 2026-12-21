@@ -171,7 +171,23 @@ export function storedOnce(): void {
   if (retryTimer !== null && retrying === null) void retrySaving();
 }
 
+/** Told just before each retry of waiting changes (see onBeforeRetry). */
+const beforeRetryListeners = new Set<() => void>();
+
+/**
+ * Hear when the waiting changes are about to be tried again; returns a function that stops listening. A database whose
+ * open was blocked or hung is not opened again on every use, which would make each one wait; it is opened again here,
+ * so that "It tries again every 20 seconds" is true of it too (vocab/db.ts open).
+ */
+export function onBeforeRetry(listener: () => void): () => void {
+  beforeRetryListeners.add(listener);
+  return () => {
+    beforeRetryListeners.delete(listener);
+  };
+}
+
 async function retryAll(): Promise<void> {
+  for (const listener of [...beforeRetryListeners]) listener();
   const done = await Promise.all([...retries].map((retry) => retry().catch(() => false)));
   if (!done.every(Boolean) || retryTimer === null) return;
   clearInterval(retryTimer);
@@ -237,6 +253,20 @@ export function readStored(key: string): string | null {
   } catch {
     reportStorageProblem('unavailable');
     return null;
+  }
+}
+
+/** How many characters the site keeps in localStorage, keys included; 0 where it cannot be read. */
+export function storedLength(): number {
+  try {
+    let length = 0;
+    for (let i = 0; i < window.localStorage.length; i++) {
+      const key = window.localStorage.key(i) ?? '';
+      length += key.length + (window.localStorage.getItem(key)?.length ?? 0);
+    }
+    return length;
+  } catch {
+    return 0;
   }
 }
 

@@ -35,6 +35,7 @@ import { useBackCloses } from '../back-closes';
 import { Icon, type IconName } from './Icon';
 import { useMediaQuery } from '../use-media';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
+import { useArrivesAfterWait } from '../use-arrives-after-wait';
 
 interface Place {
   /** Its icon; the Start page row wears the Hi mark in its place (R21 D). */
@@ -384,10 +385,21 @@ function AnalyserAnnouncer() {
 function KnownShare(): JSX.Element | null {
   const config = levels.value;
   const coverage = useBookCoverage();
-  if (!coverage || coverage.total === 0) return null;
+  // While the book is counted, its room is kept, hidden, and the share fades in there: before, it popped in beside
+  // the place a moment after the book showed (launch checklist F4, 20 Dec 2026).
+  const arrived = useArrivesAfterWait(!coverage);
+  if (!coverage) {
+    return (
+      <span class="footline-words footline-words-waiting" aria-hidden="true">
+        <span class="footline-bar" />
+        <span class="footline-known">0% known</span>
+      </span>
+    );
+  }
+  if (coverage.total === 0) return null;
   const order = [...config].reverse().map((level) => displayLevel(config, level.id));
   return (
-    <span class="footline-words">
+    <span class={arrived ? 'footline-words hl-arrived' : 'footline-words'}>
       {/* In vertical text it fills from the right, the way the book goes (story V2). */}
       <span class="footline-bar" aria-hidden="true" dir={reader.vertical?.value === true ? 'rtl' : undefined}>
         {order.map((level) => {

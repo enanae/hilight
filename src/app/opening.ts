@@ -83,6 +83,11 @@ export function forgetLastTitle(): void {
   }
 }
 
+/** The last book is not opened after all (crash-guard.ts, two unexpected closes in a row): the start page shows. */
+export function dropExpectedBook(): void {
+  opening.value = null;
+}
+
 /** Show the reading screen with the last book's title at once, before the stored book is read (see restoreLastBook). True when a book is expected. */
 export function expectLastBook(): boolean {
   const title = lastTitle();

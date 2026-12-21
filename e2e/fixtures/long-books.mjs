@@ -16,6 +16,8 @@ import { epub, paragraphs } from './books.mjs';
 export const LONG_BOOK_CHARACTERS = 1_000_000;
 /** How many saved words the reader has. */
 export const HUGE_VOCABULARY = 30_000;
+/** Far more than a keen reader saves in years in one language: the stack check of e2e/long-book-memory.e2e.mjs. */
+export const LARGEST_VOCABULARY = 100_000;
 /** Paragraphs in a chapter. */
 const PARAGRAPHS_PER_CHAPTER = 120;
 /** In every chapter file, so that a test can count how often the book's chapters are read. */
@@ -73,7 +75,7 @@ function starterParagraphs(language) {
 }
 
 /** The chapters of a long book in `language`: each a fixed-seed shuffle of the starter's paragraphs. */
-function longChapters(language) {
+export function longChapters(language) {
   const source = starterParagraphs(language);
   const next = random(18_12_2026);
   const chapters = [];
@@ -91,26 +93,38 @@ function longChapters(language) {
   return chapters;
 }
 
-/** Words to save: the book's own words (runs of letters; for Chinese, pairs of characters), then made-up ones. */
+/**
+ * The book's text in the shape asked for: its chapters as they are, all of them in one chapter (as many epubs keep a
+ * whole book in one file), or all in one paragraph (as a .txt with no line breaks, or a web novel copied as one line).
+ */
+function shaped(chapters, shape) {
+  if (shape === 'one chapter') return [chapters.flat()];
+  if (shape === 'one paragraph') return [[chapters.flat().join(' ')]];
+  return chapters;
+}
+
+/** Words to save: the book's own words (runs of letters; for Chinese and Japanese, pairs of characters), then made-up ones. */
 function savedWords(language, chapters, count) {
   const text = chapters.flat().join('\n');
-  const own = language === 'zh' ? [...text.matchAll(/(?=(\p{Script=Han}{2}))/gu)].map((m) => m[1]) : [...text.matchAll(/\p{L}+/gu)].map((m) => m[0].toLowerCase());
+  // Chinese and Japanese are written without spaces: two characters at a time stand in for words.
+  const cjk = language === 'zh' || language === 'ja';
+  const own = cjk ? [...text.matchAll(/(?=([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]{2}))/gu)].map((m) => m[1]) : [...text.matchAll(/\p{L}+/gu)].map((m) => m[0].toLowerCase());
   const words = new Set(own);
-  const letters = language === 'zh' ? [...new Set(text.match(/\p{Script=Han}/gu))] : [...'abcdefghijlmnoprstuvz'];
+  const letters = cjk ? [...new Set(text.match(/\p{Script=Han}/gu))] : [...'abcdefghijlmnoprstuvz'];
   const next = random(30_000);
   while (words.size < count) {
-    const length = language === 'zh' ? 2 + Math.floor(next() * 2) : 4 + Math.floor(next() * 6);
+    const length = cjk ? 2 + Math.floor(next() * 2) : 4 + Math.floor(next() * 6);
     words.add(Array.from({ length }, () => letters[Math.floor(next() * letters.length)]).join(''));
   }
   return [...words].slice(0, count);
 }
 
 /**
- * A long book in `language` and a backup holding it with HUGE_VOCABULARY saved words, dated around `now`.
+ * A long book in `language` and a backup holding it with `words` saved words, dated around `now`.
  * @returns {{ backup: object, title: string, chapters: number }}
  */
-export function longBookReader(language, { now = Date.now() } = {}) {
-  const chapters = longChapters(language);
+export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters' } = {}) {
+  const chapters = shaped(longChapters(language), shape);
   const title = `Long book (${language})`;
   const author = 'Memory check';
   const bytes = epub({
@@ -126,7 +140,7 @@ export function longBookReader(language, { now = Date.now() } = {}) {
     })),
   });
   const next = random(7);
-  const words = savedWords(language, chapters, HUGE_VOCABULARY).map((word) => ({
+  const words = savedWords(language, chapters, count).map((word) => ({
     language,
     word,
     level: next() < 0.6 ? 2 : 1,

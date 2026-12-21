@@ -6,7 +6,7 @@ import { DEFAULT_LEVELS } from '../src/levels/config';
 import { bookDirections, chooseDirection, directionOf } from '../src/app/book-direction';
 import { FONT_SIZE, fontSize, justify, language, levels, lineSpacing, markUnknown, theme, toasts } from '../src/app/state';
 import { fetchAheadSetting } from '../src/dictionary/settings';
-import { putLemmas } from '../src/vocab/db';
+import { deleteWords, putLemmas, putWords } from '../src/vocab/db';
 import { settleFormTable } from '../src/forms/registry';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { phraseStore, type SavedPhrase } from '../src/phrases/store';
@@ -287,6 +287,28 @@ describe('a backup', () => {
   it('clamps a font size from a file to the allowed range', async () => {
     await restoreBackup({ app: 'hilight', backup: 1, settings: { fontSize: 400 } });
     expect(fontSize.value).toBe(FONT_SIZE.max);
+  });
+});
+
+describe('a backup of many languages', () => {
+  // Ane, 20 Dec 2026: a backup read every language's words into memory at once, and kept them there.
+  it('takes the words of a language not in memory as stored, without reading them in', async () => {
+    await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
+    await putWords([
+      { language: 'de', word: 'haus', level: 2, changed: 1 },
+      { language: 'de', word: 'baum', level: 1, changed: 2 },
+      { language: 'zz', word: 'old', level: 1 },
+    ]);
+    const backup = await makeBackup();
+    expect(vocabulary.inMemory('de')).toBe(false);
+    expect(backup.words.filter((w) => w.language !== 'es').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
+      { language: 'de', word: 'baum', level: 1, changed: 2 },
+      { language: 'de', word: 'haus', level: 2, changed: 1 },
+      { language: 'zz', word: 'old', level: 1 },
+    ]);
+    expect(backup.words.filter((w) => w.language === 'es')).toEqual([{ language: 'es', word: 'casa', level: 1, changed: expect.any(Number) }]);
+    await deleteWords('de', ['haus', 'baum']);
+    await deleteWords('zz', ['old']);
   });
 });
 
@@ -761,5 +783,24 @@ describe('Add says which settings it changes, before anything changes (D-054)', 
     localStorage.setItem('hilight-theme', 'sepia');
     expect(settingsThatChange([{ language: 'es', word: 'casa', level: 1 }])).toEqual([]);
     expect((await previewCopy({ app: 'hilight', backup: 1, words: [], settings: { theme: 'sepia' } })).settingsChange).toBeUndefined();
+  });
+});
+
+describe("a restore's plan counts words as Vocabulary will (walk of 21 Dec 2026)", () => {
+  it('counts a form here and its dictionary form in the copy as one word', async () => {
+    const { setFormTable } = await import('../src/forms/registry');
+    const { parseFormTable } = await import('../src/forms/table');
+    const { SPANISH } = await import('./fixtures/form-tables');
+    setFormTable('es', parseFormTable(SPANISH));
+    try {
+      await vocabulary.load('es');
+      await vocabulary.set('es', [{ word: 'comiendo', level: 2 }], { exact: true });
+      const file = { app: 'hilight', backup: 1, words: [{ language: 'es', word: 'comer', level: 2 }, { language: 'es', word: 'casa', level: 2 }] };
+      const [plan] = (await previewCopy(file)).languages;
+      expect(plan?.added).toBe(1);
+      expect(plan?.knownAfter).toBe((plan?.knownBefore ?? 0) + 1);
+    } finally {
+      setFormTable('es', null);
+    }
   });
 });

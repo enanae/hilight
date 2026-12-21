@@ -29,7 +29,7 @@ const OLD_HINT_KEY = 'hilight-first-hint';
  * Something a reader did that a tip teaches. 'word-by-word' is stepping with the arrows, or opening the first word
  * from the keyboard (the name stays as stored by earlier versions).
  */
-export type TipEvent = 'meaning' | 'level-menu' | 'level-tap' | 'phrase' | 'ends' | 'word-by-word';
+export type TipEvent = 'meaning' | 'level-menu' | 'level-tap' | 'phrase' | 'ends' | 'word-by-word' | 'first-click';
 
 /** How the small drawing beside a tip moves (style.css, .tip-demo); 'arrows' and 'key' show the key or button to press. */
 export type TipDemo = 'tap' | 'hold' | 'hold-up' | 'hold-along' | 'slide-along' | 'drag-dot' | 'click' | 'right-click' | 'drag' | 'key' | 'arrows';
@@ -39,6 +39,8 @@ export interface Tip {
   event: TipEvent;
   text: string;
   demo: TipDemo;
+  /** A button beside the text, for a tip that offers a choice. */
+  action?: { label: string; run(): void };
 }
 
 /** How the reader touches the page, which decides the tips. */
@@ -165,6 +167,33 @@ export function offerTip(way: LongWay): void {
   // Once ever: shown is as good as used.
   save({ ...state.peek(), done: [...done, tip.event] });
   shownTip.value = { tip, at: typeof performance === 'undefined' ? Date.now() : performance.now() };
+}
+
+/**
+ * The first click that marked a word on a laptop, where a click marks by default and a right-click shows the
+ * definition (Ane, 2 Dec 2026): the word's card opens with it once, and this tip says how to see a definition, with
+ * the choice to swap the two. The start page had drawn a definition for a click, and a reader in the walks of 21 Dec
+ * 2026 got a mark they never chose; interviews settled on telling them at the first click (thread "Walk through new,
+ * returning and long-time use").
+ */
+export const FIRST_CLICK_TIP: Tip = {
+  event: 'first-click',
+  text: 'Click a word to mark it. To see its definition, right-click it or click with two fingers.',
+  demo: 'right-click',
+  action: { label: 'Show definitions on click', run: () => void (clickChangesLevel.value = false) },
+};
+
+/** Whether the first click that marks a word has yet to be told about (FIRST_CLICK_TIP): once ever, unless tips are off. */
+export function firstClickToTell(): boolean {
+  const { off, done } = state.peek();
+  return pointsWithMouse() && clickChangesLevel.peek() && !off && !done.includes('first-click');
+}
+
+/** Tell the reader what their first click did (FIRST_CLICK_TIP). */
+export function tellFirstClick(): void {
+  if (!firstClickToTell()) return;
+  save({ ...state.peek(), done: [...state.peek().done, 'first-click'] });
+  shownTip.value = { tip: FIRST_CLICK_TIP, at: typeof performance === 'undefined' ? Date.now() : performance.now() };
 }
 
 /** × on the tip, or the reader's next step after it came at `when` (story MA9): it goes. */

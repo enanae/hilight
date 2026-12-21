@@ -9,6 +9,7 @@ import { withCompoundHeads } from './compound-heads';
 import { withLastVerbs } from './last-verb';
 import { slicePauses } from '../reader/slices';
 import { ARABIC_MARKS } from '../text/arabic-marks';
+import { FormHashes, HASH_START, hashLetters, hashOfForm } from './form-hashes';
 
 /** Lines read between two chances to give the page a turn (parseParadigmsInSlices). */
 const LINES_A_STEP = 500;
@@ -138,35 +139,43 @@ function* readParadigms(text: string): Generator<void, Read, void> {
     if (lower !== word && !capitalised.has(lower)) capitalised.set(lower, word);
   }
   const linesOf = (word: string) => lines.get(word) ?? lines.get(capitalised.get(word) ?? '') ?? [];
-  let lemmas: Map<string, string[]> | null = null;
-  /** Every form of every word, in lower case, to the dictionary words that have it, read from the lines themselves. */
+  let index: FormHashes | null = null;
+  let indexed = false;
+  /** Every form of every word, as a hash of its key, to the number of its dictionary word (form-hashes.ts). */
   function* indexSteps(): Generator<void, void, void> {
-    if (lemmas) return;
-    const index = new Map<string, string[]>();
-    let words = 0;
-    for (const [word, wordLines] of lines) {
-      if (++words % WORDS_A_STEP === 0) yield;
-      for (const line of wordLines) {
-        const [spelled = word, kind, forms] = line.split('\t');
-        const names = kind ? cellsOf.get(kind) : undefined;
-        if (!names || !forms || !isKind(kind)) continue;
-        forms.split(' ').forEach((code, i) => {
-          if (!names[i]) return;
-          const spellings = code.split('/').map((one) => decode(one, spelled));
-          // A cell whose first spelling is empty has no form, and its others are not listed either (as in `of`).
-          if (spellings[0] === null) return;
-          for (const form of spellings) {
-            if (form === null) continue;
-            const key = indexKey(form);
-            const list = index.get(key);
-            if (!list) index.set(key, [word]);
-            else if (!list.includes(word)) list.push(word);
-          }
-        });
-      }
+    if (index) return;
+    const made = new FormHashes();
+    index = made;
+    let id = 0;
+    for (const wordLines of lines.values()) {
+      if (id % WORDS_A_STEP === WORDS_A_STEP - 1) yield;
+      for (const line of wordLines) hashFormsOfLine(line, id, made);
+      id++;
     }
-    lemmas ??= index;
+    yield* made.groupSteps();
+    indexed = true;
   }
+  /** Adds the hash of each form a table line has to the index, as `of` reads the line. */
+  function hashFormsOfLine(line: string, id: number, into: FormHashes): void {
+    const kindStart = line.indexOf('\t') + 1;
+    const formsStart = line.indexOf('\t', kindStart) + 1;
+    if (formsStart === 0) return;
+    const kind = line.slice(kindStart, formsStart - 1);
+    const names = cellsOf.get(kind);
+    if (!names || !isKind(kind)) return;
+    let formsEnd = line.indexOf('\t', formsStart);
+    if (formsEnd < 0) formsEnd = line.length;
+    if (formsEnd === formsStart) return;
+    const spelledEnd = kindStart - 1;
+    for (let cell = 0, start = formsStart; start <= formsEnd; cell++) {
+      let end = line.indexOf(' ', start);
+      if (end < 0 || end > formsEnd) end = formsEnd;
+      if (names[cell]) hashCell(line, spelledEnd, start, end, id, into);
+      start = end + 1;
+    }
+  }
+  const words = () => [...lines.keys()];
+  let wordList: string[] | null = null;
   const table: ParadigmTable = {
     of(word) {
       return linesOf(word).flatMap((line) => {
@@ -187,8 +196,14 @@ function* readParadigms(text: string): Generator<void, Read, void> {
       });
     },
     lemmasOf(form) {
-      if (!lemmas) for (const steps = indexSteps(); !steps.next().done; );
-      return lemmas!.get(indexKey(form)) ?? [];
+      if (!indexed) for (const steps = indexSteps(); !steps.next().done; );
+      const key = indexKey(form);
+      wordList ??= words();
+      const list = wordList;
+      return index!
+        .wordsOf(hashOfForm(key))
+        .map((id) => list[id]!)
+        .filter((word) => (lines.get(word) ?? []).some((line) => hasForm(line, word, key)));
     },
     ...(unsplit && { unsplit }),
   };
@@ -257,6 +272,43 @@ function isGender(gender: string | undefined): gender is NounGender {
 function isKind(kind: string | undefined): kind is ParadigmKind {
   return kind === 'verb' || kind === 'noun' || kind === 'adj' || kind === 'pron' || kind === 'art';
 }
+
+/** Adds the hash of each spelling of one cell ("4a/4en") to the index; none when its first spelling has no form, as in `of`. */
+function hashCell(line: string, spelledEnd: number, start: number, end: number, id: number, into: FormHashes): void {
+  for (let from = start, first = true; from <= end; first = false) {
+    let to = line.indexOf('/', from);
+    if (to < 0 || to > end) to = end;
+    const hash = hashOfCode(line, spelledEnd, from, to);
+    if (hash === null && first) return;
+    if (hash !== null) into.add(hash, id);
+    from = to + 1;
+  }
+}
+
+/** The hash of the form one spelling's code makes (as decode does), read from the line itself; null when it makes none. */
+function hashOfCode(line: string, spelledEnd: number, from: number, to: number): number | null {
+  if (to === from) return null;
+  const first = line.charCodeAt(from);
+  if (first === EQUALS && to === from + 1) return hashLetters(HASH_START, line, 0, spelledEnd);
+  let digits = from;
+  let kept = 0;
+  for (let code = first; code >= ZERO && code <= NINE && digits < to; code = line.charCodeAt(++digits)) kept = kept * 10 + code - ZERO;
+  if (digits === from) return null;
+  return hashLetters(hashLetters(HASH_START, line, 0, Math.min(kept, spelledEnd)), line, digits, to);
+}
+
+/** Whether one of a word's table lines has a form with this key (a check of a word found by the form's hash). */
+function hasForm(line: string, word: string, key: string): boolean {
+  const [spelled = word, , forms = ''] = line.split('\t');
+  return forms.split(' ').some((code) => {
+    const spellings = code.split('/').map((one) => decode(one, spelled));
+    return spellings[0] !== null && spellings.some((form) => form !== null && indexKey(form) === key);
+  });
+}
+
+const EQUALS = 61;
+const ZERO = 48;
+const NINE = 57;
 
 /** One spelling's code ("4a/4en" is two: senga and sengen). "-" none, "=" the word itself, else the number of the word's letters kept and the rest ("3go" from tener). */
 function decode(code: string, word: string): string | null {
