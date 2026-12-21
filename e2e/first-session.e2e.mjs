@@ -218,6 +218,30 @@ export async function laptopContentsThatFailsToLoadTwiceSaysSoBothTimes(ctx) {
 }
 
 /**
+ * A double click, the habit of selecting a word on any web page, moves the word one level, as one click does; a
+ * triple click too (red team 21 Dec, L1: a double click made a word Known unseen, a triple click unknown again).
+ */
+export async function laptopADoubleClickMarksAWordOnce(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ quietMs: 300 });
+  const clicks = async (word, n) => {
+    const at = await page.wordRect(word);
+    for (let k = 1; k <= n; k++) {
+      await page.mouse('mousePressed', at.x, at.y, { button: 'left', buttons: 1, clickCount: k });
+      await page.mouse('mouseReleased', at.x, at.y, { button: 'left', buttons: 0, clickCount: k });
+    }
+    await page.settled({ quietMs: 300 });
+    return (await page.wordRect(word)).level;
+  };
+  const once = await clicks('casa', 1);
+  assert.notEqual(once, '0', 'one click marks');
+  assert.equal(await clicks('ventana', 2), once, 'a double click marks as one click does');
+  assert.equal(await clicks('Marta', 3), once, 'a triple click too');
+}
+
+/**
  * Walks of 21 Dec 2026 (laptop reader A3): the start page drew a definition for "Click an underlined word", but on a
  * laptop a click marks the word (Ane, 2 Dec) and nothing said how to see a definition. Settled by reader and expert
  * interviews: the start page says what a click does, and the first click that marks a word opens its card once, with a

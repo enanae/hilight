@@ -318,6 +318,15 @@ function nearText(target: EventTarget | null, x: number, y: number): boolean {
 }
 
 /**
+ * The second and third clicks of a double or triple click: the habit of selecting a word on any web page, not two more
+ * presses (red team 21 Dec, L1: a double click moved a word from unknown to Known unseen, a triple click back again).
+ * Not a finger's: a tap's click comes after its touch, and two quick taps are two presses.
+ */
+function isRepeatClick(event: MouseEvent, finger: boolean): boolean {
+  return !finger && event.detail > 1;
+}
+
+/**
  * Returns a function that removes the listeners. `visible` is the box of
  * the part of the page that shows the content (the scroller's); the edge
  * zones are measured on it where it is narrower than the content, as
@@ -592,7 +601,7 @@ export function listenForWordGestures(
   }
 
   function onClick(event: MouseEvent): void {
-    if (longPressed) {
+    if (longPressed || isRepeatClick(event, touchDown !== null)) {
       event.preventDefault();
       return;
     }
