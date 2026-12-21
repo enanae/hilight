@@ -103,6 +103,7 @@ import {
   actionToast,
   bookKey,
   chooseBookLanguage,
+  closeDialog,
   definition,
   lastLooked,
   vocabularySeek,
@@ -642,6 +643,9 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   const mine = ++fileOpens;
   // A question asked for a book still opening is about that book: this one replaces it.
   dropWordListQuestion();
+  // A file dropped while Settings, Help or Practice is open: the book opens in front, not hidden behind the place left
+  // open over the book before (red team, 21 Dec 2026). Before you start belongs to an opening and is left to it.
+  if (modal.peek() !== null && modal.peek() !== 'before') closeDialog();
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
   const overtaken = () => fileOpens !== mine;
   openFailure.value = null;
