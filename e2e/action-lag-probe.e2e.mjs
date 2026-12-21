@@ -22,7 +22,7 @@ import { openFullReader, PHONE, LAPTOP } from './lib/full-reader.mjs';
 
 export const runsAlone = true;
 export const onlyWhenNamed = true;
-export const timeouts = { actionLagInEveryLanguage: 7_200_000, actionLagForAWellUsedReader: 1_200_000, actionLagInALongChapter: 1_200_000 };
+export const timeouts = { actionLagInEveryLanguage: 7_200_000, answerLagInEveryLanguage: 7_200_000, actionLagForAWellUsedReader: 1_200_000, actionLagInALongChapter: 1_200_000 };
 
 const SLOWER = Number(process.env.PROBE_SLOWER ?? 4);
 const REPEATS = Number(process.env.PROBE_REPEATS ?? 4);
@@ -32,7 +32,8 @@ const INPUTS = (process.env.PROBE_INPUTS ?? 'touch,mouse,keys').split(',');
 const ACTIONS = new Set((process.env.PROBE_ACTIONS ?? 'tap,mark,close,page,vocabulary,firstStep').split(','));
 const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
 const FIRST_STORY = { th: 'พบกันเป็นครั้งแรก' };
-const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
+/** The starter book, or another book in that language named by PROBE_BOOK_<code> (a short Finnish text, a long Spanish one). */
+const STARTER = (code) => process.env[`PROBE_BOOK_${code}`] ?? new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
 
 /**
  * In the page before its scripts. `arm(check)` waits for the next input event (finger lifted, mouse button released,
@@ -61,7 +62,7 @@ const WATCH = `(() => {
   new PerformanceObserver((list) => {
     for (const f of list.getEntries()) {
       const top = [...(f.scripts || [])].sort((a, b) => b.duration - a.duration)[0];
-      A.frames.push({ start: f.startTime, ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration || 0),
+      A.frames.push({ start: f.startTime, ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration || 0), parts: 'scripts ' + Math.round(f.scripts.reduce((t, x) => t + x.duration, 0)) + ' ms, render at +' + Math.round((f.renderStart || 0) - f.startTime) + ', style and layout at +' + Math.round((f.styleAndLayoutStart || 0) - f.startTime) + ', scripts: ' + f.scripts.length,
         what: top ? (top.invoker + ' ' + (top.sourceFunctionName || '') + ' ' + (top.sourceURL || '').split('/').pop() + ':' + top.sourceCharPosition + ' forced ' + Math.round(top.forcedStyleAndLayoutDuration)) : '' });
     }
   }).observe({ type: 'long-animation-frame', buffered: true });
@@ -120,7 +121,7 @@ async function startTrace(page) {
   const events = [];
   const off = page.session.on('Tracing.dataCollected', ({ value }) => events.push(...value));
   const done = new Promise((resolve) => page.session.on('Tracing.tracingComplete', resolve));
-  await page.session.send('Tracing.start', { categories: `devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.stack${process.env.PROBE_INVALIDATIONS ? ',disabled-by-default-devtools.timeline.invalidationTracking' : ''}`, transferMode: 'ReportEvents' });
+  await page.session.send('Tracing.start', { categories: `devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.stack${process.env.PROBE_INVALIDATIONS ? ',disabled-by-default-devtools.timeline.invalidationTracking' : ''}${process.env.PROBE_SELECTORS ? ',disabled-by-default-blink.debug' : ''}`, transferMode: 'ReportEvents' });
   return async () => {
     await page.session.send('Tracing.end');
     await done;
@@ -132,7 +133,31 @@ async function startTrace(page) {
 function traceLines(events) {
   const lines = [];
   const start = Math.min(...events.filter((e) => e.name === 'EventDispatch' && /click|keydown|mouseup|pointerup|touchend/.test(e.args?.data?.type ?? '')).map((e) => e.ts));
-  if (process.env.PROBE_RENDERING)
+  if (process.env.PROBE_RENDERING) {
+    // Time by kind of work on the main thread (the renderer's main thread only), top-level and nested alike.
+    const main = events.find((e) => e.name === 'thread_name' && e.args?.name === 'CrRendererMain');
+    const totals = new Map();
+    for (const e of events) if (e.ph === 'X' && e.dur && (!main || (e.pid === main.pid && e.tid === main.tid))) totals.set(e.name, (totals.get(e.name) ?? 0) + e.dur);
+    for (const [name, dur] of [...totals].sort((a, b) => b[1] - a[1]).slice(0, 25)) lines.push(`      TOTAL ${name} ${Math.round(dur / 1000)} ms`);
+    // Layout passes with how much of the tree they touched.
+    for (const e of events.filter((e) => ['Layout', 'UpdateLayoutTree', 'PrePaint', 'Paint'].includes(e.name) && e.dur > 20_000).slice(0, 30))
+      lines.push(`      PASS ${e.name} ${Math.round(e.dur / 1000)} ms ${JSON.stringify(e.args?.beginData ?? e.args?.data ?? e.args ?? {}).slice(0, 160)} ${JSON.stringify(e.args?.endData ?? {}).slice(0, 120)}`);
+  }
+  if (process.env.PROBE_SELECTORS) {
+    // Time spent matching each style rule, over all the passes traced (Chrome's selector stats).
+    const rules = new Map();
+    for (const e of events.filter((e) => e.name === 'SelectorStats'))
+      for (const t of e.args?.selector_stats?.selector_timings ?? []) {
+        const r = rules.get(t.selector) ?? { us: 0, tries: 0, matches: 0 };
+        r.us += t['elapsed (us)'] ?? 0;
+        r.tries += t.match_attempts ?? 0;
+        r.matches += t.match_count ?? 0;
+        rules.set(t.selector, r);
+      }
+    lines.push(`      RULES ${events.filter((e) => e.name === 'SelectorStats').length} passes, ${rules.size} rules, ${Math.round([...rules.values()].reduce((t, r) => t + r.us, 0) / 1000)} ms matching in all`);
+    for (const [sel, r] of [...rules].sort((a, b) => b[1].us - a[1].us).slice(0, 30)) lines.push(`      RULE ${Math.round(r.us / 1000)} ms tries ${r.tries} matches ${r.matches}  ${sel.slice(0, 200)}`);
+  }
+  if (process.env.PROBE_RENDERING === 'all')
     for (const e of events.filter((e) => e.dur > 50_000 && !['Layout', 'UpdateLayoutTree'].includes(e.name) && e.ph === 'X').sort((a, b) => a.ts - b.ts))
       lines.push(`      RENDER ${e.name} ${Math.round(e.dur / 1000)} ms ${JSON.stringify(e.args?.data ?? {}).slice(0, 160)}`);
   for (const e of events.filter((e) => (e.name === 'Layout' || e.name === 'UpdateLayoutTree') && e.dur > 5000).sort((a, b) => a.ts - b.ts)) {
@@ -311,6 +336,18 @@ const holdPressedWord = (page) =>
     return span !== null && span !== undefined;
   });
 
+/** Adds a time to `times`, and prints the press's profile or trace when PROBE_PROFILE=press or PROBE_TRACE ask for it. */
+const adder = (times) => (name, ms) => {
+  (times[name] ??= []).push(ms);
+  if (lastProfile && new RegExp(process.env.PROBE_PROFILE_ACTION ?? '.').test(name)) {
+    console.log(`      PRESS ${name} ${Math.round(ms ?? -1)} ms`);
+    printProfile(lastProfile);
+  }
+  lastProfile = null;
+  if (lastTrace && new RegExp(process.env.PROBE_TRACE).test(name)) console.log(`      PRESS ${name} ${Math.round(ms ?? -1)} ms\n${lastTrace}`);
+  lastTrace = null;
+};
+
 /** Run every action REPEATS times on the open book; returns { action: [ms...] } and the long frames. */
 async function measureActions(page, input) {
   if (process.env.PROBE_DROP_RULES) {
@@ -340,16 +377,7 @@ async function measureActions(page, input) {
     console.log(`      DROPPED ${dropped.names.length} of ${dropped.n}: ${process.env.PROBE_DROP_LIST ? dropped.names.join(' || ') : ''}`);
   }
   const times = {};
-  const add = (name, ms) => {
-    (times[name] ??= []).push(ms);
-    if (lastProfile && new RegExp(process.env.PROBE_PROFILE_ACTION ?? '.').test(name)) {
-      console.log(`      PRESS ${name} ${Math.round(ms ?? -1)} ms`);
-      printProfile(lastProfile);
-    }
-    lastProfile = null;
-    if (lastTrace && new RegExp(process.env.PROBE_TRACE).test(name)) console.log(`      PRESS ${name} ${Math.round(ms ?? -1)} ms\n${lastTrace}`);
-    lastTrace = null;
-  };
+  const add = adder(times);
   await page.evaluate(() => (window.__act.frames.length = 0));
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
   if (process.env.PROBE_PROFILE) {
@@ -502,6 +530,132 @@ async function newWatchedPage(ctx, size) {
   return page;
 }
 
+/** Press a button the way `input` does: a finger tap, a mouse click, or `key`. */
+async function pressAnswer(page, input, selector, key) {
+  if (input === 'keys') return page.key(key);
+  const at = await page.evaluate((sel) => {
+    const b = [...document.querySelectorAll(sel)].find((x) => x.getBoundingClientRect().width > 0 && !x.disabled);
+    return b ? window.__e2e.rect(b) : null;
+  }, selector);
+  if (!at) throw new Error(`no ${selector} to press`);
+  await page.click(at.x, at.y, { pointer: input === 'touch' ? 'touch' : 'mouse' });
+}
+
+/** What the Sort card or the Practice card shows now: changes when the next card is drawn, or a card turns over. */
+const CARD_NOW = `() => {
+  const sort = document.querySelector('.sort-card:not(.under) .sort-word');
+  if (sort) return 'sort ' + sort.textContent;
+  const p = document.querySelector('.practice-content');
+  if (!p) return null;
+  return [p.querySelector('.practice-end-title') ? 'end' : '', [...p.querySelectorAll('.practice-dots .practice-dot')].map((d) => d.className).join(','), p.querySelector('.practice-card')?.textContent ?? '', p.querySelector('.practice-actions')?.textContent ?? ''].join('|');
+}`;
+const holdCard = (page) => page.evaluate((src) => { window.__act.cardNow = new Function(`return (${src})();`); window.__act.card = window.__act.cardNow(); }, CARD_NOW);
+const cardChanged = () => window.__act.cardNow() !== window.__act.card;
+
+/** Sort: a round of the next pages' words, answered Know it and Not sure in turn. Returns the times of each answer. */
+async function measureSort(page, input, times) {
+  await page.openPlace('Sort words');
+  await page.waitFor(() => document.querySelector('.sort'), { message: 'Sort' });
+  await page.settled({ atLeast: 600 });
+  const start = () => page.evaluate(() => {
+    const b = [...document.querySelectorAll('.sort button')].find((x) => /^Sort \d+ words?/.test(x.textContent.trim()) && x.getBoundingClientRect().width > 0);
+    b?.click();
+    return Boolean(b);
+  });
+  if (!(await start())) {
+    await page.clickButton('In the next pages', { partial: true, within: '.sort' }).catch(() => {});
+    await page.settled({ atLeast: 300 });
+    if (!(await start())) throw new Error(`no Sort round to start: ${await page.evaluate(() => [...document.querySelectorAll('.sort button')].map((b) => b.textContent.trim()).join(' | '))}`);
+  }
+  await page.waitFor(() => document.querySelector('.sort-card:not(.under) .sort-word'), { message: 'the first card' });
+  await page.settled({ atLeast: 800 });
+  for (let k = 0; k < REPEATS * 2; k++) {
+    if (!(await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word') !== null))) break;
+    await holdCard(page);
+    const knew = k % 2 === 0;
+    adder(times)('Sort answer', await timeOne(page, cardChanged, () => pressAnswer(page, input, knew ? `.sort-answers .sort-big:last-child` : `.sort-answers .sort-big:first-child`, knew ? 'ArrowRight' : 'ArrowLeft')));
+    await sleep(700);
+  }
+  await page.key('Escape');
+  await page.settled({ atLeast: 600 });
+  if (await page.evaluate(() => document.querySelector('.sort') !== null)) await page.key('Escape');
+  await page.settled({ atLeast: 600 });
+}
+
+/** Practice: a few words saved, a session of the words due, each card shown and answered. */
+async function measurePractice(page, input, times) {
+  const words = await page.evaluate(() => {
+    const seen = new Set();
+    return window.__e2e.words().filter((s) => window.__e2e.inView(s) && s.dataset.level === '0' && s.dataset.word && !seen.has(s.dataset.word) && seen.add(s.dataset.word)).slice(2, 6).map((s) => s.textContent);
+  });
+  for (const word of words) await page.markWord(word).catch(() => {});
+  await page.key('Escape');
+  await page.settled({ atLeast: 600 });
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the Practice start screen', timeout: 15_000 }).catch(async (e) => { throw new Error(`${e.message.split('\n')[0]}: ${await page.evaluate(() => [...document.querySelectorAll('.open, [open]')].map((x) => x.id || x.className).join(', ')) + ' :: ' + (document.querySelector('.practice-content')?.innerText ?? '').slice(0, 300).replace(/\s+/g, ' ')}`); });
+  await page.clickButton('Words due today', { within: '.practice', partial: true }).catch(() => {});
+  await page.clickButton('Start with', { within: '.practice', partial: true });
+  await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
+  await page.settled({ atLeast: 800 });
+  for (let k = 0; k < REPEATS * 2; k++) {
+    const card = await page.evaluate(() => ({
+      end: document.querySelector('.practice-end-title') !== null,
+      show: Boolean(document.querySelector('.practice-show')),
+      knew: Boolean(document.querySelector('.practice-knew')),
+      choices: document.querySelectorAll('.practice-choice:not(:disabled)').length,
+      picked: document.querySelector('.practice-choice.right') !== null,
+    }));
+    if (card.end) break;
+    await holdCard(page);
+    if (card.show) adder(times)('Practice show answer', await timeOne(page, cardChanged, () => pressAnswer(page, input, '.practice-show', 'Space')));
+    else if (card.knew) adder(times)('Practice Knew it', await timeOne(page, cardChanged, () => pressAnswer(page, input, '.practice-knew', 'ArrowRight')));
+    else if (card.choices >= 2 && !card.picked) adder(times)('Practice pick', await timeOne(page, cardChanged, () => pressAnswer(page, input, '.practice-choice', '1')));
+    else adder(times)('Practice next card', await timeOne(page, cardChanged, () => pressAnswer(page, input, '.practice-actions .btn-primary', 'Enter')));
+    await sleep(700);
+  }
+  await page.key('Escape');
+  await page.settled({ atLeast: 600 });
+}
+
+/** Sort and Practice answers in every starter book: a finger on a phone, a mouse and the keys on a laptop. */
+export async function answerLagInEveryLanguage(ctx) {
+  for (const code of LANGUAGES) {
+    if (ONLY && !ONLY.has(code)) continue;
+    for (const input of INPUTS) {
+      const page = await newWatchedPage(ctx, input === 'touch' ? PHONE : LAPTOP);
+      anEntryForEveryWord(page, code);
+      const times = {};
+      try {
+        await page.goto(ctx.appUrl);
+        await page.evaluate((l) => {
+          if (['ja', 'zh', 'ko', 'th'].includes(l)) localStorage.setItem('hilight-analysers', JSON.stringify({ [l]: 'yes' }));
+          if (l === 'ja') localStorage.setItem('hilight-japanese-word-data', 'ipadic');
+        }, code);
+        await page.reload();
+        await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+        await page.openBook(STARTER(code), { timeout: 120_000 });
+        await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the language pack ready' });
+        await page.settled({ atLeast: 2500 });
+        if (FIRST_STORY[code]) {
+          await page.goToChapter(FIRST_STORY[code]);
+          await page.settled({ atLeast: 2500 });
+        }
+        await pastTheTitlePage(page);
+        await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+        if (process.env.PROBE_PROFILE) await page.session.send('Profiler.enable');
+        if (ACTIONS.has('sort') || !process.env.PROBE_ACTIONS) await measureSort(page, input, times).catch((e) => console.log(`ACT ${code} ${input} Sort FAILED ${e.message.split('\n')[0]}`));
+        if (ACTIONS.has('practice') || !process.env.PROBE_ACTIONS) await measurePractice(page, input, times).catch((e) => console.log(`ACT ${code} ${input} Practice FAILED ${e.message.split('\n')[0]}`));
+        report(code, input, { times, frames: await page.evaluate(() => [...window.__act.frames].sort((a, b) => b.ms - a.ms).slice(0, 4)) });
+      } catch (error) {
+        console.log(`ACT ${code.padEnd(22)} ${input.padEnd(5)} FAILED ${error.message.split('\n')[0]}`);
+      } finally {
+        await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
+        await page.close();
+      }
+    }
+  }
+}
+
 /** Every starter book, a new reader: a finger on a phone, a mouse and the keys on a laptop. */
 export async function actionLagInEveryLanguage(ctx) {
   for (const code of LANGUAGES) {
@@ -575,6 +729,19 @@ export async function actionLagInALongChapter(ctx) {
         await mark('to the long chapter');
         await page.goToChapter('La parte larga');
         await mark('in the long chapter');
+        if (process.env.PROBE_GAPS && round === 0)
+          await page.evaluate(() => {
+            // Gaps between frames, and between turns of a task loop: tells drawing held back from a busy main thread.
+            window.__gaps = [];
+            const t0 = performance.now();
+            let lastFrame = t0;
+            let lastTask = t0;
+            const frame = (now) => { if (now - lastFrame > 150) window.__gaps.push(`frame gap ${Math.round(now - lastFrame)} ms ending at ${Math.round(now)}`); lastFrame = now; if (now - t0 < 12000) requestAnimationFrame(frame); };
+            requestAnimationFrame(frame);
+            const channel = new MessageChannel();
+            channel.port1.onmessage = () => { const now = performance.now(); if (now - lastTask > 150) window.__gaps.push(`task gap ${Math.round(now - lastTask)} ms ending at ${Math.round(now)}`); lastTask = now; if (now - t0 < 12000) setTimeout(() => channel.port2.postMessage(0), 20); };
+            channel.port2.postMessage(0);
+          });
         const stopOpenTrace = process.env.PROBE_RENDERING && round === 0 ? await startTrace(page) : null;
         if (process.env.PROBE_PROFILE === 'open' && round === 0) {
           await sleep(3000);
@@ -587,6 +754,7 @@ export async function actionLagInALongChapter(ctx) {
         await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
         await sleep(300);
         if (stopOpenTrace) { await sleep(8000); console.log(await stopOpenTrace()); }
+        if (process.env.PROBE_GAPS && round === 0) { await sleep(9000); console.log((await page.evaluate(() => window.__gaps)).map((g) => `      GAP ${g}`).join('\n')); }
         (times['open a word'] ??= []).push(await timeOne(page, popupOpen, () => openWord(page, input, 0)));
         await sleep(600);
         await page.evaluate(() => (window.__act.word = window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null));
@@ -609,7 +777,7 @@ export async function actionLagInALongChapter(ctx) {
         await page.settled({ atLeast: 800 });
         await mark('in Uno');
       }
-      if (process.env.PROBE_DETAIL) for (const f of await page.evaluate(() => [...window.__act.frames].filter((f) => f.ms > 1000))) console.log(`      LONG at ${Math.round(f.start)} for ${f.ms} ms`);
+      if (process.env.PROBE_DETAIL) for (const f of await page.evaluate(() => [...window.__act.frames].filter((f) => f.ms > 1000))) console.log(`      LONG at ${Math.round(f.start)} for ${f.ms} ms: ${f.parts}`);
       report('long chapter, just opened', input, { times, frames: await page.evaluate(() => [...window.__act.frames].sort((a, b) => b.ms - a.ms).slice(0, 4)) });
     } catch (error) {
       console.log(`ACT ${'long chapter, just opened'.padEnd(22)} ${input.padEnd(5)} FAILED ${error.message.split('\n')[0]}`);
