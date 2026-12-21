@@ -607,8 +607,8 @@ export function PhraseLowLine(props: {
       </div>
       {!card && !covered && props.inPattern && (
         <p class="word-panel-low-pattern">
-          Grammar pattern: <span class="book-lang" lang={lang}>{props.inPattern.name}</span>
-          {props.inPattern.definition && `, ${props.inPattern.definition}`}
+          Grammar pattern <span class="book-lang" lang={lang}>{props.inPattern.name}</span>
+          {props.inPattern.definition && `: ${props.inPattern.definition}`}
         </p>
       )}
       {!card && !covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}

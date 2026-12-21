@@ -22,8 +22,8 @@ export interface PracticeRound {
   kind: 'due' | 'new';
   /** The round's words, in the order they come. */
   words: string[];
-  /** Whether the round takes every word of its kind (then "the 11 new words", else "20 new words"). */
-  all: boolean;
+  /** How many words of its kind are waiting: more than the round takes when over ROUND_SIZE (never shown). */
+  waiting: number;
 }
 
 /** The round the start page offers in `language` now, or null with nothing to practise. */
@@ -41,17 +41,24 @@ export function practiceRound(language: string, now = Date.now()): PracticeRound
     ).values(),
   ];
   const { due, fresh } = dueParts(words, (word) => wordRecords[vocabulary.levelWord(language, word)], now);
-  if (due.length > 0) return { kind: 'due', words: due.slice(0, ROUND_SIZE), all: due.length <= ROUND_SIZE };
+  if (due.length > 0) return { kind: 'due', words: due.slice(0, ROUND_SIZE), waiting: due.length };
   if (fresh.length === 0) return null;
   const markedAt = (word: string) => vocabulary.changedAt(language, vocabulary.levelWord(language, word)) ?? 0;
   const newest = [...fresh].sort((a, b) => markedAt(b) - markedAt(a));
-  return { kind: 'new', words: newest.slice(0, ROUND_SIZE), all: fresh.length <= ROUND_SIZE };
+  return { kind: 'new', words: newest.slice(0, ROUND_SIZE), waiting: fresh.length };
 }
 
-/** The round's button: "Practise the 11 new words from your reading", "Practise 20 words that are due". */
+/**
+ * The round's button: "Review the 11 new words from your reading" when it takes them all, "Review 20 new words from
+ * your reading" when more are waiting, "Review 20 words that are due". Never the size of the pile (Ane, 13 Dec), and
+ * never "the" when the round leaves words out. "Review", not "Practise": the row sits under Practice's own name (text
+ * check, 21 Dec).
+ */
 export function roundLabel(round: PracticeRound): string {
   const n = round.words.length;
-  const count = `${round.all && n > 1 ? 'the ' : ''}${formatCount(n)}`;
-  if (round.kind === 'new') return `Practise ${count} new ${n === 1 ? 'word' : 'words'} from your reading`;
-  return `Practise ${count} ${n === 1 ? 'word that is' : 'words that are'} due`;
+  if (round.kind === 'new') {
+    if (round.waiting === 1) return 'Review the new word from your reading';
+    return `Review ${round.waiting > n ? '' : 'the '}${formatCount(n)} new words from your reading`;
+  }
+  return `Review ${formatCount(n)} ${n === 1 ? 'word that is' : 'words that are'} due`;
 }

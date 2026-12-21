@@ -698,6 +698,11 @@ nav.start-group-card {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* The round's row (practice-round.ts) can run to two lines on a phone: room above and below them, as in iOS lists. */
+.start-round {
+  padding-block: 12px;
+}
 .start-row-label {
   flex: 1;
   min-width: 0;

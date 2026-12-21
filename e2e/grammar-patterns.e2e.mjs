@@ -313,7 +313,7 @@ export async function laptopWordsPickedInsideAPatternAreThePatternWithAllItsWord
   await page.waitFor(() => /volver a \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet names the pattern', timeout: 10_000 });
   // Interviews of 21 Dec 2026: a phrase the reader picks is saved as picked; the pattern is one line on it.
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: he vuelto a perder');
-  assert.match(await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-pattern')?.textContent ?? ''), /^Grammar pattern: volver a \+ infinitive/);
+  assert.match(await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-pattern')?.textContent ?? ''), /^Grammar pattern volver a \+ infinitive: \(do\) again/);
   const picked = await page.evaluate(() => {
     const roots = [document, ...[...document.querySelectorAll('*')].map((element) => element.shadowRoot).filter(Boolean)];
     return roots.flatMap((root) => [...root.querySelectorAll('.hl-phrase')].map((span) => span.textContent)).join(' ');

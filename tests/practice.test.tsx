@@ -156,7 +156,7 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     const round = practiceRound('es', NOW)!;
     expect(round.kind).toBe('new');
     expect(round.words).toHaveLength(3);
-    expect(roundLabel(round)).toBe('Practise the 3 new words from your reading');
+    expect(roundLabel(round)).toBe('Review the 3 new words from your reading');
     practiceRoundWords.value = round.words;
     await open();
     await waitFor(() => expect(currentWord()).not.toBeNull());
@@ -169,8 +169,11 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     await save(words);
     for (const word of words) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
     const round = practiceRound('es', NOW)!;
-    expect(round).toMatchObject({ kind: 'due', all: false });
-    expect(roundLabel(round)).toBe('Practise 20 words that are due');
+    expect(round).toMatchObject({ kind: 'due' });
+    expect(roundLabel(round)).toBe('Review 20 words that are due');
+    expect(roundLabel({ kind: 'new', words: words.slice(0, 20), waiting: 34 })).toBe('Review 20 new words from your reading');
+    expect(roundLabel({ kind: 'new', words: ['casa'], waiting: 1 })).toBe('Review the new word from your reading');
+    expect(roundLabel({ kind: 'due', words: ['casa'], waiting: 3 })).toBe('Review 1 word that is due');
   });
 
   it('offers nothing with nothing to practise', async () => {
