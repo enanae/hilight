@@ -69,7 +69,7 @@ export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: Dictio
   // A tool is one step in: the panel's last row says "‹ Fix" beside Close, and the phone's back goes there too (CF3, CF8).
   useEffect(() => {
     if (view === 'list') return;
-    const step = fromDefinitions ? { label: 'Definition', name: 'Back to the definitions', onBack: back } : { label: 'Fix', name: 'Back to the Fix list', onBack: back };
+    const step = fromDefinitions ? { label: 'Definitions', name: 'Back to the definitions', onBack: back } : { label: 'Fix', name: 'Back to the Fix list', onBack: back };
     const before = panelStepBack.peek();
     panelStepBack.value = step;
     return () => {

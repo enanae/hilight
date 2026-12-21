@@ -54,7 +54,7 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
     // A .txt file is plain text already: "save it as .txt" went in a circle (red team 21 Dec, F9).
     next: (kind) =>
       kind === 'TXT'
-        ? 'If it shows text in another app, it may be saved in a form HiLight cannot read. Save it again as plain text (UTF-8) and open that copy.'
+        ? 'If the text shows up in another app, the file may be saved in a form HiLight cannot read. Save it again as plain text (UTF-8), then open the new file.'
         : 'If it shows text in another app, save it there as a plain text file (.txt) and open that copy.',
   },
   damaged: {
