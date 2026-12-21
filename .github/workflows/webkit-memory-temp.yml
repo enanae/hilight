@@ -12,8 +12,8 @@ jobs:
       matrix:
         run:
           - '--language es --words 30000 --steps 30 --online --translate'
-          - 'engine-plain'
-          - 'engine-html'
+          - '--language es --words 1000 --steps 30 --online --translate'
+          - '--language es --words 1000 --steps 30 --online --voice'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:

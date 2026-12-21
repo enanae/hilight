@@ -151,6 +151,15 @@ async function main() {
     }
     return false;
   };
+  if (voice) {
+    // A reader who chose the Piper voice is offered its download at the first word read aloud: Download, then wait
+    // until the first word has been said.
+    const offered = await page.waitForFunction(() => [...document.querySelectorAll('button')].find((b) => /^Download/u.test(b.textContent?.trim() ?? '') && b.getBoundingClientRect().width > 0) ?? null, null, { timeout: 30_000 }).catch(() => null);
+    if (offered) await offered.asElement().evaluate((b) => b.click());
+    await page.waitForFunction(() => document.querySelector('.word-panel-low-listen[aria-busy="true"]') === null, null, { timeout: 600_000, polling: 1000 }).catch(() => null);
+    console.log(`voice: ${offered ? 'downloaded' : 'no download offered'}`);
+    report('voice ready');
+  }
   if (translate) {
     console.log(`translation at the first word: ${(await pressTranslate()) ? 'done' : 'not offered or not done in 5 min'}`);
     report('translated');
