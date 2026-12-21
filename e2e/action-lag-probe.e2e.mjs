@@ -77,7 +77,7 @@ function placeOf(file, line, column) {
     maps.set(file, existsSync(path) ? new traceMapping.TraceMap(readFileSync(path, 'utf8')) : null);
   }
   const map = maps.get(file);
-  if (!map) return `${file}:${line}`;
+  if (!map || line < 1 || column < 0) return `${file}:${line}`;
   const found = traceMapping.originalPositionFor(map, { line, column });
   return found?.source ? `${found.source.split('/').pop()}:${found.line} ${found.name ?? ''}`.trim() : `${file}:${line}`;
 }
@@ -132,6 +132,9 @@ async function startTrace(page) {
 function traceLines(events) {
   const lines = [];
   const start = Math.min(...events.filter((e) => e.name === 'EventDispatch' && /click|keydown|mouseup|pointerup|touchend/.test(e.args?.data?.type ?? '')).map((e) => e.ts));
+  if (process.env.PROBE_RENDERING)
+    for (const e of events.filter((e) => e.dur > 50_000 && !['Layout', 'UpdateLayoutTree'].includes(e.name) && e.ph === 'X').sort((a, b) => a.ts - b.ts))
+      lines.push(`      RENDER ${e.name} ${Math.round(e.dur / 1000)} ms ${JSON.stringify(e.args?.data ?? {}).slice(0, 160)}`);
   for (const e of events.filter((e) => (e.name === 'Layout' || e.name === 'UpdateLayoutTree') && e.dur > 5000).sort((a, b) => a.ts - b.ts)) {
     const d = e.args?.beginData ?? e.args ?? {};
     const stack = (d.stackTrace ?? e.args?.data?.stackTrace ?? []).slice(0, 7).map((f) => (f.url?.includes('/assets/') ? placeOf(f.url.split('/').pop(), f.lineNumber, f.columnNumber - 1) : f.functionName)).join(' < ');
@@ -561,11 +564,29 @@ export async function actionLagInALongChapter(ctx) {
       const times = {};
       for (let round = 0; round < Math.max(2, Math.min(REPEATS, 3)); round++) {
         await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+        // PROBE_PROFILE=open: a CPU profile of going to the long chapter.
+        if (process.env.PROBE_PROFILE === 'open' && round === 0) {
+          if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+          await page.session.send('Profiler.enable');
+          await page.session.send('Profiler.setSamplingInterval', { interval: 500 });
+          await page.session.send('Profiler.start');
+        }
+        const mark = (what) => process.env.PROBE_DETAIL && page.evaluate((w) => console.log(`[mark] ${w} ${Math.round(performance.now())}`), what).then(() => page.evaluate(() => Math.round(performance.now()))).then((t) => console.log(`      AT ${t} ${what}`));
+        await mark('to the long chapter');
         await page.goToChapter('La parte larga');
+        await mark('in the long chapter');
+        const stopOpenTrace = process.env.PROBE_RENDERING && round === 0 ? await startTrace(page) : null;
+        if (process.env.PROBE_PROFILE === 'open' && round === 0) {
+          await sleep(3000);
+          printProfile((await page.session.send('Profiler.stop')).profile);
+          const frames = await page.evaluate(() => [...window.__act.frames].sort((a, b) => b.ms - a.ms).slice(0, 3));
+          for (const f of frames) console.log(`      long frame ${f.ms} ms: ${f.what}`);
+        }
         await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
         await page.waitFor(() => window.__e2e.words().some((s) => window.__e2e.inView(s)), { timeout: 60_000, message: 'words on screen' });
         await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
         await sleep(300);
+        if (stopOpenTrace) { await sleep(8000); console.log(await stopOpenTrace()); }
         (times['open a word'] ??= []).push(await timeOne(page, popupOpen, () => openWord(page, input, 0)));
         await sleep(600);
         await page.evaluate(() => (window.__act.word = window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null));
@@ -583,9 +604,12 @@ export async function actionLagInALongChapter(ctx) {
         await sleep(600);
         await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
         await closeOpen(page);
+        await mark('back to Uno');
         await page.goToChapter('Uno').catch(() => {});
         await page.settled({ atLeast: 800 });
+        await mark('in Uno');
       }
+      if (process.env.PROBE_DETAIL) for (const f of await page.evaluate(() => [...window.__act.frames].filter((f) => f.ms > 1000))) console.log(`      LONG at ${Math.round(f.start)} for ${f.ms} ms`);
       report('long chapter, just opened', input, { times, frames: await page.evaluate(() => [...window.__act.frames].sort((a, b) => b.ms - a.ms).slice(0, 4)) });
     } catch (error) {
       console.log(`ACT ${'long chapter, just opened'.padEnd(22)} ${input.padEnd(5)} FAILED ${error.message.split('\n')[0]}`);
@@ -593,5 +617,28 @@ export async function actionLagInALongChapter(ctx) {
       await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
       await page.close();
     }
+  }
+}
+
+/**
+ * What runs in the 4 s after the words show on a reopen (the speed budget's "reopen, after the words show"): the
+ * full-size book, 4,000 saved words and the real tables of forms, a phone at 4x. A CPU profile of those 4 s, by
+ * source function. REOPEN_ROUNDS (2) reopens.
+ */
+export async function workAfterReopen(ctx) {
+  const page = await openFullReader(ctx, { ...PHONE, formTables: 'real' });
+  await sleep(4000);
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+  await page.session.send('Profiler.enable');
+  await page.session.send('Profiler.setSamplingInterval', { interval: 250 });
+  for (let k = 0; k < Number(process.env.REOPEN_ROUNDS ?? 2); k++) {
+    await page.reload({ timeout: 60_000 });
+    await page.waitFor(() => window.__e2e?.words?.().some((span) => window.__e2e.inView(span)), { timeout: 60_000, message: 'the words on screen' });
+    const stopTrace = process.env.PROBE_TRACE === 'reopen' ? await startTrace(page) : null;
+    if (!stopTrace) await page.session.send('Profiler.start');
+    await sleep(4000);
+    if (stopTrace) console.log(await stopTrace());
+    else printProfile((await page.session.send('Profiler.stop')).profile);
   }
 }
