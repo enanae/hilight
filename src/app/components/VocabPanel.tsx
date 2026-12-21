@@ -15,6 +15,7 @@ import { percentText } from '../percent';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useHeldRows } from './vocab/use-held-rows';
 import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
@@ -386,8 +387,8 @@ export function VocabPanel(): JSX.Element {
     if (!anyMarked && markedFilter !== null) setMarkedFilter(null);
   }, [anyMarked, markedFilter]);
   // Most frequent: how often each word comes up from the reader's place to the end of the book.
-  const position = book ? reader.position() : null;
-  const placeSection = position?.sectionIndex ?? 0;
+  // The chapter shown: reader.position() reads the scroll, which laid the book out again at each render (21 Dec 2026).
+  const placeSection = book ? reader.sectionIndex.value : 0;
   const fromHere = useMemo(() => (index && order === 'frequent' ? countsFrom(index, placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
   // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
@@ -434,6 +435,8 @@ export function VocabPanel(): JSX.Element {
     if (order === 'frequent' && filter === KNOWN && !showingPhrases) setFilter('all');
   }, [order, filter, showingPhrases]);
   const entryGroup = entry === null ? null : (allGroups.find((group) => group.key === entry) ?? { key: entry, words: [{ word: entry, level: vocabulary.level(lang, entry) }] });
+  // Where the reader is, for the Family tab: read once for each word's page, not at each render of the list.
+  const position = useMemo(() => (book && entry !== null ? reader.position() : null), [book, entry]);
   // The open phrase as stored now, so that a level picked in its sheet shows at once; gone once forgotten.
   const openPhrase =
     openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? (unsavedPhrase?.id === openPhraseId ? unsavedPhrase : null));
@@ -552,7 +555,9 @@ export function VocabPanel(): JSX.Element {
       return;
     }
     const key = groups[at]!.key;
-    if (at >= limit) return setLimit(Math.ceil((at + 1) / PAGE) * PAGE);
+    // Only the rows around the word are drawn, the rows before it behind Show earlier (use-held-rows.ts).
+    const start = Math.max(0, at - ROWS_ABOVE);
+    if (at >= limit || at < from) return void ((earlierHeld.current = start > 0), setFrom(start), setLimit(start + PAGE));
     const scroller = listScroll.current;
     const rows = [...(scroller?.querySelectorAll<HTMLElement>('.vb-row') ?? [])];
     const row = rows.find((r) => r.dataset.key === key);
@@ -600,6 +605,7 @@ export function VocabPanel(): JSX.Element {
 
   // Show earlier (after a jump): the rows above come back, and the rows on screen stay where they were.
   const showEarlier = useRef<HTMLButtonElement>(null);
+  const { held: earlierHeld, moved: listMoved, letGo: letGoOfEarlier } = useHeldRows();
   const keptRow = useRef<{ key: string; top: number } | null>(null);
   const earlier = () => {
     const scroller = listScroll.current;
@@ -620,10 +626,10 @@ export function VocabPanel(): JSX.Element {
     if (!open || from === 0 || !button || typeof IntersectionObserver === 'undefined') return;
     // Not while the reader types in the search: the rows above would push the field away under their fingers.
     const typing = () => document.activeElement?.classList.contains('vocab-search') === true;
-    const near = new IntersectionObserver((seen) => seen.some((entry) => entry.isIntersecting) && !typing() && earlier(), { root: listScroll.current, rootMargin: '300px 0px 0px 0px' });
+    const near = new IntersectionObserver((seen) => seen.some((entry) => entry.isIntersecting) && !typing() && !earlierHeld.current && earlier(), { root: listScroll.current, rootMargin: '300px 0px 0px 0px' });
     near.observe(button);
     return () => near.disconnect();
-  }, [open, from]);
+  }, [open, from, listMoved]);
 
   /** The reader scrolls the list: remember where they are, and stop taking them back to where they were. */
   const onListScroll = () => {
@@ -987,7 +993,7 @@ export function VocabPanel(): JSX.Element {
     >
       {!inScroll && topParts}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
-      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn())}>
+      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())}>
         {inScroll && topParts}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
@@ -1039,13 +1045,13 @@ export function VocabPanel(): JSX.Element {
               ) : (
                 view.lead.length > 0 && <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
               )}
-              {from > 0 && !view.days && (
+              {from > view.lead.length && (
                 <button ref={showEarlier} type="button" class="btn btn-secondary vb-show-more vb-show-earlier" onClick={earlier}>
                   Show earlier words
                 </button>
               )}
               {view.days ? (
-                <DayList days={view.days} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} atOnce={atOnce} />
+                <DayList days={view.days} from={Math.max(0, from - view.lead.length)} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} atOnce={atOnce} />
               ) : (
                 <WordList groups={groups.slice(Math.max(view.lead.length, from), limit)} {...rowProps} />
               )}
@@ -1230,19 +1236,25 @@ function ShareLine({ coverage, book, waiting = false }: { coverage: Coverage; bo
 /** Recent's days (VT3): a heading per day that sticks while its words scroll, with the day, its count and the chapters read. */
 function DayList(props: {
   days: DayPart<WordGroup>[];
+  /** The rows before this many are behind Show earlier: days wholly before it are left out, the day it falls in keeps its heading. */
+  from: number;
   limit: number;
   rowProps: RowProps;
   dayLine: (day: string) => string;
   atOnce: (group: WordGroup, day: string | null) => boolean;
 }): JSX.Element {
-  const { days, limit, rowProps, dayLine, atOnce } = props;
-  let left = limit;
+  const { days, from, limit, rowProps, dayLine, atOnce } = props;
+  let skip = from;
+  let left = limit - from;
   const now = Date.now();
   return (
     <>
       {days.map((part) => {
         if (left <= 0) return null;
-        const items = part.items.slice(0, left);
+        const skipped = Math.min(skip, part.items.length);
+        skip -= skipped;
+        if (skipped === part.items.length) return null;
+        const items = part.items.slice(skipped, skipped + left);
         left -= items.length;
         const line = part.day === null ? '' : dayLine(part.day);
         return (

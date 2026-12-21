@@ -1,0 +1,468 @@
+/**
+ * How long the actions readers use most take to answer (Ane, 21 Dec 2026: "it's important to reduce lag for ALL the most
+ * used actions"), in every starter language, with a finger on a phone and with a mouse and the keys on a laptop.
+ *
+ * Each action is timed from the input event (the finger lifted, the click, the key) to the first frame painted that
+ * shows its answer: the word panel for a tapped word, the new highlight for a marked level, the panel gone for Close,
+ * the page moving for a page turn, the Vocabulary page open. Next and Previous word have their own probe
+ * (step-lag-probe.e2e.mjs). The processor is slowed 4x, as in the speed budget.
+ *
+ *   PROBE_ONLY=es,zh PROBE_INPUTS=touch node e2e/run.mjs --files=action-lag-probe.e2e.mjs actionLagInEveryLanguage
+ *   PROBE_ACTIONS=tap,mark   only these actions (tap, mark, close, page, vocabulary, firstStep)
+ *   PROBE_DETAIL=1           each timing and the longest frames
+ *   PROBE_PROFILE=1          a CPU profile of the actions, by source function (PROBE_ACTIONS to narrow it)
+ *
+ * Prints one line per language, input and action: "ACT <case> <input> <action> med <ms> worst <ms> n <count>".
+ */
+import { setTimeout as sleep } from 'node:timers/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { openFullReader, PHONE, LAPTOP } from './lib/full-reader.mjs';
+
+export const runsAlone = true;
+export const onlyWhenNamed = true;
+export const timeouts = { actionLagInEveryLanguage: 7_200_000, actionLagForAWellUsedReader: 1_200_000, actionLagInALongChapter: 1_200_000 };
+
+const SLOWER = Number(process.env.PROBE_SLOWER ?? 4);
+const REPEATS = Number(process.env.PROBE_REPEATS ?? 4);
+const LATENCY = Number(process.env.PROBE_LATENCY ?? 300);
+const ONLY = process.env.PROBE_ONLY ? new Set(process.env.PROBE_ONLY.split(',')) : null;
+const INPUTS = (process.env.PROBE_INPUTS ?? 'touch,mouse,keys').split(',');
+const ACTIONS = new Set((process.env.PROBE_ACTIONS ?? 'tap,mark,close,page,vocabulary,firstStep').split(','));
+const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
+const FIRST_STORY = { th: 'พบกันเป็นครั้งแรก' };
+const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
+
+/**
+ * In the page before its scripts. `arm(check)` waits for the next input event (finger lifted, mouse button released,
+ * key pressed, or a wheel turn), then looks at each frame for `check()` to come true; the frame where it does is
+ * painted at the next task after it (a message posted in the frame).
+ */
+const WATCH = `(() => {
+  const A = { pending: null, frames: [] };
+  window.__act = A;
+  A.book = () => document.querySelector('.epub-scroller > div')?.shadowRoot ?? null;
+  A.arm = (check) => { A.pending = { check, t: null, shown: null, painted: null, timedOut: false }; };
+  const input = (e) => { const p = A.pending; if (p && p.t === null) p.t = e.timeStamp; };
+  for (const type of ['pointerup', 'touchend', 'keydown', 'wheel', 'contextmenu']) addEventListener(type, input, { capture: true, passive: true });
+  const channel = new MessageChannel();
+  channel.port1.onmessage = () => { const p = A.pending; if (p && p.shown !== null && p.painted === null) p.painted = performance.now(); };
+  const frame = (t) => {
+    const p = A.pending;
+    if (p && p.t !== null && p.shown === null) {
+      let ok = false;
+      try { ok = !!p.check(); } catch {}
+      if (ok) { p.shown = t; channel.port2.postMessage(0); }
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  new PerformanceObserver((list) => {
+    for (const f of list.getEntries()) {
+      const top = [...(f.scripts || [])].sort((a, b) => b.duration - a.duration)[0];
+      A.frames.push({ start: f.startTime, ms: Math.round(f.duration), blocked: Math.round(f.blockingDuration || 0),
+        what: top ? (top.invoker + ' ' + (top.sourceFunctionName || '') + ' ' + (top.sourceURL || '').split('/').pop() + ':' + top.sourceCharPosition + ' forced ' + Math.round(top.forcedStyleAndLayoutDuration)) : '' });
+    }
+  }).observe({ type: 'long-animation-frame', buffered: true });
+})();`;
+
+const BUILD = join(dirname(fileURLToPath(import.meta.url)), '.artifacts', 'build');
+const maps = new Map();
+let traceMapping = null;
+
+function placeOf(file, line, column) {
+  if (!maps.has(file)) {
+    const path = join(BUILD, 'assets', `${file}.map`);
+    maps.set(file, existsSync(path) ? new traceMapping.TraceMap(readFileSync(path, 'utf8')) : null);
+  }
+  const map = maps.get(file);
+  if (!map) return `${file}:${line}`;
+  const found = traceMapping.originalPositionFor(map, { line, column });
+  return found?.source ? `${found.source.split('/').pop()}:${found.line} ${found.name ?? ''}`.trim() : `${file}:${line}`;
+}
+
+function printProfile(profile) {
+  const byId = new Map(profile.nodes.map((n) => [n.id, n]));
+  const parent = new Map();
+  for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
+  const keyOf = (f) => (f.url.includes('/assets/') ? placeOf(f.url.split('/').pop(), f.lineNumber + 1, f.columnNumber) : f.functionName || '(anon)');
+  const incl = new Map();
+  const self = new Map();
+  profile.samples.forEach((id, i) => {
+    const ms = (profile.timeDeltas[i] ?? 0) / 1000;
+    const top = byId.get(id).callFrame;
+    if (top.functionName === '(idle)' || top.functionName === '(program)') return;
+    self.set(keyOf(top), (self.get(keyOf(top)) ?? 0) + ms);
+    const seen = new Set();
+    for (let at = id; at !== undefined; at = parent.get(at)) {
+      const key = keyOf(byId.get(at).callFrame);
+      if (seen.has(key) || key === '(root)') continue;
+      seen.add(key);
+      incl.set(key, (incl.get(key) ?? 0) + ms);
+    }
+  });
+  const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `        ${Math.round(v)} ${k}`).join('\n');
+  console.log(`      INCLUSIVE (ms, slowed):\n${top(incl, 45)}\n      SELF:\n${top(self, 25)}`);
+}
+
+/** One action traced (PROBE_TRACE=<action>): each style recalculation and layout after it, and what forced it. */
+async function traceOnePress(page, press) {
+  if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+  const events = [];
+  const off = page.session.on('Tracing.dataCollected', ({ value }) => events.push(...value));
+  const done = new Promise((resolve) => page.session.on('Tracing.tracingComplete', resolve));
+  await page.session.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.stack', transferMode: 'ReportEvents' });
+  await press();
+  await sleep(2500);
+  await page.session.send('Tracing.end');
+  await done;
+  off?.();
+  const start = Math.min(...events.filter((e) => e.name === 'EventDispatch' && /click|keydown|mouseup|pointerup/.test(e.args?.data?.type ?? '')).map((e) => e.ts));
+  for (const e of events.filter((e) => (e.name === 'Layout' || e.name === 'UpdateLayoutTree') && e.dur > 5000).sort((a, b) => a.ts - b.ts)) {
+    const d = e.args?.beginData ?? e.args ?? {};
+    const stack = (d.stackTrace ?? e.args?.data?.stackTrace ?? []).slice(0, 7).map((f) => (f.url?.includes('/assets/') ? placeOf(f.url.split('/').pop(), f.lineNumber, f.columnNumber - 1) : f.functionName)).join(' < ');
+    console.log(`      TRACE +${Math.round((e.ts - start) / 1000)} ${e.name} ${Math.round(e.dur / 1000)} ms dirty ${d.dirtyObjects ?? ''}/${d.totalObjects ?? ''} elements ${e.args?.elementCount ?? ''} ${d.partialLayout ? 'partial' : ''} ${stack}`);
+  }
+}
+
+/** Every Wiktionary question answered at once with a one-line definition, after LATENCY ms. */
+function anEntryForEveryWord(page, language) {
+  page.answerOutside(async (request) => {
+    const url = new URL(request.url);
+    if (!url.hostname.endsWith('wiktionary.org')) return null;
+    await sleep(LATENCY);
+    if (request.method === 'OPTIONS') return [204, ''];
+    const REST = '/api/rest_v1/page/definition/';
+    if (!url.pathname.startsWith(REST)) return [200, JSON.stringify({ error: { code: 'missingtitle' } })];
+    const word = decodeURIComponent(url.pathname.slice(REST.length));
+    return [200, JSON.stringify({ [language]: [{ partOfSpeech: 'Noun', language, definitions: [{ definition: `the word ${word}` }] }] })];
+  });
+}
+
+const median = (values) => {
+  const sorted = values.filter((v) => v !== null && Number.isFinite(v)).sort((a, b) => a - b);
+  return sorted.length ? Math.round(sorted[Math.floor(sorted.length / 2)]) : null;
+};
+const worst = (values) => {
+  const v = values.filter((x) => x !== null && Number.isFinite(x));
+  return v.length ? Math.round(Math.max(...v)) : null;
+};
+
+/** A word on screen to act on, away from the bars and the panel; `k` picks another one each time. */
+const wordOnScreen = (page, k) =>
+  page.evaluate((k) => {
+    const h = window.__e2e;
+    const spans = h.words().filter((s) => h.inView(s) && s.dataset.word && s.getBoundingClientRect().top > 56 && s.getBoundingClientRect().bottom < innerHeight * 0.6 && !s.closest('h1, h2, h3'));
+    const span = spans[(k * 5 + 2) % Math.max(1, spans.length)];
+    if (!span) return null;
+    window.__act.target = span;
+    return h.rect(span);
+  }, k);
+
+const popupOpen = () => window.__e2e.popup()?.querySelector('.word-panel-low-word, .hl-card-word, [class*="word"]') != null;
+
+/**
+ * Time one action: arm the watch with `check` (a function run in the page), do `act`, and wait for the answer to be
+ * painted. Returns the time from the input to the painted answer, or null if it never came.
+ */
+async function timeOne(page, check, act, { timeout = 10_000 } = {}) {
+  await page.evaluate((src) => window.__act.arm(new Function(`return (${src})();`)), check.toString());
+  await act();
+  const start = Date.now();
+  for (;;) {
+    const p = await page.evaluate(() => {
+      const p = window.__act.pending;
+      return { t: p.t, painted: p.painted };
+    });
+    if (p.painted !== null && p.t !== null) return p.painted - p.t;
+    if (Date.now() - start > timeout) return null;
+    await sleep(50);
+  }
+}
+
+/** Close whatever is open: Escape, and the Close button if one is left. */
+async function closeOpen(page) {
+  for (let i = 0; i < 2; i++) {
+    if (!(await page.evaluate(() => window.__e2e.popup() !== null || document.querySelector('#vocab-panel.open') !== null))) return;
+    await page.key('Escape');
+    await page.settled({ atLeast: 300 });
+  }
+}
+
+/** A starter that opens on its title page: Start reading, so that words are on screen. */
+async function pastTheTitlePage(page) {
+  for (let i = 0; i < 3; i++) {
+    if (await page.evaluate(() => window.__e2e.words().filter((s) => window.__e2e.inView(s)).length > 12)) return;
+    const start = await page.evaluate(() => {
+      const root = window.__e2e.root();
+      const b = [...(root?.querySelectorAll('button') ?? []), ...document.querySelectorAll('button')].find((b) => /start reading/i.test(b.textContent) && b.getBoundingClientRect().width > 0);
+      return b ? window.__e2e.rect(b) : null;
+    });
+    if (start) await page.click(start.x, start.y);
+    else await page.evaluate(() => window.__e2e.scroller().scrollBy(0, innerHeight * 0.6));
+    await page.settled({ atLeast: 1200 });
+  }
+}
+
+/** Words on screen to act on: back up a little when the page turns left too few in view (a chapter's end). */
+async function wordsInView(page) {
+  for (let i = 0; i < 4; i++) {
+    if (await page.evaluate(() => window.__e2e.words().filter((s) => window.__e2e.inView(s) && s.getBoundingClientRect().top > 56 && s.getBoundingClientRect().bottom < innerHeight * 0.6).length > 4)) return;
+    await page.evaluate(() => window.__e2e.scroller().scrollBy({ top: -innerHeight * 0.4, behavior: 'instant' }));
+    await page.settled({ atLeast: 600 });
+  }
+}
+
+/** Open a word's panel the way `input` does: a tap, a right-click (a click marks on a laptop), or Tab. */
+async function openWord(page, input, k) {
+  if (input === 'keys') {
+    await page.key('Tab');
+    return;
+  }
+  const at = await wordOnScreen(page, k);
+  if (!at) throw new Error(`no word on screen: ${await page.evaluate(() => window.__e2e.words().filter((s) => window.__e2e.inView(s)).slice(0, 5).map((s) => s.textContent + '@' + Math.round(s.getBoundingClientRect().top)).join(' ') + ' h ' + innerHeight + ' all ' + window.__e2e.words().length + ' first ' + JSON.stringify(window.__e2e.words()[0]?.getBoundingClientRect()) + ' sc ' + JSON.stringify(window.__e2e.scroller()?.getBoundingClientRect()) + ' top ' + window.__e2e.scroller()?.scrollTop + ' text ' + (window.__e2e.root()?.textContent || '').slice(0, 120) + ' panels ' + [...document.querySelectorAll('.open')].map((e) => e.id || e.className).join(','))}`);
+  if (input === 'mouse') {
+    await page.mouse('mouseMoved', at.x, at.y);
+    await page.mouse('mousePressed', at.x, at.y, { button: 'right', buttons: 2, clickCount: 1 });
+    await page.mouse('mouseReleased', at.x, at.y, { button: 'right', buttons: 0, clickCount: 1 });
+  } else await page.click(at.x, at.y);
+}
+
+/** The level buttons in the open panel: a level other than the word's own. */
+const levelButton = (page) =>
+  page.evaluate(() => {
+    const b = [...document.querySelectorAll('.hl-popup .level-band button')].find((b) => b.getAttribute('aria-pressed') !== 'true' && b.getBoundingClientRect().width > 0);
+    return b ? window.__e2e.rect(b) : null;
+  });
+
+/** The word whose panel is open, kept to watch its level. */
+const holdPressedWord = (page) =>
+  page.evaluate(() => {
+    const span = window.__act.book()?.querySelector('.hl-pressed');
+    window.__act.target = span ?? null;
+    window.__act.level = span?.dataset.level ?? null;
+    return span !== null && span !== undefined;
+  });
+
+/** Run every action REPEATS times on the open book; returns { action: [ms...] } and the long frames. */
+async function measureActions(page, input) {
+  const times = {};
+  const add = (name, ms) => (times[name] ??= []).push(ms);
+  await page.evaluate(() => (window.__act.frames.length = 0));
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  if (process.env.PROBE_PROFILE) {
+    const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping');
+    traceMapping = { TraceMap, originalPositionFor };
+    await page.session.send('Profiler.enable');
+    await page.session.send('Profiler.setSamplingInterval', { interval: 250 });
+    await page.session.send('Profiler.start');
+  }
+  try {
+    for (let k = 0; k < REPEATS; k++) {
+      await wordsInView(page);
+      // Open a word's panel.
+      if (ACTIONS.has('tap') || ACTIONS.has('mark') || ACTIONS.has('close')) {
+        const opened = await timeOne(page, popupOpen, () => openWord(page, input, k));
+        if (ACTIONS.has('tap')) add(input === 'keys' ? 'open (Tab)' : input === 'mouse' ? 'open (right-click)' : 'tap a word', opened);
+        await sleep(900);
+      }
+      // Mark a level: the word wears its new highlight.
+      if (ACTIONS.has('mark') && (await holdPressedWord(page))) {
+        const before = await page.evaluate(() => window.__act.level);
+        const check = () => window.__act.target && window.__act.target.dataset.level !== window.__act.level;
+        if (input === 'keys') {
+          const digit = before === '1' ? '3' : '2';
+          add('mark a level', await timeOne(page, check, () => page.key(digit)));
+        } else {
+          const at = await levelButton(page);
+          if (at) add('mark a level', await timeOne(page, check, () => page.click(at.x, at.y)));
+        }
+        await sleep(900);
+      }
+      // Close the panel.
+      if (ACTIONS.has('close') && (await page.evaluate(() => window.__e2e.popup() !== null))) {
+        const gone = () => window.__e2e.popup() === null;
+        if (input === 'keys') add('close the panel', await timeOne(page, gone, () => page.key('Escape')));
+        else {
+          const at = await page.evaluate(() => {
+            const b = [...document.querySelectorAll('button')].find((b) => /^close$/i.test((b.getAttribute('aria-label') || b.textContent || '').trim()) && b.getBoundingClientRect().width > 0);
+            return b ? window.__e2e.rect(b) : null;
+          });
+          if (at) add('close the panel', await timeOne(page, gone, () => page.click(at.x, at.y)));
+        }
+        await sleep(700);
+      }
+      await closeOpen(page);
+      // A laptop click on a word marks it at once.
+      if (ACTIONS.has('mark') && input === 'mouse') {
+        const at = await wordOnScreen(page, k + 7);
+        if (at) {
+          await page.evaluate(() => (window.__act.level = window.__act.target.dataset.level ?? null));
+          add('click marks a word', await timeOne(page, () => window.__act.target.dataset.level !== window.__act.level, () => page.click(at.x, at.y)));
+          await sleep(900);
+          await closeOpen(page);
+        }
+      }
+      // Turn the page on: the page starts to move.
+      if (ACTIONS.has('page')) {
+        await page.evaluate(() => (window.__act.scroll = window.__e2e.scroller().scrollTop + window.__e2e.scroller().scrollLeft));
+        const moved = () => window.__e2e.scroller().scrollTop + window.__e2e.scroller().scrollLeft !== window.__act.scroll;
+        if (input === 'keys') add('next page (Space)', await timeOne(page, moved, () => page.key(' ')));
+        else if (input === 'mouse') add('wheel', await timeOne(page, moved, () => page.session.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 400, deltaX: 0, deltaY: 300 })));
+        else {
+          add(
+            'swipe the page',
+            await timeOne(page, moved, async () => {
+              const at = { x: 187, y: 560 };
+              await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+              for (let i = 1; i <= 10; i++) {
+                await page.touch('touchMove', [{ x: at.x, y: at.y - i * 30 }]);
+                await sleep(16);
+              }
+              // The finger lifted: the time starts here, but the page already moves under the finger.
+              await page.touch('touchEnd', []);
+            }),
+          );
+        }
+        await sleep(1200);
+        if (process.env.PROBE_DETAIL) console.log('      scroll', await page.evaluate(() => [window.__act.scroll, window.__e2e.scroller().scrollTop, window.__e2e.scroller().scrollLeft]));
+      }
+    }
+    // Open Vocabulary from a word's panel.
+    if (ACTIONS.has('vocabulary')) {
+      for (let k = 0; k < Math.min(REPEATS, 3); k++) {
+        await wordsInView(page);
+        await openWord(page, input, k + 3);
+        await page.waitFor(() => window.__e2e.popup() !== null, { timeout: 30_000, message: 'the word panel' });
+        await sleep(900);
+        const button = await page.evaluate(() => {
+          const b = [...document.querySelectorAll('.hl-popup button')].find((b) => /open in vocabulary/i.test(b.textContent || b.getAttribute('aria-label') || ''));
+          return b ? window.__e2e.rect(b) : null;
+        });
+        if (button && process.env.PROBE_TRACE === 'vocabulary' && k === 1) await traceOnePress(page, () => page.click(button.x, button.y));
+        else if (button) add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.click(button.x, button.y)));
+        else if (input === 'keys') add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.key('v')));
+        await sleep(1200);
+        await closeOpen(page);
+        await closeOpen(page);
+        await sleep(600);
+      }
+    }
+    if (process.env.PROBE_PROFILE) printProfile((await page.session.send('Profiler.stop')).profile);
+    return { times, frames: await page.evaluate(() => [...window.__act.frames].sort((a, b) => b.ms - a.ms).slice(0, 4)) };
+  } finally {
+    await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  }
+}
+
+function report(name, input, { times, frames }) {
+  for (const [action, list] of Object.entries(times)) {
+    console.log(`ACT ${name.padEnd(22)} ${input.padEnd(5)} ${action.padEnd(20)} med ${String(median(list)).padStart(4)} worst ${String(worst(list)).padStart(4)} n ${list.filter((x) => x !== null).length}/${list.length}`);
+    if (process.env.PROBE_DETAIL) console.log(`      ${list.map((x) => (x === null ? '-' : Math.round(x))).join(' ')}`);
+  }
+  if (process.env.PROBE_DETAIL) for (const f of frames) console.log(`      long frame ${f.ms} ms: ${f.what}`);
+}
+
+async function newWatchedPage(ctx, size) {
+  const page = await ctx.newPage(size);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
+  return page;
+}
+
+/** Every starter book, a new reader: a finger on a phone, a mouse and the keys on a laptop. */
+export async function actionLagInEveryLanguage(ctx) {
+  for (const code of LANGUAGES) {
+    if (ONLY && !ONLY.has(code)) continue;
+    for (const input of INPUTS) {
+      const page = await newWatchedPage(ctx, input === 'touch' ? PHONE : LAPTOP);
+      anEntryForEveryWord(page, code);
+      try {
+        await page.goto(ctx.appUrl);
+        await page.evaluate((l) => {
+          if (['ja', 'zh', 'ko', 'th'].includes(l)) localStorage.setItem('hilight-analysers', JSON.stringify({ [l]: 'yes' }));
+          if (l === 'ja') localStorage.setItem('hilight-japanese-word-data', 'ipadic');
+        }, code);
+        await page.reload();
+        await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+        await page.openBook(STARTER(code), { timeout: 120_000 });
+        await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the language pack ready' });
+        await page.settled({ atLeast: 2500 });
+        if (FIRST_STORY[code]) {
+          await page.goToChapter(FIRST_STORY[code]);
+          await page.settled({ atLeast: 2500 });
+        }
+        await pastTheTitlePage(page);
+        report(code, input, await measureActions(page, input));
+      } catch (error) {
+        console.log(`ACT ${code.padEnd(22)} ${input.padEnd(5)} FAILED ${error.message.split('\n')[0]}`);
+      } finally {
+        await page.close();
+      }
+    }
+  }
+}
+
+/** The well-used reader (4,000 words) in the full-size Spanish book, with the real tables of word forms. */
+export async function actionLagForAWellUsedReader(ctx) {
+  for (const input of INPUTS) {
+    const page = await openFullReader(ctx, { ...(input === 'touch' ? PHONE : LAPTOP), formTables: 'real', before: (p) => p.session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH }) });
+    try {
+      await sleep(3000);
+      report('well-used es', input, await measureActions(page, input));
+    } catch (error) {
+      console.log(`ACT ${'well-used es'.padEnd(22)} ${input.padEnd(5)} FAILED ${error.message.split('\n')[0]}`);
+    } finally {
+      await page.close();
+    }
+  }
+}
+
+/**
+ * The first press of Next word right after a long chapter opens (a 30,000-word chapter whose words are still being
+ * marked): the slowest single press left by the Next and Previous work.
+ */
+export async function actionLagInALongChapter(ctx) {
+  for (const input of INPUTS) {
+    const page = await newWatchedPage(ctx, input === 'touch' ? PHONE : LAPTOP);
+    try {
+      await page.goto(ctx.appUrl);
+      await page.openBook(ctx.books.large, { timeout: 120_000 });
+      await page.settled({ atLeast: 1500 });
+      const times = {};
+      for (let round = 0; round < Math.max(2, Math.min(REPEATS, 3)); round++) {
+        await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+        await page.goToChapter('La parte larga');
+        await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+        await page.waitFor(() => window.__e2e.words().some((s) => window.__e2e.inView(s)), { timeout: 60_000, message: 'words on screen' });
+        await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+        await sleep(300);
+        (times['open a word'] ??= []).push(await timeOne(page, popupOpen, () => openWord(page, input, 0)));
+        await sleep(600);
+        await page.evaluate(() => (window.__act.word = window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null));
+        const changed = () => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== window.__act.word;
+        (times['first Next word'] ??= []).push(
+          await timeOne(page, changed, async () => {
+            if (input === 'keys') return page.key('n');
+            const at = await page.evaluate(() => {
+              const b = [...document.querySelectorAll('.panel-nav-next')].find((x) => x.getBoundingClientRect().width > 0);
+              return b ? window.__e2e.rect(b) : null;
+            });
+            if (at) await page.click(at.x, at.y, { pointer: input === 'touch' ? 'touch' : 'mouse' });
+          }),
+        );
+        await sleep(600);
+        await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+        await closeOpen(page);
+        await page.goToChapter('Uno').catch(() => {});
+        await page.settled({ atLeast: 800 });
+      }
+      report('long chapter, just opened', input, { times, frames: await page.evaluate(() => [...window.__act.frames].sort((a, b) => b.ms - a.ms).slice(0, 4)) });
+    } catch (error) {
+      console.log(`ACT ${'long chapter, just opened'.padEnd(22)} ${input.padEnd(5)} FAILED ${error.message.split('\n')[0]}`);
+    } finally {
+      await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
+      await page.close();
+    }
+  }
+}
