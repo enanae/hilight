@@ -31,6 +31,14 @@
     --book-size: calc(var(--hl-font-size, 18px) + 3px);
   }
 }
+/* The room the text rewraps to beside a column, set on the host (page-room.ts) and registered as not inherited
+   (reading-screen.css): only the elements that read it take it, so a rewrap restyles them, not every word. */
+.book-content,
+.hl-banner-row,
+.hl-chapter-end-row,
+.hl-chapter-end-row * {
+  --hl-room-width: inherit;
+}
 /* Per script (the :lang rules below): the size relative to the reader's, the
    line height before the reader's line spacing (--hl-line-factor), the
    measure in the text's own em, and the alignment of paragraphs. */
@@ -397,7 +405,9 @@
   color: var(--on-primary);
   font-weight: 600;
 }
-:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
+/* Only the text and the chapter's end are looked into (the elements before the row's button): a :has() with no element
+   before it is asked of every element, and each change in the chapter then restyled all of it (21 Dec 2026). */
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
   border-color: var(--border-control);
   background: var(--control);
   color: var(--text);
@@ -421,7 +431,7 @@
     background: var(--primary-fill-hover);
     color: var(--on-primary);
   }
-  :has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
+  :is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
     border-color: var(--border-control);
     --hover-wash: var(--surface-hover-strong);
     background: var(--control) linear-gradient(var(--hover-wash), var(--hover-wash));
@@ -1321,7 +1331,7 @@
 
 .hl-assumed-change.hl-assumed-change,
 
-:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
   border-color: transparent;
   background-color: var(--fill);
 }

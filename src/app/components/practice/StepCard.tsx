@@ -56,7 +56,7 @@ import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { pressWord } from '../../input-modality';
-import { notes } from '../../../notes/notes';
+import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
 import { openPhraseDefinitionCheck } from './PhraseDefinitionSheet';
@@ -622,7 +622,7 @@ export function pickedOut(whole: string, own: readonly string[]): ComponentChild
 function useWordNote(lang: string, word: string): string | null {
   void notesVersion.value;
   useEffect(() => {
-    void notes.load(lang).then(() => notesVersion.value++);
+    void loadNotes(lang);
   }, [lang]);
   const text = notes.get(lang, word)?.trim();
   return text ? text : null;

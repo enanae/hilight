@@ -42,8 +42,12 @@ export function placedKey(printed: string, before: string, after: string): strin
 
 const registry = new Map<string, Corrections>();
 
+/** Each locale's primary subtag, kept: corrections are asked for once for every word shown (Vocabulary, 21 Dec 2026). */
+const primaryTags = new Map<string, string>();
 function primaryTag(locale: string): string {
-  return locale.toLowerCase().split('-')[0] ?? '';
+  let tag = primaryTags.get(locale);
+  if (tag === undefined) primaryTags.set(locale, (tag = locale.toLowerCase().split('-')[0] ?? ''));
+  return tag;
 }
 
 /** Use these corrections for a language (primary subtag, e.g. 'zh') from now on; null drops them. */

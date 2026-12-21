@@ -13,8 +13,10 @@
   text-align: start;
 }
 
-.upload-content > * + *,
-.start-books > * + * {
+/* ":not(:first-child)" rather than "* + *": the same elements, but a "* + *" made Chrome restyle all of the page under
+   an element that a :has() rule looks at, the book's chapter included, at each change there (21 Dec 2026). */
+.upload-content > :where(:not(:first-child)),
+.start-books > :where(:not(:first-child)) {
   margin-top: var(--space-5);
 }
 
@@ -647,7 +649,7 @@
 .start-group-card > * {
   position: relative;
 }
-.start-group-card > * + *::before {
+.start-group-card > :where(:not(:first-child))::before {
   content: '';
   position: absolute;
   top: 0;
@@ -836,7 +838,7 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
   border-radius: 12px;
   background: var(--paper);
 }
-.start-welcome > * + * {
+.start-welcome > :where(:not(:first-child)) {
   margin-top: var(--space-5);
 }
 

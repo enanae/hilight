@@ -1355,7 +1355,7 @@
 .card-section-card > * {
   position: relative;
 }
-.card-section-card > * + *::before {
+.card-section-card > :where(:not(:first-child))::before {
   content: '';
   position: absolute;
   top: 0;

@@ -71,7 +71,7 @@ export interface FormStore {
   /** Words that may show this dictionary form's level, whichever they follow now (for repainting). */
   relatedForms(language: string, form: string): string[];
   /** How far along each word's level is (undefined: no level), for rule (b). */
-  useLevels(rankOf: (language: string, word: string) => number | undefined): void;
+  useLevels(rankOf: (language: string, word: string) => number | undefined, version?: () => number): void;
   /** Whether the answers for the language are final: its table is in use, or none will come. Before that they come from lookups alone. */
   settled(language: string): boolean;
   /**
@@ -99,6 +99,46 @@ export interface FormTables {
   subscribe(listener: (language: string) => void): () => void;
   /** Whether the language's table is in use or known not to come (see formTableSettled); always, when absent. */
   settled?(language: string): boolean;
+}
+
+/** The map's value for the key, made and set first when there is none. */
+function made<K, V>(map: Map<K, V>, key: K, make: () => V): V {
+  let value = map.get(key);
+  if (value === undefined) map.set(key, (value = make()));
+  return value;
+}
+
+/**
+ * formOf's answers, per language, kept while the levels they were worked out from stay as they were: opening Vocabulary
+ * asks for the form of every saved word several times over (4,000 words: a third of a second at 4x, 21 Dec 2026).
+ * `version` changes whenever any level changes; without one, every answer is worked out afresh. The store forgets a
+ * language's answers whenever anything else they depend on changes (`forget`).
+ */
+function formMemory(walk: (language: string, word: string) => string) {
+  let version: (() => number) | undefined;
+  const answered = new Map<string, { levels: number; forms: Map<string, string> }>();
+  return {
+    use(next: (() => number) | undefined): void {
+      version = next;
+      answered.clear();
+    },
+    forget(language: string): void {
+      answered.delete(language);
+    },
+    formOf(language: string, word: string): string {
+      if (!version) return walk(language, word);
+      const levels = version();
+      let kept = answered.get(language);
+      if (!kept || kept.levels !== levels) answered.set(language, (kept = { levels, forms: new Map() }));
+      let form = kept.forms.get(word);
+      if (form === undefined) {
+        if (kept.forms.size >= MEMO_LIMIT) kept.forms.clear();
+        form = walk(language, word);
+        kept.forms.set(word, form);
+      }
+      return form;
+    },
+  };
 }
 
 /** The tables in use (src/forms/registry.ts). */
@@ -129,6 +169,8 @@ export function createFormStore({
   /** Per language: the table's answers for the words asked about so far (null: not in the table). */
   const memo = new Map<string, Map<string, TableAnswer | null>>();
   let rankOf: (language: string, word: string) => number | undefined = () => undefined;
+  const memory = formMemory((language, word) => walk(language, word));
+  const { forget } = memory;
   /** Per language: each dictionary form's words, the reverse of `forms`. */
   const reverse = new Map<string, Map<string, Set<string>>>();
   /** Per language: the spellings the reader reads as another word (readAs), read from where they are kept once. */
@@ -141,35 +183,18 @@ export function createFormStore({
     }
     return map;
   };
-  const addReverse = (language: string, word: string, form: string) => {
-    let back = reverse.get(language);
-    if (!back) reverse.set(language, (back = new Map()));
-    let words = back.get(form);
-    if (!words) back.set(form, (words = new Set()));
-    words.add(word);
-  };
+  const addReverse = (language: string, word: string, form: string) => made(made(reverse, language, () => new Map()), form, () => new Set<string>()).add(word);
   /** Per language: the words whose form has been written to the lemma cache by keep() or learn(). */
   const kept = new Map<string, Set<string>>();
   const loading = new Map<string, Promise<void>>();
   const listeners = new Set<(language: string, words: string[], all: boolean) => void>();
 
-  const of = (language: string) => {
-    let map = forms.get(language);
-    if (!map) forms.set(language, (map = new Map()));
-    return map;
-  };
-  const reverseOf = (language: string) => {
-    let map = reverse.get(language);
-    if (!map) reverse.set(language, (map = new Map()));
-    return map;
-  };
-  const keptOf = (language: string) => {
-    let set = kept.get(language);
-    if (!set) kept.set(language, (set = new Set()));
-    return set;
-  };
+  const of = (language: string) => made(forms, language, () => new Map());
+  const reverseOf = (language: string) => made(reverse, language, () => new Map());
+  const keptOf = (language: string) => made(kept, language, () => new Set());
   /** Record word -> form (the word itself: no form) in both directions. */
   const link = (language: string, word: string, form: string) => {
+    forget(language);
     const map = of(language);
     const back = reverseOf(language);
     const old = map.get(word);
@@ -177,19 +202,13 @@ export function createFormStore({
     if (form === word) map.delete(word);
     else {
       map.set(word, form);
-      let words = back.get(form);
-      if (!words) back.set(form, (words = new Set()));
-      words.add(word);
+      made(back, form, () => new Set()).add(word);
     }
   };
   const notify = (language: string, words: string[], all = false) => {
     if (words.length > 0 || all) for (const listener of [...listeners]) listener(language, words, all);
   };
-  const itselfOf = (language: string) => {
-    let set = itself.get(language);
-    if (!set) itself.set(language, (set = new Set()));
-    return set;
-  };
+  const itselfOf = (language: string) => made(itself, language, () => new Set());
 
   function tableAnswer(language: string, word: string): TableAnswer | null {
     if (!tables) return null;
@@ -267,7 +286,10 @@ export function createFormStore({
     return answer !== null && !answer.genitive && answer.candidates.includes(word);
   }
 
-  function formOf(language: string, word: string): string {
+  const formOf = memory.formOf;
+
+  /** The dictionary form the word's level follows, step by step through choose (formOf without its memory). */
+  function walk(language: string, word: string): string {
     let current = word;
     const seen = [word];
     for (let step = 0; step < MAX_STEPS; step++) {
@@ -290,6 +312,7 @@ export function createFormStore({
 
   tables?.subscribe((language) => {
     memo.delete(language);
+    forget(language);
     notify(language, [], true);
   });
 
@@ -315,8 +338,9 @@ export function createFormStore({
       return result;
     },
 
-    useLevels(levels) {
+    useLevels(levels, version) {
       rankOf = levels;
+      memory.use(version);
     },
 
     settled: (language) => tables?.settled?.(language) ?? true,
@@ -336,6 +360,7 @@ export function createFormStore({
       if (!pending) {
         pending = Promise.resolve(language).then(read).then(
           (lemmas) => {
+            forget(language);
             const map = of(language);
             const changed: string[] = [];
             for (const [word, lemma] of lemmas) {
@@ -360,11 +385,13 @@ export function createFormStore({
     },
 
     learn(language, word, form, keep = false) {
+      forget(language);
       const map = of(language);
       if (form === word) {
         const own = itselfOf(language);
         const before = formOf(language, word);
         own.add(word);
+        forget(language);
         if (map.has(word)) link(language, word, word);
         // Kept like an inflected form's answer: otherwise the table's choice would come back after a reload, and the
         // word's level would move to another word on its own (R21 kasia-3, "brenner" looked up as itself).
@@ -398,6 +425,7 @@ export function createFormStore({
       const map = readAsOf(language);
       const earlier = map.get(word);
       if (earlier === form) return;
+      forget(language);
       if (earlier !== undefined) reverse.get(language)?.get(earlier)?.delete(word);
       map.set(word, form);
       if (form !== word) addReverse(language, word, form);

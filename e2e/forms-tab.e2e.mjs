@@ -20,6 +20,8 @@ async function openAVerbOnForms(ctx, size = {}) {
   await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row-btn'), { message: 'the list' });
   await settle(page, 500);
+  // The list draws 60 rows at first; the verbs sit further down the alphabet.
+  while (await page.evaluate(() => { const more = document.querySelector('#vocab-panel .vb-show-more'); more?.click(); return Boolean(more); })) await settle(page, 200);
   const picks = await page.evaluate(() =>
     [...document.querySelectorAll('#vocab-panel .vb-row-btn')].map((b, i) => [i, b.textContent.trim()]).filter(([, t]) => /^(hablar|decir|dormir|ver|tener|estar|ser|ir|saber|querer|salir|pensar|mirar|llegar|entender)\b/.test(t)).map(([i]) => i),
   );

@@ -68,7 +68,7 @@ export interface WordForms {
   /** Words that may show this dictionary form's level whichever word they follow now (repainted when it changes); formsOf when absent. */
   relatedForms?(language: string, form: string): string[];
   /** Tell the forms how far along each word's level is (undefined: no level), for choosing between dictionary forms. */
-  useLevels?(rankOf: (language: string, word: string) => number | undefined): void;
+  useLevels?(rankOf: (language: string, word: string) => number | undefined, version?: () => number): void;
   /**
    * Whether the language's dictionary forms are final (its table of forms is in use, or none will come); always,
    * when absent. Until then no level moves: a guess can be overruled by the table, and a moved level is not moved back.
@@ -218,6 +218,8 @@ function validRowsByLanguage(rows: readonly unknown[]): Map<string, VocabRow[]> 
 
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
   const loaded = new Map<string, Map<string, Level>>();
+  /** Goes up whenever a level in memory changes or a language's levels are read: the forms keep answers until it does. */
+  let levelsChanged = 0;
   /** Per language, when each saved word's level was last set, where that is known (story VT3). */
   const dates = new Map<string, Map<string, number>>();
   const datesOf = (language: string): Map<string, number> => {
@@ -299,10 +301,13 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   }
 
   // Which candidate a form follows can depend on the levels the reader has given (see src/phrases/forms.ts, rule (b)).
-  forms?.useLevels?.((language, word) => {
-    const level = loaded.get(language)?.get(word);
-    return level === undefined ? undefined : rank(level);
-  });
+  forms?.useLevels?.(
+    (language, word) => {
+      const level = loaded.get(language)?.get(word);
+      return level === undefined ? undefined : rank(level);
+    },
+    () => levelsChanged,
+  );
 
   /** The language's words in memory, read first when they are not (or could not be). */
   function wordsOf(language: string): Promise<Map<string, Level>> {
@@ -327,6 +332,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       reportStorageProblem(error instanceof DatabaseBlockedError ? 'blocked' : 'unavailable');
       const words = before ?? new Map<string, Level>();
       loaded.set(language, words);
+      levelsChanged++;
       return words;
     }
     keepBeforeForms(forms, language, rows);
@@ -340,6 +346,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     }
     apply(words, Array.from(unsaved.get(language) ?? [], ([word, level]) => ({ word, level })));
     loaded.set(language, words);
+    levelsChanged++;
     const wasUnread = unread.delete(language);
     // Rows of printed forms whose dictionary form is known now (words saved before levels followed it, or rows of an imported file).
     const tidied = consolidate(language, words, [...words.keys()]);
@@ -396,6 +403,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   }
 
   function apply(words: Map<string, Level>, entries: WordLevel[]): void {
+    levelsChanged++;
     for (const { word, level } of entries) {
       if (level === 0) words.delete(word);
       else words.set(word, level);
