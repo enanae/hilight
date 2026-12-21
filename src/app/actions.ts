@@ -94,7 +94,7 @@ import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { readOpenedAloud } from '../voice/listen';
-import { offerSetupAgain, offerSortFirst } from './sort-first';
+import { beforeYouStart, offerSetupAgain, offerSortFirst } from './sort-first';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
@@ -198,6 +198,9 @@ export const reader = createReader({
     return true;
   },
   onTapWord: (span, finger) => {
+    // The book behind "Before you start" waits for its answer: a click there marked a word before the reader said how
+    // much they know, and used up the first-click tip unseen (red team 21 Dec, L3).
+    if (beforeYouStart.peek()) return true;
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
     // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).

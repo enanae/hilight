@@ -17,7 +17,7 @@
  * "My phrases" practises the saved phrases alone, all of them that weren't
  * known today, with the same cards and end screen (fix story FS4).
  */
-import { isActionKey } from '../action-keys';
+import { isActionKey, keyOf } from '../action-keys';
 import { firstChoice } from '../focus';
 import { lastInput } from '../input-modality';
 import { loadParadigms } from '../../forms/paradigms';
@@ -721,7 +721,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   useEffect(() => {
     if (!canGoBack) return;
     const onKey = (event: KeyboardEvent) => {
-      if ((event.key !== 'Backspace' && !isActionKey(event.key, 'previous')) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if ((event.key !== 'Backspace' && !isActionKey(keyOf(event), 'previous')) || event.ctrlKey || event.metaKey || event.altKey) return;
       if ((event.target as Element | null)?.closest('input, select, textarea')) return;
       event.preventDefault();
       back();

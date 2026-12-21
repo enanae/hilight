@@ -39,7 +39,7 @@ interface TocItem {
 }
 
 interface MobiBook {
-  metadata: { title?: string; author?: string[] | string };
+  metadata: { title?: string; author?: string[] | string; language?: string[] | string };
   toc?: TocItem[];
   sections: MobiSection[];
   resolveHref(href: string): Resolved | Promise<Resolved>;
@@ -152,5 +152,7 @@ export async function kindleBook(file: Blob, fileName: string): Promise<DraftBoo
     }
   }
   const author = Array.isArray(book.metadata.author) ? book.metadata.author.join(', ') : (book.metadata.author ?? '');
-  return { title, author, chapters };
+  // The language the book's record names (EXTH 524), kept as an epub's would be (red team 21 Dec, F2).
+  const language = [book.metadata.language].flat().find((tag) => typeof tag === 'string' && tag.trim())?.trim();
+  return { title, author, chapters, ...(language && { language }) };
 }

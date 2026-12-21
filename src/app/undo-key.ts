@@ -5,11 +5,11 @@
  * and nothing when no Undo is offered. A place with its own Z (Sort's Undo, its data-key from action-keys.ts) keeps it; a text field keeps
  * Ctrl+Z for its own text.
  */
-import { dataKey, isActionKey } from './action-keys';
+import { dataKey, isActionKey, keyOf } from './action-keys';
 
 /** Whether the key is Z or Ctrl+Z / ⌘Z, not Shift (Ctrl+Shift+Z is redo) and not Alt. */
 export function isUndoKey(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'repeat'>): boolean {
-  return isActionKey(event.key, 'undo') && !event.shiftKey && !event.altKey && !event.repeat;
+  return isActionKey(keyOf(event), 'undo') && !event.shiftKey && !event.altKey && !event.repeat;
 }
 
 function isTextField(target: EventTarget | undefined): boolean {
