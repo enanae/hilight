@@ -42,6 +42,8 @@ const LATENCY = Number(process.env.PROBE_LATENCY ?? 300);
 const ONLY = process.env.PROBE_ONLY ? new Set(process.env.PROBE_ONLY.split(',')) : null;
 const INPUTS = (process.env.PROBE_INPUTS ?? 'touch,mouse,keys').split(',');
 const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
+/** Starters that open on a short title page: the steps start in the first story, past its few words. */
+const FIRST_STORY = { th: 'พบกันเป็นครั้งแรก' };
 const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
 
 /** In the page before its scripts: every press of Next or Previous, the frame that showed its word, and every long frame. */
@@ -350,6 +352,10 @@ export async function stepLagInEveryLanguage(ctx) {
         await page.openBook(STARTER(code), { timeout: 120_000 });
         await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the language pack ready' });
         await page.settled({ atLeast: 2500 });
+        if (FIRST_STORY[code]) {
+          await page.goToChapter(FIRST_STORY[code]);
+          await page.settled({ atLeast: 2500 });
+        }
         await openAWord(page, input);
         await sleep(800);
         report(code, input, await measureSteps(page, input));
