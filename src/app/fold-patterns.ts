@@ -41,6 +41,14 @@ function rememberApart(language: string, ids: readonly string[]): void {
 }
 
 /**
+ * A phrase the reader selected by hand inside a grammar pattern is kept as selected ("he vuelto a perder"), never
+ * folded into the pattern later (interviews of 21 Dec 2026).
+ */
+export function keepApartFromPatterns(language: string, id: string): void {
+  rememberApart(language, [id]);
+}
+
+/**
  * Raised when the fold does more, so that it runs again with the same patterns: 2, saved patterns follow their
  * pattern; 3, patterns saved as only words ("bin gegangen") follow it to their words with a "…".
  */

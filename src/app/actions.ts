@@ -1349,8 +1349,9 @@ export function scrollerOf(span: HTMLElement): HTMLElement | null {
 let picks = 0;
 
 /**
- * Open the sheet of the words a drag picked. Words picked inside a grammar pattern are the pattern, with all of its
- * words, saved as it is (Ane, 13 Dec: "vuelto a perder" was a phrase of its own, without its "he"). The language's
+ * Open the sheet of the words a drag picked. Words picked inside a grammar pattern take in all of the pattern's words on
+ * the page (Ane, 13 Dec: "vuelto a perder" was a phrase of its own, without its "he"), and are saved as those words, the
+ * pattern shown beside them (walks of 21 Dec 2026: a phrase picked by hand is saved as picked). The language's
  * patterns are read first: at once once they have arrived.
  */
 function openPicked(from: HTMLElement, to: HTMLElement): void {
@@ -1359,7 +1360,7 @@ function openPicked(from: HTMLElement, to: HTMLElement): void {
   void loadPatterns(lang).then(() => {
     if (pick !== picks || lang !== language.value) return;
     const pattern = patternPicked(from, to, lang);
-    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { grammar: pattern.pattern });
+    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { inPattern: pattern.pattern });
     else openPhrase(from, to);
   });
 }

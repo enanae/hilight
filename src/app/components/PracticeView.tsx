@@ -54,7 +54,7 @@ import { nextForm, withFormAnswer, type FormMet } from '../../practice/form-rota
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';
 import { isRightToLeft } from '../../text/script';
-import { language, languageName, levels, modal, practiceSource, sayInPlace, vocabularyVersion } from '../state';
+import { language, languageName, levels, modal, practiceRoundWords, practiceSource, sayInPlace, vocabularyVersion } from '../state';
 import { MIN_WARM_UP, itemsAhead, pagesAheadNow, phraseIdOf, phraseItem, practisedStarts, readinessOf, scopeOf, warmUpItems, warmUpRequest, type PagesAhead } from '../warm-up';
 import { PracticeFrame } from './practice/PracticeFrame';
 import { usePracticeItems } from './practice/use-practice-items';
@@ -149,20 +149,33 @@ function endButtonLabel(from: 'book' | 'menu' | 'book-end' | null, named: boolea
   return moreCount > 0 ? `Practise ${formatCount(moreCount)} more` : null;
 }
 
+/**
+ * The words of the start page's round (practice-round.ts), taken once: the session starts at once with exactly those
+ * words, as a warm-up asked for from a chapter's end does. Null when Practice was opened another way.
+ */
+function useStartPageRound(warmingUp: boolean, begin: (words: readonly string[]) => void): readonly string[] | null {
+  const [words] = useState(() => (warmingUp ? null : practiceRoundWords.peek()));
+  useEffect(() => {
+    practiceRoundWords.value = null;
+    if (words && words.length > 0) begin(words);
+  }, []);
+  return words;
+}
+
 export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookWordsFor = bookWords, formsFor = formsMet }: Props) {
   const lang = language.value;
   const config = levels.value;
   vocabularyVersion.value;
   phrasesVersion.value;
   const starts = practisedStarts(config);
-  // A warm-up asked for from a chapter's end starts at once.
-  const [request] = useState(() => warmUpRequest.peek());
+  const [request] = useState(() => warmUpRequest.peek()); // a warm-up asked for at a chapter's end starts at once
+  const roundWords = useStartPageRound(request !== null, (words) => start('any', words.length, 'menu', words));
   const [ahead, setAhead] = useState<PagesAhead | null>(request?.ahead ?? null);
   // Opened from Vocab while it lists My phrases: that session is chosen (FS4).
   const [asked] = useState(() => practiceSource.peek());
   // The last choice made here is chosen again (TP4); a first-time reader starts on the warm-up when there is one.
   const [remembered] = useState(() => lastChoice(lang) as Source | null);
-  const [source, setChosenSource] = useState<Source>(request ? 'ahead' : (asked ?? remembered ?? 'any'));
+  const [source, setChosenSource] = useState<Source>(request ? 'ahead' : roundWords ? 'any' : (asked ?? remembered ?? 'any'));
   /** The reader picks a row: chosen, and remembered for the next time Practice opens (TP4). */
   const setSource = (chosen: Source) => {
     setChosenSource(chosen);
@@ -172,7 +185,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   const [making, setMaking] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
   // A session left halfway in this language, offered on the start screen (R16 P1); not when a warm-up was asked for.
-  const [paused, setPaused] = useState<PausedRun | null>(() => (request ? null : pausedRun(lang, now())));
+  const [paused, setPaused] = useState<PausedRun | null>(() => (request || roundWords ? null : pausedRun(lang, now())));
   // What Previous takes back, the last answer or skip first.
   const [undos, setUndos] = useState<readonly Undo[]>([]);
   // The answer of the card Previous went back to, shown on it until it is answered again (Ane, 10 Dec).

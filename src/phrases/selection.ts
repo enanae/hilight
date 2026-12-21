@@ -40,6 +40,12 @@ export interface Phrase {
   sentence?: boolean;
   /** A grammar pattern's words (grammar-patterns.ts): the pattern's id, which the phrase is saved under whatever its words. */
   grammar?: string;
+  /**
+   * The grammar pattern a phrase the reader picked by hand is an instance of: shown beside the phrase, which is saved
+   * as picked, not as the pattern (walks of 21 Dec 2026, settled by interviews: "están ocupados" was saved as "estar +
+   * participle" and turned up under three names, none of them the reader's).
+   */
+  inPattern?: string;
   /** The word whose Show the whole phrase opened the sheet: W, pressed again, goes back to it (Ane, 18 Dec). */
   shownFrom?: HTMLElement;
 }
@@ -215,7 +221,7 @@ export function openSentence(spans: HTMLElement[], text: string): Phrase | null 
  * that was open closes. Returns the phrase, or null when it is a single word
  * (nothing is shown then, and an open phrase closes).
  */
-export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'savedId' | 'grammar' | 'shownFrom'> = {}): Phrase | null {
+export function openPhrase(from: HTMLElement, to: HTMLElement, extra: Pick<Phrase, 'pressed' | 'savedId' | 'grammar' | 'inPattern' | 'shownFrom'> = {}): Phrase | null {
   showStop(null);
   const next = { ...makePhrase(from, to), ...extra };
   if (next.words.length < 2) {

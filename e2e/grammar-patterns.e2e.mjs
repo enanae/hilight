@@ -311,13 +311,37 @@ export async function laptopWordsPickedInsideAPatternAreThePatternWithAllItsWord
   }
   await page.mouse('mouseReleased', to.x, to.y, { button: 'left', buttons: 0, clickCount: 1 });
   await page.waitFor(() => /volver a \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet names the pattern', timeout: 10_000 });
-  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: volver a + infinitive');
+  // Interviews of 21 Dec 2026: a phrase the reader picks is saved as picked; the pattern is one line on it.
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: he vuelto a perder');
+  assert.match(await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-pattern')?.textContent ?? ''), /^Grammar pattern: volver a \+ infinitive/);
   const picked = await page.evaluate(() => {
     const roots = [document, ...[...document.querySelectorAll('*')].map((element) => element.shadowRoot).filter(Boolean)];
     return roots.flatMap((root) => [...root.querySelectorAll('.hl-phrase')].map((span) => span.textContent)).join(' ');
   });
   assert.equal(picked, 'he vuelto a perder', 'all of the pattern\'s words, haber of the compound tense too');
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/es-pattern-picked-laptop.png`);
+  await page.clickButton('Unknown', { within: '.hl-popup' });
+  const savedTexts = () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const open = indexedDB.open('hilight-phrases');
+          open.onsuccess = () => {
+            const db = open.result;
+            const all = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]).getAll();
+            all.onsuccess = () => resolve(all.result.map((row) => row.text));
+          };
+          open.onerror = () => resolve([]);
+        }),
+    );
+  let texts = [];
+  for (let tries = 0; tries < 20 && texts.length === 0; tries++) {
+    texts = await savedTexts();
+    if (texts.length === 0) await new Promise((r) => setTimeout(r, 200));
+  }
+  assert.deepEqual(texts, ['he vuelto a perder'], 'saved as picked, not as the pattern');
+  const apart = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-phrases-in-patterns') ?? '{}').es?.apart ?? []);
+  assert.equal(apart.length, 1, 'kept apart from the pattern from now on');
 }
 
 export async function phoneAPatternAroundAClauseIsOneCardAndKeepsTheClausesMarks(ctx) {

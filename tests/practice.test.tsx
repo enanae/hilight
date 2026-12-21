@@ -6,7 +6,8 @@ import { App } from '../src/app/App';
 import { loadReadingPart } from '../src/app/reading-part-loader';
 import { reader } from '../src/app/actions';
 import { PracticeView } from '../src/app/components/PracticeView';
-import { language, levels, modal, panel, toasts } from '../src/app/state';
+import { language, levels, modal, panel, practiceRoundWords, toasts } from '../src/app/state';
+import { practiceRound, roundLabel } from '../src/app/practice-round';
 import { warmUpRequest, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
 import { memoryKey, remember, sourceOf } from '../src/dictionary/definition-memory';
@@ -149,6 +150,34 @@ async function answer(knew: boolean): Promise<void> {
 const dots = () => [...document.querySelectorAll('.practice-dots .practice-dot')].map((dot) => `${dot.className.replace('practice-dot ', '')}:${dot.getAttribute('data-step')}`);
 const endRows = () => [...document.querySelectorAll('.practice-end-row')].map((row) => row.textContent);
 
+describe('practice: the start page round (walks of 21 Dec 2026)', () => {
+  it('offers the new words from reading, never the pile, and starts them at once', async () => {
+    await save(['casa', 'perro', 'gato']);
+    const round = practiceRound('es', NOW)!;
+    expect(round.kind).toBe('new');
+    expect(round.words).toHaveLength(3);
+    expect(roundLabel(round)).toBe('Practise the 3 new words from your reading');
+    practiceRoundWords.value = round.words;
+    await open();
+    await waitFor(() => expect(currentWord()).not.toBeNull());
+    expect(round.words).toContain(currentWord());
+    expect(practiceRoundWords.value).toBeNull();
+  });
+
+  it('offers the words due first, at most 20, and says so without the size of the pile', async () => {
+    const words = Array.from({ length: 30 }, (_, i) => `palabra${i}`);
+    await save(words);
+    for (const word of words) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
+    const round = practiceRound('es', NOW)!;
+    expect(round).toMatchObject({ kind: 'due', all: false });
+    expect(roundLabel(round)).toBe('Practise 20 words that are due');
+  });
+
+  it('offers nothing with nothing to practise', async () => {
+    expect(practiceRound('es', NOW)).toBeNull();
+  });
+});
+
 describe('practice: the start', () => {
   it('opens from the vocabulary panel', async () => {
     render(<App />);
@@ -167,12 +196,12 @@ describe('practice: the start', () => {
     expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
     expect(screen.getByRole('button', { name: /Words due today/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
-    // Three are waiting, never practised: none is due, so All is greyed out and 5 takes all three; 12 and 20
-    // would give no more, so they are greyed out (GP2). How many are due is said before Start (R22 lucia-1).
+    // Three are waiting, never practised: none is due, so All takes all three, and 5, 12 and 20 would give no more,
+    // so they are greyed out (GP2). All was greyed out here before, so a tap on it did nothing (walks of 21 Dec 2026).
     const cells = [...sizes.querySelectorAll('button')];
     expect(cells.map((b) => b.textContent)).toEqual(['5', '12', '20', 'All']);
-    expect(cells.map((b) => b.disabled)).toEqual([false, true, true, true]);
-    expect(cells[0]!.getAttribute('aria-pressed')).toBe('true');
+    expect(cells.map((b) => b.disabled)).toEqual([true, true, true, false]);
+    expect(cells[3]!.getAttribute('aria-pressed')).toBe('true');
     expect(screen.getByRole('button', { name: 'Start with 3 words' })).toBeTruthy();
     // No count of the words due on the start screen (TP7): Start says how many the session gives.
     expect(document.querySelector('.practice-due')).toBeNull();
