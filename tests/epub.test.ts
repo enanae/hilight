@@ -108,7 +108,7 @@ describe('the fixture', () => {
     const section = await book.section(0);
     expect(section.index).toBe(0);
     expect(section.html).toContain('<h2>The Garden</h2>');
-    expect(section.html).toContain('<img src="blob:test/1" alt="A small dot">');
+    expect(section.html).toContain('<img src="blob:test/1" alt="A small dot" loading="lazy" decoding="async">');
     expect(section.html).not.toContain('<style');
     expect(section.css).toContain('line-height: 1.8');
     expect(created[0]?.type).toBe('image/png');
@@ -452,8 +452,8 @@ body { margin: 0; background: url(bg.png) no-repeat; color: black; }`;
       'OEBPS/Images/My Pic.png': PNG,
     }));
     const { html } = await book.section(0);
-    expect(html).toContain('<img src="blob:test/1" alt="a">');
-    expect(html).toContain('<img src="blob:test/1" alt="b">');
+    expect(html).toContain('<img src="blob:test/1" alt="a" loading="lazy" decoding="async">');
+    expect(html).toContain('<img src="blob:test/1" alt="b" loading="lazy" decoding="async">');
     expect(html).toContain('<img alt="c">');
     expect(html).toContain('<img alt="d">');
     expect(html).not.toContain('srcset');

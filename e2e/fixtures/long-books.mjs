@@ -93,6 +93,16 @@ export function longChapters(language) {
   return chapters;
 }
 
+/**
+ * The book's text in the shape asked for: its chapters as they are, all of them in one chapter (as many epubs keep a
+ * whole book in one file), or all in one paragraph (as a .txt with no line breaks, or a web novel copied as one line).
+ */
+function shaped(chapters, shape) {
+  if (shape === 'one chapter') return [chapters.flat()];
+  if (shape === 'one paragraph') return [[chapters.flat().join(' ')]];
+  return chapters;
+}
+
 /** Words to save: the book's own words (runs of letters; for Chinese, pairs of characters), then made-up ones. */
 function savedWords(language, chapters, count) {
   const text = chapters.flat().join('\n');
@@ -111,8 +121,8 @@ function savedWords(language, chapters, count) {
  * A long book in `language` and a backup holding it with `words` saved words, dated around `now`.
  * @returns {{ backup: object, title: string, chapters: number }}
  */
-export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY } = {}) {
-  const chapters = longChapters(language);
+export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters' } = {}) {
+  const chapters = shaped(longChapters(language), shape);
   const title = `Long book (${language})`;
   const author = 'Memory check';
   const bytes = epub({

@@ -4,6 +4,8 @@ import { blockTexts } from '../text/blocks';
 import { cleanCss, sanitizeBody } from './sanitize';
 import { joinCjkLineBreaks } from './cjk-line-breaks';
 import { joinDropCaps } from './drop-caps';
+import { cutIntoParts, cutLongParagraphs, PART_CHARS } from './long-files';
+import { fittedPicture } from './pictures';
 import { openZip, UnsafeArchiveError, type Zip } from './zip';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
@@ -88,10 +90,57 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     return item && /html/i.test(item.mediaType) && zip.key(item.path) !== undefined ? [item.path] : [];
   });
   if (sectionPaths.length === 0) throw new Error('Not an epub: the spine lists no readable sections');
-  const sectionIndexes = new Map(sectionPaths.map((path, index) => [path, index]));
 
   /** The ids on the <html> and <body> tags of the section files whose text has been read. */
   const rootIdsByPath = new Map<string, Set<string>>();
+
+  /** A section file's document, as it is shown: pictures of drop capitals turned to letters, CJK lines joined. */
+  async function prepared(path: string): Promise<Document> {
+    const text = (await zip.text(path)) ?? '';
+    rootIdsByPath.set(path, rootIds(text));
+    const doc = parseMarkup(text);
+    joinDropCaps(doc);
+    joinCjkLineBreaks(doc);
+    return doc;
+  }
+
+  /** The start of a section's markup, enough to tell a page holding only a title; a file that cannot be read counts as a picture. */
+  async function sectionHead(index: number): Promise<string> {
+    const at = sections[index];
+    const part = at && split.get(at.file)?.parts[at.part];
+    if (part !== undefined) return part.slice(0, HEAD_BYTES * 4);
+    return (await zip.head(pathOf(index) ?? '', HEAD_BYTES).catch(() => undefined)) ?? '<img>';
+  }
+
+  /**
+   * A file too long to show at once is shown in parts (long-files.ts), each a section of the book. Here a file's parts are
+   * kept as markup of their own, made once while the book opens: only files that unpack to more than PART_CHARS bytes
+   * are read for it, so most books open as before, each file one section.
+   */
+  const split = new Map<number, { parts: string[]; partById: Map<string, number> }>();
+  for (const [file, path] of sectionPaths.entries()) {
+    if ((zip.size(path) ?? 0) <= PART_CHARS) continue;
+    const doc = await prepared(path);
+    const body = first(doc, 'body');
+    if (!body) continue;
+    cutLongParagraphs(body);
+    const { bodies, partById } = cutIntoParts(body);
+    // Each part is a whole document again: the file's <html> tag and <head> (its stylesheets), then the part's body.
+    const serializer = new XMLSerializer();
+    const root = doc.documentElement.cloneNode(false) as Element;
+    const open = serializer.serializeToString(root).replace(/\s*\/>$/, '>').replace(/<\/[^>]+>$/, '');
+    const head = first(doc, 'head');
+    const before = `${open}${head ? serializer.serializeToString(head) : ''}`;
+    split.set(file, { parts: bodies.map((part) => `${before}${serializer.serializeToString(part)}</${root.tagName}>`), partById });
+  }
+  /** Each section's file (an index into sectionPaths) and its part of that file. */
+  const sections = sectionPaths.flatMap((_, file) => Array.from({ length: split.get(file)?.parts.length ?? 1 }, (_, part) => ({ file, part })));
+  /** The first section of each file. */
+  const firstSection: number[] = [];
+  for (const [index, { file, part }] of sections.entries()) if (part === 0) firstSection[file] = index;
+  const pathOf = (index: number): string | undefined => sectionPaths[sections[index]?.file ?? -1];
+  const sectionIndexes = new Map(sectionPaths.map((path, file) => [path, file]));
+
 
   /**
    * The location with a null fragment when the fragment names its section's
@@ -102,7 +151,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
    */
   const atRoot = (location: BookLocation): BookLocation => {
     const { sectionIndex, fragment } = location;
-    const isRoot = fragment !== null && rootIdsByPath.get(sectionPaths[sectionIndex] ?? '')?.has(fragment) === true;
+    const isRoot = fragment !== null && rootIdsByPath.get(pathOf(sectionIndex) ?? '')?.has(fragment) === true;
     return isRoot ? { sectionIndex, fragment: null } : location;
   };
 
@@ -111,8 +160,10 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     if (hasScheme(href)) return null;
     const { path, fragment } = splitHref(href);
     const target = path ? zip.key(resolvePath(base, path)) : base;
-    const sectionIndex = target === undefined ? undefined : sectionIndexes.get(target);
-    return sectionIndex === undefined ? null : atRoot({ sectionIndex, fragment });
+    const file = target === undefined ? undefined : sectionIndexes.get(target);
+    if (file === undefined) return null;
+    const part = (fragment !== null ? split.get(file)?.partById.get(fragment) : undefined) ?? 0;
+    return atRoot({ sectionIndex: firstSection[file]! + part, fragment });
   };
 
   const items = [...manifest.values()];
@@ -124,14 +175,14 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
   const ncxDoc = ncx && toc.length === 0 ? await markupFile(zip, ncx.path) : undefined;
   if (ncx && ncxDoc) toc = ncxToc(ncxDoc, (href) => locate(ncx.path, href));
   // Learn the root ids of the sections the contents point into with a fragment, from the start of each file.
-  const targets = new Set(fragmentSections(toc).flatMap((index) => sectionPaths[index] ?? []));
+  const targets = new Set(fragmentSections(toc).flatMap((index) => pathOf(index) ?? []));
   await Promise.all([...targets].map(async (path) => {
     rootIdsByPath.set(path, rootIds((await zip.head(path, HEAD_BYTES).catch(() => undefined)) ?? ''));
   }));
   toc = mapLocations(toc, atRoot);
   // A file that cannot be read counts as a picture: neither title-only nor running text.
   toc = await skipTitlePages(toc, async (index) =>
-    (await zip.head(sectionPaths[index] ?? '', HEAD_BYTES).catch(() => undefined)) ?? '<img>');
+    sectionHead(index));
 
   const metadata = first(opf, 'metadata') ?? opf;
   // Only a well-formed language subtag counts as the book's label: a field left empty by the tool that made the book
@@ -163,20 +214,19 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     // Another section may have made the URL while this one waited.
     if (bytes === undefined || blobUrls.has(key)) return blobUrls.get(key);
     const type = mediaTypes.get(key) || IMAGE_TYPES[key.split('.').pop()?.toLowerCase() ?? ''] || '';
-    const url = URL.createObjectURL(new Blob([bytes.slice()], { type }));
+    const picture = await fittedPicture(new Blob([bytes.slice()], { type }));
+    if (blobUrls.has(key)) return blobUrls.get(key);
+    const url = URL.createObjectURL(picture);
     blobUrls.set(key, url);
     return url;
   };
 
   const load = async (index: number): Promise<{ path: string; doc: Document }> => {
-    const path = sectionPaths[index];
+    const path = pathOf(index);
     if (path === undefined) throw new RangeError(`No section ${index}`);
-    const text = (await zip.text(path)) ?? '';
-    rootIdsByPath.set(path, rootIds(text));
-    const doc = parseMarkup(text);
-    joinDropCaps(doc);
-    joinCjkLineBreaks(doc);
-    return { path, doc };
+    const { file, part } = sections[index]!;
+    const parts = split.get(file)?.parts;
+    return { path, doc: parts ? parseMarkup(parts[part]!) : await prepared(path) };
   };
 
   /** A section read from the book: its body made safe, its pictures given blob URLs, its stylesheets gathered. */
@@ -187,8 +237,15 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
       const src = img.getAttribute('src');
       if (src === null || /^data:/i.test(src)) continue;
       const url = await imageUrl(path, src);
-      if (url) img.setAttribute('src', url);
-      else img.removeAttribute('src');
+      if (!url) {
+        img.removeAttribute('src');
+        continue;
+      }
+      img.setAttribute('src', url);
+      // A picture is unpacked to its full size in memory once drawn: a photo of 3000 × 2000 takes 24 MB. Drawn only as
+      // the reader comes near it, a book of many photos no longer holds them all at once (crash red team, 21 Dec 2026).
+      img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
     }
     for (const image of all(doc, 'image')) {
       const href = image.getAttributeNS(XLINK, 'href') ?? image.getAttribute('href');
@@ -225,7 +282,13 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     language,
     vertical,
     toc,
-    sectionCount: sectionPaths.length,
+    sectionCount: sections.length,
+
+    partOf(index: number): { number: number; of: number } | null {
+      const at = sections[index];
+      const parts = at && split.get(at.file)?.parts.length;
+      return at && parts ? { number: at.part + 1, of: parts } : null;
+    },
 
     section(index: number): Promise<Section> {
       const kept = recentSections.get(index);
@@ -258,7 +321,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     },
 
     resolve(href: string, fromSection: number): BookLocation | null {
-      const base = sectionPaths[fromSection];
+      const base = pathOf(fromSection);
       return base === undefined ? null : locate(base, href);
     },
 
