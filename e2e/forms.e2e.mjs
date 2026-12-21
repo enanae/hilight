@@ -252,8 +252,8 @@ export async function phoneChoosingTheWordTheStatusFollowsKeepsTheModeOnTheWord(
   await stays('the popup stays on era as its own word');
   // A choice goes back to Fix's list, with its Undo row; the tool opens again from its row. Making era its own word
   // again leaves the tool open: ‹ Fix goes back (the Fix tab did, before the page had none, WP7).
-  if (await page.evaluate(() => window.__e2e.button('Back to the Fix list', '.hl-popup') !== null)) await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
-  await page.clickButton('Definition', { within: '.hl-popup', partial: true, reveal: true });
+  // Opened from the definitions, the tool steps back to them (red team 21 Dec, L9).
+  await page.clickButton('Back to the definitions', { within: '.hl-popup' });
   await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true, reveal: true });
   await page.clickButton('Every', { within: '.fix-where', partial: true, reveal: true });
   await page.clickButton('ser', { within: '.fix-choices', reveal: true });
