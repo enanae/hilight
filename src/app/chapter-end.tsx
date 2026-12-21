@@ -41,7 +41,8 @@ import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { displayLevel } from '../levels/config';
 import { pickSize, practicePhrases, sessionSize, sizeCells, sizeCount } from '../practice/settings';
-import { phraseStore, phrasesVersion } from '../phrases/store';
+import { phraseStore, phrasesVersion, type SavedPhrase } from '../phrases/store';
+import { definitionOf } from '../phrases/definition';
 import { entriesIn } from '../reader/parts';
 import { appText } from '../reader/section-view';
 import { sectionNoun, type ChapterEnd } from '../reader/reader';
@@ -70,6 +71,7 @@ import { LISTED_WORDS, sittingMarks, sittingsOf, whenSaid, type Sitting } from '
 import { answer, chapterEndReached, putAway, requestForChapterEnd, waitingRequests, type Request } from './requests';
 import { bookIdOf, currentSitting, openDiary, sittings } from './diary';
 import { PanelWord } from './components/vocab/PanelWord';
+import { PhraseName } from './components/vocab/PhraseName';
 import { dateSaid, daysRead, daysReadSaid, levelsThen } from '../diary/then-levels';
 import { firstPageOf, type PagePiece } from './first-page';
 import type { StoryEdge } from './book-reading';
@@ -457,6 +459,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
   // Nothing marked yet: no card (a word only looked up is not one the reader marked, R21 lucia-5 and kasia-14).
   if (!stays) return null;
   const { rows, known } = splitKnown(sitting);
+  const phrases = phrasesSavedIn(sitting);
   return (
     <div ref={seen} class="hl-this-sitting" role="group" aria-label="What you marked">
       {/* Open in Reading log beside the heading, so that Undo stands alone under the list (story GC1, finding 38). */}
@@ -473,6 +476,13 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
           <ul class="hl-end-rows">
             {rows.slice(0, LISTED_WORDS).map((word) => (
               <SittingRow key={word} word={word} level={vocabulary.level(sitting.language, word)} lang={sitting.language} />
+            ))}
+          </ul>
+        )}
+        {phrases.length > 0 && (
+          <ul class="hl-end-rows">
+            {phrases.slice(0, LISTED_WORDS).map((row) => (
+              <PhraseRow key={row.id} row={row} lang={sitting.language} />
             ))}
           </ul>
         )}
@@ -527,6 +537,31 @@ function splitKnown(sitting: Sitting): { rows: string[]; known: string[] } {
 function markedWords(sitting: Sitting): string[] {
   const { oneByOne, allAtOnce } = sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word));
   return [...oneByOne, ...allAtOnce];
+}
+
+/**
+ * The phrases first saved in the reading session, in its book, in the order saved: a phrase the reader marked is
+ * listed with the words (interviews of 21 Dec 2026, a reader asked where the phrase went).
+ */
+function phrasesSavedIn(sitting: Sitting): SavedPhrase[] {
+  void phrasesVersion.value;
+  return phraseStore
+    .list(sitting.language)
+    .filter((row) => row.book === sitting.title && Date.parse(row.saved) >= sitting.start)
+    .sort((a, b) => Date.parse(a.saved) - Date.parse(b.saved));
+}
+
+/** One phrase of the reading session, as its words are listed: the phrase in its mark, its definition at the end. */
+function PhraseRow({ row, lang }: { row: SavedPhrase; lang: string }): JSX.Element {
+  const definition = definitionOf(row);
+  return (
+    <li class="hl-end-row">
+      <PhraseName row={row} lang={lang} />
+      <span class="hl-end-row-gloss" dir="auto">
+        {definition?.text}
+      </span>
+    </li>
+  );
 }
 
 /**

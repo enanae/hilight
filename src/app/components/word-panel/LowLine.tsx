@@ -481,6 +481,8 @@ export function PhraseLowLine(props: {
   times?: number | null;
   /** A grammar pattern on the page, shown as its card in the line's place (pattern panel round, 17 Dec). */
   pattern?: ShownPattern | null;
+  /** The grammar pattern a phrase picked by hand is an instance of, said under its line: the phrase is saved as picked. */
+  inPattern?: { name: string; definition: string } | null;
 }) {
   const { text, lang, definition, slots = [], looking, saved, covered, onShow, onTranslated, onOwn, sentence, onVocabulary, onResize, onHold, times = null } = props;
   const card = !covered && props.pattern ? props.pattern : null;
@@ -603,6 +605,12 @@ export function PhraseLowLine(props: {
         )}
         </div>
       </div>
+      {!card && !covered && props.inPattern && (
+        <p class="word-panel-low-pattern">
+          Grammar pattern <span class="book-lang" lang={lang}>{props.inPattern.name}</span>
+          {props.inPattern.definition && `: ${props.inPattern.definition}`}
+        </p>
+      )}
       {!card && !covered && slots.length > 0 && <SlotWordLines slots={slots} lang={lang} />}
       {!covered && box !== null ? (
         <DefinitionBox

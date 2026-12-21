@@ -33,6 +33,7 @@ import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../../sound/feedback';
 import { patternDefinition, patternNamed, patternWords, type GrammarPattern } from '../../phrases/grammar-patterns';
 import { isSavedPattern } from '../../phrases/chunks';
+import { keepApartFromPatterns } from '../fold-patterns';
 import { patternPiecesBetween, patternSlotWords, slotWordOf } from '../expression-here';
 
 /** What the panel says when the phrase was cut short. */
@@ -75,6 +76,9 @@ export function PhraseSheet({
   // The words the pattern is built around, with their own definitions under the pattern's (Ane, 13 Dec: "tratar de +
   // infinitive, try to" did not say what "mantener" in "tratando de mantener" means).
   const slots = pattern ? patternSlotWords(phrase.words, pattern, lang).map(slotWordOf) : [];
+  // A phrase picked by hand inside a pattern is saved as picked; the pattern is said under it (walks of 21 Dec 2026).
+  const partOf = !pattern && phrase.inPattern ? patternNamed(lang, phrase.inPattern) : null;
+  const inPattern = partOf ? { name: partOf.shown, definition: (patternDefinition(partOf).text.split(';')[0] ?? '').trim() } : null;
   // Named as printed where it was opened: a saved phrase met again in another wording ("no mostraban señales" for a
   // saved "no mostraba señales") shows the words on the page. Opened from the word list, it has none: its saved words.
   const text = pattern ? pattern.shown : phrase.words.length > 0 ? phrase.text : (row?.text ?? phrase.text);
@@ -154,6 +158,7 @@ export function PhraseSheet({
     const next = before ? withFound({ ...before, level }, seen) : rowFor(phrase, seen, level);
     if (!next) return;
     await phraseStore.put(next);
+    if (!before && phrase.inPattern) keepApartFromPatterns(lang, next.id);
     drafts.delete(draftKey);
     if (before) levelSet(level);
     else phraseSaved();
@@ -198,6 +203,7 @@ export function PhraseSheet({
         definition={shownDefinition}
         slots={slots}
         pattern={shownPatternOf()}
+        inPattern={inPattern}
         looking={dictionary === 'looking' || !ready}
         saved={row !== null}
         covered={covered || (definitionShown.value === 'tap' && tappedFor !== key)}

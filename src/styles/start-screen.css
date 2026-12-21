@@ -698,6 +698,11 @@ nav.start-group-card {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+
+/* The round's row (practice-round.ts) can run to two lines on a phone: room above and below them, as in iOS lists. */
+.start-round {
+  padding-block: 12px;
+}
 .start-row-label {
   flex: 1;
   min-width: 0;
@@ -844,4 +849,34 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
 .start-tile {
   border-color: transparent;
   background-color: var(--control);
+}
+
+/* The Home Screen welcome's three steps from Safari, each with its drawing (21 Dec 2026). */
+.home-screen-welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.home-screen-welcome-steps > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.home-screen-welcome-step-icon {
+  flex: none;
+  color: var(--accent);
+}
+.home-screen-welcome-address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.home-screen-welcome-address-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
 }

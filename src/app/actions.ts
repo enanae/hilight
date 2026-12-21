@@ -143,6 +143,7 @@ import {
   type MessagePlace,
 } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';
+import { firstClickToTell, tellFirstClick } from './tips';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -218,7 +219,9 @@ export const reader = createReader({
       showMeaning(span);
       return true;
     }
-    if (!definition.value && !shownPhrase()) {
+    // The first click that marks a word opens its card too, once, with a tip on how to see a definition (tips.ts).
+    const firstClick = !finger && !meaningFirst && isVocabularySpan(span) && firstClickToTell();
+    if (!definition.value && !shownPhrase() && !firstClick) {
       if (meaningFirst) {
         showMeaning(span);
         return true;
@@ -234,6 +237,7 @@ export const reader = createReader({
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
     if (!finger && !meaningFirst && isVocabularySpan(span)) {
       levelSetBy('tap', span);
+      if (firstClick) tellFirstClick();
       return false;
     }
     return true;
@@ -1345,8 +1349,9 @@ export function scrollerOf(span: HTMLElement): HTMLElement | null {
 let picks = 0;
 
 /**
- * Open the sheet of the words a drag picked. Words picked inside a grammar pattern are the pattern, with all of its
- * words, saved as it is (Ane, 13 Dec: "vuelto a perder" was a phrase of its own, without its "he"). The language's
+ * Open the sheet of the words a drag picked. Words picked inside a grammar pattern take in all of the pattern's words on
+ * the page (Ane, 13 Dec: "vuelto a perder" was a phrase of its own, without its "he"), and are saved as those words, the
+ * pattern shown beside them (walks of 21 Dec 2026: a phrase picked by hand is saved as picked). The language's
  * patterns are read first: at once once they have arrived.
  */
 function openPicked(from: HTMLElement, to: HTMLElement): void {
@@ -1355,7 +1360,7 @@ function openPicked(from: HTMLElement, to: HTMLElement): void {
   void loadPatterns(lang).then(() => {
     if (pick !== picks || lang !== language.value) return;
     const pattern = patternPicked(from, to, lang);
-    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { grammar: pattern.pattern });
+    if (pattern?.pattern) openPhrase(pattern.firstSpan, pattern.lastSpan, { inPattern: pattern.pattern });
     else openPhrase(from, to);
   });
 }
