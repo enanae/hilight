@@ -1411,9 +1411,12 @@ const TABLE_WAIT_MS = 5000;
  * The language's table of word forms in use, or TABLE_WAIT_MS gone: the preview counts words as the screens will once
  * the table joins a form and its dictionary form. Restored on the start page, before any book opened the table, the
  * plan counted "durmiendo" here and "dormir" in the copy as two new words and promised Known 9 → 13; the screens then
- * showed 10 (walk of 21 Dec 2026).
+ * showed 10 (walk of 21 Dec 2026). Only where this device has words of its own in the language: with none, nothing here
+ * can be joined to the copy, and the table (with the level moves it starts) stays for the first book, not stacked on a
+ * big restore (WebKit memory check: 30,000 words went over the restore's budget).
  */
 async function tableOrWait(language: string): Promise<void> {
+  if (!vocabulary.saved(language).some((w) => w.level !== 0)) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([offerFormTable(language).catch(() => {}), new Promise<void>((done) => (timer = setTimeout(done, TABLE_WAIT_MS)))]);
   clearTimeout(timer);
