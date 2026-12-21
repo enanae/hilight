@@ -73,6 +73,7 @@ import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';
 import { wordLookedUp } from '../translation-invite';
 import { useSheetDrag } from './use-sheet-drag';
+import { lastInput } from '../input-modality';
 import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, tabGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, neededHeight, fitted, keptCardFit, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
@@ -713,6 +714,38 @@ export function DefinitionPopup() {
   const result = popup ? (popup.result ?? peekedResult(popup)) : null;
 
   const slow = useSlowLookup(popup, result);
+
+  // A laptop card under its word, opened with a pointer before its definition arrived, keeps its levels where they were
+  // drawn: as the answer grows the card, the book scrolls up by as much, so that the word, its sentence and the card
+  // move up together and the card's foot stays under the pointer (Ane's rule: a control never moves under the pointer).
+  // Full browser run, 21 Dec 2026: the levels moved 28 px down as the answer and the verb form's line arrived.
+  const answerPending = popup !== null && result === null;
+  const footHeld = useRef<{ anchor: DOMRect; bottom: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = element.current;
+    if (!surface || !el || !placement || placement.sheet || surface.vertical) return;
+    const held = footHeld.current;
+    if (held?.anchor !== surface.anchor) {
+      footHeld.current = null;
+      // Only once drawn where this word's placement put it, under the word, not where the last word's card stood.
+      if (answerPending && lastInput() === 'pointer' && 'top' in placement && Math.abs(el.getBoundingClientRect().top - placement.top) < 1) {
+        footHeld.current = { anchor: surface.anchor, bottom: el.getBoundingClientRect().bottom };
+      }
+      return;
+    }
+    if (answerPending) return;
+    // Once, as the answer is drawn: after that the card follows its word as the reader scrolls.
+    footHeld.current = { anchor: surface.anchor, bottom: Number.POSITIVE_INFINITY };
+    const grown = el.getBoundingClientRect().bottom - held.bottom;
+    const word = liveRect();
+    const scroller = liveScroller();
+    if (!(grown >= 1) || !word || !scroller) return;
+    const room = roomBetweenBars(visibleArea());
+    const shift = Math.floor(Math.min(grown, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
+    if (shift < 1) return;
+    scroller.scrollBy({ top: shift, behavior: 'auto' });
+    latestPlace.current();
+  });
 
   // Fix picked (the F key, story FX1): the panel opens the Fix step, on a phone as tall as its rows need.
   const fixPicked = wordTab.value === 'fix';
