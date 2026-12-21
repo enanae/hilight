@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchFiles, storedData, storedOf, TRANSLATION_CACHE, TranslationDownloadError, type DownloadFailure } from '../src/translate/files';
+import { fetchFiles, forgetStored, removeStored, storedData, storedOf, TRANSLATION_CACHE, TranslationDownloadError, type DownloadFailure } from '../src/translate/files';
 import { allModelKeys, modelBytes, modelFiles, modelMemoryMb, modelSteps } from '../src/translate/models';
 import { removeTranslationData, translate, translationDataOnDevice, translationSupport } from '../src/translate/translator';
 
@@ -185,6 +185,24 @@ describe('fetchFiles', () => {
     const [bytes] = await fetchFiles([file]);
     expect(new Uint8Array(bytes!)).toEqual(good);
     expect(fetch).toHaveBeenCalledOnce();
+  });
+
+  it('looks a stored file up once a visit, as each look-up made iPhone Safari hold the whole file, and again once forgotten', async () => {
+    const file = { url: 'https://models.example/once.bin', size: good.length, sha256: await hex(good) };
+    const cache = await caches.api.open(TRANSLATION_CACHE);
+    await cache.put(file.url, new Response(good, { headers: { 'Content-Length': String(good.length) } }));
+    const opened = await caches.api.open(TRANSLATION_CACHE);
+    const match = vi.fn(opened.match);
+    vi.stubGlobal('caches', { ...caches.api, open: async () => ({ ...opened, match }) });
+    expect(await storedOf([file])).toEqual(new Set([file.url]));
+    expect(await storedOf([file])).toEqual(new Set([file.url]));
+    expect(match).toHaveBeenCalledOnce();
+    forgetStored([file]);
+    expect(await storedOf([file])).toEqual(new Set([file.url]));
+    expect(match).toHaveBeenCalledTimes(2);
+    vi.stubGlobal('caches', caches.api);
+    await removeStored();
+    expect((await storedOf([file])).size).toBe(0);
   });
 
   it('stops storing once it is aborted', async () => {
