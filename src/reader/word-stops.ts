@@ -58,9 +58,12 @@ export function wordOnAdjacentLine(
   return best?.span ?? null;
 }
 
-/** The first word to stop at in spans from index `start` on, in direction dir (stopsAt), or null. */
-export function stopIn(spans: readonly HTMLElement[], start: number, dir: 1 | -1, rule: StopRule): HTMLElement | null {
-  for (let i = start; i >= 0 && i < spans.length; i += dir) {
+/**
+ * The first word to stop at in spans from index `start` on, in direction dir (stopsAt), or null; only among the spans
+ * from index `low` up to `high`, when given (a part of the section), so that no copy of them is made.
+ */
+export function stopIn(spans: readonly HTMLElement[], start: number, dir: 1 | -1, rule: StopRule, low = 0, high = spans.length): HTMLElement | null {
+  for (let i = start; i >= low && i < high; i += dir) {
     if (stopsAt(spans[i]!, rule)) return spans[i]!;
   }
   return null;

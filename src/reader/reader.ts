@@ -24,12 +24,13 @@ import { firstWordOnScreen, insideBox, isOnScreen, runsNearScreen } from './scre
 import { watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { insideSentence, markableUnasked } from './unasked';
-import { entriesIn, sectionParts, type Part } from './parts';
+import { entriesIn, partEndAfter, sectionParts, type Part } from './parts';
 import { createSectionWordIndex } from './section-word-index';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameYield, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
+import { markInSlices, stepWhileMarking, type Marking } from './marking-left';
 import { stopIn, stopsAt, wordOnAdjacentLine, type StopRule } from './word-stops';
 import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
@@ -588,11 +589,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let partIndex = 0;
   /** The marking of the shown section's words that is still running. */
   let markJob: SlicedJob | null = null;
+  /** What the marking job running now has left to mark (marking-left.ts). */
+  let leftToMark: { job: SlicedJob; left: Marking } | null = null;
   /** The saved phrases being drawn again, block by block (rechunk). */
   let chunkJob: SlicedJob | null = null;
   /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
   let spansByWord = new Map<string, HTMLElement[]>();
-  const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround } = createSectionWordIndex({
+  const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopBeside, positionOf } = createSectionWordIndex({
     content: () => mounted?.view.content ?? null,
     words: () => words,
     marking: () => markJob !== null,
@@ -1156,13 +1159,14 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
       partFragment.value = undefined;
     });
-    const job = runSliced(rest.length, (i) => mark(rest[i]!), {
+    const { job, left } = markInSlices(rest, { afterScreen: runs.length - to, again, onePart: parts.length <= 1 }, mark, {
       ...slices,
       onProgress: (done) => {
         if (markJob === job) markProgress.value = (to - from + done) / total;
       },
     });
     markJob = job;
+    leftToMark = { job, left };
     void job.done.then(async (completed) => {
       // Counted once the whole section is laid out: the pages left are measured on it.
       await puttingBack;
@@ -1350,13 +1354,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /** The end that follows `from`: the first part end after it in the text, else the chapter's own end. */
-  function endAfter(from: HTMLElement): HTMLElement | null {
-    if (!mounted) return null;
-    const partEnd = [...mounted.view.content.querySelectorAll<HTMLElement>('.hl-part-end-row:not(.hl-lead-row)')].find(
-      (box) => from.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    return partEnd ?? mounted.endOffer?.row ?? mounted.end;
-  }
+  const endAfter = (from: HTMLElement): HTMLElement | null => (mounted ? (partEndAfter(mounted.view.content, from) ?? mounted.endOffer?.row ?? mounted.end) : null);
 
   function countWords(): void {
     const config = untracked(levels);
@@ -2056,7 +2054,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const tapped = lastTapped && lastTapped.isConnected && onScreen(lastTapped) && stopsAt(lastTapped, rule) ? lastTapped : null;
       if (tapped) return { span: tapped, onScreen: true };
       const first = firstVisibleWord(words.spans);
-      const from = first ? words.spans.indexOf(first) : 0;
+      const from = first ? positionOf(first) : 0;
       const span = stopIn(words.spans, Math.max(0, from), 1, rule);
       return span ? { span, onScreen: onScreen(span) } : null;
     },
@@ -2086,11 +2084,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     wordBeside(from, dir, rule: StopRule = 'not-known') {
-      // The next word may not be marked yet: the marking is finished first.
+      // While marking, walked to on the page, marking only the blocks between (marking-left.ts); else marking is finished.
+      const view = leftToMark?.job === markJob && markJob?.running ? mounted?.view : undefined;
+      const walked = view && stepWhileMarking(leftToMark!.left, view.content, from, dir, rule, (node) => view.holds(node), () => view.putBack(PUT_BACK_CHARS));
+      if (walked !== undefined) return walked ? { span: walked, onScreen: onScreen(walked) } : null;
       settle();
-      const around = partAround(from);
-      if (!around) return null;
-      const span = stopIn(around.spans, around.at + dir, dir, rule);
+      const span = stopBeside(from, dir, rule);
       return span ? { span, onScreen: onScreen(span) } : null;
     },
 

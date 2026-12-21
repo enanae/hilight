@@ -8,8 +8,9 @@
 import { expressionAt, inOneClause, knownExpressions, withElided, type ExpressionAt } from '../phrases/expressions';
 import { knownPatterns, patternAt, patternEndAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { holdsStop } from '../text/sentence-stops';
+import { blockMemo } from '../text/block-model';
 import { forms } from '../phrases/forms';
-import { blockWordsAt, type BlockWord } from './actions';
+import { blockWordsAt, type BlockWord, type BlockWords } from './actions';
 
 
 /** An expression on the page: the words it takes, first and last. */
@@ -18,11 +19,33 @@ export interface ExpressionOnPage extends ExpressionAt {
   lastSpan: HTMLElement;
 }
 
-/** The expression the word `span` is read inside, as far as the language's expressions have arrived; null for none. */
+/** Counts every change to the dictionary forms words follow: an expression or pattern found before may not be the one now. */
+let formsChanged = 0;
+forms.subscribe(() => {
+  formsChanged++;
+});
+
+/**
+ * The expression the word `span` is read inside, as far as the language's expressions have arrived; null for none.
+ * Found once for each word until its block, the language's expressions and patterns or the dictionary forms change:
+ * the panel asks at each drawing, and the matching reads the whole clause against every expression its words start.
+ */
 export function expressionHere(span: HTMLElement | null, language: string): ExpressionOnPage | null {
-  if (!span) return null;
+  if (!span?.firstChild) return null;
+  // Read at every call: a screen that asks draws again when either arrives.
+  const expressions = knownExpressions(language);
+  const patterns = knownPatterns(language);
+  const found = blockMemo(span.firstChild, `expressions:${language}`, () => new Map<HTMLElement, { expressions: unknown; patterns: unknown; forms: number; at: ExpressionOnPage | null }>());
+  const kept = found.get(span);
+  if (kept && kept.expressions === expressions && kept.patterns === patterns && kept.forms === formsChanged) return kept.at;
+  const at = findExpressionHere(span, language);
+  found.set(span, { expressions, patterns, forms: formsChanged, at });
+  return at;
+}
+
+function findExpressionHere(span: HTMLElement, language: string): ExpressionOnPage | null {
   const block = blockWordsAt(span.firstChild);
-  const index = block?.words.findIndex((word) => word.spans.includes(span)) ?? -1;
+  const index = block?.indexOf(span) ?? -1;
   if (!block || index < 0) return null;
   const expression = fixedExpressionHere(block, index, language);
   const pattern = patternHere(block, index, language);
@@ -36,11 +59,10 @@ export function expressionHere(span: HTMLElement | null, language: string): Expr
 export function expressionWords(at: ExpressionOnPage): HTMLElement[] {
   const block = blockWordsAt(at.firstSpan.firstChild);
   if (!block) return [at.firstSpan];
-  const index = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
-  return block.words.slice(index(at.firstSpan), index(at.lastSpan) + 1).flatMap((word) => word.spans);
+  return block.words.slice(block.indexOf(at.firstSpan), block.indexOf(at.lastSpan) + 1).flatMap((word) => word.spans);
 }
 
-type Block = { text: string; words: BlockWord[] };
+type Block = BlockWords;
 
 function fixedExpressionHere(block: Block, index: number, language: string): ExpressionOnPage | null {
   const expressions = knownExpressions(language);
@@ -106,7 +128,7 @@ export function patternEndHere(span: HTMLElement | null, language: string): Patt
   const patterns = knownPatterns(language);
   if (!patterns || patterns.length === 0) return null;
   const block = blockWordsAt(span.firstChild);
-  const index = block?.words.findIndex((word) => word.spans.includes(span)) ?? -1;
+  const index = block?.indexOf(span) ?? -1;
   if (!block || index < 0) return null;
   const { start, read } = sentenceOf(block, index, language);
   const found = patternEndAt(read, index - start, patterns);
@@ -122,7 +144,7 @@ export function patternEndHere(span: HTMLElement | null, language: string): Patt
 export function patternPicked(from: HTMLElement, to: HTMLElement, language: string): ExpressionOnPage | null {
   const block = blockWordsAt(from.firstChild);
   if (!block) return null;
-  const at = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
+  const at = (span: HTMLElement) => block.indexOf(span);
   const [first, last] = [at(from), at(to)].sort((a, b) => a - b) as [number, number];
   if (first < 0) return null;
   for (let index = first; index <= last; index++) {
@@ -158,8 +180,7 @@ export function slotWordsHere(at: ExpressionOnPage, language: string): SlotWord[
   const pattern = at.pattern ? knownPatterns(language)?.find((known) => known.shown === at.pattern) : undefined;
   const block = pattern ? blockWordsAt(at.firstSpan.firstChild) : null;
   if (!pattern || !block) return [];
-  const index = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
-  const spans = block.words.slice(index(at.firstSpan), index(at.lastSpan) + 1).map((word) => word.spans[0]!);
+  const spans = block.words.slice(block.indexOf(at.firstSpan), block.indexOf(at.lastSpan) + 1).map((word) => word.spans[0]!);
   const slots = patternSlotWords(spans, pattern, language).map(slotWordOf);
   return slots.filter((slot, at) => slots.findIndex((other) => other.word === slot.word) === at);
 }
@@ -215,9 +236,8 @@ export function patternPiecesHere(at: ExpressionOnPage, language: string): Patte
 export function patternPiecesBetween(from: HTMLElement, to: HTMLElement, pattern: GrammarPattern, language: string): PatternPiece[] {
   const block = blockWordsAt(from.firstChild);
   if (!block) return [];
-  const index = (span: HTMLElement) => block.words.findIndex((word) => word.spans.includes(span));
-  const first = index(from);
-  const last = index(to);
+  const first = block.indexOf(from);
+  const last = block.indexOf(to);
   if (first < 0 || last < first) return [];
   const words = block.words.slice(first, last + 1);
   const read: PatternWord[] = words.map((word, k) => ({ printed: word.printed, forms: formsOf(word, language), before: k === 0 ? '' : block.text.slice(words[k - 1]!.end, word.start) }));

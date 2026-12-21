@@ -463,8 +463,31 @@ function startsNounPhrase(word: string, lists: GrammarLists): boolean {
   return lists.has('articles', word) || lists.has('articles-or-pronouns', word) || lists.has('personal', word) || lists.has('prepositions', word) || lists.has('reflexive', word);
 }
 
+/**
+ * The words of each expression as read through joined words, per language, worked out once: an expression's text and
+ * the language's lists of joined and reflexive words are all they depend on, and the same expressions were split again
+ * for every word the panel opened (Next word included: a twentieth of a second at a phone's speed).
+ */
+const readsThroughJoined = new Map<string, { lists: GrammarLists; facts: ReturnType<typeof verbFacts>; reads: Map<string, readonly string[]> }>();
+
 /** An expression's words, with a word joined from two read as its two ("al principio": a, el, principio), as the page's words are. */
-function readThroughJoined(text: string, language: string): string[] {
+function readThroughJoined(text: string, language: string): readonly string[] {
+  const lists = grammarLists(language);
+  const facts = verbFacts(language);
+  let kept = readsThroughJoined.get(language);
+  if (!kept || kept.lists !== lists || kept.facts !== facts) {
+    kept = { lists, facts, reads: new Map() };
+    readsThroughJoined.set(language, kept);
+  }
+  let read = kept.reads.get(text);
+  if (read === undefined) {
+    read = splitThroughJoined(text, language);
+    kept.reads.set(text, read);
+  }
+  return read;
+}
+
+function splitThroughJoined(text: string, language: string): string[] {
   return text
     .split(' ')
     .flatMap((word) => (word === ANY || word === NO_OBJECT || isReflexive(word, language) ? [word] : elidedParts(word, language).flatMap(hyphenPieces).flatMap((piece) => partsOf(piece, language))));
