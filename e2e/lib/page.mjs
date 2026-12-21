@@ -235,7 +235,10 @@ export class Page {
       this.errors.push(`uncaught: ${d.exception?.description ?? d.text} (${d.url ?? ''}:${d.lineNumber})`);
     });
     session.on('Log.entryAdded', ({ entry }) => {
-      if (entry.level === 'error') this.errors.push(`log: ${entry.text} ${entry.url ?? ''}`.trim());
+      // Without form tables (formTables 'none', the default) the harness itself answers them 404: not the app's error
+      // (edge-files:twoFilesChosenAtOnce caught the browser's line for it when the tables were asked for early).
+      const noTables = this.formTables === 'none' && /\/forms\/[^/]+$/.test(entry.url ?? '') && /\b404\b/.test(entry.text);
+      if (entry.level === 'error' && !noTables) this.errors.push(`log: ${entry.text} ${entry.url ?? ''}`.trim());
     });
     session.on('Runtime.bindingCalled', ({ name, payload }) => {
       if (name === CSP_BINDING) this.cspViolations.push(payload);
