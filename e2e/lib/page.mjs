@@ -647,6 +647,10 @@ export class Page {
     }
     if (this.mobile) await this.click(rect.x, rect.y);
     else await this.rightClick(rect.x, rect.y);
+    // Pressed once the card has its answer, as a reader presses what they see: on a computer a card under its word grows
+    // downwards as the answer arrives, and a press aimed a moment before landed on the row above the levels (full run
+    // of 21 Dec 2026, practice-asked-form).
+    await this.waitFor(() => !(window.__e2e.popup()?.textContent ?? '').includes('Looking up'), { message: 'the card has its answer', timeout: 10_000 });
     await this.clickButton(level, { within: '.hl-popup .level-band', partial: true });
   }
 
