@@ -240,10 +240,12 @@ export interface Reader {
    */
   readonly marking: ReadonlySignal<boolean>;
   /**
-   * Counts up each time a long section's far paragraphs are all laid out (late-layout.ts). Pages counted before then
-   * were partly guessed from characters: a count shown then (the bottom bar's pages left) is worked out again.
+   * Counts up each time the shown section's pages change with no scroll: a long section's far paragraphs all laid out
+   * (late-layout.ts; pages counted before then were partly guessed from characters), or a book's title page taken away
+   * (walk of 21 Dec 2026: the bottom bar kept "2 pages left" from under the title page while Contents said 1). A count
+   * shown then (the bottom bar's pages left) is worked out again.
    */
-  readonly farParagraphsLaidOut: ReadonlySignal<number>;
+  readonly pagesChanged: ReadonlySignal<number>;
   /** How much of the shown section's text is marked, 0..1, while marking. */
   readonly markProgress: ReadonlySignal<number>;
   /** Different words in the part of the shown section on screen (see partLabel), by the level they are shown as, each counted once; names and grammar words are not counted. */
@@ -313,7 +315,10 @@ export interface Reader {
   position(): ReadingPlace;
   /** How far through the shown section the place is (0..1), by its text rather than the scroll (see textFraction). */
   placeInSection(): number;
-  /** The shown section's text on screen (see ScreenSpan), or null while a section loads or nothing is laid out. */
+  /**
+   * The shown section's text on screen (see ScreenSpan), or null while a section loads, nothing is laid out, or no word
+   * is seen under a book's title page (walk of 21 Dec 2026: the first chapter was ticked read on the title page).
+   */
   screenSpan(): ScreenSpan | null;
   /**
    * How many screens of the chapter on screen are still below the screen, at the reader's own text size: 0 when the
@@ -515,7 +520,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const sectionIndex = signal(0);
   const busy = signal(false);
   const marking = signal(false);
-  const farParagraphsLaidOut = signal(0);
+  const pagesChanged = signal(0);
   const markProgress = signal(1);
   const counts = signal<WordCounts>(noCounts(levels()));
   const partLabel = signal<string | null>(null);
@@ -945,7 +950,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (token !== navigation || !mounted || mounted.view.content.dataset.hlLong === undefined) return;
       more = layOutSome(mounted.view.content, mounted.scroller, vertical.value, LAY_OUT_CHARS);
     }
-    farParagraphsLaidOut.value++;
+    pagesChanged.value++;
   }
 
   /** Put the held blocks back into the layout a slice a frame, once the first screens are drawn. */
@@ -1615,7 +1620,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     sectionIndex,
     busy,
     marking,
-    farParagraphsLaidOut,
+    pagesChanged,
     markProgress,
     counts,
     partLabel,
@@ -1907,6 +1912,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const seen = reader.wordsOnScreen();
       const first = seen[0]?.span;
       const last = seen.at(-1)?.span;
+      if (!last && lead !== null && !atSectionEnd()) return null;
       const from = atSectionStart() || !first ? 0 : share(first);
       const to = atSectionEnd() || !last ? 1 : Math.min(1, (offsetOf(last) + (last.textContent?.length ?? 0)) / total);
       const parts = words.parts.length > 1 ? words.parts.map((part) => ({ fragment: part.fragment ?? null, from: part.start ? share(part.start) : 0 })) : [];
@@ -1999,6 +2005,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           if (scrolledInto) scrollToStartOf(under);
           holdPlace();
         }
+        pagesChanged.value++;
       };
       lead = { host, remove };
       releasePlace?.();

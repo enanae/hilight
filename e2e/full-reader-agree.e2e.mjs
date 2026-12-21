@@ -66,8 +66,8 @@ async function bottomBarShowing(page, shows, known = 'hide') {
   await page.reload();
   await page.waitForBook({ timeout: 30_000 });
   await page.waitFor(() => document.querySelector('#footline .footline-how') || null, { timeout: 15_000, message: `the bottom bar with ${shows}` });
-  // While the book's words are counted, the bar keeps the room of "% known" with a hidden "0% known" (launch checklist F4).
-  if (known === 'show') await page.waitFor(() => document.querySelector('#footline .footline-words:not(.footline-words-waiting)') || null, { timeout: 30_000, message: 'the known share counted' });
+  // The known share keeps its room, hidden, with a stand-in "0% known" while the book is counted (PR 1172): read it once counted.
+  await page.waitFor(() => !document.querySelector('#footline .footline-words-waiting'), { timeout: 30_000, message: 'the known share counted' });
   await settle(page, 1000);
   return bottomBar(page);
 }
