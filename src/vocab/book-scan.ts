@@ -1,18 +1,15 @@
 /** Whole-book reads for the vocabulary panel: every word with its count, and example sentences. */
 import { searchFold } from '../text/word-key';
 import { tokenizeBlock } from '../text/book-text';
-import { isListLike, isVocabulary, normalizeWord, sentenceBounds, splitSentences, wordKey, wordsOf } from '../text/tokenizer';
+import { isListLike, isVocabulary, sentenceBounds, splitSentences, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
 import type { SectionWords } from '../pile/scan';
 import { slicePauses } from '../reader/slices';
 import { stopsAfterWords } from '../text/sentence-stops';
-import { isGoodExample, keysOfSentence, tidyExample } from '../text/examples';
+import { keysOfGoodExample, tidyExample } from '../text/examples';
 import { capitalised, countWord, emptyCapitals, type CapitalCounts } from '../text/book-names';
 import { opensSentenceAt } from '../dictionary/casing';
 import { storyBlocksOf } from '../reader/story-blocks';
-
-// A one-word "sentence" such as "Once." is a fragment, not an example.
-const MIN_EXAMPLE_WORDS = 2;
 
 /**
  * Every distinct word of the book, by its key (dictionary form when the
@@ -249,38 +246,6 @@ export function wordsInSentencesWith(index: Pick<BookIndex, 'sentences'>, query:
   return found;
 }
 
-/** Up to `max` distinct sentences of the book that contain the word (a word key, as scanBookWords returns). */
-export function findExamples(book: Book, language: string, word: string, max: number, signal?: AbortSignal): Promise<string[]> {
-  const target = normalizeWord(word, language);
-  return findExamplesWhere(book, language, (key) => key === target, max, signal);
-}
-
-/** Up to `max` distinct sentences of the book with a word whose key matches. */
-export async function findExamplesWhere(
-  book: Book,
-  language: string,
-  matches: (key: string) => boolean,
-  max: number,
-  signal?: AbortSignal,
-): Promise<string[]> {
-  const examples: string[] = [];
-  for (let i = 0; i < book.sectionCount && examples.length < max; i++) {
-    if (signal?.aborted) break;
-    const blocks = await book.textBlocks(i).catch(() => []);
-    for (const block of blocks) {
-      if (!wordsOf(block, language).some(matches)) continue;
-      for (const sentence of splitSentences(block, language)) {
-        const words = wordsOf(sentence, language);
-        if (words.length >= MIN_EXAMPLE_WORDS && words.some(matches) && !examples.includes(sentence)) {
-          examples.push(sentence);
-          if (examples.length >= max) return examples;
-        }
-      }
-    }
-  }
-  return examples;
-}
-
 /** A word's example sentence and the section it is in. */
 export interface SectionExample {
   section: number;
@@ -288,7 +253,7 @@ export interface SectionExample {
 }
 
 /**
- * The first example sentence (see findExamples) of each word in each section of the book, by word key, the sections
+ * The first example sentence of each word in each section of the book, by word key, the sections
  * in reading order, read in one pass: a card takes the one from the pages the reader has read (card-sentence.ts). A
  * sentence where the word stands only in a name ("Nick Casi Decapitado") is no example of it: it goes into `inNames`
  * instead, when given, for a word with no other sentence (Ane, 10 Dec: el Apagador, always with a capital, was said to
@@ -317,9 +282,10 @@ export async function examplesBySection(book: Book, language: string, signal?: A
       if (!story[at] || isListLike(block)) continue;
       for (const sentence of splitSentences(block, language)) {
         // Only whole sentences of running text: no contents line, heading or piece cut short (fix story S7).
-        if (!isGoodExample(sentence, language)) continue;
+        const words = keysOfGoodExample(sentence, language);
+        if (!words) continue;
         const example = tidyExample(sentence);
-        for (const [word, use] of keysOfSentence(sentence, language)) {
+        for (const [word, use] of words) {
           const into = use.onlyInNames ? inNames : examples;
           if (!into) continue;
           const found = into.get(word);

@@ -11,6 +11,7 @@ import type { Book } from '../types';
 import { chunkPatterns, findMarks, formsKey, isSavedPattern, savedOnly } from './chunks';
 import { loadPatterns, patternsIn, type PatternWord } from './grammar-patterns';
 import type { SavedPhrase } from './db';
+import { slicePauses } from '../reader/slices';
 import { storyBlocksOf } from '../reader/story-blocks';
 
 /** One shape of the phrase met in the book. */
@@ -32,7 +33,9 @@ export const MAX_SHAPES = 8;
 
 /**
  * The other shapes of `row` in the book, in the order met, each once. `formOf` gives a word's dictionary form as the
- * page's chunks are drawn with. Stops early, with what it found, when aborted.
+ * page's chunks are drawn with. Gives the browser a turn every few milliseconds (slicePauses): sections already read
+ * come back at once, so a long book was searched in one go and held a phone for about a second (22 Dec 2026). Stops
+ * early, with what it found, when aborted.
  */
 export async function shapesInBook(
   book: Book,
@@ -46,6 +49,7 @@ export async function shapesInBook(
   const patterns = chunkPatterns([bare], formOf, language);
   if (!patterns) return [];
   const found = new Map<string, SeenShape>();
+  const pause = slicePauses();
   for (let i = 0; i < book.sectionCount && found.size < MAX_SHAPES; i++) {
     if (signal?.aborted) break;
     const blocks = await book.textBlocks(i).catch(() => [] as string[]);
@@ -54,8 +58,10 @@ export async function shapesInBook(
       if (!story[at]) continue;
       for (const shape of shapesInBlock(block, language, patterns, i)) {
         if (!found.has(shape.key)) found.set(shape.key, shape);
-        if (found.size >= MAX_SHAPES) break;
+        if (found.size >= MAX_SHAPES) return [...found.values()];
       }
+      await pause();
+      if (signal?.aborted) return [...found.values()];
     }
   }
   return [...found.values()];

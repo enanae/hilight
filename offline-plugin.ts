@@ -36,17 +36,21 @@ export function precacheFiles(bundleFiles: string[], publicFiles: string[] = [])
  * engine, each language's fixed expressions, the readers for PDFs and Kindle books, the book font's Cyrillic, Greek and Vietnamese letters, and the book faces of other scripts (only the slices
  * a book's characters need). A first visit on a slow line then downloads
  * about half as much in the background while the reader starts reading (felt speed, 9 Dec).
+ * The lists of each language (languageFiles) are left for later too: they are told by what they hold, not by name.
  */
-const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-table|simplified|vietnamese-words-list|chinese|japanese|korean|lindera|kiwi|sudachi|bergamot|voice\.worker)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
+const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-table|simplified|vietnamese-(words-list|describing-words)|chinese|japanese|korean|lindera|kiwi|sudachi|ipadic\.worker|cedict\.worker|bergamot|voice\.worker)|^assets\/literata-(cyrillic|greek|vietnamese)|^assets\/(noto-serif-(kr|sc|tc)|zen-old-mincho|scheherazade-new|eczar|noto-sans-thai-looped)-|^assets\/(ko|ja|zh|ar|hi|th)-[\w-]+\.css$/;
 
 /**
  * `imports`: each script's static imports, as the bundle names them. A file that a script stored at install imports
  * statically is stored at install too: the page cannot load that script without it. Otherwise a file the shell needs
  * on a first visit, fetched before the worker controlled the page and so never stored, made the book fail to open
  * offline (storage:offlineReload, 14 Dec: the sentence translator imports the simplified-Chinese table).
+ *
+ * `languageLists`: the files that hold one language's lists (languageFiles), left for later whatever their name.
  */
-export function laterFiles(files: string[], imports: ReadonlyMap<string, readonly string[]> = new Map()): string[] {
-  const later = new Set(files.filter((name) => LATER.test(name)));
+export function laterFiles(files: string[], imports: ReadonlyMap<string, readonly string[]> = new Map(), languageLists: Iterable<string> = []): string[] {
+  const lists = new Set(languageLists);
+  const later = new Set(files.filter((name) => LATER.test(name) || lists.has(name)));
   const needed = new Set<string>();
   const visit = (name: string) => {
     for (const imported of imports.get(name) ?? []) {
@@ -57,6 +61,34 @@ export function laterFiles(files: string[], imports: ReadonlyMap<string, readonl
   };
   for (const name of files) if (!later.has(name)) visit(name);
   return files.filter((name) => later.has(name) && !needed.has(name));
+}
+
+/** The language a list is for, by its file's name: "da" for glosses-da-own.txt, "zh" for zh-characters.txt. */
+const LIST_LANGUAGE = /(?:^|-)([a-z]{2})(?=[-.])/;
+/** Lists whose names do not say their language. */
+const NAMED_OTHERWISE: Readonly<Record<string, string>> = { 'hindi-nukta.txt': 'hi' };
+
+/** The language of a list the app reads as text ("…/glosses/glosses-da.txt?raw"), or null for any other module. */
+function languageOfList(moduleId: string): string | null {
+  const file = moduleId.match(/([^/]+\.txt)\?raw$/)?.[1];
+  if (!file) return null;
+  return NAMED_OTHERWISE[file] ?? file.match(LIST_LANGUAGE)?.[1] ?? null;
+}
+
+/**
+ * The files that hold nothing but one language's lists (its usual senses, grammar words, expressions, own
+ * definitions), by language. A reader of Danish needs the Danish ones only: every reader downloaded those of all 21
+ * languages after a first visit, about 1 MB of the 2.3 MB (check for needless work, 22 Dec 2026). The worker keeps a
+ * whole language once a book in it is on the shelf, so that the lists not used yet are there offline too.
+ */
+export function languageFiles(modules: ReadonlyMap<string, readonly string[]>): Record<string, string[]> {
+  const byLanguage: Record<string, string[]> = {};
+  for (const [name, ids] of modules) {
+    const languages = new Set(ids.map(languageOfList));
+    const [language] = languages;
+    if (languages.size === 1 && language) (byLanguage[language] ??= []).push(name);
+  }
+  return byLanguage;
 }
 
 /** The cache name for these files: the prefix and a hash of each file's name and contents, in order. */
@@ -75,7 +107,7 @@ export async function cacheName(files: [name: string, contents: string | Uint8Ar
 }
 
 /** The worker source with the cache name and file list filled in. */
-export function fillWorker(source: string, cache: string, files: string[], later: string[] = laterFiles(files)): string {
+export function fillWorker(source: string, cache: string, files: string[], later: string[] = laterFiles(files), languages: Record<string, string[]> = {}): string {
   const values: [placeholder: string, value: unknown][] = [
     ["'__CACHE_NAME__'", cache],
     ["'__CACHE_PREFIX__'", APP_CACHE_PREFIX],
@@ -83,7 +115,10 @@ export function fillWorker(source: string, cache: string, files: string[], later
   ];
   // Optional: a worker written before files were stored on first use (the emergency worker in the recovery note)
   // stores every file at install.
-  const optional: [placeholder: string, value: unknown][] = [['[/* __LATER__ */]', later]];
+  const optional: [placeholder: string, value: unknown][] = [
+    ['[/* __LATER__ */]', later],
+    ['{/* __LANGUAGE_FILES__ */}', languages],
+  ];
   const withOptional = optional.reduce((filled, [placeholder, value]) => filled.replace(placeholder, JSON.stringify(value)), source);
   return values.reduce((filled, [placeholder, value]) => {
     if (!filled.includes(placeholder)) throw new Error(`${WORKER_SOURCE}: the placeholder ${placeholder} is missing`);
@@ -108,9 +143,12 @@ export function offline(): Plugin {
       async handler(_options, bundle) {
         const contents = new Map<string, string | Uint8Array>();
         const imports = new Map<string, readonly string[]>();
+        const modules = new Map<string, readonly string[]>();
         for (const [name, item] of Object.entries(bundle)) {
           contents.set(name, item.type === 'chunk' ? item.code : item.source);
-          if (item.type === 'chunk') imports.set(name, item.imports);
+          if (item.type !== 'chunk') continue;
+          imports.set(name, item.imports);
+          modules.set(name, item.moduleIds);
         }
         const publicFiles = publicDir ? await this.fs.readdir(publicDir) : [];
         const files = precacheFiles([...contents.keys()], publicFiles);
@@ -123,7 +161,9 @@ export function offline(): Plugin {
           files.map((name) => [name, contents.get(name) ?? '']),
           source,
         );
-        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: fillWorker(source, cache, files, laterFiles(files, imports)) });
+        const languages = languageFiles(modules);
+        const later = laterFiles(files, imports, Object.values(languages).flat());
+        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: fillWorker(source, cache, files, later, languages) });
       },
     },
   };
