@@ -203,6 +203,16 @@ function perScreenMeasure(content: HTMLElement, scroller: HTMLElement, chars: nu
  * end at once, and was held at the end: the starter book reloaded at the end of its first story, the chapter's end card
  * on screen (Must 4.3, 15 Dec).
  */
+/**
+ * Whether a page is held at its section's end while it settles. A section shorter than the screen is at its start and
+ * its end at once: it is held at its start, where its title is, unless it was arrived at from below (Previous from the
+ * next section). Held at its end, its text went off the top once the chapter's end was drawn under it (full run, 21 Dec:
+ * a one-line chapter opened from Contents showed only its end, and Tab found no word on screen).
+ */
+function heldAtEnd(atStart: boolean, atEnd: boolean, fromBelow: boolean): boolean {
+  return atEnd && (fromBelow || !atStart);
+}
+
 function heldText(arrival: Arrival): number | undefined {
   if (typeof arrival !== 'object' || !('fraction' in arrival)) return undefined;
   return arrival.textOffset ?? (arrival.fraction === 0 ? 0 : undefined);
@@ -617,7 +627,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * chapter buttons under the text: keeping the first word there let a
    * reflow push the text and that row down off the screen.
    */
-  function holdPlace(textOffset?: number, lineShift = 0): void {
+  function holdPlace(textOffset?: number, lineShift = 0, fromBelow = false): void {
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
@@ -638,7 +648,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (textOffset === 0) return axis().setOffset(scroller, 0);
     // A place given by its text before that text is laid out: brought to the top once it is.
     const waiting = textOffset !== undefined && !restored;
-    const atEnd = !restored && !waiting && atSectionEnd();
+    const atEnd = !restored && !waiting && heldAtEnd(atSectionStart(), atSectionEnd(), fromBelow);
     // A page at the section's start, with the row above the text, stays at its start: holding its first word let a
     // rewrap (a larger text size) move the page by a pixel, the place was then saved as that word, and the next
     // visit opened with the chapter's title scrolled away (surprise probe, laptop, 10 Dec).
@@ -925,7 +935,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       const arrival = shown.arrival;
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
-        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0);
+        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0, arrival === 'bottom');
       }
       // The new section's pages, from where it was opened.
       pages?.measure();
