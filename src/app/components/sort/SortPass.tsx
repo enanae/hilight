@@ -7,7 +7,7 @@
  */
 import { ACTION_KEYS, dataKey, keyLabel } from '../../action-keys';
 import type { JSX } from 'preact';
-import { useRef, useState } from 'preact/hooks';
+import { useMemo, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { shownWord, skipName, type Answer, type Sort, type SortItem } from '../../../pile/pile';
 import { Icon } from '../Icon';
@@ -69,18 +69,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
         <div class="sort-stack">
           {next && <PassCard item={next} lang={sort.language} under />}
           <PassCard key={sort.at} item={item} lang={sort.language} cardRef={card} cameBack={cameBack} />
-          {/* Beside the list the answers follow the card: every word of the sort is laid out unseen in the card's
-              place, so the card's room is the tallest word's from the first, and the answers never move down under
-              the pointer when a longer sentence comes (R21, daniel-6: 317 to 342 px). Shown only there (sort.css). */}
-          <div class="sort-room" aria-hidden="true">
-            {sort.items.map((each) => (
-              <div key={each.word} class="sort-card sort-room-card">
-                <WordHead item={each} lang={sort.language} />
-                {/* The longest sentence a finger along the bar can bring, so that it too fits the room. */}
-                <CardSentence item={{ ...each, sentence: longestPiece(each, sort.language) ?? each.sentence, samples: undefined }} lang={sort.language} />
-              </div>
-            ))}
-          </div>
+          <SortRoom items={sort.items} lang={sort.language} />
         </div>
         {/* The last answer in words, under the card where the eyes are, until the next answer replaces it (motion
             round 7, 2C). Its line is kept when empty, so nothing under it moves on the first answer. */}
@@ -197,3 +186,27 @@ function PassCard({
   );
 }
 
+
+/**
+ * Beside the list the answers follow the card: every word of the sort is laid out unseen in the card's place, so the
+ * card's room is the tallest word's from the first, and the answers never move down under the pointer when a longer
+ * sentence comes (R21, daniel-6: 317 to 342 px). Shown only there (sort.css). Drawn once for the sort's words, not at
+ * each answer: finding the longest sentence of every word split every sentence into words again, about 100 ms of an
+ * answer on a phone slowed 4 times in Finnish (thread "Remove lag from Next and Previous word", 21 Dec 2026).
+ */
+function SortRoom({ items, lang }: { items: readonly SortItem[]; lang: string }): JSX.Element {
+  return useMemo(
+    () => (
+      <div class="sort-room" aria-hidden="true">
+        {items.map((each) => (
+          <div key={each.word} class="sort-card sort-room-card">
+            <WordHead item={each} lang={lang} />
+            {/* The longest sentence a finger along the bar can bring, so that it too fits the room. */}
+            <CardSentence item={{ ...each, sentence: longestPiece(each, lang) ?? each.sentence, samples: undefined }} lang={lang} />
+          </div>
+        ))}
+      </div>
+    ),
+    [items, lang],
+  );
+}

@@ -6,6 +6,7 @@
 import { pointsWithMouse } from '../input-modality';
 import { definitionsFromFix, wordTab } from '../panel-state';
 import { PHONE_LAYOUT_WIDTH, PHONE_MAX_WIDTH } from '../../screen-size';
+import { widthAtMost } from '../window-width';
 /** The space between the popup and the word, the bars and the screen's edges. */
 export const GAP = 8;
 /** The space between a card and the message line on its edge (message-line.css). */
@@ -594,7 +595,7 @@ function naturalHeight(part: HTMLElement): number {
 export const layoutHeight = () => document.documentElement.clientHeight || window.innerHeight;
 
 /** Whether the popup is the sheet at the bottom of a phone's screen. */
-export const asSheet = () => window.innerWidth <= SHEET_UP_TO_WIDTH;
+export const asSheet = () => widthAtMost(SHEET_UP_TO_WIDTH);
 
 export { reducedMotion } from '../../motion';
 
