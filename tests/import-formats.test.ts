@@ -236,6 +236,18 @@ describe('subtitles as people share them', () => {
   });
 });
 
+describe('subtitles for the deaf', () => {
+  it('leave out sounds and speakers, which nobody says aloud (red team 21 Dec, F6)', () => {
+    const srt = '1\n00:00:01,000 --> 00:00:03,000\n[MUSIK]\n\n2\n00:00:03,500 --> 00:00:05,000\n(skrattar) Hej, Lars!\n\n3\n00:00:05,500 --> 00:00:07,000\nANNA: Kom hit. [dörren stängs]\n- (suckar) Nej.\n';
+    expect(subtitlesBook(encode(srt), 'anna.sv.srt').chapters[0]!.paragraphs).toEqual(['Hej, Lars! Kom hit. - Nej.']);
+  });
+
+  it('keep words in brackets inside a sentence, and a name that only starts with a capital', () => {
+    const srt = '1\n00:00:01,000 --> 00:00:03,000\nAnna: Det var (nästan) bra.\n';
+    expect(subtitlesBook(encode(srt), 'anna.srt').chapters[0]!.paragraphs).toEqual(['Anna: Det var (nästan) bra.']);
+  });
+});
+
 describe("Project Gutenberg's notice", () => {
   it('is cut from a book made from another kind of file, the text around its lines kept', () => {
     const book = withoutGutenbergNotice({

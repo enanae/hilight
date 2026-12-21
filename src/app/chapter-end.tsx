@@ -61,6 +61,8 @@ import { middleLevels } from './known-words';
 import { percentOf } from './percent';
 import { shelf } from './shelf';
 import { DefinitionText } from './components/BookPieces';
+import { levelSample } from '../levels/sample';
+import { shownForm } from '../vocab/shown-forms';
 import { bookKey, language, levels, messageAt, modal, settledVocabularyVersion, undoInPlace, retryInPlace, vocabularyVersion, dismissPlaced } from './state';
 import { MIN_WARM_UP, nextChapter, phraseIdOf, readinessOf, warmUpItems, warmUpRequest, type PagesAhead } from './warm-up';
 import { KnownShareBar } from './components/practice/KnownShareBar';
@@ -498,7 +500,7 @@ function ThisSitting({ section }: { section: number }): JSX.Element | null {
               <Fragment key={word}>
                 {i > 0 && ' '}
                 <PanelWord word={word} level={KNOWN} lang={sitting.language} opens>
-                  {word}
+                  {shownForm(sitting.language, word)}
                 </PanelWord>
               </Fragment>
             ))}
@@ -574,8 +576,9 @@ function SittingRow({ word, level, lang }: { word: string; level: Level; lang: s
   const gloss = useRowGloss(lang, word, row);
   return (
     <li ref={row} class="hl-end-row">
+      {/* As Vocabulary shows it: German nouns with their capital (red team 21 Dec, L7: "schwester"). */}
       <PanelWord word={word} level={level} lang={lang} opens>
-        {word}
+        {shownForm(lang, word)}
       </PanelWord>
       <span class="hl-end-row-gloss" dir="auto">
         {gloss && <DefinitionText text={gloss} word={word} lang={lang} />}
@@ -1252,11 +1255,11 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
       )}
       <p class="hl-book-known-key" aria-hidden="true">
         <span>
-          <span class="hl-book-known-sample">Aa</span> {known}
+          <span class="hl-book-known-sample">{levelSample(language.value)}</span> {known}
         </span>
         <span>
           <span class="hl-book-known-sample level-mark" data-level={UNKNOWN}>
-            Aa
+            {levelSample(language.value)}
           </span>{' '}
           {levels.value[0]!.name}
         </span>

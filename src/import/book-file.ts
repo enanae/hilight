@@ -18,6 +18,8 @@ export interface DraftBook {
   chapters: DraftChapter[];
   /** The paragraphs write readings as ｜base《reading》 (Aozora Bunko's notation): shown as furigana. */
   ruby?: boolean;
+  /** The language the file names for itself (a Kindle book's record, "anna.da.srt"), as a tag; absent when none. */
+  language?: string;
 }
 
 const escape = (text: string): string => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -49,9 +51,23 @@ function chapterPage(chapter: DraftChapter, ruby: boolean): string {
   return page(chapter.title, heading + chapter.paragraphs.map((text) => `<p>${paragraphHtml(text, ruby)}</p>`).join('\n'));
 }
 
-/** A name for the book made from its file's name: "my_book.pdf" and "la-casa-del-rio.pdf" read "my book", "la casa del rio". */
+/** A language tag at the end of a file's name, before its kind, as subtitles are named: "anna.da.srt", "film.pt-BR.vtt". */
+const NAMED_LANGUAGE = /\.([a-z]{2})(?:[-_]([a-z]{2,4}))?$/iu;
+
+const stemOf = (name: string): string => name.replace(/\.[a-z0-9]{1,5}$/iu, '');
+
+/** The language a file's name gives ("anna.da.srt": da), or null (red team 21 Dec, F2: the name's da was ignored). */
+export function languageFromFileName(name: string): string | null {
+  const found = NAMED_LANGUAGE.exec(stemOf(name));
+  return found ? [found[1]!.toLowerCase(), found[2]].filter(Boolean).join('-') : null;
+}
+
+/**
+ * A name for the book made from its file's name: "my_book.pdf" and "la-casa-del-rio.pdf" read "my book", "la casa del
+ * rio"; a language tag in it is left out ("anna.da.srt" reads "anna", not "anna.da": red team 21 Dec, F7).
+ */
 export function titleFromFileName(name: string): string {
-  const stem = name.replace(/\.[a-z0-9]{1,5}$/iu, '');
+  const stem = stemOf(name).replace(NAMED_LANGUAGE, '');
   const bare = (stem.includes(' ') ? stem.replace(/_+/gu, ' ') : stem.replace(/[_-]+/gu, ' ')).trim();
   return bare || 'Untitled';
 }
@@ -69,7 +85,7 @@ export function writeEpub(draft: DraftBook): Uint8Array {
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
 <dc:identifier id="id">hilight-made-${escape(draft.title)}</dc:identifier>
 <dc:title>${escape(draft.title)}</dc:title>
-${draft.author ? `<dc:creator>${escape(draft.author)}</dc:creator>\n` : ''}</metadata>
+${draft.author ? `<dc:creator>${escape(draft.author)}</dc:creator>\n` : ''}${draft.language ? `<dc:language>${escape(draft.language)}</dc:language>\n` : ''}</metadata>
 <manifest>
 <item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
 ${files.map((f) => `<item id="${f.id}" href="${f.file}" media-type="application/xhtml+xml"/>`).join('\n')}
@@ -95,5 +111,7 @@ ${files.map((f) => `<itemref idref="${f.id}"/>`).join('\n')}
 /** The epub as a file named after the original one, so the shelf and Recent books show the name the reader knows. */
 export function epubFile(draft: DraftBook, originalName: string): File {
   const name = `${originalName.replace(/\.[a-z0-9]{1,5}$/iu, '')}.epub`;
-  return new File([writeEpub(draft) as Uint8Array<ArrayBuffer>], name, { type: 'application/epub+zip' });
+  const language = draft.language ?? languageFromFileName(originalName) ?? undefined;
+  const written = writeEpub(language ? { ...draft, language } : draft);
+  return new File([written as Uint8Array<ArrayBuffer>], name, { type: 'application/epub+zip' });
 }

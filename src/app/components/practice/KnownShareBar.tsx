@@ -14,7 +14,8 @@ import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { middleLevels, middleNames } from '../../known-words';
 import { offPath } from '../../level-order';
 import { percentText } from '../../percent';
-import { levels } from '../../state';
+import { language, levels } from '../../state';
+import { levelSample } from '../../../levels/sample';
 import { LevelMark, levelName } from '../LevelMark';
 import { ChapterStrip } from '../ChapterStrip';
 import type { Strip } from '../../chapter-strip';
@@ -62,11 +63,11 @@ export function KnownShareBar({ readiness, strip = null }: Props): JSX.Element {
 }
 
 
-/** The key's sample: "Aa" as a word at that level looks on the page. */
+/** The key's sample: the book's letters as a word at that level looks on the page ("Aa", 字: levelSample). */
 function Sample({ level }: { level: Level }): JSX.Element {
   return (
     <span class="known-share-sample" aria-hidden="true">
-      <LevelMark level={level}>Aa</LevelMark>
+      <LevelMark level={level}>{levelSample(language.value)}</LevelMark>
     </span>
   );
 }

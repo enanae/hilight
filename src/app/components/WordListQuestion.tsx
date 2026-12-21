@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'preact/hooks';
+import { deviceHere } from '../device-kind';
 import { analyserFor } from '../../text/analysers/index';
 import { wordListQuestion } from '../analysers';
 import { lastInput } from '../input-modality';
@@ -14,7 +15,8 @@ const WHY: Record<string, { why: string; to: string }> = {
 export const START_WITH_IT = 'Download and start reading';
 export const START_WITH_IT_KEPT = 'Start reading with it';
 export const START_WITHOUT_IT = 'Start without it';
-const OLDER_PHONE = 'With the language pack, long books may take longer to open on an older phone.';
+/** Named for the device in hand: an iPad read "an older phone" (red team 21 Dec, S-7). */
+const olderDevice = (): string => `With the language pack, opening a long book may take longer on an older ${deviceHere().replace(/^this /u, '')}.`;
 
 /**
  * The word list question as part of opening (story O3): the first Japanese, Chinese or Korean book asks before its
@@ -44,7 +46,7 @@ export function WordListQuestion() {
       <p class="word-list-why">
         {why} HiLight uses a language pack ({size}) to {to}.
       </p>
-      <p class="word-list-note">{OLDER_PHONE}</p>
+      <p class="word-list-note">{olderDevice()}</p>
       <div class="word-list-actions">
         <button type="button" class="btn btn-primary" onClick={() => question.answer(true)}>
           {kept ? START_WITH_IT_KEPT : START_WITH_IT}

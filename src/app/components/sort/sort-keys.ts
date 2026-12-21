@@ -4,11 +4,13 @@
  * (data-key, or a level's aria-keyshortcuts), so that every key has a button that does the same, and the button
  * shows it was pressed.
  */
+import { keyOf } from '../../action-keys';
 
 /** The name a key goes by on its button: a letter in lower case, " " as Space. */
-export function keyName(event: Pick<KeyboardEvent, 'key'>): string {
+export function keyName(event: Pick<KeyboardEvent, 'key'> & { code?: string }): string {
   if (event.key === ' ') return 'Space';
-  return event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  const key = keyOf(event);
+  return key.length === 1 ? key.toLowerCase() : key;
 }
 
 /** The button a key presses, under root; null when none carries it or it is turned off. */
