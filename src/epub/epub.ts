@@ -245,9 +245,8 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
         continue;
       }
       img.setAttribute('src', url);
-      // A picture is unpacked to its full size in memory once drawn: a photo of 3000 × 2000 takes 24 MB. Drawn only as
-      // the reader comes near it, a book of many photos no longer holds them all at once (crash red team, 21 Dec 2026).
-      img.setAttribute('loading', 'lazy');
+      // Not loading="lazy": a picture loaded late shows a white box before its ink-only copy in dark and sepia
+      // (markLineArt), and grows from no height above the reading place. Pictures are shrunk instead (pictures.ts).
       img.setAttribute('decoding', 'async');
     }
     for (const image of all(doc, 'image')) {
