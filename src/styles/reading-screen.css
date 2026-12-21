@@ -1452,7 +1452,7 @@
 }
 
 /* A divider between two cells that are not chosen: a short line in the middle of the left edge. */
-.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
+.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))) {
   background-image: linear-gradient(var(--separator), var(--separator));
   background-position: left center;
   background-size: 1px 50%;
@@ -1474,7 +1474,7 @@
 
 /* Press: the same tint as every control under the finger (native-touch.css), over the divider too (joined-row.css). */
 .level-band-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)),
-.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):active:not(:disabled) {
+.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))):active:not(:disabled) {
   --hover-wash: var(--surface-hover-strong);
   background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   background-position: 0 0;
@@ -1486,7 +1486,7 @@
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
     background-size: 100% 100%;
   }  /* Under the pointer the wash takes the place of the cell's divider (joined-row.css). */
-  .level-band-row:not(.joined-column) > :is(button, label, .level-band-gap) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):hover:not(:disabled) {
+  .level-band-row:not(.joined-column) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))):hover:not(:disabled) {
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
     background-position: 0 0;
     background-size: 100% 100%;

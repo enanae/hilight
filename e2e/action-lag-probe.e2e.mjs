@@ -108,17 +108,30 @@ function printProfile(profile) {
 
 /** One action traced (PROBE_TRACE=<action>): each style recalculation and layout after it, and what forced it. */
 async function traceOnePress(page, press) {
+  const stop = await startTrace(page);
+  await press();
+  await sleep(2500);
+  console.log(await stop());
+}
+
+/** Start a trace of style and layout passes; the function returned ends it and gives them as lines. */
+async function startTrace(page) {
   if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
   const events = [];
   const off = page.session.on('Tracing.dataCollected', ({ value }) => events.push(...value));
   const done = new Promise((resolve) => page.session.on('Tracing.tracingComplete', resolve));
   await page.session.send('Tracing.start', { categories: `devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.stack${process.env.PROBE_INVALIDATIONS ? ',disabled-by-default-devtools.timeline.invalidationTracking' : ''}`, transferMode: 'ReportEvents' });
-  await press();
-  await sleep(2500);
-  await page.session.send('Tracing.end');
-  await done;
-  off?.();
-  const start = Math.min(...events.filter((e) => e.name === 'EventDispatch' && /click|keydown|mouseup|pointerup/.test(e.args?.data?.type ?? '')).map((e) => e.ts));
+  return async () => {
+    await page.session.send('Tracing.end');
+    await done;
+    off?.();
+    return traceLines(events).join('\n');
+  };
+}
+
+function traceLines(events) {
+  const lines = [];
+  const start = Math.min(...events.filter((e) => e.name === 'EventDispatch' && /click|keydown|mouseup|pointerup|touchend/.test(e.args?.data?.type ?? '')).map((e) => e.ts));
   for (const e of events.filter((e) => (e.name === 'Layout' || e.name === 'UpdateLayoutTree') && e.dur > 5000).sort((a, b) => a.ts - b.ts)) {
     const d = e.args?.beginData ?? e.args ?? {};
     const stack = (d.stackTrace ?? e.args?.data?.stackTrace ?? []).slice(0, 7).map((f) => (f.url?.includes('/assets/') ? placeOf(f.url.split('/').pop(), f.lineNumber, f.columnNumber - 1) : f.functionName)).join(' < ');
@@ -132,12 +145,19 @@ async function traceOnePress(page, press) {
         const key = `${i.name} ${d.reason ?? ''} ${list.length > 120 ? `${list.slice(0, 60)}…${list.length}` : list} ${d.changedClass ?? d.changedAttribute ?? d.changedId ?? d.changedPseudo ?? d.selectors?.map((x) => x.selector).join(',') ?? ''} on ${d.nodeName ?? ''}`;
         why.set(key, (why.get(key) ?? 0) + 1);
       }
-      for (const [key, n] of [...why].filter(([key]) => !key.startsWith('Layout')).sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log(`        ${n} x ${key}`);
-      const stats = events.find((x) => x.name === 'SelectorStats' && x.ts >= e.ts && x.ts <= e.ts + e.dur)?.args?.selector_stats?.selector_timings ?? [];
-      for (const t of [...stats].sort((a, b) => b.match_count - a.match_count).slice(0, 10)) console.log(`        matched ${t.match_count} of ${t.match_attempts}: ${t.selector.slice(0, 100)}`);
+      for (const [key, n] of [...why].filter(([key]) => !key.startsWith('Layout')).sort((a, b) => b[1] - a[1]).slice(0, 40)) lines.push(`        ${n} x ${key}`);
+      // Everything said about the elements that hold the book.
+      const holders = /^(HTML|BODY)|class='(app|main-area|reader-area[^']*|epub-scroller|book-host[^']*|book-content)'/;
+      for (const i of events) {
+        if (i.ts > e.ts || i.ts < e.ts - 400_000 || !/Invalidation/.test(i.name) || i.name.startsWith('Layout')) continue;
+        const d = i.args?.data ?? {};
+        if (holders.test(d.nodeName ?? '') && d.selectors && d.reason === 'Invalidation set invalidates subtree') lines.push(`        SUBTREE ${d.nodeName}:\n${d.selectors.map((x) => `          ${x.selector}`).join('\n')}`);
+        else if (holders.test(d.nodeName ?? '')) lines.push(`        HOLDER ${i.name} ${JSON.stringify(d).slice(0, 400)}`);
+      }
     }
-    console.log(`      TRACE +${Math.round((e.ts - start) / 1000)} ${e.name} ${Math.round(e.dur / 1000)} ms dirty ${d.dirtyObjects ?? ''}/${d.totalObjects ?? ''} elements ${e.args?.elementCount ?? ''} ${d.partialLayout ? 'partial' : ''} ${stack}`);
+    lines.push(`      TRACE +${Math.round((e.ts - start) / 1000)} ${e.name} ${Math.round(e.dur / 1000)} ms dirty ${d.dirtyObjects ?? ''}/${d.totalObjects ?? ''} elements ${e.args?.elementCount ?? ''} ${d.partialLayout ? 'partial' : ''} ${stack}`);
   }
+  return lines;
 }
 
 /** Every Wiktionary question answered at once with a one-line definition, after LATENCY ms. */
@@ -182,18 +202,47 @@ const popupOpen = () => window.__e2e.popup()?.querySelector('.word-panel-low-wor
  */
 async function timeOne(page, check, act, { timeout = 10_000 } = {}) {
   await page.evaluate((src) => window.__act.arm(new Function(`return (${src})();`)), check.toString());
+  // PROBE_PROFILE=press: a profile of this press alone, printed by `add` for the actions PROBE_PROFILE_ACTION names.
+  const profiling = process.env.PROBE_PROFILE === 'press';
+  const stopTrace = process.env.PROBE_TRACE && process.env.PROBE_TRACE !== 'vocabulary' ? await startTrace(page) : null;
+  if (profiling) {
+    if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+    await page.session.send('Profiler.setSamplingInterval', { interval: 100 });
+    await page.session.send('Profiler.start');
+  }
+  if (process.env.PROBE_MUTATIONS === 'all')
+    await page.evaluate(() => {
+      window.__muts = [];
+      const watch = (root) => new MutationObserver((list) => {
+        for (const m of list) {
+          const many = m.target.querySelectorAll?.('*').length ?? 0;
+          if (many > 300 || m.target.shadowRoot) window.__muts.push(`${m.target.nodeName}.${String(m.target.className).split(' ')[0]} (${many}) ${m.attributeName}: ${String(m.oldValue).slice(0, 80)} -> ${String(m.target.getAttribute(m.attributeName)).slice(0, 80)}`);
+        }
+      }).observe(root, { subtree: true, attributes: true, attributeOldValue: true });
+      watch(document.documentElement);
+      const book = document.querySelector('.book-host')?.shadowRoot;
+      if (book) watch(book);
+    });
   await act();
   const start = Date.now();
-  for (;;) {
-    const p = await page.evaluate(() => {
-      const p = window.__act.pending;
-      return { t: p.t, painted: p.painted };
-    });
-    if (p.painted !== null && p.t !== null) return p.painted - p.t;
-    if (Date.now() - start > timeout) return null;
-    await sleep(50);
+  try {
+    for (;;) {
+      const p = await page.evaluate(() => {
+        const p = window.__act.pending;
+        return { t: p.t, painted: p.painted };
+      });
+      if (p.painted !== null && p.t !== null) return p.painted - p.t;
+      if (Date.now() - start > timeout) return null;
+      await sleep(50);
+    }
+  } finally {
+    if (profiling) lastProfile = (await page.session.send('Profiler.stop')).profile;
+    if (stopTrace) lastTrace = await stopTrace();
+    if (process.env.PROBE_MUTATIONS === 'all') lastTrace = `${lastTrace ?? ''}\n${(await page.evaluate(() => window.__muts)).map((m) => `      MUT ${m}`).join('\n')}`;
   }
 }
+let lastProfile = null;
+let lastTrace = null;
 
 /** Close whatever is open: Escape, and the Close button if one is left. */
 async function closeOpen(page) {
@@ -261,8 +310,43 @@ const holdPressedWord = (page) =>
 
 /** Run every action REPEATS times on the open book; returns { action: [ms...] } and the long frames. */
 async function measureActions(page, input) {
+  if (process.env.PROBE_DROP_RULES) {
+    // Bisecting the style rules that restyle the whole page: the rules whose text matches PROBE_DROP_RULES, numbered
+    // in order over the page and the book, those in PROBE_DROP_RANGE (from-to) taken out.
+    const dropped = await page.evaluate(([pattern, range]) => {
+      const match = new RegExp(pattern);
+      const [from, to] = (range ?? '0-1000000').split('-').map(Number);
+      let n = 0;
+      const names = [];
+      const walk = (list) => {
+        for (let i = list.cssRules.length - 1; i >= 0; i--) {
+          const rule = list.cssRules[i];
+          if (rule.cssRules && !rule.selectorText) walk(rule);
+          else if (rule.selectorText && match.test(rule.selectorText)) {
+            if (n >= from && n < to) { names.push(rule.selectorText.slice(0, 120)); list.deleteRule(i); }
+            n++;
+          }
+        }
+      };
+      const roots = [document, document.querySelector('.book-host')?.shadowRoot].filter(Boolean);
+      for (const root of roots) for (const sheet of [...root.styleSheets, ...(root.adoptedStyleSheets ?? [])]) {
+        try { walk(sheet); } catch {}
+      }
+      return { n, names };
+    }, [process.env.PROBE_DROP_RULES, process.env.PROBE_DROP_RANGE]);
+    console.log(`      DROPPED ${dropped.names.length} of ${dropped.n}: ${process.env.PROBE_DROP_LIST ? dropped.names.join(' || ') : ''}`);
+  }
   const times = {};
-  const add = (name, ms) => (times[name] ??= []).push(ms);
+  const add = (name, ms) => {
+    (times[name] ??= []).push(ms);
+    if (lastProfile && new RegExp(process.env.PROBE_PROFILE_ACTION ?? '.').test(name)) {
+      console.log(`      PRESS ${name} ${Math.round(ms ?? -1)} ms`);
+      printProfile(lastProfile);
+    }
+    lastProfile = null;
+    if (lastTrace && new RegExp(process.env.PROBE_TRACE).test(name)) console.log(`      PRESS ${name} ${Math.round(ms ?? -1)} ms\n${lastTrace}`);
+    lastTrace = null;
+  };
   await page.evaluate(() => (window.__act.frames.length = 0));
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
   if (process.env.PROBE_PROFILE) {
@@ -382,14 +466,7 @@ async function measureActions(page, input) {
             if (book) watch(book);
           });
         if (button && process.env.PROBE_TRACE === 'vocabulary' && k === 1) await traceOnePress(page, () => page.click(button.x, button.y));
-        else if (button && process.env.PROBE_PROFILE === 'press') {
-          // Only the press to the painted panel (PROBE_PROFILE=press).
-          if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
-          await page.session.send('Profiler.setSamplingInterval', { interval: 100 });
-          await page.session.send('Profiler.start');
-          add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.click(button.x, button.y)));
-          printProfile((await page.session.send('Profiler.stop')).profile);
-        } else if (button) add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.click(button.x, button.y)));
+        else if (button) add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.click(button.x, button.y)));
         else if (input === 'keys') add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.key('v')));
         await sleep(1200);
         if (process.env.PROBE_DEPS) console.log(`      DEPS ${await page.evaluate(() => { const c = window.__changed ?? []; window.__changed = []; return c.join(' | '); })}`);
