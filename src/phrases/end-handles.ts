@@ -53,6 +53,13 @@ interface Shown {
   last: HTMLElement;
   callbacks: EndHandleCallbacks;
   place(first: HTMLElement, last: HTMLElement): void;
+  /** Drawn for lines that run down the page. */
+  vertical: boolean;
+}
+
+/** Whether handles drawn for one writing direction can be moved to `first` (the same lines, across or down). */
+function sameDirection(drawn: Shown, first: HTMLElement): boolean {
+  return drawn.vertical === (first.ownerDocument.defaultView?.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false);
 }
 
 /** The handles drawn now. */
@@ -130,13 +137,15 @@ function wordAt(content: HTMLElement, x: number, y: number): HTMLElement | null 
  * shown where nothing is laid out (jsdom).
  */
 export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks: EndHandleCallbacks): void {
-  // The same ends again (the popup's word looked up, say): the handles stay, so that a drag under way goes on.
-  if (shown?.overlay.isConnected && shown.first === first && shown.last === last) {
+  // The same ends again (the popup's word looked up, say): the handles stay, so that a drag under way goes on. Other
+  // ends in the same text (Next word): the handles drawn move there. Put in the book's text afresh at each word, they
+  // made the browser lay the whole chapter out again, twice a press (Ane, 21 Dec 2026: lag at Next word).
+  const content = first.closest<HTMLElement>('.book-content');
+  if (shown?.overlay.isConnected && shown.content === content && (shown.first === first && shown.last === last ? true : drag === null) && sameDirection(shown, first)) {
     shown.callbacks = callbacks;
     return shown.place(first, last);
   }
   hideEndHandles();
-  const content = first.closest<HTMLElement>('.book-content');
   const view = first.ownerDocument.defaultView;
   if (!content || !view || typeof first.ownerDocument.createRange !== 'function') return;
   const vertical = view.getComputedStyle(first).writingMode?.startsWith('vertical') ?? false;
@@ -182,7 +191,7 @@ export function showEndHandles(first: HTMLElement, last: HTMLElement, callbacks:
     put(handles.end, (rtl ? tail.left : tail.right) - out * along, tail);
   };
 
-  shown = { content, overlay, knobs, first, last, callbacks, place };
+  shown = { content, overlay, knobs, first, last, callbacks, place, vertical };
   place(first, last);
   // In the capture phase: before the reader's gestures, which listen on the content as the press bubbles up.
   content.addEventListener('pointerdown', onPointerDown, true);

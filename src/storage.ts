@@ -243,8 +243,64 @@ function thingOfKey(key: string): SavedThing {
   return 'settings';
 }
 
+// ─── Writing later (Ane, 21 Dec: lag when stepping word to word) ───────
+//
+// A store that changes at every press (the sentence each word was last looked up in, at each Next word) keeps its value
+// in memory and is written here a moment later, when the page is idle, or at once when the page is put away. Writing
+// a large value is a copy of all of it, and it held up the word panel at each press. Read back through readStored, a
+// key waiting to be written is written first, so that nothing reads an older value than the one given.
+
+/** Writes that wait, by key: the value to write is worked out when it is written, from the store's memory. */
+const later = new Map<string, () => string>();
+/** How long a write waits before it looks for an idle moment, so that a reader's run of changes is written once. */
+const WRITE_AFTER_MS = 2000;
+/** How much longer a write may wait for an idle moment. */
+const WRITE_LATER_MS = 1000;
+let laterTimer: ReturnType<typeof setTimeout> | null = null;
+
+/** Write `key` soon: `value` is asked for when it is written, so that many changes in a row are written once. */
+export function writeStoredLater(key: string, value: () => string): void {
+  later.set(key, value);
+  if (laterTimer !== null) return;
+  laterTimer = setTimeout(() => {
+    laterTimer = null;
+    const write = () => writeLaterNow();
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(write, { timeout: WRITE_LATER_MS });
+    else write();
+  }, WRITE_AFTER_MS);
+}
+
+/** Whether a value for `key` waits to be written (writeStoredLater). */
+export function writesLater(key: string): boolean {
+  return later.has(key);
+}
+
+/** Write every value that waits, now (the page is being put away, or the value is read). */
+export function writeLaterNow(key?: string): void {
+  const keys = key === undefined ? [...later.keys()] : later.has(key) ? [key] : [];
+  for (const k of keys) {
+    const value = later.get(k)!;
+    later.delete(k);
+    writeStored(k, value());
+  }
+}
+
+/** Drop every write that waits (everything is being deleted: nothing may be written back after). */
+export function forgetLaterWrites(): void {
+  later.clear();
+}
+
+if (typeof window !== 'undefined') {
+  // A page put away may not come back: what waits is written while the page can still write.
+  window.addEventListener('pagehide', () => writeLaterNow());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') writeLaterNow();
+  });
+}
+
 /** The stored string, or null when there is none or storage cannot be read. */
 export function readStored(key: string): string | null {
+  if (later.has(key)) writeLaterNow(key);
   const kept = unsaved.get(key);
   if (kept !== undefined) return kept;
   try {
@@ -272,6 +328,8 @@ export function storedLength(): number {
 
 /** Store a string; false when it was kept in memory only. */
 export function writeStored(key: string, value: string): boolean {
+  // A value given now replaces one waiting to be written.
+  later.delete(key);
   try {
     // The same value again (settings are written as they are read at start) needs no room: nothing to say.
     if (window.localStorage.getItem(key) !== value) window.localStorage.setItem(key, value);
@@ -289,6 +347,7 @@ export function writeStored(key: string, value: string): boolean {
 
 /** Remove a stored value, and any copy of it waiting in memory; false when storage could not be reached. */
 export function removeStored(key: string): boolean {
+  later.delete(key);
   unsaved.delete(key);
   try {
     window.localStorage.removeItem(key);

@@ -21,6 +21,7 @@
  * for the session (and by the browser's cache). A language without a file, or
  * a word the file says nothing about, has no family: nothing is made up.
  */
+import { makeWayForPresses } from '../reader-pause';
 import { gunzipText } from '../forms/download';
 import { chineseScript } from '../text/chinese-script';
 import { syllablesText } from '../text/chinese-reading-style';
@@ -244,7 +245,11 @@ async function topLevelValues(text: string): Promise<[string, string][]> {
 const SLICE_ENTRIES = 5000;
 
 /** Let the browser draw and answer the reader before going on. */
-const breathe = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+/** A turn for the page between two pieces, after the frames that answer a press of the reader's (reader-pause.ts). */
+const breathe = async (): Promise<void> => {
+  await makeWayForPresses();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
 
 /** Take away `value`'s inherited keys if it is an object (not an array), and those of the objects in it, `depth` levels down. */
 function withoutInheritedKeys(value: unknown, depth: number): void {

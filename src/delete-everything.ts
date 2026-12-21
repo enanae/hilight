@@ -8,6 +8,8 @@
  * no connection open, and an open asked for later waits behind the delete.
  */
 
+import { forgetLaterWrites } from './storage';
+
 /** Kept for one reload, in the tab that asked. */
 const ASKED_KEY = 'hilight-delete-everything';
 
@@ -19,6 +21,8 @@ const APP_CACHE_PREFIX = 'hilight-app-';
 
 /** Ask for everything to be deleted, and start again. */
 export function askToDeleteEverything(): void {
+  // A store's write that waits would put its key back as the page goes.
+  forgetLaterWrites();
   try {
     sessionStorage.setItem(ASKED_KEY, 'yes');
   } catch {
@@ -30,6 +34,8 @@ export function askToDeleteEverything(): void {
 
 /** The local and session storage keys of the app: every one starts with "hilight". */
 function clearStoredValues(): void {
+  // A store's write that waits would put its key back after the page goes.
+  forgetLaterWrites();
   for (const store of [localStorage, sessionStorage]) {
     try {
       for (const key of Object.keys(store)) if (key.startsWith('hilight')) store.removeItem(key);
