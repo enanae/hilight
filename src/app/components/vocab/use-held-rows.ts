@@ -1,4 +1,4 @@
-import { useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 
 /**
  * The rows above a word sought from the book, held behind Show earlier until the reader moves the list.
@@ -19,4 +19,21 @@ export function useHeldRows(): { held: { current: boolean }; moved: number; letG
     setMoved((n) => n + 1);
   };
   return { held, moved, letGo };
+}
+
+/**
+ * The row the keys are on stays drawn. A click on a word in the book, with Vocabulary beside it, finds the word's row and
+ * also sets its level, which moves the row (to Today, at the top of Recent) after the rows around its old place were
+ * drawn. When the row moves out of the rows drawn, `seek` goes to it again.
+ */
+export function useFocusedRowDrawn(list: { open: boolean; rows: readonly { key: string }[]; focused: string | null; seeking: boolean; first: number; from: number; limit: number }, seek: (key: string) => void): void {
+  const at = useRef(-1);
+  useLayoutEffect(() => {
+    const { open, rows, focused, seeking, first, from, limit } = list;
+    if (!open || focused === null || seeking) return;
+    const now = rows.findIndex((row) => row.key === focused);
+    const moved = now !== at.current;
+    at.current = now;
+    if (moved && now >= first && (now < from || now >= limit)) seek(focused);
+  }, [list.open, list.rows, list.focused]);
 }

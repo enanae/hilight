@@ -15,7 +15,7 @@ import { percentText } from '../percent';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useHeldRows } from './vocab/use-held-rows';
+import { useFocusedRowDrawn, useHeldRows } from './vocab/use-held-rows';
 import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
@@ -368,7 +368,6 @@ export function VocabPanel(): JSX.Element {
   // flick through 20,000 words went from "a" to "aco", R22 mats-6). The other orders still filter.
   const jumping = order === 'az' && kind === 'words' && search.trim() !== '';
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
-
   const { allGroups, byName } = useAllGroups(words, lemmas, lang, bookMode);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
@@ -577,6 +576,7 @@ export function VocabPanel(): JSX.Element {
     if (settled) setGoingTo(null);
   }, [open, goingTo, groups, filter, limit, settled, showingPhrases, view.unmarked]);
 
+  useFocusedRowDrawn({ open: open && !showingPhrases, rows: groups, focused, seeking: goingTo !== null, first: view.lead.length, from, limit }, setGoingTo);
   // Back where the reader left it: again as rows arrive, until the list reaches that place or is fully read.
   useLayoutEffect(() => {
     const scroller = listScroll.current;
