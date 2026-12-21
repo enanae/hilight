@@ -17,6 +17,7 @@ Ane, 20 Dec 2026: "let's use a dev branch consistently for better CI", and "we d
    - every check on `dev` is green, including the browser check of the built app;
    - the full browser test suite has passed on `dev` (`node e2e/run.mjs`, one run at a time, on Ane's Mac);
    - the speed budget passes for the whole of `dev` against `main` (it runs on that pull request by itself).
+   - every sentence a reader sees has been read by hand: the **unread-text** check lists any that has not (`tools/wording/unread.mjs`). Send those to the thread "Check every new sentence by hand"; once they are read and fixed, that thread runs `unread.mjs --mark-read` and commits `tools/wording/read-text.txt`.
 
    Merge it with a merge commit, not a squash, so `dev` and `main` keep the same history.
 
@@ -26,7 +27,8 @@ Ane, 20 Dec 2026: "urgent fixes still go in on Fridays". A fix that readers need
 
 1. Start its branch from `origin/main` and open the pull request into `main`, with the same checks as any other.
 2. Once it merges, merge `main` into `dev` at once (a pull request from `main` into `dev`), so `dev` has the fix too.
-3. On Friday, the week's urgent fixes on `main` come out as that week's version ([`releasing.md`](releasing.md)).
+3. Its reader text is not held up by the unread-text check: send it to the thread "Check every new sentence by hand" straight after it merges.
+4. On Friday, the week's urgent fixes on `main` come out as that week's version ([`releasing.md`](releasing.md)).
 
 Anything that is not urgent goes into `dev`.
 
