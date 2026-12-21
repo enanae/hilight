@@ -101,6 +101,10 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     const doc = parseMarkup(text);
     joinDropCaps(doc);
     joinCjkLineBreaks(doc);
+    // A paragraph of a whole chapter (a PDF set without gaps or indents, a web novel copied as one line) froze the page
+    // for 12 s on a slowed phone, whatever the file's size: every section's long paragraphs are cut.
+    const body = first(doc, 'body');
+    if (body) cutLongParagraphs(body);
     return doc;
   }
 
@@ -123,7 +127,6 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     const doc = await prepared(path);
     const body = first(doc, 'body');
     if (!body) continue;
-    cutLongParagraphs(body);
     const { bodies, partById } = cutIntoParts(body);
     // Each part is a whole document again: the file's <html> tag and <head> (its stylesheets), then the part's body.
     const serializer = new XMLSerializer();

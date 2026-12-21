@@ -161,6 +161,15 @@ describe('a book kept in one file', () => {
     expect(Math.max(...blocks.map((b) => b.length))).toBeLessThan(LONGEST_PARAGRAPH_CHARS);
   });
 
+  it('cuts a chapter-long paragraph in a file of ordinary length too (a PDF set without gaps or indents)', async () => {
+    const opened = await openEpub(book(`<h2 id="c0">Capítulo 1</h2><p>${text(PART_CHARS / 2)}</p>`));
+    expect(opened.sectionCount).toBe(2);
+    const blocks = await opened.textBlocks(0);
+    expect(blocks.length).toBeGreaterThan(10);
+    expect(Math.max(...blocks.map((b) => b.length))).toBeLessThan(LONGEST_PARAGRAPH_CHARS);
+    expect(blocks.slice(1).join(' ')).toBe(text(PART_CHARS / 2));
+  });
+
   it('keeps a file of ordinary length as one section', async () => {
     const opened = await openEpub(book(chapters[0]!));
     expect(opened.sectionCount).toBe(2);
