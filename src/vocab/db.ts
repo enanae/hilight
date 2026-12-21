@@ -5,7 +5,7 @@
  * Names, version and stores match what the earlier app wrote, so saved
  * vocabulary survives the rewrite.
  */
-import { openDB, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
+import { openDB, unwrap, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
 import { isQuotaError, onBeforeRetry, onConnectionLost, readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
 import { slicePauses } from '../reader/slices';
@@ -221,7 +221,11 @@ const repairedKey = (name: string): string => `hilight-repaired-${name}`;
 /** Steps of a wait for a database (afterWaiting). */
 const WAIT_STEP_MS = 250;
 
-/** Writes of saved words in progress (putWords, writeWords, deleteWords). */
+/**
+ * Writes of saved words in progress (putWords, writeWords, deleteWords). Each writes through the plain IndexedDB store,
+ * not idb's wrapped one, whose promise per row made 45 MB of short-lived objects for a backup of 30,000 words; a row
+ * that fails ends the transaction, and tx.done says so.
+ */
 let writing = 0;
 /** While such a write runs, a wait counts this many times slower: an 8 s wait lasts at most about a minute. */
 const WRITING_SLOWS_WAIT = 8;
@@ -386,7 +390,9 @@ export async function putWords(rows: VocabRow[]): Promise<void> {
   const db = await vocab();
   await whileWriting(async () => {
     const tx = db.transaction('words', 'readwrite');
-    await Promise.all([...rows.map((row) => tx.store.put(row)), tx.done]);
+    const store = unwrap(tx.store);
+    for (const row of rows) store.put(row);
+    await tx.done;
   });
 }
 
@@ -400,7 +406,10 @@ export async function writeWords(language: string, rows: VocabRow[], deleted: st
   const db = await vocab();
   await whileWriting(async () => {
     const tx = db.transaction('words', 'readwrite');
-    await Promise.all([...rows.map((row) => tx.store.put(row)), ...deleted.map((word) => tx.store.delete([language, word])), tx.done]);
+    const store = unwrap(tx.store);
+    for (const row of rows) store.put(row);
+    for (const word of deleted) store.delete([language, word]);
+    await tx.done;
   });
 }
 
@@ -409,7 +418,9 @@ export async function deleteWords(language: string, words: string[]): Promise<vo
   const db = await vocab();
   await whileWriting(async () => {
     const tx = db.transaction('words', 'readwrite');
-    await Promise.all([...words.map((word) => tx.store.delete([language, word])), tx.done]);
+    const store = unwrap(tx.store);
+    for (const word of words) store.delete([language, word]);
+    await tx.done;
   });
 }
 
