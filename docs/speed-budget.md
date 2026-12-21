@@ -46,6 +46,25 @@ the whole vocabulary in one go. The update check above catches it. To try one by
 `npx vite build --outDir /tmp/old` on the old commit, the same for the new one, then
 `node tools/update-probe.mjs --old /tmp/old --new /tmp/new --detail` (or `--profile p.cpuprofile`).
 
+## Memory in WebKit
+
+iOS closes a page at about 1,060 MB, and Safari keeps memory that Chrome gives back at once. So every pull request
+that changes the app also runs `tools/webkit-memory.mjs` in WebKit, Safari's engine, for each stack that once grew
+without end or might (the `webkit-memory` jobs of the workflow):
+
+| Stack | Fails when |
+|---|---|
+| Korean pack, a book of a million characters, 100,000 saved words, 120 Next words | reading on holds 300 MB more than opening did |
+| Chinese pack, or Japanese pack, a long book, 30,000 words, 60 Next words | the same, 300 MB |
+| Translation on the device, 30 Next words | 250 MB more than once the engine was loaded |
+| The Piper voice reading each word, 30 Next words | 250 MB more than once the voice was loaded |
+| Adding a backup of 30,000 words | 450 MB more than on the start page |
+
+Found this way (21 Dec 2026): with the translation on the device, each word checked twice whether the engine and its
+model were stored, and Safari loaded those 40 MB of files into memory at each check: about 80 MB more for each word,
+up to 3 GB. Stored files are now looked up once a visit (`src/translate/files.ts`). Rule: never read the Cache API for
+a large file just to see whether it is there more than once a visit.
+
 ## Every thread that changes the app
 
 - Before asking to merge, check that the **Speed budget** checks on the pull request passed. Do not merge while either fails.

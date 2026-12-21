@@ -109,3 +109,45 @@ jobs:
           for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
           curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
           node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 120 --budget 300
+  webkit-memory:
+    # Ane, 20 Dec 2026: "covering safely against all kinds of crash causes systematically". Each stack that once grew
+    # without end in WebKit, or might: a long book with the Chinese or Japanese language pack, the translation on the
+    # device (grew about 80 MB a word until 21 Dec), the Piper voice reading each word, and a big backup being added.
+    # tools/webkit-memory.mjs fails when reading on holds more than --budget MB above the most held while the book was
+    # opened (and the voice or engine loaded), or adding the backup more than --backup-budget MB above the start page.
+    # The translation and the voice are fetched from their hosts (enanae.github.io), as on a reader's phone.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Chinese pack
+            run: --language zh --words 30000 --steps 60 --budget 300
+          - name: Japanese pack
+            run: --language ja --words 30000 --steps 60 --budget 300
+          - name: translation on the device
+            run: --language es --words 1000 --steps 30 --online --translate --budget 250
+          - name: Piper voice
+            run: --language es --words 1000 --steps 30 --online --voice --budget 250
+          - name: a backup of 30,000 words
+            run: --language es --words 30000 --steps 10 --backup-budget 450
+    name: webkit-memory (${{ matrix.name }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: WebKit
+        run: |
+          npm install --no-save playwright@1.57.0
+          npx playwright install --with-deps webkit
+      - name: Memory in WebKit
+        run: |
+          npx vite build --outDir /tmp/memory-site/hilight
+          (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve-memory.log 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
+          curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
+          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.run }}

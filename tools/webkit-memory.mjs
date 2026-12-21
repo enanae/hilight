@@ -9,7 +9,8 @@
  *
  * --voice reads each word aloud with the Piper voice of the language (Settings > Reading, "Voice for reading aloud"),
  * fetched from the voices' site; --translate presses "Translate the sentence" at the first word, which fetches the
- * translation models, and then every 10 words. Both need --online. --backup-budget fails the run when WebKit, while
+ * translation models, and then every 10 words. Both need --online; with either, reading on is measured from the most
+ * WebKit held once the voice or engine was loaded. --backup-budget fails the run when WebKit, while
  * the backup is added, holds more than that many MB above the start page (20 Dec 2026: about 300 MB for 30,000 words
  * in the iPhone simulator).
  * --online lets the page reach Wiktionary, as on a phone; without it, outside requests fail. --budget fails the run
@@ -119,7 +120,7 @@ async function main() {
     await sleep(5000);
     report(`opened +${(i + 1) * 5} s`);
   }
-  const opening = most;
+  let opening = most;
   most = 0;
 
   const centre = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
@@ -163,6 +164,12 @@ async function main() {
   if (translate) {
     console.log(`translation at the first word: ${(await pressTranslate()) ? 'done' : 'not offered or not done in 5 min'}`);
     report('translated');
+  }
+  // The voice or translation engine is loaded at the first word, as when the book was opened: reading on is measured
+  // from the most WebKit held until then.
+  if (voice || translate) {
+    opening = Math.max(opening, most);
+    most = 0;
   }
   for (let i = 1; i <= steps; i++) {
     const next = await page.evaluate(() => {
