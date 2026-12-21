@@ -119,6 +119,18 @@ const TEXT_EXTENSIONS = new Set(['txt', 'text']);
 const SUBTITLE_EXTENSIONS = new Set(['srt', 'vtt']);
 
 /**
+ * A copy of the reader's words saved from HiLight ("HiLight words, iPhone, 9 Dec 2026, 20.15.json"), dropped on the
+ * window or chosen as a book: it begins `{"app":"hilight"`. Readers drag it in as they would a book (red team, 21 Dec).
+ */
+export async function isCopyOfWords(file: Blob): Promise<boolean> {
+  const head = await file
+    .slice(0, 64)
+    .text()
+    .catch(() => '');
+  return /^\ufeff?\s*\{\s*"app"\s*:\s*"hilight"/u.test(head);
+}
+
+/**
  * What a file chosen as a book is, by its first bytes (a renamed file says what it is there) and else its name:
  * an epub (a zip archive), a Kindle file, a PDF, subtitles, a plain text file, or something else.
  */

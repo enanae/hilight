@@ -1,7 +1,7 @@
 /** Failures that name the cause (story O4): what a file is, and the screen in the page's place. */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FAILURE_TEXT, failureKind, fileCause, fileKind, openFailure } from '../src/app/open-failure';
+import { FAILURE_TEXT, failureKind, fileCause, fileKind, isCopyOfWords, openFailure } from '../src/app/open-failure';
 import { OpenFailurePage } from '../src/app/components/OpenFailure';
 import { removeShelfBook, shelfBookFile, shelfBooks } from '../src/vocab/db';
 
@@ -22,6 +22,13 @@ describe('what a file is', () => {
     mobi.set(new TextEncoder().encode('BOOKMOBI'), 60);
     expect(await fileCause(named(mobi, 'book.epub'))).toBe('kindle');
     expect(await fileCause(named('PK\u0003\u0004', 'book.pdf'))).toBe('epub');
+  });
+
+  it("tells a copy of the reader's words from other JSON", async () => {
+    expect(await isCopyOfWords(named('{"app":"hilight","backup":1,"created":"2026-12-21"}', 'HiLight words, iPhone, 9 Dec 2026, 20.15.json'))).toBe(true);
+    expect(await isCopyOfWords(named('\ufeff{ "app" : "hilight" }', 'renamed.txt'))).toBe(true);
+    expect(await isCopyOfWords(named('{"name":"something else","app":"hilight"}', 'other.json'))).toBe(false);
+    expect(await isCopyOfWords(named('Once upon a time', 'story.txt'))).toBe(false);
   });
 
   it('falls back on its name', async () => {
