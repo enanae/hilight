@@ -162,12 +162,12 @@ describe('what taps and clicks do, on Reading', () => {
     try {
       language.value = 'zh';
       render(<ReadingPage onGo={() => {}} />);
-      expect(screen.getByText('No Piper or Supertonic voice reads Chinese yet.')).toBeTruthy();
+      expect(screen.getByText('There is no Piper or Supertonic voice for Chinese yet.')).toBeTruthy();
       cleanup();
       language.value = 'ko';
       render(<ReadingPage onGo={() => {}} />);
       expect(group('Voice for reading aloud')).toBeTruthy();
-      expect(screen.queryByText(/voice reads .* yet/)).toBeNull();
+      expect(screen.queryByText(/Supertonic voice for .* yet/)).toBeNull();
       expect(within(group('Voice for reading aloud')).getByRole('button', { name: 'Supertonic' })).toBeTruthy();
       cleanup();
       vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', maxTouchPoints: 5 });

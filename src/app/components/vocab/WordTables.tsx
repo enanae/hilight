@@ -213,7 +213,7 @@ function CountedNouns({ counter, nouns, ...shared }: Shared & { counter: string;
           <span class="book-lang" lang={language}>
             {counter}
           </span>{' '}
-          can count almost any noun.
+          can be used to count almost any noun.
         </p>
       )}
       <table class="vt-tense-table vt-counted-table">

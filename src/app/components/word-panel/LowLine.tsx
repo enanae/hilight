@@ -520,7 +520,7 @@ export function PhraseLowLine(props: {
     : looking || made.kind === 'working'
       ? 'Looking up…'
       : failure !== null && reason?.kind === 'download'
-        ? 'Download failed'
+        ? 'Download failed. Try again.'
         : reason
           ? shortLine(reason, languageName(lang), saved)
           : '';

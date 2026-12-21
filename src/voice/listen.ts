@@ -58,7 +58,7 @@ function showDownload(lang: string, id: string, bytes: DownloadBytes, stopped: {
   actionToast.value = {
     id,
     message,
-    detail: 'Only this once. It stays on this device.',
+    detail: 'You download it only once, and it is kept on this device.',
     label: 'Stop',
     run: () => {
       stopped.now = true;
@@ -87,7 +87,7 @@ async function speakWithBuiltIn(text: string, lang: string): Promise<void> {
     // The voice was ended mid-way (out of memory, in iPhone Safari): the device's voice reads the word instead.
     if (error instanceof Error && error.name === 'VoiceStopped' && canSpeak()) {
       speakWithDevice(text, lang);
-      showNotice(`${capitalised(voiceNameOf(lang))} stopped working, so your device's voice read it.`);
+      showNotice(`${capitalised(voiceNameOf(lang))} stopped working, so the word was read with the voice on your device.`);
       return;
     }
     showError(error instanceof Error && error.name === 'DownloadError' ? error.message : `Could not read the word aloud with ${voiceNameOf(lang)}.`, () => void listen(text, lang));

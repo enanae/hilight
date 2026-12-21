@@ -2,7 +2,7 @@ import { Component, type ComponentChildren } from 'preact';
 import { actionToast } from '../state';
 
 /** Said when a part of the screen stopped drawing; Reload draws the whole page afresh. */
-export const PART_FAILED = 'Part of the screen stopped working. Your saved words are not affected. Reload to get it back.';
+export const PART_FAILED = 'Part of the screen stopped working. Your saved words are safe. Press Reload to show it again.';
 
 interface Props {
   /** Which part, for the console. */
