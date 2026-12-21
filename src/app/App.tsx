@@ -8,6 +8,7 @@ import { HomeScreenWelcome, useHomeScreenWelcome } from './components/HomeScreen
 import { Header } from './components/Header';
 import { OpeningPage } from './components/OpeningPage';
 import { Toasts } from './components/Toasts';
+import { PartGuard } from './components/PartGuard';
 import { frameIsDialog, PracticeFrame } from './components/practice/PracticeFrame';
 import { LevelRing } from './components/LevelRing';
 import { ContentsWaiting, VocabularyWaiting } from './components/frame/PanelWaiting';
@@ -96,12 +97,24 @@ export function App() {
 
   return (
     <div class="app">
-      <Header />
+      <PartGuard name="The toolbar">
+        <Header />
+      </PartGuard>
       <main class="main-area">
         {/* An empty Home Screen app on an iPhone opens on its welcome, in the start page's place (story O6). */}
-        {!hasBook && welcome === 'shown' && <HomeScreenWelcome />}
-        <StartScreen hidden={hasBook || welcome !== 'hidden'} onBrowse={chooseBook} />
-        {reading && <reading.ReaderArea open={hasBook} onOpenBook={chooseBook} />}
+        {!hasBook && welcome === 'shown' && (
+          <PartGuard name="The Home Screen welcome">
+            <HomeScreenWelcome />
+          </PartGuard>
+        )}
+        <PartGuard name="The start page">
+          <StartScreen hidden={hasBook || welcome !== 'hidden'} onBrowse={chooseBook} />
+        </PartGuard>
+        {reading && (
+          <PartGuard name="The reading screen">
+            <reading.ReaderArea open={hasBook} onOpenBook={chooseBook} />
+          </PartGuard>
+        )}
         <TocPanel when={panel.value === 'toc'} onFail={() => closePanel('toc')} />
         <VocabPanel when={panel.value === 'vocab'} onFail={() => closePanel('vocab')} />
         {/* In the column beside the book on a computer, a dialog on a phone (PracticeFrame.tsx). */}
@@ -141,11 +154,22 @@ export function App() {
       {modal.value === 'copies' && <CopiesPlace onFail={() => closeModal('copies')} />}
       {/* Fetched once a book is open, or when a word or a phrase is opened elsewhere (Vocabulary). */}
       <DefinitionPopup when={definition.value !== null || shownPhrase() !== null || (hasBook && opening.value === null)} />
-      <Toasts />
-      {reading && <reading.ReadingExtras />}
+      {/* Drawn plain if it fails: it is where every other failure is said. */}
+      <PartGuard name="The messages" plain>
+        <Toasts />
+      </PartGuard>
+      {reading && (
+        <PartGuard name="The reading screen's extras">
+          <reading.ReadingExtras />
+        </PartGuard>
+      )}
       {/* The settings book, and practice or Sort on a phone, are modal dialogs above the page: each draws its own strip of
           levels (SettingsBook.tsx, PracticeFrame.tsx). */}
-      {modal.value !== 'settings' && !frameIsDialog.value && <LevelRing />}
+      {modal.value !== 'settings' && !frameIsDialog.value && (
+        <PartGuard name="The level ring">
+          <LevelRing />
+        </PartGuard>
+      )}
     </div>
   );
 }

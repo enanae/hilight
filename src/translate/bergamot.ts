@@ -13,7 +13,7 @@
  * waits, and after a minute unasked, and starts again from the files kept on the device when next asked.
  */
 import type { WorkerReply, WorkerRequest } from './bergamot.worker';
-import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../big-workers';
+import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
 import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
 import { asModelReadsIt } from './model-text';
@@ -79,7 +79,7 @@ export const SLEEP_AFTER_MS = 60_000;
 let sleepTimer: ReturnType<typeof setTimeout> | null = null;
 
 /** The engine's place among the big workers: it sleeps at once when it is not translating. */
-const turn: BigWorker = {
+const turn: BigWorker & { what?: BigWorkerKind } = {
   sleepNow() {
     if (engine && engine.asking === 0) stopEngine();
   },
@@ -175,6 +175,7 @@ export async function translateOnDevice(text: string, from: string, to: string, 
   cancelSleep();
   if (engine?.pair !== pair) {
     stopEngine();
+    turn.what = { kind: 'translation', language: from };
     engine = startEngine(from, to, onProgress);
   }
   const current = engine;

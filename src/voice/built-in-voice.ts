@@ -8,7 +8,7 @@
 import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
-import { endTurn, someoneWaits, takeTurn, type BigWorker } from '../big-workers';
+import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
 import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type StoredData } from '../translate/files';
 import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
 import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
@@ -118,7 +118,15 @@ class Speaker implements BigWorker {
   /** Ends the worker when it has been silent too long while asked something (SILENT_FOR_MS). */
   private watchdog: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(readonly voice: BuiltInVoice) {}
+  /** The voice and the language it was started for, for crash-guard.ts. */
+  readonly what: BigWorkerKind;
+
+  constructor(
+    readonly voice: BuiltInVoice,
+    language: string,
+  ) {
+    this.what = { kind: 'voice', language };
+  }
 
   get running(): boolean {
     return this.worker !== null;
@@ -295,10 +303,10 @@ export function stopVoiceDownload(): void {
 /** What was said lately, by language and text, oldest first. */
 const sounds = new Map<string, Promise<Sound>>();
 
-function speakerFor(voice: BuiltInVoice): Speaker {
+function speakerFor(voice: BuiltInVoice, lang: string): Speaker {
   if (speaker?.voice.id !== voice.id) {
     speaker?.stop();
-    speaker = new Speaker(voice);
+    speaker = new Speaker(voice, lang);
   }
   return speaker;
 }
@@ -317,7 +325,7 @@ export function soundOf(text: string, lang: string, onProgress?: DownloadProgres
     sounds.set(key, kept);
     return kept;
   }
-  const made = speakerFor(voice).say(text, lang, onProgress);
+  const made = speakerFor(voice, lang).say(text, lang, onProgress);
   sounds.set(key, made);
   made.catch(() => sounds.delete(key));
   while (sounds.size > KEPT_SOUNDS) sounds.delete(sounds.keys().next().value!);

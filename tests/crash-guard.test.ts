@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const KEY = 'hilight-in-use';
+
+/** Web Locks with these other tabs' locks held (their pages still live). */
+function stubLocks(liveTabs: string[] = []): void {
+  const held = new Set(liveTabs.map((id) => `hilight-tab-${id}`));
+  setLocks({
+    request: (name: string) => {
+      held.add(name);
+      return new Promise(() => {});
+    },
+    query: async () => ({ held: [...held].map((name) => ({ name })) }),
+  });
+}
+
+function setLocks(locks: unknown): void {
+  Object.defineProperty(navigator, 'locks', { value: locks, configurable: true });
+}
+
+async function freshGuard() {
+  vi.resetModules();
+  return import('../src/app/crash-guard');
+}
+
+describe('telling that HiLight closed unexpectedly', () => {
+  beforeEach(() => localStorage.removeItem(KEY));
+  afterEach(() => setLocks(undefined));
+
+  it('finds a tab that was on screen when its page went away, with the language pack it was running', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ tabs: { gone: { open: true, holder: { kind: 'pack', language: 'ko' } } }, closedInARow: 0 }));
+    stubLocks();
+    const guard = await freshGuard();
+
+    expect(await guard.startCrashGuard()).toEqual({ inARow: 1, holder: { kind: 'pack', language: 'ko' } });
+    expect(guard.lightVisit.value).toBe(true);
+    expect(guard.skipLastBook()).toBe(false);
+  });
+
+  it('says nothing of a tab that was put away first, or of another tab still open', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ tabs: { away: { open: false }, live: { open: true } }, closedInARow: 0 }));
+    stubLocks(['live']);
+    const guard = await freshGuard();
+
+    expect(await guard.startCrashGuard()).toBeNull();
+    expect(guard.lightVisit.value).toBe(false);
+    // The gone tab's record is dropped; the live one and this one stay.
+    expect(Object.keys(JSON.parse(localStorage.getItem(KEY)!).tabs)).toHaveLength(2);
+  });
+
+  it('opens the start page instead of the book after two unexpected closes in a row', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ tabs: { gone: { open: true } }, closedInARow: 1 }));
+    stubLocks();
+    const guard = await freshGuard();
+
+    expect((await guard.startCrashGuard())?.inARow).toBe(2);
+    expect(guard.skipLastBook()).toBe(true);
+  });
+
+  it('starts the count again once HiLight is put away as usual', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ tabs: { gone: { open: true } }, closedInARow: 1 }));
+    stubLocks();
+    const guard = await freshGuard();
+    await guard.startCrashGuard();
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+
+    expect(JSON.parse(localStorage.getItem(KEY)!).closedInARow).toBe(0);
+  });
+
+  it('guesses nothing where the browser has no Web Locks', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ tabs: { gone: { open: true } }, closedInARow: 0 }));
+    setLocks(undefined);
+    const guard = await freshGuard();
+
+    expect(await guard.startCrashGuard()).toBeNull();
+    expect(guard.lightVisit.value).toBe(false);
+  });
+
+  it('names what was running and what is off, in full sentences', async () => {
+    const { closeMessage } = await freshGuard();
+
+    expect(closeMessage({ inARow: 1, holder: { kind: 'pack', language: 'ko' } }, 'Book').message).toBe(
+      'HiLight closed unexpectedly while the Korean language pack was in use. The language pack is off for now, so that HiLight uses less memory.',
+    );
+    expect(closeMessage({ inARow: 1 }, 'Book')).toEqual({
+      message: 'HiLight closed unexpectedly. Language packs and voices are off for now, so that HiLight uses less memory.',
+      label: 'Turn them back on',
+    });
+    expect(closeMessage({ inARow: 2 }, 'Harry Potter')).toEqual({
+      message: 'HiLight closed unexpectedly twice while you were reading Harry Potter. Your words are saved.',
+      label: 'Open the book again',
+    });
+  });
+});
+
+describe('a light visit', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('reads with the device voice, not a built-in one', async () => {
+    vi.stubEnv('VITE_VOICES', 'https://voices.example/one/,https://voices.example/two/');
+    vi.resetModules();
+    const { lightVisit } = await import('../src/app/crash-guard');
+    const { listenVoiceChoice } = await import('../src/sound/settings');
+    const { usesBuiltIn } = await import('../src/voice/listen');
+    const { builtInVoice } = await import('../src/voice/voice-table');
+    const lang = 'es';
+    expect(builtInVoice(lang)).not.toBeNull();
+    listenVoiceChoice.value = 'hilight';
+
+    expect(usesBuiltIn(lang)).toBe(true);
+    lightVisit.value = true;
+    expect(usesBuiltIn(lang)).toBe(false);
+  });
+});

@@ -146,6 +146,14 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
    * and the reader goes back to the same few (the one shown, the next one read ahead, a contents check of either).
    */
   const recentSections = new Map<number, Promise<Section>>();
+  /**
+   * Each section's text blocks once read, kept for the book's life. The whole book is read through several times while
+   * it is opened and read (its words, its coverage, the language pack, Sort, examples), and each read of a section parsed
+   * its markup into a document of its own: 123 documents while a book of a million characters opened (20 Dec 2026),
+   * and Safari keeps a parsed document's memory long after it is no longer used. The text itself is small: about two
+   * bytes a character.
+   */
+  const keptBlocks = new Map<number, Promise<string[]>>();
   /** A blob URL for the image `href` found in `base`, or undefined when it is not in the zip or cannot be read. */
   const imageUrl = async (base: string, href: string): Promise<string | undefined> => {
     if (hasScheme(href)) return undefined;
@@ -238,8 +246,15 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
     },
 
     async textBlocks(index: number): Promise<string[]> {
-      const { doc } = await load(index);
-      return blockTexts(first(doc, 'body') ?? doc.documentElement);
+      let blocks = keptBlocks.get(index);
+      if (!blocks) {
+        blocks = load(index).then(({ doc }) => blockTexts(first(doc, 'body') ?? doc.documentElement));
+        keptBlocks.set(index, blocks);
+        // A section that could not be read is tried again next time.
+        blocks.catch(() => keptBlocks.get(index) === blocks && keptBlocks.delete(index));
+      }
+      // A copy: a caller that changes its list changes no other caller's.
+      return [...(await blocks)];
     },
 
     resolve(href: string, fromSection: number): BookLocation | null {
@@ -249,6 +264,7 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
 
     close(): void {
       recentSections.clear();
+      keptBlocks.clear();
       for (const url of blobUrls.values()) URL.revokeObjectURL(url);
       blobUrls.clear();
     },

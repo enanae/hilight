@@ -24,6 +24,8 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-last-title': 'the book this browser reopens at start: what this device holds',
   'hilight-use-record': 'the record of this device’s use, which is about the device (use-record.ts)',
   'hilight-backup-reminder': 'changes counted since this device’s last backup',
+  'hilight-in-use': 'whether HiLight is open on this device, to tell when it closed unexpectedly (crash-guard.ts)',
+  'hilight-tab-': 'the name of a Web Lock each open tab holds (crash-guard.ts): nothing is stored under it',
   'hilight-practice-last': 'the row Practice’s start screen opens on in each language, on this device (TP4)',
   'hilight-practice-size-picked': 'when the size was last picked on this device; the size itself is backed up',
   'hilight-version-seen': 'the version of HiLight that last started on this device (update-copy.ts)',

@@ -8,6 +8,7 @@
 import { signal } from '@preact/signals';
 import { actionToast, languageName, showError, showNotice } from '../app/state';
 import { listenVoiceChoice, readsAloud } from '../sound/settings';
+import { lightVisit } from '../app/crash-guard';
 import { canSpeak, listenVoice, speak as speakWithDevice } from '../sound/speech';
 import { builtInVoice, voiceName } from './voice-table';
 import { play, sayAhead, soundOf, stopVoiceDownload, unlockAudio, voiceDownloadMb, voiceStored } from './built-in-voice';
@@ -127,7 +128,7 @@ export async function listen(text: string, lang: string): Promise<void> {
 
 /** Whether Listen reads the language with HiLight's voice, as things stand (the voice may still need its download). */
 export function usesBuiltIn(lang: string): boolean {
-  return builtInVoice(lang) !== null && !declined.has(lang) && (listenVoiceChoice.value === 'hilight' || deviceVoiceFor(lang) === null);
+  return builtInVoice(lang) !== null && !declined.has(lang) && !lightVisit.value && (listenVoiceChoice.value === 'hilight' || deviceVoiceFor(lang) === null);
 }
 
 /** Make ready the sound of the words the reader will likely open next, when HiLight's voice reads this language. */

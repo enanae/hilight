@@ -441,3 +441,15 @@
 .message-line-undo-label > .message-line-state-joined {
   margin-inline-start: -0.28em;
 }
+
+/* A part of the screen that stopped working, drawn plain where the message line itself could not be (PartGuard.tsx). */
+.part-failed {
+  max-width: 34rem;
+  margin: var(--space-6) auto;
+  padding: 0 var(--space-4);
+  font-size: var(--text-base);
+}
+
+.part-failed p {
+  margin: 0 0 var(--space-4);
+}

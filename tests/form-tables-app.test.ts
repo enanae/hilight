@@ -275,7 +275,7 @@ describe('saved words when a table arrives (first run for existing readers)', ()
     };
   }
 
-  it('moves thousands of saved forms in one write, after the safety copy, with one undo for conflicts', { timeout: 30_000 }, async () => {
+  it('moves thousands of saved forms in one write, with one undo for conflicts', { timeout: 30_000 }, async () => {
     const verbs = 3000;
     const rows = [];
     for (let i = 0; i < verbs; i++) {
@@ -288,9 +288,8 @@ describe('saved words when a table arrives (first run for existing readers)', ()
     const table = parseFormTable(bigTable(verbs));
     const { vocab, changes, arrive } = setUp(null);
     await vocab.load('es');
-    // The safety copy is taken when the words are first read, before any move.
-    const kept = JSON.parse(localStorage.getItem('hilight-words-before-forms:es')!);
-    expect(kept.words).toHaveLength(rows.length);
+    // No safety copy of this many words: localStorage never grows with the number of saved words (20 Dec 2026).
+    expect(localStorage.getItem('hilight-words-before-forms:es')).toBeNull();
     const writes = vi.spyOn(db, 'writeWords');
     const started = performance.now();
     arrive(table);

@@ -218,6 +218,41 @@ const forgetWhenLost = new Map<string, () => void>();
 /** Where the version a database was repaired to is kept (see open). */
 const repairedKey = (name: string): string => `hilight-repaired-${name}`;
 
+/** Steps of a wait for a database (afterWaiting). */
+const WAIT_STEP_MS = 250;
+
+/** Writes of saved words in progress (putWords, writeWords, deleteWords). */
+let writing = 0;
+/** While such a write runs, a wait counts this many times slower: an 8 s wait lasts at most about a minute. */
+const WRITING_SLOWS_WAIT = 8;
+
+async function whileWriting(write: () => Promise<void>): Promise<void> {
+  writing++;
+  try {
+    await write();
+  } finally {
+    writing--;
+  }
+}
+
+/**
+ * Calls `then` after `ms` of waiting for a database, counting no time the page spent busy, and time in which this page's
+ * own writes of saved words were in progress only in part: a chain of short timers. Safari on an iPhone opens no other database while a
+ * big write runs, and with one 8 s timer it gave up on hilight-changes and hilight-phrases while a backup of 30,000
+ * words was added, then told the reader that changes might not be saved (20 Dec 2026). Returns a stop.
+ */
+function afterWaiting(ms: number, then: () => void): () => void {
+  let timer: ReturnType<typeof setTimeout>;
+  let left = ms;
+  const step = () => {
+    left -= writing === 0 ? WAIT_STEP_MS : WAIT_STEP_MS / WRITING_SLOWS_WAIT;
+    if (left <= 0) then();
+    else timer = setTimeout(step, WAIT_STEP_MS);
+  };
+  timer = setTimeout(step, WAIT_STEP_MS);
+  return () => clearTimeout(timer);
+}
+
 function openWithin<T>(name: string, version: number, upgrade: OpenDBCallbacks<T>['upgrade'], forget: () => void): Promise<IDBPDatabase<T>> {
   return new Promise((resolve, reject) => {
     let gaveUp = false;
@@ -225,12 +260,12 @@ function openWithin<T>(name: string, version: number, upgrade: OpenDBCallbacks<T
       gaveUp = true;
       reject(error);
     };
-    let timer: ReturnType<typeof setTimeout> | undefined;
+    let stopWaiting = () => {};
     openDB<T>(name, version, {
       upgrade,
       blocked() {
-        clearTimeout(timer);
-        timer = setTimeout(giveUp(new DatabaseBlockedError(`${name} is blocked by another tab`)), BLOCKED_WAIT_MS);
+        stopWaiting();
+        stopWaiting = afterWaiting(BLOCKED_WAIT_MS, giveUp(new DatabaseBlockedError(`${name} is blocked by another tab`)));
       },
       blocking(_current, _next, event) {
         forget();
@@ -239,17 +274,17 @@ function openWithin<T>(name: string, version: number, upgrade: OpenDBCallbacks<T
       terminated: forget,
     }).then(
       (db) => {
-        clearTimeout(timer);
+        stopWaiting();
         if (gaveUp) db.close();
         else resolve(db);
       },
       (error: unknown) => {
-        clearTimeout(timer);
+        stopWaiting();
         reject(error);
       },
     );
     // Started once openDB has not thrown; its events come later.
-    timer = setTimeout(giveUp(new DatabaseTimeoutError(`${name} did not open`)), OPEN_WAIT_MS);
+    stopWaiting = afterWaiting(OPEN_WAIT_MS, giveUp(new DatabaseTimeoutError(`${name} did not open`)));
   });
 }
 
@@ -348,8 +383,11 @@ export async function hasSavedWords(): Promise<boolean> {
 
 export async function putWords(rows: VocabRow[]): Promise<void> {
   if (rows.length === 0) return;
-  const tx = (await vocab()).transaction('words', 'readwrite');
-  await Promise.all([...rows.map((row) => tx.store.put(row)), tx.done]);
+  const db = await vocab();
+  await whileWriting(async () => {
+    const tx = db.transaction('words', 'readwrite');
+    await Promise.all([...rows.map((row) => tx.store.put(row)), tx.done]);
+  });
 }
 
 /**
@@ -359,14 +397,20 @@ export async function putWords(rows: VocabRow[]): Promise<void> {
  */
 export async function writeWords(language: string, rows: VocabRow[], deleted: string[]): Promise<void> {
   if (rows.length === 0 && deleted.length === 0) return;
-  const tx = (await vocab()).transaction('words', 'readwrite');
-  await Promise.all([...rows.map((row) => tx.store.put(row)), ...deleted.map((word) => tx.store.delete([language, word])), tx.done]);
+  const db = await vocab();
+  await whileWriting(async () => {
+    const tx = db.transaction('words', 'readwrite');
+    await Promise.all([...rows.map((row) => tx.store.put(row)), ...deleted.map((word) => tx.store.delete([language, word])), tx.done]);
+  });
 }
 
 export async function deleteWords(language: string, words: string[]): Promise<void> {
   if (words.length === 0) return;
-  const tx = (await vocab()).transaction('words', 'readwrite');
-  await Promise.all([...words.map((word) => tx.store.delete([language, word])), tx.done]);
+  const db = await vocab();
+  await whileWriting(async () => {
+    const tx = db.transaction('words', 'readwrite');
+    await Promise.all([...words.map((word) => tx.store.delete([language, word])), tx.done]);
+  });
 }
 
 // ─── Lemma cache ─────────────────────────────────────────────────────
