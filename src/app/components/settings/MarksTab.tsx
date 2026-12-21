@@ -403,7 +403,7 @@ function StrongerSample(): JSX.Element {
     </span>
   );
   return (
-    <span class="stronger-sample" role="img" aria-label="Thin underlines become thick, and highlights get a line along their lower edge">
+    <span class="stronger-sample" role="img" aria-label="Thin underlines become thick, and highlights get a line underneath">
       {marks('before')}
       <span aria-hidden="true">→</span>
       {marks('after')}

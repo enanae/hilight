@@ -58,7 +58,7 @@ function VoiceRow(): JSX.Element {
       label="Voice for reading aloud"
       hint={lang && voice === null ? noVoiceHint(lang) : undefined}
       options={[
-        { value: 'device', label: "Your device's" },
+        { value: 'device', label: 'Your device' },
         { value: 'hilight', label: voice ? ENGINE_NAMES[voice.engine] : 'Downloaded' },
       ]}
       value={listenVoiceChoice.value}
@@ -70,7 +70,7 @@ function VoiceRow(): JSX.Element {
 /** Why choosing the downloaded voice changes nothing for this language: none reads it, or not on this device. */
 function noVoiceHint(lang: string): string {
   const leftOut = voiceLeftOut(lang);
-  return leftOut ? `The ${ENGINE_NAMES[leftOut]} ${languageName(lang)} voice can't be used on iPhone or iPad yet.` : `No Piper or Supertonic voice reads ${languageName(lang)} yet.`;
+  return leftOut ? `The ${ENGINE_NAMES[leftOut]} ${languageName(lang)} voice can't be used on iPhone or iPad yet.` : `There is no Piper or Supertonic voice for ${languageName(lang)} yet.`;
 }
 
 /** The levels as the level row draws them: an "Aa" in each level's mark (style guide 2.11). */

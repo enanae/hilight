@@ -82,10 +82,10 @@ describe('telling that HiLight closed unexpectedly', () => {
     const { closeMessage } = await freshGuard();
 
     expect(closeMessage({ inARow: 1, holder: { kind: 'pack', language: 'ko' } }, 'Book').message).toBe(
-      'HiLight closed unexpectedly while the Korean language pack was in use. The language pack is off for now, so that HiLight uses less memory.',
+      'HiLight closed unexpectedly while the Korean language pack was in use. To use less memory, HiLight has turned the language pack off.',
     );
     expect(closeMessage({ inARow: 1 }, 'Book')).toEqual({
-      message: 'HiLight closed unexpectedly. Language packs and voices are off for now, so that HiLight uses less memory.',
+      message: 'HiLight closed unexpectedly. To use less memory, HiLight has turned off language packs and voices.',
       label: 'Turn them back on',
     });
     expect(closeMessage({ inARow: 2 }, 'Harry Potter')).toEqual({

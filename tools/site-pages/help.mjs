@@ -43,11 +43,11 @@ function whichLanguages(languages) {
   const tested = languages.filter((l) => !l.beta).length;
   const beta = languages.length - tested;
   const betaPart = beta
-    ? `<p>The other ${beta} are in beta: ${names(true)}. They work, but more of their definitions are wrong. If one is, choose <b>Fix</b> in the word panel to pick a better one.</p>`
+    ? `<p>The other ${beta} are in beta: ${names(true)}. They work, but definitions in them are wrong more often. If one is, choose <b>Fix</b> in the word panel to pick a better one.</p>`
     : '';
   return `<p>HiLight reads books in ${languages.length} languages. In ${tested} of them, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
 ${betaPart}
-<p>Each language is checked again on new text and taken out of beta once its definitions are good enough. <a href="../languages/">See what works in each language</a></p>`;
+<p>Each language is checked again on new text and taken out of beta once the definitions in it are good enough. <a href="../languages/">See what works in each language</a></p>`;
 }
 
 function highlights() {
