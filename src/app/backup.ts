@@ -67,7 +67,7 @@ import {
   START_STEPS_KEY,
   type SessionSize,
 } from '../practice/settings';
-import { FORM_TABLES_KEY, formTablesOff } from './form-tables';
+import { FORM_TABLES_KEY, formTablesOff, offerFormTable } from './form-tables';
 import { TAP_CHANGES_LEVEL_KEY, clickChangesLevel } from './level-ring';
 import { STRONGER_MARKS_KEY, chosenStrongerMarks } from './mark-strength';
 import { backupMade, lastCopySaved } from './backup-reminder';
@@ -1404,6 +1404,21 @@ function wordRowsOf(data: unknown): VocabRow[] {
   return inKnownLanguage(rows).filter((row): row is VocabRow => isObject(row) && typeof row.word === 'string' && isStoredLevel(row.level));
 }
 
+/** The longest a restore's preview waits for a language's table of word forms before it counts without it. */
+const TABLE_WAIT_MS = 5000;
+
+/**
+ * The language's table of word forms in use, or TABLE_WAIT_MS gone: the preview counts words as the screens will once
+ * the table joins a form and its dictionary form. Restored on the start page, before any book opened the table, the
+ * plan counted "durmiendo" here and "dormir" in the copy as two new words and promised Known 9 → 13; the screens then
+ * showed 10 (walk of 21 Dec 2026).
+ */
+async function tableOrWait(language: string): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([offerFormTable(language).catch(() => {}), new Promise<void>((done) => (timer = setTimeout(done, TABLE_WAIT_MS)))]);
+  clearTimeout(timer);
+}
+
 /** Plan a parsed copy against this device's words, changing nothing. */
 export async function previewCopy(data: unknown, now = Date.now()): Promise<CopyPreview> {
   const rows = wordRowsOf(data);
@@ -1418,6 +1433,7 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
   let lastChangeHere: number | undefined;
   for (const [language, languageRows] of byLanguage) {
     await vocabulary.load(language);
+    await tableOrWait(language);
     const here = wordsHere(language);
     const plan = planImport(language, languageRows, here, now);
     const saved = vocabulary.saved(language).filter((w) => w.level !== 0);
@@ -1436,7 +1452,8 @@ export async function previewCopy(data: unknown, now = Date.now()): Promise<Copy
       inCopy: rowsWordCount(language, languageRows),
       // Each word once, as Vocabulary counts them (R22 mats-5: "Words on this iPhone 19,574" beside 19,575 elsewhere).
       here: rowsWordCount(language, saved),
-      added: plan.added,
+      // New words as Vocabulary will count them: a form here and its dictionary form in the copy are one word.
+      added: Math.max(0, rowsWordCount(language, rowsAfter(saved, plan.rows)) - rowsWordCount(language, saved)),
       newer: plan.newer,
       keptHere: plan.keptHere,
       knownBefore,
