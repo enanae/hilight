@@ -261,3 +261,37 @@ export async function practiseMoreAfterAWarmUp(ctx) {
   await page.clickButton('Practise more', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen, for another round' });
 }
+
+/** A key of a French (AZERTY) keyboard: the key marked 1 gives "&" without Shift, the one marked 2 gives "é". */
+async function azertyKey(page, digit) {
+  const key = { 1: '&', 2: 'é' }[digit];
+  const common = { key, code: `Digit${digit}`, windowsVirtualKeyCode: 48 + digit, nativeVirtualKeyCode: 48 + digit };
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyDown', ...common, text: key, unmodifiedText: key });
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...common });
+}
+
+/**
+ * On a French keyboard the digit keys give "&", "é" and so on without Shift: Practice's 1 and 2 count by the key's
+ * place, as the level keys do. They did nothing there (red team, 21 Dec 2026).
+ */
+export async function laptopPracticeKeysWorkOnAFrenchKeyboard(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await markLearning(page, ['casa', 'hablaba']);
+  await page.key('l');
+  await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
+  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await page.clickButton('Start with 2 words', { within: '.practice' });
+  await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { message: 'the card in place' });
+  await page.settled({ atLeast: 100 });
+  await azertyKey(page, 1);
+  await page.waitFor(() => document.querySelector('.practice-knew'), { timeout: 3000, message: 'the key marked 1 showed the answer' });
+  // The answer's keys are listened for once the shown card is drawn, as after any key (page.key).
+  await page.settled({ atLeast: 100 });
+  await azertyKey(page, 2);
+  await page.waitFor(() => document.querySelectorAll('.practice-dots .done').length === 1 || document.querySelector('.practice-end-title'), {
+    timeout: 3000,
+    message: 'the key marked 2 answered Knew it',
+  });
+}

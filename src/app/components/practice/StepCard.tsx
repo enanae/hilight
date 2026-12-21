@@ -20,6 +20,7 @@
  * 1 did not know, 2 knew it.
  */
 import { isActionKey, keyLabel, keyOf } from '../../action-keys';
+import { digitOf } from '../../popup-keys';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { PlacedMessage } from '../PlacedMessage';
 import { PreviousCard } from './PreviousCard';
@@ -115,7 +116,9 @@ export function useCardKeys(handle: (key: string) => boolean): void {
       if (target?.closest('input, select, textarea')) return;
       // A focused button other than the card's own (Close, say) keeps its own Space and Enter.
       if ((event.key === ' ' || event.key === 'Enter') && target?.closest('button') && !target.closest('.practice-card, .practice-actions')) return;
-      if (handle(keyOf(event))) event.preventDefault();
+      // A digit key counts by its place: on a French keyboard the key marked 1 gives "&" without Shift.
+      const digit = digitOf(event);
+      if (handle(digit === null ? keyOf(event) : String(digit))) event.preventDefault();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
