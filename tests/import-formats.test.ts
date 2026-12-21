@@ -259,6 +259,20 @@ describe('subtitles for the deaf', () => {
     expect(subtitlesBook(encode(srt), 'anna.sv.srt').chapters[0]!.paragraphs).toEqual(['Hej, Lars! Kom hit. - Nej.']);
   });
 
+  it('leave out sounds, music and speakers in Japanese and Chinese subtitles, written in full-width brackets', () => {
+    const cue = (i: number, text: string) => `${i + 1}\n00:00:${String(i * 4 + 1).padStart(2, '0')},000 --> 00:00:${String(i * 4 + 3).padStart(2, '0')},000\n${text}\n`;
+    const srt = (lines: string[]) => encode(lines.map((line, i) => cue(i, line)).join('\n'));
+    // Japanese: （拍手） a sound, ［音楽］ and 〔ドアが閉まる〕 sounds, （太郎） a speaker, ♪～ music. A phone's voice
+    // in ＜＞ is said, so it stays, and so does a long sound in speech ("あの～").
+    const ja = subtitlesBook(srt(['（拍手）', '［音楽］', '〔ドアが閉まる〕', '（太郎）こんにちは。', '♪～', '＜もしもし＞', 'あの～ すみません。']), 'drama.ja.srt');
+    expect(ja.chapters[0]!.paragraphs.join(' ')).toBe('こんにちは。 ＜もしもし＞ あの～ すみません。');
+    // Chinese: 【音乐】 and （笑） at a line's start; brackets inside a sentence stay.
+    const zh = subtitlesBook(srt(['【音乐】', '（笑）你好。', '他（小声）说。']), 'drama.zh.srt');
+    expect(zh.chapters[0]!.paragraphs.join(' ')).toBe('你好。 他（小声）说。');
+    // A speaker in doubled brackets, as some files write one off screen.
+    expect(subtitlesBook(srt(['((Anna)) Hej.']), 'anna.sv.srt').chapters[0]!.paragraphs).toEqual(['Hej.']);
+  });
+
   it('keep words in brackets inside a sentence, and a name that only starts with a capital', () => {
     const srt = '1\n00:00:01,000 --> 00:00:03,000\nAnna: Det var (nästan) bra.\n';
     expect(subtitlesBook(encode(srt), 'anna.srt').chapters[0]!.paragraphs).toEqual(['Anna: Det var (nästan) bra.']);
