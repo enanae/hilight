@@ -179,8 +179,9 @@ export function plausibility(text: string): number {
 
 function decoded(bytes: Uint8Array, encoding: string): string | null {
   try {
-    // A character a multi-byte encoding cannot read becomes a replacement mark, which counts against it.
-    return new TextDecoder(encoding, { fatal: !MULTI_BYTE.has(encoding) }).decode(bytes);
+    // A character a multi-byte encoding cannot read becomes a replacement mark, which counts against it. The sample
+    // can end in the middle of a character: read as a stream, that unfinished last character is left out.
+    return new TextDecoder(encoding, { fatal: !MULTI_BYTE.has(encoding) }).decode(bytes, { stream: true });
   } catch {
     return null;
   }
@@ -208,10 +209,13 @@ function utf16WithoutMark(bytes: Uint8Array): 'utf-16le' | 'utf-16be' | null {
   return null;
 }
 
-/** The sample's end moved back to a line's end, so that it does not cut a character of a multi-byte encoding. */
+/**
+ * The sample's end moved back to a line's end (\n, or \r alone as old Mac files have), so that it does not cut a
+ * character of a multi-byte encoding. A file with no line break that early is cut where it is.
+ */
 function sampleOf(bytes: Uint8Array): Uint8Array {
   if (bytes.length <= SAMPLE_BYTES) return bytes;
-  const end = bytes.lastIndexOf(0x0a, SAMPLE_BYTES);
+  const end = Math.max(bytes.lastIndexOf(0x0a, SAMPLE_BYTES), bytes.lastIndexOf(0x0d, SAMPLE_BYTES));
   return bytes.subarray(0, end > 0 ? end : SAMPLE_BYTES);
 }
 

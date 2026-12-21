@@ -159,6 +159,23 @@ describe('text files and subtitles', () => {
     expect(decodeText(wide)).toBe(sentence.ru);
   });
 
+  it('reads a long UTF-8 file as UTF-8 when its first 64 KB hold no line break, in every script', () => {
+    // A file of one long paragraph, or with old Mac line ends (\r alone): the sample read to choose the encoding
+    // could end in the middle of a character, which made UTF-8 look invalid and the text come out as symbols.
+    const sentences = [
+      'Он долго смотрел в окно. ', '他每天早上去学校。', '吾輩は猫である。', '그는 아침마다 학교에 갔다. ', 'ذهب الولد إلى المدرسة. ',
+      'เด็กชายไปโรงเรียนทุกเช้า', 'वह हर सुबह स्कूल जाता था। ', 'Çocuk her sabah okula gidiyordu. ', 'Mỗi sáng cậu bé đi học. ',
+    ];
+    for (const sentence of sentences) {
+      for (const lineEnd of ['', '\r']) {
+        for (const shift of ['', 'a', 'ab']) {
+          const text = shift + (sentence + lineEnd).repeat(Math.ceil(70_000 / sentence.length));
+          expect(textEncoding(encode(text)), `${sentence} ${JSON.stringify(lineEnd)} +${shift.length}`).toBe('utf-8');
+        }
+      }
+    }
+  });
+
   it("reads an Aozora Bunko book: readings as furigana, headings as chapters, without the notation header and footer", async () => {
     const aozora = [
       '走れメロス', '太宰治', '', '-------------------------------------------------------', '【テキスト中に現れる記号について】', '', '《》：ルビ', '（例）邪智暴虐《じゃちぼうぎゃく》', '-------------------------------------------------------', '',
@@ -233,6 +250,32 @@ describe('subtitles as people share them', () => {
     expect(subtitlesBook(encode(vtt), 'peli.vtt').chapters[0]!.paragraphs).toEqual(['Hola, ¿qué tal? Bien, gracias. & tú <3?']);
     const srt = '1\n00:00:01 --> 00:00:03\n♪ Canta ♪\n\n2\n00:00:00,000 --> 00:00:00,000\nUna nota escondida\n';
     expect(subtitlesBook(encode(srt), 'peli.srt').chapters[0]!.paragraphs).toEqual(['Canta']);
+  });
+});
+
+describe('subtitles for the deaf', () => {
+  it('leave out sounds and speakers, which nobody says aloud (red team 21 Dec, F6)', () => {
+    const srt = '1\n00:00:01,000 --> 00:00:03,000\n[MUSIK]\n\n2\n00:00:03,500 --> 00:00:05,000\n(skrattar) Hej, Lars!\n\n3\n00:00:05,500 --> 00:00:07,000\nANNA: Kom hit. [dörren stängs]\n- (suckar) Nej.\n';
+    expect(subtitlesBook(encode(srt), 'anna.sv.srt').chapters[0]!.paragraphs).toEqual(['Hej, Lars! Kom hit. - Nej.']);
+  });
+
+  it('leave out sounds, music and speakers in Japanese and Chinese subtitles, written in full-width brackets', () => {
+    const cue = (i: number, text: string) => `${i + 1}\n00:00:${String(i * 4 + 1).padStart(2, '0')},000 --> 00:00:${String(i * 4 + 3).padStart(2, '0')},000\n${text}\n`;
+    const srt = (lines: string[]) => encode(lines.map((line, i) => cue(i, line)).join('\n'));
+    // Japanese: （拍手） a sound, ［音楽］ and 〔ドアが閉まる〕 sounds, （太郎） a speaker, ♪～ music. A phone's voice
+    // in ＜＞ is said, so it stays, and so does a long sound in speech ("あの～").
+    const ja = subtitlesBook(srt(['（拍手）', '［音楽］', '〔ドアが閉まる〕', '（太郎）こんにちは。', '♪～', '＜もしもし＞', 'あの～ すみません。']), 'drama.ja.srt');
+    expect(ja.chapters[0]!.paragraphs.join(' ')).toBe('こんにちは。 ＜もしもし＞ あの～ すみません。');
+    // Chinese: 【音乐】 and （笑） at a line's start; brackets inside a sentence stay.
+    const zh = subtitlesBook(srt(['【音乐】', '（笑）你好。', '他（小声）说。']), 'drama.zh.srt');
+    expect(zh.chapters[0]!.paragraphs.join(' ')).toBe('你好。 他（小声）说。');
+    // A speaker in doubled brackets, as some files write one off screen.
+    expect(subtitlesBook(srt(['((Anna)) Hej.']), 'anna.sv.srt').chapters[0]!.paragraphs).toEqual(['Hej.']);
+  });
+
+  it('keep words in brackets inside a sentence, and a name that only starts with a capital', () => {
+    const srt = '1\n00:00:01,000 --> 00:00:03,000\nAnna: Det var (nästan) bra.\n';
+    expect(subtitlesBook(encode(srt), 'anna.srt').chapters[0]!.paragraphs).toEqual(['Anna: Det var (nästan) bra.']);
   });
 });
 

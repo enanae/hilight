@@ -93,6 +93,10 @@
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
 }
+/* Korean breaks between words, never inside one ("아프리카 이 / 야기", red team 21 Dec, S-6). */
+.book-cover-title:lang(ko) {
+  word-break: keep-all;
+}
 
 .book-cover-author {
   overflow: hidden;

@@ -19,7 +19,7 @@
  * meaning (or word) and Enter or Space goes on; Space, Enter or 1 shows the answer, then
  * 1 did not know, 2 knew it.
  */
-import { isActionKey, keyLabel } from '../../action-keys';
+import { isActionKey, keyLabel, keyOf } from '../../action-keys';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { PlacedMessage } from '../PlacedMessage';
 import { PreviousCard } from './PreviousCard';
@@ -115,7 +115,7 @@ export function useCardKeys(handle: (key: string) => boolean): void {
       if (target?.closest('input, select, textarea')) return;
       // A focused button other than the card's own (Close, say) keeps its own Space and Enter.
       if ((event.key === ' ' || event.key === 'Enter') && target?.closest('button') && !target.closest('.practice-card, .practice-actions')) return;
-      if (handle(event.key)) event.preventDefault();
+      if (handle(keyOf(event))) event.preventDefault();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);

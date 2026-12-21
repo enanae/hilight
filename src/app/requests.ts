@@ -4,7 +4,7 @@
  * chapter end, the most urgent first (the storage note, then the backup reminder, then where the words are kept, then the Home Screen invite, then the offer of the translation for
  * better definitions).
  * A request about words at risk that has waited 30 minutes of reading with no chapter end reached shows above the
- * bottom bar instead, once the reader has read for two minutes in this visit, until it is answered or put away
+ * bottom bar instead, once the reader has read for a minute in this visit, until it is answered or put away
  * (overdueRequest).
  */
 import { computed, signal } from '@preact/signals';
@@ -60,7 +60,7 @@ function setReadSinceEnd(ms: number): void {
  * on a return it was often over before the first line was read, and the request came in the first second with
  * everything else an update had to say (Ane, 21 Dec 2026). The reader first gets back into the book.
  */
-export const SETTLE_IN_MS = 2 * 60 * 1000;
+export const SETTLE_IN_MS = 60 * 1000;
 /** Reading time in this visit, in ms (not stored). */
 const readThisVisit = signal(0);
 

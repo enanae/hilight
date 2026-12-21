@@ -1,11 +1,12 @@
 /**
- * What the level samples show in a book's language (story VR4): "Aa" for books in Latin and other alphabets, 字 for
- * Japanese and Chinese, where a Latin sample tells nothing about how the page's own characters will look.
+ * What the level samples show in a book's language (story VR4): "Aa" for books in the Latin alphabet, and the book's
+ * own letters for the others, where a Latin sample tells nothing about how the page will look: 字 for Japanese and
+ * Chinese, and since the red team of 21 Dec (S-4) Arabic, Korean, Hindi, Thai and Russian letters too.
  */
-const CHARACTER_BOOKS = /^(ja|zh)(-|$)/i;
+const SAMPLES: Record<string, string> = { ja: '字', zh: '字', ar: 'أب', ko: '가', hi: 'क', th: 'ก', ru: 'Аа' };
 
 export function levelSample(lang: string): string {
-  return CHARACTER_BOOKS.test(lang) ? '字' : 'Aa';
+  return SAMPLES[lang.toLowerCase().split('-')[0] ?? ''] ?? 'Aa';
 }
 
 /**

@@ -175,11 +175,29 @@ const entities = (text: string): string =>
   });
 
 /**
- * A cue's text without its styling: tags (<i>, <c.yellow>, <00:01.500>, {\an8}) and music notes are left out, and
- * entities (&amp;) become their characters. A speaker's dash at a line's start stays.
+ * What subtitles for the deaf say about sounds and speakers, which nobody says aloud: "[MUSIK]" anywhere, "(skrattar)"
+ * at a line's start, and a speaker's name in capitals before a colon ("ANNA:"). They were read as words to learn
+ * (red team 21 Dec, F6). Japanese and Chinese subtitles write them in full-width brackets: ［音楽］, 〔ドアが閉まる〕 and
+ * 【音乐】 anywhere, （拍手） or a speaker （太郎） at a line's start. A voice in ＜＞ (on a phone, off screen) is said.
+ */
+const soundsAndSpeakers = (line: string): string =>
+  line
+    .replace(/\[[^\]]*\]|［[^］]*］|〔[^〕]*〕|【[^】]*】/gu, '')
+    .replace(/^(\s*-?\s*)(?:\(+[^)]*\)+|（[^）]*）)/u, '$1')
+    .replace(/^(\s*-?\s*)[\p{Lu}][\p{Lu}\p{M} .'-]*:\s/u, '$1')
+    .replace(/\s{2,}/gu, ' ');
+
+/**
+ * A cue's text without its styling: tags (<i>, <c.yellow>, <00:01.500>, {\an8}), music notes (with the wave dash
+ * Japanese puts beside them, ♪～), sounds and speakers'
+ * names are left out, and entities (&amp;) become their characters. A speaker's dash at a line's start stays.
  */
 const cueText = (lines: string[]): string =>
-  joinLines(lines.map((line) => entities(line.replace(/<[^>]*>/gu, '').replace(/\{\\[^}]*\}/gu, '').replace(/[♪♫]/gu, '')).trim()));
+  joinLines(
+    lines
+      .map((line) => soundsAndSpeakers(entities(line.replace(/<[^>]*>/gu, '').replace(/\{\\[^}]*\}/gu, '').replace(/[～〜]*[♪♫]+[～〜]*/gu, ''))).trim())
+      .filter((line) => line !== '' && line !== '-'),
+  );
 
 /**
  * Subtitles as a book: the cues' text, without numbers, times or styling, in paragraphs broken at pauses, and in

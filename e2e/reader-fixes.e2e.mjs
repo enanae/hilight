@@ -572,6 +572,43 @@ export async function verticalBookOpensVerticalAndTheWordStaysClear(ctx) {
   await shot(page, 'phone-10-japanese-vertical-low-word');
 }
 
+/**
+ * The first tap in a vertical book on a phone, before the low panel's height is known: the panel drawn taller than
+ * first guessed shortens the columns (VR1), and the words before the tapped one take more of them. The tapped word
+ * stays on screen (red team 21 Dec, S-1: on a 393 × 659 phone the last word on screen moved off the left edge).
+ */
+export async function verticalFirstTapKeepsTheWordOnScreen(ctx) {
+  // With the language pack, as a reader who said yes to it: its panel is the taller one.
+  const page = await open(ctx, { book: null, size: { width: 393, height: 659 }, settings: { 'hilight-analysers': JSON.stringify({ ja: 'yes' }) } });
+  await page.openBook(ctx.books.japanese, { timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the language pack ready' });
+  await usableVerticalFont(page);
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  await page.settled({ quietMs: 500 });
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-low-panel-height')), null, 'the panel not drawn yet');
+  // The last unknown word on screen, in the column furthest left: the one that moves furthest when the columns before
+  // it take more room.
+  const target = await page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words().filter((s) => h.inView(s) && s.dataset.level === '0');
+    const w = words[words.length - 1];
+    const r = w.getBoundingClientRect();
+    // Found again by its text and its place among words of the same text: the spans are drawn again around the tap.
+    const nth = h.words().filter((s) => s.textContent === w.textContent).indexOf(w);
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, text: w.textContent, nth };
+  });
+  await page.click(target.x, target.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the popup' });
+  await page.settled({ quietMs: 800 });
+  const after = await page.evaluate((t) => {
+    const w = window.__e2e.words().filter((s) => s.textContent === t.text)[t.nth];
+    const r = w.getBoundingClientRect();
+    return { left: r.left, right: r.right, inView: window.__e2e.inView(w), stored: localStorage.getItem('hilight-low-panel-height') };
+  }, target);
+  assert.notEqual(after.stored, null, 'the panel was drawn and its height kept');
+  assert.ok(after.left >= 0 && after.right <= 393 && after.inView, `"${target.text}" stays on screen (${JSON.stringify(after)})`);
+}
+
 // ─── 11. The vocabulary panel's lookups ───────────────────────────────
 
 export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {

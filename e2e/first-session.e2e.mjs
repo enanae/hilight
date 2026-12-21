@@ -139,6 +139,28 @@ export async function laptopTabFromTheTitlePageGoesToStartReading(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'Tab starts the words after Start reading' });
 }
 
+export async function laptopEnterOnTheTitlePageStartsReading(ctx) {
+  // Red team 21 Dec, L6: Enter on the title page opened the first word's panel over Start reading; Alt+← (the
+  // browser's Back) turned a page and Alt+→ opened a word.
+  const page = await ctx.newPage({ width: 1280, height: 800, firstVisit: true, sortFirst: true, titlePage: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => window.__e2e?.button?.('Start with this book', document, true), { message: 'the start page' });
+  await page.clickButton('Start with this book', { partial: true });
+  await answerSetup(page, 'New to');
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-lead-row')?.shadowRoot?.querySelector('.hl-title-page-start'), { message: 'the title page' });
+  await page.settled({ quietMs: 300 });
+  await page.key('Enter');
+  await page.waitFor(() => !window.__e2e.root().querySelector('.hl-lead-row'), { message: 'Enter pressed Start reading' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no word panel opened');
+  await page.settled({ quietMs: 300 });
+  const top = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+  await page.session.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, modifiers: 1 });
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowRight', code: 'ArrowRight', windowsVirtualKeyCode: 39, modifiers: 1 });
+  await page.settled({ quietMs: 300 });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'Alt+→ is the browser\'s, not a word');
+  assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), top, 'and turns no page');
+}
+
 export async function phoneAMessageOverBeforeYouStartLeavesOpenTheBookFree(ctx) {
   // A message still showing when Before you start opens (here, that the browser keeps no storage for the app; also
   // "You are offline" when the connection goes) lay over Open the book.
@@ -243,6 +265,9 @@ export async function laptopFirstClickSaysWhatAClickDoes(ctx) {
   const tip = await page.waitFor(() => [...document.querySelectorAll('.slip-tip')].find((t) => t.textContent.includes('right-click'))?.textContent ?? null, { message: 'the first-click tip' });
   assert.match(tip, /Show definitions on click/);
   assert.notEqual((await page.wordRect(first)).level, '0', 'the click still marked the word');
+  // The card shows the level the click gave (red team 21 Dec, L2: it said Unknown while the page said Learning).
+  const shown = await page.waitFor(() => [...(window.__e2e.popup()?.querySelectorAll('.level-band button[aria-pressed="true"]') ?? [])].map((b) => b.getAttribute('aria-label'))[0] ?? null, { message: 'a level pressed on the card' });
+  assert.match(shown, /^Learning/, `the card's level (${shown})`);
   await page.clickButton('Show definitions on click');
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-tap-changes-level')), 'off');
   // Once ever: the next click shows the definition and marks nothing.
@@ -254,4 +279,28 @@ export async function laptopFirstClickSaysWhatAClickDoes(ctx) {
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the card for the second word' });
   await page.settled({ quietMs: 300 });
   assert.equal((await page.wordRect(second)).level, '0', 'a click now only shows the definition');
+}
+
+/**
+ * A double click, the habit of selecting a word on any web page, moves the word one level, as one click does; a
+ * triple click too (red team 21 Dec, L1: a double click made a word Known unseen, a triple click unknown again).
+ */
+export async function laptopADoubleClickMarksAWordOnce(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ quietMs: 300 });
+  const clicks = async (word, n) => {
+    const at = await page.wordRect(word);
+    for (let k = 1; k <= n; k++) {
+      await page.mouse('mousePressed', at.x, at.y, { button: 'left', buttons: 1, clickCount: k });
+      await page.mouse('mouseReleased', at.x, at.y, { button: 'left', buttons: 0, clickCount: k });
+    }
+    await page.settled({ quietMs: 300 });
+    return (await page.wordRect(word)).level;
+  };
+  const once = await clicks('casa', 1);
+  assert.notEqual(once, '0', 'one click marks');
+  assert.equal(await clicks('ventana', 2), once, 'a double click marks as one click does');
+  assert.equal(await clicks('Marta', 3), once, 'a triple click too');
 }

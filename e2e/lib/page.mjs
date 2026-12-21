@@ -121,6 +121,8 @@ const KEYS = {
   Home: { code: 'Home', keyCode: 36 },
   End: { code: 'End', keyCode: 35 },
   Backspace: { code: 'Backspace', keyCode: 8 },
+  PageUp: { code: 'PageUp', keyCode: 33 },
+  PageDown: { code: 'PageDown', keyCode: 34 },
 };
 
 function keyInfo(name) {

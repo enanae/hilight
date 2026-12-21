@@ -23,7 +23,13 @@ import { readingHand } from '../../word-sheet';
 /** A word's bottom band: the levels and the moves, or in the Fix step (`step`) its way back and Close. */
 export function PanelControls({ word, marks, noLevel = null, onStopIgnoring = null, step }: { word: string; marks: boolean; noLevel?: string | null; onStopIgnoring?: (() => void) | null; step?: PanelStep | null | undefined }) {
   const [, redraw] = useState(0);
-  useEffect(() => vocabulary.subscribe(() => redraw((n) => n + 1)), []);
+  // Drawn again once subscribed too: a level given between the first draw and the subscription (the first click that
+  // marks a word and opens its card) was missed, and the card said Unknown beside a Learning word (red team 21 Dec, L2).
+  useEffect(() => {
+    const stop = vocabulary.subscribe(() => redraw((n) => n + 1));
+    redraw((n) => n + 1);
+    return stop;
+  }, []);
   const level = levelHere(language.value, word);
   return (
     <PanelBand
