@@ -106,7 +106,7 @@ export interface LevelPainter {
 export function createLevelPainter(options: {
   spansOf: () => Map<string, HTMLElement[]>;
   levelOf: (word: string) => number;
-  painted: () => void;
+  painted: (words: readonly string[]) => void;
   /** The first word on screen, if known: a large change is painted from there on first. */
   firstOnScreen?: () => HTMLElement | null;
   slices?: Pick<SliceOptions, 'yieldTo' | 'now'>;
@@ -164,7 +164,7 @@ export function createLevelPainter(options: {
           targets.forEach(paint);
           // A level the reader set on a few words draws itself on each of them, as a highlighter would (R21 design A).
           if (draw && targets.length <= DRAW_AT_MOST) drawMarks(targets);
-          painted();
+          painted(words);
           return;
         }
         // The spans on screen first, then those below it, then those above: what the reader sees changes at once.
@@ -180,7 +180,7 @@ export function createLevelPainter(options: {
         void sliced.done.then((completed) => {
           if (job !== sliced) return;
           job = null;
-          if (completed) painted();
+          if (completed) painted(words);
         });
       };
       if (words.length <= FIND_AT_ONCE) {

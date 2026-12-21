@@ -45,6 +45,7 @@ import { isRightToLeft } from '../text/script';
 import { canAnimate, motionEase, motionMs } from '../motion';
 import { notePageTurn } from './page-turns';
 import { shownLanguageTag } from '../text/chinese-script';
+import { createWordTally } from './word-tally';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -595,13 +596,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let chunkJob: SlicedJob | null = null;
   /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
   let spansByWord = new Map<string, HTMLElement[]>();
+  /** The counts of the part shown, kept to count again only what a mark changed. */
+  const tally = createWordTally();
   const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopBeside, positionOf } = createSectionWordIndex({
     content: () => mounted?.view.content ?? null,
     words: () => words,
     marking: () => markJob !== null,
   });
   /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
-  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countWords, firstOnScreen: () => firstVisibleWord(words.spans), slices });
+  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countChanged, firstOnScreen: () => firstVisibleWord(words.spans), slices });
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
@@ -1356,31 +1359,22 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** The end that follows `from`: the first part end after it in the text, else the chapter's own end. */
   const endAfter = (from: HTMLElement): HTMLElement | null => (mounted ? (partEndAfter(mounted.view.content, from) ?? mounted.endOffer?.row ?? mounted.end) : null);
 
+  /**
+   * Count each word once, however often and in whatever form it appears: marking one word moves a count by one (fix
+   * story S10), and the forms of a dictionary word count as that word, as the vocabulary panel's rows do (word-tally.ts).
+   */
   function countWords(): void {
     const config = untracked(levels);
-    const next: Partial<Record<Level, number>> = { ...noCounts(config) };
-    if (mounted) {
-      // Each word once, however often and in whatever form it appears: marking one word moves a count by one (fix
-      // story S10), and the forms of a dictionary word count as that word, as the vocabulary panel's rows do (round finding).
-      // Run after every mark over every span of the part: the key of each printed word is worked out once, and a span
-      // whose word is counted already is passed over before anything else is read from it.
-      const counted = new Set<string>();
-      const keys = new Map<string, string>();
-      for (const span of partSpans(partIndex)) {
-        const word = span.dataset.word;
-        if (!word) continue;
-        let key = keys.get(word);
-        if (key === undefined) {
-          key = vocabulary.levelWord(language, word);
-          keys.set(word, key);
-        }
-        if (counted.has(key) || !isVocabularySpan(span)) continue;
-        counted.add(key);
-        const shown = displayLevel(config, Number(span.dataset.level) || 0);
-        next[shown] = (next[shown] ?? 0) + 1;
-      }
-    }
-    counts.value = next;
+    if (!mounted) return void (counts.value = { ...noCounts(config) });
+    const shownOf = (span: HTMLElement) => displayLevel(config, Number(span.dataset.level) || 0);
+    counts.value = tally.all({ source: [words.spans, partIndex], spans: partSpans(partIndex), keyOf: (word) => vocabulary.levelWord(language, word), counts: isVocabularySpan, shownOf, empty: () => ({ ...noCounts(config) }) });
+  }
+
+  /** Count again only the words a mark changed, once their spans show it; everything when that cannot be done. */
+  function countChanged(changed: readonly string[]): void {
+    const again = mounted ? tally.again([words.spans, partIndex], changed, (word) => spansByWord.get(word)) : null;
+    if (again) counts.value = again;
+    else countWords();
   }
 
   /** Show a kept place, and mark its line in the margin when it is inside a section (motion round 3, place-mark.ts). */
