@@ -17,9 +17,11 @@ import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToSh
 import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { practiceRound, roundLabel } from '../practice-round';
 import { BookCover } from './BookCover';
-import { pressWord } from '../input-modality';
+import { pointsWithMouse, pressWord } from '../input-modality';
+import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { COPY_MESSAGE, openCopyFile } from '../copies';
@@ -253,9 +255,20 @@ function Steps() {
       </div>
       <ol class="start-steps">
         <li class="start-step">Open a book</li>
-        <li class="start-step">{pressWord()} an underlined word</li>
-        <li class="start-step">Mark how well you know it</li>
-        <li class="start-step">Practise your words later</li>
+        {/* With a mouse a click marks, and a right-click gives the definition (Ane, 2 Dec 2026): the steps say so, as
+            the drawing's definition (2) and mark (3) are then reached the other way round (walks of 21 Dec 2026). */}
+        {pointsWithMouse() && clickChangesLevel.value ? (
+          <>
+            <li class="start-step">Right-click a word to see its definition</li>
+            <li class="start-step">Click a word to mark how well you know it</li>
+          </>
+        ) : (
+          <>
+            <li class="start-step">{pressWord()} an underlined word</li>
+            <li class="start-step">Mark how well you know it</li>
+          </>
+        )}
+        <li class="start-step">Review your words in Practice later</li>
       </ol>
     </div>
   );
@@ -364,11 +377,28 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
           <span class="start-row-label">Practice</span>
           <Icon name="chevron-right" class="row-go" />
         </button>
+        <RoundRow />
       </nav>
       <CopiesLine />
       <AnotherBook books={books} />
       <HomeScreenNote />
     </div>
+  );
+}
+
+/**
+ * One round of Practice, right under Practice (practice-round.ts): the words due, or the new words from the reader's
+ * reading, never the size of the whole pile. It starts at once; once practised, the words are no longer offered.
+ */
+function RoundRow() {
+  vocabularyVersion.value;
+  const round = practiceRound(language.value);
+  if (!round) return null;
+  return (
+    <button type="button" class="start-row start-round" onClick={() => openPracticeRound(round.words)}>
+      <Icon name="play" size={22} />
+      <span class="start-row-label">{roundLabel(round)}</span>
+    </button>
   );
 }
 

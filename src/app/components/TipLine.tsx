@@ -43,7 +43,14 @@ export function TipLine() {
   if (!visible) return null;
   return (
     <div ref={element} class={`slip-tip${above === null ? '' : ' slip-tip-over-panel'}`} role="note" style={above === null ? undefined : { bottom: `${above}px` }}>
-      <MessageLine kind="tip" text={shown.tip.text} tipMark={<TipDemoDrawing demo={shown.tip.demo} />} closeLabel="Close tip" onClose={() => closeTip()} />
+      <MessageLine
+        kind="tip"
+        text={shown.tip.text}
+        tipMark={<TipDemoDrawing demo={shown.tip.demo} />}
+        action={shown.tip.action && { label: shown.tip.action.label, run: () => (shown.tip.action!.run(), closeTip()) }}
+        closeLabel="Close tip"
+        onClose={() => closeTip()}
+      />
     </div>
   );
 }

@@ -60,13 +60,15 @@ function ChooseFileButton({ class: className, onStartScreen, restored }: { class
   );
 }
 
-/** Story O6, mockup 3B. */
+/** Story O6, mockup 3B; reworded after the walks of 21 Dec 2026 (a reader who never made a backup got no hint how). */
 const WELCOME = 'Welcome to HiLight on your Home Screen';
-const HAVE_WORDS = 'Have words in Safari?';
-const HAVE_WORDS_TEXT = 'HiLight on the Home Screen keeps its words and books separate from Safari, so it starts empty. Choose the backup file you made in Safari to bring them here.';
+const STILL_IN_SAFARI = 'Your words are still in Safari';
+const STARTS_EMPTY = 'Nothing is saved here yet. To bring your words and books here:';
 export const OPEN_THE_FILE = 'Choose the backup file';
 const FRESH = 'Starting fresh?';
-export const GO_TO_START = 'Go to Home';
+const LEFT_IN_SAFARI = 'Your words in Safari are not moved here. Safari deletes them if you don’t open HiLight there for seven days.';
+export const GO_TO_START = 'Start fresh';
+export const COPY_ADDRESS = 'Copy';
 
 /** The welcome is put away for this visit with "Go to the start page". */
 export const welcomePutAway = signal(false);
@@ -109,6 +111,46 @@ async function bringFromSafari(file: File): Promise<void> {
   }
 }
 
+/** This copy of HiLight's address, as a reader would type it in Safari: a link would open a browser sheet, not Safari. */
+function siteAddress(): string {
+  return `${location.host}${location.pathname.replace(/[^/]*$/u, '')}`;
+}
+
+/** The three steps from Safari, each with a small drawing (21 Dec 2026 interviews: pictures over sentences). */
+function WelcomeSteps() {
+  const [copied, setCopied] = useState(false);
+  const address = siteAddress();
+  const copy = () =>
+    void navigator.clipboard?.writeText(`https://${address}`).then(
+      () => setCopied(true),
+      () => setCopied(false),
+    );
+  return (
+    <ol class="home-screen-welcome-steps">
+      <li>
+        <Icon name="browser" size={28} class="home-screen-welcome-step-icon" />
+        <span>
+          Open HiLight in Safari:
+          <span class="home-screen-welcome-address">
+            <span class="home-screen-welcome-address-text">{address}</span>
+            <button type="button" class="btn btn-secondary btn-small" onClick={copy}>
+              {copied ? 'Copied' : COPY_ADDRESS}
+            </button>
+          </span>
+        </span>
+      </li>
+      <li>
+        <Icon name="back-up" size={28} class="home-screen-welcome-step-icon" />
+        <span>In Backups, tap Back up now, then Save to Files.</span>
+      </li>
+      <li>
+        <Icon name="import" size={28} class="home-screen-welcome-step-icon" />
+        <span>Come back here and choose the file.</span>
+      </li>
+    </ol>
+  );
+}
+
 /**
  * The Home Screen app's first open (story O6): why it is empty, the file from Safari first, and the start page for a
  * reader starting fresh. In place of the start page.
@@ -122,9 +164,10 @@ export function HomeScreenWelcome() {
       </h2>
       <div class="home-screen-welcome-card">
         <p>
-          <b>{HAVE_WORDS}</b>
+          <b>{STILL_IN_SAFARI}</b>
         </p>
-        <p>{HAVE_WORDS_TEXT}</p>
+        <p>{STARTS_EMPTY}</p>
+        <WelcomeSteps />
         <button type="button" class="btn btn-primary" onClick={() => input.current?.click()}>
           {OPEN_THE_FILE}
         </button>
@@ -145,6 +188,7 @@ export function HomeScreenWelcome() {
         <p>
           <b>{FRESH}</b>
         </p>
+        <p>{LEFT_IN_SAFARI}</p>
         <button type="button" class="btn btn-secondary" onClick={() => (welcomePutAway.value = true)}>
           {GO_TO_START}
         </button>

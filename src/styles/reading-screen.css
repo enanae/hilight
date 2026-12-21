@@ -2284,6 +2284,19 @@
   overscroll-behavior: contain;
 }
 /* The rows scroll under the finger; a drag on a row of a box that does not scroll still moves the sheet. */
+/* The grammar pattern a phrase picked by hand belongs to, one line under the phrase's (walks of 21 Dec 2026). */
+.word-panel-low-pattern {
+  flex: 0 0 100%;
+  min-width: 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+.word-panel-low-pattern > .book-lang {
+  color: var(--text);
+  font-weight: 600;
+}
 .word-panel-low-slots > .word-panel-low-slot {
   touch-action: pan-y;
 }

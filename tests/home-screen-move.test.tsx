@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { changeLanguage, openShelfBook } from '../src/app/later-actions';
 import { downloadBackup, restoreBackupFile } from '../src/app/backup';
 import { HelpModal } from '../src/app/components/HelpModal';
-import { GO_TO_START, HomeScreenWelcome, OPEN_THE_FILE, useHomeScreenWelcome, welcomePutAway } from '../src/app/components/HomeScreenMove';
+import { COPY_ADDRESS, GO_TO_START, HomeScreenWelcome, OPEN_THE_FILE, useHomeScreenWelcome, welcomePutAway } from '../src/app/components/HomeScreenMove';
 import { StartScreen } from '../src/app/components/StartScreen';
 import { currentPlace, type HomeScreenPlace } from '../src/app/home-screen';
 import { shelf } from '../src/app/shelf';
@@ -59,7 +59,8 @@ describe('the Home Screen app on an iPhone, with nothing saved (story O6)', () =
     const { container } = render(<Welcome />);
     expect(await screen.findByRole('heading', { name: 'Welcome to HiLight on your Home Screen' })).toBeTruthy();
     const buttons = screen.getAllByRole('button').map((b) => b.textContent);
-    expect(buttons).toEqual([OPEN_THE_FILE, GO_TO_START]);
+    expect(buttons).toEqual([COPY_ADDRESS, OPEN_THE_FILE, GO_TO_START]);
+    expect(screen.getByText('Your words are still in Safari')).toBeTruthy();
 
     const older = { ...book, id: 'old', openedAt: 1 };
     const latest = { ...book, id: 'new', title: 'Marianela', openedAt: 5 };

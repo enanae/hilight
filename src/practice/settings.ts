@@ -79,7 +79,9 @@ export function sizeAfterTimeAway(stored: PracticeSize, oldestDue: number | null
  * item when not given), a number that many, never more than there are.
  */
 export function sizeCount(size: PracticeSize | number, available: number, due = available): number {
-  return size === 'all' ? Math.min(due, available) : Math.min(size, available);
+  // With none due, All takes every word waiting, the ones never practised (walks of 21 Dec 2026: All was greyed out
+  // beside "There are only 11 words and phrases to practise", so a tap on it did nothing).
+  return size === 'all' ? (due > 0 ? Math.min(due, available) : available) : Math.min(size, available);
 }
 
 /** A cell of the How many row: the size it sets, and whether it can be picked. */
@@ -93,12 +95,13 @@ export interface SizeCell {
  * The How many row when `available` items are waiting, `due` of them due (the rest never practised, R22 lucia-1): 5,
  * 12, 20 and "All due". Numbers that would take every item are greyed out when "All due" takes every item too, so
  * that the chosen cell always agrees with the start button (guidelines round GP2); when some items are not due, the
- * smallest such number stays, as the one way to take them all. "All due" is greyed out when nothing is due. `chosen`
+ * smallest such number stays, as the one way to take them all. With nothing due, "All" takes every item waiting. `chosen`
  * is the cell shown chosen for the stored size, and `count` how many items it takes; what is stored stays.
  */
 export function sizeCells(available: number, size: PracticeSize, due = available): { cells: SizeCell[]; chosen: PracticeSize; count: number } {
   const dueNow = Math.min(due, available);
-  let covering = dueNow < available;
+  // With none due, All takes every item, so no number has to stand in for it.
+  let covering = dueNow > 0 && dueNow < available;
   const cells: SizeCell[] = SESSION_SIZES.map((n) => {
     if (n < available) return { size: n, dimmed: false };
     if (covering) {
@@ -107,7 +110,7 @@ export function sizeCells(available: number, size: PracticeSize, due = available
     }
     return { size: n, dimmed: true };
   });
-  cells.push({ size: 'all', dimmed: dueNow === 0 });
+  cells.push({ size: 'all', dimmed: available === 0 });
   const enabled = (s: PracticeSize) => cells.some((cell) => cell.size === s && !cell.dimmed);
   const lastNumber = [...cells].reverse().find((cell) => cell.size !== 'all' && !cell.dimmed)?.size ?? 'all';
   // A number greyed out takes every item: the cell that does that too, the number left open or else All due.

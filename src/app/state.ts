@@ -633,6 +633,15 @@ export function openPractice(source: 'phrases' | null = null): void {
   modal.value = 'practice';
 }
 
+/** The round the start page offered (practice-round.ts), started as Practice opens: exactly these words. */
+export const practiceRoundWords = signal<readonly string[] | null>(null);
+
+export function openPracticeRound(words: readonly string[]): void {
+  practiceSource.value = null;
+  practiceRoundWords.value = words;
+  modal.value = 'practice';
+}
+
 /* One place at a time: a place opened while Contents or Vocabulary is open takes its place, rather than lying over it
    (Ane, 15 Dec: on a laptop, Practice opened from the start page lay over an open Vocabulary). Settings and Help are
    looked at and left, back to what was open (the word list's "Find names in this book" opens Settings; Escape out of
