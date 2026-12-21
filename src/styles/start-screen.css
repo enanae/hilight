@@ -845,3 +845,33 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
   border-color: transparent;
   background-color: var(--control);
 }
+
+/* The Home Screen welcome's three steps from Safari, each with its drawing (21 Dec 2026). */
+.home-screen-welcome-steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+}
+.home-screen-welcome-steps > li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.home-screen-welcome-step-icon {
+  flex: none;
+  color: var(--accent);
+}
+.home-screen-welcome-address {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.home-screen-welcome-address-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}

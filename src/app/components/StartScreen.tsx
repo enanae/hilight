@@ -19,7 +19,8 @@ import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
 import { BookCover } from './BookCover';
-import { pressWord } from '../input-modality';
+import { pointsWithMouse, pressWord } from '../input-modality';
+import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { COPY_MESSAGE, openCopyFile } from '../copies';
@@ -253,9 +254,20 @@ function Steps() {
       </div>
       <ol class="start-steps">
         <li class="start-step">Open a book</li>
-        <li class="start-step">{pressWord()} an underlined word</li>
-        <li class="start-step">Mark how well you know it</li>
-        <li class="start-step">Practise your words later</li>
+        {/* With a mouse a click marks, and a right-click gives the definition (Ane, 2 Dec 2026): the steps say so, as
+            the drawing's definition (2) and mark (3) are then reached the other way round (walks of 21 Dec 2026). */}
+        {pointsWithMouse() && clickChangesLevel.value ? (
+          <>
+            <li class="start-step">Right-click a word to see its definition</li>
+            <li class="start-step">Click a word to mark how well you know it</li>
+          </>
+        ) : (
+          <>
+            <li class="start-step">{pressWord()} an underlined word</li>
+            <li class="start-step">Mark how well you know it</li>
+          </>
+        )}
+        <li class="start-step">Review your words in Practice later</li>
       </ol>
     </div>
   );

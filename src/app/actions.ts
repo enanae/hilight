@@ -143,6 +143,7 @@ import {
   type MessagePlace,
 } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';
+import { firstClickToTell, tellFirstClick } from './tips';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -218,7 +219,9 @@ export const reader = createReader({
       showMeaning(span);
       return true;
     }
-    if (!definition.value && !shownPhrase()) {
+    // The first click that marks a word opens its card too, once, with a tip on how to see a definition (tips.ts).
+    const firstClick = !finger && !meaningFirst && isVocabularySpan(span) && firstClickToTell();
+    if (!definition.value && !shownPhrase() && !firstClick) {
       if (meaningFirst) {
         showMeaning(span);
         return true;
@@ -234,6 +237,7 @@ export const reader = createReader({
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
     if (!finger && !meaningFirst && isVocabularySpan(span)) {
       levelSetBy('tap', span);
+      if (firstClick) tellFirstClick();
       return false;
     }
     return true;
