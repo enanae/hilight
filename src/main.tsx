@@ -2,6 +2,8 @@
 import './delete-everything';
 // Then, on the first start of a new version, a copy of the reader's data from before it (docs/keeping-words-safe.md).
 import './update-copy-start';
+// Before any key handler: the keys of an input method's typing are the input method's (composing-keys.ts).
+import './app/composing-keys';
 // The book face is served with the app, so no font request leaves it (Literata, OFL; see Help > Credits).
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
