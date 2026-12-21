@@ -15,7 +15,7 @@ const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept o
  * named are those of 40 MB or more (analysers/index.ts; tests/opening-note.test.ts keeps them in step). index.html's
  * loading page holds the same line, unseen, so that the page is the same height from its first frame.
  */
-export const SLOW_OPENING_NOTE = 'Long books and the Japanese and Korean language packs take longer to open.';
+export const SLOW_OPENING_NOTE = 'Opening a long book, or using the Japanese or Korean language pack, takes longer.';
 
 /** While the book waits for its language pack: the last step's words, and how far the pack has got (0 to 1). */
 export interface PackStep {

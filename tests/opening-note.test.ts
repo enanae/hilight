@@ -16,7 +16,7 @@ describe('the loading page says what makes opening slow', () => {
   it('names exactly the language packs of 40 MB or more, largest first', () => {
     const heavy = heavyPackLanguages();
     expect(heavy.length).toBeGreaterThan(0);
-    expect(SLOW_OPENING_NOTE).toContain(`the ${heavy.join(' and ')} language packs`);
+    expect(SLOW_OPENING_NOTE).toContain(`the ${heavy.join(' or ')} language pack`);
   });
 
   it('is in the page drawn before the script, so the page keeps the same height', () => {

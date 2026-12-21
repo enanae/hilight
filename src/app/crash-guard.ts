@@ -125,10 +125,10 @@ export function closeMessage(close: UnexpectedClose, lastTitle: string | null): 
     return { message: `HiLight closed unexpectedly twice while you were reading ${lastTitle}. Your words are saved.`, label: 'Open the book again' };
   }
   if (close.holder && close.holder.kind !== 'translation') {
-    const thing = close.holder.kind === 'pack' ? 'The language pack' : 'The voice';
-    return { message: `HiLight closed unexpectedly while ${nameOf(close.holder)} was in use. ${thing} is off for now, so that HiLight uses less memory.`, label: 'Turn it back on' };
+    const thing = close.holder.kind === 'pack' ? 'the language pack' : 'the voice';
+    return { message: `HiLight closed unexpectedly while ${nameOf(close.holder)} was in use. To use less memory, HiLight has turned ${thing} off.`, label: 'Turn it back on' };
   }
-  return { message: 'HiLight closed unexpectedly. Language packs and voices are off for now, so that HiLight uses less memory.', label: 'Turn them back on' };
+  return { message: 'HiLight closed unexpectedly. To use less memory, HiLight has turned off language packs and voices.', label: 'Turn them back on' };
 }
 
 /**
