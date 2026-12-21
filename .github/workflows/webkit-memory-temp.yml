@@ -12,8 +12,8 @@ jobs:
       matrix:
         run:
           - '--language es --words 30000 --steps 30 --online --translate'
-          - '--language es --words 1000 --steps 30 --online --translate'
-          - '--language es --words 30000 --steps 30 --online --voice'
+          - 'engine-plain'
+          - 'engine-html'
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     steps:
@@ -30,4 +30,6 @@ jobs:
           npx vite build --outDir /tmp/memory-site/hilight
           (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
-          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.run }}
+          if [ "${{ matrix.run }}" = engine-plain ]; then node tools/translation-memory-webkit.mjs --count 60;
+          elif [ "${{ matrix.run }}" = engine-html ]; then node tools/translation-memory-webkit.mjs --count 60 --html;
+          else node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.run }}; fi
