@@ -448,7 +448,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
         </h3>
         <WhereDataGoes />
         <div class="card-section-card">
-          <p class="help-card-text">HiLight sends words from your book to Wiktionary to get their definitions. Once a day, HiLight also tells GoatCounter that it was opened, to count how many people use it. You can turn this off in Settings, under Data.</p>
+          <p class="help-card-text">HiLight sends words from your book to Wiktionary to look up definitions. Once a day, HiLight also tells GoatCounter that it was opened, to count how many people use it. You can turn this off in Settings, under Data.</p>
           <PageRow label="Privacy" value={null} onClick={onSends} />
         </div>
       </section>

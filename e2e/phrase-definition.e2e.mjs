@@ -88,7 +88,7 @@ export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
     // The app's own text node is put back after, so that the app goes on updating the line it drew.
     const nodes = [...gloss.childNodes];
     const out = {};
-    for (const text of [gloss.textContent, 'Added when you are online', 'No translator for Portuguese', 'Downloading: 99%', 'Download failed']) {
+    for (const text of [gloss.textContent, 'Added when you are online', 'No translator for Portuguese', 'Downloading: 99%', 'Download failed. Try again.']) {
       gloss.textContent = text;
       out[text] = gloss.scrollWidth <= gloss.clientWidth;
     }
