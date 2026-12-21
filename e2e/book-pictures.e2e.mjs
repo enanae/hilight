@@ -1,8 +1,8 @@
 /**
  * A book with many large photos (crash red team, 21 Dec 2026). A picture is unpacked to its full size in memory once
  * drawn: 24 photos of 3000 × 2000 grew Chrome's page by 700 MB as the reader scrolled through them, past where an
- * iPhone closes the page. Now each picture is shrunk to fit a screen (epub/pictures.ts) and drawn only as the reader
- * comes near it (loading="lazy"): the same book grows the page by about 340 MB.
+ * iPhone closes the page. Now each picture is shrunk to fit a screen (epub/pictures.ts). Pictures are not loaded
+ * lazily: a late picture flashes white before its ink-only copy in dark and sepia, and grows above the reading place.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -58,9 +58,8 @@ export async function manyLargePhotosAreShrunkToTheScreen(ctx) {
     clearInterval(timer);
   }
   const pictures = await page.evaluate(() =>
-    [...window.__e2e.root().querySelectorAll('#hilight-book img')].map((img) => ({ loading: img.getAttribute('loading'), side: Math.max(img.naturalWidth, img.naturalHeight) })));
+    [...window.__e2e.root().querySelectorAll('#hilight-book img')].map((img) => ({ side: Math.max(img.naturalWidth, img.naturalHeight) })));
   assert.equal(pictures.length, PHOTOS, 'every photo is in the book');
-  assert.deepEqual(pictures.filter((p) => p.loading !== 'lazy'), [], 'each photo is drawn only near the screen');
   const drawn = pictures.filter((p) => p.side > 0);
   assert.ok(drawn.length > 0, 'the photos scrolled past were drawn');
   assert.deepEqual(drawn.filter((p) => p.side > LARGEST_SIDE_PX), [], `each photo is at most ${LARGEST_SIDE_PX} px on its longest side`);
