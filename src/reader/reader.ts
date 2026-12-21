@@ -588,7 +588,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     marking: () => markJob !== null,
   });
   /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
-  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countWords, slices });
+  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countWords, firstOnScreen: () => firstVisibleWord(words.spans), slices });
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */

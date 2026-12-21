@@ -288,3 +288,55 @@ export async function largeSectionWithSavedPhrases(ctx) {
   ctx.measure('CPU slowed 4×, with the saved phrases: all of it marked', slowShow);
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
 }
+
+/**
+ * Marking the most common word of a long section ("la", about 1,800 times in 30,000 words) at 4x slower (crash red
+ * team, 21 Dec 2026). Each span whose mark changes is laid out again, and painting all of them in one go held the
+ * page for 0.6 s; the spans near the screen are now painted at once and the rest a slice per frame (level-paint.ts).
+ * Judged on the median of three marks (timing tests never trust one sample).
+ */
+const COMMON_WORD_LONGEST_MS = 350;
+
+export async function markingTheMostCommonWordKeepsFramesComing(ctx) {
+  const page = await ctx.newPage({ gestures: 'ring' });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `window.__long = []; new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__long.push(e.duration); }).observe({ type: 'longtask', buffered: true });`,
+  });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.large);
+  await page.openPlace('Contents');
+  await page.clickButton('La parte larga', { within: '#toc-panel' });
+  await page.waitFor(() => window.__e2e.root().querySelector('#larga') !== null && !window.__e2e.busy() && window.__e2e.words().length > 25_000, { timeout: 30_000, message: 'the long section' });
+  await page.settled({ atLeast: 2000 });
+  const occurrences = await page.evaluate(() => window.__e2e.levelsOf('la').length);
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const longest = [];
+  try {
+    // "la" twice (unknown to learning, then on) and "de" (about 1,100 times) once.
+    for (const [i, word] of ['la', 'la', 'de'].entries()) {
+      const before = await page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
+      await page.evaluate(() => (window.__long = []));
+      const at = await page.wordRect(word, 2, { scroll: true });
+      await page.click(at.x, at.y);
+      // Each tap moves the word on a level: every "la" shows the new one.
+      await page.waitFor(
+        (w, b) => {
+          const all = window.__e2e.levelsOf(w);
+          return all[0] !== b && all.every((x) => x === all[0]);
+        },
+        { timeout: 30_000, message: `every "${word}" marked anew (tap ${i + 1})` },
+        word,
+        before,
+      );
+      await page.settled({ atLeast: 1000 });
+      longest.push(await page.evaluate(() => Math.max(0, ...window.__long)));
+      if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.key('Escape');
+      await page.settled({ atLeast: 500 });
+    }
+  } finally {
+    await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  }
+  const median = [...longest].sort((a, b) => a - b)[1];
+  ctx.measure(`mark "la" (${occurrences} times) or "de", longest task at 4x slower, median of 3`, median);
+  assert.ok(median <= COMMON_WORD_LONGEST_MS, `marking a word met ${occurrences} times holds the page at most ${COMMON_WORD_LONGEST_MS} ms (median ${Math.round(median)} ms of ${longest.map(Math.round)})`);
+}

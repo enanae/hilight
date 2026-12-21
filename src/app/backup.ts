@@ -850,6 +850,9 @@ const SETTINGS: Setting[] = [
 ];
 
 /** The localStorage keys a backup holds: each setting's, and those of the records kept in the file's own fields. */
+/** The names of the settings in a backup's `settings`, as the file holds them. */
+export const BACKED_UP_SETTINGS: readonly string[] = SETTINGS.map(({ name }) => name);
+
 export const BACKED_UP_KEYS: readonly string[] = [...SETTINGS.map(({ key }) => key), ...RECORD_KEYS];
 
 /** The stored values a file saved by the safe start screen holds (index.html): HiLight's own keys with string values. */

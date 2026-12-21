@@ -491,7 +491,7 @@ function pictures() {
  * number on every page, a word broken by a hyphen at a line's end, and two chapters set larger. `pages` are lists of
  * lines; a line starting "# " is a chapter's heading. A page with no lines has no text, like a scan.
  */
-function pdf(title, pages, { password = false } = {}) {
+export function pdf(title, pages, { password = false } = {}) {
   // Helvetica in the Windows code page: Spanish letters as octal escapes.
   const winAnsi = (text) => [...text].map((c) => (c.charCodeAt(0) < 128 ? c.replace(/[()\\]/, '\\$&') : `\\${c.charCodeAt(0).toString(8)}`)).join('');
   const objects = [];

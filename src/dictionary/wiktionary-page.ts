@@ -162,13 +162,48 @@ function definitionItems(list: Element): Element[] {
     });
 }
 
-/** The parsed content of a section answer, or null for an error answer. */
+/**
+ * Each section answer's parsed content, kept as long as the answer is. The pages of the most common words are the
+ * largest: Chinese 一's section is 1.3 MB of HTML, 20,000 elements, a quarter of a second to parse on a phone, and one
+ * look-up read the same answer up to three times (its definitions, its "see" boxes, the page it points to), each
+ * parse holding up the screen (crash red team, 21 Dec 2026).
+ */
+const parsedSections = new WeakMap<object, Element | null>();
+
+/**
+ * Parts of a section that HiLight never reads, by their heading: lists of other words. On the pages of the most common
+ * words they are most of the page (一: Compounds and Synonyms are 870 KB of its 1.3 MB).
+ */
+const UNREAD_PARTS = new Set(['Compounds', 'Synonyms', 'Antonyms', 'Hyponyms', 'Hypernyms', 'Coordinate terms', 'Derived terms', 'Related terms', 'Descendants', 'Translations', 'Anagrams', 'References']);
+
+/** A heading in a section's HTML: its level and title, from the start of its wrapper (div.mw-heading) when it has one. */
+const HEADING = /(<div class="mw-heading mw-heading\d"[^>]*>\s*)?<h([2-6])\b[^>]*>([\s\S]*?)<\/h\2>/gu;
+
+/** The section's HTML without the parts it never reads (UNREAD_PARTS): each from its heading to the next heading of its level or higher. */
+export function withoutUnreadParts(html: string): string {
+  const headings = [...html.matchAll(HEADING)].map((m) => ({ at: m.index, level: Number(m[2]), title: m[3]!.replace(/<[^>]*>/gu, '').trim() }));
+  let kept = '';
+  let from = 0;
+  for (const [i, heading] of headings.entries()) {
+    if (heading.at < from || !UNREAD_PARTS.has(heading.title)) continue;
+    const next = headings.slice(i + 1).find((later) => later.level <= heading.level);
+    kept += html.slice(from, heading.at);
+    from = next?.at ?? html.length;
+  }
+  return from === 0 ? html : kept + html.slice(from);
+}
+
+/** The parsed content of a section answer, or null for an error answer. Parsed once per answer. */
 export function sectionRoot(data: unknown): Element | null {
   if (!isRecord(data) || !isRecord(data.parse) || !isRecord(data.parse.text)) return null;
-  const html = data.parse.text['*'];
+  const text = data.parse.text;
+  if (parsedSections.has(text)) return parsedSections.get(text)!;
+  const html = text['*'];
   if (typeof html !== 'string') return null;
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  return doc.querySelector('.mw-parser-output') ?? doc.body;
+  const doc = new DOMParser().parseFromString(withoutUnreadParts(html), 'text/html');
+  const root = doc.querySelector('.mw-parser-output') ?? doc.body;
+  parsedSections.set(text, root);
+  return root;
 }
 
 /**

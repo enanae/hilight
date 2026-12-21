@@ -24,6 +24,8 @@ import { CHAPTER_MARK, HUGE_VOCABULARY, LARGEST_VOCABULARY, longBookReader } fro
 export const knownDefects = {};
 export const timeouts = {
   aLongChineseBookKeepsItsMemoryFlat: 300_000,
+  aBookKeptInOneFileIsShownInParts: 300_000,
+  aBookKeptInOneParagraphIsShownInParts: 300_000,
   aLongSpanishBookKeepsItsMemoryFlat: 300_000,
   theLargestStackKeepsItsMemoryFlat: 600_000,
   nothingInTheSmallStoreGrowsWithTheWords: 600_000,
@@ -86,8 +88,8 @@ async function untilReadingStops(page, quietMs = 4000, timeout = 180_000) {
 }
 
 /** Open the long book for the reader with the huge Vocabulary: Restore from backup, then Continue reading. */
-async function openLongBook(ctx, language, { pack = false, words } = {}) {
-  const { backup, chapters } = longBookReader(language, { words });
+async function openLongBook(ctx, language, { pack = false, words, shape } = {}) {
+  const { backup, chapters } = longBookReader(language, { words, shape });
   const path = join(tmpdir(), `hilight-long-${language}.json`);
   writeFileSync(path, JSON.stringify(backup));
   const page = await ctx.newPage({ width: 393, height: 852 });
@@ -204,4 +206,65 @@ export async function nothingInTheSmallStoreGrowsWithTheWords(ctx) {
     .map(([key, size]) => [key, size - (few[key] ?? 0)])
     .filter(([, growth]) => growth > STORED_GROWTH_CHARS);
   assert.deepEqual(grown, [], `no localStorage key grows with the number of saved words (keys that grew, in characters: ${JSON.stringify(grown)})`);
+}
+
+/**
+ * Many epubs keep a whole book in one file, and a .txt copied from the web can hold a novel in one paragraph (crash red
+ * team, 21 Dec 2026). Shown at once, the million characters of the long Spanish book in one file made 590,000 page
+ * elements: ten seconds frozen while it opened and 1,080 MB in Chrome, past where an iPhone closes the page; in one
+ * paragraph it never showed at all. Now such a file is shown in parts (epub/long-files.ts) of at most 200,000 characters.
+ */
+const MOST_PAGE_ELEMENTS = 200_000;
+/** How long the book may take to show, in ms: about two seconds in the cloud, ten when the whole file was shown. */
+const SHOWN_WITHIN_MS = 6_000;
+
+async function shownInParts(ctx, shape) {
+  const { backup } = longBookReader('es', { words: 1_000, shape });
+  const path = join(tmpdir(), `hilight-one-file-${shape.replace(' ', '-')}.json`);
+  writeFileSync(path, JSON.stringify(backup));
+  const page = await ctx.newPage({ width: 393, height: 852 });
+  page.answerOutside(anEntryForEveryWord('es'));
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
+  await page.setInputFiles('.start-back .backup-open-input', [path]);
+  await page.waitFor(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Add from this backup')) || null, { timeout: 60_000, message: 'the backup read' });
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Add from this backup')).click());
+  await page.waitFor(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup') || null, { timeout: 120_000, message: 'the backup added' });
+  await page.escapeOut({ message: 'Backups closed' });
+  const started = Date.now();
+  await page.clickButton('Continue reading', { timeout: 10_000 });
+  await page.waitForBook({ timeout: 60_000 });
+  const shown = Date.now() - started;
+  ctx.measure(`a book in ${shape}: shown`, shown, 'ms');
+  await page.waitFor(() => !window.__e2e.busy(), { timeout: 60_000, message: 'the part marked' });
+  const { nodes } = await page.memory();
+  ctx.measure(`a book in ${shape}: page elements`, nodes, 'nodes');
+  assert.ok(nodes <= MOST_PAGE_ELEMENTS, `the page holds at most ${MOST_PAGE_ELEMENTS} elements (holds ${nodes})`);
+  assert.ok(shown <= SHOWN_WITHIN_MS, `the book shows within ${SHOWN_WITHIN_MS} ms (took ${shown} ms)`);
+  // The words are worked as in any book: a tap opens the word panel and Next word steps on.
+  const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
+  await page.click(first.x, first.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+  await page.clickButton('Next word', { partial: true });
+  await page.key('Escape');
+  // The first part's end says it is a part, not the end of a chapter, and the next part goes on from it.
+  // Paragraphs far off are laid out late (late-layout.ts), so the text grows as the reader nears its end.
+  const end = await page.waitFor(
+    () => {
+      const scroller = window.__e2e.scroller();
+      scroller.scrollTop = scroller.scrollHeight;
+      return window.__e2e.root().querySelector('.hl-chapter-end .hl-end-title')?.textContent || null;
+    },
+    { timeout: 30_000, interval: 300, message: 'the first part ends' },
+  );
+  assert.match(end, /^End of part 1 of \d+$/, `the first part's end names the part (said "${end}")`);
+  assert.deepEqual(page.errors.filter((e) => !e.includes('Failed to load resource') && !e.includes('CORS')), [], 'no errors');
+}
+
+export async function aBookKeptInOneFileIsShownInParts(ctx) {
+  await shownInParts(ctx, 'one chapter');
+}
+
+export async function aBookKeptInOneParagraphIsShownInParts(ctx) {
+  await shownInParts(ctx, 'one paragraph');
 }

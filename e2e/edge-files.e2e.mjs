@@ -32,9 +32,10 @@ export async function badFilesOnTheStartScreen(ctx) {
   const problems = [];
   for (const name of ['zero.epub', 'not-an-epub.epub', 'truncated.epub', 'empty-zip.epub']) {
     await page.setInputFiles(FILE_INPUT, [files[name]]);
+    // The message for the file before may still be up while this one opens: wait for the opening to end too.
     const shown = await page.waitFor(async () => {
       const t = [...document.querySelectorAll('.error-toast')].map((e) => e.textContent.trim());
-      return t.length ? t : null;
+      return t.length && !window.__e2e.busy() ? t : null;
     }, { message: `a message for ${name}` }).catch(() => null);
     if (!shown) problems.push(`${name}: no message`);
     const s = await page.evaluate(() => ({ start: !document.querySelector('#upload-area.hidden'), reader: document.querySelector('#reader-area.open') !== null, busy: window.__e2e.busy() }));

@@ -2,12 +2,17 @@ import type { Level } from '../types';
 import { isVocabularySpan } from './highlighter';
 import { frameStep, runSliced, type SliceOptions, type SlicedJob } from './slices';
 
-/** Level changes to at most this many spans are painted at once; more are painted in slices. */
-const PAINT_AT_ONCE = 2000;
+/**
+ * Level changes to at most this many spans are painted at once; of more, this many nearest the screen are painted at
+ * once and the rest in slices. A span whose mark appears or goes is laid out again (an inline box with no background
+ * has no box of its own in the layout), so marking "la", 1,779 times in a long chapter, held a phone at 4x slower for
+ * 0.6 s when every span was painted in one go (crash red team, 21 Dec 2026).
+ */
+const PAINT_AT_ONCE = 300;
 /** A change to at most this many words has their levels worked out at once; more, in slices. */
 const FIND_AT_ONCE = 300;
-/** Spans painted per frame in a sliced repaint: the style work of a changed span, not the script, is the cost. */
-const PAINT_STEP = 1000;
+/** Spans painted per frame in a sliced repaint: the style and layout work of a changed span, not the script, is the cost. */
+const PAINT_STEP = 300;
 
 /** Past this many spans a change is not drawn word by word: a whole chapter marked at once is told by its message. */
 const DRAW_AT_MOST = 200;
@@ -102,9 +107,11 @@ export function createLevelPainter(options: {
   spansOf: () => Map<string, HTMLElement[]>;
   levelOf: (word: string) => number;
   painted: () => void;
+  /** The first word on screen, if known: a large change is painted from there on first. */
+  firstOnScreen?: () => HTMLElement | null;
   slices?: Pick<SliceOptions, 'yieldTo' | 'now'>;
 }): LevelPainter {
-  const { spansOf, levelOf, painted, slices } = options;
+  const { spansOf, levelOf, painted, firstOnScreen, slices } = options;
   let job: SlicedJob | null = null;
   /** While a large change's spans are being found (job): what paints them once they are. */
   let afterFinding: (() => void) | null = null;
@@ -160,7 +167,11 @@ export function createLevelPainter(options: {
           painted();
           return;
         }
-        const sliced = runSliced(Math.ceil(targets.length / PAINT_STEP), (i) => targets.slice(i * PAINT_STEP, (i + 1) * PAINT_STEP).forEach(paint), {
+        // The spans on screen first, then those below it, then those above: what the reader sees changes at once.
+        const ordered = fromScreen(targets, firstOnScreen?.() ?? null);
+        ordered.slice(0, PAINT_AT_ONCE).forEach(paint);
+        const rest = ordered.slice(PAINT_AT_ONCE);
+        const sliced = runSliced(Math.ceil(rest.length / PAINT_STEP), (i) => rest.slice(i * PAINT_STEP, (i + 1) * PAINT_STEP).forEach(paint), {
           budgetMs: 0,
           yieldTo: slices?.yieldTo ?? frameStep,
           now: slices?.now,
@@ -190,4 +201,22 @@ export function createLevelPainter(options: {
       });
     },
   };
+}
+
+/**
+ * The spans in the order to paint them: from `first` (the first word on screen) on, in the text's order, then those
+ * before it, nearest first. Without `first`, as given.
+ */
+export function fromScreen(spans: HTMLElement[], first: HTMLElement | null): HTMLElement[] {
+  if (!first) return spans;
+  const inOrder = [...spans].sort((a, b) => (a === b ? 0 : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  let lo = 0;
+  let hi = inOrder.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    const span = inOrder[mid]!;
+    if (span === first || first.compareDocumentPosition(span) & Node.DOCUMENT_POSITION_FOLLOWING) hi = mid;
+    else lo = mid + 1;
+  }
+  return [...inOrder.slice(lo), ...inOrder.slice(0, lo).reverse()];
 }

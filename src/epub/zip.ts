@@ -13,6 +13,8 @@ export interface Zip {
   text(name: string): Promise<string | undefined>;
   /** The start of the file decoded as UTF-8: as much as its first `compressedBytes` stored bytes unpack to. */
   head(name: string, compressedBytes: number): Promise<string | undefined>;
+  /** The number of bytes the file unpacks to, as the archive says, without unpacking it; undefined when it is not there. */
+  size(name: string): number | undefined;
 }
 
 /** Where an entry's data lies in the archive, as its central directory record says. */
@@ -214,6 +216,11 @@ function lazyZip(entries: Map<string, Entry>, read: (start: number, end: number)
       texts.delete(found);
       texts.set(found, text);
       return text;
+    },
+    size(name) {
+      const found = key(name);
+      const entry = found === undefined ? undefined : entries.get(found);
+      return entry === undefined ? undefined : entry instanceof Uint8Array ? entry.length : entry.size;
     },
     async head(name, compressedBytes) {
       const bytes = await load(name, compressedBytes);

@@ -190,20 +190,23 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
       </OpenQuestions.Provider>
     );
   }
-  // A section holding several chapters ends with its last one.
-  const here = entriesIn(book.toc, sectionIndex).at(-1)?.label ?? null;
+  // A section holding several chapters ends with its last one. A file too long to show at once is shown in parts
+  // (epub/long-files.ts): a part that the next one goes on from ends no chapter, so it says which part it was.
+  const part = book.partOf?.(sectionIndex) ?? null;
+  const partEnd = part && part.number < part.of ? `End of part ${part.number} of ${part.of}` : null;
+  const here = partEnd ? null : (entriesIn(book.toc, sectionIndex).at(-1)?.label ?? null);
   return (
     <OpenQuestions.Provider value={questions}>
-      <section class={arrived ? 'hl-chapter-end hl-arrived' : 'hl-chapter-end'} aria-label={here ? `End of ${here}` : `End of this ${noun}`}>
+      <section class={arrived ? 'hl-chapter-end hl-arrived' : 'hl-chapter-end'} aria-label={partEnd ?? (here ? `End of ${here}` : `End of this ${noun}`)}>
         <EndOrnament />
         <p class="hl-end-title">
-          {here ? (
+          {partEnd ?? (here ? (
             <>
               End of <bdi>{here}</bdi>
             </>
           ) : (
             `End of this ${noun}`
-          )}
+          ))}
         </p>
         <EndSteps
           place={markRestKey(sectionIndex)}
