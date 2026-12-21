@@ -48,10 +48,20 @@ export async function pruneDownloads(keep: string[]): Promise<void> {
   }
 }
 
-async function readCached(url: string): Promise<Uint8Array | null> {
+/**
+ * The stored file, or null when none is stored. A stored file of the wrong size (`expected` bytes, when known) is
+ * deleted and counts as not stored, so that it is downloaded again instead of failing at every start (crash red team,
+ * 21 Dec 2026: a damaged copy was kept for good).
+ */
+async function readCached(url: string, expected?: number): Promise<Uint8Array | null> {
   try {
-    const hit = await (await openCache())?.match(url);
-    return hit ? new Uint8Array(await hit.arrayBuffer()) : null;
+    const cache = await openCache();
+    const hit = await cache?.match(url);
+    if (!hit) return null;
+    const bytes = new Uint8Array(await hit.arrayBuffer());
+    if (expected === undefined || bytes.length === expected) return bytes;
+    await cache?.delete(url);
+    return null;
   } catch {
     return null;
   }
@@ -72,15 +82,16 @@ async function store(url: string, bytes: Uint8Array): Promise<void> {
  * file compressed (so the stated size is not the size of what arrives),
  * only the final 1 is reported. 1 is reported exactly once, when all bytes
  * are in memory (before they are stored). A download that ends early throws
- * and stores nothing.
+ * and stores nothing; so does one of another size than `expected` bytes,
+ * when the app knows the file's size (a compressed answer states none).
  */
-export async function download(url: string, onProgress?: (fraction: number) => void): Promise<Uint8Array> {
-  const cached = await readCached(url);
+export async function download(url: string, onProgress?: (fraction: number) => void, expected?: number): Promise<Uint8Array> {
+  const cached = await readCached(url, expected);
   if (cached) {
     onProgress?.(1);
     return cached;
   }
-  const bytes = await fetchWhole(url, onProgress);
+  const bytes = checkComplete(await fetchWhole(url, onProgress), expected ?? NaN);
   // Reported before storing, so callers can tell when the download part is over.
   onProgress?.(1);
   await store(url, bytes);
@@ -122,7 +133,7 @@ function checkComplete(bytes: Uint8Array, total: number): Uint8Array {
   return bytes;
 }
 
-/** A file to download, with its size in bytes for weighing its share of the progress. */
+/** A file to download, with its size in bytes: for weighing its share of the progress, and checked once downloaded. */
 export interface SizedFile {
   url: string;
   bytes: number;
@@ -147,10 +158,14 @@ export async function downloadAll(files: readonly SizedFile[], onProgress: (frac
   };
   const bytes = await Promise.all(
     files.map((file) =>
-      download(file.url, (fraction) => {
-        got.set(file.url, fraction * file.bytes);
-        report();
-      }),
+      download(
+        file.url,
+        (fraction) => {
+          got.set(file.url, fraction * file.bytes);
+          report();
+        },
+        file.bytes,
+      ),
     ),
   );
   onProgress(1);
