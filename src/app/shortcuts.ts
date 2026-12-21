@@ -512,7 +512,7 @@ function readingLetterWithShift(event: KeyboardEvent): boolean {
   if (!definition.value && !shownPhrase()) return false;
   if (isTextEntry(event.target)) return false;
   const hasBook = reader.book.value !== null;
-  const shortcut = SHORTCUTS.find((s) => s.mode === 'reading' && s.letter && s.keys.includes(event.key) && !(s.needsBook && !hasBook) && !(s.needsClosedPanels && panel.value !== null));
+  const shortcut = SHORTCUTS.find((s) => s.mode === 'reading' && s.letter && s.keys.includes(keyOf(event)) && !(s.needsBook && !hasBook) && !(s.needsClosedPanels && panel.value !== null));
   if (!shortcut) return false;
   event.preventDefault();
   closePopup();

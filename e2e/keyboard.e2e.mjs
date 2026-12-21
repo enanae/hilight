@@ -406,3 +406,62 @@ export async function keyboardPressesTheWordPanelButtonsAndOpensSort(ctx) {
   await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'S opened Sort' });
   await page.close();
 }
+
+/** Press the key at `code` (where it is on the keyboard) as a layout that prints `key` on it sends it. */
+async function pressOnLayout(page, code, key, { shift = false } = {}) {
+  const keyCode = code.charCodeAt(3);
+  const common = { key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode, modifiers: shift ? 8 : 0 };
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyDown', ...common, text: key, unmodifiedText: key });
+  await page.session.send('Input.dispatchKeyEvent', { type: 'keyUp', ...common });
+  await new Promise((resolve) => setTimeout(resolve, 60));
+}
+
+/**
+ * A reader whose keyboard is set to another alphabet (Russian, Greek, Arabic, Hebrew, Thai, Korean, Hindi...) presses
+ * the keys the Help names by their place: T on a Russian keyboard prints "е", N prints "т". The shortcuts still work,
+ * and a Latin layout that moves letters (French AZERTY, German QWERTZ) still goes by the letter printed.
+ */
+export async function shortcutsWorkWithTheKeyboardSetToAnotherAlphabet(ctx) {
+  const page = await ctx.newPage({ width: 1000, height: 700, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+
+  await pressOnLayout(page, 'KeyT', 'е');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'T on a Russian keyboard opened the contents' });
+  await pressOnLayout(page, 'KeyT', 'ε');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'T on a Greek keyboard closed the contents' });
+
+  // AZERTY prints "a" where QWERTY has Q: the letter printed counts, so this is A (nothing), not Q.
+  await pressOnLayout(page, 'KeyQ', 'a');
+  // German QWERTZ prints "t" where it always is: Contents again, by the letter.
+  await pressOnLayout(page, 'KeyT', 't');
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'T opened the contents' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Escape closed the contents' });
+
+  // In the word panel: N (Russian "т") opens the next word.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.startStepping();
+  const { first } = await page.waitFor(() => {
+    const index = window.__e2e.words().findIndex((s) => s.classList.contains('hl-pressed'));
+    return index >= 0 && window.__e2e.popup() ? { first: index } : null;
+  }, { message: 'the first word open' });
+  await pressOnLayout(page, 'KeyN', 'т');
+  await page.waitFor((i) => {
+    const f = window.__e2e.root().querySelector('.hl-pressed');
+    return f && window.__e2e.words().indexOf(f) > i;
+  }, { message: 'N on a Russian keyboard opened the next word' }, first);
+
+  // Shift+T (Russian "Е") with a word open is the book's T: Contents, the word's panel closed first.
+  await pressOnLayout(page, 'KeyT', 'Е', { shift: true });
+  await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'Shift+T on a Russian keyboard opened the contents' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'Escape closed the contents' });
+
+  // V (Russian "м") in the word panel opens the word in Vocabulary, as V does.
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.startStepping();
+  await page.waitFor(() => window.__e2e.popup(), { message: 'a word open again' });
+  await pressOnLayout(page, 'KeyV', 'м');
+  await page.waitFor(() => document.querySelector('#vocab-panel'), { message: 'V on a Russian keyboard opened the word in Vocabulary' });
+}
