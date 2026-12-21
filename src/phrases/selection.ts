@@ -5,7 +5,8 @@
  * into several spans counts once, by its first piece.
  */
 import { signal } from '@preact/signals';
-import { blockOf, textRuns } from '../text/blocks';
+import { blockOf } from '../text/blocks';
+import { runPlace } from '../text/block-model';
 import { definition } from '../app/state';
 import type { SavedPhrase } from './db';
 import { clearOutline, drawOutline } from './outline';
@@ -138,10 +139,12 @@ export function phraseText(words: HTMLElement[]): string {
   const last = pieces.at(-1)?.lastChild;
   const fallback = () => pieces.map((piece) => piece.textContent ?? '').join(' ');
   if (!(first instanceof Text) || !(last instanceof Text)) return fallback();
-  const run = textRuns(blockOf(pieces[0]!)).find((r) => r.nodes.includes(first));
-  const end = run?.nodes.indexOf(last) ?? -1;
+  const firstPlace = runPlace(first);
+  const lastPlace = runPlace(last);
+  const run = firstPlace?.run;
+  const end = lastPlace?.run === run ? lastPlace!.index : -1;
   if (!run || end < 0) return fallback();
-  const start = run.offsets[run.nodes.indexOf(first)]!;
+  const start = run.offsets[firstPlace!.index]!;
   return run.text.slice(start, run.offsets[end]! + last.data.length).replace(/\s+/g, ' ').trim();
 }
 

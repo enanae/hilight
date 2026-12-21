@@ -87,11 +87,20 @@ export function lazyComponent<P extends object>(
     const again = tryAgain.value;
     const latestOnFail = useRef(onFail);
     latestOnFail.current = onFail;
-    // Each open draws the part afresh: one that stopped working (PartGuard) is tried again when the reader opens it again.
-    const opens = useRef(0);
+    // A part that stopped working (PartGuard) is drawn afresh at the reader's next open. One that works is kept as it
+    // was left: Vocabulary keeps its list's place, the word page open in it and its filters (full run of 21 Dec 2026).
+    const tries = useRef(0);
+    const failed = useRef(false);
     const wasWanted = useRef(when);
-    if (when && !wasWanted.current) opens.current++;
+    if (when && !wasWanted.current && failed.current) {
+      tries.current++;
+      failed.current = false;
+    }
     wasWanted.current = when;
+    const fail = () => {
+      failed.current = true;
+      latestOnFail.current?.();
+    };
 
     // Drawn without the part: its code may arrive before this effect runs (the idle preload landing in between), and
     // then nothing else would draw it again, leaving the frame's grey bars for good.
@@ -123,7 +132,7 @@ export function lazyComponent<P extends object>(
     }, [when, again]);
 
     if (!wanted.current) return null;
-    if (component) return h(PartGuard, { key: opens.current, name: options.name ?? 'A part of the screen', onFail: () => latestOnFail.current?.() }, h(component, props as unknown as P));
+    if (component) return h(PartGuard, { key: tries.current, name: options.name ?? 'A part of the screen', onFail: fail }, h(component, props as unknown as P));
     if (options.frame) return h(FramePlaceholder, options.frame);
     // A panel's own frame while its code is on its way (Contents, Vocabulary: frame/PanelWaiting.tsx), while it is open.
     return options.waiting && when ? h(options.waiting, {}) : null;

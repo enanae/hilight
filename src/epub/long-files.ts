@@ -81,9 +81,12 @@ function cutsEvery(root: Node, every: number): Cut[] {
   let seen = 0;
   let next = every;
   for (const node of textNodes(root)) {
-    const length = node.data.length;
+    // Read once: each read of a text node's data is a new copy of it, and a book on one line is one node of millions of
+    // characters (a one-line .txt froze a 4x slowed phone for 3 s, 21 Dec 2026).
+    const data = node.data;
+    const length = data.length;
     while (next < seen + length && total - next > every / 4) {
-      const offset = cutOffset(node.data, next - seen, every / 2);
+      const offset = cutOffset(data, next - seen, every / 2);
       if (offset <= 0 || offset >= length) break;
       cuts.push({ node, offset });
       next = seen + offset + every;
@@ -111,6 +114,21 @@ export function cutLongParagraphs(body: Element): void {
     const cuts = cutsEvery(block, PARAGRAPH_PIECE_CHARS);
     if (cuts.length === 0) continue;
     const doc = block.ownerDocument;
+    const only = block.childNodes.length === 1 ? block.firstChild : null;
+    if (only?.nodeType === Node.TEXT_NODE && block !== body) {
+      // A paragraph of plain text (a .txt on one line) is sliced once, not copied through a range for every piece.
+      const data = (only as Text).data;
+      const ends = [...cuts.map((cut) => cut.offset), data.length];
+      block.replaceWith(
+        ...ends.map((end, i) => {
+          const piece = block.cloneNode(false) as Element;
+          if (i > 0) piece.removeAttribute('id');
+          piece.append(doc.createTextNode(data.slice(i === 0 ? 0 : ends[i - 1], end)));
+          return piece;
+        }),
+      );
+      continue;
+    }
     const pieces: Element[] = [];
     const range = doc.createRange();
     for (let i = 0; i <= cuts.length; i++) {

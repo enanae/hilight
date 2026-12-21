@@ -29,7 +29,8 @@ import { clearWordFill, drawWordFill } from '../phrases/outline';
 import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
-import { blockOf, textRuns } from '../text/blocks';
+import { blockOf, type TextRun } from '../text/blocks';
+import { blockMemo, blockRuns, runPlace } from '../text/block-model';
 import { normalizeWord, tokenize } from '../text/tokenizer';
 import { readingOf } from '../text/word-reading';
 import { loadVietnameseWords } from '../text/vietnamese-words';
@@ -75,7 +76,6 @@ import { followVariantSpellings } from './variant-spellings';
 import { allJustSaved, joinSameWords } from './join-words';
 import { foldPhrasesIntoPatterns } from './fold-patterns';
 import { ask } from './requests';
-import { wordListOffer } from './offers';
 import { openChange, openCopies } from './copies';
 import { changesSinceBackup, countWordChanges, remindIfDue } from './backup-reminder';
 import { keptHereMessage, tellKeptHereNow } from './kept-here';
@@ -128,6 +128,8 @@ import {
   showNotice,
   languageName,
   showUndo,
+  asUpdateWork,
+  tellUpdateChange,
   showWordsChanged,
   toasts,
   textLengthStore,
@@ -144,6 +146,7 @@ import {
 } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';
 import { firstClickToTell, tellFirstClick } from './tips';
+import { inVerticalText } from '../text/vertical-text';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -255,7 +258,7 @@ export const reader = createReader({
     const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
     const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
     // On the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
-    const orientation = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'vertical' : 'horizontal';
+    const orientation = inVerticalText(span) ? 'vertical' : 'horizontal';
     showRing(word, box, Number(span.dataset.level) || 0, levels.value.length, orientation);
     holdTook();
     return true;
@@ -451,12 +454,16 @@ vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   const cause = n === 1 ? { kind: 'forms' as const, into: merged[0]!.word, forms: merged[0]!.forms, kept } : { kind: 'forms' as const, kept };
   const levelAfter = new Map(merged.map((m) => [m.word, m.level]));
   const recorded = recordChange(lang, cause, earlier, (word) => levelAfter.get(word) ?? 0);
-  showUndo(message, async () => {
+  const takeBack = async () => {
     const back = await undo();
     const id = await recorded;
     if (id) await forgetChange(id);
     return back;
-  }, onCard);
+  };
+  // Forms joined as the whole list was tidied (an update's table of forms came into use) are one of the update's
+  // changes, told on the What's new card with the others; forms met while reading are said where they were met.
+  if (joined && !onCard) tellUpdateChange({ key: `${lang}-forms-levels`, message, undo: takeBack });
+  else showUndo(message, takeBack, onCard);
 });
 /**
  * What joining forms at different levels says (promise D-004): the level they have now, by name for one word, and how
@@ -489,14 +496,13 @@ function sayJoined(lang: string, moved: readonly { from: string; to: string }[])
       ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
       : // Short, as it stays beside its button on a small phone until put away.
         `${formatCount(n)} saved ${languageName(lang)} words are now listed under their dictionary forms, such as ${first.from} under ${first.to}.`;
-  // It stays until the reader puts it away, and its button opens the list of those words, wherever it is kept, so
-  // that no place has to be named (R23 nina-3: "Backups, under Recent changes" is not where a reader looks for words).
-  void recorded.then((id) => {
-    wordListOffer.value = {
-      message,
-      label: n === 1 ? 'Show the word' : 'Show the words',
-      run: () => (id ? openChange(id) : openCopies()),
-    };
+  // A row on the What's new card, with the update's other changes (Ane, 21 Dec 2026), until the card is closed. Its
+  // button opens the list of those words, wherever it is kept, so that no place has to be named (R23 nina-3:
+  // "Backups, under Recent changes" is not where a reader looks for words).
+  tellUpdateChange({
+    key: `${lang}-listed-under`,
+    message,
+    action: { label: n === 1 ? 'Show the word' : 'Show the words', run: () => void recorded.then((id) => (id ? openChange(id) : openCopies())) },
   });
 }
 
@@ -1082,6 +1088,11 @@ async function useThaiWords(code: string): Promise<void> {
  * and join words saved under two apostrophes ("don’t" and "don't").
  */
 async function useFormTable(code: string): Promise<void> {
+  // The What's new card and the line's offers wait until this one-time work is done (state.ts, asUpdateWork).
+  await asUpdateWork(() => formTableWork(code));
+}
+
+async function formTableWork(code: string): Promise<void> {
   await offerFormTable(code);
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
   await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));
@@ -1211,13 +1222,19 @@ function markPressed(next: typeof pressed): void {
 function showPressedFill(): void {
   if (fillFrame) cancelAnimationFrame(fillFrame);
   fillFrame = 0;
-  clearWordFill();
-  if (!pressed) return;
+  // Gone at once when no word is pressed. From one word to the next (Next word) the fill drawn is moved in the next
+  // frame, before anything is painted: taken out of the book's text and put back at each word, it made the browser
+  // lay the whole chapter out again (Ane, 21 Dec 2026: lag at Next word in a long chapter).
+  if (!pressed) {
+    clearWordFill();
+    return;
+  }
   const draw = () => {
     fillFrame = 0;
     const first = pressed?.pieces[0];
     const last = pressed?.pieces.at(-1);
     if (first?.isConnected && last?.isConnected) drawWordFill(first, last);
+    else clearWordFill();
   };
   if (typeof requestAnimationFrame !== 'function') draw();
   else fillFrame = requestAnimationFrame(draw);
@@ -1413,7 +1430,7 @@ export function defineWord(span: HTMLElement): void {
   const lookup = pieces.find((piece) => piece.dataset.lookup)?.dataset.lookup;
   const joined = pieces.find((piece) => piece.dataset.joined)?.dataset.joined;
   const popup: Omit<DefinitionPopup, 'result'> = { word, anchor };
-  if (getComputedStyle(span).writingMode?.startsWith('vertical')) popup.vertical = true;
+  if (inVerticalText(span)) popup.vertical = true;
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;
   if (popup.printed !== undefined && reading) {
@@ -1541,16 +1558,31 @@ export interface BlockWord {
   spans: HTMLElement[];
 }
 
+/** The words of a block's run of text, each with its pieces, in order, with the run's text (see blockWordsAt). */
+export interface BlockWords {
+  text: string;
+  words: BlockWord[];
+  /** The place in `words` of the word a span is a piece of; -1 for a span not among them. */
+  indexOf(span: HTMLElement): number;
+}
+
 /**
  * The words of the block a text node is in (see textRuns), each with its pieces, in order, with the block's text;
- * null when the node is not in a block's text.
+ * null when the node is not in a block's text. Worked out once for each block, until its words change
+ * (src/text/block-model.ts): the word panel asks for them many times for each word it shows.
  */
-export function blockWordsAt(firstNode: Node | null | undefined): { text: string; words: BlockWord[] } | null {
+export function blockWordsAt(firstNode: Node | null | undefined): BlockWords | null {
   if (!(firstNode instanceof Text) || !firstNode.parentElement) return null;
   // Only the word's own block is walked, so a long section costs no more than a short one.
-  const run = textRuns(blockOf(firstNode.parentElement)).find((r) => r.nodes.includes(firstNode));
-  if (!run) return null;
+  const place = runPlace(firstNode);
+  if (!place) return null;
+  const { run } = place;
+  return blockMemo(firstNode, `words:${blockRuns(firstNode).indexOf(run)}`, () => wordsOfRun(run));
+}
+
+function wordsOfRun(run: TextRun): BlockWords {
   const words: BlockWord[] = [];
+  const index = new Map<HTMLElement, number>();
   let lastSpan: HTMLElement | null = null;
   run.nodes.forEach((node, i) => {
     const span = node.parentElement;
@@ -1567,8 +1599,9 @@ export function blockWordsAt(firstNode: Node | null | undefined): { text: string
     } else {
       words.push({ printed: node.data, start, end: start + node.data.length, nodes: [node], spans: [span] });
     }
+    if (!index.has(span)) index.set(span, words.length - 1);
   });
-  return { text: run.text, words };
+  return { text: run.text, words, indexOf: (span) => index.get(span) ?? -1 };
 }
 
 /**
@@ -1580,7 +1613,7 @@ function wordContext(pieces: HTMLElement[]): WordContext | null {
   const block = blockWordsAt(firstNode);
   if (!block) return null;
   const { text, words } = block;
-  const index = words.findIndex((word) => word.nodes.includes(firstNode as Text));
+  const index = block.indexOf(pieces[0]!);
   const word = words[index];
   if (!word) return null;
   const context: WordContext = {
@@ -1669,7 +1702,7 @@ export function joinParticleVerb(span: HTMLElement | undefined, entry: Dictionar
   const lang = language.value;
   if (!span || !hasParticleVerbs(lang) || span.dataset.joined !== undefined) return;
   const block = blockWordsAt(span.firstChild);
-  const word = block?.words.find((w) => w.spans.includes(span));
+  const word = block?.words[block.indexOf(span)];
   if (!block || !word) return;
   const tokens = tokenize(block.text, lang);
   let position = 0;

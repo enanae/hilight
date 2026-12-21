@@ -1,5 +1,6 @@
 import { cleanup, render as renderPart, screen, waitFor } from '@testing-library/preact';
 import { render } from 'preact';
+import { useState } from 'preact/hooks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PART_FAILED, PartGuard } from '../src/app/components/PartGuard';
 import { actionToast } from '../src/app/state';
@@ -75,5 +76,25 @@ describe('a part whose code is fetched later', () => {
     rerender(<Part when onFail={onFail} />);
     expect(await screen.findByText('Vocabulary')).toBeTruthy();
     actionToast.value = null;
+  });
+
+  it('that works keeps what the reader left in it when closed and opened again', async () => {
+    const { lazyComponent } = await import('../src/app/lazy');
+    // Vocabulary keeps its list's place, the word page open in it and its filters while closed (full run of 21 Dec
+    // 2026: each open drew the panel afresh and lost them all).
+    const Part = lazyComponent(async () => () => {
+      const [count, setCount] = useState(0);
+      return (
+        <button type="button" onClick={() => setCount(count + 1)}>
+          Pressed {count}
+        </button>
+      );
+    });
+    const { rerender } = renderPart(<Part when />);
+    (await screen.findByText('Pressed 0')).click();
+    await screen.findByText('Pressed 1');
+    rerender(<Part when={false} />);
+    rerender(<Part when />);
+    expect(await screen.findByText('Pressed 1')).toBeTruthy();
   });
 });

@@ -27,6 +27,38 @@ try {
   // No window: tasks wait only for the timer.
 }
 
+/**
+ * How long after a press background work (sliced jobs: the marking of a chapter, a table of forms being read) holds
+ * off: the frames that answer the press, and the next press of a reader stepping on, come first (Ane, 21 Dec 2026:
+ * "the actions users repeat most often are the most key to bring down to zero perceptible lag").
+ */
+export const MAKE_WAY_MS = 250;
+/** The longest background work holds off at a time for a reader who keeps pressing, so that it is never starved. */
+export const MAX_MAKE_WAY_MS = 1000;
+
+/** When the reader last pressed a key, a finger or the mouse button (Date.now()); 0 before any press. */
+export function lastPressAt(): number {
+  return lastPress;
+}
+
+/**
+ * For background work between two slices: resolves at once when no press came in the last MAKE_WAY_MS, else once
+ * none has come for that long, or after MAX_MAKE_WAY_MS at most.
+ */
+export function makeWayForPresses(): Promise<void> | null {
+  if (Date.now() - lastPress >= MAKE_WAY_MS) return null;
+  const started = Date.now();
+  return new Promise((resolve) => {
+    const check = () => {
+      const quietFor = Date.now() - lastPress;
+      const waited = Date.now() - started;
+      if (quietFor >= MAKE_WAY_MS || waited >= MAX_MAKE_WAY_MS) resolve();
+      else setTimeout(check, Math.min(MAKE_WAY_MS - quietFor, MAX_MAKE_WAY_MS - waited));
+    };
+    setTimeout(check, MAKE_WAY_MS - (Date.now() - lastPress));
+  });
+}
+
 /** Run `task` once the reader has paused (see above). */
 export function whenReaderPauses(task: () => void): void {
   if (waiting.length === 0) firstWaiting = Date.now();

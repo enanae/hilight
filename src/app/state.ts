@@ -926,8 +926,88 @@ export interface PlacedMessage {
 /** The one message in its place now, until the reader's next step (MA9), or null. */
 export const placedMessage = signal<PlacedMessage | null>(null);
 
+/**
+ * What HiLight changed in the reader's words by itself as an update's one-time work ran (forms listed under their
+ * dictionary form, levels given back, phrases folded into their pattern...). Coming back after several updates, each
+ * of these came on its own: one in the line, one on the What's new card, the line lying over the card, and each new
+ * one taking the last one's place (Ane, 21 Dec 2026: "a lot of overlapping notices"). Now they are gathered, one row
+ * each, on the one What's new card (WhatChanged.tsx), which shows once the work is done. A row stays until the card
+ * is closed, never only until the next step: the reader reads it as a list.
+ */
+export interface UpdateChange {
+  /** One row per key: the same change told again takes its row's place. */
+  key: string;
+  message: string;
+  detail?: string;
+  undo?: () => Promise<unknown>;
+  /** A button other than Undo ("Show the words"). */
+  action?: { label: string; run(): void };
+  /** Undo was pressed: the row says it was taken back, with no button. */
+  undone?: true;
+}
+
+export const updateChanges = signal<readonly UpdateChange[]>([]);
+
+/** How long the card waits after the last row came, so that rows told one after another come in together. */
+const UPDATE_SETTLE_MS = 600;
+/** One-time work running now (asUpdateWork): the card waits for it. */
+export const updateWork = signal(0);
+/** No row came in the last UPDATE_SETTLE_MS. */
+export const updateChangesSettled = signal(true);
+let settleTimer: ReturnType<typeof setTimeout> | undefined;
+
+function settleAfterChange(): void {
+  updateChangesSettled.value = false;
+  clearTimeout(settleTimer);
+  settleTimer = setTimeout(() => (updateChangesSettled.value = true), UPDATE_SETTLE_MS);
+}
+
+/** Add a row to the What's new card, or replace the row with the same key. */
+export function tellUpdateChange(change: UpdateChange): void {
+  const others = updateChanges.peek().filter((row) => row.key !== change.key);
+  updateChanges.value = [...others, change];
+  settleAfterChange();
+}
+
+/** Run `work` (an update's one-time work on the words) with the What's new card and the line's offers held back. */
+export async function asUpdateWork<T>(work: () => Promise<T>): Promise<T> {
+  updateWork.value++;
+  try {
+    return await work();
+  } finally {
+    updateWork.value--;
+    settleAfterChange();
+  }
+}
+
+/** The card's rows are all there: no one-time work runs, and no row came in the last moment. */
+export const updateChangesReady = computed(() => updateWork.value === 0 && updateChangesSettled.value);
+
+/** Undo a row's change: the row stays, saying it was taken back. */
+export function undoUpdateChange(change: UpdateChange): void {
+  const undo = change.undo;
+  if (!undo || change.undone) return;
+  updateChanges.value = updateChanges.peek().map((row) => (row === change ? { key: row.key, message: undoneMessage(row.message), undone: true } : row));
+  undo().catch((error: unknown) => {
+    console.error('[hilight] undo failed:', error);
+    showError('Could not undo that action. Please try again.');
+  });
+}
+
+/** The What's new card is on screen (WhatChanged.tsx): the line's offers wait behind it. */
+export const whatChangedOnScreen = signal(false);
+
+/** The card was closed: its rows are told. */
+export function updateChangesSeen(): void {
+  if (updateChanges.peek().length > 0) updateChanges.value = [];
+}
+
 /** Say what an action did in the place it happened (MA4), with Undo when given; the next step takes it away. */
 export function sayInPlace(place: MessagePlace, key: string, message: string, undo?: () => Promise<unknown>, detail?: string): void {
+  if (place === 'what-changed') {
+    tellUpdateChange({ key, message, ...(undo && { undo }), ...(detail && { detail }) });
+    return;
+  }
   placedMessage.value = { place, key, message, ...(undo && { undo }), ...(detail && { detail }), at: now() };
 }
 

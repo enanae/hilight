@@ -173,24 +173,30 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   await page.clickButton('Continue reading');
   await page.waitForBook();
   await tableInUse(page);
-  // bajó (Learning) and bajar (Known) had different levels, so they join at once with their own message and Undo
-  // (PR 742, 10 Dec); the message about the forms listed under their dictionary forms waits behind it, never dropped.
-  const levels = await page.waitFor(() => document.body.innerText.match(/[^\n]*Forms of “bajar” had different levels[^\n]*/)?.[0] ?? null, { message: 'the forms of bajar joined' });
-  assert.match(levels, /They are now all Known, the higher level\./);
-  await page.evaluate(() => document.querySelector('.message-line-close')?.click());
-  const notice = await page.waitFor(() => document.body.innerText.match(/[^\n]*listed under (its|their) dictionary forms?[^\n]*/)?.[0] ?? null, { message: 'the join said' });
+  // bajó (Learning) and bajar (Known) had different levels, so they join at once with their Undo (PR 742, 10 Dec); the
+  // forms listed under their dictionary forms are said too. Both are the update's changes, rows of the one What's new
+  // card, shown together once the work is done (Ane, 21 Dec 2026: no parade of messages one after another).
+  const card = await page.waitFor(() => {
+    const text = document.querySelector('.what-changed')?.innerText ?? '';
+    return /had different levels/.test(text) && /listed under/.test(text) ? text : null;
+  }, { message: 'the What’s new card with both changes' });
+  assert.match(card, /Forms of “bajar” had different levels\. They are now all Known, the higher level\./);
   // preguntaba and preguntó under preguntar, bajó under bajar.
-  assert.match(notice, /^3 saved Spanish words are now listed under their dictionary forms, such as (preguntaba under preguntar|preguntó under preguntar|bajó under bajar)\./);
-  // It stays through the reader's next steps, until put away, and names no place: its button opens the words (R23 nina-3).
-  assert.doesNotMatch(await page.evaluate(() => document.body.innerText), /Backups, under Recent changes/);
+  assert.match(card, /3 saved Spanish words are now listed under their dictionary forms, such as (preguntaba under preguntar|preguntó under preguntar|bajó under bajar)\./);
+  // It names no place: its button opens the words (R23 nina-3).
+  assert.doesNotMatch(card, /Backups, under Recent changes/);
+  // The line lies over nothing on the card.
+  assert.equal(await page.evaluate(() => document.querySelector('.toast-area')?.childElementCount ?? 0), 0, 'nothing in the line while the card is up');
+  // A step on the page leaves the card's rows as they are: the card goes when the reader closes it.
   await page.key('ArrowDown');
-  await page.evaluate(() => window.__e2e.scroller().dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })));
   await page.settled({ atLeast: 300 });
-  assert.match(await page.evaluate(() => document.body.innerText), /listed under their dictionary forms/, 'the message stays after a step');
-  await page.clickButton('Show the words');
+  assert.match(await page.evaluate(() => document.querySelector('.what-changed')?.innerText ?? ''), /listed under their dictionary forms/, 'the row stays after a step');
+  await page.clickButton('Show the words', { within: '.what-changed' });
   await page.waitFor(() => document.querySelector('.copies-change [aria-expanded="true"]') || null, { message: 'Backups open at the change, its words shown' });
   assert.match(await page.evaluate(() => document.querySelector('.copies-change:has([aria-expanded="true"])')?.textContent ?? ''), /listed under their dictionary forms|listed under its dictionary form/);
-  assert.equal(await page.evaluate(() => document.querySelector('.action-toast')), null, 'the message went with its button');
+  await page.escapeOut();
+  await page.evaluate(() => document.querySelector('.what-changed-back')?.click());
+  await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'the card closed' });
   await page.escapeOut();
   await toStartPage(page);
 

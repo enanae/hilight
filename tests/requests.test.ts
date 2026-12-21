@@ -55,6 +55,9 @@ describe('the wait for a chapter end, across visits (B3)', () => {
     fresh.ask({ id: 'storage', message: 'Back up now and then', label: 'Back up now', run: () => {}, atRisk: true });
     expect(fresh.overdueRequest.value).toBeNull();
     fresh.addReadingTime(1000);
+    // Waited long enough across visits, but the reader has only just come back: it waits for some reading first.
+    expect(fresh.overdueRequest.value).toBeNull();
+    fresh.addReadingTime(fresh.SETTLE_IN_MS - 1000);
     expect(fresh.overdueRequest.value?.id).toBe('storage');
     fresh.chapterEndReached();
     expect(localStorage.getItem('hilight-read-since-end')).toBe('0');

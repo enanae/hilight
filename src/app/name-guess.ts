@@ -21,7 +21,7 @@ export type NameGuess = { kind: 'word' } | { kind: 'run'; text: string; first: H
  */
 export function guessName(span: HTMLElement | null, language: string, hasDefinition: boolean | null): NameGuess {
   const block = span ? blockWordsAt(span.firstChild) : null;
-  const index = block?.words.findIndex((word) => word.spans.includes(span!)) ?? -1;
+  const index = block?.indexOf(span!) ?? -1;
   const noDefinition: NameGuess = hasDefinition === false ? { kind: 'word' } : null;
   if (!block || index < 0) return noDefinition;
   const words: TextWord[] = block.words.map((word, i) => ({ printed: word.printed, after: block.text.slice(word.end, block.words[i + 1]?.start ?? word.end) }));

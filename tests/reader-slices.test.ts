@@ -298,13 +298,28 @@ describe('callers while a long section is being marked', { timeout: 20_000 }, ()
     expect(vocabulary.set).not.toHaveBeenCalled();
   });
 
-  it('the next word for the popup keys is found past what is marked: the marking is finished first', () => {
+  it('the next word for the popup keys is found past what is marked: only the paragraph it is in is marked first', () => {
     const last = wordSpans(content()).at(-1)!;
     expect(last.textContent).toBe(`w15x${WORDS - 1}${'a'.repeat(16)}`);
+    const before = markedParagraphs().length;
     const next = reader.wordBeside(last, 1);
     expect(next?.span.textContent).toBe(`w16x0${'a'.repeat(16)}`);
+    // The rest of a long section is left to the marking, which goes on in its slices (Ane, 21 Dec: no lag at Next word).
+    expect(reader.marking.value).toBe(true);
+    expect(markedParagraphs()).toHaveLength(before + 1);
+    // Back again, and on along the paragraph just marked.
+    expect(reader.wordBeside(next!.span, -1)?.span).toBe(last);
+    expect(reader.wordBeside(next!.span, 1)?.span.textContent).toBe(`w16x1${'a'.repeat(16)}`);
+  });
+
+  it('a paragraph marked ahead of the marking is not marked again when it gets there', async () => {
+    const last = wordSpans(content()).at(-1)!;
+    const next = reader.wordBeside(last, 1)!.span;
+    await gate.release(PARAGRAPHS * 2);
     expect(reader.marking.value).toBe(false);
+    expect(next.isConnected).toBe(true);
     expect(markedParagraphs()).toHaveLength(PARAGRAPHS);
+    expect(wordSpans(content()).filter((s) => s.textContent === next.textContent)).toHaveLength(1);
   });
 
   it('the word-by-word mode starts on every word of the section: the marking is finished first', () => {

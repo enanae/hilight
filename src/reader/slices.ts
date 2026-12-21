@@ -4,6 +4,7 @@
  * frame and answer a tap. The work can be cancelled (a navigation made it
  * stale) or finished at once (a caller needs the result now).
  */
+import { makeWayForPresses } from '../reader-pause';
 
 /** Gives the main thread back to the browser and resolves when the work may go on. */
 export type Yield = () => Promise<void>;
@@ -88,6 +89,8 @@ export function frameYield(frameMs = 40, now?: () => number): Yield {
   // while the reader scrolled (12 Dec). Shared, the page gets a frame every frameMs whatever runs.
   const clock = now ? { now, last: now() } : sharedClock();
   return async () => {
+    // Just after a press, the frames that answer it come first (reader-pause.ts). Not on a clock of the caller's own (tests).
+    if (!now) await makeWayForPresses();
     if (canWaitForFrames() && clock.now() - clock.last >= frameMs) {
       await nextFrame();
       clock.last = clock.now();

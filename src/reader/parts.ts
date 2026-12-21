@@ -81,3 +81,8 @@ function documentOrder(a: Element, b: Element): number {
 function startsAtOrBefore(mark: Element, node: Node): boolean {
   return mark === node || (mark.compareDocumentPosition(node) & (Node.DOCUMENT_POSITION_FOLLOWING | Node.DOCUMENT_POSITION_CONTAINED_BY)) !== 0;
 }
+
+/** The first end of a part (its row under the part's text) after `from` in the section, or undefined when none follows. */
+export function partEndAfter(content: ParentNode, from: Node): HTMLElement | undefined {
+  return [...content.querySelectorAll<HTMLElement>('.hl-part-end-row:not(.hl-lead-row)')].find((box) => from.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING);
+}

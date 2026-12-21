@@ -24,12 +24,13 @@ import { firstWordOnScreen, insideBox, isOnScreen, runsNearScreen } from './scre
 import { watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { insideSentence, markableUnasked } from './unasked';
-import { entriesIn, sectionParts, type Part } from './parts';
+import { entriesIn, partEndAfter, sectionParts, type Part } from './parts';
 import { createSectionWordIndex } from './section-word-index';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, frameYield, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
+import { markInSlices, stepWhileMarking, type Marking } from './marking-left';
 import { stopIn, stopsAt, wordOnAdjacentLine, type StopRule } from './word-stops';
 import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
@@ -203,6 +204,16 @@ function perScreenMeasure(content: HTMLElement, scroller: HTMLElement, chars: nu
  * end at once, and was held at the end: the starter book reloaded at the end of its first story, the chapter's end card
  * on screen (Must 4.3, 15 Dec).
  */
+/**
+ * Whether a page is held at its section's end while it settles. A section shorter than the screen is at its start and
+ * its end at once: it is held at its start, where its title is, unless it was arrived at from below (Previous from the
+ * next section). Held at its end, its text went off the top once the chapter's end was drawn under it (full run, 21 Dec:
+ * a one-line chapter opened from Contents showed only its end, and Tab found no word on screen).
+ */
+function heldAtEnd(atStart: boolean, atEnd: boolean, fromBelow: boolean): boolean {
+  return atEnd && (fromBelow || !atStart);
+}
+
 function heldText(arrival: Arrival): number | undefined {
   if (typeof arrival !== 'object' || !('fraction' in arrival)) return undefined;
   return arrival.textOffset ?? (arrival.fraction === 0 ? 0 : undefined);
@@ -578,11 +589,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let partIndex = 0;
   /** The marking of the shown section's words that is still running. */
   let markJob: SlicedJob | null = null;
+  /** What the marking job running now has left to mark (marking-left.ts). */
+  let leftToMark: { job: SlicedJob; left: Marking } | null = null;
   /** The saved phrases being drawn again, block by block (rechunk). */
   let chunkJob: SlicedJob | null = null;
   /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
   let spansByWord = new Map<string, HTMLElement[]>();
-  const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround } = createSectionWordIndex({
+  const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopBeside, positionOf } = createSectionWordIndex({
     content: () => mounted?.view.content ?? null,
     words: () => words,
     marking: () => markJob !== null,
@@ -617,7 +630,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * chapter buttons under the text: keeping the first word there let a
    * reflow push the text and that row down off the screen.
    */
-  function holdPlace(textOffset?: number, lineShift = 0): void {
+  function holdPlace(textOffset?: number, lineShift = 0, fromBelow = false): void {
     releasePlace?.();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
@@ -638,7 +651,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (textOffset === 0) return axis().setOffset(scroller, 0);
     // A place given by its text before that text is laid out: brought to the top once it is.
     const waiting = textOffset !== undefined && !restored;
-    const atEnd = !restored && !waiting && atSectionEnd();
+    const atEnd = !restored && !waiting && heldAtEnd(atSectionStart(), atSectionEnd(), fromBelow);
     // A page at the section's start, with the row above the text, stays at its start: holding its first word let a
     // rewrap (a larger text size) move the page by a pixel, the place was then saved as that word, and the next
     // visit opened with the chapter's title scrolled away (surprise probe, laptop, 10 Dec).
@@ -925,7 +938,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       const arrival = shown.arrival;
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
-        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0);
+        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0, arrival === 'bottom');
       }
       // The new section's pages, from where it was opened.
       pages?.measure();
@@ -1146,13 +1159,14 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
       partFragment.value = undefined;
     });
-    const job = runSliced(rest.length, (i) => mark(rest[i]!), {
+    const { job, left } = markInSlices(rest, { afterScreen: runs.length - to, again, onePart: parts.length <= 1 }, mark, {
       ...slices,
       onProgress: (done) => {
         if (markJob === job) markProgress.value = (to - from + done) / total;
       },
     });
     markJob = job;
+    leftToMark = { job, left };
     void job.done.then(async (completed) => {
       // Counted once the whole section is laid out: the pages left are measured on it.
       await puttingBack;
@@ -1340,13 +1354,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /** The end that follows `from`: the first part end after it in the text, else the chapter's own end. */
-  function endAfter(from: HTMLElement): HTMLElement | null {
-    if (!mounted) return null;
-    const partEnd = [...mounted.view.content.querySelectorAll<HTMLElement>('.hl-part-end-row:not(.hl-lead-row)')].find(
-      (box) => from.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    return partEnd ?? mounted.endOffer?.row ?? mounted.end;
-  }
+  const endAfter = (from: HTMLElement): HTMLElement | null => (mounted ? (partEndAfter(mounted.view.content, from) ?? mounted.endOffer?.row ?? mounted.end) : null);
 
   function countWords(): void {
     const config = untracked(levels);
@@ -2046,7 +2054,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const tapped = lastTapped && lastTapped.isConnected && onScreen(lastTapped) && stopsAt(lastTapped, rule) ? lastTapped : null;
       if (tapped) return { span: tapped, onScreen: true };
       const first = firstVisibleWord(words.spans);
-      const from = first ? words.spans.indexOf(first) : 0;
+      const from = first ? positionOf(first) : 0;
       const span = stopIn(words.spans, Math.max(0, from), 1, rule);
       return span ? { span, onScreen: onScreen(span) } : null;
     },
@@ -2076,11 +2084,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     wordBeside(from, dir, rule: StopRule = 'not-known') {
-      // The next word may not be marked yet: the marking is finished first.
+      // While marking, walked to on the page, marking only the blocks between (marking-left.ts); else marking is finished.
+      const view = leftToMark?.job === markJob && markJob?.running ? mounted?.view : undefined;
+      const walked = view && stepWhileMarking(leftToMark!.left, view.content, from, dir, rule, (node) => view.holds(node), () => view.putBack(PUT_BACK_CHARS));
+      if (walked !== undefined) return walked ? { span: walked, onScreen: onScreen(walked) } : null;
       settle();
-      const around = partAround(from);
-      if (!around) return null;
-      const span = stopIn(around.spans, around.at + dir, dir, rule);
+      const span = stopBeside(from, dir, rule);
       return span ? { span, onScreen: onScreen(span) } : null;
     },
 

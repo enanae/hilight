@@ -166,12 +166,6 @@ async function main() {
     console.log(`translation at the first word: ${(await pressTranslate()) ? 'done' : 'not offered or not done in 5 min'}`);
     report('translated');
   }
-  // The voice or translation engine is loaded at the first word, as when the book was opened: reading on is measured
-  // from the most WebKit held until then.
-  if (voice || translate) {
-    opening = Math.max(opening, most);
-    most = 0;
-  }
   for (let i = 1; i <= steps; i++) {
     const next = await page.evaluate(() => {
       const b = [...document.querySelectorAll('.hl-popup button')].find((b) => /Next word/.test(b.textContent) && b.getBoundingClientRect().width > 0);
@@ -182,6 +176,14 @@ async function main() {
     await sleep(voice ? 2000 : 800);
     if (translate && i % 10 === 0) await pressTranslate();
     report(`Next word ${i}`);
+    // The voice or translation engine is loaded at the first word, and works out its first answer at the next one, as
+    // when the book was opened: reading on is measured from the most WebKit held until then. Taken at "voice ready",
+    // the start left out the voice's first speech, and one run of the same code read 253 MB where others read 163-205
+    // (dev to main, 21 Dec 2026; flat from the fifth word on).
+    if ((voice || translate) && i === 1) {
+      opening = Math.max(opening, most);
+      most = 0;
+    }
     if (translate) console.log(`  engine: ${(await page.evaluate(() => window.__engine.splice(0))).join(', ') || 'nothing'}`);
   }
   if (voice) {
