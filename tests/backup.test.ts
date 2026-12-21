@@ -785,3 +785,22 @@ describe('Add says which settings it changes, before anything changes (D-054)', 
     expect((await previewCopy({ app: 'hilight', backup: 1, words: [], settings: { theme: 'sepia' } })).settingsChange).toBeUndefined();
   });
 });
+
+describe("a restore's plan counts words as Vocabulary will (walk of 21 Dec 2026)", () => {
+  it('counts a form here and its dictionary form in the copy as one word', async () => {
+    const { setFormTable } = await import('../src/forms/registry');
+    const { parseFormTable } = await import('../src/forms/table');
+    const { SPANISH } = await import('./fixtures/form-tables');
+    setFormTable('es', parseFormTable(SPANISH));
+    try {
+      await vocabulary.load('es');
+      await vocabulary.set('es', [{ word: 'comiendo', level: 2 }], { exact: true });
+      const file = { app: 'hilight', backup: 1, words: [{ language: 'es', word: 'comer', level: 2 }, { language: 'es', word: 'casa', level: 2 }] };
+      const [plan] = (await previewCopy(file)).languages;
+      expect(plan?.added).toBe(1);
+      expect(plan?.knownAfter).toBe((plan?.knownBefore ?? 0) + 1);
+    } finally {
+      setFormTable('es', null);
+    }
+  });
+});

@@ -24,8 +24,11 @@ import type { Definition, DictionaryEntry } from '../types';
  */
 export type Casing = 'lower' | 'capital' | 'either' | 'inside';
 
-/** Characters that end what comes before a sentence: its end, a colon, opening quotation marks and brackets, dashes. */
-const OPENS_AFTER = /[.!?…:;„“"«»‚‘(\[–—-]\s*$/u;
+/**
+ * Characters that end what comes before a sentence: its end, a colon, opening quotation marks and brackets, dashes,
+ * and Spanish's opening question and exclamation marks (¿Quién…? is quién "who", not a name: walk of 21 Dec 2026).
+ */
+const OPENS_AFTER = /[.!?…:;„“"«»‚‘(\[–—\-¿¡]\s*$/u;
 
 /** Whether a word after `before` (the text before it in its block) starts a sentence, a heading or a quotation. */
 export function opensSentence(before: string): boolean {
@@ -34,7 +37,7 @@ export function opensSentence(before: string): boolean {
 }
 
 /** The characters OPENS_AFTER ends with. */
-const OPENS = new Set([...'.!?…:;„“"«»‚‘([–—-']);
+const OPENS = new Set([...'.!?…:;„“"«»‚‘([–—-¿¡']);
 
 /** As opensSentence, for the word starting at `at` in `text`, without copying the text before it (a whole book is read so). */
 export function opensSentenceAt(text: string, at: number): boolean {

@@ -78,10 +78,10 @@ describe('an empty start (story KW7)', () => {
     shelf.value = [];
   });
 
-  it('offers to bring words back beside starting fresh, and says they are kept on this device only', () => {
+  it('offers to bring words back beside starting fresh, and says they are not online', () => {
     const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByRole('heading', { name: 'Used HiLight before?' })).toBeTruthy();
-    expect(container.textContent).toContain('HiLight has no account.');
+    expect(container.textContent).toContain('HiLight has no account, so your words are not online.');
     const input = container.querySelector<HTMLInputElement>('.start-back input[type="file"]')!;
     const chooser = vi.spyOn(input, 'click').mockImplementation(() => {});
     fireEvent.click(screen.getByRole('button', { name: 'Restore from backup' }));

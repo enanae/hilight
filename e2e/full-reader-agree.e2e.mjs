@@ -66,6 +66,8 @@ async function bottomBarShowing(page, shows, known = 'hide') {
   await page.reload();
   await page.waitForBook({ timeout: 30_000 });
   await page.waitFor(() => document.querySelector('#footline .footline-how') || null, { timeout: 15_000, message: `the bottom bar with ${shows}` });
+  // The known share keeps its room, hidden, with a stand-in "0% known" while the book is counted (PR 1172): read it once counted.
+  await page.waitFor(() => !document.querySelector('#footline .footline-words-waiting'), { timeout: 30_000, message: 'the known share counted' });
   await settle(page, 1000);
   return bottomBar(page);
 }

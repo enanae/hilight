@@ -39,11 +39,16 @@ export function whereWordsAre({ userAgent, place, device, standalone }: RiskClue
   return `Your words are only in ${isSafari(userAgent) ? 'Safari' : 'this browser'} on ${here}.`;
 }
 
+/** Whether this browser deletes the site's data after seven days without a visit (Safari, and every iPhone browser tab). */
+export function deletesAfterSevenDays({ userAgent, place, device, standalone }: RiskClues): boolean {
+  return place === 'ios-browser' || (place === 'elsewhere' && device === 'Mac' && !standalone && isSafari(userAgent));
+}
+
 /** The one risk to words that are in no backup, in this browser. */
-export function riskToWords({ userAgent, place, device, standalone, kept }: RiskClues): string {
+export function riskToWords(clues: RiskClues): string {
+  const { userAgent, place, device, kept } = clues;
   const here = deviceHere(device);
-  const sevenDays = place === 'ios-browser' || (place === 'elsewhere' && device === 'Mac' && !standalone && isSafari(userAgent));
-  if (sevenDays) return `${isSafari(userAgent) ? 'Safari deletes' : 'This browser deletes'} them if you don’t open HiLight for seven days.`;
+  if (deletesAfterSevenDays(clues)) return `${isSafari(userAgent) ? 'Safari deletes' : 'This browser deletes'} them if you don’t open HiLight for seven days.`;
   if (place === 'elsewhere' && kept !== true) return `This browser may delete them when ${here} runs short of space.`;
   return `If ${here} is lost or breaks, they are gone.`;
 }

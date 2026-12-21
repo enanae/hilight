@@ -193,7 +193,7 @@ function BringWordsBack() {
         <h2 id="start-back-title" class="start-tile-title">
           Used HiLight before?
         </h2>
-        <p class="start-back-note">HiLight has no account. Your words stay on this device.</p>
+        <p class="start-back-note">HiLight has no account, so your words are not online.</p>
       </div>
       <button type="button" class="btn-secondary btn-small start-back-button" onClick={() => input.current?.click()}>
         Restore from backup
