@@ -223,11 +223,11 @@ export function handlePopupKey(event: KeyboardEvent): boolean {
       toggleName();
       return true;
     case letter('wholePhrase'):
-      return backToWordShownFrom(event) || pressPanelButton(event.key.toUpperCase(), event);
+      return backToWordShownFrom(event) || pressPanelButton(keyOf(event).toUpperCase(), event);
     case letter('listen'):
     case letter('translate'):
     case letter('vocabulary'):
-      return pressPanelButton(event.key.toUpperCase(), event);
+      return pressPanelButton(keyOf(event).toUpperCase(), event);
     case letter('fix'):
       // The low panel's Fix button where it shows one; else the word's Fix step (story FX1); a phrase has none.
       if (pressPanelButton(ACTION_KEYS.fix, event)) return true;
