@@ -159,6 +159,23 @@ describe('text files and subtitles', () => {
     expect(decodeText(wide)).toBe(sentence.ru);
   });
 
+  it('reads a long UTF-8 file as UTF-8 when its first 64 KB hold no line break, in every script', () => {
+    // A file of one long paragraph, or with old Mac line ends (\r alone): the sample read to choose the encoding
+    // could end in the middle of a character, which made UTF-8 look invalid and the text come out as symbols.
+    const sentences = [
+      'Он долго смотрел в окно. ', '他每天早上去学校。', '吾輩は猫である。', '그는 아침마다 학교에 갔다. ', 'ذهب الولد إلى المدرسة. ',
+      'เด็กชายไปโรงเรียนทุกเช้า', 'वह हर सुबह स्कूल जाता था। ', 'Çocuk her sabah okula gidiyordu. ', 'Mỗi sáng cậu bé đi học. ',
+    ];
+    for (const sentence of sentences) {
+      for (const lineEnd of ['', '\r']) {
+        for (const shift of ['', 'a', 'ab']) {
+          const text = shift + (sentence + lineEnd).repeat(Math.ceil(70_000 / sentence.length));
+          expect(textEncoding(encode(text)), `${sentence} ${JSON.stringify(lineEnd)} +${shift.length}`).toBe('utf-8');
+        }
+      }
+    }
+  });
+
   it("reads an Aozora Bunko book: readings as furigana, headings as chapters, without the notation header and footer", async () => {
     const aozora = [
       '走れメロス', '太宰治', '', '-------------------------------------------------------', '【テキスト中に現れる記号について】', '', '《》：ルビ', '（例）邪智暴虐《じゃちぼうぎゃく》', '-------------------------------------------------------', '',
