@@ -31,6 +31,14 @@
     --book-size: calc(var(--hl-font-size, 18px) + 3px);
   }
 }
+/* The room the text rewraps to beside a column, set on the host (page-room.ts) and registered as not inherited
+   (reading-screen.css): only the elements that read it take it, so a rewrap restyles them, not every word. */
+.book-content,
+.hl-banner-row,
+.hl-chapter-end-row,
+.hl-chapter-end-row * {
+  --hl-room-width: inherit;
+}
 /* Per script (the :lang rules below): the size relative to the reader's, the
    line height before the reader's line spacing (--hl-line-factor), the
    measure in the text's own em, and the alignment of paragraphs. */

@@ -860,6 +860,14 @@
   syntax: '*';
   inherits: false;
 }
+/* The room the text rewraps to (page-room.ts), set on the book's host. Not inherited either: inherited, a rewrap
+   restyled every word of the chapter before laying it out (4,000 elements, a tenth of a second at 4x, as Vocabulary
+   opened beside the book: 21 Dec 2026). The few elements that read it take it from the host on purpose
+   (book-theme.css). */
+@property --hl-room-width {
+  syntax: '*';
+  inherits: false;
+}
 .book-host {
   /* No shift, no translate: the host then makes no stacking context for what lies over the text. */
   translate: var(--hl-page-shift, none);

@@ -43,14 +43,17 @@ export function startTheme(): () => void {
   query?.addEventListener?.('change', onChange);
   const stop = effect(() => {
     const scheme = resolveTheme(theme.value, deviceIsLight.value);
-    document.documentElement.dataset.theme = scheme;
+    const root = document.documentElement.dataset;
+    // Written only when it changes: a write of the same value still restyled the whole page, book included (4,986
+    // elements as Vocabulary opened, which runs this again: 21 Dec 2026).
+    if (root.theme !== scheme) root.theme = scheme;
     // The reading screen starts with the book's name on the desk tone, and Vocabulary on a phone held upright fills the
     // screen on it: the band behind the status bar (the Home Screen app's --top-blur) and the browser's bar take that
     // colour too, so no strip of the page's colour shows above the book's name (Ane, 8 Dec: "weird color change edge").
     const vocabFills = panel.value === 'vocab' && typeof window.matchMedia === 'function' && window.matchMedia(PHONE_UPRIGHT).matches;
     const onDesk = readingScreen.value || vocabFills;
-    if (onDesk) document.documentElement.dataset.top = 'desk';
-    else delete document.documentElement.dataset.top;
+    if (onDesk && root.top !== 'desk') root.top = 'desk';
+    else if (!onDesk && root.top !== undefined) delete root.top;
     const desk = onDesk ? getComputedStyle(document.documentElement).getPropertyValue('--desk').trim() : '';
     for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', desk || SCHEME_COLOURS[scheme].bg);
   });

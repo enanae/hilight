@@ -311,12 +311,12 @@ describe('VocabPanel with saved words', () => {
     expect(document.querySelector('.vt-day-head')).toBeNull();
   });
 
-  it('shows the first 300 rows and more on request', async () => {
-    await saveWords(Array.from({ length: 650 }, (_, i) => ({ word: `w${String(i).padStart(3, '0')}`, level: 1 })));
+  it('shows the first 60 rows and more on request', async () => {
+    await saveWords(Array.from({ length: 150 }, (_, i) => ({ word: `w${String(i).padStart(3, '0')}`, level: 1 })));
     await openPanel();
-    await waitFor(() => expect(listedWords()).toHaveLength(300));
+    await waitFor(() => expect(listedWords()).toHaveLength(60));
     fireEvent.click(screen.getByText(/Show more/));
-    await waitFor(() => expect(listedWords()).toHaveLength(600));
+    await waitFor(() => expect(listedWords()).toHaveLength(120));
   });
 });
 

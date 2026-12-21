@@ -78,6 +78,6 @@ export const levelForms: WordForms = {
   },
   subscribe: (listener) => forms.subscribe((language, words, all) => follows(language) && listener(language, words, all)),
   relatedForms: (language, form) => (follows(language) ? followers(language, form, (spelling) => forms.relatedForms(language, spelling)) : []),
-  useLevels: (rankOf) => forms.useLevels(rankOf),
+  useLevels: (rankOf, version) => forms.useLevels(rankOf, version),
   settled: (language) => !follows(language) || forms.settled(language),
 };

@@ -112,7 +112,7 @@ async function traceOnePress(page, press) {
   const events = [];
   const off = page.session.on('Tracing.dataCollected', ({ value }) => events.push(...value));
   const done = new Promise((resolve) => page.session.on('Tracing.tracingComplete', resolve));
-  await page.session.send('Tracing.start', { categories: 'devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.stack', transferMode: 'ReportEvents' });
+  await page.session.send('Tracing.start', { categories: `devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.stack${process.env.PROBE_INVALIDATIONS ? ',disabled-by-default-devtools.timeline.invalidationTracking' : ''}`, transferMode: 'ReportEvents' });
   await press();
   await sleep(2500);
   await page.session.send('Tracing.end');
@@ -122,6 +122,20 @@ async function traceOnePress(page, press) {
   for (const e of events.filter((e) => (e.name === 'Layout' || e.name === 'UpdateLayoutTree') && e.dur > 5000).sort((a, b) => a.ts - b.ts)) {
     const d = e.args?.beginData ?? e.args ?? {};
     const stack = (d.stackTrace ?? e.args?.data?.stackTrace ?? []).slice(0, 7).map((f) => (f.url?.includes('/assets/') ? placeOf(f.url.split('/').pop(), f.lineNumber, f.columnNumber - 1) : f.functionName)).join(' < ');
+    if (process.env.PROBE_INVALIDATIONS && e.name === 'UpdateLayoutTree') {
+      // What marked elements for restyling before this pass: each reason with the elements it named, most first.
+      const why = new Map();
+      for (const i of events) {
+        if (i.ts > e.ts || i.ts < e.ts - 400_000 || !/Invalidation/.test(i.name)) continue;
+        const d = i.args?.data ?? {};
+        const list = d.invalidationList?.map((l) => JSON.stringify(l)).join(';') ?? '';
+        const key = `${i.name} ${d.reason ?? ''} ${list.length > 120 ? `${list.slice(0, 60)}…${list.length}` : list} ${d.changedClass ?? d.changedAttribute ?? d.changedId ?? d.changedPseudo ?? d.selectors?.map((x) => x.selector).join(',') ?? ''} on ${d.nodeName ?? ''}`;
+        why.set(key, (why.get(key) ?? 0) + 1);
+      }
+      for (const [key, n] of [...why].filter(([key]) => !key.startsWith('Layout')).sort((a, b) => b[1] - a[1]).slice(0, 40)) console.log(`        ${n} x ${key}`);
+      const stats = events.find((x) => x.name === 'SelectorStats' && x.ts >= e.ts && x.ts <= e.ts + e.dur)?.args?.selector_stats?.selector_timings ?? [];
+      for (const t of [...stats].sort((a, b) => b.match_count - a.match_count).slice(0, 10)) console.log(`        matched ${t.match_count} of ${t.match_attempts}: ${t.selector.slice(0, 100)}`);
+    }
     console.log(`      TRACE +${Math.round((e.ts - start) / 1000)} ${e.name} ${Math.round(e.dur / 1000)} ms dirty ${d.dirtyObjects ?? ''}/${d.totalObjects ?? ''} elements ${e.args?.elementCount ?? ''} ${d.partialLayout ? 'partial' : ''} ${stack}`);
   }
 }
@@ -252,6 +266,9 @@ async function measureActions(page, input) {
   await page.evaluate(() => (window.__act.frames.length = 0));
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
   if (process.env.PROBE_PROFILE) {
+    if (process.env.PROBE_PROFILE === 'press') await page.session.send('Profiler.enable');
+  }
+  if (process.env.PROBE_PROFILE && process.env.PROBE_PROFILE !== 'press') {
     const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping');
     traceMapping = { TraceMap, originalPositionFor };
     await page.session.send('Profiler.enable');
@@ -340,16 +357,51 @@ async function measureActions(page, input) {
           const b = [...document.querySelectorAll('.hl-popup button')].find((b) => /open in vocabulary/i.test(b.textContent || b.getAttribute('aria-label') || ''));
           return b ? window.__e2e.rect(b) : null;
         });
+        if (process.env.PROBE_MUTATIONS && k === 1)
+          await page.evaluate(() => {
+            // Attribute changes on elements with many elements under them: each may restyle all of them.
+            window.__muts = [];
+            const watch = (root) => new MutationObserver((list) => {
+              for (const m of list) {
+                const many = m.target.querySelectorAll?.('*').length ?? 0;
+                if (many > 300 || m.target.shadowRoot) window.__muts.push(`${m.target.nodeName}.${String(m.target.className).split(' ')[0]} (${many}) ${m.attributeName}: ${String(m.oldValue).slice(0, 80)} -> ${String(m.target.getAttribute(m.attributeName)).slice(0, 80)}`);
+              }
+            }).observe(root, { subtree: true, attributes: true, attributeOldValue: true });
+            watch(document.documentElement);
+            // Inherited values on the book's ancestors, to compare after the press.
+            window.__chain = () => {
+              const out = {};
+              for (let el = document.querySelector('.book-host'); el; el = el.parentElement) {
+                const cs = getComputedStyle(el);
+                for (let i = 0; i < cs.length; i++) out[`${el.nodeName}.${String(el.className).split(' ')[0]} ${cs[i]}`] = cs.getPropertyValue(cs[i]);
+              }
+              return out;
+            };
+            window.__before = window.__chain();
+            const book = document.querySelector('.book-host')?.shadowRoot;
+            if (book) watch(book);
+          });
         if (button && process.env.PROBE_TRACE === 'vocabulary' && k === 1) await traceOnePress(page, () => page.click(button.x, button.y));
-        else if (button) add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.click(button.x, button.y)));
+        else if (button && process.env.PROBE_PROFILE === 'press') {
+          // Only the press to the painted panel (PROBE_PROFILE=press).
+          if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+          await page.session.send('Profiler.setSamplingInterval', { interval: 100 });
+          await page.session.send('Profiler.start');
+          add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.click(button.x, button.y)));
+          printProfile((await page.session.send('Profiler.stop')).profile);
+        } else if (button) add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.click(button.x, button.y)));
         else if (input === 'keys') add('open Vocabulary', await timeOne(page, () => document.querySelector('#vocab-panel.open .vt-word') !== null, () => page.key('v')));
         await sleep(1200);
+        if (process.env.PROBE_DEPS) console.log(`      DEPS ${await page.evaluate(() => { const c = window.__changed ?? []; window.__changed = []; return c.join(' | '); })}`);
+        if (process.env.PROBE_MUTATIONS && k === 1) console.log((await page.evaluate(() => { const now = window.__chain(); return Object.keys(now).filter((k) => now[k] !== window.__before[k]).map((k) => `${k}: ${String(window.__before[k]).slice(0, 60)} -> ${String(now[k]).slice(0, 60)}`); })).map((m) => `      CHANGED ${m}`).join('\n'));
+        if (process.env.PROBE_MUTATIONS && k === 1) console.log((await page.evaluate(() => window.__muts)).map((m) => `      MUT ${m}`).join('\n'));
+        if (process.env.PROBE_DETAIL) console.log(`      elements: ${await page.evaluate(() => [...document.querySelectorAll('#vocab-panel > *, #vocab-panel')].map((e) => `${e.className.split(' ')[0]}=${e.querySelectorAll('*').length}`).join(' ') + ` book=${document.querySelector('.book-host')?.shadowRoot?.querySelectorAll('*').length} page=${document.querySelectorAll('*').length}`)}`);
         await closeOpen(page);
         await closeOpen(page);
         await sleep(600);
       }
     }
-    if (process.env.PROBE_PROFILE) printProfile((await page.session.send('Profiler.stop')).profile);
+    if (process.env.PROBE_PROFILE && process.env.PROBE_PROFILE !== 'press') printProfile((await page.session.send('Profiler.stop')).profile);
     return { times, frames: await page.evaluate(() => [...window.__act.frames].sort((a, b) => b.ms - a.ms).slice(0, 4)) };
   } finally {
     await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });

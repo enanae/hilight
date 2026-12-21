@@ -87,7 +87,7 @@ import { PanelTapHint } from './vocab/PanelTapHint';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, type SavedPhrase } from '../../phrases/store';
-import { notes } from '../../notes/notes';
+import { loadNotes, notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { howToMarkAWord } from '../gesture-scheme';
 import { lastInput, pointsWithMouse } from '../input-modality';
@@ -95,8 +95,11 @@ import { withBookText } from './BookText';
 
 /** The key of the message about the whole list (round A): an Undo after changing many words, at the top of the list. */
 export const ALL_ROWS = '*all';
-/** Rows rendered at first and added by each "Show more". */
-const PAGE = 300;
+/**
+ * Rows rendered at first and added by each "Show more", or as the list is scrolled near its end. A few screens' worth:
+ * 300 at once took a laptop at 4x slowdown about a second to style and lay out as Vocabulary opened (21 Dec 2026).
+ */
+const PAGE = 60;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
 
@@ -313,7 +316,7 @@ export function VocabPanel(): JSX.Element {
   // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
   const noteVer = notesVersion.value;
   useEffect(() => {
-    if (open) void notes.load(lang).then(() => notesVersion.value++);
+    if (open) void loadNotes(lang);
   }, [open, lang]);
   const noteQuery = search.trim().toLowerCase();
   // The notes that hold the text typed, found once per search; a row is looked up only when some note does.
@@ -365,6 +368,7 @@ export function VocabPanel(): JSX.Element {
   // flick through 20,000 words went from "a" to "aco", R22 mats-6). The other orders still filter.
   const jumping = order === 'az' && kind === 'words' && search.trim() !== '';
   // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
+
   const { allGroups, byName } = useAllGroups(words, lemmas, lang, bookMode);
   const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
   const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
@@ -386,8 +390,7 @@ export function VocabPanel(): JSX.Element {
   useEffect(() => {
     if (!anyMarked && markedFilter !== null) setMarkedFilter(null);
   }, [anyMarked, markedFilter]);
-  // Most frequent: how often each word comes up from the reader's place to the end of the book.
-  // The chapter shown: reader.position() reads the scroll, which laid the book out again at each render (21 Dec 2026).
+  // Most frequent: from the chapter shown (reader.position() read the scroll, laying the book out at each render).
   const placeSection = book ? reader.sectionIndex.value : 0;
   const fromHere = useMemo(() => (index && order === 'frequent' ? countsFrom(index, placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);

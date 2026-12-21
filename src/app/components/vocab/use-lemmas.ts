@@ -27,13 +27,18 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
   const [loaded, setLoaded] = useState(false);
   const lemmasNow = useRef(lemmas);
   lemmasNow.current = lemmas;
+  /** The language the forms in `lemmas` are of. */
+  const lemmasOf = useRef(lang);
 
   useEffect(() => {
     setLoaded(false);
     if (!open) return;
     let stale = false;
-    // A new map, even an empty one, groups the whole list again (VocabPanel): kept when nothing in it changes.
-    setLemmas(keptUnlessChanged(new Map()));
+    // A new map, even an empty one, groups the whole list again (VocabPanel): kept when nothing in it changes. Another
+    // language's forms are let go at once; the same language's stay until the cache is read, since emptied at each
+    // opening they grouped the whole list twice before it was drawn (4,000 words, 21 Dec 2026).
+    if (lemmasOf.current !== lang) setLemmas(keptUnlessChanged(new Map()));
+    lemmasOf.current = lang;
     getLemmas(lang)
       .catch(() => new Map<string, string | null>())
       .then((cached) => {
