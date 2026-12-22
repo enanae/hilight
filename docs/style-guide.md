@@ -469,7 +469,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 **From:** iPhone round, IN2 and IN3 (6 Dec); consistency build CS15.
 
 - **The word being looked at** is 20 px in a panel and 28 px on a page or a card (component check, Ane 22 Dec: it had four sizes).
-- **32 px** is only for the word on a Sort card (`--text-headword`).
+- **32 px** is only for the "Hi" mark on the start page.
 - **Book faces for other scripts (9 Dec):** Korean, Japanese, Chinese, Arabic, Hindi and Thai each have a book face that comes with the app, so every device shows the book look (see `design.md`). Readers chose them blind from 4 or 5 per script.
 
 ---

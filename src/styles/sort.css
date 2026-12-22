@@ -169,16 +169,13 @@
 /* --- A word on a card --- */
 .sort-word {
   margin: 0 0 2px;
-  font: 600 var(--text-headword) / 1.15 var(--font-book);
+  font: 600 var(--text-2xl) / 1.15 var(--font-book);
   overflow-wrap: anywhere;
 }
 .modal-body .sort-sentence {
   margin: 14px 0 6px;
   font: var(--text-lg) / 1.55 var(--font-book);
   color: var(--text);
-}
-.sort-stack .sort-word {
-  font-size: var(--text-2xl);
 }
 
 /* --- The first pass (SP4): a stack of two cards; the top one follows the finger --- */

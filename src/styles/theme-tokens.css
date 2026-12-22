@@ -77,13 +77,12 @@
   --book-scale-ar: 1.2;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
   /* The interface's five text sizes (CS15, rule C1): 12, 14, 16, 18 and 24 px. Beside them only the book's own size
-     (the reader's choice) and the 32 px headword (a word's entry, the practice card). No other size is written. */
+     (the reader's choice) and the "Hi" mark. No other size is written. */
   --text-sm: 0.75rem;
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.125rem;
   --text-2xl: 1.5rem;
-  --text-headword: 2rem;
   /* Every section heading, on phone and laptop: a label over a card, a list or a choice (style guide 7). */
   --heading: 600 0.9375rem / 1.2 var(--font-ui);
 
