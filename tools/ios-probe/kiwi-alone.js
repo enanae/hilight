@@ -22,15 +22,23 @@
     });
   });
 
-  // ?pack=ko-padded: Kiwi's largest function padded past Safari's optimising-compiler limit (pad-wasm.mjs).
+  // ?pack=ko-padded: Kiwi's largest function padded past Safari's optimising-compiler limit (tools/pad-wasm.mjs).
   document.cookie = `probe-pad-kiwi=${new URLSearchParams(location.search).get('pack')?.includes('-padded') ? 1 : 0}; path=/`;
 
   async function run() {
-    if (localStorage.getItem(STEP_KEY) === 'done') return;
-    localStorage.setItem(STEP_KEY, 'done');
+    const step = localStorage.getItem(STEP_KEY);
+    if (step === 'done') return;
+    if (step === 'started') {
+      // The page started again in the middle: iOS closed it.
+      localStorage.setItem(STEP_KEY, 'done');
+      await report('page-started-again');
+      await post('/probe/report', { step: 'done' });
+      return;
+    }
     // The app is left on its start page; its own memory is the baseline.
     await sleep(8000);
     await report('start-page');
+    localStorage.setItem(STEP_KEY, 'started');
     const [workerFile] = await json('/probe/assets?match=kiwi.worker');
     const [wasmFile] = await json('/probe/assets?match=kiwi-wasm');
     const worker = new Worker(`/hilight/assets/${workerFile}`, { type: 'module' });
@@ -58,6 +66,7 @@
     await report('worker-ended');
     await sleep(20000);
     await report('worker-ended-20s');
+    localStorage.setItem(STEP_KEY, 'done');
     await post('/probe/report', { step: 'done' });
   }
   addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: String(error), stack: error.stack })));
