@@ -32,6 +32,12 @@ export const timeouts = { aReaderWalksEveryLanguage: 3_600_000 };
 const STEPS = Number(process.env.WALK_STEPS ?? 40);
 /** Stop after the first problem, to look at the page as it is then (screenshot in WALK_SHOT). */
 const STOP_AT_PROBLEM = process.env.WALK_STOP === '1';
+/** CPU slowdown, as an older phone (4 = four times slower); with it, each step's longest task is reported as a lag. */
+const SLOWDOWN = Number(process.env.WALK_SLOWDOWN ?? 1);
+/** A task this long or longer, ms, is a lag worth naming (at the slowdown asked for). */
+const LAG_MS = Number(process.env.WALK_LAG_MS ?? 500);
+/** Collects the page's long tasks (Long Tasks API) from its first moment, also after each reload. */
+const LONG_TASKS = `window.__longTasks = []; try { new PerformanceObserver((list) => { for (const e of list.getEntries()) window.__longTasks.push(Math.round(e.duration)); }).observe({ type: 'longtask', buffered: true }); } catch {}`;
 const SEED = Number(process.env.WALK_SEED ?? 1);
 const ONLY = process.env.WALK_ONLY ? new Set(process.env.WALK_ONLY.split(',')) : null;
 const INPUTS = (process.env.WALK_INPUTS ?? 'touch,mouse').split(',');
@@ -323,6 +329,7 @@ export async function aReaderWalksEveryLanguage(ctx) {
       const world = { size: { ...SIZES[input] }, network: 'online', days: 0 };
       const trail = [];
       const problems = [];
+      const lags = [];
       try {
         if (STOP_AT_PROBLEM) {
           // Each press's events, as the window sees them last: whether something stopped or cancelled them.
@@ -333,6 +340,7 @@ export async function aReaderWalksEveryLanguage(ctx) {
             }`,
           });
         }
+        await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: LONG_TASKS });
         await page.goto(ctx.appUrl);
         await open(page);
         await page.waitForBook({ timeout: 120_000 });
@@ -341,6 +349,9 @@ export async function aReaderWalksEveryLanguage(ctx) {
         await page.waitForOfflineReady().catch(() => problems.push('the app never became ready to work offline'));
         await page.settled({ atLeast: 500, timeout: 10_000 }).catch(() => {});
         const act = actions(page, input, r, world);
+        // Slowed only once the book is open: opening is measured elsewhere (speed budget, long-book-memory).
+        if (SLOWDOWN > 1) await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWDOWN });
+        await page.evaluate(() => (window.__longTasks = []));
         for (let step = 1; step <= STEPS; step++) {
           const name = pickAction(r);
           const errorsBefore = page.errors.length;
@@ -355,6 +366,8 @@ export async function aReaderWalksEveryLanguage(ctx) {
           }
           await page.settled({ atLeast: 150, timeout: 5000 }).catch(() => problems.push(`step ${step} ${name}: never settled`));
           trail.push(`${name}(${said ?? '!'})${Date.now() - started > 3000 ? ` ${Date.now() - started} ms` : ''}`);
+          const longest = await page.evaluate(() => Math.max(0, ...(window.__longTasks ?? []).splice(0))).catch(() => 0);
+          if (longest >= LAG_MS) lags.push(`${name}(${said ?? '!'}) ${longest} ms`);
           const fresh = page.errors.slice(errorsBefore).filter((e) => !NOISE.test(e));
           if (fresh.length) problems.push(`step ${step} ${name}: ${fresh.join(' | ').slice(0, 400)}`);
           if (STOP_AT_PROBLEM && problems.length) {
@@ -385,7 +398,8 @@ export async function aReaderWalksEveryLanguage(ctx) {
       if (!alive) problems.push('the page no longer answers');
       console.log(`WALK ${START === 'starter' ? '' : START + ' '}${label} ${input}: ${problems.length === 0 ? 'clean' : problems.length + ' problems'}`);
       for (const p of problems) console.log(`   ${p}`);
-      if (problems.length) console.log(`   trail: ${trail.join(' > ')}`);
+      if (problems.length || process.env.WALK_TRAIL === '1') console.log(`   trail: ${trail.join(' > ')}`);
+      if (lags.length) console.log(`   lags (longest task >= ${LAG_MS} ms at ${SLOWDOWN}x): ${lags.join(' | ')}`);
       if (problems.length) found.push(`${label} ${input}`);
       await page.close().catch(() => {});
     }

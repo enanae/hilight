@@ -1039,10 +1039,15 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 }
 
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
-  // Started first so that the book's first page is most often split with it already.
+  // Started first, and waited for with the rest, so that the page is split with it from the start.
   const wordList = loadWordList(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
-  await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text)), loadGrammarLists(language.value)]);
+  const [listInTime] = await Promise.all([
+    inTime(wordList, WORD_LIST_WAIT_MS),
+    vocabulary.load(language.value),
+    openingText(book, at).then((text) => bookFontReady(language.value, text)),
+    loadGrammarLists(language.value),
+  ]);
   // Another file chosen while these loaded is the one to show: this book, shown now, would take its place (a large
   // book chosen right after a small one, on a busy machine: the small one stayed).
   if (overtaken()) return;
@@ -1066,11 +1071,31 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   void useFormTable(language.value);
   // Read in the background too: whether the book is in an older spelling (Hamsun's "gik", "efter").
   void noteBookSpelling(book, language.value);
-  void useThaiWords(language.value);
   // A dictionary downloaded before the site rebuilt it is replaced in the background, the old one answering meanwhile.
   void updateDictionary(language.value).catch((error: unknown) => console.warn('[hilight] the downloaded dictionary could not be updated:', error));
-  void wordList.then((changed) => {
-    if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
+  // Only a list that came too late for the first split splits the page again: splitting a long novel's page a second
+  // time kept it busy 9 to 10 s more on a phone 4x slower (red-team walk, 22 Dec 2026).
+  if (!listInTime) {
+    void wordList.then((changed) => {
+      if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
+    });
+  }
+}
+
+/** How long a book waits for its language's word list before it is shown without it, ms: the list is a file of the app's own. */
+const WORD_LIST_WAIT_MS = 3000;
+
+/** Whether `work` is done within `ms`. */
+function inTime(work: Promise<unknown>, ms: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const late = setTimeout(() => resolve(false), ms);
+    void work.then(
+      () => {
+        clearTimeout(late);
+        resolve(true);
+      },
+      () => resolve(false),
+    );
   });
 }
 
@@ -1082,17 +1107,17 @@ async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
 
 /**
  * Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the
- * list of words written with a hyphen (text/hyphenated-words.ts). Resolves true when one newly came into use.
+ * list of words written with a hyphen (text/hyphenated-words.ts); Thai: fetch the list of compounds the browser cuts
+ * in two (text/thai-words.ts). Resolves true when one newly came into use.
  */
 async function loadWordList(code: string): Promise<boolean> {
-  const [syllables, hyphens] = await Promise.all([code.toLowerCase().split('-')[0] === 'vi' ? loadVietnameseWords() : false, loadHyphenatedWords(code)]);
-  return syllables || hyphens;
-}
-
-/** For a Thai book: fetch the Thai word list, then split the page again with the compounds it lists joined (thai-words.ts). */
-async function useThaiWords(code: string): Promise<void> {
-  if (code.split('-')[0] !== 'th' || hasThaiWords()) return;
-  if (await loadThaiWords()) wordSplitting.value = { count: wordSplitting.value.count + 1, language: code };
+  const base = code.toLowerCase().split('-')[0];
+  const [syllables, hyphens, compounds] = await Promise.all([
+    base === 'vi' ? loadVietnameseWords() : false,
+    loadHyphenatedWords(code),
+    base === 'th' && !hasThaiWords() ? loadThaiWords() : false,
+  ]);
+  return syllables || hyphens || compounds;
 }
 
 /**

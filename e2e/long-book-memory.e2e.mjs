@@ -29,6 +29,7 @@ export const timeouts = {
   aLongSpanishBookKeepsItsMemoryFlat: 300_000,
   theLargestStackKeepsItsMemoryFlat: 600_000,
   nothingInTheSmallStoreGrowsWithTheWords: 600_000,
+  aBookWithAWordListIsSplitOnceAsItOpensAgain: 600_000,
 };
 
 const STEPS = 30;
@@ -267,4 +268,34 @@ export async function aBookKeptInOneFileIsShownInParts(ctx) {
 
 export async function aBookKeptInOneParagraphIsShownInParts(ctx) {
   await shownInParts(ctx, 'one paragraph');
+}
+
+/** Each block of the page split into words a second time (its word spans taken off in a copy, highlighter.ts freshBlock) is counted in window.__splitAgain. */
+const COUNT_SPLITS_AGAIN = `
+  window.__splitAgain = 0;
+  const importNode = Document.prototype.importNode;
+  Document.prototype.importNode = function (node, deep) {
+    if (node?.querySelector?.('.hl-word')) window.__splitAgain++;
+    return importNode.call(this, node, deep);
+  };
+`;
+
+/**
+ * A book in a language with a word list of its own (Vietnamese words of several syllables, French and Portuguese words
+ * with a hyphen, Thai compounds) is split into words once as it is opened again, not a second time when the list comes into use a
+ * moment after the page shows: that kept a long novel's page busy 9 to 10 s more on a phone 4x slower (red-team walk,
+ * 22 Dec 2026).
+ */
+export async function aBookWithAWordListIsSplitOnceAsItOpensAgain(ctx) {
+  const splitAgain = {};
+  for (const language of ['vi', 'fr', 'pt', 'th']) {
+    const { page } = await openLongBook(ctx, language, { words: 500 });
+    await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: COUNT_SPLITS_AGAIN });
+    await page.reload();
+    await page.waitForBook({ timeout: 60_000 });
+    await untilReadingStops(page);
+    splitAgain[language] = await page.evaluate(() => window.__splitAgain);
+    await page.close();
+  }
+  assert.deepEqual(splitAgain, { vi: 0, fr: 0, pt: 0, th: 0 }, 'no block was split a second time as each book was opened again');
 }
