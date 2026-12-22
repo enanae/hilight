@@ -1,8 +1,8 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "pack-memory ko on dev restarted the page while stepping words (22 Dec 12:35 UTC): does it happen again?",
+  "why": "Korean starter with the pack on this branch twice more: did the page restart while stepping words (12:35 UTC) happen by chance?",
   "runs": [
     { "probe": "pack-memory.js", "pack": "ko" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" }
+    { "probe": "pack-memory.js", "pack": "ko" }
   ]
 }
