@@ -62,12 +62,19 @@ export async function getPracticeRows(): Promise<Record<RecordStore, PracticeRow
   return { words, phrases };
 }
 
+/** How many rows are put before the page gets a turn: a backup or the move from localStorage may bring thousands. */
+const ROWS_AT_ONCE = 200;
+
 /** Store and remove these rows, in one transaction. */
 export async function writePracticeRows(changes: readonly RowChange[]): Promise<void> {
   const tx = (await practice()).transaction(['words', 'phrases'], 'readwrite');
-  for (const { store, language, word, record } of changes) {
+  queued(tx.done);
+  for (const [i, { store, language, word, record }] of changes.entries()) {
     const rows = tx.objectStore(store);
-    queued(record ? rows.put({ language, word, record }) : rows.delete([language, word]));
+    const request: Promise<unknown> = record ? rows.put({ language, word, record }) : rows.delete([language, word]);
+    // The transaction stays open while the request waited for is its own.
+    if ((i + 1) % ROWS_AT_ONCE === 0) await request;
+    else queued(request);
   }
   await tx.done;
 }
