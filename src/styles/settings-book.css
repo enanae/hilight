@@ -69,6 +69,10 @@
 .settings-book .modal-body p {
   color: inherit;
 }
+/* Grey hints stay grey: "p inherits" is for the book's own sentences. */
+.settings-book .modal-body p:is(.settings-row-hint, .try-hint, .ink-menu-question) {
+  color: var(--text-muted);
+}
 
 /* --- A page, and its turning --- */
 .book-page-body {
@@ -139,7 +143,7 @@
 }
 .bar-thumbs > .bar-thumb {
   padding: 5px;
-  background-image: none !important;
+  background-image: none;
 }
 /* "After you pick a level" (Ane, 9 Dec): two small drawings side by side, each a line of a page with the word just
    marked in its Learning highlight and the word panel under it. Going on: the panel holds the next word, and the
@@ -153,7 +157,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 5px 5px 8px;
-  background-image: none !important;
+  background-image: none;
 }
 .after-mark-drawing {
   display: flex;
@@ -338,7 +342,7 @@
   margin: 0;
   font-size: var(--text-base);
   line-height: 1.45;
-  color: var(--text-muted) !important;
+  color: var(--text-muted);
 }
 .try-actions {
   position: relative;
@@ -1450,11 +1454,6 @@ button.settings-row {
 }
 .forget-card > .forget-button {
   width: 100%;
-}
-
-/* Grey hints stay grey: the book's "p inherits" rule above is for the book's own sentences. */
-.settings-book .modal-body p.settings-row-hint {
-  color: var(--text-muted);
 }
 
 .data-goes-lines {

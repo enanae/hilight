@@ -1444,10 +1444,9 @@
   background-color: var(--separator);
   pointer-events: none;
 }
-/* No short divider over the first own row: the thin line already stands there. The divider's rule in joined-row.css
-   is a long chain of :not() whose weight no plain selector here reaches, so this one line takes !important. */
-.joined-row.joined-column > .practice-source-own-first:not([aria-pressed='true']) {
-  background-image: none !important;
+/* No short divider over the first own row: the thin line already stands there. */
+.practice-sources > .practice-source-own-first {
+  background-image: none;
 }
 /* The level's name in its highlight inside a session's name: the mark's own look, at the name's size. */
 .practice-session-level {
