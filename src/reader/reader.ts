@@ -23,7 +23,7 @@ import { freshBlock, isVocabularySpan, markedRuns, markRun, wordRuns, wordSpans 
 import { firstWordOnScreen, insideBox, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
-import { insideSentence, markableUnasked } from './unasked';
+import { markableUnasked, unaskedContextFor } from './unasked';
 import { entriesIn, partEndAfter, sectionParts, type Part } from './parts';
 import { createSectionWordIndex } from './section-word-index';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
@@ -36,6 +36,7 @@ import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
+import { boxOf, followFarText, type FarText } from './far-text';
 import { layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
 import { guessedText, paragraphText } from './guessed-text';
@@ -844,6 +845,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    */
   function layOutBefore(node: Node | null): void {
     if (!mounted || mounted.view.content.dataset.hlLong === undefined) return;
+    farText?.bringBackAround(node);
     layOutUpTo(mounted.view.content, node);
   }
 
@@ -853,6 +855,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    */
   function layOutPassed(): void {
     if (!mounted || vertical.value || mounted.view.content.dataset.hlLong === undefined) return;
+    farText?.follow();
     const word = firstVisibleWord(words.spans);
     if (!word) return;
     const before = word.getBoundingClientRect().top;
@@ -919,6 +922,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       view.content.lang = shownLanguageTag(language, shown.section.html);
       setDefaultDirection(view.content, language);
       stopLayingOutAhead();
+      farText?.stop();
+      farText = null;
       if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       // A long section opened at its top shows its first screens first; elsewhere its place needs the whole layout.
@@ -951,6 +956,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Stops laying out a long section's paragraphs as they come near the screen (late-layout.ts layOutAhead). */
   let stopLayingOutAhead = (): void => {};
+  /** The shown long section's paragraphs left out of the layout while far from the screen, once all are laid out (far-text.ts). */
+  let farText: FarText | null = null;
 
   /** Lay out the rest of a long section's far paragraphs a slice a frame, so none is drawn late on a fast scroll (late-layout.ts). */
   async function layOutRest(token: number): Promise<void> {
@@ -961,6 +968,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       more = layOutSome(mounted.view.content, mounted.scroller, vertical.value, LAY_OUT_CHARS);
     }
     pagesChanged.value++;
+    if (vertical.value || !mounted) return;
+    const far = (farText = followFarText(mounted.view.content, mounted.scroller));
+    void whenIdle().then(() => token === navigation && far === farText && far.start());
   }
 
   /** Put the held blocks back into the layout a slice a frame, once the first screens are drawn. */
@@ -975,30 +985,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /** What markableUnasked needs to know about the shown section. */
-  function unaskedContext() {
-    const lower = new Map<string, boolean>();
-    const inside = new Map<string, boolean>();
-    return {
-      language,
-      ordinary: ordinaryWord,
-      capitalInsideSentence(word: string) {
-        let seen = inside.get(word);
-        if (seen === undefined) {
-          seen = (spansByWord.get(word) ?? []).some((span) => /^\p{Lu}/u.test(span.textContent ?? '') && insideSentence(span));
-          inside.set(word, seen);
-        }
-        return seen;
-      },
-      seenInLowerCase(word: string) {
-        let seen = lower.get(word);
-        if (seen === undefined) {
-          seen = (spansByWord.get(word) ?? []).some((span) => !/^\p{Lu}/u.test(span.textContent ?? ''));
-          lower.set(word, seen);
-        }
-        return seen;
-      },
-    };
-  }
+  const unaskedContext = () => unaskedContextFor(language, ordinaryWord, spansByWord);
 
   /**
    * The different words of the part on screen still at unknown, and those at the reader's own levels,
@@ -1716,6 +1703,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         releasePlace?.();
         stopMarking();
         stopLayingOutAhead();
+        farText?.stop();
         start.remove();
         end.remove();
         view.clear();
@@ -1797,6 +1785,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const fraction = scrollFraction();
       // The same fraction of a chapter is a different place once the lines run the other way, so the first word on screen is kept in view.
       const anchor = firstVisibleWord();
+      // Vertical pages are measured from the text drawn: every paragraph comes back (far-text.ts).
+      farText?.stop();
       verticalText = on;
       applyLayout();
       if (!mounted || !shown) return;
@@ -1946,7 +1936,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // that its first page says one page fewer than Contents, whatever the guessed heights below came to since (B2).
       const kept = next ? null : keptScreens(sectionIndex.value);
       if (kept !== null) return Math.max(0, kept - (scroller.scrollTop + box.height) / box.height);
-      const end = next ? next.getBoundingClientRect().top : view.content.getBoundingClientRect().bottom;
+      const end = next ? boxOf(next).top : view.content.getBoundingClientRect().bottom;
       return Math.max(0, (end - box.bottom + guessedGain(box.bottom, end)) / box.height);
     },
 
@@ -2133,7 +2123,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (first) first = false;
       // Held by its place in the text, not by its word on screen: the words may be drawn again in the new layout,
       // and a word let go of then left the top line half hidden (place-events, smaller text on a phone).
-      else untracked(() => holdPlace(firstWordOffset(), firstWordShift() ?? 0));
+      else untracked(() => (farText?.bringBackAll(), holdPlace(firstWordOffset(), firstWordShift() ?? 0)));
     });
   }
   return reader;
