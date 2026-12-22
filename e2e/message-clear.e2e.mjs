@@ -160,8 +160,9 @@ export async function aStepIntoThePreviousChapterKeepsItsNotice(ctx) {
   await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
   await settle(page, 500);
   // The chapter's first word, then word by word back over the chapter's start.
-  const first = await page.evaluate(() => {
+  const first = await page.evaluate(async () => {
     const span = window.__e2e.words().find((w) => w.dataset.name === undefined && w.dataset.grammar === undefined);
+    await window.__e2e.reach(span);
     span.scrollIntoView({ block: 'center' });
     return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
   });

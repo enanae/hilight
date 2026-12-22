@@ -49,6 +49,17 @@ export function boxOf(element: Element): DOMRect {
   return space?.isConnected ? space.getBoundingClientRect() : box;
 }
 
+/** The far text of each shown long section, for bringBackFar. */
+const following = new Set<FarText>();
+
+/**
+ * Bring back the paragraphs around node, if it is in one left out of the layout, before something outside the reader
+ * scrolls it into view (word-mode.ts: the word panel going to a word off screen).
+ */
+export function bringBackFar(node: Node): void {
+  for (const far of following) far.bringBackAround(node);
+}
+
 export interface FarText {
   /** Measure the chapter and leave its far paragraphs out (the whole chapter must be laid out). */
   start(): void;
@@ -246,11 +257,13 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       again = setTimeout(() => far.follow(), MEASURE_AGAIN_MS);
     },
     stop() {
+      following.delete(far);
       ready = false;
       clearTimeout(again);
       unwatch();
       bringBack(false);
     },
   };
+  following.add(far);
   return far;
 }

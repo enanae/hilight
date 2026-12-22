@@ -141,8 +141,9 @@ export async function strangeTextLeavesTheAppUsable(ctx) {
     return parts.sort((a, b) => b.text.length - a.text.length).slice(0, 6).map(({ i, text }) => ({ i, length: text.length }));
   }, STRANGE_WORDS);
   for (const { i, length } of spans) {
-    const rect = await page.evaluate((n) => {
+    const rect = await page.evaluate(async (n) => {
       const span = window.__e2e.words()[n];
+      await window.__e2e.reach(span);
       // A word of many lines is tapped on its first line, brought to the middle of the screen.
       const first = () => span.getClientRects()[0];
       const scroller = window.__e2e.scroller();
