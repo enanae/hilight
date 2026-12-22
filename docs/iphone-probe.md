@@ -49,3 +49,10 @@ Safari is now asked to open the page again, up to three times, when no page has 
 Before reading a low figure as a saving, check that the language pack loaded: a line `PACK NOT LOADED` in the log, or
 "Could not download the … language pack" in a report's `messages`, means the run measured the app without it. On 22 Dec
 2026 runs that served Kiwi a file of another size than the app expected were read as a 400 MB saving for that reason.
+
+## Closing the page as iOS does
+
+`close-partway.js` (pack `ko`) has the server kill Safari's page processes, as iOS does with a page that holds too much
+memory, each time the Korean pack has kept another part of a long book's first split. Safari loads the page again by
+itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
+message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.

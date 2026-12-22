@@ -1,5 +1,9 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "No runs asked: the Korean pack's memory has been taken apart (kiwi-parts.js, 22 Dec)",
-  "runs": []
+  "why": "A long Korean book closed partway through its first split, again and again: each visit should get further, the book should open each time, and marked words keep their highlights (PR 1256)",
+  "runs": [
+    { "probe": "close-partway.js", "pack": "ko" },
+    { "probe": "close-partway.js", "pack": "ko" },
+    { "probe": "close-partway.js", "pack": "ko" }
+  ]
 }
