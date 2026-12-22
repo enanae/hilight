@@ -33,6 +33,7 @@ import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import type { WordLevel } from '../types';
+import { bothPacksFromBackup, noteBothPacksUsed, readAsThePackDoes, readByWordsSavedNow } from './both-japanese-packs';
 import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
 import {
   ANALYSER_TIMINGS_KEY,
@@ -249,6 +250,7 @@ async function startAnalyser(language: string): Promise<void> {
   attempts.set(language, attempt);
   const current = () => attempts.get(language) === attempt;
   setState(language, { kind: 'loading', progress: 0 });
+  if (language === 'ja') readAsThePackDoes();
   try {
     await loadAnalyser(language, (progress) => {
       if (current()) setState(language, { kind: 'loading', progress });
@@ -279,8 +281,26 @@ async function startAnalyser(language: string): Promise<void> {
   saveTimings(language);
   void refreshAnalyserDownloaded(language);
   await convertSavedWords(language);
+  if (language === 'ja') await readByMarkedJapaneseWords();
   splittingChanged(language);
 }
+
+/** Words marked with the other Japanese pack stay the words they were marked as (both-japanese-packs.ts). */
+async function readByMarkedJapaneseWords(): Promise<boolean> {
+  if (japanesePack.peek() === 'sudachi') noteBothPacksUsed();
+  return readByWordsSavedNow().catch(() => false);
+}
+
+/** Words came from a backup or another device: they may have been marked with the other Japanese pack. */
+async function takeInJapaneseWords(): Promise<void> {
+  if (isAnalyserLoaded('ja') && (await readByMarkedJapaneseWords())) splittingChanged('ja');
+}
+vocabulary.subscribe(({ language, imported }) => {
+  if (language === 'ja' && imported) void takeInJapaneseWords();
+});
+bothPacksFromBackup.subscribe((times) => {
+  if (times > 0) void takeInJapaneseWords();
+});
 
 /**
  * The entry that says a language's saved words were converted. Chinese words
@@ -366,7 +386,8 @@ effect(() => {
  * that reloads the page when the old one's memory is held (see
  * reloadForAnalyser).
  */
-followLanguagePackPick('ja', computed(() => (largeJapanesePackFits() ? japaneseWordData.value : 'ipadic')));
+const japanesePack = computed(() => (largeJapanesePackFits() ? japaneseWordData.value : 'ipadic'));
+followLanguagePackPick('ja', japanesePack);
 
 /**
  * Whether this device has the memory for the more accurate Japanese pack (Sudachi). In the iPhone simulator (20 Dec

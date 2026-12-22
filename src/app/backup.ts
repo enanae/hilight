@@ -87,6 +87,7 @@ import { cleanSessions, mergeSessions, PRACTICE_SESSIONS_KEY } from '../practice
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
 import { cleanKeptShown, forgetKeptShown, KEPT_SHOWN_KEY, mergeKeptShown } from './keep-shown-levels';
+import { BOTH_JAPANESE_PACKS_KEY, bothPacksFromBackup, cleanBothPacks } from './both-japanese-packs';
 import { cleanConverted, cleanMarkedWithoutPack, CONVERTED_KEY, MARKED_WITHOUT_PACK_KEY, takeInPackWords } from './marked-without-pack';
 import { refreshShelf } from './shelf';
 import { setVisitCount, visitCountOn, VISIT_COUNT_KEY } from './visit-count';
@@ -405,6 +406,8 @@ const SETTINGS: Setting[] = [
   // Which languages' words are under the pack's dictionary forms, and since when words were marked without it: taken in with the words (takeInPackWords).
   { name: 'wordsMovedToPack', key: CONVERTED_KEY, format: 'json', record: true, clean: cleanConverted, merge: () => {} },
   { name: 'markedWithoutPack', key: MARKED_WITHOUT_PACK_KEY, format: 'json', record: true, clean: cleanMarkedWithoutPack, merge: () => {} },
+  // Words of both Japanese packs may be among the reader's: those words stay as marked with either pack.
+  { name: 'bothJapanesePacks', key: BOTH_JAPANESE_PACKS_KEY, format: 'text', record: true, clean: cleanBothPacks, apply: () => void bothPacksFromBackup.value++ },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.

@@ -5,6 +5,7 @@
  * an analyser registered instead (see analysers/), which also supplies each
  * word's dictionary form.
  */
+import { withMarkedWords } from './analysers/japanese-marked-words';
 import { withListedHyphens } from './hyphenated-words';
 import { applyCorrections, correctionsFor } from './corrections';
 import { joinVietnameseWords } from './vietnamese-words';
@@ -197,7 +198,7 @@ function unglued(segment: string): string[] {
 function splitWords(text: string, locale: string): Token[] {
   const language = primaryTag(locale);
   const analyser = analysers.get(language);
-  if (analyser) return language === 'ja' ? withoutPrintedReadings(analyser.tokenize(text)) : analyser.tokenize(text);
+  if (analyser) return language === 'ja' ? withoutPrintedReadings(withMarkedWords(analyser.tokenize(text))) : analyser.tokenize(text);
   const elision = elisionFor(locale);
   const tokens: Token[] = [];
   for (const part of segmenterFor(locale, 'word').segment(text)) {

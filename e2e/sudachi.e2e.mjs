@@ -11,11 +11,15 @@ function assertPackBuilt(ctx) {
 }
 
 export const knownDefects = {};
+export const timeouts = { marksStayWhenTheJapanesePackIsChanged: 300_000 };
 
 const STARTER = new URL('../tests/fixtures/rashomon.epub', import.meta.url).pathname;
 
-async function openWithPack(ctx, pack) {
-  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+const PHONE = { width: 375, height: 812, mobile: true };
+const LAPTOP = { width: 1280, height: 800, mobile: false };
+
+async function openWithPack(ctx, pack, size = PHONE) {
+  const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.evaluate((kind) => {
     localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'yes' }));
@@ -75,4 +79,66 @@ export async function anIphoneSplitsJapaneseWithTheSmallerPack(ctx) {
   assert.ok(fetched.some((name) => /lindera|ipadic/i.test(name)), 'the smaller pack is fetched');
   // The pick itself is kept, for the reader's other devices.
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-japanese-word-data')), 'sudachi');
+}
+
+/** Give a printed word the level Known: its button in the word panel on a phone, two clicks on a laptop. */
+async function markKnown(page, text, size) {
+  // The first line of it: a word broken over two lines has the middle of its box in other words.
+  const place = await page.waitFor(
+    (t) => {
+      const box = window.__e2e.words(t).find(window.__e2e.inView)?.getClientRects()[0];
+      return box ? { x: box.left + box.width / 2, y: box.top + box.height / 2 } : null;
+    },
+    { message: `${text} on the page as one word` },
+    text,
+  );
+  if (size.mobile) {
+    await page.click(place.x, place.y);
+    await page.clickButton('Known', { within: '.hl-popup .level-band', partial: true, timeout: 10_000 });
+  } else {
+    for (const level of ['1', '2']) {
+      await page.click(place.x, place.y, { pointer: 'mouse' });
+      await page.waitFor((t, l) => window.__e2e.words(t)[0]?.dataset.level === l, { message: `the click gave ${text} level ${level}` }, text, level);
+      // Apart: two clicks at once count as one (a double click).
+      await page.settled({ atLeast: 600 }).catch(() => {});
+    }
+  }
+  await page.key('Escape');
+  await page.waitFor((t) => window.__e2e.words(t)[0]?.dataset.level === '2', { message: `${text} shows Known` }, text);
+  await page.settled({ atLeast: 300 }).catch(() => {});
+}
+
+async function reopenWithPack(page, pack) {
+  await page.evaluate((kind) => localStorage.setItem('hilight-japanese-word-data', kind), pack);
+  await page.reload();
+  await page.waitForBook({ timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: `${pack} ready` });
+}
+
+const showsKnown = (page, text) => page.waitFor((t) => window.__e2e.words(t)[0]?.dataset.level === '2', { timeout: 20_000, message: `${text} still shows Known` }, text);
+
+/**
+ * A word marked with one Japanese pack shows its level with the other, though that pack cuts the word otherwise, and
+ * nothing saved is rewritten (22 Dec 2026: 引取り手 is 引取り + 手 to Sudachi, 路ばた is 路 + ば + た to IPADIC).
+ */
+export async function marksStayWhenTheJapanesePackIsChanged(ctx) {
+  assertPackBuilt(ctx);
+  for (const size of [PHONE, LAPTOP]) {
+    const page = await openWithPack(ctx, 'ipadic', size);
+    await markKnown(page, '引取り手', size);
+    await reopenWithPack(page, 'sudachi');
+    await showsKnown(page, '引取り手');
+    await markKnown(page, '路ばた', size);
+    await reopenWithPack(page, 'ipadic');
+    await showsKnown(page, '路ばた');
+    await showsKnown(page, '引取り手');
+    const saved = await page.evaluate(async () => {
+      const db = await new Promise((resolve) => Object.assign(indexedDB.open('hilight-vocab'), { onsuccess: (e) => resolve(e.target.result) }));
+      const rows = await new Promise((resolve) => Object.assign(db.transaction('words').objectStore('words').getAll(), { onsuccess: (e) => resolve(e.target.result) }));
+      db.close();
+      return rows.map((row) => `${row.word} ${row.level}`).sort();
+    });
+    assert.deepEqual(saved, ['引取り手 2', '路ばた 2'], 'the saved words are the two marked, as they were marked');
+    await page.close();
+  }
 }
