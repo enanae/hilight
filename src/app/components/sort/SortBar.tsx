@@ -32,13 +32,6 @@ export function shownSentence(item: SortItem): string | null {
   return pickedSample(item)?.sentence ?? item.sentence;
 }
 
-/** How many places fall in each stretch of the bar. */
-export function stretchCounts(places: readonly number[]): number[] {
-  const counts = new Array<number>(BAR_STRETCHES).fill(0);
-  for (const place of places) counts[stretchOf(place)]! += 1;
-  return counts;
-}
-
 /** A tick's height in px for so many places. */
 export function tickHeight(count: number): number {
   return Math.min(TICK_MOST_PX, TICK_BASE_PX + count * TICK_STEP_PX);
@@ -57,7 +50,6 @@ export function nearestSample(samples: readonly { at: number }[], x: number): nu
 }
 
 export function SortBar({ item, lang, live = false }: { item: SortItem; lang: string; live?: boolean }): JSX.Element {
-  const counts = stretchCounts(item.places);
   const shownAt = pickedSample(item)?.at ?? item.at;
   const kept = useRef<number | null>(null);
   const dragging = useRef<number | null>(null);
@@ -111,7 +103,7 @@ export function SortBar({ item, lang, live = false }: { item: SortItem; lang: st
   return (
     <div class={`sort-bar${samples.length > 0 ? ' follows' : ''}`} aria-hidden="true" {...handlers}>
       <span class="sort-bar-track">{readTo !== null && <span class="sort-bar-read" style={{ width: `${readTo * 100}%` }} />}</span>
-      {counts.map((count, i) =>
+      {item.stretches.map((count, i) =>
         count === 0 ? null : <span key={i} class="sort-bar-tick" style={{ left: `${((i + 0.5) / BAR_STRETCHES) * 100}%`, height: `${tickHeight(count)}px` }} />,
       )}
       {shownAt !== undefined && <span class="sort-bar-ring" data-level={vocabulary.level(lang, item.word)} style={{ left: `${centre(shownAt) * 100}%` }} />}

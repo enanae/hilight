@@ -11,9 +11,8 @@ import { UNKNOWN, type Book, type Level } from '../types';
 import { readBook } from '../vocab/book-scan';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
-import { standsFor } from '../vocab/stands-for';
 import { putBack, vocabulary } from '../vocab/vocabulary';
-import { cleanSort, keepAnswered, roundTake, sourcesWithWords, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
+import { cleanSort, keepAnswered, roundTake, sourcesWithWords, stretchCounts, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
 import { countsAround, type PilePlace } from '../pile/scan';
 import { charsPerPage } from './chapter-place';
 import { levelForms } from '../vocab/level-forms';
@@ -303,8 +302,9 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
   const place = readerPlace();
   const start = sectionStarts[place.sectionIndex] ?? 0;
   const readTo = start + place.fraction * ((sectionStarts[place.sectionIndex + 1] ?? 1) - start);
+  const occurrencesOf = byWordStoodFor(occurrences, lang);
   return words.map((candidate) => {
-    const mine = occurrences.filter((o) => o.word === candidate.word || standsFor(o.word, candidate.word, lang));
+    const mine = occurrencesOf.get(candidate.word) ?? [];
     const read = mine.filter((o) => o.at <= readTo);
     const capital = writtenAs(candidate.word, mine.map((o) => o.sentence));
     // A word shown in lower case (rosa) takes a sentence where it is printed so, not one where it is a name (doña Rosa).
@@ -317,12 +317,28 @@ export async function itemsFor(book: Book, lang: string, words: readonly Candida
       ...candidate,
       ...counted,
       sentence: lastRead?.sentence ?? null,
-      places: mine.map((o) => o.at),
+      stretches: stretchCounts(mine.map((o) => o.at)),
       readTo,
       ...(lastRead && { at: lastRead.at, samples: samplesOf(fitting(mine).length > 0 ? fitting(mine) : mine, lastRead) }),
       ...(shown && { shown }),
     };
   });
+}
+
+/**
+ * The occurrences of each word they stand for (vocab/stands-for.ts), in reading order: the word as the text keys it, and the saved word whose level
+ * it shows. Asked once for each different word of the text: a common word comes thousands of times in a long book.
+ */
+function byWordStoodFor(occurrences: readonly Occurrence[], lang: string): Map<string, Occurrence[]> {
+  const grouped = new Map<string, Occurrence[]>();
+  const stoodFor = new Map<string, Occurrence[][]>();
+  const listOf = (word: string) => grouped.get(word) ?? grouped.set(word, []).get(word)!;
+  const listsOf = (key: string) => [...new Set([key, vocabulary.levelWord(lang, key)])].map(listOf);
+  for (const occurrence of occurrences) {
+    const lists = stoodFor.get(occurrence.word) ?? stoodFor.set(occurrence.word, listsOf(occurrence.word)).get(occurrence.word)!;
+    for (const list of lists) list.push(occurrence);
+  }
+  return grouped;
 }
 
 /** One sentence for each stretch of the bar the word is met in; in the stretch of the card's own sentence, that one. */

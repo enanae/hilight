@@ -21,6 +21,16 @@
     }
   };
   const e2e = () => window.__e2e;
+  // How the page before this one went, read before the app runs: a page the app or Safari reloaded or left fires
+  // pagehide first (it leaves a note); a page whose process iOS ended fires nothing. Also what the crash guard kept.
+  const LEFT_KEY = 'hilight-probe-left';
+  const before = {
+    leftNote: localStorage.getItem(LEFT_KEY),
+    inUse: localStorage.getItem('hilight-in-use'),
+    navigation: performance.getEntriesByType('navigation')[0]?.type,
+  };
+  localStorage.removeItem(LEFT_KEY);
+  addEventListener('pagehide', (event) => localStorage.setItem(LEFT_KEY, JSON.stringify({ at: new Date().toISOString(), persisted: event.persisted, step: localStorage.getItem(STEP_KEY) })));
   const errors = [];
   addEventListener('error', (event) => errors.push(String(event.message)));
   addEventListener('unhandledrejection', (event) => errors.push(String(event.reason?.message ?? event.reason)));
@@ -87,7 +97,8 @@
     if (step !== 'start') {
       // The page started again in the middle: iOS closed it.
       localStorage.setItem(STEP_KEY, 'done');
-      await report('page-started-again', { pack, during: step });
+      const { processes } = await (await fetch('/probe/processes')).json();
+      await report('page-started-again', { pack, during: step, before, processes });
       await post('/probe/report', { step: 'done' });
       return;
     }

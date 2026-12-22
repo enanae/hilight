@@ -106,6 +106,12 @@ export interface SavedBook {
 }
 
 /** The record under LEGACY_BOOK: the place, and in records of earlier versions the file too. */
+/** The saved Japanese words by the language pack they were marked with, and the pack they were last read with. */
+export interface JapaneseByPack {
+  pack: string;
+  marked: { pack: string; words: string[] }[];
+}
+
 interface LegacyBook {
   file?: Blob;
   name: string;
@@ -116,7 +122,7 @@ interface LegacyBook {
 interface LibrarySchema extends DBSchema {
   books: {
     key: string;
-    value: LegacyBook | ArrayBuffer | ShelfBook[] | string | KeptWordCounts | ShelfBookRead;
+    value: LegacyBook | ArrayBuffer | ShelfBook[] | string | KeptWordCounts | ShelfBookRead | JapaneseByPack;
   };
 }
 
@@ -130,6 +136,8 @@ const bookData = (id: string): string => `data:${id}`;
 const bookWordCounts = (id: string): string => `words:${id}`;
 /** Where the read of the whole book is kept, so that opening it again does not read it through (kept-reads.ts). */
 const bookRead = (id: string): string => `read:${id}`;
+/** Which saved Japanese words were marked with which language pack (app/both-japanese-packs.ts). Among the books, since it says how they are read; left out of backups. */
+const JAPANESE_BY_PACK = 'japanese-by-pack';
 /** The one book kept by versions before the shelf: its place, and its bytes under LEGACY_DATA. */
 const LEGACY_BOOK = 'last';
 const LEGACY_DATA = 'last-data';
@@ -751,6 +759,15 @@ async function dropAllBookReads(): Promise<number> {
   const reads = (await db.getAllKeys('books')).filter((key) => key.startsWith(bookRead('')));
   for (const key of reads) await db.delete('books', key);
   return reads.length;
+}
+
+/** What app/both-japanese-packs.ts kept, as it was stored. */
+export async function loadJapaneseByPack(): Promise<unknown> {
+  return (await library()).get('books', JAPANESE_BY_PACK);
+}
+
+export async function saveJapaneseByPack(kept: JapaneseByPack): Promise<void> {
+  await (await library()).put('books', kept, JAPANESE_BY_PACK);
 }
 
 /** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */

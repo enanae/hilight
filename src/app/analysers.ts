@@ -33,7 +33,7 @@ import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import type { WordLevel } from '../types';
-import { bothPacksFromBackup, noteBothPacksUsed, readAsThePackDoes, readByWordsSavedNow } from './both-japanese-packs';
+import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
 import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
 import {
   ANALYSER_TIMINGS_KEY,
@@ -286,14 +286,13 @@ async function startAnalyser(language: string): Promise<void> {
 }
 
 /** Words marked with the other Japanese pack stay the words they were marked as (both-japanese-packs.ts). */
-async function readByMarkedJapaneseWords(): Promise<boolean> {
-  if (japanesePack.peek() === 'sudachi') noteBothPacksUsed();
-  return readByWordsSavedNow().catch(() => false);
+function readByMarkedJapaneseWords(imported = false): Promise<boolean> {
+  return readByWordsMarkedBefore(japanesePack.peek(), imported).catch(() => false);
 }
 
 /** Words came from a backup or another device: they may have been marked with the other Japanese pack. */
 async function takeInJapaneseWords(): Promise<void> {
-  if (isAnalyserLoaded('ja') && (await readByMarkedJapaneseWords())) splittingChanged('ja');
+  if (isAnalyserLoaded('ja') && (await readByMarkedJapaneseWords(true))) splittingChanged('ja');
 }
 vocabulary.subscribe(({ language, imported }) => {
   if (language === 'ja' && imported) void takeInJapaneseWords();

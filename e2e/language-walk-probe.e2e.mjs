@@ -19,6 +19,7 @@
  *   WALK_ONLY=ar,ja WALK_STEPS=60 WALK_SEED=7 node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  *   WALK_START=long WALK_WORDS=20000 WALK_ONLY=zh,es node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -27,7 +28,7 @@ import { longBookReader } from './fixtures/long-books.mjs';
 
 export const onlyWhenNamed = true;
 export const knownDefects = {};
-export const timeouts = { aReaderWalksEveryLanguage: 3_600_000 };
+export const timeouts = { aReaderWalksEveryLanguage: 3_600_000, aLongSessionStaysWell: 7_200_000 };
 
 const STEPS = Number(process.env.WALK_STEPS ?? 40);
 /** Stop after the first problem, to look at the page as it is then (screenshot in WALK_SHOT). */
@@ -291,8 +292,15 @@ async function closeAll(page) {
 
 /** Open a file from the start page; a language with no spaces between words is asked for its language pack first. */
 async function openFile(page, path, language) {
+  const started = Date.now();
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
-  if (PACKED.has(language)) await page.clickButton('Download and start reading', { within: '.word-list-question', timeout: 20_000 }).catch(() => {});
+  if (!PACKED.has(language)) return;
+  // Brought into view first, as a reader scrolls to it: with the phone turned sideways the answers are below the screen.
+  await page.waitFor(() => document.querySelector('.word-list-question .btn-primary'), { timeout: 120_000, message: 'the pack question' }).catch(() => {});
+  await page.evaluate(() => document.querySelector('.word-list-question .btn-primary')?.scrollIntoView({ block: 'center' }));
+  const asked = await page.clickButton('Download and start reading', { within: '.word-list-question', timeout: 120_000 }).then(() => true, () => false);
+  if (!asked && process.env.WALK_ASKED === '1') console.log('WALK question as shown', JSON.stringify(await page.evaluate(() => ({ q: document.querySelector('.word-list-question')?.outerHTML.slice(0, 1500), online: navigator.onLine }))));
+  if (process.env.WALK_ASKED === '1') console.log(`WALK ${language} pack question ${asked ? `answered ${Date.now() - started} ms after the file was chosen` : 'never seen'}`);
 }
 
 /** The long novel for a reader with WORDS saved words: Restore from backup, then Continue reading. */
@@ -418,4 +426,95 @@ export async function aReaderWalksEveryLanguage(ctx) {
     }
   }
   console.log(`WALK done: ${found.length ? `problems in ${found.join(', ')}` : 'every walk clean'}`);
+}
+
+/** The memory of Chrome's largest page process in MB, or null where `ps` cannot tell. */
+function pageProcessMb() {
+  try {
+    const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n');
+    const sizes = lines.filter((line) => line.includes('--type=renderer')).map((line) => Number(line.trim().split(/\s+/)[0]) / 1024);
+    return sizes.length > 0 ? Math.round(Math.max(...sizes)) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The books of a long session, in turn (SESSION_BOOKS, comma list of starter languages; "long" is the long novel). */
+const SESSION_BOOKS = (process.env.SESSION_BOOKS ?? 'long,de,ko,fr,ja,es,zh,ar,long,ru,th,vi').split(',');
+const SESSION_ROUNDS = Number(process.env.SESSION_ROUNDS ?? SESSION_BOOKS.length);
+
+/**
+ * A long session in one page, as a reader's hour of mixed use (coordinator, 22 Dec 2026: crash cover, "long sessions"):
+ * the long novel for a reader with WALK_WORDS saved words, then one book after another in other languages (their
+ * packs on), each read for WALK_STEPS random steps (marks, Next word, Vocabulary, Practice, Contents, scrolling,
+ * reloads, days away, the network cut), and the phone put to sleep and woken between books. After each book the
+ * page's memory is printed: what it holds after a collection (heap), its elements, and Chrome's page process.
+ */
+export async function aLongSessionStaysWell(ctx) {
+  const input = INPUTS[0];
+  const page = await ctx.newPage({ ...SIZES[input], mobile: input === 'touch', formTables: 'real' });
+  const world = { size: { ...SIZES[input] }, network: 'online', days: 0 };
+  const r = random(SEED * 104_729);
+  const problems = [];
+  const started = Date.now();
+  const memory = async (label) => {
+    await page.session.send('HeapProfiler.collectGarbage').catch(() => {});
+    const { usedSize } = await page.session.send('Runtime.getHeapUsage').catch(() => ({ usedSize: 0 }));
+    const elements = await page.evaluate(() => document.getElementsByTagName('*').length + [...document.querySelectorAll('*')].reduce((n, e) => n + (e.shadowRoot?.querySelectorAll('*').length ?? 0), 0)).catch(() => -1);
+    console.log(`SESSION ${label.padEnd(18)} ${Math.round((Date.now() - started) / 60_000)} min  heap ${Math.round(usedSize / 1e6)} MB  elements ${elements}  page process ${pageProcessMb() ?? '?'} MB  problems ${problems.length}`);
+  };
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: LONG_TASKS });
+  await page.goto(ctx.appUrl);
+  for (let round = 0; round < SESSION_ROUNDS; round++) {
+    const book = SESSION_BOOKS[round % SESSION_BOOKS.length];
+    const language = book === 'long' ? 'es' : book;
+    try {
+      await page.session.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+      world.network = 'online';
+      if (round === 0) await openLongBook(page, 'es');
+      else {
+        // Back to the start page, and the next book from there, as a reader choosing another book.
+        await closeAll(page);
+        if (await page.evaluate(() => window.__e2e.words().length > 0)) await page.key('h');
+        await page.waitFor(() => document.querySelector('#upload-area, .start-screen, .start-back'), { timeout: 20_000, message: 'the start page' });
+        if (book === 'long') await page.clickButton('Long book (es)', { timeout: 10_000 }).catch(() => page.clickButton('Continue reading', { timeout: 10_000 }));
+        else await openFile(page, STARTER(book), language);
+      }
+      await page.waitForBook({ timeout: 180_000 });
+      await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 300_000, message: 'the book ready to read' });
+      await page.settled({ atLeast: 500, timeout: 10_000 }).catch(() => {});
+      const act = actions(page, input, r, world);
+      for (let step = 1; step <= STEPS; step++) {
+        const name = pickAction(r);
+        const errorsBefore = page.errors.length;
+        try {
+          await Promise.race([act[name](), sleep(30_000).then(() => { throw new Error('no answer in 30 s'); })]);
+        } catch (error) {
+          problems.push(`${book} step ${step} ${name}: ${error.message.split('\n')[0]}`);
+        }
+        await page.settled({ atLeast: 150, timeout: 5000 }).catch(() => {});
+        const fresh = page.errors.slice(errorsBefore).filter((e) => !NOISE.test(e));
+        if (fresh.length) problems.push(`${book} step ${step} ${name}: ${fresh.join(' | ').slice(0, 300)}`);
+      }
+      // Asleep for a while and woken, as a phone put down between books.
+      await page.session.send('Page.setWebLifecycleState', { state: 'frozen' });
+      await sleep(5000);
+      await page.session.send('Page.setWebLifecycleState', { state: 'active' });
+      await sleep(1500);
+      const alive = await Promise.race([page.evaluate(() => 1).then(() => true, () => false), sleep(10_000).then(() => false)]);
+      if (!alive) problems.push(`${book}: the page no longer answers after waking`);
+    } catch (error) {
+      const seen = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 400)).catch(() => '?');
+      problems.push(`${book}: ${error.message.split('\n')[0]} (on screen: ${seen})`);
+      if (process.env.WALK_ASKED === '1') {
+        console.log('SESSION stuck at', JSON.stringify(await page.evaluate(() => ({ hit: (() => { const b = [...document.querySelectorAll('.word-list-question button')][0]; if (!b) return 'no button'; const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { rect: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)], at: e ? e.tagName + '.' + String(e.className).slice(0, 80) : null, inert: [...document.querySelectorAll('[inert]')].map((x) => x.tagName + '#' + x.id + '.' + String(x.className).slice(0, 40)), dialogs: [...document.querySelectorAll('dialog[open]')].map((d) => d.id + '.' + d.className), hidden: b.closest('[hidden]') !== null, vis: getComputedStyle(b).visibility, pe: getComputedStyle(b).pointerEvents }; })(), online: navigator.onLine, q: document.querySelector('.word-list-question')?.outerHTML.slice(0, 1200), now: new Date().toISOString(), presses: (window.__presses ?? []).slice(-8) })).catch(() => null)));
+        const again = await page.clickButton('Download and start reading', { within: '.word-list-question', timeout: 5000 }).then(() => 'pressed again', (e) => `not pressable: ${e.message.split('\n')[0]}`);
+        await page.waitForBook({ timeout: 60_000 }).then(() => console.log('SESSION second press:', again, '-> book shown'), () => console.log('SESSION second press:', again, '-> still no book'));
+      }
+    }
+    await memory(`${round + 1} ${book}`);
+  }
+  for (const p of problems) console.log(`   ${p}`);
+  console.log(`SESSION done: ${problems.length ? `${problems.length} problems` : 'clean'}`);
+  await page.close().catch(() => {});
 }

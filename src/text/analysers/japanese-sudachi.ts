@@ -5,10 +5,13 @@
  */
 import { downloadAll } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
-import { SUDACHI_PIECES_VERSION, sudachiTokens, type SudachiPiece } from './japanese-sudachi-words';
-import { KeptSplits } from './kept-splits';
-import list from './sudachi-files.json';
+import { otherReadingOf } from './japanese-both-readings';
+import { readBesideOtherPack } from './japanese-marked-words';
+import { IPADIC_SPLITS, SUDACHI_SPLITS } from './japanese-split-versions';
+import { sudachiTokens, type SudachiPiece } from './japanese-sudachi-words';
+import { KeptSplits, type KeptPart } from './kept-splits';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
+import type { Token } from '../tokenizer';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiFiles } from './sudachi-urls';
 import type { SudachiBuildRequest } from './sudachi.worker';
 
@@ -22,12 +25,10 @@ function browserWords(text: string): Segment[] {
   return [...wordSegmenter.segment(text)].map(({ index, segment }) => ({ index, segment }));
 }
 
-const VERSION = `sudachi-${list.version}-${SUDACHI_PIECES_VERSION}`;
-
 /** Japanese words from Sudachi running in a worker; see PreparedAnalyser. */
 export class PreparedSudachi extends PreparedAnalyser<SudachiPiece> {
   constructor(backend: PiecesBackend<SudachiPiece>, refined: (texts: readonly string[]) => void) {
-    super(backend, refined, { name: 'Sudachi', version: VERSION, tokens: sudachiTokens, segments: browserWords });
+    super(backend, refined, { name: 'Sudachi', version: SUDACHI_SPLITS, tokens: sudachiTokens, segments: browserWords });
   }
 }
 
@@ -51,6 +52,7 @@ export async function loadSudachi(onProgress: (fraction: number) => void): Promi
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedSudachi(worker, (texts) => analyserRefined.notify('ja', texts));
-  const kept = new KeptSplits<SudachiPiece>('ja', VERSION);
+  const besideIpadic = (parts: KeptPart<Token>[]) => readBesideOtherPack(otherReadingOf(parts, (_text, words) => [...words]), IPADIC_SPLITS);
+  const kept = new KeptSplits<SudachiPiece, Token>('ja', SUDACHI_SPLITS, undefined, { version: IPADIC_SPLITS, use: besideIpadic });
   return readyForBook(analyser, worker, kept, { downloaded: SUDACHI_DOWNLOAD_SHARE, started: SUDACHI_DOWNLOAD_SHARE + START_SHARE }, onProgress);
 }

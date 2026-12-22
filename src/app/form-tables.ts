@@ -17,6 +17,7 @@ import { readTablesAside } from '../forms/index-aside';
 import { joinTables, parseFormTableInSlices, primary, type FormTable } from '../forms/table';
 import { loadUsualForms, withUsualFirst } from '../forms/usual';
 import { readStored, writeStored } from '../storage';
+import { loadGrammarLists } from '../text/grammar-lists';
 
 /** localStorage: the languages whose table the reader turned off, { "es": "off" }. */
 export const FORM_TABLES_KEY = 'hilight-form-tables';
@@ -107,6 +108,8 @@ async function loadFormTable(language: string): Promise<void> {
       return;
     }
     const table = withUsualFirst(joinTables(parts), await loadUsualForms(language));
+    // The table's answers follow these lists (a pronoun is a word of its own): in use before them, a level given to "них" was saved under они.
+    await loadGrammarLists(language);
     formTableTimes[language] = performance.now() - started;
     try {
       performance.measure(`hilight forms ${language}`, { start: started });

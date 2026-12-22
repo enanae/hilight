@@ -4,7 +4,7 @@
 // /probe/long-book.json?language=es) with the Piper voice chosen and reading aloud off, opens the book, steps through
 // 80 words with Next word, scrolls on, and reports the memory of Safari's page processes after each step and whether
 // iOS closed the page. ?listen=1 in the address also presses Listen once, so that the voice runs while stepping.
-// Run with the iphone-probe workflow (probe long-book.js). Runs in the page.
+// Run with the iphone-probe workflow (probe long-book.js; its pack input, as ko, picks the language and turns its pack on). Runs in the page.
 (() => {
   const STEP_KEY = 'hilight-probe-long-book';
   // ?words=0 restores the book alone, to tell the book's memory from the saved words'.
@@ -60,11 +60,15 @@
   };
   const button = (text, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text) && b.getClientRects().length > 0);
 
+  // ?pack=ko-padded: Kiwi's largest function padded past Safari's optimising-compiler limit (pad-wasm.mjs).
+  document.cookie = `probe-pad-kiwi=${new URLSearchParams(location.search).get('pack')?.includes('-padded') ? 1 : 0}; path=/`;
+
   async function run() {
     const step = localStorage.getItem(STEP_KEY);
     if (step === 'done') return;
     const params = new URLSearchParams(location.search);
-    const language = params.get('language') ?? 'es';
+    // The workflow's pack input names the language too (?pack=ko: a long Korean book with the Korean pack on).
+    const language = params.get('language') ?? (params.get('pack') ?? 'es').split('-')[0];
     if (step === null) {
       localStorage.clear();
       for (const db of (await indexedDB.databases?.()) ?? []) {
@@ -77,10 +81,23 @@
       for (const key of await caches.keys()) await caches.delete(key);
       // As on Ane's phone: the Piper voice chosen, reading aloud off.
       localStorage.setItem('hilight-listen-voice', 'hilight');
-      localStorage.setItem('hilight-probe-listen', params.get('listen') ?? '0');
+      // ?pack=ko-listen: the same, with Listen pressed once (the big voice takes its turn beside the long book).
+      localStorage.setItem('hilight-probe-listen', params.get('listen') ?? ((params.get('pack') ?? '').endsWith('-listen') ? '1' : '0'));
+      // Korean, Japanese and Chinese with their language pack on, as a reader who said yes to it.
+      if (['ko', 'ja', 'zh'].includes(language)) localStorage.setItem('hilight-analysers', JSON.stringify({ [language]: 'yes' }));
       localStorage.setItem(STEP_KEY, 'start');
       location.reload();
       return;
+    }
+    // ?pack=ko-few: 100 saved words instead of 30,000, to tell what the words add.
+    // ?pack=ko-fresh: the words are added, then the page is loaded again before the book; without it the book is
+    // opened in the same visit as the backup was added (a new phone). Safari keeps the same page process across the
+    // reload, so its memory does not start from nothing as after a cold launch (22 Dec 2026: 479 MB after reload).
+    const fresh = (params.get('pack') ?? '').endsWith('-fresh');
+    if (step === 'opened again') {
+      await sleep(3000);
+      await report('start-page-again');
+      return readTheBook();
     }
     if (step !== 'start') {
       localStorage.setItem(STEP_KEY, 'done');
@@ -90,11 +107,11 @@
     }
     await sleep(3000);
     await report('start-page', { ua: navigator.userAgent });
-    setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000) }), 10000);
+    window.probeTicking = setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000) }), 10000);
 
     localStorage.setItem(STEP_KEY, 'adding the backup');
     const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
-    const blob = await (await fetch(`/probe/long-book.json?language=${language}&words=${params.get('words') ?? '30000'}`)).blob();
+    const blob = await (await fetch(`/probe/long-book.json?language=${language}&words=${params.get('words') ?? ((params.get('pack') ?? '').includes('-few') ? '100' : '30000')}`)).blob();
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], `long-${language}.json`, { type: 'application/json' }));
     input.files = transfer.files;
@@ -104,9 +121,20 @@
     await report('backup-added');
     await sleep(30000);
     await report('backup-added-30s');
+    if (fresh) {
+      localStorage.setItem(STEP_KEY, 'opened again');
+      location.reload();
+      return;
+    }
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await sleep(1000);
+    return readTheBook();
+  }
 
+  async function readTheBook() {
+    if (!window.probeTicking) {
+      window.probeTicking = setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000) }), 10000);
+    }
     localStorage.setItem(STEP_KEY, 'opening the book');
     (await until(() => button('Continue reading'), 'Continue reading', 30000)).click();
     await until(() => e2e()?.words?.().length > 0 && !e2e().busy(), 'the book open', 300000);
