@@ -46,7 +46,9 @@ export function keepBookWords(where: string): void {
   const asked = bookWordsQuestion.peek();
   if (!asked) return;
   bookWordsQuestion.value = null;
-  bookWordsAnswer.value = { said: `You can find ${countOf(asked)} in your ${where} words.` };
+  const one = asked.words.length + asked.phrases.length === 1;
+  const which = one ? (asked.words.length === 1 ? 'The word is' : 'The phrase is') : `The ${countOf(asked)} are`;
+  bookWordsAnswer.value = { said: `${which} still in your ${where} words.` };
 }
 
 /** Move the words and phrases marked in the book to its new language, as book-words-plan.ts says. */
@@ -63,12 +65,12 @@ export async function moveBookWords(toName: string, fromName: string): Promise<v
       undo: async () => {
         bookWordsAnswer.value = null;
         await undo();
-        bookWordsAnswer.value = { said: `Put the ${countOf(asked)} back in ${fromName}.` };
+        bookWordsAnswer.value = { said: `Moved the ${countOf(asked)} back to ${fromName}.` };
       },
     };
   } catch (error) {
     console.error('[hilight] could not move the words of the book:', error);
-    bookWordsAnswer.value = { said: 'HiLight could not move the words. Nothing has changed.' };
+    bookWordsAnswer.value = { said: 'HiLight could not move the words. Nothing has changed, so you can try again.' };
   }
 }
 

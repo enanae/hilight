@@ -59,7 +59,7 @@ async function movesAndUndoes(ctx, size) {
   await page.clickButton('Move them', { within: '.book-words' });
   assert.equal(await saying(page, 'Moved', 'the words moved back'), 'Moved 2 words to Spanish.');
   await page.clickButton('Undo', { within: '.book-words' });
-  assert.equal(await saying(page, 'Put', 'the move undone'), 'Put the 2 words back in Italian.');
+  assert.equal(await saying(page, 'Moved the', 'the move undone'), 'Moved the 2 words back to Italian.');
   await closeSettings(page);
   await page.settled({ quietMs: 300 });
   assert.equal(await levelOnPage(page, 'casa'), '0', 'casa is in Italian again, so not marked in Spanish');
@@ -80,7 +80,7 @@ export async function phoneKeepingTheWordsSaysWhereTheyAre(ctx) {
   await page.goto(ctx.appUrl);
   await marksThenCorrects(page);
   await page.clickButton('Keep them in Spanish', { within: '.book-words' });
-  assert.equal(await saying(page, 'You can', 'told where the words are'), 'You can find 2 words in your Spanish words.');
+  assert.equal(await saying(page, 'The 2', 'told where the words are'), 'The 2 words are still in your Spanish words.');
   await closeSettings(page);
   await page.settled({ quietMs: 300 });
   assert.equal(await levelOnPage(page, 'casa'), '0', 'casa has no level in Italian');

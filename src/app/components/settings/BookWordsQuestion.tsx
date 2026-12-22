@@ -63,7 +63,7 @@ function Extra({ shared, there, from, to }: { shared: string[]; there: string[];
   if (shared.length === 0 && there.length === 0) return null;
   if (shared.length >= there.length) {
     const which = shared.length <= 2 ? shared.map((word) => `“${word}”`).join(' and ') : `${shared.length} of them`;
-    return <p class="ink-note">HiLight will also keep {which} in your {from} words, because you met {shared.length === 1 ? 'it' : 'them'} in your other {from} books.</p>;
+    return <p class="ink-note">HiLight will also keep {which} in your {from} words, because you saw {shared.length === 1 ? 'it' : 'them'} in your other {from} books too.</p>;
   }
   return (
     <p class="ink-note">
