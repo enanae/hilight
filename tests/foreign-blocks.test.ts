@@ -12,6 +12,11 @@ describe('a block in another language than the book’s', () => {
     expect(isForeignBlock('Han gikk over til byen for å se om det var noe nytt der.', 'nb')).toBe(false);
   });
 
+  it('is told by whole English words, whatever stands beside them', () => {
+    expect(isForeignBlock('_The_ old man and—the sea, WITH his boat', 'fr')).toBe(true);
+    expect(isForeignBlock('Theodora and theo wohnen in Theben, Andalusien und Withing.', 'de')).toBe(false);
+  });
+
   it('is Project Gutenberg’s own lines around a book, but not Johannes Gutenberg', () => {
     expect(isForeignBlock('*** START OF THE PROJECT GUTENBERG EBOOK SATUKIRJA LAPSILLE ***', 'fi')).toBe(true);
     expect(isForeignBlock('Other information and formats: www.gutenberg.org/ebooks/74758', 'fi')).toBe(true);

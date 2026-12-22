@@ -79,9 +79,17 @@ export function wordCountsOf(words: Iterable<string>): WordCounts {
   return { counts: new Map([...words].map((word) => [word, 0])), total: NO_TOTAL };
 }
 
-/** How good a word is in a split: higher is better. */
-function scoreOf(key: string, list: WordCounts): number {
-  return Math.log(((list.counts.get(key) ?? 0) + UNSEEN) / list.total) + (list.perWord ?? PER_WORD);
+/** The key of any row of these pieces, for bestSplit: the pieces are joined once, and each key is cut from that text. */
+export function keysOf(pieces: readonly string[], between = ''): (start: number, end: number) => string {
+  const text = pieces.join(between);
+  const starts = [0];
+  for (const piece of pieces) starts.push(starts.at(-1)! + piece.length + between.length);
+  return (start, end) => text.slice(starts[start], starts[end]! - between.length);
+}
+
+/** How good a word found `count` times is in a split: higher is better. */
+function scoreOf(count: number | undefined, list: WordCounts): number {
+  return Math.log(((count ?? 0) + UNSEEN) / list.total) + (list.perWord ?? PER_WORD);
 }
 
 /** What a listed word the corpus never counted scores more than its pieces apart: just enough to be joined. */
@@ -108,9 +116,9 @@ function piecesScore(start: number, end: number, keyOf: (start: number, end: num
   best[0] = 0;
   for (let to = 1; to <= end - start; to++) {
     for (let size = 1; size <= to && size < end - start; size++) {
-      const key = keyOf(start + to - size, start + to);
-      if (size > 1 && !list.counts.get(key)) continue;
-      best[to] = Math.max(best[to]!, best[to - size]! + scoreOf(key, list));
+      const count = list.counts.get(keyOf(start + to - size, start + to));
+      if (size > 1 && !count) continue;
+      best[to] = Math.max(best[to]!, best[to - size]! + scoreOf(count, list));
     }
   }
   return best[end - start]!;
@@ -131,9 +139,10 @@ export function bestSplit(count: number, maxPieces: number, keyOf: (start: numbe
   best[0] = 0;
   for (let end = 1; end <= count; end++) {
     for (let size = 1; size <= Math.min(maxPieces, end); size++) {
-      const key = keyOf(end - size, end);
-      if (size > 1 && !list.counts.has(key)) continue;
-      const score = best[end - size]! + (size > 1 && !list.counts.get(key) && joinsUncounted(end - size, end, keyOf, list) ? piecesScore(end - size, end, keyOf, list) + JOINED : scoreOf(key, list));
+      const found = list.counts.get(keyOf(end - size, end));
+      if (size > 1 && found === undefined) continue;
+      const uncounted = size > 1 && found === 0 && joinsUncounted(end - size, end, keyOf, list);
+      const score = best[end - size]! + (uncounted ? piecesScore(end - size, end, keyOf, list) + JOINED : scoreOf(found, list));
       const better = score > best[end]! || (score === best[end]! && words[end - size]! + 1 < words[end]!);
       if (!better) continue;
       best[end] = score;
