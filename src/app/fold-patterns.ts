@@ -198,7 +198,7 @@ async function followPatterns(language: string, patterns: readonly GrammarPatter
     await phraseStore.remove(language, row.id);
     recordMoves.push({ to: id, from: [row.id], first: there ? id : row.id });
   }
-  moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
+  await moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
 }
 
 /** The fold running for each language: a book opened as the language changes starts a second, which waits for it. */
@@ -258,7 +258,7 @@ async function foldOnce(language: string): Promise<number> {
     recordMoves.push({ to: id, from: rows.map((row) => row.id), first });
     for (const row of rows) moved.push([row.text, pattern.shown]);
   }
-  const undoPractice = moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
+  const undoPractice = await moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
   const folded = [...groups.values()].flatMap(({ rows }) => rows.map((row) => row.id));
   const undo = async () => {
     for (const [id, row] of before) {

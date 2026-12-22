@@ -14,12 +14,10 @@ export async function aWordPageShowsItsPracticeDotsAndANoteTab(ctx) {
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row-btn') || null, { timeout: 15_000, message: 'the list' });
   // Three answers kept for the first word of the list: right, missed, right.
-  const word = await page.evaluate(() => {
+  const word = await page.evaluate(async () => {
     const row = document.querySelector('#vocab-panel .vb-row');
     const key = row.dataset.key;
-    const all = JSON.parse(localStorage.getItem('hilight-practice') ?? '{}');
-    all.es = { ...(all.es ?? {}), [key]: { box: 1, due: Date.now() + 86_400_000, answers: 'rmr' } };
-    localStorage.setItem('hilight-practice', JSON.stringify(all));
+    await window.__e2e.givePractice({ es: { [key]: { box: 1, due: Date.now() + 86_400_000, answers: 'rmr' } } });
     row.querySelector('.vb-row-btn').click();
     return key;
   });
@@ -66,7 +64,7 @@ export async function aWordPageDrawsItsHistoryAsSteps(ctx) {
   const page = await openFullReader(ctx, { ...PHONE, mobile: true });
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   await page.waitFor(() => document.querySelector('#vocab-panel .vb-row-btn') || null, { timeout: 15_000, message: 'the list' });
-  const word = await page.evaluate(() => {
+  const word = await page.evaluate(async () => {
     const row = document.querySelector('#vocab-panel .vb-row');
     const key = row.dataset.key;
     const steps = [

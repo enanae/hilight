@@ -125,7 +125,7 @@ const SHELF = 'shelf';
 const OPEN_BOOK = 'open';
 /** Where a shelf book's bytes are kept, apart from its place so that saving the place never rewrites them. */
 const bookData = (id: string): string => `data:${id}`;
-/** Where a shelf book's word counts are kept once its words were read, for Practice's order (bookWordsOf). */
+/** Where a book's word counts are kept once its words were read, for Practice's order (bookWordsOf) and the start page (startPageWords). */
 const bookWordCounts = (id: string): string => `words:${id}`;
 /** The one book kept by versions before the shelf: its place, and its bytes under LEGACY_DATA. */
 const LEGACY_BOOK = 'last';
@@ -660,6 +660,8 @@ export async function saveBookStart(id: string, start: BookStart): Promise<boole
 interface KeptWordCounts {
   language: string;
   words: [string, number][];
+  /** For a book read only to be compared on the start page, never opened: the version of the app that counted it. */
+  comparedBy?: string;
 }
 
 /** Keep how often each word of shelf book `id` occurs, so that Practice can put the reader's most frequent words first with no book open. */
@@ -679,9 +681,32 @@ export async function bookWordsOf(language: string): Promise<Map<string, Map<str
   const found = new Map<string, Map<string, number>>();
   for (const book of books.filter((b) => b.language === language)) {
     const kept = (await db.get('books', bookWordCounts(book.id))) as KeptWordCounts | undefined;
-    if (kept?.language === language && Array.isArray(kept.words)) found.set(book.id, new Map(kept.words));
+    if (kept?.language === language && kept.comparedBy === undefined && Array.isArray(kept.words)) found.set(book.id, new Map(kept.words));
   }
   return found;
+}
+
+/**
+ * The word counts kept for a book the start page compares, by its id (a starter's too, which is on no shelf); null when
+ * it is to be read: never counted in this language, or counted for the start page by another `version` of the app,
+ * which may count differently. The counts of a book that was opened hold whatever the version: opening it counts it again.
+ */
+export async function startPageWords(id: string, language: string, version: string): Promise<Map<string, number> | null> {
+  const kept = (await (await library()).get('books', bookWordCounts(id))) as KeptWordCounts | undefined;
+  if (kept?.language !== language || !Array.isArray(kept.words)) return null;
+  return kept.comparedBy === undefined || kept.comparedBy === version ? new Map(kept.words) : null;
+}
+
+/** The start of a starter book's id on the start page: it is on no shelf until it is opened. */
+export const STARTER_ID = 'starter:';
+
+/** Keep the counts of a book read for the start page only; those made when a book was opened stay, and a book taken off the shelf meanwhile leaves none. */
+export async function saveStartPageWords(id: string, language: string, words: ReadonlyMap<string, number>, version: string): Promise<void> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  const kept = (await tx.store.get(bookWordCounts(id))) as KeptWordCounts | undefined;
+  const there = id.startsWith(STARTER_ID) || (await tx.store.getKey(bookData(id))) !== undefined;
+  if (there && (kept?.language !== language || kept.comparedBy !== undefined)) queued(tx.store.put({ language, words: [...words], comparedBy: version }, bookWordCounts(id)));
+  await tx.done;
 }
 
 /** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */

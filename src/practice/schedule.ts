@@ -76,6 +76,11 @@ export function isRecord(value: unknown): value is PracticeRecord {
   );
 }
 
+/** When the word was last answered, as far as its record says: a correct answer is due one box-interval later, a miss is due at once. */
+export function reviewedAt(record: PracticeRecord): number {
+  return record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
+}
+
 /** The record after an answer; `record` is undefined for a word never practised. */
 export function answer(record: PracticeRecord | undefined, correct: boolean, now: number): PracticeRecord {
   if (!correct) return { box: 0, due: now, missed: true };

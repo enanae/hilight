@@ -33,7 +33,7 @@ async function oneChooseCard(page, ctx) {
   await page.evaluate((day) => {
     // Choose is stored under code 3 (src/practice/steps.ts, storedStep).
     const later = { box: 3, due: Date.now() + 10 * day, step: 0, level: 1 };
-    localStorage.setItem('hilight-practice', JSON.stringify({ es: { hablar: { box: 1, due: 0, step: 3, level: 1 }, vivir: later, mirar: later } }));
+    return window.__e2e.givePractice({ es: { hablar: { box: 1, due: 0, step: 3, level: 1 }, vivir: later, mirar: later } });
   }, DAY);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
@@ -97,7 +97,7 @@ export async function chooseOnAPhone(ctx) {
 
   // A miss moves the word one step down, to Remember (stored code 1), and the word comes back later in the session.
   await page.key('Enter');
-  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-practice')).es.hablar.step === 1, { message: 'hablar back at Remember' });
+  await page.waitFor(async () => (await window.__e2e.practiceRecords()).es.hablar.step === 1, { message: 'hablar back at Remember' });
 }
 
 export async function chooseOnALaptop(ctx) {

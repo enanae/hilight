@@ -410,7 +410,7 @@ export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
       localStorage.setItem('hilight-left-on-another-form', JSON.stringify({ es: 'done' }));
       // The first visit found nothing to keep: the word is there now, as for a reader who updates.
       localStorage.removeItem('hilight-levels-kept-shown');
-      localStorage.setItem('hilight-practice', JSON.stringify({ es: { boto: { box: 1, due: 0, step: 1, level: 1 } } }));
+      void window.__e2e.givePractice({ es: { boto: { box: 1, due: 0, step: 1, level: 1 } } });
       const open = indexedDB.open('hilight-vocab');
       open.onsuccess = () => {
         const tx = open.result.transaction('words', 'readwrite');

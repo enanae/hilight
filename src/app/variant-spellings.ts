@@ -39,7 +39,7 @@ async function moveOne(language: string, printed: string, filed: string): Promis
     if (rowLevel(language, printed) === (keepOld ? before : there)) {
       const changed = vocabulary.changedAt(language, filed);
       await vocabulary.set(language, [{ word: filed, level: 0, ...(changed !== undefined && { changed }) }], { exact: true, dated: true });
-      moveRecords(language, [{ to: printed, from: [filed], first: keepOld ? filed : printed }], PRACTICE_KEY);
+      await moveRecords(language, [{ to: printed, from: [filed], first: keepOld ? filed : printed }], PRACTICE_KEY);
       moved = true;
     }
   }
@@ -75,7 +75,7 @@ async function movePhrases(language: string, printed: string, filed: string): Pr
     await phraseStore.put(next);
     if (next.id !== row.id) {
       await phraseStore.remove(language, row.id);
-      moveRecords(language, [{ to: next.id, from: [row.id], first: there && levelOrder(there.level) > levelOrder(row.level) ? next.id : row.id }], PHRASE_PRACTICE_KEY);
+      await moveRecords(language, [{ to: next.id, from: [row.id], first: there && levelOrder(there.level) > levelOrder(row.level) ? next.id : row.id }], PHRASE_PRACTICE_KEY);
     }
   }
   return rows.length > 0;

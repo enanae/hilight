@@ -218,6 +218,11 @@ export async function phoneCoversComparedWithTheBookBeingRead(ctx) {
   assert.equal(held.rowHeight, atRest.rowHeight, 'the card keeps its height');
   await shot(page, 'pg6-start-held');
   assert.ok(await page.evaluate(() => document.querySelector('#upload-area:not(.hidden)') !== null), 'the long press opened nothing');
+  // The starter's words were counted for this once: at the next visit its file is not read again.
+  await page.reload();
+  await page.waitFor(() => document.querySelector('.start-starter .start-compared'), { timeout: 10_000, message: 'the cover compared at the next visit' });
+  assert.equal(await page.evaluate(() => document.querySelector('.start-starter .start-compared').firstChild.textContent), atRest.line, 'the same comparison');
+  assert.deepEqual(await page.evaluate(() => performance.getEntriesByType('resource').map((r) => r.name).filter((name) => name.includes('/starters/'))), [], 'no starter book fetched again');
   await page.close();
 }
 

@@ -10,13 +10,13 @@
  * language this version does not list is left as it is on the device.
  */
 import { readStored, writeStored } from '../storage';
-import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
-import { DAY_MS, INTERVAL_DAYS, isRecord, type PracticeRecord } from '../practice/schedule';
+import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, storedRecords } from '../practice/store';
+import { isRecord, type PracticeRecord } from '../practice/schedule';
 import type { Encounter } from './encounters';
 
 /** As encounters.ts keeps them: its key and limits. */
 export const LOOKUPS_KEY = 'hilight-encounters';
-/** The localStorage keys whose records a backup keeps in its own fields (`lookups`, `practice`, `phrasePractice`), merged word by word. */
+/** The names of the records a backup keeps in its own fields (`lookups`, `practice`, `phrasePractice`), merged word by word. */
 export const RECORD_KEYS: readonly string[] = [LOOKUPS_KEY, PRACTICE_KEY, PHRASE_PRACTICE_KEY];
 const LOOKUPS_MAX_PER_LANGUAGE = 1000;
 const SENTENCE_MAX_CHARS = 300;
@@ -83,17 +83,11 @@ export const cleanLookups = (value: unknown, wanted: (code: string) => boolean):
 /** Practice records from a file, likewise. */
 export const cleanPractice = (value: unknown, wanted: (code: string) => boolean): PracticeRecords => clean(value, wanted, keepRecord);
 
-/** Every language's lookups on this device, and its practice records. */
+/** Every language's lookups on this device, and its practice records (once loadPractice is done). */
 export const storedLookups = (): Lookups => clean(readJson(LOOKUPS_KEY), any, keepLookup);
-export const storedPractice = (): PracticeRecords => clean(readJson(PRACTICE_KEY), any, keepRecord);
-
-/** The places of saved phrases in practice (src/practice/store.ts), in the same shape, by phrase id. */
-export const storedPhrasePractice = (): PracticeRecords => clean(readJson(PHRASE_PRACTICE_KEY), any, keepRecord);
-
-/** When the card was last answered, as far as its record says: a correct answer is due one box-interval later, a miss is due at once. */
-export function reviewedAt(record: PracticeRecord): number {
-  return record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
-}
+export const storedPractice = (): PracticeRecords => clean(storedRecords(PRACTICE_KEY), any, keepRecord);
+/** The places of saved phrases in practice, in the same shape, by phrase id. */
+export const storedPhrasePractice = (): PracticeRecords => clean(storedRecords(PHRASE_PRACTICE_KEY), any, keepRecord);
 
 /** Merge restored records into stored ones: per word, the one with the greater `when` wins. Returns the result and how many restored records won. */
 function mergeWords<T>(stored: Entries<T>, restored: Entries<T>, when: (entry: T) => number): { merged: Entries<T>; won: number; added: number } {
@@ -133,18 +127,4 @@ export function mergeLookups(restored: Lookups): number {
   }
   writeStored(LOOKUPS_KEY, JSON.stringify(result));
   return added;
-}
-
-/** Merge restored practice records into this device's: per word the later review wins. Returns how many records of the file were taken. */
-export function mergePractice(restored: PracticeRecords): number {
-  const { merged, won } = mergeWords(storedPractice(), restored, reviewedAt);
-  if (won > 0) writeStored(PRACTICE_KEY, JSON.stringify(merged));
-  return won;
-}
-
-/** The same for the saved phrases' own records, phrase by phrase. */
-export function mergePhrasePractice(restored: PracticeRecords): number {
-  const { merged, won } = mergeWords(storedPhrasePractice(), restored, reviewedAt);
-  if (won > 0) writeStored(PHRASE_PRACTICE_KEY, JSON.stringify(merged));
-  return won;
 }

@@ -153,7 +153,7 @@ export async function aListAndAKeptSessionArePractisedFromTheStartScreen(ctx) {
   ]);
   await page.evaluate((day) => {
     localStorage.setItem('hilight-word-lists', JSON.stringify({ es: [{ id: 'l1', name: 'Market words', items: ['perro', 'mesa'], at: 1 }] }));
-    localStorage.setItem('hilight-practice', JSON.stringify({ es: { perro: { box: 1, due: Date.now() - day } } }));
+    return window.__e2e.givePractice({ es: { perro: { box: 1, due: Date.now() - day } } });
   }, DAY);
   await page.reload();
   await page.waitForBook();
