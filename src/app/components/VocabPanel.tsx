@@ -77,7 +77,7 @@ import { ListNotices } from './vocab/ListNotices';
 import { ChooseBar, KindRow, SearchField } from './vocab/TopBars';
 import { namesOf, savedWordCount } from '../../vocab/word-count';
 import type { PickOneOption } from './PickOne';
-import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
+import { markedByVersion, wordsMarkedByHow, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
 import { openBookBegan } from '../book-words';
 import { dateSaid } from '../../diary/then-levels';
@@ -383,7 +383,7 @@ export function VocabPanel(): JSX.Element {
   const { diaryDates } = shown;
   // The words the app marked, by how (KW12): the row of choices is there only when it marked any.
   const markedVersion = markedByVersion.value;
-  const marked = useMemo(() => appMarked(lang), [lang, listVersion, markedVersion]);
+  const marked = useMemo(() => wordsMarkedByHow(vocabulary, lang), [lang, listVersion, markedVersion]);
   const anyMarked = MARKED_HOW.some((how) => marked[how].size > 0);
   const unknownWords = useMemo(() => (book ? unknownMetIn(lang, bookIdOf(book)) : new Set<string>()), [book, lang, listVersion, shownVersion.current.sittings]);
   useEffect(() => {
@@ -1510,13 +1510,6 @@ const MARKED_SAID: Record<MarkedFilter, string> = {
   copy: 'that came from a backup',
 };
 
-function appMarked(lang: string): Record<MarkedHow, Set<string>> {
-  return {
-    'read-past': wordsMarked(vocabulary, lang, 'read-past'),
-    'rest-of-chapter': wordsMarked(vocabulary, lang, 'rest-of-chapter'),
-    copy: wordsMarked(vocabulary, lang, 'copy'),
-  };
-}
 
 function markedAs(marked: Record<MarkedHow, Set<string>>, filter: MarkedFilter, lang: string, word: string): boolean {
   if (filter !== 'you') return marked[filter].has(word);
