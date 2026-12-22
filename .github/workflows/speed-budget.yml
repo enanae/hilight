@@ -56,7 +56,8 @@ jobs:
           # and one refusing (packages.microsoft.com answered 403 on 21 Dec 2026) failed the job before any test ran.
           sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
           npm install --no-save playwright@1.57.0
-          npx playwright install --with-deps webkit chromium
+          # The download sometimes never ends (5 jobs on 22 Dec 2026): stopped after 5 minutes and tried once more.
+          timeout 300 npx playwright install --with-deps webkit chromium || timeout 300 npx playwright install --with-deps webkit chromium
       - name: Build this change and its base
         env:
           BASE: ${{ inputs.base || github.event.pull_request.base.sha || 'origin/main' }}
@@ -149,7 +150,8 @@ jobs:
           # and one refusing (packages.microsoft.com answered 403 on 21 Dec 2026) failed the job before any test ran.
           sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
           npm install --no-save playwright@1.57.0
-          npx playwright install --with-deps webkit
+          # The download sometimes never ends (5 jobs on 22 Dec 2026): stopped after 5 minutes and tried once more.
+          timeout 300 npx playwright install --with-deps webkit || timeout 300 npx playwright install --with-deps webkit
       - name: Memory in WebKit
         run: |
           npx vite build --outDir /tmp/memory-site/hilight
