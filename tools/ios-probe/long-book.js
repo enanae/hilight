@@ -86,8 +86,9 @@
       location.reload();
       return;
     }
-    // ?pack=ko-fresh: the words are added, then the app is opened again before the book, as by a reader who saved
-    // them over months; without it the book is opened in the same visit as the backup was added (a new phone).
+    // ?pack=ko-fresh: the words are added, then the page is loaded again before the book; without it the book is
+    // opened in the same visit as the backup was added (a new phone). Safari keeps the same page process across the
+    // reload, so its memory does not start from nothing as after a cold launch (22 Dec 2026: 479 MB after reload).
     const fresh = (params.get('pack') ?? '').endsWith('-fresh');
     if (step === 'opened again') {
       await sleep(3000);
