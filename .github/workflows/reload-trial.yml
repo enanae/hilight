@@ -12,8 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        sha: [75563da, 148328c]
-        part: [1, 2, 3]
+        sha: [worker-old, only-worker-new]
+        part: [1, 2, 3, 4, 5]
     name: reload trial (${{ matrix.sha }}, ${{ matrix.part }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,7 +23,12 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: git checkout ${{ matrix.sha }} && npm ci
+      # worker-old: everything of PR 1247 but its service worker. only-worker-new: its service worker and nothing else of it.
+      - run: |
+          if [ "${{ matrix.sha }}" = worker-old ]; then git checkout 148328c && git checkout 75563da -- src/service-worker.js
+          else git checkout 75563da && git checkout 148328c -- src/service-worker.js; fi
+          git status --short
+          npm ci
       - run: |
           sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
           npm install --no-save playwright@1.57.0
