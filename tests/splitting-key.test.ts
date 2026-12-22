@@ -81,7 +81,7 @@ const CHANGES_NO_SPLIT: Record<string, string> = {
 };
 
 /** What holds the things the key describes, by its describing function. */
-const IN_THE_KEY = /^(?:src\/text\/(?:analysers\/japanese-marked-words\.ts (?:marked|made|markedKey)|corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts loaded|hyphenated-words\.ts lists|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers)|src\/forms\/registry\.ts tables)$/;
+const IN_THE_KEY = /^(?:src\/text\/(?:analysers\/japanese-marked-words\.ts (?:marked|made|markedKey)|corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts files|hyphenated-words\.ts files|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers)|src\/forms\/registry\.ts tables)$/;
 
 /** Worked out from the text or the code alone, or a load under way. */
 const WORKED_OUT = /^(?:src\/\S+ (?:loading|segmenters|elisions|normalised|primaryTags|indexes|letterPatterns))$/;
@@ -107,9 +107,9 @@ function modulesOfTheSplitting(): string[] {
   return [...found];
 }
 
-/** What a module can change while the page is open: its variables, and its maps, sets and signals that start empty. */
+/** What a module can change while the page is open: its variables, and its maps, sets and signals that start empty, and its word lists. */
 function changeableIn(file: string): string[] {
-  const changeable = /^(?:export )?(?:let (\w+)|const (\w+)(?::[^=]*)? = (?:new (?:Map|Set|WeakMap)(?:<.*>)?\(\)|signal\b))/gm;
+  const changeable = /^(?:export )?(?:let (\w+)|const (\w+)(?::[^=]*)? = (?:new (?:Map|Set|WeakMap)(?:<.*>)?\(\)|signal\b|wordLists\())/gm;
   return [...sources[`../${file}`]!.matchAll(changeable)].map((match) => `${file} ${match[1] ?? match[2]}`);
 }
 
