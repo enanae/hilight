@@ -43,7 +43,7 @@ export function FrameBackButton({ back, class: extra }: { back: FrameBack; class
  * ("Back to Vocabulary"), of which the button shows the place alone ("‹ Vocabulary").
  */
 export function BackTo({ name, lang, class: extra, onBack }: { name: string; lang?: string; class?: string; onBack(): void }): JSX.Element {
-  const place = name.replace(/^Back to /, '').replace(/^the /, 'The ');
+  const place = name.replace(/^Back to /, '');
   return (
     <button type="button" class={`btn btn-secondary frame-back${extra ? ` ${extra}` : ''}`} aria-label={name} onClick={onBack}>
       <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />

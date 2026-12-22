@@ -494,7 +494,7 @@ export async function theLinesEndOpensTheVocabularyWordPage(ctx) {
   await page.waitFor(() => window.__e2e.popup() === null && [...document.querySelectorAll('[role="tab"]')].some((tab) => tab.textContent.trim() === 'Family'), { message: 'the word page in Vocabulary' });
   // It goes back where the reader came from (Ane, 9 Dec): the book, not a list they never opened.
   assert.equal(await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].some((b) => b.getAttribute('aria-label') === 'Back to Vocabulary')), false, 'no Back to Vocabulary');
-  await page.clickButton('Back to the book', { within: '#vocab-panel' });
+  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed, back in the book' });
 }
 
@@ -603,8 +603,8 @@ export async function aPhraseOpensItsOwnPageWithEveryPlaceItIsIn(ctx) {
   const head = await page.evaluate(() => document.querySelector('#vocab-panel .vt-sheet-phrase .vt-word-top').textContent);
   assert.doesNotMatch(head, /Dictionary|Translation/, 'no source label by the definition');
   const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back').textContent.trim());
-  assert.equal(back, 'Back to the book');
-  await page.clickButton('Back to the book', { within: '#vocab-panel' });
+  assert.equal(back, 'El reloj de la montaña');
+  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open') === null, { message: 'Vocabulary closed, the book again' });
 }
 

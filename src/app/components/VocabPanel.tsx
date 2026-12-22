@@ -29,6 +29,7 @@ import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { knownShare, type Coverage } from '../../vocab/coverage';
 import { useCoverageOf } from '../book-coverage';
+import { titleOf } from '../book-titles';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import { countByHow, type DayPart } from '../../vocab/recent';
 import { dayName, dayOf } from '../../diary/sittings';
@@ -107,6 +108,9 @@ type Filter = 'all' | Level;
 
 /** The orders offered: Most frequent only with a book open (VT3, VT12); phrases are not counted in a book. */
 const ORDER_NAMES: Record<ListOrder, string> = { recent: 'Recent', frequent: 'Most frequent', az: 'A to Z' };
+
+/** The way back to the open book from a word's or phrase's page: the book is named by its title. */
+const backToBook = (book: Book | null): string => `Back to ${book ? titleOf(book) : 'Book'}`;
 
 export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
@@ -1130,7 +1134,7 @@ export function VocabPanel(): JSX.Element {
             onBack={closePhrasePage}
             book={wordBook}
             chapterOf={wordChapterOf}
-            backLabel={phraseFromBook.current ? 'Back to the book' : 'Back to Vocabulary'}
+            backLabel={phraseFromBook.current ? backToBook(book) : 'Back to Vocabulary'}
             onReadThere={readThere}
           />
         </>
@@ -1167,7 +1171,7 @@ export function VocabPanel(): JSX.Element {
             }
             // Opened from the word panel while reading, the word's page goes back where the reader came from, the book
             // (Ane, 9 Dec): "Back to list" led to a list they never opened.
-            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? 'Back to the book' : 'Back to Vocabulary'}
+            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? backToBook(book) : 'Back to Vocabulary'}
             onBack={() => {
               if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
               if (entries.length === 1) setCameBackTo(entries[0]!);
