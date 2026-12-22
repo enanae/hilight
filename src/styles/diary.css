@@ -62,7 +62,7 @@
 }
 .diary-entry-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-4);
   width: 100%;
   min-height: var(--target-min, 44px);
@@ -107,6 +107,10 @@
   font: 400 1.0625rem / 2 var(--font-book);
 }
 .diary-words .panel-word {
+  /* The mark is drawn on the letters, as in the book; the clear edges above and below belong to the press. */
+  border-block: 0.35em solid transparent;
+  background-clip: padding-box;
+  line-height: 1.3;
   cursor: pointer;
 }
 .diary-more {
