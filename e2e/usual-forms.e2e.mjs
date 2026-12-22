@@ -408,6 +408,8 @@ export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
   await page.evaluate(() =>
     new Promise((resolve) => {
       localStorage.setItem('hilight-left-on-another-form', JSON.stringify({ es: 'done' }));
+      // The first visit found nothing to keep: the word is there now, as for a reader who updates.
+      localStorage.removeItem('hilight-levels-kept-shown');
       void window.__e2e.givePractice({ es: { boto: { box: 1, due: 0, step: 1, level: 1 } } });
       const open = indexedDB.open('hilight-vocab');
       open.onsuccess = () => {

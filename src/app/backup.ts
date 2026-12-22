@@ -18,6 +18,8 @@ import { readStored, writeStored } from '../storage';
 import { addToGroup } from '../groups';
 import { SHELF_MAX, getWords, shelfBooks, storedLanguages } from '../vocab/db';
 import { cleanPhrase, phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
+import { sharesScripts } from '../vocab/both-scripts';
+import { levelForms } from '../vocab/level-forms';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
 import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
 import { wordsInLanguages } from './word-levels';
@@ -84,6 +86,7 @@ import { cleanWordLists, mergeWordLists, WORD_LISTS_KEY } from '../vocab/word-li
 import { cleanSessions, mergeSessions, PRACTICE_SESSIONS_KEY } from '../practice/sessions';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
+import { cleanKeptShown, forgetKeptShown, KEPT_SHOWN_KEY, mergeKeptShown } from './keep-shown-levels';
 import { refreshShelf } from './shelf';
 import { setVisitCount, visitCountOn, VISIT_COUNT_KEY } from './visit-count';
 import { withoutCounting } from './use-record';
@@ -394,6 +397,8 @@ const SETTINGS: Setting[] = [
   { name: 'quickMarks', key: QUICK_MARKS_KEY, format: 'json', clean: cleanQuickMarks, merge: (v) => mergeQuickMarks(v as Parameters<typeof mergeQuickMarks>[0]) },
   // The reader's word lists (TP1): a list on both keeps this device's name and holds the words of both.
   { name: 'wordLists', key: WORD_LISTS_KEY, format: 'json', clean: cleanWordLists, merge: (v) => mergeWordLists(v as Parameters<typeof mergeWordLists>[0]) },
+  // The languages whose words were marked, or gone through, under today's rule for a spelling of several words.
+  { name: 'levelsKeptShown', key: KEPT_SHOWN_KEY, format: 'json', record: true, clean: cleanKeptShown, merge: (v) => mergeKeptShown(v as Record<string, string>) },
   // Practice sessions the reader made and kept (TP6): those this device lacks are added.
   { name: 'practiceSessions', key: PRACTICE_SESSIONS_KEY, format: 'json', clean: cleanSessions, merge: (v) => mergeSessions(v as Parameters<typeof mergeSessions>[0]) },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
@@ -960,12 +965,20 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
   return { words, languages: languages.size, kept };
 }
 
+/** The languages of a file's word rows. */
+function languagesOf(rows: unknown): string[] {
+  return Array.isArray(rows) ? [...new Set(inKnownLanguage(rows).map((row) => (row as VocabRow).language))] : [];
+}
+
 /** This device's words of a language, as planImport reads them. */
 export function wordsHere(language: string): WordsHere {
+  // Rows are compared with rows: "dør", saved here for a door, is not what a page shows for "dør" ("dies", a form of dø).
+  const levels = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
   return {
-    level: (word) => vocabulary.level(language, word),
+    level: (word) => levels.get(word) ?? 0,
     changedAt: (word) => vocabulary.changedAt(language, word),
-    key: (word) => vocabulary.levelWord(language, word),
+    // A Chinese word's row may be its spelling in the other script (both-scripts.ts).
+    key: (word) => (sharesScripts(language) ? vocabulary.levelWord(language, word) : levelForms.rowOf(language, word)),
   };
 }
 
@@ -1119,6 +1132,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     if (setting.apply?.(value) === true) summary.reload = true;
   }
   restoreUnknownMark(given);
+  const goneThrough = cleanKeptShown(given.levelsKeptShown) ?? {};
+  forgetKeptShown(languagesOf(data.words).filter((code) => !(code in goneThrough)));
   return summary;
 }
 
