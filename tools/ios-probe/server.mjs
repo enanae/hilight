@@ -111,7 +111,11 @@ createServer(async (request, response) => {
     const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000) });
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(backup));
   }
-  if (url.pathname === '/probe/probe.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
+  if (url.pathname === '/probe/probe.js') {
+    // The workflow opens Safari again only when no page has asked for the probe (iphone-probe.yml).
+    appendFileSync(join(out, 'page-opened'), `${new Date().toISOString()}\n`);
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
+  }
   if (url.pathname === '/probe/report') {
     const text = await body(request);
     console.log(`REPORT ${text}`);
