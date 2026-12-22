@@ -14,37 +14,7 @@
  * File lines: `word<TAB>English words of the usual sense`; `#` starts a comment.
  */
 import type { Definition, DictionaryEntry } from '../types';
-import { primary } from '../forms/table';
-
-/** The languages with a file, by code, each loaded only when one of its words is first looked up. */
-const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
-  ar: async () => (await import('./usual-senses/ar.txt?raw')).default,
-  da: async () => (await import('./usual-senses/da.txt?raw')).default,
-  de: async () => (await import('./usual-senses/de.txt?raw')).default,
-  // English from WordNet's counts and Wiktionary's labels instead (tools/build-english-usual-senses.py, 18 Dec 2026).
-  en: async () => (await import('./usual-senses/en.txt?raw')).default,
-  es: async () => (await import('./usual-senses/es.txt?raw')).default,
-  fi: async () => (await import('./usual-senses/fi.txt?raw')).default,
-  fr: async () => (await import('./usual-senses/fr.txt?raw')).default,
-  hi: async () => (await import('./usual-senses/hi.txt?raw')).default,
-  it: async () => (await import('./usual-senses/it.txt?raw')).default,
-  ja: async () => (await import('./usual-senses/ja.txt?raw')).default,
-  nb: async () => (await import('./usual-senses/nb.txt?raw')).default,
-  nl: async () => (await import('./usual-senses/nl.txt?raw')).default,
-  pl: async () => (await import('./usual-senses/pl.txt?raw')).default,
-  pt: async () => (await import('./usual-senses/pt.txt?raw')).default,
-  ru: async () => (await import('./usual-senses/ru.txt?raw')).default,
-  sv: async () => (await import('./usual-senses/sv.txt?raw')).default,
-  th: async () => (await import('./usual-senses/th.txt?raw')).default,
-  tr: async () => (await import('./usual-senses/tr.txt?raw')).default,
-  vi: async () => (await import('./usual-senses/vi.txt?raw')).default,
-  // Words, then single characters (zh-characters.txt, the meaning each character's family shares: 河 "river", not
-  // Wiktionary's first "Yellow River"); a word's own line wins.
-  zh: async () => {
-    const [characters, words] = await Promise.all([import('./usual-senses/zh-characters.txt?raw'), import('./usual-senses/zh.txt?raw')]);
-    return `${characters.default}\n${words.default}`;
-  },
-};
+import { wordLists } from '../text/word-lists';
 
 /** A file's words, each to the English words of its usual sense. */
 export function parseUsualSenses(text: string): ReadonlyMap<string, string[]> {
@@ -57,35 +27,21 @@ export function parseUsualSenses(text: string): ReadonlyMap<string, string[]> {
   return found;
 }
 
-const loaded = new Map<string, ReadonlyMap<string, string[]>>();
-const loading = new Map<string, Promise<void>>();
+/**
+ * Each language's usual senses. English is from WordNet's counts and Wiktionary's labels
+ * (tools/build-english-usual-senses.py, 18 Dec 2026). Chinese reads its single characters first (the meaning each
+ * character's family shares: 河 "river", not Wiktionary's first "Yellow River"), then its words: a word's own line wins.
+ */
+const files = wordLists(import.meta.glob('./usual-senses/*.txt', { query: '?raw', import: 'default' }), parseUsualSenses, { zh: ['zh-characters', 'zh'] });
 
-/** Reads the language's file once; resolves at once when it is read, or the language has none, or it cannot be read. */
-export function loadUsualSenses(language: string): Promise<void> {
-  const code = primary(language);
-  const load = LANGUAGES[code];
-  if (!load || loaded.has(code)) return Promise.resolve();
-  let pending = loading.get(code);
-  if (!pending) {
-    pending = load().then(
-      (text) => void loaded.set(code, parseUsualSenses(text)),
-      () => void loading.delete(code),
-    );
-    loading.set(code, pending);
-  }
-  return pending;
-}
+/** Reads the language's file once. */
+export const loadUsualSenses = files.load;
 
 /** Whether the language's file is read, or it has none: until then an entry made with it lacks its senses. */
-export function usualSensesSettled(language: string): boolean {
-  const code = primary(language);
-  return !LANGUAGES[code] || loaded.has(code);
-}
+export const usualSensesSettled = files.settled;
 
-/** For tests: the language's usual senses from a text, as if its file were read. */
-export function useUsualSenses(language: string, text: string): void {
-  loaded.set(primary(language), parseUsualSenses(text));
-}
+/** For tests: the language's senses from a text, as if its file were read. */
+export const useUsualSenses = (language: string, text: string): void => files.set(language, parseUsualSenses(text));
 
 /**
  * The entry with the usual sense of the word, and of its dictionary form, first among the dictionary's senses (after
@@ -93,7 +49,7 @@ export function useUsualSenses(language: string, text: string): void {
  * not there. Never stored: the cache keeps the dictionary's answer, so a better file reaches every word.
  */
 export function withUsualSenses(language: string, word: string, entry: DictionaryEntry): DictionaryEntry {
-  const senses = loaded.get(primary(language));
+  const senses = files.now(language);
   if (!senses) return entry;
   const usual = (key: string | undefined) => (key === undefined ? undefined : (senses.get(key) ?? senses.get(key.toLocaleLowerCase(language))));
   const definitions = usualFirst(entry.definitions, usual(entry.word) ?? usual(word));

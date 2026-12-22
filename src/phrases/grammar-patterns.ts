@@ -54,39 +54,10 @@
  */
 import { withoutBarePlaces } from './pattern-filling';
 import { foldSpelling } from './japanese-spellings';
-import { signal } from '@preact/signals';
-import { primary } from '../forms/table';
+import { wordLists } from '../text/word-lists';
+import { watchedWordLists } from '../text/watched-word-lists';
 import { holdsStop } from '../text/sentence-stops';
 import type { PhraseDefinition } from './db';
-
-/** The languages with a file of patterns, each loaded only when one of its words is asked about. */
-const FILES: Readonly<Record<string, () => Promise<string>>> = {
-  ja: async () => (await import('./patterns/patterns-ja.txt?raw')).default,
-  // With the set phrases written apart (어이가 없다, 화가 나다), from tools/build-korean-set-phrases.mjs.
-  ko: async () => {
-    const [patterns, phrases] = await Promise.all([import('./patterns/patterns-ko.txt?raw'), import('./patterns/patterns-ko-phrases.txt?raw')]);
-    return `${patterns.default}\n${phrases.default}`;
-  },
-  zh: async () => (await import('./patterns/patterns-zh.txt?raw')).default,
-  es: async () => (await import('./patterns/patterns-es.txt?raw')).default,
-  nb: async () => (await import('./patterns/patterns-nb.txt?raw')).default,
-  pt: async () => (await import('./patterns/patterns-pt.txt?raw')).default,
-  fr: async () => (await import('./patterns/patterns-fr.txt?raw')).default,
-  it: async () => (await import('./patterns/patterns-it.txt?raw')).default,
-  de: async () => (await import('./patterns/patterns-de.txt?raw')).default,
-  sv: async () => (await import('./patterns/patterns-sv.txt?raw')).default,
-  da: async () => (await import('./patterns/patterns-da.txt?raw')).default,
-  ru: async () => (await import('./patterns/patterns-ru.txt?raw')).default,
-  fi: async () => (await import('./patterns/patterns-fi.txt?raw')).default,
-  en: async () => (await import('./patterns/patterns-en.txt?raw')).default,
-  nl: async () => (await import('./patterns/patterns-nl.txt?raw')).default,
-  pl: async () => (await import('./patterns/patterns-pl.txt?raw')).default,
-  tr: async () => (await import('./patterns/patterns-tr.txt?raw')).default,
-  hi: async () => (await import('./patterns/patterns-hi.txt?raw')).default,
-  ar: async () => (await import('./patterns/patterns-ar.txt?raw')).default,
-  th: async () => (await import('./patterns/patterns-th.txt?raw')).default,
-  vi: async () => (await import('./patterns/patterns-vi.txt?raw')).default,
-};
 
 /** One step of a pattern; see above. */
 export type PatternStep =
@@ -149,38 +120,6 @@ const CASE = new Set(['が']);
 const COMMA = /[,，、،]/u;
 const GAP = /^…(,)?(\d+)?(\?)?$/u;
 
-/** Each language's patterns, once read. */
-const loaded = new Map<string, readonly GrammarPattern[]>();
-const loading = new Set<string>();
-/** Read by knownPatterns, so that a screen draws again once a language's file arrives. */
-const patternsVersion = signal(0);
-
-/** The language's patterns (primary subtag); none when it has no file. Never rejects. */
-export async function loadPatterns(language: string): Promise<readonly GrammarPattern[]> {
-  const code = primary(language);
-  const known = loaded.get(code);
-  if (known) return known;
-  const load = FILES[code];
-  const patterns = load ? await load().then(parsePatterns, () => []) : [];
-  loaded.set(code, patterns);
-  patternsVersion.value++;
-  return patterns;
-}
-
-/** The language's patterns as far as they have arrived (starting their load), or null; reads patternsVersion. */
-export function knownPatterns(language: string): readonly GrammarPattern[] | null {
-  void patternsVersion.value;
-  const code = primary(language);
-  const known = loaded.get(code);
-  if (known) return known;
-  if (!loading.has(code) && FILES[code]) {
-    loading.add(code);
-    void loadPatterns(code);
-  }
-  return null;
-}
-
-/** The patterns of a file (see the top of this file); a line that cannot be read is left out. */
 /**
  * Named steps for a word that is not the pattern's own (see the top of this file): a word of an open class, the verb,
  * infinitive or participle a pattern is built around; or a word that may stand between its words, as a gap's does
@@ -189,6 +128,7 @@ export function knownPatterns(language: string): readonly GrammarPattern[] | nul
  */
 const SLOTS = new Set(['@INF', '@V', '@VERB', '@PART', '@PARTS', '@SUP', '@GER', '@ING', '@NUT', '@TTU', '@IMPF', '@DIK', '@MEK', '@ADV', '@CLITIC']);
 
+/** The patterns of a file (see the top of this file); a line that cannot be read is left out. */
 export function parsePatterns(text: string): GrammarPattern[] {
   const patterns: GrammarPattern[] = [];
   const named = new Map<string, string>();
@@ -208,6 +148,15 @@ export function parsePatterns(text: string): GrammarPattern[] {
   }
   return patterns;
 }
+
+/** Each language's patterns. Korean has its set phrases written apart (어이가 없다, 화가 나다), from tools/build-korean-set-phrases.mjs. */
+const files = wordLists(import.meta.glob('./patterns/*.txt', { query: '?raw', import: 'default' }), parsePatterns, { ko: ['patterns-ko', 'patterns-ko-phrases'] });
+
+/** The language's patterns; none when it has no file, or it cannot be read. Never rejects. */
+export const loadPatterns = async (language: string): Promise<readonly GrammarPattern[]> => (await files.load(language)) ?? [];
+
+/** The language's patterns as far as they have arrived (starting their load), or null; a screen draws again once they do. */
+export const knownPatterns: (language: string) => readonly GrammarPattern[] | null = watchedWordLists(files).watch;
 
 /** The step written `written` in a pattern's line, marked as a slot where it names one (SLOTS), also where it may be left out. */
 function slotOf(written: string, step: PatternStep): PatternStep {

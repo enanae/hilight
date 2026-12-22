@@ -5,24 +5,8 @@
  * first among the spelling's dictionary forms (withUsualFirst), so the spelling's level follows it, like that of any
  * other form, and the word panel offers its meanings first. The reader's own correction under Fix still wins.
  */
+import { wordLists } from '../text/word-lists';
 import type { FormTable } from './table';
-
-/** The languages with a file of usual words, each loaded only when its table is (a few kilobytes). */
-const FILES: Readonly<Record<string, () => Promise<string>>> = {
-  es: async () => (await import('./usual/es.txt?raw')).default,
-  fr: async () => (await import('./usual/fr.txt?raw')).default,
-  de: async () => (await import('./usual/de.txt?raw')).default,
-  it: async () => (await import('./usual/it.txt?raw')).default,
-  nb: async () => (await import('./usual/nb.txt?raw')).default,
-  pt: async () => (await import('./usual/pt.txt?raw')).default,
-  ru: async () => (await import('./usual/ru.txt?raw')).default,
-  tr: async () => (await import('./usual/tr.txt?raw')).default,
-  sv: async () => (await import('./usual/sv.txt?raw')).default,
-  da: async () => (await import('./usual/da.txt?raw')).default,
-  nl: async () => (await import('./usual/nl.txt?raw')).default,
-  pl: async () => (await import('./usual/pl.txt?raw')).default,
-  fi: async () => (await import('./usual/fi.txt?raw')).default,
-};
 
 /** The pairs of a file: spelling to the word it usually is. */
 export function parseUsualForms(text: string): ReadonlyMap<string, string> {
@@ -34,16 +18,10 @@ export function parseUsualForms(text: string): ReadonlyMap<string, string> {
   return pairs;
 }
 
-/** The language's usual words (primary subtag), or none. Never rejects. */
-export async function loadUsualForms(language: string): Promise<ReadonlyMap<string, string>> {
-  const load = FILES[language];
-  if (!load) return new Map();
-  try {
-    return parseUsualForms(await load());
-  } catch {
-    return new Map();
-  }
-}
+const files = wordLists(import.meta.glob('./usual/*.txt', { query: '?raw', import: 'default' }), parseUsualForms);
+
+/** The language's usual words, or none. Never rejects. */
+export const loadUsualForms = async (language: string): Promise<ReadonlyMap<string, string>> => (await files.load(language)) ?? new Map();
 
 /**
  * The table with each spelling's usual word moved to the front of its dictionary forms, where the table lists it. A

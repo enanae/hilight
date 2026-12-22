@@ -10,63 +10,34 @@
  * built by tools/build-hyphenated-words.py. It is loaded when a book in the language opens; until then the words are
  * cut as before.
  */
+import { wordLists } from './word-lists';
 import type { Token } from './tokenizer';
-
-/** The languages with a list, by code. */
-const LISTS: Readonly<Record<string, () => Promise<string>>> = {
-  fr: async () => (await import('./hyphenated-words/fr.txt?raw')).default,
-  pt: async () => (await import('./hyphenated-words/pt.txt?raw')).default,
-};
 
 /** The most pieces a listed word has (arc-en-ciel has three, va-et-vient three, pomme-de-terre three). */
 const MOST_PIECES = 5;
 const HYPHEN = /^[-‐‑]$/u;
 
-const lists = new Map<string, ReadonlySet<string>>();
-const loading = new Map<string, Promise<boolean>>();
+/** A list's words, one per line; `#` starts a comment. */
+export function parseHyphenatedWords(text: string): ReadonlySet<string> {
+  return new Set(text.split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#')));
+}
 
-/** The language's code without its region. */
-const codeOf = (language: string) => language.toLowerCase().split('-')[0] ?? '';
+const files = wordLists(import.meta.glob('./hyphenated-words/*.txt', { query: '?raw', import: 'default' }), parseHyphenatedWords);
 
 /** Use this list for the language from now on; null stops joining its words. */
-export function setHyphenatedWords(language: string, words: Iterable<string> | null): void {
-  if (words) lists.set(codeOf(language), new Set(words));
-  else lists.delete(codeOf(language));
-}
-
-/** A list's words, one per line; `#` starts a comment. */
-export function parseHyphenatedWords(text: string): string[] {
-  return text.split('\n').map((line) => line.trim()).filter((line) => line && !line.startsWith('#'));
-}
+export const setHyphenatedWords = (language: string, words: Iterable<string> | null): void => files.set(language, words && new Set(words));
 
 /**
  * Load the language's list and use it. Resolves true when it newly came into use (the page should split its words
  * again), false when it already was, the language has none, or it could not be loaded.
  */
-export function loadHyphenatedWords(language: string): Promise<boolean> {
-  const code = codeOf(language);
-  const load = LISTS[code];
-  if (!load || lists.has(code)) return Promise.resolve(false);
-  let pending = loading.get(code);
-  if (!pending) {
-    pending = load().then(
-      (text) => {
-        setHyphenatedWords(code, parseHyphenatedWords(text));
-        return true;
-      },
-      () => {
-        loading.delete(code);
-        return false;
-      },
-    );
-    loading.set(code, pending);
-  }
-  return pending;
+export async function loadHyphenatedWords(language: string): Promise<boolean> {
+  return files.now(language) === null && (await files.load(language)) !== null;
 }
 
 /** The tokens with each listed hyphenated word made one word, its pieces kept as its parts; the longest listed word first. */
 export function withListedHyphens(tokens: Token[], language: string): Token[] {
-  const list = lists.get(codeOf(language));
+  const list = files.now(language);
   if (!list) return tokens;
   const out: Token[] = [];
   for (let i = 0; i < tokens.length; i++) {
@@ -98,4 +69,4 @@ function listedRun(tokens: readonly Token[], start: number, list: ReadonlySet<st
 }
 
 /** Whether the language's list is in use (for splitting-key.ts): a list changes only with the app. */
-export const hyphenatedWordsKey = (language: string): string => String(lists.has(codeOf(language)));
+export const hyphenatedWordsKey = (language: string): string => String(files.now(language) !== null);

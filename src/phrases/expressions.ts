@@ -13,8 +13,9 @@
  * the expression as printed is found there.
  */
 import { ARABIC_MARKS } from '../text/arabic-marks';
-import { hasWordTypes, loadWordTypes, wordTypesNow } from '../dictionary/word-types';
-import { signal } from '@preact/signals';
+import { wordTypesNow } from '../dictionary/word-types';
+import { wordLists } from '../text/word-lists';
+import { watchedWordLists } from '../text/watched-word-lists';
 import { primary } from '../forms/table';
 import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
@@ -47,28 +48,6 @@ export function withElided(gap: string, printed: string, language: string): stri
   const elided = elidedAtEnd(gap, language);
   return elided ? `${elided}${printed}` : printed;
 }
-
-/** The languages with a file of expressions, each loaded only when one of its words is asked about. */
-const FILES: Readonly<Record<string, () => Promise<string>>> = {
-  es: async () => (await import('./expressions/expressions-es.txt?raw')).default,
-  fr: async () => (await import('./expressions/expressions-fr.txt?raw')).default,
-  it: async () => (await import('./expressions/expressions-it.txt?raw')).default,
-  pt: async () => (await import('./expressions/expressions-pt.txt?raw')).default,
-  de: async () => (await import('./expressions/expressions-de.txt?raw')).default,
-  nb: async () => (await import('./expressions/expressions-nb.txt?raw')).default,
-  sv: async () => (await import('./expressions/expressions-sv.txt?raw')).default,
-  da: async () => (await import('./expressions/expressions-da.txt?raw')).default,
-  nl: async () => (await import('./expressions/expressions-nl.txt?raw')).default,
-  ru: async () => (await import('./expressions/expressions-ru.txt?raw')).default,
-  pl: async () => (await import('./expressions/expressions-pl.txt?raw')).default,
-  fi: async () => (await import('./expressions/expressions-fi.txt?raw')).default,
-  tr: async () => (await import('./expressions/expressions-tr.txt?raw')).default,
-  hi: async () => (await import('./expressions/expressions-hi.txt?raw')).default,
-  vi: async () => (await import('./expressions/expressions-vi.txt?raw')).default,
-  ar: async () => (await import('./expressions/expressions-ar.txt?raw')).default,
-  th: async () => (await import('./expressions/expressions-th.txt?raw')).default,
-  en: async () => (await import('./expressions/expressions-en.txt?raw')).default,
-};
 
 
 /** How the language's expressions are matched (text/verbs.ts): any form of the first word, two words as printed... */
@@ -151,12 +130,6 @@ const ANY = '*';
 /** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
 const NO_OBJECT = '#';
 
-/** Each language's expressions, once read: expression to its definition. */
-const loaded = new Map<string, ReadonlyMap<string, string>>();
-const loading = new Set<string>();
-/** Read by knownExpressions, so that a screen draws again once a language's file arrives. */
-const expressionsVersion = signal(0);
-
 /** The lines of a file: expression to definition. */
 export function parseExpressions(text: string): ReadonlyMap<string, string> {
   const found = new Map<string, string>();
@@ -167,18 +140,19 @@ export function parseExpressions(text: string): ReadonlyMap<string, string> {
   return found;
 }
 
-/** The language's expressions (primary subtag); an empty map when it has none. Never rejects. */
-export async function loadExpressions(language: string): Promise<ReadonlyMap<string, string>> {
-  const code = primary(language);
-  const known = loaded.get(code);
-  if (known) return known;
-  const load = FILES[code];
-  const expressions = load ? await load().then(parseExpressions, () => new Map<string, string>()) : new Map<string, string>();
-  loaded.set(code, expressions);
-  expressionsVersion.value++;
-  indexWhenIdle(expressions, code);
+const files = wordLists(import.meta.glob('./expressions/*.txt', { query: '?raw', import: 'default' }), (text, language) => {
+  const expressions = parseExpressions(text);
+  indexWhenIdle(expressions, language);
   return expressions;
+});
+
+/** The language's expressions; an empty map when it has none, or they cannot be read. Never rejects. */
+export async function loadExpressions(language: string): Promise<ReadonlyMap<string, string>> {
+  return (await files.load(language)) ?? new Map<string, string>();
 }
+
+/** Whether the language's expressions are read, or it has none: until then an empty map may only mean they could not be read. */
+export const expressionsSettled = files.settled;
 
 /**
  * Builds the index of the expressions by first word in a pause, not at the reader's first tap: on a phone slowed
@@ -189,18 +163,8 @@ function indexWhenIdle(expressions: ReadonlyMap<string, string>, language: strin
   requestIdleCallback(() => void indexed(expressions, language), { timeout: 5000 });
 }
 
-/** The language's expressions as far as they have arrived (starting their load), or null; reads expressionsVersion. */
-export function knownExpressions(language: string): ReadonlyMap<string, string> | null {
-  void expressionsVersion.value;
-  const code = primary(language);
-  const known = loaded.get(code);
-  if (known) return known;
-  if (!loading.has(code) && FILES[code]) {
-    loading.add(code);
-    void loadExpressions(code);
-  }
-  return null;
-}
+/** The language's expressions as far as they have arrived (starting their load), or null; a screen draws again once they do. */
+export const knownExpressions: (language: string) => ReadonlyMap<string, string> | null = watchedWordLists(files).watch;
 
 /** An expression a word is read inside: its text and definition, and the first and last of the words it takes. */
 export interface ExpressionAt {
@@ -723,9 +687,7 @@ function wantsMoodAfter(expression: string, after: readonly string[], language: 
 
 /** Whether the counted word types know the spelling, and never as a form of `word` (nor as `word` itself). */
 function neverFormOf(spelling: string, word: string, language: string): boolean {
-  const types = wordTypesNow(language);
-  if (types === null && hasWordTypes(language)) void loadWordTypes(language);
-  const uses = types?.get(spelling);
+  const uses = wordTypesNow(language)?.get(spelling);
   return uses !== undefined && !uses.some((use) => use.endsWith(`@${word}`));
 }
 

@@ -4,7 +4,8 @@
  * so the browser hit-tests, fires pointer and click events and runs its own
  * gesture handling as it does for a person.
  */
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { answerRequest, fulfill, JSON_HEADERS, UNREACHABLE } from './network.mjs';
 
@@ -942,9 +943,10 @@ export class Page {
     await this.connection.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: dir, eventsEnabled: true, ...(this.browserContextId && { browserContextId: this.browserContextId }) });
   }
 
-  /** The viewport as a PNG; with `clip` ({ x, y, width, height } in CSS pixels) only that part. */
+  /** The viewport as a PNG; with `clip` ({ x, y, width, height } in CSS pixels) only that part. Its folder is made if need be. */
   async screenshot(path, { clip = null } = {}) {
     const { data } = await this.session.send('Page.captureScreenshot', { format: 'png', ...(clip ? { clip: { ...clip, scale: 1 } } : {}) });
+    mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, Buffer.from(data, 'base64'));
   }
 

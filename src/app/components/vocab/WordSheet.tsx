@@ -39,7 +39,7 @@ import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { closestText, cutShort, partOfSpeech, shortGloss, useLookup } from './meaning';
 import { chosenSense, defineGroups, flatSenses, type ChosenSense } from './define-groups';
-import { hasWordTypes, typeRank, useWordTypes } from '../../../dictionary/word-types';
+import { typeRank, useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
 import { DefineTab } from './DefineTab';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -108,7 +108,7 @@ export function WordSheet(props: Props): JSX.Element {
   // The word type text uses most comes first (bajo: "under" before "low"), by the word alone, so that nothing moves on a choice.
   // Until a language's file is in (a moment, once a session), Define says "Looking up…", so its first row never changes under the eye.
   const types = useWordTypes(language);
-  const typesIn = types !== null || !hasWordTypes(language);
+  const typesIn = !waitsForWordTypes(language);
   const groups = useMemo(
     () => (typesIn ? defineGroups(entry, group.key, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, group.key, owner, kind)) : []),
     [entry, group.key, language, types, typesIn],
