@@ -9,10 +9,16 @@
  * the marked words the packs read otherwise, about two in three keep their level that did not before. What is left are mostly words the packs
  * read as another part of speech in that sentence (遊び the noun, or a form of 遊ぶ), which are two words in either pack.
  *
+ * In a book that the device still has as the other pack split it, those keep their level too: each place is read as the
+ * reader saw it when they marked the word (japanese-both-readings.ts).
+ *
  * Only for readers who have used both packs (src/app/both-japanese-packs.ts); for everyone else a word is what the
- * pack says. The words are those saved when the pack started, so that no mark changes how the page is cut.
+ * pack says. The words are those saved when the pack was last changed, so that no mark changes how the page is cut.
  */
+import { textHash } from '../text-hash';
 import type { Token } from '../tokenizer';
+import type { JapaneseWordData } from './index';
+import { readAsShownBefore, type MarkedWith, type OtherReading } from './japanese-both-readings';
 
 /** At most this many words are joined into one saved word (あっ + という + 間 + に). */
 const MOST_JOINED = 6;
@@ -22,28 +28,53 @@ const QUESTION_WORD = /^[何誰]/u;
 /** The ending of a verb's continuative or an adjective's adverb, and what its dictionary form ends in (焼き, 焼く; 早く, 早い). */
 const CONTINUATIVE: Readonly<Record<string, string>> = { い: 'う', き: 'く', ぎ: 'ぐ', し: 'す', ち: 'つ', に: 'ぬ', び: 'ぶ', み: 'む', り: 'る', く: 'い' };
 
+let packInUse: JapaneseWordData = 'ipadic';
+/** The saved words by the pack they were marked with, in that order, and all of them together. */
+let markedWith: readonly MarkedWith[] = [];
 let marked: ReadonlySet<string> = new Set();
+/** The book shown as the other pack split it, where the device has kept that. */
+let otherReading: OtherReading | null = null;
+/** What describes the saved words and the other pack, for japaneseMarkedWordsKey. */
+let wordsKey = '';
+let otherPackKey = '';
 /** The words made of each list the analyser gave, which it gives again for the same text. */
 let made = new WeakMap<readonly Token[], Token[]>();
 
-/** The saved words that Japanese text is read by from now on; none: as the pack in use reads it. */
-export function readByMarkedWords(words: ReadonlySet<string>): void {
-  marked = words;
+/** The saved words that Japanese text is read by from now on, by the pack they were marked with; none: as the pack in use reads it. */
+export function readByMarkedWords(words: readonly MarkedWith[], pack: JapaneseWordData): void {
+  packInUse = pack;
+  markedWith = words;
+  marked = new Set(words.flatMap((some) => [...some.words]));
+  wordsKey = marked.size === 0 ? '' : String(textHash(JSON.stringify([pack, words.map((some) => [some.pack, ...some.words])])));
   made = new WeakMap();
 }
 
+/** How the other pack, `version` of it, split the book shown now; null where that was not kept. */
+export function readBesideOtherPack(reading: OtherReading | null, version: string): void {
+  otherReading = reading;
+  otherPackKey = reading ? version : '';
+  made = new WeakMap();
+}
+
+/** What the marked words change in how Japanese text is split, for text/splitting-key.ts; empty for a reader who has only used one pack. */
+export const japaneseMarkedWordsKey = (language: string): string => (language === 'ja' && wordsKey !== '' ? `${wordsKey} ${otherPackKey}` : '');
+
 /** The pack's words of a text, with the reader's marked words among them kept as they were marked. */
-export function withMarkedWords(tokens: Token[]): Token[] {
+export function withMarkedWords(tokens: Token[], text: string): Token[] {
   if (marked.size === 0) return tokens;
   let found = made.get(tokens);
-  if (!found) made.set(tokens, (found = readAsMarked(tokens, marked)));
+  if (!found) {
+    const other = otherReading?.(text);
+    made.set(tokens, (found = other ? readAsShownBefore(tokens, other, packInUse, markedWith, readAsMarked) : readAsMarked(tokens, marked)));
+  }
   return found;
 }
 
-export function readAsMarked(tokens: readonly Token[], words: ReadonlySet<string>): Token[] {
+/** `followsWord`: a word stands right before these, so they do not start a clause. */
+export function readAsMarked(tokens: readonly Token[], words: ReadonlySet<string>, followsWord = false): Token[] {
   const out: Token[] = [];
   for (let at = 0; at < tokens.length; ) {
-    const joined = joinedAt(tokens, at, words);
+    const joined = joinedAt(tokens, at, words, at === 0 && followsWord);
     out.push(joined?.token ?? asSaved(tokens[at]!, words));
     at += joined?.count ?? 1;
   }
@@ -53,9 +84,9 @@ export function readAsMarked(tokens: readonly Token[], words: ReadonlySet<string
 const formOf = (token: Token): string => token.lemma ?? token.text;
 
 /** The longest saved word that the words from `at` on spell together, the last one in any of its forms (気 + が + 付いた is 気が付く). */
-function joinedAt(tokens: readonly Token[], at: number, words: ReadonlySet<string>): { token: Token; count: number } | null {
+function joinedAt(tokens: readonly Token[], at: number, words: ReadonlySet<string>, followsWord: boolean): { token: Token; count: number } | null {
   if (!tokens[at]!.isWord) return null;
-  const startsClause = tokens[at - 1]?.isWord !== true;
+  const startsClause = !followsWord && tokens[at - 1]?.isWord !== true;
   let longest: { token: Token; count: number } | null = null;
   let before = tokens[at]!.text;
   for (let end = at + 1; end < Math.min(tokens.length, at + MOST_JOINED) && tokens[end]!.isWord; end++) {

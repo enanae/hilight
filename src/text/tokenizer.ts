@@ -213,7 +213,7 @@ function unglued(segment: string): string[] {
 function splitWords(text: string, locale: string): Token[] {
   const language = primaryTag(locale);
   const analyser = analysers.get(language);
-  if (analyser) return language === 'ja' ? withoutPrintedReadings(withMarkedWords(analyser.tokenize(text))) : analyser.tokenize(text);
+  if (analyser) return language === 'ja' ? withoutPrintedReadings(withMarkedWords(analyser.tokenize(text), text)) : analyser.tokenize(text);
   const elision = elisionFor(locale);
   const tokens: Token[] = [];
   for (const part of segmenterFor(locale, 'word').segment(text)) {

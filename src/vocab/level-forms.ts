@@ -99,7 +99,9 @@ function markedAs(store: FormStore, language: string, word: string, isSaved: (wo
   if (form === word || !canBe(store, language, form, form) || store.readingOf(language, form) !== undefined) return shown;
   // The reader read the word as this form in the word panel: that decides. Else its spelling must not show another word's level.
   const readSo = store.readingOf(language, word) !== undefined;
-  return readSo || !isSaved(dictionaryFormOf(store, language, form)) ? form : shown;
+  // That level can be two steps away: "tähän", looked up as tästä, shows the level of tämä.
+  const showsAnother = isSaved(dictionaryFormOf(store, language, form)) || isSaved(levelFormOf(store, language, form));
+  return readSo || !showsAnother ? form : shown;
 }
 
 /**
