@@ -17,6 +17,8 @@ export const MOST_RUNS = 4;
 const PROBE_NAME = /^[\w-]+\.js$/;
 const PACK_NAME = /^[a-z]{2}(-[a-z]+)*$/;
 const NO_COMMIT = /^0*$/;
+/** A commit to build instead of the branch (the version measured); empty for the branch itself. */
+const APP_COMMIT = /^([0-9a-f]{40})?$/;
 
 export function runsAsked({ event, before, branch, probe, pack }, { changed, request, probeExists }) {
   if (event === 'workflow_dispatch') return checked([{ probe: probe || 'probe.js', pack: pack || 'ko' }], probeExists);
@@ -29,8 +31,8 @@ export function runsAsked({ event, before, branch, probe, pack }, { changed, req
 /** Only names that are safe to put in a command line, of probes that exist. */
 function checked(runs, probeExists) {
   return runs
-    .map((run) => ({ probe: String(run.probe ?? ''), pack: String(run.pack ?? 'ko') }))
-    .filter((run) => PROBE_NAME.test(run.probe) && PACK_NAME.test(run.pack) && probeExists(run.probe));
+    .map((run) => ({ probe: String(run.probe ?? ''), pack: String(run.pack ?? 'ko'), app: String(run.app ?? '') }))
+    .filter((run) => PROBE_NAME.test(run.probe) && PACK_NAME.test(run.pack) && APP_COMMIT.test(run.app) && probeExists(run.probe));
 }
 
 function changedSince(before) {

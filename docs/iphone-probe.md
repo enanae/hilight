@@ -22,7 +22,8 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
    ```
 
    `branch` must be the branch pushed. `probe` is a script in `tools/ios-probe/`; `pack` is what the script reads from
-   `?pack=` (see the top of each script). At most four runs are started; each takes a hosted Mac for 15 to 40 minutes.
+   `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
+   built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. At most four runs are started; each takes a hosted Mac for 15 to 40 minutes.
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 

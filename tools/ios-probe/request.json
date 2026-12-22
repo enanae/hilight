@@ -1,8 +1,8 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "What each part adds on dev: the Korean pack with a long book and 100 words, and with the short starter book",
+  "why": "Release check: long Korean book with 30,000 words on live main 68303e2 and on dev fef42c4 (PR 1230)",
   "runs": [
-    { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "pack-memory.js", "pack": "ko" }
+    { "probe": "long-book.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
+    { "probe": "long-book.js", "pack": "ko", "app": "fef42c450ec7a730ee0ad63e5624fa8f39d190f0" }
   ]
 }
