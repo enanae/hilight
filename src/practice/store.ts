@@ -3,14 +3,16 @@
  *
  * The records are read from their database (db.ts) once, as the app starts (loadPractice), and held in memory: asking
  * for a word's record reads nothing, however many words have been practised, and an answer writes that word's row only.
- * The records kept in localStorage before 22 Dec 2026 are moved into the database at that read, and are what is
- * answered from until it is done.
+ * The records kept in localStorage before 22 Dec 2026 are copied into the database at that read, and are what is
+ * answered from until it is done. They are left in localStorage too, as they were, so that a reader who is given the
+ * version before that again finds their practice there; what they answer on it is joined in at the next start.
  *
  * A write that fails is said and tried again (storage.ts); practice goes on from memory meanwhile. The app's other
  * open tabs are told of each record stored. A record of a word that is no longer saved is ignored, and dropped by prune().
  */
 import { signal } from '@preact/signals';
-import { onForgetWrites, onRetrySaving, readStored, removeStored, saveFailed, storedOnce } from '../storage';
+import { onForgetWrites, onRetrySaving, readStored, saveFailed, storedOnce, writeStored } from '../storage';
+import { textHash } from '../text/text-hash';
 import { getPracticeRows, RECORD_STORES, writePracticeRows, type PracticeRow, type RecordStore, type RowChange } from './db';
 import { isRecord, reviewedAt, type PracticeRecord } from './schedule';
 import { storedStep } from './steps';
@@ -19,6 +21,8 @@ import { storedStep } from './steps';
 export const PRACTICE_KEY = 'hilight-practice';
 /** The saved phrases' records, by phrase id (its words joined by a space), likewise. */
 export const PHRASE_PRACTICE_KEY = 'hilight-practice-phrase-records';
+/** localStorage: the texts of the two above that the database has (textHash of each), which are not read again. */
+const COPIED_KEY = 'hilight-practice-copied';
 export type RecordsKey = typeof PRACTICE_KEY | typeof PHRASE_PRACTICE_KEY;
 
 const STORE_OF: Readonly<Record<RecordsKey, RecordStore>> = { [PRACTICE_KEY]: 'words', [PHRASE_PRACTICE_KEY]: 'phrases' };
@@ -55,10 +59,10 @@ function hold(all: Record<RecordStore, RecordsByLanguage>, store: RecordStore, l
 }
 
 /** The rows in a text kept in localStorage before the database (or put there by an older version since). */
-function rowsOfText(text: string | null): PracticeRow[] {
+function rowsOfText(text: string): PracticeRow[] {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(text ?? '{}');
+    parsed = JSON.parse(text);
   } catch {
     return [];
   }
@@ -68,15 +72,50 @@ function rowsOfText(text: string | null): PracticeRow[] {
   );
 }
 
+interface OldText {
+  store: RecordStore;
+  text: string;
+}
+
+const copiedHashes = (): string[] => (readStored(COPIED_KEY) ?? '').split(' ');
+
+const oldTexts = (): OldText[] =>
+  RECORD_STORES.flatMap((store) => {
+    const text = readStored(KEY_OF[store]);
+    return text === null ? [] : [{ store, text }];
+  });
+
+/**
+ * The texts in localStorage that the database does not have: never copied, changed by an older version since, or
+ * copied into a database that has been lost since (it is read, and holds nothing). While the database cannot be read,
+ * a text it was given stays out: written later, its older records would replace the newer ones there.
+ */
+function textsToCopy(database: Record<RecordStore, RecordsByLanguage>): OldText[] {
+  const copied = copiedHashes();
+  const isCopied = ({ store, text }: OldText) => copied[RECORD_STORES.indexOf(store)] === String(textHash(text));
+  const isLost = ({ store }: OldText) => databaseRead && Object.keys(database[store]).length === 0;
+  return oldTexts().filter((old) => !isCopied(old) || isLost(old));
+}
+
+/** The database has these texts. One that a tab with an older version changes meanwhile is another text, copied at the next start. */
+function noteCopied(texts: readonly OldText[]): void {
+  const copied = copiedHashes();
+  const hashes = RECORD_STORES.map((store, i) => {
+    const now = texts.find((one) => one.store === store);
+    return now ? textHash(now.text) : (copied[i] ?? '');
+  });
+  writeStored(COPIED_KEY, hashes.join(' '));
+}
+
 function heldNow(): Record<RecordStore, RecordsByLanguage> {
   if (held) return held;
   held = nothingHeld();
-  for (const store of RECORD_STORES) for (const { language, word, record } of rowsOfText(readStored(KEY_OF[store]))) hold(held, store, language, word, withStep(record));
+  for (const { store, text } of oldTexts()) for (const { language, word, record } of rowsOfText(text)) hold(held, store, language, word, withStep(record));
   return held;
 }
 
 /**
- * Read the records from the database, once, with those of localStorage moved in: per word the later review stays.
+ * Read the records from the database, once, with those of localStorage copied in: per word the later review stays.
  * What was changed on this page before the read was done stays on top. Never fails: without a database, practice goes
  * on in memory and its writes say that they failed.
  */
@@ -98,7 +137,7 @@ async function readRecords(): Promise<void> {
   await writing;
   // No database: what localStorage held, and what is answered on this page.
   const next = await databaseRecords().catch(nothingHeld);
-  const old = RECORD_STORES.map((store) => ({ store, text: readStored(KEY_OF[store]) })).filter(({ text }) => text !== null);
+  const old = textsToCopy(next);
   const changed = waiting;
   waiting = new Map();
   for (const { store, text } of old) {
@@ -116,10 +155,9 @@ async function readRecords(): Promise<void> {
   held = next;
   practiceLoaded.value = true;
   practiceVersion.value++;
-  // Not waited for: practice needs the records, not that they are stored. The old copy goes once the database has it,
-  // unless a tab with an older version has written to it meanwhile: that one is moved at the next start.
+  // Not waited for: practice needs the records, not that they are stored.
   void writeWaiting().then((stored) => {
-    if (stored) for (const { store, text } of old) if (readStored(KEY_OF[store]) === text) removeStored(KEY_OF[store]);
+    if (stored && old.length > 0) noteCopied(old);
   });
 }
 

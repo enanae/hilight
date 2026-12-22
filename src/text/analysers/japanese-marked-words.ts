@@ -12,6 +12,7 @@
  * Only for readers who have used both packs (src/app/both-japanese-packs.ts); for everyone else a word is what the
  * pack says. The words are those saved when the pack started, so that no mark changes how the page is cut.
  */
+import { textHash } from '../text-hash';
 import type { Token } from '../tokenizer';
 
 /** At most this many words are joined into one saved word (あっ + という + 間 + に). */
@@ -25,11 +26,24 @@ const CONTINUATIVE: Readonly<Record<string, string>> = { い: 'う', き: 'く',
 let marked: ReadonlySet<string> = new Set();
 /** The words made of each list the analyser gave, which it gives again for the same text. */
 let made = new WeakMap<readonly Token[], Token[]>();
+/** What the marked words are in japaneseMarkedWordsKey, once asked for. */
+let markedKey: string | null = null;
 
 /** The saved words that Japanese text is read by from now on; none: as the pack in use reads it. */
 export function readByMarkedWords(words: ReadonlySet<string>): void {
   marked = words;
   made = new WeakMap();
+  markedKey = null;
+}
+
+/**
+ * The marked words that Japanese is read by now, for splitting-key.ts: the same however they were saved in order, and
+ * as long as they are the same words. A mark made while reading is not among them until the pack starts again, and
+ * another level for a saved word changes nothing.
+ */
+export function japaneseMarkedWordsKey(language: string): string {
+  if (language !== 'ja' || marked.size === 0) return '';
+  return (markedKey ??= String(textHash([...marked].sort().join('\n'))));
 }
 
 /** The pack's words of a text, with the reader's marked words among them kept as they were marked. */
