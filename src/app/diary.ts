@@ -15,7 +15,7 @@ import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
-import { afterFrame } from '../reader/slices';
+import { afterFrame } from '../browser-turns';
 import { phraseStore } from '../phrases/store';
 import { UNKNOWN, type Book, type Level } from '../types';
 import { levelForms } from '../vocab/level-forms';

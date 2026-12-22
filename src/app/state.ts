@@ -18,6 +18,7 @@ import { requestSettingsPlace, type SettingsPlace } from './settings-book';
 import { textSheetOpen } from './light-surfaces';
 import { undoneMessage } from './message-words';
 import { primaryLanguage } from '../text/word-key';
+import { afterFrame } from '../browser-turns';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -1357,6 +1358,5 @@ vocabulary.subscribe(() => {
     settling = false;
     settledVocabularyVersion.value = vocabularyVersion.peek();
   };
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(catchUp, 0));
-  else setTimeout(catchUp, 0);
+  void afterFrame().then(catchUp);
 });

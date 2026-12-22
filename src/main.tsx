@@ -66,6 +66,7 @@ import { titleTapGoesToTop } from './app/title-to-top';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
 import { guardPressesOnNewControls } from './app/press-guard';
 import { startBookFonts } from './reader/book-fonts';
+import { afterFrame } from './browser-turns';
 
 startTheme();
 startPressFeedback();
@@ -85,9 +86,6 @@ window.addEventListener('unhandledrejection', (event) => {
   console.error('[hilight] unhandled async error:', event.reason);
   reportFailure(event.reason);
 });
-
-/** Wait for the start page to be painted: a frame, then the task after it. */
-const afterPaint = (): Promise<void> => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
 
 async function start(): Promise<void> {
   const root = document.querySelector('#app');
@@ -117,7 +115,7 @@ async function start(): Promise<void> {
   });
   void loadPractice();
   // A fetch that fails is tried again until the reader arrives (reading-part-loader.ts); the start page works meanwhile.
-  const part = await (reading ?? afterPaint().then(readingPartWhenItComes));
+  const part = await (reading ?? afterFrame().then(readingPartWhenItComes));
   part.startReading();
   // Levels are read from here on: the book is marked with the words the reader knows.
   await vocabularyLoaded;

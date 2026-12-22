@@ -28,6 +28,7 @@ import { glossEntry, hasWordGlosses } from './word-glosses';
 import { loadGrammarSenses, ownEntryWithoutPage, withGrammarSenses } from './grammar-senses';
 import { loadUsualSenses, withUsualSenses } from './usual-senses';
 import { primaryLanguage } from '../text/word-key';
+import { whenIdle } from '../browser-turns';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -48,9 +49,7 @@ const CLEANUP_WAIT_MS = 5000;
 function deleteOldSourcesLater(): void {
   if (oldSourcesDeleted) return;
   oldSourcesDeleted = true;
-  const run = () => void deleteDefinitionsFrom(OLD_WIKTIONARY_SOURCES).catch(() => {});
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: CLEANUP_WAIT_MS });
-  else setTimeout(run, CLEANUP_WAIT_MS);
+  void whenIdle(CLEANUP_WAIT_MS, CLEANUP_WAIT_MS).then(() => deleteDefinitionsFrom(OLD_WIKTIONARY_SOURCES)).catch(() => {});
 }
 
 /** What a cancelled lookup returns: an aborted request counts as offline (see fetchJson). */
@@ -85,7 +84,7 @@ function refreshLater(hit: DictionaryEntry, key: string, refresh: () => Promise<
 async function refreshNext(): Promise<void> {
   refreshRunning = true;
   while (refreshing.size > 0) {
-    await new Promise<void>((resolve) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => resolve(), { timeout: CLEANUP_WAIT_MS }) : setTimeout(resolve, 200)));
+    await whenIdle(CLEANUP_WAIT_MS, 200);
     const [key, refresh] = refreshing.entries().next().value!;
     await refresh().catch(() => {});
     refreshing.delete(key);

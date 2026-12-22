@@ -67,7 +67,7 @@ describe('the deletion of old cached definitions', () => {
     expect((await pending).ok).toBe(true);
     expect(deleteDefinitionsFrom).not.toHaveBeenCalled();
     // jsdom has no requestIdleCallback, so the timer stands in for it.
-    vi.advanceTimersByTime(5000);
+    await vi.advanceTimersByTimeAsync(5000);
     expect(deleteDefinitionsFrom).toHaveBeenCalledWith(['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5']);
     vi.useRealTimers();
   });
