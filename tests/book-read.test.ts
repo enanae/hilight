@@ -11,16 +11,16 @@ import { readOf } from './read-of';
 const bookOf = (sections: string[][]): Book => ({ title: '', sectionCount: sections.length, textBlocks: async (index: number) => sections[index]! }) as unknown as Book;
 
 describe('where words stand in a read of the book', () => {
-  it('gives the paragraphs that hold a chosen word, with how often it came before in its section', async () => {
-    const read = readOf([['La casa.', 'Nada.', 'Una casa y otra casa.', 'Casa.'], ['Casa.']], 'es');
+  it('gives the paragraphs that hold a chosen word, with where it stands and how often it came before in its section', async () => {
+    const read = readOf([['La casa.', 'Nada.', 'Una casa y otra casa.'], ['Casa.']], 'es');
     const casa = await read.wordsWhere((word) => word === 'casa');
+    const place = (nth: number, start: number) => ({ word: 'casa', nth, start, end: start + 4, isName: false });
     expect(read.sections.map((section) => section.blocksHolding(casa))).toEqual([
       [
-        { block: 0, before: new Map([['casa', 0]]) },
-        { block: 2, before: new Map([['casa', 1]]) },
-        { block: 3, before: new Map([['casa', 3]]) },
+        { block: 0, places: [place(0, 3)] },
+        { block: 2, places: [place(1, 4), place(2, 16)] },
       ],
-      [{ block: 0, before: new Map([['casa', 0]]) }],
+      [{ block: 0, places: [place(0, 0)] }],
     ]);
   });
 
@@ -37,15 +37,21 @@ describe('where words stand in a read of the book', () => {
 });
 
 describe('a question about one word of a long book', () => {
-  it('splits only the paragraphs that hold the word', async () => {
+  it('splits no paragraph into words again', async () => {
     const paragraphs = Array.from({ length: 300 }, (_, i) => (i === 150 ? 'El gato negro duerme en la cama.' : `Esta es otra frase número ${i}.`));
     const text = { book: bookOf([paragraphs, paragraphs]), language: 'es', splitting: 0 };
     await readBook(text);
     const split = vi.spyOn(bookText, 'tokenizeBlock');
     const { occurrences } = await findOccurrences(text, (key) => key === 'gato');
     expect(occurrences.map((o) => o.sectionIndex)).toEqual([0, 1]);
-    expect(split).toHaveBeenCalledTimes(2);
+    expect(split).not.toHaveBeenCalled();
     split.mockRestore();
+  });
+
+  it('finds the word in a sentence printed over two paragraphs, with its place on the page', async () => {
+    const text = { book: bookOf([['Una casa. Era la', '  vieja casa del pueblo.']]), language: 'es', splitting: 0 };
+    const { occurrences } = await findOccurrences(text, (key) => key === 'casa');
+    expect(occurrences.map((o) => [o.sentence, o.form, o.nth])).toEqual([['Una casa.', 'casa', 0], ['Era la vieja casa del pueblo.', 'casa', 1]]);
   });
 
   it("takes each form's first good sentence in each chapter, and stops there", async () => {

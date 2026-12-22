@@ -46,11 +46,11 @@ export async function examplesInBook(text: BookText, matches: (key: string) => b
       continue;
     }
     const story = storyBlocksOf(book, index, blocks);
-    const wanted = new Set(holding.flatMap(({ before }) => [...before.keys()]));
-    for (const { block, before } of holding) {
+    const wanted = new Set(holding.flatMap(({ places }) => places.map((place) => place.word)));
+    for (const { block, places } of holding) {
       // Not an entry of the book's glossary or index (R22), nor its title page, front matter or licence (story-blocks.ts):
       // a word's example is a sentence of the story.
-      if (!story[block] || isListLike(blocks[block]!) || ![...before.keys()].some((key) => wanted.has(key))) continue;
+      if (!story[block] || isListLike(blocks[block]!) || !places.some((place) => wanted.has(place.word))) continue;
       addExamples(blocks[block]!, index, language, wanted, found);
       if (wanted.size === 0) break;
       await pause();

@@ -8,6 +8,7 @@ import { tokenizeBlock } from '../text/book-text';
 import { sentenceBounds, wordKey, type Token } from '../text/tokenizer';
 import { stopsAfterWords } from '../text/sentence-stops';
 import type { Book } from '../types';
+import type { WordPlace } from '../vocab/book-read';
 import { readBook, type BookText } from '../vocab/book-scan';
 import { chunkPatterns, findMarks, formsKey, isSavedPattern, mayBePartOf, mayStart, savedOnly } from './chunks';
 import { loadPatterns, patternsIn, type PatternWord } from './grammar-patterns';
@@ -179,9 +180,9 @@ export async function placesInBook(
       const blocks = await book.textBlocks(i).catch(() => [] as string[]);
       // A title page or a licence gives no sentence (story-blocks.ts).
       const story = storyBlocksOf(book, i, blocks);
-      for (const { block, before: wordsBefore } of holding) {
+      for (const { block, places: starts } of holding) {
         if (!story[block]) continue;
-        places.push(...placesInBlock(blocks[block]!, language, patterns, i, wordsBefore));
+        places.push(...placesInBlock(blocks[block]!, language, patterns, i, starts));
         await pause();
         if (signal?.aborted) return null;
       }
@@ -208,20 +209,14 @@ function grammarPlaces(page: readonly PatternWord[], grammar: NonNullable<NonNul
     .map((at) => ({ start: at.first, end: at.last }));
 }
 
-/** The places the patterns' phrase is found whole in one block of text. `before`: how often each word a phrase can start with came before the block in its section. */
-function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, before: ReadonlyMap<string, number>): PhrasePlace[] {
+/** The places the patterns' phrase is found whole in one block of text. `mayStartAt`: where in it the words stand that a phrase can start with. */
+function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, mayStartAt: readonly WordPlace[]): PhrasePlace[] {
   const tokens = tokenizeBlock(block, language);
   const wordAt: number[] = [];
   tokens.forEach((token, i) => {
     if (token.isWord) wordAt.push(i);
   });
   const words = wordAt.map((i) => wordKey(tokens[i]!, language));
-  const seen = new Map(before);
-  const nthOf = words.map((word) => {
-    const nth = seen.get(word) ?? 0;
-    seen.set(word, nth + 1);
-    return nth;
-  });
   const forms = words.map((word) => patterns.formOf(word));
   // The words as the page reads them for a pattern (chunks.ts chunkBlock): printed, key and form, and the text before.
   const page = (): PatternWord[] =>
@@ -250,7 +245,7 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
     const bound = sentences.find((b) => b.start <= from && to <= b.end) ?? { start: 0, end: block.length };
     const whole = block.slice(bound.start, bound.end);
     const lead = whole.length - whole.trimStart().length;
-    return { sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead, word: words[start]!, nth: nthOf[start]! };
+    return { sectionIndex, sentence: whole.trim(), start: from - bound.start - lead, end: to - bound.start - lead, word: words[start]!, nth: mayStartAt.find((place) => place.start === from)?.nth ?? 0 };
   });
 }
 

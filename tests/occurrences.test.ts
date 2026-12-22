@@ -61,9 +61,9 @@ describe('lines a book put in paragraphs of their own', () => {
     const { joinBrokenLines } = await import('../src/vocab/occurrences');
     const lines = ['Tłuja siedzi wśród pościeli. Wielka jej', 'głowa się chwieje.', 'Nowy akapit.', 'Inny.'];
     expect(joinBrokenLines(lines)).toEqual([
-      { text: 'Tłuja siedzi wśród pościeli. Wielka jej głowa się chwieje.', length: lines[0]!.length + lines[1]!.length, blocks: { from: 0, to: 2 } },
-      { text: 'Nowy akapit.', length: 12, blocks: { from: 2, to: 3 } },
-      { text: 'Inny.', length: 5, blocks: { from: 3, to: 4 } },
+      { text: 'Tłuja siedzi wśród pościeli. Wielka jej głowa się chwieje.', length: lines[0]!.length + lines[1]!.length, lines: [{ block: 0, shift: 0 }, { block: 1, shift: lines[0]!.length + 1 }] },
+      { text: 'Nowy akapit.', length: 12, lines: [{ block: 2, shift: 0 }] },
+      { text: 'Inny.', length: 5, lines: [{ block: 3, shift: 0 }] },
     ]);
   });
 });
