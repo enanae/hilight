@@ -16,33 +16,9 @@
  */
 import type { Definition, DictionaryEntry } from '../types';
 import { primary } from '../forms/table';
+import { wordLists } from '../text/word-lists';
 import { shortSpelling, withFinalYa } from '../forms/arabic-hamza';
 import { tableForm } from '../forms/registry';
-
-/** The languages with a file, by code, each loaded only when one of its words is first looked up. */
-const LANGUAGES: Readonly<Record<string, () => Promise<string>>> = {
-  ar: async () => (await import('./grammar-senses/ar.txt?raw')).default,
-  da: async () => (await import('./grammar-senses/da.txt?raw')).default,
-  de: async () => (await import('./grammar-senses/de.txt?raw')).default,
-  en: async () => (await import('./grammar-senses/en.txt?raw')).default,
-  es: async () => (await import('./grammar-senses/es.txt?raw')).default,
-  fi: async () => (await import('./grammar-senses/fi.txt?raw')).default,
-  fr: async () => (await import('./grammar-senses/fr.txt?raw')).default,
-  hi: async () => (await import('./grammar-senses/hi.txt?raw')).default,
-  it: async () => (await import('./grammar-senses/it.txt?raw')).default,
-  ja: async () => (await import('./grammar-senses/ja.txt?raw')).default,
-  ko: async () => (await import('./grammar-senses/ko.txt?raw')).default,
-  nb: async () => (await import('./grammar-senses/nb.txt?raw')).default,
-  nl: async () => (await import('./grammar-senses/nl.txt?raw')).default,
-  pl: async () => (await import('./grammar-senses/pl.txt?raw')).default,
-  pt: async () => (await import('./grammar-senses/pt.txt?raw')).default,
-  ru: async () => (await import('./grammar-senses/ru.txt?raw')).default,
-  sv: async () => (await import('./grammar-senses/sv.txt?raw')).default,
-  th: async () => (await import('./grammar-senses/th.txt?raw')).default,
-  tr: async () => (await import('./grammar-senses/tr.txt?raw')).default,
-  vi: async () => (await import('./grammar-senses/vi.txt?raw')).default,
-  zh: async () => (await import('./grammar-senses/zh.txt?raw')).default,
-};
 
 /** A file's words, each to its senses in the order a reader meets them. */
 export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition[]> {
@@ -58,39 +34,20 @@ export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition
   return found;
 }
 
-const loaded = new Map<string, ReadonlyMap<string, Definition[]>>();
-const loading = new Map<string, Promise<void>>();
+const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?raw', import: 'default' }), parseGrammarSenses);
 
-/** Reads the language's file once; resolves at once when it is read, or the language has none, or it cannot be read. */
-export function loadGrammarSenses(language: string): Promise<void> {
-  const code = primary(language);
-  const load = LANGUAGES[code];
-  if (!load || loaded.has(code)) return Promise.resolve();
-  let pending = loading.get(code);
-  if (!pending) {
-    pending = load().then(
-      (text) => void loaded.set(code, parseGrammarSenses(text)),
-      () => void loading.delete(code),
-    );
-    loading.set(code, pending);
-  }
-  return pending;
-}
+/** Reads the language's file once. */
+export const loadGrammarSenses = files.load;
 
 /** Whether the language's file is read, or it has none: until then an entry made with it lacks its senses. */
-export function grammarSensesSettled(language: string): boolean {
-  const code = primary(language);
-  return !LANGUAGES[code] || loaded.has(code);
-}
+export const grammarSensesSettled = files.settled;
 
 /** For tests: the language's senses from a text, as if its file were read. */
-export function useGrammarSenses(language: string, text: string): void {
-  loaded.set(primary(language), parseGrammarSenses(text));
-}
+export const useGrammarSenses = (language: string, text: string): void => files.set(language, parseGrammarSenses(text));
 
 /** The word's own senses from the language's file; null when the file is not read yet or does not have the word. */
 export function grammarSensesOf(language: string, word: string): readonly Definition[] | null {
-  const senses = loaded.get(primary(language));
+  const senses = files.now(language);
   if (!senses) return null;
   const own = senses.get(word.toLocaleLowerCase(language));
   if (own || primary(language) !== 'ar') return own ?? null;
