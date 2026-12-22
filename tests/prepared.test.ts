@@ -2,7 +2,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { analyserBookText } from '../src/text/analysers/index';
 import { KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
-import { takeTurn, turnHolder, endTurn } from '../src/big-workers';
+import { endTurn, holdBackPacks, onPackProgress, takeTurn, turnHolder } from '../src/big-workers';
 import { PreparedAnalyser, readyForBook, SleepingWorker, type StartedWorker } from '../src/text/analysers/prepared';
 import { tokensBetween } from '../src/text/analysers/tokens-between';
 import type { Token } from '../src/text/tokenizer';
@@ -359,6 +359,61 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     expect(again.asked.filter((text) => book.includes(text))).toEqual(book.slice(1_000));
     // Anansi is a name of the book as when it is split in one go: its two paragraphs were split in different visits.
     expect(again.analyser.tokenize('Para 10 Anansi spoke.').find((t) => t.text === 'Anansi')?.lemma).toBe('name:Anansi');
+  });
+
+  it('gives the words kept for a book without starting the pack while packs are held back, and carries on once they are not (red team, 22 Dec 2026)', async () => {
+    const book = Array.from({ length: 2_500 }, (_, i) => `Para ${i} Hasen liefen.`);
+    analyserBookText.blocks = async () => [...book];
+    const shelf = memoryShelf();
+    let progress = 0;
+    onPackProgress(() => progress++);
+    let held = false;
+    holdBackPacks(() => held);
+    const open = async (failAfter = Infinity) => {
+      const asked: string[] = [];
+      let starts = 0;
+      const backend: PiecesOf = {
+        analyse: async (texts) => {
+          if (asked.length >= failAfter) throw new Error('the page ran out of memory');
+          asked.push(...texts);
+          return splitLetters.analyse(texts);
+        },
+      };
+      const worker = new SleepingWorker<string>(async () => (starts++, { worker: { terminate() {} } as unknown as Worker, backend }));
+      worker.what = { kind: 'pack', language: 'de' };
+      const tokens = (_text: string, pieces: readonly string[]): Token[] => pieces.map((piece) => ({ text: piece, isWord: true, lemma: `form:${piece}` }));
+      const analyser = new PreparedAnalyser<string>(worker, () => {}, { name: 'test', version: 'test-1', tokens, segments: () => [] });
+      const loaded = await readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), { downloaded: 0.8, started: 0.9 }, () => {}).catch((error: Error) => error);
+      return { loaded, asked, analyser, starts: () => starts };
+    };
+    try {
+      const cut = await open(1_200);
+      expect(cut.loaded).toBeInstanceOf(Error);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      // Only the part written to the device counts as getting further.
+      expect(progress).toBe(1);
+
+      held = true;
+      const light = await open();
+      expect(light.loaded).not.toBeInstanceOf(Error);
+      expect(light.starts()).toBe(0);
+      // A kept paragraph has the pack's words; one not kept is split the simpler way, and nothing is asked of the worker.
+      expect(light.analyser.tokenize(book[5]!).find((t) => t.text === 'Hasen')?.lemma).toBe('form:Hasen');
+      expect(light.analyser.tokenize(book[2_000]!).some((t) => t.lemma === 'form:Hasen')).toBe(false);
+      if (!(light.loaded instanceof Error)) await light.loaded.prepare?.(book);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(light.starts()).toBe(0);
+      expect(light.asked).toEqual([]);
+
+      // Turned back on: the same analyser carries on from what was kept.
+      held = false;
+      if (!(light.loaded instanceof Error)) await light.loaded.prepare?.(book);
+      expect(light.asked.filter((text) => book.includes(text))).toEqual(book.slice(1_000));
+      expect(light.analyser.tokenize(book[2_000]!).find((t) => t.text === 'Hasen')?.lemma).toBe('form:Hasen');
+    } finally {
+      holdBackPacks(() => false);
+      onPackProgress(() => {});
+    }
   });
 
   it('starts the language pack only for what was never split', async () => {

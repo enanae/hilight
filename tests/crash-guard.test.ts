@@ -69,6 +69,45 @@ describe('telling that HiLight closed unexpectedly', () => {
     expect(JSON.parse(localStorage.getItem(KEY)!).closedInARow).toBe(0);
   });
 
+  it('lets the language pack carry on after a close where it got further, and holds it back once it does not', async () => {
+    /** One visit: start, let the pack hold the turn (and keep a part of the book, if `further`), then close unexpectedly. */
+    const visit = async (further: boolean) => {
+      stubLocks();
+      const guard = await freshGuard();
+      const workers = await import('../src/big-workers');
+      const close = await guard.startCrashGuard();
+      const seen = { close, light: guard.lightVisit.value, held: workers.packsHeld(), skip: guard.skipLastBook() };
+      await workers.takeTurn({ what: { kind: 'pack', language: 'ko' }, sleepNow: () => {} });
+      if (further) workers.packProgressed();
+      return seen;
+    };
+    localStorage.setItem(KEY, JSON.stringify({ tabs: {}, closedInARow: 0 }));
+
+    await visit(true);
+    // The pack kept more of the book before HiLight closed: it carries on, with nothing held back.
+    const second = await visit(true);
+    expect(second).toEqual({ close: { inARow: 1, holder: { kind: 'pack', language: 'ko' }, carriedOn: true }, light: false, held: false, skip: false });
+    // Again further: it carries on again.
+    expect((await visit(false)).close?.carriedOn).toBe(true);
+    // That visit got no further: the book opens with the pack held back.
+    const held = await visit(false);
+    expect(held).toEqual({ close: { inARow: 1, holder: { kind: 'pack', language: 'ko' } }, light: true, held: true, skip: false });
+    // A close in a held-back visit, the second in a row, opens the start page.
+    expect((await visit(false)).skip).toBe(true);
+  });
+
+  it('does not count a close as getting further when the pack kept nothing in that visit', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ tabs: { gone: { open: true, holder: { kind: 'pack', language: 'ko' } } }, closedInARow: 0 }));
+    stubLocks();
+    const guard = await freshGuard();
+    const workers = await import('../src/big-workers');
+
+    expect((await guard.startCrashGuard())?.carriedOn).toBeUndefined();
+    expect(workers.packsHeld()).toBe(true);
+    guard.lightVisit.value = false;
+    expect(workers.packsHeld()).toBe(false);
+  });
+
   it('guesses nothing where the browser has no Web Locks', async () => {
     localStorage.setItem(KEY, JSON.stringify({ tabs: { gone: { open: true } }, closedInARow: 0 }));
     setLocks(undefined);

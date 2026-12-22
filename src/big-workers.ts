@@ -19,6 +19,29 @@ export interface BigWorkerKind {
 }
 
 let holder: BigWorker | null = null;
+let packsHeldBack: () => boolean = () => false;
+let progressListener: () => void = () => {};
+
+/**
+ * Hold language packs back while `test` says so (crash-guard.ts: the visit after HiLight closed unexpectedly): a pack
+ * then uses what it kept on the device, and its worker does not start.
+ */
+export function holdBackPacks(test: () => boolean): void {
+  packsHeldBack = test;
+}
+
+/** Whether language packs are held back now (holdBackPacks). */
+export const packsHeld = (): boolean => packsHeldBack();
+
+/** Follow a language pack's progress through a book (crash-guard.ts: a visit that got further is not held back after). */
+export function onPackProgress(listener: () => void): void {
+  progressListener = listener;
+}
+
+/** A language pack kept another part of its split of a book on the device. */
+export function packProgressed(): void {
+  progressListener();
+}
 let turnListener: (holder: BigWorkerKind | null) => void = () => {};
 
 /** Follow who holds the turn (crash-guard.ts keeps it, so that a page closed by iOS is known to have held it). */

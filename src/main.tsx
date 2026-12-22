@@ -122,7 +122,7 @@ async function start(): Promise<void> {
   await guarded;
   if (skipLastBook()) dropExpectedBook();
   else await part.restoreLastBook();
-  tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.offerAnalyser(language.value)) });
+  tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
   reportStarted();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
   // Room on the device (R22 mats-2): copies of words no longer needed go, and a nearly full device is said before saves fail.
