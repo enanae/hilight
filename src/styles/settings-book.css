@@ -83,9 +83,7 @@
 }
 .book-section-title {
   margin: 0;
-  font-family: var(--font-book);
-  font-size: var(--text-xl);
-  font-weight: 600;
+  font: var(--heading);
   color: var(--text);
 }
 /* A page turns from the side it comes from (turn-from-end, turn-from-start): motion.css, the one motion rule. */
@@ -323,8 +321,7 @@
 
 .try-label {
   margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font: var(--heading);
   color: var(--text);
 }
 .try-label-line {
@@ -446,9 +443,11 @@
   width: var(--target-min);
   height: var(--target-min);
   border: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
   background: none;
   color: var(--text-muted);
-  font-size: var(--text-xl);
   cursor: pointer;
 }
 
@@ -587,7 +586,7 @@
 /* Stronger marks: "Aa → Aa", a thin pale underline, then a thick one in the text colour. */
 .stronger-sample {
   display: inline-flex;
-  align-items: baseline;
+  align-items: center;
   gap: var(--space-3);
   margin-top: 2px;
 }
@@ -619,7 +618,7 @@
   align-items: center;
   gap: var(--space-4);
   padding: 8px 10px;
-  border-radius: var(--radius-md, 12px);
+  border-radius: var(--radius-lg);
   background: var(--fill);
 }
 .covered-sample-word {
@@ -636,7 +635,7 @@
 }
 .covered-sample-button {
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--fill-strong);
   font-weight: 600;
   font-size: var(--text-base);
@@ -759,38 +758,6 @@
   background: var(--danger);
   color: var(--bg);
 }
-.level-styles {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-.level-style,
-.level-swatch {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--target-min);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  cursor: pointer;
-}
-.level-style > input,
-.level-swatch > input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-.level-style:has(input:checked),
-.level-swatch:has(input:checked) {
-  border: 2px solid var(--text);
-}
-.level-style:has(input:focus-visible),
-.level-swatch:has(input:focus-visible) {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-gap);
-}
 .level-style-sample {
   font-family: var(--font-book);
   font-size: var(--text-xl);
@@ -813,30 +780,19 @@
 .level-style-none {
   color: var(--text-muted);
 }
-.level-swatches {
-  display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: var(--space-3);
+/* Each colour fills its cell of the pick-one row up to the outline that shows the chosen one. */
+.level-swatches.joined-row {
+  grid-auto-columns: minmax(0, 1fr);
+}
+.level-swatches.joined-row > label {
+  align-items: stretch;
+  padding: var(--space-2);
 }
 .level-swatch {
+  flex: 1;
+  border-radius: var(--radius-sm);
   background: var(--swatch);
-  border-color: transparent;
 }
-.level-swatch:has(input:checked) {
-  box-shadow: inset 0 0 0 2px var(--bg);
-}
-.level-add {
-  min-height: var(--target-min);
-  /* A plain edge: a dashed one means "greyed out" (round B). */
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-}
-
 /* Taps: the gesture map */
 /* At very large text a square keeps to its column: its picture and word shrink or wrap inside it. */
 
@@ -904,7 +860,10 @@
   display: inline;
   min-height: 0;
   padding: 0 7px 1px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--selected);
   font-size: inherit;
+  font-weight: 400;
   line-height: 1.35;
   white-space: normal;
   /* A long choice in large text breaks onto the next line, each piece a pill. */
@@ -1009,10 +968,9 @@
 }
 /* The reader's device: an ink outline round what stays on it. */
 .data-device {
-  padding: 12px 14px 14px;
-  border: 1.75px solid var(--text);
-  border-radius: 22px;
-  background: var(--paper, var(--bg));
+  padding: var(--space-5) var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--layer-card);
 }
 .data-map .data-device-head {
   display: flex;
@@ -1037,10 +995,6 @@
   display: flex;
   align-items: center;
   gap: 8px;
-}
-/* "✕ HiLight has no account…" wraps under its mark, as a sentence. */
-.data-map .data-device-stays.data-device-none {
-  display: block;
 }
 .data-map .data-device-stays {
   margin-top: 10px;
@@ -1079,11 +1033,7 @@
   gap: 2px 10px;
   padding: 10px 12px;
   border-radius: var(--radius-lg);
-  background: var(--paper, var(--bg));
-}
-.data-service-maybe {
-  border: 1.5px dashed var(--border-control);
-  background: transparent;
+  background: var(--layer-card);
 }
 .data-service-dir {
   display: flex;
@@ -1119,14 +1069,14 @@
   grid-column: 2 / span 2;
   margin-top: 6px;
 }
-/* Look-up-ahead: its own row under the dictionary card, lined up with the card's text. */
+/* Look-up-ahead: in the dictionary's card, under the choice of dictionary. */
 .data-map .data-ahead {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-4);
-  padding: 4px 12px 4px 52px;
+  align-self: stretch;
 }
 .data-map .data-ahead-text {
   display: flex;
@@ -1153,41 +1103,14 @@
   border-radius: var(--radius-pill);
   background: var(--border);
 }
-.storage-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.storage-row {
-  display: grid;
-  grid-template-columns: 0.75rem minmax(0, 1fr) auto auto auto;
-  align-items: center;
-  /* No gap between the row and its note under it (.storage-note). */
-  gap: 0 var(--space-4);
-  min-height: var(--target-min);
-  padding: var(--space-2) 0;
-  font-size: var(--text-base);
-  border-bottom: 1px solid var(--border);
-}
-.storage-row-missing {
-  color: var(--text-muted);
-}
+/* The colour a row has in the bar above the list, beside the row's name. */
 .storage-dot {
+  flex: none;
+  align-self: flex-start;
+  margin-top: var(--space-3);
   width: 0.75rem;
   height: 0.75rem;
   border-radius: 3px;
-}
-.storage-name {
-  display: flex;
-  flex-direction: column;
-}
-.storage-note {
-  grid-column: 2 / -1;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
 }
 .storage-where {
   display: inline-flex;
@@ -1195,21 +1118,6 @@
 }
 .storage-dot-out {
   border: 2px solid;
-}
-.storage-size {
-  min-width: 3.5rem;
-  text-align: right;
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-  font-variant-numeric: tabular-nums;
-}
-/* A row with a Download button and no size gives the size's room to its name, which then fits on one line. */
-.storage-row:has(> button) .storage-size:empty {
-  min-width: 0;
-}
-.storage-confirm {
-  display: flex;
-  gap: var(--space-2);
 }
 /* A fold-out is a white button whose down chevron turns when it opens (CS13, rule B8). */
 .data-sources > summary {
@@ -1219,9 +1127,9 @@
   min-height: var(--control-h);
   padding: 0 var(--space-5) 0 var(--space-6);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   list-style: none;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
@@ -1249,12 +1157,6 @@
 .data-sources[open] > summary {
   margin-bottom: var(--space-4);
 }
-@media (pointer: coarse), (max-width: 600px) {
-  .data-sources > summary {
-    min-height: var(--target-min);
-  }
-}
-
 /* The paragraphs of a fold-out (More about what goes out) are apart, as paragraphs. */
 .data-sources a:not(.link-button) {
   color: var(--link);
@@ -1337,10 +1239,7 @@
 }
 .card-section-title {
   margin: 18px 0 7px 16px;
-  font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 18px;
+  font: var(--heading);
   color: var(--text);
 }
 .settings-rows > .card-section-card,
@@ -1349,13 +1248,13 @@
 }
 .card-section-card {
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--layer-card);
 }
 .card-section-card > * {
   position: relative;
 }
-.card-section-card > * + *::before {
+.card-section-card > :where(:not(:first-child))::before {
   content: '';
   position: absolute;
   top: 0;
@@ -1501,17 +1400,17 @@ button.settings-row {
   font-size: var(--text-sm);
 }
 
-/* Sound's play button: a small soft circle beside the word. */
+/* Sound's play button: as Listen in the word panel. */
 .settings-play {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0 0 0 2px;
+  width: var(--control-h-small);
+  height: var(--control-h-small);
+  padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--fill-strong);
+  border-radius: var(--button-corners);
+  background: var(--fill);
   color: var(--text);
   cursor: pointer;
 }
@@ -1551,20 +1450,6 @@ button.settings-row {
 }
 .forget-card > .forget-button {
   width: 100%;
-  min-height: 44px;
-  font-size: var(--text-lg);
-}
-.forget-card > .btn-danger.forget-button {
-  border: 0;
-  background: var(--fill-strong);
-  color: var(--danger);
-}
-
-/* Every heading in Settings is the same short UI heading: 15 px, 600, ink (shared parts SP6). */
-.settings-book .book-section-title {
-  font-family: var(--font-ui);
-  font-size: 15px;
-  line-height: 18px;
 }
 
 /* Grey hints stay grey: the book's "p inherits" rule above is for the book's own sentences. */
@@ -1625,7 +1510,7 @@ button.settings-row {
   min-width: 0;
 }
 .help-key-word {
-  font: 400 19px / 26px var(--font-book);
+  font: 400 var(--text-xl) / 26px var(--font-book);
   white-space: nowrap;
 }
 .help-key-name {
@@ -1823,11 +1708,16 @@ p.help-card-text {
   padding: 0;
   list-style: none;
 }
+/* One thing HiLight keeps on the device, in Settings and in Privacy: its name and a note, its size, what can be done. */
 .space-part {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 10px;
+  min-height: calc(var(--row-h) - 12px);
+}
+.space-part-missing {
+  color: var(--text-muted);
 }
 .space-part-text {
   display: flex;
@@ -1851,8 +1741,6 @@ p.help-card-text {
    iphone-controls.css. */
 .size-step,
 
-.level-add,
-
 .data-sources > summary {
   border-color: transparent;
   background-color: var(--fill);
@@ -1860,7 +1748,7 @@ p.help-card-text {
 
 .level-card {
   border-color: transparent;
-  background-color: var(--control);
+  background-color: var(--layer-card);
 }
 
 /* "Let Practice move words between levels": each practised level's "Aa" and Known's, two-way arrows between them. */
@@ -1890,4 +1778,33 @@ p.help-card-text {
 .settings-book .frame-titles {
   justify-content: flex-start;
   min-height: calc(20px * 1.2 + var(--text-sm) * 1.3);
+}
+
+/* After a correction of the book's language: whether the words marked in it go too (BookWordsQuestion.tsx). */
+.book-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.book-words-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* On a phone the two buttons stand one under the other, full width, in reach of the thumb. */
+@media (max-width: 600px) {
+  .book-words-buttons {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .book-words-buttons button {
+    width: 100%;
+    min-height: var(--target-min);
+  }
 }

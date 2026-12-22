@@ -420,6 +420,10 @@
 #hilight-book[data-hl-long] p:not([data-hl-laid]) { content-visibility: auto; contain-intrinsic-block-size: auto 5lh; }
 /* A long section's blocks after its first screens, until they are put back (reader/held-back.ts). */
 #hilight-book [data-hl-later] { display: none !important; }
+/* A long chapter's paragraphs far from the screen, and the empty block of their height in their place
+   (reader/far-text.ts). */
+#hilight-book [data-hl-far] { display: none !important; }
+#hilight-book [data-hl-far-space] { display: block; margin: 0; padding: 0; border: 0; }
 
 /* A word just marked while the word panel moves on (motion round 1 done wide, 9 Dec: study B, "Typewriter knock and
    afterimage", first or second for 30 of 66 readers, best average place 2.9 of 8; today's settling wash came seventh).

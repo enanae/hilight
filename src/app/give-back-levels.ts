@@ -25,7 +25,7 @@ function givenBack(): Record<string, string> {
 }
 
 /** The level each word last had in the reader's records: the rows kept before levels followed forms, then the diary. */
-function recordedLevels(language: string): Map<string, Level> {
+export function recordedLevels(language: string): Map<string, Level> {
   const recorded = new Map<string, Level>();
   try {
     const before: unknown = JSON.parse(readStored(`${BEFORE_FORMS_KEY}:${language}`) ?? 'null');
@@ -65,6 +65,6 @@ export async function giveBackMovedLevels(language: string): Promise<number> {
   const example = entries.slice(0, 3).map((e) => `“${e.word}”`).join(', ');
   const count = entries.length === 1 ? '1 word' : `${entries.length} words`;
   // Said in the What changed card, with its Undo (MA4).
-  showUndo(`An update to HiLight changed the level of ${count} (${example}). HiLight has put back the level you gave ${entries.length === 1 ? 'it' : 'them'}.`, undoSet(vocabulary, language, previous), { place: 'what-changed', key: language });
+  showUndo(`After an update to HiLight, the level of ${count} (${example}) had changed. HiLight has put back the level you gave ${entries.length === 1 ? 'it' : 'them'}.`, undoSet(vocabulary, language, previous), { place: 'what-changed', key: `${language}-levels-given-back` });
   return entries.length;
 }

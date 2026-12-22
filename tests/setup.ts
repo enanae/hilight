@@ -55,3 +55,15 @@ for (const file of readdirSync('src/text/grammar')) {
 if (typeof navigator !== 'undefined') {
   Object.defineProperty(navigator, 'languages', { configurable: true, get: () => ['nb-NO', 'en-US'] });
 }
+
+// Some stores write a moment later (writeStoredLater in src/storage.ts). A test that clears localStorage starts a new
+// device: a write still waiting from the test before must not land in it, and the
+// stores that hold more in memory (src/practice/store.ts) hold nothing from before.
+if (typeof window !== 'undefined') {
+  const { forgetLaterWrites } = await import('../src/storage');
+  const clear = Storage.prototype.clear;
+  Storage.prototype.clear = function clearAndForget(this: Storage) {
+    forgetLaterWrites();
+    clear.call(this);
+  };
+}

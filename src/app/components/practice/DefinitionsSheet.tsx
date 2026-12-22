@@ -18,6 +18,7 @@ import { languageName } from '../../state';
 import { DefinitionText, NamingText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { NoteEditor } from '../NoteField';
+import { PracticeSheet } from './PracticeSheet';
 import { withHidden } from './card-parts';
 import { forms } from '../../../phrases/forms';
 import { normalizeWord } from '../../../text/tokenizer';
@@ -157,84 +158,69 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
     onClose();
   };
   return (
-    <div class="practice-sheet-scrim" onClick={onClose}>
-      <div
-        ref={sheet}
-        class="practice-definitions-sheet"
-        role="dialog"
-        aria-modal="false"
-        aria-labelledby="practice-definitions-title"
-        onClick={(event) => event.stopPropagation()}
-        // Keys pressed in the sheet stay in it: 1 or 2 on one of its buttons never answers the card behind it.
-        onKeyDown={(event) => event.key !== 'Escape' && event.stopPropagation()}
-      >
-        <span class="practice-sheet-handle" aria-hidden="true" />
-        <div class="practice-sheet-head">
-          <h3 id="practice-definitions-title" class="practice-sheet-title">
-            {wordHidden ? 'Definitions' : <>Definitions of <span lang={lang}>{word}</span></>}
-          </h3>
-          <p class="practice-sheet-source">
-            <span>From {sourceName(lang)}</span>
-            {wiktionary && !wordHidden && (
-              <a class="btn btn-secondary btn-small" href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
-                Open the page
-                <Icon name="out" class="btn-arrow" />
-              </a>
-            )}
-          </p>
-        </div>
-        {writing ? (
-          <div class="practice-sheet-note">
-            <NoteEditor
-              text={notes.get(lang, word)}
-              onSave={(text) => void notes.set(lang, word, text)}
-              onDone={() => setWriting(false)}
-              discard={discard}
-            />
-          </div>
-        ) : (
-          <>
-            <ul class="practice-sheet-senses" aria-label="Pick the definition to practise">
-              {senses.map((sense, at) => (
-                <li key={at}>
-                  <button type="button" class="fix-row practice-sense" aria-current={at === 0 ? 'true' : undefined} onClick={() => pick(sense, at)}>
-                    {sense.readings && sense.readings.length > 0 && (
-                      <span class="practice-sense-reading" lang={`${lang}-Latn-pinyin`}>
-                        {sense.readings[0]}
-                      </span>
-                    )}
-                    <span class="practice-sense-text">
-                      {/* The word it belongs to, and the book's words in a definition, in the book's face (style guide 6). */}
-                      {labels[at] && (
-                        <em class="practice-sense-label">
-                          <NamingText text={labels[at]} words={[sense.of ?? word]} lang={lang} />{' '}
-                        </em>
-                      )}
-                      {hide.length > 0 ? withHidden(sense.text, hide) : <DefinitionText text={sense.text} word={word} lang={lang} />}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            {!wordHidden && <OtherWords check={check} onDone={onClose} />}
-            <div class="practice-sheet-actions">
-              <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
-                Write your own
-              </button>
-              <a class="btn btn-secondary" href={reportUrl(check)} target="_blank" rel="noopener noreferrer">
-                Report on GitHub
-                <Icon name="out" class="btn-arrow" />
-              </a>
-            </div>
-            {/* The report is a public GitHub issue with the card's sentence in it: said before it opens (C-050). */}
-            <p class="hint">{check.sentence ? 'Anyone can read the report, and it includes the sentence.' : 'Anyone can read the report.'}</p>
-          </>
+    <PracticeSheet
+      titleId="practice-definitions-title"
+      title={wordHidden ? 'Definitions' : <>Definitions of <span lang={lang}>{word}</span></>}
+      sheetRef={sheet}
+      onClose={onClose}
+    >
+      <p class="practice-sheet-source">
+        <span>From {sourceName(lang)}</span>
+        {wiktionary && !wordHidden && (
+          <a class="btn btn-secondary btn-small" href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
+            Open the page
+            <Icon name="out" class="btn-arrow" />
+          </a>
         )}
-        <button type="button" class="btn btn-secondary practice-sheet-close" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </div>
+      </p>
+      {writing ? (
+        <div class="practice-sheet-note">
+          <NoteEditor
+            text={notes.get(lang, word)}
+            onSave={(text) => void notes.set(lang, word, text)}
+            onDone={() => setWriting(false)}
+            discard={discard}
+          />
+        </div>
+      ) : (
+        <>
+          <ul class="practice-sheet-senses" aria-label="Pick the definition to practise">
+            {senses.map((sense, at) => (
+              <li key={at}>
+                <button type="button" class="fix-row practice-sense" aria-current={at === 0 ? 'true' : undefined} onClick={() => pick(sense, at)}>
+                  {sense.readings && sense.readings.length > 0 && (
+                    <span class="practice-sense-reading" lang={`${lang}-Latn-pinyin`}>
+                      {sense.readings[0]}
+                    </span>
+                  )}
+                  <span class="practice-sense-text">
+                    {/* The word it belongs to, and the book's words in a definition, in the book's face (style guide 6). */}
+                    {labels[at] && (
+                      <em class="practice-sense-label">
+                        <NamingText text={labels[at]} words={[sense.of ?? word]} lang={lang} />{' '}
+                      </em>
+                    )}
+                    {hide.length > 0 ? withHidden(sense.text, hide) : <DefinitionText text={sense.text} word={word} lang={lang} />}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          {!wordHidden && <OtherWords check={check} onDone={onClose} />}
+          <div class="practice-sheet-actions">
+            <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
+              Write your own
+            </button>
+            <a class="btn btn-secondary" href={reportUrl(check)} target="_blank" rel="noopener noreferrer">
+              Report on GitHub
+              <Icon name="out" class="btn-arrow" />
+            </a>
+          </div>
+          {/* The report is a public GitHub issue with the card's sentence in it: said before it opens (C-050). */}
+          <p class="hint">{check.sentence ? 'Anyone can read the report, and it includes the sentence.' : 'Anyone can read the report.'}</p>
+        </>
+      )}
+    </PracticeSheet>
   );
 }
 

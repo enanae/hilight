@@ -165,6 +165,41 @@ export async function languageDataFilesWorkOffline(ctx) {
 }
 
 /**
+ * A first visit keeps the lists of the language being read (its own definitions, usual senses, expressions) and no
+ * other language's: those of all 21 were downloaded for every reader, about half of the background download (22 Dec
+ * 2026). The Danish definitions, not used yet, answer offline too.
+ */
+export async function onlyTheListsOfTheLanguageReadAreKept(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the start page' });
+  await page.choose('Language you are learning', 'da', { within: '.start-language' });
+  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Danish starter book open' });
+  const keptDefinitions = () =>
+    page.evaluate(async () => {
+      const name = (await caches.keys()).find((cache) => cache.startsWith('hilight-app-'));
+      const kept = name ? (await (await caches.open(name)).keys()).map((request) => request.url) : [];
+      return kept.filter((url) => /\/(glosses|expressions)-/.test(url));
+    });
+  let kept = [];
+  for (const deadline = Date.now() + 20_000; Date.now() < deadline; await sleep(200)) {
+    kept = await keptDefinitions();
+    if (kept.filter((url) => /-da-/.test(url)).length === 3) break;
+  }
+  assert.equal(kept.filter((url) => /-da-/.test(url)).length, 3, `the Danish definitions and expressions are kept (${kept.join(', ') || 'nothing'})`);
+  assert.deepEqual(kept.filter((url) => !/-da-/.test(url)), [], 'no other language’s');
+
+  await page.setOffline(true);
+  await ctx.server.stop();
+  await page.reload();
+  await page.waitForBook();
+  const answers = await page.evaluate((urls) => Promise.all(urls.map((url) => fetch(url, { cache: 'no-store' }).then((r) => r.status, () => 'failed'))), kept);
+  assert.deepEqual(answers, [200, 200, 200], 'the kept lists answer offline');
+  await page.setOffline(false);
+}
+
+/**
  * Safe updates (safety epic, S14): a reader on version A with saved words, a
  * place and a setting; version B is published (a new sw.js, as every release
  * makes); "Reload to update" brings it in, and the words, the place and the
@@ -200,7 +235,10 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   try {
     writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
-    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Reload to update')) || null, { timeout: 20_000, message: 'Reload to update' });
+    // A message that came up on its own takes no press in its first half second (unasked.ts): read first, as a reader does.
+    await page.settled({ atLeast: 600 });
+    await page.clickButton('Reload to update');
     await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: 'version B\'s files are stored' }, cacheB);
     await page.waitForBook();
     // The place is held while the page settles (reader.ts, holdPlace): the chapter's end is drawn a frame after the
@@ -293,7 +331,10 @@ export async function aBackupWarningComesBackAfterReloadToUpdate(ctx) {
   try {
     writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
-    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Reload to update')) || null, { timeout: 20_000, message: 'Reload to update' });
+    // A message that came up on its own takes no press in its first half second (unasked.ts): read first, as a reader does.
+    await page.settled({ atLeast: 600 });
+    await page.clickButton('Reload to update');
     await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: "the new version's files are stored" }, cacheB);
     await page.waitForBook();
   } finally {

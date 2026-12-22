@@ -38,6 +38,8 @@ import { leaveWordFillTrail } from '../phrases/outline';
 import { PHONE_MAX_WIDTH } from '../screen-size';
 import { canAnimate, motionMs } from '../motion';
 import { forgetNextWords, lookUpNextWords } from './next-words-ahead';
+import { widthAtMost } from './window-width';
+import { bringBackFar } from '../reader/far-text';
 
 /** Stored as 'on' when the mode also stops on known words. */
 export const STOP_AT_KNOWN_KEY = 'hilight-word-mode-all-words';
@@ -160,7 +162,7 @@ export function startWordMode(): boolean {
  * to first. A word of a saved phrase opens as itself: the steps go word by word inside phrases (Ane, 18 Dec).
  */
 function open(span: HTMLElement, onScreen: boolean): void {
-  if (onScreen || (window.innerWidth <= SHEET_UP_TO_WIDTH && reader.vertical?.value !== true)) defineWord(span);
+  if (onScreen || (widthAtMost(SHEET_UP_TO_WIDTH) && reader.vertical?.value !== true)) defineWord(span);
   else goTo(span);
 }
 
@@ -561,6 +563,8 @@ export function takeSentence(): void {
  */
 function goTo(span: HTMLElement): void {
   if (!span.isConnected) return;
+  // A word in a far paragraph of a long chapter has no box until its paragraph is back (far-text.ts).
+  bringBackFar(span);
   span.scrollIntoView?.({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
   defineWord(span);
 }

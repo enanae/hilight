@@ -13,23 +13,21 @@
   text-align: start;
 }
 
-.upload-content > * + *,
-.start-books > * + * {
+/* ":not(:first-child)" rather than "* + *": the same elements, but a "* + *" made Chrome restyle all of the page under
+   an element that a :has() rule looks at, the book's chapter included, at each change there (21 Dec 2026). */
+.upload-content > :where(:not(:first-child)),
+.start-books > :where(:not(:first-child)) {
   margin-top: var(--space-5);
 }
 
 /* A tile's small heading: what the tile is about. */
 .start-label {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 
 .start-tile-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.35;
+  font: var(--heading);
   color: var(--text);
 }
 
@@ -90,6 +88,10 @@
   overflow-wrap: break-word;
   -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
+}
+/* Korean breaks between words, never inside one ("아프리카 이 / 야기", red team 21 Dec, S-6). */
+.book-cover-title:lang(ko) {
+  word-break: keep-all;
 }
 
 .book-cover-author {
@@ -459,9 +461,8 @@
 }
 
 .start-about-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 
 .start-about {
@@ -540,7 +541,6 @@
 }
 .home-screen-welcome-card > .btn {
   width: 100%;
-  min-height: 48px;
 }
 
 /* A book just removed keeps its row, faded, with Undo where its × was (round A, MA4). */
@@ -630,20 +630,20 @@
    and Practice as rows; Go on reading at the foot of the screen, where the thumb is. */
 .start-group-title {
   margin: 0 0 7px 16px;
-  font: 600 15px / 18px var(--font-ui);
+  font: var(--heading);
   color: var(--text);
 }
 .start-group-card {
   padding: 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
   list-style: none;
 }
 .start-group-card > * {
   position: relative;
 }
-.start-group-card > * + *::before {
+.start-group-card > :where(:not(:first-child))::before {
   content: '';
   position: absolute;
   top: 0;
@@ -718,7 +718,7 @@ nav.start-group-card {
 /* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
 .start-books .start-tile {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
 }
 /* The bottom band (GS1, GS2): the page's one main button, kept at the foot of the screen while the page scrolls under
@@ -761,10 +761,8 @@ nav.start-group-card {
   width: 100%;
 }
 .start-copies-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 .start-copies-text {
   font-size: var(--text-base);
@@ -829,10 +827,10 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
 /* A new reader's page lies on the desk too (GS1), its parts on paper cards without an edge. */
 .start-welcome .start-tile {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
 }
-.start-welcome > * + * {
+.start-welcome > :where(:not(:first-child)) {
   margin-top: var(--space-5);
 }
 

@@ -37,6 +37,12 @@ const FILES = [/* __FILES__ */];
  * version had stored are stored again at install, so a reader who used one keeps it offline.
  */
 const LATER = [/* __LATER__ */];
+/**
+ * Of LATER, the lists of each language (usual senses, grammar words, expressions, own definitions), by language code.
+ * A language's lists are stored together once a page says a book in it is on the shelf ('keep'), those not used yet
+ * too, so that a word looked up for the first time offline still has what the app itself knows of it.
+ */
+const LANGUAGE_FILES = {/* __LANGUAGE_FILES__ */};
 
 /**
  * Where the language data files are kept for offline use. Not one version's cache: the files keep their names from
@@ -51,6 +57,8 @@ const STATE = 'hilight-versions';
 
 const SCOPE = new URL('./', self.location.href);
 const STATE_KEY = new URL('versions.json', SCOPE).href;
+/** The languages whose lists are kept on this device, from version to version. */
+const LANGUAGES_KEY = new URL('languages.json', SCOPE).href;
 const PAGE = new URL('index.html', SCOPE).href;
 const STORED = new Set(FILES.map((file) => new URL(file, SCOPE).href));
 const LATER_URLS = new Set(LATER.map((file) => new URL(file, SCOPE).href));
@@ -68,16 +76,59 @@ async function storeFiles() {
   const cache = await caches.open(CACHE);
   const used = await usedBefore();
   const earlier = await earlierCaches();
-  await Promise.all(
-    FILES.filter((file) => !LATER.includes(file) || used.has(baseName(file))).map(async (file) => {
-      const url = new URL(file, SCOPE).href;
-      if (!HASHED.test(file)) return store(cache, url, 'reload');
-      if (!(await copyFrom(earlier, cache, url))) await store(cache, url, 'default');
-    }),
-  );
+  const languages = await keptLanguages();
+  // Before a page has said which languages are read here (an update from a version that did not ask), a language's
+  // lists are kept as any other file: those the last version had.
+  const lists = new Set(languages ? Object.values(LANGUAGE_FILES).flat() : []);
+  const read = new Set(listsOf(languages ?? []));
+  const wanted = (file) => !LATER.includes(file) || (lists.has(file) ? read.has(file) : used.has(baseName(file)));
+  await Promise.all(FILES.filter(wanted).map((file) => storeFile(cache, earlier, file)));
   // Removed while the files were stored (a page of the running version cleaning up as it started): this version
   // would take over with none of them. Failing the install leaves the running version in place until the next try.
   if (!(await caches.keys()).includes(CACHE)) throw new Error(`${CACHE} was removed during the install`);
+}
+
+/** Stores one of FILES: an earlier version's copy when it is the same file, else downloaded. */
+async function storeFile(cache, earlier, file) {
+  const url = new URL(file, SCOPE).href;
+  if (!HASHED.test(file)) return store(cache, url, 'reload');
+  if (!(await copyFrom(earlier, cache, url))) await store(cache, url, 'default');
+}
+
+/** The files with these languages' lists. */
+function listsOf(languages) {
+  return languages.flatMap((language) => (Object.hasOwn(LANGUAGE_FILES, language) ? LANGUAGE_FILES[language] : []));
+}
+
+/** The languages whose lists are kept, or null when no page has said yet. */
+async function keptLanguages() {
+  try {
+    const hit = await (await caches.open(STATE)).match(LANGUAGES_KEY);
+    const languages = hit ? await hit.json() : null;
+    return Array.isArray(languages) ? languages : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * What a page asks to have offline: the lists of the languages of the books on the shelf, and the files of LATER it
+ * loaded itself, `urls`. On a first visit it loads some before this worker controls it, which so never sees them.
+ */
+async function keep(languages, urls) {
+  const known = (await keptLanguages()) ?? [];
+  const added = languages.filter((language) => !known.includes(language));
+  if (added.length > 0) await (await caches.open(STATE)).put(LANGUAGES_KEY, new Response(JSON.stringify([...known, ...added])));
+  const cache = await caches.open(CACHE);
+  const asked = new Set(urls);
+  const wanted = new Set([...listsOf(languages), ...LATER.filter((file) => asked.has(new URL(file, SCOPE).href))]);
+  const earlier = await earlierCaches();
+  // One that cannot be fetched now is left for the next time a page asks.
+  await Promise.all(
+    [...wanted].map(async (file) => {
+      if (!(await cache.match(new URL(file, SCOPE).href))) await storeFile(cache, earlier, file).catch(() => undefined);
+    }),
+  );
 }
 
 /** A file named by its content: Vite's assets, with an 8-character hash before the extension. */
@@ -178,6 +229,7 @@ self.addEventListener('message', (event) => {
   const reply = (answer) => event.ports?.[0]?.postMessage(answer);
   if (type === 'skip-waiting') self.skipWaiting();
   else if (type === 'started') event.waitUntil(started());
+  else if (type === 'keep') event.waitUntil(keep(event.data.languages, event.data.urls));
   else if (type === 'previous-version') event.waitUntil(earlierVersion().then((earlier) => reply({ available: earlier !== null })));
   else if (type === 'use-previous') {
     event.waitUntil(

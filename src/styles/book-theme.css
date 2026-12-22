@@ -31,6 +31,14 @@
     --book-size: calc(var(--hl-font-size, 18px) + 3px);
   }
 }
+/* The room the text rewraps to beside a column, set on the host (page-room.ts) and registered as not inherited
+   (reading-screen.css): only the elements that read it take it, so a rewrap restyles them, not every word. */
+.book-content,
+.hl-banner-row,
+.hl-chapter-end-row,
+.hl-chapter-end-row * {
+  --hl-room-width: inherit;
+}
 /* Per script (the :lang rules below): the size relative to the reader's, the
    line height before the reader's line spacing (--hl-line-factor), the
    measure in the text's own em, and the alignment of paragraphs. */
@@ -352,17 +360,28 @@
 .hl-banner {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  gap: var(--space-2);
+  min-height: var(--control-h-small);
   margin-block: var(--space-4);
   padding: 0 var(--space-5);
   border: none;
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   /* The soft fill every ordinary button has (iphone-controls.css). */
   background: var(--fill);
   color: var(--text);
-  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+  font: 600 var(--text-base) / 1.4 var(--font-ui);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.hl-banner-arrow {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* "Next" keeps its side when there is no "Previous". */
 .hl-start-next {
@@ -379,14 +398,13 @@
 .hl-banner.hl-end-banner {
   display: block;
   width: 100%;
-  min-height: 48px;
+  min-height: var(--control-h);
   margin-block: 0;
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
-  font: 400 var(--text-lg) / 1.2 var(--font-ui);
+  font: 600 var(--text-lg) / 1.2 var(--font-ui);
   -webkit-tap-highlight-color: transparent;
 }
 /* "Go on to …" is the chapter end's main button (R18, Q4), unless a card above it asks a question, whose answer is then
@@ -395,13 +413,13 @@
   border-color: var(--primary-fill);
   background: var(--primary-fill);
   color: var(--on-primary);
-  font-weight: 600;
 }
-:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
+/* Only the text and the chapter's end are looked into (the elements before the row's button): a :has() with no element
+   before it is asked of every element, and each change in the chapter then restyled all of it (21 Dec 2026). */
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
   border-color: var(--border-control);
   background: var(--control);
   color: var(--text);
-  font-weight: 400;
 }
 /* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
 .hl-banner[hidden] {
@@ -421,7 +439,7 @@
     background: var(--primary-fill-hover);
     color: var(--on-primary);
   }
-  :has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
+  :is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
     border-color: var(--border-control);
     --hover-wash: var(--surface-hover-strong);
     background: var(--control) linear-gradient(var(--hover-wash), var(--hover-wash));
@@ -615,7 +633,6 @@
 .hl-mark-rest-question {
   font-weight: 600;
 }
-/* Full-width buttons, 48 px, as the panel's. */
 /* The keyboard's ring, as on the app's own controls (style.css, :focus-visible): Tab reaches the buttons at a chapter's
    end and "Go on to …" (shortcuts.ts). */
 .hl-chapter-end-row :focus-visible,
@@ -629,14 +646,14 @@
   box-sizing: border-box;
   width: 100%;
   /* Its least height: with the phone's own larger text its words take two lines and it grows. */
-  min-height: 48px;
+  min-height: var(--control-h);
   margin: 0;
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   background: var(--control);
   color: var(--text);
-  font: 400 var(--text-lg) / 1.2 var(--font-ui);
+  font: 600 var(--text-lg) / 1.2 var(--font-ui);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -644,7 +661,6 @@
   border-color: var(--primary-fill);
   background: var(--primary-fill);
   color: var(--on-primary);
-  font-weight: 600;
 }
 @media (hover: hover) {
   .hl-end-button:not(.hl-end-primary):not(:disabled):hover {
@@ -728,45 +744,39 @@
   min-width: 0;
   margin: 0 !important;
 }
+/* A long one: its button under the words, which take the line's width (as the message line does). */
+.hl-assumed-long {
+  flex-wrap: wrap;
+}
+.hl-assumed-long > .hl-assumed-text {
+  flex: 1 1 calc(100% - 4rem);
+}
+.hl-assumed-long > .hl-assumed-change {
+  order: 1;
+}
 .hl-assumed-change {
   flex: none;
-  min-height: 36px;
-  padding: 0 var(--space-4);
+  min-height: var(--control-h-small);
+  padding: 0 var(--space-5);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   background: var(--control);
   color: var(--text);
-  font: 400 var(--text-base) / 1 var(--font-ui);
+  font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The × that puts a message away (R18, Q6: every message can be closed), in the book. */
-:is(.hl-assumed-close, .hl-message-close) {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
 /* A small button of the chapter end (round A): a request's button and Not now, Open on the reading session's line. */
 .hl-end-small-button {
   flex: none;
-  min-height: 44px;
+  min-height: var(--control-h-small);
   padding: 0 var(--space-5);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   background: var(--control);
   color: var(--text);
-  font: 400 var(--text-base) / 1 var(--font-ui);
+  font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -807,8 +817,8 @@
 }
 .hl-request-done > .placed-message > .hl-message-close {
   position: absolute;
-  top: -8px;
-  inset-inline-end: -8px;
+  top: 0;
+  inset-inline-end: 0;
 }
 /* Where a request would stand: no room, only a place to know when the chapter end is reached. */
 .hl-request-place {
@@ -853,8 +863,8 @@
 }
 .hl-end-card.hl-mark-rest.placed-message > .hl-message-close {
   position: absolute;
-  top: 4px;
-  inset-inline-end: 4px;
+  top: 8px;
+  inset-inline-end: 8px;
 }
 
 /* The book's end (story PG7): the days it was read on, in the text colour; then its first page then and today. */
@@ -934,7 +944,7 @@
   align-items: center;
   gap: var(--space-1);
   width: auto;
-  min-height: 44px;
+  min-height: var(--control-h-small);
   margin-top: var(--space-6);
   padding: 0 var(--space-5) 0 var(--space-3);
   font-size: var(--text-base);
@@ -980,7 +990,8 @@
 }
 .hl-end-head {
   margin: 0 0 var(--space-3) !important;
-  font: 600 15px / 1.3 var(--font-ui);
+  font: var(--heading);
+  color: var(--text);
 }
 /* "What you marked" with Open in History at its end (GC1). */
 .hl-end-head-row {
@@ -995,9 +1006,6 @@
 }
 .hl-end-head-row > .hl-end-small-button.hl-end-small-button {
   flex: none;
-  height: 32px;
-  min-height: 32px;
-  border-radius: var(--radius-pill);
 }
 /* The list: Learning words as rows, then the Known words as plain words on one line, with the lines between its rows
    (guidelines GB2: lines-compare-chapter-end, frame A). It is a paper card on the desk (style guide 5: "#fffcf4
@@ -1048,7 +1056,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 46px;
+  min-height: var(--row-h);
   border-top: 1px solid var(--border);
 }
 .hl-end-row:first-child {
@@ -1090,12 +1098,6 @@
 }
 .hl-this-sitting > .hl-diary-buttons {
   align-items: center;
-}
-/* Open in History wears the Undo capsule's size (iphone-controls.css), so that the two sit as one row. */
-.hl-this-sitting > .hl-diary-buttons > .hl-end-small-button.hl-end-small-button {
-  height: 32px;
-  min-height: 32px;
-  border-radius: var(--radius-pill);
 }
 .hl-end-open > .hl-how-marked-open {
   margin-bottom: var(--space-6);
@@ -1142,7 +1144,7 @@
 }
 .hl-book-known-percent {
   flex: none;
-  font: 500 30px / 1 var(--font-ui);
+  font: 600 var(--text-2xl) / 1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .hl-book-known-what {
@@ -1151,10 +1153,10 @@
 .hl-book-known-bar {
   position: relative;
   display: flex;
-  height: 18px;
+  height: var(--known-bar-h);
   margin: var(--space-4) 0 var(--space-2);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--unknown-line) 55%, var(--paper));
+  border-radius: var(--radius-pill);
+  background: var(--known-bar-rest);
 }
 .hl-book-known-bar > i {
   display: block;
@@ -1321,31 +1323,18 @@
 
 .hl-assumed-change.hl-assumed-change,
 
-:has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
   border-color: transparent;
   background-color: var(--fill);
-}
-
-@media (pointer: coarse), (max-width: 600px) {
-  .hl-assumed-change.hl-assumed-change,
-  .hl-end-button.hl-end-button,
-  .hl-end-small-button.hl-end-small-button,
-  .hl-banner.hl-end-banner.hl-end-banner {
-    border-radius: var(--radius-pill);
-    font-weight: 600;
-  }
 }
 
 .hl-end-button.diary-undo.diary-undo {
   justify-self: start;
   width: auto;
-  height: 32px;
-  min-height: 32px;
+  min-height: var(--control-h-small);
   padding: 0 var(--space-5);
   border: none;
-  border-radius: var(--radius-pill);
   font-size: var(--text-base);
-  font-weight: 600;
 }
 
 .hl-end-card.hl-end-card {

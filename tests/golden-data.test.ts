@@ -87,6 +87,13 @@ async function expectTheReadersData(app: App, version: string): Promise<void> {
   }
   expect(app.state.rememberedPosition('Libro\nAutora')).toMatchObject({ sectionIndex: 2, scrollFraction: 0.5 });
   expect(app.state.theme.value).toBe('sepia');
+  // In the fixtures made since 22 Dec: places in practice, first in localStorage and then in a database.
+  if (fixture<{ practice?: { es?: object } }>(version, 'backup.json').practice?.es) {
+    const { loadPractice, PHRASE_PRACTICE_KEY, records } = await import('../src/practice/store');
+    await loadPractice();
+    expect(records('es').casa).toEqual({ box: 2, due: Date.parse('2027-01-01'), step: 3, level: 1, answers: 'rmr' });
+    expect(records('es', PHRASE_PRACTICE_KEY)['no mostraba señales']).toMatchObject({ box: 1, step: 1 });
+  }
   // Kept since 14 Dec: a definition picked by hand and forms left as they are.
   if (fixture<{ settings: Record<string, unknown> }>(version, 'backup.json').settings.sensePicks) {
     const { pickedSense } = await import('../src/app/sense-picks');
@@ -131,8 +138,11 @@ describe.each(VERSIONS)('data saved by the version of %s', (version) => {
   });
 });
 
-it('has fixtures from the first version, from one with a sealed backup and from 15 Dec', () => {
+it('has fixtures from the first version, from one with a sealed backup, from 15 Dec, and with practice in localStorage and in its database', () => {
   expect(VERSIONS[0]).toBe('2026-11-30-1-6b2b060');
   expect(VERSIONS).toContain('2026-12-15-1-4641556');
+  const keepsPractice = (v: string) => fixture<DeviceDump>(v, 'device.json').databases.some((db) => db.name === 'hilight-practice');
+  expect(VERSIONS.some(keepsPractice)).toBe(true);
+  expect(VERSIONS.some((v) => !keepsPractice(v) && 'hilight-practice' in fixture<DeviceDump>(v, 'device.json').localStorage)).toBe(true);
   expect(VERSIONS.some((v) => 'check' in fixture<object>(v, 'backup.json'))).toBe(true);
 });

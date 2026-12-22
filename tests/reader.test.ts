@@ -268,7 +268,9 @@ describe('progress', () => {
 
 describe('right-to-left sections', () => {
   const RTL = [
-    { html: '<div dir="rtl"><p>كلمة أخرى</p></div>', blocks: ['كلمة أخرى'] },
+    // With a Latin word: a block of Arabic letters only is in another language than this English book's, and has no
+    // words to open on (foreign-blocks.ts).
+    { html: '<div dir="rtl"><p>كلمة أخرى word</p></div>', blocks: ['كلمة أخرى word'] },
     { html: '<p>Hello</p>', blocks: ['Hello'] },
   ];
 
@@ -293,11 +295,12 @@ describe('right-to-left sections', () => {
     await reader.open(book, 'en');
     const start = host.shadowRoot!.querySelector<HTMLElement>('.hl-start-banner')!;
     const next = host.shadowRoot!.querySelector<HTMLElement>('.hl-start-next')!;
-    expect(start.textContent).toBe('Previous section →');
-    expect(next.textContent).toBe('← Next section');
+    const said = (button: HTMLElement) => [button.textContent, button.dataset.arrow];
+    expect(said(start)).toEqual(['Previous section', 'right']);
+    expect(said(next)).toEqual(['Next section', 'left']);
     await reader.goTo({ sectionIndex: 1, fragment: null });
-    expect(start.textContent).toBe('← Previous section');
-    expect(next.textContent).toBe('Next section →');
+    expect(said(start)).toEqual(['Previous section', 'left']);
+    expect(said(next)).toEqual(['Next section', 'right']);
   });
 
   it('mirrors the edge taps', async () => {

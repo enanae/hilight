@@ -75,7 +75,7 @@ describe('The Fix tab', () => {
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
     const popup = await fix(luo!);
     expect(popup.queryByRole('button', { name: /^‹/ })).toBeNull();
-    fireEvent.click(popup.getByRole('button', { name: '骆闻 ›' }));
+    fireEvent.click(popup.getByRole('button', { name: '骆闻' }));
     expect(corrections.value.zh?.joins).toEqual(['骆闻']);
     // The word-by-word mode stays on (no reader re-splits this page, so the same span is defined again).
     expect(definition.value?.word).toBe('骆');
@@ -95,7 +95,7 @@ describe('The Fix tab', () => {
     language.value = 'zh';
     const [luo] = page('<p><span class="hl-word" data-word="骆">骆</span><span class="hl-word" data-word="闻">闻</span>说</p>');
     const popup = await fix(luo!);
-    fireEvent.click(popup.getByRole('button', { name: '骆闻 ›' }));
+    fireEvent.click(popup.getByRole('button', { name: '骆闻' }));
     expect(toasts.value).toEqual([]);
     act(() => {
       definition.value = null;
@@ -110,8 +110,8 @@ describe('The Fix tab', () => {
       '<p><span class="hl-word" data-word="ice">Ice</span> <span class="hl-word" data-word="cream">cream</span>, <span class="hl-word" data-word="please">please</span></p><p><span class="hl-word" data-word="next">Next</span></p>',
     );
     const popup = await fix(cream!);
-    expect(popup.getByRole('button', { name: '‹ Ice cream' })).toBeTruthy();
-    expect(popup.queryByRole('button', { name: /›$/ })).toBeNull();
+    expect(popup.getByRole('button', { name: 'Ice cream' }).dataset.takes).toBe('before');
+    expect(document.querySelector('[data-takes="after"]')).toBeNull();
   });
 
   it('treats the pieces of a word cut by markup as one word', async () => {
@@ -120,7 +120,7 @@ describe('The Fix tab', () => {
       '<p><span class="hl-word" data-word="once">Once</span> <b><span class="hl-word" data-word="up">U</span></b><span class="hl-word" data-word="up" data-cont="">p</span><span class="hl-word" data-word="day">day</span></p>',
     );
     const popup = await fix(day!);
-    expect(popup.getByRole('button', { name: '‹ Upday' })).toBeTruthy();
+    expect(popup.getByRole('button', { name: 'Upday' })).toBeTruthy();
   });
 
   it('splits a word where the reader tapped the gaps', async () => {
@@ -210,7 +210,7 @@ describe('The Fix tab', () => {
     render(<DefinitionPopup />);
     act(() => defineWord(albus!));
     const popup = within(await screen.findByRole('dialog'));
-    await popup.findByText('No definition found');
+    await popup.findByText('No definition was found.');
     expect(popup.getAllByRole('button', { name: 'Ignore' })).toHaveLength(1);
     expect(popup.getByRole('button', { name: 'Ignore' }).closest('.level-band')).not.toBeNull();
     fireEvent.click(popup.getByRole('button', { name: 'Ignore' }));

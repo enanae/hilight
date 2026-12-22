@@ -17,7 +17,7 @@
  * "My phrases" practises the saved phrases alone, all of them that weren't
  * known today, with the same cards and end screen (fix story FS4).
  */
-import { isActionKey } from '../action-keys';
+import { isActionKey, keyOf } from '../action-keys';
 import { firstChoice } from '../focus';
 import { lastInput } from '../input-modality';
 import { loadParadigms } from '../../forms/paradigms';
@@ -35,7 +35,7 @@ import { choosesIn } from '../../practice/choose';
 import { answerAtStep, answerCard, answeredToday, counts, dueParts, isReturn, knownToday, readyForKnown, skipCard, startSession, type PracticeRecord, type Session } from '../../practice/schedule';
 import { practiceMovesLevels, practicePhrases, sessionSize, sizeAfterTimeAway, sizeCells, sizeCount, type PracticeSize } from '../../practice/settings';
 import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, levelAfterAnswer, stepAfter, stepNow, suggestion, type Step } from '../../practice/steps';
-import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../practice/store';
+import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord, type RecordsKey } from '../../practice/store';
 import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from '../../practice/paused';
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { isSavedPattern } from '../../phrases/chunks';
@@ -114,7 +114,7 @@ interface Run {
 /** A step of the session that Previous takes back: the run before it, and the record its answer replaced. */
 interface Undo {
   run: Run;
-  record: { item: string; key: string | undefined; before: PracticeRecord | undefined } | null;
+  record: { item: string; key: RecordsKey | undefined; before: PracticeRecord | undefined } | null;
   /** The level the answer moved the item from, to put back. */
   level?: Level;
   /** How the card was answered, shown again when Previous goes back to it; none after a skip. */
@@ -191,7 +191,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   // The answer of the card Previous went back to, shown on it until it is answered again (Ane, 10 Dec).
   const [given, setGiven] = useState<GivenAnswer | null>(null);
   // Changes after each stored answer, so that what depends on the records is read again.
-  const [answers, setAnswers] = useState(0);
+  const [, setAnswers] = useState(0); // Drawn again after each stored answer: the records change in place.
   const lookups = useRef(new Map<string, LookupResult | null>());
   // A warm-up's section: its cards' sentences may come from the pages it is for when the pages read have none (card-sentence.ts).
   const warmUpTo = useRef<number | undefined>(undefined);
@@ -257,7 +257,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
     };
   }, [lang]);
 
-  const { saved, allPhrases, withPhrases, levelOfWord, wordRecords, phraseRecords, recordOf, movesLevels, practisedPhrases, missedItems, practisedLevels, builtIn, lists, sessionOf, sessionItems, itemsOf, kept } = usePracticeItems({ lang, config, starts, answers, running: run === null, ahead, now });
+  const { saved, allPhrases, withPhrases, levelOfWord, wordRecords, phraseRecords, recordOf, movesLevels, practisedPhrases, missedItems, practisedLevels, builtIn, lists, sessionOf, sessionItems, itemsOf, kept } = usePracticeItems({ lang, config, starts, ahead, now });
 
   /**
    * A session of the chosen source, as many items as the size chosen (5, 12, 20 or all of them) takes (R21 D), the
@@ -721,7 +721,7 @@ export function PracticeView({ now = Date.now, sentenceFor = cardSentence, bookW
   useEffect(() => {
     if (!canGoBack) return;
     const onKey = (event: KeyboardEvent) => {
-      if ((event.key !== 'Backspace' && !isActionKey(event.key, 'previous')) || event.ctrlKey || event.metaKey || event.altKey) return;
+      if ((event.key !== 'Backspace' && !isActionKey(keyOf(event), 'previous')) || event.ctrlKey || event.metaKey || event.altKey) return;
       if ((event.target as Element | null)?.closest('input, select, textarea')) return;
       event.preventDefault();
       back();
@@ -1021,7 +1021,7 @@ function shuffled<T>(items: readonly T[]): T[] {
 }
 
 /** A level the reader chose on the end screen keeps the step the session reached (a mark in the book starts it again). */
-function keepStep(lang: string, item: string, level: Level, key?: string): void {
+function keepStep(lang: string, item: string, level: Level, key?: RecordsKey): void {
   const record: PracticeRecord | undefined = (key ? records(lang, key) : records(lang))[item];
   if (record) saveRecord(lang, item, { ...record, level }, ...(key ? [key] : []));
 }

@@ -29,7 +29,8 @@ import { clearWordFill, drawWordFill } from '../phrases/outline';
 import { forms } from '../phrases/forms';
 import { createChunkSource } from '../phrases/recognise';
 import { phraseStore } from '../phrases/store';
-import { blockOf, textRuns } from '../text/blocks';
+import { blockOf, type TextRun } from '../text/blocks';
+import { blockMemo, blockRuns, runPlace } from '../text/block-model';
 import { normalizeWord, tokenize } from '../text/tokenizer';
 import { readingOf } from '../text/word-reading';
 import { loadVietnameseWords } from '../text/vietnamese-words';
@@ -48,7 +49,7 @@ import { openStory, storyProgress, storyShare } from './story-range';
 import { textProgress } from '../reader/text-lengths';
 import { keptPlace } from './kept-place';
 import { countSavedWords } from './home-screen-invite';
-import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
+import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { isQuotaError, onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
 import { patternPicked } from './expression-here';
@@ -67,6 +68,8 @@ import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
+import { keepShownLevels } from './keep-shown-levels';
+import { giveBackLevelsMovedOnReopening } from './moved-on-reopening';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
 import { giveBackWordsInNames } from './names-given-back';
@@ -81,6 +84,7 @@ import { keptHereMessage, tellKeptHereNow } from './kept-here';
 import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
+import { askAboutBookWords } from './book-words-move';
 import { exampleAround, sentenceAround } from './sentence';
 import { clipAroundWord } from '../text/examples';
 import { say } from './announce';
@@ -93,7 +97,7 @@ import { levelLabel, levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook, meaningOpened } from '../sound/feedback';
 import { readOpenedAloud } from '../voice/listen';
-import { offerSetupAgain, offerSortFirst } from './sort-first';
+import { beforeYouStart, offerSetupAgain, offerSortFirst } from './sort-first';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
@@ -102,6 +106,7 @@ import {
   actionToast,
   bookKey,
   chooseBookLanguage,
+  closeDialog,
   definition,
   lastLooked,
   vocabularySeek,
@@ -145,6 +150,7 @@ import {
 } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';
 import { firstClickToTell, tellFirstClick } from './tips';
+import { inVerticalText } from '../text/vertical-text';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -199,6 +205,9 @@ export const reader = createReader({
     return true;
   },
   onTapWord: (span, finger) => {
+    // The book behind "Before you start" waits for its answer: a click there marked a word before the reader said how
+    // much they know, and used up the first-click tip unseen (red team 21 Dec, L3).
+    if (beforeYouStart.peek()) return true;
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
     // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
@@ -231,6 +240,8 @@ export const reader = createReader({
       levelSetBy('tap', span);
       return false;
     }
+    // Opened only for the tip: the reader asked to mark the word, not to look it up.
+    if (firstClick && !definition.value && !shownPhrase()) nextOpenIsUnasked();
     movedBy('tap');
     closePhrase();
     defineWord(span);
@@ -253,7 +264,7 @@ export const reader = createReader({
     const pieces = wordPieces(span).map((piece) => piece.getBoundingClientRect());
     const word = { left: Math.min(...pieces.map((r) => r.left)), top: Math.min(...pieces.map((r) => r.top)), right: Math.max(...pieces.map((r) => r.right)), bottom: Math.max(...pieces.map((r) => r.bottom)) };
     // On the side away from the thumb: above the word, or right of it in vertical text (whose lines run down).
-    const orientation = getComputedStyle(span).writingMode?.startsWith('vertical') ? 'vertical' : 'horizontal';
+    const orientation = inVerticalText(span) ? 'vertical' : 'horizontal';
     showRing(word, box, Number(span.dataset.level) || 0, levels.value.length, orientation);
     holdTook();
     return true;
@@ -434,7 +445,7 @@ followVariantSpellings(() => untracked(() => language.value));
 
 vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   // A form's place in practice goes with its level, unless the dictionary form has one of its own.
-  if (moved && moved.length > 0) moveRecords(lang, moved);
+  if (moved && moved.length > 0) void moveRecords(lang, moved);
   if (joined && moved && moved.length > 0 && !allJustSaved(moved, (word) => vocabulary.changedAt(lang, word), Date.now())) sayJoined(lang, moved);
   if (!merged || merged.length === 0) return;
   const n = merged.length;
@@ -484,8 +495,7 @@ function sayJoined(lang: string, moved: readonly { from: string; to: string }[])
   const n = moved.length;
   const [first] = moved;
   if (!first) return;
-  const level = vocabulary.level(lang, first.to);
-  const recorded = recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from }) => ({ word: from, level })), () => 0);
+  const recorded = recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from, to }) => ({ word: from, level: vocabulary.level(lang, to) })), () => 0);
   const message =
     n === 1
       ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
@@ -591,6 +601,7 @@ export async function loadVocabulary(): Promise<void> {
 export async function changeLanguage(code: string): Promise<void> {
   const book = reader.book.value;
   const key = book && bookKey(book);
+  const before = language.peek();
   if (key) {
     rememberBookLanguage(key, code);
     // The shelf entry follows, so that the start page is about the language chosen, not the one the book was kept in.
@@ -600,6 +611,8 @@ export async function changeLanguage(code: string): Promise<void> {
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
+    // A correction of the book's language: the words marked in it are still in the old one's (F3, red team 21 Dec).
+    if (before !== code) void askAboutBookWords(bookIdOf(book), before, code);
   }
 }
 
@@ -647,7 +660,11 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   // A Kindle file, a PDF or another file that is not an epub, by its first bytes or its name (story O4).
   const cause = await fileCause(file);
   if (overtaken()) return;
-  if (cause === 'other') return failToOpen(file, 'other');
+  if (cause === 'other') return (await isCopyOfWords(file)) ? openCopyInstead(file) : failToOpen(file, 'other');
+  // A book dropped while Settings, Help or Practice is open opens in front, not hidden behind the place left open over
+  // the book before (red team, 21 Dec 2026). A file that is not a book leaves the reader where they are. Before you
+  // start belongs to an opening and is left to it.
+  if (modal.peek() !== null && modal.peek() !== 'before') closeDialog();
   const made = cause !== 'epub';
   if (made) {
     // A PDF, a Kindle book, a text file or subtitles is made into an epub on the device, then opens like one.
@@ -763,6 +780,14 @@ function sayOtherEdition(book: Book, carried: CarriedPlace): void {
 }
 
 /** Say, in the page's place, why a file did not open and what to do next (story O4). */
+/** A copy of the reader's words, opened as a book: shown first and opened if they say so, as from Copies of your words. */
+async function openCopyInstead(file: File): Promise<void> {
+  opening.value = null;
+  const { openCopyFile } = await import('./copies');
+  // With no book open the language of the copy can be switched to at once, as on the start page.
+  await openCopyFile(file, reader.book.peek() ? undefined : changeLanguage);
+}
+
 function failToOpen(file: File, cause: FailureCause, more: Partial<OpenFailure> = {}): void {
   opening.value = null;
   openFailure.value = { cause, file: { name: file.name, kind: failureKind(file.name, cause), size: file.size }, ...more };
@@ -1022,10 +1047,15 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 }
 
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
-  // Started first so that the book's first page is most often split with it already.
+  // Started first, and waited for with the rest, so that the page is split with it from the start.
   const wordList = loadWordList(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
-  await Promise.all([vocabulary.load(language.value), openingText(book, at).then((text) => bookFontReady(language.value, text)), loadGrammarLists(language.value)]);
+  const [listInTime] = await Promise.all([
+    inTime(wordList, WORD_LIST_WAIT_MS),
+    vocabulary.load(language.value),
+    openingText(book, at).then((text) => bookFontReady(language.value, text)),
+    loadGrammarLists(language.value),
+  ]);
   // Another file chosen while these loaded is the one to show: this book, shown now, would take its place (a large
   // book chosen right after a small one, on a busy machine: the small one stayed).
   if (overtaken()) return;
@@ -1049,11 +1079,31 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   void useFormTable(language.value);
   // Read in the background too: whether the book is in an older spelling (Hamsun's "gik", "efter").
   void noteBookSpelling(book, language.value);
-  void useThaiWords(language.value);
   // A dictionary downloaded before the site rebuilt it is replaced in the background, the old one answering meanwhile.
   void updateDictionary(language.value).catch((error: unknown) => console.warn('[hilight] the downloaded dictionary could not be updated:', error));
-  void wordList.then((changed) => {
-    if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
+  // Only a list that came too late for the first split splits the page again: splitting a long novel's page a second
+  // time kept it busy 9 to 10 s more on a phone 4x slower (red-team walk, 22 Dec 2026).
+  if (!listInTime) {
+    void wordList.then((changed) => {
+      if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
+    });
+  }
+}
+
+/** How long a book waits for its language's word list before it is shown without it, ms: the list is a file of the app's own. */
+const WORD_LIST_WAIT_MS = 3000;
+
+/** Whether `work` is done within `ms`. */
+function inTime(work: Promise<unknown>, ms: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const late = setTimeout(() => resolve(false), ms);
+    void work.then(
+      () => {
+        clearTimeout(late);
+        resolve(true);
+      },
+      () => resolve(false),
+    );
   });
 }
 
@@ -1065,17 +1115,17 @@ async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
 
 /**
  * Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the
- * list of words written with a hyphen (text/hyphenated-words.ts). Resolves true when one newly came into use.
+ * list of words written with a hyphen (text/hyphenated-words.ts); Thai: fetch the list of compounds the browser cuts
+ * in two (text/thai-words.ts). Resolves true when one newly came into use.
  */
 async function loadWordList(code: string): Promise<boolean> {
-  const [syllables, hyphens] = await Promise.all([code.toLowerCase().split('-')[0] === 'vi' ? loadVietnameseWords() : false, loadHyphenatedWords(code)]);
-  return syllables || hyphens;
-}
-
-/** For a Thai book: fetch the Thai word list, then split the page again with the compounds it lists joined (thai-words.ts). */
-async function useThaiWords(code: string): Promise<void> {
-  if (code.split('-')[0] !== 'th' || hasThaiWords()) return;
-  if (await loadThaiWords()) wordSplitting.value = { count: wordSplitting.value.count + 1, language: code };
+  const base = code.toLowerCase().split('-')[0];
+  const [syllables, hyphens, compounds] = await Promise.all([
+    base === 'vi' ? loadVietnameseWords() : false,
+    loadHyphenatedWords(code),
+    base === 'th' && !hasThaiWords() ? loadThaiWords() : false,
+  ]);
+  return syllables || hyphens || compounds;
 }
 
 /**
@@ -1098,6 +1148,9 @@ async function formTableWork(code: string): Promise<void> {
   }
   await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
   await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
+  await giveBackLevelsMovedOnReopening(code).catch((error: unknown) => console.error('[hilight] could not give back levels moved on reopening:', error));
+  // After the moves above, which are of words that followed another one before.
+  await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
   await foldPhrasesIntoPatterns(code).catch((error: unknown) => console.error('[hilight] could not fold saved phrases into their grammar patterns:', error));
 }
@@ -1217,13 +1270,19 @@ function markPressed(next: typeof pressed): void {
 function showPressedFill(): void {
   if (fillFrame) cancelAnimationFrame(fillFrame);
   fillFrame = 0;
-  clearWordFill();
-  if (!pressed) return;
+  // Gone at once when no word is pressed. From one word to the next (Next word) the fill drawn is moved in the next
+  // frame, before anything is painted: taken out of the book's text and put back at each word, it made the browser
+  // lay the whole chapter out again (Ane, 21 Dec 2026: lag at Next word in a long chapter).
+  if (!pressed) {
+    clearWordFill();
+    return;
+  }
   const draw = () => {
     fillFrame = 0;
     const first = pressed?.pieces[0];
     const last = pressed?.pieces.at(-1);
     if (first?.isConnected && last?.isConnected) drawWordFill(first, last);
+    else clearWordFill();
   };
   if (typeof requestAnimationFrame !== 'function') draw();
   else fillFrame = requestAnimationFrame(draw);
@@ -1419,7 +1478,7 @@ export function defineWord(span: HTMLElement): void {
   const lookup = pieces.find((piece) => piece.dataset.lookup)?.dataset.lookup;
   const joined = pieces.find((piece) => piece.dataset.joined)?.dataset.joined;
   const popup: Omit<DefinitionPopup, 'result'> = { word, anchor };
-  if (getComputedStyle(span).writingMode?.startsWith('vertical')) popup.vertical = true;
+  if (inVerticalText(span)) popup.vertical = true;
   if (normalizeWord(printed, language.value) !== word) popup.printed = printed;
   if (reading) popup.reading = reading;
   if (popup.printed !== undefined && reading) {
@@ -1473,6 +1532,19 @@ function tookMoveOn(): boolean {
   return movedOn;
 }
 
+/** Until when the next word opened is one no one asked for: a card opened only to show the first-click tip. */
+let unaskedUntil = 0;
+
+function nextOpenIsUnasked(): void {
+  unaskedUntil = performance.now() + MOVE_ON_MS;
+}
+
+function tookUnasked(): boolean {
+  const unasked = performance.now() < unaskedUntil;
+  unaskedUntil = 0;
+  return unasked;
+}
+
 /** Until when the next word opened is one the reader stepped to with Next or Previous, not one they opened themselves. */
 let steppedUntil = 0;
 
@@ -1501,8 +1573,10 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
   const stepped = tookStep();
-  if (tookMoveOn()) {
-    popup.movedOn = true;
+  const unasked = tookUnasked();
+  if (unasked) popup.unasked = true;
+  if (tookMoveOn() || unasked) {
+    if (!unasked) popup.movedOn = true;
     afterPaint(() => noteDiaryLookup(lang, word, 'move-on'));
     // Not a lookup, but where the word was met: kept when the word has no such sentence yet, as its practice card's
     // example (R23 nina-4: "mia", marked as the panel moved on to it, had no sentence on its card).
@@ -1547,16 +1621,31 @@ export interface BlockWord {
   spans: HTMLElement[];
 }
 
+/** The words of a block's run of text, each with its pieces, in order, with the run's text (see blockWordsAt). */
+export interface BlockWords {
+  text: string;
+  words: BlockWord[];
+  /** The place in `words` of the word a span is a piece of; -1 for a span not among them. */
+  indexOf(span: HTMLElement): number;
+}
+
 /**
  * The words of the block a text node is in (see textRuns), each with its pieces, in order, with the block's text;
- * null when the node is not in a block's text.
+ * null when the node is not in a block's text. Worked out once for each block, until its words change
+ * (src/text/block-model.ts): the word panel asks for them many times for each word it shows.
  */
-export function blockWordsAt(firstNode: Node | null | undefined): { text: string; words: BlockWord[] } | null {
+export function blockWordsAt(firstNode: Node | null | undefined): BlockWords | null {
   if (!(firstNode instanceof Text) || !firstNode.parentElement) return null;
   // Only the word's own block is walked, so a long section costs no more than a short one.
-  const run = textRuns(blockOf(firstNode.parentElement)).find((r) => r.nodes.includes(firstNode));
-  if (!run) return null;
+  const place = runPlace(firstNode);
+  if (!place) return null;
+  const { run } = place;
+  return blockMemo(firstNode, `words:${blockRuns(firstNode).indexOf(run)}`, () => wordsOfRun(run));
+}
+
+function wordsOfRun(run: TextRun): BlockWords {
   const words: BlockWord[] = [];
+  const index = new Map<HTMLElement, number>();
   let lastSpan: HTMLElement | null = null;
   run.nodes.forEach((node, i) => {
     const span = node.parentElement;
@@ -1573,8 +1662,9 @@ export function blockWordsAt(firstNode: Node | null | undefined): { text: string
     } else {
       words.push({ printed: node.data, start, end: start + node.data.length, nodes: [node], spans: [span] });
     }
+    if (!index.has(span)) index.set(span, words.length - 1);
   });
-  return { text: run.text, words };
+  return { text: run.text, words, indexOf: (span) => index.get(span) ?? -1 };
 }
 
 /**
@@ -1586,7 +1676,7 @@ function wordContext(pieces: HTMLElement[]): WordContext | null {
   const block = blockWordsAt(firstNode);
   if (!block) return null;
   const { text, words } = block;
-  const index = words.findIndex((word) => word.nodes.includes(firstNode as Text));
+  const index = block.indexOf(pieces[0]!);
   const word = words[index];
   if (!word) return null;
   const context: WordContext = {
@@ -1675,7 +1765,7 @@ export function joinParticleVerb(span: HTMLElement | undefined, entry: Dictionar
   const lang = language.value;
   if (!span || !hasParticleVerbs(lang) || span.dataset.joined !== undefined) return;
   const block = blockWordsAt(span.firstChild);
-  const word = block?.words.find((w) => w.spans.includes(span));
+  const word = block?.words[block.indexOf(span)];
   if (!block || !word) return;
   const tokens = tokenize(block.text, lang);
   let position = 0;

@@ -45,7 +45,7 @@ async function oneProduceCard(page, ctx, { record = { box: 1, due: 0, step: 2, l
   await page.markWord('hablaba');
   await page.waitFor(() => window.__e2e.levelsOf('hablaba')[0] === '1', { message: '"hablaba" set to Learning' });
   if (chapter) await page.goToChapter(chapter);
-  await page.evaluate((hablar) => localStorage.setItem('hilight-practice', JSON.stringify({ es: { hablar } })), record);
+  await page.evaluate((hablar) => window.__e2e.givePractice({ es: { hablar } }), record);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });
@@ -135,7 +135,10 @@ export async function produceAsksForAnotherFormMet(ctx) {
   await page.clickButton('Show the word', { within: '.practice' });
   assert.match(await page.evaluate(() => document.querySelector('.practice-sentence').textContent), /hablando/);
   await page.clickButton('Knew it', { within: '.practice', partial: true });
-  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-practice')).es.hablar);
+  const kept = await page.waitFor(async () => {
+    const { hablar } = (await window.__e2e.practiceRecords()).es;
+    return hablar.lastForm === 'hablando' ? hablar : null;
+  }, { message: 'the answer stored' });
   assert.deepEqual(kept.forms, { hablaba: 'r', hablando: 'r' });
   assert.equal(kept.lastForm, 'hablando');
 }

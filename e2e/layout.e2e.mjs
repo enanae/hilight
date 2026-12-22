@@ -168,8 +168,15 @@ export async function phoneVerticalLowPanelLongDefinitionOverTheFootMargin(ctx) 
   const fixtures = ctx.fixtures;
   const definitions = fixtures.definitions;
   const state = { long: false };
+  const longFor = (word) =>
+    state.long && typeof word === 'string' && /\p{Script=Han}/u.test(word) ? { ja: [{ partOfSpeech: 'Noun', language: 'Japanese', definitions: [{ definition: THREE_LINES, examples: [] }] }] } : undefined;
   fixtures.definitions = new Proxy(definitions, {
-    get: (all, word) => all[word] ?? (state.long && typeof word === 'string' && /\p{Script=Han}/u.test(word) ? { ja: [{ partOfSpeech: 'Noun', language: 'Japanese', definitions: [{ definition: THREE_LINES, examples: [] }] }] } : undefined),
+    get: (all, word) => all[word] ?? longFor(word),
+    // The network asks for own entries only (Object.hasOwn in network.mjs).
+    getOwnPropertyDescriptor: (all, word) => {
+      const value = all[word] ?? longFor(word);
+      return value && { value, configurable: true, enumerable: true, writable: true };
+    },
   });
   try {
     const page = await verticalBook(ctx, PHONE);
@@ -327,7 +334,8 @@ async function bookEndIsWhole(page, scrollEnd) {
   await scrollEnd();
   await page.waitFor(() => {
     const end = window.__e2e.root().querySelector('.hl-book-end');
-    return end.scrollTop > 0 && end.scrollTop >= end.scrollHeight - end.clientHeight - 1;
+    // On a computer the end can fit its strip whole: then there is nothing to scroll.
+    return end.scrollTop >= end.scrollHeight - end.clientHeight - 1;
   }, { message: 'the end scrolled to its foot inside its strip' });
   await page.settled({ atLeast: 300 });
   assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollLeft), across, 'scrolling the end turned no page');

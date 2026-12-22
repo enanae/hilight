@@ -58,25 +58,33 @@ export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: Dictio
     fixOpensOn.value = null;
     return on ?? 'list';
   });
+  // Opened from the definitions, the step back goes back to them, not on to the Fix list two steps back (red team
+  // 21 Dec, L9: Escape there skipped the definitions).
+  const [fromDefinitions] = useState(() => view === 'form');
+  const back = () => {
+    if (!fromDefinitions) return setView('list');
+    definitionsFromFix.value = true;
+    wordTab.value = 'meanings';
+  };
   // A tool is one step in: the panel's last row says "‹ Fix" beside Close, and the phone's back goes there too (CF3, CF8).
   useEffect(() => {
     if (view === 'list') return;
-    const step = { label: 'Fix', name: 'Back to the Fix list', onBack: () => setView('list') };
+    const step = fromDefinitions ? { label: 'Definitions', name: 'Back to the definitions', onBack: back } : { label: 'Fix', name: 'Back to the Fix list', onBack: back };
     const before = panelStepBack.peek();
     panelStepBack.value = step;
     return () => {
       if (panelStepBack.value === step) panelStepBack.value = before;
     };
   }, [view]);
-  useBackCloses(view !== 'list', () => setView('list'));
-  // Escape inside a tool goes back to the list; on the list it closes the panel, as anywhere else.
+  useBackCloses(view !== 'list', back);
+  // Escape inside a tool goes back a step (to the list, or to the definitions it was opened from); on the list it closes the panel, as anywhere else.
   useEffect(() => {
     if (view === 'list') return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat) return;
       event.stopPropagation();
       event.preventDefault();
-      setView('list');
+      back();
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);
@@ -137,9 +145,7 @@ export function Row({ icon, title, line, lineWords = [], onClick }: { icon: Icon
           </span>
         )}
       </span>
-      <span class="fix-row-chevron" aria-hidden="true">
-        ›
-      </span>
+      <Icon name="chevron-right" size={18} class="fix-row-chevron" />
     </button>
   );
 }
@@ -164,13 +170,14 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
     }
   });
   parts.push(part);
-  const joins: { label: string; joined: string }[] = [];
-  if (joinable(previous)) joins.push({ label: `‹ ${previous.printed + previous.between + printed}`, joined: previous.printed + previous.between + printed });
-  if (joinable(next)) joins.push({ label: `${printed + next.between + next.printed} ›`, joined: printed + next.between + next.printed });
+  // An arrow stands on the side of the word taken in, one for each word.
+  const joins: { joined: string; before: number; after: number }[] = [];
+  if (joinable(previous)) joins.push({ joined: previous.printed + previous.between + printed, before: 1, after: 0 });
+  if (joinable(next)) joins.push({ joined: printed + next.between + next.printed, before: 0, after: 1 });
   // A three-part name (骆, 闻, 舟) in one step.
   if (joinable(next) && joinable(afterNext)) {
     const joined = printed + next.between + next.printed + afterNext.between + afterNext.printed;
-    joins.push({ label: `${joined} ››`, joined });
+    joins.push({ joined, before: 0, after: 2 });
   }
   const offered = joins.filter((join) => !undoesSplit(behind, join.joined, lang));
   const before = tail(context.before);
@@ -224,8 +231,12 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
           <p class="fix-label">{chars.length > 1 ? 'Or join it with the word next to it' : 'Join it with the word next to it'}</p>
           <div class="fix-joins">
             {offered.map((join) => (
-              <button key={join.label} type="button" class="panel-button fix-join" lang={lang} onClick={() => act(() => joinWords(lang, join.joined))}>
-                {join.label}
+              <button key={`${join.before}${join.joined}`} type="button" class="panel-button fix-join" data-takes={join.before ? 'before' : 'after'} lang={lang} onClick={() => act(() => joinWords(lang, join.joined))}>
+                {join.before > 0 && <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />}
+                {join.joined}
+                {Array.from({ length: join.after }, (_, i) => (
+                  <Icon key={i} name="chevron-right" class="btn-arrow" />
+                ))}
               </button>
             ))}
           </div>

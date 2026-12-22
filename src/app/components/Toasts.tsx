@@ -8,6 +8,7 @@ import { overdueRequest } from '../requests';
 import { sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
+import { useUnasked } from '../unasked';
 import { LiveRegion } from './LiveRegion';
 import { pageSaid, say } from '../announce';
 import { readingPart } from '../reading-part-loader';
@@ -174,7 +175,10 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
   const error = [...all].reverse().find((toast) => toast.kind === 'error');
   if (error) return error;
   if (slipTaken() || tipInSlip.value) return null;
-  return all.at(-1) ?? null;
+  // A notice ("You are offline") waits while the What's new card is up, one message at a time; an undo of the
+  // reader's own action does not.
+  const shown = whatChangedOnScreen.value ? all.filter((toast) => toast.kind !== 'notice') : all;
+  return shown.at(-1) ?? null;
 }
 
 /** The message with a button put away with ×: it hears of it. */
@@ -210,7 +214,13 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   // On a phone a word's sheet lies over the slip: the message goes in the line above the sheet instead (PanelHead.tsx).
   // It waits, too, while an update's one-time work runs and while the What's new card tells what it changed: a return
   // after several updates showed the card and three messages in the first second (Ane, 21 Dec 2026).
-  const actionInSlip = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value && updateChangesReady.value && !whatChangedOnScreen.value ? action : null;
+  const offerWanted = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value && updateChangesReady.value && !whatChangedOnScreen.value ? action : null;
+  // An offer comes up on its own: only with the reader's hands at rest, and a press meant for something else never takes it (unasked.ts).
+  // One that answers a press of the reader's (Back to my place after a jump) comes up at once.
+  const answers = offerWanted?.answers === true;
+  const { shown: offerShown, guard: unaskedGuard } = useUnasked(offerWanted !== null && !answers);
+  const guard: typeof unaskedGuard = answers ? (handler) => handler : unaskedGuard;
+  const actionInSlip = offerShown || answers ? offerWanted : null;
 
   // The footline comes with the reading app, after the start page (reading-part-loader.ts), and then stays mounted;
   // the toasts keep above it.
@@ -311,8 +321,8 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
               class="action-toast"
               text={actionInSlip.message}
               detail={actionInSlip.detail}
-              action={{ label: actionInSlip.label, run: () => actionInSlip.act() }}
-              onClose={() => dismissAction(actionInSlip)}
+              action={{ label: actionInSlip.label, run: guard(() => actionInSlip.act()) }}
+              onClose={guard(() => dismissAction(actionInSlip))}
             />
           )}
         </div>

@@ -170,7 +170,7 @@
     <div class="app-header boot-header"><span class="logo">HiLight</span></div>
     <div class="boot-book">
       <div class="boot-toolbar"><span class="boot-title"></span></div>
-      <div class="boot-page"><p class="hl-opening-title boot-title"></p><p class="hl-opening-from">kept on this device</p><div class="hl-opening-bar"><b style="width:15%"></b></div><ol class="hl-opening-steps"><li class="now">Opening the book</li><li>Finding where the story starts</li><li>Showing your marks</li></ol><p class="hl-opening-note">Long books and the Japanese and Korean language packs take longer to open.</p></div>
+      <div class="boot-page"><p class="hl-opening-title boot-title"></p><p class="hl-opening-from">kept on this device</p><div class="hl-opening-bar"><b style="width:15%"></b></div><ol class="hl-opening-steps"><li class="now">Opening the book</li><li>Finding where the story starts</li><li>Showing your marks</li></ol><p class="hl-opening-note">Opening a long book, or using the Japanese or Korean language pack, takes longer.</p></div>
       <div class="boot-bottom"></div>
     </div>
   </div>
@@ -342,7 +342,16 @@
         });
       }
 
-      /** A backup file (backup.ts reads it): the words, phrases and notes as stored, and every stored value of HiLight's. */
+      /** Practice records as a backup holds them: by language, then by word. */
+      function byLanguage(found) {
+        var all = {};
+        found.forEach(function (row) {
+          (all[row.language] = all[row.language] || {})[row.word] = row.record;
+        });
+        return all;
+      }
+
+      /** A backup file (backup.ts reads it): the words, phrases, notes and practice records as stored, and every stored value of HiLight's. */
       function rescued() {
         var storage = {};
         try {
@@ -351,8 +360,12 @@
             if (key && key.indexOf('hilight') === 0) storage[key] = localStorage.getItem(key);
           }
         } catch (e) {}
-        return Promise.all([rows('hilight-vocab', 'words'), rows('hilight-phrases', 'phrases'), rows('hilight-notes', 'notes')]).then(function (found) {
-          return { app: 'hilight', backup: 1, created: new Date().toISOString(), words: found[0], phrases: found[1], notes: found[2], settings: {}, storage: storage };
+        return Promise.all([rows('hilight-vocab', 'words'), rows('hilight-phrases', 'phrases'), rows('hilight-notes', 'notes'), rows('hilight-practice', 'words'), rows('hilight-practice', 'phrases')]).then(function (found) {
+          var backup = { app: 'hilight', backup: 1, created: new Date().toISOString(), words: found[0], phrases: found[1], notes: found[2], settings: {}, storage: storage };
+          // The practice records, unless they are still among the stored values.
+          if (found[3].length) backup.practice = byLanguage(found[3]);
+          if (found[4].length) backup.phrasePractice = byLanguage(found[4]);
+          return backup;
         });
       }
 

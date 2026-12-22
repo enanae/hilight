@@ -15,7 +15,7 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { openCardInVocabulary, pressedExpressionRect, pressedSentenceRect, pressedWordRect, showExpressionOfPressed, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
-import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { cardUsed, definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phrases/outline';
@@ -32,7 +32,7 @@ import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow, panelMessageShown } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
 import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
-import { lookupFailedText } from './word-panel/LookupFailed';
+import { lookupFailedText, NO_DEFINITION } from './word-panel/LookupFailed';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { useTapOutside } from './word-panel/use-tap-outside';
@@ -80,6 +80,25 @@ import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEE
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
 
+/** What the sheet keeps clear: the whole expression the word is read inside, when it fits between `top` and the sheet; else the word. */
+function wordOrExpression(word: DOMRect, top: number, sheetTop: number): DOMRect {
+  const whole = pressedExpressionRect();
+  return whole !== null && whole.bottom - whole.top + 2 * GAP <= sheetTop - top ? whole : word;
+}
+
+/**
+ * A vertical page's columns end above the low panel (VR1): a new height for it lays the columns out again, and the
+ * words before the pressed one take more of them. The pressed word is kept where it was across the page, so that it
+ * stays on screen (red team 21 Dec, S-1: the first tap in a Japanese vertical book moved the word off the left edge).
+ */
+function keepWordInColumns(word: () => DOMRect | null, scroller: () => HTMLElement | null, relayout: () => void): void {
+  const before = word();
+  relayout();
+  const after = word();
+  const box = scroller();
+  if (before && after && box && Math.abs(after.left - before.left) >= 1) box.scrollBy({ left: after.left - before.left, behavior: 'instant' });
+}
+
 /**
  * The dictionary entry of a word, next to the word, placed again when the
  * visible area changes. It is the word-by-word mode (word-mode.ts): it closes
@@ -88,12 +107,6 @@ const close = closePopup;
  * keyboard it takes focus, opened by a pointer it leaves focus where it is
  * until Tab moves it in; on closing, focus goes back to where it was.
  */
-/** What the sheet keeps clear: the whole expression the word is read inside, when it fits between `top` and the sheet; else the word. */
-function wordOrExpression(word: DOMRect, top: number, sheetTop: number): DOMRect {
-  const whole = pressedExpressionRect();
-  return whole !== null && whole.bottom - whole.top + 2 * GAP <= sheetTop - top ? whole : word;
-}
-
 export function DefinitionPopup() {
   const popup = definition.value;
   // A phrase's sheet (src/phrases/) uses the same surface, placed next to its words.
@@ -585,7 +598,7 @@ export function DefinitionPopup() {
     // The foot margin of a vertical page keeps room for the low panel without its state line, with a definition of
     // the most lines it shows (VR1): a longer definition than this word's then covers no text and moves none.
     const growth = lowShown && surface?.vertical ? lowDefinitionGrowth(el) : null;
-    if (growth !== null) lowPanelDrawn(height - stateHeight(el) + growth);
+    if (growth !== null) keepWordInColumns(liveRect, liveScroller, () => lowPanelDrawn(height - stateHeight(el) + growth));
     drawnFor.current = surface?.anchor ?? null;
     // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the
     // least scroll (story RT1); reveal does nothing when it is clear.
@@ -797,7 +810,7 @@ export function DefinitionPopup() {
       tabIndex={-1}
       aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
       style={style}
-      onPointerDown={onPointerDown}
+      {...pressesNoted(onPointerDown)}
       onClickCapture={onClickCapture}
     >
       <SinksWhenClosed element={element} />
@@ -1270,7 +1283,7 @@ function stepText(note: WordModeNote): string {
 /** Short, and unlike any text shown, so the popup's own message is read where it stands. */
 function lookupOutcome(result: LookupResult): string {
   if (result.ok) return 'Definition loaded.';
-  return result.reason === 'not-found' ? 'No definition found.' : lookupFailedText(result.reason);
+  return result.reason === 'not-found' ? NO_DEFINITION : lookupFailedText(result.reason);
 }
 
 /**
@@ -1387,4 +1400,18 @@ function shownPattern(expression: ExpressionOnPage, lang: string): ShownPattern 
   void phrasesVersion.value;
   const saved = phraseStore.get(lang, phraseId(patternWords(pattern)));
   return { name: pattern.shown, pieces, definition: expression.definition, level: saved?.level ?? null };
+}
+
+/**
+ * A press on the card that looks at the word, so that a card opened unasked counts as looked at (state.ts, cardUsed).
+ * A level pressed, by its button or its number key, only marks the word, as the click that opened the card did.
+ */
+function pressesNoted(onPointerDown: (event: PointerEvent) => void) {
+  return { onPointerDown: (event: PointerEvent) => (noteLookingAt(event), onPointerDown(event)), onKeyDown: noteLookingAt };
+}
+
+function noteLookingAt(event: Event): void {
+  if (event.target instanceof Element && event.target.closest('.level-band')) return;
+  if (event instanceof KeyboardEvent && /^(Digit|Numpad)\d$/.test(event.code)) return;
+  cardUsed();
 }

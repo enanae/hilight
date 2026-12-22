@@ -7,6 +7,7 @@
 import { signal } from '@preact/signals';
 import type { JSX } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
+import { Icon } from '../Icon';
 import { connectionKnowledge, type ConnectionInfo } from '../../../dictionary/fetch-ahead';
 import { fetchAheadSetting, getDictionarySetting, setDictionarySetting, type FetchAheadValue } from '../../../dictionary/settings';
 import { language } from '../../state';
@@ -159,6 +160,7 @@ export function DictionaryLinkField(): JSX.Element | null {
       />
       {missing && (
         <p class="field-error" role="alert">
+          <Icon name="alert" size={20} />
           Enter a dictionary link above, or choose Wiktionary.
         </p>
       )}

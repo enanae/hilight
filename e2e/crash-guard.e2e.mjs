@@ -33,7 +33,7 @@ export async function aPageClosedWhileReadingOpensLightThenOnTheStartPage(ctx) {
   await crashAndReopen(page, ctx);
   await page.waitForBook({ timeout: 30_000 });
   await page.waitFor(() => document.querySelector('.action-toast')?.textContent.includes('closed unexpectedly') || null, { timeout: 15_000, message: 'the message after the first close' });
-  assert.match(await page.evaluate(toast), /HiLight closed unexpectedly\. Language packs and voices are off for now, so that HiLight uses less memory\./);
+  assert.match(await page.evaluate(toast), /HiLight closed unexpectedly\. To use less memory, HiLight has turned off language packs and voices\./);
   assert.match(await page.evaluate(toast), /Turn them back on/);
 
   await crashAndReopen(page, ctx);
@@ -41,6 +41,8 @@ export async function aPageClosedWhileReadingOpensLightThenOnTheStartPage(ctx) {
   assert.match(await page.evaluate(toast), /HiLight closed unexpectedly twice while you were reading .+\. Your words are saved\./);
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, 'the start page, not the book');
 
+  // A message that came up on its own takes no press in its first half second (unasked.ts): read first, as a reader does.
+  await page.settled({ atLeast: 600 });
   await page.clickButton('Open the book again');
   await page.waitForBook({ timeout: 30_000 });
 }
@@ -73,7 +75,7 @@ export async function aCloseWhileTheKoreanPackRunsReopensWithoutIt(ctx) {
   await crashAndReopen(page, ctx);
   await page.waitForBook({ timeout: 30_000 });
   await page.waitFor(() => document.querySelector('.action-toast')?.textContent.includes('closed unexpectedly') || null, { timeout: 15_000, message: 'the message' });
-  assert.match(await page.evaluate(toast), /HiLight closed unexpectedly while the Korean language pack was in use\. The language pack is off for now, so that HiLight uses less memory\./);
+  assert.match(await page.evaluate(toast), /HiLight closed unexpectedly while the Korean language pack was in use\. To use less memory, HiLight has turned the language pack off\./);
   // Reading on starts no pack.
   const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.click(word.x, word.y);
@@ -82,6 +84,9 @@ export async function aCloseWhileTheKoreanPackRunsReopensWithoutIt(ctx) {
   assert.ok(!(await page.evaluate(holders)).includes('pack'), 'no language pack runs on a light visit');
 
   await page.key('Escape');
+  await page.waitFor(() => [...document.querySelectorAll('.action-toast button')].some((b) => b.textContent.includes('Turn it back on')) || null, { message: 'the offer back' });
+  // A message that came up on its own takes no press in its first half second (unasked.ts): read first, as a reader does.
+  await page.settled({ atLeast: 600 });
   await page.clickButton('Turn it back on');
   await page.waitFor(packRuns, { message: 'the Korean pack running again', timeout: 60_000 });
 }

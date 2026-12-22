@@ -11,7 +11,10 @@ export const knownDefects = {};
 export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await page.setReducedMotion(false);
-  await page.evaluate(() => window.__e2e.words()[60].scrollIntoView({ block: 'center' }));
+  await page.evaluate(async () => {
+    await window.__e2e.reach(window.__e2e.words()[60]);
+    window.__e2e.words()[60].scrollIntoView({ block: 'center' });
+  });
   await settle(page, 300);
   const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.words()[60]));
   await page.click(at.x, at.y);
@@ -37,8 +40,8 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
   assert.ok(shown.length > 0, 'Vocabulary opened');
   assert.equal(shown.filter((f) => !f.page).length, 0, `every frame of Vocabulary shows the word page, not the list first: ${shown.map((f) => (f.page ? 'page' : 'list')).join(' ')}`);
   assert.equal(frames.filter((f) => f.sinking).length, 0, 'the word panel does not sink away under Vocabulary');
-  const back = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].map((b) => b.textContent.trim()).find((t) => /^Back to/.test(t)) ?? null);
-  assert.equal(back, 'Back to the book');
+  const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back')?.getAttribute('aria-label') ?? null);
+  assert.equal(back, 'Back to La casa de los relojes');
 }
 
 /**
@@ -97,4 +100,44 @@ export async function theWordPagesTabsStayWhereTheyAreWhenAWordHasNoHistory(ctx)
   assert.match(seen[0], /Origin@/, 'Origin is in its place');
   await page.clickButton('Origin', { within: '#vocab-panel .vt-tabs' });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-history-line')?.textContent === 'No history of this word was found.', { message: 'Origin says there is no history' });
+}
+
+/**
+ * Open in Vocabulary on a laptop draws only the rows around the word in the list beside its page, as A to Z does: it
+ * drew every row up to the word (1,500 rows in a starter book), which held the page for seconds (Ane, 21 Dec 2026: lag
+ * in the actions used most). The rows above wait behind Show earlier, and come when the reader moves the list.
+ */
+export async function laptopOpenInVocabularyDrawsOnlyTheRowsAroundTheWord(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(new URL('../public/starters/es.epub', import.meta.url).pathname, { timeout: 120_000 });
+  await settle(page, 1500);
+  // A word near the end of the list (Recent lists the words never marked after the marked ones, in the book's order).
+  for (let i = 0; i < 6; i++) await page.evaluate(() => window.__e2e.scroller().scrollBy(0, window.innerHeight * 0.8));
+  await settle(page, 800);
+  const at = await page.evaluate(() => {
+    const w = window.__e2e.words().filter((s) => window.__e2e.inView(s) && s.getBoundingClientRect().top > 80 && s.textContent.length > 3)[2];
+    return w ? { ...window.__e2e.rect(w), word: w.textContent } : null;
+  });
+  assert.ok(at, 'a word on screen');
+  await page.rightClick(at.x, at.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word card of ${at.word}` });
+  await settle(page, 400);
+  await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
+  await settle(page, 800);
+  const list = await page.evaluate(() => ({
+    rows: document.querySelectorAll('#vocab-panel .vb-row').length,
+    earlier: document.querySelector('#vocab-panel .vb-show-earlier') !== null,
+  }));
+  assert.ok(list.rows > 0 && list.rows <= 310, `only the rows around the word are drawn (${list.rows} rows)`);
+  if (!list.earlier) return;
+  // The rows above come once the reader moves the list towards them.
+  const scroller = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-scroll')));
+  await page.mouse('mouseMoved', scroller.x, scroller.y);
+  for (let i = 0; i < 4; i++) {
+    await page.session.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: scroller.x, y: scroller.y, deltaX: 0, deltaY: -400 });
+    await settle(page, 300);
+  }
+  await page.waitFor((n) => document.querySelectorAll('#vocab-panel .vb-row').length > n, { message: 'the rows above drawn' }, list.rows);
 }

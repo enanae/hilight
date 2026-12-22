@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ACTION_KEYS, dataKey, isActionKey, keyLabel } from '../src/app/action-keys';
+import { ACTION_KEYS, dataKey, isActionKey, isComposing, keyLabel, keyOf } from '../src/app/action-keys';
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -45,5 +45,28 @@ describe('action keys', () => {
       }
     }
     expect(handWritten).toEqual([]);
+  });
+});
+
+describe('a letter typed on a keyboard of another alphabet (red team 21 Dec, L5)', () => {
+  it('stands for the Latin letter on the same key', () => {
+    expect(keyOf({ key: 'т', code: 'KeyN' })).toBe('n');
+    expect(keyOf({ key: 'з', code: 'KeyP' })).toBe('p');
+    expect(keyOf({ key: 'ı', code: 'KeyI' })).toBe('i');
+    expect(keyOf({ key: 'Т', code: 'KeyN' })).toBe('N');
+    expect(isActionKey(keyOf({ key: 'т', code: 'KeyN' }), 'next')).toBe(true);
+  });
+
+  it('keeps a Latin layout as typed, and keys that are not letters', () => {
+    expect(keyOf({ key: 'a', code: 'KeyQ' })).toBe('a');
+    expect(keyOf({ key: 'ArrowRight', code: 'ArrowRight' })).toBe('ArrowRight');
+    expect(keyOf({ key: '1', code: 'Digit1' })).toBe('1');
+    expect(keyOf({ key: 'т' })).toBe('т');
+  });
+
+  it("names a key of an input method's typing Process, which no shortcut uses (red team 21 Dec)", () => {
+    expect(keyOf({ key: 'Enter', isComposing: true })).toBe('Process');
+    expect(keyOf({ key: 'ArrowDown', keyCode: 229 })).toBe('Process');
+    expect(isComposing({ key: 'n', isComposing: false, keyCode: 78 } as KeyboardEvent)).toBe(false);
   });
 });

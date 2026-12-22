@@ -178,7 +178,7 @@ export async function phoneFirstJapaneseBookAsksAboutTheWordListBeforeItsFirstPa
   assert.equal(asked.cover, '駅の地図');
   assert.equal(asked.lead, 'This book is in Japanese.');
   assert.match(asked.why, /^Japanese has no spaces between words\. HiLight uses a language pack \(a one-time download of about \d+ MB\) to find where each word begins and ends\.$/);
-  assert.equal(asked.note, 'With the language pack, long books may take longer to open on an older phone.');
+  assert.match(asked.note, /^With the language pack, opening a long book may take longer on an older (phone|tablet|iPhone|iPad|computer)\.$/);
   assert.deepEqual(asked.buttons, ['Download and start reading', 'Start without it']);
   assert.equal(asked.words, 0, 'asked before the first page');
   await page.clickButton('Start without it', { within: '.word-list-question' });
@@ -221,7 +221,7 @@ const failureScreen = () => {
     note: root.querySelector('.open-failure-file small')?.textContent ?? null,
     what: root.querySelector('p:not(.open-failure-next)').textContent,
     next: root.querySelector('.open-failure-next').textContent,
-    buttons: [...root.querySelectorAll('.open-failure-actions button')].map((b) => b.textContent),
+    buttons: [...root.querySelectorAll('.open-failure-actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent),
   };
 };
 

@@ -96,3 +96,6 @@ function listedRun(tokens: readonly Token[], start: number, list: ReadonlySet<st
   }
   return found;
 }
+
+/** Whether the language's list is in use (for splitting-key.ts): a list changes only with the app. */
+export const hyphenatedWordsKey = (language: string): string => String(lists.has(codeOf(language)));

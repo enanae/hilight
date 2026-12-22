@@ -62,6 +62,7 @@ vi.mock('../src/text/analysers/index', () => ({
   analyserBookText: { blocks: () => Promise.resolve([]) },
   analyserRefined: { notify: () => {} },
   prepareAnalyser: vi.fn(() => Promise.resolve()),
+  prepareAnalyserWords: vi.fn(() => Promise.resolve()),
 }));
 
 /** A stand-in for the Japanese analyser: 開け is a form of 開ける, anything else is one word without a dictionary form. */
@@ -182,7 +183,7 @@ describe('asking whether to download the word list (story O3)', () => {
     void openTestBook('ja', JAPANESE);
     const page = await question();
     expect(page.textContent).toContain('Japanese has no spaces between words. HiLight uses a language pack (a one-time download of about 18 MB)');
-    expect(page.textContent).toContain('With the language pack, long books may take longer to open on an older phone.');
+    expect(page.textContent).toMatch(/With the language pack, opening a long book may take longer on an older (phone|tablet|iPhone|iPad|computer)\./);
     expect(loadAnalyser).not.toHaveBeenCalled();
     expect(within(page).getAllByRole('button').map((b) => b.textContent)).toEqual(['Download and start reading', 'Start without it']);
   });
@@ -306,7 +307,7 @@ describe('word data on the Data page', () => {
     expect(answers()).toEqual({ ja: 'no' });
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
     await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
-    expect(row().classList.contains('storage-row-missing')).toBe(true);
+    expect(row().classList.contains('space-part-missing')).toBe(true);
   });
 
   it('offers to get the data of the language being read when it is not on this device', async () => {
@@ -408,7 +409,7 @@ describe('the definition popup with an analyser', () => {
     const popup = await screen.findByRole('dialog');
     await waitFor(() => expect(definition.value?.result).toBeTruthy());
     expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe(LINE_OF('to learn; to study'));
-    expect(popup.textContent).not.toContain('No definition found');
+    expect(popup.textContent).not.toContain('No definition was found.');
     host.remove();
   });
 
@@ -449,6 +450,29 @@ describe('converting words saved before the analyser', () => {
     expect(toasts.value.filter((toast) => toast.kind === 'undo')).toEqual([]);
   });
 
+  it('moves words marked while the pack is off when it is on again, and no word marked with it', async () => {
+    language.value = 'ja';
+    await vocabulary.set('ja', [{ word: '猫', level: 2 }]);
+    render(<Screen />);
+    act(() => setAnalyserEnabled('ja', true));
+    await waitFor(() => expect(localStorage.getItem('hilight-analysers-converted')).toBe('["ja"]'));
+    // Marked with the pack: right as it is, though the pack alone reads it as another word.
+    await vocabulary.set('ja', [{ word: '開け', level: 2 }]);
+    await vocabulary.set('ja', [{ word: '開け', level: 2, changed: Date.now() - 60_000 }], { exact: true, dated: true });
+    act(() => setAnalyserEnabled('ja', false));
+    act(() => setAnalyserEnabled('ja', true));
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    expect(vocabulary.level('ja', '開け')).toBe(2);
+
+    act(() => setAnalyserEnabled('ja', false));
+    await vocabulary.set('ja', [{ word: '開け', level: 1 }]);
+    act(() => setAnalyserEnabled('ja', true));
+    await waitFor(() => expect(vocabulary.level('ja', '開ける')).toBe(1));
+    expect(vocabulary.level('ja', '開け')).toBe(0);
+    expect(vocabulary.level('ja', '猫')).toBe(2);
+    await waitFor(() => expect(localStorage.getItem('hilight-marked-without-pack')).toBe('{}'));
+  });
+
   it('Undo keeps a dictionary form the reader changed since', async () => {
     language.value = 'ja';
     await vocabulary.set('ja', [{ word: '開け', level: 1 }]);
@@ -478,17 +502,16 @@ describe('Chinese words in the script the reader chose', () => {
     render(<Screen />);
     act(() => setAnalyserEnabled('zh', true));
     expect(await screen.findByText('1 saved Chinese word is now written in Traditional characters.')).toBeTruthy();
-    expect(vocabulary.level('zh', '電話')).toBe(1);
-    expect(vocabulary.level('zh', '电话')).toBe(0);
+    expect(vocabulary.saved('zh')).toEqual([{ word: '電話', level: 1 }]);
 
     act(() => void (chineseVariant.value = 'cn'));
     expect(await screen.findByText('1 saved Chinese word is now written in Simplified characters.')).toBeTruthy();
-    expect(vocabulary.level('zh', '电话')).toBe(1);
-    expect(vocabulary.level('zh', '電話')).toBe(0);
+    expect(vocabulary.saved('zh')).toEqual([{ word: '电话', level: 1 }]);
 
     act(() => void (chineseVariant.value = 'tw'));
-    await waitFor(() => expect(vocabulary.level('zh', '電話')).toBe(1));
-    expect(vocabulary.level('zh', '电话')).toBe(0);
+    await waitFor(() => expect(vocabulary.saved('zh')).toEqual([{ word: '電話', level: 1 }]));
+    // Either spelling shows the level (src/vocab/both-scripts.ts).
+    expect(vocabulary.level('zh', '电话')).toBe(1);
   });
 });
 

@@ -2,6 +2,8 @@
 import './delete-everything';
 // Then, on the first start of a new version, a copy of the reader's data from before it (docs/keeping-words-safe.md).
 import './update-copy-start';
+// Before any key handler: the keys of an input method's typing are the input method's (composing-keys.ts).
+import './app/composing-keys';
 // The book face is served with the app, so no font request leaves it (Literata, OFL; see Help > Credits).
 import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
@@ -40,6 +42,7 @@ import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
 import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
 import { PartGuard } from './app/components/PartGuard';
 import { vocabulary } from './vocab/vocabulary';
+import { loadPractice } from './practice/store';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
 // The arrow keys in every pick-one row.
@@ -50,6 +53,7 @@ import './app/corrections';
 import './app/note-corrections';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
 import { registerServiceWorker, reportStarted } from './app/service-worker';
+import { keepShelfOffline } from './app/keep-offline';
 import { reportFailure } from './app/async-errors';
 import { startTheme } from './app/theme';
 import { startMarkStrength } from './app/mark-strength';
@@ -73,6 +77,7 @@ startLevelMarks();
 startBookFonts();
 startSoundFeedback();
 registerServiceWorker();
+keepShelfOffline();
 void countVisit();
 
 // The one place that reports failed async work; handlers do not catch their own errors.
@@ -110,6 +115,7 @@ async function start(): Promise<void> {
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;
   });
+  void loadPractice();
   // A fetch that fails is tried again until the reader arrives (reading-part-loader.ts); the start page works meanwhile.
   const part = await (reading ?? afterPaint().then(readingPartWhenItComes));
   part.startReading();

@@ -58,7 +58,7 @@ export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
     () => {
       const button = window.__e2e.button('Download Spanish dictionary', '.modal');
       button?.scrollIntoView({ block: 'center' });
-      return button?.closest('.storage-row')?.textContent ?? null;
+      return button?.closest('.space-part')?.textContent ?? null;
     },
     { message: 'a Download button for the Spanish dictionary' },
   );

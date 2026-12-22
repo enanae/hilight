@@ -49,3 +49,19 @@ describe('the changes an update made', () => {
     expect(updateChangesReady.value).toBe(true);
   });
 });
+
+describe('a notice that comes while the card is up', () => {
+  it('waits behind the card through a step on it, and goes with the reader’s next step after it closed', async () => {
+    const { showNotice, whatChangedOnScreen } = await import('../src/app/state');
+    whatChangedOnScreen.value = true;
+    showNotice('You are offline.');
+    stepTaken(performance.now() + 10_000);
+    expect(toasts.value.map((t) => t.message)).toEqual(['You are offline.']);
+    whatChangedOnScreen.value = false;
+    // The press that closed the card came just before: the notice now counts from the close.
+    stepTaken(performance.now());
+    expect(toasts.value.map((t) => t.message)).toEqual(['You are offline.']);
+    stepTaken(performance.now() + 10_000);
+    expect(toasts.value).toEqual([]);
+  });
+});

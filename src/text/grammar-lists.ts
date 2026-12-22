@@ -146,6 +146,9 @@ export function loadGrammarLists(language: string): Promise<GrammarLists> {
   return pending;
 }
 
+/** Whether the language's lists are loaded (for splitting-key.ts): they change only with the app. */
+export const grammarListsKey = (language: string): string => String((loaded.get(primary(language)) ?? EMPTY) !== EMPTY);
+
 /** For tests and tools: use these lists for the language. */
 export function useGrammarLists(language: string, text: string): void {
   loaded.set(primary(language), parseGrammarLists(text));

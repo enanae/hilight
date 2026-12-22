@@ -37,8 +37,8 @@ const PRONOUNS: Readonly<Record<string, readonly [pronoun: string, meaning: stri
     ['si', 'himself, herself, themselves'],
     ['lo', 'it, him'],
     ['la', 'it, her'],
-    ['li', 'them'],
-    ['le', 'them, to her'],
+    ['li', 'them (men)'],
+    ['le', 'them (women), to her'],
     ['ne', 'of it, some'],
     // Before lo, la, li, le, ne: mi, ti, ci, vi, si are written me, te, ce, ve, se (dimmelo, portatecelo).
     ['me', 'me, to me'],

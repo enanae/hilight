@@ -745,6 +745,11 @@ export interface DefinitionPopup {
   lastSeen?: Encounter;
   /** Opened by the panel moving on by itself after a mark, not asked for by the reader (nextOpenMovesOn). */
   movedOn?: boolean;
+  /**
+   * Opened only to show the first-click tip beside a word the click marked (tips.ts): not asked for, so not a look-up
+   * and not the word Vocabulary opens on, until the reader uses the card (cardUsed).
+   */
+  unasked?: boolean;
   /** The word as printed, when it differs from `word`. */
   printed?: string;
   /** The printed form's reading, from the analyser. */
@@ -796,8 +801,18 @@ effect(() => {
   const shown = definition.value;
   // A word the panel moved on to by itself after a mark is not one the reader looked at: the word marked stays the
   // one Vocabulary opens on (R21: the list opened deep down, on an old word the reader had never chosen).
-  if (shown?.word && !shown.movedOn) lastLooked.value = { language: language.peek(), word: shown.word };
+  if (shown?.word && !shown.movedOn && !shown.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
 });
+
+/**
+ * The reader pressed something on the word card: a card opened unasked (the first-click tip) now counts as looked at,
+ * so Vocabulary opens on its word, as for any card the reader opened (nightly screenshots, 22 Dec 2026: Vocabulary
+ * opened deep down, on the word of a new laptop reader's first click).
+ */
+export function cardUsed(): void {
+  const shown = definition.peek();
+  if (shown?.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
+}
 
 /**
  * A word pointed at in the book while Vocabulary is open on a computer (story W5): the list finds it and opens its
@@ -895,7 +910,9 @@ export const READ_BEFORE_STEP_MS = 500;
  */
 export function stepTaken(when: number = now()): void {
   const before = when - READ_BEFORE_STEP_MS;
-  if (toasts.value.some((toast) => toast.kind !== 'error' && toast.at < before)) toasts.value = toasts.value.filter((toast) => toast.kind === 'error' || toast.at >= before);
+  // A notice waiting behind the What's new card has not been seen: a step on the card does not take it.
+  const goes = (toast: Toast) => toast.kind !== 'error' && toast.at < before && !(toast.kind === 'notice' && whatChangedOnScreen.peek());
+  if (toasts.value.some(goes)) toasts.value = toasts.value.filter((toast) => !goes(toast));
   const placed = placedMessage.peek();
   if (placed && !placed.error && placed.at < before) placedMessage.value = null;
 }
@@ -969,19 +986,40 @@ export function tellUpdateChange(change: UpdateChange): void {
   settleAfterChange();
 }
 
+/**
+ * The longest the card and the line's offers wait for one-time work. The work may wait on a download (a table of
+ * forms of several MB on a slow phone network, or one that never answers): "HiLight closed unexpectedly" or "Reload
+ * to update" must not wait with it. Rows that come later join the card.
+ */
+export const UPDATE_WORK_WAIT_MS = 8000;
+
 /** Run `work` (an update's one-time work on the words) with the What's new card and the line's offers held back. */
 export async function asUpdateWork<T>(work: () => Promise<T>): Promise<T> {
   updateWork.value++;
+  let held = true;
+  const letGo = () => {
+    if (!held) return;
+    held = false;
+    updateWork.value--;
+    settleAfterChange();
+  };
+  const cap = setTimeout(letGo, UPDATE_WORK_WAIT_MS);
   try {
     return await work();
   } finally {
-    updateWork.value--;
-    settleAfterChange();
+    clearTimeout(cap);
+    letGo();
   }
 }
 
-/** The card's rows are all there: no one-time work runs, and no row came in the last moment. */
-export const updateChangesReady = computed(() => updateWork.value === 0 && updateChangesSettled.value);
+/** The What's new card is on screen (WhatChanged.tsx): the line's offers wait behind it. */
+export const whatChangedOnScreen = signal(false);
+
+/**
+ * The card's rows are all there: no one-time work runs, and no row came in the last moment. A card already on screen
+ * stays: a row that comes while it is up joins it, and the card does not go away and come back.
+ */
+export const updateChangesReady = computed(() => whatChangedOnScreen.value || (updateWork.value === 0 && updateChangesSettled.value));
 
 /** Undo a row's change: the row stays, saying it was taken back. */
 export function undoUpdateChange(change: UpdateChange): void {
@@ -994,8 +1032,18 @@ export function undoUpdateChange(change: UpdateChange): void {
   });
 }
 
-/** The What's new card is on screen (WhatChanged.tsx): the line's offers wait behind it. */
-export const whatChangedOnScreen = signal(false);
+// The card closed: a notice that waited behind it shows from now, and lasts until the reader's next step after that.
+let cardWasUp = false;
+effect(() => {
+  const up = whatChangedOnScreen.value;
+  if (cardWasUp && !up) {
+    const at = now();
+    untracked(() => {
+      if (toasts.peek().some((toast) => toast.kind === 'notice')) toasts.value = toasts.peek().map((toast) => (toast.kind === 'notice' ? { ...toast, at } : toast));
+    });
+  }
+  cardWasUp = up;
+});
 
 /** The card was closed: its rows are told. */
 export function updateChangesSeen(): void {
@@ -1119,6 +1167,11 @@ export interface ActionToast {
   run: () => void;
   /** Runs when the reader puts it away with ×. */
   dismissed?: () => void;
+  /**
+   * It says what a press of the reader's just did (Back to my place after a jump): it comes up at once, not under the
+   * rule for things that come up on their own (unasked.ts), and its button is taken at once.
+   */
+  answers?: true;
   /**
    * The same message shown again with new numbers (a download's progress) keeps its id, and is read aloud only the
    * first time.

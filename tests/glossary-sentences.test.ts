@@ -5,7 +5,9 @@ import type { Book } from '../src/types';
 import { clipAround, clipAroundWord, isGoodExample } from '../src/text/examples';
 import { isListLike, splitSentences } from '../src/text/tokenizer';
 import { findOccurrences } from '../src/vocab/occurrences';
-import { examplesBySection, readSection, wordsInSentencesWith } from '../src/vocab/book-scan';
+import { wordsInSentencesWith } from '../src/vocab/book-scan';
+import { examplesInBook } from '../src/vocab/word-examples';
+import { readOf } from './read-of';
 
 const GLOSSARY =
   'Dieu, God. différent,-e, different. difficile, hard, difficult. digérer, to digest. digue, f., dike. dimanche, m., Sunday. ' +
@@ -38,21 +40,20 @@ describe('a glossary or index, as list-like text', () => {
   });
 
   it('gives a search only the words of the entry that has the text', () => {
-    const read = readSection([STORY, GLOSSARY], 'fr');
-    const found = wordsInSentencesWith({ sentences: read.sentences }, 'ramassa', 'fr');
+    const found = wordsInSentencesWith(readOf([[STORY, GLOSSARY]], 'fr'), 'ramassa');
     expect(found.has('pêcheur')).toBe(true);
     expect(found.has('dimanche')).toBe(false);
     expect(found.has('différent')).toBe(false);
   });
 
   it('is not where a word\'s first example comes from, though the story comes after it', async () => {
-    const examples = await examplesBySection(bookOf([[GLOSSARY], [STORY]]), 'fr');
+    const { examples } = await examplesInBook({ book: bookOf([[GLOSSARY], [STORY]]), language: 'fr', splitting: 0 }, (key) => key === 'ramassa' || key === 'dimanche');
     expect(examples.get('ramassa')).toEqual([{ section: 1, sentence: STORY }]);
     expect(examples.has('dimanche')).toBe(false);
   });
 
   it('marks its entries as such among a word\'s sentences, each entry on its own', async () => {
-    const { occurrences } = await findOccurrences(bookOf([[STORY], [GLOSSARY]]), 'fr', (key) => key === 'ramassa');
+    const { occurrences } = await findOccurrences({ book: bookOf([[STORY], [GLOSSARY]]), language: 'fr', splitting: 0 }, (key) => key === 'ramassa');
     expect(occurrences.map((o) => [o.sentence, o.inList ?? false])).toEqual([
       [STORY, false],
       ['ramassa, picked up.', true],
@@ -100,7 +101,7 @@ describe('a long sentence among a word\'s sentences', () => {
   it('is cut around the word', async () => {
     const filler = 'et la mer, et le vent, et les mouettes, et les rochers noirs du port, ';
     const sentence = `Le matin ${filler.repeat(4)}le pêcheur ramassa son filet ${filler.repeat(3)}puis il rentra.`;
-    const { occurrences } = await findOccurrences(bookOf([[sentence]]), 'fr', (key) => key === 'ramassa');
+    const { occurrences } = await findOccurrences({ book: bookOf([[sentence]]), language: 'fr', splitting: 0 }, (key) => key === 'ramassa');
     expect(occurrences[0]!.sentence).toContain('ramassa');
     expect(occurrences[0]!.sentence.length).toBeLessThanOrEqual(202);
   });

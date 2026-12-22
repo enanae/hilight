@@ -12,7 +12,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
-import { notes } from '../../../notes/notes';
+import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { offerUndo } from '../../popup-undo';
@@ -132,7 +132,7 @@ function FormOfLine({ word, other, entry, language }: { word: string; other: str
 function WordNoteTop({ word, language }: { word: string; language: string }): JSX.Element {
   notesVersion.value;
   useEffect(() => {
-    void notes.load(language).then(() => notesVersion.value++);
+    void loadNotes(language);
   }, [language]);
   const stored = notes.get(language, word) ?? '';
   const [open, setOpen] = useState(false);

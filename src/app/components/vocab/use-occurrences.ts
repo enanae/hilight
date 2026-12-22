@@ -24,7 +24,7 @@ export function useOccurrences(book: Book | null, language: string, splitting: n
     const controller = new AbortController();
     const members = new Set(group.words.map((w) => w.word));
     const matches = (word: string) => members.has(word) || standsFor(word, group.key, language);
-    void findOccurrences(book, language, matches, controller.signal).then((result) => {
+    void findOccurrences({ book, language, splitting }, matches, controller.signal).then((result) => {
       if (controller.signal.aborted) return;
       const forBook = kept.get(book) ?? new Map<string, BookOccurrences>();
       forBook.set(key, result);

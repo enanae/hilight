@@ -4,7 +4,7 @@
  * number or a piece cut short. And the sentence tidied: a quote mark that
  * opens or closes a quotation running on beyond it is dropped.
  */
-import { isListLike, tokenize, wordKey, wordsOf } from './tokenizer';
+import { isListLike, tokenize, wordKey, type Token } from './tokenizer';
 
 /** At least this many words (two where words are not set apart by spaces): "Once." or "Chapter two" is not an example. */
 const LEAST_WORDS = 3;
@@ -24,7 +24,26 @@ const CLOSING = new Set(Object.values(PAIRS));
 /** Whether the sentence is whole running text, good to show as an example. */
 export function isGoodExample(sentence: string, language: string): boolean {
   const text = sentence.trim();
-  if (wordsOf(text, language).length < (hasNoSpaces(language) ? 2 : LEAST_WORDS)) return false;
+  return looksWhole(text) && hasEnoughWords(tokenize(text, language), language);
+}
+
+/**
+ * The words of a sentence that makes a good example (as keysOfSentence gives them), or null for one that does not. For
+ * a whole book's sentences: each is split into words once, and not at all when its marks alone rule it out.
+ */
+export function keysOfGoodExample(sentence: string, language: string): Map<string, WordUse> | null {
+  const text = sentence.trim();
+  if (!looksWhole(text)) return null;
+  const tokens = tokenize(text, language);
+  return hasEnoughWords(tokens, language) ? keysOfTokens(tokens, language) : null;
+}
+
+function hasEnoughWords(tokens: readonly Token[], language: string): boolean {
+  return tokens.filter((token) => token.isWord).length >= (hasNoSpaces(language) ? 2 : LEAST_WORDS);
+}
+
+/** Whether the text starts and ends as a sentence does and is no list or contents line, told without its words. */
+function looksWhole(text: string): boolean {
   if (!SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
   if (STARTS_LOWER.test(text)) return false;
   // A page of a glossary or an index kept as one sentence before R22 (an encounter saved then).
@@ -128,16 +147,25 @@ function capitalsMarkNames(language: string): boolean {
   return !NOUNS_WITH_CAPITALS.has(language.toLowerCase().split('-')[0] ?? '');
 }
 
+/** How a sentence uses a word: only as part of a name, or as the word it is. */
+export interface WordUse {
+  onlyInNames: boolean;
+}
+
 /**
  * The words of a sentence by key, each with whether it stands there only as part of a name: a stored name, or a word
  * printed with a capital letter that is not the sentence's first word ("Nick Casi Decapitado": that sentence is no
  * example of casi, Ane 10 Dec).
  */
-export function keysOfSentence(sentence: string, language: string): Map<string, { onlyInNames: boolean }> {
-  const keys = new Map<string, { onlyInNames: boolean }>();
+export function keysOfSentence(sentence: string, language: string): Map<string, WordUse> {
+  return keysOfTokens(tokenize(sentence, language), language);
+}
+
+function keysOfTokens(tokens: readonly Token[], language: string): Map<string, WordUse> {
+  const keys = new Map<string, WordUse>();
   const capitals = capitalsMarkNames(language);
   let first = true;
-  for (const token of tokenize(sentence, language)) {
+  for (const token of tokens) {
     if (!token.isWord) continue;
     const atStart = first;
     first = false;

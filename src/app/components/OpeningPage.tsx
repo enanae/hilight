@@ -15,7 +15,7 @@ const FROM: Record<OpeningFrom, string> = { files: 'from Files', device: 'kept o
  * named are those of 40 MB or more (analysers/index.ts; tests/opening-note.test.ts keeps them in step). index.html's
  * loading page holds the same line, unseen, so that the page is the same height from its first frame.
  */
-export const SLOW_OPENING_NOTE = 'Long books and the Japanese and Korean language packs take longer to open.';
+export const SLOW_OPENING_NOTE = 'Opening a long book, or using the Japanese or Korean language pack, takes longer.';
 
 /** While the book waits for its language pack: the last step's words, and how far the pack has got (0 to 1). */
 export interface PackStep {
@@ -26,6 +26,8 @@ export interface PackStep {
 /** "1.4 MB", "640 KB": a file's size as the page says it. */
 export function fileSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  // A file under 1 KB was shown as "1 KB": an empty file of 4 bytes looked as if it held text (red team 21 Dec, F9).
+  if (bytes < 1024) return bytes === 1 ? '1 byte' : `${bytes} bytes`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 

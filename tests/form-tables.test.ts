@@ -112,8 +112,8 @@ describe('the name of a letter', () => {
   });
 });
 
-/** A forms store with these tables and levels, as the vocabulary gives them (rank: higher is further along). */
-function storeWith(tables: Record<string, FormTable>, levels: Record<string, Record<string, number>> = {}) {
+/** A forms store with these tables and saved words, as the vocabulary gives them. */
+function storeWith(tables: Record<string, FormTable>, saved: Record<string, string[]> = {}) {
   let current = tables;
   const listeners = new Set<(language: string) => void>();
   const source: FormTables = {
@@ -125,10 +125,17 @@ function storeWith(tables: Record<string, FormTable>, levels: Record<string, Rec
     },
   };
   const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: source });
-  store.useLevels((language, word) => levels[language]?.[word]);
+  const isSaved = (language: string, word: string) => saved[language]?.includes(word) === true;
+  store.useSaved({
+    isSaved,
+    showsLevelOf: (language, word) => {
+      const form = store.formOf(language, word);
+      return form !== word && isSaved(language, form) ? form : undefined;
+    },
+  });
   return {
     store,
-    levels,
+    saved,
     replace(next: Record<string, FormTable>) {
       current = next;
       for (const listener of listeners) listener(Object.keys({ ...tables, ...next })[0]!);
@@ -148,21 +155,29 @@ describe('choosing between dictionary forms', () => {
     expect(store.relatedForms('es', 'reír')).toContain('rió');
   });
 
-  it('(b) follows a candidate the reader has given a level, the one further along', () => {
-    const { store, levels } = storeWith({ es });
-    levels.es = { ser: 1 };
-    expect(store.formOf('es', 'fue')).toBe('ser');
-    levels.es = { ser: 1, ir: 2 };
+  it('does not depend on which other words are saved', () => {
+    const { store, saved } = storeWith({ es });
     expect(store.formOf('es', 'fue')).toBe('ir');
-    levels.es = { ser: 3, ir: 2 };
-    expect(store.formOf('es', 'fue')).toBe('ser');
+    saved.es = ['ser'];
+    expect(store.formOf('es', 'fue')).toBe('ir');
   });
 
-  it('(b) comes before (c): a level outweighs what a lookup gave', () => {
-    const { store, levels } = storeWith({ es });
+  it('(b) keeps a saved word that is a dictionary form as itself, whatever word its spelling usually is', () => {
+    // As in Russian: могу is a form of мочь, which the table lists as a form of its partner смочь first.
+    const verbs = joinTables([parseFormTable('#hilight-forms 1 lemma-edits\nсмочь 0мочь\nмочь 0могу\n'), parseFormTable('#hilight-forms 1 lemma-edits\nмочь 0могу|0мочь\n')]);
+    const { store, saved } = storeWith({ ru: verbs });
+    expect(store.candidates('ru', 'мочь')).toEqual(['смочь', 'мочь']);
+    expect(store.formOf('ru', 'мочь')).toBe('смочь');
+    saved.ru = ['мочь'];
+    expect(store.formOf('ru', 'мочь')).toBe('мочь');
+  });
+
+  it('a lookup does not move a word away from a dictionary form whose level it shows', () => {
+    const { store, saved } = storeWith({ es });
+    saved.es = ['ir'];
     store.learn('es', 'fue', 'ser');
-    expect(store.formOf('es', 'fue')).toBe('ser');
-    levels.es = { ir: 1 };
+    expect(store.formOf('es', 'fue')).toBe('ir');
+    store.learn('es', 'fue', 'fue');
     expect(store.formOf('es', 'fue')).toBe('ir');
   });
 

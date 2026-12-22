@@ -23,7 +23,7 @@ export async function capitalWordHasItsSentence(ctx) {
   await page.markWord('Apagador');
   await page.waitFor(() => window.__e2e.levelsOf('apagador')[0] === '1', { message: '"Apagador" set to Learning' });
   // At Remember (stored code 1): the card shows the word in its sentence.
-  await page.evaluate(() => localStorage.setItem('hilight-practice', JSON.stringify({ es: { apagador: { box: 1, due: 0, step: 1, level: 1 } } })));
+  await page.evaluate(() => window.__e2e.givePractice({ es: { apagador: { box: 1, due: 0, step: 1, level: 1 } } }));
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await page.clickButton('Words due today', { within: '.practice', partial: true });

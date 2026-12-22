@@ -116,13 +116,21 @@ export function markedBy(levels: LevelsNow, language: string, word: string): Mar
 
 /** The words of a language the app marked in one way (for Vocabulary's filter, KW12). */
 export function wordsMarked(levels: LevelsNow, language: string, how: MarkedHow): Set<string> {
+  return wordsMarkedByHow(levels, language)[how];
+}
+
+/**
+ * The words of a language the app marked, by each way, in one pass over the words (Vocabulary's filters, KW12): three
+ * passes took about 0.5 s at each opening for a reader with 30,000 words from a backup, on a phone 4x slower.
+ */
+export function wordsMarkedByHow(levels: LevelsNow, language: string): Record<MarkedHow, Set<string>> {
   watch();
   void markedByVersion.value;
-  const words = new Set<string>();
+  const words: Record<MarkedHow, Set<string>> = { 'read-past': new Set(), 'rest-of-chapter': new Set(), copy: new Set() };
   const candidates = new Set([...(index.get(language)?.keys() ?? []), ...(levels.hows?.(language).keys() ?? [])]);
   for (const word of candidates) {
     const marked = markedByIn(index, levels, language, word);
-    if (marked?.how === how) words.add(word);
+    if (marked) words[marked.how].add(word);
   }
   return words;
 }

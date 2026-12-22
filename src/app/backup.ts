@@ -4,7 +4,7 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
-import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
+import { loadPractice, mergeRecords, PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { cleanShownForms, mergeShownForms, rememberShownForm, SHOWN_FORMS_KEY } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
 import { DIARY_KEY, cleanSittings, loadSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
@@ -18,6 +18,8 @@ import { readStored, writeStored } from '../storage';
 import { addToGroup } from '../groups';
 import { SHELF_MAX, getWords, shelfBooks, storedLanguages } from '../vocab/db';
 import { cleanPhrase, phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
+import { sharesScripts } from '../vocab/both-scripts';
+import { levelForms } from '../vocab/level-forms';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
 import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
 import { wordsInLanguages } from './word-levels';
@@ -38,8 +40,6 @@ import {
   cleanLookups,
   cleanPractice,
   mergeLookups,
-  mergePhrasePractice,
-  mergePractice,
   storedLookups,
   storedPhrasePractice,
   storedPractice,
@@ -86,6 +86,9 @@ import { cleanWordLists, mergeWordLists, WORD_LISTS_KEY } from '../vocab/word-li
 import { cleanSessions, mergeSessions, PRACTICE_SESSIONS_KEY } from '../practice/sessions';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
+import { cleanKeptShown, forgetKeptShown, KEPT_SHOWN_KEY, mergeKeptShown } from './keep-shown-levels';
+import { BOTH_JAPANESE_PACKS_KEY, bothPacksFromBackup, cleanBothPacks } from './both-japanese-packs';
+import { cleanConverted, cleanMarkedWithoutPack, CONVERTED_KEY, MARKED_WITHOUT_PACK_KEY, takeInPackWords } from './marked-without-pack';
 import { refreshShelf } from './shelf';
 import { setVisitCount, visitCountOn, VISIT_COUNT_KEY } from './visit-count';
 import { withoutCounting } from './use-record';
@@ -396,8 +399,15 @@ const SETTINGS: Setting[] = [
   { name: 'quickMarks', key: QUICK_MARKS_KEY, format: 'json', clean: cleanQuickMarks, merge: (v) => mergeQuickMarks(v as Parameters<typeof mergeQuickMarks>[0]) },
   // The reader's word lists (TP1): a list on both keeps this device's name and holds the words of both.
   { name: 'wordLists', key: WORD_LISTS_KEY, format: 'json', clean: cleanWordLists, merge: (v) => mergeWordLists(v as Parameters<typeof mergeWordLists>[0]) },
+  // The languages whose words were marked, or gone through, under today's rule for a spelling of several words.
+  { name: 'levelsKeptShown', key: KEPT_SHOWN_KEY, format: 'json', record: true, clean: cleanKeptShown, merge: (v) => mergeKeptShown(v as Record<string, string>) },
   // Practice sessions the reader made and kept (TP6): those this device lacks are added.
   { name: 'practiceSessions', key: PRACTICE_SESSIONS_KEY, format: 'json', clean: cleanSessions, merge: (v) => mergeSessions(v as Parameters<typeof mergeSessions>[0]) },
+  // Which languages' words are under the pack's dictionary forms, and since when words were marked without it: taken in with the words (takeInPackWords).
+  { name: 'wordsMovedToPack', key: CONVERTED_KEY, format: 'json', record: true, clean: cleanConverted, merge: () => {} },
+  { name: 'markedWithoutPack', key: MARKED_WITHOUT_PACK_KEY, format: 'json', record: true, clean: cleanMarkedWithoutPack, merge: () => {} },
+  // Words of both Japanese packs may be among the reader's: those words stay as marked with either pack.
+  { name: 'bothJapanesePacks', key: BOTH_JAPANESE_PACKS_KEY, format: 'text', record: true, clean: cleanBothPacks, apply: () => void bothPacksFromBackup.value++ },
   { name: 'analysers', key: 'hilight-analysers', format: 'json', clean: (v) => cleanMap(v, (e) => (e === 'yes' || e === 'no' ? e : undefined)) },
   {
     // A restored address would send every lookup in that language to the server of whoever made the file.
@@ -962,12 +972,20 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
   return { words, languages: languages.size, kept };
 }
 
+/** The languages of a file's word rows. */
+function languagesOf(rows: unknown): string[] {
+  return Array.isArray(rows) ? [...new Set(inKnownLanguage(rows).map((row) => (row as VocabRow).language))] : [];
+}
+
 /** This device's words of a language, as planImport reads them. */
 export function wordsHere(language: string): WordsHere {
+  // Rows are compared with rows: "dør", saved here for a door, is not what a page shows for "dør" ("dies", a form of dø).
+  const levels = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
   return {
-    level: (word) => vocabulary.level(language, word),
+    level: (word) => levels.get(word) ?? 0,
     changedAt: (word) => vocabulary.changedAt(language, word),
-    key: (word) => vocabulary.levelWord(language, word),
+    // A Chinese word's row may be its spelling in the other script (both-scripts.ts).
+    key: (word) => (sharesScripts(language) ? vocabulary.levelWord(language, word) : levelForms.rowOf(language, word)),
   };
 }
 
@@ -1018,6 +1036,7 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
   const noteRows = (await storedNotes().catch(() => [])).filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => notes.load(code)));
   for (const code of codes) noteRows.push(...notes.exportRows(code));
+  await loadPractice();
   // Notes stay on this device when the reader chose so (story KW15): word notes, and the notes on phrases.
   const withNotes = backupNotes.peek();
   return {
@@ -1081,8 +1100,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     // Likewise for what was kept later: a file without the field has nothing to merge.
     lookups: mergeLookups(cleanLookups(data.lookups ?? parsed(raw[LOOKUPS_KEY]), isLanguage)),
     practice:
-      mergePractice(cleanPractice(data.practice ?? parsed(raw[PRACTICE_KEY]), isLanguage)) +
-      mergePhrasePractice(cleanPractice(data.phrasePractice ?? parsed(raw[PHRASE_PRACTICE_KEY]), isLanguage)),
+      (await mergeRecords(cleanPractice(data.practice ?? parsed(raw[PRACTICE_KEY]), isLanguage), PRACTICE_KEY)) +
+      (await mergeRecords(cleanPractice(data.phrasePractice ?? parsed(raw[PHRASE_PRACTICE_KEY]), isLanguage), PHRASE_PRACTICE_KEY)),
     ...(await restoreShelf(cleanBackupBooks(data.books, isLanguage))),
     corrections: 0,
     settings: 0,
@@ -1120,6 +1139,9 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     if (setting.apply?.(value) === true) summary.reload = true;
   }
   restoreUnknownMark(given);
+  if (Array.isArray(data.words)) takeInPackWords(inKnownLanguage(data.words) as VocabRow[], given);
+  const goneThrough = cleanKeptShown(given.levelsKeptShown) ?? {};
+  forgetKeptShown(languagesOf(data.words).filter((code) => !(code in goneThrough)));
   return summary;
 }
 

@@ -80,9 +80,9 @@ function notes({ leastFit, mostMisleading, leastPhrasesRight, mostPhrasesMislead
   const date = new Date(`${checked}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
   return [
     `Each language is checked on new text, not on the text used to improve it. Definitions work well when at least ${leastFit} of 100 words get a definition that fits the sentence, and no more than ${mostMisleading} get a wrong one.`,
-    `Expressions and grammar work well when at least ${leastPhrasesRight} of 100 marked expressions are right, no more than ${mostPhrasesMisleading} are wrong, and no more than ${mostPhrasesMissed} common ones are left unmarked in 25 sentences.`,
-    'Sentences are translated on your device into your device’s language, or into English when the book is in your device’s language. Your browser’s own translator is used where it has one. Otherwise HiLight uses Bergamot, the translation models made for Firefox, downloaded once for each language.',
-    'Read aloud: Piper and Supertonic are voice models that HiLight downloads and runs on your device. Every language can also be read aloud by your browser’s voice.',
+    `Expressions and grammar work well when at least ${leastPhrasesRight} of 100 marked expressions are right, no more than ${mostPhrasesMisleading} are wrong, and no more than ${mostPhrasesMissed} common ones are missed in 25 sentences.`,
+    'Sentences are translated on your device into the language your device is set to, or into English when the book is in that language. Where your browser has a translator built in, that is used. Otherwise HiLight uses Bergamot, the translation models made for Firefox, downloaded once for each language.',
+    'Read aloud: Piper and Supertonic are voice models that HiLight downloads and runs on your device. Every language can also be read aloud with the voice in your browser.',
     `Last checked on ${date}.`,
   ];
 }

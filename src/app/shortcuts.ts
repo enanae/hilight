@@ -4,7 +4,7 @@
  * (popup-keys.ts) are listed here for the help dialog only. needsClosedPanels
  * keeps a shortcut from running while a side panel is open.
  */
-import { ACTION_KEYS } from './action-keys';
+import { ACTION_KEYS, keyOf } from './action-keys';
 import { sectionNoun } from '../reader/reader';
 import { closeBook, markChapterKnown, reader } from './actions';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
@@ -98,6 +98,8 @@ export const SHORTCUTS: Shortcut[] = [
       // Before the first word, a title page's Start reading comes first: the words' panel would open over it, and a
       // reader using only the keyboard could not reach it (first-session break test, 17 Dec).
       if (e.key === 'Tab' && tabToLead()) return e.preventDefault();
+      // Enter there presses it: it opened the first word's panel over the button (red team 21 Dec, L6).
+      if (e.key === 'Enter' && pressLead()) return e.preventDefault();
       // Past the last word on screen, the buttons at the chapter's end are next.
       if (e.key === 'Tab' && tabToChapterEnd()) return e.preventDefault();
       // With no word to stop at (a cover), Tab moves focus as usual.
@@ -317,6 +319,12 @@ function tabToLead(): boolean {
   return true;
 }
 
+function pressLead(): boolean {
+  const first = reader.leadControls(true)[0];
+  first?.click();
+  return first !== undefined;
+}
+
 function tabToChapterEnd(): boolean {
   const first = reader.endControls(true)[0];
   if (!first || reader.firstStop(stepRule.value)?.onScreen) return false;
@@ -440,8 +448,10 @@ function pressesBarButton(event: KeyboardEvent): boolean {
 
 function matches(shortcut: Shortcut, event: KeyboardEvent): boolean {
   // With Caps Lock on, a letter arrives in upper case although Shift is not held.
-  const key = shortcut.letter && !event.shiftKey ? event.key.toLowerCase() : event.key;
-  return shortcut.keys.includes(key) && !(shortcut.letter && (event.ctrlKey || event.metaKey));
+  const key = shortcut.letter && !event.shiftKey ? keyOf(event).toLowerCase() : keyOf(event);
+  // With Ctrl, ⌘ or Alt held the key is the browser's or the system's: Alt+← is Back, Ctrl+→ jumps a word in a field
+  // (red team 21 Dec, L6: Alt+← turned a page back, Alt+→ and Ctrl+→ opened a word).
+  return shortcut.keys.includes(key) && !event.ctrlKey && !event.metaKey && !event.altKey;
 }
 
 /** Keys that only modify another: pressing one alone does nothing, so that Shift+Tab can reach the popup. */
@@ -502,7 +512,7 @@ function readingLetterWithShift(event: KeyboardEvent): boolean {
   if (!definition.value && !shownPhrase()) return false;
   if (isTextEntry(event.target)) return false;
   const hasBook = reader.book.value !== null;
-  const shortcut = SHORTCUTS.find((s) => s.mode === 'reading' && s.letter && s.keys.includes(event.key) && !(s.needsBook && !hasBook) && !(s.needsClosedPanels && panel.value !== null));
+  const shortcut = SHORTCUTS.find((s) => s.mode === 'reading' && s.letter && s.keys.includes(keyOf(event)) && !(s.needsBook && !hasBook) && !(s.needsClosedPanels && panel.value !== null));
   if (!shortcut) return false;
   event.preventDefault();
   closePopup();

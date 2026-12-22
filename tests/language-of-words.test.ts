@@ -24,9 +24,29 @@ describe('the language of a text by its common words', () => {
     expect(languageOfWords('Era un día de lluvia en la ciudad.')).toBeNull();
   });
 
-  it('is not told between Danish and Norwegian, which share their common words', () => {
-    const sample = 'Han var en gang en mann som hadde en sønn, og den sønnen var ikke så stor. Det var i den tid da han kom hjem. '.repeat(4);
-    expect(languageOfWords(sample)).not.toBe('da');
+  it('tells Danish from Norwegian by the little words each spells its own way (red team 21 Dec, F1)', () => {
+    const nb = 'Han var en gang en mann som hadde en sønn, og den sønnen var ikke så stor. Det var i den tid da han kom hjem. '.repeat(4);
+    expect(languageOfWords(nb)).toBe('nb');
+    const da = 'Han var engang en mand, som havde en søn, og den søn var ikke så stor. Det var i den tid, da han kom hjem efter skolen. '.repeat(4);
+    expect(languageOfWords(da)).toBe('da');
+  });
+
+  it('leaves Danish and Norwegian untold when nothing tells them apart', () => {
+    const both = 'Han var i det store hus, og han var ikke der. Det var en dag som en anden dag, og de var der med den. '.repeat(4);
+    expect(languageOfWords(both)).toBeNull();
+  });
+
+  it.each([
+    ['da', 'da.epub'],
+    ['nb', 'nb.epub'],
+  ])('is %s for the %s starter book', async (language, file) => {
+    const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${file}`)).buffer);
+    const parts: string[] = [];
+    for (let i = 0; i < book.sectionCount; i++) {
+      const text = (await book.textBlocks(i)).join(' ');
+      parts.push(text.slice(text.length / 2, text.length / 2 + 1000));
+    }
+    expect(languageOfWords(parts.join(' '))).toBe(language);
   });
 
   it('tells Turkish stored with separate marks and printed in capitals', () => {

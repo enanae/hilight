@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { bookOrder } from '../../../practice/ahead';
 import { dueParts, dueWords, knownToday, oftenMissed, recordIn, type PracticeRecord } from '../../../practice/schedule';
@@ -19,22 +19,17 @@ import type { Source } from './StartChoice';
 /**
  * What each row of Practice's start screen holds (story TP4 to TP6, R21 D, FS4): the reader's practised words and
  * phrases, due ones first, the ones they often miss, their lists and kept sessions, and the warm-up's items; with the
- * practice records they are ordered by. Read again after each stored answer (`answers`) and when a session starts or
- * ends (`running`).
+ * practice records they are ordered by, as they are at each draw.
  */
 interface PracticeItemsOf {
   lang: string;
   config: LevelConfig;
   starts: ReturnType<typeof practisedStarts>;
-  /** Changes after each stored answer. */
-  answers: number;
-  /** Whether no session is running. */
-  running: boolean;
   ahead: PagesAhead | null;
   now: () => number;
 }
 
-export function usePracticeItems({ lang, config, starts, answers, running, ahead, now }: PracticeItemsOf) {
+export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeItemsOf) {
   // The word counts of the reader's other books, for the order of words never practised (bookCounts).
   const [shelfWords, setShelfWords] = useState<Map<string, Map<string, number>> | null>(null);
   useEffect(() => {
@@ -53,8 +48,8 @@ export function usePracticeItems({ lang, config, starts, answers, running, ahead
   // The level the word shows in the book: a form kept apart from its dictionary form shows its own (R22 hana-5: "vokst",
   // Learning, was drawn Unknown, the level of "vokse", which has no row of its own).
   const levelOfWord = (word: string) => displayLevel(config, vocabulary.level(lang, word));
-  const wordRecords = useMemo(() => records(lang), [lang, answers, running]);
-  const phraseRecords = useMemo(() => records(lang, PHRASE_PRACTICE_KEY), [lang, answers, running]);
+  const wordRecords = records(lang);
+  const phraseRecords = records(lang, PHRASE_PRACTICE_KEY);
   /** An item's practice record: a phrase's by its id, a word's under the word its level belongs to, as answers keep it. */
   const recordOf = (item: string): PracticeRecord | undefined => {
     const id = phraseIdOf(item);

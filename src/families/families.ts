@@ -21,6 +21,7 @@
  * for the session (and by the browser's cache). A language without a file, or
  * a word the file says nothing about, has no family: nothing is made up.
  */
+import { makeWayForPresses } from '../reader-pause';
 import { gunzipText } from '../forms/download';
 import { chineseScript } from '../text/chinese-script';
 import { syllablesText } from '../text/chinese-reading-style';
@@ -177,12 +178,13 @@ export function parseFamilies(text: string): FamilyData {
  * one go, the Spanish file held the page for 110 ms on a laptop (440 ms at the speed budget's 4x slower), and the word
  * panel's Next word, while the file came in, went over its budget (16 Dec 2026).
  */
-export async function parseFamiliesInSlices(text: string): Promise<FamilyData> {
+export async function parseFamiliesInSlices(text: string, pieceChars = PIECE_CHARS): Promise<FamilyData> {
   // Table by table: the whole Spanish file in one JSON.parse was the longest task left (80 ms on a laptop), its words
-  // table alone is less than half of it.
+  // table alone is less than half of it. A large table is read a piece at a time too: the Spanish words table in one
+  // parse held the page 0.4 s on a phone 4x slower, as Vocabulary first opened (red-team walk, 22 Dec 2026).
   const data: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
   for (const [key, raw] of await topLevelValues(text)) {
-    data[key] = JSON.parse(raw) as unknown;
+    data[key] = raw.length > pieceChars && raw.trimStart().startsWith('{') ? await parseObjectInPieces(raw, pieceChars) : (JSON.parse(raw) as unknown);
     await breathe();
   }
   let done = 0;
@@ -195,6 +197,34 @@ export async function parseFamiliesInSlices(text: string): Promise<FamilyData> {
     if (++done % SLICE_ENTRIES === 0) await breathe();
   }
   return data as unknown as FamilyData;
+}
+
+/** The most characters of a table read in one JSON.parse (about 10 ms on a laptop). */
+const PIECE_CHARS = 200_000;
+
+/**
+ * A JSON object's text read a few entries at a time, each piece about `pieceChars` long, with breaths between: the
+ * same entries, in the same order, as one JSON.parse. The object has no inherited keys, so a key "__proto__" is an
+ * entry like any other.
+ */
+async function parseObjectInPieces(raw: string, pieceChars: number): Promise<Record<string, unknown>> {
+  const object = Object.create(null) as Record<string, unknown>;
+  let piece: string[] = [];
+  let length = 0;
+  const readPiece = async (): Promise<void> => {
+    Object.assign(object, JSON.parse(`{${piece.join(',')}}`) as Record<string, unknown>);
+    piece = [];
+    length = 0;
+    await breathe();
+  };
+  for (const [key, value] of await topLevelValues(raw)) {
+    const entry = `${JSON.stringify(key)}:${value}`;
+    piece.push(entry);
+    length += entry.length;
+    if (length >= pieceChars) await readPiece();
+  }
+  if (piece.length > 0) await readPiece();
+  return object;
 }
 
 /** How many characters are scanned between two breaths (topLevelValues). */
@@ -244,7 +274,11 @@ async function topLevelValues(text: string): Promise<[string, string][]> {
 const SLICE_ENTRIES = 5000;
 
 /** Let the browser draw and answer the reader before going on. */
-const breathe = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
+/** A turn for the page between two pieces, after the frames that answer a press of the reader's (reader-pause.ts). */
+const breathe = async (): Promise<void> => {
+  await makeWayForPresses();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+};
 
 /** Take away `value`'s inherited keys if it is an object (not an array), and those of the objects in it, `depth` levels down. */
 function withoutInheritedKeys(value: unknown, depth: number): void {

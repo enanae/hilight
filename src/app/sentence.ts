@@ -1,5 +1,5 @@
 /** The sentence around a word: its text as printed, and its words. */
-import { blockOf, textRuns } from '../text/blocks';
+import { blockMemo, blockRuns, runPlace } from '../text/block-model';
 import { isGoodExample, tidyExample } from '../text/examples';
 import { isListLike, sentenceBounds } from '../text/tokenizer';
 
@@ -12,40 +12,28 @@ export interface Sentence {
 }
 
 /**
- * Sentences found in this task, by span. The word panel asks for the same word's sentence several times as it
- * renders (its heading, its sentence, its examples), and each search reads and splits the whole paragraph. Kept
- * until the task ends, and only while the span's text is the same text node.
+ * The sentence that holds the span's word, found in the word's own block of text. Null when the text is not found.
+ * Found once for each word until its block changes (src/text/block-model.ts): the word panel asks for the same word's
+ * sentence several times as it renders (its heading, its sentence, its examples).
  */
-let found = new WeakMap<HTMLElement, { language: string; node: ChildNode | null; sentence: Sentence | null }>();
-let forgetting = false;
-
-/** The sentence that holds the span's word, found in the word's own block of text. Null when the text is not found. */
 export function sentenceAround(span: HTMLElement, language: string): Sentence | null {
-  const kept = found.get(span);
-  if (kept && kept.language === language && kept.node === span.firstChild && (kept.sentence?.spans.every((s) => s.isConnected) ?? true)) {
-    return kept.sentence && { ...kept.sentence, spans: [...kept.sentence.spans] };
-  }
-  const sentence = searchSentence(span, language);
-  found.set(span, { language, node: span.firstChild, sentence: sentence && { ...sentence, spans: [...sentence.spans] } });
-  if (!forgetting) {
-    forgetting = true;
-    setTimeout(() => {
-      forgetting = false;
-      found = new WeakMap();
-    }, 0);
-  }
-  return sentence;
-}
-
-function searchSentence(span: HTMLElement, language: string): Sentence | null {
   const node = span.firstChild;
   if (!(node instanceof Text)) return null;
-  const run = textRuns(blockOf(span)).find((r) => r.nodes.includes(node));
-  if (!run) return null;
-  const at = run.offsets[run.nodes.indexOf(node)]!;
+  const found = blockMemo(node, `sentences:${language}`, () => new Map<HTMLElement, Sentence | null>());
+  if (!found.has(span)) found.set(span, searchSentence(node, language));
+  const sentence = found.get(span) ?? null;
+  return sentence && { ...sentence, spans: [...sentence.spans] };
+}
+
+function searchSentence(node: Text, language: string): Sentence | null {
+  const place = runPlace(node);
+  if (!place) return null;
+  const { run } = place;
+  const at = run.offsets[place.index]!;
   let start = 0;
   let end = run.text.length;
-  for (const bound of sentenceBounds(run.text, language)) {
+  const bounds = blockMemo(node, `bounds:${language}:${blockRuns(node).indexOf(run)}`, () => sentenceBounds(run.text, language));
+  for (const bound of bounds) {
     if (bound.start <= at && at < bound.end) {
       ({ start, end } = bound);
       break;

@@ -177,10 +177,16 @@ function sortRoundLabel(n: number | null): string {
 /** A few words from the book's first lines on screen, not a chapter's heading, for the sample under each answer. */
 function sampleWords(): string[] {
   // Optional: a test's reader may have no page to read words from.
-  return (reader.wordsOnScreen?.() ?? [])
-    .filter((word) => !word.span.closest('h1, h2, h3, h4, h5, h6'))
-    .slice(0, 3)
-    .map((word) => word.span.textContent ?? '');
+  const words = (reader.wordsOnScreen?.() ?? []).filter((word) => !word.span.closest('h1, h2, h3, h4, h5, h6'));
+  // Three words in a row from the paragraph on screen with the most words: running text, not a credit line, and not
+  // words of different lines glued together (red team 21 Dec, S-2: "第級我", and the Thai publisher's name).
+  const byBlock = new Map<Element | null, HTMLElement[]>();
+  for (const { span } of words) {
+    const block = span.closest('p, li, blockquote, div');
+    byBlock.set(block, [...(byBlock.get(block) ?? []), span]);
+  }
+  const fullest = [...byBlock.values()].reduce<HTMLElement[]>((best, spans) => (spans.length > best.length ? spans : best), []);
+  return fullest.slice(0, 3).map((span) => span.textContent ?? '');
 }
 
 /**
@@ -332,6 +338,14 @@ function showTitlePage(book: Book): void {
   });
 }
 
+/** The left and right padding of the book's text box that `host` stands in. */
+function sideMargins(host: HTMLElement): number {
+  const content = host.parentElement?.closest<HTMLElement>('.book-content');
+  if (!content) return 0;
+  const style = getComputedStyle(content);
+  return (parseFloat(style.paddingLeft) || 0) + (parseFloat(style.paddingRight) || 0);
+}
+
 function TitlePage({ book, onRead }: { book: Book; onRead(): void }): JSX.Element {
   const page = useRef<HTMLElement>(null);
   // As tall as the screen: the title page is a page of its own, the text starts under it.
@@ -347,8 +361,9 @@ function TitlePage({ book, onRead }: { book: Book; onRead(): void }): JSX.Elemen
       scroller = (at as HTMLElement).closest<HTMLElement>('.epub-scroller');
     }
     if (!scroller) return;
-    // In vertical text the page is a strip before the first column, as wide as the screen.
-    if (host.dataset.writing === 'vertical-rl') el.style.width = `${scroller.clientWidth}px`;
+    // In vertical text the page is a strip before the first column, as wide as the screen less the text's own margins
+    // at its sides: as wide as the screen, it ran past the left edge and cut "Start reading" (red team 21 Dec, S-5).
+    if (host.dataset.writing === 'vertical-rl') el.style.width = `${scroller.clientWidth - sideMargins(host)}px`;
     else el.style.minHeight = `${scroller.clientHeight}px`;
   }, []);
   return (

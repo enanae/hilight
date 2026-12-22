@@ -26,5 +26,23 @@ function simplifiedOf(): ReadonlyMap<string, string> {
 /** The text with every Traditional character in the table replaced by its Simplified form; anything else is kept. */
 export function toSimplified(text: string): string {
   const map = simplifiedOf();
-  return Array.from(text, (character) => map.get(character) ?? character).join('');
+  let simplified = '';
+  for (const character of text) simplified += map.get(character) ?? character;
+  return simplified;
+}
+
+let reverse: ReadonlyMap<string, readonly string[]> | undefined;
+
+/** The Traditional characters the table writes as this Simplified one (发: 發 and 髮); none when it has no other form. */
+export function traditionalOf(character: string): readonly string[] {
+  if (!reverse) {
+    const map = new Map<string, string[]>();
+    for (const [traditional, simplified] of simplifiedOf()) {
+      const list = map.get(simplified);
+      if (list) list.push(traditional);
+      else map.set(simplified, [traditional]);
+    }
+    reverse = map;
+  }
+  return reverse.get(character) ?? [];
 }

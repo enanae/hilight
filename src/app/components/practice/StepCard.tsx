@@ -19,7 +19,8 @@
  * meaning (or word) and Enter or Space goes on; Space, Enter or 1 shows the answer, then
  * 1 did not know, 2 knew it.
  */
-import { isActionKey, keyLabel } from '../../action-keys';
+import { isActionKey, keyLabel, keyOf } from '../../action-keys';
+import { digitOf } from '../../popup-keys';
 import { hasMeanings } from '../../../dictionary/meanings';
 import { PlacedMessage } from '../PlacedMessage';
 import { PreviousCard } from './PreviousCard';
@@ -56,7 +57,7 @@ import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { pressWord } from '../../input-modality';
-import { notes } from '../../../notes/notes';
+import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
 import { openPhraseDefinitionCheck } from './PhraseDefinitionSheet';
@@ -115,7 +116,9 @@ export function useCardKeys(handle: (key: string) => boolean): void {
       if (target?.closest('input, select, textarea')) return;
       // A focused button other than the card's own (Close, say) keeps its own Space and Enter.
       if ((event.key === ' ' || event.key === 'Enter') && target?.closest('button') && !target.closest('.practice-card, .practice-actions')) return;
-      if (handle(event.key)) event.preventDefault();
+      // A digit key counts by its place: on a French keyboard the key marked 1 gives "&" without Shift.
+      const digit = digitOf(event);
+      if (handle(digit === null ? keyOf(event) : String(digit))) event.preventDefault();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
@@ -622,7 +625,7 @@ export function pickedOut(whole: string, own: readonly string[]): ComponentChild
 function useWordNote(lang: string, word: string): string | null {
   void notesVersion.value;
   useEffect(() => {
-    void notes.load(lang).then(() => notesVersion.value++);
+    void loadNotes(lang);
   }, [lang]);
   const text = notes.get(lang, word)?.trim();
   return text ? text : null;

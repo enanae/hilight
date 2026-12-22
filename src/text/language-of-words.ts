@@ -41,13 +41,39 @@ function wordsOf(sample: string): string[] {
   return wordKeyOf(sample, 'und').match(/\p{L}[\p{L}\p{M}]*/gu) ?? [];
 }
 
+/** How far ahead of a third language two close ones must be (Swedish shares many of their little words too). */
+const CLOSE_MARGIN = 1.15;
+
+/**
+ * Languages that share their common words, each with little words the other spells its own way: Danish af, at, mig,
+ * efter, blev for Norwegian av, å, meg, etter, ble. Told apart by these when the common words leave them level.
+ */
+const CLOSE: Record<string, { other: string; own: Set<string> }> = {
+  da: { other: 'nb', own: new Set('af at mig dig sig nu efter noget blev havde lidt hende hvad mod'.split(' ')) },
+  nb: { other: 'da', own: new Set('av å meg deg seg nå etter noe ble hadde litt henne hva mot'.split(' ')) },
+};
+
+/**
+ * Of two close languages level on common words, the one whose own spellings the sample has more of; null when those
+ * do not tell either. A Danish text file opened as Spanish when Danish and Norwegian stayed untold (red team 21 Dec, F1).
+ */
+function closeWinner(words: readonly string[], first: string, second: string): string | null {
+  if (CLOSE[first]?.other !== second) return null;
+  const own = (language: string) => words.filter((word) => CLOSE[language]!.own.has(word)).length;
+  const [a, b] = [own(first), own(second)];
+  if (a === b) return null;
+  return a > b ? first : second;
+}
+
 /** The language of a sample of text by its common words, or null when the sample is short or no language clearly wins. */
 export function languageOfWords(sample: string): string | null {
   const words = wordsOf(sample);
   if (words.length < MIN_WORDS) return null;
   const counts = [...WORDS].map(([language, common]) => ({ language, count: words.filter((word) => common.has(word)).length }));
   counts.sort((a, b) => b.count - a.count);
-  const [first, second] = counts;
+  const [first, second, third] = counts;
   if (!first || first.count < words.length * MIN_SHARE) return null;
-  return !second || first.count >= second.count * MARGIN ? first.language : null;
+  if (!second || first.count >= second.count * MARGIN) return first.language;
+  // Level with a close language, and clearly ahead of every other: their own spellings tell them apart.
+  return !third || first.count >= third.count * CLOSE_MARGIN ? closeWinner(words, first.language, second.language) : null;
 }

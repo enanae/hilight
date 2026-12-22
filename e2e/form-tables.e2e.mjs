@@ -171,7 +171,7 @@ export async function desktopTurningTheTableOffInSettings(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('preguntó').join() === '0' && window.__e2e.levelsOf('preguntaba').join() === '0', {
     message: 'the forms back to their own levels',
   });
-  const row = await page.waitFor(() => [...document.querySelectorAll('.modal .storage-row')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Download')?.textContent, {
+  const row = await page.waitFor(() => [...document.querySelectorAll('.modal .space-part')].find((r) => r.textContent.includes('Spanish word forms') && r.querySelector('button')?.textContent === 'Download')?.textContent, {
     message: 'the row offers to download the forms again',
   });
   assert.match(row, /Not on this (device|computer|phone|tablet)/);

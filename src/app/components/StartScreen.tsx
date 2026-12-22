@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { percentOf } from '../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
-import { languagesWithWords, type ShelfBook } from '../../vocab/db';
+import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -60,6 +60,8 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
     if (!hidden && area.current) area.current.scrollTop = 0;
     comparisonsWanted.value = !hidden;
   }, [hidden]);
+
+  useFirstTabOnTheMainButton(hidden);
 
   // Only the highlight is the start screen's: the window opens what is dropped (App.tsx).
   return (
@@ -148,6 +150,28 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
       </section>
     </div>
   );
+}
+
+/**
+ * The page's one main button is in its bottom band, which comes last on the page so that it stays at the foot of the
+ * screen (see StartBand): with the keyboard it was the last of 17 stops (red team 21 Dec, L8). The first Tab on the
+ * page, from nowhere in it, goes to that button; from there Tab goes on as from the end of any page, round to its top.
+ */
+function useFirstTabOnTheMainButton(hidden: boolean): void {
+  useEffect(() => {
+    if (hidden) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.shiftKey || event.defaultPrevented || modal.peek() !== null) return;
+      const from = document.activeElement;
+      if (from && from !== document.body && from !== document.documentElement) return;
+      const main = document.querySelector<HTMLButtonElement>('#upload-area .start-band button');
+      if (!main) return;
+      event.preventDefault();
+      main.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [hidden]);
 }
 
 /**
@@ -573,7 +597,7 @@ export { daysAgoText as daysAgo } from '../days-ago';
  * mark of the book being read, and the line that says which is harder (PG6; R21 C).
  */
 function StarterCompared({ starter }: { starter: StarterBook }) {
-  const compared = useComparison(`starter:${starter.file}`, urlLoader(`${import.meta.env.BASE_URL}starters/${starter.file}`, starter.file));
+  const compared = useComparison(`${STARTER_ID}${starter.file}`, urlLoader(`${import.meta.env.BASE_URL}starters/${starter.file}`, starter.file));
   const { shown, handlers } = useHoldToShow();
   return (
     <div class="start-starter" {...(compared ? handlers : {})}>

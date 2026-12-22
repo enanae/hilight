@@ -59,9 +59,24 @@ export function createSectionWordIndex(sources: Sources) {
     return part ? words.spans.slice(part.from, part.to) : words.spans;
   }
 
+  /**
+   * Where each word span is among the section's words, found once for each list of them: a press of Next word asked
+   * for it by searching the whole list, word by word (a chapter of 30,000 words: 30,000 comparisons a press).
+   */
+  let positions: { spans: HTMLElement[]; at: Map<HTMLElement, number> } | null = null;
+  function positionOf(span: HTMLElement): number {
+    const { spans } = sources.words();
+    if (positions?.spans !== spans) {
+      const at = new Map<HTMLElement, number>();
+      spans.forEach((s, i) => at.set(s, i));
+      positions = { spans, at };
+    }
+    return positions.at.get(span) ?? -1;
+  }
+
   function partOf(span: HTMLElement | null): number {
     const words = sources.words();
-    return span && words.parts.length > 1 ? partAt(words.parts, words.spans.indexOf(span)) : 0;
+    return span && words.parts.length > 1 ? partAt(words.parts, positionOf(span)) : 0;
   }
 
   /** The first (dir 1) or last (dir -1) word to stop at in the first part from index `first` on, in direction dir, that has one. */
@@ -77,14 +92,30 @@ export function createSectionWordIndex(sources: Sources) {
 
   /** The spans of the part that holds `from`, or null when `from` is not a word of the shown section. */
   function partAround(from: HTMLElement): { spans: HTMLElement[]; at: number; part: number } | null {
+    const span = stopAround(from);
+    if (!span) return null;
     const words = sources.words();
-    const at = words.spans.indexOf(from);
+    return { spans: words.spans.slice(span.from, span.to), at: span.at - span.from, part: span.part };
+  }
+
+  /**
+   * Where `from` is among the section's words, and the range of its part: [from, to). Null when `from` is not a word
+   * of the shown section. Nothing is copied: a step reads the section's own list of words.
+   */
+  function stopAround(span: HTMLElement): { at: number; part: number; from: number; to: number } | null {
+    const words = sources.words();
+    const at = positionOf(span);
     if (at < 0) return null;
     const part = words.parts.length > 1 ? partAt(words.parts, at) : 0;
     const range = words.parts.length > 1 ? words.parts[part] : undefined;
-    const first = range?.from ?? 0;
-    return { spans: words.spans.slice(first, range?.to ?? words.spans.length), at: at - first, part };
+    return { at, part, from: range?.from ?? 0, to: range?.to ?? words.spans.length };
   }
 
-  return { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround };
+  /** The word after (dir 1) or before (dir -1) `from` to stop at, inside the part that holds it; null at the part's end. */
+  function stopBeside(from: HTMLElement, dir: 1 | -1, rule: StopRule): HTMLElement | null {
+    const around = stopAround(from);
+    return around ? stopIn(sources.words().spans, around.at + dir, dir, rule, around.from, around.to) : null;
+  }
+
+  return { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopBeside, positionOf };
 }

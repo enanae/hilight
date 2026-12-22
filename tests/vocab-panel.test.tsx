@@ -20,7 +20,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 vi.mock('../src/app/actions', async () => {
   const { signal } = await import('@preact/signals');
-  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), position: () => null, revealWord: vi.fn() }, markChapterKnown: vi.fn(), retryDefinition: vi.fn() };
+  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() }, markChapterKnown: vi.fn(), retryDefinition: vi.fn() };
 });
 
 const bookSignal = reader.book as ReadonlySignal<Book | null> as Signal<Book | null>;
@@ -184,7 +184,7 @@ describe('VocabPanel with saved words', () => {
     fireEvent.click(await screen.findByText('el perro viejo', { selector: '.vb-row-word' }));
     const sheet = await screen.findByRole('dialog', { name: 'el perro viejo' });
     expect(within(sheet).getByText('the old dog')).toBeTruthy();
-    expect(within(sheet).getByRole('button', { name: 'Back to the list' })).toBeTruthy();
+    expect(within(sheet).getByRole('button', { name: 'Back to Vocabulary' })).toBeTruthy();
     // One sheet: the book's own phrase panel is not opened on top.
     expect(document.querySelectorAll('.vt-word')).toHaveLength(1);
     fireEvent.click(within(sheet).getByRole('button', { name: 'Known' }));
@@ -311,12 +311,12 @@ describe('VocabPanel with saved words', () => {
     expect(document.querySelector('.vt-day-head')).toBeNull();
   });
 
-  it('shows the first 300 rows and more on request', async () => {
-    await saveWords(Array.from({ length: 650 }, (_, i) => ({ word: `w${String(i).padStart(3, '0')}`, level: 1 })));
+  it('shows the first 60 rows and more on request', async () => {
+    await saveWords(Array.from({ length: 150 }, (_, i) => ({ word: `w${String(i).padStart(3, '0')}`, level: 1 })));
     await openPanel();
-    await waitFor(() => expect(listedWords()).toHaveLength(300));
+    await waitFor(() => expect(listedWords()).toHaveLength(60));
     fireEvent.click(screen.getByText(/Show more/));
-    await waitFor(() => expect(listedWords()).toHaveLength(600));
+    await waitFor(() => expect(listedWords()).toHaveLength(120));
   });
 });
 
@@ -561,7 +561,7 @@ describe('VocabPanel with a book open', () => {
     expect(lookupWord).toHaveBeenCalledWith('es', 'casa', { fresh: false, signal: expect.any(AbortSignal) });
     expect(screen.queryByText('Try again')).toBeNull();
     vi.mocked(lookupWord).mockResolvedValue({ ok: false, reason: 'offline' });
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the list' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Vocabulary' }));
     await waitFor(() => expect(document.querySelector('.vt-word')).toBeNull());
     fireEvent.click(filterButton('Unknown'));
     await waitFor(() => row('come'));
@@ -631,7 +631,7 @@ describe('finding names from the vocabulary panel', () => {
     bookSignal.value = { ...bookOf(), language: 'zh', textBlocks: async () => [] };
     modal.value = null;
     await openPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Find names in this book' }));
     expect(modal.value).toBe('settings');
     modal.value = null;
     await act(() => {

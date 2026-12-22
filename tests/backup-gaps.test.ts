@@ -4,7 +4,7 @@ import { makeBackup, restoreBackup } from '../src/app/backup';
 import { formTablesOff, FORM_TABLES_KEY } from '../src/app/form-tables';
 import { clickChangesLevel, TAP_CHANGES_LEVEL_KEY } from '../src/app/level-ring';
 import { showLastSeen } from '../src/app/state';
-import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../src/practice/store';
+import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, storedRecords } from '../src/practice/store';
 import { PRACTICE_PHRASES_KEY, practicePhrases } from '../src/practice/settings';
 import { DAY_MS, INTERVAL_DAYS } from '../src/practice/schedule';
 
@@ -12,7 +12,6 @@ import { DAY_MS, INTERVAL_DAYS } from '../src/practice/schedule';
 const reviewed = (box: number, when: number) => ({ box, due: when + INTERVAL_DAYS[box - 1]! * DAY_MS });
 const T = Date.UTC(2026, 10, 1);
 const file = (extra: Record<string, unknown>) => ({ app: 'hilight', backup: 1, created: '', words: [], phrases: [], ...extra });
-const stored = (key: string) => JSON.parse(localStorage.getItem(key) ?? 'null');
 
 beforeEach(() => {
   localStorage.clear();
@@ -30,14 +29,14 @@ describe('practice records of saved phrases in a backup', () => {
     expect(made.phrasePractice).toEqual(records);
     localStorage.clear();
     const summary = await restoreBackup(made);
-    expect(stored(PHRASE_PRACTICE_KEY)).toEqual(records);
+    expect(storedRecords(PHRASE_PRACTICE_KEY)).toEqual(records);
     expect(summary.practice).toBe(2);
   });
 
   it('an older file has none of it and still restores; nothing on the device is touched', async () => {
     localStorage.setItem(PHRASE_PRACTICE_KEY, JSON.stringify({ es: { 'dar igual': reviewed(1, T) } }));
     const summary = await restoreBackup(file({ practice: { es: { casa: reviewed(1, T) } } }));
-    expect(stored(PHRASE_PRACTICE_KEY)).toEqual({ es: { 'dar igual': reviewed(1, T) } });
+    expect(storedRecords(PHRASE_PRACTICE_KEY)).toEqual({ es: { 'dar igual': reviewed(1, T) } });
     expect(summary.practice).toBe(1);
   });
 
@@ -47,8 +46,8 @@ describe('practice records of saved phrases in a backup', () => {
     const summary = await restoreBackup(
       file({ phrasePractice: { es: { a: reviewed(2, T), b: reviewed(3, T + DAY_MS), c: reviewed(1, T) }, xx: { d: reviewed(1, T) }, fr: { '': reviewed(1, T), e: { box: 9 } } } }),
     );
-    expect(stored(PHRASE_PRACTICE_KEY)).toEqual({ es: { a: reviewed(1, T + 5 * DAY_MS), b: reviewed(3, T + DAY_MS), c: reviewed(1, T) } });
-    expect(stored(PRACTICE_KEY)).toEqual({ es: { a: reviewed(1, T) } });
+    expect(storedRecords(PHRASE_PRACTICE_KEY)).toEqual({ es: { a: reviewed(1, T + 5 * DAY_MS), b: reviewed(3, T + DAY_MS), c: reviewed(1, T) } });
+    expect(storedRecords(PRACTICE_KEY)).toEqual({ es: { a: reviewed(1, T) } });
     expect(summary.practice).toBe(2);
   });
 });
@@ -75,7 +74,7 @@ describe('settings added to the backup', () => {
     expect(localStorage.getItem(PRACTICE_PHRASES_KEY)).toBe('mixed');
     expect(localStorage.getItem('hilight-last-seen')).toBe('off');
     expect(localStorage.getItem(TAP_CHANGES_LEVEL_KEY)).toBe('off');
-    expect(stored(FORM_TABLES_KEY)).toEqual({ es: 'off' });
+    expect(JSON.parse(localStorage.getItem(FORM_TABLES_KEY)!)).toEqual({ es: 'off' });
     expect(summary.settings).toBeGreaterThanOrEqual(4);
     expect(summary.reload).toBe(true);
   });
@@ -104,7 +103,7 @@ describe('settings added to the backup', () => {
     localStorage.setItem(FORM_TABLES_KEY, JSON.stringify({ fr: 'off' }));
     formTablesOff.value = { fr: true };
     await restoreBackup(file({ settings: { wordForms: { es: 'off' } } }));
-    expect(stored(FORM_TABLES_KEY)).toEqual({ fr: 'off', es: 'off' });
+    expect(JSON.parse(localStorage.getItem(FORM_TABLES_KEY)!)).toEqual({ fr: 'off', es: 'off' });
     expect(formTablesOff.value).toEqual({ fr: true, es: true });
   });
 

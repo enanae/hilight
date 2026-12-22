@@ -8,11 +8,11 @@
 }
 .known-share-bar {
   display: flex;
-  height: 10px;
-  margin: 10px 0 8px;
+  height: var(--known-bar-h);
+  margin: 8px 0;
   border-radius: var(--radius-pill);
   overflow: hidden;
-  background: color-mix(in srgb, var(--unknown) 22%, transparent);
+  background: var(--known-bar-rest);
 }
 .known-share-bar i {
   display: block;

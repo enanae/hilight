@@ -267,7 +267,7 @@ export async function oneUndoOffer(ctx) {
   const toasts = () => page.evaluate(() => document.querySelectorAll('.undo-toast').length);
   await define(page, 'casa');
   await openOutlineTool(page);
-  await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
+  await page.clickButton(await page.evaluate(() => document.querySelector('.fix-join[data-takes="after"]').textContent.trim()), { within: '.fix-joins', reveal: true });
   await page.waitFor(() => / is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
   assert.equal(await toasts(), 0, 'no undo toast beside it');
   await page.clickButton('Undo', { within: '.hl-popup .panel-message-line', partial: true });
@@ -327,7 +327,7 @@ export async function phoneHeaderMessageLeavesTheWordWhole(ctx) {
   const page = await openBook(ctx, PHONE);
   await define(page, 'casa');
   await openOutlineTool(page);
-  await page.clickButton(' ›', { within: '.fix-joins', partial: true, reveal: true });
+  await page.clickButton(await page.evaluate(() => document.querySelector('.fix-join[data-takes="after"]').textContent.trim()), { within: '.fix-joins', reveal: true });
   await page.waitFor(() => / is now one word/.test(document.querySelector('.hl-popup .panel-message-line')?.textContent ?? ''), { message: 'the undo in the message line' });
   // A join takes the panel back low, with the message over it.
   const shape = await page.evaluate(() => {

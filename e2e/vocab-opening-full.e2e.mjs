@@ -38,8 +38,13 @@ export async function phrasesStartAtTheTopAndVocabularyReopensWhereItWasLeft(ctx
   await page.evaluate(() => (document.querySelector('#vocab-panel .vocab-scroll').scrollTop = 3000));
   await page.clickButton('Words', { within: '#vocab-panel' });
   await settle(page, 600);
-  await page.evaluate(() => (document.querySelector('#vocab-panel .vocab-scroll').scrollTop = 5000));
+  // Scrolled down the way a reader does, so the list draws more rows on the way (it draws 60 at first).
+  for (let top = 500; top <= 5000; top += 500) {
+    await page.evaluate((y) => (document.querySelector('#vocab-panel .vocab-scroll').scrollTop = y), top);
+    await settle(page, 150);
+  }
   await settle(page);
+  assert.ok(Math.abs((await atTop(page)).scrollTop - 5000) <= 2, 'scrolled down to 5000 before closing');
   await closeAll(page);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
   await settle(page, 800);

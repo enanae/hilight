@@ -1,3 +1,4 @@
+import { PRACTICE_KEY, storedRecords } from '../src/practice/store';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { BackupError, DAMAGED_BACKUP, NOT_A_BACKUP, describeRestore, makeBackup, previewCopy, restoreBackup, restoreBackupFile, restoreMessage, settingsThatChange } from '../src/app/backup';
 import { sealBackup } from '../src/app/backup-check';
@@ -580,6 +581,7 @@ describe('a backup and levels that follow dictionary forms (F1.4, F1.5)', () => 
     const { forms } = await import('../src/phrases/forms');
     forms.learn('es', 'mostraba', 'mostrar');
     forms.learn('es', 'mostraban', 'mostrar');
+    settleFormTable('es');
     await vocabulary.set('es', [{ word: 'mostraba', level: 1 }]);
     const backup = await makeBackup();
     expect(backup.words.filter((row) => row.language === 'es')).toEqual([{ language: 'es', word: 'mostrar', level: 1, changed: expect.any(Number) }]);
@@ -738,7 +740,7 @@ describe('Replace is about one language\'s words (D-028, D-057)', () => {
     );
     expect(vocabulary.level('es', 'perro')).toBe(2);
     expect(phraseStore.get('es', PHRASE.id)).toBeUndefined();
-    expect(localStorage.getItem('hilight-practice')).toBeNull();
+    expect(storedRecords(PRACTICE_KEY)).toEqual({});
     expect(localStorage.getItem('hilight-book-positions')).toBeNull();
     expect(theme.value).toBe(theme0);
     expect(summary).toMatchObject({ phrases: 0, notes: 0, practice: 0, lookups: 0, settings: 0 });

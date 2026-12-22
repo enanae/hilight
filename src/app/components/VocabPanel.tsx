@@ -15,11 +15,12 @@ import { percentText } from '../percent';
 import { LiveRegion } from './LiveRegion';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useFocusedRowDrawn, useHeldRows } from './vocab/use-held-rows';
 import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
+import { wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import type { WordGroup } from '../../vocab/groups';
 import { useAllGroups } from './vocab/use-all-groups';
@@ -28,6 +29,7 @@ import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { knownShare, type Coverage } from '../../vocab/coverage';
 import { useCoverageOf } from '../book-coverage';
+import { titleOf } from '../book-titles';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import { countByHow, type DayPart } from '../../vocab/recent';
 import { dayName, dayOf } from '../../diary/sittings';
@@ -76,7 +78,7 @@ import { ListNotices } from './vocab/ListNotices';
 import { ChooseBar, KindRow, SearchField } from './vocab/TopBars';
 import { namesOf, savedWordCount } from '../../vocab/word-count';
 import type { PickOneOption } from './PickOne';
-import { markedByVersion, wordsMarked, type MarkedHow } from '../../vocab/marked-by';
+import { markedByVersion, wordsMarkedByHow, type MarkedHow } from '../../vocab/marked-by';
 import { KnownNote, sortUnknown, unknownMetIn } from './vocab/KnownNote';
 import { openBookBegan } from '../book-words';
 import { dateSaid } from '../../diary/then-levels';
@@ -86,7 +88,7 @@ import { PanelTapHint } from './vocab/PanelTapHint';
 import { WordList, type RowProps } from './vocab/WordList';
 import { PhraseList } from './vocab/PhraseList';
 import { phraseStore, type SavedPhrase } from '../../phrases/store';
-import { notes } from '../../notes/notes';
+import { loadNotes, notes } from '../../notes/notes';
 import { notesVersion } from '../../notes/store';
 import { howToMarkAWord } from '../gesture-scheme';
 import { lastInput, pointsWithMouse } from '../input-modality';
@@ -94,8 +96,11 @@ import { withBookText } from './BookText';
 
 /** The key of the message about the whole list (round A): an Undo after changing many words, at the top of the list. */
 export const ALL_ROWS = '*all';
-/** Rows rendered at first and added by each "Show more". */
-const PAGE = 300;
+/**
+ * Rows rendered at first and added by each "Show more", or as the list is scrolled near its end. A few screens' worth:
+ * 300 at once took a laptop at 4x slowdown about a second to style and lay out as Vocabulary opened (21 Dec 2026).
+ */
+const PAGE = 60;
 /** How many rows show above the word Vocabulary opens on, so that it reads as a place in the list (story VT7). */
 const ROWS_ABOVE = 3;
 
@@ -103,6 +108,9 @@ type Filter = 'all' | Level;
 
 /** The orders offered: Most frequent only with a book open (VT3, VT12); phrases are not counted in a book. */
 const ORDER_NAMES: Record<ListOrder, string> = { recent: 'Recent', frequent: 'Most frequent', az: 'A to Z' };
+
+/** The way back to the open book from a word's or phrase's page: the book is named by its title. */
+const backToBook = (book: Book | null): string => `Back to ${book ? titleOf(book) : 'Book'}`;
 
 export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
@@ -312,7 +320,7 @@ export function VocabPanel(): JSX.Element {
   // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
   const noteVer = notesVersion.value;
   useEffect(() => {
-    if (open) void notes.load(lang).then(() => notesVersion.value++);
+    if (open) void loadNotes(lang);
   }, [open, lang]);
   const noteQuery = search.trim().toLowerCase();
   // The notes that hold the text typed, found once per search; a row is looked up only when some note does.
@@ -373,22 +381,21 @@ export function VocabPanel(): JSX.Element {
   const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
   const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
-  const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang, jumping]);
+  const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search) : null), [index, search, lang, jumping]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
   const shown = useShownRows(open, book, lang, seeking);
   const { diaryDates } = shown;
   // The words the app marked, by how (KW12): the row of choices is there only when it marked any.
   const markedVersion = markedByVersion.value;
-  const marked = useMemo(() => appMarked(lang), [lang, listVersion, markedVersion]);
+  const marked = useMemo(() => wordsMarkedByHow(vocabulary, lang), [lang, listVersion, markedVersion]);
   const anyMarked = MARKED_HOW.some((how) => marked[how].size > 0);
   const unknownWords = useMemo(() => (book ? unknownMetIn(lang, bookIdOf(book)) : new Set<string>()), [book, lang, listVersion, shownVersion.current.sittings]);
   useEffect(() => {
     if (!anyMarked && markedFilter !== null) setMarkedFilter(null);
   }, [anyMarked, markedFilter]);
-  // Most frequent: how often each word comes up from the reader's place to the end of the book.
-  const position = book ? reader.position() : null;
-  const placeSection = position?.sectionIndex ?? 0;
-  const fromHere = useMemo(() => (index && order === 'frequent' ? countsFrom(index, placeSection) : null), [index, order, placeSection]);
+  // Most frequent: from the chapter shown (reader.position() read the scroll, laying the book out at each render).
+  const placeSection = book ? reader.sectionIndex.value : 0;
+  const fromHere = useMemo(() => (index && order === 'frequent' ? index.countsFrom(placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
   // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
   // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
@@ -434,6 +441,8 @@ export function VocabPanel(): JSX.Element {
     if (order === 'frequent' && filter === KNOWN && !showingPhrases) setFilter('all');
   }, [order, filter, showingPhrases]);
   const entryGroup = entry === null ? null : (allGroups.find((group) => group.key === entry) ?? { key: entry, words: [{ word: entry, level: vocabulary.level(lang, entry) }] });
+  // Where the reader is, for the Family tab: read once for each word's page, not at each render of the list.
+  const position = useMemo(() => (book && entry !== null ? reader.position() : null), [book, entry]);
   // The open phrase as stored now, so that a level picked in its sheet shows at once; gone once forgotten.
   const openPhrase =
     openPhraseId === null ? null : (savedPhrases.find((p) => p.id === openPhraseId) ?? (unsavedPhrase?.id === openPhraseId ? unsavedPhrase : null));
@@ -552,7 +561,9 @@ export function VocabPanel(): JSX.Element {
       return;
     }
     const key = groups[at]!.key;
-    if (at >= limit) return setLimit(Math.ceil((at + 1) / PAGE) * PAGE);
+    // Only the rows around the word are drawn, the rows before it behind Show earlier (use-held-rows.ts).
+    const start = Math.max(0, at - ROWS_ABOVE);
+    if (at >= limit || at < from) return void ((earlierHeld.current = start > 0), setFrom(start), setLimit(start + PAGE));
     const scroller = listScroll.current;
     const rows = [...(scroller?.querySelectorAll<HTMLElement>('.vb-row') ?? [])];
     const row = rows.find((r) => r.dataset.key === key);
@@ -569,6 +580,7 @@ export function VocabPanel(): JSX.Element {
     if (settled) setGoingTo(null);
   }, [open, goingTo, groups, filter, limit, settled, showingPhrases, view.unmarked]);
 
+  useFocusedRowDrawn({ open: open && !showingPhrases, rows: groups, focused, seeking: goingTo !== null, first: view.lead.length, from, limit }, setGoingTo);
   // Back where the reader left it: again as rows arrive, until the list reaches that place or is fully read.
   useLayoutEffect(() => {
     const scroller = listScroll.current;
@@ -600,6 +612,7 @@ export function VocabPanel(): JSX.Element {
 
   // Show earlier (after a jump): the rows above come back, and the rows on screen stay where they were.
   const showEarlier = useRef<HTMLButtonElement>(null);
+  const { held: earlierHeld, moved: listMoved, letGo: letGoOfEarlier } = useHeldRows();
   const keptRow = useRef<{ key: string; top: number } | null>(null);
   const earlier = () => {
     const scroller = listScroll.current;
@@ -620,10 +633,10 @@ export function VocabPanel(): JSX.Element {
     if (!open || from === 0 || !button || typeof IntersectionObserver === 'undefined') return;
     // Not while the reader types in the search: the rows above would push the field away under their fingers.
     const typing = () => document.activeElement?.classList.contains('vocab-search') === true;
-    const near = new IntersectionObserver((seen) => seen.some((entry) => entry.isIntersecting) && !typing() && earlier(), { root: listScroll.current, rootMargin: '300px 0px 0px 0px' });
+    const near = new IntersectionObserver((seen) => seen.some((entry) => entry.isIntersecting) && !typing() && !earlierHeld.current && earlier(), { root: listScroll.current, rootMargin: '300px 0px 0px 0px' });
     near.observe(button);
     return () => near.disconnect();
-  }, [open, from]);
+  }, [open, from, listMoved]);
 
   /** The reader scrolls the list: remember where they are, and stop taking them back to where they were. */
   const onListScroll = () => {
@@ -987,7 +1000,7 @@ export function VocabPanel(): JSX.Element {
     >
       {!inScroll && topParts}
       {/* Kept while an entry is shown, so that Back finds the list scrolled where it was. */}
-      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn())}>
+      <div ref={listScroll} class="vocab-scroll vt-paper" inert={covered} onScroll={onListScroll} onWheel={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())} onTouchMove={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())} onPointerDown={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())} onKeyDown={() => (letGoOfCameBack(), letGoOfReturn(), letGoOfEarlier())}>
         {inScroll && topParts}
         {inScroll && shareLine && <div class="vt-share-item">{shareLine}</div>}
         {/* A right-to-left book's words run and align right. */}
@@ -1009,7 +1022,7 @@ export function VocabPanel(): JSX.Element {
             )
           ) : groups.length === 0 && view.unmarked > 0 ? (
             // Nothing marked in this book yet: its words wait behind the underlined "Aa" of the level row (GV1).
-            <div class="vb-empty vt-none-marked" dir="ltr">You have not marked any words in this book yet.</div>
+            <div class="vb-empty vt-none-marked" dir="ltr"><EmptyPlace text="You have not marked any words in this book yet." hasBook /></div>
           ) : groups.length === 0 ? (
             <div class="vb-empty" dir="ltr">
               {emptyMessage(bookMode, scan, words.length, filter, query, book !== null, filter !== 'all' || markedFilter !== null || notesOnly)}
@@ -1039,13 +1052,13 @@ export function VocabPanel(): JSX.Element {
               ) : (
                 view.lead.length > 0 && <WordList groups={view.lead.slice(0, limit)} {...rowProps} />
               )}
-              {from > 0 && !view.days && (
+              {from > view.lead.length && (
                 <button ref={showEarlier} type="button" class="btn btn-secondary vb-show-more vb-show-earlier" onClick={earlier}>
                   Show earlier words
                 </button>
               )}
               {view.days ? (
-                <DayList days={view.days} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} atOnce={atOnce} />
+                <DayList days={view.days} from={Math.max(0, from - view.lead.length)} limit={limit - view.lead.length} rowProps={rowProps} dayLine={dayLine} atOnce={atOnce} />
               ) : (
                 <WordList groups={groups.slice(Math.max(view.lead.length, from), limit)} {...rowProps} />
               )}
@@ -1057,7 +1070,7 @@ export function VocabPanel(): JSX.Element {
             </>
           )}
         </div>
-        {!showingPhrases && findNames && book && (
+        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && findNames && book && !reading && (
           <div class="vocab-names-row">
             <FindNames book={book} lang={lang} />
           </div>
@@ -1121,7 +1134,7 @@ export function VocabPanel(): JSX.Element {
             onBack={closePhrasePage}
             book={wordBook}
             chapterOf={wordChapterOf}
-            backLabel={phraseFromBook.current ? 'Back to the book' : 'Back to the list'}
+            backLabel={phraseFromBook.current ? backToBook(book) : 'Back to Vocabulary'}
             onReadThere={readThere}
           />
         </>
@@ -1158,7 +1171,7 @@ export function VocabPanel(): JSX.Element {
             }
             // Opened from the word panel while reading, the word's page goes back where the reader came from, the book
             // (Ane, 9 Dec): "Back to list" led to a list they never opened.
-            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? 'Back to the book' : 'Back to the list'}
+            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? backToBook(book) : 'Back to Vocabulary'}
             onBack={() => {
               if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
               if (entries.length === 1) setCameBackTo(entries[0]!);
@@ -1230,19 +1243,25 @@ function ShareLine({ coverage, book, waiting = false }: { coverage: Coverage; bo
 /** Recent's days (VT3): a heading per day that sticks while its words scroll, with the day, its count and the chapters read. */
 function DayList(props: {
   days: DayPart<WordGroup>[];
+  /** The rows before this many are behind Show earlier: days wholly before it are left out, the day it falls in keeps its heading. */
+  from: number;
   limit: number;
   rowProps: RowProps;
   dayLine: (day: string) => string;
   atOnce: (group: WordGroup, day: string | null) => boolean;
 }): JSX.Element {
-  const { days, limit, rowProps, dayLine, atOnce } = props;
-  let left = limit;
+  const { days, from, limit, rowProps, dayLine, atOnce } = props;
+  let skip = from;
+  let left = limit - from;
   const now = Date.now();
   return (
     <>
       {days.map((part) => {
         if (left <= 0) return null;
-        const items = part.items.slice(0, left);
+        const skipped = Math.min(skip, part.items.length);
+        skip -= skipped;
+        if (skipped === part.items.length) return null;
+        const items = part.items.slice(skipped, skipped + left);
         left -= items.length;
         const line = part.day === null ? '' : dayLine(part.day);
         return (
@@ -1495,13 +1514,6 @@ const MARKED_SAID: Record<MarkedFilter, string> = {
   copy: 'that came from a backup',
 };
 
-function appMarked(lang: string): Record<MarkedHow, Set<string>> {
-  return {
-    'read-past': wordsMarked(vocabulary, lang, 'read-past'),
-    'rest-of-chapter': wordsMarked(vocabulary, lang, 'rest-of-chapter'),
-    copy: wordsMarked(vocabulary, lang, 'copy'),
-  };
-}
 
 function markedAs(marked: Record<MarkedHow, Set<string>>, filter: MarkedFilter, lang: string, word: string): boolean {
   if (filter !== 'you') return marked[filter].has(word);

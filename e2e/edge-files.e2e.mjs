@@ -105,6 +105,64 @@ export async function twoFilesDroppedOnTheStartScreen(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 1, 'the first dropped book opened');
 }
 
+/**
+ * A book dropped while Settings, Help or Practice is open over the book before: the dropped book opens in front, with
+ * the place closed. It opened hidden behind the place, and Practice went on with the other book's words (red team, 21 Dec 2026).
+ */
+export async function aBookDroppedOverAnOpenPlaceOpensInFront(ctx) {
+  const files = await books(ctx);
+  const b64 = readFileSync(files['one-word.epub']).toString('base64');
+  for (const place of ['Settings', 'Help', 'Practice']) {
+    const page = await openApp(ctx, DESKTOP);
+    if (place === 'Practice') {
+      await page.markWord('casa');
+      await page.key('Escape');
+      await page.key('l');
+    } else await page.openPlace(place);
+    await page.waitFor(() => document.querySelector('dialog[open].modal') !== null, { message: `${place} open` });
+    await page.evaluate((data) => {
+      const dt = new DataTransfer();
+      dt.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], 'dropped.epub'));
+      document.body.dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+    }, b64);
+    await page.waitFor(() => window.__e2e.words().length === 1 && !window.__e2e.busy(), { timeout: 15_000, message: `${place}: the dropped book open` });
+    await page.waitFor(() => document.querySelector('dialog[open].modal') === null, { timeout: 5_000, message: `${place} closed in front of the dropped book` });
+    await page.close();
+  }
+}
+
+/**
+ * A copy of the reader's words dragged onto the window, on the start screen and while reading, as a reader drags a
+ * book: the copy is shown with its question to add it, not "HiLight can't open this file" (red team, 21 Dec 2026).
+ */
+export async function aCopyOfYourWordsDroppedIsOfferedToAdd(ctx) {
+  const b64 = readFileSync(ctx.books.fullProfile).toString('base64');
+  const dropCopy = (page, target) =>
+    page.evaluate(
+      (data, at) => {
+        const dt = new DataTransfer();
+        dt.items.add(new File([Uint8Array.from(atob(data), (c) => c.charCodeAt(0))], 'HiLight words, iPhone, 9 Dec 2026, 20.15.json'));
+        document.querySelector(at).dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
+      },
+      b64,
+      target,
+    );
+  for (const [name, options, target] of [
+    ['start screen', { noBook: true }, '#upload-area'],
+    ['reading screen', {}, '.epub-scroller'],
+  ]) {
+    const page = await openApp(ctx, DESKTOP, options);
+    await dropCopy(page, target);
+    await page.waitFor(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Add from this backup')) || document.querySelector('.open-failure'), {
+      timeout: 15_000,
+      message: `${name}: the copy shown`,
+    });
+    assert.equal(await page.evaluate(() => document.querySelector('.open-failure')), null, `${name}: no "can't open"`);
+    assert.deepEqual(page.errors, [], name);
+    await page.close();
+  }
+}
+
 /** A book file dropped while a book is open: the page takes it and opens it. Dragged text is left alone; two files open the first and say so. */
 export async function droppedFileOnTheReadingScreenOpensTheBook(ctx) {
   const files = await books(ctx);

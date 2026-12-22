@@ -26,6 +26,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-backup-reminder': 'changes counted since this device’s last backup',
   'hilight-in-use': 'whether HiLight is open on this device, to tell when it closed unexpectedly (crash-guard.ts)',
   'hilight-tab-': 'the name of a Web Lock each open tab holds (crash-guard.ts): nothing is stored under it',
+  'hilight-practice-copied': 'which old practice records this device’s database holds already (practice/store.ts)',
   'hilight-practice-last': 'the row Practice’s start screen opens on in each language, on this device (TP4)',
   'hilight-practice-size-picked': 'when the size was last picked on this device; the size itself is backed up',
   'hilight-version-seen': 'the version of HiLight that last started on this device (update-copy.ts)',
@@ -57,7 +58,6 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-title-page': 'turned off only by browser tests written before the title page',
 
   // One-time moves of this device's own words: each device runs them on the words it holds.
-  'hilight-analysers-converted': 'each device moves its own words to the language pack’s keys once (see backup.ts)',
   'hilight-words-before-forms': 'the safety copy (one per language) of words kept before levels moved to dictionary forms',
   'hilight-book-reading-kept': 'whether this device gave its books read before story RK1 their old ticks',
   'hilight-apostrophes-joined': 'the languages whose words this device joined by the first same-word rule',
@@ -65,6 +65,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-levels-given-back': 'the languages whose levels this device gave back',
   'hilight-names-given-back': 'the languages whose names this device gave back',
   'hilight-joined-given-back': 'the languages whose joined words this device gave back',
+  'hilight-moved-on-reopening': 'the languages whose levels moved on reopening this device gave back',
   'hilight-noun-readings': 'the languages whose words this device has checked',
   'hilight-left-on-another-form': 'the languages whose levels left on another form this device has moved',
   'hilight-phrases-in-patterns': 'the list of grammar patterns this device’s saved phrases were last folded into, and the phrases kept apart with Undo, per language',
@@ -87,7 +88,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-translation-data': 'downloaded translation files, in the browser’s file cache',
   'hilight-voice-data': 'downloaded voices for reading aloud, in the browser’s file cache',
   'hilight-app-': 'the app’s own files, in the browser’s file cache',
-  'hilight-versions': 'which versions of the app started well on this device, kept by the service worker',
+  'hilight-versions': 'which versions of the app started well on this device, and the languages read here, kept by the service worker',
   'hilight-repaired-': 'a note that this device repaired a damaged database',
 
   // Changes kept for 30 days so that each can be undone (story KW4). Undo works on this device's words as they were

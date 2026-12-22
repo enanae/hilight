@@ -9,6 +9,7 @@
  * (levels/path.ts). Then: add a level, Stronger marks, and a way back to the defaults.
  */
 import type { JSX } from 'preact';
+import { Icon } from '../Icon';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   CURATED_COLOURS,
@@ -115,7 +116,7 @@ export function MarksTab(): JSX.Element {
         );
       })()}
       {canAdd && (
-        <button type="button" class="level-add" disabled={adding} onClick={() => void add()}>
+        <button type="button" class="btn btn-secondary level-add" disabled={adding} onClick={() => void add()}>
           + Add a level before {config.at(-1)!.name}
         </button>
       )}
@@ -299,9 +300,9 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
       <p class="try-label" id={`level-mark-${level.id}`}>
         Mark
       </p>
-      <div class="level-styles" role="radiogroup" aria-labelledby={`level-mark-${level.id}`}>
+      <div class="joined-row level-styles" role="radiogroup" aria-labelledby={`level-mark-${level.id}`}>
         {LEVEL_STYLES.map((style) => (
-          <label key={style} class="level-style">
+          <label key={style}>
             <input type="radio" name={`style-${level.id}`} value={style} aria-label={STYLE_NAMES[style]} checked={level.style === style} onChange={() => change({ style })} />
             <span class={`level-style-sample level-style-${style}`} style={{ '--swatch': shade(level.color, style) }} aria-hidden="true">
               aa
@@ -312,10 +313,11 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
       <p class="try-label" id={`level-colour-${level.id}`}>
         Colour
       </p>
-      <div class="level-swatches" role="radiogroup" aria-labelledby={`level-colour-${level.id}`}>
+      <div class="joined-row level-swatches" role="radiogroup" aria-labelledby={`level-colour-${level.id}`}>
         {CURATED_COLOURS.map((colour) => (
-          <label key={colour} class="level-swatch" style={{ '--swatch': shade(colour, level.style) }}>
+          <label key={colour}>
             <input type="radio" name={`colour-${level.id}`} value={colour} aria-label={COLOUR_NAMES[colour]} checked={level.color === colour} onChange={() => change({ color: colour })} />
+            <span class="level-swatch" style={{ '--swatch': shade(colour, level.style) }} aria-hidden="true" />
           </label>
         ))}
       </div>
@@ -403,9 +405,9 @@ function StrongerSample(): JSX.Element {
     </span>
   );
   return (
-    <span class="stronger-sample" role="img" aria-label="Thin underlines become thick, and highlights get a line along their lower edge">
+    <span class="stronger-sample" role="img" aria-label="Thin underlines become thick, and highlights get a line underneath">
       {marks('before')}
-      <span aria-hidden="true">→</span>
+      <Icon name="arrow-right" size="1em" class="stronger-sample-arrow" />
       {marks('after')}
     </span>
   );

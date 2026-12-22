@@ -571,11 +571,13 @@ function letterRuns(text: string): Segment[] {
   return [...text.matchAll(RUN)].map((match) => ({ index: match.index, segment: match[0] }));
 }
 
+const VERSION = `kiwi-${list.version}-${KIWI_PIECES_VERSION}`;
+
 /** Korean words from Kiwi running in a worker (kiwi.worker.ts); see PreparedAnalyser. */
 export class PreparedKiwi extends PreparedAnalyser<KiwiMorpheme> {
   constructor(backend: PiecesBackend<KiwiMorpheme>, refined: (texts: readonly string[]) => void) {
     const names = new KoreanNames();
-    super(backend, refined, { name: 'Kiwi', tokens: (text, pieces) => kiwiTokens(text, pieces, names), segments: letterRuns, book: names });
+    super(backend, refined, { name: 'Kiwi', version: VERSION, tokens: (text, pieces) => kiwiTokens(text, pieces, names), segments: letterRuns, book: names });
   }
 }
 
@@ -608,6 +610,6 @@ export async function loadKiwi(onProgress: (fraction: number) => void): Promise<
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'ko' };
   const analyser = new PreparedKiwi(worker, (texts) => analyserRefined.notify('ko', texts));
-  const kept = new KeptSplits<KiwiMorpheme>('ko', `kiwi-${list.version}-${KIWI_PIECES_VERSION}`);
+  const kept = new KeptSplits<KiwiMorpheme>('ko', VERSION);
   return readyForBook(analyser, worker, kept, { downloaded: DOWNLOAD_SHARE, started: DOWNLOAD_SHARE + START_SHARE }, onProgress);
 }

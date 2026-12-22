@@ -33,6 +33,7 @@ import type { PatternPiece, SlotWord } from '../../expression-here';
 import { PatternCard } from './PatternCard';
 import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
+import { NO_DEFINITION } from './LookupFailed';
 
 /**
  * What the low line says about the word next to it, set as printed books and dictionaries set it, in ink (word panel
@@ -435,7 +436,7 @@ function lineText(result: LookupResult | null, sense: Sense | null, machine: str
   if (result.ok && nameOffered) return 'Is it a name?';
   if (!result.ok && result.reason === 'offline') return 'Could not reach the dictionary';
   if (!result.ok && result.reason === 'timeout') return 'The dictionary took too long';
-  return 'No definition found';
+  return NO_DEFINITION;
 }
 
 /**
@@ -520,7 +521,7 @@ export function PhraseLowLine(props: {
     : looking || made.kind === 'working'
       ? 'Looking up…'
       : failure !== null && reason?.kind === 'download'
-        ? 'Download failed'
+        ? 'Download failed. Try again.'
         : reason
           ? shortLine(reason, languageName(lang), saved)
           : '';
@@ -690,7 +691,7 @@ function SlotWordLine({ slot, lang }: { slot: SlotWord; lang: string }) {
   // The analyser's own definition comes first, as on the word's own line (wordSenses); then the dictionary's.
   const own = glossSenses(slot.gloss)[0];
   const definition = own ? meaningParts(own.text).gloss : result?.ok ? shortGloss(result.entry) : '';
-  const gloss = definition || (result === null ? 'Looking up…' : 'No definition found');
+  const gloss = definition || (result === null ? 'Looking up…' : NO_DEFINITION);
   const found = definition !== '';
   return (
     <div class="word-panel-low word-panel-low-slot" style={{ '--panel-book-size': `${fontSize.value}px` }}>

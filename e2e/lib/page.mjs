@@ -42,6 +42,25 @@ export const PAGE_HELPERS = `(() => {
         ? r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right
         : r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.left >= b.left - 1 && r.right <= b.right + 1;
     },
+    /**
+     * Bring a word in a far paragraph of a long chapter into the layout (src/reader/far-text.ts leaves those out, and
+     * a word there has no box): scrolled towards, as a reader would, its paragraph comes back as it comes near. Use it
+     * before measuring or scrolling to a word that may be far from the screen.
+     */
+    reach: async (span) => {
+      const standIn = () => {
+        for (let at = span.closest('[data-hl-far]'); at; at = at.previousElementSibling ?? at.parentElement?.closest('[data-hl-far]') ?? null) {
+          if (at.hasAttribute('data-hl-far-space')) return at;
+        }
+        return null;
+      };
+      for (let i = 0; i < 60 && span.getClientRects().length === 0; i++) {
+        const space = standIn();
+        if (!space) break;
+        space.scrollIntoView({ block: 'start' });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+    },
     firstVisible: () => h.words().find((s) => h.inView(s, true)) ?? null,
     /** The words of the part on screen at each level, as the footline's bar carries them: unknown, learning, known. */
     counts: () => {
@@ -104,6 +123,44 @@ export const PAGE_HELPERS = `(() => {
         };
       });
     },
+    /** The practice records' database (src/practice/db.ts), made when the app has not made it yet. */
+    practiceDatabase: () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-practice', 1);
+        open.onupgradeneeded = () => ['words', 'phrases'].forEach((store) => open.result.createObjectStore(store, { keyPath: ['language', 'word'] }));
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => resolve(open.result);
+      }),
+    /** Practice records given as stored, by language and word ({ es: { casa: { box: 1, due: 0 } } }), as if another tab had just stored them; store: 'words' or 'phrases'. */
+    givePractice: async (records, store = 'words') => {
+      const rows = Object.entries(records).flatMap(([language, words]) => Object.entries(words).map(([word, record]) => ({ language, word, record })));
+      const db = await h.practiceDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        for (const row of rows) tx.objectStore(store).put(row);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      const tab = new BroadcastChannel('hilight-practice');
+      tab.postMessage(rows.map((row) => ({ store, ...row })));
+      // The app hears it in a task of its own.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      tab.close();
+    },
+    /** The practice records as stored, by language and word. */
+    practiceRecords: async (store = 'words') => {
+      const db = await h.practiceDatabase();
+      const rows = await new Promise((resolve) => {
+        const get = db.transaction(store).objectStore(store).getAll();
+        get.onsuccess = () => resolve(get.result);
+        get.onerror = () => resolve([]);
+      });
+      db.close();
+      const all = {};
+      for (const { language, word, record } of rows) (all[language] ??= {})[word] = record;
+      return all;
+    },
   };
   Object.defineProperty(window, '__e2e', { value: h, configurable: true });
 })();`;
@@ -121,6 +178,8 @@ const KEYS = {
   Home: { code: 'Home', keyCode: 36 },
   End: { code: 'End', keyCode: 35 },
   Backspace: { code: 'Backspace', keyCode: 8 },
+  PageUp: { code: 'PageUp', keyCode: 33 },
+  PageDown: { code: 'PageDown', keyCode: 34 },
 };
 
 function keyInfo(name) {
@@ -602,7 +661,8 @@ export class Page {
         const pill = [...(root?.querySelectorAll('.ink-pill') ?? [])].find((p) => p.getAttribute('aria-label')?.startsWith(`${l}: `));
         if (pill) {
           if (pill.getAttribute('aria-expanded') !== 'true') pill.click();
-          const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
+          // A pill with words after it (then) sits in a span of its own: its menu follows that span.
+          const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`) ?? pill.closest('.ink-pill-then')?.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
           if (!option) return false;
           option.click();
           return true;
@@ -659,9 +719,10 @@ export class Page {
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
     return this.evaluate(
-      (t, n, s) => {
+      async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
+        if (s) await window.__e2e.reach(span);
         // Brought to the middle when off screen or covered (a message line over the last lines), as a reader would scroll it clear.
         const covered = () => {
           const r = span.getBoundingClientRect();

@@ -3,16 +3,16 @@
  * reader is idle, for the footline's progress bar (story R2) and the end of the book (story Q14). A scan of another
  * book, language or splitting is stale and reads as none.
  */
-import { effect, signal, untracked } from '@preact/signals';
+import { computed, effect, signal, untracked } from '@preact/signals';
 import { displayLevel } from '../levels/config';
 import { UNKNOWN, type Book } from '../types';
-import { indexOfRead, readBook } from '../vocab/book-scan';
+import { readBook } from '../vocab/book-scan';
 import { saveBookStart, saveBookWords, type BookStart } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './actions';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, refreshShelf, shelf } from './shelf';
-import { language, levels, bookSplitting } from './state';
+import { analyserDownloaded, analyserStates, bookSplitting, language, levels } from './state';
 import { sittings } from './diary';
 import { levelsThen } from '../diary/then-levels';
 import { namesOfBook, setBookNames } from '../text/book-names';
@@ -65,20 +65,27 @@ function watch(): void {
   effect(keepBookStart);
 }
 
+/**
+ * Whether the language's pack is starting from this device, which takes seconds: the book is read once it is in use, not
+ * also before, with word splits that are thrown away. While a pack is downloaded, which can take minutes, the book is
+ * read as the browser splits it.
+ */
+const packIsStarting = computed(() => analyserStates.value[language.value]?.kind === 'loading' && analyserDownloaded.value[language.value] === true);
+
 function readOpenBook(): (() => void) | undefined {
   const book = reader.book.value;
   const lang = language.value;
   const splitting = bookSplitting.value;
   // The last book's names are not this one's (text/book-names.ts): none until this book is read.
   setBookNames(null, null);
-  if (!book) return;
+  if (!book || packIsStarting.value) return;
   let live = true;
   const timer = setTimeout(() => {
     // The one read of the book, shared with Vocabulary and Sort: made here while the reader reads, it is ready when they open.
-    void readBook(book, lang, splitting)
-      .then((sections) => {
-        if (live) setBookNames(lang, namesOfBook(sections.map((section) => section.capitals), ordinaryForNames(lang)));
-        return indexOfRead(sections).words;
+    void readBook({ book, language: lang, splitting })
+      .then((read) => {
+        if (live) setBookNames(lang, namesOfBook(read.capitals, ordinaryForNames(lang)));
+        return read.words;
       }, () => new Map<string, number>())
       .then((words) => {
         if (!live) return;

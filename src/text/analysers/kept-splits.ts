@@ -33,8 +33,11 @@ export interface KeptPart<Piece> {
   texts: string[];
   pieces: Piece[][];
   book?: unknown;
-  /** The texts are dictionary forms of the book's words, split for looking them up, not text of the book. */
-  forms?: true;
+  /**
+   * The texts are dictionary forms, split for looking them up, not text of the book: some (saved words), or with
+   * 'all' the last of the forms of the book's words, so that none is left to look for.
+   */
+  forms?: true | 'all';
 }
 
 export const SPLITS_CACHE = 'hilight-book-splits';
@@ -81,7 +84,7 @@ export class KeptSplits<Piece> {
     return {
       parts,
       add: async (part) => {
-        if (part.texts.length === 0) return;
+        if (part.texts.length === 0 && part.forms !== 'all') return;
         try {
           await shelf.write(`${prefix}${next++}`, JSON.stringify(part));
         } catch {

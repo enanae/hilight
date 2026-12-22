@@ -80,14 +80,18 @@
   text-align: start;
 }
 
-/* A divider between two cells that are not chosen: a short line in the middle of the edge between them. */
-.joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *) {
+/* A divider between two cells that are not chosen: a short line in the middle of the edge between them. "Not chosen"
+   is said without :has() inside :not(): written ":not(:is(…, :has(> input:checked)) + *)", it made Chrome restyle every
+   element under any element a :has() rule looks at, the book's whole chapter included, at each change on the page
+   (15,000 elements as a Finnish word was marked or its panel closed, 21 Dec 2026). The weight of each selector is
+   kept as it was (the cell before in :where). */
+.joined-row:not(.joined-column) > :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))) {
   background-image: linear-gradient(var(--separator), var(--separator));
   background-position: left center;
   background-size: 1px 50%;
   background-repeat: no-repeat;
 }
-.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *) {
+.joined-row.joined-column > :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active)) + :is(button, label):not([aria-pressed='true'], .active):is(button, label:has(> input:not(:checked))) {
   background-image: linear-gradient(var(--separator), var(--separator));
   background-position: center top;
   background-size: calc(100% - 2 * var(--space-5)) 1px;
@@ -128,8 +132,8 @@
   background-size: 100% 100%;
   transition-duration: 0s;
 }
-.joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):active:not(:disabled),
-.joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *):active:not(:disabled) {
+.joined-row:not(.joined-column) > :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))):active:not(:disabled),
+.joined-row.joined-column > :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active)) + :is(button, label):not([aria-pressed='true'], .active):is(button, label:has(> input:not(:checked))):active:not(:disabled) {
   background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   background-position: 0 0;
   background-size: 100% 100%;
@@ -141,8 +145,8 @@
     background-size: 100% 100%;
   }  /* A cell with a divider draws the divider as its background image: under the pointer the wash takes its place,
      else every cell after the first had no hover (hover audit, 8 Dec). */
-  .joined-row:not(.joined-column) > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, .current, :has(> input:checked)):not(:is([aria-pressed='true'], .active, .current, :has(> input:checked)) + *):hover:not(:disabled),
-  .joined-row.joined-column > :is(button, label) + :is(button, label):not([aria-pressed='true'], .active, :has(> input:checked)):not(:is([aria-pressed='true'], .active, :has(> input:checked)) + *):hover:not(:disabled) {
+  .joined-row:not(.joined-column) > :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))):hover:not(:disabled),
+  .joined-row.joined-column > :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active)) + :is(button, label):not([aria-pressed='true'], .active):is(button, label:has(> input:not(:checked))):hover:not(:disabled) {
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
     background-position: 0 0;
     background-size: 100% 100%;
