@@ -1,9 +1,10 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "A long Korean book closed partway through its first split, again and again: each visit should get further, the book should open each time, and marked words keep their highlights (PR 1256)",
+  "why": "The same long Korean book (every paragraph its own) split in one visit, never closed: this branch, and dev before PR 1255, to compare with the 1,270 MB seen at the end of a split carried on over closes",
   "runs": [
-    { "probe": "close-partway.js", "pack": "ko" },
-    { "probe": "close-partway.js", "pack": "ko" },
-    { "probe": "close-partway.js", "pack": "ko" }
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ko-whole", "app": "27ceea5d4376365185ccf642f655df0ab5efc348" },
+    { "probe": "close-partway.js", "pack": "ko-whole", "app": "27ceea5d4376365185ccf642f655df0ab5efc348" }
   ]
 }

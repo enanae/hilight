@@ -5,7 +5,7 @@
 // the pack has kept another part of the book's split on the device (kept-splits.ts) has the server kill Safari's page
 // processes, as iOS does. Safari loads the page again (or the server opens it, as a reader would). Each visit reports
 // what the crash guard decided, the message shown, how much of the book is kept, and how many marked words on screen
-// keep their highlight, until the book is split whole or 8 visits have gone by.
+// keep their highlight, until the book is split whole or 8 visits have gone by. ?pack=ko-whole never closes the page.
 // Run with the iphone-probe workflow (probe close-partway.js, pack ko). Runs in the page.
 (() => {
   const STEP_KEY = 'hilight-probe-close-partway';
@@ -175,7 +175,8 @@
       if (fresh.length === 0) continue;
       fresh.forEach((url) => seen.add(url));
       const partial = await isPartial(fresh[fresh.length - 1]);
-      if (partial && number < 8) {
+      // ?pack=ko-whole: never closed, to compare the same book split in one visit.
+      if (partial && number < 8 && !new URLSearchParams(location.search).get('pack')?.endsWith('-whole')) {
         await report('closing', { visit: number, kept: now.length, seconds: Math.round((performance.now() - started) / 1000) });
         localStorage.setItem(KILLED_KEY, String(number));
         await post(`/probe/kill-page?reopen=${encodeURIComponent(location.href)}`);
