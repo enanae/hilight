@@ -33,6 +33,9 @@ afterEach(async () => {
   vi.restoreAllMocks();
   await practiceStored();
   localStorage.clear();
+  // Also the rows of a store that a test started again: this one does not know them.
+  const rows = await getPracticeRows();
+  await writePracticeRows((['words', 'phrases'] as const).flatMap((store) => rows[store].map((row) => ({ ...row, store, record: undefined }))));
 });
 
 describe('practice records', () => {
