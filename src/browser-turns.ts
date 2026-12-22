@@ -47,13 +47,13 @@ export function nextFrame(): Promise<void> {
 }
 
 /**
- * Resolves once the browser has drawn the page as it is now: at the start of the frame after the
- * one that draws it, so that the drawing is over (at once where there are no frames: jsdom, a hidden page).
+ * Resolves once the browser has drawn the page as it is now: in the task after the next frame (at once where there are
+ * no frames: jsdom, a hidden page). No longer than that: a note that waits here is lost if the page is left first.
  */
 export async function afterFrame(): Promise<void> {
   if (!canWaitForFrames()) return;
   await nextFrame();
-  await nextFrame();
+  await new Promise((resolve) => setTimeout(resolve, 0));
 }
 
 /** How long work that can wait does so where the browser cannot say when it is idle (Safari). */
