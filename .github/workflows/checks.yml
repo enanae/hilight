@@ -68,11 +68,11 @@ jobs:
       - run: npm run build
       - run: node e2e/run.mjs --dist --files=release-check.e2e.mjs,safe-start.e2e.mjs
   # Reader text not yet read by hand (coordinator, 21 Dec 2026: some text reached dev without passing the by-hand
-  # check). Only on the pull request that takes dev into main, so an urgent fix straight to main is never held up.
+  # check). Only on the pull request that takes dev into main (from a release branch, docs/branches.md), so an urgent fix straight to main is never held up.
   # When it fails: send the listed text to the thread "Check every new sentence by hand", apply the fixes, then run
   # tools/wording/unread.mjs with --mark-read and commit tools/wording/read-text.txt.
   unread-text:
-    if: github.event_name == 'pull_request' && github.base_ref == 'main' && github.head_ref == 'dev'
+    if: github.event_name == 'pull_request' && github.base_ref == 'main' && (github.head_ref == 'dev' || startsWith(github.head_ref, 'release/'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
