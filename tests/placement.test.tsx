@@ -111,7 +111,7 @@ describe('the Text sheet, from the desk', () => {
   it('is titled Text and opens Settings at Try on › Page for fonts, margins and more (D1)', () => {
     openText();
     expect(within(sheet()).getByRole('heading', { name: 'Text' })).toBeTruthy();
-    fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings ›' }));
+    fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings' }));
     expect(document.getElementById('text-sheet')).toBeNull(); // drawn only while open (it leaves as a copy, motion.ts)
     expect(modal.value).toBe('settings');
     expect(takeSettingsPlace()).toEqual({ page: 'text' });
@@ -120,7 +120,7 @@ describe('the Text sheet, from the desk', () => {
   it('comes back open one step back out of Settings (Escape, the phone’s back); Close closes to the book (R23 sam-6)', async () => {
     for (const close of ['button', 'escape'] as const) {
       openText();
-      fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings ›' }));
+      fireEvent.click(within(sheet()).getByRole('button', { name: 'Settings' }));
       takeSettingsPlace(); // What the settings book does as it opens; it is not drawn here.
       await act(() => (close === 'button' ? closeSettings() : escapeDialog()));
       expect(modal.value).toBe(null);

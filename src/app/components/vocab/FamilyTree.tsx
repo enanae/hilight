@@ -338,7 +338,7 @@ function Trail({ data, steps, onBack }: { data: FamilyData; steps: Centre[]; onB
         const label = step.syllable ? `${step.word} (${syllableFacts(data, step.syllable).sound})` : step.word;
         return (
           <span key={i}>
-            {i > 0 && <span aria-hidden="true"> › </span>}
+            {i > 0 && <Icon name="chevron-right" size="1em" class="text-arrow" />}
             {i < steps.length - 1 ? (
               <button type="button" class="vb-link" onClick={() => onBack(i)}>
                 {label}

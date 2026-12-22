@@ -77,13 +77,12 @@
   --book-scale-ar: 1.2;
   --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', 'Liberation Mono', monospace;
   /* The interface's five text sizes (CS15, rule C1): 12, 14, 16, 18 and 24 px. Beside them only the book's own size
-     (the reader's choice) and the 32 px headword (a word's entry, the practice card). No other size is written. */
+     (the reader's choice) and the "Hi" mark. No other size is written. */
   --text-sm: 0.75rem;
   --text-base: 0.875rem;
   --text-lg: 1rem;
   --text-xl: 1.125rem;
   --text-2xl: 1.5rem;
-  --text-headword: 2rem;
   /* Every section heading, on phone and laptop: a label over a card, a list or a choice (style guide 7). */
   --heading: 600 0.9375rem / 1.2 var(--font-ui);
 
@@ -154,6 +153,10 @@
      44 px), and --answer-h for the answers in Practice and Sort. */
   --control-h-small: 32px;
   --answer-h: 50px;
+  /* The bar of how much the reader knows, wherever it is drawn large (the thin strip over the page is 6 px), and the part of it
+     that is not Known yet. */
+  --known-bar-h: 12px;
+  --known-bar-rest: color-mix(in srgb, var(--unknown) 22%, transparent);
   /* The corners of every button: 8 px with a mouse, a capsule on a phone. */
   --button-corners: var(--radius);
   /* A row in a list (words, chapters, Settings' contents): 50 px, whatever the pointer. */
@@ -206,9 +209,12 @@
   --greyed-opacity: 0.42;
   --bg: #141416;
   /* Panels, dialogs and menus: a step apart from the page. The bars stay on --bg. */
-  --surface: #2e2822;
+  /* Four browns, each lying on the one before (component check, 22 Dec: there were nine, most of them alike): the place
+     behind everything (--desk), a panel (--paper, --surface), a card on it (--layer-card, --surface-raised, --layer-tray,
+     --control) and what lies on a card (--card-raised, --selected). */
+  --surface: #332c25;
   /* What floats over the page: the popup, toasts, the level ring. */
-  --surface-raised: #3a322a;
+  --surface-raised: #3d352c;
   /* Vocabulary's two surfaces (story VT16): the desk tone of the bars that stay put, the paper of what scrolls. */
   --desk: #221e19;
   /* One step darker than the desk, under paper cards (book end, GE1). In dark, darker than the book's own page too,
@@ -221,17 +227,17 @@
      hardly shows, so the card is lighter than the sheet it lies on (Ane, 10 Dec: "doesn't stand out"). */
   --card-raised: #4a4036;
   /* The word panel's tray, from its tabs down (guidelines GB3): the raised surface at night, where paper barely shows. */
-  --layer-tray: #3a322a;
+  --layer-tray: #3d352c;
   /* Inside a control: fields, secondary buttons, key chips. */
-  --control: #3b3731;
+  --control: #3d352c;
   /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
   --fill: rgba(255, 226, 186, 0.1);
   --fill-strong: rgba(255, 226, 186, 0.17);
-  --thumb: #3b3731;
+  --thumb: #4a4036;
   --separator: rgba(255, 226, 186, 0.18);
   /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
      drawn as an outline with a tick (--chosen-outline). */
-  --selected: #463f37;
+  --selected: #4a4036;
   /* Fills over the surfaces: a row under the pointer, a chip, a small button under the pointer. */
   --surface-hover-faint: rgba(255, 255, 255, 0.03);
   --surface-hover: rgba(255, 255, 255, 0.05);

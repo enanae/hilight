@@ -32,7 +32,7 @@ import { PopupLayout } from './PopupLayout';
 import { PanelHead, PanelMessage, PanelTopRow, panelMessageShown } from './word-panel/PanelHead';
 import { PanelControls } from './word-panel/PanelControls';
 import { cardBetweenColumns, columnGapsOnScreen } from '../../reader/vertical-pages';
-import { lookupFailedText } from './word-panel/LookupFailed';
+import { lookupFailedText, NO_DEFINITION } from './word-panel/LookupFailed';
 import { MeaningsView } from './word-panel/MeaningsView';
 import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { useTapOutside } from './word-panel/use-tap-outside';
@@ -1283,7 +1283,7 @@ function stepText(note: WordModeNote): string {
 /** Short, and unlike any text shown, so the popup's own message is read where it stands. */
 function lookupOutcome(result: LookupResult): string {
   if (result.ok) return 'Definition loaded.';
-  return result.reason === 'not-found' ? 'No definition found.' : lookupFailedText(result.reason);
+  return result.reason === 'not-found' ? NO_DEFINITION : lookupFailedText(result.reason);
 }
 
 /**

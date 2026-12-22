@@ -10,7 +10,7 @@ import { language, levels, verticalShown } from '../state';
 import { levelSample } from '../../levels/sample';
 import type { Level } from '../../types';
 import type { LevelChange } from '../state';
-import { levelInMessage, wordAndState } from '../message-words';
+import { isLongMessage, levelInMessage, wordAndState } from '../message-words';
 import { readingHand } from '../word-sheet';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
@@ -129,7 +129,7 @@ export function MessageLine(props: MessageLineProps): JSX.Element {
   const parts = said?.joiner.startsWith(':') ? said : null;
   if (parts && undo) return <UndoLine {...props} parts={parts} undo={undo} />;
   const mark = change ? null : <KindMark kind={kind} text={text} level={props.level} tipMark={props.tipMark} />;
-  const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', verticalShown.value && 'message-line-vertical', props.class].filter(Boolean).join(' ');
+  const classes = ['message-line', `message-line-kind-${kind}`, readingHand.value === 'left' && 'message-line-left-hand', verticalShown.value && 'message-line-vertical', action && isLongMessage(text) && 'message-line-long', props.class].filter(Boolean).join(' ');
   return (
     <div class={classes} role={kind === 'error' ? 'alert' : undefined} {...swipeAway(() => onClose())}>
       <button type="button" class="message-line-close" aria-label={props.closeLabel ?? 'Dismiss'} title={props.closeLabel ?? 'Dismiss'} onClick={onClose}>

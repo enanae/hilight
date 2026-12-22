@@ -477,7 +477,7 @@ const SCENES = [
     async run(page, t) {
       await define(page, 'Tomás');
       await waitForLookup(page);
-      await t.cap('', 'No definition found', '"Tomás": "This is a name" as a plain link right under the message; the menu has the rest.');
+      await t.cap('', 'No definition was found.', '"Tomás": "This is a name" as a plain link right under the message; the menu has the rest.');
     },
   },
   {

@@ -35,9 +35,10 @@
 }
 .copies-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
+  min-height: var(--row-h);
   padding-block: var(--space-3);
   border-bottom: 1px solid var(--border);
   font-size: var(--text-lg);

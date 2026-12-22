@@ -36,7 +36,7 @@ describe('What changed (story Q12)', () => {
     // The three moves, and the bottom bar's "% known" now hidden while reading (story PG1).
     expect(card.querySelectorAll('.what-changed-row')).toHaveLength(4);
     expect(card.textContent).toContain('The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.');
-    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Back to the book']);
+    expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Close']);
   });
 
   it('tells a reader who already saw the moves only that the bottom bar hides how much they know, once (PG1)', async () => {
@@ -46,15 +46,15 @@ describe('What changed (story Q12)', () => {
     expect([...card.querySelectorAll('.what-changed-row')].map((row) => row.textContent)).toEqual([
       '2 pages left · ⋯The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.',
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the book' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     reloadWhatChanged();
     expect(knownHiddenToTell.value).toBe(false);
   });
 
-  it('goes for good after Back to the book', async () => {
+  it('goes for good after Close', async () => {
     const { WhatChanged, reloadWhatChanged, whatChangedDue } = await loaded({ [POSITIONS]: '[]' });
     render(<WhatChanged />);
-    fireEvent.click(screen.getByRole('button', { name: 'Back to the book' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog')).toBeNull();
     reloadWhatChanged();
     expect(whatChangedDue.value).toBe(false);

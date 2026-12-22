@@ -52,9 +52,9 @@ export function clearPartEnds(boxes: readonly HTMLElement[], offer: ChapterEnd |
 
 /**
  * The button under a chapter's text: "Go on to" the next chapter's title, or to "the next chapter" when it has none.
- * In vertical and right-to-left text an arrow points the way the book goes, to the left (story V4).
+ * In vertical and right-to-left text chapter-rows.ts adds an arrow the way the book goes, to the left (story V4).
  */
-export function goOnLabel(book: Book | null, next: number | null, noun: string, backward: boolean): string {
+export function goOnLabel(book: Book | null, next: number | null, noun: string): string {
   const title = book && next !== null ? entriesIn(book.toc, next)[0]?.label : undefined;
-  return `Go on to ${title ?? `the next ${noun}`}${backward ? ' ←' : ''}`;
+  return `Go on to ${title ?? `the next ${noun}`}`;
 }

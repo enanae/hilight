@@ -10,6 +10,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { definitionOf, ownDefinition } from '../../../phrases/definition';
 import { phraseStore, type SavedPhrase } from '../../../phrases/store';
 import { DefinitionBox, SourceLabel } from '../word-panel/PhraseDefinition';
+import { PracticeSheet } from './PracticeSheet';
 
 /** The phrase being checked now, or null: one sheet for the Practice place, opened from its card's button. */
 const checking = signal<SavedPhrase | null>(null);
@@ -53,50 +54,40 @@ function OpenSheet({ row, onClose }: { row: SavedPhrase; onClose(): void }): JSX
     return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [writing]);
   return (
-    <div class="practice-sheet-scrim" onClick={onClose}>
-      <div
-        class="practice-definitions-sheet"
-        role="dialog"
-        aria-modal="false"
-        aria-labelledby="practice-phrase-definition-title"
-        onClick={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.key !== 'Escape' && event.stopPropagation()}
-      >
-        <span class="practice-sheet-handle" aria-hidden="true" />
-        <div class="practice-sheet-head">
-          <h3 id="practice-phrase-definition-title" class="practice-sheet-title">
-            Definition of <span lang={row.language}>{row.text}</span>
-          </h3>
-        </div>
-        {writing ? (
-          <DefinitionBox
-            class="practice-sheet-box"
-            initial={shown?.text ?? ''}
-            onDone={(text) => {
-              void keepOwnDefinition(row, text);
-              onClose();
-            }}
-            onLeave={() => setWriting(false)}
-          />
-        ) : (
-          <>
-            {shown && (
-              <p class="practice-phrase-definition" dir="auto">
-                {shown.shown}
-                <SourceLabel source={shown.source} />
-              </p>
-            )}
-            <div class="practice-sheet-actions">
-              <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
-                Write your own
-              </button>
-            </div>
-          </>
-        )}
-        <button type="button" class="btn btn-secondary practice-sheet-close" onClick={onClose}>
-          Close
-        </button>
-      </div>
-    </div>
+    <PracticeSheet
+      titleId="practice-phrase-definition-title"
+      title={
+        <>
+          Definition of <span lang={row.language}>{row.text}</span>
+        </>
+      }
+      onClose={onClose}
+    >
+      {writing ? (
+        <DefinitionBox
+          class="practice-sheet-box"
+          initial={shown?.text ?? ''}
+          onDone={(text) => {
+            void keepOwnDefinition(row, text);
+            onClose();
+          }}
+          onLeave={() => setWriting(false)}
+        />
+      ) : (
+        <>
+          {shown && (
+            <p class="practice-phrase-definition" dir="auto">
+              {shown.shown}
+              <SourceLabel source={shown.source} />
+            </p>
+          )}
+          <div class="practice-sheet-actions">
+            <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
+              Write your own
+            </button>
+          </div>
+        </>
+      )}
+    </PracticeSheet>
   );
 }

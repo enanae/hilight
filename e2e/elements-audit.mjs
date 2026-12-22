@@ -170,7 +170,7 @@ function auditInPage(state) {
     }
   });
   const root = document.querySelector('dialog[open]') ?? document;
-  const controls = 'label.theme-thumb, label.spacing-option, label.level-style, label.level-swatch, button, a[href], select, input:not([type=radio]):not([type=checkbox]), input[type=radio], input[type=checkbox], textarea, summary, [role=button], [role=switch]';
+  const controls = 'label.theme-thumb, label.spacing-option, .level-styles > label, .level-swatches > label, button, a[href], select, input:not([type=radio]):not([type=checkbox]), input[type=radio], input[type=checkbox], textarea, summary, [role=button], [role=switch]';
   const out = [];
   const record = (el, kind) => {
     if (!visible(el)) return;

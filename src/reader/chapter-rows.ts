@@ -56,6 +56,34 @@ export function sectionNoun(book: Book | null): 'chapter' | 'section' {
   return book && tocSize(book.toc) < book.sectionCount / 5 ? 'section' : 'chapter';
 }
 
+/** The arrow of a row's button: the way it points and the end of the words it stands at. */
+interface Arrow {
+  points: 'left' | 'right';
+  at: 'start' | 'end';
+}
+
+const SVG = 'http://www.w3.org/2000/svg';
+
+/** Write a button's words, with the arrow drawn as the app's other arrows are (Icon.tsx, chevrons), not typed. */
+function say(button: HTMLElement, words: string, arrow: Arrow | null): void {
+  button.textContent = words;
+  if (!arrow) {
+    delete button.dataset.arrow;
+    return;
+  }
+  button.dataset.arrow = arrow.points;
+  const doc = button.ownerDocument;
+  const svg = doc.createElementNS(SVG, 'svg');
+  svg.setAttribute('class', 'hl-banner-arrow');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = doc.createElementNS(SVG, 'path');
+  path.setAttribute('d', arrow.points === 'left' ? 'M14.5 6l-6 6 6 6' : 'M9.5 6l6 6-6 6');
+  svg.append(path);
+  if (arrow.at === 'start') button.prepend(svg);
+  else button.append(svg);
+}
+
 export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, search }: Sources): ChapterRows {
   /** The part-end boxes in the shown section's text. */
   let partEnds: HTMLElement[] = [];
@@ -116,12 +144,18 @@ export function createChapterRows({ frame, book, sectionIndex, vertical, rtl, se
     const noun = sectionNoun(b);
     const backward = vertical() || rtl();
     for (const row of [start.parentElement, end.parentElement]) row?.setAttribute('dir', rtl() ? 'rtl' : 'ltr');
-    start.textContent = backward ? `Previous ${noun} →` : `← Previous ${noun}`;
-    startNext.textContent = backward ? `← Next ${noun}` : `Next ${noun} →`;
-    if (!same) end.textContent = goOnLabel(b, null, noun, backward);
+    if (backward) {
+      say(start, `Previous ${noun}`, { points: 'right', at: 'end' });
+      say(startNext, `Next ${noun}`, { points: 'left', at: 'start' });
+    } else {
+      say(start, `Previous ${noun}`, { points: 'left', at: 'start' });
+      say(startNext, `Next ${noun}`, { points: 'right', at: 'end' });
+    }
+    const onwards: Arrow | null = backward ? { points: 'left', at: 'end' } : null;
+    if (!same) say(end, goOnLabel(b, null, noun), onwards);
     const [previous, next] = await Promise.all([search.withWords(index - 1, -1), search.withWords(index + 1, 1)]);
     if (frame()?.start !== start || book() !== b || sectionIndex() !== index) return;
-    end.textContent = goOnLabel(b, next, noun, backward);
+    say(end, goOnLabel(b, next, noun), onwards);
     start.hidden = previous === null;
     end.hidden = startNext.hidden = next === null;
     if (start.parentElement) start.parentElement.hidden = previous === null && next === null;
