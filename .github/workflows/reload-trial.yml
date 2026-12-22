@@ -1,0 +1,56 @@
+# TEMPORARY, never merged: how often a reload right after the first visit fails in WebKit, before and after PR 1247.
+name: Reload trial
+on:
+  pull_request:
+    paths: ['.github/workflows/reload-trial.yml']
+permissions:
+  contents: read
+jobs:
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        sha: [75563da, 148328c]
+        part: [1, 2, 3]
+    name: reload trial (${{ matrix.sha }}, ${{ matrix.part }})
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: git checkout ${{ matrix.sha }} && npm ci
+      - run: |
+          sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
+          npm install --no-save playwright@1.57.0
+          timeout 600 npx playwright install --with-deps webkit
+      - run: |
+          npx vite build --outDir /tmp/site/hilight --logLevel error
+          (cd /tmp/site && python3 -m http.server 4175 --bind 127.0.0.1 > /dev/null 2>&1 &)
+          for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
+          cat > trial.mjs <<'JS'
+          import { webkit } from 'playwright';
+          const failed = {};
+          const until = Date.now() + 12 * 60_000;
+          let tried = 0;
+          for (; tried < 200 && Date.now() < until; tried++) {
+            const browser = await webkit.launch();
+            try {
+              const context = await browser.newContext({ viewport: { width: 393, height: 852 }, hasTouch: true, deviceScaleFactor: 3 });
+              const page = await context.newPage();
+              await page.goto('http://127.0.0.1:4175/hilight/');
+              await page.evaluate(() => { localStorage.setItem('hilight-listen-voice', 'hilight'); localStorage.setItem('hilight-read-aloud', 'on'); });
+              await page.reload({ waitUntil: 'domcontentloaded', timeout: 60_000 });
+            } catch (error) {
+              const what = String(error.message).split('\n')[0];
+              failed[what] = (failed[what] ?? 0) + 1;
+            }
+            await browser.close();
+          }
+          console.log('TRIAL', process.argv[2], 'tried', tried, 'failed', JSON.stringify(failed));
+          JS
+          node trial.mjs ${{ matrix.sha }}
