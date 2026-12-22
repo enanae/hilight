@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 
 export const knownDefects = {};
-export const timeouts = { byTouch: 1_500_000, byMouse: 1_500_000, byKeyboard: 1_500_000 };
+export const timeouts = { byTouch: 1_500_000, byMouse: 1_500_000, byKeyboard: 1_500_000, marksMadeBeforeTheLanguagePackStay: 300_000 };
 
 const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
 const ONLY = process.env.LEVELS_ONLY?.split(',') ?? LANGUAGES;
@@ -28,12 +28,12 @@ const MARKS = [1, 2, 1, 2, 2, 1, 1, 2];
 const LEVEL_NAME = { 1: 'Learning', 2: 'Known' };
 const settle = (page, ms = 250) => page.settled({ atLeast: ms }).catch(() => {});
 
-async function openStarter(ctx, language, size) {
+async function openStarter(ctx, language, size, answer = 'Download and start reading') {
   const page = await ctx.newPage({ ...size, formTables: 'real' });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('input[type="file"][accept*=".epub"]'), { message: 'the start page' });
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [new URL(`../public/starters/${language}.epub`, import.meta.url).pathname]);
-  if (PACKED.has(language)) await page.clickButton('Download and start reading', { within: '.word-list-question', timeout: 20_000 });
+  if (PACKED.has(language)) await page.clickButton(answer, { within: '.word-list-question', timeout: 20_000 });
   await page.waitForBook({ timeout: 120_000 });
   await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the book ready to read' });
   return page;
@@ -197,4 +197,34 @@ export async function byMouse(ctx) {
 
 export async function byKeyboard(ctx) {
   await inEveryLanguage(ctx, 'keyboard');
+}
+
+/** Korean and Japanese words marked as printed, before the language pack is in use, show their level with it too. */
+export async function marksMadeBeforeTheLanguagePackStay(ctx) {
+  const found = [];
+  for (const language of ['ko', 'ja'].filter((code) => ONLY.includes(code))) {
+    const page = await openStarter(ctx, language, PHONE, 'Start without it');
+    // The pack has been in use before: the first start moves every saved word, later ones only those marked without it.
+    await page.evaluate((code) => localStorage.setItem('hilight-analysers-converted', JSON.stringify([code])), language);
+    const printed = new Map();
+    for (const [i, level] of MARKS.entries()) {
+      const target = await wordToMark(page, i);
+      if (!target) continue;
+      const text = await page.evaluate((word) => window.__e2e.words().find((s) => s.dataset.word === word).textContent, target.word);
+      await MARK_BY.touch(page, target, level);
+      printed.set(text, String(level));
+    }
+    await page.evaluate((code) => localStorage.setItem('hilight-analysers', JSON.stringify({ [code]: 'yes' })), language);
+    await page.reload();
+    await page.waitForBook({ timeout: 60_000 });
+    await page.waitFor(() => localStorage.getItem('hilight-marked-without-pack') === '{}' || null, { timeout: 60_000, message: 'the words marked without the pack gone through' });
+    await settle(page, 2500);
+    const shown = await page.evaluate((texts) => texts.map((text) => [text, [...new Set(window.__e2e.words(text).map((s) => s.dataset.level))]]), [...printed.keys()]);
+    // Printed with an ending the pack takes apart ("책을" is 책 and 을), a word is no longer on the page as a whole.
+    const wrong = shown.filter(([text, levels]) => levels.length > 0 && !levels.includes(printed.get(text)));
+    console.log(`PACK ${language}: ${JSON.stringify(shown)} given ${JSON.stringify([...printed])}`, JSON.stringify(await savedLevels(page, language)));
+    found.push(...wrong.map(([text, levels]) => `${language}: ${text} was given ${printed.get(text)}, shows ${levels}`));
+    await page.close();
+  }
+  assert.deepEqual(found, []);
 }

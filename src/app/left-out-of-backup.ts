@@ -57,7 +57,6 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-title-page': 'turned off only by browser tests written before the title page',
 
   // One-time moves of this device's own words: each device runs them on the words it holds.
-  'hilight-analysers-converted': 'each device moves its own words to the language pack’s keys once (see backup.ts)',
   'hilight-words-before-forms': 'the safety copy (one per language) of words kept before levels moved to dictionary forms',
   'hilight-book-reading-kept': 'whether this device gave its books read before story RK1 their old ticks',
   'hilight-apostrophes-joined': 'the languages whose words this device joined by the first same-word rule',
