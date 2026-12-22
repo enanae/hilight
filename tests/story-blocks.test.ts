@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setStoryBoundsSource, storyBlockFlags, type StoryBounds } from '../src/reader/story-blocks';
 import type { Book } from '../src/types';
-import { examplesBySection } from '../src/vocab/book-scan';
+import { examplesInBook } from '../src/vocab/word-examples';
 import { findOccurrences } from '../src/vocab/occurrences';
 
 /** A book whose sections hold the given blocks. */
@@ -49,19 +49,19 @@ describe('example sentences come from the story only', () => {
 
   it("a word's sentences (Sort's cards, the word's page) skip the title page and licence", async () => {
     setStoryBoundsSource(() => STARTS_AT_STORY);
-    const { occurrences } = await findOccurrences(book, 'es', (key) => key === 'de');
+    const { occurrences } = await findOccurrences({ book, language: 'es', splitting: 0 }, (key) => key === 'de');
     expect(occurrences.map((o) => o.sentence)).toEqual(['Un elefante va a beber agua de la fuente.']);
   });
 
   it('a card sentence (Practice) skips them too', async () => {
     setStoryBoundsSource(() => STARTS_AT_STORY);
-    const examples = await examplesBySection(book, 'es');
+    const { examples } = await examplesInBook({ book, language: 'es', splitting: 0 }, (key) => key === 'de' || key === 'licencia');
     expect(examples.get('de')?.map((e) => e.section)).toEqual([1]);
     expect(examples.has('licencia')).toBe(false);
   });
 
   it('the title line alone is left out even before the edges are found', async () => {
-    const { occurrences } = await findOccurrences(book, 'es', (key) => key === 'de');
+    const { occurrences } = await findOccurrences({ book, language: 'es', splitting: 0 }, (key) => key === 'de');
     expect(occurrences.map((o) => o.sentence)).not.toContain('Cuentos de Global Storybooks');
   });
 });

@@ -11,13 +11,13 @@ function bookOf(sections: string[][]): Book {
 describe('a word\'s sentences in a book', () => {
   it('include the word printed with a capital in mid-sentence (Ane, 10 Dec: el Apagador)', async () => {
     const book = bookOf([['Dumbledore le dejó el Apagador en su testamento.']]);
-    const { occurrences } = await findOccurrences(book, 'es', (key) => key === 'apagador');
+    const { occurrences } = await findOccurrences({ book, language: 'es', splitting: 0 }, (key) => key === 'apagador');
     expect(occurrences.map((o) => o.sentence)).toEqual(['Dumbledore le dejó el Apagador en su testamento.']);
   });
 
   it('are each sentence that holds it, once, in reading order, with the form met and which of the section\'s words it is', async () => {
     const book = bookOf([['La casa es grande. Las casas y la casa son rojas.'], ['Sin nada.', 'Otra casa.']]);
-    const { occurrences, sectionStarts } = await findOccurrences(book, 'es', (key) => key === 'casa' || key === 'casas');
+    const { occurrences, sectionStarts } = await findOccurrences({ book, language: 'es', splitting: 0 }, (key) => key === 'casa' || key === 'casas');
     expect(occurrences.map((o) => [o.sectionIndex, o.sentence, o.word, o.nth])).toEqual([
       [0, 'La casa es grande.', 'casa', 0],
       [0, 'Las casas y la casa son rojas.', 'casas', 0],
@@ -34,7 +34,7 @@ describe('a word\'s sentences in a book', () => {
   it('give each of several words its own sentences, when asked, so two words can share one', async () => {
     const book = bookOf([['El ratón y el diente. Otro diente.']]);
     const wanted = (key: string) => key === 'ratón' || key === 'diente';
-    const { occurrences } = await findOccurrences(book, 'es', wanted, undefined, (key) => key);
+    const { occurrences } = await findOccurrences({ book, language: 'es', splitting: 0 }, wanted, undefined, (key) => key);
     expect(occurrences.map((o) => [o.word, o.sentence])).toEqual([
       ['ratón', 'El ratón y el diente.'],
       ['diente', 'El ratón y el diente.'],
@@ -44,7 +44,7 @@ describe('a word\'s sentences in a book', () => {
 
   it('count a section that cannot be read as empty', async () => {
     const book = { sectionCount: 2, textBlocks: async (index: number) => (index === 0 ? Promise.reject(new Error('broken')) : ['Una casa.']) } as unknown as Book;
-    const { occurrences } = await findOccurrences(book, 'es', (key) => key === 'casa');
+    const { occurrences } = await findOccurrences({ book, language: 'es', splitting: 0 }, (key) => key === 'casa');
     expect(occurrences.map((o) => o.sectionIndex)).toEqual([1]);
   });
 });
@@ -61,9 +61,9 @@ describe('lines a book put in paragraphs of their own', () => {
     const { joinBrokenLines } = await import('../src/vocab/occurrences');
     const lines = ['Tłuja siedzi wśród pościeli. Wielka jej', 'głowa się chwieje.', 'Nowy akapit.', 'Inny.'];
     expect(joinBrokenLines(lines)).toEqual([
-      { text: 'Tłuja siedzi wśród pościeli. Wielka jej głowa się chwieje.', length: lines[0]!.length + lines[1]!.length },
-      { text: 'Nowy akapit.', length: 12 },
-      { text: 'Inny.', length: 5 },
+      { text: 'Tłuja siedzi wśród pościeli. Wielka jej głowa się chwieje.', length: lines[0]!.length + lines[1]!.length, blocks: { from: 0, to: 2 } },
+      { text: 'Nowy akapit.', length: 12, blocks: { from: 2, to: 3 } },
+      { text: 'Inny.', length: 5, blocks: { from: 3, to: 4 } },
     ]);
   });
 });

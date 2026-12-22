@@ -20,7 +20,7 @@ import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
+import { wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import type { WordGroup } from '../../vocab/groups';
 import { useAllGroups } from './vocab/use-all-groups';
@@ -377,7 +377,7 @@ export function VocabPanel(): JSX.Element {
   const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
   const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
-  const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang, jumping]);
+  const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search) : null), [index, search, lang, jumping]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
   const shown = useShownRows(open, book, lang, seeking);
   const { diaryDates } = shown;
@@ -391,7 +391,7 @@ export function VocabPanel(): JSX.Element {
   }, [anyMarked, markedFilter]);
   // Most frequent: from the chapter shown (reader.position() read the scroll, laying the book out at each render).
   const placeSection = book ? reader.sectionIndex.value : 0;
-  const fromHere = useMemo(() => (index && order === 'frequent' ? countsFrom(index, placeSection) : null), [index, order, placeSection]);
+  const fromHere = useMemo(() => (index && order === 'frequent' ? index.countsFrom(placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
   // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
   // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it

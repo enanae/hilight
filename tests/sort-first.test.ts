@@ -2,7 +2,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { openEpub } from '../src/epub/epub';
 import { wordsOf } from '../src/pile/pile';
-import { bookSections, countsAround } from '../src/pile/scan';
+import { countsAround } from '../src/pile/scan';
+import { readBook } from '../src/vocab/book-scan';
+import { countedIn } from './read-of';
 import { UNKNOWN } from '../src/types';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
@@ -10,9 +12,9 @@ const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uin
 describe('Before you read on Ratón Pérez (SF1)', () => {
   it('offers the book\'s words most used first, past the first 20', async () => {
     const book = await openEpub(new Uint8Array(readFileSync('tests/fixtures/raton-perez.epub')));
-    const sections = await bookSections(book, 'es', 0);
+    const { sections } = await readBook({ book, language: 'es', splitting: 0 });
     // The first section with a story's worth of words, at its top.
-    const sectionIndex = sections.findIndex((s) => s.keys.length > 200);
+    const sectionIndex = sections.findIndex((s) => countedIn(s).length > 200);
     const place = { sectionIndex, fraction: 0, pageChars: 1500 };
     const counts = countsAround(sections, place);
     const names = new Set(['pérez', 'buby', 'mari']);

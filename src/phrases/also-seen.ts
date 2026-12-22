@@ -8,7 +8,8 @@ import { tokenizeBlock } from '../text/book-text';
 import { sentenceBounds, wordKey, type Token } from '../text/tokenizer';
 import { stopsAfterWords } from '../text/sentence-stops';
 import type { Book } from '../types';
-import { chunkPatterns, findMarks, formsKey, isSavedPattern, savedOnly } from './chunks';
+import { readBook, type BookText } from '../vocab/book-scan';
+import { chunkPatterns, findMarks, formsKey, isSavedPattern, mayBePartOf, mayStart, savedOnly } from './chunks';
 import { loadPatterns, patternsIn, type PatternWord } from './grammar-patterns';
 import type { SavedPhrase } from './db';
 import { slicePauses } from '../reader/slices';
@@ -33,30 +34,34 @@ export const MAX_SHAPES = 8;
 
 /**
  * The other shapes of `row` in the book, in the order met, each once. `formOf` gives a word's dictionary form as the
- * page's chunks are drawn with. Gives the browser a turn every few milliseconds (slicePauses): sections already read
- * come back at once, so a long book was searched in one go and held a phone for about a second (22 Dec 2026). Stops
- * early, with what it found, when aborted.
+ * page's chunks are drawn with. Only the paragraphs that hold one of the phrase's words are looked at, found in the
+ * book's one read (book-read.ts), and the browser gets a turn every few milliseconds (slicePauses). Stops early, with
+ * what it found, when aborted.
  */
 export async function shapesInBook(
-  book: Book,
-  language: string,
+  text: BookText,
   row: SavedPhrase,
   formOf: (word: string) => string,
   signal?: AbortSignal,
 ): Promise<SeenShape[]> {
+  const { book, language } = text;
   // The phrase alone, without its variants, so that a kept variant is found as the partial match it was.
   const { variants: _variants, ...bare } = row;
   const patterns = chunkPatterns([bare], formOf, language);
   if (!patterns) return [];
   const found = new Map<string, SeenShape>();
+  const read = await readBook(text);
   const pause = slicePauses();
-  for (let i = 0; i < book.sectionCount && found.size < MAX_SHAPES; i++) {
+  const chosen = await read.wordsWhere((word) => mayBePartOf(patterns, word), pause);
+  for (const [i, section] of read.sections.entries()) {
     if (signal?.aborted) break;
+    const holding = section.blocksHolding(chosen);
+    if (holding.length === 0) continue;
     const blocks = await book.textBlocks(i).catch(() => [] as string[]);
     const story = storyBlocksOf(book, i, blocks);
-    for (const [at, block] of blocks.entries()) {
+    for (const { block: at } of holding) {
       if (!story[at]) continue;
-      for (const shape of shapesInBlock(block, language, patterns, i)) {
+      for (const shape of shapesInBlock(blocks[at]!, language, patterns, i)) {
         if (!found.has(shape.key)) found.set(shape.key, shape);
         if (found.size >= MAX_SHAPES) return [...found.values()];
       }
@@ -108,11 +113,6 @@ export function isKept(row: SavedPhrase | null, shape: Pick<SeenShape, 'key'>): 
   return row?.variants?.some((variant) => formsKey(variant.forms) === shape.key) ?? false;
 }
 
-/** How long a search runs before it lets the page draw a frame (as findOccurrences does). */
-const SLICE_MS = 8;
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
 /** One place the phrase is in the book: its sentence, with where the phrase starts and ends in it. */
 export interface PhrasePlace {
   sectionIndex: number;
@@ -129,69 +129,73 @@ export interface PhrasePlace {
 /** Places already found, per book: a phrase opened again shows its count and its sentences at once. */
 const found = new WeakMap<Book, Map<string, PhrasePlace[]>>();
 
-/** The key the places are kept under: the phrase, and the variants kept with it, which are looked for too. */
-function placesKey(language: string, row: SavedPhrase): string {
-  return `${language}|${row.id}|${(row.variants ?? []).map((v) => formsKey(v.forms)).join(',')}`;
+/** The key the places are kept under: how the book is split into words, the phrase, and the variants kept with it, which are looked for too. */
+function placesKey({ language, splitting }: BookText, row: SavedPhrase): string {
+  return `${language}|${splitting}|${row.id}|${(row.variants ?? []).map((v) => formsKey(v.forms)).join(',')}`;
 }
 
 /** The places found before for this phrase in this book, or null. */
-export function placesBefore(book: Book, language: string, row: SavedPhrase): readonly PhrasePlace[] | null {
-  return found.get(book)?.get(placesKey(language, row)) ?? null;
+export function placesBefore(text: BookText, row: SavedPhrase): readonly PhrasePlace[] | null {
+  return found.get(text.book)?.get(placesKey(text, row)) ?? null;
 }
 
 /** A count made before for this phrase in this book, or null. */
-export function countedBefore(book: Book, language: string, row: SavedPhrase): number | null {
-  return placesBefore(book, language, row)?.length ?? null;
+export function countedBefore(text: BookText, row: SavedPhrase): number | null {
+  return placesBefore(text, row)?.length ?? null;
 }
 
 /**
  * Every place the phrase is in the book (Ane, 10 Dec: "see all 44 instances of it"): every place it is marked on the
  * page, in any of its forms ("llena de" finds "lleno de", by the dictionary forms the page's phrases are found with)
  * and its kept variants. Not its partial matches, which the page only suggests. The phrase panel's count and the
- * phrase page's Context are both this list, so the two always agree. Lets the page draw every 8 ms, so that opening
- * the panel is never held up. Null when aborted.
+ * phrase page's Context are both this list, so the two always agree. Only the paragraphs that hold a word the phrase can
+ * start with are looked at, found in the book's one read (book-read.ts), with a turn for the page every few
+ * milliseconds. Null when aborted.
  */
 export async function placesInBook(
-  book: Book,
-  language: string,
+  text: BookText,
   row: SavedPhrase,
   formOf: (word: string) => string,
   signal?: AbortSignal,
   /** Whether formOf's answers are final (forms.ts settled): places found before the language's table is in use are not kept for later. */
   formsSettled = true,
 ): Promise<readonly PhrasePlace[] | null> {
-  const before = placesBefore(book, language, row);
+  const before = placesBefore(text, row);
   if (before !== null) return before;
+  const { book, language } = text;
   // A saved grammar pattern is found by its language's rules, once they have arrived (grammar-patterns.ts).
   if (isSavedPattern(row)) await loadPatterns(language);
   const patterns = chunkPatterns([row], formOf, language);
   const places: PhrasePlace[] = [];
-  let slice = now();
-  for (let i = 0; patterns && i < book.sectionCount; i++) {
-    const blocks = await book.textBlocks(i).catch(() => [] as string[]);
-    // The words of each key met so far in the section, as a word's sentences count them (occurrences.ts).
-    const seen = new Map<string, number>();
-    // A title page or a licence gives no sentence; its words still count for `seen` (story-blocks.ts).
-    const story = storyBlocksOf(book, i, blocks);
-    for (const [at, block] of blocks.entries()) {
-      if (now() - slice > SLICE_MS) {
-        await nextTask();
-        slice = now();
-      }
+  if (patterns) {
+    const read = await readBook(text);
+    const pause = slicePauses();
+    // A grammar pattern may start at any word: every paragraph is looked at.
+    const chosen = await read.wordsWhere((word) => patterns.grammar !== undefined || mayStart(patterns, word), pause);
+    for (const [i, section] of read.sections.entries()) {
       if (signal?.aborted) return null;
-      const here = placesInBlock(block, language, patterns, i, seen);
-      if (story[at]) places.push(...here);
+      const holding = section.blocksHolding(chosen);
+      if (holding.length === 0) continue;
+      const blocks = await book.textBlocks(i).catch(() => [] as string[]);
+      // A title page or a licence gives no sentence (story-blocks.ts).
+      const story = storyBlocksOf(book, i, blocks);
+      for (const { block, before: wordsBefore } of holding) {
+        if (!story[block]) continue;
+        places.push(...placesInBlock(blocks[block]!, language, patterns, i, wordsBefore));
+        await pause();
+        if (signal?.aborted) return null;
+      }
     }
   }
   if (!formsSettled) return places;
   if (!found.has(book)) found.set(book, new Map());
-  found.get(book)!.set(placesKey(language, row), places);
+  found.get(book)!.set(placesKey(text, row), places);
   return places;
 }
 
 /** How many times the phrase is in the book: the number of its places (placesInBook). Null when aborted. */
-export async function timesInBook(book: Book, language: string, row: SavedPhrase, formOf: (word: string) => string, signal?: AbortSignal): Promise<number | null> {
-  return (await placesInBook(book, language, row, formOf, signal))?.length ?? null;
+export async function timesInBook(text: BookText, row: SavedPhrase, formOf: (word: string) => string, signal?: AbortSignal): Promise<number | null> {
+  return (await placesInBook(text, row, formOf, signal))?.length ?? null;
 }
 
 /**
@@ -204,23 +208,21 @@ function grammarPlaces(page: readonly PatternWord[], grammar: NonNullable<NonNul
     .map((at) => ({ start: at.first, end: at.last }));
 }
 
-/** The places the patterns' phrase is found whole in one block of text. */
-function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, seen: Map<string, number>): PhrasePlace[] {
+/** The places the patterns' phrase is found whole in one block of text. `before`: how often each word a phrase can start with came before the block in its section. */
+function placesInBlock(block: string, language: string, patterns: NonNullable<ReturnType<typeof chunkPatterns>>, sectionIndex: number, before: ReadonlyMap<string, number>): PhrasePlace[] {
   const tokens = tokenizeBlock(block, language);
   const wordAt: number[] = [];
   tokens.forEach((token, i) => {
     if (token.isWord) wordAt.push(i);
   });
   const words = wordAt.map((i) => wordKey(tokens[i]!, language));
+  const seen = new Map(before);
   const nthOf = words.map((word) => {
     const nth = seen.get(word) ?? 0;
     seen.set(word, nth + 1);
     return nth;
   });
-  // Most blocks hold none of the phrase's forms: they are passed over without looking for marks. A phrase may start in
-  // a joined word ("Al principio" is read a + el + principio: it was counted 0 times, Ane, 12 Dec).
   const forms = words.map((word) => patterns.formOf(word));
-  const mayStart = (form: string, word: string) => patterns.byFirst.has(form) || patterns.partsOf(word).some((part) => patterns.byFirst.has(part));
   // The words as the page reads them for a pattern (chunks.ts chunkBlock): printed, key and form, and the text before.
   const page = (): PatternWord[] =>
     wordAt.map((i, k) => ({
@@ -229,7 +231,7 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
       before: k === 0 ? '' : tokens.slice(wordAt[k - 1]! + 1, i).map((token) => token.text).join(''),
     }));
   const chunks = patterns.grammar ? grammarPlaces(page(), patterns.grammar) : [];
-  if (forms.some((form, k) => mayStart(form, words[k]!))) {
+  if (words.some((word) => mayStart(patterns, word))) {
     const grammar = wordAt.map((i, k) => tokens[i]!.isGrammar === true || patterns.isGrammar(words[k]!, forms[k]!));
     chunks.push(...findMarks(words, patterns, grammar, forms, true, stopsAfterWords(tokens)).chunks);
   }
