@@ -20,7 +20,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { longBookReader } from './fixtures/long-books.mjs';
+import { longBookReader, longChapterBook } from './fixtures/long-books.mjs';
 import { openFullReader, PHONE, LAPTOP } from './lib/full-reader.mjs';
 
 export const onlyWhenNamed = true;
@@ -30,6 +30,7 @@ export const timeouts = {
   stepLagForAWellUsedReader: 900_000,
   stepLagInALongChapterStillBeingMarked: 900_000,
   stepLagInAVeryLongBook: 1_800_000,
+  stepLagInALongChapterInEveryLanguage: 3_600_000,
 };
 
 const SLOWER = Number(process.env.PROBE_SLOWER ?? 4);
@@ -62,8 +63,24 @@ const WATCH = `(() => {
     const popup = document.querySelector('.hl-popup');
     const word = popup && popup.querySelector('.word-panel-low-word');
     if (!word) return null;
+    return word.textContent + '#' + idOf(pressedWord());
+  };
+  // Looked for near the word pressed before: a search of the whole chapter every frame, about 4 s of the run in a
+  // Chinese chapter of 150,000 characters, was counted as the app's own work. Next and Previous move to a word beside
+  // the last one, so its block and the blocks beside it hold the new one; the whole chapter is searched only after a
+  // jump.
+  let pressed = null;
+  const pressedWord = () => {
+    if (pressed?.isConnected && pressed.classList.contains('hl-pressed')) return pressed;
+    const block = pressed?.isConnected ? pressed.closest('p, li, h1, h2, h3, h4, blockquote, div') : null;
+    const near = block ? [block, block.previousElementSibling, block.nextElementSibling].filter(Boolean) : [];
+    for (const b of near) {
+      const found = b.querySelector('.hl-pressed');
+      if (found) return (pressed = found);
+    }
     const book = document.querySelector('.epub-scroller > div')?.shadowRoot;
-    return word.textContent + '#' + idOf(book?.querySelector('.hl-pressed'));
+    pressed = book?.querySelector('.hl-pressed') ?? pressed;
+    return pressed?.classList.contains('hl-pressed') ? pressed : null;
   };
   const gloss = () => {
     const popup = document.querySelector('.hl-popup');
@@ -404,6 +421,52 @@ export async function stepLagInALongChapterStillBeingMarked(ctx) {
       console.log(`LAG long chapter marking ${input} FAILED ${error.message.split('\n')[0]}`);
     } finally {
       await page.close();
+    }
+  }
+}
+
+/**
+ * A chapter of about 150,000 characters in each language (fixtures/long-books.mjs longChapterBook), stepped through
+ * from its middle. On the phone the page cannot hover, as a phone's cannot: the laptop's hover fades cost work that a
+ * phone never does.
+ */
+export async function stepLagInALongChapterInEveryLanguage(ctx) {
+  for (const code of LANGUAGES) {
+    if (ONLY && !ONLY.has(code)) continue;
+    const path = join(tmpdir(), `hilight-long-chapter-${code}.epub`);
+    writeFileSync(path, longChapterBook(code));
+    for (const input of INPUTS) {
+      const size = input === 'touch' ? PHONE : LAPTOP;
+      const page = await newWatchedPage(ctx, size);
+      if (input === 'touch') {
+        await page.session.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'any-hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
+      }
+      anEntryForEveryWord(page, code);
+      try {
+        await page.goto(ctx.appUrl);
+        await page.evaluate((l) => {
+          if (['ja', 'zh', 'ko', 'th'].includes(l)) localStorage.setItem('hilight-analysers', JSON.stringify({ [l]: 'yes' }));
+          if (l === 'ja') localStorage.setItem('hilight-japanese-word-data', 'ipadic');
+        }, code);
+        await page.reload();
+        await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+        await page.openBook(path, { timeout: 120_000 });
+        await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the language pack ready' });
+        await page.settled({ atLeast: 2500 });
+        await page.evaluate(() => {
+          const scroller = document.querySelector('.epub-scroller');
+          if (getComputedStyle(scroller).writingMode.startsWith('vertical')) scroller.scrollLeft = -scroller.scrollWidth / 2;
+          else scroller.scrollTop = scroller.scrollHeight / 2;
+        });
+        await page.settled({ atLeast: 4000 });
+        await openAWord(page, input);
+        await sleep(800);
+        report(`long chapter ${code}`, input, await measureSteps(page, input));
+      } catch (error) {
+        console.log(`LAG long chapter ${code.padEnd(9)} ${input.padEnd(5)} FAILED ${error.message.split('\n')[0]}`);
+      } finally {
+        await page.close();
+      }
     }
   }
 }

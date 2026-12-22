@@ -14,7 +14,7 @@ export function useFetchAhead(): void {
       startFetchAhead({
         language: () => language.value,
         scroller: () => document.querySelector<HTMLElement>('.epub-scroller'),
-        vertical: () => reader.vertical?.value === true,
+        spansOnScreen: () => reader.wordsOnScreen?.().map((word) => word.span) ?? [],
         onChapter: (listener) =>
           effect(() => {
             void reader.book?.value;
