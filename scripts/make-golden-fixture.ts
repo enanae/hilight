@@ -45,6 +45,10 @@ it('writes a golden backup', async () => {
   } catch {
     // Before these were kept.
   }
+  // A word's and a phrase's place in practice (in localStorage until 22 Dec, since then in a database).
+  const practice = await import('../src/practice/store');
+  practice.saveRecord('es', 'casa', { box: 2, due: Date.parse('2027-01-01'), step: 3, level: 1, answers: 'rmr' });
+  practice.saveRecord('es', 'no mostraba señales', { box: 1, due: Date.parse('2026-12-30'), step: 1, level: 1 }, practice.PHRASE_PRACTICE_KEY);
   const backup = (await makeBackup()) as unknown as Record<string, unknown>;
   backup.created = process.env.GOLDEN_CREATED ?? '2026-12-03T12:00:00.000Z';
   let sealed: Record<string, unknown> = backup;
