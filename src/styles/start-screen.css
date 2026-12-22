@@ -22,16 +22,12 @@
 
 /* A tile's small heading: what the tile is about. */
 .start-label {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 
 .start-tile-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.35;
+  font: var(--heading);
   color: var(--text);
 }
 
@@ -465,9 +461,8 @@
 }
 
 .start-about-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 
 .start-about {
@@ -546,7 +541,6 @@
 }
 .home-screen-welcome-card > .btn {
   width: 100%;
-  min-height: 48px;
 }
 
 /* A book just removed keeps its row, faded, with Undo where its × was (round A, MA4). */
@@ -636,13 +630,13 @@
    and Practice as rows; Go on reading at the foot of the screen, where the thumb is. */
 .start-group-title {
   margin: 0 0 7px 16px;
-  font: 600 15px / 18px var(--font-ui);
+  font: var(--heading);
   color: var(--text);
 }
 .start-group-card {
   padding: 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
   list-style: none;
 }
@@ -724,7 +718,7 @@ nav.start-group-card {
 /* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
 .start-books .start-tile {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
 }
 /* The bottom band (GS1, GS2): the page's one main button, kept at the foot of the screen while the page scrolls under
@@ -767,10 +761,8 @@ nav.start-group-card {
   width: 100%;
 }
 .start-copies-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 .start-copies-text {
   font-size: var(--text-base);
@@ -835,7 +827,7 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
 /* A new reader's page lies on the desk too (GS1), its parts on paper cards without an edge. */
 .start-welcome .start-tile {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
 }
 .start-welcome > :where(:not(:first-child)) {

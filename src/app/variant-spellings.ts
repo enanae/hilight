@@ -18,22 +18,28 @@ import { moveRecords } from './join-words';
 /** "language\tprinted" of the variants already looked at in this session. */
 const looked = new Set<string>();
 
+/**
+ * The level saved under exactly this spelling: not the one it shows from its spelling in the other script (閒逛 and
+ * 閑逛 share one, src/vocab/both-scripts.ts). Looked up rarely, once per variant met.
+ */
+const rowLevel = (language: string, word: string) => vocabulary.saved(language).find((row) => row.word === word)?.level ?? 0;
+
 /** One word's move from the dictionary's spelling to the printed one. */
 async function moveOne(language: string, printed: string, filed: string): Promise<boolean> {
   let moved = false;
-  const before = vocabulary.level(language, filed);
+  const before = rowLevel(language, filed);
   if (before !== 0) {
-    const there = vocabulary.level(language, printed);
+    const there = rowLevel(language, printed);
     const keepOld = levelOrder(before) > levelOrder(there);
     if (keepOld) {
       const changed = vocabulary.changedAt(language, filed);
       // The printed spelling's row first: the old one is cleared only once the level is kept here.
       await vocabulary.set(language, [{ word: printed, level: before, ...(changed !== undefined && { changed }) }], { exact: true, dated: true });
     }
-    if (vocabulary.level(language, printed) === (keepOld ? before : there)) {
+    if (rowLevel(language, printed) === (keepOld ? before : there)) {
       const changed = vocabulary.changedAt(language, filed);
       await vocabulary.set(language, [{ word: filed, level: 0, ...(changed !== undefined && { changed }) }], { exact: true, dated: true });
-      moveRecords(language, [{ to: printed, from: [filed], first: keepOld ? filed : printed }], PRACTICE_KEY);
+      await moveRecords(language, [{ to: printed, from: [filed], first: keepOld ? filed : printed }], PRACTICE_KEY);
       moved = true;
     }
   }
@@ -69,7 +75,7 @@ async function movePhrases(language: string, printed: string, filed: string): Pr
     await phraseStore.put(next);
     if (next.id !== row.id) {
       await phraseStore.remove(language, row.id);
-      moveRecords(language, [{ to: next.id, from: [row.id], first: there && levelOrder(there.level) > levelOrder(row.level) ? next.id : row.id }], PHRASE_PRACTICE_KEY);
+      await moveRecords(language, [{ to: next.id, from: [row.id], first: there && levelOrder(there.level) > levelOrder(row.level) ? next.id : row.id }], PHRASE_PRACTICE_KEY);
     }
   }
   return rows.length > 0;

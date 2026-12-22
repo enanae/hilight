@@ -25,7 +25,7 @@ function givenBack(): Record<string, string> {
 }
 
 /** The level each word last had in the reader's records: the rows kept before levels followed forms, then the diary. */
-function recordedLevels(language: string): Map<string, Level> {
+export function recordedLevels(language: string): Map<string, Level> {
   const recorded = new Map<string, Level>();
   try {
     const before: unknown = JSON.parse(readStored(`${BEFORE_FORMS_KEY}:${language}`) ?? 'null');

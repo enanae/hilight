@@ -43,7 +43,7 @@ async function opened(ctx, path, firstText, { languagePack = false } = {}) {
 async function failure(ctx, path) {
   const page = await choose(ctx, path);
   const heading = await page.waitFor(() => document.querySelector('.open-failure h2')?.textContent, { timeout: 20_000, message: `the failure screen for ${path}` });
-  const buttons = await page.evaluate(() => [...document.querySelectorAll('.open-failure-actions button')].map((b) => b.textContent));
+  const buttons = await page.evaluate(() => [...document.querySelectorAll('.open-failure-actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent));
   assert.deepEqual(buttons, ['Choose another file', 'Back to Home'], `${path}: buttons`);
   assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, `${path}: no book shown`);
   return heading;

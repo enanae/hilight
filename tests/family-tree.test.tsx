@@ -112,7 +112,7 @@ describe('a Korean family tree', () => {
     expect(circle('학생').classList.contains('vb-node-centre')).toBe(true);
     expect([...document.querySelectorAll('.vb-tree-relatives .vb-node-word')].map((node) => node.textContent)).toEqual(['생일']);
     const trail = screen.getByRole('navigation', { name: 'Families you looked at' });
-    expect(trail.textContent).toBe('학교 › 학생 (생)');
+    expect(trail.textContent).toBe('학교학생 (생)');
     fireEvent.click(screen.getByRole('button', { name: '학교' }));
     expect(circle('학교').classList.contains('vb-node-centre')).toBe(true);
     expect(screen.queryByRole('navigation', { name: 'Families you looked at' })).toBeNull();

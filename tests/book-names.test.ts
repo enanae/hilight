@@ -1,6 +1,7 @@
 import { translationKeepsName } from '../src/app/sense-fit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { countWord, emptyCapitals, isBookName, namesOfBook, setBookNames } from '../src/text/book-names';
+import { countWord, emptyCapitals, isBookName, namesOfBook, printedOnlyAsName, setBookNames } from '../src/text/book-names';
+import { readOf } from './read-of';
 import { lookupCasing, opensSentence, opensSentenceAt } from '../src/dictionary/casing';
 import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
@@ -36,28 +37,35 @@ describe("a book's names", () => {
       ['CASA', false],
       ['CASA', false],
     ]);
-    expect([...namesOfBook([book], never)].sort()).toEqual(['baba', 'thuli']);
+    expect([...namesOfBook(book, never)].sort()).toEqual(['baba', 'thuli']);
   });
 
   it('adds up the sections: a lower-case use in another chapter still says it is a word', () => {
-    const one = countsOf('fr', [['Rose', false], ['Rose', false]]);
-    const two = countsOf('fr', [['rose', false]]);
-    expect(namesOfBook([one, two], never).has('rose')).toBe(false);
+    const { capitals } = readOf([['Il voit Rose et il aime Rose.'], ['Voilà une rose.']], 'fr');
+    expect(namesOfBook(capitals, never).has('rose')).toBe(false);
+    expect(namesOfBook(readOf([['Il voit Rose et il aime Rose.']], 'fr').capitals, never).has('rose')).toBe(true);
+  });
+
+  it('tells a word printed only as part of a name, though not in German, where every noun has a capital', () => {
+    const { capitals } = readOf([['El Apagador brilla. Marta vio a Marta.', 'Casi vio a Casi.']], 'es');
+    expect(printedOnlyAsName(capitals, 'es', 'apagador')).toBe(true);
+    expect(printedOnlyAsName(capitals, 'es', 'casi')).toBe(false);
+    expect(printedOnlyAsName(readOf([['Das ist ein Haus.']], 'de').capitals, 'de', 'haus')).toBe(false);
   });
 
   it('leaves out words the language calls ordinary (I, Monsieur)', () => {
     const book = countsOf('en', [['I', false], ['I', false], ['Monsieur', false], ['Monsieur', true], ['Anna', false], ['Anna', true]]);
-    expect([...namesOfBook([book], (key) => key === 'monsieur')]).toEqual(['anna']);
+    expect([...namesOfBook(book, (key) => key === 'monsieur')]).toEqual(['anna']);
   });
 
   it('leaves out a word seen only inside a name of several words (Российской Федерации)', () => {
     const book = countsOf('ru', [['Российской', false, true], ['Российской', false, true], ['Анна', false, true], ['Анна', false]]);
-    expect([...namesOfBook([book], never)]).toEqual(['анна']);
+    expect([...namesOfBook(book, never)]).toEqual(['анна']);
   });
 
   it('counts nothing in scripts without capitals', () => {
     const book = countsOf('ko', [['대전', false], ['대전', false]]);
-    expect(namesOfBook([book], never).size).toBe(0);
+    expect(namesOfBook(book, never).size).toBe(0);
   });
 
   it('reads a word at a sentence start as opensSentence does', () => {

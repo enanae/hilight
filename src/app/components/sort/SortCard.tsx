@@ -29,6 +29,7 @@ import { useSteadyHeight } from './use-steady-height';
 import { CardSentence, Key, OutsideRow, outcomeName, TopLine, WordHead } from './sort-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { shownSentence } from './SortBar';
+import { NO_DEFINITION } from '../word-panel/LookupFailed';
 
 interface Props {
   sort: Sort;
@@ -162,6 +163,6 @@ function NotFound({ fromSentence }: { fromSentence: string | null }): JSX.Elemen
       <FromSentence text={fromSentence} />
     </p>
   ) : (
-    <p class="sort-note">No definition found.</p>
+    <p class="sort-note">{NO_DEFINITION}</p>
   );
 }

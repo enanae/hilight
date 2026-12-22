@@ -8,6 +8,7 @@ import { textSheetOpen } from '../light-surfaces';
 import { lastInput } from '../input-modality';
 import { openSettingsAt } from '../state';
 import { ColourChoice, SpacingChoice, TextSizeChoice } from './settings/PageTab';
+import { Icon } from './Icon';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
@@ -88,7 +89,8 @@ function OpenTextSheet() {
         <p class="text-sheet-more">
           <span>More page settings</span>
           <button type="button" class="btn btn-secondary" onClick={openPageSettings}>
-            Settings ›
+            Settings
+            <Icon name="chevron-right" class="btn-arrow" />
           </button>
         </p>
       </div>

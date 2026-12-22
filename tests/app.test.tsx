@@ -436,7 +436,7 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'xyz', anchor, result: { ok: false, reason: 'not-found' } };
     });
-    expect((await screen.findByRole('dialog')).textContent).toContain('No definition found');
+    expect((await screen.findByRole('dialog')).textContent).toContain('No definition was found.');
     // Nothing to ask again for a word the dictionary does not have.
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     act(() => {

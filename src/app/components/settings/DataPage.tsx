@@ -350,22 +350,25 @@ function Downloads(): JSX.Element {
           <p class="try-hint">{sizeText(total)} stored on this {deviceNoun()}</p>
         </>
       )}
-      <ul class="storage-rows">
+      <ul class="space-parts">
         {all.map((row) => {
           const missing = row.bytes === 0 && row.key !== 'books' && !row.service;
           return (
-            <li key={row.key} class={'storage-row' + (missing ? ' storage-row-missing' : '')}>
+            <li key={row.key} class={'space-part' + (missing ? ' space-part-missing' : '')}>
               {/* A row outside the bar (kept by the browser, or not a file) has an outlined dot. */}
               <span
                 class={'storage-dot' + (row.cached || row.service ? ' storage-dot-out' : '')}
                 style={row.cached || row.service ? { borderColor: STORAGE_COLOURS[row.colour] } : { background: STORAGE_COLOURS[row.colour] }}
                 aria-hidden="true"
               />
-              <span class="storage-name">{row.name}</span>
+              <span class="space-part-text">
+                <span class="space-part-name">{row.name}</span>
+                {(row.note || missing) && <span class="settings-row-hint">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
+              </span>
               <WhereIcon where={row.where} />
-              <span class="storage-size">{row.note || missing || row.service ? '' : sizeText(row.bytes)}</span>
+              {!(row.note || missing || row.service) && <span class="space-part-size">{sizeText(row.bytes)}</span>}
               {confirming === row.key ? (
-                <span class="storage-confirm">
+                <span class="space-part-confirm">
                   <SmallAction danger label={`Remove ${row.name} for now`} onClick={() => void remove(row)}>
                     Remove
                   </SmallAction>
@@ -379,11 +382,7 @@ function Downloads(): JSX.Element {
                 <SmallAction label={`Download ${row.name}`} onClick={row.get}>
                   Download
                 </SmallAction>
-              ) : (
-                <span />
-              )}
-              {/* On a line of its own under the row, across it: beside a Download button it was squeezed to a few words a line. */}
-              {(row.note || missing) && <span class="storage-note">{row.note ?? `Not on this ${deviceNoun()}`}</span>}
+              ) : null}
             </li>
           );
         })}

@@ -680,6 +680,7 @@ export async function readyForBook<Piece>(
       await analyser.prepare(texts);
       void dictionaryForms();
     },
+    prepareWords: (words) => analyser.prepare(words, undefined, true),
     release: () => {
       analyser.stop();
       worker.stop();

@@ -93,7 +93,7 @@ export async function phoneAWordWithNoDefinitionKeepsItsRowOfEndings(ctx) {
   await page.waitFor(() => window.__e2e.words('行かなければ').length > 0, { message: 'the page read with the language pack', timeout: 30_000 });
   const verb = await page.wordRect('行かなければ', 0, { scroll: true });
   await page.longPress(verb.x, verb.y);
-  await page.waitFor(() => /No definition found|Is it a name/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the line without a definition', timeout: 10_000 });
+  await page.waitFor(() => /No definition was found.|Is it a name/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the line without a definition', timeout: 10_000 });
   await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent ?? ''), { message: 'the row of endings', timeout: 10_000 });
 }
 

@@ -294,7 +294,7 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.match(calm.known, /^When you began, \d+% of the text in this book was marked Known\. Today, \d+% is marked Known\.$/);
   assert.match(calm.percent, /^\d+%$/);
   assert.match(calm.then, /^\d+% on \d{1,2} [A-Z][a-z]+( \d{4})?$/, 'dated, as Vocabulary says it (R21 B)');
-  assert.equal(calm.key, 'Aa KnownAa Unknown');
+  assert.equal(calm.key, 'Aa KnownAa Not Known yet');
   assert.deepEqual(calm.heads, ['When you began', 'Today']);
   assert.equal(calm.days, null, 'the days wait behind Show your words and what’s next');
   assert.equal(calm.open, false, 'the words wait behind Show your words and what’s next: the first chapter end showed them already');

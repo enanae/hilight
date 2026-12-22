@@ -17,6 +17,7 @@ export function PlacedMessage({ place, itemKey, class: extra }: { place: Message
   const detailShown = placed.detail !== undefined && openedAt === placed.at;
   return (
     <p class={`placed-message${placed.error ? ' placed-message-error' : ''}${extra ? ` ${extra}` : ''}`} role={placed.error ? 'alert' : 'status'}>
+      {placed.error && <Icon name="alert" size={20} class="message-line-mark" />}
       <span class="placed-message-text">
         {placed.message}
         {detailShown && <span class="placed-message-detail">{placed.detail}</span>}

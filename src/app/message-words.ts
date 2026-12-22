@@ -80,3 +80,11 @@ export function undoneMessage(message: string, backTo?: string): string {
   if (said && said.joiner === ': ') return `Undid ${said.state} for ${said.word}.`;
   return `Taken back: ${message}`;
 }
+
+/** From this many letters on, a message beside a button runs down a phone's screen in a narrow column. */
+const LONG_MESSAGE = 80;
+
+/** Whether a message is so long that its button stands under it, and the words get the line's whole width. */
+export function isLongMessage(text: string): boolean {
+  return text.length > LONG_MESSAGE;
+}

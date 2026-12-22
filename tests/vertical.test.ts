@@ -154,7 +154,7 @@ describe('the reader with vertical text', () => {
     scroller.remove();
   });
 
-  const banners = () => [...host.shadowRoot!.querySelectorAll('button')].map((b) => b.textContent);
+  const banners = () => [...host.shadowRoot!.querySelectorAll('button')].map((b) => [b.textContent, b.dataset.arrow]);
 
   it('lays a vertical book out top to bottom when the setting is on', async () => {
     await reader.open(book(true), 'en');
@@ -163,7 +163,7 @@ describe('the reader with vertical text', () => {
     expect(scroller.dataset.writing).toBe('vertical-rl');
     expect(host.dataset.writing).toBe('vertical-rl');
     // A book without contents has sections, not chapters.
-    expect(banners()).toEqual(['Previous section →', '← Next section', 'Go on to the next section ←']);
+    expect(banners()).toEqual([['Previous section', 'right'], ['Next section', 'left'], ['Go on to the next section', 'left']]);
   });
 
   it('leaves a horizontal book, and any book with the setting off, as it is', async () => {

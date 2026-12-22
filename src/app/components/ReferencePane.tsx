@@ -151,7 +151,8 @@ function ReferenceBook({ book }: { book: Book }) {
     <div ref={scroller} class="ref-scroller">
       {index > 0 && (
         <button type="button" class="ref-chapter-btn" onClick={() => setIndex(index - 1)}>
-          ← Previous {sectionNoun(book)}
+          <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
+          Previous {sectionNoun(book)}
         </button>
       )}
       <div ref={host} />

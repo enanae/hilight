@@ -103,7 +103,7 @@ export async function aReturnAfterSeveralUpdatesShowsOneMessageAtATime(ctx) {
     parade.push(now);
     if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/parade-${String(i + 1).padStart(2, '0')}.png`);
     const closed = await page.evaluate(() => {
-      const x = document.querySelector('.toast-area .message-line-close, .toast-area .hl-message-close, .toast-area .placed-message-close, .what-changed-back');
+      const x = document.querySelector('.toast-area .message-line-close, .toast-area .hl-message-close, .toast-area .placed-message-close, .what-changed .frame-close');
       x?.click();
       return !!x;
     });
@@ -132,14 +132,14 @@ const cardNow = (page) =>
     const card = document.querySelector('.what-changed');
     if (!card) return null;
     const box = card.getBoundingClientRect();
-    const back = card.querySelector('.what-changed-back');
+    const back = card.querySelector('.what-changed .frame-close');
     const line = [...document.querySelectorAll('.toast-area > *')].map((el) => el.getBoundingClientRect()).filter((b) => b.height > 0);
     return {
       rows: [...card.querySelectorAll('.what-changed-row')].map((row) => row.innerText.replace(/\s+/g, ' ').trim()),
       changes: card.querySelectorAll('.what-changed-change').length,
       top: box.top,
       bottom: box.bottom,
-      scrolls: card.scrollHeight > card.clientHeight + 1,
+      scrolls: card.querySelector('.what-changed-rows').scrollHeight > card.querySelector('.what-changed-rows').clientHeight + 1,
       backId: back ? 1 : 0,
       lineOverCard: line.some((b) => b.bottom > box.top + 1),
       head: document.querySelector('.reader-head, header')?.getBoundingClientRect().bottom ?? 0,
@@ -187,20 +187,20 @@ export async function aLongCardOnASmallPhoneKeepsEveryChangeInReach(ctx) {
   assert.ok(after.rows.filter((row) => row.startsWith('Taken back:')).length >= 2, `undone rows say so (${JSON.stringify(after.rows)})`);
   // Its one button is in view without scrolling the card, from the first row to the last, and closes it.
   assert.ok(card.scrolls, 'the card is longer than the screen here');
-  await page.evaluate(() => (document.querySelector('.what-changed').scrollTop = 0));
+  await page.evaluate(() => (document.querySelector('.what-changed-rows').scrollTop = 0));
   const backAtTop = await page.evaluate(() => {
-    const b = document.querySelector('.what-changed-back').getBoundingClientRect();
+    const b = document.querySelector('.what-changed .frame-close').getBoundingClientRect();
     return b.bottom <= innerHeight && b.top >= 0;
   });
-  assert.ok(backAtTop, 'Back to the book in view with the card scrolled to its top');
-  await page.evaluate(() => (document.querySelector('.what-changed').scrollTop = 1e6));
+  assert.ok(backAtTop, 'Close in view with the card scrolled to its top');
+  await page.evaluate(() => (document.querySelector('.what-changed-rows').scrollTop = 1e6));
   const back = await page.evaluate(() => {
-    const b = document.querySelector('.what-changed-back').getBoundingClientRect();
+    const b = document.querySelector('.what-changed .frame-close').getBoundingClientRect();
     return { top: b.top, bottom: b.bottom, h: innerHeight };
   });
-  assert.ok(back.top >= 0 && back.bottom <= back.h, `Back to the book in view (${JSON.stringify(back)})`);
+  assert.ok(back.top >= 0 && back.bottom <= back.h, `Close in view (${JSON.stringify(back)})`);
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/small-phone-long-card-end.png`);
-  await page.clickButton('Back to the book', { within: '.what-changed' });
+  await page.clickButton('Close', { within: '.what-changed' });
   await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'the card closed' });
 }
 
@@ -227,7 +227,7 @@ export async function aSlowDownloadDoesNotHoldBackTheOtherMessages(ctx) {
     await new Promise((done) => setTimeout(done, 100));
   }
   assert.equal(gone, 0, 'the card stays up');
-  await page.clickButton('Back to the book', { within: '.what-changed' });
+  await page.clickButton('Close', { within: '.what-changed' });
   await page.waitFor(() => /closed unexpectedly/.test(document.querySelector('.toast-area')?.innerText ?? '') || null, { message: 'the close message back after the card' });
 }
 

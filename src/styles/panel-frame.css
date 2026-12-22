@@ -109,13 +109,10 @@
 }
 .frame-last > .btn,
 .frame-head-back.btn {
-  min-height: 44px;
+  min-height: var(--control-h);
   padding: 0 var(--space-6);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius);
   color: var(--text);
-  font-size: var(--text-lg);
-  font-weight: 400;
 }
 .frame-close {
   flex: 3 1 0;
@@ -140,7 +137,7 @@
 /* In the title row (a column on a computer) the step back is a smaller button at its start. */
 .frame-head-back.btn {
   flex: none;
-  min-height: 36px;
+  min-height: var(--control-h-small);
   padding: 0 var(--space-5) 0 var(--space-4);
   font-size: var(--text-base);
 }
@@ -356,13 +353,14 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 28px;
+  height: var(--control-h-small);
   padding: 0 var(--space-5);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   background: var(--control);
   color: var(--text);
   font-size: var(--text-base);
+  font-weight: 600;
 }
 
 .word-panel-over-keyboard .hl-popup-body {
@@ -417,14 +415,15 @@
   justify-content: center;
   gap: var(--space-2);
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--control-h);
   padding: 0 var(--space-4);
   border: 1px solid var(--border-control);
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   background: var(--control);
   color: var(--text);
   font: inherit;
   font-size: var(--text-lg);
+  font-weight: 600;
   cursor: pointer;
 }
 .panel-nav-back-label {
@@ -682,16 +681,6 @@
 .frame-last > .btn {
   border-color: transparent;
   background-color: var(--fill);
-}
-
-@media (pointer: coarse), (max-width: 600px) {
-  .frame-last > .btn.btn,
-  .frame-head-back.btn.btn,
-  .panel-nav .panel-nav-arrow.panel-nav-arrow,
-  .panel-nav .panel-nav-close.panel-nav-close {
-    border-radius: var(--radius-pill);
-    font-weight: 600;
-  }
 }
 
 @media (pointer: coarse), (max-width: 600px) {

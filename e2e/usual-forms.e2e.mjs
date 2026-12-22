@@ -408,7 +408,9 @@ export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
   await page.evaluate(() =>
     new Promise((resolve) => {
       localStorage.setItem('hilight-left-on-another-form', JSON.stringify({ es: 'done' }));
-      localStorage.setItem('hilight-practice', JSON.stringify({ es: { boto: { box: 1, due: 0, step: 1, level: 1 } } }));
+      // The first visit found nothing to keep: the word is there now, as for a reader who updates.
+      localStorage.removeItem('hilight-levels-kept-shown');
+      void window.__e2e.givePractice({ es: { boto: { box: 1, due: 0, step: 1, level: 1 } } });
       const open = indexedDB.open('hilight-vocab');
       open.onsuccess = () => {
         const tx = open.result.transaction('words', 'readwrite');
@@ -440,6 +442,35 @@ export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
 
 const NORWEGIAN = new URL('../public/starters/nb.epub', import.meta.url).pathname;
 
+/** As an earlier version left a Norwegian word whose Learning it had moved: saved on the other word, and the move kept under Recent changes. */
+const leaveLevelMoved = (page, from, to) =>
+  page.evaluate(
+    (word, movedTo) =>
+      new Promise((resolve) => {
+        const at = Date.now() - 60_000;
+        const vocab = indexedDB.open('hilight-vocab');
+        vocab.onsuccess = () => {
+          const tx = vocab.result.transaction('words', 'readwrite');
+          tx.objectStore('words').put({ language: 'nb', word: movedTo, level: 1, changed: at });
+          tx.oncomplete = () => {
+            vocab.result.close();
+            const changes = indexedDB.open('hilight-changes', 1);
+            changes.onupgradeneeded = () => changes.result.createObjectStore('changes', { keyPath: 'id' });
+            changes.onsuccess = () => {
+              const put = changes.result.transaction('changes', 'readwrite');
+              put.objectStore('changes').put({ id: 'joined-1', at, language: 'nb', cause: { kind: 'joined', example: { from: word, to: movedTo } }, words: [{ word, before: 1, after: 0 }] });
+              put.oncomplete = () => {
+                changes.result.close();
+                resolve();
+              };
+            };
+          };
+        };
+      }),
+    from,
+    to,
+  );
+
 /**
  * Ane, 11 Dec 2026: "Your saved word å is now listed under its dictionary form, åe." One-letter words were put after
  * the table's other words, as if they were names of letters, so "å" (to, before a verb) was read as the rare verb åe.
@@ -452,31 +483,7 @@ export async function phoneAWordWronglyJoinedUnderAnotherGetsItsLevelBack(ctx) {
     localStorage.setItem('hilight-fetch-ahead', 'off');
     localStorage.setItem('hilight-theme', 'dark');
   });
-  // As left by the wrong join: å's Learning saved on åe, and the join kept under Recent changes.
-  await page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        const at = Date.now() - 60_000;
-        const vocab = indexedDB.open('hilight-vocab');
-        vocab.onsuccess = () => {
-          const tx = vocab.result.transaction('words', 'readwrite');
-          tx.objectStore('words').put({ language: 'nb', word: 'åe', level: 1, changed: at });
-          tx.oncomplete = () => {
-            vocab.result.close();
-            const changes = indexedDB.open('hilight-changes', 1);
-            changes.onupgradeneeded = () => changes.result.createObjectStore('changes', { keyPath: 'id' });
-            changes.onsuccess = () => {
-              const put = changes.result.transaction('changes', 'readwrite');
-              put.objectStore('changes').put({ id: 'joined-1', at, language: 'nb', cause: { kind: 'joined', example: { from: 'å', to: 'åe' } }, words: [{ word: 'å', before: 1, after: 0 }] });
-              put.oncomplete = () => {
-                changes.result.close();
-                resolve();
-              };
-            };
-          };
-        };
-      }),
-  );
+  await leaveLevelMoved(page, 'å', 'åe');
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(NORWEGIAN, { timeout: 60_000 });
@@ -484,4 +491,30 @@ export async function phoneAWordWronglyJoinedUnderAnotherGetsItsLevelBack(ctx) {
   await page.waitFor(() => /“å” is a separate word again/.test(document.body.textContent ?? ''), { message: 'the message says å is back', timeout: 15_000 });
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/a-back.png`);
   assert.deepEqual(await page.evaluate(savedWords), [['å', 1]], 'the level moved back from åe to å');
+}
+
+/**
+ * Ane, 22 Dec 2026: a level that HiLight moved to another word by itself when it was opened again is given back, with
+ * Undo. "døra", the door, was marked; its level went from dør to dø ("dør" alone is usually "dies"), and døra had none.
+ */
+export async function phoneALevelMovedOnReopeningIsGivenBack(ctx) {
+  const page = await ctx.newPage({ formTables: 'real', newReaderDefaults: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-fetch-ahead', 'off');
+    localStorage.setItem('hilight-theme', 'dark');
+    localStorage.setItem('hilight-encounters', JSON.stringify({ nb: { døra: { sentence: 'Hun åpner døra.', book: 'Bok', at: Date.now() - 60_000 } } }));
+  });
+  await leaveLevelMoved(page, 'dør', 'dø');
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(NORWEGIAN, { timeout: 60_000 });
+  await page.waitFor(() => /the level you gave “dør” to “dø” by mistake/.test(document.body.textContent ?? ''), { message: 'the message says dør has its level', timeout: 30_000 });
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/dor-back.png`);
+  // Nothing says whether the reader gave dø a level too, so it keeps the one it has.
+  assert.deepEqual(await page.evaluate(savedWords), [['dø', 1], ['dør', 1]]);
+  // The card takes no press in its first half second (unasked.ts).
+  await page.settled({ atLeast: 1800 });
+  await page.clickButton('Undo', { partial: true });
+  await page.waitFor(async (read) => JSON.stringify(await new Function(`return (${read})()`)()) === '[["dø",1]]', { message: 'Undo puts the levels back as they were' }, savedWords.toString());
 }

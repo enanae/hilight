@@ -285,9 +285,17 @@ export function writeLaterNow(key?: string): void {
   }
 }
 
+const forgetListeners = new Set<() => void>();
+
+/** A store that holds writes of its own drops them when `listener` is called (forgetLaterWrites). */
+export function onForgetWrites(listener: () => void): void {
+  forgetListeners.add(listener);
+}
+
 /** Drop every write that waits (everything is being deleted: nothing may be written back after). */
 export function forgetLaterWrites(): void {
   later.clear();
+  for (const listener of forgetListeners) listener();
 }
 
 if (typeof window !== 'undefined') {

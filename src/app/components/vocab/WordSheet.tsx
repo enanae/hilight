@@ -52,7 +52,7 @@ import { lookupFailedText, NO_DEFINITION } from '../word-panel/LookupFailed';
 import { DefinitionText } from '../BookPieces';
 import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { WordTables } from './WordTables';
-import { bookReadNow, indexOfRead } from '../../../vocab/book-scan';
+import { bookReadNow } from '../../../vocab/book-scan';
 import { useWordParts } from '../word-panel/use-word-parts';
 import { records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
@@ -686,8 +686,8 @@ function kindsOf(table: ParadigmTable, word: string): string {
  * is started here, so a page opened before the read is done counts nothing until it is.
  */
 function inBook(book: Book | null, language: string, splitting: number): (word: string) => number {
-  const read = book ? bookReadNow(book, language, splitting) : null;
-  const words = read ? indexOfRead(read).words : null;
+  const read = book ? bookReadNow({ book, language, splitting }) : null;
+  const words = read?.words;
   return (word) => words?.get(word) ?? 0;
 }
 

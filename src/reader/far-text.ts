@@ -1,0 +1,256 @@
+/**
+ * A long chapter's paragraphs far from the screen are left out of the layout, each run of them replaced by one empty
+ * block of the same height. Every press that changes a word's look (a tap, a mark, Next word, closing the panel) makes
+ * the browser lay out the page again, and that cost grows with what is laid out: in a 30,000-word chapter a tap took
+ * 322 ms on an iPhone and marking a level 164 ms, against 111 and 90 ms in a short chapter. With the far paragraphs
+ * left out the same chapter took 105 and 43 ms (thread "Remove lag from Next and Previous word", 22 Dec 2026).
+ *
+ * The text itself stays in the page: the word lists, search, counts and the voice read it as before. Only its boxes
+ * are gone, so what measures a word far away asks boxOf, which answers with the box of the block that stands for it.
+ *
+ * Each block's place along the page is measured once, with the whole chapter laid out, and each empty block is sized
+ * so that what follows it lies exactly where it lay: nothing on screen moves, and the page keeps its length (the pages
+ * left, the scroll bar). Paragraphs come back before the reader reaches them, and a jump to a word brings back those
+ * around it first (bringBackAround). When the text changes size (text size, line spacing, a turned phone, a picture
+ * that arrives), every paragraph comes back and the places are measured again.
+ *
+ * Only horizontal text: vertical pages are measured from the text drawn (vertical-pages.ts).
+ */
+
+import { leafBlocks } from './held-back';
+
+/** Marks a block left out of the layout (book-words.css). */
+const FAR = 'data-hl-far';
+/** Marks an empty block that stands for a run of blocks left out (book-words.css). */
+const SPACE = 'data-hl-far-space';
+
+/** Blocks within this many screens of the screen are always laid out. */
+const NEAR_SCREENS = 6;
+/** Blocks further than this many screens from the screen are left out; between the two, each stays as it is. */
+const FAR_SCREENS = 12;
+/** Blocks are brought back when an empty block comes within this share of a screen of the screen. */
+const COMING = '300%';
+
+/** How long after a change of the text's size the chapter is measured again. */
+const MEASURE_AGAIN_MS = 1500;
+
+/** The block that stands for each block left out, for boxOf. */
+const spaceOf = new WeakMap<Element, HTMLElement>();
+
+/**
+ * The element's box, or, for an element inside a block left out of the layout (it has none), the box of the empty
+ * block that stands for it: above the screen if its text is, below it if its text is.
+ */
+export function boxOf(element: Element): DOMRect {
+  const box = element.getBoundingClientRect();
+  if (box.width + box.height > 0) return box;
+  const far = element.closest(`[${FAR}]`);
+  const space = far ? spaceOf.get(far) : undefined;
+  return space?.isConnected ? space.getBoundingClientRect() : box;
+}
+
+export interface FarText {
+  /** Measure the chapter and leave its far paragraphs out (the whole chapter must be laid out). */
+  start(): void;
+  /** Lay out what is near the screen and leave out what has gone far, as the page now lies (a scroll has rested). */
+  follow(): void;
+  /** Bring back the paragraphs around node before the page is taken to it (to the chapter end with none). */
+  bringBackAround(node: Node | null): void;
+  /** Bring every paragraph back, keeping the text on screen where it is; start measures again. */
+  bringBackAll(): void;
+  /** Bring every paragraph back and stop following the screen (another section is shown). */
+  stop(): void;
+}
+
+interface Measured {
+  blocks: Element[];
+  /** Where each block starts along the page, from the top of the text, then where the text ends. */
+  starts: number[];
+  indexOf: Map<Element, number>;
+  /** Whether each block is left out. */
+  out: boolean[];
+  spaces: HTMLElement[];
+  height: number;
+}
+
+export function followFarText(content: HTMLElement, scroller: HTMLElement): FarText {
+  let measured: Measured | null = null;
+  /** Whether the whole chapter has been laid out (start), so that it may be measured again after a change. */
+  let ready = false;
+  let again: ReturnType<typeof setTimeout> | undefined;
+  let watching: { coming: IntersectionObserver; resized: ResizeObserver | null } | null = null;
+
+  const top = () => content.getBoundingClientRect().top;
+
+  function measure(): Measured | null {
+    // Only blocks in the text's flow: one placed on its own (the place mark, position: absolute) lies where it is put,
+    // not after the block before it, and would size the empty block before it wrongly.
+    const view = content.ownerDocument.defaultView;
+    const blocks = leafBlocks(content).filter((block) => {
+      const style = view?.getComputedStyle(block);
+      return !style || (style.display !== 'none' && style.position !== 'absolute' && style.position !== 'fixed');
+    });
+    if (blocks.length === 0) return null;
+    const from = top();
+    const starts = blocks.map((block) => block.getBoundingClientRect().top - from);
+    const height = content.getBoundingClientRect().height;
+    starts.push(height);
+    return { blocks, starts, indexOf: new Map(blocks.map((block, i) => [block, i])), out: blocks.map(() => false), spaces: [], height };
+  }
+
+  /** The screen, from the top of the text. */
+  function screen(): { from: number; to: number; size: number } {
+    const box = scroller.getBoundingClientRect();
+    const from = box.top - top();
+    return { from, to: from + box.height, size: box.height };
+  }
+
+  /**
+   * Which blocks to leave out: none within NEAR_SCREENS of the screen or of a block in around (indexes), and, when no
+   * jump is coming (around is empty), every block further than FAR_SCREENS; the others stay as they are.
+   */
+  function wanted(m: Measured, around: number[]): boolean[] {
+    const { from, to, size } = screen();
+    const near = [[from - NEAR_SCREENS * size, to + NEAR_SCREENS * size]];
+    for (const at of around) near.push([m.starts[at]! - NEAR_SCREENS * size, m.starts[at]! + (NEAR_SCREENS + 1) * size]);
+    const [farFrom, farTo] = [from - FAR_SCREENS * size, to + FAR_SCREENS * size];
+    return m.blocks.map((_, i) => {
+      const start = m.starts[i]!;
+      const end = m.starts[i + 1]!;
+      if (near.some(([a, b]) => end >= a! && start <= b!)) return false;
+      if (around.length === 0 && (end < farFrom || start > farTo)) return true;
+      return m.out[i]!;
+    });
+  }
+
+  /**
+   * Leave out the blocks marked in out and bring back the rest, then size each empty block so that the block after it
+   * starts where it was measured to (or the text ends there): one layout to read where they came, none after.
+   */
+  function apply(m: Measured, out: boolean[]): void {
+    if (out.every((o, i) => o === m.out[i])) return;
+    watching?.coming.disconnect();
+    for (const space of m.spaces) space.remove();
+    m.spaces = [];
+    const runs: [number, number][] = [];
+    for (let i = 0; i < out.length; i++) {
+      if (out[i] !== m.out[i]) m.blocks[i]!.toggleAttribute(FAR, out[i]);
+      if (!out[i]) continue;
+      if (runs.length > 0 && runs[runs.length - 1]![1] === i - 1) runs[runs.length - 1]![1] = i;
+      else runs.push([i, i]);
+    }
+    m.out = out;
+    for (const [first, last] of runs) {
+      const space = content.ownerDocument.createElement('div');
+      space.setAttribute(SPACE, '');
+      space.setAttribute('aria-hidden', 'true');
+      space.style.blockSize = `${m.starts[last + 1]! - m.starts[first]!}px`;
+      m.blocks[first]!.before(space);
+      m.spaces.push(space);
+      for (let i = first; i <= last; i++) spaceOf.set(m.blocks[i]!, space);
+    }
+    // Each empty block's error moves everything after it: the error of one is what the block after it moved less
+    // what the one before had moved.
+    const from = top();
+    const moved = runs.map(([, last]) => (last + 1 < m.blocks.length ? m.blocks[last + 1]!.getBoundingClientRect().top - from : content.getBoundingClientRect().height) - m.starts[last + 1]!);
+    runs.forEach((_, r) => {
+      const error = moved[r]! - (r > 0 ? moved[r - 1]! : 0);
+      if (Math.abs(error) < 0.01) return;
+      const space = m.spaces[r]!;
+      space.style.blockSize = `${Math.max(0, parseFloat(space.style.blockSize) - error)}px`;
+    });
+    for (const space of m.spaces) watching?.coming.observe(space);
+  }
+
+  /** The block that holds node, as an index, or -1. */
+  function blockAt(m: Measured, node: Node | null): number {
+    for (let at: Node | null = node; at && at !== content; at = at.parentNode) {
+      const index = m.indexOf.get(at as Element);
+      if (index !== undefined) return index;
+    }
+    return -1;
+  }
+
+  /** Whether the text changed size since it was measured (text size, a turned phone, a picture that came). */
+  function changed(m: Measured): boolean {
+    return Math.abs(content.getBoundingClientRect().height - m.height) >= 1 || m.blocks.some((block) => !block.isConnected);
+  }
+
+  function watch(): void {
+    if (watching || typeof IntersectionObserver !== 'function') return;
+    const coming = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) far.follow();
+    }, { root: scroller, rootMargin: COMING });
+    let first = true;
+    const resized = typeof ResizeObserver === 'function'
+      ? new ResizeObserver(() => {
+          if (first) first = false;
+          else if (measured && changed(measured)) far.bringBackAll();
+        })
+      : null;
+    resized?.observe(content);
+    watching = { coming, resized };
+  }
+
+  function unwatch(): void {
+    watching?.coming.disconnect();
+    watching?.resized?.disconnect();
+    watching = null;
+  }
+
+  /** Bring every block back; with keep, the first block on screen stays where it is. */
+  function bringBack(keep: boolean): void {
+    const m = measured;
+    measured = null;
+    if (!m) return;
+    const { from } = screen();
+    const anchor = keep ? m.blocks.find((block, i) => !m.out[i] && block.isConnected && m.starts[i + 1]! > from) : undefined;
+    const before = anchor?.getBoundingClientRect().top;
+    for (const space of m.spaces) space.remove();
+    for (const block of m.blocks) block.removeAttribute(FAR);
+    if (anchor && before !== undefined) {
+      const moved = anchor.getBoundingClientRect().top - before;
+      if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+    }
+  }
+
+  const far: FarText = {
+    start() {
+      ready = true;
+      if (measured) return;
+      const m = measure();
+      if (!m) return;
+      const out = wanted(m, []);
+      // A chapter that is long but not far from the screen anywhere: measured again when a scroll rests (follow).
+      if (!out.some(Boolean)) return;
+      measured = m;
+      watch();
+      apply(m, out);
+    },
+    follow() {
+      const m = measured;
+      if (!m) return ready ? far.start() : undefined;
+      if (changed(m)) return far.bringBackAll();
+      apply(m, wanted(m, []));
+    },
+    bringBackAround(node) {
+      const m = measured;
+      if (!m) return;
+      const at = node ? blockAt(m, node) : m.blocks.length - 1;
+      if (at >= 0 && m.out[at]) apply(m, wanted(m, [at]));
+    },
+    bringBackAll() {
+      bringBack(true);
+      // Measured again once the change is over (the text size picked, the phone turned), unless the reader scrolls first.
+      clearTimeout(again);
+      again = setTimeout(() => far.follow(), MEASURE_AGAIN_MS);
+    },
+    stop() {
+      ready = false;
+      clearTimeout(again);
+      unwatch();
+      bringBack(false);
+    },
+  };
+  return far;
+}

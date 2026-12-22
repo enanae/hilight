@@ -282,7 +282,7 @@ async function cacheNames(): Promise<string[]> {
 
 /**
  * What the device keeps besides books, the log, copies and notes, and besides the downloads (which the Data page adds
- * from its own rows): the words and phrases, the definitions looked up, the app itself, the files kept for reading
+ * from its own rows): the words and phrases with their places in practice, the definitions looked up, the app itself, the files kept for reading
  * offline, and caches no longer used. Each part is measured, so that the list adds up to what the browser reports
  * (Ane, 18 Dec 2026: 669 MB said, about 10 MB listed).
  */
@@ -295,6 +295,7 @@ export async function storedParts(): Promise<SpacePart[]> {
     Promise.all([
       databaseBytes('hilight-vocab', ['words']),
       databaseBytes('hilight-phrases', ['phrases']),
+      databaseBytes('hilight-practice', ['words', 'phrases']),
       databaseBytes('hilight-changes', ['changes']),
       databaseBytes('hilight-copies', ['copies']),
     ]).then((sizes) => sizes.reduce((a, b) => a + b, 0)),

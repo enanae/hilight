@@ -7,7 +7,8 @@
 # Only a push to a claude/ branch that changes that file, and whose file names that same branch, starts runs: other
 # pushes, merges into dev and new branches start none. See docs/iphone-probe.md.
 # By hand: the Run workflow button, or gh api -X POST repos/enanae/hilight/actions/workflows/iphone-probe.yml/dispatches
-# -f ref=<branch> (add -f inputs[probe]=file-types.js to open one file of every kind the start page names, pack-memory.js with
+# -f ref=<branch> (add -f inputs[probe]=chapter-cost.js to time the most used actions in a short and a long chapter,
+# -f inputs[probe]=file-types.js to open one file of every kind the start page names, pack-memory.js with
 # -f inputs[pack]=ko (or ja-ipadic, ja-sudachi, zh, es, ko-cycles) to measure a language pack's memory, or voice-memory.js to
 # measure HiLight's big voice with a Korean book open).
 # Edit probe.js on that branch for other steps. The arm64 Macs often wait for a machine; the Intel ones start at once.

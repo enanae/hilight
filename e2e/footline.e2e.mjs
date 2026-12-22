@@ -122,7 +122,7 @@ export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
   const first = await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
   // A press within moments of the card coming up is taken as meant for something else (unasked.ts): a reader reads it first.
   await page.settled({ atLeast: 600 });
-  await page.clickButton('Back to the book', { within: '.what-changed' });
+  await page.clickButton('Close', { within: '.what-changed' });
   await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'the card gone' });
   assert.equal(await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible())), first, 'the text did not move');
   await page.reload();
@@ -226,7 +226,7 @@ async function whatsNewNeverTakesAPressMeantForMenu(ctx, size) {
   // Once the hands rest, the card comes up; a click on its button within moments of that is not taken.
   const back = await page.waitFor(
     () => {
-      const b = document.querySelector('.what-changed-back');
+      const b = document.querySelector('.what-changed .frame-close');
       return b && window.__e2e.rect(b);
     },
     { timeout: 5000, message: 'the card back once the hands rest' },
@@ -235,7 +235,7 @@ async function whatsNewNeverTakesAPressMeantForMenu(ctx, size) {
   await page.settled({ atLeast: 100 });
   assert.ok(await page.evaluate(() => document.querySelector('.what-changed') !== null), 'a click at once was meant for something else');
   await page.settled({ atLeast: 600 });
-  await page.clickButton('Back to the book', { within: '.what-changed' });
+  await page.clickButton('Close', { within: '.what-changed' });
   await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'a later click closes it' });
 }
 

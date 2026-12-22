@@ -18,6 +18,8 @@ import {
   saveBookStart,
   saveBookWords,
   bookWordsOf,
+  saveStartPageWords,
+  startPageWords,
 } from '../src/vocab/db';
 import { createVocabulary, undoSet } from '../src/vocab/vocabulary';
 import type { DictionaryEntry } from '../src/types';
@@ -383,6 +385,31 @@ describe('the shelf of books', () => {
     await removeShelfBook('a');
     expect([...(await bookWordsOf('es')).keys()]).toEqual(['b']);
     expect(await raw('words:a')).toBeUndefined();
+  });
+
+  it('keeps the counts of a book read only for the start page, apart from those of books opened', async () => {
+    await saveBook({ ...entry('a'), file: new Blob(['a']) });
+    const counts = new Map([['que', 9]]);
+    expect(await startPageWords('a', 'es', 'v1')).toBeNull();
+    await saveStartPageWords('a', 'es', counts, 'v1');
+    expect(await startPageWords('a', 'es', 'v1')).toEqual(counts);
+    // Another language, or another version of the app, which may count differently: read again.
+    expect(await startPageWords('a', 'nb', 'v1')).toBeNull();
+    expect(await startPageWords('a', 'es', 'v2')).toBeNull();
+    // Practice's order goes by the books the reader has opened.
+    expect((await bookWordsOf('es')).size).toBe(0);
+    // Once opened, its own counts hold for both, and stay.
+    await saveBookWords('a', 'es', new Map([['que', 10]]));
+    await saveStartPageWords('a', 'es', counts, 'v2');
+    expect(await startPageWords('a', 'es', 'v2')).toEqual(new Map([['que', 10]]));
+    expect((await bookWordsOf('es')).get('a')).toEqual(new Map([['que', 10]]));
+  });
+
+  it('keeps start page counts for a starter book, and none for a book taken off the shelf while it was read', async () => {
+    await saveStartPageWords('starter:es.epub', 'es', new Map([['que', 1]]), 'v1');
+    expect(await startPageWords('starter:es.epub', 'es', 'v1')).toEqual(new Map([['que', 1]]));
+    await saveStartPageWords('gone', 'es', new Map([['que', 1]]), 'v1');
+    expect(await raw('words:gone')).toBeUndefined();
   });
 
   it('keeps the bytes apart from the list, and does not rewrite them when the place changes', async () => {

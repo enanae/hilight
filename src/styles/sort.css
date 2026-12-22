@@ -66,7 +66,7 @@
 }
 .modal-body .sort-label {
   margin: 0 0 6px;
-  font-size: var(--text-base);
+  font: var(--heading);
   color: var(--text);
 }
 .sort-sources {
@@ -169,16 +169,13 @@
 /* --- A word on a card --- */
 .sort-word {
   margin: 0 0 2px;
-  font: 600 var(--text-headword) / 1.15 var(--font-book);
+  font: 600 var(--text-2xl) / 1.15 var(--font-book);
   overflow-wrap: anywhere;
 }
 .modal-body .sort-sentence {
   margin: 14px 0 6px;
   font: var(--text-lg) / 1.55 var(--font-book);
   color: var(--text);
-}
-.sort-stack .sort-word {
-  font-size: 30px;
 }
 
 /* --- The first pass (SP4): a stack of two cards; the top one follows the finger --- */
@@ -190,9 +187,6 @@
 @media (max-height: 640px) {
   .sort-stack {
     min-height: 230px;
-  }
-  .sort-stack .sort-word {
-    font-size: 26px;
   }
   .modal-body .sort-stack .sort-sentence {
     font-size: 15px;
@@ -250,8 +244,7 @@
   gap: var(--gap-buttons);
 }
 .sort-big {
-  min-height: 52px;
-  font-size: var(--text-lg);
+  min-height: var(--answer-h);
 }
 /* A name and Not for me (and the row under the levels): 14 px under the answers above, so that a slip of the thumb
    misses them. */
@@ -346,7 +339,7 @@
 .sort-cover {
   height: 1.75rem;
   margin: 4px 0 var(--space-3);
-  border-radius: var(--radius-md, 12px);
+  border-radius: var(--radius-lg);
   background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, var(--fill) 6px 12px);
 }
 /* The sentence's translation is longer than a definition: its cover is two lines high. */
@@ -424,7 +417,7 @@
 .sort-ornament {
   margin: 6px 0 2px;
   text-align: center;
-  font: 22px var(--font-book);
+  font: var(--text-xl) var(--font-book);
   color: var(--text-muted);
 }
 .sort-end-title {
@@ -877,15 +870,13 @@ button.sort-list-row:focus-visible {
 /* Ignore (and Not a word) beside Close: the same soft capsule, sized to its word. */
 .frame-last .sort-side {
   flex: none;
-  height: 44px;
-  min-height: 44px;
+  height: var(--control-h);
+  min-height: var(--control-h);
   padding: 0 var(--space-6);
   border: 0;
-  border-radius: var(--radius-pill);
   background-color: var(--fill);
   color: var(--text);
   font-size: var(--text-lg);
-  font-weight: 600;
 }
 .frame-last:has(.sort-side) > .frame-close {
   flex: 1 1 0;
@@ -978,28 +969,8 @@ button.sort-list-row:focus-visible {
    iphone-controls.css. */
 .sort-undo,
 .sort-undo-lap {
-  height: 32px;
-  min-height: 32px;
-  padding: 0 var(--space-5);
-  border: none;
-  border-radius: var(--radius-pill);
-  background-color: var(--fill);
-  color: var(--text);
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
-.sort-undo.sort-undo,
-.sort-undo-lap.sort-undo-lap {
   justify-self: start;
   width: auto;
-  height: 32px;
-  min-height: 32px;
-  padding: 0 var(--space-5);
-  border: none;
-  border-radius: var(--radius-pill);
-  font-size: var(--text-base);
-  font-weight: 600;
 }
 
 .sort-box,

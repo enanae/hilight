@@ -8,12 +8,13 @@ import { bulkMarksOf, metIn } from '../diary/sittings';
 import { readSessionSize, type SessionSize } from '../practice/settings';
 import { readStored, writeStored } from '../storage';
 import { UNKNOWN, type Book, type Level } from '../types';
+import { readBook } from '../vocab/book-scan';
 import { findOccurrences, type Occurrence } from '../vocab/occurrences';
 import { isNotForMe, notForMe, setNotForMe } from '../vocab/not-for-me';
 import { standsFor } from '../vocab/stands-for';
 import { putBack, vocabulary } from '../vocab/vocabulary';
 import { cleanSort, keepAnswered, roundTake, sourcesWithWords, stretchOf, writtenAs, type Before, type PlaceSample, type Candidate, type Outcome, type PileFacts, type Sort, type SortItem, type SourceId } from '../pile/pile';
-import { bookSections, countsAround, type PilePlace } from '../pile/scan';
+import { countsAround, type PilePlace } from '../pile/scan';
 import { charsPerPage } from './chapter-place';
 import { levelForms } from '../vocab/level-forms';
 import { reader } from './actions';
@@ -188,7 +189,7 @@ export async function readPile(): Promise<{ id: SourceId; words: Candidate[] }[]
   if (!book) return null;
   const lang = language.peek();
   const id = bookIdOf(book);
-  const sections = await bookSections(book, lang, bookSplitting.peek());
+  const { sections } = await readBook({ book, language: lang, splitting: bookSplitting.peek() });
   const records = metIn(sittings.peek(), lang, id);
   const place = readerPlace();
   const outside = notForMe(lang);
@@ -292,9 +293,13 @@ export function itemsSoon(book: Book, lang: string, words: readonly Candidate[])
 /** The words of a sort, with each one's sentence and places in the book, read in one pass. */
 export async function itemsFor(book: Book, lang: string, words: readonly Candidate[]): Promise<SortItem[]> {
   const wanted = new Set(words.map((w) => w.word));
-  const wordOf = (key: string) => (wanted.has(key) ? key : ([...wanted].find((w) => standsFor(key, w, lang)) ?? ''));
+  const wordOf = (key: string) => {
+    if (wanted.has(key)) return key;
+    const levelWord = vocabulary.levelWord(lang, key);
+    return wanted.has(levelWord) ? levelWord : '';
+  };
   // Two words of a sort can share a sentence: each keeps it (the second card had none).
-  const { occurrences, sectionStarts } = await findOccurrences(book, lang, (key) => wordOf(key) !== '', undefined, wordOf);
+  const { occurrences, sectionStarts } = await findOccurrences({ book, language: lang, splitting: bookSplitting.peek() }, (key) => wordOf(key) !== '', undefined, wordOf);
   const place = readerPlace();
   const start = sectionStarts[place.sectionIndex] ?? 0;
   const readTo = start + place.fraction * ((sectionStarts[place.sectionIndex + 1] ?? 1) - start);

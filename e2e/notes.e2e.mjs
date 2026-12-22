@@ -103,7 +103,7 @@ async function noteShown(page) {
 
 /** Back from the word's page in Vocabulary to the book. */
 async function closeWordPage(page) {
-  await page.clickButton('Back to the book', { within: '#vocab-panel' });
+  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
   await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'back in the book' });
   if (await page.evaluate(() => window.__e2e.popup() !== null)) {
     await page.key('Escape');
@@ -252,7 +252,7 @@ export async function noteOnASavedPhrase(ctx) {
   }, text);
   await page.settled({ atLeast: 600 });
   await shot(page, 'phrase-page-with-note');
-  await page.clickButton('Back to the book', { within: '#vocab-panel' });
+  await page.clickButton('Back to El reloj de la montaña', { within: '#vocab-panel' });
 
   await page.reload();
   await page.waitForBook();

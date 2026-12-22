@@ -14,6 +14,7 @@ import { forms } from '../../../phrases/forms';
 import { phraseStore, type PhraseVariant, type SavedPhrase } from '../../../phrases/store';
 import { withDeclined, withVariant, withoutVariant } from '../../../phrases/variants';
 import type { Book } from '../../../types';
+import { bookSplitting } from '../../state';
 import { LevelMark } from '../LevelMark';
 
 /** The variant a shape found in the book stands for. */
@@ -34,7 +35,7 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
     const lang = row.language;
     void forms
       .load(lang)
-      .then(() => shapesInBook(book, lang, row, (word) => forms.formOf(lang, word), controller.signal))
+      .then(() => shapesInBook({ book, language: lang, splitting: bookSplitting.peek() }, row, (word) => forms.formOf(lang, word), controller.signal))
       .then((shapes) => !controller.signal.aborted && setFound({ id: row.id, shapes }))
       .catch(() => !controller.signal.aborted && setFound({ id: row.id, shapes: [] }));
     return () => controller.abort();

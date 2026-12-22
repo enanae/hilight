@@ -237,23 +237,13 @@ describe('the real tables', { timeout: 20_000 }, () => {
     expect(rows).toEqual({ casa: 2, como: 1, vino: 1, para: 2, ser: 1, poder: 1 });
   });
 
-  it('keep a headword of its own as itself whatever level another candidate has; other forms follow the candidate with a level', () => {
-    const levelled = storeFor({ es: load('es'), nb: load('nb') });
-    const ranks = new Map<string, number>();
-    levelled.useLevels((language, word) => ranks.get(`${language}:${word}`));
-    const report = (language: string, word: string) => `${levelled.formOf(language, word)}  [${levelled.candidates(language, word).join(', ')}]`;
-    console.log('with levels', { la: report('es', 'la'), una: report('es', 'una'), fue: report('es', 'fue'), dragen: report('nb', 'dragen') });
-
-    ranks.set('es:ella', 1);
-    expect(levelled.formOf('es', 'la')).toBe('la');
-    ranks.set('es:uno', 1);
-    expect(levelled.formOf('es', 'una')).toBe('una');
-    ranks.set('es:ser', 1);
-    expect(levelled.formOf('es', 'fue')).toBe('ser');
-    expect(levelled.formOf('es', 'casas')).toBe('casa');
-    expect(levelled.formOf('nb', 'dragen')).toBe('drage');
-    ranks.set('nb:dragen', 2);
-    expect(levelled.formOf('nb', 'dragen')).toBe('drage');
+  it('give a word the same dictionary form whichever of its other words are saved', () => {
+    const withSaved = storeFor({ es: load('es'), nb: load('nb') });
+    const saved = new Set(['es:ella', 'es:uno', 'es:ir', 'nb:dra']);
+    withSaved.useSaved({ isSaved: (language, word) => saved.has(`${language}:${word}`), showsLevelOf: () => undefined });
+    for (const [language, word, form] of [['es', 'la', 'la'], ['es', 'una', 'una'], ['es', 'fue', 'ser'], ['es', 'casas', 'casa'], ['nb', 'dragen', 'drage']] as const) {
+      expect(withSaved.formOf(language, word)).toBe(form);
+    }
   });
 
   it('do not move a saved "la" into a saved "ella" at the first move', async () => {

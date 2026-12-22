@@ -32,6 +32,7 @@ import { levelSetBy } from '../../level-source';
 import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { titleOf } from '../../book-titles';
+import { NO_DEFINITION } from '../word-panel/LookupFailed';
 
 /** What a gesture on the card does: the definition, one level along (a click), the tap rule (QM3), or the strip of levels. */
 type CardAction = 'meaning' | 'step' | 'mark' | 'strip';
@@ -113,11 +114,11 @@ function MiniFootline(): JSX.Element {
 /** The word's short definition. */
 function MeaningBubble({ word, lang, onClose }: { word: string; lang: string; onClose(): void }): JSX.Element {
   const result = useLookup(lang, word, 0);
-  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry) || 'No short definition' : 'No definition found';
+  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry) || 'No short definition' : NO_DEFINITION;
   return (
     <div class="book-card-bubble" role="status">
       <button type="button" class="book-card-bubble-close" aria-label="Close the definition" onClick={onClose}>
-        ×
+        <Icon name="close" size={16} />
       </button>
       <span class="book-card-bubble-word" lang={lang}>
         {word}

@@ -54,7 +54,7 @@
 }
 
 /* The round Close of a message draws its fill with the background shorthand, which a tint image cannot reach. */
-:is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close):active {
+:is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close, .reading-order-close):active {
   background-color: var(--fill-strong);
 }
 
@@ -111,7 +111,7 @@ textarea,
 .shelf-row,
 .desk,
 .reader-area .text-sheet,
-.what-changed,
+.what-changed-rows,
 .word-list-question,
 .open-failure,
 .upload-area,

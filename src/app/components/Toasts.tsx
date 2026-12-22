@@ -216,8 +216,11 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   // after several updates showed the card and three messages in the first second (Ane, 21 Dec 2026).
   const offerWanted = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value && updateChangesReady.value && !whatChangedOnScreen.value ? action : null;
   // An offer comes up on its own: only with the reader's hands at rest, and a press meant for something else never takes it (unasked.ts).
-  const { shown: offerShown, guard } = useUnasked(offerWanted !== null);
-  const actionInSlip = offerShown ? offerWanted : null;
+  // One that answers a press of the reader's (Back to my place after a jump) comes up at once.
+  const answers = offerWanted?.answers === true;
+  const { shown: offerShown, guard: unaskedGuard } = useUnasked(offerWanted !== null && !answers);
+  const guard: typeof unaskedGuard = answers ? (handler) => handler : unaskedGuard;
+  const actionInSlip = offerShown || answers ? offerWanted : null;
 
   // The footline comes with the reading app, after the start page (reading-part-loader.ts), and then stays mounted;
   // the toasts keep above it.

@@ -33,7 +33,8 @@ describe('a word printed in another variant than the dictionary’s', () => {
     expect(await moveVariantSpellings('zh')).toBe(1);
     expect(vocabulary.level('zh', '閒逛')).toBe(2);
     expect(vocabulary.changedAt('zh', '閒逛')).toBe(1000);
-    expect(vocabulary.level('zh', '閑逛')).toBe(0);
+    // No row of its own: it shares the level of 閒逛 (both-scripts.ts).
+    expect(vocabulary.saved('zh').map((row) => row.word)).toEqual(['閒逛']);
     expect(notes.get('zh', '閒逛')).toBe('to stroll');
     expect(records('zh')['閒逛']).toEqual({ box: 2, due: 50 });
     expect(records('zh')['閑逛']).toBeUndefined();

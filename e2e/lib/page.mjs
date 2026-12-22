@@ -104,6 +104,44 @@ export const PAGE_HELPERS = `(() => {
         };
       });
     },
+    /** The practice records' database (src/practice/db.ts), made when the app has not made it yet. */
+    practiceDatabase: () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-practice', 1);
+        open.onupgradeneeded = () => ['words', 'phrases'].forEach((store) => open.result.createObjectStore(store, { keyPath: ['language', 'word'] }));
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => resolve(open.result);
+      }),
+    /** Practice records given as stored, by language and word ({ es: { casa: { box: 1, due: 0 } } }), as if another tab had just stored them; store: 'words' or 'phrases'. */
+    givePractice: async (records, store = 'words') => {
+      const rows = Object.entries(records).flatMap(([language, words]) => Object.entries(words).map(([word, record]) => ({ language, word, record })));
+      const db = await h.practiceDatabase();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(store, 'readwrite');
+        for (const row of rows) tx.objectStore(store).put(row);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+      const tab = new BroadcastChannel('hilight-practice');
+      tab.postMessage(rows.map((row) => ({ store, ...row })));
+      // The app hears it in a task of its own.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      tab.close();
+    },
+    /** The practice records as stored, by language and word. */
+    practiceRecords: async (store = 'words') => {
+      const db = await h.practiceDatabase();
+      const rows = await new Promise((resolve) => {
+        const get = db.transaction(store).objectStore(store).getAll();
+        get.onsuccess = () => resolve(get.result);
+        get.onerror = () => resolve([]);
+      });
+      db.close();
+      const all = {};
+      for (const { language, word, record } of rows) (all[language] ??= {})[word] = record;
+      return all;
+    },
   };
   Object.defineProperty(window, '__e2e', { value: h, configurable: true });
 })();`;
@@ -604,7 +642,8 @@ export class Page {
         const pill = [...(root?.querySelectorAll('.ink-pill') ?? [])].find((p) => p.getAttribute('aria-label')?.startsWith(`${l}: `));
         if (pill) {
           if (pill.getAttribute('aria-expanded') !== 'true') pill.click();
-          const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
+          // A pill with words after it (then) sits in a span of its own: its menu follows that span.
+          const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`) ?? pill.closest('.ink-pill-then')?.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
           if (!option) return false;
           option.click();
           return true;

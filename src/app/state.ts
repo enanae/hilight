@@ -1168,6 +1168,11 @@ export interface ActionToast {
   /** Runs when the reader puts it away with ×. */
   dismissed?: () => void;
   /**
+   * It says what a press of the reader's just did (Back to my place after a jump): it comes up at once, not under the
+   * rule for things that come up on their own (unasked.ts), and its button is taken at once.
+   */
+  answers?: true;
+  /**
    * The same message shown again with new numbers (a download's progress) keeps its id, and is read aloud only the
    * first time.
    */

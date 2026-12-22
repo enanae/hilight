@@ -68,6 +68,8 @@ import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
+import { keepShownLevels } from './keep-shown-levels';
+import { giveBackLevelsMovedOnReopening } from './moved-on-reopening';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
 import { giveBackWordsInNames } from './names-given-back';
@@ -82,6 +84,7 @@ import { keptHereMessage, tellKeptHereNow } from './kept-here';
 import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
+import { askAboutBookWords } from './book-words-move';
 import { exampleAround, sentenceAround } from './sentence';
 import { clipAroundWord } from '../text/examples';
 import { say } from './announce';
@@ -442,7 +445,7 @@ followVariantSpellings(() => untracked(() => language.value));
 
 vocabulary.subscribe(({ language: lang, moved, merged, joined }) => {
   // A form's place in practice goes with its level, unless the dictionary form has one of its own.
-  if (moved && moved.length > 0) moveRecords(lang, moved);
+  if (moved && moved.length > 0) void moveRecords(lang, moved);
   if (joined && moved && moved.length > 0 && !allJustSaved(moved, (word) => vocabulary.changedAt(lang, word), Date.now())) sayJoined(lang, moved);
   if (!merged || merged.length === 0) return;
   const n = merged.length;
@@ -492,8 +495,7 @@ function sayJoined(lang: string, moved: readonly { from: string; to: string }[])
   const n = moved.length;
   const [first] = moved;
   if (!first) return;
-  const level = vocabulary.level(lang, first.to);
-  const recorded = recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from }) => ({ word: from, level })), () => 0);
+  const recorded = recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from, to }) => ({ word: from, level: vocabulary.level(lang, to) })), () => 0);
   const message =
     n === 1
       ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
@@ -599,6 +601,7 @@ export async function loadVocabulary(): Promise<void> {
 export async function changeLanguage(code: string): Promise<void> {
   const book = reader.book.value;
   const key = book && bookKey(book);
+  const before = language.peek();
   if (key) {
     rememberBookLanguage(key, code);
     // The shelf entry follows, so that the start page is about the language chosen, not the one the book was kept in.
@@ -608,6 +611,8 @@ export async function changeLanguage(code: string): Promise<void> {
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
+    // A correction of the book's language: the words marked in it are still in the old one's (F3, red team 21 Dec).
+    if (before !== code) void askAboutBookWords(bookIdOf(book), before, code);
   }
 }
 
@@ -1143,6 +1148,9 @@ async function formTableWork(code: string): Promise<void> {
   }
   await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
   await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
+  await giveBackLevelsMovedOnReopening(code).catch((error: unknown) => console.error('[hilight] could not give back levels moved on reopening:', error));
+  // After the moves above, which are of words that followed another one before.
+  await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
   await foldPhrasesIntoPatterns(code).catch((error: unknown) => console.error('[hilight] could not fold saved phrases into their grammar patterns:', error));
 }

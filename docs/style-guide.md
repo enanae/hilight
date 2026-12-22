@@ -356,7 +356,9 @@ The placement register in the design synthesis has the full list, including what
 - **Edges are hard: nothing fades and nothing is blurred** (Ane, 15 Dec: "i prefer if the main visual aesthetic was kept crisp"). What scrolls is cut cleanly by the edge of its card, or goes under a solid bar; where a bar needs to show that the page goes on under it, it has a hairline, never a fade. The soft edges of 10 Dec (a 24 px fade wherever text scrolled past a card's edge) and the fade above the bands at the foot were removed for this. On a laptop, Practice hides the book beside it with plain paper while a card asks for the word, not a blur.
 - **The bottom bar is a darker card lying on the page,** rounded at its top, with the short shadow; the page goes on under it. Phone and laptop alike (Ane, 15 Dec).
 - **Every bar at the foot of a page is that same card.** Vocabulary's search and level row, Settings' and Help's tabs, Close rows, Practice's and Sort's buttons, the start page's Continue reading and the book end's buttons: a darker card with rounded top corners and the short shadow, lying on what scrolls, never the page's own colour (Ane, 15 Dec). Drawn in panel-frame.css (a place's foot) and pinned-band.css (a band pinned in a scrolling page).
+- **Four browns at night,** and no others: `#221e19`, `#332c25`, `#3d352c` and `#4a4036` (component check, Ane 22 Dec: there were 9, some of them too near each other to tell apart).
 - **At night, cards stand clearly apart.** Each layer in dark is a clear step lighter than the one under it (page, desk, panel, paper card, raised card), and a card's shadow carries a faint light edge, since a dark shadow hardly shows on a dark page. Readers must see what can be pressed and where one place ends (Ane, 15 Dec).
+- **Three corners** (component check, Ane 22 Dec: 4 of them for cards alone): 8 px for a field or a button drawn with a mouse (`--radius`), 12 px for a card, a menu and a message (`--radius-lg`), 20 px for a sheet and the page's own card (`--layer-radius`). The track of a joined row is 10 px (`--radius-track`), and a phone's buttons are capsules.
 - **Corners nest:** an inner corner is the outer corner less the gap.
 - **The panel frame:** handle, title, hairline, body, last row. It comes in two heights, a sheet or a page.
 - **A sheet is low or a page, never in between** (Ane, 15 Dec: "how come it's not either a low card or a full page?"). On a phone a sheet opened while reading (Contents, Sort, Text, the book's title sheet) is as tall as what it holds, up to three quarters of the screen (`--low-sheet-max`); a longer list scrolls inside it, the chapter you are in in its middle. Pulled up from its handle or title, it becomes a page that covers the screen, with square corners, no shadow and no handle; a swipe down from its title brings it back low. Every place that opens as a whole page on a phone (Settings, Help, Reading log, Backups, Practice, Vocabulary) has no handle either; its title row keeps the handle's room, and a swipe down from it still closes the place. A long Contents used to grow to just under the book's name, with a sliver of the page above its handle. Guard: `low-sheets:aLongContentsIsALowSheetOrAPageNeverInBetween`.
@@ -415,7 +417,7 @@ The values are in `theme-tokens.css`. These are the meanings.
 | Unknown | `--unknown`, `--unknown-line` | lilac | the line under a word, its count (the number in `--unknown`) | controls |
 | Learning | `--learning-bg`, `--learning` | yellow / amber | the tint on a word, its count, the "Hi" mark; in Practice, a missed answer (the outline on a wrong pick, the missed dot) | chosen states, buttons, decoration |
 | Known | `--known` | green | its count; in Practice, the right answer (its fill, the right dot) | buttons, storage |
-| Danger | `--danger` | red | text of a delete action, after a question | fills |
+| Danger | `--danger` | red | text of a delete action, after a question; the warning that words can be lost for good (Ane, 15 Dec) | fills, errors |
 | Accent | `--accent` | ink blue | the keyboard focus ring only (open points P5, locked 7 Dec) | links, progress, pins, icons |
 
 **Why:**
@@ -466,7 +468,8 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 
 **From:** iPhone round, IN2 and IN3 (6 Dec); consistency build CS15.
 
-**(gap)** About 40 font sizes are still hard-coded outside the tokens.
+- **The word being looked at** is 20 px in a panel and 28 px on a page or a card (component check, Ane 22 Dec: it had four sizes).
+- **32 px** is only for the "Hi" mark on the start page.
 - **Book faces for other scripts (9 Dec):** Korean, Japanese, Chinese, Arabic, Hindi and Thai each have a book face that comes with the app, so every device shows the book look (see `design.md`). Readers chose them blind from 4 or 5 per script.
 
 ---
@@ -478,11 +481,17 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 |---|---|---|
 | Main | Ink fill (muted paper at night), 600 weight, capsule on phone | the one action that moves the reader on; one per screen |
 | Ordinary | Soft fill, no outline, capsule on phone | any other action |
-| Small side action | Soft fill, 32 px high | Undo, and actions beside a heading |
+| Small side action | Soft fill, 36 px high on touch, 32 px with a mouse | Undo, and actions inside a row or beside a heading |
+| Answer | Ordinary, 50 px high | the answers of Practice and Sort, pressed again and again |
+| Round | Soft circle with a line icon, 44 px in a bottom bar, small-action height in a panel or on a card | Listen, Previous, ⋯ |
+| Going back | Ordinary, a drawn arrow and the name of the place: "‹ Settings", "‹ Vocabulary" | one step back |
+| Close a message (×) | A soft circle, 28 px drawn, 44 px to press | messages; inside a row or a field the × has no circle |
 | Delete | Ordinary, with red text; asks first | removing something for good |
 
 - **Size:**
-  - Height 44 px on touch, 40 px with a mouse.
+  - Height 44 px on touch, 40 px with a mouse (`--control-h`); small `--control-h-small`; answers `--answer-h`. No other height.
+  - Text 17 px on touch, 16 px with a mouse, 600 weight; a small one 15 px and 14 px. Corners are `--button-corners`: a capsule on a phone, 8 px with a mouse.
+  - A choice drawn as a pill stands only inside a sentence ("I am learning Spanish"). Elsewhere a button that opens a list is an ordinary button.
   - At least 8 px between separate buttons.
   - Targets of 44 px or more.
 - **Row ends:** a row that opens something ends in a plain chevron.
@@ -491,7 +500,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - Five button heights and several button families made screens look like different apps.
 - Ane turned down a blue main button and three main buttons in one bar.
 
-**From:** button round B (6 Dec); iPhone round IN5; PR 271.
+**From:** button round B (6 Dec); iPhone round IN5; PR 271. The heights and corners were made one set after the component check (Ane, 22 Dec): there were 6 looks of the main button and 15 of the ordinary one.
 
 ### Pick one: the joined row
 **Rule:**
@@ -566,15 +575,16 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 **Rule:**
 - Every place has the same title row: 56 px high, the title in Literata 20, with only the place's own switch (Vocabulary) or ⋯ beside it.
 - An optional grey line under the title names the book or says "For all books". Never a count, never the part's name.
-- Section headings are 13 px grey, sentence case. No uppercase letters spaced out: Korean, Chinese and Japanese have no capitals, and readers heard them as a dashboard voice.
+- Every place has the same title row and the same last row, Practice's sheet of definitions and What's new included (`frame-head`, `FrameLastRow`).
+- Section headings are 15 px 600 ink, sentence case, on phone and laptop (`--heading`). Only the days of the Reading log are in the book's face. No uppercase letters spaced out: Korean, Chinese and Japanese have no capitals, and readers heard them as a dashboard voice.
 
-**From:** shared components round, part 2 (7 Dec); INSPECT-29.
+**From:** shared components round, part 2 (7 Dec); INSPECT-29; component check (Ane, 22 Dec: 15 px ink everywhere; this part said 13 px grey while part 5 said 15 px ink).
 
 ### Rows and grouped sections
 **Rule:**
 - Short groups of rows sit on rounded paper cards (12 px) on the desk tone; a long list (Vocabulary, Contents) runs full width.
 - A row: label on the left, current value in grey on the right, shown as a picture where one fits (part 2.11). A › appears only when the row opens a page.
-- Rows are 50 px; hairlines between rows are inset to the text (16 px, or 54 px after an icon).
+- Rows are 50 px (`--row-h`), one line each, everywhere: Settings, Contents, Vocabulary, the word lists of the chapter end and of Practice, and menus. Hairlines between rows are inset to the text (16 px, or 54 px after an icon).
 - No dotted leaders, no Literata sentences or pills for interface text, no stats.
 
 **Why:** Inset grouped rows ranked first (1.50, 5 of 8 first places). Readers could not tell ⌄ "changes here" from › "opens a page", so changes in place became joined rows on the card.
@@ -583,7 +593,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 
 ### Menus
 **Rule:**
-- One floating list shape for every menu: 48 px rows, groups split by an 8 px band, 14 px corners, the one shadow.
+- One floating list shape for every menu: 50 px rows (`--row-h`), groups split by an 8 px band, 12 px corners, the one shadow.
 - **A menu of places** (the tools menu) grows up from the bottom bar's ⋯, and ⋯ turns into Close in the same spot. Vocabulary and Practice sit nearest the thumb, Help at the far end. Each row is an icon, then the word. It mirrors to the left with the left-handed setting. On laptop each row shows its key.
 - **A menu of actions** on one thing (Vocabulary's ⋯: Choose several, Back up now) puts the word first and the icon after. Its ⋯ sits away from Close.
 - No drawn desk objects. The start page is the home: the "Hi" mark, "I am learning Spanish", "Continue reading" alone in the bottom band (the book is the first row just above), Your books as rows with real covers and a thin reading-progress line, "Open an epub", Vocabulary and Practice as rows. No version number.
@@ -631,7 +641,9 @@ Built: the tools use `Icon.tsx` (Diary is a calendar page, Copies two sheets, Te
 
 - **Where:** in the place they are about.
 - **How long:** until the next step. No timers.
-- **Errors:** stay until closed.
+- **Errors:** stay until closed. They are in ink, with the "!" circle, never red. Red is kept for the warning that words can be lost for good (no backup, no space left) and for a delete action.
+- **A long message** (more than 80 characters) has its button under the words, so that the words keep the whole width.
+- **A word without a definition** is said one way everywhere: "No definition was found." (`NO_DEFINITION`).
 - **Asks** wait for a chapter end or 30 minutes, and never come in the reader's first minute back.
 - **After updates:** what HiLight changed in the reader's words is told on one What's new card, one row each, once; other messages wait until it is closed (2.7).
 - **The chapter-end "This sitting" summary** is shown in full once, then as one line.
@@ -670,6 +682,7 @@ See `numbers.md` for every count.
 - "Then / today" shows only at the book end.
 - No streaks or minutes.
 - No count of skipped words.
+- **The bar of known words has two sizes:** a thin strip beside a number, and 12 px (`--known-bar-h`) where it is the picture itself, with the words not known yet in one pale tint (`--known-bar-rest`).
 
 ---
 
