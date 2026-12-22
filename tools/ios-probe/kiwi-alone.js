@@ -22,8 +22,6 @@
     });
   });
 
-  // ?pack=ko-padded: Kiwi's largest function padded past Safari's optimising-compiler limit (tools/pad-wasm.mjs).
-  document.cookie = `probe-pad-kiwi=${new URLSearchParams(location.search).get('pack')?.includes('-padded') ? 1 : 0}; path=/`;
 
   async function run() {
     const step = localStorage.getItem(STEP_KEY);

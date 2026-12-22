@@ -1,12 +1,5 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "WebKit bug 304810: Kiwi alone and with a long book, its 57 KB function as it is and padded past Safari's optimising compiler",
-  "runs": [
-    { "probe": "kiwi-alone.js", "pack": "ko" },
-    { "probe": "kiwi-alone.js", "pack": "ko-padded" },
-    { "probe": "kiwi-alone.js", "pack": "ko" },
-    { "probe": "kiwi-alone.js", "pack": "ko-padded" },
-    { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "long-book.js", "pack": "ko-few-padded" }
-  ]
+  "why": "No runs asked: the padded Kiwi trial is over (PR 1248 closed)",
+  "runs": []
 }
