@@ -96,7 +96,7 @@ Some browsers do not let a page store anything: private windows in some browsers
 
 For Japanese, Korean and Chinese, hilight can download a word analyser: a dictionary that runs in your browser (WebAssembly) and splits text into words. In Japanese it joins a verb or adjective with its endings (食べなかった is one word, saved as 食べる). In Korean it joins a word with the particles and endings attached to it. In Chinese it splits text by dictionary words and shows pinyin and a short definition without a network request. Without an analyser, text is split by the browser's `Intl.Segmenter`.
 
-The app calls these language packs. Korean uses Kiwi (46.9 MB to download); Japanese uses lindera with IPADIC (17.8 MB) or, as a choice in Settings, Sudachi (77.7 MB, not on an iPhone or iPad, where it needs more memory than Safari gives a page); Chinese uses lindera with CC-CEDICT (12.4 MB). Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The files are kept in the browser's cache storage, and Settings, on the Data tab, lists each download with a button that removes it.
+The app calls these language packs. Korean uses Kiwi (47 MB to download); Japanese uses lindera with IPADIC (17.8 MB) or, as a choice in Settings, Sudachi (77.7 MB, not on an iPhone or iPad, where it needs more memory than Safari gives a page); Chinese uses lindera with CC-CEDICT (12.4 MB). Nothing is downloaded until you agree: the app asks the first time you open a book in one of these languages. The files are kept in the browser's cache storage, and Settings, on the Data tab, lists each download with a button that removes it.
 
 Credits and licences:
 

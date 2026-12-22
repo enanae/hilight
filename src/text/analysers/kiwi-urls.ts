@@ -4,7 +4,9 @@
  * from public/kiwi/<version>/ on HiLight's own site (fetched there at build
  * time by tools/kiwi-model.mjs, see kiwi-files.json).
  */
-import kiwiWasmUrl from 'kiwi-nlp/dist/kiwi-wasm.wasm?url';
+// Built with its one 57 KB function padded, so that Safari does not spend hundreds of megabytes optimising it
+// (padded-wasm-plugin.ts, WebKit bug 304810).
+import kiwiWasmUrl from 'kiwi-nlp/dist/kiwi-wasm.wasm?padded-url';
 import list from './kiwi-files.json';
 
 export interface KiwiFile {
@@ -13,8 +15,8 @@ export interface KiwiFile {
   bytes: number;
 }
 
-/** The size of kiwi-wasm.wasm in kiwi-nlp 0.21.0, for download progress before the server says. */
-const WASM_BYTES = 3_341_350;
+/** The size of kiwi-wasm.wasm in kiwi-nlp 0.21.0 as built, padded, for download progress before the server says. */
+const WASM_BYTES = 3_444_199;
 
 export const KIWI_WASM: KiwiFile = { name: 'kiwi-wasm.wasm', url: kiwiWasmUrl, bytes: WASM_BYTES };
 

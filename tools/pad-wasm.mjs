@@ -1,8 +1,10 @@
 /**
- * A copy of a WebAssembly module with its largest functions padded with no-op instructions up to `padTo` bytes, for
- * kiwi-alone.js (22 Dec 2026). WebKit bug 304810: Safari's optimising compiler can take very large amounts of memory on
- * very large functions, and a function padded past its size limit is left to the faster, plainer compilers. Kiwi has
- * one function of 57 KB. Padding changes no behaviour: the no-ops run before the function's final `end`.
+ * A copy of a WebAssembly module with its largest functions padded with no-op instructions up to `padTo` bytes.
+ * WebKit bug 304810 (https://bugs.webkit.org/show_bug.cgi?id=304810): Safari's optimising compiler can take very large
+ * amounts of memory on very large functions, and leaves functions past its size limit to its plainer compiler. Kiwi,
+ * the Korean pack, has one function of 57 KB; padded to 160,000 bytes, a long Korean book peaked at 539 MB in the
+ * iPhone simulator instead of 936 MB (22 Dec 2026). Padding changes no behaviour: the no-ops come just before the
+ * function's final `end`. Used by the build (padded-wasm-plugin.ts) and the iPhone probe (tools/ios-probe/server.mjs).
  */
 const CODE_SECTION = 10;
 const NOP = 0x01;

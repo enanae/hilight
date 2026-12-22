@@ -76,9 +76,10 @@ const KOREAN_KIWI: Entry = {
   info: {
     language: 'ko',
     name: 'Korean',
-    // Model 0.21.0 (KNLM, 14 Dec) and the WebAssembly file: 46.9 MB, and about 370 MB of memory (kiwi-files.json). The
-    // page said "about 103 MB" and 750 MB for the bigger model it no longer downloads (found 17 Dec).
-    sizeMb: 46.9,
+    // Model 0.21.0 (KNLM, 14 Dec) and the WebAssembly file, as built with its largest function padded (kiwi-urls.ts):
+    // 47.0 MB, and about 370 MB of memory (kiwi-files.json). The page said "about 103 MB" and 750 MB for the bigger
+    // model it no longer downloads (found 17 Dec).
+    sizeMb: 47.0,
     memoryMb: 370,
     credit: 'Kiwi, the Korean Intelligent Word Identifier, with its model (Minchul Lee, Apache licence 2.0)',
     downloadShare: KIWI_DOWNLOAD_SHARE,

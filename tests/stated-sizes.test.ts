@@ -9,6 +9,8 @@ import { allAnalysers } from '../src/text/analysers';
 import kiwiList from '../src/text/analysers/kiwi-files.json';
 import { KIWI_WASM } from '../src/text/analysers/kiwi-urls';
 import sudachiList from '../src/text/analysers/sudachi-files.json';
+// @ts-expect-error: a plain JavaScript module of the tools, without types
+import { padLargeFunctions } from '../tools/pad-wasm.mjs';
 
 vi.mock('../src/text/analysers/japanese-ipadic', () => ({ loadJapanese: vi.fn() }));
 vi.mock('../src/text/analysers/korean-kiwi', () => ({ loadKiwi: vi.fn() }));
@@ -23,7 +25,9 @@ describe('the sizes the language packs state', () => {
   const stated = (credit: string) => allAnalysers().find((info) => info.credit.includes(credit))!.sizeMb;
 
   it('Korean: the Kiwi WebAssembly and its model files', () => {
-    expect(KIWI_WASM.bytes).toBe(bytesOf('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm'));
+    // As built: with its largest function padded (padded-wasm-plugin.ts).
+    const built = padLargeFunctions(readFileSync(join(process.cwd(), 'node_modules/kiwi-nlp/dist/kiwi-wasm.wasm'))).module;
+    expect(KIWI_WASM.bytes).toBe(built.length);
     expect(stated('Kiwi')).toBe(inMb(KIWI_WASM.bytes + sum(kiwiList.files)));
   });
 

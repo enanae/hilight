@@ -18,7 +18,7 @@ import { basename, extname, join, normalize, resolve } from 'node:path';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
-import { padLargeFunctions } from './pad-wasm.mjs';
+import { padLargeFunctions } from '../pad-wasm.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -122,7 +122,7 @@ createServer(async (request, response) => {
   if (!path.startsWith(dist)) return response.writeHead(403).end();
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
   let data = readFileSync(path);
-  // A page that set the cookie probe-pad-kiwi=1 (?pack=ko-padded) gets Kiwi with its largest function padded (pad-wasm.mjs).
+  // A page that set the cookie probe-pad-kiwi=1 (?pack=ko-padded) gets Kiwi with its largest function padded (tools/pad-wasm.mjs).
   if (/kiwi-wasm-[^/]*\.wasm$/.test(path) && /(^|; )probe-pad-kiwi=1/.test(request.headers.cookie ?? '')) {
     const { module, padded } = padLargeFunctions(data);
     console.log(`kiwi-wasm padded: ${JSON.stringify(padded)}`);

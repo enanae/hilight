@@ -60,7 +60,7 @@
   };
   const button = (text, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text) && b.getClientRects().length > 0);
 
-  // ?pack=ko-padded: Kiwi's largest function padded past Safari's optimising-compiler limit (pad-wasm.mjs).
+  // ?pack=ko-padded: Kiwi's largest function padded past Safari's optimising-compiler limit (tools/pad-wasm.mjs).
   document.cookie = `probe-pad-kiwi=${new URLSearchParams(location.search).get('pack')?.includes('-padded') ? 1 : 0}; path=/`;
 
   async function run() {
