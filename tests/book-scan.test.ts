@@ -42,7 +42,7 @@ describe('bookHoldsBlock', () => {
   it('tells a block of the book from a word or sentence looked up elsewhere', async () => {
     const book = fakeBook([['The cat sat.', 'The  dog\nran.'], ['A bird.']]);
     expect(bookHoldsBlock(book, ['The cat sat.'])).toBe(false);
-    await readBook(book, 'en', 0);
+    await readBook({ book, language: 'en', splitting: 0 });
     expect(bookHoldsBlock(book, ['cat', 'The cat'])).toBe(false);
     expect(bookHoldsBlock(book, ['cat', 'A bird.'])).toBe(true);
     expect(bookHoldsBlock(book, ['The dog ran.'])).toBe(false);

@@ -62,24 +62,22 @@ export function countWord(counts: CapitalCounts, language: string, printed: stri
   }
 }
 
+/** Languages that write every noun with a capital letter: there a capital inside a sentence says nothing about a name. */
+const NOUNS_WITH_CAPITALS = new Set(['de', 'lb']);
+
+/** Whether the book prints the word (its lower-case key) only with a capital inside sentences, as part of a name. */
+export function printedOnlyAsName({ mid, opening, lower }: CapitalCounts, language: string, key: string): boolean {
+  return mid.has(key) && !opening.has(key) && !lower.has(key) && !NOUNS_WITH_CAPITALS.has(primary(language));
+}
+
 /** The fewest times a name must come in the book, all told. */
 const LEAST_USES = 2;
 
 /**
- * The lower-case keys of the book's names, from its sections' counts. `ordinary` says whether a key is a word of the
+ * The lower-case keys of the book's names, from how it prints its words. `ordinary` says whether a key is a word of the
  * language that is never a name (its common words; for German, also any word its lists know).
  */
-export function namesOfBook(sections: readonly CapitalCounts[], ordinary: (key: string) => boolean): Set<string> {
-  const lower = new Set<string>();
-  for (const section of sections) for (const key of section.lower) lower.add(key);
-  const mid = new Map<string, number>();
-  const opening = new Map<string, number>();
-  for (const section of sections) {
-    for (const [key, n] of section.mid) mid.set(key, (mid.get(key) ?? 0) + n);
-    for (const [key, n] of section.opening) opening.set(key, (opening.get(key) ?? 0) + n);
-  }
-  const alone = new Set<string>();
-  for (const section of sections) for (const key of section.alone.keys()) alone.add(key);
+export function namesOfBook({ mid, opening, lower, alone }: CapitalCounts, ordinary: (key: string) => boolean): Set<string> {
   const names = new Set<string>();
   for (const [key, n] of mid) {
     // A word seen only inside a name of several words (Российской Федерации, Rio Grande do Sul) is a word of that

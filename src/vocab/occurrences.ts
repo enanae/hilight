@@ -4,11 +4,12 @@
  * as a fraction (for the track of dots) and the place in its section (for
  * "Open in book"); and where the reader is in the book, as the same fraction.
  */
-import { tokenizeBlock } from '../text/book-text';
 import { clipAround } from '../text/examples';
-import { isListLike, normalizeWord, sentenceBounds, wordKey } from '../text/tokenizer';
+import { isListLike, normalizeWord, sentenceBounds } from '../text/tokenizer';
 import { storyBlocksOf } from '../reader/story-blocks';
-import type { Book } from '../types';
+import { slicePauses } from '../reader/slices';
+import type { WordPlace } from './book-read';
+import { readBook, type BookText } from './book-scan';
 
 export interface Occurrence {
   /** The section that holds the sentence. */
@@ -39,55 +40,54 @@ export interface BookOccurrences {
 /** A sentence found before the book's length is known: its start in characters from the book's start. */
 type Found = Omit<Occurrence, 'at'> & { offset: number };
 
-/** How long a read of the book runs before it lets the page draw a frame. */
-const SLICE_MS = 8;
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-/** A new task: the browser draws and answers input in between. */
-const nextTask = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
-
 /**
  * Every sentence of the book with a word whose key matches, once per
  * sentence (the first matching word in it), in reading order. Sections that
  * fail to load count as empty. Stops early, with what it found, when aborted.
  * Only the story's own text counts: not a title page, front matter, a licence after the end, or the title on its own
  * (story-blocks.ts).
- */
-/**
+ *
+ * The places of the word are found in the book's one read (book-read.ts), and only the paragraphs that hold it are
+ * split into sentences, a few milliseconds at a time: the whole book split anew for every word took seconds on a
+ * phone, and held a sheet's rise still when done in one go (D1, 10 Dec).
+ *
  * `wordOf`, when several words are looked for at once, names the word each key stands for: each word then has its
  * own sentences, so two words in one sentence both find it. Without it, all keys are forms of one word.
  */
 export async function findOccurrences(
-  book: Book,
-  language: string,
+  text: BookText,
   matches: (key: string) => boolean,
   signal?: AbortSignal,
   wordOf: (key: string) => string = () => '',
 ): Promise<BookOccurrences> {
+  const { book, language } = text;
+  const read = await readBook(text);
+  const pause = slicePauses();
+  const chosen = await read.wordsWhere(matches, pause);
   const found: Found[] = [];
   const starts: number[] = [];
   let bookOffset = 0;
-  let slice = now();
-  for (let index = 0; index < book.sectionCount; index++) {
+  for (const [index, section] of read.sections.entries()) {
     if (signal?.aborted) break;
     starts.push(bookOffset);
-    const blocks = await book.textBlocks(index).catch(() => [] as string[]);
-    const seen = new Map<string, number>();
-    const joined = joinBrokenLines(blocks);
-    // A title page, a licence or a line that is only the title gives no sentence; its words still count for `seen`,
-    // which says which of the section's word spans a sentence's word is.
-    const story = storyBlocksOf(book, index, joined.map((b) => b.text), joined.map((b) => b.length));
-    for (const [at, { text, length }] of joined.entries()) {
-      // A whole book read in one go holds the page for seconds on a slow phone (a sheet's rise stood still: D1, 10 Dec),
-      // so the read gives the page its frames every few milliseconds.
-      if (now() - slice > SLICE_MS) {
-        await nextTask();
-        if (signal?.aborted) break;
-        slice = now();
+    const holding = new Map(section.blocksHolding(chosen).map(({ block, places }) => [block, places]));
+    if (holding.size > 0) {
+      const joined = joinBrokenLines(await book.textBlocks(index).catch(() => [] as string[]));
+      // A title page, a licence or a line that is only the title gives no sentence (story-blocks.ts).
+      const story = storyBlocksOf(book, index, joined.map((b) => b.text), joined.map((b) => b.length));
+      let offset = bookOffset;
+      for (const [at, block] of joined.entries()) {
+        const places = story[at] ? placesIn(block, holding) : [];
+        if (places.length > 0) {
+          const from = offset;
+          found.push(...sentencesWith(places, block.text, language, wordOf).map((hit) => ({ ...hit, sectionIndex: index, offset: from + hit.offset })));
+          await pause();
+          if (signal?.aborted) break;
+        }
+        offset += block.length;
       }
-      const hits = occurrencesInBlock(text, language, matches, seen, wordOf);
-      if (story[at]) found.push(...hits.map((hit) => ({ ...hit, sectionIndex: index, offset: bookOffset + hit.offset })));
-      bookOffset += length;
     }
+    bookOffset += section.length;
   }
   const length = Math.max(bookOffset, 1);
   return {
@@ -96,65 +96,63 @@ export async function findOccurrences(
   };
 }
 
+/** The words' places in a joined block's text, from their places in the lines it was joined from. */
+function placesIn({ lines }: JoinedBlock, holding: ReadonlyMap<number, readonly WordPlace[]>): WordPlace[] {
+  return lines.flatMap(({ block, shift }) => (holding.get(block) ?? []).map((place) => ({ ...place, start: place.start + shift, end: place.end + shift })));
+}
+
 /** A line that stops mid-sentence: no full stop, question or exclamation mark (or closing quote after one) at its end. */
 const OPEN_END = /[^.!?…。！？»"”’)\]]\s*$/u;
 /** A line that goes on a sentence: it starts with a lower-case letter. */
 const GOES_ON = /^\s*\p{Ll}/u;
 
+interface JoinedBlock {
+  text: string;
+  length: number;
+  /** The section's blocks it was joined from, each with how far its text moved: a place in it, plus the shift, is the place here. */
+  lines: { block: number; shift: number }[];
+}
+
 /**
  * Blocks joined where a book put each printed line in a paragraph of its own (a plain-text conversion: Sofia's Polish
  * starter gave the sentence "Wielka jej"), so that a sentence is whole. Each joined block keeps the length of the
- * blocks it came from, for the places in the book.
+ * blocks it came from, for the places in the book, and which they are.
  */
-export function joinBrokenLines(blocks: readonly string[]): { text: string; length: number }[] {
-  const joined: { text: string; length: number }[] = [];
-  for (const block of blocks) {
+export function joinBrokenLines(blocks: readonly string[]): JoinedBlock[] {
+  const joined: JoinedBlock[] = [];
+  for (const [at, block] of blocks.entries()) {
     const last = joined.at(-1);
     if (last && OPEN_END.test(last.text) && GOES_ON.test(block)) {
-      last.text = `${last.text.trimEnd()} ${block.trimStart()}`;
+      const before = `${last.text.trimEnd()} `;
+      const line = block.trimStart();
+      last.text = before + line;
       last.length += block.length;
-    } else joined.push({ text: block, length: block.length });
+      last.lines.push({ block: at, shift: before.length - (block.length - line.length) });
+    } else joined.push({ text: block, length: block.length, lines: [{ block: at, shift: 0 }] });
   }
   return joined;
 }
 
-/**
- * The matching sentences of one block of text. `seen` counts the words of
- * each key met so far in the section, and is updated with this block's.
- */
-function occurrencesInBlock(
-  block: string,
-  language: string,
-  matches: (key: string) => boolean,
-  seen: Map<string, number>,
-  wordOf: (key: string) => string,
-): Omit<Found, 'sectionIndex'>[] {
+/** The sentences of one block of text that hold the places given: one for each word looked for, at its first place in the sentence. */
+function sentencesWith(places: readonly WordPlace[], block: string, language: string, wordOf: (key: string) => string): Omit<Found, 'sectionIndex'>[] {
   const sentences = sentenceBounds(block, language);
   const inList = isListLike(block);
   const hits: Omit<Found, 'sectionIndex'>[] = [];
-  // One hit per sentence for each word looked for.
   const lastSentence = new Map<string, number>();
-  let position = 0;
-  for (const token of tokenizeBlock(block, language)) {
-    const start = position;
-    position += token.text.length;
-    if (!token.isWord) continue;
-    const key = wordKey(token, language);
-    const nth = seen.get(key) ?? 0;
-    seen.set(key, nth + 1);
+  for (const { word: key, nth, start, end, isName } of places) {
     // A word the reader ignored as a name (Rosa) is not the word looked for (rosa), though its key is the same.
-    if (!matches(key) || token.isName) continue;
+    if (isName) continue;
     const sentenceIndex = sentences.findIndex((bound) => start >= bound.start && start < bound.end);
     const word = wordOf(key);
     if (lastSentence.get(word) === sentenceIndex) continue;
     lastSentence.set(word, sentenceIndex);
     const bound = sentences[sentenceIndex] ?? { start: 0, end: block.length };
-    const first = token.text.charAt(0);
+    const first = block.charAt(start);
     const capital = first !== first.toLocaleLowerCase() && /[\p{L}\p{N}]/u.test(block.slice(bound.start, start));
     const whole = block.slice(bound.start, bound.end);
-    const lead = whole.length - whole.trimStart().length;
-    const sentence = clipAround(whole.trim(), start - bound.start - lead, start - bound.start - lead + token.text.length, language);
-    hits.push({ word: key, form: normalizeWord(token.text, language), nth, sentence, offset: bound.start, ...(capital && { capital: true as const }), ...(inList && { inList: true as const }) });
+    const lead = bound.start + whole.length - whole.trimStart().length;
+    const sentence = clipAround(whole.trim(), start - lead, end - lead, language);
+    hits.push({ word: key, form: normalizeWord(block.slice(start, end), language), nth, sentence, offset: bound.start, ...(capital && { capital: true as const }), ...(inList && { inList: true as const }) });
   }
   return hits;
 }

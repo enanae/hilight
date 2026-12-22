@@ -28,7 +28,8 @@ import {
   type Sort,
   type SortItem,
 } from '../src/pile/pile';
-import { countsAround, sectionWords, type Around } from '../src/pile/scan';
+import { countsAround, type Around } from '../src/pile/scan';
+import { countedIn, readOf } from './read-of';
 import { UNKNOWN, type Level } from '../src/types';
 
 function facts(over: Partial<Omit<PileFacts, 'counts'>> & { counts: Record<string, Partial<Around>> }): PileFacts {
@@ -230,8 +231,10 @@ describe('one sort (SP4 to SP7)', () => {
 });
 
 describe('counting around the reader’s place', () => {
+  const wordsIn = (blocks: string[], language: string) => countedIn(readOf([blocks], language).sections[0]!);
+
   it('counts met before the place, ahead after it, and soon in the next pages as the warm-up takes them', () => {
-    const sections = [sectionWords(['ratón diente'], 'es'), sectionWords(['ratón cola ratón'], 'es'), sectionWords(['cola'], 'es'), sectionWords(['ratón'], 'es')];
+    const sections = readOf([['ratón diente'], ['ratón cola ratón'], ['cola'], ['ratón']], 'es').sections;
     // A page of 4 characters: the rest of this section is the next pages.
     const counts = countsAround(sections, { sectionIndex: 1, fraction: 0.5, pageChars: 4 });
     expect(counts.get('ratón')).toEqual({ met: 2, ahead: 2, soon: 1 });
@@ -244,16 +247,16 @@ describe('counting around the reader’s place', () => {
   });
 
   it('counts little words too, in every language', () => {
-    expect(sectionWords(['El ratón de la casa y el diente'], 'es').keys).toEqual(['el', 'ratón', 'de', 'la', 'casa', 'y', 'el', 'diente']);
+    expect(wordsIn(['El ratón de la casa y el diente'], 'es')).toEqual(['el', 'ratón', 'de', 'la', 'casa', 'y', 'el', 'diente']);
   });
 
   it('leaves out what is not a word to sort: initials, other languages, readings in brackets, dashes', () => {
     // "S. M." and "D." are initials; "y" before a word stays.
-    expect(sectionWords(['para S. M. el Rey D. Alfonso y su padre'], 'es').keys).toEqual(['para', 'el', 'rey', 'alfonso', 'y', 'su', 'padre']);
+    expect(wordsIn(['para S. M. el Rey D. Alfonso y su padre'], 'es')).toEqual(['para', 'el', 'rey', 'alfonso', 'y', 'su', 'padre']);
     // An English preface in a French book.
-    expect(sectionWords(['This is the preface of the book, with notes from the editor.', 'Il était une fois'], 'fr').keys).toEqual(['il', 'était', 'une', 'fois']);
+    expect(wordsIn(['This is the preface of the book, with notes from the editor.', 'Il était une fois'], 'fr')).toEqual(['il', 'était', 'une', 'fois']);
     // A reading printed after its word, and a run of dashes.
-    const ja = sectionWords(['倒（さかさま）にした。ーー老婆'], 'ja').keys;
+    const ja = wordsIn(['倒（さかさま）にした。ーー老婆'], 'ja');
     expect(ja).not.toContain('さかさま');
     expect(ja.some((k) => /^ー+$/.test(k))).toBe(false);
   });

@@ -289,8 +289,8 @@ function findPhrases(): void {
     phrasesFound.value = { words, language: lang, inside: new Map(), shapes };
     return;
   }
-  void readBook(book, lang, bookSplitting.peek())
-    .then((sections) => phrasesInside(sections.map((section) => section.stream), patterns, slicePauses()))
+  void readBook({ book, language: lang, splitting: bookSplitting.peek() })
+    .then((read) => phrasesInside(read, patterns, slicePauses()))
     .then(
       (inside) => {
         if (run === finding && untracked(openBookWords) === words) phrasesFound.value = { words, language: lang, inside, shapes };

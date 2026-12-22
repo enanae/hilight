@@ -8,6 +8,7 @@ import { placesBefore, placesInBook, type PhrasePlace } from '../../phrases/also
 import type { SavedPhrase } from '../../phrases/db';
 import { forms } from '../../phrases/forms';
 import type { Book } from '../../types';
+import { bookSplitting } from '../state';
 
 export function usePhrasePlaces(book: Book | null, lang: string, source: SavedPhrase | null, wanted = true): readonly PhrasePlace[] | null {
   // Places found before the language's table of forms is in use miss the forms only the table knows ("volviera" of
@@ -20,15 +21,16 @@ export function usePhrasePlaces(book: Book | null, lang: string, source: SavedPh
       if (language === lang && all && forms.settled(lang)) setSettled(true);
     });
   }, [lang]);
-  const key = source ? `${source.language}|${source.id}|${source.variants?.length ?? 0}|${settled}` : '';
-  const known = wanted && book && source ? placesBefore(book, lang, source) : null;
+  const splitting = bookSplitting.value;
+  const key = source ? `${splitting}|${source.language}|${source.id}|${source.variants?.length ?? 0}|${settled}` : '';
+  const known = wanted && book && source ? placesBefore({ book, language: lang, splitting }, source) : null;
   const [places, setPlaces] = useState<{ book: Book; key: string; places: readonly PhrasePlace[] } | null>(null);
   useEffect(() => {
     if (!wanted || !book || !source || known !== null) return;
     const controller = new AbortController();
     void forms
       .load(lang)
-      .then(() => placesInBook(book, lang, source, (word) => forms.formOf(lang, word), controller.signal, forms.settled(lang)))
+      .then(() => placesInBook({ book, language: lang, splitting }, source, (word) => forms.formOf(lang, word), controller.signal, forms.settled(lang)))
       .then((found) => {
         if (found !== null && !controller.signal.aborted) setPlaces({ book, key, places: found });
       })
