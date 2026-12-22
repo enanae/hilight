@@ -166,11 +166,11 @@
 }
 .book-strip-detail-title {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .book-strip-big.known-share-bar {
   gap: 2px;
-  height: 12px;
+  height: var(--known-bar-h);
   margin: 0;
   overflow: visible;
   border-radius: 0;
@@ -527,7 +527,7 @@
   max-height: calc(100dvh - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: 14px;
+  border-radius: var(--radius-lg);
   background: var(--surface-raised);
   /* A hairline round it as well as the shadow: on a light page the shadow alone lets it melt into the paper. */
   box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
@@ -546,7 +546,7 @@
   flex: none;
   align-items: center;
   gap: 14px;
-  height: 48px;
+  height: var(--row-h);
   padding: 0 16px;
   border: 0;
   background: none;
@@ -927,27 +927,31 @@
   inset-inline: 0;
   bottom: 0;
   z-index: calc(var(--z-menu) + 1);
+  display: flex;
+  flex-direction: column;
   max-height: calc(100% - var(--hl-head-h));
-  overflow-y: auto;
-  padding: 18px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
   border-top: 1px solid var(--border);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
-  background: var(--surface);
   box-shadow: var(--shadow-up);
   font: 15px/1.4 var(--font-ui);
   color: var(--text);
+}
+.what-changed-rows {
   /* One picture column for every row, as wide as the widest picture, so the words of all rows start at one edge. */
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   align-content: start;
+  min-height: 0;
+  padding: var(--space-4) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
-.what-changed > * {
+.what-changed > .frame-last {
+  padding-inline: var(--space-6);
+}
+.what-changed-rows > * {
   grid-column: 1 / -1;
-}
-
-.what-changed-title {
-  margin: 0 0 12px;
-  font: 600 var(--text-xl) / 1.25 var(--font-book);
 }
 
 .what-changed-row {
@@ -957,6 +961,8 @@
   gap: 12px;
   align-items: center;
   padding: 8px 0;
+}
+.what-changed-row + .what-changed-row {
   border-top: 1px solid var(--border);
 }
 
@@ -986,16 +992,6 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
   white-space: nowrap;
-}
-
-/* A long card (a return after many updates, on a small phone) scrolls under its one button, which stays in reach:
-   the card's own surface shows round it, so rows pass behind it cleanly. */
-.what-changed-back {
-  position: sticky;
-  bottom: 0;
-  box-shadow: 0 0 0 8px var(--surface);
-  width: 100%;
-  margin-top: 8px;
 }
 
 /* Wider than a phone: a card at the foot of the page, as wide as a line of the slip. */
@@ -1064,7 +1060,7 @@
   max-width: 100%;
 }
 .word-panel-head .hl-popup-word {
-  font-size: calc(22px * var(--book-lang-scale, 1));
+  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
   line-height: 1.2;
 }
 .word-panel-say {
@@ -2477,7 +2473,6 @@
 .fix-row-chevron {
   flex: none;
   color: var(--text-muted);
-  font-size: var(--text-lg);
 }
 .fix-tool-head {
   display: flex;
@@ -2658,7 +2653,7 @@
   border-radius: 5px;
   color: var(--text-muted);
   font-family: var(--font-ui, system-ui, sans-serif);
-  font-size: 12px;
+  font-size: var(--text-sm);
   font-weight: 400;
   line-height: 1.5;
   vertical-align: 1px;
@@ -2679,21 +2674,26 @@
   margin: 0 0 8px;
 }
 .definition-box > input {
-  flex: 1 1 auto;
+  /* The box gives way, never the buttons beside it: its own width asks for no room. */
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
-  min-height: 40px;
+  min-height: var(--control-h);
   box-sizing: border-box;
-  padding: 0 10px;
+  padding: 0 var(--space-4);
   border: 1px solid var(--border-control);
-  border-radius: 8px;
+  border-radius: var(--radius);
   background: var(--control);
   color: var(--text);
   font: inherit;
   /* 16 px: iOS zooms into a smaller field. */
   font-size: 16px;
 }
-.definition-box > .btn-secondary {
+.definition-box > button {
   flex: none;
+  /* In a list set in the book's face, a button keeps the app's. */
+  font-family: var(--font-ui);
+  white-space: nowrap;
 }
 .phrase-definition > .phrase-translation-actions,
 .phrase-definition > .definition-box {
@@ -2890,13 +2890,13 @@ body:has(.message-line) .vertical-foot {
 }
 .desk.tools-menu > .desk-place:first-child,
 .desk.tools-menu > .tools-menu-gap + .desk-place {
-  border-end-start-radius: 10px;
-  border-end-end-radius: 10px;
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
 }
 .desk.tools-menu > .desk-place:last-child,
 .desk.tools-menu > .desk-place:has(+ .tools-menu-gap) {
-  border-start-start-radius: 10px;
-  border-start-end-radius: 10px;
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
 }
 
 /* The noun's article before it, its German plural after it, and a Korean word's hanja in brackets (WP4): in ink and in
@@ -3091,7 +3091,7 @@ body:has(.message-line) .vertical-foot {
   gap: 8px;
   width: 100%;
   padding: 12px 8px 12px 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   text-align: start;
 }
 .pattern-card-head {

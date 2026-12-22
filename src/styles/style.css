@@ -197,10 +197,17 @@ input[type='range'] {
   font-weight: 600;
 }
 
+/* In ink with the "!" circle, as every message about something gone wrong (style guide 9). */
 .field-error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-2);
   font-size: var(--text-sm);
-  color: var(--danger);
+  color: var(--text);
+}
+.field-error > .icon {
+  flex: none;
 }
 
 /* No animated scrolling, sliding or fading when the system asks for reduced motion. */
@@ -1132,8 +1139,10 @@ input[type='range'] {
   border-color: var(--focus-ring);
 }
 
-.input-full::placeholder {
+/* The hint in every field, a search field without a box of its own too. */
+::placeholder {
   color: var(--text-muted);
+  opacity: 1;
 }
 
 /* The one tick box (guidelines round GB1): every on/off and yes/no in the app, and every row ticked while choosing,
@@ -1201,18 +1210,12 @@ input[type='range'] {
 
 /* A finger gets 44 px for every control in Settings. */
 
-/* A finger gets 44 px for the vocabulary panel's search field and for Contents' links (its pills reach 44 px with their
-   press area, ink-pill.css). The sheet's segments are 61 px, Settings' own 44 (above). */
+/* A finger gets 44 px for the vocabulary panel's search field. */
 @media (pointer: coarse), (max-width: 600px) {
   .vocab-panel .vocab-search {
     min-height: var(--target-min);
   }
 
-  .toc-link {
-    display: flex;
-    align-items: center;
-    min-height: var(--target-min);
-  }
 }
 
 /* The main answer last on the right, so it comes first in the markup and in Tab order. */
@@ -1366,6 +1369,11 @@ input[type='range'] {
 }
 .btn-arrow.btn-arrow-back {
   margin-inline: calc(-1 * var(--space-2)) 0;
+}
+
+/* An arrow in a line of text, in place of a typed one, which is thinner or bolder than the drawn icons. */
+.text-arrow {
+  vertical-align: -0.15em;
 }
 
 /* Kind 5, a small side action beside a line or in a row: 32 px tall with 14 px text, 36 px with 15 px text on a phone,
@@ -1657,7 +1665,7 @@ kbd,
   color: var(--text-muted);
 }
 
-.help-content h3:not(.card-section-title) {
+.help-content h3:not(.card-section-title, .diary-day-head) {
   margin: 0 0 var(--space-5);
   font: var(--heading);
   color: var(--text);
@@ -2609,12 +2617,6 @@ kbd,
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
-.vb-phrase-head {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-}
 .vb-phrase-text {
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -2969,8 +2971,9 @@ kbd,
   margin-inline-start: auto;
 }
 
+/* An error is in ink behind the "!" circle, as on the message line (style guide 9): never red. */
 .placed-message-error {
-  color: var(--danger, var(--text));
+  color: var(--text);
 }
 
 .level-card-removed {
@@ -3102,7 +3105,7 @@ kbd,
   margin: 0;
   padding: 0;
   list-style: none;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background-color: var(--fill);
 }
 .lists-picker-rows > li + li {
@@ -3114,7 +3117,7 @@ kbd,
   justify-content: space-between;
   gap: var(--space-4);
   width: 100%;
-  min-height: 48px;
+  min-height: var(--row-h);
   padding: var(--space-2) var(--space-4);
   border: 0;
   background: transparent;
@@ -3140,10 +3143,10 @@ kbd,
 .lists-picker-field {
   flex: 1 1 0;
   min-width: 0;
-  min-height: 44px;
+  min-height: var(--target-min);
   padding: 0 var(--space-4);
   border: 1.5px solid var(--border-control);
-  border-radius: 10px;
+  border-radius: var(--radius);
   background: var(--paper, var(--surface-raised));
   color: var(--text);
   font: inherit;

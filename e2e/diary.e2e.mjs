@@ -60,11 +60,13 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
   const list = await page.evaluate(() => ({
     title: document.querySelector('.diary-content .frame-title')?.textContent,
     days: document.querySelectorAll('.diary-day-head').length,
+    dayFont: getComputedStyle(document.querySelector('.diary-day-head')).font,
     entry: document.querySelector('.diary-entry-head b')?.textContent,
     words: document.querySelectorAll('.diary-entry .panel-word').length,
   }));
   assert.equal(list.title, 'Reading log');
   assert.equal(list.days, 1);
+  assert.match(list.dayFont, /^600 15px\b.*Literata/, 'a day is a section heading in the face of the book');
   assert.match(list.entry, /^(Morning|Afternoon|Evening|Night)$/);
   assert.ok(list.words >= 1, 'the entry shows its words');
   await shot(page, 'diary-list');

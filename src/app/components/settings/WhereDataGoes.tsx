@@ -14,6 +14,7 @@
  * PhraseTranslation.tsx).
  */
 import type { ComponentChildren, JSX } from 'preact';
+import { Icon } from '../Icon';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { browserAsksNotToTrack, setVisitCount, visitCountOn } from '../../visit-count';
 import { pressWord } from '../../input-modality';
@@ -56,33 +57,25 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
           These stay on this {noun} unless you share a backup yourself
         </p>
         <p class="data-device-stays data-device-none">
-          <span aria-hidden="true">✕</span> No account, no cookies and no ads. Once a day, HiLight counts that it was opened, and you can turn that off.
+          <Icon name="close" size={16} />
+          No account, no cookies and no ads. Once a day, HiLight counts that it was opened, and you can turn that off.
         </p>
       </section>
       <p class="data-edge">
         Services HiLight connects to
       </p>
       <DictionaryCard controls={controls} />
-      {controls && (
-        <div class="data-ahead">
-          <span class="data-ahead-text">
-            Download definitions ahead
-            <span class="data-ahead-hint">HiLight looks up the new words on your page, a few at a time.</span>
-          </span>
-          <FetchAheadPill />
-        </div>
-      )}
       <VisitCard controls={controls} />
       <Service direction="in" name="GitHub" kind="website hosting">
         your browser downloads HiLight from here, like any website
       </Service>
-      <Service direction="out" name="Google Translate" maybe>
+      <Service direction="out" name="Google Translate">
         only if you {pressWord().toLowerCase()} a Google Translate button: the sentence or phrase then opens on Google’s website
       </Service>
-      <Service direction="out" name="Online voices" maybe>
+      <Service direction="out" name="Online voices">
         only if you {pressWord().toLowerCase()} Listen and this {noun} has no voice for the language: the word then goes to the company that runs the online voice
       </Service>
-      <Service direction="out" name="An app you choose" maybe>
+      <Service direction="out" name="An app you choose">
         only if you share a backup or a sentence from a phone or tablet: it goes to the app you pick
       </Service>
     </div>
@@ -105,6 +98,13 @@ function DictionaryCard({ controls }: { controls: boolean }): JSX.Element {
           <div class="data-service-under">
             <DictionaryPill name={own ? `Dictionary: ${OWN_DICTIONARY}` : 'Dictionary: Wiktionary'} shown={own ? 'Change dictionary' : 'Use another dictionary'} />
             <DictionaryLinkField />
+            <div class="data-ahead">
+              <span class="data-ahead-text">
+                Download definitions ahead
+                <span class="data-ahead-hint">HiLight looks up the new words on your page, a few at a time.</span>
+              </span>
+              <FetchAheadPill />
+            </div>
           </div>
         )
       }
@@ -146,8 +146,6 @@ interface ServiceProps {
   direction: 'out' | 'in';
   name: string;
   kind?: string;
-  /** Asked for only by the reader, each time: a dashed card. */
-  maybe?: boolean;
   /** A control on the card's right (a switch). */
   side?: ComponentChildren;
   /** Controls under what it gets (the dictionary choice). */
@@ -155,9 +153,9 @@ interface ServiceProps {
   children: ComponentChildren;
 }
 
-function Service({ direction, name, kind, maybe = false, side, control, children }: ServiceProps): JSX.Element {
+function Service({ direction, name, kind, side, control, children }: ServiceProps): JSX.Element {
   return (
-    <section class={maybe ? 'data-service data-service-maybe' : 'data-service'} aria-label={name}>
+    <section class="data-service" aria-label={name}>
       <span class="data-service-dir">{direction === 'out' ? <OutIcon /> : <InIcon />}</span>
       <p class="data-service-name">
         <b>{name}</b>

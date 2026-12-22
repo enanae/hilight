@@ -631,7 +631,7 @@ describe('finding names from the vocabulary panel', () => {
     bookSignal.value = { ...bookOf(), language: 'zh', textBlocks: async () => [] };
     modal.value = null;
     await openPanel();
-    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Find names in this book' }));
     expect(modal.value).toBe('settings');
     modal.value = null;
     await act(() => {

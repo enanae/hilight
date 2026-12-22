@@ -28,12 +28,12 @@ export async function norwegianWordsAtProduce(ctx) {
       await page.markWord(word);
       await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `${word} Learning` }, word.toLowerCase());
     }
-    const saved = await page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hilight-practice') ?? '{}').nb ?? {}));
+    const saved = await page.evaluate(async () => Object.keys((await window.__e2e.practiceRecords()).nb ?? {}));
     console.log('practice keys before', saved);
     const keys = await page.evaluate(() => window.__e2e.savedKeys?.() ?? null);
     console.log('saved keys', keys);
     const records = Object.fromEntries(['gå', 'hus', 'stor', 'barn', 'landsvei', 'gikk', 'husene', 'større', 'barna', 'landsveien'].map((k) => [k, { box: 1, due: 0, step: 2, level: 1 }]));
-    await page.evaluate((r) => localStorage.setItem('hilight-practice', JSON.stringify({ nb: r })), records);
+    await page.evaluate((r) => window.__e2e.givePractice({ nb: r }), records);
     await page.openPlace('Practice');
     await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
     await page.clickButton('Words due today', { within: '.practice', partial: true });
@@ -105,7 +105,7 @@ export async function aSavedExpressionIsAskedByItsDefinition(ctx) {
         };
       }),
   );
-  await page.evaluate(() => localStorage.setItem('hilight-practice-phrase-records', JSON.stringify({ nb: { 'gikk seg vill': { box: 1, due: 0, step: 2, level: 1 } } })));
+  await page.evaluate(() => window.__e2e.givePractice({ nb: { 'gikk seg vill': { box: 1, due: 0, step: 2, level: 1 } } }, 'phrases'));
   await page.reload();
   await page.openBook(ctx.books.norwegianPractice);
   // The saved phrase fills itself in from the expressions list in the background (fill-in.ts).

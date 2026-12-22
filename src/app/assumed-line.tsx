@@ -10,6 +10,7 @@ import type { ChapterStart } from '../reader/reader';
 import { chapterStartBox } from '../reader/section-view';
 import { bookAsReadOpen } from './light-surfaces';
 import { Icon } from './components/Icon';
+import { isLongMessage } from './message-words';
 
 /** The line's button that opens "This book, as HiLight read it". */
 export const CHANGE_ASSUMED = 'Change';
@@ -46,7 +47,7 @@ function withBookWords(text: string, words: string | undefined): ComponentChildr
 
 function Line({ line }: { line: AssumedLine }) {
   return (
-    <div class="hl-assumed-line" role="note">
+    <div class={isLongMessage(line.message + line.detail) ? 'hl-assumed-line hl-assumed-long' : 'hl-assumed-line'} role="note">
       <p class="hl-assumed-text">
         <span class="hl-assumed-message">{withBookWords(line.message, line.bookWords)}</span>
         {line.detail && <span class="hl-assumed-detail"> {line.detail}</span>}

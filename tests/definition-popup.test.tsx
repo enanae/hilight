@@ -282,7 +282,7 @@ describe('DefinitionPopup', () => {
     });
     const popup = screen.getByRole('dialog');
     expect(popup.querySelector('.word-panel-low-word')?.textContent).toBe('Dursley');
-    expect(popup.textContent).toContain('No definition found');
+    expect(popup.textContent).toContain('No definition was found.');
   });
 
   it('says what to do before "Split" can be pressed', () => {

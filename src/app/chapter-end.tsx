@@ -1232,7 +1232,7 @@ function useEndInView(): { current: HTMLDivElement | null } {
  * How much of the book's text the reader marked Known, as the Vocabulary bar (story GE1, option A): "41%" large with
  * "of this book's text you marked Known", the bar with its Known part in ink and the rest underlined-word lilac, a
  * mark where it stood when the reader began with "12% on 4 October" ("12% when you began" when that day is not known), and a key of "Aa" samples: plain for Known,
- * underlined for Unknown. No mark and no "when you began" when the start is not known or the same.
+ * underlined for the rest. No mark and no "when you began" when the start is not known or the same.
  */
 export function BookKnownBar({ start, now, since = null }: { start: number | null; now: number; since?: number | null }): JSX.Element {
   const known = levels.value.at(-1)!.name;
@@ -1261,7 +1261,8 @@ export function BookKnownBar({ start, now, since = null }: { start: number | nul
           <span class="hl-book-known-sample level-mark" data-level={UNKNOWN}>
             {levelSample(language.value)}
           </span>{' '}
-          {levels.value[0]!.name}
+          {/* As Vocabulary's bar says it: Learning words are in this part too. */}
+          {`Not ${known} yet`}
         </span>
       </p>
     </div>

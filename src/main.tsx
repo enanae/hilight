@@ -42,6 +42,7 @@ import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
 import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
 import { PartGuard } from './app/components/PartGuard';
 import { vocabulary } from './vocab/vocabulary';
+import { loadPractice } from './practice/store';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
 // The arrow keys in every pick-one row.
@@ -114,6 +115,7 @@ async function start(): Promise<void> {
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;
   });
+  void loadPractice();
   // A fetch that fails is tried again until the reader arrives (reading-part-loader.ts); the start page works meanwhile.
   const part = await (reading ?? afterPaint().then(readingPartWhenItComes));
   part.startReading();

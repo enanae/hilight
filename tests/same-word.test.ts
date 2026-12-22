@@ -87,7 +87,7 @@ describe('in the app', () => {
     const { settleFormTable } = await import('../src/forms/registry');
     settleFormTable('en');
     const notesBefore = notes.list('en');
-    const practiceBefore = records('en', PRACTICE_KEY);
+    const practiceBefore = { ...records('en', PRACTICE_KEY) };
 
     expect(await joinSameWords('en')).toBe(1);
     expect(vocabulary.level('en', "don't")).toBe(3);

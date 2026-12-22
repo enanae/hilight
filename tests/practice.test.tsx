@@ -14,7 +14,7 @@ import { memoryKey, remember, sourceOf } from '../src/dictionary/definition-memo
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 import { DAY_MS } from '../src/practice/schedule';
 import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } from '../src/practice/settings';
-import { PHRASE_PRACTICE_KEY, moveRecords, records, saveRecord } from '../src/practice/store';
+import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, loadPractice, moveRecords, records, saveRecord, storedRecords } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
 import { forms } from '../src/phrases/forms';
 import { answerShown, practiceAnswered, practiceRoundDone } from '../src/sound/feedback';
@@ -153,6 +153,7 @@ const endRows = () => [...document.querySelectorAll('.practice-end-row')].map((r
 describe('practice: the start page round (walks of 21 Dec 2026)', () => {
   it('offers the new words from reading, never the pile, and starts them at once', async () => {
     await save(['casa', 'perro', 'gato']);
+    await loadPractice();
     const round = practiceRound('es', NOW)!;
     expect(round.kind).toBe('new');
     expect(round.words).toHaveLength(3);
@@ -168,6 +169,7 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     const words = Array.from({ length: 30 }, (_, i) => `palabra${i}`);
     await save(words);
     for (const word of words) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
+    await loadPractice();
     const round = practiceRound('es', NOW)!;
     expect(round).toMatchObject({ kind: 'due' });
     expect(roundLabel(round)).toBe('Review 20 words that are due');
@@ -304,7 +306,7 @@ describe('practice: Choose (CH1-CH3)', () => {
     await act(() => void fireEvent.keyDown(document.body, { key: 'Enter' }));
     expect(records('es').hablar).toMatchObject({ step: 3, level: 1 });
     // Produce is stored under the code it had before Choose came.
-    expect(JSON.parse(localStorage.getItem('hilight-practice')!).es.hablar.step).toBe(2);
+    expect(storedRecords(PRACTICE_KEY).es!.hablar!.step).toBe(2);
     expect([...document.querySelectorAll('.step-ladder-steps > li')].find((li) => li.textContent!.startsWith('Produce'))?.textContent).toContain('hablar');
   });
 
@@ -551,7 +553,7 @@ describe('practice: three steps', () => {
     await start();
     expect(document.querySelector('.practice-choice')).toBeNull();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the definition' })));
-    expect(screen.getByText('Could not find a definition for this word.')).toBeTruthy();
+    expect(screen.getByText('No definition was found.')).toBeTruthy();
     await answer(true);
     expect(records('es').casa?.step).toBe(2);
   });
@@ -572,7 +574,7 @@ describe('practice: three steps', () => {
       seen.push(document.querySelector('.practice-answer')?.textContent ?? '');
       await answer(true);
     }
-    expect(seen.find((text) => text.includes('casa = house'))).not.toContain('Could not find a definition');
+    expect(seen.find((text) => text.includes('casa = house'))).not.toContain('No definition was found.');
     const perro = seen.find((text) => text.includes('perro-meaning'));
     if (perro !== undefined) expect(perro).toContain('Your note: sounds like pero');
     await notes.set('es', 'casa', '');

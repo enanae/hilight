@@ -18,7 +18,7 @@ export function LookupFailed({ reason }: { reason: 'offline' | 'timeout' }) {
 }
 
 /** What the word panel and the word's page say when the dictionary has no definition for a word. */
-export const NO_DEFINITION = 'Could not find a definition for this word.';
+export const NO_DEFINITION = 'No definition was found.';
 
 /** What a failed lookup says, in the panel and to a screen reader. */
 export function lookupFailedText(reason: 'offline' | 'timeout'): string {

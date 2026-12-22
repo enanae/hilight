@@ -81,7 +81,7 @@ export async function arabicWithNoDirectionReadsRightToLeftAndTheAppLineLeftToRi
     const root = window.__e2e.root();
     const label = (selector) => {
       const b = root.querySelector(selector);
-      return b && !b.hidden ? { text: b.textContent, x: b.getBoundingClientRect().left } : null;
+      return b && !b.hidden ? { text: `${b.textContent} ${b.dataset.arrow}`, x: b.getBoundingClientRect().left } : null;
     };
     return {
       previous: label('.hl-start-banner'),
@@ -90,11 +90,11 @@ export async function arabicWithNoDirectionReadsRightToLeftAndTheAppLineLeftToRi
       width: innerWidth,
     };
   });
-  assert.match(arrows.previous?.text ?? '', /^Previous chapter →$/, `Previous points right (${arrows.previous?.text})`);
+  assert.match(arrows.previous?.text ?? '', /^Previous chapter right$/, `Previous points right (${arrows.previous?.text})`);
   assert.ok(arrows.previous.x > arrows.width / 2, `Previous is on the right (${arrows.previous.x})`);
   assert.ok(arrows.next.x < arrows.width / 4, `Next is on the left (${arrows.next.x})`);
-  assert.match(arrows.next?.text ?? '', /^← Next chapter$/, `Next points left, the way the book goes (${arrows.next?.text})`);
-  assert.match(arrows.end?.text ?? '', /←$/, `"Go on to …" points left (${arrows.end?.text})`);
+  assert.match(arrows.next?.text ?? '', /^Next chapter left$/, `Next points left, the way the book goes (${arrows.next?.text})`);
+  assert.match(arrows.end?.text ?? '', /left$/, `"Go on to …" points left (${arrows.end?.text})`);
 
   // A tap in the left margin pages forward, one in the right margin does not.
   const box = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));

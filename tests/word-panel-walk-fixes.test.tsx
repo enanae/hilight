@@ -45,6 +45,6 @@ describe('the Define tab of a lookup that failed (edge paths, situations 3)', ()
   it('says a word has no definitions only when the dictionary said so', () => {
     expect(render(<MeaningsView word="casa" entry={null} result={null} senses={[]} here={0} />).container.textContent).toBe('Looking up…');
     cleanup();
-    expect(render(<MeaningsView word="casa" entry={null} result={{ ok: false, reason: 'not-found' }} senses={[]} here={0} />).container.textContent).toBe('Could not find a definition for this word.');
+    expect(render(<MeaningsView word="casa" entry={null} result={{ ok: false, reason: 'not-found' }} senses={[]} here={0} />).container.textContent).toBe('No definition was found.');
   });
 });

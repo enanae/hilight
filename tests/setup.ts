@@ -57,7 +57,8 @@ if (typeof navigator !== 'undefined') {
 }
 
 // Some stores write a moment later (writeStoredLater in src/storage.ts). A test that clears localStorage starts a new
-// device: a write still waiting from the test before must not land in it.
+// device: a write still waiting from the test before must not land in it, and the
+// stores that hold more in memory (src/practice/store.ts) hold nothing from before.
 if (typeof window !== 'undefined') {
   const { forgetLaterWrites } = await import('../src/storage');
   const clear = Storage.prototype.clear;

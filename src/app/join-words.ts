@@ -7,7 +7,7 @@
 import { notes } from '../notes/notes';
 import { joinNotes, type NoteRow } from '../notes/store';
 import { phraseStore, withKeyedWords, type SavedPhrase } from '../phrases/store';
-import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, records, restoreRecord } from '../practice/store';
+import { loadPractice, PHRASE_PRACTICE_KEY, PRACTICE_KEY, records, restoreRecord, type RecordsKey } from '../practice/store';
 import { HISTORY_LENGTH, type PracticeRecord } from '../practice/schedule';
 import { readStored, writeStored } from '../storage';
 import { hasTypographicApostrophe } from '../text/apostrophes';
@@ -72,8 +72,9 @@ export function joinedRecord(kept: PracticeRecord, others: readonly PracticeReco
 }
 
 /** Move practice records (under `key`) to the keys' spellings: the first spelling's record, else any other's, with every spelling's answers. */
-export function moveRecords(language: string, moves: readonly RecordMove[], key: string): Undo {
-  const current = records(language, key);
+export async function moveRecords(language: string, moves: readonly RecordMove[], key: RecordsKey): Promise<Undo> {
+  await loadPractice();
+  const current = { ...records(language, key) };
   const before: [string, PracticeRecord | undefined][] = [];
   for (const { to, from, first } of moves) {
     const spellings = [...new Set([first, to, ...from])];
@@ -104,7 +105,7 @@ async function joinLevels(language: string, joins: readonly WordJoin[]): Promise
   const entries = joins.flatMap(({ row, from }) => [row, ...from.map((word) => ({ word, level: 0 as const }))]);
   const previous = await vocabulary.set(language, entries, { exact: true, dated: true });
   const undoLevels = undoSet(vocabulary, language, previous);
-  const undoPractice = moveRecords(language, joins.map(({ word, from, keptFrom }) => ({ to: word, from, first: keptFrom })), PRACTICE_KEY);
+  const undoPractice = await moveRecords(language, joins.map(({ word, from, keptFrom }) => ({ to: word, from, first: keptFrom })), PRACTICE_KEY);
   const undoShown = keepShownForms(language, joins);
   return async () => {
     await undoLevels();
@@ -150,7 +151,7 @@ async function joinPhrases(language: string): Promise<{ joined: number; undo: Un
     await phraseStore.put(next);
     recordMoves.push({ to: id, from: rows.map((row) => row.id), first: kept });
   }
-  const undoPractice = moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
+  const undoPractice = await moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
   return {
     joined,
     undo: async () => {

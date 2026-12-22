@@ -78,7 +78,7 @@ function ScreenMap(): JSX.Element {
         <div class="help-map-screen" aria-hidden="true">
           {/* The drawing's own book, whose Spanish it shows: not the reader's book, which may be in another language. */}
           <div class="help-map-head" lang="es">
-            El reloj de la montaña ▾
+            El reloj de la montaña <Icon name="chevron-down" size="1em" class="text-arrow" />
           </div>
           <div class="help-map-page" lang="es">
             Marta vivía en una casa <span class="help-map-unknown">pequeña</span> junto al río. Cada mañana abría la <span class="help-map-learning">ventana</span> y

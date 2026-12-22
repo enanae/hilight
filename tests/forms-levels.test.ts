@@ -239,11 +239,11 @@ describe('the popup\'s dictionary forms', () => {
 });
 
 describe('practice records', () => {
-  it('go with a level that moved to the dictionary form, unless it has its own', () => {
+  it('go with a level that moved to the dictionary form, unless it has its own', async () => {
     saveRecord('es', 'casas', { box: 3, due: 1 });
     saveRecord('es', 'podo', { box: 1, due: 2 });
     saveRecord('es', 'poder', { box: 4, due: 3 });
-    moveRecords('es', [
+    await moveRecords('es', [
       { from: 'casas', to: 'casa' },
       { from: 'podo', to: 'poder' },
     ]);

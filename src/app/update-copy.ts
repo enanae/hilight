@@ -1,6 +1,6 @@
 /**
  * A copy of the reader's data from just before each update (docs/keeping-words-safe.md, threat 4). The first time a
- * new version of HiLight starts on a device, before it changes anything, the words, phrases and notes as stored and
+ * new version of HiLight starts on a device, before it changes anything, the words, phrases, notes and practice records as stored and
  * every stored value are copied into a database of their own. The last three such copies are kept, and Backups offers
  * to restore each, as a backup file is restored. A one-time fix in a new version that went wrong can so be undone.
  *
@@ -10,6 +10,7 @@
 import { signal } from '@preact/signals';
 import type { DBSchema, IDBPDatabase } from 'idb';
 import { DatabaseBlockedError, DatabaseTimeoutError, open } from '../vocab/db';
+import { rowsByLanguage, type PracticeRow } from '../practice/db';
 
 /** The version that last started on this device: the main script's name, which changes with every change to the app. */
 export const VERSION_SEEN_KEY = 'hilight-version-seen';
@@ -31,6 +32,9 @@ export interface UpdateCopy {
     words: unknown[];
     phrases: unknown[];
     notes: unknown[];
+    /** The practice records; absent while they were still among the stored values. */
+    practice?: unknown;
+    phrasePractice?: unknown;
     settings: Record<string, never>;
     storage: Record<string, string>;
   };
@@ -122,6 +126,12 @@ export async function listUpdateCopies(): Promise<UpdateCopy[]> {
   return updateCopies.value;
 }
 
+/** The practice records as a backup's fields; without them while they are still in localStorage (the copy holds that as it is). */
+async function practiceRows(): Promise<{ practice?: unknown; phrasePractice?: unknown }> {
+  const [words, phrases] = (await Promise.all([rowsOf('hilight-practice', 'words'), rowsOf('hilight-practice', 'phrases')])) as [PracticeRow[], PracticeRow[]];
+  return { ...(words.length > 0 && { practice: rowsByLanguage(words) }), ...(phrases.length > 0 && { phrasePractice: rowsByLanguage(phrases) }) };
+}
+
 /**
  * Keep a copy when this version starts for the first time on a device that holds a reader's data; returns the
  * promise of it, or null when there is nothing to copy (the same version as last time, or a new reader). The version
@@ -144,8 +154,8 @@ export function keepCopyIfUpdated(now = Date.now()): Promise<void> | null {
     noteSeen();
     return null;
   }
-  return Promise.all([rowsOf('hilight-vocab', 'words'), rowsOf('hilight-phrases', 'phrases'), rowsOf('hilight-notes', 'notes')])
-    .then(async ([words, phrases, notes]) => {
+  return Promise.all([rowsOf('hilight-vocab', 'words'), rowsOf('hilight-phrases', 'phrases'), rowsOf('hilight-notes', 'notes'), practiceRows()])
+    .then(async ([words, phrases, notes, practice]) => {
       // No words yet: only settings, which a reader sets again in a moment. A copy of nothing would only confuse.
       if (words.length + phrases.length + notes.length === 0) {
         noteSeen();
@@ -156,7 +166,7 @@ export function keepCopyIfUpdated(now = Date.now()): Promise<void> | null {
         saved: now,
         from: seen ?? '',
         to: version,
-        backup: { app: 'hilight', backup: 1, created: new Date(now).toISOString(), words, phrases, notes, settings: {}, storage: values },
+        backup: { app: 'hilight', backup: 1, created: new Date(now).toISOString(), words, phrases, notes, ...practice, settings: {}, storage: values },
       };
       await db.put('copies', copy);
       const kept = (await db.getAllKeys('copies')).sort((a, b) => b - a);

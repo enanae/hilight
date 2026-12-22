@@ -1022,7 +1022,7 @@ export function VocabPanel(): JSX.Element {
             )
           ) : groups.length === 0 && view.unmarked > 0 ? (
             // Nothing marked in this book yet: its words wait behind the underlined "Aa" of the level row (GV1).
-            <div class="vb-empty vt-none-marked" dir="ltr">You have not marked any words in this book yet.</div>
+            <div class="vb-empty vt-none-marked" dir="ltr"><EmptyPlace text="You have not marked any words in this book yet." hasBook /></div>
           ) : groups.length === 0 ? (
             <div class="vb-empty" dir="ltr">
               {emptyMessage(bookMode, scan, words.length, filter, query, book !== null, filter !== 'all' || markedFilter !== null || notesOnly)}
@@ -1070,7 +1070,7 @@ export function VocabPanel(): JSX.Element {
             </>
           )}
         </div>
-        {!showingPhrases && findNames && book && (
+        {/* Shown once the words above it are listed, so that it never moves from under a finger. */ !showingPhrases && findNames && book && !reading && (
           <div class="vocab-names-row">
             <FindNames book={book} lang={lang} />
           </div>

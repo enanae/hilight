@@ -990,7 +990,7 @@ async function main() {
         await page.evaluate(() => {
           const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => w !== 'casa' && w !== 'hablaba');
           const later = Date.now() + 30 * 86_400_000;
-          localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
+          return window.__e2e.givePractice({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) });
         });
         await page.evaluate(() => document.querySelectorAll('.toast-area .toast-close').forEach((b) => b.click()));
         await page.openPlace('Practice');

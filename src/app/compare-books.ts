@@ -3,14 +3,16 @@
  * reader than the book they opened last and have not finished, like it, or harder, by how much of each text they know
  * (both counted the same way, "% known" of book-coverage.ts). Within LIKE_POINTS percentage points is "Like".
  *
- * A book's words are read lazily, one book at a time while the browser is idle, and kept for the session: the start
- * page never waits for them. A book that cannot be read yet has no line.
+ * A book's words are read lazily, one book at a time while the browser is idle: the start page never waits for them.
+ * Their counts are kept on the device, so that a book is read once for this and not at every visit (six long novels
+ * took 14 s of a slow phone's time each time, 22 Dec 2026). A book that cannot be read yet has no line.
  */
 import { signal } from '@preact/signals';
 import type { Book } from '../types';
-import { shelfBookFile, shelfProgress, type ShelfBook } from '../vocab/db';
+import { saveStartPageWords, shelfBookFile, shelfProgress, startPageWords, type ShelfBook } from '../vocab/db';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, shelfFinished } from './shelf';
+import { thisVersion } from './update-copy';
 
 export { LIKE_POINTS, compareShares, comparisonSaid, shortTitle, type Comparison } from '../vocab/compare-books';
 
@@ -33,8 +35,14 @@ export const comparisonsWanted = signal(false);
 /** Each book's words by key with their counts, by an id ("shelf:<id>" or "starter:<file>"), once read. */
 const words = signal<ReadonlyMap<string, ReadonlyMap<string, number>>>(new Map());
 
-/** Ids being read or waiting, in order; and those that could not be read. */
-const queue: { id: string; load: () => Promise<Book | null>; language: string }[] = [];
+interface Wanted {
+  id: string;
+  load: () => Promise<Book | null>;
+  language: string;
+}
+
+/** Books to read, in order; and the ids asked for so far, those that could not be read among them. */
+const queue: Wanted[] = [];
 const tried = new Set<string>();
 let working = false;
 
@@ -44,10 +52,27 @@ export function wordsOf(id: string, language: string, load: () => Promise<Book |
   if (found) return found;
   if (!tried.has(id)) {
     tried.add(id);
-    queue.push({ id, load, language });
-    work();
+    void find({ id, load, language });
   }
   return null;
+}
+
+/** A shelf book's counts are kept with the book, and go with it; a starter's under its own id. */
+const keptUnder = (id: string): string => id.replace(/^shelf:/, '');
+
+/** The counts kept on the device at once, or the book in the queue to be read. */
+async function find(wanted: Wanted): Promise<void> {
+  const kept = await startPageWords(keptUnder(wanted.id), wanted.language, thisVersion()).catch(() => null);
+  if (kept) {
+    show(wanted.id, kept);
+    return;
+  }
+  queue.push(wanted);
+  void work();
+}
+
+function show(id: string, counted: ReadonlyMap<string, number>): void {
+  words.value = new Map([...words.value, [id, counted]]);
 }
 
 const idle = (): Promise<void> =>
@@ -65,7 +90,9 @@ async function work(): Promise<void> {
         if (!book) continue;
         const { scanBookWords } = await import('../vocab/book-scan');
         const counted = await scanBookWords(book, next.language);
-        words.value = new Map([...words.value, [next.id, counted]]);
+        show(next.id, counted);
+        // No room: the book is read again at the next visit.
+        await saveStartPageWords(keptUnder(next.id), next.language, counted, thisVersion()).catch(() => {});
       } catch {
         // A book that cannot be read has no line.
       }

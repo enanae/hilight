@@ -307,7 +307,7 @@ describe('word data on the Data page', () => {
     expect(answers()).toEqual({ ja: 'no' });
     expect(reader.setLanguage).toHaveBeenCalledWith('ja');
     await waitFor(() => expect(row().textContent).toContain('Not on this computer'));
-    expect(row().classList.contains('storage-row-missing')).toBe(true);
+    expect(row().classList.contains('space-part-missing')).toBe(true);
   });
 
   it('offers to get the data of the language being read when it is not on this device', async () => {
@@ -409,7 +409,7 @@ describe('the definition popup with an analyser', () => {
     const popup = await screen.findByRole('dialog');
     await waitFor(() => expect(definition.value?.result).toBeTruthy());
     expect(popup.querySelector('.word-panel-low-gloss')?.textContent).toBe(LINE_OF('to learn; to study'));
-    expect(popup.textContent).not.toContain('No definition found');
+    expect(popup.textContent).not.toContain('No definition was found.');
     host.remove();
   });
 

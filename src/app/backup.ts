@@ -4,7 +4,7 @@
  * where this one is. Device state (caches, the stored book, timings) is left
  * out. An older export file, a JSON array of word rows, also restores.
  */
-import { PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
+import { loadPractice, mergeRecords, PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { cleanShownForms, mergeShownForms, rememberShownForm, SHOWN_FORMS_KEY } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
 import { DIARY_KEY, cleanSittings, loadSittings, mergeSittings, readSittings, writeSittings, type Sitting } from '../diary/sittings';
@@ -40,8 +40,6 @@ import {
   cleanLookups,
   cleanPractice,
   mergeLookups,
-  mergePhrasePractice,
-  mergePractice,
   storedLookups,
   storedPhrasePractice,
   storedPractice,
@@ -1035,6 +1033,7 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
   const noteRows = (await storedNotes().catch(() => [])).filter((row) => !codes.has(row.language));
   await Promise.all([...codes].map((code) => notes.load(code)));
   for (const code of codes) noteRows.push(...notes.exportRows(code));
+  await loadPractice();
   // Notes stay on this device when the reader chose so (story KW15): word notes, and the notes on phrases.
   const withNotes = backupNotes.peek();
   return {
@@ -1098,8 +1097,8 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     // Likewise for what was kept later: a file without the field has nothing to merge.
     lookups: mergeLookups(cleanLookups(data.lookups ?? parsed(raw[LOOKUPS_KEY]), isLanguage)),
     practice:
-      mergePractice(cleanPractice(data.practice ?? parsed(raw[PRACTICE_KEY]), isLanguage)) +
-      mergePhrasePractice(cleanPractice(data.phrasePractice ?? parsed(raw[PHRASE_PRACTICE_KEY]), isLanguage)),
+      (await mergeRecords(cleanPractice(data.practice ?? parsed(raw[PRACTICE_KEY]), isLanguage), PRACTICE_KEY)) +
+      (await mergeRecords(cleanPractice(data.phrasePractice ?? parsed(raw[PHRASE_PRACTICE_KEY]), isLanguage), PHRASE_PRACTICE_KEY)),
     ...(await restoreShelf(cleanBackupBooks(data.books, isLanguage))),
     corrections: 0,
     settings: 0,

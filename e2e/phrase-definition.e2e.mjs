@@ -296,6 +296,14 @@ export async function wordListShowsWhatIsMissing(ctx) {
   const after = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('No definition (2)', document.querySelector('#vocab-panel'))));
   assert.ok(Math.abs(after.x - before.x) < 1 && Math.abs(after.y - before.y) < 1, 'the pressed button stays under the finger');
   assert.match((await listRows(page)).find((r) => r.id === 'a menudo').line, /Get definitionAdd a definition$/);
+  // The phrase starts clear of the row's edge, as a word does in Words, and the arrow stands at the other end.
+  const margins = await page.evaluate(() =>
+    [...document.querySelectorAll('#vocab-panel .vb-item')].map((li) => {
+      const row = li.getBoundingClientRect();
+      return { start: li.querySelector('.vb-row-word').getBoundingClientRect().left - row.left, end: row.right - li.querySelector('.vb-row-open').getBoundingClientRect().right };
+    }),
+  );
+  for (const { start, end } of margins) assert.ok(start >= 12 && end >= 8 && end <= 24, `the row's own margins: ${start} and ${end}`);
   // Get it on a phrase the dictionary has: its entry, labelled, and the row stays in the view.
   await page.evaluate(() => {
     const row = [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'a menudo');
@@ -312,6 +320,16 @@ export async function wordListShowsWhatIsMissing(ctx) {
     [...row.querySelectorAll('button')].find((b) => b.textContent === 'Add a definition').click();
   });
   await page.waitFor(() => document.activeElement?.matches('#vocab-panel .definition-box input'), { message: 'the box' });
+  // Paste and Done stand whole beside the box: one line each, inside the row.
+  const boxButtons = await page.evaluate(() => {
+    const row = document.querySelector('#vocab-panel .definition-box').closest('.vb-item').getBoundingClientRect();
+    return [...document.querySelectorAll('#vocab-panel .definition-box > button')].map((b) => {
+      const words = document.createRange();
+      words.selectNodeContents(b);
+      return { text: b.textContent, lines: words.getClientRects().length, inside: b.getBoundingClientRect().right <= row.right };
+    });
+  });
+  assert.ok(boxButtons.length > 0 && boxButtons.every((b) => b.lines === 1 && b.inside), JSON.stringify(boxButtons));
   await page.session.send('Input.insertText', { text: 'sea salt' });
   await page.key('Enter');
   await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-item')].find((li) => li.dataset.id === 'la sal del mar')?.textContent.includes('Yours'), {
@@ -334,7 +352,7 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   const page = await openSpanish(ctx);
   await seed(page);
   // Already practised once: at Remember the gap is recalled (at Recognise it comes with three phrases to pick from).
-  await page.evaluate(() => localStorage.setItem('hilight-practice-phrase-records', JSON.stringify({ es: { 'a menudo': { box: 1, due: Date.now() - 1000, step: 1, level: 1 } } })));
+  await page.evaluate(() => window.__e2e.givePractice({ es: { 'a menudo': { box: 1, due: Date.now() - 1000, step: 1, level: 1 } } }, 'phrases'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
@@ -373,7 +391,7 @@ export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
   const page = await openSpanish(ctx);
   await seed(page);
   // Missed last time: back at Recognise.
-  await page.evaluate(() => localStorage.setItem('hilight-practice-phrase-records', JSON.stringify({ es: { 'a menudo': { box: 0, due: Date.now() - 1000, missed: true, step: 0, level: 1 } } })));
+  await page.evaluate(() => window.__e2e.givePractice({ es: { 'a menudo': { box: 0, due: Date.now() - 1000, missed: true, step: 0, level: 1 } } }, 'phrases'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
