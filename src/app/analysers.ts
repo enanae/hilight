@@ -20,6 +20,7 @@ import {
   analyserRefined,
   otherAnalyserHeld,
   prepareAnalyser,
+  prepareAnalyserWords,
   remakeWords,
   removeAnalyserData,
   removeOtherLanguagePacks,
@@ -31,6 +32,8 @@ import {
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
+import type { WordLevel } from '../types';
+import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
 import {
   ANALYSER_TIMINGS_KEY,
   analyserDownloaded,
@@ -52,7 +55,6 @@ import {
 } from './state';
 
 const ANSWERS_KEY = 'hilight-analysers';
-const CONVERTED_KEY = 'hilight-analysers-converted';
 
 type Answer = 'yes' | 'no';
 
@@ -280,15 +282,6 @@ async function startAnalyser(language: string): Promise<void> {
   splittingChanged(language);
 }
 
-function convertedLanguages(): string[] {
-  try {
-    const parsed: unknown = JSON.parse(readStored(CONVERTED_KEY) ?? '[]');
-    return Array.isArray(parsed) ? parsed.filter((l): l is string => typeof l === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
 /**
  * The entry that says a language's saved words were converted. Chinese words
  * are saved in the script the reader chose, so its entry names the script
@@ -306,18 +299,37 @@ function conversionMessage(language: string, count: number): string {
     : `${count} saved ${languageName(language)} words are now listed under their dictionary forms.`;
 }
 
-/** Once per language (and per script for Chinese): move words saved under another splitting to the keys the analyser gives, with undo. */
+/** What moves to the pack's dictionary forms: every saved word the first time (and per script for Chinese), after that the words marked without the pack since. */
+async function planMoves(language: string, first: boolean): Promise<{ plan: ReturnType<typeof planConversion>; entries: WordLevel[] }> {
+  const saved = vocabulary.saved(language);
+  if (saved.length === 0) return { plan: [], entries: [] };
+  if (!first) {
+    const words = wordsMarkedSince(language, markedWithoutPackSince(language) ?? Infinity);
+    if (words.length === 0) return { plan: [], entries: [] };
+    // A pack that works beside the page (Korean, the larger Japanese one) answers for words it has split already.
+    await prepareAnalyserWords(language, words.map(({ word }) => word));
+    const plan = await planMarkedWithoutPack(words, language, await analyserBookText.blocks());
+    return { plan, entries: entriesMovingTo(plan, language) };
+  }
+  await prepareAnalyserWords(language, saved.map(({ word }) => word));
+  // Chinese words change script only, which no sentence decides.
+  const plan = language === 'zh' ? planConversion(saved, language) : await planMarkedWithoutPack(saved, language, await analyserBookText.blocks());
+  return { plan, entries: conversionEntries(plan, saved, (level) => levelRank(levels.value, level)) };
+}
+
+/** Move words saved without the pack to the keys it gives, with undo. */
 async function convertSavedWords(language: string): Promise<void> {
   const key = conversionKey(language);
-  if (convertedLanguages().includes(key)) return;
+  const first = !convertedLanguages().includes(key);
+  if (!first && markedWithoutPackSince(language) === undefined) return;
   try {
     await vocabulary.load(language);
-    const saved = vocabulary.saved(language);
-    const plan = planConversion(saved, language);
-    const previous = plan.length > 0 ? await vocabulary.set(language, conversionEntries(plan, saved, (level) => levelRank(levels.value, level))) : [];
+    const { plan, entries } = await planMoves(language, first);
+    const previous = entries.length > 0 ? await vocabulary.set(language, entries) : [];
     // Read again: another tab may have converted a language meanwhile.
     const others = convertedLanguages().filter((l) => l !== language && !l.startsWith(`${language}-`));
     writeStored(CONVERTED_KEY, JSON.stringify([...others, key]));
+    forgetMarkedWithoutPack(language);
     // A change of script in Settings is said under that choice (MA4).
     const inSettings = language === 'zh' && modal.peek() === 'settings' ? { place: 'setting' as const, key: 'zh-variant' } : undefined;
     if (previous.length > 0) showUndo(conversionMessage(language, plan.length), undoSet(vocabulary, language, previous), inSettings);

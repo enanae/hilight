@@ -1,5 +1,6 @@
 /** Which of a section's words are on screen: the reader's place is read from the first of them, and they are marked first. */
 import { blockOf, type TextRun } from '../text/blocks';
+import { boxOf } from './far-text';
 
 /** How many words after the binary search's result firstVisibleWord tries, to find one on screen. */
 const FIRST_WORD_STEPS = 200;
@@ -48,7 +49,8 @@ export function firstWordOnScreen(screen: Screen, spans: HTMLElement[]): HTMLEle
   // (the room for its mark), so the line above a place put at the top can show a sliver of its box: counted as on
   // screen, each save and restore of the place moved it up a line (Safari, walk-through of 3 Dec).
   const before = (span: HTMLElement) => {
-    const rect = span.getBoundingClientRect();
+    // A word far away may be left out of the layout (far-text.ts): it lies where its stand-in block does.
+    const rect = boxOf(span);
     return screen.vertical ? rect.left + rect.width / 2 >= box.right : rect.top + rect.height / 2 <= box.top;
   };
   const low = wordNearTheTop(screen, spans, box, before) ?? searchFirstNotBefore(spans, before);
@@ -112,7 +114,7 @@ export function runsNearScreen(screen: Pick<Screen, 'scroller' | 'content' | 've
   const box = screen.scroller.getBoundingClientRect();
   const rectOf = (run: TextRun) => {
     const parent = run.nodes[0]?.parentElement;
-    return parent ? blockOf(parent, screen.content).getBoundingClientRect() : null;
+    return parent ? boxOf(blockOf(parent, screen.content)) : null;
   };
   const v = screen.vertical;
   // Along the block direction: the top in horizontal text, the right edge in vertical text.

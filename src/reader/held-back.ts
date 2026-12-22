@@ -34,6 +34,19 @@ export function holdBack(content: Element, shownChars: number): Element[] {
   return held;
 }
 
+/** The blocks of content in order: its children, and those of each wrapper of blocks (holdsBlocks) in place of it. */
+export function leafBlocks(content: Element): Element[] {
+  const blocks: Element[] = [];
+  const walk = (parent: Element) => {
+    for (const child of parent.children) {
+      if (holdsBlocks(child)) walk(child);
+      else blocks.push(child);
+    }
+  };
+  walk(content);
+  return blocks;
+}
+
 /** Whether the node is inside a block still left out. */
 export function isHeld(node: Node | undefined): boolean {
   return node?.parentElement?.closest(`[${LATER}]`) != null;

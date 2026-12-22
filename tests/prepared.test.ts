@@ -284,6 +284,35 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     loaded.release();
   });
 
+  it('still looks for its dictionary forms when only saved words were kept with it', async () => {
+    const shelf = memoryShelf();
+    const kept = await new KeptSplits<string>('de', 'test-1', shelf).open(BOOK);
+    await kept.add({ texts: BOOK, pieces: await splitLetters.analyse(BOOK) });
+    await kept.add({ texts: ['apfel'], pieces: [['apfel']], forms: true });
+    const asked: string[] = [];
+    const worker = new SleepingWorker<string>(async () => ({
+      worker: { terminate() {} } as unknown as Worker,
+      backend: { analyse: async (texts) => (asked.push(...texts), splitLetters.analyse(texts)) },
+    }));
+    const analyser = letterWords(() => {}, worker);
+    const loaded = await readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), SHARES, () => {});
+    await vi.waitFor(() => expect(asked).toContain('satz'));
+    loaded.release();
+  });
+
+  it('splits saved words without taking the place of the book shown, whose splits are kept as before', async () => {
+    const shelf = memoryShelf();
+    const { loaded, analyser } = await launch(shelf);
+    const booksKept = () => shelf.keys().then((keys) => new Set(keys.map((key) => key.split('/').slice(0, 3).join('/'))));
+    const before = await booksKept();
+    await loaded.prepareWords?.(['Apfel']);
+    expect(analyser.tokenize('Apfel').map((t) => t.lemma)).toEqual(['lefpA']);
+    expect(await booksKept()).toEqual(before);
+    loaded.release();
+    // The next launch needs the language pack for none of them.
+    expect((await launch(shelf)).starts()).toBe(0);
+  });
+
   it('starts the language pack only for what was never split', async () => {
     const shelf = memoryShelf();
     (await launch(shelf)).loaded.release();

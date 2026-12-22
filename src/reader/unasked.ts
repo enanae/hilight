@@ -28,6 +28,32 @@ export interface UnaskedContext {
   ordinary(language: string, printed: string): boolean;
 }
 
+/** The context for a chapter whose spans are spansByWord, each answer worked out once (case looked up by word). */
+export function unaskedContextFor(language: string, ordinary: UnaskedContext['ordinary'], spansByWord: ReadonlyMap<string, HTMLElement[]>): UnaskedContext {
+  const lower = new Map<string, boolean>();
+  const inside = new Map<string, boolean>();
+  return {
+    language,
+    ordinary,
+    capitalInsideSentence(word) {
+      let seen = inside.get(word);
+      if (seen === undefined) {
+        seen = (spansByWord.get(word) ?? []).some((span) => /^\p{Lu}/u.test(span.textContent ?? '') && insideSentence(span));
+        inside.set(word, seen);
+      }
+      return seen;
+    },
+    seenInLowerCase(word) {
+      let seen = lower.get(word);
+      if (seen === undefined) {
+        seen = (spansByWord.get(word) ?? []).some((span) => !/^\p{Lu}/u.test(span.textContent ?? ''));
+        lower.set(word, seen);
+      }
+      return seen;
+    },
+  };
+}
+
 /** Whether the app may mark the word of this span on its own. */
 export function markableUnasked(span: HTMLElement, context: UnaskedContext): boolean {
   const word = span.dataset.word;

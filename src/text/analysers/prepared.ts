@@ -171,7 +171,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
       if (this.formTexts.has(text)) continue;
       for (const token of tokens) if (token.isWord && token.lemma && !this.isSplit(token.lemma)) forms.add(token.lemma);
     }
-    await this.prepare([...forms], undefined, true);
+    await this.prepare([...forms], undefined, 'all');
   }
 
   /** Take back pieces kept on the device for a book (kept-splits.ts), and what was learnt from it; made into words when asked for. */
@@ -261,8 +261,8 @@ export class PreparedAnalyser<Piece> implements Analyser {
     return this.reading;
   }
 
-  /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. `forms`: they are dictionary forms. */
-  async prepare(texts: readonly string[], onProgress?: (fraction: number) => void, forms = false): Promise<void> {
+  /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. `forms`: they are dictionary forms, some or all of the book's (KeptPart.forms). */
+  async prepare(texts: readonly string[], onProgress?: (fraction: number) => void, forms: KeptPart<Piece>['forms'] | false = false): Promise<void> {
     const todo = this.unsplit(texts);
     const pieces: Piece[][] = [];
     for (let i = 0; i < todo.length; i += BATCH) {
@@ -276,7 +276,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
     todo.forEach((text, i) => this.store(text, pieces[i]!));
     if (forms) todo.forEach((text) => this.formTexts.add(text));
     onProgress?.(1);
-    void this.keptBook?.add({ texts: todo, pieces, book: this.options.book?.kept(), ...(forms && { forms: true }) });
+    void this.keptBook?.add({ texts: todo, pieces, book: this.options.book?.kept(), ...(forms && { forms }) });
   }
 
   /**
@@ -670,7 +670,7 @@ export async function readyForBook<Piece>(
     const book = kept ? await kept.open(texts) : null;
     if (book) analyser.restore(book.parts);
     analyser.keepIn(book);
-    return book !== null && book.parts.some((part) => part.forms) && analyser.unsplit(texts).length === 0;
+    return book !== null && book.parts.some((part) => part.forms === 'all') && analyser.unsplit(texts).length === 0;
   };
   let complete: boolean;
   try {
@@ -697,6 +697,7 @@ export async function readyForBook<Piece>(
       await analyser.prepare(texts);
       if (!known) void dictionaryForms();
     },
+    prepareWords: (words) => analyser.prepare(words, undefined, true),
     release: () => {
       analyser.stop();
       worker.stop();

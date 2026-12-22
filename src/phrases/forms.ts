@@ -57,13 +57,16 @@ export interface FormStore {
   formsOf(language: string, form: string): string[];
   /** Store the word's known dictionary form in the lemma cache, so that it is known after a reload. */
   keep(language: string, word: string): void;
+  /** The word's dictionary form from the table, the saved words and the reader's readings, leaving out what was looked up on this device. */
+  formWithoutLookups(language: string, word: string): string;
   /**
-   * The reader gave the word a level: its dictionary form is kept as their reading of it (readAs) where it came from a
-   * lookup and the table alone would give another. The reading goes into backups and stays when the lemma cache is
-   * emptied, so the word shows its level on the reader's next phone too. A word the table does not know keeps its form
-   * in the lemma cache only: in a language without a table that is most words, too many for the browser's small storage.
+   * The reader gave the word a level, and it shows that of `shown` because of a lookup, where the table alone would
+   * lead to another word: kept as their reading of it (readAs). The reading goes into backups and stays when the lemma
+   * cache is emptied, so the word shows its level on the reader's next phone too. A word the table does not know keeps
+   * its form in the lemma cache only: in a language without a table that is most words, too many for the browser's
+   * small storage.
    */
-  keepReading(language: string, word: string): void;
+  keepReading(language: string, word: string, shown: string): void;
   /** Read the language's cached forms (once; a failed read counts as none). */
   load(language: string): Promise<void>;
   /** Record a word's dictionary form; `keep` also stores it in the lemma cache. Listeners hear of it when it is new. */
@@ -342,6 +345,11 @@ export function createFormStore({
     let current = word;
     const seen = [word];
     for (let step = 0; step < MAX_STEPS; step++) {
+      // A dictionary form reached from another spelling is that word: which word its own spelling usually is
+      // (usual.ts) says nothing about the form that led to it. "døra", the door, is a form of dør; "dør" printed
+      // alone is mostly "dies" (dø), but døra is not; nor is "spilleren" (the player) a form of spille (to play).
+      // Nor does how the reader reads that spelling alone: "lew" read as lwica, the lioness, left lwa a form of lew, the lion.
+      if (step > 0 && isHeadword(language, current)) break;
       // A spelling the reader reads as a dictionary form is read as that word itself, not walked on to the word that
       // form usually is: "los pedidos" marked as the noun pedido, "order", keeps its level on pedido, though the
       // spelling pedido alone is usually the verb pedir's participle (Ane, 10 Dec 2026).
@@ -350,10 +358,6 @@ export function createFormStore({
         if (read !== word) made(made(askedOf, language, () => new Map()), read, () => new Set()).add(word);
         return read;
       }
-      // A dictionary form reached from another spelling is that word: which word its own spelling usually is
-      // (usual.ts) says nothing about the form that led to it. "døra", the door, is a form of dør; "dør" printed
-      // alone is mostly "dies" (dø), but døra is not; nor is "spilleren" (the player) a form of spille (to play).
-      if (step > 0 && isHeadword(language, current)) break;
       const next = choose(language, current, lookups);
       if (next === current || seen.includes(next)) break;
       seen.push(next);
@@ -418,13 +422,13 @@ export function createFormStore({
         .catch(() => done.delete(word));
     },
 
-    keepReading(language, word) {
+    keepReading(language, word, shown) {
       if (tableAnswer(language, word) === null || readAsOf(language).has(word)) return;
-      const form = formOf(language, word);
-      if (walk(language, word, false) === form) return;
       // The word shows the same as before: nobody needs to hear of it.
-      readAsKept.set(language, word, form);
+      readAsKept.set(language, word, shown);
     },
+
+    formWithoutLookups: (language, word) => walk(language, word, false),
 
     isDictionaryForm: isHeadword,
 

@@ -18,6 +18,7 @@ import { isVocabularySpan } from '../reader/highlighter';
 import { afterFrame } from '../reader/slices';
 import { phraseStore } from '../phrases/store';
 import { UNKNOWN, type Book, type Level } from '../types';
+import { levelForms } from '../vocab/level-forms';
 import { putBack, vocabulary } from '../vocab/vocabulary';
 import {
   continues,
@@ -260,7 +261,7 @@ function noteLevels(lang: string, entries: { word: string; level: Level }[], bef
   const was = new Map(before.map((b) => [b.word, b]));
   for (const { word, level } of entries) {
     // A form that lost its own level to its dictionary form is not a change of its own.
-    if (vocabulary.levelWord(lang, word) !== word) continue;
+    if (levelForms.rowOf(lang, word) !== word) continue;
     sitting = withLevel(sitting, word, was.get(word)?.level ?? 0, level, was.get(word)?.changed);
   }
   replace(sitting);
