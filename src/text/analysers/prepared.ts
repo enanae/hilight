@@ -104,6 +104,8 @@ export class PreparedAnalyser<Piece> implements Analyser {
   /** Pieces kept on the device (restore), not made into words yet. */
   private readonly unread = new Map<string, Piece[]>();
   private reading: Promise<void> | null = null;
+  /** Texts given the words made so far while the kept pieces were being read (guessWhileReading), with what they got. */
+  private readonly guessedWhileReading = new Map<string, Token[]>();
   /** The texts split as dictionary forms (prepareDictionaryForms) rather than as the book's own. */
   private readonly formTexts = new Set<string>();
   /** Where what the worker splits is kept for the book shown. */
@@ -134,7 +136,10 @@ export class PreparedAnalyser<Piece> implements Analyser {
     const asleep = this.backend.running === false;
     const part = asleep ? this.fromSplitText(text) : undefined;
     if (part) return part;
-    this.readAllKept();
+    // Every word seen before is known only once all the kept pieces are made into words: done a little at a time, so
+    // that the page stays free. All at once, it froze a reopened Chinese book for a second on a slower phone (red team,
+    // 22 Dec 2026). Meanwhile the page gets the words made so far, and the text is split again once all are made.
+    if (this.unread.size > 0) return this.guessWhileReading(text);
     // Nothing for the analyser in a text with no letter: spaces between paragraphs, numbers.
     const guess = this.fromWords(text);
     // A worker that was ended is started again only for a word it never split (a start takes seconds and its memory).
@@ -208,9 +213,25 @@ export class PreparedAnalyser<Piece> implements Analyser {
     for (const whole of [...this.unread.keys()]) if (whole.includes(collapsed)) this.split(whole);
   }
 
-  /** Make every kept piece into words now. */
-  private readAllKept(): void {
-    for (const text of [...this.unread.keys()]) this.split(text);
+  /**
+   * The words made so far, for a text that needs every word seen before: once the kept pieces are all made into words,
+   * the text is asked for again (the worker starts only for a word never seen) and the page is told where the words
+   * differ.
+   */
+  private guessWhileReading(text: string): Token[] {
+    const guess = this.fromWords(text);
+    if (!/\p{L}/u.test(text) || this.guessedWhileReading.has(text)) return guess;
+    this.guessedWhileReading.set(text, guess);
+    if (this.guessedWhileReading.size === 1) void this.readKeptInSlices().then(() => this.askAgainAfterReading());
+    return guess;
+  }
+
+  /** The texts guessed while the kept pieces were read: asked for again, and the page told, at once, where they differ. */
+  private askAgainAfterReading(): void {
+    const guessed = [...this.guessedWhileReading];
+    this.guessedWhileReading.clear();
+    const differ = guessed.filter(([text, guess]) => !sameTokens(this.tokenize(text), guess)).map(([text]) => text);
+    if (differ.length > 0) this.refined(differ);
   }
 
   /** Make the kept pieces into words a little at a time, so that the page stays free to answer. */
