@@ -37,6 +37,8 @@ export type GrammarList =
 
 export interface GrammarLists {
   has(list: GrammarList, word: string): boolean;
+  /** The list's words. */
+  words(list: GrammarList): readonly string[];
   /** The words a joined word stands for ("del": de, el), or undefined. */
   joined(word: string): readonly string[] | undefined;
   /** The subject pronoun a reflexive of the first or second person goes with ("meg": jeg), or undefined. */
@@ -45,7 +47,7 @@ export interface GrammarLists {
   any(list: GrammarList): boolean;
 }
 
-const EMPTY: GrammarLists = { has: () => false, joined: () => undefined, subjectOf: () => undefined, any: () => false };
+const EMPTY: GrammarLists = { has: () => false, words: () => [], joined: () => undefined, subjectOf: () => undefined, any: () => false };
 
 /** The lists of a file's text. */
 export function parseGrammarLists(text: string): GrammarLists {
@@ -73,6 +75,7 @@ export function parseGrammarLists(text: string): GrammarLists {
   }
   return {
     has: (list, word) => lists.get(list)?.has(word) ?? false,
+    words: (list) => [...(lists.get(list) ?? [])],
     joined: (word) => joined.get(word),
     subjectOf: (word) => subjects.get(word),
     any: (list) => (lists.get(list)?.size ?? 0) > 0,
