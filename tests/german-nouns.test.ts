@@ -6,6 +6,7 @@ import { closeDatabases } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import { levelForms } from '../src/vocab/level-forms';
 import { forms } from '../src/phrases/forms';
+import { settleFormTable } from '../src/forms/registry';
 import { wordJoins } from '../src/vocab/same-word';
 
 beforeEach(async () => {
@@ -32,6 +33,7 @@ describe('a German noun', () => {
     await vocab.load('de');
     forms.learn('de', 'löwen', 'Löwe');
     forms.learn('de', 'löwe', 'Löwe');
+    settleFormTable('de');
     await vocab.set('de', [{ word: 'löwen', level: 1 }]);
     expect(vocab.saved('de')).toEqual([{ word: 'löwe', level: 1 }]);
     expect(vocab.level('de', 'löwe')).toBe(1);

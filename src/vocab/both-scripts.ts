@@ -88,22 +88,24 @@ export function scriptsSharingLevels(
 ) {
   const sharedWith = (language: string, words: ReadonlyMap<string, Level> | undefined, word: string) =>
     words && sharesScripts(language) ? savedInOtherScript(words, word, rank) : undefined;
+  /**
+   * The row a dictionary form's level is kept in: its own, or its spelling's in the other script. Not that spelling
+   * when the same change sets it too: a move from one spelling to the other (the language pack writing saved words in
+   * the reader's script) sets each where it was asked.
+   */
+  const rowFor = (language: string, form: string, setTogether: readonly { word: string }[] = []): string => {
+    const shared = sharedWith(language, savedOf(language), form);
+    return shared === undefined || setTogether.some((entry) => entry.word === shared) ? form : shared;
+  };
   return {
     /** The level `form` (a dictionary form with no row of its own) shows from its spelling in the other script, if saved. */
     level(language: string, words: ReadonlyMap<string, Level>, form: string): Level | undefined {
       const saved = sharedWith(language, words, form);
       return saved === undefined ? undefined : words.get(saved);
     },
-    /**
-     * The saved word whose level the word shows and sets: its dictionary form, or that form's spelling in the other
-     * script. Not that spelling when the same change sets it too: a move from one spelling to the other (the language
-     * pack writing saved words in the reader's script) sets each where it was asked.
-     */
-    levelKey(language: string, word: string, setTogether: readonly { word: string }[] = []): string {
-      const form = formOf(language, word);
-      const shared = sharedWith(language, savedOf(language), form);
-      return shared === undefined || setTogether.some((entry) => entry.word === shared) ? form : shared;
-    },
+    /** The saved word whose level the word shows and sets: its dictionary form, or that form's spelling in the other script. */
+    levelKey: (language: string, word: string): string => rowFor(language, formOf(language, word)),
+    rowFor,
     /** The change with the other-script spellings of its words among the forms whose shown level may have changed. */
     told(change: VocabChange): VocabChange {
       if (change.all || !sharesScripts(change.language)) return change;
