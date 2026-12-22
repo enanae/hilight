@@ -135,8 +135,10 @@
       input.dispatchEvent(new Event('change', { bubbles: true }));
       (await until(() => button('Add from this backup'), 'the backup read', 300000)).click();
       await until(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), 'the backup added', 600000);
-      await report('backup-added');
+      // What the backup said of the pack, as kept here (marked-without-pack.ts takeInPackWords).
+      await report('backup-added', { converted: localStorage.getItem('hilight-analysers-converted'), analysers: localStorage.getItem('hilight-analysers') });
       await sleep(10000);
+      await report('backup-added-10s', { converted: localStorage.getItem('hilight-analysers-converted') });
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await sleep(1000);
       localStorage.setItem(STEP_KEY, 'visit');
@@ -171,7 +173,7 @@
     await sleep(1500);
     const toasts = shown().toasts;
     await sleep(8000);
-    await report('visit', { visit: number, after, bookSeconds, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), ...shown(), toastsFirst: toasts });
+    await report('visit', { visit: number, after, bookSeconds, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), converted: localStorage.getItem('hilight-analysers-converted'), ...shown(), toastsFirst: toasts });
     await shot(`visit-${number}`);
     if (!(e2e()?.words?.().length > 0)) {
       localStorage.setItem(STEP_KEY, 'done');
