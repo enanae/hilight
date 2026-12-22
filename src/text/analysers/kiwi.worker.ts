@@ -12,7 +12,6 @@
  */
 import { KiwiBuilder } from 'kiwi-nlp';
 import list from './kiwi-files.json';
-import { growStraightToFullSize } from './kiwi-memory';
 import type { KiwiMorpheme } from './korean-kiwi';
 import { kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import type { AnalyseRequest, WorkerReply } from './prepared';
@@ -34,7 +33,6 @@ let kiwi: KiwiInstance | null = null;
 const reply = (message: WorkerReply<KiwiMorpheme>) => (self as unknown as Worker).postMessage(message);
 
 async function build(wasm: ArrayBuffer, files: Record<string, ArrayBuffer>): Promise<void> {
-  growStraightToFullSize();
   // Kiwi fetches its WebAssembly by address: given the downloaded bytes, so it is not downloaded twice.
   const address = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }));
   try {
