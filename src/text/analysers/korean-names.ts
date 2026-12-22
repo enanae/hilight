@@ -279,7 +279,8 @@ export class KoreanNames {
 
   /** The names found so far, to keep with a book's splits (kept-splits.ts). */
   kept(): string[] {
-    return [...this.names];
+    // In one order, whatever order the names were learnt in: the same names are the same key (PreparedAnalyser.key).
+    return [...this.names].sort();
   }
 
   /** Take back names kept with a book's splits. */

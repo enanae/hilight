@@ -3,8 +3,10 @@ import { searchFold } from '../text/word-key';
 import { tokenizeBlock } from '../text/book-text';
 import { isVocabulary, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
-import { slicePauses } from '../reader/slices';
+import { slicePauses, whenIdle } from '../reader/slices';
+import { splittingKey } from '../text/splitting-key';
 import { BookRead } from './book-read';
+import { keptReads } from './kept-reads';
 
 /**
  * Every distinct word of the book, by its key (dictionary form when the
@@ -50,8 +52,10 @@ interface Reading {
   done: BookRead | null;
   progress: number;
   listeners: Set<(fraction: number) => void>;
-  /** The blocks of text read so far, to tell whether a block the language pack split again is the book's (bookHoldsBlock). */
-  blocks: Set<string>;
+  /** The read as far as it has come, to tell whether a block the language pack split again is the book's (bookHoldsBlock). */
+  soFar: BookRead;
+  /** How the text was split into words when the read started (splitting-key.ts). */
+  key: string | null;
 }
 
 /** Per book and language: its one read, for the word splitting it was made with (a read made before an analyser loaded is stale). */
@@ -67,21 +71,13 @@ const readingOf = ({ book, language, splitting }: BookText): Reading | null => {
  * footline's counts (book-words.ts), Vocabulary, Sort, a word's sentences, a phrase's places and Practice's examples
  * all use the same read, so the book is split into words once, not once for each (edge paths, situations finding 4).
  * The browser gets the main thread back every few milliseconds (slicePauses), so that a read never holds a frame for
- * long, even in a long chapter. A section that can't be read is tried once more, then left empty and named in
+ * long, even in a long chapter. A book read before is not read through at all: its read is kept on the device
+ * (kept-reads.ts) and taken back as long as its text is still split the same way. A section that can't be read is
+ * tried once more, then left empty and named in
  * BookRead.unread. A read overtaken by a newer word splitting stops, and gives what the newer one gives.
  */
 export function readBook(text: BookText, onProgress?: (fraction: number) => void): Promise<BookRead> {
-  const { book, language, splitting } = text;
-  let reading = readingOf(text);
-  if (!reading) {
-    const ofBook = readings.get(book) ?? new Map<string, { splitting: number; reading: Reading }>();
-    readings.set(book, ofBook);
-    const started: Reading = { whole: Promise.resolve(new BookRead(language)), done: null, progress: 0, listeners: new Set(), blocks: new Set() };
-    ofBook.set(language, { splitting, reading: started });
-    started.whole = readThrough(text, started);
-    started.whole.catch(() => readingOf(text) === started && ofBook.delete(language));
-    reading = started;
-  }
+  const reading = readingOf(text) ?? startReading(text);
   if (onProgress && !reading.done) {
     if (reading.progress > 0) onProgress(reading.progress);
     reading.listeners.add(onProgress);
@@ -89,30 +85,88 @@ export function readBook(text: BookText, onProgress?: (fraction: number) => void
   return reading.whole;
 }
 
-async function readThrough({ book, language }: BookText, reading: Reading): Promise<BookRead> {
-  const read = new BookRead(language);
+function startReading(text: BookText): Reading {
+  const { book, language, splitting } = text;
+  const ofBook = readings.get(book) ?? new Map<string, { splitting: number; reading: Reading }>();
+  readings.set(book, ofBook);
+  const key = splittingKey(language);
+  // Asked to read again though the key is the same: something changed that the key does not tell, so the kept read is not trusted.
+  const changedUntold = ofBook.get(language)?.reading.key === key;
+  const empty = new BookRead(language);
+  const reading: Reading = { whole: Promise.resolve(empty), done: null, progress: 0, listeners: new Set(), soFar: empty, key };
+  ofBook.set(language, { splitting, reading });
+  reading.whole = changedUntold ? readAfresh(text, reading) : takeBackOrRead(text, reading);
+  reading.whole.catch(() => readingOf(text) === reading && ofBook.delete(language));
+  return reading;
+}
+
+/** The read kept on the device when it was made with the same word splitting, else a read of the whole book, kept in its turn. */
+async function takeBackOrRead(text: BookText, reading: Reading): Promise<BookRead> {
+  const { book, language } = text;
+  const kept = reading.key === null ? null : await keptReads.find(book, language, reading.key).catch(() => null);
+  const newer = newerRead(text, reading);
+  if (newer) return newer;
+  if (kept && splittingKey(language) === reading.key) return finish(reading, new BookRead(language, kept));
+  return readAndKeep(text, reading);
+}
+
+/** A read of the whole book whatever is kept of it, which is not to be used again: dropped before the reading starts. */
+async function readAfresh(text: BookText, reading: Reading): Promise<BookRead> {
+  await keptReads.drop(text.book).catch(() => {});
+  return readAndKeep(text, reading);
+}
+
+async function readAndKeep(text: BookText, reading: Reading): Promise<BookRead> {
+  const read = await readThrough(text, reading);
+  if (reading.done === read) void whenIdle().then(() => keep(text, reading, read));
+  return read;
+}
+
+/**
+ * Keep a read for the next opening: only one of the whole book, with no word guessed, whose splitting did not change
+ * while it was made.
+ */
+async function keep(text: BookText, { key }: Reading, read: BookRead): Promise<void> {
+  const { book, language } = text;
+  if (key === null || !read.settled || read.unread.size > 0 || readingOf(text)?.done !== read || splittingKey(language) !== key) return;
+  await keptReads.keep(book, language, key, read.toKeep()).catch(() => {});
+}
+
+function finish(reading: Reading, read: BookRead): BookRead {
+  reading.soFar = read;
+  reading.done = read;
+  reading.progress = 1;
+  for (const listener of reading.listeners) listener(1);
+  reading.listeners.clear();
+  return read;
+}
+
+async function readThrough(text: BookText, reading: Reading): Promise<BookRead> {
+  const { book } = text;
+  const read = reading.soFar;
   const pause = slicePauses();
   for (let i = 0; i < book.sectionCount; i++) {
     const blocks = await blocksOf(book, i);
     if (!blocks) read.unread.add(i);
     const section = read.startSection();
     for (const block of blocks ?? []) {
-      reading.blocks.add(block);
       section.add(block);
       await pause();
-      const newest = readings.get(book)?.get(language);
-      if (newest && newest.reading !== reading) {
-        const { splitting } = newest;
-        return joinRead({ book, language, splitting }, reading.listeners);
-      }
+      const newer = newerRead(text, reading);
+      if (newer) return newer;
     }
     section.end();
+    if (i + 1 === book.sectionCount) break;
     reading.progress = (i + 1) / book.sectionCount;
     for (const listener of reading.listeners) listener(reading.progress);
   }
-  reading.done = read;
-  reading.listeners.clear();
-  return read;
+  return finish(reading, read);
+}
+
+/** What the read of the book's newest word splitting gives, when it is not this one: this one stops, and those who listened to it hear of the newer. */
+function newerRead({ book, language }: BookText, reading: Reading): Promise<BookRead> | null {
+  const newest = readings.get(book)?.get(language);
+  return newest && newest.reading !== reading ? joinRead({ book, language, splitting: newest.splitting }, reading.listeners) : null;
 }
 
 /** The newer read, which those who listened to the overtaken one hear of from now on. */
@@ -136,8 +190,8 @@ function blocksOf(book: Book, section: number): Promise<string[] | null> {
  * the new splitting anyway. False before the book is read.
  */
 export function bookHoldsBlock(book: Book, texts: readonly string[]): boolean {
-  const readers = [...(readings.get(book)?.values() ?? [])];
-  return texts.some((text) => readers.some(({ reading: { blocks } }) => blocks.has(text) || blocks.has(text.replace(/\s+/g, ' ').trim())));
+  const reads = [...(readings.get(book)?.values() ?? [])].map(({ reading }) => reading.soFar);
+  return texts.some((text) => reads.some((read) => read.holdsBlock(text) || read.holdsBlock(text.replace(/\s+/g, ' ').trim())));
 }
 
 /** The book's read, if it is done; null while it runs or before it started. */

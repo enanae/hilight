@@ -19,3 +19,6 @@ export function setSkippedWords(language: string, words: ReadonlySet<string>): v
 export function skippedWordsIn(locale: string): ReadonlySet<string> | undefined {
   return skippedWords.get(primaryTag(locale));
 }
+
+/** The language's set-aside words as one text (for splitting-key.ts). */
+export const skippedWordsKey = (language: string): string => [...(skippedWordsIn(language) ?? [])].sort().join('\n');

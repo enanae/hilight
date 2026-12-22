@@ -4,6 +4,46 @@ The newest release is at the top. The version is the one in `package.json`; the 
 
 A new version comes out every Friday, with the changes from that week. Urgent fixes between Fridays change only the last number, as in 2.1.1.
 
+## HiLight 2.2.0
+
+Released on 22 December 2026, with the changes from 18 to 22 December.
+
+### Speed
+
+- Next word and Previous word are faster, most of all in long chapters.
+- Tapping a word, choosing a level and closing the word panel are faster in long chapters.
+- When you open a long book again, the page is ready for use sooner, because the whole book is no longer read through each time.
+- Vocabulary is quicker to open if you have saved many words, and the next card in Sort is shown sooner.
+- The first download is about half the size, because files for languages you do not read are left out.
+- Very long chapters, and books saved as one long text, can now be opened without the page freezing.
+
+### Reading
+
+- Next word and Previous word now take you to unknown and highlighted words, and to each word inside a phrase. Press M, or change it in Settings, to go to every word.
+- On a laptop, double-clicking a word now changes the level once, not twice.
+- After an update, you see all the changes together on one card, instead of several messages on top of each other. Messages you did not ask for are shown only after you stop tapping or typing.
+- If there is no useful list of chapters in a book, HiLight now makes one from the contents page in the book.
+- If you correct the language of a book, you can choose to move the words you marked in it to the right language.
+- On iPhone and iPad, HiLight now uses the smaller Japanese language pack, because the larger one needs more memory than Safari allows.
+
+### Languages
+
+- In Chinese, Thai and Vietnamese, you can now see which nouns each measure word (classifier) is used with.
+- Definitions were added for about 1,000 common Danish words.
+- In Chinese, the level you give a word now counts for both the Traditional and the Simplified spelling, except where the two spellings are different words.
+- Explanations of Chinese grammar are now more accurate, with pinyin above every character.
+
+### Keeping your words safe
+
+- You now always see the level you gave a word. Before, marking one word could change the level shown on another, or a level could be moved to another word when you opened HiLight again. Levels that were moved by mistake are put back, and you can undo this.
+- When you change between the two Japanese language packs, HiLight now keeps the levels you gave Japanese words in most cases.
+- HiLight uses less memory on iPhone, so Safari is less likely to close the page while you read. If that still happens, HiLight opens again without the language pack and the built-in voices, and you can turn them back on with one button.
+- You can now restore a backup with a very large number of words without the page freezing.
+
+### Other
+
+- Buttons, panels, lists and messages now have one look all through the app.
+
 ## HiLight 2.1.0
 
 Released on 18 December 2026, with the changes from 15 to 18 December.

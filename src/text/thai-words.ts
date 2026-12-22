@@ -16,6 +16,7 @@
 import { gunzipText } from '../forms/download';
 import { bestSplit, parseWordCounts, wordCountsOf, type WordCounts } from './best-split';
 import { doubledEnding } from './doubled-words';
+import { textHash } from './text-hash';
 import type { Token } from './tokenizer';
 
 /** At most this many of the browser's pieces are joined into one word. */
@@ -23,6 +24,8 @@ const MAX_PIECES = 6;
 const THAI = /\p{Script=Thai}/u;
 
 let thaiWords: WordCounts | null = null;
+/** Tells the list in use from another: a rebuilt list comes without a new version of the app. */
+let thaiListHash = 0;
 
 /**
  * The Thai grammar words, from HiLight's own list of their definitions (dictionary/grammar-senses/th.txt): a listed
@@ -55,6 +58,9 @@ export function hasThaiWords(): boolean {
   return thaiWords !== null;
 }
 
+/** The list in use, for Thai (for splitting-key.ts). */
+export const thaiWordsKey = (language: string): string => (language.startsWith('th') ? `${hasThaiWords()} ${thaiListHash}` : '');
+
 /** The folder of the word lists, ending in "/". */
 function base(): string {
   const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
@@ -73,6 +79,7 @@ export function loadThaiWords(fetchFile: (url: string) => Promise<Response> = (u
       if (!response.ok) return false;
       const [text, grammar] = await Promise.all([gunzipText(new Uint8Array(await response.arrayBuffer())), import('../dictionary/grammar-senses/th.txt?raw').then((file) => parseThaiGrammarWords(file.default))]);
       setThaiWords(parseWordCounts(text), grammar);
+      thaiListHash = textHash(text);
       return true;
     })
     .catch(() => false)

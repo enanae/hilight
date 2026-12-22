@@ -8,6 +8,7 @@
 import { openDB, unwrap, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
 import { isQuotaError, onBeforeRetry, onConnectionLost, readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
+import type { KeptBookRead } from './book-read';
 import { slicePauses } from '../reader/slices';
 
 interface LemmaRow {
@@ -115,7 +116,7 @@ interface LegacyBook {
 interface LibrarySchema extends DBSchema {
   books: {
     key: string;
-    value: LegacyBook | ArrayBuffer | ShelfBook[] | string | KeptWordCounts;
+    value: LegacyBook | ArrayBuffer | ShelfBook[] | string | KeptWordCounts | ShelfBookRead;
   };
 }
 
@@ -127,6 +128,8 @@ const OPEN_BOOK = 'open';
 const bookData = (id: string): string => `data:${id}`;
 /** Where a book's word counts are kept once its words were read, for Practice's order (bookWordsOf) and the start page (startPageWords). */
 const bookWordCounts = (id: string): string => `words:${id}`;
+/** Where the read of the whole book is kept, so that opening it again does not read it through (kept-reads.ts). */
+const bookRead = (id: string): string => `read:${id}`;
 /** The one book kept by versions before the shelf: its place, and its bytes under LEGACY_DATA. */
 const LEGACY_BOOK = 'last';
 const LEGACY_DATA = 'last-data';
@@ -563,6 +566,8 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
       await putBook({ ...entry, openedAt: Date.now() }, bytes);
       return { id: entry.id, removed };
     } catch (error) {
+      // What the books' reads take goes before any book does: they are made again when needed.
+      if (isQuotaError(error) && (await dropAllBookReads()) > 0) continue;
       const others = (await shelfBooks()).filter((b) => b.id !== entry.id);
       const oldest = others.at(-1);
       if (!isQuotaError(error) || !oldest) throw error;
@@ -624,6 +629,7 @@ async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
   for (const dropped of rest.slice(SHELF_MAX - 1)) {
     queued(tx.store.delete(bookData(dropped.id)));
     queued(tx.store.delete(bookWordCounts(dropped.id)));
+    queued(tx.store.delete(bookRead(dropped.id)));
   }
   queued(tx.store.put(kept, SHELF));
   queued(tx.store.put(entry.id, OPEN_BOOK));
@@ -709,6 +715,44 @@ export async function saveStartPageWords(id: string, language: string, words: Re
   await tx.done;
 }
 
+/** A shelf book's read as kept (book-read.ts), with what it was made for and about how many bytes it takes. */
+export interface ShelfBookRead {
+  /** The app's version, the browser, the language and the word splitting: used again only when all are the same. */
+  madeFor: string;
+  bytes: number;
+  read: KeptBookRead;
+}
+
+/** The read kept for a shelf book, when it was made for the same (ShelfBookRead.madeFor), else null. */
+export async function shelfBookRead(id: string, madeFor: string): Promise<KeptBookRead | null> {
+  const kept = (await (await library()).get('books', bookRead(id))) as ShelfBookRead | undefined;
+  return kept?.madeFor === madeFor ? kept.read : null;
+}
+
+/** Keep a book's read in place of the one before; a book taken off the shelf meanwhile leaves none. */
+export async function saveShelfBookRead(id: string, kept: ShelfBookRead): Promise<void> {
+  const tx = (await library()).transaction('books', 'readwrite');
+  if ((await tx.store.getKey(bookData(id))) !== undefined) queued(tx.store.put(kept, bookRead(id)));
+  await tx.done;
+}
+
+export async function dropShelfBookRead(id: string): Promise<void> {
+  await (await library()).delete('books', bookRead(id));
+}
+
+/** About how many bytes the book's kept read takes; 0 when none is kept. */
+export async function shelfBookReadBytes(id: string): Promise<number> {
+  return ((await (await library()).get('books', bookRead(id))) as ShelfBookRead | undefined)?.bytes ?? 0;
+}
+
+/** Drop every book's read, to make room; how many there were. */
+async function dropAllBookReads(): Promise<number> {
+  const db = await library();
+  const reads = (await db.getAllKeys('books')).filter((key) => key.startsWith(bookRead('')));
+  for (const key of reads) await db.delete('books', key);
+  return reads.length;
+}
+
 /** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
 export async function renameOpenShelfBook(title: string): Promise<boolean> {
   const tx = (await library()).transaction('books', 'readwrite');
@@ -790,6 +834,7 @@ export async function removeShelfBook(id: string): Promise<void> {
   queued(tx.store.put((Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== id), SHELF));
   queued(tx.store.delete(bookData(id)));
   queued(tx.store.delete(bookWordCounts(id)));
+  queued(tx.store.delete(bookRead(id)));
   if ((await tx.store.get(OPEN_BOOK)) === id) queued(tx.store.delete(OPEN_BOOK));
   await tx.done;
 }

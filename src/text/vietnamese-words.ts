@@ -45,6 +45,9 @@ export function hasVietnameseWords(): boolean {
   return words !== null;
 }
 
+/** Whether the lists are in use, for Vietnamese (for splitting-key.ts): they change only with the app. */
+export const vietnameseWordsKey = (language: string): string => (language.startsWith('vi') ? String(hasVietnameseWords()) : '');
+
 /** The list's text: one word per line, with its count in the corpus after a tab when known (best-split.ts). */
 export function parseVietnameseWords(text: string): WordCounts {
   // The treebank counted only some of the listed words (ba hoa has no count): the rest still join (best-split.ts),

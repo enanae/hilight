@@ -16,6 +16,9 @@ export function chineseScript(): ChineseScript {
   return current;
 }
 
+/** The script, for Chinese (for splitting-key.ts); how readings are written changes no word. */
+export const chineseScriptKey = (language: string): string => (language.startsWith('zh') ? current : '');
+
 /** Save Chinese words in this script from now on; the caller re-splits the text and moves saved words. */
 export function setChineseScript(script: ChineseScript): void {
   current = script;

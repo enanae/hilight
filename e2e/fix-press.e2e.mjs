@@ -11,7 +11,10 @@ export const knownDefects = {};
 export async function phoneFixRisesToItsHeightWithNoDropAfter(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await page.setReducedMotion(false);
-  await page.evaluate(() => window.__e2e.words()[60].scrollIntoView({ block: 'center' }));
+  await page.evaluate(async () => {
+    await window.__e2e.reach(window.__e2e.words()[60]);
+    window.__e2e.words()[60].scrollIntoView({ block: 'center' });
+  });
   await settle(page, 300);
   const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.words()[60]));
   await page.click(at.x, at.y);
