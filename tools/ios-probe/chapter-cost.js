@@ -117,6 +117,34 @@
     });
   }
 
+  function stretch(screens) {
+    const scroller = e2e().scroller();
+    const box = scroller.getBoundingClientRect();
+    const reach = screens * box.height;
+    const far = [...e2e().root().querySelectorAll('p')].filter((p) => {
+      const r = p.getBoundingClientRect();
+      return r.bottom < box.top - reach || r.top > box.bottom + reach;
+    });
+    const heights = new Map(far.map((p) => [p, p.getBoundingClientRect().height + parseFloat(getComputedStyle(p).marginTop) + parseFloat(getComputedStyle(p).marginBottom)]));
+    const top = scroller.scrollTop;
+    let runs = 0;
+    for (let i = 0; i < far.length; ) {
+      const first = far[i];
+      let height = 0;
+      let j = i;
+      while (j < far.length && (j === i || far[j].previousElementSibling === far[j - 1])) height += heights.get(far[j++]);
+      const spacer = document.createElement('div');
+      spacer.style.height = `${height}px`;
+      spacer.dataset.hlStretch = '';
+      first.before(spacer);
+      for (let k = i; k < j; k++) far[k].setAttribute('data-hl-later', '');
+      runs++;
+      i = j;
+    }
+    const moved = scroller.scrollTop - top;
+    return { held: far.length, of: e2e().root().querySelectorAll('p').length, runs, moved };
+  }
+
   async function goTo(chapter) {
     (await until(() => button('Menu', '#footline'), 'the Menu button')).click();
     await until(() => document.querySelector('#desk'), 'the desk');
@@ -159,6 +187,12 @@
     // The chapter's first visit draws it for several seconds: measured once that is over, as on a later visit.
     await sleep(30000);
     await measure('long');
+    // A test of the design in the report (part 3): the paragraphs more than STRETCH_SCREENS screens from the one on
+    // screen are taken out of the layout, each run of them standing in as one empty block of its height. The text
+    // stays in the page, so nothing else changes: what is left is what layout alone costs.
+    await post('/probe/report', { step: 'stretch', ...stretch(12) });
+    await sleep(5000);
+    await measure('long-stretch');
     await post('/probe/report', { step: 'done' });
   }
   addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: String(error), stack: error.stack, errors })));
