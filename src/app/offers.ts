@@ -19,6 +19,8 @@ export interface Offer {
   label: string;
   act(): void;
   dismiss(): void;
+  /** It answers a press of the reader's (ActionToast.answers). */
+  answers?: true;
 }
 
 /** A word's or a phrase's sheet lies over the slip (a phone): set by DefinitionPopup.tsx. */

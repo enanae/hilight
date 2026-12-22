@@ -111,7 +111,8 @@ export function slipText(to: string | null, kept: KeptPlace): { message: string;
 }
 
 function offer(to: string | null, kept: KeptPlace): void {
-  offered = { ...slipText(to, kept), label: 'Back to my place', run: () => void goBack() };
+  // The way back is part of the jump the reader just asked for, so it is there as soon as the page is (R21 graham-7).
+  offered = { ...slipText(to, kept), label: 'Back to my place', run: () => void goBack(), answers: true };
   actionToast.value = offered;
 }
 
