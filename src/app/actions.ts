@@ -68,6 +68,7 @@ import { analyserBookText } from '../text/analysers/index';
 import { offerFormTable } from './form-tables';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
+import { keepShownLevels } from './keep-shown-levels';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
 import { giveBackWordsInNames } from './names-given-back';
@@ -1134,6 +1135,7 @@ async function useFormTable(code: string): Promise<void> {
 
 async function formTableWork(code: string): Promise<void> {
   await offerFormTable(code);
+  await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
   await giveBackMovedLevels(code).catch((error: unknown) => console.error('[hilight] could not give levels back:', error));
   await giveBackWronglyJoined(code).catch((error: unknown) => console.error('[hilight] could not give wrongly joined words back:', error));
   try {

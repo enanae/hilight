@@ -344,22 +344,19 @@ describe('saved words when a table arrives (first run for existing readers)', ()
     expect(vocab.saved('es')).toEqual([{ word: 'poder', level: 1 }]);
   });
 
-  it('moves a form between candidates predictably: to the one given a level further along', async () => {
+  it('keeps a form on its word whatever level another word it could be is given (Ane, 22 Dec: no wrong level)', async () => {
     const { vocab, arrive, changes } = setUp(null);
     await vocab.load('es');
     arrive(parseFormTable(SPANISH));
-    // fue follows ir (d) until ser gets a level.
     await vocab.set('es', [{ word: 'fue', level: 1 }]);
     expect(vocab.saved('es')).toEqual([{ word: 'ir', level: 1 }]);
     await vocab.set('es', [{ word: 'es', level: 2 }]);
-    expect(vocab.levelWord('es', 'fue')).toBe('ser');
-    expect(vocab.level('es', 'fue')).toBe(2);
-    // The page is told to repaint fue with ser's change.
-    expect(changes.at(-1)!.forms).toContain('fue');
-    // ir's row is kept; fue goes back to ir when ser is forgotten.
-    await vocab.set('es', [{ word: 'ser', level: 0 }]);
-    expect(vocab.levelWord('es', 'fue')).toBe('ir');
+    expect(vocab.level('es', 'es')).toBe(2);
     expect(vocab.level('es', 'fue')).toBe(1);
+    // Taken off again, it shows no level: not that of the other word it could be.
+    await vocab.set('es', [{ word: 'fue', level: 0 }]);
+    expect(vocab.level('es', 'fue')).toBe(0);
+    expect(changes.at(-1)!.forms).toContain('fue');
   });
 });
 

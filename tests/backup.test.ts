@@ -580,6 +580,7 @@ describe('a backup and levels that follow dictionary forms (F1.4, F1.5)', () => 
     const { forms } = await import('../src/phrases/forms');
     forms.learn('es', 'mostraba', 'mostrar');
     forms.learn('es', 'mostraban', 'mostrar');
+    settleFormTable('es');
     await vocabulary.set('es', [{ word: 'mostraba', level: 1 }]);
     const backup = await makeBackup();
     expect(backup.words.filter((row) => row.language === 'es')).toEqual([{ language: 'es', word: 'mostrar', level: 1, changed: expect.any(Number) }]);

@@ -39,6 +39,8 @@ import { formsLeft } from './forms-left';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
 import { putBack } from './put-back';
+import { createSavedUnder } from './saved-under';
+import type { SavedLevels } from '../phrases/forms';
 import { createWordHows, howOfRow, type WordHows } from './word-hows';
 import { onChangeKept } from './changes';
 import { markedByVersion } from './marked-by';
@@ -61,14 +63,21 @@ export interface WordForms {
   formsOf(language: string, form: string): string[];
   /** Read the language's known forms. Never rejects. */
   load(language: string): Promise<void>;
-  /** Make the word's dictionary form survive a reload. */
+  /** The word was given a level: make its dictionary form survive a reload, and go with the words to another device. */
   keep(language: string, word: string): void;
   /** Hear of words whose dictionary form became known or changed; `all` when any word's may have (a table of forms came or went). */
   subscribe(listener: (language: string, words: string[], all?: boolean) => void): () => void;
   /** Words that may show this dictionary form's level whichever word they follow now (repainted when it changes); formsOf when absent. */
   relatedForms?(language: string, form: string): string[];
-  /** Tell the forms how far along each word's level is (undefined: no level), for choosing between dictionary forms. */
-  useLevels?(rankOf: (language: string, word: string) => number | undefined, version?: () => number): void;
+  /**
+   * The word a level given to this word is saved under, when `isSaved` tells the words saved so far; formOf when absent.
+   * Once it is saved there, formOf gives that word too.
+   */
+  markedAs?(language: string, word: string, isSaved: (word: string) => boolean): string;
+  /** From now on the word is its own dictionary form: the reader took its level away, and no other word's level may show in its place. */
+  keepItself?(language: string, word: string): void;
+  /** Tell the forms which words are saved, and whose level each word shows. */
+  useSaved?(saved: SavedLevels): void;
   /**
    * Whether the language's dictionary forms are final (its table of forms is in use, or none will come); always,
    * when absent. Until then no level moves: a guess can be overruled by the table, and a moved level is not moved back.
@@ -201,6 +210,36 @@ function keepBeforeForms(forms: WordForms | undefined, language: string, rows: V
   if (storedLength() + key.length + copy.length <= MOST_STORED_WITH_BEFORE_FORMS) writeStored(key, copy);
 }
 
+/** The levels words had before a change, each with its date, so that putting it back (an undo, undoSet) puts the date back too. */
+function levelsBefore(changed: readonly (readonly [string, { before: Level }])[], dates: ReadonlyMap<string, number>): DatedWordLevel[] {
+  return changed.map(([word, { before }]) => {
+    const at = dates.get(word);
+    return before !== 0 && at !== undefined ? { word, level: before, changed: at } : { word, level: before };
+  });
+}
+
+/** Date each changed level: with the date given for it, where one is (undefined: no date), else now. A word with no level has none. */
+function setDates(dates: Map<string, number>, changed: readonly WordLevel[], given: ReadonlyMap<string, number | undefined>): void {
+  const now = Date.now();
+  for (const { word, level } of changed) {
+    const at = given.has(word) ? given.get(word) : now;
+    if (level === 0 || at === undefined) dates.delete(word);
+    else dates.set(word, at);
+  }
+}
+
+/**
+ * What an undo gives back after the levels of one word's forms met at `kept`: the other level set last, else (none has a
+ * date) the least far along, else any other. At least one of the rows has another level than `kept`.
+ */
+function levelToGiveBack(rows: readonly { level: Level; at: number }[], kept: Level, rank: (level: Level) => number): { earlier: Level; earlierAt: number } {
+  const others = rows.filter(({ level }) => level !== kept);
+  const last = others.reduce((latest, row) => (row.at > latest.at ? row : latest));
+  if (last.at > 0) return { earlier: last.level, earlierAt: last.at };
+  const least = rows.reduce((lowest, row) => (rank(row.level) < rank(lowest.level) ? row : lowest));
+  return { earlier: rank(least.level) !== rank(kept) ? least.level : others[0]!.level, earlierAt: 0 };
+}
+
 /** An export file's rows by language: each valid row with its level, date and `how`, the rest left out. */
 function validRowsByLanguage(rows: readonly unknown[]): Map<string, VocabRow[]> {
   const byLanguage = new Map<string, VocabRow[]>();
@@ -218,8 +257,11 @@ function validRowsByLanguage(rows: readonly unknown[]): Map<string, VocabRow[]> 
 
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
   const loaded = new Map<string, Map<string, Level>>();
-  /** Goes up whenever a level in memory changes or a language's levels are read: the forms keep answers until it does. */
-  let levelsChanged = 0;
+  /** Goes up whenever a word is saved or forgotten, or a language's words are read: the forms keep answers until it does. */
+  let savedChanged = 0;
+  /** Which word a level is saved under, and the levels given before that is known. */
+  const under = createSavedUnder(forms);
+  const { keyOf } = under;
   /** Per language, when each saved word's level was last set, where that is known (story VT3). */
   const dates = new Map<string, Map<string, number>>();
   const datesOf = (language: string): Map<string, number> => {
@@ -245,7 +287,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   };
   /** The level a word shows: its own while it is kept apart from its dictionary form, else its dictionary form's. */
   const shownLevel = (language: string, words: Map<string, Level>, word: string): Level => {
-    const own = held.get(language)?.has(word) ? words.get(word) : undefined;
+    if (under.waits(language, word)) return words.get(word) ?? 0;
+    const own = held.get(language)?.has(word) || under.isGuess(language) ? words.get(word) : undefined;
     // A form with a row of its own whose dictionary form has none (not joined yet: the table of forms is still on its
     // way, or its forms are kept apart) shows its own level, never Unknown (R22 hana-5: a Learning word drawn Unknown).
     return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? 0;
@@ -300,14 +343,16 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     notify({ language, entries, elsewhere: true, ...(shown.length > 0 && { forms: shown }) });
   }
 
-  // Which candidate a form follows can depend on the levels the reader has given (see src/phrases/forms.ts, rule (b)).
-  forms?.useLevels?.(
-    (language, word) => {
-      const level = loaded.get(language)?.get(word);
-      return level === undefined ? undefined : rank(level);
+  // A saved word is a dictionary form of its own (see src/phrases/forms.ts, rule (b)).
+  const isSaved = (language: string, word: string) => loaded.get(language)?.has(word) === true;
+  forms?.useSaved?.({
+    isSaved,
+    showsLevelOf: (language, word) => {
+      const key = keyOf(language, word);
+      return key !== word && isSaved(language, key) ? key : undefined;
     },
-    () => levelsChanged,
-  );
+    version: () => savedChanged,
+  });
 
   /** The language's words in memory, read first when they are not (or could not be). */
   function wordsOf(language: string): Promise<Map<string, Level>> {
@@ -332,7 +377,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       reportStorageProblem(error instanceof DatabaseBlockedError ? 'blocked' : 'unavailable');
       const words = before ?? new Map<string, Level>();
       loaded.set(language, words);
-      levelsChanged++;
+      savedChanged++;
       return words;
     }
     keepBeforeForms(forms, language, rows);
@@ -346,7 +391,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     }
     apply(words, Array.from(unsaved.get(language) ?? [], ([word, level]) => ({ word, level })));
     loaded.set(language, words);
-    levelsChanged++;
+    savedChanged++;
     const wasUnread = unread.delete(language);
     // Rows of printed forms whose dictionary form is known now (words saved before levels followed it, or rows of an imported file).
     const tidied = consolidate(language, words, [...words.keys()]);
@@ -403,14 +448,12 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
   }
 
   function apply(words: Map<string, Level>, entries: WordLevel[]): void {
-    levelsChanged++;
     for (const { word, level } of entries) {
+      if (words.has(word) === (level === 0)) savedChanged++;
       if (level === 0) words.delete(word);
       else words.set(word, level);
     }
   }
-
-  const keyOf = (language: string, word: string): string => (forms ? forms.formOf(language, word) : word);
 
   /** The printed forms that show the level of the given words, apart from the words themselves. */
   function formsShowing(language: string, words: Iterable<string>, except: ReadonlySet<string>): string[] {
@@ -431,7 +474,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
    * Returns the change to announce, or null when nothing moved.
    */
   function consolidate(language: string, words: Map<string, Level>, candidates: Iterable<string>, match: ReadonlySet<string> | 'all' = 'all'): Required<Omit<VocabChange, 'language' | 'all' | 'before' | 'elsewhere' | 'imported' | 'joined'>> | null {
-    if (!forms || forms.settled?.(language) === false) return null;
+    if (!forms || under.isGuess(language)) return null;
     const apart = heldOf(language);
     const leftAlone = match === 'all' ? left(language) : new Set<string>();
     const groups = new Map<string, string[]>();
@@ -468,11 +511,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       // Each one's date as it was before the join (the join changes them below).
       const dateBefore = new Map([key, ...members].map((word) => [word, known.get(word)] as const));
       let winner = levels[0]!;
-      let lowest = levels[0]!;
-      for (const level of levels) {
-        if (rank(level) > rank(winner)) winner = level;
-        if (rank(level) < rank(lowest)) lowest = level;
-      }
+      for (const level of levels) if (rank(level) > rank(winner)) winner = level;
       // A level the reader set (it has a date) is never overruled by one nobody set: the newest set one wins (story
       // KW2; "further along" undid marks the reader had just lowered, R20 L2). Only where none was set does the level
       // further along win.
@@ -495,27 +534,17 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         hows.forget(language, word);
         entries.push({ word, level: 0 });
         moved.push({ from: word, to: key });
-        forms.keep(language, word);
       }
       if (levels.some((level) => level !== winner)) {
-        // What an undo gives back: the other level set last, else the one furthest from the level kept.
-        let earlier: Level | undefined;
-        let earlierAt = -1;
-        for (const word of own === undefined ? members : [key, ...members]) {
-          const level = words.get(word)!;
-          const at = dateBefore.get(word) ?? 0;
-          if (level !== winner && (earlier === undefined || at > earlierAt)) {
-            earlier = level;
-            earlierAt = at;
-          }
-        }
-        if (earlierAt <= 0) earlier = rank(lowest) !== rank(winner) ? lowest : levels.find((level) => level !== winner)!;
-        merged.push({ word: key, level: winner, earlier: earlier!, ...(earlierAt > 0 && { earlierChanged: earlierAt }), forms: members, kept: newestSet >= 0 ? 'set' : 'further' });
+        const rows = (own === undefined ? members : [key, ...members]).map((word) => ({ level: words.get(word)!, at: dateBefore.get(word) ?? 0 }));
+        const { earlier, earlierAt } = levelToGiveBack(rows, winner, rank);
+        merged.push({ word: key, level: winner, earlier, ...(earlierAt > 0 && { earlierChanged: earlierAt }), forms: members, kept: newestSet >= 0 ? 'set' : 'further' });
       }
     }
     if (entries.length === 0) return null;
     apply(words, entries);
     remember(language, entries);
+    for (const { from } of moved) forms.keep(language, from);
     return { entries, forms: formsShowing(language, groups.keys(), new Set(entries.map((e) => e.word))), moved, merged };
   }
 
@@ -529,8 +558,13 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     const run = () => {
       const words = loaded.get(language);
       if (!words || unread.has(language)) return;
+      under.settle(language, { words, dates: datesOf(language), held: heldOf(language) }, (entries) => {
+        for (const { word } of entries) hows.forget(language, word);
+        apply(words, entries);
+        remember(language, entries);
+      });
       const tidied = consolidate(language, words, [...words.keys()]);
-      if (tidied) void flush(language);
+      void flush(language);
       notify({ language, entries: tidied?.entries ?? [], all: true, ...(tidied && { moved: tidied.moved, merged: tidied.merged, joined: true }) });
     };
     const pending = reading.get(language);
@@ -609,7 +643,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     async set(language, entries, { exact = false, dated = false } = {}) {
       const words = await wordsOf(language);
       const known = datesOf(language);
-      const givenDates = new Map(dated ? entries.map((e) => [exact ? e.word : keyOf(language, e.word), e.changed] as const) : []);
+      const givenDates = new Map<string, number | undefined>();
 
       // A word given twice ends at its last level; its "before" is the level it had on entry.
       const changes = new Map<string, { before: Level; after: Level }>();
@@ -618,37 +652,40 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         change.after = level;
         changes.set(word, change);
       };
-      for (const { word, level } of entries) {
-        const key = exact ? word : keyOf(language, word);
+      const shownBefore = new Map(entries.map(({ word }) => [word, shownLevel(language, words, word)] as const));
+      const savedNow = (word: string) => (changes.get(word)?.after ?? words.get(word) ?? 0) !== 0;
+      for (const { word, level, changed } of entries) {
+        if (exact) under.drop(language, word);
+        else under.note(language, word, level);
+        const key = exact ? word : under.savedAs(language, word, savedNow);
+        if (dated) givenDates.set(key, changed);
         touch(key, level);
-        if (key === word || !forms) continue;
+        if (exact) continue;
         // One level per word: its forms keep none of their own, and the form that led here is known after a reload.
-        // Only forms with a row of their own are asked which word they follow (a table gives a verb a hundred forms).
-        for (const form of forms.relatedForms?.(language, key) ?? forms.formsOf(language, key)) if (words.has(form) && keyOf(language, form) === key) touch(form, 0);
-        forms.keep(language, word);
+        for (const form of under.formsLosingTheirs(language, { words, dates: known, held: heldOf(language) }, key)) touch(form, 0);
       }
       const redated = (word: string, after: Level) => dated && after !== 0 && givenDates.has(word) && givenDates.get(word) !== known.get(word);
       const changed = [...changes].filter(([word, { before, after }]) => before !== after || redated(word, after));
-      if (changed.length === 0) return [];
+      if (changed.length === 0) {
+        if (!exact) under.keepForms(language, entries);
+        // A level taken off a word that only showed its guessed dictionary form's: no row changes, but the page does.
+        const hidden = entries.map(({ word }) => word).filter((word) => shownLevel(language, words, word) !== shownBefore.get(word));
+        if (hidden.length > 0) notify({ language, entries: [], forms: hidden });
+        return [];
+      }
 
       const next = changed.map(([word, { after }]) => ({ word, level: after }));
-      // Each previous level carries its date, so that putting it back (an undo, undoSet) puts the date back too.
-      const previous = changed.map(([word, { before }]): DatedWordLevel => {
-        const at = known.get(word);
-        return before !== 0 && at !== undefined ? { word, level: before, changed: at } : { word, level: before };
-      });
-      const now = Date.now();
-      for (const { word, level } of next) {
-        const at = dated && givenDates.has(word) ? givenDates.get(word) : now;
-        if (level === 0 || at === undefined) known.delete(word);
-        else known.set(word, at);
-      }
+      const previous = levelsBefore(changed, known);
+      setDates(known, next, givenDates);
       hows.set(language, changed);
       apply(words, next);
       remember(language, next);
+      if (!exact) under.keepForms(language, entries);
       // A form whose level went to its dictionary form is no longer apart from it.
       const apart = held.get(language);
       if (apart) for (const { word, level } of next) if (level === 0) apart.delete(word);
+      // A word whose level was taken away shows none: not that of another word its spelling may be a form of.
+      if (!exact) for (const { word, level } of entries) if (level === 0 && shownLevel(language, words, word) !== 0) forms?.keepItself?.(language, word);
       // Told before it is stored: the page shows a level the moment it is set (a mark is drawn on the word as the reader
       // presses), not after the database's write, which takes 20 to 150 ms on a phone and landed in the middle of the
       // mark's motion (thread "Smooth the word-marking animation", 10 Dec). A write that fails is reported (saveFailed)

@@ -15,13 +15,13 @@ const tables = {
 
 function setUp(kept = new Map<string, string>()) {
   const writes: Map<string, string>[] = [];
-  const readings: Readings = { read: () => new Map(kept), write: (_language, map) => writes.push(new Map(map)) };
+  const readings: Readings = { read: () => new Map(kept), add: (_language, map) => writes.push(new Map(map)) };
   const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables, readings });
   return { store, writes };
 }
 
 describe('a spelling read as another word', () => {
-  it('follows that word, a headword of its own too, and says so to listeners', () => {
+  it('follows that word, a headword of its own too, and says so to listeners', async () => {
     const { store, writes } = setUp();
     expect(store.formOf('es', 'aguanta')).toBe('aguanta');
     const heard: string[][] = [];
@@ -30,6 +30,7 @@ describe('a spelling read as another word', () => {
     expect(store.formOf('es', 'aguanta')).toBe('aguantar');
     expect(store.formsOf('es', 'aguantar')).toEqual(['aguanta']);
     expect(heard).toEqual([['aguanta']]);
+    await Promise.resolve();
     expect(writes.at(-1)).toEqual(new Map([['aguanta', 'aguantar']]));
   });
 
@@ -49,18 +50,19 @@ describe('a spelling read as its own word', () => {
     settled: () => true,
   } as unknown as FormTables;
 
-  it('is itself, not the word the table makes it a form of ("una mata", a shrub, not matar)', () => {
+  it('is itself, not the word the table makes it a form of ("una mata", a shrub, not matar)', async () => {
     const writes: Map<string, string>[] = [];
-    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: matar, readings: { read: () => new Map(), write: (_l, map) => writes.push(new Map(map)) } });
+    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: matar, readings: { read: () => new Map(), add: (_l, map) => writes.push(new Map(map)) } });
     expect(store.formOf('es', 'mata')).toBe('matar');
     store.readAs('es', 'mata', 'mata');
     expect(store.formOf('es', 'mata')).toBe('mata');
     expect(store.relatedForms('es', 'mata')).toEqual([]);
+    await Promise.resolve();
     expect(writes.at(-1)).toEqual(new Map([['mata', 'mata']]));
   });
 
   it('can change its mind: read as matar before, as its own word now', () => {
-    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: matar, readings: { read: () => new Map([['mata', 'matar']]), write: () => {} } });
+    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: matar, readings: { read: () => new Map([['mata', 'matar']]), add: () => {} } });
     store.readAs('es', 'mata', 'mata');
     expect(store.formOf('es', 'mata')).toBe('mata');
   });
@@ -68,6 +70,28 @@ describe('a spelling read as its own word', () => {
   it('is kept where readings are kept', async () => {
     const { cleanReadings } = await import('../src/phrases/forms');
     expect(cleanReadings({ es: { mata: 'mata', aguanta: 'aguantar', x: '' } })).toEqual({ es: { mata: 'mata', aguanta: 'aguantar' } });
+  });
+});
+
+describe('readings kept in another tab', () => {
+  it('are taken in, and are not written over by a reading given here', async () => {
+    const { forms, READ_AS_KEY } = await import('../src/phrases/forms');
+    localStorage.clear();
+    forms.readAs('nl', 'liep', 'lopen');
+    await Promise.resolve();
+    // Another tab adds one, and says so as browsers do.
+    localStorage.setItem(READ_AS_KEY, JSON.stringify({ nl: { liep: 'lopen', was: 'zijn' } }));
+    const heard: string[] = [];
+    const stop = forms.subscribe((_language, words) => heard.push(...words));
+    window.dispatchEvent(new StorageEvent('storage', { key: READ_AS_KEY }));
+    stop();
+    expect(forms.formOf('nl', 'was')).toBe('zijn');
+    expect(heard).toEqual(['was']);
+    // One it has not said yet stays too.
+    localStorage.setItem(READ_AS_KEY, JSON.stringify({ nl: { liep: 'lopen', was: 'zijn', at: 'eten' } }));
+    forms.readAs('nl', 'gaf', 'geven');
+    await Promise.resolve();
+    expect(JSON.parse(localStorage.getItem(READ_AS_KEY) ?? '{}').nl).toEqual({ liep: 'lopen', was: 'zijn', at: 'eten', gaf: 'geven' });
   });
 });
 
@@ -101,7 +125,7 @@ describe('a spelling read as a dictionary form that is usually another word', ()
   } as unknown as FormTables;
 
   it('stays on that form ("los pedidos" read as the noun pedido, not walked on to pedir)', () => {
-    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: pedir, readings: { read: () => new Map(), write: () => {} } });
+    const store = createFormStore({ read: async () => new Map(), write: async () => {}, tables: pedir, readings: { read: () => new Map(), add: () => {} } });
     expect(store.formOf('es', 'pedidos')).toBe('pedir');
     store.readAs('es', 'pedidos', 'pedido');
     expect(store.formOf('es', 'pedidos')).toBe('pedido');
