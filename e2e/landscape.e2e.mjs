@@ -285,11 +285,12 @@ export async function turningSidewaysKeepsTheWordAndItsPanel(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
   // A word some way into the chapter, so that px and text part ways when the lines get wider.
-  const word = await page.evaluate(() => {
+  const word = await page.evaluate(async () => {
     const h = window.__e2e;
     const words = h.words().filter((s) => s.dataset.word && s.textContent.length > 3);
     const span = words[Math.floor(words.length * 0.6)];
     span.setAttribute('data-e2e-turn', '');
+    await h.reach(span);
     span.scrollIntoView({ block: 'center' });
     return span.textContent;
   });
