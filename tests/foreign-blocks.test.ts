@@ -18,6 +18,14 @@ describe('a block in another language than the book’s', () => {
     expect(isForeignBlock('Gutenberg erfand den Buchdruck mit beweglichen Lettern.', 'de')).toBe(false);
   });
 
+  it('is not a long block of the book that Gutenberg’s lines run into (subtitles or a PDF page with no paragraph breaks)', () => {
+    // Red-team walk, 22 Dec 2026: a Finnish subtitle file whose cues ran on without a pause was one block, and the
+    // Gutenberg address in its first cues left the whole book with no word to tap.
+    const story = 'Olipa kerran pässi, jota pidettiin kiinni ja lihoitettiin syötinläävässä; sentähden sai hän pitää hyviä päiviä. ';
+    const block = `Release date: November 17, 2024 Other information and formats: www.gutenberg.org/ebooks/74758 Credits: Jari Koivisto ${story.repeat(8)}`;
+    expect(isForeignBlock(block, 'fi')).toBe(false);
+  });
+
   it('is Latin letters only in a book in another script', () => {
     expect(isForeignBlock('Produced by Rick Davis', 'ja')).toBe(true);
     expect(isForeignBlock('ある日の暮方の事である。一人の下人が', 'ja')).toBe(false);
