@@ -62,6 +62,7 @@ vi.mock('../src/text/analysers/index', () => ({
   analyserBookText: { blocks: () => Promise.resolve([]) },
   analyserRefined: { notify: () => {} },
   prepareAnalyser: vi.fn(() => Promise.resolve()),
+  prepareAnalyserWords: vi.fn(() => Promise.resolve()),
 }));
 
 /** A stand-in for the Japanese analyser: 開け is a form of 開ける, anything else is one word without a dictionary form. */

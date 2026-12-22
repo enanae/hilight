@@ -20,6 +20,7 @@ import {
   analyserRefined,
   otherAnalyserHeld,
   prepareAnalyser,
+  prepareAnalyserWords,
   remakeWords,
   removeAnalyserData,
   removeOtherLanguagePacks,
@@ -301,15 +302,16 @@ function conversionMessage(language: string, count: number): string {
 /** What moves to the pack's dictionary forms: every saved word the first time (and per script for Chinese), after that the words marked without the pack since. */
 async function planMoves(language: string, first: boolean): Promise<{ plan: ReturnType<typeof planConversion>; entries: WordLevel[] }> {
   const saved = vocabulary.saved(language);
+  if (saved.length === 0) return { plan: [], entries: [] };
   if (!first) {
     const words = wordsMarkedSince(language, markedWithoutPackSince(language) ?? Infinity);
     if (words.length === 0) return { plan: [], entries: [] };
     // A pack that works beside the page (Korean, the larger Japanese one) answers for words it has split already.
-    await prepareAnalyser(language, words.map(({ word }) => word));
+    await prepareAnalyserWords(language, words.map(({ word }) => word));
     const plan = await planMarkedWithoutPack(words, language, await analyserBookText.blocks());
     return { plan, entries: entriesMovingTo(plan, language) };
   }
-  await prepareAnalyser(language, saved.map(({ word }) => word));
+  await prepareAnalyserWords(language, saved.map(({ word }) => word));
   // Chinese words change script only, which no sentence decides.
   const plan = language === 'zh' ? planConversion(saved, language) : await planMarkedWithoutPack(saved, language, await analyserBookText.blocks());
   return { plan, entries: conversionEntries(plan, saved, (level) => levelRank(levels.value, level)) };

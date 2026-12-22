@@ -264,6 +264,19 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     again.loaded.release();
   });
 
+  it('splits saved words without taking the place of the book shown, whose splits are kept as before', async () => {
+    const shelf = memoryShelf();
+    const { loaded, analyser } = await launch(shelf);
+    const booksKept = () => shelf.keys().then((keys) => new Set(keys.map((key) => key.split('/').slice(0, 3).join('/'))));
+    const before = await booksKept();
+    await loaded.prepareWords?.(['Apfel']);
+    expect(analyser.tokenize('Apfel').map((t) => t.lemma)).toEqual(['lefpA']);
+    expect(await booksKept()).toEqual(before);
+    loaded.release();
+    // The next launch needs the language pack for none of them.
+    expect((await launch(shelf)).starts()).toBe(0);
+  });
+
   it('starts the language pack only for what was never split', async () => {
     const shelf = memoryShelf();
     (await launch(shelf)).loaded.release();
