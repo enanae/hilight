@@ -849,3 +849,30 @@ export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
   if (await page.evaluate(() => window.__e2e.popup() !== null)) await page.escapeOut({ message: 'the card closed' });
   await shot(page, 'chapter-end-phrase');
 }
+
+/**
+ * A tap at the screen's edge beside "End of …" turns the page, as beside the text. The chapter's end box keeps its
+ * presses from the word gestures, so the tap did nothing there (red team, 21 Dec 2026); the end's own buttons still
+ * take their presses.
+ */
+export async function phoneATapAtTheEdgeBesideTheEndTurnsThePage(ctx) {
+  const page = await openSpanish(ctx, PHONE);
+  // The ❦ of chapter one in the middle of the screen.
+  await page.evaluate(() => {
+    const ornament = window.__e2e.root().querySelector('.hl-part-end-row')?.shadowRoot?.querySelector('.hl-end-ornament') ?? window.__e2e.root().querySelector('.hl-end-ornament');
+    const scroller = window.__e2e.scroller();
+    const r = ornament.getBoundingClientRect();
+    const box = scroller.getBoundingClientRect();
+    scroller.scrollTop += r.top + r.height / 2 - (box.top + box.height / 2);
+  });
+  await page.settled({ atLeast: 300 });
+  const at = await page.evaluate(() => {
+    const ornament = window.__e2e.root().querySelector('.hl-part-end-row')?.shadowRoot?.querySelector('.hl-end-ornament') ?? window.__e2e.root().querySelector('.hl-end-ornament');
+    const r = ornament.getBoundingClientRect();
+    return { y: r.top + r.height / 2, width: innerWidth, top: window.__e2e.scroller().scrollTop, max: window.__e2e.scroller().scrollHeight - window.__e2e.scroller().clientHeight };
+  });
+  await page.click(at.width - 6, at.y);
+  await page.settled({ atLeast: 800 });
+  const after = await page.evaluate(() => ({ top: window.__e2e.scroller().scrollTop, chapterTwo: window.__e2e.root().querySelector('#cap2') !== null }));
+  assert.ok(after.top > at.top + 100 || after.chapterTwo, `the page turned from beside the end (${JSON.stringify({ at, after })})`);
+}
