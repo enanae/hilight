@@ -51,16 +51,23 @@ export interface KeptBook<Piece> {
   add(part: KeptPart<Piece>): Promise<void>;
 }
 
+/** Another analyser of the same language, whose splits of a book are kept beside these: what it kept is given to `use` as the book is opened. */
+export interface Beside<Piece> {
+  version: string;
+  use(parts: KeptPart<Piece>[]): void | Promise<void>;
+}
+
 /**
  * The kept splits of one language's analyser. `version` names the analyser
  * and the form of its pieces (e.g. "kiwi-0.21.0-1"): splits kept under another
- * version are not read, and are removed when a book is opened.
+ * version are not read, and are removed when a book is opened, but for those of the analyser `beside` it.
  */
-export class KeptSplits<Piece> {
+export class KeptSplits<Piece, OtherPiece = never> {
   constructor(
     private readonly language: string,
     private readonly version: string,
     private readonly shelf: SplitShelf | null = cacheShelf(),
+    private readonly beside: Beside<OtherPiece> | null = null,
   ) {}
 
   /** The kept parts of the book made of these texts, and the way to keep more; nothing is kept where there is nowhere to keep it. */
@@ -68,15 +75,16 @@ export class KeptSplits<Piece> {
     const shelf = this.shelf;
     if (!shelf || texts.length === 0) return { parts: [], add: async () => {} };
     const book = await digest(texts.join('\n'));
-    const prefix = `${this.language}/${this.version}/${book}/`;
+    const prefix = this.prefixOf(this.version, book);
     let parts: KeptPart<Piece>[] = [];
     let next = 0;
     try {
       const keys = (await shelf.keys()).filter((key) => key.startsWith(prefix));
       next = keys.length;
-      const read = await Promise.all(keys.sort(byPartNumber).map((key) => shelf.read(key)));
-      parts = read.flatMap((value) => (value ? [JSON.parse(value) as KeptPart<Piece>] : []));
+      parts = await readParts<Piece>(shelf, keys);
       await this.tidy(shelf, book);
+      const besides = this.beside && (await shelf.keys()).filter((key) => key.startsWith(this.prefixOf(this.beside!.version, book)));
+      if (besides) await this.beside!.use(await readParts<OtherPiece>(shelf, besides));
     } catch (error) {
       console.error('[hilight] could not read the kept splits:', error);
       parts = [];
@@ -94,6 +102,10 @@ export class KeptSplits<Piece> {
     };
   }
 
+  private prefixOf(version: string, book: string): string {
+    return `${this.language}/${version}/${book}/`;
+  }
+
   /** Put this book first in the language's order and remove the splits of books beyond KEPT_BOOKS and of other versions. */
   private async tidy(shelf: SplitShelf, book: string): Promise<void> {
     const orderKey = `${this.language}/${ORDER}`;
@@ -101,10 +113,11 @@ export class KeptSplits<Piece> {
     const order = [book, ...(before ? (JSON.parse(before) as string[]) : []).filter((other) => other !== book)];
     const keep = new Set(order.slice(0, KEPT_BOOKS));
     await shelf.write(orderKey, JSON.stringify(order.slice(0, KEPT_BOOKS)));
-    const ours = `${this.language}/${this.version}/`;
+    const versions = [this.version, ...(this.beside ? [this.beside.version] : [])];
+    const stays = new Set(versions.flatMap((version) => [...keep].map((kept) => this.prefixOf(version, kept))));
     for (const key of await shelf.keys()) {
       if (!key.startsWith(`${this.language}/`) || key === orderKey) continue;
-      if (!key.startsWith(ours) || !keep.has(key.slice(ours.length).split('/')[0]!)) await shelf.remove(key);
+      if (!stays.has(key.slice(0, key.lastIndexOf('/') + 1))) await shelf.remove(key);
     }
   }
 }
@@ -117,6 +130,11 @@ export async function removeKeptSplits(language: string, shelf: SplitShelf | nul
   } catch {
     // Nothing kept that could be removed.
   }
+}
+
+async function readParts<Piece>(shelf: SplitShelf, keys: string[]): Promise<KeptPart<Piece>[]> {
+  const read = await Promise.all(keys.sort(byPartNumber).map((key) => shelf.read(key)));
+  return read.flatMap((value) => (value ? [JSON.parse(value) as KeptPart<Piece>] : []));
 }
 
 const byPartNumber = (a: string, b: string) => Number(a.slice(a.lastIndexOf('/') + 1)) - Number(b.slice(b.lastIndexOf('/') + 1));

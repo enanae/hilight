@@ -30,6 +30,7 @@ import type { Analyser, Token } from '../tokenizer';
 import { textHash } from '../text-hash';
 import { analyserBookText, type LoadedAnalyser } from './index';
 import type { KeptBook, KeptPart, KeptSplits } from './kept-splits';
+import { tokensBetween } from './tokens-between';
 
 /** A request to the worker to split texts. */
 export interface AnalyseRequest {
@@ -413,25 +414,6 @@ export class PreparedAnalyser<Piece> implements Analyser {
 function sameTokens(answer: readonly Token[], guess: readonly Token[] | undefined): boolean {
   if (!guess || guess.length !== answer.length) return false;
   return answer.every((token, i) => JSON.stringify(token) === JSON.stringify(guess[i]));
-}
-
-/**
- * The tokens covering characters `start` to `end` of the text they split, or undefined when a word is cut there; a
- * cut gap (a space, a stop) keeps its part inside.
- */
-export function tokensBetween(tokens: readonly Token[], start: number, end: number): Token[] | undefined {
-  const out: Token[] = [];
-  let position = 0;
-  for (const token of tokens) {
-    const from = position;
-    const to = position + token.text.length;
-    position = to;
-    if (to <= start || from >= end) continue;
-    if (from >= start && to <= end) out.push(token);
-    else if (token.isWord) return undefined;
-    else out.push({ text: token.text.slice(Math.max(start, from) - from, Math.min(end, to) - from), isWord: false });
-  }
-  return out;
 }
 
 /** The text with each run of white space as one space, trimmed, as blockTexts gives a book's blocks. */
