@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import type { DictionaryEntry, LookupResult } from '../src/types';
 
@@ -10,6 +10,7 @@ const { clauseParticle, joinedVerbForms, setParticleVerbs, particleVerbKey } = a
 const { normalizeWord, tokenize } = await import('../src/text/tokenizer');
 const { forgetParticleVerbs, learnParticleVerb, verbForms } = await import('../src/app/particle-verbs');
 const { setFormTable } = await import('../src/forms/registry');
+const { loadGrammarLists } = await import('../src/text/grammar-lists');
 type FormTable = import('../src/forms/table').FormTable;
 
 /** A table of word forms with these dictionary forms and their forms, as the German one lists them. */
@@ -48,6 +49,8 @@ const verbEntry = (word: string, lemma: string): DictionaryEntry => ({
   phonetic: '',
   definitions: [{ partOfSpeech: 'Verb', text: `third-person singular present of ${lemma}`, formOf: true, lemma }],
 });
+
+beforeAll(() => Promise.all(['de', 'nl', 'sv', 'nb', 'da'].map(loadGrammarLists)));
 
 afterEach(() => {
   forgetParticleVerbs();
@@ -108,6 +111,22 @@ describe('the particle in a verb’s clause (RC4)', () => {
     expect(particleOf('nb', 'Han tok bussen ut.', 'tok')).toBeNull();
     // Three words between are too many.
     expect(particleOf('nb', 'Han tok det ikke alltid opp.', 'tok')).toBeNull();
+  });
+
+  it('Nordic: the subject may stand there too, where the verb comes first', () => {
+    expect(particleOf('sv', 'Till sist steg han upp och gick.', 'steg')).toBe('upp');
+    expect(particleOf('nb', 'Derfor fant jeg ut at det var sant.', 'fant')).toBe('ut');
+    expect(particleOf('da', 'Selv om vinteren stod han op klokken seks.', 'stod')).toBe('op');
+    expect(particleOf('sv', 'Sedan gick han till skolan.', 'gick')).toBeNull();
+  });
+
+  it('Dutch: a clause ends before the word that starts the next, with no comma', () => {
+    expect(particleOf('nl', 'Hij geeft aan dat het klopt.', 'geeft')).toBe('aan');
+    expect(particleOf('nl', 'Zij gaf op omdat ze moe was.', 'gaf')).toBe('op');
+  });
+
+  it('German "aber" stands inside its clause', () => {
+    expect(particleOf('de', 'Der Termin steht aber noch nicht fest.', 'steht')).toBe('fest');
   });
 
   it('joins the verb and its particle around the pronoun, leaving the pronoun its own word', () => {
@@ -195,6 +214,17 @@ describe('a joined verb the table of word forms knows', () => {
   it('the particle belongs to the nearest verb before it', () => {
     useTable();
     expect(keys('de', 'Er nahm das Buch und legte es weg.')).toEqual(['Er', 'nahm', 'das', 'Buch', 'und', 'legte:weglegen', 'es', 'weg:weglegen']);
+  });
+
+  it('words joined by "und" may stand between the verb and its particle, another verb may not', () => {
+    useTable();
+    expect(keys('de', 'Sie sah müde und traurig aus.')).toEqual(['Sie', 'sah:aussehen', 'müde', 'und', 'traurig', 'aus:aussehen']);
+    expect(keys('de', 'Er nahm das Buch und stieg weg.')).toEqual(['Er', 'nahm', 'das', 'Buch', 'und', 'stieg', 'weg']);
+  });
+
+  it('the second of two particles joined is no verb’s ("auf und ab")', () => {
+    useTable();
+    expect(keys('de', 'Er geht dort auf und ab.')).toEqual(['Er', 'geht', 'dort', 'auf', 'und', 'ab']);
   });
 
   it('a particle before "und" ends its clause; "ab und zu" is no particle', () => {
