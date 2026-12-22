@@ -257,7 +257,12 @@ function readingOf(pieces: readonly SudachiPiece[], text: string): string | unde
   return reading === text ? undefined : reading;
 }
 
-const baseOf = (piece: SudachiPiece) => (!piece.isUnknown && piece.base && piece.base !== '*' ? piece.base : piece.surface);
+/** The dictionary form; one verb is given as 感じる in one sentence and 感ずる in the next: it is 感じる, unless printed 感ずる. */
+function baseOf(piece: SudachiPiece): string {
+  if (piece.isUnknown || !piece.base || piece.base === '*') return piece.surface;
+  const stem = piece.base.slice(0, -2);
+  return piece.base.endsWith('ずる') && piece.surface.startsWith(`${stem}じ`) ? `${stem}じる` : piece.base;
+}
 
 function wordToken(text: string, pieces: readonly SudachiPiece[]): Token {
   const head = pieces[0]!;
