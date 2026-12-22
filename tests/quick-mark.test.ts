@@ -113,7 +113,7 @@ describe('"Marked while reading" in Sort (QM6)', () => {
   });
 
   it('goes straight to a card per word, with no first pass', () => {
-    const items: SortItem[] = ['puerto', 'viento'].map((word) => ({ word, met: 0, ahead: 0, looked: 0, sentence: null, places: [], readTo: null }));
+    const items: SortItem[] = ['puerto', 'viento'].map((word) => ({ word, met: 0, ahead: 0, looked: 0, sentence: null, stretches: [], readTo: null }));
     const sort = startLevelCards('es', 'Cuentos', items, { puerto: { level: 1, name: false, skip: false } });
     expect(sort.step).toBe('cards');
     expect(sort.source).toBe('tapped');
