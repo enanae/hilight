@@ -84,6 +84,8 @@
   --text-xl: 1.125rem;
   --text-2xl: 1.5rem;
   --text-headword: 2rem;
+  /* Every section heading, on phone and laptop: a label over a card, a list or a choice (style guide 7). */
+  --heading: 600 0.9375rem / 1.2 var(--font-ui);
 
   /* === Space (padding, margin, gap) === */
   --space-1: 2px;
@@ -147,6 +149,13 @@
   /* The one height of every button, field, select and choice row: 40 px with a mouse, 44 px on a touch screen or a
      phone-sized window (set below). Only text drawn as a button (the bottom bar's counts) is lower. */
   --control-h: 40px;
+  /* The three heights of a button (component check, 21 Dec 2026), and no other: --control-h for nearly all of them, this
+     smaller one for a button inside a row, a card or a line of text (Undo, Show all, Add a note; a finger still presses
+     44 px), and --answer-h for the answers in Practice and Sort. */
+  --control-h-small: 32px;
+  --answer-h: 50px;
+  /* The corners of every button: 8 px with a mouse, a capsule on a phone. */
+  --button-corners: var(--radius);
   /* A row in a list (words, chapters, Settings' contents): 50 px, whatever the pointer. */
   --row-h: 50px;
   /* The least space between two buttons, side by side or stacked (rule C3). */
@@ -164,6 +173,8 @@
 @media (pointer: coarse), (max-width: 600px) {
   :root {
     --control-h: var(--target-min);
+    --control-h-small: 36px;
+    --button-corners: var(--radius-pill);
   }
 }
 /* A phone's five interface sizes (iPhone-native round, story IN3): 13, 15, 17, 20 and 28 px, the iPhone's own

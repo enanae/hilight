@@ -29,20 +29,7 @@
 }
 
 .message-line-close {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  margin: -8px -2px;
-  /* A finger's 44 px around the drawn 28 px circle. */
-  padding: 0;
-  border: 8px solid transparent;
-  border-radius: 50%;
-  background: var(--fill) padding-box;
-  box-sizing: content-box;
-  color: var(--text-muted);
-  cursor: pointer;
+  margin-inline: -2px;
 }
 
 .message-line-mark {
@@ -393,9 +380,6 @@
   flex: none;
   gap: var(--gap-buttons);
   margin-top: 12px;
-}
-.changed-list-last > .btn {
-  min-height: 44px;
 }
 .changed-list-close {
   flex: 1;

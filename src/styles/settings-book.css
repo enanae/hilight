@@ -83,9 +83,7 @@
 }
 .book-section-title {
   margin: 0;
-  font-family: var(--font-book);
-  font-size: var(--text-xl);
-  font-weight: 600;
+  font: var(--heading);
   color: var(--text);
 }
 /* A page turns from the side it comes from (turn-from-end, turn-from-start): motion.css, the one motion rule. */
@@ -323,8 +321,7 @@
 
 .try-label {
   margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font: var(--heading);
   color: var(--text);
 }
 .try-label-line {
@@ -636,7 +633,7 @@
 }
 .covered-sample-button {
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--fill-strong);
   font-weight: 600;
   font-size: var(--text-base);
@@ -825,18 +822,6 @@
 .level-swatch:has(input:checked) {
   box-shadow: inset 0 0 0 2px var(--bg);
 }
-.level-add {
-  min-height: var(--target-min);
-  /* A plain edge: a dashed one means "greyed out" (round B). */
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius-lg);
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-base);
-  cursor: pointer;
-}
-
 /* Taps: the gesture map */
 /* At very large text a square keeps to its column: its picture and word shrink or wrap inside it. */
 
@@ -904,7 +889,10 @@
   display: inline;
   min-height: 0;
   padding: 0 7px 1px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--selected);
   font-size: inherit;
+  font-weight: 400;
   line-height: 1.35;
   white-space: normal;
   /* A long choice in large text breaks onto the next line, each piece a pill. */
@@ -1219,9 +1207,9 @@
   min-height: var(--control-h);
   padding: 0 var(--space-5) 0 var(--space-6);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   list-style: none;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 600;
   color: var(--text);
   cursor: pointer;
@@ -1249,12 +1237,6 @@
 .data-sources[open] > summary {
   margin-bottom: var(--space-4);
 }
-@media (pointer: coarse), (max-width: 600px) {
-  .data-sources > summary {
-    min-height: var(--target-min);
-  }
-}
-
 /* The paragraphs of a fold-out (More about what goes out) are apart, as paragraphs. */
 .data-sources a:not(.link-button) {
   color: var(--link);
@@ -1337,10 +1319,7 @@
 }
 .card-section-title {
   margin: 18px 0 7px 16px;
-  font-family: var(--font-ui);
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 18px;
+  font: var(--heading);
   color: var(--text);
 }
 .settings-rows > .card-section-card,
@@ -1501,17 +1480,17 @@ button.settings-row {
   font-size: var(--text-sm);
 }
 
-/* Sound's play button: a small soft circle beside the word. */
+/* Sound's play button: as Listen in the word panel. */
 .settings-play {
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  padding: 0 0 0 2px;
+  width: var(--control-h-small);
+  height: var(--control-h-small);
+  padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: var(--fill-strong);
+  border-radius: var(--button-corners);
+  background: var(--fill);
   color: var(--text);
   cursor: pointer;
 }
@@ -1551,20 +1530,6 @@ button.settings-row {
 }
 .forget-card > .forget-button {
   width: 100%;
-  min-height: 44px;
-  font-size: var(--text-lg);
-}
-.forget-card > .btn-danger.forget-button {
-  border: 0;
-  background: var(--fill-strong);
-  color: var(--danger);
-}
-
-/* Every heading in Settings is the same short UI heading: 15 px, 600, ink (shared parts SP6). */
-.settings-book .book-section-title {
-  font-family: var(--font-ui);
-  font-size: 15px;
-  line-height: 18px;
 }
 
 /* Grey hints stay grey: the book's "p inherits" rule above is for the book's own sentences. */
@@ -1850,8 +1815,6 @@ p.help-card-text {
 /* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
    iphone-controls.css. */
 .size-step,
-
-.level-add,
 
 .data-sources > summary {
   border-color: transparent;

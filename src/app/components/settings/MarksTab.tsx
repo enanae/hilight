@@ -115,7 +115,7 @@ export function MarksTab(): JSX.Element {
         );
       })()}
       {canAdd && (
-        <button type="button" class="level-add" disabled={adding} onClick={() => void add()}>
+        <button type="button" class="btn btn-secondary level-add" disabled={adding} onClick={() => void add()}>
           + Add a level before {config.at(-1)!.name}
         </button>
       )}

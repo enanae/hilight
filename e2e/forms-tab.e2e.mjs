@@ -31,7 +31,7 @@ async function openAVerbOnForms(ctx, size = {}) {
     await page.clickButton('Forms', { within: '#vocab-panel' });
     const found = await page.waitFor(() => (document.querySelector('#vocab-panel .vt-word-empty') ? null : document.querySelector('#vocab-panel .vt-forms') ? (document.querySelector('#vocab-panel .vt-moods') ? 'yes' : 'no') : null), { message: 'the forms' });
     if (found === 'yes') return page;
-    await page.clickButton('Back to the list', { within: '#vocab-panel' });
+    await page.clickButton('Back to Vocabulary', { within: '#vocab-panel' });
     await page.waitFor(() => !document.querySelector('#vocab-panel.showing-entry'), { message: 'the list again' });
   }
   throw new Error('no verb with a table of forms in the list');

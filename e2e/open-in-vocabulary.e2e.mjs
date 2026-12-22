@@ -37,8 +37,8 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
   assert.ok(shown.length > 0, 'Vocabulary opened');
   assert.equal(shown.filter((f) => !f.page).length, 0, `every frame of Vocabulary shows the word page, not the list first: ${shown.map((f) => (f.page ? 'page' : 'list')).join(' ')}`);
   assert.equal(frames.filter((f) => f.sinking).length, 0, 'the word panel does not sink away under Vocabulary');
-  const back = await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].map((b) => b.textContent.trim()).find((t) => /^Back to/.test(t)) ?? null);
-  assert.equal(back, 'Back to the book');
+  const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back')?.getAttribute('aria-label') ?? null);
+  assert.equal(back, 'Back to La casa de los relojes');
 }
 
 /**

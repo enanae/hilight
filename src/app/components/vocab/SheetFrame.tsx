@@ -3,14 +3,15 @@
  * one surface: the top bar and the bottom bar are on the desk tone and stay put; the page between them is paper and
  * alone scrolls. The top bar holds the headword, its definition on the line under it and the reader's note; it keeps
  * its size while the page scrolls, so nothing jumps (story IN6). The bottom bar, where the thumb is, holds the tabs
- * (In context, Other forms, Family) as a pick-one row (IN1), the level row with the line naming the chosen level, and Back
- * to list. The list stays underneath, so Back to list finds it scrolled where it was. There is no stepping to the words
+ * (In context, Other forms, Family) as a pick-one row (IN1), the level row with the line naming the chosen level, and
+ * "‹ Vocabulary". The list stays underneath, so going back finds it scrolled where it was. There is no stepping to the words
  * before and after it in the list (Ane, 8 Dec): the page is for one word, and readers wanted no list order to step by.
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { shownLevels } from '../../level-order';
+import { BackTo } from '../frame/FrameParts';
 import { LevelMark } from '../LevelMark';
 import { useFollowFinger } from '../../level-row-slide';
 import { TAB_ICONS, TabFace, type TabName } from '../PlaceTabs';
@@ -86,9 +87,7 @@ export function SheetFrame<T extends string>(props: {
         </div>
         {props.levels}
         <div class="vt-word-nav">
-          <button type="button" class="btn btn-secondary vt-word-back" onClick={props.onBack}>
-            {props.backLabel}
-          </button>
+          <BackTo name={props.backLabel} class="vt-word-back" onBack={props.onBack} />
         </div>
       </div>
     </div>

@@ -464,7 +464,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  min-height: var(--row-h);
+  min-height: var(--answer-h);
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
@@ -637,8 +637,8 @@
 }
 .modal-body .practice-size-label {
   margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 600;
+  font: var(--heading);
+  color: var(--text);
 }
 .practice-size .joined-row {
   align-self: stretch;
@@ -885,15 +885,13 @@
 }
 .practice-content .practice-actions > button {
   position: relative;
-  font-size: var(--text-lg);
 }
 /* The two answers each keep their words on one line (Did not know wrapped on an iPhone while Knew it did not, and
-   again in the laptop's side column, 8 Dec): 14 px words and 8 px sides, at every width. They share the room beside
+   again in the laptop's side column, 8 Dec): 8 px sides at every width, and smaller words in the narrowest bands. They share the room beside
    Previous equally, whatever their words. */
 .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
   min-width: 0;
   padding-inline: var(--space-4);
-  font-size: var(--text-base);
   white-space: nowrap;
 }
 /* In a narrow band (a phone of 375 px or less) the two answers leave out their ›, and on the narrowest their sides
@@ -906,6 +904,7 @@
 @container (max-width: 300px) {
   .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
     padding-inline: var(--space-2);
+    font-size: var(--text-base);
   }
 }
 /* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
@@ -1156,17 +1155,24 @@
   visibility: hidden;
 }
 .practice-check-button {
+  position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
-  width: var(--target-min);
-  height: var(--target-min);
+  width: var(--control-h-small);
+  height: var(--control-h-small);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-pill);
-  background: var(--fill-strong, var(--control));
+  border-radius: var(--button-corners);
+  background: var(--fill);
   color: var(--text);
   cursor: pointer;
+}
+/* A finger can press 44 px. */
+.practice-check-button::after {
+  content: '';
+  position: absolute;
+  inset: calc((var(--control-h-small) - var(--target-min)) / 2);
 }
 .practice-answer .practice-check-button {
   margin-top: var(--space-4);
