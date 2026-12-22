@@ -1,12 +1,9 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Realistic long books (every paragraph its own, 30,000 words) split in one visit with each language pack, with memory every 5 s, to find which step of the first split holds the most (dev d089df5)",
+  "why": "Realistic long Korean book whose 30,000 words were saved with the pack on (no first move to dictionary forms), memory every 5 s (dev d089df5)",
   "runs": [
-    { "probe": "close-partway.js", "pack": "ko-whole" },
-    { "probe": "close-partway.js", "pack": "ko-whole" },
-    { "probe": "close-partway.js", "pack": "ko-whole" },
-    { "probe": "close-partway.js", "pack": "ja-sudachi-whole" },
-    { "probe": "close-partway.js", "pack": "ja-ipadic-whole" },
-    { "probe": "close-partway.js", "pack": "zh-whole" }
+    { "probe": "close-partway.js", "pack": "ko-used-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole" }
   ]
 }

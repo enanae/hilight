@@ -1,7 +1,7 @@
 // A long Korean book closed partway through its first split, again and again, in the iPhone's own Safari (coordinator,
 // 22 Dec 2026: "close the page partway through the first split of the long Korean book with 30,000 words, then open
 // the book again as a reader would"). Restores the long-book reader of e2e/fixtures/long-books.mjs with every paragraph
-// its own text (/probe/long-book.json?language=${LANGUAGE}&distinct=1) and the Korean pack on, opens the book, and as soon as
+// its own text (/probe/long-book.json?language=${LANGUAGE}&distinct=1${PACK.includes('-used') ? '&used=1' : ''}) and the Korean pack on, opens the book, and as soon as
 // the pack has kept another part of the book's split on the device (kept-splits.ts) has the server kill Safari's page
 // processes, as iOS does. Safari loads the page again (or the server opens it, as a reader would). Each visit reports
 // what the crash guard decided, the message shown, how much of the book is kept, and how many marked words on screen
@@ -75,7 +75,7 @@
   const button = (text, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text) && b.getClientRects().length > 0);
 
 
-  // ?pack=ko | ja-sudachi | ja-ipadic | zh, with -whole: the language, its pack, and whether the page is never closed.
+  // ?pack=ko | ja-sudachi | ja-ipadic | zh, with -used (the backup's words were saved with the pack on) and -whole: the language, its pack, and whether the page is never closed.
   const PACK = new URLSearchParams(location.search).get('pack') ?? 'ko';
   const LANGUAGE = PACK.split('-')[0];
   const WHOLE = PACK.endsWith('-whole');

@@ -146,7 +146,7 @@ function savedWords(language, chapters, count) {
  * A long book in `language` and a backup holding it with `words` saved words, dated around `now`.
  * @returns {{ backup: object, title: string, chapters: number }}
  */
-export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters', distinct = false } = {}) {
+export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters', distinct = false, packUsed = false } = {}) {
   // `distinct`: each paragraph starts with its number, so that no two are the same text, as in a real book (the
   // starter's paragraphs shuffled repeat, and a language pack splits each text once).
   let number = 0;
@@ -197,6 +197,8 @@ export function longBookReader(language, { now = Date.now(), words: count = HUGE
       language,
       bookLanguages: [{ book: key, language }],
       bookPositions: [{ book: key, sectionIndex: 0, scrollFraction: 0 }],
+      // `packUsed`: the words were saved with the language pack on, so they are not moved to its dictionary forms again.
+      ...(packUsed && { wordsMovedToPack: language === 'zh' ? ['zh-cn', 'zh-tw'] : [language] }),
     },
   };
   return { backup, title, chapters: chapters.length };

@@ -136,7 +136,7 @@ createServer(async (request, response) => {
   }
   // The long-book reader's backup (long-book.js): a book of about a million characters and 30,000 saved words.
   if (url.pathname === '/probe/long-book.json') {
-    const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000), distinct: url.searchParams.has('distinct') });
+    const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000), distinct: url.searchParams.has('distinct'), packUsed: url.searchParams.has('used') });
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(backup));
   }
   if (url.pathname === '/probe/probe.js') {
