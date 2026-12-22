@@ -15,6 +15,7 @@
  * ordinary words (Piedra Filosofal), of words the language doesn't have (Harry Potter), or of both with a linking
  * word between (Terrenos de Hogwarts, Villanueva del Río) are still one run each.
  */
+import { primaryLanguage } from './word-key';
 
 /** A word of a block of text, in order. */
 export interface TextWord {
@@ -35,16 +36,15 @@ const LINKING_WORDS: Record<string, readonly string[]> = {
 /** Languages where a capital letter says nothing about names: every German noun has one. */
 const CAPITALS_MEAN_NOTHING = new Set(['de']);
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** Whether the language's capital letters can show a name (German: no; a script without capitals: never true anyway). */
 export function capitalsShowNames(language: string): boolean {
-  return !CAPITALS_MEAN_NOTHING.has(primary(language));
+  return !CAPITALS_MEAN_NOTHING.has(primaryLanguage(language));
 }
 
 /** The language's linking words, lower case; none for a language without a list. */
 export function linkingWords(language: string): ReadonlySet<string> {
-  return new Set(LINKING_WORDS[primary(language)] ?? []);
+  return new Set(LINKING_WORDS[primaryLanguage(language)] ?? []);
 }
 
 /** Whether a word starts with a capital letter (a script without capitals has none). */

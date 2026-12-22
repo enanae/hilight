@@ -336,6 +336,3 @@ export function tableKey(language: string, word: string): string {
   return wordKeyOf(word, language);
 }
 
-export function primary(language: string): string {
-  return language.toLowerCase().split('-')[0] ?? '';
-}

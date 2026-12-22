@@ -1,4 +1,5 @@
 /** Guessing a text's language from its writing system. */
+import { primaryLanguage } from './word-key';
 
 /** Scripts that point to a single language in LANGUAGES. Kana and Han are counted together and split afterwards. */
 const SCRIPTS: { pattern: RegExp; language: string }[] = [
@@ -48,7 +49,7 @@ const RIGHT_TO_LEFT = new Set(['ar', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv'])
 
 /** Whether a language (a primary subtag, "ar") is written right to left. */
 export function isRightToLeft(language: string): boolean {
-  return RIGHT_TO_LEFT.has(language.toLowerCase().split('-')[0] ?? '');
+  return RIGHT_TO_LEFT.has(primaryLanguage(language));
 }
 
 /**
@@ -71,5 +72,5 @@ export function formArrow(language: string): '→' | '←' {
 
 /** Whether a language is written without spaces between its words (Japanese, Chinese, Thai and its neighbours). */
 export function writtenWithoutSpaces(language: string): boolean {
-  return ['ja', 'zh', 'th', 'lo', 'km', 'my'].includes(language.split('-')[0]!.toLowerCase());
+  return ['ja', 'zh', 'th', 'lo', 'km', 'my'].includes(primaryLanguage(language));
 }

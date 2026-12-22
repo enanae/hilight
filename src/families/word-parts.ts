@@ -15,6 +15,7 @@
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
 import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
+import { primaryLanguage } from '../text/word-key';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */
@@ -108,7 +109,7 @@ export function wordParts(data: FamilyData, word: string, language = ''): WordPa
   if (!listed || !whole || !visibleIn(word, listed)) return null;
   const shown = listed.filter((part) => !isJoiner(part));
   if (shown.length < 2) return null;
-  const affixes = AFFIXES[language.split('-')[0] ?? ''] ?? {};
+  const affixes = AFFIXES[primaryLanguage(language)] ?? {};
   const parts = shown.map((part, i) => partOf(data, affixes, part, i, shown.length, whole));
   const meanings = parts.filter((part) => part.meaning !== null);
   if (meanings.length < MIN_MEANINGS) return null;

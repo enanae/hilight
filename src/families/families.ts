@@ -25,6 +25,7 @@ import { makeWayForPresses } from '../reader-pause';
 import { gunzipText } from '../forms/download';
 import { chineseScript } from '../text/chinese-script';
 import { syllablesText } from '../text/chinese-reading-style';
+import { primaryLanguage } from '../text/word-key';
 
 /** What the file says about one word: its short meaning, its etymology's first step, its parts, its Hanja. */
 export interface WordFacts {
@@ -135,13 +136,13 @@ function base(): string {
 
 /** Whether the language has a family file. */
 export function hasFamilies(language: string): boolean {
-  return FAMILY_LANGUAGES.includes(language.split('-')[0]!.toLowerCase());
+  return FAMILY_LANGUAGES.includes(primaryLanguage(language));
 }
 
 /** The language's family file, or null when it has none or it cannot be fetched (offline before it was ever fetched). */
 export function loadFamilies(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<FamilyData | null> {
   if (!hasFamilies(language)) return Promise.resolve(null);
-  const code = language.split('-')[0]!.toLowerCase();
+  const code = primaryLanguage(language);
   let data = loaded.get(code);
   if (!data) {
     data = fetchFile(`${base()}${code}.json.gz`)

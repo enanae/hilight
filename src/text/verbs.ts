@@ -7,6 +7,7 @@
  * (tools/build-grammar-words.ts). Until 14 Dec 2026 each kept its own copy, and the copies disagreed; where they did,
  * the fact chosen is noted with why. Pure data and small helpers: no imports.
  */
+import { primaryLanguage } from './word-key';
 
 /** A grammatical person: first, second or third, singular or plural. */
 export type Person = '1s' | '2s' | '3s' | '1p' | '2p' | '3p';
@@ -334,16 +335,15 @@ const MATCHING_ONLY: Readonly<Record<string, ExpressionMatching>> = {
   },
 };
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** The verb facts of a language (its primary subtag), or null for one with none written. */
 export function verbFacts(language: string): VerbFacts | null {
-  return FACTS[primary(language)] ?? null;
+  return FACTS[primaryLanguage(language)] ?? null;
 }
 
 /** How a language's expressions are matched: from its verb facts, or the matching-only languages. */
 export function expressionMatching(language: string): ExpressionMatching {
-  return verbFacts(language)?.expressions ?? MATCHING_ONLY[primary(language)] ?? {};
+  return verbFacts(language)?.expressions ?? MATCHING_ONLY[primaryLanguage(language)] ?? {};
 }
 
 /**

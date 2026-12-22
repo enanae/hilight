@@ -25,7 +25,7 @@
  * A word the reader gave a dictionary form by hand needs nothing here: the
  * correction makes that form its saved form (src/text/corrections.ts).
  */
-import { capitalisesNouns, spellingKeyOf } from '../text/word-key';
+import { capitalisesNouns, primaryLanguage, spellingKeyOf } from '../text/word-key';
 import { forms, type FormStore } from '../phrases/forms';
 import { correctionsFor, type Corrections } from '../text/corrections';
 import type { WordForms } from './vocabulary';
@@ -48,7 +48,7 @@ function keepsOwnLevel(language: string, word: string): boolean {
 const following = new Map<string, boolean>();
 const follows = (language: string) => {
   let answer = following.get(language);
-  if (answer === undefined) following.set(language, (answer = !ANALYSED.has(language.toLowerCase().split('-')[0] ?? '')));
+  if (answer === undefined) following.set(language, (answer = !ANALYSED.has(primaryLanguage(language))));
   return answer;
 };
 

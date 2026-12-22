@@ -5,6 +5,7 @@
  * opens or closes a quotation running on beyond it is dropped.
  */
 import { isListLike, tokenize, wordKey, type Token } from './tokenizer';
+import { primaryLanguage } from './word-key';
 
 /** At least this many words (two where words are not set apart by spaces): "Once." or "Chapter two" is not an example. */
 const LEAST_WORDS = 3;
@@ -110,7 +111,7 @@ export function clipAround(text: string, from: number, to: number, language: str
 
 /** Languages written without spaces between words: a short sentence there may still have few words. */
 function hasNoSpaces(language: string): boolean {
-  return ['ja', 'zh', 'th', 'lo', 'km', 'my'].includes(language.split('-')[0]!.toLowerCase());
+  return ['ja', 'zh', 'th', 'lo', 'km', 'my'].includes(primaryLanguage(language));
 }
 
 /**
@@ -144,7 +145,7 @@ const STARTS_UPPER = /^\p{Lu}/u;
  * never in a script without capitals (the test then never matches).
  */
 function capitalsMarkNames(language: string): boolean {
-  return !NOUNS_WITH_CAPITALS.has(language.toLowerCase().split('-')[0] ?? '');
+  return !NOUNS_WITH_CAPITALS.has(primaryLanguage(language));
 }
 
 /** How a sentence uses a word: only as part of a name, or as the word it is. */

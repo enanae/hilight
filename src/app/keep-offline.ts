@@ -6,9 +6,10 @@
 import { computed, effect } from '@preact/signals';
 import { afterOpening } from './opening';
 import { shelf } from './shelf';
+import { primaryLanguage } from '../text/word-key';
 
 /** The languages of the books on the shelf, as their codes in order, so that a book merely moved up asks for nothing. */
-const shelfLanguages = computed(() => [...new Set(shelf.value.map((book) => book.language.toLowerCase().split('-')[0]!))].sort().join(' '));
+const shelfLanguages = computed(() => [...new Set(shelf.value.map((book) => primaryLanguage(book.language)))].sort().join(' '));
 
 /** The app's files this page has loaded, by address. */
 function loadedFiles(): string[] {

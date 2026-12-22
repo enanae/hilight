@@ -6,11 +6,12 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { readingOf } from '../../text/word-reading';
+import { primaryLanguage } from '../../text/word-key';
 
 const HAN_RUN = /(\p{Script=Han}+)/u;
 
 export function HanReading({ text, lang, children }: { text: string; lang: string; children?: ComponentChildren }): JSX.Element {
-  const reading = lang.split('-')[0] === 'zh' ? readingOf(text, lang) : undefined;
+  const reading = primaryLanguage(lang) === 'zh' ? readingOf(text, lang) : undefined;
   // A tapped word marked inside the text keeps its mark: the reading goes over the whole run.
   if (children !== undefined) {
     return reading ? (

@@ -25,6 +25,7 @@ import { beginnerSlipDone, noteNewTo } from './beginner-slip';
 import { hasTouch } from './input-modality';
 import { titleOf } from './book-titles';
 import type { Book } from '../types';
+import { primaryLanguage } from '../text/word-key';
 
 /** Under this many words with a level in a language, a book opening offers to sort first (SF4). */
 export const OFFER_BELOW = 100;
@@ -90,7 +91,7 @@ export async function offerSortFirst(lang: string, firstOpen = false): Promise<v
   const asks = !shownIn().includes(lang) && fewWordsIn(lang, OFFER_BELOW);
   // A reader who read Korean before the hanja question existed saw every word's hanja: they keep seeing them until they
   // say otherwise in Settings, instead of losing them without a word (word parts walkthrough, root cause 3).
-  if (!asks && lang.split('-')[0] === 'ko' && showsHanja.peek() === null) showsHanja.value = true;
+  if (!asks && primaryLanguage(lang) === 'ko' && showsHanja.peek() === null) showsHanja.value = true;
   if (!asks && !firstOpen) return;
   const book = reader.book.peek();
   await reader.whenMarked();
@@ -128,7 +129,7 @@ function bookInAnotherLanguage(lang: string): boolean {
 
 /** A language's code as the app knows it, without its region ("pt-BR", "nb"): to tell one language from another. */
 function primary(code: string): string {
-  const own = code.toLowerCase().split('-')[0]!;
+  const own = primaryLanguage(code);
   return appLanguage(own) ?? own;
 }
 
@@ -141,7 +142,7 @@ function askBeforeYouStart(lang: string): Promise<boolean> {
   // all books (R23 nina-6).
   const asksTap = shownIn().length === 0 && !tapChoiceStored() && hasTouch() && !bookInAnotherLanguage(lang);
   if (asksTap) keepTapChoice();
-  const asksHanja = lang.split('-')[0] === 'ko' && showsHanja.peek() === null;
+  const asksHanja = primaryLanguage(lang) === 'ko' && showsHanja.peek() === null;
   // The button names the round Sort will start with, which can be fewer than 20 in a book with few unknown words.
   beforeRoundWords.value = null;
   void beforeRoundTake()
