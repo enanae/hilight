@@ -37,6 +37,7 @@ import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
 import { boxOf, followFarText, type FarText } from './far-text';
+import { sectionSize } from './section-size';
 import { hasUnlaid, layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
 import { guessedText, paragraphText } from './guessed-text';
@@ -464,8 +465,11 @@ const FOUND_CLASS = 'hl-found';
 /** The room, in px, kept between the screen's top and a word scrolled up towards the end after it (scrollToEndAfter). */
 const ROOM_ABOVE_WORD = 48;
 
-/** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
-const LONG_SECTION_CHARS = 20_000;
+/**
+ * A section larger than this (about 3,000 words, in any script: see section-size.ts) is shown a frame after it is read,
+ * laid out as it comes near the screen, and its words are marked in slices.
+ */
+const LONG_SECTION_SIZE = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
@@ -563,7 +567,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let language = '';
   /** The reader's setting; the book decides whether it applies. */
   let verticalText = false;
-  let shown: { section: Section; arrival: Arrival } | null = null;
+  let shown: { section: Section; arrival: Arrival; long: boolean } | null = null;
   let mounted: {
     scroller: HTMLElement;
     host: HTMLElement;
@@ -716,12 +720,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const section = await b.section(index);
       if (token !== navigation) return false;
       // Reading a long section and showing it are each a long piece of work: a frame between them.
-      if (section.html.length > LONG_SECTION_CHARS && laidOut()) {
+      const long = sectionSize(section.html) > LONG_SECTION_SIZE;
+      if (long && laidOut()) {
         await drawFrame();
         if (token !== navigation) return false;
       }
       const before = shown ? sectionIndex.value : null;
-      shown = { section, arrival };
+      shown = { section, arrival, long };
       sectionIndex.value = index;
       render();
       if (before !== null && Math.abs(index - before) === 1) turnChapter();
@@ -925,10 +930,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       stopLayingOutAhead();
       farText?.stop();
       farText = null;
-      if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
+      if (shown.long && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       // A long section opened at its top shows its first screens first; elsewhere its place needs the whole layout.
-      const holds = shown.arrival === 'top' && shown.section.html.length > LONG_SECTION_CHARS && laidOut();
+      const holds = shown.arrival === 'top' && shown.long && laidOut();
       view.show(shown.section, holds ? FIRST_SHOWN_CHARS : undefined);
       // Set before the marking starts, which counts the words once every block is back (see markWords).
       puttingBack = holds ? putBackHeld(navigation) : Promise.resolve();
@@ -1210,7 +1215,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** A section of ordinary length, or one on a page not laid out, is marked at once: finding what is on screen would cost a layout of its own. */
   function marksAtOnce(): boolean {
-    return !laidOut() || (shown?.section.html.length ?? 0) <= LONG_SECTION_CHARS;
+    return !laidOut() || !shown?.long;
   }
 
   /** The runs to mark before the section is drawn, as a range [from, to): those on screen and a screen's worth either side. */
