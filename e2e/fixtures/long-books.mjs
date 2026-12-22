@@ -94,6 +94,29 @@ export function longChapters(language) {
 }
 
 /**
+ * A book of one long chapter in `language`, about `characters` long: the starter's paragraphs shuffled as for
+ * longChapters, all in one file (as many epubs keep a whole book), below the size at which a file is shown in parts.
+ * @returns {Uint8Array} the epub's bytes
+ */
+export function longChapterBook(language, characters = 150_000) {
+  const text = [];
+  let length = 0;
+  for (const paragraph of longChapters(language).flat()) {
+    if (length >= characters) break;
+    text.push(paragraph.replace(/[<>&]/g, ' '));
+    length += paragraph.length;
+  }
+  return epub({
+    id: `e2e-long-chapter-${language}`,
+    title: `Long chapter (${language})`,
+    author: 'Speed check',
+    lang: language,
+    toc: [{ label: '1', href: 'c0.xhtml' }],
+    sections: [{ file: 'c0.xhtml', title: '1', body: `<h2 class="${CHAPTER_MARK}">1</h2>\n${paragraphs(text)}` }],
+  });
+}
+
+/**
  * The book's text in the shape asked for: its chapters as they are, all of them in one chapter (as many epubs keep a
  * whole book in one file), or all in one paragraph (as a .txt with no line breaks, or a web novel copied as one line).
  */
