@@ -92,11 +92,12 @@ jobs:
           # Safari on a just-booted simulator sometimes times out opening the first address: tried again.
           for try in 1 2 3; do xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" && break; sleep 20; done
           # Sometimes Safari opens no page at all (no page process, no report; about one run in four on 22 Dec 2026):
-          # the address is opened again until the probe's first report arrives, up to three times.
+          # the address is opened again until a page has asked for the probe, up to three times. Only then: a page
+          # that is slow to open must not be opened again under the probe, which would start it over.
           for again in 1 2 3; do
-            for i in $(seq 1 24); do [ -s ios-probe-out/report.jsonl ] && break; sleep 5; done
-            [ -s ios-probe-out/report.jsonl ] && break
-            echo "No report after 2 minutes: opening the address again ($again)"
+            for i in $(seq 1 36); do [ -s ios-probe-out/page-opened ] && break; sleep 5; done
+            [ -s ios-probe-out/page-opened ] && break
+            echo "No page after 3 minutes: opening the address again ($again)"
             xcrun simctl terminate "$UDID" com.apple.mobilesafari || true
             xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" || true
           done

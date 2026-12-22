@@ -44,7 +44,7 @@ gh api repos/enanae/hilight/actions/jobs/<job id>/logs | grep REPORT
 
 The figures are the Safari page's memory in the simulator. iOS closes a page at about 1,060 MB on a 4 GB iPhone.
 If `report.jsonl` is missing and the memory reads 0, Safari never opened the page: ask for the run again.
-Safari is now asked to open the page again, up to three times, when no report arrives within two minutes.
+Safari is now asked to open the page again, up to three times, when no page has asked for the probe within three minutes.
 
 Before reading a low figure as a saving, check that the language pack loaded: a line `PACK NOT LOADED` in the log, or
 "Could not download the … language pack" in a report's `messages`, means the run measured the app without it. On 22 Dec
