@@ -10,6 +10,11 @@
 # Edit probe.js on that branch for other steps. The arm64 Macs often wait for a machine; the Intel ones start at once.
 name: iPhone Safari probe
 on:
+  # TEMPORARY (Ane approved one run, 22 Dec 2026), only on this thread's branch, which cannot start the workflow by
+  # hand: a change to run-on-push.txt runs the probe it names. Taken out before the branch goes into dev.
+  push:
+    branches: [claude/project-thread-u886yd]
+    paths: [tools/ios-probe/run-on-push.txt]
   workflow_dispatch:
     inputs:
       probe:
@@ -41,7 +46,9 @@ jobs:
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out
-          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ inputs.probe || 'probe.js' }}" > ios-probe-out/server.log 2>&1 &)
+          PROBE="${{ inputs.probe }}"
+          if [ -z "$PROBE" ]; then PROBE=$(head -1 tools/ios-probe/run-on-push.txt 2>/dev/null || echo probe.js); fi
+          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "$PROBE" > ios-probe-out/server.log 2>&1 &)
           sleep 3
           # Safari on a just-booted simulator sometimes times out opening the first address: tried again.
           for try in 1 2 3; do xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ inputs.pack || 'ko' }}" && break; sleep 20; done
