@@ -24,11 +24,13 @@ function browserWords(text: string): Segment[] {
   return [...wordSegmenter.segment(text)].map(({ index, segment }) => ({ index, segment }));
 }
 
+const VERSION = `ipadic-${IPADIC_WORDS_VERSION}`;
+
 /** Japanese words from lindera with IPADIC running in a worker; see PreparedAnalyser. */
 export class PreparedIpadic extends PreparedAnalyser<Token> {
   constructor(backend: PiecesBackend<Token>, refined: (texts: readonly string[]) => void) {
     // The worker sends the words themselves (ipadic.worker.ts).
-    super(backend, refined, { name: 'IPADIC', tokens: (_text, words) => words.map((word) => ({ ...word })), segments: browserWords });
+    super(backend, refined, { name: 'IPADIC', version: VERSION, tokens: (_text, words) => words.map((word) => ({ ...word })), segments: browserWords });
   }
 }
 
@@ -49,6 +51,6 @@ export async function loadJapanese(onProgress: (fraction: number) => void): Prom
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedIpadic(worker, (texts) => analyserRefined.notify('ja', texts));
-  const kept = new KeptSplits<Token>('ja', `ipadic-${IPADIC_WORDS_VERSION}`);
+  const kept = new KeptSplits<Token>('ja', VERSION);
   return readyForBook(analyser, worker, kept, SHARES, onProgress);
 }

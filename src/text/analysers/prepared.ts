@@ -27,6 +27,7 @@
  */
 import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../../big-workers';
 import type { Analyser, Token } from '../tokenizer';
+import { textHash } from '../text-hash';
 import { analyserBookText, type LoadedAnalyser } from './index';
 import type { KeptBook, KeptPart, KeptSplits } from './kept-splits';
 
@@ -57,6 +58,8 @@ export interface Segment {
 export interface PreparedOptions<Piece> {
   /** The analyser's name, for the console. */
   name: string;
+  /** The analyser with its version and the form of its pieces ("kiwi-0.21.0-1"), as its splits are kept under (kept-splits.ts). */
+  version: string;
   tokens(text: string, pieces: readonly Piece[]): Token[];
   /** The text's likely words, each looked up among the words seen before. */
   segments(text: string): Iterable<Segment>;
@@ -145,6 +148,15 @@ export class PreparedAnalyser<Piece> implements Analyser {
     // A worker that was ended is started again only for a word it never split (a start takes seconds and its memory).
     if (/\p{L}/u.test(text) && !(asleep && this.allSeen(guess))) this.ask(text, guess);
     return guess;
+  }
+
+  key(): string {
+    const learnt = this.options.book?.kept();
+    return learnt === undefined ? this.options.version : `${this.options.version} ${textHash(JSON.stringify(learnt))}`;
+  }
+
+  isSettled(text: string): boolean {
+    return this.isSplit(text) || this.isSplit(collapseSpace(text)) || !/\p{L}/u.test(text);
   }
 
   /**
@@ -652,15 +664,18 @@ export async function readyForBook<Piece>(
   shares: LoadShares,
   onProgress: (fraction: number) => void,
 ): Promise<LoadedAnalyser> {
-  const openBook = async (texts: readonly string[]) => {
+  /** Take back what was kept of the book; whether its dictionary forms are among it and nothing of it is left to split. */
+  const openBook = async (texts: readonly string[]): Promise<boolean> => {
     analyser.holdBook(texts);
     const book = kept ? await kept.open(texts) : null;
     if (book) analyser.restore(book.parts);
     analyser.keepIn(book);
+    return book !== null && book.parts.some((part) => part.forms) && analyser.unsplit(texts).length === 0;
   };
+  let complete: boolean;
   try {
     const texts = await analyserBookText.blocks().catch(() => []);
-    await openBook(texts);
+    complete = await openBook(texts);
     if (analyser.unsplit(texts).length > 0) {
       await worker.wake((fraction) => onProgress(fraction * shares.downloaded));
       onProgress(shares.started);
@@ -672,13 +687,15 @@ export async function readyForBook<Piece>(
   }
   onProgress(1);
   const dictionaryForms = () => analyser.prepareDictionaryForms().catch((error: unknown) => console.error('[hilight] could not split dictionary forms:', error));
-  void dictionaryForms();
+  // Finding which forms are missing makes the whole book's kept pieces into words, 5 seconds of a phone's work for a
+  // very long book: not done when they were all kept with it (22 Dec 2026).
+  if (!complete) void dictionaryForms();
   return {
     analyser,
     prepare: async (texts) => {
-      await openBook(texts);
+      const known = await openBook(texts);
       await analyser.prepare(texts);
-      void dictionaryForms();
+      if (!known) void dictionaryForms();
     },
     release: () => {
       analyser.stop();

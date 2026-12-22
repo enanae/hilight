@@ -18,6 +18,7 @@ import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyse
 
 /** Raise when what chinese-places.ts finds changes, so that splits kept on the device from before are not used. */
 const CEDICT_PLACES_VERSION = 1;
+const VERSION = `cedict-${CEDICT_PLACES_VERSION}`;
 /** Of the progress bar: the download, then starting the worker; the rest is splitting the shown book. */
 const SHARES = { downloaded: 0.8, started: 0.9 };
 
@@ -32,7 +33,7 @@ function browserWords(text: string): Segment[] {
 /** Chinese words from lindera with CC-CEDICT running in a worker; see PreparedAnalyser. */
 export class PreparedChinese extends PreparedAnalyser<Placed> {
   constructor(backend: PiecesBackend<Placed>, refined: (texts: readonly string[]) => void, table: HanziTable | undefined) {
-    super(backend, refined, { name: 'CC-CEDICT', tokens: (text, placed) => placedTokens(text, placed, table), segments: browserWords, remakeable: true });
+    super(backend, refined, { name: 'CC-CEDICT', version: VERSION, tokens: (text, placed) => placedTokens(text, placed, table), segments: browserWords, remakeable: true });
   }
 }
 
@@ -55,7 +56,7 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'zh' };
   const analyser = new PreparedChinese(worker, (texts) => analyserRefined.notify('zh', texts), await tablePromise);
-  const kept = new KeptSplits<Placed>('zh', `cedict-${CEDICT_PLACES_VERSION}`);
+  const kept = new KeptSplits<Placed>('zh', VERSION);
   const loaded = await readyForBook(analyser, worker, kept, SHARES, onProgress);
   return {
     ...loaded,
