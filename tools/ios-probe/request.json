@@ -1,14 +1,12 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Release check: Korean starter with the pack, four runs on dev 41c39766872307ebc8f4ba0ff3b0be94f7dc4707 and four on live main; does the page restart?",
+  "why": "WebKit bug 304810: Kiwi alone and with a long book, its 57 KB function as it is and padded past Safari's optimising compiler",
   "runs": [
-    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
-    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" }
+    { "probe": "kiwi-alone.js", "pack": "ko" },
+    { "probe": "kiwi-alone.js", "pack": "ko-padded" },
+    { "probe": "kiwi-alone.js", "pack": "ko" },
+    { "probe": "kiwi-alone.js", "pack": "ko-padded" },
+    { "probe": "long-book.js", "pack": "ko-few" },
+    { "probe": "long-book.js", "pack": "ko-few-padded" }
   ]
 }

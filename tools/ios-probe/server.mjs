@@ -12,12 +12,13 @@
  */
 import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
+import { padLargeFunctions } from './pad-wasm.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -81,6 +82,12 @@ createServer(async (request, response) => {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
   }
+  // The built files whose names hold ?match= (kiwi-alone.js finds Kiwi's worker and WebAssembly by it).
+  if (url.pathname === '/probe/assets') {
+    const match = url.searchParams.get('match') ?? '';
+    const names = readdirSync(join(dist, 'assets')).filter((name) => name.includes(match) && !name.endsWith('.map'));
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(names));
+  }
   if (url.pathname === '/probe/processes') {
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ processes: Object.fromEntries(processes) }));
   }
@@ -115,6 +122,12 @@ createServer(async (request, response) => {
   if (!path.startsWith(dist)) return response.writeHead(403).end();
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
   let data = readFileSync(path);
+  // A page that set the cookie probe-pad-kiwi=1 (?pack=ko-padded) gets Kiwi with its largest function padded (pad-wasm.mjs).
+  if (/kiwi-wasm-[^/]*\.wasm$/.test(path) && /(^|; )probe-pad-kiwi=1/.test(request.headers.cookie ?? '')) {
+    const { module, padded } = padLargeFunctions(data);
+    console.log(`kiwi-wasm padded: ${JSON.stringify(padded)}`);
+    data = Buffer.from(module);
+  }
   if (path.endsWith('index.html')) {
     data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
   }
