@@ -62,6 +62,7 @@ vi.mock('../src/text/analysers/index', () => ({
   analyserBookText: { blocks: () => Promise.resolve([]) },
   analyserRefined: { notify: () => {} },
   prepareAnalyser: vi.fn(() => Promise.resolve()),
+  prepareAnalyserWords: vi.fn(() => Promise.resolve()),
 }));
 
 /** A stand-in for the Japanese analyser: 開け is a form of 開ける, anything else is one word without a dictionary form. */
@@ -447,6 +448,29 @@ describe('converting words saved before the analyser', () => {
     expect(vocabulary.level('ja', '開け')).toBe(1);
     // Nothing converted again: no new Undo (the line that said the first one was taken back may still be there).
     expect(toasts.value.filter((toast) => toast.kind === 'undo')).toEqual([]);
+  });
+
+  it('moves words marked while the pack is off when it is on again, and no word marked with it', async () => {
+    language.value = 'ja';
+    await vocabulary.set('ja', [{ word: '猫', level: 2 }]);
+    render(<Screen />);
+    act(() => setAnalyserEnabled('ja', true));
+    await waitFor(() => expect(localStorage.getItem('hilight-analysers-converted')).toBe('["ja"]'));
+    // Marked with the pack: right as it is, though the pack alone reads it as another word.
+    await vocabulary.set('ja', [{ word: '開け', level: 2 }]);
+    await vocabulary.set('ja', [{ word: '開け', level: 2, changed: Date.now() - 60_000 }], { exact: true, dated: true });
+    act(() => setAnalyserEnabled('ja', false));
+    act(() => setAnalyserEnabled('ja', true));
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    expect(vocabulary.level('ja', '開け')).toBe(2);
+
+    act(() => setAnalyserEnabled('ja', false));
+    await vocabulary.set('ja', [{ word: '開け', level: 1 }]);
+    act(() => setAnalyserEnabled('ja', true));
+    await waitFor(() => expect(vocabulary.level('ja', '開ける')).toBe(1));
+    expect(vocabulary.level('ja', '開け')).toBe(0);
+    expect(vocabulary.level('ja', '猫')).toBe(2);
+    await waitFor(() => expect(localStorage.getItem('hilight-marked-without-pack')).toBe('{}'));
   });
 
   it('Undo keeps a dictionary form the reader changed since', async () => {

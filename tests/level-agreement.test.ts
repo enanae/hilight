@@ -7,8 +7,10 @@
 //   - no word changes its level because of a mark on another word, unless both are forms of one word;
 //   - looking a word up changes no level;
 //   - the page, repainted from the change alone (reader.ts), shows what the saved words say;
+//   - Vocabulary and Practice, which go through the saved words, have each at the level it shows in the book;
+//   - a level given by Practice, or to several words at once by Sort, shows, and Sort's Undo gives back what was shown;
 //   - an undo gives back what was shown, and a reload shows the same as before it;
-//   - on another phone, with the backup's words and readings alone, every word they marked shows the same.
+//   - on another phone, with the backup's words and readings alone, every word that has the level given to it shows the same.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8, unzipSync } from 'fflate';
 import { IDBFactory } from 'fake-indexeddb';
@@ -22,7 +24,7 @@ import { wordKeyOf } from '../src/text/word-key';
 import type { Level } from '../src/types';
 import { closeDatabases } from '../src/vocab/db';
 import { createLevelForms } from '../src/vocab/level-forms';
-import { createVocabulary, undoSet, type Vocabulary } from '../src/vocab/vocabulary';
+import { createVocabulary, putBack, undoSet, type Vocabulary } from '../src/vocab/vocabulary';
 
 const ROOT = new URL('../', import.meta.url);
 const bytes = (path: string): Uint8Array => new Uint8Array(readFileSync(new URL(path, ROOT)) as ArrayLike<number>);
@@ -31,6 +33,8 @@ const MANIFEST = JSON.parse(strFromU8(bytes('public/forms/index.json'))) as Form
 const WORDS = 1200;
 const EARLY_MARKS = 25;
 const STEPS = 160;
+const PRACTISED = 40;
+const SORTS = 10;
 
 function usualOf(language: string): ReadonlyMap<string, string> {
   try {
@@ -128,6 +132,14 @@ class Device {
     return this.vocabulary.levelWord(this.language, word);
   }
 
+  /** The saved words whose own level is not the one they show in the book: Vocabulary lists the first, Practice asks by it. */
+  rowsApart(): string[] {
+    return this.vocabulary
+      .saved(this.language)
+      .filter(({ word, level }) => this.level(word) !== level)
+      .map(({ word, level }) => `${word} is saved at ${level}, shows ${this.level(word)}`);
+  }
+
   shown(): Map<string, Level> {
     return new Map(this.words.map((word) => [word, this.level(word)]));
   }
@@ -135,6 +147,31 @@ class Device {
   mark(word: string, level: Level) {
     return this.vocabulary.set(this.language, [{ word, level }]);
   }
+}
+
+/** Practice moves one saved word to another level, and back with ‹ Previous (PracticeView.tsx, storeLevel). */
+async function practise(device: Device, item: string): Promise<string[]> {
+  const before = device.shown();
+  const was = device.level(item);
+  const level: Level = was === 1 ? 2 : 1;
+  await device.mark(device.savedUnder(item), level);
+  const wrong = device.level(item) === level ? [] : [`practised: ${item} was given ${level}, shows ${device.level(item)}`];
+  await device.mark(device.savedUnder(item), was);
+  return [...wrong, ...differences(before, device.shown(), `${item} practised and taken back`)];
+}
+
+/** Sort gives levels to several words at once, and takes them back with its Undo (sort.ts, saveOutcomes and restoreWords). */
+async function sort(device: Device, words: readonly string[], levelOf: () => Level): Promise<string[]> {
+  const { language, vocabulary } = device;
+  const before = device.shown();
+  const outcomes = [...new Map(words.map((word) => [device.savedUnder(word), word])).values()].map((word) => ({ word, level: levelOf() }));
+  const was = outcomes.map(({ word }) => ({ word, level: device.level(word) }));
+  await vocabulary.set(language, outcomes);
+  // Two words of one round can be forms of one word, as marking shows (घोड़ों and घोड़े): the level given last is theirs.
+  const last = new Map(outcomes.map(({ word, level }) => [device.savedUnder(word), level]));
+  const wrong = outcomes.filter(({ word }) => device.level(word) !== last.get(device.savedUnder(word))).map(({ word, level }) => `sorted: ${word} was given ${level}, shows ${device.level(word)}`);
+  await putBack(vocabulary, language, was, { byWord: true });
+  return [...wrong, ...differences(before, device.shown(), `sort of ${outcomes.map(({ word }) => word).join(', ')} undone`)];
 }
 
 function differences(before: ReadonlyMap<string, Level>, now: ReadonlyMap<string, Level>, what: string): string[] {
@@ -163,6 +200,7 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
     const level = pick<Level>([1, 2]);
     await device.mark(word, level);
     if (device.level(word) !== level) wrong.push(`marked early: ${word} was given ${level}, shows ${device.level(word)}`);
+    early.delete(word);
     early.set(word, level);
   }
   await device.tableArrives();
@@ -171,7 +209,7 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
     if (device.level(word) !== lastEarly.get(device.savedUnder(word))) wrong.push(`the table came: ${word} was given ${early.get(word)}, shows ${device.level(word)}`);
   }
 
-  const marked = new Set(early.keys());
+  let marked = new Set(early.keys());
   for (let step = 0; step < STEPS; step++) {
     const word = anyWord();
     const before = device.shown();
@@ -189,6 +227,7 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
     } else {
       const level = action === 'forget' ? 0 : pick<Level>([1, 2]);
       const savedUnder = new Map(words.map((other) => [other, device.savedUnder(other)]));
+      const given = new Set(marked);
       const previous = await device.mark(word, level);
       marked.add(word);
       if (device.level(word) !== level) wrong.push(`${word} was given ${level}, shows ${device.level(word)}`);
@@ -197,13 +236,22 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
         if (device.level(other) === was || device.savedUnder(other) === now || savedUnder.get(other) === savedUnder.get(word)) continue;
         wrong.push(`${word} was given ${level}: ${other} showed ${was}, shows ${device.level(other)}`);
       }
+      // A word that took its level from this one, through a lookup made on this phone, was not given it itself.
+      for (const [other, was] of before) if (other !== word && device.level(other) !== was) marked.delete(other);
       if (action === 'undo') {
         await undoSet(device.vocabulary, language, previous)();
+        marked = given;
         wrong.push(...differences(before, device.shown(), `${word} undone`));
       }
     }
+    wrong.push(...device.rowsApart().map((row) => `after ${action} ${word}: ${row}`));
     wrong.push(...differences(device.page, device.shown(), `page not repainted after ${action} ${word}`));
     for (const other of words) device.page.set(other, device.level(other));
+  }
+  for (const { word } of device.vocabulary.saved(language).slice(0, PRACTISED)) wrong.push(...(await practise(device, word)));
+  for (let round = 0; round < SORTS; round++) {
+    const waiting = Array.from({ length: 12 }, anyWord).filter((word) => device.level(word) === 0);
+    wrong.push(...(await sort(device, waiting, () => pick<Level>([1, 2]))));
   }
   const before = device.shown();
   await device.moveToAnotherPhone();
@@ -215,5 +263,17 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
 describe('the level shown is the level given', { timeout: 60_000 }, () => {
   it.each(Object.keys(MANIFEST.languages))('in %s, whatever the reader does', async (language) => {
     expect(await wrongLevels(language, 7)).toEqual([]);
+  });
+
+  // Found by 36 more readers in each language (22 Dec 2026): each of these saw a wrong level.
+  it.each<[string, number, string]>([
+    ['fi', 9, 'Undo after a sort left a level on a word saved as itself'],
+    ['pl', 19, 'a word changed with another that only its dictionary form is spelled like'],
+    ['de', 24, 'the page kept the old mark after a lookup'],
+    ['nl', 27, 'a sort gave levels to a word and to a form of it at once'],
+    ['it', 29, 'a level moved when HiLight was opened again'],
+    ['de', 30, 'a word showed no level on another phone'],
+  ])('in %s, reader %i: %s', async (language, seed) => {
+    expect(await wrongLevels(language, seed)).toEqual([]);
   });
 });
