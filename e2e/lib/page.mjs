@@ -700,9 +700,22 @@ export class Page {
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
     return this.evaluate(
-      (t, n, s) => {
+      async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
+        // A word in a far paragraph of a long chapter is left out of the layout (far-text.ts): scrolled towards, as a
+        // reader would, its paragraph is brought back as it comes near.
+        const standIn = () => {
+          const far = span.closest('[data-hl-far]');
+          for (let at = far; at; at = at.previousElementSibling ?? at.parentElement?.closest('[data-hl-far]') ?? null) if (at.hasAttribute('data-hl-far-space')) return at;
+          return null;
+        };
+        for (let i = 0; s && i < 60 && span.getClientRects().length === 0; i++) {
+          const space = standIn();
+          if (!space) break;
+          space.scrollIntoView({ block: 'start' });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        }
         // Brought to the middle when off screen or covered (a message line over the last lines), as a reader would scroll it clear.
         const covered = () => {
           const r = span.getBoundingClientRect();
