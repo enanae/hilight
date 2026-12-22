@@ -6,8 +6,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setFormTable } from '../src/forms/registry';
 import type { FormTable } from '../src/forms/table';
-import { readByMarkedWords } from '../src/text/analysers/japanese-marked-words';
 import { setChineseScript } from '../src/text/chinese-script';
+import { readBesideOtherPack, readByMarkedWords } from '../src/text/analysers/japanese-marked-words';
 import { setCorrections } from '../src/text/corrections';
 import { useGrammarLists } from '../src/text/grammar-lists';
 import { setHyphenatedWords } from '../src/text/hyphenated-words';
@@ -37,7 +37,8 @@ describe('the key of a word splitting', () => {
     ['the Vietnamese words', 'vi', () => setVietnameseWords({ counts: new Map(), total: 1 })],
     ['the Thai words', 'th', () => setThaiWords(['ผู้หญิง'])],
     ['the Chinese script', 'zh', () => setChineseScript('simplified')],
-    ['words marked with the other Japanese pack', 'ja', () => readByMarkedWords(new Set(['神様']))],
+    ['a word marked with the other Japanese pack', 'ja', () => readByMarkedWords([{ pack: 'ipadic', words: new Set(['神様']) }], 'sudachi')],
+    ["the other Japanese pack's splits of the book", 'ja', () => readBesideOtherPack(() => undefined, 'ipadic-1')],
     ['a language pack', 'ko', () => setAnalyser('ko', pack('kiwi-1'))],
   ];
   it.each(changes)('changes with %s', (_, language, change) => {
@@ -81,10 +82,10 @@ const CHANGES_NO_SPLIT: Record<string, string> = {
 };
 
 /** What holds the things the key describes, by its describing function. */
-const IN_THE_KEY = /^(?:src\/text\/(?:analysers\/japanese-marked-words\.ts (?:marked|made|markedKey)|corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts loaded|hyphenated-words\.ts lists|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers)|src\/forms\/registry\.ts tables)$/;
+const IN_THE_KEY = /^(?:src\/text\/(?:corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts loaded|hyphenated-words\.ts lists|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers|analysers\/japanese-marked-words\.ts (?:packInUse|markedWith|marked|otherReading|otherPack|markedKey))|src\/forms\/registry\.ts tables)$/;
 
 /** Worked out from the text or the code alone, or a load under way. */
-const WORKED_OUT = /^(?:src\/\S+ (?:loading|segmenters|elisions|normalised|primaryTags|indexes|letterPatterns))$/;
+const WORKED_OUT = /^(?:src\/\S+ (?:made|loading|segmenters|elisions|normalised|primaryTags|indexes|letterPatterns))$/;
 
 function resolve(from: string, path: string): string | null {
   const base = new URL(path, `file:///${from}`).pathname.slice(1);

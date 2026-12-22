@@ -10,7 +10,7 @@ const gap = (text: string): Token => ({ text, isWord: false });
 const read = (tokens: Token[], ...saved: string[]) => readAsMarked(tokens, new Set(saved)).map((t) => (t.isWord ? `${t.text}=${t.lemma}` : t.text));
 
 afterEach(() => {
-  readByMarkedWords(new Set());
+  readByMarkedWords([], 'ipadic');
   setAnalyser('ja', null);
 });
 
@@ -67,7 +67,7 @@ describe('Japanese text', () => {
   it('is read by the saved words once they are given, and as the pack reads it before', () => {
     setAnalyser('ja', { tokenize: () => [word('神'), word('様')] });
     expect(tokenize('神様', 'ja').map((t) => t.text)).toEqual(['神', '様']);
-    readByMarkedWords(new Set(['神様']));
+    readByMarkedWords([{ pack: 'ipadic', words: new Set(['神様']) }], 'sudachi');
     expect(tokenize('神様', 'ja').map((t) => t.text)).toEqual(['神様']);
   });
 });

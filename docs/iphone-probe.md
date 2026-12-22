@@ -1,0 +1,46 @@
+# Checking the app in an iPhone's Safari
+
+A cloud session has only Chrome. `.github/workflows/iphone-probe.yml` boots an iPhone simulator on a hosted Mac,
+opens the app built from a branch with one of the scripts in `tools/ios-probe/` added, and prints what the script
+measures (`REPORT` lines, Safari's memory each second) and its screenshots in the job's log.
+
+## Asking for a run
+
+Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks for runs itself:
+
+1. On its own `claude/` branch, write `tools/ios-probe/request.json`:
+
+   ```json
+   {
+     "branch": "claude/project-thread-xyz",
+     "why": "what the runs are for",
+     "runs": [
+       { "probe": "long-book.js", "pack": "ko" },
+       { "probe": "long-book.js", "pack": "ko-fresh" }
+     ]
+   }
+   ```
+
+   `branch` must be the branch pushed. `probe` is a script in `tools/ios-probe/`; `pack` is what the script reads from
+   `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
+   built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
+2. Commit and push. The runs start within a minute.
+3. To run the same again, change the file (for example `why`) and push again.
+
+Nothing else starts it: not a push that leaves the file as it was, not a merge that brings in another branch's
+request (the file then names the other branch), not the first push of a new branch, and not a push to `dev` or `main`.
+`tools/ios-probe/runs-asked.mjs` decides, and `tests/iphone-probe-runs.test.ts` holds it to that.
+
+The **Run workflow** button on the workflow's page still works, with the inputs `probe` and `pack`.
+
+## Reading the results
+
+```sh
+gh api "repos/enanae/hilight/actions/workflows/iphone-probe.yml/runs?branch=<branch>&per_page=4" \
+  --jq '.workflow_runs[]|"\(.id) \(.status) \(.conclusion)"'
+gh api repos/enanae/hilight/actions/runs/<run id>/jobs --jq '.jobs[]|"\(.id) \(.name)"'
+gh api repos/enanae/hilight/actions/jobs/<job id>/logs | grep REPORT
+```
+
+The figures are the Safari page's memory in the simulator. iOS closes a page at about 1,060 MB on a 4 GB iPhone.
+If `report.jsonl` is missing and the memory reads 0, Safari never opened the page: ask for the run again.

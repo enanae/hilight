@@ -8,11 +8,13 @@ import type { Token } from '../tokenizer';
 import { download } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { IpadicBuildRequest } from './ipadic.worker';
-import { KeptSplits } from './kept-splits';
+import { otherReadingOf } from './japanese-both-readings';
+import { readBesideOtherPack } from './japanese-marked-words';
+import { IPADIC_SPLITS, SUDACHI_SPLITS } from './japanese-split-versions';
+import type { SudachiPiece } from './japanese-sudachi-words';
+import { KeptSplits, type KeptPart } from './kept-splits';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 
-/** Raise when the words japanese.ts makes change, so that splits kept on the device from before are not used. */
-const IPADIC_WORDS_VERSION = 1;
 /** Of the progress bar: the download, then starting the worker; the rest is splitting the shown book. */
 const SHARES = { downloaded: 0.8, started: 0.9 };
 
@@ -24,13 +26,11 @@ function browserWords(text: string): Segment[] {
   return [...wordSegmenter.segment(text)].map(({ index, segment }) => ({ index, segment }));
 }
 
-const VERSION = `ipadic-${IPADIC_WORDS_VERSION}`;
-
 /** Japanese words from lindera with IPADIC running in a worker; see PreparedAnalyser. */
 export class PreparedIpadic extends PreparedAnalyser<Token> {
   constructor(backend: PiecesBackend<Token>, refined: (texts: readonly string[]) => void) {
     // The worker sends the words themselves (ipadic.worker.ts).
-    super(backend, refined, { name: 'IPADIC', version: VERSION, tokens: (_text, words) => words.map((word) => ({ ...word })), segments: browserWords });
+    super(backend, refined, { name: 'IPADIC', version: IPADIC_SPLITS, tokens: (_text, words) => words.map((word) => ({ ...word })), segments: browserWords });
   }
 }
 
@@ -51,6 +51,8 @@ export async function loadJapanese(onProgress: (fraction: number) => void): Prom
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedIpadic(worker, (texts) => analyserRefined.notify('ja', texts));
-  const kept = new KeptSplits<Token>('ja', VERSION);
+  const besideSudachi = async (parts: KeptPart<SudachiPiece>[]) =>
+    readBesideOtherPack(parts.length > 0 ? otherReadingOf(parts, (await import('./japanese-sudachi-words')).sudachiTokens) : null, SUDACHI_SPLITS);
+  const kept = new KeptSplits<Token, SudachiPiece>('ja', IPADIC_SPLITS, undefined, { version: SUDACHI_SPLITS, use: besideSudachi });
   return readyForBook(analyser, worker, kept, SHARES, onProgress);
 }
