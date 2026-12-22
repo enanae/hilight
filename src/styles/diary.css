@@ -41,13 +41,14 @@
 .diary-scope {
   margin-bottom: var(--space-4);
 }
+/* A section heading in the book's face, as the days are pages of a diary (style guide, part 5). */
 .diary-day-head {
-  margin: var(--space-6) 0 var(--space-2);
+  margin: 0 0 var(--space-5);
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--border);
-  /* Sentence case, as every section heading (style guide: no spaced capitals; design check F-12). */
-  font: 600 var(--text-base) / 1.3 var(--font-book);
-  color: var(--text-muted);
+  font: var(--heading);
+  font-family: var(--font-book);
+  color: var(--text);
 }
 .diary-ornament {
   margin: var(--space-6) 0 0;
@@ -282,9 +283,6 @@
 }
 
 /* Over time (story PG5): one row per month, a bar in grey and the number, the books under it. */
-.diary-over-time > .diary-day-head {
-  margin-top: var(--space-4);
-}
 .diary-over-time-lede,
 .diary-over-time-sum {
   margin: var(--space-3) 0;

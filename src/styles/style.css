@@ -1665,7 +1665,7 @@ kbd,
   color: var(--text-muted);
 }
 
-.help-content h3:not(.card-section-title) {
+.help-content h3:not(.card-section-title, .diary-day-head) {
   margin: 0 0 var(--space-5);
   font: var(--heading);
   color: var(--text);
