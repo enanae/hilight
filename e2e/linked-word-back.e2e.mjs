@@ -23,7 +23,7 @@ const shown = (page) =>
     return {
       word: sheet.getAttribute('aria-label'),
       tab: sheet.querySelector('[role="tab"][aria-selected="true"]')?.textContent.trim() ?? null,
-      back: sheet.querySelector('.vt-word-back')?.textContent.trim() ?? null,
+      back: sheet.querySelector('.vt-word-back')?.getAttribute('aria-label') ?? null,
     };
   });
 
@@ -45,7 +45,7 @@ async function openRelative(page, word) {
 }
 
 async function back(page) {
-  await page.clickButton(await page.evaluate(() => document.querySelector('.vocab-panel .vt-word-back').textContent.trim()), { within: '.vocab-panel .vt-word-last' });
+  await page.clickButton(await page.evaluate(() => document.querySelector('.vocab-panel .vt-word-back').getAttribute('aria-label')), { within: '.vocab-panel .vt-word-last' });
   await wait(page, 400);
   return shown(page);
 }

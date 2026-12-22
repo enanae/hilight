@@ -8,6 +8,7 @@
 import { ACTION_KEYS } from '../../action-keys';
 import type { ComponentChildren } from 'preact';
 import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '../../panel-state';
+import { Icon } from '../Icon';
 import { MessageLine } from '../MessageLine';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
 import { offerAboveSheet, sheetOverSlip } from '../../offers';
@@ -119,7 +120,7 @@ export function PanelHead({ heading, say, lang, wordClass }: { heading: Componen
       <div class="hl-popup-head-main word-panel-word">{heading}</div>
       {canListen(lang) && (
         <button type="button" class="word-panel-say" aria-label="Listen" title={`Listen (${ACTION_KEYS.listen})`} aria-keyshortcuts={ACTION_KEYS.listen} aria-busy={voiceWorking.value?.lang === lang} onClick={() => void listen(say, lang)}>
-          <span aria-hidden="true">▶</span>
+          <Icon name="play" size={16} />
         </button>
       )}
       {wordClass && <span class="word-panel-class">{wordClass}</span>}

@@ -221,7 +221,7 @@ const failureScreen = () => {
     note: root.querySelector('.open-failure-file small')?.textContent ?? null,
     what: root.querySelector('p:not(.open-failure-next)').textContent,
     next: root.querySelector('.open-failure-next').textContent,
-    buttons: [...root.querySelectorAll('.open-failure-actions button')].map((b) => b.textContent),
+    buttons: [...root.querySelectorAll('.open-failure-actions button')].map((b) => b.getAttribute('aria-label') ?? b.textContent),
   };
 };
 

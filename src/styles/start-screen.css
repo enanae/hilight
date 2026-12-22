@@ -22,16 +22,12 @@
 
 /* A tile's small heading: what the tile is about. */
 .start-label {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 
 .start-tile-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.35;
+  font: var(--heading);
   color: var(--text);
 }
 
@@ -465,9 +461,8 @@
 }
 
 .start-about-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 
 .start-about {
@@ -546,7 +541,6 @@
 }
 .home-screen-welcome-card > .btn {
   width: 100%;
-  min-height: 48px;
 }
 
 /* A book just removed keeps its row, faded, with Undo where its × was (round A, MA4). */
@@ -636,7 +630,7 @@
    and Practice as rows; Go on reading at the foot of the screen, where the thumb is. */
 .start-group-title {
   margin: 0 0 7px 16px;
-  font: 600 15px / 18px var(--font-ui);
+  font: var(--heading);
   color: var(--text);
 }
 .start-group-card {
@@ -767,10 +761,8 @@ nav.start-group-card {
   width: 100%;
 }
 .start-copies-title {
-  font-size: var(--text-base);
-  font-weight: 600;
-  line-height: 1.4;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 .start-copies-text {
   font-size: var(--text-base);

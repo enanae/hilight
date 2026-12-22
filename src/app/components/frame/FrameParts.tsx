@@ -38,6 +38,22 @@ export function FrameBackButton({ back, class: extra }: { back: FrameBack; class
   );
 }
 
+/**
+ * A way back to a place outside the frame's last row: it looks as "‹ Settings" does, and a screen reader hears `name`
+ * ("Back to Vocabulary"), of which the button shows the place alone ("‹ Vocabulary").
+ */
+export function BackTo({ name, lang, class: extra, onBack }: { name: string; lang?: string; class?: string; onBack(): void }): JSX.Element {
+  const place = name.replace(/^Back to /, '').replace(/^the /, 'The ');
+  return (
+    <button type="button" class={`btn btn-secondary frame-back${extra ? ` ${extra}` : ''}`} aria-label={name} onClick={onBack}>
+      <Icon name="chevron-left" class="btn-arrow btn-arrow-back" />
+      <span class="frame-back-label" lang={lang}>
+        {place}
+      </span>
+    </button>
+  );
+}
+
 interface LastRowProps {
   onClose(): void;
   back?: FrameBack | null;

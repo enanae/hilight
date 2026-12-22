@@ -62,18 +62,6 @@ textarea {
   background-color: var(--fill);
 }
 
-/* On a phone a button is a capsule: its corners can never stick out of a rounder frame. */
-@media (pointer: coarse), (max-width: 600px) {
-  .btn,
-  .btn-primary,
-  .btn-secondary,
-  .btn-danger,
-  .vb-show-more,
-  .icon-btn {
-    border-radius: var(--radius-pill);
-  }
-}
-
 /* --- Greyed out: same shape and place, no fill, the label dimmed to about 3:1 (IN7; open points P1, Ane 7 Dec), and a
    faint outline that shows where the button is, so a lone label such as "Next" doesn't look out of line with the
    buttons around it (Ane, 10 Dec). At 0.32 the label nearly vanished (1.8 to 2.4:1); the live fill at low opacity read
@@ -123,36 +111,56 @@ textarea {
   border-color: transparent;
 }
 
-/* --- Undo: one look everywhere (R18 Q6): a small filled capsule, 32 px drawn (44 px to the finger where the button
+/* --- Undo: one look everywhere (R18 Q6): the small button (--control-h-small; 44 px to the finger where the button
    has its ::after hit area), semibold. The message line (UndoButton.tsx), the Vocabulary/Settings messages and Sort.
    --- */
 .undo-button,
 .placed-message-undo {
-  height: 32px;
-  min-height: 32px;
+  height: var(--control-h-small);
+  min-height: var(--control-h-small);
   padding: 0 var(--space-5);
   border: none;
-  border-radius: var(--radius-pill);
+  border-radius: var(--button-corners);
   background-color: var(--fill);
   color: var(--text);
   font-size: var(--text-base);
   font-weight: 600;
 }
 
+/* --- × on a message: one look, wherever the message is (component check, 21 Dec 2026): a 28 px soft circle that a
+   finger presses over 44 px. The room round the circle is a clear border, taken back by the margin, so the message is
+   laid out round the circle alone. Inside a row or a field (a book on the start page, a search) × has no circle. --- */
+:is(.message-line-close, .placed-message-close, .hl-assumed-close, .hl-message-close, .reading-order-close) {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: content-box;
+  width: 28px;
+  height: 28px;
+  margin-block: -8px;
+  padding: 0;
+  border: 8px solid transparent;
+  border-radius: 50%;
+  background: var(--fill) padding-box;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.placed-message-close, .hl-assumed-close, .hl-message-close, .reading-order-close) {
+  margin-inline: -8px;
+}
+
 /* === One button family (R19 walkthrough, Q6, 6 Dec) ===
-   Every button on a phone is a filled capsule, semibold; Undo has one look; titles one size with one hairline under
+   Every button is filled and semibold, a capsule on a phone; Undo has one look; titles one size with one hairline under
    them; cards that kept an outline get a fill; tabs are one segmented row. Settings' own pages are restyled by the
    Settings thread and are left alone here. */
 
 /* Capsules on a phone, the frame's last row, the word panel's arrows and Close, and the book's own buttons. The
    doubled classes win over the rules in book-theme.css and panel-frame.css, which come later or are more specific. */
-@media (pointer: coarse), (max-width: 600px) {
-  .practice-choice.practice-choice,
-  .practice-choice-waiting.practice-choice-waiting {
-    border-radius: var(--radius-pill);
-    font-weight: 600;
-  }
-  /* Close and the step back line up with the content at 16 px, not 12. */
+.practice-choice.practice-choice,
+.practice-choice-waiting.practice-choice-waiting {
+  border-radius: var(--button-corners);
+  font-weight: 600;
 }
 
 /* The main button of a last row (Practice's end: Close is the one thing left to do) is ink, as every main button. */
