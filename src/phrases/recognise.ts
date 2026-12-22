@@ -12,12 +12,17 @@ import { chunkPatterns, type ChunkPatterns } from './chunks';
 import { loadPatterns } from './grammar-patterns';
 import type { FormStore } from './forms';
 import type { PhraseStore } from './store';
+import type { SavedPhrase } from './db';
 
 export interface ChunkSource {
   /** The language's patterns, or null when it has no saved phrases (or they are still being read: listeners hear when they are). */
   patterns(language: string): ChunkPatterns | null;
-  /** Hear when a language's patterns changed: the shown section is matched again. Returns a function that stops listening. */
-  subscribe(listener: (language: string) => void): () => void;
+  /**
+   * Hear when a language's patterns changed: the shown section is matched again. `words`, when given: only blocks
+   * holding one of these words can match differently (their dictionary forms arrived). Returns a function that stops
+   * listening.
+   */
+  subscribe(listener: (language: string, words?: readonly string[]) => void): () => void;
 }
 
 /**
@@ -35,17 +40,27 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
   const cache = new Map<string, ChunkPatterns | null>();
   const ready = new Set<string>();
   const loading = new Set<string>();
-  const listeners = new Set<(language: string) => void>();
+  const listeners = new Set<(language: string, words?: readonly string[]) => void>();
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
+  /** Per language, the words whose forms arrived since the last announcement; 'all' when every phrase may match differently. */
+  const arrived = new Map<string, Set<string> | 'all'>();
+  /** Per language, what the patterns are made of when last announced: a phrase given its definition changes none of it. */
+  const madeOf = new Map<string, string>();
 
-  const announce = (language: string) => {
+  const announce = (language: string, words?: readonly string[]) => {
     cache.delete(language);
-    for (const listener of [...listeners]) listener(language);
+    for (const listener of [...listeners]) listener(language, words);
     queueMicrotask(() => chunksDrawn.value++);
   };
 
   store.subscribe(({ language }) => {
-    if (ready.has(language)) announce(language);
+    if (!ready.has(language)) return;
+    // A phrase filled in with its definition or translation (fill-in.ts) matches as before: the whole section was
+    // matched again for each one, under the reader's presses of Next word (22 Dec 2026).
+    const now = patternsKey(store.list(language));
+    if (madeOf.get(language) === now) return;
+    madeOf.set(language, now);
+    announce(language);
   });
 
   forms.subscribe((language, words, all) => {
@@ -53,12 +68,21 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
     if (!ready.has(language) || !patterns) return;
     // A table of forms came or went: every saved phrase may match differently.
     const matters = all === true || words.some((word) => patterns.words.has(word) || patterns.forms.has(forms.formOf(language, word)));
-    if (!matters || timers.has(language)) return;
+    if (!matters) return;
+    // Only the blocks holding a word whose form arrived can match differently: the reader matches those again, not
+    // the whole section (each word looked up ahead of Next word did that in a chapter of thousands of blocks).
+    const gathered = arrived.get(language);
+    if (all === true || gathered === 'all') arrived.set(language, 'all');
+    else if (gathered) words.forEach((word) => gathered.add(word));
+    else arrived.set(language, new Set(words));
+    if (timers.has(language)) return;
     timers.set(
       language,
       setTimeout(() => {
         timers.delete(language);
-        announce(language);
+        const these = arrived.get(language);
+        arrived.delete(language);
+        announce(language, these === 'all' || !these ? undefined : [...these]);
       }, settleMs),
     );
   });
@@ -69,6 +93,7 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
     // The language's grammar patterns too, so that a saved one is drawn (chunks.ts).
     void Promise.all([store.load(language), forms.load(language), loadPatterns(language)]).then(() => {
       ready.add(language);
+      madeOf.set(language, patternsKey(store.list(language)));
       if (store.list(language).length > 0) announce(language);
     });
   }
@@ -89,4 +114,12 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
       };
     },
   };
+}
+
+/**
+ * What a language's patterns are made of (chunkPatterns): each phrase but for what filling it in changes (fill-in.ts:
+ * its definition and translation, and whether the translation was read off its sentence).
+ */
+function patternsKey(phrases: readonly SavedPhrase[]): string {
+  return JSON.stringify(phrases.map(({ definition: _definition, translation: _translation, inSentence: _inSentence, ...rest }) => rest));
 }

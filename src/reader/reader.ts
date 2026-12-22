@@ -38,6 +38,7 @@ import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
 import { boxOf, followFarText, type FarText } from './far-text';
+import { blocksHolding } from './blocks-holding';
 import { sectionSize } from './section-size';
 import { hasUnlaid, layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
@@ -1235,22 +1236,27 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * arrived). Words still to be marked are matched when they are. A block done
    * twice comes out the same, so marking beside it does no harm.
    */
-  function rechunk(): void {
-    chunkJob?.cancel();
-    chunkJob = null;
+  function rechunk(words?: readonly string[]): void {
     if (!mounted || !chunks) return;
     const { content } = mounted.view;
     const patterns = chunks.patterns(language);
     if (!patterns && content.querySelector(DRAWN_SELECTOR) === null) return;
-    const blocks: Element[] = [];
-    let firstOnScreen = 0;
-    const onScreen = firstVisibleWord();
-    for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
-      const own = blockOf(span, content);
-      if (own !== blocks[blocks.length - 1]) blocks.push(own);
-      if (span === onScreen) firstOnScreen = blocks.length - 1;
+    // Forms of some words arrived: only the blocks holding them can match differently (blocksHolding).
+    const only = words && !chunkJob ? blocksHolding(words, spansByWord, content, firstVisibleWord()) : null;
+    chunkJob?.cancel();
+    chunkJob = null;
+    let shownFirst = only ?? [];
+    if (!only) {
+      const blocks: Element[] = [];
+      let firstOnScreen = 0;
+      const onScreen = firstVisibleWord();
+      for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
+        const own = blockOf(span, content);
+        if (own !== blocks[blocks.length - 1]) blocks.push(own);
+        if (span === onScreen) firstOnScreen = blocks.length - 1;
+      }
+      shownFirst = [...blocks.slice(firstOnScreen), ...blocks.slice(0, firstOnScreen)];
     }
-    const shownFirst = [...blocks.slice(firstOnScreen), ...blocks.slice(0, firstOnScreen)];
     const redraw = (block: Element) => {
       if (!block.isConnected) return;
       if (block.querySelector(DRAWN_SELECTOR)) unwrapChunks(block);
@@ -1689,8 +1695,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (change.language !== language || !mounted) return;
         painter.repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
       });
-      const stopChunks = chunks?.subscribe((changed) => {
-        if (changed === language) rechunk();
+      const stopChunks = chunks?.subscribe((changed, words) => {
+        if (changed === language) rechunk(words);
       });
       const stopRange = keepScrollInRange(scroller, host, () => vertical.value);
       render();
