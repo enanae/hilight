@@ -1,10 +1,12 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "The same long Korean book (every paragraph its own) split in one visit, never closed: this branch, and dev before PR 1255, to compare with the 1,270 MB seen at the end of a split carried on over closes",
+  "why": "Realistic long books (every paragraph its own, 30,000 words) split in one visit with each language pack, with memory every 5 s, to find which step of the first split holds the most (dev d089df5)",
   "runs": [
     { "probe": "close-partway.js", "pack": "ko-whole" },
     { "probe": "close-partway.js", "pack": "ko-whole" },
-    { "probe": "close-partway.js", "pack": "ko-whole", "app": "27ceea5d4376365185ccf642f655df0ab5efc348" },
-    { "probe": "close-partway.js", "pack": "ko-whole", "app": "27ceea5d4376365185ccf642f655df0ab5efc348" }
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ja-sudachi-whole" },
+    { "probe": "close-partway.js", "pack": "ja-ipadic-whole" },
+    { "probe": "close-partway.js", "pack": "zh-whole" }
   ]
 }
