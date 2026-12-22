@@ -53,3 +53,52 @@ export async function shelfSlidesThePageDown(ctx) {
   assert.equal(back.at(-1), 0, 'the page back in its place');
   assert.ok(back.filter((y) => y > 2 && y < end - 2).length >= 3, `the page slid back up (${back.join(' ')})`);
 }
+
+/**
+ * On a laptop, Vocabulary lies on the page's card as a card of its own: when the shelf opens, it slides down with the
+ * page, its top always the same 12 px under the page's top, instead of being cut off at that edge (Ane, 18 Dec).
+ */
+export async function aPlaceOnThePageSlidesDownWithIt(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, motion: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ atLeast: 300 });
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open') || null, { message: 'Vocabulary open' });
+  await page.settled({ atLeast: 600 });
+  const gapsWhile = () => page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const area = document.querySelector('.reader-content-area');
+        const card = document.querySelector('#vocab-panel');
+        const gaps = [];
+        const start = performance.now();
+        const step = (now) => {
+          gaps.push(Math.round(card.getBoundingClientRect().top - area.getBoundingClientRect().top));
+          if (now - start < 600) requestAnimationFrame(step);
+          else resolve({ gaps, moved: Math.round(area.getBoundingClientRect().top) });
+        };
+        requestAnimationFrame(step);
+      }),
+  );
+  const watching = gapsWhile();
+  const name = await page.evaluate(() => {
+    const r = document.querySelector('.running-head-title').getBoundingClientRect();
+    return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+  });
+  await page.click(name.x, name.y);
+  const { gaps } = await watching;
+  const spread = Math.max(...gaps) - Math.min(...gaps);
+  assert.ok(spread <= 2, `Vocabulary keeps its place on the page's card in every frame (top under the page's top: ${gaps.join(' ')})`);
+  const top = await page.evaluate(() => {
+    const card = document.querySelector('#vocab-panel').getBoundingClientRect();
+    const under = document.elementFromPoint(card.left + card.width / 2, card.top + 4);
+    return document.querySelector('#vocab-panel').contains(under);
+  });
+  assert.ok(top, 'the top of Vocabulary shows, not the shelf over it');
+
+  const closing = gapsWhile();
+  await page.click(name.x, name.y);
+  const back = (await closing).gaps;
+  assert.ok(Math.max(...back) - Math.min(...back) <= 2, `and slides back up with the page (${back.join(' ')})`);
+}

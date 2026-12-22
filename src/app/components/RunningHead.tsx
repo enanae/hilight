@@ -42,13 +42,17 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
     const area = root.current?.parentElement;
     const shelfRow = root.current?.querySelector<HTMLElement>('.shelf');
     if (!area || !shelfRow || !open || typeof ResizeObserver === 'undefined') return;
-    const place = () => area.style.setProperty('--shelf-h', `${shelfRow.offsetHeight}px`);
+    // Contents and Vocabulary lie on the page's card on a laptop, and move down with it (laptop-layers.css).
+    const moved = () => [area, ...(area.parentElement?.querySelectorAll<HTMLElement>(':scope > .toc-panel, :scope > .vocab-panel') ?? [])];
+    const place = () => {
+      for (const part of moved()) part.style.setProperty('--shelf-h', `${shelfRow.offsetHeight}px`);
+    };
     place();
     const watcher = new ResizeObserver(place);
     watcher.observe(shelfRow);
     return () => {
       watcher.disconnect();
-      area.style.removeProperty('--shelf-h');
+      for (const part of moved()) part.style.removeProperty('--shelf-h');
     };
   }, [open]);
   useEffect(() => {
