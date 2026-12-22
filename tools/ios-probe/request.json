@@ -1,10 +1,5 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "The Korean pack's memory in Safari, round 2: is the ~290 MB added while splitting the answers' JavaScript objects (ko-nojson), and is the memory not given back when the worker ends taken again by a second build (ko-twice)",
-  "runs": [
-    { "probe": "kiwi-parts.js", "pack": "ko-nojson" },
-    { "probe": "kiwi-parts.js", "pack": "ko-twice" },
-    { "probe": "kiwi-parts.js", "pack": "ko-nojson" },
-    { "probe": "kiwi-parts.js", "pack": "ko-twice" }
-  ]
+  "why": "No runs asked: the Korean pack's memory has been taken apart (kiwi-parts.js, 22 Dec)",
+  "runs": []
 }
