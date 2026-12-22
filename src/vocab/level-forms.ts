@@ -81,8 +81,9 @@ function levelFormOf(store: FormStore, language: string, word: string): string {
 /** The word a level given to a word is saved under, when `isSaved` tells the words saved so far. */
 function markedAs(store: FormStore, language: string, word: string, isSaved: (word: string) => boolean): string {
   const shown = levelFormOf(store, language, word);
-  if (shown !== word) return shown;
   const form = dictionaryFormOf(store, language, word);
+  // A word that shows a level sets that one; "pedidos", orders, is the noun pedido until pedir, which "pedido" alone usually is, has one.
+  if (shown !== word && (shown === form || isSaved(shown))) return shown;
   // Only a dictionary form of the table is itself once saved (rule (b)), and only one the reader does not read as another word.
   if (form === word || !canBe(store, language, form, form) || store.readingOf(language, form) !== undefined) return word;
   // The reader read the word as this form in the word panel: that decides. Else its spelling must not show another word's level.

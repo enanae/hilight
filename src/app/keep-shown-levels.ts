@@ -62,6 +62,17 @@ export function followedBefore(language: string, word: string, candidates: reado
   return best;
 }
 
+/** The word a spelling followed by the earlier rule: a marked one, else the word it follows now. The one-time moves of 10 December (noun-readings.ts) look for words saved under it. */
+export function earlierLevelWord(language: string, word: string): string {
+  const before = followedBefore(language, word, forms.candidates(language, word), (form) => savedLevel(language, form));
+  return before === undefined ? vocabulary.levelWord(language, word) : spellingKeyOf(before, language);
+}
+
+/** The level saved under the word itself. */
+function savedLevel(language: string, word: string): Level | undefined {
+  return vocabulary.levelWord(language, word) === word ? vocabulary.level(language, word) || undefined : undefined;
+}
+
 /** Keep what the reader's words show, once per language, if its table is in use. Returns how many words needed it. */
 export async function keepShownLevels(language: string): Promise<number> {
   if (!formTable(language) || done()[language]) return 0;

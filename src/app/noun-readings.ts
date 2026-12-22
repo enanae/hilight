@@ -14,6 +14,7 @@ import { findByKey } from '../text/word-key';
 import type { DictionaryEntry } from '../types';
 import { undoSet, vocabulary, type DatedWordLevel } from '../vocab/vocabulary';
 import { allEncounters, type Encounter } from './encounters';
+import { earlierLevelWord } from './keep-shown-levels';
 import { showUndo } from './state';
 
 /** localStorage: the languages whose words have been checked, { "es": "2026-12-10T17:30:00.000Z" }. */
@@ -56,8 +57,8 @@ interface Move {
 
 async function moveOf(language: string, spelling: string, encounter: Encounter): Promise<Move | null> {
   if (forms.readingOf(language, spelling) !== undefined) return null;
-  const saved = vocabulary.levelWord(language, spelling);
-  if (saved === spelling || vocabulary.level(language, spelling) === 0) return null;
+  const saved = earlierLevelWord(language, spelling);
+  if (saved === spelling || vocabulary.level(language, saved) === 0) return null;
   const entry = await cachedEntry(language, spelling, sourceOf(language).source);
   if (!entry || !afterArticle(spelling, encounter.sentence, language, entry)) return null;
   const noun = nounFormOf(entry);
@@ -85,7 +86,7 @@ export async function moveNounsSavedAsVerbs(language: string): Promise<number> {
     entries.push({ word: noun, level, ...(changed !== undefined && { changed }) });
   }
   // The verb keeps its level only where another word the reader looked up is a form of it ("pidió").
-  const stillMet = new Set(met.filter(([spelling]) => !moves.some((m) => m.spelling === spelling)).map(([spelling]) => vocabulary.levelWord(language, spelling)));
+  const stillMet = new Set(met.filter(([spelling]) => !moves.some((m) => m.spelling === spelling)).map(([spelling]) => earlierLevelWord(language, spelling)));
   for (const saved of new Set(moves.map((m) => m.saved))) if (!stillMet.has(saved)) entries.push({ word: saved, level: 0 });
   const previous = await vocabulary.set(language, entries, { exact: true, dated: true });
   const [first] = moves;
@@ -127,13 +128,13 @@ export async function moveLevelsLeftOnAnotherForm(language: string): Promise<num
   const moves: { spelling: string; from: string; to: string }[] = [];
   for (const spelling of met) {
     if (forms.readingOf(language, spelling) !== undefined) continue;
-    // The level it shows now: a candidate the reader gave a level wins over the table's first (forms.ts rule b).
-    const from = vocabulary.levelWord(language, spelling);
+    // Until 22 Dec 2026 a candidate the reader gave a level won over the table's first.
+    const from = earlierLevelWord(language, spelling);
     const to = tableForm(language, spelling);
     if (!to || to === from || to === spelling || from === spelling || vocabulary.level(language, from) === 0) continue;
     if (vocabulary.levelWord(language, to) !== to || vocabulary.level(language, to) !== 0) continue;
     // Another word the reader looked up that is a form of the old one keeps it there.
-    if (met.some((other) => other !== spelling && vocabulary.levelWord(language, other) === from)) continue;
+    if (met.some((other) => other !== spelling && earlierLevelWord(language, other) === from)) continue;
     if (moves.some((m) => m.from === from || m.to === to)) continue;
     moves.push({ spelling, from, to });
   }
