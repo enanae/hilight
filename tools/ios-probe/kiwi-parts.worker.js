@@ -41,12 +41,15 @@ const steps = {
     for (const name of kiwi.FS.readdir('model')) if (name !== '.' && name !== '..') kiwi.FS.unlink(`model/${name}`);
     done('files-removed');
   },
-  split({ texts }) {
+  split({ texts, keepText = true }) {
     const started = performance.now();
     let morphemes = 0;
     for (const text of texts) {
-      const answer = JSON.parse(kiwi.api(JSON.stringify({ method: 'tokenize', id, args: [text] })));
-      morphemes += (Array.isArray(answer) ? answer : (answer.tokens ?? [])).length;
+      const reply = kiwi.api(JSON.stringify({ method: 'tokenize', id, args: [text] }));
+      if (keepText) {
+        const answer = JSON.parse(reply);
+        morphemes += (Array.isArray(answer) ? answer : (answer.tokens ?? [])).length;
+      } else morphemes += reply.length;
     }
     done('split', { ms: Math.round(performance.now() - started), morphemes });
   },
