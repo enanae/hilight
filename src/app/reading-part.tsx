@@ -25,6 +25,7 @@ import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
 import { watchOpenBook } from './book-words';
+import { keepBookReads } from './keep-book-reads';
 
 export { ReaderArea } from './components/ReaderArea';
 export { restoreLastBook };
@@ -38,6 +39,8 @@ export function startReading(): void {
   startDiary(reader);
   watchStoryEdges();
   watchReading();
+  // Not on the development server, where the app changes without a new version's name.
+  if (!import.meta.env.DEV) keepBookReads();
   // The open book's words, for its counts and its start (what the reader knew when they began).
   watchOpenBook();
   // Words read past become Known, where the reader turned that on (R19 Q4).

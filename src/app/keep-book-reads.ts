@@ -1,0 +1,43 @@
+/**
+ * Keeps the read of each shelf book on the device, beside the book, and says when it may be used again: by the same
+ * version of the app in the same browser (both split text into words), for the same language and word splitting.
+ */
+import type { Book } from '../types';
+import type { KeptBookRead } from '../vocab/book-read';
+import { dropShelfBookRead, saveShelfBookRead, shelfBookRead } from '../vocab/db';
+import { keepReadsIn } from '../vocab/kept-reads';
+import { openOnShelf } from './shelf';
+import { thisVersion } from './update-copy';
+
+const shelfId = (book: Book): string | null => (openOnShelf.peek()?.book === book ? openOnShelf.peek()!.id : null);
+
+const madeFor = (language: string, splitting: string): string => [thisVersion(), navigator.userAgent, language, splitting].join('\n');
+
+export function keepBookReads(): void {
+  keepReadsIn({
+    async find(book, language, splitting) {
+      const id = shelfId(book);
+      return id === null ? null : shelfBookRead(id, madeFor(language, splitting));
+    },
+    async keep(book, language, splitting, read) {
+      const id = shelfId(book);
+      if (id === null) return;
+      // Room that is running out is left for the reader's own words and books.
+      const { nearlyFull, spaceUse } = await import('./space');
+      if (nearlyFull(await spaceUse())) return;
+      await saveShelfBookRead(id, { madeFor: madeFor(language, splitting), bytes: bytesOf(read), read });
+    },
+    async drop(book) {
+      const id = shelfId(book);
+      if (id !== null) await dropShelfBookRead(id);
+    },
+  });
+}
+
+/** About how many bytes a read takes on the device, for Settings' list of what takes room. */
+function bytesOf({ words, capitals, blocks, sections }: KeptBookRead): number {
+  const text = (value: string) => value.length * 2;
+  const texts = [words, capitals.mid.keys(), capitals.opening.keys(), capitals.lower, capitals.alone.keys()].flatMap((list) => [...list]);
+  const lists = sections.flatMap(({ length: _, sentences, ...own }) => [...Object.values(own), sentences.starts, sentences.firstWords]);
+  return [...texts, ...sections.map(({ sentences }) => sentences.text)].reduce((sum, value) => sum + text(value), 0) + [blocks, ...lists].reduce((sum, list) => sum + list.byteLength, 0);
+}

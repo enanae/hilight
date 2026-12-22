@@ -285,6 +285,9 @@ export function setParticleVerbs(language: string, verbs: ReadonlyMap<string, st
   else known.delete(primary(language));
 }
 
+/** The language's joined verbs as one text (for splitting-key.ts). */
+export const particleVerbsKey = (language: string): string => JSON.stringify([...(known.get(primary(language)) ?? [])].sort());
+
 /**
  * The tokens with each verb whose particle is in its clause, and whose joined verb is known, saved under the joined
  * verb: the verb, its particle and its reflexive pronoun all take the joined verb as their dictionary form, and

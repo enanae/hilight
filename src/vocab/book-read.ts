@@ -12,13 +12,17 @@ import { opensSentenceAt } from '../dictionary/casing';
 import { capitalised, countWord, emptyCapitals, type CapitalCounts } from '../text/book-names';
 import { tokenizeBlock } from '../text/book-text';
 import { stopsAfterWords } from '../text/sentence-stops';
-import { isVocabulary, sentenceBounds, wordKey } from '../text/tokenizer';
+import { textHash } from '../text/text-hash';
+import { isSplitSettled, isVocabulary, sentenceBounds, wordKey } from '../text/tokenizer';
 import { searchFold } from '../text/word-key';
 
 /** Each different word of a book, by key (wordKey), once, with its number: the order in which they first come. */
 class Lexicon {
-  readonly words: string[] = [];
   private readonly numbers = new Map<string, number>();
+
+  constructor(readonly words: string[] = []) {
+    words.forEach((word, number) => this.numbers.set(word, number));
+  }
 
   numberOf(word: string): number {
     let number = this.numbers.get(word);
@@ -67,50 +71,60 @@ const NAME = 4;
 /** Between two sentences in a section's folded text: no text typed in a search holds it. */
 const SENTENCE_GAP = '\u0000';
 
+/** One section's words and sentences as plain lists, which can be kept on the device (KeptBookRead). */
+interface SectionLists {
+  /** Every word in reading order, by its number, and its marks (COUNTED, STOP_AFTER, NAME). */
+  numbers: Uint32Array;
+  marks: Uint8Array;
+  /** Where each word ends in the section's text. */
+  ends: Uint32Array;
+  /** Each word's length as printed. */
+  lengths: Uint32Array;
+  /** Each paragraph's first word, and where its text starts in the section's. */
+  blockStarts: Uint32Array;
+  textStarts: Uint32Array;
+  /** The section's text in characters. */
+  length: number;
+  sentences: FoldedSentences;
+}
+
 /** One section of the book: its words in reading order, and its sentences for a search. */
 export class SectionRead {
   constructor(
     private readonly lexicon: Lexicon,
-    /** Every word in reading order, by its number, and its marks (COUNTED, STOP_AFTER, NAME). */
-    private readonly numbers: Uint32Array,
-    private readonly marks: Uint8Array,
-    /** Where each word ends in the section's text. */
-    private readonly ends: Uint32Array,
-    /** Each word's length as printed. */
-    private readonly lengths: Uint32Array,
-    /** Each paragraph's first word, and where its text starts in the section's. */
-    private readonly blockStarts: Uint32Array,
-    private readonly textStarts: Uint32Array,
-    /** The section's text in characters. */
-    readonly length: number,
-    private readonly sentences: FoldedSentences,
+    readonly lists: SectionLists,
   ) {}
+
+  /** The section's text in characters. */
+  get length(): number {
+    return this.lists.length;
+  }
 
   /** Each word that gets a level, in reading order, with where it ends in the section's text. */
   eachCounted(visit: (word: string, end: number) => void): void {
-    this.numbers.forEach((number, i) => {
-      if (this.marks[i]! & COUNTED) visit(this.lexicon.words[number]!, this.ends[i]!);
+    this.lists.numbers.forEach((number, i) => {
+      if (this.lists.marks[i]! & COUNTED) visit(this.lexicon.words[number]!, this.lists.ends[i]!);
     });
   }
 
   /** Whether the section has any word that gets a level. */
   hasCounted(): boolean {
-    return this.marks.some((mark) => (mark & COUNTED) !== 0);
+    return this.lists.marks.some((mark) => (mark & COUNTED) !== 0);
   }
 
   /** The paragraphs that hold a chosen word, in reading order. */
   blocksHolding(chosen: ChosenWords): BlockHolding[] {
     const found: BlockHolding[] = [];
     const seen = new Map<number, number>();
-    for (let block = 0; block < this.blockStarts.length; block++) {
+    for (let block = 0; block < this.lists.blockStarts.length; block++) {
       const places: WordPlace[] = [];
-      for (let i = this.blockStarts[block]!; i < this.endOf(block); i++) {
-        const number = this.numbers[i]!;
+      for (let i = this.lists.blockStarts[block]!; i < this.endOf(block); i++) {
+        const number = this.lists.numbers[i]!;
         if (!chosen[number]) continue;
         const nth = seen.get(number) ?? 0;
         seen.set(number, nth + 1);
-        const end = this.ends[i]! - this.textStarts[block]!;
-        places.push({ word: this.lexicon.words[number]!, nth, start: end - this.lengths[i]!, end, isName: (this.marks[i]! & NAME) !== 0 });
+        const end = this.lists.ends[i]! - this.lists.textStarts[block]!;
+        places.push({ word: this.lexicon.words[number]!, nth, start: end - this.lists.lengths[i]!, end, isName: (this.lists.marks[i]! & NAME) !== 0 });
       }
       if (places.length > 0) found.push({ block, places });
     }
@@ -118,11 +132,11 @@ export class SectionRead {
   }
 
   blockWords(block: number): BlockWords {
-    const from = this.blockStarts[block]!;
+    const from = this.lists.blockStarts[block]!;
     const to = this.endOf(block);
-    const marks = [...this.marks.subarray(from, to)];
+    const marks = [...this.lists.marks.subarray(from, to)];
     return {
-      words: Array.from(this.numbers.subarray(from, to), (number) => this.lexicon.words[number]!),
+      words: Array.from(this.lists.numbers.subarray(from, to), (number) => this.lexicon.words[number]!),
       counted: marks.map((mark) => (mark & COUNTED) !== 0),
       stops: marks.map((mark) => (mark & STOP_AFTER) !== 0),
     };
@@ -130,18 +144,18 @@ export class SectionRead {
 
   /** Add to `found` the words that get a level in each sentence whose folded text holds `wanted` (folded too). */
   addWordsBeside(wanted: string, found: Set<string>): void {
-    const { text, starts, firstWords } = this.sentences;
+    const { text, starts, firstWords } = this.lists.sentences;
     let sentence = 0;
     for (let at = text.indexOf(wanted); at !== -1; at = text.indexOf(wanted, starts[sentence + 1])) {
       while (sentence + 1 < starts.length && starts[sentence + 1]! <= at) sentence++;
-      const end = firstWords[sentence + 1] ?? this.numbers.length;
-      for (let i = firstWords[sentence]!; i < end; i++) if (this.marks[i]! & COUNTED) found.add(this.lexicon.words[this.numbers[i]!]!);
+      const end = firstWords[sentence + 1] ?? this.lists.numbers.length;
+      for (let i = firstWords[sentence]!; i < end; i++) if (this.lists.marks[i]! & COUNTED) found.add(this.lexicon.words[this.lists.numbers[i]!]!);
       if (sentence + 1 >= starts.length) return;
     }
   }
 
   private endOf(block: number): number {
-    return this.blockStarts[block + 1] ?? this.numbers.length;
+    return this.lists.blockStarts[block + 1] ?? this.lists.numbers.length;
   }
 }
 
@@ -152,21 +166,59 @@ interface FoldedSentences {
   firstWords: Uint32Array;
 }
 
+/** A read as plain values, as it is kept on the device (kept-reads.ts). */
+export interface KeptBookRead {
+  words: string[];
+  capitals: CapitalCounts;
+  blocks: Float64Array;
+  sections: SectionLists[];
+}
+
 /** A book as one read gives it, in one language and with one word splitting. */
 export class BookRead {
   readonly sections: SectionRead[] = [];
   /** Sections that could not be read: they count as empty. */
   readonly unread = new Set<number>();
   /** How the book prints its words with capitals, for finding its names (text/book-names.ts). */
-  readonly capitals: CapitalCounts = emptyCapitals();
-  private readonly lexicon = new Lexicon();
+  readonly capitals: CapitalCounts;
+  /** Whether every paragraph's words were known for good when it was read, not guessed until a language pack answered. */
+  settled = true;
+  private readonly lexicon: Lexicon;
+  /** Every paragraph read, by its hash: enough to tell whether a text is one of them. */
+  private readonly blocks: Set<number>;
   private counts: Map<string, number> | null = null;
 
-  constructor(readonly language: string) {}
+  /** An empty read to be filled a section at a time, or the read kept on the device earlier. */
+  constructor(
+    readonly language: string,
+    kept?: KeptBookRead,
+  ) {
+    this.capitals = kept?.capitals ?? emptyCapitals();
+    this.lexicon = new Lexicon(kept?.words);
+    this.blocks = new Set(kept?.blocks);
+    for (const lists of kept?.sections ?? []) this.sections.push(new SectionRead(this.lexicon, lists));
+  }
+
+  toKeep(): KeptBookRead {
+    return { words: this.lexicon.words, capitals: this.capitals, blocks: Float64Array.from(this.blocks), sections: this.sections.map((section) => section.lists) };
+  }
+
+  /** Whether the text is one of the paragraphs read so far. */
+  holdsBlock(text: string): boolean {
+    return this.blocks.has(textHash(text));
+  }
 
   /** Start on the next section: add its paragraphs one at a time, then end it. */
   startSection(): SectionBuilder {
-    return new SectionBuilder(this.language, this.lexicon, this.capitals, (section) => this.sections.push(section));
+    return new SectionBuilder(this.language, this.lexicon, this.capitals, {
+      block: (text) => this.note(text),
+      section: (section) => this.sections.push(section),
+    });
+  }
+
+  private note(block: string): void {
+    this.blocks.add(textHash(block));
+    this.settled &&= isSplitSettled(block, this.language);
   }
 
   /** Every word that gets a level with how often it comes, in the order they first come: the same map each time. */
@@ -217,11 +269,12 @@ export class SectionBuilder {
     private readonly language: string,
     private readonly lexicon: Lexicon,
     private readonly capitals: CapitalCounts,
-    private readonly done: (section: SectionRead) => void,
+    private readonly tell: { block(text: string): void; section(read: SectionRead): void },
   ) {}
 
   /** Add a paragraph. What is not the book's text (another language, initials) is left out by tokenizeBlock. */
   add(block: string): void {
+    this.tell.block(block);
     const tokens = tokenizeBlock(block, this.language);
     const words = tokens.filter((token) => token.isWord);
     const stops = stopsAfterWords(tokens);
@@ -247,18 +300,17 @@ export class SectionBuilder {
   }
 
   end(): SectionRead {
-    const section = new SectionRead(
-      this.lexicon,
-      Uint32Array.from(this.numbers),
-      Uint8Array.from(this.marks),
-      Uint32Array.from(this.ends),
-      Uint32Array.from(this.lengths),
-      Uint32Array.from(this.blockStarts),
-      Uint32Array.from(this.textStarts),
-      this.length,
-      { text: this.folded.join(SENTENCE_GAP), starts: Uint32Array.from(this.sentenceStarts), firstWords: Uint32Array.from(this.firstWords) },
-    );
-    this.done(section);
+    const section = new SectionRead(this.lexicon, {
+      numbers: Uint32Array.from(this.numbers),
+      marks: Uint8Array.from(this.marks),
+      ends: Uint32Array.from(this.ends),
+      lengths: Uint32Array.from(this.lengths),
+      blockStarts: Uint32Array.from(this.blockStarts),
+      textStarts: Uint32Array.from(this.textStarts),
+      length: this.length,
+      sentences: { text: this.folded.join(SENTENCE_GAP), starts: Uint32Array.from(this.sentenceStarts), firstWords: Uint32Array.from(this.firstWords) },
+    });
+    this.tell.section(section);
     return section;
   }
 

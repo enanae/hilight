@@ -26,6 +26,12 @@ export function formTable(language: string): FormTable | null {
   return tables.get(primary(language)) ?? null;
 }
 
+/** Which of the language's tables is in use (for text/splitting-key.ts), by its size: a rebuilt table comes without a new version of the app. */
+export function formTableKey(language: string): string {
+  const table = formTable(language);
+  return table ? JSON.stringify(table.size) : '';
+}
+
 /** Use this table for a language from now on (null: none); listeners hear of it. */
 export function setFormTable(language: string, table: FormTable | null): void {
   const key = primary(language);

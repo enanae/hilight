@@ -30,6 +30,7 @@ export const timeouts = {
   theLargestStackKeepsItsMemoryFlat: 600_000,
   nothingInTheSmallStoreGrowsWithTheWords: 600_000,
   aBookWithAWordListIsSplitOnceAsItOpensAgain: 600_000,
+  aBookOpenedAgainIsNotReadThroughAgain: 300_000,
 };
 
 const STEPS = 30;
@@ -298,4 +299,37 @@ export async function aBookWithAWordListIsSplitOnceAsItOpensAgain(ctx) {
     await page.close();
   }
   assert.deepEqual(splitAgain, { vi: 0, fr: 0, pt: 0, th: 0 }, 'no block was split a second time as each book was opened again');
+}
+
+/** Run in the page: whether the read of a shelf book is kept on the device. */
+function aBookReadIsKept() {
+  return new Promise((resolve) => {
+    const request = indexedDB.open('hilight-library');
+    request.onsuccess = () => {
+      const keys = request.result.transaction('books').objectStore('books').getAllKeys();
+      keys.onsuccess = () => {
+        request.result.close();
+        resolve(keys.result.some((key) => key.startsWith('read:')) || null);
+      };
+    };
+  });
+}
+
+/**
+ * A book opened again is not read through again: its read is kept on the device, and used until its text is split into
+ * words another way (kept-reads.ts). Reading it through kept a long novel's page busy 5 to 20 s at every opening on a phone 4x slower
+ * (22 Dec 2026). A word the reader corrects shows in the counts at the next opening too.
+ */
+export async function aBookOpenedAgainIsNotReadThroughAgain(ctx) {
+  const { page, chapters } = await openLongBook(ctx, 'es', { words: 500 });
+  await page.waitFor(aBookReadIsKept, { timeout: 30_000, message: "the book's read kept" });
+  const reopened = async () => {
+    await page.reload();
+    await page.waitForBook({ timeout: 60_000 });
+    return untilReadingStops(page);
+  };
+  assert.ok((await reopened()) <= CHAPTERS_READ_ON, 'only the chapters around the page are read as the book is opened again');
+  await page.evaluate(() => localStorage.setItem('hilight-corrections', JSON.stringify({ es: { joins: ['de la'], splits: [], forms: [], names: [] } })));
+  assert.ok((await reopened()) >= chapters, 'the whole book is read again once a correction changed how it is split');
+  assert.ok((await reopened()) <= CHAPTERS_READ_ON, 'and not the next time');
 }
