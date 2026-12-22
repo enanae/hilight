@@ -976,7 +976,7 @@
 }
 .vt-orders > button {
   padding: 0 4px;
-  font-size: 14.5px;
+  font-size: var(--text-base);
 }
 .vt-orders > button[aria-pressed='true'],
 .vt-level-row > button[aria-pressed='true'] {
@@ -1762,7 +1762,7 @@
 /* A phrase's sheet (VT9): the book it came from under its sentence, other wordings, its words as list rows. */
 .vt-phrase-book {
   margin: 8px 0 0;
-  font-size: 13.5px;
+  font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .vt-phrase-variants {
