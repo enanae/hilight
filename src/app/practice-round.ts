@@ -9,7 +9,7 @@ import { displayLevel } from '../levels/config';
 import { chosenStartSteps } from '../practice/settings';
 import { dueParts } from '../practice/schedule';
 import { isStep, startSteps } from '../practice/steps';
-import { records } from '../practice/store';
+import { practiceLoaded, records } from '../practice/store';
 import { vocabulary } from '../vocab/vocabulary';
 import { formatCount } from './format';
 import { levels } from './state';
@@ -26,8 +26,10 @@ export interface PracticeRound {
   waiting: number;
 }
 
-/** The round the start page offers in `language` now, or null with nothing to practise. */
+/** The round the start page offers in `language` now, or null with nothing to practise (or until the records are read). */
 export function practiceRound(language: string, now = Date.now()): PracticeRound | null {
+  // Before the records are read, every word would look never practised.
+  if (!practiceLoaded.value) return null;
   const config = levels.value;
   const starts = startSteps(config, chosenStartSteps.value);
   const wordRecords = records(language);

@@ -1,3 +1,4 @@
+import { PRACTICE_KEY, storedRecords } from '../src/practice/store';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { describeRestore, makeBackup, restoreBackup } from '../src/app/backup';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -103,11 +104,11 @@ describe('last lookups in a backup', () => {
 });
 
 describe('practice records in a backup', () => {
-  const key = 'hilight-practice';
+  const key = PRACTICE_KEY;
   const DAY = 24 * 60 * 60 * 1000;
   /** A record of a correct answer given at `answeredAt`, which put the word in box 1 (due a day later). */
   const box1 = (answeredAt: number) => ({ box: 1, due: answeredAt + DAY });
-  const read = () => JSON.parse(localStorage.getItem(key) ?? 'null') as Record<string, Record<string, unknown>>;
+  const read = () => storedRecords(key);
   const file = (practice: unknown) => ({ app: 'hilight', backup: 1, words: [], practice, settings: {} });
 
   it('make the round trip', async () => {
@@ -161,16 +162,15 @@ describe('practice records in a backup', () => {
 
   it('drop records that are not valid, and leave the device alone when none is newer', async () => {
     localStorage.setItem(key, JSON.stringify({ es: { casa: box1(DAY) } }));
-    const before = localStorage.getItem(key);
     const summary = await restoreBackup(file({ es: { casa: box1(0), bad: { box: 9, due: 1 }, worse: 'x' }, xx: { a: { box: 0, due: 1 } } }));
     expect(summary.practice).toBe(0);
-    expect(localStorage.getItem(key)).toBe(before);
+    expect(read()).toEqual({ es: { casa: box1(DAY) } });
   });
 
   it('are absent from an older backup, which still restores', async () => {
     const summary = await restoreBackup({ app: 'hilight', backup: 1, created: '2026-01-01', words: [], phrases: [], settings: { fontSize: 18 } });
     expect(summary).toMatchObject({ practice: 0, lookups: 0, settings: 1 });
-    expect(localStorage.getItem(key)).toBeNull();
+    expect(read()).toEqual({});
     expect(describeRestore(summary)).toBe('Settings changed to match the backup: text size.');
   });
 });

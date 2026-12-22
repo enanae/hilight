@@ -17,6 +17,7 @@ import { lazyComponent } from './lazy';
 import { startPageScrollReset } from './page-scroll';
 import { definition, language, modal, panel, readingScreen, shownBook } from './state';
 import { shownPhrase } from '../phrases/selection';
+import { loadPractice } from '../practice/store';
 import { readingPart } from './reading-part-loader';
 
 // The start page is in the main chunk. The reading app (reading-part.tsx) comes right after it, and the rest
@@ -35,7 +36,8 @@ const AnalyserQuestion = lazyComponent(() => import('./components/AnalyserQuesti
 const TocPanel = lazyComponent(() => import('./components/TocPanel').then((m) => m.TocPanel), { waiting: ContentsWaiting });
 const VocabPanel = lazyComponent(() => import('./components/VocabPanel').then((m) => m.VocabPanel), { waiting: VocabularyWaiting });
 const SortView = lazyComponent(() => import('./components/sort/SortView').then((m) => m.SortView), { frame: { title: 'Sort words', onClose: closeFrame, shell: SortShell } });
-const PracticeView = lazyComponent(() => import('./components/PracticeView').then((m) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame, shell: PracticeFrame } });
+// Drawn once the practice records are read (at the start, so nearly always before): a word answered before would lose its history.
+const PracticeView = lazyComponent(() => Promise.all([import('./components/PracticeView'), loadPractice()]).then(([m]) => m.PracticeView), { frame: { title: 'Practice', onClose: closeFrame, shell: PracticeFrame } });
 
 // A part whose code could not be fetched shows nothing: what asked for it is reset, unless something else was opened meanwhile.
 function closePanel(which: 'toc' | 'vocab'): void {

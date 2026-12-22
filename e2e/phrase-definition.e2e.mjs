@@ -334,7 +334,7 @@ export async function practiceGivesAPhraseWithNoneItsSentenceWithAGap(ctx) {
   const page = await openSpanish(ctx);
   await seed(page);
   // Already practised once: at Remember the gap is recalled (at Recognise it comes with three phrases to pick from).
-  await page.evaluate(() => localStorage.setItem('hilight-practice-phrase-records', JSON.stringify({ es: { 'a menudo': { box: 1, due: Date.now() - 1000, step: 1, level: 1 } } })));
+  await page.evaluate(() => window.__e2e.givePractice({ es: { 'a menudo': { box: 1, due: Date.now() - 1000, step: 1, level: 1 } } }, 'phrases'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
@@ -373,7 +373,7 @@ export async function practiceGivesAGapPhraseThreePhrasesAtRecognise(ctx) {
   const page = await openSpanish(ctx);
   await seed(page);
   // Missed last time: back at Recognise.
-  await page.evaluate(() => localStorage.setItem('hilight-practice-phrase-records', JSON.stringify({ es: { 'a menudo': { box: 0, due: Date.now() - 1000, missed: true, step: 0, level: 1 } } })));
+  await page.evaluate(() => window.__e2e.givePractice({ es: { 'a menudo': { box: 0, due: Date.now() - 1000, missed: true, step: 0, level: 1 } } }, 'phrases'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);

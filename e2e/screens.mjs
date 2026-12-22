@@ -822,7 +822,7 @@ const SCENES = [
         const es = Object.fromEntries(others.map((w) => [w, { box: 3, due: later }]));
         const hablar = { box: 1, due: now - 2000, step: 1, level: 3 };
         Object.assign(es, { casa: { box: 1, due: now - 3000, step: 1, level: 1 }, hablaba: hablar, hablar, era: { box: 2, due: now - 1000, step: 2, level: 3, passes: 2 } });
-        localStorage.setItem('hilight-practice', JSON.stringify({ es }));
+        return window.__e2e.givePractice({ es });
       });
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
@@ -1222,7 +1222,7 @@ const SCENES = [
       await page.evaluate(() => {
         const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => !['casa', 'hablaba', 'era', 'cocina'].includes(w));
         const later = Date.now() + 30 * 86_400_000;
-        localStorage.setItem('hilight-practice', JSON.stringify({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) }));
+        return window.__e2e.givePractice({ es: Object.fromEntries(others.map((w) => [w, { box: 3, due: later }])) });
       });
       await ctx.chapterTop();
       // One word at each step: cocina at Recognise, casa at Remember, hablar at Produce (stored code 2). era, not due,
@@ -1232,10 +1232,9 @@ const SCENES = [
       await page.evaluate(() => {
         const due = Date.now() - 1000;
         const level = Number(window.__e2e.levelsOf('casa')[0]);
-        const stored = JSON.parse(localStorage.getItem('hilight-practice') ?? '{}');
         const later = Date.now() + 30 * 86_400_000;
-        stored.es = { ...stored.es, cocina: { box: 0, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
-        localStorage.setItem('hilight-practice', JSON.stringify(stored));
+        const es = { cocina: { box: 0, due, step: 0, level }, casa: { box: 1, due, step: 1, level }, era: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, ser: { box: 1, due: later, step: 1, level, answers: 'rmrmr' }, hablar: { box: 2, due, step: 2, level }, hablaba: { box: 2, due, step: 2, level } };
+        return window.__e2e.givePractice({ es });
       });
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });

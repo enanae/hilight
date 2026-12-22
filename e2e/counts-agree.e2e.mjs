@@ -147,7 +147,7 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   // perro is due; preguntaba's turn comes tomorrow; preguntó and bajó were never practised.
   await page.evaluate((day) => {
     const now = Date.now();
-    localStorage.setItem('hilight-practice', JSON.stringify({ es: { perro: { box: 1, due: now - day }, preguntaba: { box: 2, due: now + day } } }));
+    return window.__e2e.givePractice({ es: { perro: { box: 1, due: now - day }, preguntaba: { box: 2, due: now + day } } });
   }, DAY);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-recent-book') || null, { message: 'the start page' });

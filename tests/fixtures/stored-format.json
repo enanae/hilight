@@ -39,6 +39,13 @@
     "sittings"
    ]
   },
+  "hilight-practice": {
+   "version": 1,
+   "stores": [
+    "phrases",
+    "words"
+   ]
+  },
   "hilight-copies": {
    "version": 1,
    "stores": [
