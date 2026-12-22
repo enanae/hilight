@@ -120,6 +120,8 @@ export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
   assert.ok(Math.abs(card.bottom - (await page.evaluate(() => innerHeight))) < 1, 'over the bottom of the page');
   assert.equal(card.slip, false, 'no tip beside it');
   const first = await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
+  // A press within moments of the card coming up is taken as meant for something else (unasked.ts): a reader reads it first.
+  await page.settled({ atLeast: 600 });
   await page.clickButton('Back to the book', { within: '.what-changed' });
   await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'the card gone' });
   assert.equal(await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible())), first, 'the text did not move');
@@ -188,4 +190,59 @@ export async function aPageTurnKeepsTheLinesUnderTheSlip(ctx) {
   const covered = await turn();
   assert.ok(Math.abs(plain - covered - 60) <= 2, `the turn goes 60 px less with the slip (${plain} then ${covered})`);
   await page.close();
+}
+
+/**
+ * The What's new card comes up on its own, so never under a hand in use (unasked.ts). On a laptop, a word closed with
+ * Escape brought the card up at once over the bottom bar, and the click meant for Menu landed on "Back to the book":
+ * the card closed unread and the menu stayed shut (random walks, 21 Dec 2026). Now the menu opens, the card waits
+ * until the menu is closed and the hands rest, and a press just as it comes up does not close it.
+ */
+async function whatsNewNeverTakesAPressMeantForMenu(ctx, size) {
+  const page = await ctx.newPage(size);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBookKept();
+  await page.evaluate(() => localStorage.removeItem('hilight-told-quieter-screen'));
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => document.querySelector('.what-changed'), { message: 'the card' });
+  // The card waits while a word is open.
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  // A finger's tap opens the word; on a laptop, a right-click does.
+  if (page.mobile) await page.click(casa.x, casa.y);
+  else await page.rightClick(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popup() !== null && document.querySelector('.what-changed') === null, { message: 'a word open, the card waiting' });
+  // Escape, and straight on to Menu, where the card lies when it is up.
+  const menu = await page.buttonCenter('Menu', { within: '#footline' });
+  await page.key('Escape');
+  // A hand on its way to Menu, a moment after Escape.
+  await page.settled({ atLeast: 250 });
+  await page.click(menu.x, menu.y, { quick: true });
+  await page.waitFor(() => document.querySelector('#desk'), { timeout: 3000, message: 'the menu opened' });
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-told-quieter-screen')), null, 'the card was not closed unread');
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#desk'), { message: 'the menu closed' });
+  // Once the hands rest, the card comes up; a click on its button within moments of that is not taken.
+  const back = await page.waitFor(
+    () => {
+      const b = document.querySelector('.what-changed-back');
+      return b && window.__e2e.rect(b);
+    },
+    { timeout: 5000, message: 'the card back once the hands rest' },
+  );
+  await page.click(back.x, back.y, { quick: true });
+  await page.settled({ atLeast: 100 });
+  assert.ok(await page.evaluate(() => document.querySelector('.what-changed') !== null), 'a click at once was meant for something else');
+  await page.settled({ atLeast: 600 });
+  await page.clickButton('Back to the book', { within: '.what-changed' });
+  await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'a later click closes it' });
+}
+
+export async function laptopWhatsNewNeverTakesAPressMeantForMenu(ctx) {
+  await whatsNewNeverTakesAPressMeantForMenu(ctx, { width: 1280, height: 800 });
+}
+
+export async function phoneWhatsNewNeverTakesAPressMeantForMenu(ctx) {
+  await whatsNewNeverTakesAPressMeantForMenu(ctx, { width: 390, height: 844 });
 }

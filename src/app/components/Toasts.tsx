@@ -8,6 +8,7 @@ import { overdueRequest } from '../requests';
 import { sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
 import { MessageLine, type MessageKind } from './MessageLine';
+import { useUnasked } from '../unasked';
 import { LiveRegion } from './LiveRegion';
 import { pageSaid, say } from '../announce';
 import { readingPart } from '../reading-part-loader';
@@ -213,7 +214,10 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
   // On a phone a word's sheet lies over the slip: the message goes in the line above the sheet instead (PanelHead.tsx).
   // It waits, too, while an update's one-time work runs and while the What's new card tells what it changed: a return
   // after several updates showed the card and three messages in the first second (Ane, 21 Dec 2026).
-  const actionInSlip = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value && updateChangesReady.value && !whatChangedOnScreen.value ? action : null;
+  const offerWanted = place === 'page' && !unsaved && inSlip === null && all.length === 0 && !tipInSlip.value && !slipTaken() && panel.value === null && !sheetOverSlip.value && updateChangesReady.value && !whatChangedOnScreen.value ? action : null;
+  // An offer comes up on its own: only with the reader's hands at rest, and a press meant for something else never takes it (unasked.ts).
+  const { shown: offerShown, guard } = useUnasked(offerWanted !== null);
+  const actionInSlip = offerShown ? offerWanted : null;
 
   // The footline comes with the reading app, after the start page (reading-part-loader.ts), and then stays mounted;
   // the toasts keep above it.
@@ -314,8 +318,8 @@ export function Toasts({ place = 'page' }: { place?: 'page' | 'dialog' }) {
               class="action-toast"
               text={actionInSlip.message}
               detail={actionInSlip.detail}
-              action={{ label: actionInSlip.label, run: () => actionInSlip.act() }}
-              onClose={() => dismissAction(actionInSlip)}
+              action={{ label: actionInSlip.label, run: guard(() => actionInSlip.act()) }}
+              onClose={guard(() => dismissAction(actionInSlip))}
             />
           )}
         </div>

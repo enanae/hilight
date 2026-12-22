@@ -63,6 +63,10 @@ describe('What changed (story Q12)', () => {
   it('goes for good after Escape', async () => {
     const { WhatChanged, whatChangedDue } = await loaded({ [POSITIONS]: '[]' });
     render(<WhatChanged />);
+    // An Escape at once is a press meant for something else, made as the card came up (unasked.ts): it stays.
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(whatChangedDue.value).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 550));
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(whatChangedDue.value).toBe(false);
     expect(localStorage.getItem('hilight-told-quieter-screen')).toBe('1');

@@ -235,7 +235,10 @@ export async function anUpdateKeepsWordsPlaceAndSettings(ctx) {
   try {
     writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
-    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Reload to update')) || null, { timeout: 20_000, message: 'Reload to update' });
+    // A message that came up on its own takes no press in its first half second (unasked.ts): read first, as a reader does.
+    await page.settled({ atLeast: 600 });
+    await page.clickButton('Reload to update');
     await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: 'version B\'s files are stored' }, cacheB);
     await page.waitForBook();
     // The place is held while the page settles (reader.ts, holdPlace): the chapter's end is drawn a frame after the
@@ -328,7 +331,10 @@ export async function aBackupWarningComesBackAfterReloadToUpdate(ctx) {
   try {
     writeFileSync(worker, versionA.replaceAll(cacheA, cacheB));
     await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r.update()));
-    await page.clickButton('Reload to update', { timeout: 20_000 });
+    await page.waitFor(() => [...document.querySelectorAll('button')].some((b) => b.textContent.includes('Reload to update')) || null, { timeout: 20_000, message: 'Reload to update' });
+    // A message that came up on its own takes no press in its first half second (unasked.ts): read first, as a reader does.
+    await page.settled({ atLeast: 600 });
+    await page.clickButton('Reload to update');
     await page.waitFor((c) => caches.keys().then((keys) => keys.includes(c)), { timeout: 15_000, message: "the new version's files are stored" }, cacheB);
     await page.waitForBook();
   } finally {
