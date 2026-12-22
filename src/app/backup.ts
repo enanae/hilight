@@ -32,6 +32,7 @@ import { notes } from '../notes/notes';
 import { storedNotes, type NoteRow } from '../notes/store';
 import { LEVELS_KEY, MARK_UNKNOWN_KEY, migrateUnderlineSwitch, validLevels, withUnknownMark, type LevelConfig } from '../levels/config';
 import type { Corrections } from '../text/corrections';
+import type { LookedUpForms } from '../phrases/looked-up';
 import { READ_AS_KEY, cleanReadings, mergeReadings } from '../phrases/forms';
 import { isStoredLevel, type Level, type VocabRow, type WordLevel } from '../types';
 import { countCorrections, mergeCorrections, parseAllCorrections } from './corrections';
@@ -84,6 +85,7 @@ import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
 import { cleanWordLists, mergeWordLists, WORD_LISTS_KEY } from '../vocab/word-lists';
 import { cleanSessions, mergeSessions, PRACTICE_SESSIONS_KEY } from '../practice/sessions';
+import { lookedUpFormsFor, takeLookedUpForms } from './backup-looked-up';
 import { backupBooks, cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { type BackupCheck, backupIsWhole, sealBackup } from './backup-check';
 import { cleanKeptShown, forgetKeptShown, KEPT_SHOWN_KEY, mergeKeptShown } from './keep-shown-levels';
@@ -149,6 +151,8 @@ export interface Backup {
   phrases: SavedPhrase[];
   /** Where each word was last looked up, per language. Absent from backups made before this was kept. */
   lookups?: Lookups;
+  /** The dictionary forms found by looking words up, where they decide which level a word shows (backup-looked-up.ts). Absent likewise. */
+  lookedUpForms?: LookedUpForms;
   /** Each word's place in practice, per language. Absent likewise. */
   practice?: PracticeRecords;
   /** The places of saved phrases in practice, per language, by phrase id. Absent likewise. */
@@ -1048,6 +1052,7 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
     phrases: withNotes ? phraseRows : phraseRows.map(({ note: _note, ...row }) => row),
     notes: withNotes ? noteRows : [],
     lookups: storedLookups(),
+    lookedUpForms: await lookedUpFormsFor(words),
     practice: storedPractice(),
     phrasePractice: storedPhrasePractice(),
     ...(withBooks ? { books: await backupBooks() } : {}),
@@ -1089,6 +1094,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
   const raw = rawStorage(data.storage);
   const given = givenSettings(data);
   await loadSittings();
+  await takeLookedUpForms(data.lookedUpForms, isLanguage);
   const summary: RestoreSummary = {
     kind: 'backup',
     ...(await importWords(Array.isArray(data.words) ? data.words : [], answer)),

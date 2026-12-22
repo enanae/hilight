@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { analyserBookText } from '../src/text/analysers/index';
 import { KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
 import { takeTurn, turnHolder, endTurn } from '../src/big-workers';
-import { PreparedAnalyser, readyForBook, SleepingWorker, tokensBetween, type StartedWorker } from '../src/text/analysers/prepared';
+import { PreparedAnalyser, readyForBook, SleepingWorker, type StartedWorker } from '../src/text/analysers/prepared';
+import { tokensBetween } from '../src/text/analysers/tokens-between';
 import type { Token } from '../src/text/tokenizer';
 
 type PiecesOf = ConstructorParameters<typeof PreparedAnalyser<string>>[0];
@@ -333,6 +334,21 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     await shelf.write('de/test-0/old/0', JSON.stringify({ texts: [], pieces: [] }));
     (await launch(shelf)).loaded.release();
     expect(books('test-0').size).toBe(0);
+  });
+
+  it("keeps the other language pack's splits of the last few books beside its own, and hands over those of the book shown", async () => {
+    const shelf = memoryShelf();
+    const small = () => new KeptSplits<string>('ja', 'small', shelf, { version: 'large', use: () => {} });
+    await (await small().open(BOOK)).add({ texts: BOOK, pieces: [['ein'], ['der']] });
+    const given: unknown[] = [];
+    const large = new KeptSplits<string, string>('ja', 'large', shelf, { version: 'small', use: (parts) => void given.push(parts) });
+    await large.open(BOOK);
+    await large.open(['Ein anderes Buch.']);
+    expect(given).toEqual([[{ texts: BOOK, pieces: [['ein'], ['der']] }], []]);
+    expect((await small().open(BOOK)).parts).toHaveLength(1);
+    // Each pack holds no more books than before.
+    for (let i = 0; i < KEPT_BOOKS; i++) await large.open([`Buch ${i}`]);
+    expect((await small().open(BOOK)).parts).toEqual([]);
   });
 });
 
