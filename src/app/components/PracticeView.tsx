@@ -49,7 +49,7 @@ import { vocabulary } from '../../vocab/vocabulary';
 import { shownForm } from '../../vocab/shown-forms';
 import { reader } from '../actions';
 import { bookWords, cardSentence, formIn, formsMet } from '../card-sentence';
-import { whenIdle } from '../../reader/slices';
+import { whenIdle } from '../../browser-turns';
 import { nextForm, withFormAnswer, type FormMet } from '../../practice/form-rotation';
 import { findChooseCard, type ChooseCard } from '../choose-card';
 import { formatCount } from '../format';

@@ -5,6 +5,7 @@
  */
 import { afterOpening } from './opening';
 import { updateOffer } from './offers';
+import { whenIdle } from '../browser-turns';
 
 /** How long after the page has loaded, or a book has opened, the worker is registered. */
 const REGISTER_AFTER_MS = 3000;
@@ -23,8 +24,7 @@ export function registerServiceWorker(): void {
   };
   // After the page has loaded and a book being opened is open and kept, so that storing the files competes with none
   // of them: a few seconds on, when the browser is idle.
-  const whenIdle = () => ('requestIdleCallback' in window ? window.requestIdleCallback(register, { timeout: 3000 }) : register());
-  const later = () => afterOpening(() => setTimeout(whenIdle, REGISTER_AFTER_MS));
+  const later = () => afterOpening(() => setTimeout(() => void whenIdle(3000, 0).then(register), REGISTER_AFTER_MS));
   if (document.readyState === 'complete') later();
   else window.addEventListener('load', later, { once: true });
 }

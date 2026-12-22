@@ -155,7 +155,7 @@ export async function phoneMarkTheRestAsksInPlace(ctx) {
   // Mark Known: the words are known, the card goes, and the undo comes.
   const before = await page.evaluate(() => window.__e2e.counts());
   await page.click(again.x, again.y);
-  const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]')) : null), { message: 'Mark Known' });
+  const mark = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
   await page.click(mark.x, mark.y);
   const names = await page.waitFor(onlyNamesLeft, { message: 'every unknown word known but those that look like names' });
   assert.deepEqual([...new Set(names)].sort(), ["Marta", "Tomás"], "only the names are left unknown");
@@ -249,8 +249,8 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   // The rest of chapter one known: the share known grows.
   await scrollToEnd(page);
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
   await page.waitFor(onlyNamesLeft, { message: 'chapter one known, but for names' });
   for (let i = 0; i < 4; i++) {
     const more = await page.evaluate(() => {
@@ -596,7 +596,7 @@ export async function phoneVocabularyDayCountsWordsMarkedAllAtOnceApart(ctx) {
   );
   await page.settled({ atLeast: 300 });
   await page.click(button.x + button.width / 4, button.y);
-  const yes = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]')) : null), { message: 'Mark Known' });
+  const yes = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
   await page.click(yes.x, yes.y);
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest.placed-message'), { message: 'marked' });
   await page.openPlace('Vocabulary');

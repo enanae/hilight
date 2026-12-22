@@ -6,6 +6,7 @@
  * from there, so the page keeps its settings until it is closed or another
  * tab stores that key.
  */
+import { whenIdle } from './browser-turns';
 
 /**
  * unavailable: the browser stores nothing (localStorage or IndexedDB refused).
@@ -264,9 +265,7 @@ export function writeStoredLater(key: string, value: () => string): void {
   if (laterTimer !== null) return;
   laterTimer = setTimeout(() => {
     laterTimer = null;
-    const write = () => writeLaterNow();
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(write, { timeout: WRITE_LATER_MS });
-    else write();
+    void whenIdle(WRITE_LATER_MS, 0).then(() => writeLaterNow());
   }, WRITE_AFTER_MS);
 }
 

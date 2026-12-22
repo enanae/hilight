@@ -14,6 +14,7 @@ import { opening, type Opening } from './opening';
 import { openFailure } from './open-failure';
 import { languagePackLoading } from './state';
 import { motionMs, reducedMotion } from '../motion';
+import { afterFrame } from '../browser-turns';
 
 export interface Cover {
   /** The opening the page shows: its title, where the book came from, and the step reached. */
@@ -60,13 +61,6 @@ effect(() => {
 /** Each change of opening starts a new wait; a wait that a newer one replaced does nothing. */
 let turn = 0;
 
-/** Two frames: the page under the cover has been laid out and painted once. */
-const afterPaint = (): Promise<void> =>
-  new Promise((resolve) => {
-    if (typeof requestAnimationFrame !== 'function') return void setTimeout(resolve, 0);
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-  });
-
 /** Resolves once the language pack is no longer getting ready (ready, failed or turned off). */
 function packSettled(): Promise<void> {
   if (!languagePackLoading.peek()) return Promise.resolve();
@@ -95,7 +89,7 @@ async function liftWhenFinished(mine: number): Promise<void> {
   // A file that did not open says why in the page's place at once (story O4).
   if (openFailure.peek() !== null) return lift(mine);
   // The language pack starts right after the book is shown (offerAnalyser), in the same task as the opening ends.
-  await afterPaint();
+  await afterFrame();
   if (mine !== turn) return;
   if (languagePackLoading.peek()) {
     const now = cover.peek();
@@ -103,7 +97,7 @@ async function liftWhenFinished(mine: number): Promise<void> {
     await packSettled();
     if (mine !== turn) return;
     // The page split again with the pack's words, and marked, before it is shown.
-    await afterPaint();
+    await afterFrame();
   }
   lift(mine);
 }

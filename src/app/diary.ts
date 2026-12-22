@@ -15,7 +15,7 @@ import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
 import { isVocabularySpan } from '../reader/highlighter';
-import { afterFrame } from '../reader/slices';
+import { afterFrame } from '../browser-turns';
 import { phraseStore } from '../phrases/store';
 import { UNKNOWN, type Book, type Level } from '../types';
 import { levelForms } from '../vocab/level-forms';
@@ -227,7 +227,7 @@ function onActivity(event?: Event): void {
     lastNoted = now;
     // Once the press is drawn, and outside the drawing of any frame: noting reads the words on screen, which on a slow
     // phone held the press's first frame back by a tenth of a second (surprise probe, Lane C).
-    void afterFrame().then(() => setTimeout(() => noteReading(now), 0));
+    void afterFrame().then(() => noteReading(now));
     return;
   }
   noteLater.soon();
@@ -390,7 +390,7 @@ export function startDiary(reader: Reader): () => void {
     // Once the press is drawn, and outside the drawing of any frame, as reading is noted (onActivity): noting reads the
     // words on screen, which lays out the page the mark has just changed; in a long chapter on a slow phone it held the
     // mark's first frame back by a third of a second (thread "Smooth the word-marking animation", 10 Dec).
-    void afterFrame().then(() => setTimeout(() => noteLevels(change.language, change.entries, before), 0));
+    void afterFrame().then(() => noteLevels(change.language, change.entries, before));
   });
   const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
   const events = ['scroll', 'pointerdown', 'keydown'] as const;

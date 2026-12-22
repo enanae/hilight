@@ -93,6 +93,7 @@ import { notesVersion } from '../../notes/store';
 import { howToMarkAWord } from '../gesture-scheme';
 import { lastInput, pointsWithMouse } from '../input-modality';
 import { withBookText } from './BookText';
+import { scrollerOf } from '../keep-under-finger';
 
 /** The key of the message about the whole list (round A): an Undo after changing many words, at the top of the list. */
 export const ALL_ROWS = '*all';
@@ -1409,12 +1410,6 @@ function keepInView(element: HTMLElement | null): void {
     if (performance.now() < until) requestAnimationFrame(check);
   };
   requestAnimationFrame(check);
-}
-
-/** The nearest ancestor that scrolls up and down. */
-function scrollerOf(element: HTMLElement): HTMLElement | null {
-  for (let at = element.parentElement; at; at = at.parentElement) if (/(auto|scroll)/.test(getComputedStyle(at).overflowY)) return at;
-  return null;
 }
 
 function FindNames({ book, lang }: { book: Book; lang: string }): JSX.Element {

@@ -25,6 +25,7 @@ import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
 import { grammarWords } from './grammar-words';
 import { primaryLanguage } from '../text/word-key';
+import { whenIdle } from '../browser-turns';
 
 /** What may stand between the words of an expression: spaces only. */
 export const ONLY_SPACES = /^[\s\u00a0]*$/u;
@@ -159,8 +160,7 @@ export const expressionsSettled = files.settled;
  * four times it took 15 to 35 ms of the tap (lookups:fetchAheadTargetOnASlowedPhone, 20 Dec 2026).
  */
 function indexWhenIdle(expressions: ReadonlyMap<string, string>, language: string): void {
-  if (expressions.size === 0 || typeof requestIdleCallback !== 'function') return;
-  requestIdleCallback(() => void indexed(expressions, language), { timeout: 5000 });
+  if (expressions.size > 0) void whenIdle(5000).then(() => indexed(expressions, language));
 }
 
 /** The language's expressions as far as they have arrived (starting their load), or null; a screen draws again once they do. */

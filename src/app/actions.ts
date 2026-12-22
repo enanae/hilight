@@ -152,6 +152,7 @@ import { WIDER_THAN_PHONE } from '../screen-size';
 import { firstClickToTell, tellFirstClick } from './tips';
 import { inVerticalText } from '../text/vertical-text';
 import { primaryLanguage } from '../text/word-key';
+import { afterFrame } from '../browser-turns';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -1578,7 +1579,7 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   if (unasked) popup.unasked = true;
   if (tookMoveOn() || unasked) {
     if (!unasked) popup.movedOn = true;
-    afterPaint(() => noteDiaryLookup(lang, word, 'move-on'));
+    void afterFrame().then(() => noteDiaryLookup(lang, word, 'move-on'));
     // Not a lookup, but where the word was met: kept when the word has no such sentence yet, as its practice card's
     // example (R23 nina-4: "mia", marked as the panel moved on to it, had no sentence on its card).
     if (!previous) noteFirstMet(span, word);
@@ -1587,7 +1588,7 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), section: reader.sectionIndex.peek(), ...(chapter && { chapter }) });
   // Noted once the panel is drawn: the diary reads the page to find the sitting, and none of it is shown now.
-  afterPaint(() => noteDiaryLookup(lang, word, stepped ? 'step' : 'reader'));
+  void afterFrame().then(() => noteDiaryLookup(lang, word, stepped ? 'step' : 'reader'));
 }
 
 /**
@@ -1602,12 +1603,6 @@ function noteFirstMet(span: HTMLElement, word: string): void {
   const sentence = whole === null ? null : clipAroundWord(whole, lang, (key) => key === word || key === span.dataset.word);
   const chapter = reader.partLabel.value;
   if (sentence) recordEncounter(lang, word, { sentence, book: reader.book.value?.title ?? '', at: Date.now(), section: reader.sectionIndex.peek(), ...(chapter && { chapter }) });
-}
-
-/** Run `work` just after the next frame is drawn (at once where no frames come: a hidden page, jsdom without them). */
-function afterPaint(work: () => void): void {
-  if (typeof requestAnimationFrame !== 'function' || document.visibilityState === 'hidden') return work();
-  requestAnimationFrame(() => setTimeout(work, 0));
 }
 
 /** How much of the block's text around a word WordContext keeps. */

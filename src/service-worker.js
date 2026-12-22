@@ -279,7 +279,7 @@ self.addEventListener('fetch', (event) => {
   url.search = '';
   url.hash = '';
   if (request.mode === 'navigate') {
-    if (url.href === SCOPE.href || url.href === PAGE) event.respondWith(stateRead.then(() => fromPinned(PAGE) ?? fromCache(PAGE, request)));
+    if (url.href === SCOPE.href || url.href === PAGE) event.respondWith(stateRead.then(() => fromPinned(PAGE) ?? fromCache(PAGE, event)));
     return;
   }
   // The earlier version the reader chose: its own files, which this version's list does not name.
@@ -287,21 +287,29 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(fromPinned(url.href) ?? fetch(request));
     return;
   }
-  if (STORED.has(url.href)) event.respondWith(fromCache(url.href, request));
-  else if (url.href.startsWith(SCOPE.href) && DATA_FILES.test(url.href.slice(SCOPE.href.length))) event.respondWith(dataFile(url.href, request));
+  if (STORED.has(url.href)) event.respondWith(fromCache(url.href, event));
+  else if (url.href.startsWith(SCOPE.href) && DATA_FILES.test(url.href.slice(SCOPE.href.length))) event.respondWith(dataFile(url.href, event));
 });
 
+/**
+ * Keep a copy of an answer on its way to the page. The worker says that it is still working: the browser may stop one
+ * that has answered, and a large file (word families, 1 MB and more) was then not there offline.
+ */
+function keepCopy(event, cacheName, key, response) {
+  const copy = response.clone();
+  event.waitUntil(
+    caches
+      .open(cacheName)
+      .then((cache) => cache.put(key, copy))
+      .catch(() => undefined),
+  );
+}
+
 /** A language data file: from the network, keeping a copy; the kept copy when the network fails. */
-async function dataFile(key, request) {
+async function dataFile(key, event) {
   try {
-    const response = await fetch(request);
-    if (response.ok) {
-      const copy = response.clone();
-      void caches
-        .open(DATA_CACHE)
-        .then((cache) => cache.put(key, copy))
-        .catch(() => undefined);
-    }
+    const response = await fetch(event.request);
+    if (response.ok) keepCopy(event, DATA_CACHE, key, response);
     return response;
   } catch (error) {
     const kept = await caches
@@ -324,21 +332,15 @@ function fromPinned(key) {
     .then((hit) => hit ?? fetch(key));
 }
 
-async function fromCache(key, request) {
+async function fromCache(key, event) {
   // A cache the browser refuses to read is skipped, so the page still loads online.
   const hit = await caches
     .open(CACHE)
     .then((cache) => cache.match(key))
     .catch(() => undefined);
   if (hit) return hit;
-  const response = await fetch(request);
+  const response = await fetch(event.request);
   // A file of LATER the page asks for: kept from now on, for offline use.
-  if (response.ok && LATER_URLS.has(key)) {
-    const copy = response.clone();
-    void caches
-      .open(CACHE)
-      .then((cache) => cache.put(key, copy))
-      .catch(() => undefined);
-  }
+  if (response.ok && LATER_URLS.has(key)) keepCopy(event, CACHE, key, response);
   return response;
 }
