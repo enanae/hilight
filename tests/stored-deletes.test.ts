@@ -25,7 +25,6 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   'src/translate/translator.ts': { count: 1, why: 'downloaded translation models, which download again when needed' },
   'src/translate/bergamot.ts': { count: 1, why: 'downloaded translation models, which download again when needed' },
   'src/dictionary/word-history.ts': { count: 1, why: 'old caches of word histories from Wiktionary, fetched again when needed' },
-  'src/practice/store.ts': { count: 1, why: "the practice records' old copy in localStorage, only after it is written to their database" },
   'src/diary/sittings.ts': { count: 1, why: "the reading log's old copy in localStorage, only after it is written to its database" },
 };
 
