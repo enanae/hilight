@@ -11,7 +11,7 @@ function assertPackBuilt(ctx) {
 }
 
 export const knownDefects = {};
-export const timeouts = { marksStayWhenTheJapanesePackIsChanged: 300_000 };
+export const timeouts = { marksStayWhenTheJapanesePackIsChanged: 300_000, marksStayAfterACloseWhileSudachiRan: 300_000 };
 
 const STARTER = new URL('../tests/fixtures/rashomon.epub', import.meta.url).pathname;
 
@@ -146,4 +146,40 @@ export async function marksStayWhenTheJapanesePackIsChanged(ctx) {
     assert.deepEqual(saved, ['引取り手 2', '揉 2', '路ばた 2'], 'the saved words are the three marked, as they were marked');
     await page.close();
   }
+}
+
+/**
+ * A close while the Sudachi pack ran and got no further: the visit after uses the splits kept on the device without
+ * starting the pack, so a word marked with it keeps its highlight (揉 is 揉む to Sudachi, which the simpler way of
+ * splitting cannot tell). As crash-guard:marksStayAfterACloseWhileTheKoreanPackRan, for Japanese.
+ */
+export async function marksStayAfterACloseWhileSudachiRan(ctx) {
+  assertPackBuilt(ctx);
+  const page = await openWithPack(ctx, 'sudachi');
+  await page.waitFor(
+    async () => {
+      const cache = await caches.open('hilight-book-splits');
+      for (const request of await cache.keys()) if (request.url.includes('/ja/sudachi') && (await (await cache.match(request)).json()).forms === 'all') return true;
+      return null;
+    },
+    { timeout: 120_000, message: 'the book split and kept' },
+  );
+  await markKnown(page, '揉', PHONE);
+  await page.reload();
+  await page.waitForBook({ timeout: 60_000 });
+  await page.settled({ atLeast: 1000 });
+  await page.evaluate(() => {
+    const inUse = JSON.parse(localStorage.getItem('hilight-in-use'));
+    for (const tab of Object.values(inUse.tabs)) if (tab.open) tab.holder = { kind: 'pack', language: 'ja' };
+    localStorage.setItem('hilight-in-use', JSON.stringify(inUse));
+  });
+  // Never answered: the page is gone.
+  void page.session.send('Page.crash').catch(() => {});
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  await page.goto(ctx.appUrl);
+  await page.waitForBook({ timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.action-toast')?.textContent.includes('closed unexpectedly') || null, { timeout: 15_000, message: 'the message' });
+  await showsKnown(page, '揉');
+  const holders = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-in-use')).tabs).map((tab) => tab.holder?.kind ?? null));
+  assert.ok(!holders.includes('pack'), 'the pack does not start');
 }

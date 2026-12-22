@@ -10,6 +10,7 @@
  * take levels from words that have the right one. For the same reason a backup says which languages its words were
  * moved in, and another device does not move them again.
  */
+import { packsHeld } from '../big-workers';
 import { readStored, writeStored } from '../storage';
 import { slicePauses } from '../reader/slices';
 import { hasAnalyser, normalizeWord, tokenize, wordKey } from '../text/tokenizer';
@@ -61,7 +62,9 @@ export function forgetMarkedWithoutPack(language: string): void {
 }
 
 vocabulary.subscribe(({ language, entries, elsewhere, imported }) => {
-  if (!PACKED.includes(language) || elsewhere || imported || hasAnalyser(language)) return;
+  // A pack held back (the visit after HiLight closed unexpectedly) gives its kept words only: a word marked where the
+  // text was split the simpler way is moved once the pack is back on, as one marked without it.
+  if (!PACKED.includes(language) || elsewhere || imported || (hasAnalyser(language) && !packsHeld())) return;
   if (!entries.some(({ level }) => level !== 0) || markedWithoutPackSince(language) !== undefined) return;
   // A little before now: the words' own dates were taken a moment ago.
   writeStored(MARKED_WITHOUT_PACK_KEY, JSON.stringify({ ...moments(), [language]: Date.now() - 1000 }));

@@ -6,6 +6,7 @@
  */
 import { computed, effect, signal } from '@preact/signals';
 import { currentPlace } from './home-screen';
+import { packsHeld } from '../big-workers';
 import { lightVisit } from './crash-guard';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
@@ -115,16 +116,20 @@ export function analyserState(language: string): AnalyserState {
  * yes, ask if they were never asked, else nothing. Does not wait for the load.
  */
 export function offerAnalyser(language: string): void {
-  if (!analyserFor(language)) return;
+  const info = analyserFor(language);
+  if (!info) return;
   if (isAnalyserLoaded(language)) {
     void prepareShownBook(language);
     return;
   }
   const answer = analyserAnswer(language);
   void refreshAnalyserDownloaded(language);
-  // A light visit after HiLight closed unexpectedly (crash-guard.ts): the reader turns it back on from the message.
+  // A light visit after HiLight closed unexpectedly (crash-guard.ts): the reader turns it back on from the message. A
+  // pack that keeps its splits on the device is loaded all the same, held back: the words it kept show as before, so
+  // that marked words keep their highlights, and nothing is downloaded or started for it.
   if (answer === 'yes') {
     if (!lightVisit.value) void startAnalyser(language);
+    else if (info.keepsSplits) void startHeldBack(language);
   } else if (answer === null) {
     analyserQuestion.value = language;
     modal.value = 'analyser';
@@ -234,6 +239,23 @@ export const reloadForAnalyser = {
 /** The load in progress per language; a load that is no longer listed was cancelled and reports nothing. */
 const attempts = new Map<string, object>();
 
+/** A light visit: load a pack that keeps its splits only when it is downloaded already. */
+async function startHeldBack(language: string): Promise<void> {
+  if (await isAnalyserDownloaded(language).catch(() => false)) await startAnalyser(language);
+}
+
+/**
+ * The reader turned language packs back on after a light visit: the one loaded held back carries on splitting the book
+ * from what it kept, and takes in the words marked meanwhile; any other starts as usual.
+ */
+export function resumeAnalyser(language: string): void {
+  if (!isAnalyserLoaded(language)) {
+    offerAnalyser(language);
+    return;
+  }
+  void convertSavedWords(language).then(() => prepareShownBook(language));
+}
+
 /** Download and start the analyser; on success convert saved words once and re-split the text, on failure say so once. */
 async function startAnalyser(language: string): Promise<void> {
   if (isAnalyserLoaded(language)) {
@@ -280,8 +302,9 @@ async function startAnalyser(language: string): Promise<void> {
   setHeld(language, false);
   saveTimings(language);
   void refreshAnalyserDownloaded(language);
-  await convertSavedWords(language);
-  if (language === 'ja') await readByMarkedJapaneseWords();
+  // Held back, the pack splits nothing new, so saved words wait to be moved until it is turned back on (resumeAnalyser).
+  if (!packsHeld()) await convertSavedWords(language);
+  if (language === 'ja' && !packsHeld()) await readByMarkedJapaneseWords();
   splittingChanged(language);
 }
 

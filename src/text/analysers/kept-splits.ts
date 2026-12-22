@@ -50,7 +50,8 @@ const ORDER = 'order';
 /** A book's split parts, as kept, and the way to keep more of them. */
 export interface KeptBook<Piece> {
   readonly parts: readonly KeptPart<Piece>[];
-  add(part: KeptPart<Piece>): Promise<void>;
+  /** Keep another part; whether it was kept (not when there is no room, or nothing of it to keep). */
+  add(part: KeptPart<Piece>): Promise<boolean>;
 }
 
 /** Another analyser of the same language, whose splits of a book are kept beside these: what it kept is given to `use` as the book is opened. */
@@ -75,7 +76,7 @@ export class KeptSplits<Piece, OtherPiece = never> {
   /** The kept parts of the book made of these texts, and the way to keep more; nothing is kept where there is nowhere to keep it. */
   async open(texts: readonly string[]): Promise<KeptBook<Piece>> {
     const shelf = this.shelf;
-    if (!shelf || texts.length === 0) return { parts: [], add: async () => {} };
+    if (!shelf || texts.length === 0) return { parts: [], add: async () => false };
     const book = await digest(texts.join('\n'));
     const prefix = this.prefixOf(this.version, book);
     let parts: KeptPart<Piece>[] = [];
@@ -94,11 +95,13 @@ export class KeptSplits<Piece, OtherPiece = never> {
     return {
       parts,
       add: async (part) => {
-        if (part.texts.length === 0 && part.forms !== 'all') return;
+        if (part.texts.length === 0 && part.forms !== 'all') return false;
         try {
           await shelf.write(`${prefix}${next++}`, JSON.stringify(part));
+          return true;
         } catch {
           // Not kept (no room): the book is split again next time.
+          return false;
         }
       },
     };

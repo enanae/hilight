@@ -103,6 +103,32 @@ createServer(async (request, response) => {
   if (url.pathname === '/probe/processes') {
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ processes: Object.fromEntries(processes) }));
   }
+  // Close the page as iOS does when it holds too much memory (close-partway.js): its page processes are killed. Safari
+  // then loads the page again by itself, as a reader sees it; if no page asked for the probe within 15 s, the address
+  // is opened as a reader would open it again.
+  if (url.pathname === '/probe/kill-page') {
+    response.writeHead(204).end();
+    const again = url.searchParams.get('reopen');
+    const opened = () => (existsSync(join(out, 'page-opened')) ? readFileSync(join(out, 'page-opened'), 'utf8').split('\n').length : 0);
+    const before = opened();
+    setTimeout(() => {
+      const pids = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n').filter((line) => line.includes(PROCESS_NAME)).map((line) => line.trim().split(/\s+/)[0]);
+      console.log(`KILL PAGE ${pids.join(' ')} at ${memory.now} MB`);
+      for (const pid of pids) {
+        try {
+          process.kill(Number(pid), 'SIGKILL');
+        } catch (error) {
+          console.log(`KILL FAILED ${pid}: ${error.message}`);
+        }
+      }
+      setTimeout(() => {
+        if (opened() > before || !again) return;
+        console.log('REOPEN: no page after 15 s');
+        execFile('xcrun', ['simctl', 'openurl', 'booted', again], () => {});
+      }, 15_000);
+    }, 500);
+    return;
+  }
   if (url.pathname === '/probe/memory') {
     const answer = { ...memory };
     if (url.searchParams.has('reset')) memory.peak = memory.now;
@@ -110,7 +136,7 @@ createServer(async (request, response) => {
   }
   // The long-book reader's backup (long-book.js): a book of about a million characters and 30,000 saved words.
   if (url.pathname === '/probe/long-book.json') {
-    const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000) });
+    const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000), distinct: url.searchParams.has('distinct') });
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(backup));
   }
   if (url.pathname === '/probe/probe.js') {

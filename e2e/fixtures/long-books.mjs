@@ -146,12 +146,15 @@ function savedWords(language, chapters, count) {
  * A long book in `language` and a backup holding it with `words` saved words, dated around `now`.
  * @returns {{ backup: object, title: string, chapters: number }}
  */
-export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters' } = {}) {
-  const chapters = shaped(longChapters(language), shape);
-  const title = `Long book (${language})`;
+export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters', distinct = false } = {}) {
+  // `distinct`: each paragraph starts with its number, so that no two are the same text, as in a real book (the
+  // starter's paragraphs shuffled repeat, and a language pack splits each text once).
+  let number = 0;
+  const chapters = shaped(distinct ? longChapters(language).map((chapter) => chapter.map((text) => `${++number}. ${text}`)) : longChapters(language), shape);
+  const title = distinct ? `Long book (${language}, every paragraph its own)` : `Long book (${language})`;
   const author = 'Memory check';
   const bytes = epub({
-    id: `e2e-long-${language}`,
+    id: `e2e-long-${language}${distinct ? '-distinct' : ''}`,
     title,
     author,
     lang: language,
