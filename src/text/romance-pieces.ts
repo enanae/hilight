@@ -6,7 +6,8 @@
  */
 import type { WordPart } from '../families/word-parts';
 import { lookUpForms, formTable } from '../forms/registry';
-import { primary, tableKey } from '../forms/table';
+import { tableKey } from '../forms/table';
+import { primaryLanguage } from './word-key';
 
 /** Each language's pronouns that join a verb, longest first, with what they stand for. */
 const PRONOUNS: Readonly<Record<string, readonly [pronoun: string, meaning: string][]>> = {
@@ -114,7 +115,7 @@ function formOf(language: string, form: string, verb: string): boolean {
  * no pronouns on it, or where the part left is not a form of `verb` (the dictionary form the panel shows).
  */
 export function romancePieces(language: string, printed: string, verb: string): WordPart[] | null {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const pronouns = PRONOUNS[code];
   if (!pronouns) return null;
   const lower = printed.toLocaleLowerCase(code);

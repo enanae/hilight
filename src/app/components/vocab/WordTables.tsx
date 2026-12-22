@@ -19,6 +19,7 @@ import { loadVietnameseWords, softerDoubleBase } from '../../../text/vietnamese-
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { PanelWord } from './PanelWord';
+import { primaryLanguage } from '../../../text/word-key';
 
 /** How many nouns a counting word shows before "Show all": a screen's worth at 320 px. */
 const FIRST_NOUNS = 12;
@@ -67,7 +68,7 @@ function useCountingWords(language: string): CountingWords | null {
 
 /** The word a doubled word doubles, and what the doubling adds: 看看 is 看; đo đỏ is đỏ. Null for any other word. */
 function useDoubled(language: string, word: string, definition: string | null): { base: string; meaning: string } | null {
-  const lang = language.toLowerCase().split('-')[0];
+  const lang = primaryLanguage(language);
   const [, setLoaded] = useState(0);
   useEffect(() => {
     if (lang === 'vi') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));

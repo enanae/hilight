@@ -77,9 +77,14 @@ export function capitalisesNouns(language: string): boolean {
  */
 const PLAIN_LETTERS: Readonly<Record<string, string>> = { ł: 'l', Ł: 'L', ø: 'o', Ø: 'O', æ: 'ae', Æ: 'AE', œ: 'oe', Œ: 'OE', ß: 'ss', ẞ: 'SS', đ: 'd', Đ: 'D' };
 
-/** The language's primary subtag, lower case: "pt-BR" → "pt". */
+/** Each language tag's primary subtag, kept: it is asked for once and more for every word shown. */
+const primaryLanguages = new Map<string, string>();
+
+/** The language's primary subtag, lower case: "pt-BR" → "pt". Every rule kept by language is looked up by this. */
 export function primaryLanguage(language: string): string {
-  return language.toLowerCase().split(/[-_]/)[0] ?? '';
+  let primary = primaryLanguages.get(language);
+  if (primary === undefined) primaryLanguages.set(language, (primary = language.toLowerCase().split(/[-_]/)[0] ?? ''));
+  return primary;
 }
 
 const ruleOf = (language: string): KeyRule => RULES[primaryLanguage(language)] ?? {};

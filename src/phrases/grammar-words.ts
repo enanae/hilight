@@ -23,6 +23,7 @@
  * hold words the counted text lacks (Nynorsk forms, literary words).
  */
 import { grammarLists } from '../text/grammar-lists';
+import { primaryLanguage } from '../text/word-key';
 
 const words = (text: string): ReadonlySet<string> => new Set(text.trim().toLowerCase().split(/\s+/));
 
@@ -166,14 +167,13 @@ const COMMON: Record<string, ReadonlySet<string>> = {
 COMMON.nn = COMMON.nb!;
 COMMON.no = COMMON.nb!;
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** Languages whose words are often one or two characters long. */
 const SHORT_WORDS = new Set(['zh', 'ja', 'ko']);
 
 /** Whether a word, or the dictionary form it follows, is a grammar word of the language. */
 export function grammarWords(language: string): (word: string, form?: string) => boolean {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const counted = grammarLists(code);
   // No length rule: a one-character word is as often a content word (人, 水) as a grammar word (的, 了).
   if (SHORT_WORDS.has(code)) return (word, form) => counted.has('grammar', word) || (form !== undefined && counted.has('grammar', form));
@@ -185,7 +185,7 @@ export function grammarWords(language: string): (word: string, form?: string) =>
 
 /** Whether a dictionary form is among the language's commonest words (or a grammar word). */
 export function commonWords(language: string): (form: string) => boolean {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const list = COMMON[code];
   const counted = grammarLists(code);
   const grammar = grammarWords(language);

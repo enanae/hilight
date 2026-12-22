@@ -9,7 +9,7 @@
  * realizing"), so only a translation the sentence does not bear out is replaced. Nor is the part trusted where the
  * sentence's translation dropped most of the phrase's words (lostWords).
  */
-import { findByKey } from '../text/word-key';
+import { findByKey, primaryLanguage } from '../text/word-key';
 import type { DownloadProgress } from '../translate/files';
 import { translate, translateWord } from '../translate/translator';
 
@@ -101,7 +101,7 @@ const NEEDS_A_WORD_AFTER: Record<string, ReadonlySet<string>> = {
 /** Whether a translation stops on a word that needs another after it ("Snagged his"): it was cut short. */
 export function cutShort(translation: string, to: string): boolean {
   const last = translation.toLowerCase().match(/\p{L}+/gu)?.at(-1);
-  return last !== undefined && (NEEDS_A_WORD_AFTER[to.split('-')[0] ?? '']?.has(last) ?? false);
+  return last !== undefined && (NEEDS_A_WORD_AFTER[primaryLanguage(to)]?.has(last) ?? false);
 }
 
 /** The same text, spaces aside: the engine's tags can leave a space after an opening quote ("“ Get out"). */

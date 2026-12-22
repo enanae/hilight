@@ -5,6 +5,7 @@
  */
 import { ARTICLE_LANGUAGES, articleFor, isProperNoun } from '../dictionary/head-facts';
 import { loadParadigms, type Paradigm, type ParadigmTable } from './paradigms';
+import { primaryLanguage } from '../text/word-key';
 
 export interface TableNounFacts {
   article: string | null;
@@ -14,7 +15,6 @@ export interface TableNounFacts {
 /** The cells that hold a noun's singular: a noun with none of them is used in the plural only ("die Leute"). */
 const SINGULAR_CELLS = ['sg', 'nom.sg', 'indef.sg'];
 
-const codeOf = (language: string) => language.toLowerCase().split(/[-_]/)[0] ?? '';
 
 function tablesOf(table: ParadigmTable, word: string): Paradigm[] {
   const found = table.of(word);
@@ -27,7 +27,7 @@ function tablesOf(table: ParadigmTable, word: string): Paradigm[] {
  * spelling is also another kind of word (a verb form, an adjective) and the dictionary has to tell which it is.
  */
 export function nounFactsFromTable(language: string, table: ParadigmTable | null, word: string, partOfSpeech: string | null): TableNounFacts | undefined {
-  const code = codeOf(language);
+  const code = primaryLanguage(language);
   if (!table || !ARTICLE_LANGUAGES.has(code)) return undefined;
   if (partOfSpeech !== null && !/\bnoun\b/i.test(partOfSpeech)) return undefined;
   // A name has no article, also where its spelling in lower case is a noun of the tables: Rosa is not "la Rosa".
@@ -48,5 +48,5 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
 
 /** Fetch the language's form tables ahead, where its nouns show an article, so that the first word looked up has it. */
 export function loadNounTables(language: string): void {
-  if (ARTICLE_LANGUAGES.has(codeOf(language))) void loadParadigms(language);
+  if (ARTICLE_LANGUAGES.has(primaryLanguage(language))) void loadParadigms(language);
 }

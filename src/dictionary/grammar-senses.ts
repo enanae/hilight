@@ -15,10 +15,10 @@
  * File lines: `word<TAB>Word class<TAB>definition`; a word's lines in order of use; `#` starts a comment.
  */
 import type { Definition, DictionaryEntry } from '../types';
-import { primary } from '../forms/table';
 import { wordLists } from '../text/word-lists';
 import { shortSpelling, withFinalYa } from '../forms/arabic-hamza';
 import { tableForm } from '../forms/registry';
+import { primaryLanguage } from '../text/word-key';
 
 /** A file's words, each to its senses in the order a reader meets them. */
 export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition[]> {
@@ -50,7 +50,7 @@ export function grammarSensesOf(language: string, word: string): readonly Defini
   const senses = files.now(language);
   if (!senses) return null;
   const own = senses.get(word.toLocaleLowerCase(language));
-  if (own || primary(language) !== 'ar') return own ?? null;
+  if (own || primaryLanguage(language) !== 'ar') return own ?? null;
   // Arabic news text writes some grammar words without hamza (ان for أن, فى for في): the dictionary's spelling's senses.
   const spelled = shortSpelling(word) ?? withFinalYa(word) ?? undefined;
   return (spelled !== undefined ? senses.get(spelled) : undefined) ?? (tableForm(language, word) === null ? joinedSenses(senses, word) : null);
@@ -78,7 +78,7 @@ function joinedSenses(senses: ReadonlyMap<string, readonly Definition[]>, word: 
  * "from, of" (Arabic story check, 18 Dec 2026). Printed without vowels, the entry has every class and keeps them all.
  */
 function inEntrysClasses(language: string, senses: readonly Definition[] | null, entry: DictionaryEntry): readonly Definition[] | null {
-  if (!senses || primary(language) !== 'ar') return senses;
+  if (!senses || primaryLanguage(language) !== 'ar') return senses;
   const classes = new Set(entry.definitions.map((definition) => definition.partOfSpeech.toLowerCase()));
   const kept = senses.filter((sense) => classes.has(sense.partOfSpeech.toLowerCase()));
   return kept.length > 0 ? kept : senses;

@@ -5,6 +5,7 @@
  * aspect partner ("· perfective zrobić") and an Arabic word's root ("· ك ت ب").
  */
 import { sectionRoot } from './wiktionary-page';
+import { primaryLanguage } from '../text/word-key';
 
 export type Gender = 'm' | 'f' | 'n' | 'c';
 
@@ -150,7 +151,7 @@ export function articleFor(language: string, word: string, genders: readonly Gen
 }
 
 function pluralArticle(language: string, word: string, g: Gender): string | null {
-  switch (language.split('-')[0]) {
+  switch (primaryLanguage(language)) {
     case 'es':
       return g === 'm' ? 'los' : g === 'f' ? 'las' : null;
     case 'pt':
@@ -171,7 +172,7 @@ function pluralArticle(language: string, word: string, g: Gender): string | null
 }
 
 function singularArticle(language: string, word: string, g: Gender): string | null {
-  switch (language.split('-')[0]) {
+  switch (primaryLanguage(language)) {
     case 'es':
       return g === 'm' ? 'el' : g === 'f' ? 'la' : null;
     case 'pt':

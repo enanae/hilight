@@ -151,6 +151,7 @@ import {
 import { WIDER_THAN_PHONE } from '../screen-size';
 import { firstClickToTell, tellFirstClick } from './tips';
 import { inVerticalText } from '../text/vertical-text';
+import { primaryLanguage } from '../text/word-key';
 
 /** The saved phrases as the reader draws them; the warm-up finds them in the pages ahead with the same patterns. */
 export const chunkSource = createChunkSource(phraseStore, forms);
@@ -562,7 +563,7 @@ onFormTable((code) => {
     queueMicrotask(() => splitAgain());
     untracked(() => {
       const shown = language.value;
-      if (shown.toLowerCase().split('-')[0] === code) wordSplitting.value = { count: wordSplitting.value.count + 1, language: shown, texts: endings };
+      if (primaryLanguage(shown) === code) wordSplitting.value = { count: wordSplitting.value.count + 1, language: shown, texts: endings };
     });
   });
 });
@@ -1119,7 +1120,7 @@ async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
  * in two (text/thai-words.ts). Resolves true when one newly came into use.
  */
 async function loadWordList(code: string): Promise<boolean> {
-  const base = code.toLowerCase().split('-')[0];
+  const base = primaryLanguage(code);
   const [syllables, hyphens, compounds] = await Promise.all([
     base === 'vi' ? loadVietnameseWords() : false,
     loadHyphenatedWords(code),
@@ -1491,7 +1492,7 @@ export function defineWord(span: HTMLElement): void {
     const hanja = pieces.find((piece) => piece.dataset.hanja)?.dataset.hanja;
     if (hanja) popup.hanja = hanja;
     if (senses) popup.senses = senses.split('\n');
-    const source = GLOSS_SOURCES[language.value.toLowerCase().split('-')[0] ?? ''];
+    const source = GLOSS_SOURCES[primaryLanguage(language.value)];
     if (source) popup.glossSource = source;
   }
   if (lookup && lookup !== word) popup.lookup = lookup;

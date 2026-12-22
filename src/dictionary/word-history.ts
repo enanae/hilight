@@ -11,6 +11,7 @@ import { headFactsFromSectionHtml, type HeadFacts } from './head-facts';
 import { historiesFromSectionHtml, type HistoryGroup } from './wiktionary-history';
 import { languageSectionIndex, pageSectionsUrl, sectionTextUrl } from './wiktionary-page';
 import { seeTarget } from './wiktionary-see';
+import { primaryLanguage } from '../text/word-key';
 
 /**
  * Whether a Chinese or Japanese word with no history on its page is still drawn as the characters it is written with
@@ -86,7 +87,7 @@ function languageSection(language: string, word: string, signal?: AbortSignal): 
   const running = asking.get(key);
   if (running) return running;
   const ask = (async (): Promise<SectionAnswer> => {
-    const code = language.split('-')[0] ?? language;
+    const code = primaryLanguage(language);
     const names = WIKTIONARY_LANGUAGE_NAMES[language] ? sectionNames(language) : sectionNames(code);
     if (names.length === 0) return { kind: 'none' };
     const sections = await fetchWiktionaryJson(pageSectionsUrl(word), signal);
@@ -116,7 +117,7 @@ export async function fetchWordHistory(language: string, word: string, signal?: 
     keep(key, []);
     return { kind: 'none' };
   }
-  const code = language.split('-')[0] ?? language;
+  const code = primaryLanguage(language);
   let groups = historiesFromSectionHtml(section.data, code);
   keepFacts(key, headFactsFromSectionHtml(section.data));
   const target = groups.length === 0 ? seeTarget(section.data) : null;
@@ -175,6 +176,6 @@ export async function fetchHeadFacts(language: string, word: string, signal?: Ab
   }
   const facts = headFactsFromSectionHtml(section.data);
   keepFacts(key, facts);
-  if (keptHistory(language, word) === undefined) keep(key, historiesFromSectionHtml(section.data, language.split('-')[0] ?? language));
+  if (keptHistory(language, word) === undefined) keep(key, historiesFromSectionHtml(section.data, primaryLanguage(language)));
   return facts;
 }

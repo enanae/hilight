@@ -17,8 +17,8 @@ import { formTable } from '../forms/registry';
 import { tableKey } from '../forms/table';
 import { grammarLists } from './grammar-lists';
 import { verbFacts } from './verbs';
+import { primaryLanguage } from './word-key';
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** The particles that stand alone at the end of the clause, after the verb. */
 const CLAUSE_END: Record<string, ReadonlySet<string>> = {
@@ -75,7 +75,7 @@ const SENTENCE_START = /[.!?:…"«»„“”‹›¿¡]\s*$/u;
  * letters or more ("anen" is no an + en).
  */
 export function separableParts(verb: string, language: string): { particle: string; verb: string } | null {
-  const particles = CLAUSE_END[primary(language)];
+  const particles = CLAUSE_END[primaryLanguage(language)];
   const facts = verbFacts(language);
   if (!particles || !facts) return null;
   for (let length = Math.min(verb.length - 3, 12); length >= 2; length--) {
@@ -88,12 +88,12 @@ export function separableParts(verb: string, language: string): { particle: stri
 
 /** Whether a word is one a joined verb leaves at the end of its clause in this language ("vor" of vorlesen). */
 export function isClauseEndParticle(word: string, language: string): boolean {
-  return CLAUSE_END[primary(language)]?.has(word) ?? false;
+  return CLAUSE_END[primaryLanguage(language)]?.has(word) ?? false;
 }
 
 /** Whether the language has verbs whose particle stands apart from them. */
 export function hasParticleVerbs(language: string): boolean {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   return code in CLAUSE_END || code in AFTER_VERB;
 }
 
@@ -103,7 +103,7 @@ export function hasParticleVerbs(language: string): boolean {
  * Empty for a language with none.
  */
 export function particleEndings(language: string): string[] {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const particles = CLAUSE_END[code];
   if (!particles || !verbFacts(code)) return [];
   const after = ['.', ',', ';', ':', '!', '?', '…', ')', '"', '“', '”', '«', '»', ...(COORDINATING[code] ?? [])];
@@ -147,7 +147,7 @@ function gapAfter(tokens: readonly Token[], index: number): string {
  * particle, with the reflexive pronoun after that if there is one. `normalize` is the language's normalizeWord.
  */
 export function clauseParticle(tokens: readonly Token[], index: number, language: string, normalize: (text: string) => string): FoundParticle | null {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const word = tokens[index];
   if (!word?.isWord) return null;
   const atEnd = CLAUSE_END[code];
@@ -264,7 +264,7 @@ function particleAfterVerb(
  * with it: "anfangen"; "ta på seg", then "ta på". Empty for a verb never joined (sein).
  */
 export function joinedVerbForms(language: string, infinitive: string, found: Pick<FoundParticle, 'particle' | 'reflexive'>): string[] {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   if (NEVER_JOINED[code]?.has(infinitive)) return [];
   if (code in CLAUSE_END) return [found.particle + infinitive];
   const plain = `${infinitive} ${found.particle}`;
@@ -281,12 +281,12 @@ const known = new Map<string, ReadonlyMap<string, string>>();
 
 /** Use these joined verbs for a language from now on (by particleVerbKey); an empty map drops them. */
 export function setParticleVerbs(language: string, verbs: ReadonlyMap<string, string>): void {
-  if (verbs.size > 0) known.set(primary(language), verbs);
-  else known.delete(primary(language));
+  if (verbs.size > 0) known.set(primaryLanguage(language), verbs);
+  else known.delete(primaryLanguage(language));
 }
 
 /** The language's joined verbs as one text (for splitting-key.ts). */
-export const particleVerbsKey = (language: string): string => JSON.stringify([...(known.get(primary(language)) ?? [])].sort());
+export const particleVerbsKey = (language: string): string => JSON.stringify([...(known.get(primaryLanguage(language)) ?? [])].sort());
 
 /**
  * The tokens with each verb whose particle is in its clause, and whose joined verb is known, saved under the joined
@@ -295,7 +295,7 @@ export const particleVerbsKey = (language: string): string => JSON.stringify([..
  * an analyser or the reader's correction) is left as it is. The same array comes back when nothing changed.
  */
 export function withParticleVerbs(tokens: Token[], language: string, normalize: (text: string) => string): Token[] {
-  const verbs = known.get(primary(language));
+  const verbs = known.get(primaryLanguage(language));
   const fromTable = tableJoins(tokens, language, normalize);
   if (!verbs && !fromTable) return tokens;
   let result: Token[] | null = null;
@@ -340,7 +340,7 @@ function infinitiveOf(language: string): ((word: string) => boolean) | null {
  * weg" is weglegen, not wegnehmen). Null when the language has no table or nothing is joined.
  */
 function tableJoins(tokens: readonly Token[], language: string, normalize: (text: string) => string): Map<number, string> | null {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const particles = CLAUSE_END[code];
   const infinitive = infinitiveOf(code);
   const table = particles && infinitive ? formTable(code) : null;

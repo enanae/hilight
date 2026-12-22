@@ -6,11 +6,12 @@
  */
 import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
 import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-spellings';
-import { primary, tableKey, type FormTable } from './table';
+import { tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
 import { turkishNoun } from './turkish-nouns';
 import { turkishVerb } from './turkish-verbs';
 import { grammarLists } from '../text/grammar-lists';
+import { primaryLanguage } from '../text/word-key';
 
 const tables = new Map<string, FormTable>();
 /** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
@@ -23,7 +24,7 @@ function tell(language: string): void {
 
 /** The table in use for a language, or null. */
 export function formTable(language: string): FormTable | null {
-  return tables.get(primary(language)) ?? null;
+  return tables.get(primaryLanguage(language)) ?? null;
 }
 
 /** Which of the language's tables is in use (for text/splitting-key.ts), by its size: a rebuilt table comes without a new version of the app. */
@@ -34,7 +35,7 @@ export function formTableKey(language: string): string {
 
 /** Use this table for a language from now on (null: none); listeners hear of it. */
 export function setFormTable(language: string, table: FormTable | null): void {
-  const key = primary(language);
+  const key = primaryLanguage(language);
   if ((tables.get(key) ?? null) === table) return;
   if (table) tables.set(key, table);
   else tables.delete(key);
@@ -48,12 +49,12 @@ export function setFormTable(language: string, table: FormTable | null): void {
  * own in the Spanish table, though a lookup gave "el"), so levels are not moved on it (see vocabulary.ts).
  */
 export function formTableSettled(language: string): boolean {
-  return settled.has(primary(language));
+  return settled.has(primaryLanguage(language));
 }
 
 /** The language's table will not come in this session (there is none, it is off, or it could not be loaded); listeners hear of it. */
 export function settleFormTable(language: string): void {
-  const key = primary(language);
+  const key = primaryLanguage(language);
   if (settled.has(key)) return;
   settled.add(key);
   tell(key);
@@ -61,7 +62,7 @@ export function settleFormTable(language: string): void {
 
 /** Whether words of a language may be in an older spelling the tables can read (Norwegian before 1907-1938). */
 export function hasOlderSpellings(language: string): boolean {
-  return OLDER_SPELLINGS.has(primary(language));
+  return OLDER_SPELLINGS.has(primaryLanguage(language));
 }
 
 /** Languages whose book shown is in an older spelling (older-spellings.ts inOlderSpelling): the reforms' changes are tried. */
@@ -72,7 +73,7 @@ const olderBooks = new Set<string>();
  * reforms' changes, not only the listed older words (older-spellings.ts olderFirst). Listeners hear of a change, as of a new table.
  */
 export function setOlderSpelling(language: string, older: boolean): void {
-  const key = primary(language);
+  const key = primaryLanguage(language);
   if (olderBooks.has(key) === older) return;
   if (older) olderBooks.add(key);
   else olderBooks.delete(key);
@@ -85,7 +86,7 @@ export function setOlderSpelling(language: string, older: boolean): void {
  * in today's spelling, or when no modern spelling is known.
  */
 export function modernForm(language: string, word: string): string {
-  const key = primary(language);
+  const key = primaryLanguage(language);
   if (!olderBooks.has(key)) return word;
   const table = tables.get(key);
   const known = (spelling: string) => olderFirst(key)[word] === spelling || (table?.candidates(spelling) ?? null) !== null;
@@ -166,7 +167,7 @@ const CAPITAL_NOUNS = new Set(['de']);
  * spelling's own word first, so "schule" is Schule and "weinen" is weinen, not Wein).
  */
 function byCapital(candidates: string[], language: string, printed: string): string[] {
-  if (!CAPITAL_NOUNS.has(primary(language)) || printed === printed.toLocaleLowerCase(language)) return candidates;
+  if (!CAPITAL_NOUNS.has(primaryLanguage(language)) || printed === printed.toLocaleLowerCase(language)) return candidates;
   const noun = (form: string) => form !== form.toLocaleLowerCase(language);
   return [...candidates.filter(noun), ...candidates.filter((form) => !noun(form))];
 }
@@ -182,28 +183,28 @@ function byCapital(candidates: string[], language: string, printed: string): str
 export function lookUpForms(table: FormTable, language: string, word: string, piece = false): TableAnswer | null {
   const key = tableKey(language, word);
   if (!key) return null;
-  const older = !piece && OLDER_SPELLINGS.has(primary(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primary(language)), primary(language)) : null;
+  const older = !piece && OLDER_SPELLINGS.has(primaryLanguage(language)) ? modernSpelling(key, (spelling) => table.candidates(spelling) !== null, olderBooks.has(primaryLanguage(language)), primaryLanguage(language)) : null;
   if (older !== null) {
     const modern = table.candidates(older) ?? [];
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
   }
   // A common word news text writes without hamza is that word, whatever rarer word the table has for the spelling.
-  const short = !piece && primary(language) === 'ar' ? shortSpelling(key) : undefined;
+  const short = !piece && primaryLanguage(language) === 'ar' ? shortSpelling(key) : undefined;
   if (short !== undefined) {
     const spelled = table.candidates(short) ?? [];
     return { self: short, candidates: spelled.length > 0 ? spelled : [short], genitive: true };
   }
   const found = table.candidates(key);
-  const ya = found === null && !piece && primary(language) === 'ar' ? withFinalYa(key) : null;
+  const ya = found === null && !piece && primaryLanguage(language) === 'ar' ? withFinalYa(key) : null;
   const spelledWithYa = ya !== null ? table.candidates(ya) : null;
   if (ya !== null && spelledWithYa !== null) return { self: ya, candidates: spelledWithYa.length > 0 ? spelledWithYa : [ya], genitive: true };
   if (found !== null) return { self: key, candidates: grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key) };
-  const hamza = !piece && primary(language) === 'ar' ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
+  const hamza = !piece && primaryLanguage(language) === 'ar' ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
   if (hamza !== null) {
     const spelled = table.candidates(hamza) ?? [];
     return { self: hamza, candidates: spelled.length > 0 ? spelled : [hamza], genitive: true };
   }
-  if (GENITIVE_S.has(primary(language)) && key.length > 3 && key.endsWith('s')) {
+  if (GENITIVE_S.has(primaryLanguage(language)) && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);
     if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
@@ -211,7 +212,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
   // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
-  if (primary(language) !== 'tr') return null;
+  if (primaryLanguage(language) !== 'tr') return null;
   const ownWord = (word: string) => table.candidates(word)?.length === 0;
   // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to; getirmek
   // "to bring", which Wiktionary also lists as gelmek's causative, so that getirip is getirmek).
@@ -239,7 +240,7 @@ export function tableHeadForm(language: string, head: string): string | null {
   const table = formTable(language);
   const answer = table && lookUpForms(table, language, head, true);
   if (!answer) return null;
-  const endings = NOUN_ENDINGS[primary(language)] ?? [];
+  const endings = NOUN_ENDINGS[primaryLanguage(language)] ?? [];
   // A head that is a dictionary form itself (selger, which is also a form of selge) is one of its own candidates.
   const own = !answer.candidates.includes(answer.self) && table.family(answer.self) > 0 ? [answer.self] : [];
   const noun = [...answer.candidates, ...own].find((form) => endings.some((ending) => form + ending === answer.self));

@@ -13,6 +13,7 @@ import { withParticleVerbs } from './particle-verbs';
 import { withThaiCompounds } from './thai-words';
 import { normalizeWord } from './normalize-word';
 import { skippedWordsIn } from './skipped-words';
+import { primaryLanguage } from './word-key';
 
 // Their homes are small modules of their own (launch checklist 4.7); every caller of the tokenizer still finds them here.
 export { normalizeWord } from './normalize-word';
@@ -81,13 +82,9 @@ export interface Analyser {
 
 const analysers = new Map<string, Analyser>();
 
-function primaryTag(locale: string): string {
-  return locale.toLowerCase().split('-')[0] ?? '';
-}
-
 /** Use this analyser for a language (primary subtag, e.g. 'ja') from now on; null goes back to the browser's splitter. */
 export function setAnalyser(language: string, analyser: Analyser | null): void {
-  const key = primaryTag(language);
+  const key = primaryLanguage(language);
   if (analyser) analysers.set(key, analyser);
   else analysers.delete(key);
 }
@@ -97,23 +94,23 @@ export function setAnalyser(language: string, analyser: Analyser | null): void {
  * the word has no entry of its own; undefined without an analyser or such a suffix.
  */
 export function analysedHead(word: string, language: string): string | undefined {
-  const words = analysers.get(primaryTag(language))?.tokenize(word).filter((token) => token.isWord) ?? [];
+  const words = analysers.get(primaryLanguage(language))?.tokenize(word).filter((token) => token.isWord) ?? [];
   return words.length === 1 ? words[0]!.head : undefined;
 }
 
 export function hasAnalyser(language: string): boolean {
-  return analysers.has(primaryTag(language));
+  return analysers.has(primaryLanguage(language));
 }
 
 /** The language's analyser (for splitting-key.ts), 'browser' without one; null for one that does not say which it is. */
 export function analyserKey(language: string): string | null {
-  const analyser = analysers.get(primaryTag(language));
+  const analyser = analysers.get(primaryLanguage(language));
   return analyser ? (analyser.key?.() ?? null) : 'browser';
 }
 
 /** Whether the text's words are known for good, not guessed until the analyser's worker answers. */
 export function isSplitSettled(text: string, language: string): boolean {
-  return analysers.get(primaryTag(language))?.isSettled?.(text) ?? true;
+  return analysers.get(primaryLanguage(language))?.isSettled?.(text) ?? true;
 }
 
 /** The key a word is saved and looked up under: its dictionary form when the analyser gave one, else the normalised printed form. */
@@ -152,7 +149,7 @@ const ELIDED_PREFIXES: Record<string, string> = {
 const elisions = new Map<string, RegExp | null>();
 
 function elisionFor(locale: string): RegExp | null {
-  const language = primaryTag(locale);
+  const language = primaryLanguage(locale);
   let pattern = elisions.get(language);
   if (pattern === undefined) {
     const prefixes = ELIDED_PREFIXES[language];
@@ -211,7 +208,7 @@ function unglued(segment: string): string[] {
 }
 
 function splitWords(text: string, locale: string): Token[] {
-  const language = primaryTag(locale);
+  const language = primaryLanguage(locale);
   const analyser = analysers.get(language);
   if (analyser) return language === 'ja' ? withoutPrintedReadings(withMarkedWords(analyser.tokenize(text), text)) : analyser.tokenize(text);
   const elision = elisionFor(locale);
@@ -395,7 +392,7 @@ export function sentenceBounds(text: string, locale: string): { start: number; e
     else bounds.push({ start, end });
   }
   const whole = bounds.flatMap((bound) => (isListLike(text.slice(bound.start, bound.end)) ? atEntries(text, bound) : [bound]));
-  return primaryTag(locale) === 'th' ? whole.flatMap((bound) => atThaiSpaces(text, bound)) : whole;
+  return primaryLanguage(locale) === 'th' ? whole.flatMap((bound) => atThaiSpaces(text, bound)) : whole;
 }
 
 /**

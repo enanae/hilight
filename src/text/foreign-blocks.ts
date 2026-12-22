@@ -3,6 +3,7 @@
  * publisher's advertisements, an English glossary. Mark the rest known leaves such a block alone, so that it does
  * not mark "produced", "by" and "company" as known words of a Japanese or French book (live round, 4 Dec).
  */
+import { primaryLanguage } from './word-key';
 
 /** Fewer words than this say too little about a block's language. */
 const MIN_WORDS = 4;
@@ -26,7 +27,6 @@ const GUTENBERG = /project gutenberg|gutenberg\.org/iu;
 /** The most words a line of Project Gutenberg's own has (its longest, the title line, has about 20). */
 const GUTENBERG_LINE_WORDS = 40;
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** Languages not written in Latin letters (the app's, and their usual neighbours). */
 const NOT_LATIN = new Set(['ja', 'zh', 'ko', 'ar', 'fa', 'he', 'ru', 'uk', 'bg', 'sr', 'el', 'th', 'hi']);
@@ -40,7 +40,7 @@ const OTHER_LETTER = /(?!\p{Script=Latin})\p{L}/u;
  * one other than English, a block whose little words are mostly English ones.
  */
 export function isForeignBlock(text: string, language: string): boolean {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   if (NOT_LATIN.has(code)) return LETTER.test(text) && !OTHER_LETTER.test(text);
   // A book in Latin letters: a block with letters and none of them Latin is in another script, so another language
   // (red team 21 Dec, F4: a Chinese, Arabic or Korean chapter of a book labelled English was sorted and marked as English).

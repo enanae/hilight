@@ -8,6 +8,7 @@
  * Facts from the English Wikipedia article "Pronouns in Vietnamese", and the
  * Wiktionary entries of the words; the wording is HiLight's own.
  */
+import { primaryLanguage } from '../text/word-key';
 
 /** One family word: who it is said to, and the word that person answers with. */
 export interface AddressWord {
@@ -72,5 +73,5 @@ const LISTED = new Set(ADDRESS_GROUPS.flatMap((group) => group.words.flatMap(spe
 
 /** Whether a Vietnamese word's page shows the family words: it is one of them. */
 export function isAddressWord(word: string, language: string): boolean {
-  return language.toLowerCase().split('-')[0] === 'vi' && LISTED.has(word.normalize('NFC').toLowerCase());
+  return primaryLanguage(language) === 'vi' && LISTED.has(word.normalize('NFC').toLowerCase());
 }

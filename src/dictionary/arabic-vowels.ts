@@ -12,6 +12,7 @@
  */
 import type { Section } from './wiktionary';
 import { OWN_FORM_LINKS } from './wiktionary-page';
+import { primaryLanguage } from '../text/word-key';
 
 /** Short vowels, tanween, shadda and sukun (U+064B to U+0652) and the superscript alef (U+0670). */
 const VOWEL_MARK = /[ً-ْٰ]/u;
@@ -54,7 +55,7 @@ const withoutAnd = (bare: string) => (/^[وف]/u.test(bare) && bare.length > 2 ?
 
 /** Whether an Arabic word printed after `before` (the text before it in its sentence) must be a verb in the present, if a verb. */
 export function presentAfter(language: string, before: string | undefined): boolean {
-  if (language.toLowerCase().split('-')[0] !== 'ar' || !before) return false;
+  if (primaryLanguage(language) !== 'ar' || !before) return false;
   // Only the word right before, with nothing but spaces between (a full stop or comma ends that link).
   const words = /(?:(\S+)\s+)?(\S+)\s+$/u.exec(before);
   const last = words?.[2];

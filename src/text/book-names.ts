@@ -14,6 +14,7 @@
  * read is done (namesOfBook) and keeps them here (setBookNames). A name is then looked up by its capitalised page
  * alone (casing.ts), and the sentence's translation never stands in for its definition.
  */
+import { primaryLanguage } from './word-key';
 
 /** How a book prints its words: inside a sentence with a capital, at a sentence's start with a capital, in lower case. */
 export interface CapitalCounts {
@@ -27,7 +28,6 @@ export interface CapitalCounts {
   alone: Map<string, number>;
 }
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 export const emptyCapitals = (): CapitalCounts => ({ mid: new Map(), opening: new Map(), lower: new Set(), alone: new Map() });
 
@@ -52,7 +52,7 @@ export function capitalised(printed: string): boolean {
  */
 export function countWord(counts: CapitalCounts, language: string, printed: string, opening: boolean, besideCapital = false): void {
   if (!cased(printed)) return;
-  const key = printed.toLocaleLowerCase(primary(language));
+  const key = printed.toLocaleLowerCase(primaryLanguage(language));
   if (TITLE_CASE.test(printed)) {
     const map = opening ? counts.opening : counts.mid;
     map.set(key, (map.get(key) ?? 0) + 1);
@@ -67,7 +67,7 @@ const NOUNS_WITH_CAPITALS = new Set(['de', 'lb']);
 
 /** Whether the book prints the word (its lower-case key) only with a capital inside sentences, as part of a name. */
 export function printedOnlyAsName({ mid, opening, lower }: CapitalCounts, language: string, key: string): boolean {
-  return mid.has(key) && !opening.has(key) && !lower.has(key) && !NOUNS_WITH_CAPITALS.has(primary(language));
+  return mid.has(key) && !opening.has(key) && !lower.has(key) && !NOUNS_WITH_CAPITALS.has(primaryLanguage(language));
 }
 
 /** The fewest times a name must come in the book, all told. */
@@ -98,7 +98,7 @@ export function setBookNames(language: string | null, names: ReadonlySet<string>
 
 /** Whether a word printed as `printed` is one of the open book's names. */
 export function isBookName(language: string, printed: string | undefined): boolean {
-  if (!kept || !printed || primary(kept.language) !== primary(language)) return false;
+  if (!kept || !printed || primaryLanguage(kept.language) !== primaryLanguage(language)) return false;
   const word = printed.trim();
-  return TITLE_CASE.test(word) && kept.names.has(word.toLocaleLowerCase(primary(language)));
+  return TITLE_CASE.test(word) && kept.names.has(word.toLocaleLowerCase(primaryLanguage(language)));
 }

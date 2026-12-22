@@ -11,7 +11,7 @@ import { loadPractice, PHRASE_PRACTICE_KEY, PRACTICE_KEY, records, restoreRecord
 import { HISTORY_LENGTH, type PracticeRecord } from '../practice/schedule';
 import { readStored, writeStored } from '../storage';
 import { hasTypographicApostrophe } from '../text/apostrophes';
-import { keyVersion, spellingKeyOf } from '../text/word-key';
+import { keyVersion, primaryLanguage, spellingKeyOf } from '../text/word-key';
 import { keptLevel, wordJoins, type WordJoin } from '../vocab/same-word';
 import { levelForms } from '../vocab/level-forms';
 import { rememberShownForm, restoreShownForm, storedShownForm } from '../vocab/shown-forms';
@@ -170,7 +170,7 @@ const MARKS: Readonly<Record<string, string>> = { ar: 'vowel marks', ru: 'stress
 /** How the spellings joined differed, said after "written with different": apostrophes, the language's marks, or spellings. */
 function differentWhat(language: string, spellings: readonly string[]): string {
   if (spellings.some(hasTypographicApostrophe)) return 'apostrophes';
-  return MARKS[language.split('-')[0] ?? ''] ?? 'spellings';
+  return MARKS[primaryLanguage(language)] ?? 'spellings';
 }
 
 /**
@@ -179,7 +179,7 @@ function differentWhat(language: string, spellings: readonly string[]): string {
  */
 export function joinedMessage(words: string[], phrases: number, language = '', spellings: readonly string[] = []): string {
   const what = differentWhat(language, spellings);
-  const kind = MARKS[language.split('-')[0] ?? ''] === what ? `${languageName(language)} ` : '';
+  const kind = MARKS[primaryLanguage(language)] === what ? `${languageName(language)} ` : '';
   const count = (n: number, one: string, many: string) => (n === 1 ? `1 ${kind}${one}` : `${n} ${kind}${many}`);
   const joined = [words.length > 0 && count(words.length, 'word', 'words'), phrases > 0 && count(phrases, 'phrase', 'phrases')].filter(Boolean).join(' and ');
   const example = words.slice(0, 3).map((word) => `“${word}”`).join(', ');

@@ -85,7 +85,7 @@ const CHANGES_NO_SPLIT: Record<string, string> = {
 const IN_THE_KEY = /^(?:src\/text\/(?:corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts files|hyphenated-words\.ts files|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers|analysers\/japanese-marked-words\.ts (?:packInUse|markedWith|marked|otherReading|otherPack|markedKey))|src\/forms\/registry\.ts tables)$/;
 
 /** Worked out from the text or the code alone, or a load under way. */
-const WORKED_OUT = /^(?:src\/\S+ (?:made|loading|segmenters|elisions|normalised|primaryTags|indexes|letterPatterns))$/;
+const WORKED_OUT = /^(?:src\/\S+ (?:made|loading|segmenters|elisions|normalised|primaryLanguages|indexes|letterPatterns))$/;
 
 function resolve(from: string, path: string): string | null {
   const base = new URL(path, `file:///${from}`).pathname.slice(1);
