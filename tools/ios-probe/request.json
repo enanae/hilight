@@ -1,10 +1,5 @@
 {
-  "branch": "claude/project-thread-u886yd",
-  "why": "Next word for a well-used reader in a full-size Spanish novel (Ane, 22 Dec: not instant): 2.2.0 beside the saved-phrases fix, two runs each",
-  "runs": [
-    { "probe": "next-word.js", "pack": "es" },
-    { "probe": "next-word.js", "pack": "es", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
-    { "probe": "next-word.js", "pack": "es-again" },
-    { "probe": "next-word.js", "pack": "es-again", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" }
-  ]
+  "branch": "claude/project-thread-rtl2xp",
+  "why": "No runs asked: the Korean pack's memory has been taken apart (kiwi-parts.js, 22 Dec)",
+  "runs": []
 }
