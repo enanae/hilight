@@ -8,7 +8,7 @@ import { openDB } from 'idb';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { closeDatabases, getAllWords, putWords } from '../src/vocab/db';
 import { createVocabulary, vocabulary } from '../src/vocab/vocabulary';
-import { indexChanges, markedByIn, wordsMarked } from '../src/vocab/marked-by';
+import { indexChanges, markedByIn, wordsMarked, wordsMarkedByHow } from '../src/vocab/marked-by';
 import { forgetChange, KEEP_CHANGES_MS, listChanges, recordChange, rowLevels } from '../src/vocab/changes';
 
 beforeEach(async () => {
@@ -114,5 +114,16 @@ describe('who marked a word, kept with the word (B-011, N-vocab-12)', () => {
     await vocab.markHow!('es', ['taller'], 'read-past');
     expect([...wordsMarked(vocab, 'es', 'read-past')]).toEqual(['taller']);
     expect([...wordsMarked(vocab, 'es', 'copy')]).toEqual([]);
+  });
+
+  it('lists the words HiLight marked, every way at once, as each way alone does', async () => {
+    const vocab = createVocabulary();
+    await vocab.set('es', [{ word: 'taller', level: 5 }, { word: 'casa', level: 1 }, { word: 'mesa', level: 4 }, { word: 'sol', level: 2 }]);
+    await vocab.markHow!('es', ['taller'], 'read-past');
+    await vocab.markHow!('es', ['mesa'], 'rest-of-chapter');
+    await vocab.markHow!('es', ['sol', 'casa'], 'copy');
+    const all = wordsMarkedByHow(vocab, 'es');
+    for (const how of ['read-past', 'rest-of-chapter', 'copy'] as const) expect([...all[how]].sort()).toEqual([...wordsMarked(vocab, 'es', how)].sort());
+    expect([...all.copy].sort()).toEqual(['casa', 'sol']);
   });
 });
