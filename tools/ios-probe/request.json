@@ -1,14 +1,14 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "WebKit bug 304810 fix as built by the app: long Korean book with 30,000 words three times and 100 words twice; starter book with the pack three times for restarts",
+  "why": "WebKit bug 304810 fix: the two 30,000-word runs GitHub cancelled before they started, and speed of building Kiwi and splitting text, padded (this branch) against plain (dev), three each",
   "runs": [
     { "probe": "long-book.js", "pack": "ko" },
     { "probe": "long-book.js", "pack": "ko" },
-    { "probe": "long-book.js", "pack": "ko" },
-    { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "pack-memory.js", "pack": "ko" },
-    { "probe": "pack-memory.js", "pack": "ko" },
-    { "probe": "pack-memory.js", "pack": "ko" }
+    { "probe": "kiwi-alone.js", "pack": "ko" },
+    { "probe": "kiwi-alone.js", "pack": "ko", "app": "97d103d37e29f3618bd99b4ad49ea4dd87d4fbbd" },
+    { "probe": "kiwi-alone.js", "pack": "ko" },
+    { "probe": "kiwi-alone.js", "pack": "ko", "app": "97d103d37e29f3618bd99b4ad49ea4dd87d4fbbd" },
+    { "probe": "kiwi-alone.js", "pack": "ko" },
+    { "probe": "kiwi-alone.js", "pack": "ko", "app": "97d103d37e29f3618bd99b4ad49ea4dd87d4fbbd" }
   ]
 }
