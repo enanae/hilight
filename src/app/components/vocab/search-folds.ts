@@ -1,5 +1,5 @@
 import { useEffect, useMemo } from 'preact/hooks';
-import { whenIdle } from '../../../reader/slices';
+import { whenIdle } from '../../../browser-turns';
 import { searchFold } from '../../../text/word-key';
 import type { WordGroup } from '../../../vocab/groups';
 

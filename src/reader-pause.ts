@@ -6,6 +6,7 @@
  * phone slowed 4 times (thread "Make books load faster", 12 Dec 2026). Here it waits until no press has come for a
  * moment, and then for the browser to be idle; never longer than MAX_WAIT_MS.
  */
+import { whenIdle } from './browser-turns';
 
 /** How long without a press counts as a pause. */
 export const PAUSE_MS = 400;
@@ -88,7 +89,6 @@ function check(): void {
       }
     }
   };
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: PAUSE_MS });
-  else run();
+  void whenIdle(PAUSE_MS, 0).then(run);
 }
 
