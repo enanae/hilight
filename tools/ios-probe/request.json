@@ -1,14 +1,14 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "WebKit bug 304810, repeat: long Korean book with 100 words, Kiwi as it is and padded, three each; Kiwi alone padded twice for speed",
+  "why": "WebKit bug 304810 fix as built by the app: long Korean book with 30,000 words three times and 100 words twice; starter book with the pack three times for restarts",
   "runs": [
+    { "probe": "long-book.js", "pack": "ko" },
+    { "probe": "long-book.js", "pack": "ko" },
+    { "probe": "long-book.js", "pack": "ko" },
     { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "long-book.js", "pack": "ko-few-padded" },
     { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "long-book.js", "pack": "ko-few-padded" },
-    { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "long-book.js", "pack": "ko-few-padded" },
-    { "probe": "kiwi-alone.js", "pack": "ko-padded" },
-    { "probe": "kiwi-alone.js", "pack": "ko-padded" }
+    { "probe": "pack-memory.js", "pack": "ko" },
+    { "probe": "pack-memory.js", "pack": "ko" },
+    { "probe": "pack-memory.js", "pack": "ko" }
   ]
 }
