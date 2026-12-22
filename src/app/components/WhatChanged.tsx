@@ -1,9 +1,10 @@
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { reader } from '../actions';
 import { lastInput, pressWord } from '../input-modality';
 import { definition, modal, undoUpdateChange, whatChangedOnScreen, updateChanges, updateChangesReady, updateChangesSeen, type UpdateChange } from '../state';
 import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } from '../what-changed';
 import { phrase } from '../../phrases/selection';
+import { useUnasked } from '../unasked';
 
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
@@ -55,9 +56,12 @@ function ChangeRow({ change }: { change: UpdateChange }) {
  * the page, footline and all, with the three changes and one button back to the book. Escape closes it too.
  */
 export function WhatChanged() {
-  const shown = whatChangedShown();
+  // It comes up on its own: only with the reader's hands at rest, and a press meant for the menu never closes it (unasked.ts).
+  const { shown, guard } = useUnasked(whatChangedShown());
   const back = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
+  // Told before the frame is painted, so that a message with a button in the line makes way in that same frame: the two
+  // came up together for a moment when the hands came to rest (return-after-updates e2e).
+  useLayoutEffect(() => {
     whatChangedOnScreen.value = shown;
     return () => {
       whatChangedOnScreen.value = false;
@@ -70,7 +74,7 @@ export function WhatChanged() {
       if (event.key !== 'Escape') return;
       event.preventDefault();
       event.stopImmediatePropagation();
-      seen();
+      guard(seen)();
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -78,7 +82,7 @@ export function WhatChanged() {
   if (!shown) return null;
   const due = whatChangedDue.value;
   const knownHidden = knownHiddenToTell.value;
-  const close = () => seen();
+  const close = guard(seen);
   return (
     <section class="what-changed" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
       <h2 id="what-changed-title" class="what-changed-title">

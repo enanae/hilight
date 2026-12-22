@@ -643,9 +643,6 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   const mine = ++fileOpens;
   // A question asked for a book still opening is about that book: this one replaces it.
   dropWordListQuestion();
-  // A file dropped while Settings, Help or Practice is open: the book opens in front, not hidden behind the place left
-  // open over the book before (red team, 21 Dec 2026). Before you start belongs to an opening and is left to it.
-  if (modal.peek() !== null && modal.peek() !== 'before') closeDialog();
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
   const overtaken = () => fileOpens !== mine;
   openFailure.value = null;
@@ -657,6 +654,10 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   const cause = await fileCause(file);
   if (overtaken()) return;
   if (cause === 'other') return (await isCopyOfWords(file)) ? openCopyInstead(file) : failToOpen(file, 'other');
+  // A book dropped while Settings, Help or Practice is open opens in front, not hidden behind the place left open over
+  // the book before (red team, 21 Dec 2026). A file that is not a book leaves the reader where they are. Before you
+  // start belongs to an opening and is left to it.
+  if (modal.peek() !== null && modal.peek() !== 'before') closeDialog();
   const made = cause !== 'epub';
   if (made) {
     // A PDF, a Kindle book, a text file or subtitles is made into an epub on the device, then opens like one.

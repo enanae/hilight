@@ -326,6 +326,56 @@ function isRepeatClick(event: MouseEvent, finger: boolean): boolean {
   return !finger && event.detail > 1;
 }
 
+/** What a tap beside the text never turns the page from: the controls of HiLight's own boxes. */
+const BOX_CONTROLS = 'button, a[href], input, select, textarea, label, summary, [role="button"]';
+
+/**
+ * HiLight's own boxes in the text (the end of a part with its ❦ and buttons, the line under a heading) keep their
+ * presses from the word gestures (section-view.ts appBox), and the rows before and after the text (the chapter's end,
+ * its title page) lie outside it (chapter-rows.ts), so a tap at the screen's edge beside "End of El
+ * puente" did not turn the page, while the same tap beside the text did (red team, 21 Dec 2026). Heard here first, on
+ * what holds the content and its rows, in the capture phase: a tap or click on such a box or row, on none of its controls, turns the page by the same
+ * zones as beside the text, the outer 15 % of the page or the screen's last 12 px. Not in vertical text, whose boxes
+ * sit among the columns.
+ */
+function edgeTapBesideBox(event: MouseEvent, content: HTMLElement, visible: () => DOMRect, vertical: boolean): 'left' | 'right' | null {
+  const path = event.composedPath();
+  const inBox = path.some((node) => node instanceof HTMLElement && node.shadowRoot !== null && node.classList.contains('hl-app-text'));
+  // A press on the text itself is the word gestures' own.
+  const words = path.includes(content) && !inBox;
+  const target = path[0];
+  if (words || vertical || event.defaultPrevented || !(target instanceof Element) || target.closest(BOX_CONTROLS)) return null;
+  const box = visible();
+  const width = target.ownerDocument.defaultView?.innerWidth ?? box.right;
+  const at = (event.clientX - box.left) / box.width;
+  if (at < EDGE_FRACTION || event.clientX < SCREEN_EDGE_PX) return 'left';
+  return at > 1 - EDGE_FRACTION || event.clientX > width - SCREEN_EDGE_PX ? 'right' : null;
+}
+
+/** Listen for page turns from taps beside HiLight's own boxes in the text (edgeTapBesideBox); returns the way to stop. */
+function listenForEdgeTapsBesideBoxes(content: HTMLElement, onEdgeTap: (edge: 'left' | 'right') => void, visible: () => DOMRect): () => void {
+  const vertical = () => content.ownerDocument.defaultView?.getComputedStyle(content).writingMode?.startsWith('vertical') ?? false;
+  const onClick = (event: Event): void => {
+    const edge = edgeTapBesideBox(event as MouseEvent, content, visible, vertical());
+    if (edge) onEdgeTap(edge);
+  };
+  // The content's rows are its siblings (chapter-rows.ts): heard on what holds them all.
+  const holder = content.parentNode ?? content;
+  holder.addEventListener('click', onClick, true);
+  return () => holder.removeEventListener('click', onClick, true);
+}
+
+/** The word gestures (listenForWordGestures), and page turns from beside HiLight's own boxes in the text. */
+export function listenForPageGestures(...args: Parameters<typeof listenForWordGestures>): () => void {
+  const [content, handlers, visible = () => content.getBoundingClientRect()] = args;
+  const stopBoxes = listenForEdgeTapsBesideBoxes(content, (edge) => handlers.onEdgeTap(edge), visible);
+  const stopWords = listenForWordGestures(...args);
+  return () => {
+    stopWords();
+    stopBoxes();
+  };
+}
+
 /**
  * Returns a function that removes the listeners. `visible` is the box of
  * the part of the page that shows the content (the scroller's); the edge

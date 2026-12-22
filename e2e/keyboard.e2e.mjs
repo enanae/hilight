@@ -186,7 +186,8 @@ export async function dialogShowsToasts(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.clickButton('Settings');
-  await page.waitFor(() => document.querySelector('dialog[open]'), { message: 'Settings open' });
+  // The dialog's own toasts in place first: what was said before they came is not said again there.
+  await page.waitFor(() => document.querySelector('dialog[open] .toast-area'), { message: 'Settings open' });
   await raiseNotice(page);
   const shown = await page.waitFor(() => {
     const toast = document.querySelector('dialog[open] .notice-toast');
@@ -215,7 +216,8 @@ export async function dialogShowsToasts(ctx) {
     return texts;
   };
   let regions = [];
-  for (let i = 0; i < 20 && !regions.some((text) => text.includes(message)); i++) {
+  // Up to 5 s: on a busy machine the region and the accessibility tree take a while (3 runs side by side, 22 Dec).
+  for (let i = 0; i < 50 && !regions.some((text) => text.includes(message)); i++) {
     await new Promise((r) => setTimeout(r, 100));
     regions = await heard();
   }

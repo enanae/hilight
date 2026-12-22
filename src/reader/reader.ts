@@ -18,7 +18,7 @@ import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section,
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { startVerticalPages, type VerticalPages } from './vertical-pages';
-import { listenForWordGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
+import { listenForPageGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { freshBlock, isVocabularySpan, markedRuns, markRun, wordRuns, wordSpans } from './highlighter';
 import { firstWordOnScreen, insideBox, isOnScreen, runsNearScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
@@ -1651,7 +1651,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         const now = Number(span.dataset.level) || 0;
         return nextLevelOption ? nextLevelOption(now) : nextLevel(levels(), now);
       }) : () => {};
-      const stopGestures = listenForWordGestures(view.content, {
+      const stopGestures = listenForPageGestures(view.content, {
         onTap: (span, finger) => {
           if (onTapWord?.(span, finger)) return;
           // A name or a grammar word has no status to change; a long press still defines it.
