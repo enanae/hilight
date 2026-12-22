@@ -37,7 +37,7 @@ import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
 import { boxOf, followFarText, type FarText } from './far-text';
-import { layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
+import { hasUnlaid, layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
 import { guessedText, paragraphText } from './guessed-text';
 import { textBoxAt, textPointAt } from './text-place';
@@ -853,15 +853,16 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * Once a scroll rests, lay out the paragraphs above the screen that were passed too fast to be drawn, keeping the
    * first word on screen where it is (late-layout.ts): scrolling back up then never meets a paragraph that grows.
    */
-  function layOutPassed(): void {
-    if (!mounted || vertical.value || mounted.view.content.dataset.hlLong === undefined) return;
+  function layOutPassed(): boolean {
+    if (!mounted || vertical.value || mounted.view.content.dataset.hlLong === undefined) return false;
     farText?.follow();
     const word = firstVisibleWord(words.spans);
-    if (!word) return;
+    if (!word) return false;
     const before = word.getBoundingClientRect().top;
-    if (!layOutUpTo(mounted.view.content, word)) return;
+    if (!layOutUpTo(mounted.view.content, word)) return false;
     const moved = word.getBoundingClientRect().top - before;
     if (Math.abs(moved) >= 1) axis().setOffset(mounted.scroller, axis().offset(mounted.scroller) + moved);
+    return true;
   }
 
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
@@ -966,6 +967,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       await drawFrame();
       if (token !== navigation || !mounted || mounted.view.content.dataset.hlLong === undefined) return;
       more = layOutSome(mounted.view.content, mounted.scroller, vertical.value, LAY_OUT_CHARS);
+      // layOutSome stops at a paragraph above the screen: those are laid out keeping the text still, and then the rest.
+      // Far text is measured only once every paragraph has its real height (22 Dec 2026: 653 were left at guessed ones).
+      if (!more && hasUnlaid(mounted.view.content)) more = layOutPassed();
     }
     pagesChanged.value++;
     if (vertical.value || !mounted) return;

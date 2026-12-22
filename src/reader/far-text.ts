@@ -82,6 +82,8 @@ interface Measured {
   out: boolean[];
   spaces: HTMLElement[];
   height: number;
+  /** What the size of every block depends on: the text's width, size and line spacing when it was measured. */
+  shape: string;
 }
 
 export function followFarText(content: HTMLElement, scroller: HTMLElement): FarText {
@@ -106,7 +108,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     const starts = blocks.map((block) => block.getBoundingClientRect().top - from);
     const height = content.getBoundingClientRect().height;
     starts.push(height);
-    return { blocks, starts, indexOf: new Map(blocks.map((block, i) => [block, i])), out: blocks.map(() => false), spaces: [], height };
+    return { blocks, starts, indexOf: new Map(blocks.map((block, i) => [block, i])), out: blocks.map(() => false), spaces: [], height, shape: shape() };
   }
 
   /** The screen, from the top of the text. */
@@ -182,9 +184,48 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     return -1;
   }
 
-  /** Whether the text changed size since it was measured (text size, a turned phone, a picture that came). */
-  function changed(m: Measured): boolean {
-    return Math.abs(content.getBoundingClientRect().height - m.height) >= 1 || m.blocks.some((block) => !block.isConnected);
+  function shape(): string {
+    const style = content.ownerDocument.defaultView?.getComputedStyle(content);
+    return [content.clientWidth, style?.fontSize, style?.lineHeight, style?.fontFamily].join('|');
+  }
+
+  /**
+   * What changed since the text was measured: nothing; 'blocks', when a block laid out changed size (the chapter's end
+   * drawn below the text, a picture that came, a block put in by the app), which moves the blocks after it and changes
+   * none left out; or 'all', when every block may have (the text's width, size or line spacing), or a block was taken
+   * away.
+   */
+  function changed(m: Measured): 'blocks' | 'all' | null {
+    if (shape() !== m.shape || m.blocks.some((block) => !block.isConnected)) return 'all';
+    return Math.abs(content.getBoundingClientRect().height - m.height) >= 1 ? 'blocks' : null;
+  }
+
+  /**
+   * After a block laid out changed size: each block laid out is where it now is, and each one left out moved with the
+   * block laid out before it. Only read: the empty blocks already keep what follows them where it now is.
+   */
+  function measureAgain(m: Measured): void {
+    const from = top();
+    let shift = 0;
+    m.blocks.forEach((block, i) => {
+      if (m.out[i]) {
+        m.starts[i]! += shift;
+        return;
+      }
+      const start = block.getBoundingClientRect().top - from;
+      shift = start - m.starts[i]!;
+      m.starts[i] = start;
+    });
+    m.height = content.getBoundingClientRect().height;
+    m.starts[m.blocks.length] = m.height;
+  }
+
+  /** Take in a change of the text's size: measure the blocks again, or bring every block back for the next measure. */
+  function takeIn(m: Measured): boolean {
+    const change = changed(m);
+    if (change === 'all') far.bringBackAll();
+    else if (change === 'blocks') measureAgain(m);
+    return change === 'all';
   }
 
   function watch(): void {
@@ -196,7 +237,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     const resized = typeof ResizeObserver === 'function'
       ? new ResizeObserver(() => {
           if (first) first = false;
-          else if (measured && changed(measured)) far.bringBackAll();
+          else if (measured) takeIn(measured);
         })
       : null;
     resized?.observe(content);
@@ -241,8 +282,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     follow() {
       const m = measured;
       if (!m) return ready ? far.start() : undefined;
-      if (changed(m)) return far.bringBackAll();
-      apply(m, wanted(m, []));
+      if (!takeIn(m)) apply(m, wanted(m, []));
     },
     bringBackAround(node) {
       const m = measured;
