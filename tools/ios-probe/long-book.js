@@ -86,6 +86,7 @@
       location.reload();
       return;
     }
+    // ?pack=ko-few: 100 saved words instead of 30,000, to tell what the words add.
     // ?pack=ko-fresh: the words are added, then the page is loaded again before the book; without it the book is
     // opened in the same visit as the backup was added (a new phone). Safari keeps the same page process across the
     // reload, so its memory does not start from nothing as after a cold launch (22 Dec 2026: 479 MB after reload).
@@ -107,7 +108,7 @@
 
     localStorage.setItem(STEP_KEY, 'adding the backup');
     const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
-    const blob = await (await fetch(`/probe/long-book.json?language=${language}&words=${params.get('words') ?? '30000'}`)).blob();
+    const blob = await (await fetch(`/probe/long-book.json?language=${language}&words=${params.get('words') ?? ((params.get('pack') ?? '').includes('-few') ? '100' : '30000')}`)).blob();
     const transfer = new DataTransfer();
     transfer.items.add(new File([blob], `long-${language}.json`, { type: 'application/json' }));
     input.files = transfer.files;
