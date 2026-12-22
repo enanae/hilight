@@ -1794,10 +1794,11 @@ async function lastWordOfChapter(page) {
 
 /** Open the chapter's first word (at 0), or its last that is not a name, a grammar word or Known (at -1). */
 async function wordOfChapter(page, at) {
-  const last = await page.evaluate((at) => {
+  const last = await page.evaluate(async (at) => {
     const words = window.__e2e.words();
     // The very first word (P from it has no earlier word to go to); the last one that a step can land on.
     const span = at === 0 ? words[0] : words.filter((s) => s.dataset.name === undefined && s.dataset.grammar === undefined && s.dataset.level !== '2').at(at);
+    await window.__e2e.reach(span);
     span.scrollIntoView({ block: 'center' });
     return { text: span.textContent, nth: window.__e2e.words(span.textContent).indexOf(span) };
   }, at);

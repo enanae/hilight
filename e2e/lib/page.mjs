@@ -42,6 +42,25 @@ export const PAGE_HELPERS = `(() => {
         ? r.bottom > b.top && r.top < b.bottom && r.right > b.left && r.left < b.right
         : r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.left >= b.left - 1 && r.right <= b.right + 1;
     },
+    /**
+     * Bring a word in a far paragraph of a long chapter into the layout (src/reader/far-text.ts leaves those out, and
+     * a word there has no box): scrolled towards, as a reader would, its paragraph comes back as it comes near. Use it
+     * before measuring or scrolling to a word that may be far from the screen.
+     */
+    reach: async (span) => {
+      const standIn = () => {
+        for (let at = span.closest('[data-hl-far]'); at; at = at.previousElementSibling ?? at.parentElement?.closest('[data-hl-far]') ?? null) {
+          if (at.hasAttribute('data-hl-far-space')) return at;
+        }
+        return null;
+      };
+      for (let i = 0; i < 60 && span.getClientRects().length === 0; i++) {
+        const space = standIn();
+        if (!space) break;
+        space.scrollIntoView({ block: 'start' });
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      }
+    },
     firstVisible: () => h.words().find((s) => h.inView(s, true)) ?? null,
     /** The words of the part on screen at each level, as the footline's bar carries them: unknown, learning, known. */
     counts: () => {
@@ -700,9 +719,10 @@ export class Page {
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
     return this.evaluate(
-      (t, n, s) => {
+      async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
         if (!span) return null;
+        if (s) await window.__e2e.reach(span);
         // Brought to the middle when off screen or covered (a message line over the last lines), as a reader would scroll it clear.
         const covered = () => {
           const r = span.getBoundingClientRect();
