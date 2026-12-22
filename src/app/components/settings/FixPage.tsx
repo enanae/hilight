@@ -22,6 +22,7 @@ import { LiveRegion } from '../LiveRegion';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill } from './DictionaryChoices';
 import { InkPill } from '../InkPill';
 import { BookSection } from './parts';
+import { BookWordsQuestion } from './BookWordsQuestion';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 const CHINESE_OPTIONS = [
@@ -58,6 +59,7 @@ export function FixPage(): JSX.Element {
     <div class="book-page-body">
       <BookSection title="Language">
         <LanguageSentence hasBook={book !== null} />
+        {book !== null && <BookWordsQuestion />}
         <DictionaryLinkField />
       </BookSection>
       {namesHere && (

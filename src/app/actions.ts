@@ -82,6 +82,7 @@ import { keptHereMessage, tellKeptHereNow } from './kept-here';
 import type { RequestAnswerAt } from './requests';
 import { lastEncounter, recordEncounter } from './encounters';
 import { bookIdOf, noteBulkMark, noteDiaryLookup } from './diary';
+import { askAboutBookWords } from './book-words-move';
 import { exampleAround, sentenceAround } from './sentence';
 import { clipAroundWord } from '../text/examples';
 import { say } from './announce';
@@ -599,6 +600,7 @@ export async function loadVocabulary(): Promise<void> {
 export async function changeLanguage(code: string): Promise<void> {
   const book = reader.book.value;
   const key = book && bookKey(book);
+  const before = language.peek();
   if (key) {
     rememberBookLanguage(key, code);
     // The shelf entry follows, so that the start page is about the language chosen, not the one the book was kept in.
@@ -608,6 +610,8 @@ export async function changeLanguage(code: string): Promise<void> {
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
+    // A correction of the book's language: the words marked in it are still in the old one's (F3, red team 21 Dec).
+    if (before !== code) void askAboutBookWords(bookIdOf(book), before, code);
   }
 }
 

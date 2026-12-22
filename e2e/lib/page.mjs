@@ -604,7 +604,8 @@ export class Page {
         const pill = [...(root?.querySelectorAll('.ink-pill') ?? [])].find((p) => p.getAttribute('aria-label')?.startsWith(`${l}: `));
         if (pill) {
           if (pill.getAttribute('aria-expanded') !== 'true') pill.click();
-          const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
+          // A pill with words after it (then) sits in a span of its own: its menu follows that span.
+          const option = pill.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`) ?? pill.closest('.ink-pill-then')?.parentElement?.querySelector(`.ink-menu [data-value="${v}"]`);
           if (!option) return false;
           option.click();
           return true;
