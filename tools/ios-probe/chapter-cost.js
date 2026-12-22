@@ -117,32 +117,44 @@
     });
   }
 
-  function stretch(screens) {
-    const scroller = e2e().scroller();
-    const box = scroller.getBoundingClientRect();
-    const reach = screens * box.height;
-    const far = [...e2e().root().querySelectorAll('p')].filter((p) => {
-      const r = p.getBoundingClientRect();
-      return r.bottom < box.top - reach || r.top > box.bottom + reach;
+  /** Whether something of the book's text is drawn at a few points down the middle of the screen. */
+  function screenHasText() {
+    const box = e2e().scroller().getBoundingClientRect();
+    const root = e2e().root();
+    return [0.25, 0.5, 0.75].some((share) => {
+      const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height * share);
+      return hit && !hit.hasAttribute('data-hl-far-space') && (hit.closest('p, h1, h2, h3, li, blockquote') || (hit.textContent ?? '').trim());
     });
-    const heights = new Map(far.map((p) => [p, p.getBoundingClientRect().height + parseFloat(getComputedStyle(p).marginTop) + parseFloat(getComputedStyle(p).marginBottom)]));
-    const top = scroller.scrollTop;
-    let runs = 0;
-    for (let i = 0; i < far.length; ) {
-      const first = far[i];
-      let height = 0;
-      let j = i;
-      while (j < far.length && (j === i || far[j].previousElementSibling === far[j - 1])) height += heights.get(far[j++]);
-      const spacer = document.createElement('div');
-      spacer.style.height = `${height}px`;
-      spacer.dataset.hlStretch = '';
-      first.before(spacer);
-      for (let k = i; k < j; k++) far[k].setAttribute('data-hl-later', '');
-      runs++;
-      i = j;
+  }
+
+  /**
+   * A fast scroll, a screen a frame, down 40 screens and back, then jumps as with the scroll bar: how many frames
+   * showed no text. A finger's fling cannot be made from the page's own code; this moves the page as fast or faster.
+   */
+  async function fastScroll() {
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+    const scroller = e2e().scroller();
+    let empty = 0;
+    let frames = 0;
+    for (const dir of [1, -1]) {
+      for (let i = 0; i < 40; i++) {
+        scroller.scrollTop += dir * scroller.clientHeight;
+        await frame();
+        await frame();
+        frames++;
+        if (!screenHasText()) empty++;
+      }
     }
-    const moved = scroller.scrollTop - top;
-    return { held: far.length, of: e2e().root().querySelectorAll('p').length, runs, moved };
+    const jumps = [];
+    for (const share of [0.95, 0.05, 0.7]) {
+      scroller.scrollTop = share * (scroller.scrollHeight - scroller.clientHeight);
+      await frame();
+      await frame();
+      await frame();
+      jumps.push(screenHasText());
+      await sleep(1500);
+    }
+    return { frames, empty, jumpsShowingText: jumps.filter(Boolean).length, jumps: jumps.length, errors: errors.slice() };
   }
 
   async function goTo(chapter) {
@@ -186,13 +198,10 @@
     await post('/probe/report', { step: 'in-long', words: e2e().words().length });
     // The chapter's first visit draws it for several seconds: measured once that is over, as on a later visit.
     await sleep(30000);
+    // The app leaves the far paragraphs out of the layout once the chapter is laid out (src/reader/far-text.ts).
+    await post('/probe/report', { step: 'left-out', blocks: e2e().root().querySelectorAll('[data-hl-far]').length });
     await measure('long');
-    // A test of the design in the report (part 3): the paragraphs more than STRETCH_SCREENS screens from the one on
-    // screen are taken out of the layout, each run of them standing in as one empty block of its height. The text
-    // stays in the page, so nothing else changes: what is left is what layout alone costs.
-    await post('/probe/report', { step: 'stretch', ...stretch(12) });
-    await sleep(5000);
-    await measure('long-stretch');
+    await post('/probe/report', { step: 'fast-scroll', ...(await fastScroll()) });
     await post('/probe/report', { step: 'done' });
   }
   addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: String(error), stack: error.stack, errors })));
