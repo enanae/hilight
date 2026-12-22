@@ -12,12 +12,13 @@
  */
 import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
+import { padLargeFunctions } from './pad-wasm.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -39,15 +40,23 @@ const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object
  * (voice-memory.js): iOS closes a page that holds about 1 GB.
  */
 const memory = { now: 0, peak: 0 };
+/** Each WebContent process seen, by process id: when first and last seen, so that a page given a new process shows. */
+const processes = new Map();
 let sampling = false;
 function sampleMemory() {
   if (sampling) return;
   sampling = true;
   // Asked without waiting, so that the server answers the page while ps runs.
-  execFile('ps', ['-axo', 'rss=,command='], { encoding: 'utf8' }, (error, out) => {
+  execFile('ps', ['-axo', 'rss=,pid=,command='], { encoding: 'utf8' }, (error, out) => {
     sampling = false;
     if (error) return;
     const lines = out.split('\n').filter((line) => line.includes('WebKit.WebContent'));
+    const now = new Date().toISOString().slice(11, 19);
+    for (const line of lines) {
+      const pid = line.trim().split(/\s+/)[1];
+      const seen = processes.get(pid) ?? { first: now };
+      processes.set(pid, { ...seen, last: now, mb: Math.round(Number(line.trim().split(/\s+/)[0]) / 1024) });
+    }
     memory.now = Math.round(Math.max(0, ...lines.map((line) => Number(line.trim().split(/\s+/)[0]) / 1024)));
     memory.peak = Math.max(memory.peak, memory.now);
   });
@@ -72,6 +81,15 @@ createServer(async (request, response) => {
   if (url.pathname.startsWith('/probe/files/')) {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
+  }
+  // The built files whose names hold ?match= (kiwi-alone.js finds Kiwi's worker and WebAssembly by it).
+  if (url.pathname === '/probe/assets') {
+    const match = url.searchParams.get('match') ?? '';
+    const names = readdirSync(join(dist, 'assets')).filter((name) => name.includes(match) && !name.endsWith('.map'));
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(names));
+  }
+  if (url.pathname === '/probe/processes') {
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ processes: Object.fromEntries(processes) }));
   }
   if (url.pathname === '/probe/memory') {
     const answer = { ...memory };
@@ -104,6 +122,12 @@ createServer(async (request, response) => {
   if (!path.startsWith(dist)) return response.writeHead(403).end();
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
   let data = readFileSync(path);
+  // A page that set the cookie probe-pad-kiwi=1 (?pack=ko-padded) gets Kiwi with its largest function padded (pad-wasm.mjs).
+  if (/kiwi-wasm-[^/]*\.wasm$/.test(path) && /(^|; )probe-pad-kiwi=1/.test(request.headers.cookie ?? '')) {
+    const { module, padded } = padLargeFunctions(data);
+    console.log(`kiwi-wasm padded: ${JSON.stringify(padded)}`);
+    data = Buffer.from(module);
+  }
   if (path.endsWith('index.html')) {
     data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
   }

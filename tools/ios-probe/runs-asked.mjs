@@ -1,0 +1,58 @@
+/**
+ * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack}>`.
+ *
+ * Started by hand, the run is the one its inputs name. Started by a push, the runs are those that
+ * tools/ios-probe/request.json lists, only when that push changed the file and the file names the branch pushed: so a
+ * merge that brings in another branch's request, or a new branch made from one that had a request, starts nothing.
+ * See docs/iphone-probe.md.
+ *
+ * Reads EVENT, BEFORE, BRANCH, PROBE and PACK from the environment.
+ */
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+
+export const REQUEST = 'tools/ios-probe/request.json';
+/** Each run takes a hosted Mac for 15 to 40 minutes; eight is enough to compare two versions four times each. */
+export const MOST_RUNS = 8;
+const PROBE_NAME = /^[\w-]+\.js$/;
+const PACK_NAME = /^[a-z]{2}(-[a-z]+)*$/;
+const NO_COMMIT = /^0*$/;
+/** A commit to build instead of the branch (the version measured); empty for the branch itself. */
+const APP_COMMIT = /^([0-9a-f]{40})?$/;
+
+export function runsAsked({ event, before, branch, probe, pack }, { changed, request, probeExists }) {
+  if (event === 'workflow_dispatch') return checked([{ probe: probe || 'probe.js', pack: pack || 'ko' }], probeExists);
+  if (NO_COMMIT.test(before ?? '') || !changed(before)) return [];
+  const asked = request();
+  if (asked?.branch !== branch) return [];
+  return checked(asked.runs ?? [], probeExists).slice(0, MOST_RUNS);
+}
+
+/** Only names that are safe to put in a command line, of probes that exist. */
+function checked(runs, probeExists) {
+  return runs
+    .map((run) => ({ probe: String(run.probe ?? ''), pack: String(run.pack ?? 'ko'), app: String(run.app ?? '') }))
+    .filter((run) => PROBE_NAME.test(run.probe) && PACK_NAME.test(run.pack) && APP_COMMIT.test(run.app) && probeExists(run.probe));
+}
+
+function changedSince(before) {
+  try {
+    execFileSync('git', ['diff', '--quiet', before, 'HEAD', '--', REQUEST]);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
+function readRequest() {
+  return existsSync(REQUEST) ? JSON.parse(readFileSync(REQUEST, 'utf8')) : null;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { EVENT, BEFORE, BRANCH, PROBE, PACK } = process.env;
+  const runs = runsAsked(
+    { event: EVENT, before: BEFORE, branch: BRANCH, probe: PROBE, pack: PACK },
+    { changed: changedSince, request: readRequest, probeExists: (name) => existsSync(`tools/ios-probe/${name}`) },
+  );
+  console.log(`runs=${JSON.stringify(runs)}`);
+}
