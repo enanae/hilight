@@ -38,6 +38,8 @@ export interface KeptPart<Piece> {
    * 'all' the last of the forms of the book's words, so that none is left to look for.
    */
   forms?: true | 'all';
+  /** One of the parts of a long split kept as it went; the book's last part says what was learnt from it (`book`). */
+  partial?: true;
 }
 
 export const SPLITS_CACHE = 'hilight-book-splits';

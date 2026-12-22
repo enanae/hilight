@@ -102,11 +102,14 @@ export async function koreanBookOpensAgainWithoutThePack(ctx) {
   await page.openBook(KOREAN, { timeout: 60_000 });
   await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
   await page.waitForBookKept();
-  // The book's splits, then its dictionary forms', kept on the device.
+  // The book's splits, then its dictionary forms', kept on the device: a long split is kept in parts as it goes, and
+  // the last part of the dictionary forms says they are all there.
   await page.waitFor(
     async () => {
       const cache = await caches.open('hilight-book-splits');
-      return (await cache.keys()).filter((request) => /\/ko\/kiwi-[^/]+\/[^/]+\/\d+$/.test(request.url)).length >= 2;
+      const parts = (await cache.keys()).filter((request) => /\/ko\/kiwi-[^/]+\/[^/]+\/\d+$/.test(request.url));
+      for (const request of parts) if ((await (await cache.match(request)).json()).forms === 'all') return true;
+      return false;
     },
     { timeout: 120_000, message: 'the book’s splits kept on the device' },
   );
