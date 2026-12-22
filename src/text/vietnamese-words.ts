@@ -16,9 +16,9 @@
  * Matching ignores case and how the marks are stored (NFC or NFD); the
  * printed text is kept as it is.
  */
-import { bestSplit, parseWordCounts, type WordCounts } from './best-split';
+import { bestSplit, keysOf, parseWordCounts, type WordCounts } from './best-split';
 import { doubledEnding, isSofterDouble } from './doubled-words';
-import { wordKeyOf } from './word-key';
+import { normalizeWord } from './normalize-word';
 import type { Token } from './tokenizer';
 
 /** The most syllables a word of the list has. */
@@ -81,7 +81,7 @@ export function loadVietnameseWords(): Promise<boolean> {
   return loading;
 }
 
-const keyOf = (text: string) => wordKeyOf(text, 'vi').replace(/\s+/gu, ' ');
+const keyOf = (text: string) => normalizeWord(text, 'vi').replace(/\s+/gu, ' ');
 
 /** Whether the token joins the syllable before it to the one after it: one space between two syllables. */
 const isGapInRun = (tokens: readonly Token[], index: number): boolean => {
@@ -135,7 +135,7 @@ function wordSizes(texts: readonly string[], syllables: readonly string[], list:
     let plain = Math.max(end, start + 1);
     while (plain < texts.length && !(TITLE_CASE.test(texts[plain]!) && TITLE_CASE.test(texts[plain + 1] ?? ''))) plain++;
     const part = syllables.slice(start, plain);
-    sizes.push(...bestSplit(part.length, MAX_SYLLABLES, (from, to) => part.slice(from, to).join(' '), list));
+    sizes.push(...bestSplit(part.length, MAX_SYLLABLES, keysOf(part, ' '), list));
     start = plain;
   }
   return sizes;
@@ -189,7 +189,7 @@ function withSofterDoubles(tokens: Token[]): Token[] {
   const out: Token[] = [];
   for (let i = 0; i < tokens.length; i++) {
     const token = tokens[i]!;
-    const pair = token.isWord ? token.text.split(/\s+/u) : [];
+    const pair = token.isWord && /\s/u.test(token.text) ? token.text.split(/\s+/u) : [];
     if (pair.length === 2) {
       const [first, base] = pair.map((syllable) => keyOf(syllable)) as [string, string];
       if (describing.has(base) && isSofterDouble(first, base)) {

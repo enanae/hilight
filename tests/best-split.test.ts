@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8 } from 'fflate';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { bestSplit, parseWordCounts, wordCountsOf } from '../src/text/best-split';
+import { bestSplit, keysOf, parseWordCounts, wordCountsOf } from '../src/text/best-split';
 import { parseThaiGrammarWords, setThaiWords } from '../src/text/thai-words';
 import { tokenize } from '../src/text/tokenizer';
 import { loadVietnameseWords } from '../src/text/vietnamese-words';
@@ -18,8 +18,7 @@ const split = (text: string, language: string) =>
     .join('|');
 
 describe('the best split of a run of pieces', () => {
-  const pieces = ['a', 'b', 'c', 'd'];
-  const keyOf = (start: number, end: number) => pieces.slice(start, end).join('');
+  const keyOf = keysOf(['a', 'b', 'c', 'd']);
 
   it('takes the fewest words when the list has no counts', () => {
     expect(bestSplit(4, 4, keyOf, wordCountsOf(['ab', 'bcd']))).toEqual([1, 3]);
@@ -33,6 +32,14 @@ describe('the best split of a run of pieces', () => {
 
   it('joins no more pieces than allowed', () => {
     expect(bestSplit(4, 2, keyOf, wordCountsOf(['abcd']))).toEqual([1, 1, 1, 1]);
+  });
+});
+
+describe('the keys of rows of pieces', () => {
+  it('are the pieces from start to end, with what stands between them', () => {
+    expect(keysOf(['ab', 'c', 'def'])(0, 2)).toBe('abc');
+    const spaced = keysOf(['xe', 'đạp', 'mới'], ' ');
+    expect([spaced(0, 1), spaced(0, 2), spaced(1, 3), spaced(2, 3)]).toEqual(['xe', 'xe đạp', 'đạp mới', 'mới']);
   });
 });
 
@@ -85,8 +92,7 @@ describe('Vietnamese: golden splits', () => {
 describe('listed words the corpus never counted', () => {
   // ความ and รัก are common; ความรัก (love) is listed but never counted, as the Thai corpus writes ความ apart.
   const list = parseWordCounts('#total\t1000\nความ\t200\nรัก\t50\nความรัก\nแม่\t30\nซื้อ\t20\nแม่ซื้อ\t1\n');
-  const pieces = ['ความ', 'รัก'];
-  const key = (start: number, end: number) => pieces.slice(start, end).join('');
+  const key = keysOf(['ความ', 'รัก']);
 
   it('lose to their common pieces without listedJoins', () => {
     expect(bestSplit(2, 2, key, list)).toEqual([1, 1]);
@@ -99,7 +105,6 @@ describe('listed words the corpus never counted', () => {
   });
 
   it('leave a counted rare word to its count (แม่ซื้อ stays two words)', () => {
-    const other = ['แม่', 'ซื้อ'];
-    expect(bestSplit(2, 2, (start, end) => other.slice(start, end).join(''), { ...list, listedJoins: true })).toEqual([1, 1]);
+    expect(bestSplit(2, 2, keysOf(['แม่', 'ซื้อ']), { ...list, listedJoins: true })).toEqual([1, 1]);
   });
 });
