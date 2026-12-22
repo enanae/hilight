@@ -155,6 +155,13 @@ export async function phoneSetupSampleKeepsChineseWithoutSpaces(ctx) {
   assert.ok(sample.text.length > 1, 'a sample under the answers');
   assert.ok(!/\s/.test(sample.text), `no spaces between the words: "${sample.text}"`);
   assert.match(sample.image, /gradient/, 'each word underlined apart, the line stopping short of its ends');
+  // The underline is drawn under the word, inside the box that clips it (red team 21 Dec, S-2: cut off completely).
+  const room = await page.evaluate(() => {
+    const line = document.querySelector('dialog.before-page[open] .before-samples > span');
+    const word = line.querySelector('.before-sample-unknown');
+    return { word: word.getBoundingClientRect().bottom, clip: line.getBoundingClientRect().bottom };
+  });
+  assert.ok(room.word <= room.clip, `the underline is in sight (${JSON.stringify(room)})`);
   await page.close();
 }
 
@@ -496,3 +503,28 @@ export async function phoneStartReadingPagesLeftAgreeWithContents(ctx) {
   }
   assert.deepEqual(differ, [], 'the bar and Contents agree on the pages left');
 }
+
+/**
+ * A vertical book's title page on a phone stays inside the screen's columns, with "Start reading" whole (red team
+ * 21 Dec, S-5: as wide as the screen, it began 16 px left of the columns, so the button's left end was cut off).
+ */
+export async function phoneVerticalTitlePageFitsTheColumns(ctx) {
+  const page = await ctx.newPage({ width: 393, height: 659, sortFirst: true });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
+  await waitForSetup(page);
+  await answerSetup(page, 'New to');
+  await page.waitFor(titlePage, { timeout: 20_000, message: 'the title page' });
+  await page.settled({ quietMs: 300 });
+  const box = await page.evaluate(`(() => {
+    const tp = (${titlePage})();
+    const scroller = window.__e2e.scroller().getBoundingClientRect();
+    const button = tp.querySelector('.hl-title-page-start').getBoundingClientRect();
+    return { left: scroller.left, right: scroller.right, buttonLeft: button.left, buttonRight: button.right };
+  })()`);
+  assert.ok(box.buttonLeft >= box.left && box.buttonRight <= box.right, `Start reading is inside the columns (${JSON.stringify(box)})`);
+}
+

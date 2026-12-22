@@ -118,6 +118,14 @@ export async function vocabularyListWorksFromTheKeyboard(ctx) {
   assert.ok(await page.evaluate(() => document.activeElement?.matches('#vocab-panel .vocab-search')), '/ goes to the search');
   // Escape in the search goes back one step at a time (R19): it clears the words typed, then leaves the field.
   await page.session.send('Input.insertText', { text: 'casa' });
+  // Keys of an input method's typing (Japanese, Chinese, Korean) are the input method's: ↓ through the candidates and
+  // Escape to cancel them leave the search as it is (red team 21 Dec: ↓ went into the list).
+  const kept = await page.evaluate(() => {
+    const field = document.querySelector('#vocab-panel .vocab-search');
+    for (const key of ['ArrowDown', 'Escape', 'Enter']) field.dispatchEvent(new KeyboardEvent('keydown', { key, isComposing: true, keyCode: 229, bubbles: true, cancelable: true }));
+    return { focused: document.activeElement === field, value: field.value };
+  });
+  assert.deepEqual(kept, { focused: true, value: 'casa' }, 'the keys of an input method leave the search alone');
   state = await step('Escape');
   assert.ok(state.open, 'Escape in the search keeps Vocabulary open');
   assert.equal(await page.evaluate(() => document.querySelector('#vocab-panel .vocab-search').value), '', 'Escape clears the search');

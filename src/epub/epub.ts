@@ -6,6 +6,7 @@ import { joinCjkLineBreaks } from './cjk-line-breaks';
 import { joinDropCaps } from './drop-caps';
 import { cutIntoParts, cutLongParagraphs, PART_CHARS } from './long-files';
 import { fittedPicture } from './pictures';
+import { entriesFromContentsPage, namesContents } from './contents-in-text';
 import { openZip, UnsafeArchiveError, type Zip } from './zip';
 
 const XLINK = 'http://www.w3.org/1999/xlink';
@@ -186,6 +187,16 @@ export async function openEpub(data: Blob | ArrayBuffer | Uint8Array): Promise<B
   // A file that cannot be read counts as a picture: neither title-only nor running text.
   toc = await skipTitlePages(toc, async (index) =>
     sectionHead(index));
+  // A contents page written as plain lines (many Gutenberg books): its lines become the entries (contents-in-text.ts).
+  toc = await withContentsFromText(toc, async (at) => {
+    const path = pathOf(at.sectionIndex);
+    const doc = path === undefined ? undefined : await markupFile(zip, path);
+    if (path === undefined || !doc) return [];
+    return entriesFromContentsPage(doc, at.fragment).flatMap(({ label, id }) => {
+      const location = locate(path, `#${id}`);
+      return location ? [{ label, location, children: [] }] : [];
+    });
+  });
 
   const metadata = first(opf, 'metadata') ?? opf;
   // Only a well-formed language subtag counts as the book's label: a field left empty by the tool that made the book
@@ -549,6 +560,20 @@ async function skipTitlePages(toc: TocItem[], head: (index: number) => Promise<s
   const rebuild = (items: TocItem[]): TocItem[] =>
     items.map((item) => ({ label: item.label, location: moved.get(item) ?? item.location, children: rebuild(item.children) }));
   return rebuild(toc);
+}
+
+/**
+ * The contents with each entry that names a contents page ("Contents", "SISÄLTÖ:") and has no entries under it
+ * replaced by the entries that page lists, where `read` finds them; an entry whose page lists none stays.
+ */
+async function withContentsFromText(toc: TocItem[], read: (at: BookLocation) => Promise<TocItem[]>): Promise<TocItem[]> {
+  const out: TocItem[] = [];
+  for (const item of toc) {
+    const listed = item.location && item.children.length === 0 && namesContents(item.label) ? await read(item.location) : [];
+    if (listed.length > 0) out.push(...listed);
+    else out.push({ ...item, children: await withContentsFromText(item.children, read) });
+  }
+  return out;
 }
 
 /** Every entry, parents before their children, in reading order. */

@@ -99,8 +99,13 @@ async function main() {
   );
   // The first visit's service worker may still be storing the app: the page's own markup is enough to go on.
   await page.reload({ waitUntil: 'domcontentloaded', timeout: 120_000 });
+  // The start page measured once it is drawn and has settled: measured at its first markup, the same peak while the
+  // backup was added came out 352, 486 and 548 MB above it on three runs of one build (21 Dec 2026).
+  const restore = page.locator('.start-back .backup-open-input');
+  await restore.waitFor({ state: 'attached', timeout: 120_000 });
+  await sleep(3000);
   const start = report('start page');
-  await page.locator('.start-back .backup-open-input').setInputFiles(path);
+  await restore.setInputFiles(path);
   await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 120_000 });
   // Sampled each second while the backup is added: its most, not only where it ends.
   let adding = start.all;

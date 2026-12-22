@@ -49,7 +49,7 @@ import { openStory, storyProgress, storyShare } from './story-range';
 import { textProgress } from '../reader/text-lengths';
 import { keptPlace } from './kept-place';
 import { countSavedWords } from './home-screen-invite';
-import { failureKind, fileCause, openFailure, type FailureCause, type OpenFailure } from './open-failure';
+import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { isQuotaError, onRetrySaving, reportStorageProblem, saveFailed, storedOnce } from '../storage';
 import { patternPicked } from './expression-here';
@@ -103,6 +103,7 @@ import {
   actionToast,
   bookKey,
   chooseBookLanguage,
+  closeDialog,
   definition,
   lastLooked,
   vocabularySeek,
@@ -642,6 +643,9 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   const mine = ++fileOpens;
   // A question asked for a book still opening is about that book: this one replaces it.
   dropWordListQuestion();
+  // A file dropped while Settings, Help or Practice is open: the book opens in front, not hidden behind the place left
+  // open over the book before (red team, 21 Dec 2026). Before you start belongs to an opening and is left to it.
+  if (modal.peek() !== null && modal.peek() !== 'before') closeDialog();
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
   const overtaken = () => fileOpens !== mine;
   openFailure.value = null;
@@ -652,7 +656,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   // A Kindle file, a PDF or another file that is not an epub, by its first bytes or its name (story O4).
   const cause = await fileCause(file);
   if (overtaken()) return;
-  if (cause === 'other') return failToOpen(file, 'other');
+  if (cause === 'other') return (await isCopyOfWords(file)) ? openCopyInstead(file) : failToOpen(file, 'other');
   const made = cause !== 'epub';
   if (made) {
     // A PDF, a Kindle book, a text file or subtitles is made into an epub on the device, then opens like one.
@@ -768,6 +772,14 @@ function sayOtherEdition(book: Book, carried: CarriedPlace): void {
 }
 
 /** Say, in the page's place, why a file did not open and what to do next (story O4). */
+/** A copy of the reader's words, opened as a book: shown first and opened if they say so, as from Copies of your words. */
+async function openCopyInstead(file: File): Promise<void> {
+  opening.value = null;
+  const { openCopyFile } = await import('./copies');
+  // With no book open the language of the copy can be switched to at once, as on the start page.
+  await openCopyFile(file, reader.book.peek() ? undefined : changeLanguage);
+}
+
 function failToOpen(file: File, cause: FailureCause, more: Partial<OpenFailure> = {}): void {
   opening.value = null;
   openFailure.value = { cause, file: { name: file.name, kind: failureKind(file.name, cause), size: file.size }, ...more };

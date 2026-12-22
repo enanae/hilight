@@ -1,7 +1,7 @@
 /** Failures that name the cause (story O4): what a file is, and the screen in the page's place. */
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { FAILURE_TEXT, failureKind, fileCause, fileKind, openFailure } from '../src/app/open-failure';
+import { FAILURE_TEXT, failureKind, fileCause, fileKind, isCopyOfWords, openFailure } from '../src/app/open-failure';
 import { OpenFailurePage } from '../src/app/components/OpenFailure';
 import { removeShelfBook, shelfBookFile, shelfBooks } from '../src/vocab/db';
 
@@ -22,6 +22,13 @@ describe('what a file is', () => {
     mobi.set(new TextEncoder().encode('BOOKMOBI'), 60);
     expect(await fileCause(named(mobi, 'book.epub'))).toBe('kindle');
     expect(await fileCause(named('PK\u0003\u0004', 'book.pdf'))).toBe('epub');
+  });
+
+  it("tells a copy of the reader's words from other JSON", async () => {
+    expect(await isCopyOfWords(named('{"app":"hilight","backup":1,"created":"2026-12-21"}', 'HiLight words, iPhone, 9 Dec 2026, 20.15.json'))).toBe(true);
+    expect(await isCopyOfWords(named('\ufeff{ "app" : "hilight" }', 'renamed.txt'))).toBe(true);
+    expect(await isCopyOfWords(named('{"name":"something else","app":"hilight"}', 'other.json'))).toBe(false);
+    expect(await isCopyOfWords(named('Once upon a time', 'story.txt'))).toBe(false);
   });
 
   it('falls back on its name', async () => {
@@ -64,11 +71,19 @@ describe('the failure screen', () => {
     render(<OpenFailurePage onChooseFile={choose} />);
     expect(screen.getByRole('heading').textContent).toBe('This PDF has no text to read');
     expect(screen.getByText('3.0 MB')).toBeTruthy();
-    expect(screen.getByText(FAILURE_TEXT.scanned.next)).toBeTruthy();
+    expect(screen.getByText(FAILURE_TEXT.scanned.next('PDF'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Choose another file' }));
     expect(choose).toHaveBeenCalled();
     fireEvent.click(screen.getByRole('button', { name: 'Back to Home' }));
     expect(openFailure.value).toBeNull();
+  });
+
+  it('an empty .txt is not told to save itself as .txt, and its size is in bytes (red team 21 Dec, F9)', () => {
+    openFailure.value = { cause: 'empty', file: { name: 'empty.txt', kind: 'TXT', size: 4 } };
+    render(<OpenFailurePage onChooseFile={vi.fn()} />);
+    expect(screen.getByText('4 bytes')).toBeTruthy();
+    expect(screen.getByText(/Save it again as plain text \(UTF-8\)/u)).toBeTruthy();
+    expect(screen.queryByText(/plain text file \(\.txt\)/u)).toBeNull();
   });
 
   it('with no room, lists the stored books, finished first, each with Remove; Try again closes it once the book is kept', async () => {

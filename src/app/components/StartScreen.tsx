@@ -61,6 +61,8 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
     comparisonsWanted.value = !hidden;
   }, [hidden]);
 
+  useFirstTabOnTheMainButton(hidden);
+
   // Only the highlight is the start screen's: the window opens what is dropped (App.tsx).
   return (
     <div
@@ -148,6 +150,28 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
       </section>
     </div>
   );
+}
+
+/**
+ * The page's one main button is in its bottom band, which comes last on the page so that it stays at the foot of the
+ * screen (see StartBand): with the keyboard it was the last of 17 stops (red team 21 Dec, L8). The first Tab on the
+ * page, from nowhere in it, goes to that button; from there Tab goes on as from the end of any page, round to its top.
+ */
+function useFirstTabOnTheMainButton(hidden: boolean): void {
+  useEffect(() => {
+    if (hidden) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.shiftKey || event.defaultPrevented || modal.peek() !== null) return;
+      const from = document.activeElement;
+      if (from && from !== document.body && from !== document.documentElement) return;
+      const main = document.querySelector<HTMLButtonElement>('#upload-area .start-band button');
+      if (!main) return;
+      event.preventDefault();
+      main.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [hidden]);
 }
 
 /**

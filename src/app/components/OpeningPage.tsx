@@ -26,6 +26,8 @@ export interface PackStep {
 /** "1.4 MB", "640 KB": a file's size as the page says it. */
 export function fileSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  // A file under 1 KB was shown as "1 KB": an empty file of 4 bytes looked as if it held text (red team 21 Dec, F9).
+  if (bytes < 1024) return bytes === 1 ? '1 byte' : `${bytes} bytes`;
   return `${Math.max(1, Math.round(bytes / 1024))} KB`;
 }
 

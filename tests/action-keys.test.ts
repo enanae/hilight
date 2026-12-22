@@ -6,7 +6,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ACTION_KEYS, dataKey, isActionKey, keyLabel, keyOf } from '../src/app/action-keys';
+import { ACTION_KEYS, dataKey, isActionKey, isComposing, keyLabel, keyOf } from '../src/app/action-keys';
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -62,5 +62,11 @@ describe('a letter typed on a keyboard of another alphabet (red team 21 Dec, L5)
     expect(keyOf({ key: 'ArrowRight', code: 'ArrowRight' })).toBe('ArrowRight');
     expect(keyOf({ key: '1', code: 'Digit1' })).toBe('1');
     expect(keyOf({ key: 'т' })).toBe('т');
+  });
+
+  it("names a key of an input method's typing Process, which no shortcut uses (red team 21 Dec)", () => {
+    expect(keyOf({ key: 'Enter', isComposing: true })).toBe('Process');
+    expect(keyOf({ key: 'ArrowDown', keyCode: 229 })).toBe('Process');
+    expect(isComposing({ key: 'n', isComposing: false, keyCode: 78 } as KeyboardEvent)).toBe(false);
   });
 });

@@ -170,6 +170,28 @@ export async function lookedUpAsCanHoldOnlyHere(ctx) {
   assert.deepEqual(stored, [{ printed: 'era', form: 'ser', at: ['letra', 'elegante'] }]);
 }
 
+/**
+ * Escape on "Look it up as another word", opened from the definitions, goes back one step, to the definitions, not two
+ * steps to the Fix list (red team 21 Dec, L9). Laptop, keyboard.
+ */
+export async function escapeOnAnotherWordGoesBackToTheDefinitions(ctx) {
+  const page = await openBook(ctx, DESKTOP);
+  await openWord(page, 'era');
+  await openFix(page);
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+  await page.clickButton('If no definition fits, look it up as another word', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input') !== null, { message: 'the field' });
+  await page.evaluate(() => window.__e2e.popup().querySelector('.word-fix-input').focus());
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-fix-input') === null, { message: 'the tool closed' });
+  await page.settled({ atLeast: 200 });
+  const where = await page.evaluate(() => ({
+    list: window.__e2e.popup()?.querySelector('.fix-tab') !== null,
+    another: [...(window.__e2e.popup()?.querySelectorAll('button') ?? [])].some((b) => b.textContent.includes('look it up as another word')),
+  }));
+  assert.deepEqual(where, { list: false, another: true }, 'back on the definitions, with the row that opened the tool');
+}
+
 /** The low line offers no dictionary forms: "Looked up as" is on the Fix screen only (Ane, 10 Dec). */
 export async function theLowLineLeavesTheDictionaryFormToFix(ctx) {
   const page = await openBook(ctx);

@@ -58,25 +58,33 @@ export function FixTab({ popup, entry }: { popup: DefinitionPopup; entry: Dictio
     fixOpensOn.value = null;
     return on ?? 'list';
   });
+  // Opened from the definitions, the step back goes back to them, not on to the Fix list two steps back (red team
+  // 21 Dec, L9: Escape there skipped the definitions).
+  const [fromDefinitions] = useState(() => view === 'form');
+  const back = () => {
+    if (!fromDefinitions) return setView('list');
+    definitionsFromFix.value = true;
+    wordTab.value = 'meanings';
+  };
   // A tool is one step in: the panel's last row says "‹ Fix" beside Close, and the phone's back goes there too (CF3, CF8).
   useEffect(() => {
     if (view === 'list') return;
-    const step = { label: 'Fix', name: 'Back to the Fix list', onBack: () => setView('list') };
+    const step = fromDefinitions ? { label: 'Definitions', name: 'Back to the definitions', onBack: back } : { label: 'Fix', name: 'Back to the Fix list', onBack: back };
     const before = panelStepBack.peek();
     panelStepBack.value = step;
     return () => {
       if (panelStepBack.value === step) panelStepBack.value = before;
     };
   }, [view]);
-  useBackCloses(view !== 'list', () => setView('list'));
-  // Escape inside a tool goes back to the list; on the list it closes the panel, as anywhere else.
+  useBackCloses(view !== 'list', back);
+  // Escape inside a tool goes back a step (to the list, or to the definitions it was opened from); on the list it closes the panel, as anywhere else.
   useEffect(() => {
     if (view === 'list') return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.repeat) return;
       event.stopPropagation();
       event.preventDefault();
-      setView('list');
+      back();
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);

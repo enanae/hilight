@@ -52,11 +52,23 @@ export function dataKey(action: Action): string {
 }
 
 /**
+ * Whether a key belongs to typing with an input method (Japanese, Chinese, Korean): Enter that picks the characters,
+ * arrows that move through the candidates, Escape that cancels them. No shortcut, list key or Done acts on it (red team
+ * 21 Dec: ↓ to pick a candidate in Vocabulary's search went into the list). Safari ends the typing just before its
+ * Enter's keydown and reports keyCode 229 for it.
+ */
+export function isComposing(event: { isComposing?: boolean; keyCode?: number }): boolean {
+  return event.isComposing === true || event.keyCode === 229;
+}
+
+/**
  * The key pressed, as the shortcuts name it: a letter of another alphabet (Russian т, Greek, Turkish ı) stands for the
  * Latin letter on the same key, so that N, P, Z and the rest work on any keyboard (red team 21 Dec, L5). A Latin
- * letter is taken as typed, so that a French or Dvorak keyboard keeps its own layout.
+ * letter is taken as typed, so that a French or Dvorak keyboard keeps its own layout. A key of an input method's
+ * typing is "Process", as browsers name it, which no shortcut uses.
  */
-export function keyOf(event: Pick<KeyboardEvent, 'key'> & { code?: string }): string {
+export function keyOf(event: Pick<KeyboardEvent, 'key'> & { code?: string; isComposing?: boolean; keyCode?: number }): string {
+  if (isComposing(event)) return 'Process';
   const { key, code } = event;
   if (key.length !== 1 || /[a-z]/iu.test(key) || !/\p{L}/u.test(key)) return key;
   const latin = /^Key([A-Z])$/u.exec(code ?? '')?.[1];

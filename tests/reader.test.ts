@@ -268,7 +268,9 @@ describe('progress', () => {
 
 describe('right-to-left sections', () => {
   const RTL = [
-    { html: '<div dir="rtl"><p>كلمة أخرى</p></div>', blocks: ['كلمة أخرى'] },
+    // With a Latin word: a block of Arabic letters only is in another language than this English book's, and has no
+    // words to open on (foreign-blocks.ts).
+    { html: '<div dir="rtl"><p>كلمة أخرى word</p></div>', blocks: ['كلمة أخرى word'] },
     { html: '<p>Hello</p>', blocks: ['Hello'] },
   ];
 
