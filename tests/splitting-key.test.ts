@@ -82,7 +82,7 @@ const CHANGES_NO_SPLIT: Record<string, string> = {
 };
 
 /** What holds the things the key describes, by its describing function. */
-const IN_THE_KEY = /^(?:src\/text\/(?:corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts loaded|hyphenated-words\.ts lists|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers|analysers\/japanese-marked-words\.ts (?:packInUse|markedWith|marked|otherReading|wordsKey|otherPackKey))|src\/forms\/registry\.ts tables)$/;
+const IN_THE_KEY = /^(?:src\/text\/(?:corrections\.ts registry|skipped-words\.ts skippedWords|particle-verbs\.ts known|grammar-lists\.ts loaded|hyphenated-words\.ts lists|vietnamese-words\.ts (?:words|describing)|thai-words\.ts (?:thaiWords|grammarWords|thaiListHash)|chinese-script\.ts current|tokenizer\.ts analysers|analysers\/japanese-marked-words\.ts (?:packInUse|markedWith|marked|otherReading|otherPack|markedKey))|src\/forms\/registry\.ts tables)$/;
 
 /** Worked out from the text or the code alone, or a load under way. */
 const WORKED_OUT = /^(?:src\/\S+ (?:made|loading|segmenters|elisions|normalised|primaryTags|indexes|letterPatterns))$/;

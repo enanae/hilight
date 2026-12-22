@@ -1,6 +1,7 @@
 /**
  * What decides now how a language's text is split into words, besides the app's own code and the browser: the language
- * pack in use, the reader's corrections and set-aside words, the joined verbs learnt, the words marked with the other Japanese pack, and which word lists are loaded.
+ * pack in use, the reader's corrections and set-aside words, the joined verbs learnt, the words marked with the other
+ * Japanese pack, and which word lists are loaded.
  * A read of a book kept on the device (vocab/kept-reads.ts) is used again only under the same key, so that no reader
  * meets the word splits of a pack, a correction or a list that has changed since.
  *

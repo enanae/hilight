@@ -20,11 +20,22 @@ import { DAY_MS } from '../src/practice/schedule';
 /** The rows of the database, as `language word: box`. */
 const rowsKept = async (store: 'words' | 'phrases' = 'words') => (await getPracticeRows())[store].map(({ language, word, record }) => `${language} ${word}: ${record.box}`);
 
+/** The practice records as the app finds them at its next start. */
+async function startAgain() {
+  vi.resetModules();
+  const store = await import('../src/practice/store');
+  await store.practiceStored();
+  return store;
+}
+
 beforeEach(() => localStorage.clear());
 afterEach(async () => {
   vi.restoreAllMocks();
   await practiceStored();
   localStorage.clear();
+  // Also the rows of a store that a test started again: this one does not know them.
+  const rows = await getPracticeRows();
+  await writePracticeRows((['words', 'phrases'] as const).flatMap((store) => rows[store].map((row) => ({ ...row, store, record: undefined }))));
 });
 
 describe('practice records', () => {
@@ -80,17 +91,66 @@ describe('practice records', () => {
 });
 
 describe('practice records kept in localStorage before', () => {
-  it('are answered from at once, moved to the database, and then removed', async () => {
+  it('are answered from at once, and copied to the database', async () => {
     localStorage.setItem(PRACTICE_KEY, JSON.stringify({ es: { casa: { box: 1, due: 100, step: 2 } } }));
     localStorage.setItem(PHRASE_PRACTICE_KEY, JSON.stringify({ es: { 'de nuevo': { box: 3, due: 9 } } }));
     expect(practiceLoaded.value).toBe(false);
     expect(records('es')).toEqual({ casa: { box: 1, due: 100, step: 3 } });
     await practiceStored();
-    await vi.waitFor(() => expect(localStorage.getItem(PRACTICE_KEY)).toBeNull());
-    expect(localStorage.getItem(PHRASE_PRACTICE_KEY)).toBeNull();
     expect(await rowsKept()).toEqual(['es casa: 1']);
     expect(await rowsKept('phrases')).toEqual(['es de nuevo: 3']);
     expect(records('es')).toEqual({ casa: { box: 1, due: 100, step: 3 } });
+  });
+
+  it('are left there for a reader who is given the older version again, whose answers are then joined in', async () => {
+    const before = JSON.stringify({ es: { casa: { box: 4, due: 20 * DAY_MS }, perro: { box: 1, due: 2 * DAY_MS }, gato: { box: 1, due: 2 * DAY_MS } } });
+    localStorage.setItem(PRACTICE_KEY, before);
+    await practiceStored();
+    // Answered here on day 6.
+    saveRecord('es', 'perro', { box: 2, due: 9 * DAY_MS });
+    saveRecord('es', 'gato', { box: 2, due: 9 * DAY_MS });
+    await practiceStored();
+    expect(localStorage.getItem(PRACTICE_KEY)).toBe(before);
+
+    // The older version goes on from its own copy, and writes that as a whole: gato is missed there on day 8.
+    const older = { casa: { box: 5, due: 60 * DAY_MS }, perro: { box: 1, due: 2 * DAY_MS }, gato: { box: 0, due: 8 * DAY_MS, missed: true } };
+    localStorage.setItem(PRACTICE_KEY, JSON.stringify({ es: older }));
+    const next = await startAgain();
+    expect(next.records('es')).toEqual({ casa: { box: 5, due: 60 * DAY_MS }, perro: { box: 2, due: 9 * DAY_MS }, gato: older.gato });
+  });
+
+  it('are read only once: what was answered or dropped since is not put back at the next start', async () => {
+    localStorage.setItem(PRACTICE_KEY, JSON.stringify({ es: { casa: { box: 1, due: 100 }, perro: { box: 1, due: 100 } } }));
+    await practiceStored();
+    prune('es', new Set(['casa']));
+    await practiceStored();
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put');
+    const next = await startAgain();
+    expect(next.records('es')).toEqual({ casa: { box: 1, due: 100 } });
+    expect(put).not.toHaveBeenCalled();
+  });
+
+  it('do not replace newer ones when the database can only be read later', async () => {
+    localStorage.setItem(PRACTICE_KEY, JSON.stringify({ es: { casa: { box: 1, due: 100 } } }));
+    await practiceStored();
+    saveRecord('es', 'casa', { box: 3, due: 20 * DAY_MS });
+    await practiceStored();
+    const refused = vi.spyOn(IDBDatabase.prototype, 'transaction').mockImplementation(() => {
+      throw new DOMException('gone', 'InvalidStateError');
+    });
+    const next = await startAgain();
+    refused.mockRestore();
+    next.saveRecord('es', 'perro', { box: 1, due: 1 });
+    await next.practiceStored();
+    expect(next.records('es')).toEqual({ casa: { box: 3, due: 20 * DAY_MS }, perro: { box: 1, due: 1 } });
+  });
+
+  it('are copied again when the browser has lost the database', async () => {
+    localStorage.setItem(PRACTICE_KEY, JSON.stringify({ es: { casa: { box: 1, due: 100 } } }));
+    await practiceStored();
+    await writePracticeRows([{ store: 'words', language: 'es', word: 'casa', record: undefined }]);
+    const next = await startAgain();
+    expect(next.records('es')).toEqual({ casa: { box: 1, due: 100 } });
   });
 
   it('stay there when the database refuses them', async () => {

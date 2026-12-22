@@ -34,30 +34,38 @@ let markedWith: readonly MarkedWith[] = [];
 let marked: ReadonlySet<string> = new Set();
 /** The book shown as the other pack split it, where the device has kept that. */
 let otherReading: OtherReading | null = null;
-/** What describes the saved words and the other pack, for japaneseMarkedWordsKey. */
-let wordsKey = '';
-let otherPackKey = '';
+/** The version of the pack that split it. */
+let otherPack = '';
 /** The words made of each list the analyser gave, which it gives again for the same text. */
 let made = new WeakMap<readonly Token[], Token[]>();
+/** What the marked words are in japaneseMarkedWordsKey, once asked for. */
+let markedKey: string | null = null;
 
 /** The saved words that Japanese text is read by from now on, by the pack they were marked with; none: as the pack in use reads it. */
 export function readByMarkedWords(words: readonly MarkedWith[], pack: JapaneseWordData): void {
   packInUse = pack;
   markedWith = words;
   marked = new Set(words.flatMap((some) => [...some.words]));
-  wordsKey = marked.size === 0 ? '' : String(textHash(JSON.stringify([pack, words.map((some) => [some.pack, ...some.words])])));
   made = new WeakMap();
+  markedKey = null;
+}
+
+/**
+ * The marked words that Japanese is read by now, and whether beside the other pack's splits, for splitting-key.ts. A
+ * mark made while reading is not among them until the pack is changed, and another level for a saved word changes nothing.
+ */
+export function japaneseMarkedWordsKey(language: string): string {
+  if (language !== 'ja' || marked.size === 0) return '';
+  markedKey ??= String(textHash(JSON.stringify([packInUse, markedWith.map(({ pack, words }) => [pack, ...words])])));
+  return `${markedKey} ${otherPack}`;
 }
 
 /** How the other pack, `version` of it, split the book shown now; null where that was not kept. */
 export function readBesideOtherPack(reading: OtherReading | null, version: string): void {
   otherReading = reading;
-  otherPackKey = reading ? version : '';
+  otherPack = reading ? version : '';
   made = new WeakMap();
 }
-
-/** What the marked words change in how Japanese text is split, for text/splitting-key.ts; empty for a reader who has only used one pack. */
-export const japaneseMarkedWordsKey = (language: string): string => (language === 'ja' && wordsKey !== '' ? `${wordsKey} ${otherPackKey}` : '');
 
 /** The pack's words of a text, with the reader's marked words among them kept as they were marked. */
 export function withMarkedWords(tokens: Token[], text: string): Token[] {

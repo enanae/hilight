@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeBackup, restoreBackup } from '../src/app/backup';
 import { BOTH_JAPANESE_PACKS_KEY, bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from '../src/app/both-japanese-packs';
+import { splittingKey } from '../src/text/splitting-key';
 import { setAnalyser, tokenize } from '../src/text/tokenizer';
 import { clearBook, loadJapaneseByPack, saveJapaneseByPack } from '../src/vocab/db';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -14,7 +15,7 @@ beforeEach(async () => {
   await clearBook();
   await saveJapaneseByPack({ pack: '', marked: [] });
   readAsThePackDoes();
-  setAnalyser('ja', { tokenize: () => ['神', '様'].map((text) => ({ text, isWord: true, lemma: text })) });
+  setAnalyser('ja', { key: () => 'pack', tokenize: () => ['神', '様'].map((text) => ({ text, isWord: true, lemma: text })) });
   await vocabulary.set('ja', vocabulary.saved('ja').map(({ word }) => ({ word, level: 0 as const })));
   await mark('神様');
 });
@@ -48,6 +49,16 @@ describe('words marked with the other Japanese pack', () => {
     await mark('路ばた');
     await readByWordsMarkedBefore('sudachi', true);
     expect(await loadJapaneseByPack()).toEqual({ pack: 'sudachi', marked: [{ pack: 'ipadic', words: ['神様'] }, { pack: 'sudachi', words: ['路ばた'] }] });
+  });
+
+  it('have a book read again only at the start after the pack was changed, not after a mark', async () => {
+    await readByWordsMarkedBefore('sudachi');
+    const key = splittingKey('ja');
+    await mark('猫');
+    await readByWordsMarkedBefore('sudachi');
+    expect(splittingKey('ja')).toBe(key);
+    await readByWordsMarkedBefore('ipadic');
+    expect(splittingKey('ja')).not.toBe(key);
   });
 
   it('are known to be there on a device that takes in a backup, which then reads the page again', async () => {
