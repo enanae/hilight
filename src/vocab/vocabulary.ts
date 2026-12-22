@@ -43,6 +43,7 @@ import { createWordHows, howOfRow, type WordHows } from './word-hows';
 import { onChangeKept } from './changes';
 import { markedByVersion } from './marked-by';
 import { slicePauses } from '../reader/slices';
+import { scriptsSharingLevels } from './both-scripts';
 
 export { putBack };
 
@@ -248,10 +249,12 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     const own = held.get(language)?.has(word) ? words.get(word) : undefined;
     // A form with a row of its own whose dictionary form has none (not joined yet: the table of forms is still on its
     // way, or its forms are kept apart) shows its own level, never Unknown (R22 hana-5: a Learning word drawn Unknown).
-    return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? 0;
+    return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? scripts.level(language, words, keyOf(language, word)) ?? 0;
   };
 
-  function notify(change: VocabChange): void {
+  const scripts = scriptsSharingLevels(rank, (language) => loaded.get(language), (language, word) => keyOf(language, word)); // Chinese 書 and 书
+  function notify(given: VocabChange): void {
+    const change = scripts.told(given);
     for (const listener of [...listeners]) listener(change);
   }
 
@@ -596,7 +599,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       return words ? shownLevel(language, words, word) : 0;
     },
 
-    levelWord: keyOf,
+    levelWord: scripts.levelKey,
 
     saved(language) {
       return Array.from(loaded.get(language) ?? [], ([word, level]) => ({ word, level }));
@@ -609,7 +612,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     async set(language, entries, { exact = false, dated = false } = {}) {
       const words = await wordsOf(language);
       const known = datesOf(language);
-      const givenDates = new Map(dated ? entries.map((e) => [exact ? e.word : keyOf(language, e.word), e.changed] as const) : []);
+      const givenDates = new Map(dated ? entries.map((e) => [exact ? e.word : scripts.levelKey(language, e.word), e.changed] as const) : []);
 
       // A word given twice ends at its last level; its "before" is the level it had on entry.
       const changes = new Map<string, { before: Level; after: Level }>();
@@ -619,9 +622,9 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
         changes.set(word, change);
       };
       for (const { word, level } of entries) {
-        const key = exact ? word : keyOf(language, word);
+        const key = exact ? word : scripts.levelKey(language, word, entries);
         touch(key, level);
-        if (key === word || !forms) continue;
+        if (key === word || !forms || key !== keyOf(language, word)) continue;
         // One level per word: its forms keep none of their own, and the form that led here is known after a reload.
         // Only forms with a row of their own are asked which word they follow (a table gives a verb a hundred forms).
         for (const form of forms.relatedForms?.(language, key) ?? forms.formsOf(language, key)) if (words.has(form) && keyOf(language, form) === key) touch(form, 0);
