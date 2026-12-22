@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { percentOf } from '../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
-import { languagesWithWords, type ShelfBook } from '../../vocab/db';
+import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -597,7 +597,7 @@ export { daysAgoText as daysAgo } from '../days-ago';
  * mark of the book being read, and the line that says which is harder (PG6; R21 C).
  */
 function StarterCompared({ starter }: { starter: StarterBook }) {
-  const compared = useComparison(`starter:${starter.file}`, urlLoader(`${import.meta.env.BASE_URL}starters/${starter.file}`, starter.file));
+  const compared = useComparison(`${STARTER_ID}${starter.file}`, urlLoader(`${import.meta.env.BASE_URL}starters/${starter.file}`, starter.file));
   const { shown, handlers } = useHoldToShow();
   return (
     <div class="start-starter" {...(compared ? handlers : {})}>
