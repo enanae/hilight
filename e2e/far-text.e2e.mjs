@@ -6,6 +6,7 @@
  * anchoring, as Safari does.
  */
 import assert from 'node:assert/strict';
+import { PHONE, openFullReader } from './lib/full-reader.mjs';
 import { SAFARI, jumpsScrollingUp } from './lib/late-layout.mjs';
 
 export const knownDefects = {};
@@ -35,8 +36,8 @@ async function inTheLongChapter(ctx, safari) {
 /** How many blocks are left out of the layout now. */
 const leftOut = (page) => page.evaluate(() => window.__e2e.root().querySelectorAll('[data-hl-far]').length);
 
-async function waitUntilLeftOut(page) {
-  await page.waitFor(() => window.__e2e.root().querySelectorAll('[data-hl-far]').length > 100 || null, { timeout: 30_000, message: 'far paragraphs left out of the layout' });
+async function waitUntilLeftOut(page, atLeast = 100) {
+  await page.waitFor((n) => window.__e2e.root().querySelectorAll('[data-hl-far]').length > n || null, { timeout: 30_000, message: 'far paragraphs left out of the layout' }, atLeast);
 }
 
 /** The word in the middle of the screen, kept as window.__middle, and where its top is. */
@@ -171,4 +172,30 @@ export async function textSizeKeepsTheFirstWordWithFarParagraphsLeftOut(ctx) {
 }
 export async function textSizeKeepsTheFirstWordWithFarParagraphsLeftOutInSafari(ctx) {
   await textSizeKeepsTheFirstWord(ctx, true);
+}
+
+/**
+ * A reopened book has the reader's place mark in its text, placed on its own (position: absolute). Taken for a block
+ * of the text, it sized the empty block before it wrongly: the chapter shrank by 3,900 px, every paragraph was brought
+ * back, measured again and left out again, over and over, each time costing a press its whole layout (speed budget,
+ * 22 Dec 2026). Once left out, far paragraphs stay left out while the reader taps and reads.
+ */
+export async function aReopenedBookKeepsItsFarParagraphsLeftOut(ctx) {
+  const page = await openFullReader(ctx, PHONE);
+  await page.reload({ timeout: 60_000 });
+  await page.waitForBook({ timeout: 60_000 });
+  await waitUntilLeftOut(page, 0);
+  // The chapter's end is drawn below the text soon after: the paragraphs are brought back and measured again once.
+  await new Promise((r) => setTimeout(r, 4000));
+  await waitUntilLeftOut(page, 0);
+  const samples = await page.evaluate(async () => {
+    const counts = [];
+    for (let i = 0; i < 12; i++) {
+      counts.push(window.__e2e.root().querySelectorAll('[data-hl-far]').length);
+      await new Promise((r) => setTimeout(r, 500));
+    }
+    return counts;
+  });
+  assert.ok(samples.every((n) => n > 0), `far paragraphs left out every half second for six seconds (${samples.join(' ')})`);
+  await page.close();
 }

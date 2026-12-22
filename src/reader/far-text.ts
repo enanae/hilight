@@ -83,7 +83,13 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   const top = () => content.getBoundingClientRect().top;
 
   function measure(): Measured | null {
-    const blocks = leafBlocks(content);
+    // Only blocks in the text's flow: one placed on its own (the place mark, position: absolute) lies where it is put,
+    // not after the block before it, and would size the empty block before it wrongly.
+    const view = content.ownerDocument.defaultView;
+    const blocks = leafBlocks(content).filter((block) => {
+      const style = view?.getComputedStyle(block);
+      return !style || (style.display !== 'none' && style.position !== 'absolute' && style.position !== 'fixed');
+    });
     if (blocks.length === 0) return null;
     const from = top();
     const starts = blocks.map((block) => block.getBoundingClientRect().top - from);
@@ -214,9 +220,12 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       if (measured) return;
       const m = measure();
       if (!m) return;
+      const out = wanted(m, []);
+      // A chapter that is long but not far from the screen anywhere: measured again when a scroll rests (follow).
+      if (!out.some(Boolean)) return;
       measured = m;
       watch();
-      apply(m, wanted(m, []));
+      apply(m, out);
     },
     follow() {
       const m = measured;
