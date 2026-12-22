@@ -996,7 +996,6 @@
 }
 .vt-showing .btn-small {
   flex: none;
-  min-height: 32px;
   /* "Show all" on one line; the sentence beside it wraps instead. */
   white-space: nowrap;
 }
@@ -1030,9 +1029,8 @@
   color: var(--text-muted);
 }
 .vt-day-name {
+  font: var(--heading);
   color: var(--text);
-  font-size: 14px;
-  font-weight: 600;
 }
 .vt-day-count {
   font-variant-numeric: tabular-nums;
@@ -1335,8 +1333,8 @@
 }
 .vt-define-kind {
   margin: 0 0 var(--space-4) var(--space-1);
-  font-size: var(--text-base);
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 .vt-define-word {
   display: flex;
@@ -1388,9 +1386,8 @@
   margin: 0 -18px;
   padding: 10px 18px 6px;
   background: var(--paper);
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
+  font: var(--heading);
+  color: var(--text);
 }
 .vt-chapter-count {
   font-weight: 400;
@@ -1506,8 +1503,7 @@
   margin: 0;
   padding: 4px 0 6px;
   border-bottom: 1px solid var(--border);
-  font-size: var(--text-base);
-  font-weight: 600;
+  font: var(--heading);
   color: var(--text);
 }
 .vt-tense-seen {
@@ -1680,7 +1676,6 @@
 .vt-word-back {
   flex: 1 1 100%;
   justify-content: center;
-  min-height: 44px;
 }
 .vocab-panel > .vt-word {
   bottom: var(--frame-last-h);
@@ -1902,9 +1897,6 @@
   align-items: center;
   gap: var(--gap-buttons);
 }
-.vt-choose-bar > button {
-  min-height: 44px;
-}
 .vt-chosen-count {
   flex: 1;
   margin: 0;
@@ -1917,7 +1909,6 @@
 }
 .vt-give-level {
   width: 100%;
-  min-height: 44px;
   margin-bottom: 8px;
 }
 /* Review before saving: a real sheet over the dimmed list, so it has a handle. */
@@ -1974,7 +1965,6 @@
   margin-bottom: 12px;
 }
 .vt-review-ignore {
-  min-height: 44px;
   margin-bottom: 8px;
 }
 .vt-review-last {
@@ -1983,9 +1973,6 @@
   padding: 10px var(--space-6) calc(10px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border-control);
   background: var(--desk);
-}
-.vt-review-last > button {
-  min-height: 44px;
 }
 .vt-review-save {
   flex: 1;
@@ -2514,8 +2501,8 @@
   min-width: 0;
 }
 .vt-levels-with-lists > .vt-lists-button {
-  width: 44px;
-  height: 44px;
+  width: var(--target-min);
+  height: var(--target-min);
 }
 /* A list is shown: the button wears the pressed toggle's ink fill (style guide, chosen menu options and toggles). */
 .vt-lists-button[data-pressed] {

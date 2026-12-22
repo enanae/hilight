@@ -6,6 +6,7 @@ import { reader } from '../actions';
 import { titleOf } from '../book-titles';
 import { formatCount } from '../format';
 import { FAILURE_TEXT, FULL_WITH_NO_BOOKS, openFailure, type OpenFailure } from '../open-failure';
+import { BackTo } from './frame/FrameParts';
 import { fileSize } from './OpeningPage';
 
 export const CHOOSE_ANOTHER = 'Choose another file';
@@ -104,9 +105,7 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
         >
           {full || (failure.cause === 'offline' && failure.retry) ? TRY_AGAIN : CHOOSE_ANOTHER}
         </button>
-        <button type="button" class="btn btn-secondary" onClick={close}>
-          {book ? `Back to ${titleOf(book)}` : START_PAGE}
-        </button>
+        <BackTo name={book ? `Back to ${titleOf(book)}` : START_PAGE} onBack={close} />
       </div>
     </section>
   );

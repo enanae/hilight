@@ -890,7 +890,6 @@ input[type='range'] {
 }
 .toc-back-btn {
   width: 100%;
-  min-height: 2.5rem;
   margin-bottom: 12px;
 }
 
@@ -1247,8 +1246,9 @@ input[type='range'] {
      .btn.btn-quiet      no fill or border: toolbars, menus, close, text actions
      .btn.btn-danger     secondary with danger-coloured text
    A row of joined options for picking one is .joined-row (joined-row.css).
-   40 px high, 44 px on a touch screen and at phone width; 8 px corners;
-   14 px text, 600 for primary and secondary, 400 for quiet. Hover and press
+   40 px high, 44 px on a touch screen and at phone width (--control-h); 8 px
+   corners, a capsule on a phone (--button-corners); 16 px text, 17 px on a
+   phone, 600 for primary and secondary, 400 for quiet. Hover and press
    lay a tint over the button's own fill. Greyed out: iphone-controls.css, no hover.
    A quiet toggle that is on (aria-pressed or aria-expanded) takes the
    selected fill. Focus is the global ring (:focus-visible, above). */
@@ -1266,11 +1266,11 @@ input[type='range'] {
   min-height: var(--control-h);
   padding: 0 var(--space-6);
   border: 1px solid transparent;
-  border-radius: var(--radius);
+  border-radius: var(--button-corners);
   background-color: transparent;
   color: var(--text);
   font: inherit;
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
@@ -1278,18 +1278,6 @@ input[type='range'] {
   transition: background-color var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast), --hover-wash var(--dur-fast);
   /* The press tint is the feedback; the phone's own flash would be a second colour. */
   -webkit-tap-highlight-color: transparent;
-}
-
-@media (pointer: coarse), (max-width: 600px) {
-  .btn,
-  .btn-primary,
-  .btn-secondary,
-  .btn-danger,
-  .vb-show-more,
-  .toolbar-btn,
-  .icon-btn {
-    min-height: var(--target-min);
-  }
 }
 
 /* Primary. */
@@ -1321,6 +1309,7 @@ input[type='range'] {
 /* Quiet: no fill, no border, regular weight. */
 .toolbar-btn,
 .icon-btn {
+  font-size: var(--text-base);
   font-weight: 400;
 }
 
@@ -1368,7 +1357,7 @@ input[type='range'] {
 }
 
 /* The six kinds of button (CS21): 1 act and move on, ink with ›; 2 only go, white with › or ‹; 3 leave the app,
-   white with the out-arrow; 4 act here, white; 5 small side action, white and 32 px (.btn-small); 6 delete, white
+   white with the out-arrow; 4 act here, white; 5 small side action, white and lower (.btn-small); 6 delete, white
    with red text after a question. The arrow is the icon set's own, at the text's size, after the words. */
 .btn-arrow {
   width: 1.05em;
@@ -1379,22 +1368,18 @@ input[type='range'] {
   margin-inline: calc(-1 * var(--space-2)) 0;
 }
 
-/* Kind 5, a small side action beside a line or in a row: 32 px tall, 14 px text, and still a finger's 44 px to tap. */
+/* Kind 5, a small side action beside a line or in a row: 32 px tall with 14 px text, 36 px with 15 px text on a phone,
+   and still a finger's 44 px to tap. */
 :is(.btn, .btn-secondary, .btn-danger).btn-small {
   position: relative;
-  min-height: 32px;
+  min-height: var(--control-h-small);
   padding: 0 var(--space-5);
   font-size: var(--text-base);
 }
 .btn-small::after {
   content: '';
   position: absolute;
-  inset: -6px 0;
-}
-@media (pointer: coarse), (max-width: 600px) {
-  :is(.btn, .btn-secondary, .btn-danger).btn-small {
-    min-height: 32px;
-  }
+  inset: calc((var(--control-h-small) - var(--target-min)) / 2) 0;
 }
 
 /* Buttons that hold only an icon are square. */
@@ -1674,9 +1659,7 @@ kbd,
 
 .help-content h3:not(.card-section-title) {
   margin: 0 0 var(--space-5);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  line-height: 1.4;
+  font: var(--heading);
   color: var(--text);
 }
 
@@ -2401,7 +2384,7 @@ kbd,
 .hl-popup-move {
   flex: 1 1 0;
   min-width: 0;
-  min-height: var(--target-min);
+  min-height: var(--control-h);
   padding: 0 var(--space-4);
 }
 
@@ -2984,23 +2967,6 @@ kbd,
 .placed-message-undo {
   flex: none;
   margin-inline-start: auto;
-}
-
-/* The × that puts a message away (R18, Q6: every message can be closed). */
-.placed-message-close {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius);
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .placed-message-error {

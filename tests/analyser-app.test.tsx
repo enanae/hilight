@@ -478,17 +478,16 @@ describe('Chinese words in the script the reader chose', () => {
     render(<Screen />);
     act(() => setAnalyserEnabled('zh', true));
     expect(await screen.findByText('1 saved Chinese word is now written in Traditional characters.')).toBeTruthy();
-    expect(vocabulary.level('zh', '電話')).toBe(1);
-    expect(vocabulary.level('zh', '电话')).toBe(0);
+    expect(vocabulary.saved('zh')).toEqual([{ word: '電話', level: 1 }]);
 
     act(() => void (chineseVariant.value = 'cn'));
     expect(await screen.findByText('1 saved Chinese word is now written in Simplified characters.')).toBeTruthy();
-    expect(vocabulary.level('zh', '电话')).toBe(1);
-    expect(vocabulary.level('zh', '電話')).toBe(0);
+    expect(vocabulary.saved('zh')).toEqual([{ word: '电话', level: 1 }]);
 
     act(() => void (chineseVariant.value = 'tw'));
-    await waitFor(() => expect(vocabulary.level('zh', '電話')).toBe(1));
-    expect(vocabulary.level('zh', '电话')).toBe(0);
+    await waitFor(() => expect(vocabulary.saved('zh')).toEqual([{ word: '電話', level: 1 }]));
+    // Either spelling shows the level (src/vocab/both-scripts.ts).
+    expect(vocabulary.level('zh', '电话')).toBe(1);
   });
 });
 

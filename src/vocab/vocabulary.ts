@@ -45,6 +45,7 @@ import { createWordHows, howOfRow, type WordHows } from './word-hows';
 import { onChangeKept } from './changes';
 import { markedByVersion } from './marked-by';
 import { slicePauses } from '../reader/slices';
+import { scriptsSharingLevels } from './both-scripts';
 
 export { putBack };
 
@@ -291,10 +292,12 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
     const own = held.get(language)?.has(word) || under.isGuess(language) ? words.get(word) : undefined;
     // A form with a row of its own whose dictionary form has none (not joined yet: the table of forms is still on its
     // way, or its forms are kept apart) shows its own level, never Unknown (R22 hana-5: a Learning word drawn Unknown).
-    return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? 0;
+    return own ?? words.get(keyOf(language, word)) ?? words.get(word) ?? scripts.level(language, words, keyOf(language, word)) ?? 0;
   };
 
-  function notify(change: VocabChange): void {
+  const scripts = scriptsSharingLevels(rank, (language) => loaded.get(language), (language, word) => keyOf(language, word)); // Chinese 書 and 书
+  function notify(given: VocabChange): void {
+    const change = scripts.told(given);
     for (const listener of [...listeners]) listener(change);
   }
 
@@ -630,7 +633,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       return words ? shownLevel(language, words, word) : 0;
     },
 
-    levelWord: keyOf,
+    levelWord: scripts.levelKey,
 
     saved(language) {
       return Array.from(loaded.get(language) ?? [], ([word, level]) => ({ word, level }));
@@ -657,7 +660,7 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       for (const { word, level, changed } of entries) {
         if (exact) under.drop(language, word);
         else under.note(language, word, level);
-        const key = exact ? word : under.savedAs(language, word, savedNow);
+        const key = exact ? word : scripts.rowFor(language, under.savedAs(language, word, savedNow), entries);
         if (dated) givenDates.set(key, changed);
         touch(key, level);
         if (exact) continue;

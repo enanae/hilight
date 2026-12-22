@@ -20,7 +20,7 @@ import { smoothScroll } from '../../reader/axis';
 import { normalizeWord } from '../../text/tokenizer';
 import { displayLevel } from '../../levels/config';
 import { KNOWN, UNKNOWN, type Book, type Level, type WordLevel } from '../../types';
-import { countsFrom, wordsInSentencesWith } from '../../vocab/book-scan';
+import { wordsInSentencesWith } from '../../vocab/book-scan';
 import { searchFold, wordKeyOf } from '../../text/word-key';
 import type { WordGroup } from '../../vocab/groups';
 import { useAllGroups } from './vocab/use-all-groups';
@@ -29,6 +29,7 @@ import { giveLevel, ignoreRows } from '../choose-words';
 import { ReviewSheet } from './vocab/ReviewSheet';
 import { knownShare, type Coverage } from '../../vocab/coverage';
 import { useCoverageOf } from '../book-coverage';
+import { titleOf } from '../book-titles';
 import { listView, type ListOrder } from '../../vocab/list-view';
 import { countByHow, type DayPart } from '../../vocab/recent';
 import { dayName, dayOf } from '../../diary/sittings';
@@ -107,6 +108,9 @@ type Filter = 'all' | Level;
 
 /** The orders offered: Most frequent only with a book open (VT3, VT12); phrases are not counted in a book. */
 const ORDER_NAMES: Record<ListOrder, string> = { recent: 'Recent', frequent: 'Most frequent', az: 'A to Z' };
+
+/** The way back to the open book from a word's or phrase's page: the book is named by its title. */
+const backToBook = (book: Book | null): string => `Back to ${book ? titleOf(book) : 'Book'}`;
 
 export function VocabPanel(): JSX.Element {
   const open = panel.value === 'vocab';
@@ -377,7 +381,7 @@ export function VocabPanel(): JSX.Element {
   const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
   const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
-  const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search, lang) : null), [index, search, lang, jumping]);
+  const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search) : null), [index, search, lang, jumping]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
   const shown = useShownRows(open, book, lang, seeking);
   const { diaryDates } = shown;
@@ -391,7 +395,7 @@ export function VocabPanel(): JSX.Element {
   }, [anyMarked, markedFilter]);
   // Most frequent: from the chapter shown (reader.position() read the scroll, laying the book out at each render).
   const placeSection = book ? reader.sectionIndex.value : 0;
-  const fromHere = useMemo(() => (index && order === 'frequent' ? countsFrom(index, placeSection) : null), [index, order, placeSection]);
+  const fromHere = useMemo(() => (index && order === 'frequent' ? index.countsFrom(placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
   // A word's page opened from the word panel (the seek about to be acted on, or acted on and not yet left) covers the
   // list: the list is not worked out until the reader goes back to it, so the page comes up without waiting for it
@@ -1130,7 +1134,7 @@ export function VocabPanel(): JSX.Element {
             onBack={closePhrasePage}
             book={wordBook}
             chapterOf={wordChapterOf}
-            backLabel={phraseFromBook.current ? 'Back to the book' : 'Back to the list'}
+            backLabel={phraseFromBook.current ? backToBook(book) : 'Back to Vocabulary'}
             onReadThere={readThere}
           />
         </>
@@ -1167,7 +1171,7 @@ export function VocabPanel(): JSX.Element {
             }
             // Opened from the word panel while reading, the word's page goes back where the reader came from, the book
             // (Ane, 9 Dec): "Back to list" led to a list they never opened.
-            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? 'Back to the book' : 'Back to the list'}
+            backLabel={entries.length > 1 ? `Back to ${entries.at(-2)}` : openPhrase ? `Back to ${openPhrase.text}` : openedFromCard.current ? backToBook(book) : 'Back to Vocabulary'}
             onBack={() => {
               if (entries.length === 1 && openPhrase === null && openedFromCard.current) return void (panel.value = null);
               if (entries.length === 1) setCameBackTo(entries[0]!);

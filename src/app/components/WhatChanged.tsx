@@ -107,7 +107,7 @@ export function WhatChanged() {
           <span>{KNOWN_HIDDEN.text}</span>
         </div>
       )}
-      <button ref={back} type="button" class="what-changed-back" onClick={close}>
+      <button ref={back} type="button" class="btn btn-primary what-changed-back" onClick={close}>
         Back to the book
       </button>
     </section>

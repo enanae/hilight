@@ -183,6 +183,24 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
   return { byFirst, formOf, forms, words, isGrammar, partial, isCommon: commonWords(language), partsOf, ...drawnPatterns };
 }
 
+/**
+ * Whether a phrase of the patterns can start at this word (a book's key of it): a paragraph with no such word holds
+ * none, and is passed over without looking for marks. A phrase may start in a joined word ("Al principio" is read
+ * a + el + principio: it was counted 0 times, Ane, 12 Dec).
+ */
+export function mayStart(patterns: ChunkPatterns, word: string): boolean {
+  return holdsForm(patterns.byFirst, patterns, word);
+}
+
+/** Whether a word is one of a phrase's content words, so that a partial match may hold it. */
+export function mayBePartOf(patterns: ChunkPatterns, word: string): boolean {
+  return holdsForm(patterns.partial, patterns, word);
+}
+
+function holdsForm(byForm: ReadonlyMap<string, unknown>, patterns: ChunkPatterns, word: string): boolean {
+  return byForm.has(patterns.formOf(word)) || patterns.partsOf(word).some((part) => byForm.has(part));
+}
+
 /** The grammar patterns the reader saved, of a language's (chunkPatterns's grammar), worked out once a set of patterns. */
 const savedPatternLists = new WeakMap<object, readonly GrammarPattern[]>();
 export function savedOnly(grammar: { patterns: readonly GrammarPattern[]; saved: ReadonlyMap<string, unknown> }): readonly GrammarPattern[] {

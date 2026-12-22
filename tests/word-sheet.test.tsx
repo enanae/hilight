@@ -207,7 +207,7 @@ describe('the last row', () => {
     // No line under the "Aa" samples: the chosen cell shows the level (Ane, 10 Dec, as on the low panel).
     expect(document.querySelector('.level-band-chosen')).toBeNull();
     expect(screen.queryByRole('button', { name: /^(Previous|Next) word/ })).toBeNull();
-    expect([...document.querySelectorAll('.vt-word-nav button')].map((b) => b.textContent)).toEqual(['Back to list']);
+    expect([...document.querySelectorAll('.vt-word-nav button')].map((b) => b.getAttribute('aria-label'))).toEqual(['Back to list']);
     fireEvent.click(screen.getByRole('button', { name: 'Back to list' }));
     expect(onBack).toHaveBeenCalled();
   });

@@ -783,7 +783,7 @@ const SCENES = [
         await pause(page, 300);
         await ctx.capture('vocab-detail', { note: `"${row.word}", opened from its row` });
         // On a phone the word's page replaces the list; on a laptop it opens beside it.
-        if (await page.evaluate(() => window.__e2e.button('Back to the list', '#vocab-panel') !== null)) await page.clickButton('Back to the list', { within: '#vocab-panel' });
+        if (await page.evaluate(() => window.__e2e.button('Back to Vocabulary', '#vocab-panel') !== null)) await page.clickButton('Back to Vocabulary', { within: '#vocab-panel' });
       } else {
         ctx.skip('vocab-detail', 'the list has no words');
       }

@@ -478,11 +478,17 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 |---|---|---|
 | Main | Ink fill (muted paper at night), 600 weight, capsule on phone | the one action that moves the reader on; one per screen |
 | Ordinary | Soft fill, no outline, capsule on phone | any other action |
-| Small side action | Soft fill, 32 px high | Undo, and actions beside a heading |
+| Small side action | Soft fill, 36 px high on touch, 32 px with a mouse | Undo, and actions inside a row or beside a heading |
+| Answer | Ordinary, 50 px high | the answers of Practice and Sort, pressed again and again |
+| Round | Soft circle with a line icon, 44 px in a bottom bar, small-action height in a panel or on a card | Listen, Previous, ⋯ |
+| Going back | Ordinary, a drawn arrow and the name of the place: "‹ Settings", "‹ Vocabulary" | one step back |
+| Close a message (×) | A soft circle, 28 px drawn, 44 px to press | messages; inside a row or a field the × has no circle |
 | Delete | Ordinary, with red text; asks first | removing something for good |
 
 - **Size:**
-  - Height 44 px on touch, 40 px with a mouse.
+  - Height 44 px on touch, 40 px with a mouse (`--control-h`); small `--control-h-small`; answers `--answer-h`. No other height.
+  - Text 17 px on touch, 16 px with a mouse, 600 weight; a small one 15 px and 14 px. Corners are `--button-corners`: a capsule on a phone, 8 px with a mouse.
+  - A choice drawn as a pill stands only inside a sentence ("I am learning Spanish"). Elsewhere a button that opens a list is an ordinary button.
   - At least 8 px between separate buttons.
   - Targets of 44 px or more.
 - **Row ends:** a row that opens something ends in a plain chevron.
@@ -491,7 +497,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
 - Five button heights and several button families made screens look like different apps.
 - Ane turned down a blue main button and three main buttons in one bar.
 
-**From:** button round B (6 Dec); iPhone round IN5; PR 271.
+**From:** button round B (6 Dec); iPhone round IN5; PR 271. The heights and corners were made one set after the component check (Ane, 22 Dec): there were 6 looks of the main button and 15 of the ordinary one.
 
 ### Pick one: the joined row
 **Rule:**
@@ -566,9 +572,9 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 **Rule:**
 - Every place has the same title row: 56 px high, the title in Literata 20, with only the place's own switch (Vocabulary) or ⋯ beside it.
 - An optional grey line under the title names the book or says "For all books". Never a count, never the part's name.
-- Section headings are 13 px grey, sentence case. No uppercase letters spaced out: Korean, Chinese and Japanese have no capitals, and readers heard them as a dashboard voice.
+- Section headings are 15 px 600 ink, sentence case, on phone and laptop (`--heading`). Only the days of the Reading log are in the book's face. No uppercase letters spaced out: Korean, Chinese and Japanese have no capitals, and readers heard them as a dashboard voice.
 
-**From:** shared components round, part 2 (7 Dec); INSPECT-29.
+**From:** shared components round, part 2 (7 Dec); INSPECT-29; component check (Ane, 22 Dec: 15 px ink everywhere; this part said 13 px grey while part 5 said 15 px ink).
 
 ### Rows and grouped sections
 **Rule:**

@@ -88,7 +88,9 @@ const MARK_BY = {
         },
         { message: 'the next word' },
         from,
-      );
+      ).catch(() => null);
+      // A short chapter (Thai) has no word left that is not known.
+      if (!word) return null;
       if (word.level !== '0') continue;
       await settle(page);
       // The digits are the level buttons in their order: 1 is Unknown.

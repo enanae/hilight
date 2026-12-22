@@ -18,6 +18,7 @@ import { readStored, writeStored } from '../storage';
 import { addToGroup } from '../groups';
 import { SHELF_MAX, getWords, shelfBooks, storedLanguages } from '../vocab/db';
 import { cleanPhrase, phraseStore, storedPhrases, type SavedPhrase } from '../phrases/store';
+import { sharesScripts } from '../vocab/both-scripts';
 import { levelForms } from '../vocab/level-forms';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
 import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
@@ -978,7 +979,8 @@ export function wordsHere(language: string): WordsHere {
   return {
     level: (word) => levels.get(word) ?? 0,
     changedAt: (word) => vocabulary.changedAt(language, word),
-    key: (word) => levelForms.rowOf(language, word),
+    // A Chinese word's row may be its spelling in the other script (both-scripts.ts).
+    key: (word) => (sharesScripts(language) ? vocabulary.levelWord(language, word) : levelForms.rowOf(language, word)),
   };
 }
 
