@@ -314,6 +314,53 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     expect((await launch(shelf)).starts()).toBe(0);
   });
 
+  it('carries on from the parts kept when the first split of a long book was cut short, with the same words (red team, 22 Dec 2026)', async () => {
+    // 2,500 paragraphs; a word is a name of the book once two paragraphs use it, wherever they are in the book.
+    const book = Array.from({ length: 2_500 }, (_, i) => (i === 10 || i === 2_400 ? `Para ${i} Anansi spoke.` : `Para ${i} said little.`));
+    analyserBookText.blocks = async () => [...book];
+    const shelf = memoryShelf();
+    const open = async (failAfter = Infinity) => {
+      const asked: string[] = [];
+      const backend: PiecesOf = {
+        analyse: async (texts) => {
+          if (asked.length >= failAfter) throw new Error('the page ran out of memory');
+          asked.push(...texts);
+          return splitLetters.analyse(texts);
+        },
+      };
+      const worker = new SleepingWorker<string>(async () => ({ worker: { terminate() {} } as unknown as Worker, backend }));
+      const seen = new Map<string, number>();
+      let names = new Set<string>();
+      const learner = {
+        observe: (_texts: readonly string[], pieces: readonly (readonly string[])[]) =>
+          pieces.forEach((list) => new Set(list).forEach((piece) => seen.set(piece, (seen.get(piece) ?? 0) + 1))),
+        settle: () => {
+          const found = [...seen].filter(([piece, count]) => count === 2 && piece === 'Anansi').map(([piece]) => piece);
+          found.forEach((name) => names.add(name));
+          seen.clear();
+          return found;
+        },
+        kept: () => [...names].sort(),
+        restore: (kept: unknown) => (names = new Set(kept as string[])),
+      };
+      const tokens = (_text: string, pieces: readonly string[]): Token[] => pieces.map((piece) => ({ text: piece, isWord: true, lemma: names.has(piece) ? `name:${piece}` : piece.toLowerCase() }));
+      const analyser = new PreparedAnalyser<string>(worker, () => {}, { name: 'test', version: 'test-1', tokens, segments: () => [], book: learner });
+      const loaded = readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), { downloaded: 0.8, started: 0.9 }, () => {});
+      return { loaded: await loaded.catch((error: Error) => error), asked, analyser };
+    };
+
+    const cut = await open(1_200);
+    expect(cut.loaded).toBeInstanceOf(Error);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // The first thousand paragraphs were kept before the page closed.
+    const again = await open();
+    expect(again.loaded).not.toBeInstanceOf(Error);
+    // Only the paragraphs not kept are split; the rest of what the worker is asked is the book's dictionary forms.
+    expect(again.asked.filter((text) => book.includes(text))).toEqual(book.slice(1_000));
+    // Anansi is a name of the book as when it is split in one go: its two paragraphs were split in different visits.
+    expect(again.analyser.tokenize('Para 10 Anansi spoke.').find((t) => t.text === 'Anansi')?.lemma).toBe('name:Anansi');
+  });
+
   it('starts the language pack only for what was never split', async () => {
     const shelf = memoryShelf();
     (await launch(shelf)).loaded.release();

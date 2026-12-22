@@ -89,8 +89,14 @@ jobs:
           mkdir -p ios-probe-out
           (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ matrix.probe }}" > ios-probe-out/server.log 2>&1 &)
           sleep 3
-          # Safari on a just-booted simulator sometimes times out opening the first address: tried again.
-          for try in 1 2 3; do xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" && break; sleep 20; done
+          # Safari on a just-booted simulator sometimes times out opening the first address: tried again, but only when
+          # no page asked for the probe meanwhile. A timed-out openurl often opens the page all the same, and opening
+          # it a second time reloaded the probe in the middle (two runs read as restarts on 22 Dec 2026).
+          for try in 1 2 3; do
+            xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" && break
+            for i in $(seq 1 36); do [ -s ios-probe-out/page-opened ] && break; sleep 5; done
+            [ -s ios-probe-out/page-opened ] && break
+          done
           # Sometimes Safari opens no page at all (no page process, no report; about one run in four on 22 Dec 2026):
           # the address is opened again until a page has asked for the probe, up to three times. Only then: a page
           # that is slow to open must not be opened again under the probe, which would start it over.

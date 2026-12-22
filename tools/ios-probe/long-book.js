@@ -24,6 +24,16 @@
     }
   };
   const e2e = () => window.__e2e;
+  // How the page before this one went, read before the app runs: a page the app or Safari reloaded or left fires
+  // pagehide first (it leaves a note); a page whose process iOS ended fires nothing. Also what the crash guard kept.
+  const LEFT_KEY = 'hilight-probe-left';
+  const before = {
+    leftNote: localStorage.getItem(LEFT_KEY),
+    inUse: localStorage.getItem('hilight-in-use'),
+    navigation: performance.getEntriesByType('navigation')[0]?.type,
+  };
+  localStorage.removeItem(LEFT_KEY);
+  addEventListener('pagehide', (event) => localStorage.setItem(LEFT_KEY, JSON.stringify({ at: new Date().toISOString(), persisted: event.persisted, step: localStorage.getItem(STEP_KEY) })));
   const errors = [];
   addEventListener('error', (event) => errors.push(String(event.message)));
   addEventListener('unhandledrejection', (event) => errors.push(String(event.reason?.message ?? event.reason)));
@@ -99,7 +109,8 @@
     }
     if (step !== 'start') {
       localStorage.setItem(STEP_KEY, 'done');
-      await report('page-started-again', { during: step });
+      const { processes } = await (await fetch('/probe/processes')).json();
+      await report('page-started-again', { during: step, before, processes });
       await post('/probe/report', { step: 'done' });
       return;
     }
@@ -135,9 +146,14 @@
     }
     localStorage.setItem(STEP_KEY, 'opening the book');
     (await until(() => button('Continue reading'), 'Continue reading', 30000)).click();
-    await until(() => e2e()?.words?.().length > 0 && !e2e().busy(), 'the book open', 300000);
+    const pressed = performance.now();
+    await until(() => e2e()?.words?.().length > 0 && !e2e().busy(), 'the book open', 600000);
+    const shownSeconds = Math.round((performance.now() - pressed) / 1000);
+    // The reader's wait: from Continue reading to the page shown, and to the language pack done with the book.
+    await until(() => !document.querySelector('.language-pack-progress, [data-hl-finishing]'), 'the language pack ready', 600000).catch(() => null);
+    const readySeconds = Math.round((performance.now() - pressed) / 1000);
     await sleep(15000);
-    await report('book-open', { words: e2e().words().length });
+    await report('book-open', { words: e2e().words().length, shownSeconds, readySeconds });
     await shot('long-open');
 
     localStorage.setItem(STEP_KEY, 'stepping words');

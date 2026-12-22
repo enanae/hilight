@@ -82,6 +82,12 @@ export interface PreparedOptions<Piece> {
 
 /** How many texts go to the worker in one message, so that progress can be told while a book is prepared. */
 const BATCH = 40;
+/**
+ * A long split is kept on the device in parts of this many texts as it goes, so that a page closed in the middle (an
+ * iPhone out of memory while a long Korean book was first split) carries on from there when the book is opened again,
+ * instead of starting over and running out of memory the same way again (red team, 22 Dec 2026).
+ */
+const PART_TEXTS = 1_000;
 /** At most this many texts' tokens are kept besides the shown book's blocks; the oldest go first. */
 const MAX_TEXTS = 60_000;
 /** How long after the last answer from the worker the page is told its words were refined. */
@@ -98,6 +104,8 @@ const SLICE_MS = 8;
  */
 export class PreparedAnalyser<Piece> implements Analyser {
   private readonly texts = new Map<string, Token[]>();
+  /** The parts kept of a book whose first split was cut short, read for its names once the split goes on (restore). */
+  private interrupted: readonly KeptPart<Piece>[] = [];
   /**
    * The shown book's blocks, whose words are kept whatever else is split (holdBook), and the other texts, oldest first,
    * which go when there are more than MAX_TEXTS. Ane, 20 Dec 2026: with 100,000 saved words in Korean, splitting them
@@ -177,6 +185,9 @@ export class PreparedAnalyser<Piece> implements Analyser {
 
   /** Take back pieces kept on the device for a book (kept-splits.ts), and what was learnt from it; made into words when asked for. */
   restore(parts: readonly KeptPart<Piece>[]): void {
+    // A first split that was cut short kept only parts of the book. What the book's texts showed of its names counts
+    // with the texts split next, so that the names found are the same as if the book had been split in one go.
+    this.interrupted = parts.length > 0 && parts.every((part) => part.partial) ? parts : [];
     for (const part of parts) {
       if (part.book !== undefined) this.options.book?.restore(part.book);
       if (part.forms) part.texts.forEach((text) => this.formTexts.add(text));
@@ -265,19 +276,29 @@ export class PreparedAnalyser<Piece> implements Analyser {
   /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. `forms`: they are dictionary forms, some or all of the book's (KeptPart.forms). */
   async prepare(texts: readonly string[], onProgress?: (fraction: number) => void, forms: KeptPart<Piece>['forms'] | false = false): Promise<void> {
     const todo = this.unsplit(texts);
+    if (todo.length > 0 && !forms) {
+      for (const part of this.interrupted) this.options.book?.observe(part.texts, part.pieces);
+      this.interrupted = [];
+    }
     const pieces: Piece[][] = [];
+    let kept = 0;
     for (let i = 0; i < todo.length; i += BATCH) {
       const batch = todo.slice(i, i + BATCH);
       const results = await this.backend.analyse(batch);
       batch.forEach((_, j) => pieces.push(results[j] ?? []));
       this.options.book?.observe(batch, pieces.slice(i));
       onProgress?.(Math.min(1, (i + batch.length) / todo.length));
+      if (pieces.length - kept >= PART_TEXTS && i + BATCH < todo.length) {
+        void this.keptBook?.add({ texts: todo.slice(kept, pieces.length), pieces: pieces.slice(kept), partial: true, ...(forms && { forms: true as const }) });
+        kept = pieces.length;
+      }
     }
     this.forgetTextsWith(this.options.book?.settle() ?? []);
     todo.forEach((text, i) => this.store(text, pieces[i]!));
     if (forms) todo.forEach((text) => this.formTexts.add(text));
     onProgress?.(1);
-    void this.keptBook?.add({ texts: todo, pieces, book: this.options.book?.kept(), ...(forms && { forms }) });
+    // The rest, with what the whole book showed of its names: the book is whole on the device once this is kept.
+    void this.keptBook?.add({ texts: todo.slice(kept), pieces: pieces.slice(kept), book: this.options.book?.kept(), ...(forms && { forms }) });
   }
 
   /**
