@@ -745,6 +745,11 @@ export interface DefinitionPopup {
   lastSeen?: Encounter;
   /** Opened by the panel moving on by itself after a mark, not asked for by the reader (nextOpenMovesOn). */
   movedOn?: boolean;
+  /**
+   * Opened only to show the first-click tip beside a word the click marked (tips.ts): not asked for, so not a look-up
+   * and not the word Vocabulary opens on, until the reader uses the card (cardUsed).
+   */
+  unasked?: boolean;
   /** The word as printed, when it differs from `word`. */
   printed?: string;
   /** The printed form's reading, from the analyser. */
@@ -796,8 +801,18 @@ effect(() => {
   const shown = definition.value;
   // A word the panel moved on to by itself after a mark is not one the reader looked at: the word marked stays the
   // one Vocabulary opens on (R21: the list opened deep down, on an old word the reader had never chosen).
-  if (shown?.word && !shown.movedOn) lastLooked.value = { language: language.peek(), word: shown.word };
+  if (shown?.word && !shown.movedOn && !shown.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
 });
+
+/**
+ * The reader pressed something on the word card: a card opened unasked (the first-click tip) now counts as looked at,
+ * so Vocabulary opens on its word, as for any card the reader opened (nightly screenshots, 22 Dec 2026: Vocabulary
+ * opened deep down, on the word of a new laptop reader's first click).
+ */
+export function cardUsed(): void {
+  const shown = definition.peek();
+  if (shown?.unasked) lastLooked.value = { language: language.peek(), word: shown.word };
+}
 
 /**
  * A word pointed at in the book while Vocabulary is open on a computer (story W5): the list finds it and opens its

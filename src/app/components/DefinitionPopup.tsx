@@ -15,7 +15,7 @@ import { isVocabularySpan } from '../../reader/highlighter';
 import { vocabulary } from '../../vocab/vocabulary';
 import { formArrow } from '../../text/script';
 import { openCardInVocabulary, pressedExpressionRect, pressedSentenceRect, pressedWordRect, showExpressionOfPressed, pressedWordScroller, pressedWordSpan, reader, scrollerOf } from '../actions';
-import { definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
+import { cardUsed, definition, dismissToast, fontSize, justify, language, lineSpacing, showNotice, showsHanja, toasts, vocabularyVersion, type DefinitionPopup as DefinitionPopupState } from '../state';
 import { nameWholeRun, stopAtKnown, toggleName, wordModeNote, type WordModeNote } from '../word-mode';
 import { definitionFound, guessName } from '../name-guess';
 import { clearGuessOutline, drawGuessOutline, redrawOutlines } from '../../phrases/outline';
@@ -810,7 +810,7 @@ export function DefinitionPopup() {
       tabIndex={-1}
       aria-labelledby={`${POPUP_KIND_ID} ${POPUP_NAME_ID}`}
       style={style}
-      onPointerDown={onPointerDown}
+      {...pressesNoted(onPointerDown)}
       onClickCapture={onClickCapture}
     >
       <SinksWhenClosed element={element} />
@@ -1400,4 +1400,18 @@ function shownPattern(expression: ExpressionOnPage, lang: string): ShownPattern 
   void phrasesVersion.value;
   const saved = phraseStore.get(lang, phraseId(patternWords(pattern)));
   return { name: pattern.shown, pieces, definition: expression.definition, level: saved?.level ?? null };
+}
+
+/**
+ * A press on the card that looks at the word, so that a card opened unasked counts as looked at (state.ts, cardUsed).
+ * A level pressed, by its button or its number key, only marks the word, as the click that opened the card did.
+ */
+function pressesNoted(onPointerDown: (event: PointerEvent) => void) {
+  return { onPointerDown: (event: PointerEvent) => (noteLookingAt(event), onPointerDown(event)), onKeyDown: noteLookingAt };
+}
+
+function noteLookingAt(event: Event): void {
+  if (event.target instanceof Element && event.target.closest('.level-band')) return;
+  if (event instanceof KeyboardEvent && /^(Digit|Numpad)\d$/.test(event.code)) return;
+  cardUsed();
 }

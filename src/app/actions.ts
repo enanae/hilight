@@ -237,6 +237,8 @@ export const reader = createReader({
       levelSetBy('tap', span);
       return false;
     }
+    // Opened only for the tip: the reader asked to mark the word, not to look it up.
+    if (firstClick && !definition.value && !shownPhrase()) nextOpenIsUnasked();
     movedBy('tap');
     closePhrase();
     defineWord(span);
@@ -1522,6 +1524,19 @@ function tookMoveOn(): boolean {
   return movedOn;
 }
 
+/** Until when the next word opened is one no one asked for: a card opened only to show the first-click tip. */
+let unaskedUntil = 0;
+
+function nextOpenIsUnasked(): void {
+  unaskedUntil = performance.now() + MOVE_ON_MS;
+}
+
+function tookUnasked(): boolean {
+  const unasked = performance.now() < unaskedUntil;
+  unaskedUntil = 0;
+  return unasked;
+}
+
 /** Until when the next word opened is one the reader stepped to with Next or Previous, not one they opened themselves. */
 let steppedUntil = 0;
 
@@ -1550,8 +1565,10 @@ function noteEncounter(span: HTMLElement, word: string, popup: Omit<DefinitionPo
   // Opening the same word in the same sentence again says nothing new.
   if (previous && previous.sentence !== sentence) popup.lastSeen = previous;
   const stepped = tookStep();
-  if (tookMoveOn()) {
-    popup.movedOn = true;
+  const unasked = tookUnasked();
+  if (unasked) popup.unasked = true;
+  if (tookMoveOn() || unasked) {
+    if (!unasked) popup.movedOn = true;
     afterPaint(() => noteDiaryLookup(lang, word, 'move-on'));
     // Not a lookup, but where the word was met: kept when the word has no such sentence yet, as its practice card's
     // example (R23 nina-4: "mia", marked as the panel moved on to it, had no sentence on its card).
