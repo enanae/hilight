@@ -10,7 +10,8 @@
  * Messages out: { type: 'built' } or { type: 'failed', message }; and
  * { type: 'analysed', id, results }, the morphemes of each text in order.
  */
-import { KiwiBuilder } from 'kiwi-nlp';
+// kiwi-nlp's own module, not its KiwiBuilder, so that the model files can be let go once Kiwi is built (see below).
+import initKiwi from 'kiwi-nlp/dist/build/kiwi-wasm.js';
 import list from './kiwi-files.json';
 import type { KiwiMorpheme } from './korean-kiwi';
 import { kiwiMorphemes, type KiwiAnswer } from './korean-names';
@@ -36,11 +37,36 @@ async function build(wasm: ArrayBuffer, files: Record<string, ArrayBuffer>): Pro
   // Kiwi fetches its WebAssembly by address: given the downloaded bytes, so it is not downloaded twice.
   const address = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }));
   try {
-    const builder = await KiwiBuilder.create(address);
-    kiwi = (await builder.build({ modelFiles: handedOnce(files), modelType: list.modelType as 'knlm', loadMultiDict: false, loadTypoDict: false })) as unknown as KiwiInstance;
+    kiwi = await builtWithoutKeepingFiles(address, handedOnce(files));
   } finally {
     URL.revokeObjectURL(address);
   }
+}
+
+/** Kiwi's WebAssembly module as kiwi-nlp (0.21) starts it: its commands, and the Emscripten file system it reads models from. */
+interface KiwiModule {
+  api(json: string): string;
+  FS: { mkdir(path: string): void; writeFile(path: string, data: Uint8Array): void; unlink(path: string): void; rmdir(path: string): void };
+}
+
+const MODEL_FOLDER = 'model';
+
+/**
+ * Kiwi built as kiwi-nlp's KiwiBuilder builds it, with its model files then taken out of Kiwi's file system: Kiwi reads
+ * them once while it is built and never again, yet KiwiBuilder kept all 44 MB of them for as long as Kiwi lives
+ * (22 Dec 2026: a long Korean book with 30,000 saved words reached 1,198 MB on an iPhone once Kiwi was built, where
+ * iOS closes a page at about 1,060 MB).
+ */
+async function builtWithoutKeepingFiles(wasmAddress: string, modelFiles: Record<string, Uint8Array>): Promise<KiwiInstance> {
+  const module = (await initKiwi({ locateFile: (path: string) => (path.endsWith('.wasm') ? wasmAddress : path) })) as KiwiModule;
+  const command = (method: string, args: unknown[], id?: number): unknown => JSON.parse(module.api(JSON.stringify({ method, id, args })));
+  const names = Object.keys(modelFiles);
+  module.FS.mkdir(MODEL_FOLDER);
+  for (const [name, bytes] of Object.entries(modelFiles)) module.FS.writeFile(`${MODEL_FOLDER}/${name}`, bytes);
+  const id = command('build', [{ modelPath: MODEL_FOLDER, modelType: list.modelType, loadMultiDict: false, loadTypoDict: false }]) as number;
+  for (const name of names) module.FS.unlink(`${MODEL_FOLDER}/${name}`);
+  module.FS.rmdir(MODEL_FOLDER);
+  return { tokenize: (text: string) => command('tokenize', [text], id) as KiwiAnswer[] };
 }
 
 /**

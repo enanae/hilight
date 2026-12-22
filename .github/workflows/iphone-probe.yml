@@ -15,7 +15,7 @@ on:
         description: The script in tools/ios-probe that walks the app (probe.js, or file-types.js to open every kind of file)
         default: probe.js
       pack:
-        description: For pack-memory.js, the language pack to measure (es, ko, ja-ipadic, ja-sudachi or zh)
+        description: For pack-memory.js, the language pack to measure (es, ko, ja-ipadic, ja-sudachi or zh); for long-book.js, the language with -listen (Listen pressed) or -fresh (the app opened again after the words are added)
         default: ko
 permissions:
   contents: read

@@ -86,6 +86,14 @@
       location.reload();
       return;
     }
+    // ?pack=ko-fresh: the words are added, then the app is opened again before the book, as by a reader who saved
+    // them over months; without it the book is opened in the same visit as the backup was added (a new phone).
+    const fresh = (params.get('pack') ?? '').endsWith('-fresh');
+    if (step === 'opened again') {
+      await sleep(3000);
+      await report('start-page-again');
+      return readTheBook();
+    }
     if (step !== 'start') {
       localStorage.setItem(STEP_KEY, 'done');
       await report('page-started-again', { during: step });
@@ -94,7 +102,7 @@
     }
     await sleep(3000);
     await report('start-page', { ua: navigator.userAgent });
-    setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000) }), 10000);
+    window.probeTicking = setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000) }), 10000);
 
     localStorage.setItem(STEP_KEY, 'adding the backup');
     const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
@@ -108,9 +116,20 @@
     await report('backup-added');
     await sleep(30000);
     await report('backup-added-30s');
+    if (fresh) {
+      localStorage.setItem(STEP_KEY, 'opened again');
+      location.reload();
+      return;
+    }
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await sleep(1000);
+    return readTheBook();
+  }
 
+  async function readTheBook() {
+    if (!window.probeTicking) {
+      window.probeTicking = setInterval(() => post('/probe/report', { step: 'tick', during: localStorage.getItem(STEP_KEY), seconds: Math.round((performance.now() - t0) / 1000) }), 10000);
+    }
     localStorage.setItem(STEP_KEY, 'opening the book');
     (await until(() => button('Continue reading'), 'Continue reading', 30000)).click();
     await until(() => e2e()?.words?.().length > 0 && !e2e().busy(), 'the book open', 300000);
