@@ -223,8 +223,11 @@ export interface Before {
 export interface SortItem extends Candidate {
   /** The sentence it was last met in before the reader's place, else its first; null when none was found. */
   sentence: string | null;
-  /** Where it is met in the book, 0 to 1, for the strip; and where the reader is. */
-  places: number[];
+  /**
+   * How many times it is met in each stretch of the bar (stretchCounts), and where the reader is, 0 to 1. Not every
+   * place: a sort is kept anew at each answer, and a common word is met thousands of times in a long book.
+   */
+  stretches: number[];
   readTo: number | null;
   /** Where the sentence shown is in the book, 0 to 1: its place is ringed on the bar (R21 C). */
   at?: number;
@@ -252,6 +255,13 @@ export const BAR_STRETCHES = 40;
 /** The stretch of the bar a place falls in. */
 export function stretchOf(place: number): number {
   return Math.min(Math.max(0, Math.floor(place * BAR_STRETCHES)), BAR_STRETCHES - 1);
+}
+
+/** How many of the places fall in each stretch of the bar. */
+export function stretchCounts(places: readonly number[]): number[] {
+  const counts = new Array<number>(BAR_STRETCHES).fill(0);
+  for (const place of places) counts[stretchOf(place)]! += 1;
+  return counts;
 }
 
 /** The word as a card shows it. */
@@ -485,13 +495,22 @@ export function wordsLeft(sort: Sort): number {
   return 0;
 }
 
+/** A stored item, or null when it is none. One kept before 22 Dec 2026 holds every place it is met in instead of its stretches. */
+function cleanItem(value: unknown): SortItem | null {
+  if (typeof value !== 'object' || value === null) return null;
+  const { places, ...item } = value as SortItem & { places?: number[] };
+  if (typeof item.word !== 'string') return null;
+  if (Array.isArray(item.stretches)) return item;
+  return Array.isArray(places) ? { ...item, stretches: stretchCounts(places) } : null;
+}
+
 /** A kept sort if it is well formed, else null. */
 export function cleanSort(value: unknown): Sort | null {
   const s = value as Partial<Sort> | null;
   if (typeof s !== 'object' || s === null || typeof s.language !== 'string' || typeof s.book !== 'string') return null;
   if (!SOURCES.some((x) => x.id === s.source) || !Array.isArray(s.items) || s.items.length === 0) return null;
   if (!['pass', 'check', 'cards', 'end'].includes(s.step as string)) return null;
-  const items = s.items.filter((i): i is SortItem => typeof i === 'object' && i !== null && typeof i.word === 'string' && Array.isArray(i.places));
+  const items = s.items.map(cleanItem).filter((item) => item !== null);
   if (items.length !== s.items.length) return null;
   const answers = Array.isArray(s.answers) ? s.answers.filter((a): a is Answer => ANSWERS.includes(a as Answer)) : [];
   return {

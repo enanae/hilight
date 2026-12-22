@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { nearestSample, stretchCounts, tickHeight } from '../src/app/components/sort/SortBar';
+import { nearestSample, tickHeight } from '../src/app/components/sort/SortBar';
 import { samplesOf } from '../src/app/sort';
-import { BAR_STRETCHES } from '../src/pile/pile';
+import { BAR_STRETCHES, stretchCounts } from '../src/pile/pile';
 
 /** Sort's bar of where a word is met (R21 C): one row of ticks, and a sentence for each stretch to drag to. */
 describe('the bar of where a word is met', () => {

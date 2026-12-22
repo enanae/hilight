@@ -9,6 +9,7 @@ import {
   chooseLevelAtCheck,
   outcomeAt,
   cleanSort,
+  stretchCounts,
   cutOut,
   metLine,
   replaceItem,
@@ -44,7 +45,7 @@ function facts(over: Partial<Omit<PileFacts, 'counts'>> & { counts: Record<strin
   };
 }
 
-const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, sentence: `Un ${word} aquí.`, places: [0.1], readTo: 0.2 });
+const item = (word: string): SortItem => ({ word, met: 3, ahead: 1, looked: 0, sentence: `Un ${word} aquí.`, stretches: stretchCounts([0.1]), readTo: 0.2 });
 
 function sortOf(...words: string[]): Sort {
   return startSort('es', 'book-1', 'came-back', words.map(item));
@@ -224,6 +225,9 @@ describe('one sort (SP4 to SP7)', () => {
   it('keeps a stored sort only when it is well formed', () => {
     const s = answer(sortOf('ratón'), 'know');
     expect(cleanSort(JSON.parse(JSON.stringify(s)))).toEqual(s);
+    // Kept by a version from before 22 Dec 2026: every place instead of the stretches.
+    const older = { ...s, items: s.items.map(({ stretches: _, ...rest }) => ({ ...rest, places: [0.1] })) };
+    expect(cleanSort(older)).toEqual(s);
     expect(cleanSort({ ...s, source: 'nowhere' })).toBeNull();
     expect(cleanSort({ ...s, items: [] })).toBeNull();
     expect(cleanSort('x')).toBeNull();

@@ -14,7 +14,7 @@ const { clickChangesLevel } = await import('../src/app/level-ring');
 afterEach(cleanup);
 
 function checkSort() {
-  const items = ['casa', 'perro'].map((word) => ({ word, met: 3, ahead: 0, looked: 0, sentence: null, places: [], readTo: null }));
+  const items = ['casa', 'perro'].map((word) => ({ word, met: 3, ahead: 0, looked: 0, sentence: null, stretches: [], readTo: null }));
   const sort = startSort('es', 'book', 'tapped', items as never);
   return { ...sort, step: 'check' as const, answers: ['know', 'unsure'] as never };
 }
