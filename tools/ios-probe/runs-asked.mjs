@@ -12,8 +12,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 export const REQUEST = 'tools/ios-probe/request.json';
-/** Each run takes a hosted Mac for 15 to 40 minutes. */
-export const MOST_RUNS = 4;
+/** Each run takes a hosted Mac for 15 to 40 minutes; eight is enough to compare two versions four times each. */
+export const MOST_RUNS = 8;
 const PROBE_NAME = /^[\w-]+\.js$/;
 const PACK_NAME = /^[a-z]{2}(-[a-z]+)*$/;
 const NO_COMMIT = /^0*$/;

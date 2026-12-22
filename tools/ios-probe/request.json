@@ -1,9 +1,14 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Kiwi grows its memory once to 300 MB instead of eight times: does Safari hold less? (before: long book 289 -> 944 MB, starter 851 MB)",
+  "why": "Release check: Korean starter with the pack, four runs on dev 41c39766872307ebc8f4ba0ff3b0be94f7dc4707 and four on live main; does the page restart?",
   "runs": [
-    { "probe": "long-book.js", "pack": "ko-few" },
-    { "probe": "pack-memory.js", "pack": "ko" },
-    { "probe": "long-book.js", "pack": "ko" }
+    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "41c39766872307ebc8f4ba0ff3b0be94f7dc4707" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" }
   ]
 }

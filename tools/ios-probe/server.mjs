@@ -39,15 +39,23 @@ const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object
  * (voice-memory.js): iOS closes a page that holds about 1 GB.
  */
 const memory = { now: 0, peak: 0 };
+/** Each WebContent process seen, by process id: when first and last seen, so that a page given a new process shows. */
+const processes = new Map();
 let sampling = false;
 function sampleMemory() {
   if (sampling) return;
   sampling = true;
   // Asked without waiting, so that the server answers the page while ps runs.
-  execFile('ps', ['-axo', 'rss=,command='], { encoding: 'utf8' }, (error, out) => {
+  execFile('ps', ['-axo', 'rss=,pid=,command='], { encoding: 'utf8' }, (error, out) => {
     sampling = false;
     if (error) return;
     const lines = out.split('\n').filter((line) => line.includes('WebKit.WebContent'));
+    const now = new Date().toISOString().slice(11, 19);
+    for (const line of lines) {
+      const pid = line.trim().split(/\s+/)[1];
+      const seen = processes.get(pid) ?? { first: now };
+      processes.set(pid, { ...seen, last: now, mb: Math.round(Number(line.trim().split(/\s+/)[0]) / 1024) });
+    }
     memory.now = Math.round(Math.max(0, ...lines.map((line) => Number(line.trim().split(/\s+/)[0]) / 1024)));
     memory.peak = Math.max(memory.peak, memory.now);
   });
@@ -72,6 +80,9 @@ createServer(async (request, response) => {
   if (url.pathname.startsWith('/probe/files/')) {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
+  }
+  if (url.pathname === '/probe/processes') {
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ processes: Object.fromEntries(processes) }));
   }
   if (url.pathname === '/probe/memory') {
     const answer = { ...memory };
