@@ -30,6 +30,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The Korean and Japanese packs are served from the site, as in deploy.yml: without them a pack's download got
+      # the app's page instead (22 Dec 2026, "Download incomplete: received 41409 of 36424496 bytes").
+      - run: npm run kiwi-model
+      - run: npm run sudachi-files
       - run: npx vite build
       - name: Boot an iPhone
         run: |
