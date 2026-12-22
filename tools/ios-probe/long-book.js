@@ -4,7 +4,7 @@
 // /probe/long-book.json?language=es) with the Piper voice chosen and reading aloud off, opens the book, steps through
 // 80 words with Next word, scrolls on, and reports the memory of Safari's page processes after each step and whether
 // iOS closed the page. ?listen=1 in the address also presses Listen once, so that the voice runs while stepping.
-// Run with the iphone-probe workflow (probe long-book.js). Runs in the page.
+// Run with the iphone-probe workflow (probe long-book.js; its pack input, as ko, picks the language and turns its pack on). Runs in the page.
 (() => {
   const STEP_KEY = 'hilight-probe-long-book';
   // ?words=0 restores the book alone, to tell the book's memory from the saved words'.
@@ -64,7 +64,8 @@
     const step = localStorage.getItem(STEP_KEY);
     if (step === 'done') return;
     const params = new URLSearchParams(location.search);
-    const language = params.get('language') ?? 'es';
+    // The workflow's pack input names the language too (?pack=ko: a long Korean book with the Korean pack on).
+    const language = params.get('language') ?? (params.get('pack') ?? 'es').split('-')[0];
     if (step === null) {
       localStorage.clear();
       for (const db of (await indexedDB.databases?.()) ?? []) {
@@ -78,6 +79,8 @@
       // As on Ane's phone: the Piper voice chosen, reading aloud off.
       localStorage.setItem('hilight-listen-voice', 'hilight');
       localStorage.setItem('hilight-probe-listen', params.get('listen') ?? '0');
+      // Korean, Japanese and Chinese with their language pack on, as a reader who said yes to it.
+      if (['ko', 'ja', 'zh'].includes(language)) localStorage.setItem('hilight-analysers', JSON.stringify({ [language]: 'yes' }));
       localStorage.setItem(STEP_KEY, 'start');
       location.reload();
       return;
