@@ -78,7 +78,8 @@
       for (const key of await caches.keys()) await caches.delete(key);
       // As on Ane's phone: the Piper voice chosen, reading aloud off.
       localStorage.setItem('hilight-listen-voice', 'hilight');
-      localStorage.setItem('hilight-probe-listen', params.get('listen') ?? '0');
+      // ?pack=ko-listen: the same, with Listen pressed once (the big voice takes its turn beside the long book).
+      localStorage.setItem('hilight-probe-listen', params.get('listen') ?? ((params.get('pack') ?? '').endsWith('-listen') ? '1' : '0'));
       // Korean, Japanese and Chinese with their language pack on, as a reader who said yes to it.
       if (['ko', 'ja', 'zh'].includes(language)) localStorage.setItem('hilight-analysers', JSON.stringify({ [language]: 'yes' }));
       localStorage.setItem(STEP_KEY, 'start');
