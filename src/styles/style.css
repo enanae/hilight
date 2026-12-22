@@ -2384,7 +2384,7 @@ kbd,
 .hl-popup-move {
   flex: 1 1 0;
   min-width: 0;
-  min-height: var(--target-min);
+  min-height: var(--control-h);
   padding: 0 var(--space-4);
 }
 
