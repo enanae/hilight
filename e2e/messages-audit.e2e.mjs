@@ -73,7 +73,7 @@ export async function chapterEndAfterMarkKnown(ctx) {
     const button = await rectIn(page, '.hl-mark-rest-btn');
     await page.click(button.x, button.y);
     await page.settled({ atLeast: 500 });
-    const yes = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
+    const yes = await page.waitFor(() => (window.__e2e.root().querySelector('.hl-mark-rest-yes') ? window.__e2e.rect(window.__e2e.root().querySelector('.hl-mark-rest-yes')) : null), { message: 'Mark Known' });
     await page.click(yes.x, yes.y);
     await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-undo'), { message: 'the card with Undo' });
     await page.settled({ atLeast: 1600 });

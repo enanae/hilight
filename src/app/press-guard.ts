@@ -8,8 +8,11 @@
  * For PRESS_GUARD_MS after a press, a new press inside the spot of that press (the pressed control's box, or a few
  * pixels around the point when it was not on a control, or the control has no box) whose control is another one than the one pressed is
  * dropped whole: its pointerdown, pointerup and click. The same control pressed twice still takes both presses
- * (Go on, a stepper). Only presses with a pointer: a key press has no place. Controls that ask a second question in
- * place (Mark them Known) keep their own wait as well (chapter-end.tsx, DOUBLE_TAP_MS).
+ * (Go on, a stepper), whatever it says by then; so a button drawn in another's place to do something else needs a `key`
+ * of its own, or it is the same element to the page and to this guard. Only presses with a pointer: a key press has no place.
+ *
+ * A press counts from when the finger made it, not from when the page came to it: on a slow phone the second tap of a
+ * double tap waits while the first one's answer is drawn, and would else seem to come after the moment is over.
  */
 
 /** How long a control that has just appeared under the last press waits before it takes a press, ms. */
@@ -57,13 +60,14 @@ function sameControl(a: Element | null, b: Element | null): boolean {
 }
 
 function pressAt(event: PointerEvent): Press {
+  const at = event.timeStamp;
   const control = controlOf(event);
   const box = control?.getBoundingClientRect();
   if (control && box && box.width > 0 && box.height > 0) {
-    return { at: performance.now(), control, left: box.left - BOX_SLACK_PX, top: box.top - BOX_SLACK_PX, right: box.right + BOX_SLACK_PX, bottom: box.bottom + BOX_SLACK_PX };
+    return { at, control, left: box.left - BOX_SLACK_PX, top: box.top - BOX_SLACK_PX, right: box.right + BOX_SLACK_PX, bottom: box.bottom + BOX_SLACK_PX };
   }
   const { clientX: x, clientY: y } = event;
-  return { at: performance.now(), control, left: x - POINT_SLACK_PX, top: y - POINT_SLACK_PX, right: x + POINT_SLACK_PX, bottom: y + POINT_SLACK_PX };
+  return { at, control, left: x - POINT_SLACK_PX, top: y - POINT_SLACK_PX, right: x + POINT_SLACK_PX, bottom: y + POINT_SLACK_PX };
 }
 
 /** Whether a press now at (x, y) on `control` lands on a control that has just appeared under the last press. */

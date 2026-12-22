@@ -357,7 +357,7 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   await page.settled();
   const button = await rect('.sort-round-rest-btn');
   await page.click(button.x, button.y);
-  await page.waitFor(() => document.querySelector('.sort-round-rest-yes[data-ready]'), { message: 'the question' });
+  await page.waitFor(() => document.querySelector('.sort-round-rest-yes'), { message: 'the question' });
   const yes = await rect('.sort-round-rest-yes');
   assert.ok(await page.evaluate(() => document.querySelector('.sort-start-reading').classList.contains('btn-secondary')), 'one ink button while it asks');
   assert.ok(Math.abs(yes.top - button.top) <= 1, `the answer is where the button was (${yes.top}, ${button.top})`);
