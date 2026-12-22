@@ -11,6 +11,7 @@
 import { gunzipText } from '../forms/download';
 import { chineseScript } from '../text/chinese-script';
 import { normalizeWord } from '../text/tokenizer';
+import { primaryLanguage } from '../text/word-key';
 
 /** A noun counted with a counting word, with its short English definition. */
 export interface CountedNoun {
@@ -22,11 +23,10 @@ export interface CountedNoun {
 /** The languages with a list. */
 const LANGUAGES = new Set(['zh', 'th', 'vi']);
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** Whether the language has counting words to list. */
 export function hasCountingWords(language: string): boolean {
-  return LANGUAGES.has(primary(language));
+  return LANGUAGES.has(primaryLanguage(language));
 }
 
 /** The nouns of each counting word, by the key of each of its spellings; in the file's order, most used first. */
@@ -46,7 +46,7 @@ export function parseCountingWords(text: string, language: string): CountingWord
 
 /** The noun as the reader's books write it: a Chinese noun's first spelling is Traditional, its last Simplified. */
 function shownSpelling(spellings: readonly string[], language: string): string {
-  if (primary(language) !== 'zh' || spellings.length === 1) return spellings[0]!;
+  if (primaryLanguage(language) !== 'zh' || spellings.length === 1) return spellings[0]!;
   return chineseScript() === 'traditional' ? spellings[0]! : spellings[spellings.length - 1]!;
 }
 
@@ -66,7 +66,7 @@ function base(): string {
 
 /** The language's lists, fetched once; null where it has none or the file cannot be fetched (tried again next time). */
 export function loadCountingWords(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<CountingWords | null> {
-  const lang = primary(language);
+  const lang = primaryLanguage(language);
   if (!LANGUAGES.has(lang)) return Promise.resolve(null);
   let loading = loaded.get(lang);
   if (!loading) {

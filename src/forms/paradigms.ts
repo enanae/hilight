@@ -10,6 +10,7 @@ import { withLastVerbs } from './last-verb';
 import { slicePauses } from '../reader/slices';
 import { ARABIC_MARKS } from '../text/arabic-marks';
 import { FormHashes, HASH_START, hashLetters, hashOfForm } from './form-hashes';
+import { primaryLanguage } from '../text/word-key';
 
 /** Lines read between two chances to give the page a turn (parseParadigmsInSlices). */
 const LINES_A_STEP = 500;
@@ -46,7 +47,7 @@ export const PARADIGM_LANGUAGES: ReadonlySet<string> = new Set(['es', 'ko', 'fr'
 
 /** The table file a language tag reads (pt-BR reads pt's), or null when it has none. */
 export function paradigmLanguage(language: string): string | null {
-  const base = language.toLowerCase().split(/[-_]/)[0] ?? '';
+  const base = primaryLanguage(language);
   return PARADIGM_LANGUAGES.has(base) ? base : null;
 }
 

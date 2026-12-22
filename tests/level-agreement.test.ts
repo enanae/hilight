@@ -10,7 +10,7 @@
 //   - Vocabulary and Practice, which go through the saved words, have each at the level it shows in the book;
 //   - a level given by Practice, or to several words at once by Sort, shows, and Sort's Undo gives back what was shown;
 //   - an undo gives back what was shown, and a reload shows the same as before it;
-//   - on another phone, with the backup's words and readings alone, every word that has the level given to it shows the same.
+//   - on another phone, with the backup's words, readings and lookups, every word shows the same.
 import { readFileSync } from 'node:fs';
 import { gunzipSync, strFromU8, unzipSync } from 'fflate';
 import { IDBFactory } from 'fake-indexeddb';
@@ -20,6 +20,7 @@ import { lookUpForms } from '../src/forms/registry';
 import { joinTables, parseFormTable, type FormTable } from '../src/forms/table';
 import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
 import { createFormStore, type FormStore, type FormTables } from '../src/phrases/forms';
+import { lookupsForSavedWords, lookupsToTake } from '../src/phrases/looked-up';
 import { wordKeyOf } from '../src/text/word-key';
 import type { Level } from '../src/types';
 import { closeDatabases } from '../src/vocab/db';
@@ -107,9 +108,12 @@ class Device {
     for (const word of this.words) this.page.set(word, this.level(word));
   }
 
-  /** The reader's next phone: it has their saved words and readings from a backup, and none of the lookups made on this one. */
+  /** The reader's next phone: it has their saved words and readings from a backup, and of the lookups made on this one those the backup takes. */
   async moveToAnotherPhone(): Promise<void> {
+    const saved = new Set(this.vocabulary.saved(this.language).map(({ word }) => word));
+    const lookups = lookupsForSavedWords({ formWithoutLookups: this.store.formWithoutLookups, levelWord: this.vocabulary.levelWord }, this.language, this.lemmas, saved);
     this.lemmas.clear();
+    for (const [word, form] of lookupsToTake(lookups, this.lemmas, () => false)) this.lemmas.set(word, form);
     await this.open();
   }
 
@@ -256,7 +260,7 @@ async function wrongLevels(language: string, seed: number): Promise<string[]> {
   const before = device.shown();
   await device.moveToAnotherPhone();
   await device.tableArrives();
-  wrong.push(...differences(new Map([...before].filter(([word]) => marked.has(word))), device.shown(), 'on another phone'));
+  wrong.push(...differences(before, device.shown(), 'on another phone'));
   return wrong;
 }
 
@@ -273,6 +277,7 @@ describe('the level shown is the level given', { timeout: 60_000 }, () => {
     ['nl', 27, 'a sort gave levels to a word and to a form of it at once'],
     ['it', 29, 'a level moved when HiLight was opened again'],
     ['de', 30, 'a word showed no level on another phone'],
+    ['fi', 102, 'a level given before the table was read took a word from another, which kept its level'],
   ])('in %s, reader %i: %s', async (language, seed) => {
     expect(await wrongLevels(language, seed)).toEqual([]);
   });

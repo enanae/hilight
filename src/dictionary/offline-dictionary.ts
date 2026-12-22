@@ -12,7 +12,7 @@
  * whole dictionary in memory.
  */
 import { gunzipText } from '../forms/download';
-import { pageNameOf } from '../text/word-key';
+import { pageNameOf, primaryLanguage } from '../text/word-key';
 import { limiter } from './limit';
 import type { Section } from './wiktionary';
 import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
@@ -85,7 +85,7 @@ export function hasOfflineDictionary(language: string): boolean {
 }
 
 function dictionaryLanguage(language: string): string | null {
-  const code = language.split('-')[0]!.toLowerCase();
+  const code = primaryLanguage(language);
   return code in WIKTIONARY_LANGUAGE_NAMES ? code : null;
 }
 
@@ -329,7 +329,7 @@ export function definitionHtml(definition: string, languageName: string, languag
   const formOf = /^@([^@]+)@(.*)$/su.exec(definition);
   if (formOf) {
     const [, given, text] = formOf as unknown as [string, string, string];
-    const gendered = language.split('-')[0] === 'en' ? null : GENDER_AFTER.exec(given);
+    const gendered = primaryLanguage(language) === 'en' ? null : GENDER_AFTER.exec(given);
     const lemma = gendered ? gendered[1]! : given;
     const page = pageNameOf(lemma, language);
     const link = `<span class="form-of-definition-link"><i class="mention"><a rel="mw:WikiLink" href="/wiki/${encodeURIComponent(page)}#${encodeURIComponent(languageName)}" title="${escape(page)}">${escape(lemma)}</a></i></span>`;

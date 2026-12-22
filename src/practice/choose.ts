@@ -17,6 +17,7 @@
  */
 import { spellingsOf, type Paradigm, type ParadigmKind } from '../forms/paradigms';
 import { classKey, namesNoWord, sharesMeaning } from './word-class';
+import { primaryLanguage } from '../text/word-key';
 
 /** Languages whose Choose options come from form tables (story CH8 added all but Spanish). */
 export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi']);
@@ -25,7 +26,7 @@ export const UNCHANGING_CHOOSE: ReadonlySet<string> = new Set(['zh', 'vi', 'th']
 
 /** Whether Choose is on a word's path in `language` (story CH4); other languages skip it until they get form tables. */
 export function choosesIn(language: string): boolean {
-  const base = language.toLowerCase().split('-')[0] ?? '';
+  const base = primaryLanguage(language);
   return FORM_TABLE_CHOOSE.has(base) || UNCHANGING_CHOOSE.has(base);
 }
 

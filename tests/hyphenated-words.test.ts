@@ -12,7 +12,7 @@ describe('hyphenated words the dictionary lists', () => {
   });
 
   it('reads the list', () => {
-    expect(parseHyphenatedWords('# c\ngrand-mère\n\narc-en-ciel\n')).toEqual(['grand-mère', 'arc-en-ciel']);
+    expect([...parseHyphenatedWords('# c\ngrand-mère\n\narc-en-ciel\n')]).toEqual(['grand-mère', 'arc-en-ciel']);
   });
 
   it('joins a listed word, with its pieces as parts, and leaves a verb and its pronoun apart', () => {

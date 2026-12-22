@@ -8,34 +8,7 @@
  * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
-import { primary } from '../forms/table';
-
-/** The languages with a file of definitions, each loaded only when one of its words is missing. */
-const FILES: Readonly<Record<string, () => Promise<string>>> = {
-  nb: async () => (await import('./glosses/glosses-nb.txt?raw')).default,
-  // Danish words English Wiktionary has no entry for (stråle, kampagne, program), from DanNet's English equivalents
-  // (tools/build-danish-dannet.py, 18 Dec 2026).
-  // Then about 1,000 common words neither defines (pressemeddelelse, fremover, iflg), written from DanNet's Danish
-  // definitions (tools/build-word-glosses.mjs, 20 Dec 2026), first, so a word in both shows these first.
-  da: async () => {
-    const files = await Promise.all([import('./glosses/glosses-da-own.txt?raw'), import('./glosses/glosses-da.txt?raw')]);
-    return files.map((file) => file.default).join('\n');
-  },
-  // Korean adjectives said twice (크디크다 "to be very big"), from tools/build-korean-headwords.ts; and about 25,000
-  // words from the Korean Learners' Dictionary (고스란히 "just as it is"), from tools/build-korean-learner-glosses.mjs;
-  // then about 5,400 words neither has, from Kengdic (천운 "destiny, fortune", 부지하다 "to endure"; Ane, 15 Dec 2026),
-  // from tools/build-korean-kengdic-glosses.mjs; and common four-character idioms none of them has (주객전도), in our own
-  // words (glosses-ko-idioms.txt, 17 Dec 2026).
-  ko: async () => {
-    const files = await Promise.all([
-      import('./glosses/glosses-ko.txt?raw'),
-      import('./glosses/glosses-ko-learners.txt?raw'),
-      import('./glosses/glosses-ko-kengdic.txt?raw'),
-      import('./glosses/glosses-ko-idioms.txt?raw'),
-    ]);
-    return files.map((file) => file.default).join('\n');
-  },
-};
+import { wordLists } from '../text/word-lists';
 
 /** A file's lines: word to its definitions, most useful first. */
 export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
@@ -50,33 +23,29 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
   return found;
 }
 
-const loaded = new Map<string, Promise<ReadonlyMap<string, Definition[]> | null>>();
-
-/** A language's definitions, read once; null for a language without a file, or when it cannot be read. */
-function glossesOf(language: string): Promise<ReadonlyMap<string, Definition[]> | null> {
-  const key = primary(language);
-  const file = FILES[key];
-  if (!file) return Promise.resolve(null);
-  let glosses = loaded.get(key);
-  if (!glosses) {
-    glosses = file().then(parseGlosses, () => {
-      loaded.delete(key);
-      return null;
-    });
-    loaded.set(key, glosses);
-  }
-  return glosses;
-}
+/**
+ * Each language's definitions; a word in two files shows those of the first one first.
+ * - Danish: about 1,000 common words neither Wiktionary nor DanNet's equivalents define (pressemeddelelse, fremover,
+ *   iflg), written from DanNet's Danish definitions (tools/build-word-glosses.mjs, 20 Dec 2026); then DanNet's English
+ *   equivalents (stråle, kampagne, program; tools/build-danish-dannet.py, 18 Dec 2026).
+ * - Korean: adjectives said twice (tools/build-korean-headwords.ts); about 25,000 words from the Korean Learners'
+ *   Dictionary (tools/build-korean-learner-glosses.mjs); about 5,400 from Kengdic
+ *   (tools/build-korean-kengdic-glosses.mjs); and four-character idioms none of them has (주객전도), in our own words.
+ */
+const files = wordLists(import.meta.glob('./glosses/*.txt', { query: '?raw', import: 'default' }), parseGlosses, {
+  da: ['glosses-da-own', 'glosses-da'],
+  ko: ['glosses-ko', 'glosses-ko-learners', 'glosses-ko-kengdic', 'glosses-ko-idioms'],
+});
 
 /** Whether a language has definitions of its own. */
-export const hasWordGlosses = (language: string): boolean => primary(language) in FILES;
+export const hasWordGlosses = files.has;
 
 /**
  * The entry of a word from the language's own definitions: the word itself, else the first of `dictionaryForms` (its
  * dictionary forms, usual one first) that has some, with that dictionary form as the entry's word. Null when none has.
  */
 export async function glossEntry(language: string, word: string, dictionaryForms: readonly string[] = []): Promise<DictionaryEntry | null> {
-  const glosses = await glossesOf(language);
+  const glosses = await files.load(language);
   if (!glosses) return null;
   for (const form of [word, ...dictionaryForms]) {
     const definitions = glosses.get(form.toLowerCase());

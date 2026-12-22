@@ -171,6 +171,18 @@ describe('downloading a table', () => {
     expect(await storedBytes(storage, files)).toBe(0);
   });
 
+  it('is in use only once the grammar lists its answers follow are loaded (a pronoun is a word of its own)', async () => {
+    const { storage } = await server();
+    // HiLight as it starts: the test setup has loaded every language's lists.
+    vi.resetModules();
+    const [app, registry, lists] = await Promise.all([import('../src/app/form-tables'), import('../src/forms/registry'), import('../src/text/grammar-lists')]);
+    app.useFormsStorage(storage);
+    let listsLoaded: boolean | undefined;
+    registry.onFormTable(() => (listsLoaded ??= lists.grammarLists('es').has('pronouns', 'ellos')));
+    await app.offerFormTable('es');
+    expect(listsLoaded).toBe(true);
+  });
+
   it('knows no tables when offline before the first download', async () => {
     const { storage, state } = await server();
     state.offline = true;

@@ -13,6 +13,7 @@ import type { DictionaryEntry } from '../types';
 import { levelForms } from '../vocab/level-forms';
 import { standsFor } from '../vocab/stands-for';
 import type { FindSentence } from './components/practice/card-parts';
+import { primaryLanguage } from '../text/word-key';
 
 export interface ChooseCard {
   sentence: string;
@@ -42,7 +43,7 @@ export async function findChooseCard(word: string, language: string, needs: Choo
   const token = tokenize(sentence, language).find((t) => t.isWord && standsFor(wordKey(t, language), word, language));
   if (!token) return null;
   const answer = token.text;
-  const base = language.toLowerCase().split('-')[0] ?? '';
+  const base = primaryLanguage(language);
   const [book, entries] = await Promise.all([needs.bookWords(language), savedEntries(language, needs.own)]);
   const entryOf = (w: string) => entries.get(w) ?? peekDefinition(language, w);
   // Never a grammar word beside a word that isn't one (Ane, 10 Dec: "a" beside piel and cocina). A book word's class

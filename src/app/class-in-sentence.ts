@@ -12,10 +12,11 @@ import { grammarLists } from '../text/grammar-lists';
 import { grammarWords } from '../phrases/grammar-words';
 import { grammarSensesOf } from '../dictionary/grammar-senses';
 import { targetLanguage } from '../translate/translator';
+import { primaryLanguage } from '../text/word-key';
 
 /** Whether a book in the language is read with no sentence translation: the reader's own language is the book's. */
 function untranslated(lang: string): boolean {
-  return targetLanguage(lang) === lang.toLowerCase().split('-')[0];
+  return targetLanguage(lang) === primaryLanguage(lang);
 }
 
 /**
@@ -34,10 +35,10 @@ export const NOUN_OR_ADJECTIVE = 'noun or adjective';
  * when the words tell; else undefined.
  */
 export function classInSentence(before: string, lang: string, word: string, after = ''): string | undefined {
-  if (lang.split('-')[0] === 'zh') return chineseClassInContext(word, before, after);
+  if (primaryLanguage(lang) === 'zh') return chineseClassInContext(word, before, after);
   const lower = word.toLowerCase();
   const grammarWord = grammarWords(lang)(lower);
-  if (lang.split('-')[0] === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;
+  if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;
   return classFromWordBefore(before, lang, grammarWord, lower) ?? (!grammarWord && untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
 }
 

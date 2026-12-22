@@ -8,17 +8,12 @@
  * (the line under it, its row in Vocabulary) comes from that type until the reader picks one (Ane, 10 Dec, from the
  * reader test of the Define tab: "bajo" opened on "low", though text uses it as "under" six times as often).
  */
-import { useEffect, useState } from 'preact/hooks';
 import { tableKey } from '../forms/table';
+import { wordLists } from '../text/word-lists';
+import { watchedWordLists } from '../text/watched-word-lists';
 
 /** A spelling's word types, the most used first. */
 export type WordTypes = ReadonlyMap<string, readonly string[]>;
-
-/** The languages with a file, each loaded only when a word page or a row asks (about 15 kB). */
-const FILES: Readonly<Record<string, () => Promise<string>>> = {
-  es: async () => (await import('./word-types/es.txt?raw')).default,
-  nb: async () => (await import('./word-types/nb.txt?raw')).default,
-};
 
 export function parseWordTypes(text: string): WordTypes {
   const types = new Map<string, readonly string[]>();
@@ -29,54 +24,25 @@ export function parseWordTypes(text: string): WordTypes {
   return types;
 }
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
-const loaded = new Map<string, WordTypes>();
-const loading = new Map<string, Promise<WordTypes>>();
+/** Spanish and Norwegian Bokmål so far: other languages need a treebank counted. */
+const files = wordLists(import.meta.glob('./word-types/*.txt', { query: '?raw', import: 'default' }), parseWordTypes);
+const watched = watchedWordLists(files);
 
-/** Whether the language has a file of word types (Spanish and Norwegian Bokmål so far: other languages need a treebank counted). */
-export function hasWordTypes(language: string): boolean {
-  return primary(language) in FILES;
-}
-
-/** The language's word types, once loaded; null before, or where the language has no file. */
-export function wordTypesNow(language: string): WordTypes | null {
-  return loaded.get(primary(language)) ?? null;
-}
+/** The language's word types as far as read, starting their load; null before, or where the language has no file. */
+export const wordTypesNow = files.ask;
 
 /** Sets a language's word types, for a tool or test that reads the file itself. */
-export function setWordTypes(language: string, types: WordTypes): void {
-  loaded.set(primary(language), types);
-}
+export const setWordTypes = files.set;
 
-/** The language's word types (none where it has no file). Never rejects. */
-export function loadWordTypes(language: string): Promise<WordTypes> {
-  const key = primary(language);
-  const load = FILES[key];
-  if (!load) return Promise.resolve(new Map());
-  let started = loading.get(key);
-  if (!started) {
-    started = load()
-      .then(parseWordTypes)
-      .catch(() => new Map<string, readonly string[]>())
-      .then((types) => {
-        loaded.set(key, types);
-        return types;
-      });
-    loading.set(key, started);
-  }
-  return started;
-}
+/** Whether the language's word types are still on their way; a screen that asks draws again once they are not. */
+export const waitsForWordTypes = watched.waiting;
+
+/** Reads the language's word types once. */
+export const loadWordTypes = files.load;
 
 /** The language's word types in a component: null until loaded (or where the language has none). */
 export function useWordTypes(language: string): WordTypes | null {
-  const [types, setTypes] = useState<WordTypes | null>(() => wordTypesNow(language));
-  useEffect(() => {
-    let live = true;
-    setTypes(wordTypesNow(language));
-    void loadWordTypes(language).then((found) => live && setTypes(found));
-    return () => void (live = false);
-  }, [language]);
-  return types;
+  return watched.watch(language);
 }
 
 /** Wiktionary's heading for a word type, as the files name it ("Article" is a determiner there). */

@@ -8,6 +8,7 @@ import { language } from '../app/state';
 import { opening } from '../app/opening';
 import { readStored } from '../storage';
 import { shownLanguageTag } from '../text/chinese-script';
+import { primaryLanguage } from '../text/word-key';
 
 const FACES: Record<string, () => Promise<unknown>> = {
   ko: () => import('../styles/book-fonts/ko.css'),
@@ -38,7 +39,7 @@ const loaded = new Map<string, Promise<unknown>>();
 
 /** The script's book face for a language ('zh-TW' takes Chinese's), fetched once; nothing for Latin-script languages. */
 export function loadBookFont(lang: string): Promise<unknown> | null {
-  const script = lang.split('-')[0]!.toLowerCase();
+  const script = primaryLanguage(lang);
   const load = FACES[script];
   if (!load) return null;
   if (!loaded.has(script)) loaded.set(script, load());
@@ -65,7 +66,7 @@ const SAMPLE_CHARS = 4_000;
  * lines do not move when the face arrives.
  */
 export async function bookFontReady(lang: string, text = '', ms = BOOK_FONT_WAIT_MS): Promise<void> {
-  const script = lang.split('-')[0]!.toLowerCase();
+  const script = primaryLanguage(lang);
   // Taiwan Mandarin, and any book printed in Traditional characters, reads in the Traditional face (zh.css holds both).
   const traditional = lang.toLowerCase() === 'zh-tw' || shownLanguageTag(lang, text) === 'zh-Hant';
   const face = traditional ? { family: 'Noto Serif TC', sample: '中' } : FACE_SAMPLES[script];

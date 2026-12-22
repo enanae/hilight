@@ -1,6 +1,6 @@
 import { formTable, lookUpForms } from '../forms/registry';
-import { primary } from '../forms/table';
 import type { DictionaryEntry } from '../types';
+import { primaryLanguage } from '../text/word-key';
 
 /**
  * The entry with the dictionary form the language's table of forms takes the word for as its lemma. Wiktionary orders
@@ -30,7 +30,7 @@ export function withUsualLemma(language: string, entry: DictionaryEntry): Dictio
   // Nor one that explains less of the word than the page's: Turkish "kazanı" (the pot, accusative) is kazan, though the
   // table also lists it under the commoner kaza, "accident" (round 7 check, 14 Dec 2026).
   const asLong = sharedStart(usual, entry.word) >= sharedStart(entry.lemma, entry.word);
-  const knownAsBoth = sameCase && asLong && !WRITTEN_WITHOUT_VOWELS.has(primary(language)) && answer.candidates.includes(entry.lemma);
+  const knownAsBoth = sameCase && asLong && !WRITTEN_WITHOUT_VOWELS.has(primaryLanguage(language)) && answer.candidates.includes(entry.lemma);
   return named || knownAsBoth ? { ...entry, lemma: usual } : entry;
 }
 

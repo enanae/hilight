@@ -119,26 +119,31 @@ const showsKnown = (page, text) => page.waitFor((t) => window.__e2e.words(t)[0]?
 
 /**
  * A word marked with one Japanese pack shows its level with the other, though that pack cuts the word otherwise, and
- * nothing saved is rewritten (22 Dec 2026: 引取り手 is 引取り + 手 to Sudachi, 路ばた is 路 + ば + た to IPADIC).
+ * nothing saved is rewritten (22 Dec 2026: 引取り手 is 引取り + 手 to Sudachi, 路ばた is 路 + ば + た to IPADIC). 揉 is a
+ * noun to IPADIC and 揉む to Sudachi, which only the splits kept from before the change can tell to be the same place.
  */
 export async function marksStayWhenTheJapanesePackIsChanged(ctx) {
   assertPackBuilt(ctx);
   for (const size of [PHONE, LAPTOP]) {
     const page = await openWithPack(ctx, 'ipadic', size);
+    // The one further up first: marking the lower one moves the page up on a phone.
+    await markKnown(page, '揉', size);
     await markKnown(page, '引取り手', size);
     await reopenWithPack(page, 'sudachi');
     await showsKnown(page, '引取り手');
+    await showsKnown(page, '揉');
     await markKnown(page, '路ばた', size);
     await reopenWithPack(page, 'ipadic');
     await showsKnown(page, '路ばた');
     await showsKnown(page, '引取り手');
+    await showsKnown(page, '揉');
     const saved = await page.evaluate(async () => {
       const db = await new Promise((resolve) => Object.assign(indexedDB.open('hilight-vocab'), { onsuccess: (e) => resolve(e.target.result) }));
       const rows = await new Promise((resolve) => Object.assign(db.transaction('words').objectStore('words').getAll(), { onsuccess: (e) => resolve(e.target.result) }));
       db.close();
       return rows.map((row) => `${row.word} ${row.level}`).sort();
     });
-    assert.deepEqual(saved, ['引取り手 2', '路ばた 2'], 'the saved words are the two marked, as they were marked');
+    assert.deepEqual(saved, ['引取り手 2', '揉 2', '路ばた 2'], 'the saved words are the three marked, as they were marked');
     await page.close();
   }
 }

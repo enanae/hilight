@@ -19,8 +19,8 @@ describe('typeRank', () => {
 
   it('the Spanish file knows bajo is mostly a preposition', async () => {
     const types = await loadWordTypes('es');
-    expect(types.get('bajo')?.[0]).toBe('preposition');
-    expect((await loadWordTypes('fr')).size).toBe(0);
+    expect(types?.get('bajo')?.[0]).toBe('preposition');
+    expect(await loadWordTypes('fr')).toBeNull();
   });
 });
 

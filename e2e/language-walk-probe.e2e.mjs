@@ -304,7 +304,7 @@ async function openFile(page, path, language) {
 }
 
 /** The long novel for a reader with WORDS saved words: Restore from backup, then Continue reading. */
-export async function openLongBook(page, language) {
+async function openLongBook(page, language) {
   const { backup } = longBookReader(language, { words: WORDS });
   const path = join(tmpdir(), `hilight-walk-long-${language}.json`);
   writeFileSync(path, JSON.stringify(backup));

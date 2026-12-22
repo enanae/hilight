@@ -8,6 +8,7 @@
 import { asMet, type Paradigm } from './paradigms';
 import { articleGrid, gridCard, personRows, type CardSpec, type GridSpec, type GroupSpec, type KindGrids, type KindLayouts } from './layout-spec';
 import { MORE_GRIDS, MORE_LAYOUTS } from './more-layouts';
+import { primaryLanguage } from '../text/word-key';
 
 export interface LaidCell {
   /** The row's label: a person ("yo"), a number or gender ("plural"), or a form's name ("gerund"). */
@@ -317,7 +318,7 @@ const LAYOUTS: Record<string, KindLayouts> = {
 export function layParadigm(tag: string, table: Paradigm, metCount: (form: string) => number, printed?: string): LaidTable | null {
   const shown = printed?.toLowerCase();
   const paradigm = asMet(table, (form) => form.toLowerCase() === shown || metCount(form) > 0);
-  const language = tag.toLowerCase().split(/[-_]/)[0] ?? '';
+  const language = primaryLanguage(tag);
   const grid = GRIDS[language]?.[paradigm.kind];
   const layout = grid ? [{ name: 'Forms', cards: [grid(paradigm)] }] : LAYOUTS[language]?.[paradigm.kind];
   if (!layout) return null;

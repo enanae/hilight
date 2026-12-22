@@ -369,7 +369,10 @@ function ChapterMark({ id, read, number }: { id: string; read: boolean; number: 
     );
   return (
     <span class="toc-number" aria-hidden="true">
-      {number === undefined ? '' : formatCount(number)}
+      {/* Nothing rather than an empty text: Preact wrote the empty text again at each render of Contents, and each write
+          made the browser work out the styles of the whole page again (:empty and :has() below the body), about 0.35 s
+          at a slowed phone's speed when a chapter was chosen in a book of 140 chapters (22 Dec 2026). */}
+      {number === undefined ? null : formatCount(number)}
     </span>
   );
 }

@@ -16,6 +16,7 @@
  */
 import { isBookName } from '../text/book-names';
 import type { Definition, DictionaryEntry } from '../types';
+import { primaryLanguage } from '../text/word-key';
 
 /**
  * How a word is asked for: in lower case, capitalised first, both ways, or (`inside`) in lower case for an English
@@ -57,7 +58,7 @@ export function opensSentenceAt(text: string, at: number): boolean {
  */
 export function lookupCasing(language: string, word: string, printed: string | undefined, opening: boolean | undefined): { casing: Casing; capital: string } | null {
   if (!printed) return null;
-  const locale = language.toLowerCase().split('-')[0] ?? '';
+  const locale = primaryLanguage(language);
   const [first = ''] = [...printed];
   if (first === first.toLocaleLowerCase(locale)) return null;
   const [initial = '', ...rest] = [...word];

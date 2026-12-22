@@ -12,6 +12,7 @@ import { shownEndings } from '../../../text/analysers/korean-endings';
 import { UNKNOWN } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { showsHanja, showsWordParts, vocabularyVersion } from '../../state';
+import { primaryLanguage } from '../../../text/word-key';
 
 export type ShownParts = { kind: 'parts'; parts: WordPart[] } | { kind: 'shared'; shared: SharedSyllable } | null;
 
@@ -41,7 +42,7 @@ export function useWordParts(language: string, word: string | null): ShownParts 
 
 /** A Sino-Korean word's hanja from the Korean family file, for a reader who reads them; null otherwise (root cause 6). */
 export function useFamilyHanja(language: string, word: string | null): string | null {
-  const wanted = word !== null && language.split('-')[0] === 'ko' && showsHanja.value === true;
+  const wanted = word !== null && primaryLanguage(language) === 'ko' && showsHanja.value === true;
   const data = useFamilyData(language, wanted);
   return wanted && data ? familyHanja(data, word) : null;
 }

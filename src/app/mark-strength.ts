@@ -12,6 +12,7 @@
 import { computed, effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { language } from './state';
+import { primaryLanguage } from '../text/word-key';
 
 /** The reader's own choice, written only when they make it: 'on' or 'off'. */
 export const STRONGER_MARKS_KEY = 'hilight-marks-choice';
@@ -35,7 +36,7 @@ effect(() => {
 
 /** Whether a language is written without spaces between its words. */
 export function writtenWithoutSpaces(lang: string): boolean {
-  const base = lang.toLowerCase().split('-')[0];
+  const base = primaryLanguage(lang);
   return base === 'zh' || base === 'ja';
 }
 

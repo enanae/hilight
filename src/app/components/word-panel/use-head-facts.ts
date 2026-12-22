@@ -10,6 +10,7 @@ import { nounFactsFromTable } from '../../../forms/noun-facts';
 import { ARTICLE_LANGUAGES, articleFor, factsFor, isProperNoun, type HeadFacts } from '../../../dictionary/head-facts';
 import { fetchHeadFacts, keptHeadFacts } from '../../../dictionary/word-history';
 import { showsHanja } from '../../state';
+import { primaryLanguage } from '../../../text/word-key';
 
 export interface ShownHeadFacts {
   article: string | null;
@@ -22,11 +23,10 @@ export interface ShownHeadFacts {
 
 const NONE: ShownHeadFacts = { article: null, plural: null, hanja: null, after: null };
 
-const codeOf = (language: string) => language.split('-')[0] ?? language;
 
 /** Whether the language's low line shows a head fact of a word of this part of speech (null: not known). */
 const wanted = (language: string, partOfSpeech: string | null) => {
-  const code = codeOf(language);
+  const code = primaryLanguage(language);
   // "Pronoun" is no noun: Norwegian han, French ils had an article before them ("en han", "les ils"; 14 Dec 2026).
   const noun = partOfSpeech === null || /\bnoun\b/i.test(partOfSpeech);
   if (code === 'ar') return true;
@@ -50,7 +50,7 @@ function useLoadedParadigms(language: string, wantedNow: boolean): ParadigmTable
   const [, arrived] = useState(0);
   const table = loadedParadigms(language);
   useEffect(() => {
-    if (table || !wantedNow || !ARTICLE_LANGUAGES.has(codeOf(language))) return;
+    if (table || !wantedNow || !ARTICLE_LANGUAGES.has(primaryLanguage(language))) return;
     let live = true;
     void loadParadigms(language).then((found) => live && found && arrived((n) => n + 1));
     return () => void (live = false);
@@ -66,7 +66,7 @@ function useLoadedParadigms(language: string, wantedNow: boolean): ParadigmTable
  * moment and the word never moves (Ane, 10 Dec); Wiktionary's headword line is asked only for what the tables lack.
  */
 export function useHeadFacts(language: string, page: string | null, partOfSpeech: string | null, guess: string | null = null, name = false): ShownHeadFacts {
-  const code = codeOf(language);
+  const code = primaryLanguage(language);
   const word = page ?? guess;
   const table = useLoadedParadigms(language, word !== null);
   const local = word !== null && wanted(language, partOfSpeech) ? nounFactsFromTable(language, table, word, partOfSpeech) : undefined;

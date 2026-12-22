@@ -88,7 +88,7 @@ describe('a backup', () => {
 
   it('leaves out the state of this device', async () => {
     await vocabulary.set('es', [{ word: 'casa', level: 1 }]);
-    await putLemmas('es', new Map([['casas', 'casa']]));
+    await putLemmas('es', new Map([['gatos', 'gato']]));
     localStorage.setItem('hilight-analyser-timings', JSON.stringify({ ja: { downloadMs: 1, startMs: 2, cached: true } }));
     localStorage.setItem('hilight-analysers-converted', JSON.stringify(['es']));
     localStorage.setItem('hilight-deleted-definition-sources', JSON.stringify(['old']));
@@ -97,7 +97,7 @@ describe('a backup', () => {
     localStorage.setItem('hilight-book-text-lengths', JSON.stringify([{ book: 'Libro\nAutora', lengths: [5, 900] }]));
 
     const text = JSON.stringify(await makeBackup());
-    for (const left of ['timings', 'converted', 'deleted-definition', 'ref-split', '0.613579', 'lengths', 'casas', 'rules', 'downloadMs']) {
+    for (const left of ['timings', 'converted', 'deleted-definition', 'ref-split', '0.613579', 'lengths', 'gatos', 'rules', 'downloadMs']) {
       expect(text).not.toContain(left);
     }
     expect(JSON.parse(text).settings).toEqual({});

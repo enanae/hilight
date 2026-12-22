@@ -8,7 +8,7 @@
  */
 import { joinNotes } from '../notes/store';
 import { isSavedPattern } from '../phrases/chunks';
-import { expressionAt, loadExpressions } from '../phrases/expressions';
+import { expressionAt, expressionsSettled, loadExpressions } from '../phrases/expressions';
 import { forms } from '../phrases/forms';
 import { loadPatterns, patternDefinition, patternsIn, patternWords, patternWordsBefore, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { phraseId, phraseStore, type SavedPhrase } from '../phrases/store';
@@ -223,6 +223,8 @@ async function foldOnce(language: string): Promise<number> {
   const fingerprint = `${patternsFingerprint(patterns)}/${FOLD_VERSION}`;
   if (foldedBefore()[language]?.patterns === fingerprint) return 0;
   const [expressions] = await Promise.all([loadExpressions(language), phraseStore.load(language), forms.load(language)]);
+  // Once only, so not without the expressions: a phrase that is one is not folded into a pattern.
+  if (!expressionsSettled(language)) return 0;
   writeStored(PATTERNS_FOLDED_KEY, JSON.stringify({ ...foldedBefore(), [language]: { ...foldedBefore()[language], patterns: fingerprint, at: new Date().toISOString() } }));
   const apart = keptApart(language);
   await followPatterns(language, patterns);

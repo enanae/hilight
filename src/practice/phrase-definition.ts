@@ -12,6 +12,7 @@
 import { definitionText } from '../phrases/definition';
 import type { SavedPhrase } from '../phrases/store';
 import { firstGloss } from './choices';
+import { primaryLanguage } from '../text/word-key';
 
 /** What tells an example from a description: the phrase's own words, and the dictionary form of a printed word. */
 export interface OwnWords {
@@ -42,7 +43,7 @@ const OTHER_SCRIPT = /[^\P{L}\p{Script=Latin}]/u;
  */
 export function withoutExamples(definition: string, own: OwnWords): string {
   const isExample = exampleTest(own);
-  const base = own.language.toLowerCase().split('-')[0] ?? '';
+  const base = primaryLanguage(own.language);
   // In English the example's words read as a description, and a language of another script shows its examples by it.
   const latin = LATIN_SCRIPT.has(base) && base !== 'en';
   const describes = (before: string) => !latin || DESCRIBES.test(before);

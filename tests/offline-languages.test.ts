@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fillWorker, languageFiles, laterFiles } from '../offline-plugin';
 import source from '../src/service-worker.js?raw';
@@ -70,11 +71,18 @@ describe('the lists of each language', () => {
   });
 
   it('are all known by their names: a new list the app fetches on its own says its language', () => {
-    const lists = readdirSync('src', { recursive: true, encoding: 'utf8' })
+    const texts = readdirSync('src', { recursive: true, encoding: 'utf8' });
+    // Each file of the folders of lists (import.meta.glob), and each list fetched by its own name.
+    const lists = texts
       .filter((file) => /\.tsx?$/.test(file))
-      .flatMap((file) => [...readFileSync(`src/${file}`, 'utf8').matchAll(/import\('([^']+\.txt\?raw)'\)/g)].map((match) => match[1]!));
+      .flatMap((file) => {
+        const code = readFileSync(`src/${file}`, 'utf8');
+        const folders = [...code.matchAll(/glob\('\.\/([^']*)\*\.txt'/g)].map((match) => join(dirname(file), match[1]!));
+        const named = [...code.matchAll(/(?:import|glob)\('([^'*]+\.txt)(?:\?raw)?'/g)].map((match) => match[1]!);
+        return [...named, ...texts.filter((text) => text.endsWith('.txt') && folders.includes(`${dirname(text)}/`))];
+      });
     expect(lists.length).toBeGreaterThan(100);
-    const unknown = lists.filter((list) => Object.keys(languageFiles(new Map([['x.js', [list]]]))).length === 0);
+    const unknown = lists.filter((list) => Object.keys(languageFiles(new Map([['x.js', [`${list}?raw`]]]))).length === 0);
     expect(unknown).toEqual([]);
   });
 

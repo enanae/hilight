@@ -6,7 +6,6 @@ import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, rem
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
 import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, nameForms, tableSplit } from './compounds';
-import { primary } from '../forms/table';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
@@ -28,6 +27,7 @@ import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { loadGrammarSenses, ownEntryWithoutPage, withGrammarSenses } from './grammar-senses';
 import { loadUsualSenses, withUsualSenses } from './usual-senses';
+import { primaryLanguage } from '../text/word-key';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -215,7 +215,7 @@ const MARKED_LETTER = /[\u0621-\u064A]\u0651?[\u064B-\u0652]/gu;
  * not to be had or have no such form.
  */
 async function arabicLemmaByVowels(language: string, forms: readonly string[], vowelled: string, present: boolean): Promise<{ lemma: string; headword: string | null } | null> {
-  if (primary(language) !== 'ar') return null;
+  if (primaryLanguage(language) !== 'ar') return null;
   const table = loadedParadigms(language) ?? (await loadParadigms(language));
   if (!table) return null;
   for (const form of forms) {
@@ -520,7 +520,7 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   const splits = [
     ...(recorded ? [{ firsts: [recorded.first, recorded.plainFirst], heads: [recorded.head, recorded.plainHead] }] : []),
     ...(fromTable ? [{ firsts: firstsOf(fromTable.first), heads: [fromTable.head] }] : []),
-    ...(TABLE_SPLITS_ONLY.has(primary(lookup.language)) ? [] : compoundSplits(lookup.language, whole)).map(({ first, heads }) => ({
+    ...(TABLE_SPLITS_ONLY.has(primaryLanguage(lookup.language)) ? [] : compoundSplits(lookup.language, whole)).map(({ first, heads }) => ({
       firsts: firstsOf(first),
       // A dictionary form's head is a dictionary form already: as printed first (vike, not vik "bay").
       heads: whole === word ? heads : [...heads.slice(-1), ...heads.slice(0, -1)],
@@ -736,7 +736,7 @@ async function find(
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
-  const german = language.toLowerCase().split('-')[0] === 'de';
+  const german = primaryLanguage(language) === 'de';
   const lowerAs = german ? null : { first: word, source: 'inside' as const };
   const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, name: casing.capital }), findAs(language, casing.capital, null, { ...options, exact: true })]);
   if (signal?.aborted) return CANCELLED;
@@ -763,7 +763,7 @@ type FindOptions = {
 
 /** The word with the capital it is printed with, or null when it is printed in lower case. */
 function printedName(language: string, word: string, printed: string | undefined): string | null {
-  const locale = primary(language);
+  const locale = primaryLanguage(language);
   const [first = ''] = [...(printed ?? '')];
   if (first === '' || first === first.toLocaleLowerCase(locale)) return null;
   const [initial = '', ...rest] = [...word];
@@ -825,7 +825,7 @@ async function findAsAlone(
     result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present }, pageReads)], signal);
     if (!notFound(result)) break;
   }
-  if (notFound(result) && !exact && language.split('-')[0] === 'hi') {
+  if (notFound(result) && !exact && primaryLanguage(language) === 'hi') {
     // Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts).
     const spelled = await nuktaSpelling(word);
     if (spelled) result = await firstSettled([formLookup(language, spelled, template, limit)], signal);

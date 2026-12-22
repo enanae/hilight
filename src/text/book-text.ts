@@ -11,8 +11,8 @@
  */
 import { isForeignBlock } from './foreign-blocks';
 import { tokenize, type Token } from './tokenizer';
+import { primaryLanguage } from './word-key';
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** Languages written without spaces, where one character can be a word and "." is not a full stop. */
 const NO_SPACES = new Set(['ja', 'zh', 'th']);
@@ -38,7 +38,7 @@ const gap = (token: Token): Token => ({ text: token.text, isWord: false });
 export function tokenizeBlock(text: string, language: string): Token[] {
   const tokens = tokenize(text, language);
   if (isForeignBlock(text, language)) return tokens.map((token) => (token.isWord ? gap(token) : token));
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const addresses = addressRanges(text);
   let position = 0;
   let inBrackets = 0;
