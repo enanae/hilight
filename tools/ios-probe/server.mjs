@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
+import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
 
 const args = process.argv.slice(2);
@@ -30,7 +31,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
 // Test files a probe can open (/probe/files/<name>): e2e/fixtures/files, and the e2e books made by books.mjs.
-const books = writeBooks(join(tmpdir(), 'ios-probe-books'));
+// With the well-used reader's backup and book (fixtures/full-book.mjs), for next-word.js.
+const books = { ...writeBooks(join(tmpdir(), 'ios-probe-books')), ...writeFullBook(join(tmpdir(), 'ios-probe-books')) };
 const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object.values(books).filter((path) => basename(path) === name)].find((path) => existsSync(path));
 
 /**

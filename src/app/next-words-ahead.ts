@@ -17,9 +17,10 @@ import { isLookupCached } from '../dictionary/cached-lookup';
 import { fetchAheadKey, mayLookAhead, printedAt } from '../dictionary/fetch-ahead-page';
 import { missedLately, rememberMissed } from '../dictionary/missed-words';
 import { listenAhead } from '../voice/listen';
+import { FEWEST_AHEAD } from './step-pace';
 
-/** How many words after the one in focus are looked up. */
-export const WORDS_AHEAD = 2;
+/** How many words after the one in focus are looked up at reading pace (more when the reader presses quickly, step-pace.ts). */
+export const WORDS_AHEAD = FEWEST_AHEAD;
 /** How many word spans are walked past at most to find them: a stretch of known words is passed over by Next. */
 const MAX_SPANS_WALKED = 400;
 
@@ -45,14 +46,16 @@ export function nextStops(from: HTMLElement, rule: StopRule, count = WORDS_AHEAD
   return found;
 }
 
-/** The word whose next words are being looked up; a newer one takes over. */
+/** The word whose next words are being looked up, and how many; a newer one takes over. */
 let current: HTMLElement | null = null;
+let reach = 0;
 
-/** Look up the next words after the word in focus, in the background. */
-export function lookUpNextWords(from: HTMLElement, language: string, rule: StopRule): void {
-  if (current === from) return;
+/** Look up the next `count` words after the word in focus, in the background. */
+export function lookUpNextWords(from: HTMLElement, language: string, rule: StopRule, count = WORDS_AHEAD): void {
+  if (current === from && reach >= count) return;
   current = from;
-  const next = nextStops(from, rule);
+  reach = count;
+  const next = nextStops(from, rule, count);
   // Their sound too, when HiLight's voice is reading words aloud: made on the device, so the lookup's rules do not apply.
   listenAhead(next.map((span) => printedAt(span)?.text.trim() || span.dataset.word!), language);
   if (!mayLookAhead()) return;
@@ -75,4 +78,5 @@ async function lookUp(span: HTMLElement, language: string, from: HTMLElement): P
 /** Forget the word in focus, so that opening it again looks its next words up again. */
 export function forgetNextWords(): void {
   current = null;
+  reach = 0;
 }

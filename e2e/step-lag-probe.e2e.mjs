@@ -31,6 +31,7 @@ export const timeouts = {
   stepLagInALongChapterStillBeingMarked: 900_000,
   stepLagInAVeryLongBook: 1_800_000,
   stepLagInALongChapterInEveryLanguage: 3_600_000,
+  nextWordPartsForAWellUsedReader: 1_800_000,
 };
 
 const SLOWER = Number(process.env.PROBE_SLOWER ?? 4);
@@ -87,7 +88,7 @@ const WATCH = `(() => {
     return popup ? popup.querySelector('.word-panel-low-gloss:not(.hl-wait-words)') !== null : false;
   };
   const press = (kind, t) => {
-    L.presses.push({ kind, t, before: shown(), shownAt: null, painted: null });
+    L.presses.push({ kind, t, before: shown(), was: pressedWord(), shownAt: null, painted: null, lit: null, litPainted: null });
   };
   addEventListener('keydown', (e) => { if (e.key === 'n' || e.key === 'p') press(e.key === 'n' ? 'next' : 'previous', e.timeStamp); }, true);
   addEventListener('pointerup', (e) => {
@@ -98,11 +99,18 @@ const WATCH = `(() => {
   let waiting = [];
   channel.port1.onmessage = () => { const now = performance.now(); for (const p of waiting) p.painted = now; waiting = []; };
   let defWord = null;
+  // The frame that drew the highlight on the new word: the same message after the frame as for the panel.
+  const channel2 = new MessageChannel();
+  let lighting = [];
+  channel2.port1.onmessage = () => { const now = performance.now(); for (const p of lighting) p.litPainted = now; lighting = []; };
   const frame = (t) => {
     const now = shown();
+    const lit = pressedWord();
     for (const p of L.presses) {
       if (p.shownAt === null && now !== null && now !== p.before) { p.shownAt = t; p.word = now; waiting.push(p); }
+      if (p.lit === null && lit !== null && lit !== p.was) { p.lit = t; lighting.push(p); }
     }
+    if (lighting.length) channel2.port2.postMessage(0);
     if (waiting.length) channel.port2.postMessage(0);
     if (now !== defWord) { defWord = now; L.defs.push({ word: now, from: performance.now(), at: null }); }
     const last = L.defs[L.defs.length - 1];
@@ -396,6 +404,79 @@ export async function stepLagForAWellUsedReader(ctx) {
       await sleep(800);
       report('well-used es', input, await measureSteps(page, input));
     } finally {
+      await page.close();
+    }
+  }
+}
+
+/**
+ * Next word in the full-size Spanish novel with the well-used reader's 4,000 saved words, each press taken apart:
+ * (1) until the highlight is drawn on the next word, (2) until the panel shows it, (3) until its definition shows.
+ * At reading pace (READ_MS between presses) and in a quick burst; first with definitions not on the device (each
+ * answer after LATENCY ms, as over a phone's network), then again over the same words, their definitions saved.
+ * On the phone the page cannot hover, as a phone cannot. PROBE_INPUTS narrows the inputs.
+ */
+export async function nextWordPartsForAWellUsedReader(ctx) {
+  for (const input of INPUTS) {
+    const size = input === 'touch' ? PHONE : LAPTOP;
+    const page = await openFullReader(ctx, {
+      ...size,
+      formTables: 'real',
+      before: async (p) => {
+        await p.session.send('Page.addScriptToEvaluateOnNewDocument', { source: WATCH });
+        if (input === 'touch') await p.session.send('Emulation.setEmulatedMedia', { features: [{ name: 'hover', value: 'none' }, { name: 'any-hover', value: 'none' }, { name: 'pointer', value: 'coarse' }] });
+      },
+    });
+    anEntryForEveryWord(page, 'es');
+    try {
+      await sleep(3000);
+      await openAWord(page, input);
+      await sleep(1500);
+      await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+      const pass = async (name, presses, gap, dir = 1) => {
+        const from = await page.evaluate(() => window.__lag.presses.length);
+        const profiling = process.env.PROBE_PROFILE && name === process.env.PROBE_PROFILE;
+        if (profiling) {
+          traceMapping ??= await import('@jridgewell/trace-mapping');
+          await page.session.send('Profiler.enable');
+          await page.session.send('Profiler.setSamplingInterval', { interval: 250 });
+          await page.session.send('Profiler.start');
+        }
+        for (let i = 0; i < presses; i++) {
+          await pressOnce(page, input, dir, gap < 200);
+          await sleep(gap);
+        }
+        if (profiling) printProfile((await page.session.send('Profiler.stop')).profile);
+        await sleep(2500);
+        const lag = await page.evaluate(() => window.__lag);
+        const mine = lag.presses.slice(from);
+        const defOf = (p) => {
+          if (!p.word) return null;
+          const d = lag.defs.find((x) => x.word === p.word && x.from >= p.t - 5);
+          return d && d.at !== null ? d.at - p.t : null;
+        };
+        const parts = (p) => ({ lit: p.litPainted === null ? null : p.litPainted - p.t, panel: p.painted === null ? null : p.painted - p.t, def: defOf(p) });
+        const each = mine.map(parts);
+        const fmt = (k) => `med ${String(median(each.map((e) => e[k]))).padStart(4)} worst ${String(worst(each.map((e) => e[k]))).padStart(5)}`;
+        const last = each.at(-1);
+        console.log(`PARTS ${input.padEnd(5)} ${name.padEnd(26)} highlight ${fmt('lit')}  panel ${fmt('panel')}  definition ${fmt('def')}  missing def ${each.filter((e) => e.def === null).length}/${each.length}` + (gap < 200 ? `  last press: highlight ${Math.round(last?.lit ?? -1)} panel ${Math.round(last?.panel ?? -1)} definition ${Math.round(last?.def ?? -1)}` : ''));
+        if (process.env.PROBE_FRAMES) {
+          for (const p of mine.slice(2, 5)) {
+            for (const x of lag.frames.filter((f) => f.start >= p.t - 20 && f.start < p.t + 400)) console.log(`      press +${Math.round(x.start - p.t)}: ${x.ms} ms (style+layout ${x.styleLayout}) ${x.all.join(' | ')}`);
+            console.log('      --');
+          }
+        }
+        if (process.env.PROBE_DETAIL) console.log('      ' + each.map((e) => `${Math.round(e.lit ?? -1)}/${Math.round(e.panel ?? -1)}/${Math.round(e.def ?? -1)}`).join('  '));
+      };
+      await pass('reading pace, not saved', STEPS, READ_MS);
+      await pass('back (saved)', STEPS, READ_MS, -1);
+      await pass('reading pace, saved', STEPS, READ_MS);
+      await pass('fast presses, not saved', BURST, input === 'keys' ? 80 : 60);
+      await pass('fast presses back (saved)', BURST, input === 'keys' ? 80 : 60, -1);
+    } catch (error) {
+      console.log(`PARTS ${input} FAILED ${error.message.split('\n')[0]}`);
+    } finally {
+      await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 }).catch(() => {});
       await page.close();
     }
   }
