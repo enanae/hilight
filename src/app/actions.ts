@@ -69,6 +69,7 @@ import { offerFormTable } from './form-tables';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
 import { keepShownLevels } from './keep-shown-levels';
+import { giveBackLevelsMovedOnReopening } from './moved-on-reopening';
 import { giveBackMovedLevels } from './give-back-levels';
 import { giveBackWronglyJoined } from './joined-back';
 import { giveBackWordsInNames } from './names-given-back';
@@ -494,8 +495,7 @@ function sayJoined(lang: string, moved: readonly { from: string; to: string }[])
   const n = moved.length;
   const [first] = moved;
   if (!first) return;
-  const level = vocabulary.level(lang, first.to);
-  const recorded = recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from }) => ({ word: from, level })), () => 0);
+  const recorded = recordChange(lang, { kind: 'joined', example: first }, moved.map(({ from, to }) => ({ word: from, level: vocabulary.level(lang, to) })), () => 0);
   const message =
     n === 1
       ? `Your saved word ${first.from} is now listed under its dictionary form, ${first.to}.`
@@ -1148,6 +1148,7 @@ async function formTableWork(code: string): Promise<void> {
   }
   await moveNounsSavedAsVerbs(code).catch((error: unknown) => console.error('[hilight] could not move nouns saved as verbs:', error));
   await moveLevelsLeftOnAnotherForm(code).catch((error: unknown) => console.error('[hilight] could not move levels left on another form:', error));
+  await giveBackLevelsMovedOnReopening(code).catch((error: unknown) => console.error('[hilight] could not give back levels moved on reopening:', error));
   // After the moves above, which are of words that followed another one before.
   await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
