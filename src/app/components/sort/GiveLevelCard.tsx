@@ -22,6 +22,7 @@ import { reader } from '../../actions';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { useSteadyHeight } from './use-steady-height';
 import { CardSentence } from './sort-parts';
+import { NO_DEFINITION } from '../word-panel/LookupFailed';
 
 interface Props {
   sort: Sort;
@@ -63,7 +64,7 @@ export function GiveLevelCard({ sort, onLevel, onNext }: Props): JSX.Element {
 /** The word's short definition, once the dictionary answers. */
 function Gloss({ word, lang }: { word: string; lang: string }): JSX.Element {
   const result = useLookup(lang, word, 0);
-  const text = result === null ? '' : result.ok ? shortGloss(result.entry) : 'No definition found';
+  const text = result === null ? '' : result.ok ? shortGloss(result.entry) : NO_DEFINITION;
   return (
     <span class="give-gloss">
       <DefinitionText text={text} word={word} lang={lang} />

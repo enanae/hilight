@@ -157,7 +157,7 @@ describe('name suggestions from the vocabulary panel', () => {
   it('runs the same search there, with its progress, and its result opens Settings, which lists the names', async () => {
     render(<VocabPanel />);
     await act(() => void (panel.value = 'vocab'));
-    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Find names in this book' }));
     expect(suggestNames).toHaveBeenCalledWith(book.value, 'zh', expect.any(Function));
     expect(screen.getByText('Scanning the book for names… 0%')).toBeTruthy();
     act(() => report(0.5));
@@ -174,7 +174,7 @@ describe('name suggestions from the vocabulary panel', () => {
   it('says so in the panel when nothing is found', async () => {
     render(<VocabPanel />);
     await act(() => void (panel.value = 'vocab'));
-    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Find names in this book' }));
     await act(async () => finish([]));
     expect(screen.getByText('HiLight found no likely names in this book.')).toBeTruthy();
   });
@@ -183,7 +183,7 @@ describe('name suggestions from the vocabulary panel', () => {
     ready = false;
     render(<VocabPanel />);
     await act(() => void (panel.value = 'vocab'));
-    fireEvent.click(screen.getByRole('button', { name: 'Find names in this book' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Find names in this book' }));
     expect(suggestNames).not.toHaveBeenCalled();
     expect(modal.value).toBe('settings');
   });

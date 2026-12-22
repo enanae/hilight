@@ -143,7 +143,7 @@ function SetLevelSample({ steps, said }: { steps: Level[]; said: string }): JSX.
       <span class="set-level-sample-name">Set level:</span>
       {steps.map((level, i) => (
         <Fragment key={i}>
-          {i > 0 && <span class="set-level-sample-arrow">→</span>}
+          {i > 0 && <Icon name="arrow-right" size="1em" class="set-level-sample-arrow" />}
           <LevelMark level={level}>Aa</LevelMark>
         </Fragment>
       ))}

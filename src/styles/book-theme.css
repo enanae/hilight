@@ -360,6 +360,7 @@
 .hl-banner {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-2);
   min-height: var(--control-h-small);
   margin-block: var(--space-4);
   padding: 0 var(--space-5);
@@ -371,6 +372,16 @@
   font: 600 var(--text-base) / 1.4 var(--font-ui);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+.hl-banner-arrow {
+  flex: none;
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 /* "Next" keeps its side when there is no "Previous". */
 .hl-start-next {
@@ -733,6 +744,16 @@
   min-width: 0;
   margin: 0 !important;
 }
+/* A long one: its button under the words, which take the line's width (as the message line does). */
+.hl-assumed-long {
+  flex-wrap: wrap;
+}
+.hl-assumed-long > .hl-assumed-text {
+  flex: 1 1 calc(100% - 4rem);
+}
+.hl-assumed-long > .hl-assumed-change {
+  order: 1;
+}
 .hl-assumed-change {
   flex: none;
   min-height: var(--control-h-small);
@@ -1035,7 +1056,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
-  min-height: 46px;
+  min-height: var(--row-h);
   border-top: 1px solid var(--border);
 }
 .hl-end-row:first-child {
@@ -1123,7 +1144,7 @@
 }
 .hl-book-known-percent {
   flex: none;
-  font: 500 30px / 1 var(--font-ui);
+  font: 600 var(--text-2xl) / 1 var(--font-ui);
   font-variant-numeric: tabular-nums;
 }
 .hl-book-known-what {
@@ -1132,10 +1153,10 @@
 .hl-book-known-bar {
   position: relative;
   display: flex;
-  height: 18px;
+  height: var(--known-bar-h);
   margin: var(--space-4) 0 var(--space-2);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--unknown-line) 55%, var(--paper));
+  border-radius: var(--radius-pill);
+  background: var(--known-bar-rest);
 }
 .hl-book-known-bar > i {
   display: block;

@@ -55,6 +55,6 @@ describe("a grammar pattern's line shows each word it is built around as the wor
   it("shows the analyser's own definition when the dictionary has no page for the word", async () => {
     line([slotWordOf(span({ word: '閑逛', gloss: 'to stroll' }))]);
     expect(await screen.findByText('to stroll')).toBeTruthy();
-    expect(screen.queryByText('No definition found')).toBeNull();
+    expect(screen.queryByText('No definition was found.')).toBeNull();
   });
 });

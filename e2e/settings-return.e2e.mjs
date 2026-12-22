@@ -117,8 +117,8 @@ export async function textSheetComesBackOpen(ctx) {
     const page = await openSpanish(ctx, size);
     await page.openPlace('Text');
     await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: 'the Text sheet open' });
-    const before = await buttonRect(page, 'Settings ›', '#text-sheet');
-    await page.clickButton('Settings ›', { within: '#text-sheet' });
+    const before = await buttonRect(page, 'Settings', '#text-sheet');
+    await page.clickButton('Settings', { within: '#text-sheet' });
     await settingsOpen(page);
     await closeSettingsBy(page, how);
     if (!stepsBack(how)) {
@@ -128,7 +128,7 @@ export async function textSheetComesBackOpen(ctx) {
       return;
     }
     await page.waitFor(() => document.querySelector('#text-sheet.open'), { message: `${size}, ${how}: the Text sheet open again` });
-    assertSamePlace(before, await buttonRect(page, 'Settings ›', '#text-sheet'), `${size}, ${how}: Settings ›`);
+    assertSamePlace(before, await buttonRect(page, 'Settings', '#text-sheet'), `${size}, ${how}: Settings ›`);
     await page.close?.();
   });
 }
@@ -144,6 +144,7 @@ export async function wordListComesBackAsItWasLeft(ctx) {
     await page.openBook(ctx.books.chinese);
     await page.openPlace('Vocabulary');
     await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'the word list open' });
+    await page.waitFor(() => window.__e2e.button('Find names in this book', '#vocab-panel'), { message: 'the words listed, the button under them' });
     await page.evaluate(() => window.__e2e.button('Find names in this book', '#vocab-panel').scrollIntoView({ block: 'center' }));
     const before = await buttonRect(page, 'Find names in this book', '#vocab-panel');
     await page.clickButton('Find names in this book', { within: '#vocab-panel' });

@@ -733,7 +733,7 @@ const SCENES = [
       await page.waitForBook();
       await page.waitFor(() => document.querySelector('.what-changed'), { message: 'the card' });
       await ctx.capture('what-changed');
-      await page.clickButton('Back to the book', { within: '.what-changed' });
+      await page.clickButton('Close', { within: '.what-changed' });
     },
   },
   {

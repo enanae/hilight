@@ -5,12 +5,14 @@ import { definition, modal, undoUpdateChange, whatChangedOnScreen, updateChanges
 import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } from '../what-changed';
 import { phrase } from '../../phrases/selection';
 import { useUnasked } from '../unasked';
+import { FrameLastRow } from './frame/FrameParts';
+import { Icon } from './Icon';
 
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
-  { picture: 'II · ⋯', text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
-  { picture: 'Name ▾', text: () => `${pressWord()} the name of the book at the top to switch books.` },
-  { picture: '‹ Close ›', text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
+  { picture: <>II · ⋯</>, text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
+  { picture: <>Name <Icon name="chevron-down" size="1em" class="text-arrow" /></>, text: () => `${pressWord()} the name of the book at the top to switch books.` },
+  { picture: <><Icon name="chevron-left" size="1em" class="text-arrow" /> Close <Icon name="chevron-right" size="1em" class="text-arrow" /></>, text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 
 /** The line for a reader who saw "64% known" in the bottom bar before story PG1. */
@@ -84,32 +86,34 @@ export function WhatChanged() {
   const knownHidden = knownHiddenToTell.value;
   const close = guard(seen);
   return (
-    <section class="what-changed" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
-      <h2 id="what-changed-title" class="what-changed-title">
-        What’s new
-      </h2>
-      {updateChanges.value.map((change) => (
-        <ChangeRow key={change.key} change={change} />
-      ))}
-      {due && CHANGES.map((change) => (
-        <div key={change.picture} class="what-changed-row">
-          <span class="what-changed-picture" aria-hidden="true">
-            {change.picture}
-          </span>
-          <span>{typeof change.text === 'function' ? change.text() : change.text}</span>
-        </div>
-      ))}
-      {knownHidden && (
-        <div class="what-changed-row">
-          <span class="what-changed-picture" aria-hidden="true">
-            {KNOWN_HIDDEN.picture}
-          </span>
-          <span>{KNOWN_HIDDEN.text}</span>
-        </div>
-      )}
-      <button ref={back} type="button" class="btn btn-primary what-changed-back" onClick={close}>
-        Back to the book
-      </button>
+    <section class="what-changed frame-sheet" role="dialog" aria-modal="false" aria-labelledby="what-changed-title">
+      <div class="frame-head">
+        <h2 id="what-changed-title" class="frame-title">
+          What’s new
+        </h2>
+      </div>
+      <div class="frame-body what-changed-rows">
+        {updateChanges.value.map((change) => (
+          <ChangeRow key={change.key} change={change} />
+        ))}
+        {due && CHANGES.map((change, i) => (
+          <div key={i} class="what-changed-row">
+            <span class="what-changed-picture" aria-hidden="true">
+              {change.picture}
+            </span>
+            <span>{typeof change.text === 'function' ? change.text() : change.text}</span>
+          </div>
+        ))}
+        {knownHidden && (
+          <div class="what-changed-row">
+            <span class="what-changed-picture" aria-hidden="true">
+              {KNOWN_HIDDEN.picture}
+            </span>
+            <span>{KNOWN_HIDDEN.text}</span>
+          </div>
+        )}
+      </div>
+      <FrameLastRow closeRef={back} onClose={close} />
     </section>
   );
 }

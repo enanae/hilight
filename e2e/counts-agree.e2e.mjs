@@ -195,7 +195,7 @@ export async function countsAgreeBeforeAndAfterABookJoinsForms(ctx) {
   await page.waitFor(() => document.querySelector('.copies-change [aria-expanded="true"]') || null, { message: 'Backups open at the change, its words shown' });
   assert.match(await page.evaluate(() => document.querySelector('.copies-change:has([aria-expanded="true"])')?.textContent ?? ''), /listed under their dictionary forms|listed under its dictionary form/);
   await page.escapeOut();
-  await page.evaluate(() => document.querySelector('.what-changed-back')?.click());
+  await page.evaluate(() => document.querySelector('.what-changed .frame-close')?.click());
   await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'the card closed' });
   await page.escapeOut();
   await toStartPage(page);

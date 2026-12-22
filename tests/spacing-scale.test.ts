@@ -32,15 +32,15 @@ function offScale(css: string): string[] {
 
 /** How many each file had on 10 Dec 2026. Lower a number when a file loses some; never raise one. */
 const OLD: Record<string, number> = {
-  'known-share.css': 2,
+  'known-share.css': 1,
   'message-line.css': 1,
-  'practice.css': 10,
-  'reading-screen.css': 19,
-  'settings-book.css': 40,
+  'practice.css': 9,
+  'reading-screen.css': 17,
+  'settings-book.css': 37,
   'sort.css': 18,
   'start-screen.css': 14,
   'style.css': 4,
-  'vocab-panel.css': 42,
+  'vocab-panel.css': 40,
 };
 
 describe('the spacing scale', () => {

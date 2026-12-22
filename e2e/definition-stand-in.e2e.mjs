@@ -53,7 +53,7 @@ export async function phoneLowPanelStandsInWhenTheDictionaryFormCouldNotBeFetche
       timeout: 8000,
     });
     const line = await page.evaluate(() => document.querySelector('.word-panel-low-line').textContent);
-    assert.doesNotMatch(line, /No definition found/);
+    assert.doesNotMatch(line, /No definition was found./);
     if (process.env.SHOT_DIR) await page.screenshot(join(process.env.SHOT_DIR, 'stand-in.png'));
     await page.close();
   } finally {

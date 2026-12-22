@@ -146,10 +146,10 @@
 }
 .diary-word-rows li {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--space-5);
-  min-height: 44px;
+  min-height: var(--row-h);
   padding: var(--space-3) 0;
   border-top: 1px solid var(--border);
 }

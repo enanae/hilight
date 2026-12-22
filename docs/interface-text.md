@@ -605,8 +605,7 @@ The counts at the left are drawn with the marks of their status and have no visi
 - Known problems: Three full stops here; other waiting texts use the ellipsis character (`Scanning…`, `Loading…`).
 
 #### `popup.not-found`
-- Text: `No definition found for "{printed}"` (`{printed}` in bold)
-- Example: `No definition found for "Dursley"`
+- Text: `No definition was found.`
 - Where: `DefinitionPopup.tsx:461-462`.
 - When: The dictionary has no entry for the word, and the analyser gave no short definition.
 - Job: Says the dictionary has nothing for this word. Most often the word is a name, so the next control offers that.
@@ -615,7 +614,7 @@ The counts at the left are drawn with the marks of their status and have no visi
 - Known problems: none.
 
 #### `popup.not-found-parts`
-- Text: `No definition found for "{printed}". Its parts:` followed by the entries of the word's parts
+- Text: `No definition was found. Its parts:` followed by the entries of the word's parts
 - Where: `DefinitionPopup.tsx:449-450`.
 - When: A compound word has no entry but its parts do (Chinese, Japanese, Korean, German, Norwegian and others).
 - Job: Says the whole word is missing and shows its parts' definitions instead.
@@ -2063,7 +2062,7 @@ With the default levels, the sentences that name a level read as they did after 
 | Show answer | Turns the card; its key is Space. |
 | Did not know / Knew it | The two answers; keys 1 and 2. |
 | Looking up… | While the definition loads. |
-| No definition found. | The dictionary has no entry. |
+| No definition was found. | The dictionary has no entry. |
 | Could not reach the dictionary. | Offline or too slow. |
 | Skip / Try again | On a card whose definition could not be shown. |
 | ___ (read as "hidden word") | Stands for the word on a card that asks for it. |
@@ -2149,7 +2148,7 @@ Missing and still to be written when built: a control in Settings for removing t
 | A phrase stays within one paragraph. | Shown when a selection reaches the paragraph's end. |
 | Open the phrase in Google Translate | Link when nothing on the device can translate. |
 | {n} more words / 1 more word | Shows the word lines after the first eight. |
-| No definition found / Could not look this word up | On a word's line in the sheet. |
+| No definition was found. / Could not look this word up | On a word's line in the sheet. |
 | ← Back to the phrase | At the top of a word's definition opened from the sheet. |
 | Slide along the line from a word: Select several words (up to 12, in one paragraph) to translate them as a phrase. With a mouse, drag across the words. | Help entry. |
 | Shift+← →: Add the next or previous word, to make a phrase you can translate or save | Row in the shortcut table. |

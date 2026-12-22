@@ -636,7 +636,7 @@
 .start-group-card {
   padding: 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
   list-style: none;
 }
@@ -718,7 +718,7 @@ nav.start-group-card {
 /* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */
 .start-books .start-tile {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
 }
 /* The bottom band (GS1, GS2): the page's one main button, kept at the foot of the screen while the page scrolls under
@@ -827,7 +827,7 @@ body:has(#upload-area:not(.hidden) :is(.start-books, .start-welcome)) .app-heade
 /* A new reader's page lies on the desk too (GS1), its parts on paper cards without an edge. */
 .start-welcome .start-tile {
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
   background: var(--paper);
 }
 .start-welcome > :where(:not(:first-child)) {

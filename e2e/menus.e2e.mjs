@@ -104,7 +104,7 @@ export async function colourCircleShowsTheShadeTheStyleDraws(ctx) {
       await page.waitFor((st) => JSON.parse(localStorage.getItem('hilight-levels'))[1].style === st, { message: `Learning stored as ${style}` }, style);
       const seen = await page.evaluate((st) => {
         const card = document.querySelectorAll('.level-card')[1];
-        const circle = getComputedStyle(card.querySelector('.level-swatch:has(input:checked)')).backgroundColor;
+        const circle = getComputedStyle(card.querySelector(':has(> input:checked) > .level-swatch')).backgroundColor;
         const mark = getComputedStyle(card.querySelector('.level-card-word .level-mark'));
         const rgb = (value) => (/rgba?\([^)]*\)/.exec(value) ?? [''])[0];
         const drawn = st === 'underline' ? mark.textDecorationColor : st === 'highlight' ? mark.backgroundImage.split(/,\s*(?![^()]*\))/).at(-1) : mark.color;

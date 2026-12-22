@@ -551,7 +551,7 @@ describe('practice: three steps', () => {
     await start();
     expect(document.querySelector('.practice-choice')).toBeNull();
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Show the definition' })));
-    expect(screen.getByText('Could not find a definition for this word.')).toBeTruthy();
+    expect(screen.getByText('No definition was found.')).toBeTruthy();
     await answer(true);
     expect(records('es').casa?.step).toBe(2);
   });
@@ -572,7 +572,7 @@ describe('practice: three steps', () => {
       seen.push(document.querySelector('.practice-answer')?.textContent ?? '');
       await answer(true);
     }
-    expect(seen.find((text) => text.includes('casa = house'))).not.toContain('Could not find a definition');
+    expect(seen.find((text) => text.includes('casa = house'))).not.toContain('No definition was found.');
     const perro = seen.find((text) => text.includes('perro-meaning'));
     if (perro !== undefined) expect(perro).toContain('Your note: sounds like pero');
     await notes.set('es', 'casa', '');
