@@ -39,6 +39,8 @@ const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object
  * (voice-memory.js): iOS closes a page that holds about 1 GB.
  */
 const memory = { now: 0, peak: 0 };
+// Which processes are the page's: Safari's by default; PROBE_PROCESS=--type=renderer to try a probe in Chrome.
+const PROCESS_NAME = process.env.PROBE_PROCESS ?? 'WebKit.WebContent';
 /** Each WebContent process seen, by process id: when first and last seen, so that a page given a new process shows. */
 const processes = new Map();
 let sampling = false;
@@ -49,7 +51,7 @@ function sampleMemory() {
   execFile('ps', ['-axo', 'rss=,pid=,command='], { encoding: 'utf8' }, (error, out) => {
     sampling = false;
     if (error) return;
-    const lines = out.split('\n').filter((line) => line.includes('WebKit.WebContent'));
+    const lines = out.split('\n').filter((line) => line.includes(PROCESS_NAME));
     const now = new Date().toISOString().slice(11, 19);
     for (const line of lines) {
       const pid = line.trim().split(/\s+/)[1];
@@ -60,7 +62,7 @@ function sampleMemory() {
     memory.peak = Math.max(memory.peak, memory.now);
   });
 }
-if (process.platform === 'darwin') {
+if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
   setInterval(sampleMemory, 250).unref();
   // A line a second in memory.log, so that a page closed by iOS shows what it held just before.
   setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now}\n`), 1000).unref();
@@ -82,6 +84,15 @@ createServer(async (request, response) => {
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
   }
   // The built files whose names hold ?match= (kiwi-alone.js finds Kiwi's worker and WebAssembly by it).
+  // For kiwi-parts.js: its worker, and the kiwi-nlp package it builds Kiwi from.
+  if (url.pathname === '/probe/kiwi-parts.worker.js') {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL('./kiwi-parts.worker.js', import.meta.url)));
+  }
+  if (url.pathname.startsWith('/probe/kiwi-nlp/')) {
+    const file = normalize(join(resolve('node_modules/kiwi-nlp/dist'), url.pathname.slice('/probe/kiwi-nlp/'.length)));
+    if (!file.startsWith(resolve('node_modules/kiwi-nlp/dist')) || !existsSync(file)) return response.writeHead(404).end();
+    return response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+  }
   if (url.pathname === '/probe/assets') {
     const match = url.searchParams.get('match') ?? '';
     const names = readdirSync(join(dist, 'assets')).filter((name) => name.includes(match) && !name.endsWith('.map'));

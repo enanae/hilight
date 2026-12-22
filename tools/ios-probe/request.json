@@ -1,5 +1,10 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "No runs asked: the padded Kiwi trial is over (PR 1248 closed)",
-  "runs": []
+  "why": "The Korean pack's ~650 MB in Safari taken apart: Kiwi built one step at a time, its own memory reported beside the page's (kiwi-parts.js), four times",
+  "runs": [
+    { "probe": "kiwi-parts.js", "pack": "ko" },
+    { "probe": "kiwi-parts.js", "pack": "ko" },
+    { "probe": "kiwi-parts.js", "pack": "ko" },
+    { "probe": "kiwi-parts.js", "pack": "ko" }
+  ]
 }
