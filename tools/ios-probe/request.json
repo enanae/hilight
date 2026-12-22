@@ -1,0 +1,8 @@
+{
+  "branch": "claude/project-thread-rtl2xp",
+  "why": "Korean pack with a long book and 30,000 saved words: the same visit as the backup, and the app opened again",
+  "runs": [
+    { "probe": "long-book.js", "pack": "ko" },
+    { "probe": "long-book.js", "pack": "ko-fresh" }
+  ]
+}
