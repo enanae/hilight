@@ -1,8 +1,8 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Release check: long Korean book with 30,000 words on live main 68303e2 and on dev fef42c4 (PR 1230)",
+  "why": "pack-memory ko on dev restarted the page while stepping words (22 Dec 12:35 UTC): does it happen again?",
   "runs": [
-    { "probe": "long-book.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" },
-    { "probe": "long-book.js", "pack": "ko", "app": "fef42c450ec7a730ee0ad63e5624fa8f39d190f0" }
+    { "probe": "pack-memory.js", "pack": "ko" },
+    { "probe": "pack-memory.js", "pack": "ko", "app": "68303e2b3ea97202640c6e216d4390da4e50fcb6" }
   ]
 }
