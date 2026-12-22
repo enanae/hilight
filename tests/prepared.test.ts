@@ -31,7 +31,7 @@ function letterWords(
   const segments = function* (text: string) {
     for (const match of text.matchAll(/\p{L}+/gu)) yield { index: match.index, segment: match[0] };
   };
-  return new PreparedAnalyser(backend, refined, { name: 'test', tokens, segments, remakeable });
+  return new PreparedAnalyser(backend, refined, { name: 'test', version: 'test-1', tokens, segments, remakeable });
 }
 
 describe('PreparedAnalyser', () => {
@@ -90,6 +90,12 @@ describe('PreparedAnalyser', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('says which words are its last word on a text, and which a guess until the worker answers', async () => {
+    const analyser = letterWords();
+    await analyser.prepare(['Ein Satz.']);
+    expect(['Ein Satz.', ' Ein\nSatz. ', '1917', 'Noch einer.'].map((text) => analyser.isSettled(text))).toEqual([true, true, true, false]);
   });
 
   it('answers a sentence of a split paragraph, a word and a dictionary form without the worker once it has ended', async () => {
@@ -262,6 +268,36 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(again.starts()).toBe(0);
     again.loaded.release();
+  });
+
+  it('makes no words of it before the page asks, when its dictionary forms were kept too (22 Dec 2026)', async () => {
+    const shelf = memoryShelf();
+    (await launch(shelf)).loaded.release();
+    const lemmaOf = vi.fn((piece: string) => piece.toLowerCase());
+    const worker = new SleepingWorker<string>(() => Promise.reject(new Error('not needed')));
+    const analyser = letterWords(() => {}, worker, lemmaOf);
+    const loaded = await readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), SHARES, () => {});
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(lemmaOf).not.toHaveBeenCalled();
+    expect(analyser.tokenize('Der zweite Absatz.')).toHaveLength(6);
+    expect(lemmaOf).toHaveBeenCalledTimes(3);
+    loaded.release();
+  });
+
+  it('still looks for its dictionary forms when only saved words were kept with it', async () => {
+    const shelf = memoryShelf();
+    const kept = await new KeptSplits<string>('de', 'test-1', shelf).open(BOOK);
+    await kept.add({ texts: BOOK, pieces: await splitLetters.analyse(BOOK) });
+    await kept.add({ texts: ['apfel'], pieces: [['apfel']], forms: true });
+    const asked: string[] = [];
+    const worker = new SleepingWorker<string>(async () => ({
+      worker: { terminate() {} } as unknown as Worker,
+      backend: { analyse: async (texts) => (asked.push(...texts), splitLetters.analyse(texts)) },
+    }));
+    const analyser = letterWords(() => {}, worker);
+    const loaded = await readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), SHARES, () => {});
+    await vi.waitFor(() => expect(asked).toContain('satz'));
+    loaded.release();
   });
 
   it('splits saved words without taking the place of the book shown, whose splits are kept as before', async () => {

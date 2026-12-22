@@ -73,6 +73,10 @@ export function isVocabulary(token: Token): boolean {
 /** Splits one language's text into tokens. Tokens must cover the text exactly: their `text` values joined give the input. */
 export interface Analyser {
   tokenize(text: string): Token[];
+  /** Which analyser this is, its version, and what it has learnt that its words follow (splitting-key.ts). */
+  key?(): string;
+  /** Whether the words it gives for the text now are its last word on it, not a guess until its worker answers; true when absent. */
+  isSettled?(text: string): boolean;
 }
 
 const analysers = new Map<string, Analyser>();
@@ -99,6 +103,17 @@ export function analysedHead(word: string, language: string): string | undefined
 
 export function hasAnalyser(language: string): boolean {
   return analysers.has(primaryTag(language));
+}
+
+/** The language's analyser (for splitting-key.ts), 'browser' without one; null for one that does not say which it is. */
+export function analyserKey(language: string): string | null {
+  const analyser = analysers.get(primaryTag(language));
+  return analyser ? (analyser.key?.() ?? null) : 'browser';
+}
+
+/** Whether the text's words are known for good, not guessed until the analyser's worker answers. */
+export function isSplitSettled(text: string, language: string): boolean {
+  return analysers.get(primaryTag(language))?.isSettled?.(text) ?? true;
 }
 
 /** The key a word is saved and looked up under: its dictionary form when the analyser gave one, else the normalised printed form. */

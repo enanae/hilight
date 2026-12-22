@@ -62,6 +62,9 @@ export function correctionsFor(locale: string): Corrections | undefined {
   return registry.get(primaryTag(locale));
 }
 
+/** The language's corrections as one text (for splitting-key.ts). */
+export const correctionsKey = (language: string): string => JSON.stringify(correctionsFor(language) ?? null);
+
 export function isEmpty(corrections: Corrections): boolean {
   return (
     corrections.joins.length === 0 && corrections.splits.length === 0 && corrections.forms.length === 0 && corrections.names.length === 0

@@ -13,7 +13,7 @@ import { dropUnusableVoices, VOICE_CACHE } from '../voice/built-in-voice';
 import { storedNotes } from '../notes/store';
 import { readStored, removeStored, retrySaving } from '../storage';
 import { BEFORE_FORMS_KEY } from '../vocab/vocabulary';
-import { removeShelfBook, shelfBookFile, shelfBooks } from '../vocab/db';
+import { removeShelfBook, shelfBookFile, shelfBookReadBytes, shelfBooks } from '../vocab/db';
 import { dropSittingsBefore, sittings } from './diary';
 import { GIVEN_BACK_KEY } from './give-back-levels';
 import { refreshShelf } from './shelf';
@@ -131,16 +131,17 @@ export interface SpacePart {
 
 const jsonBytes = (value: unknown): number => JSON.stringify(value).length * 2;
 
-/** What takes room, biggest first: each book's file, the reading diary, copies of words, notes. */
+/** What takes room, biggest first: each book's file with its read, the reading diary, copies of words, notes. */
 export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
   const parts: SpacePart[] = [];
   for (const book of await shelfBooks().catch(() => [])) {
     const file = await shelfBookFile(book.id).catch(() => null);
+    const read = await shelfBookReadBytes(book.id).catch(() => 0);
     parts.push({
       key: `book:${book.id}`,
       name: book.title || book.name,
       hint: 'Removing this book keeps your words and your place, but not how many words in it you knew when you began. To read it again, open the file.',
-      bytes: file?.size ?? 0,
+      bytes: (file?.size ?? 0) + read,
       freeLabel: 'Remove',
       free: async () => {
         await removeShelfBook(book.id);
