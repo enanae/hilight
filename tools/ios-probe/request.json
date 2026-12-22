@@ -1,8 +1,10 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Why Safari moves the saved words of a backup made with the Korean pack on to dictionary forms again (Chrome does not): the probe now reports what the backup left in hilight-analysers-converted",
+  "why": "Realistic long Korean book whose 30,000 words were saved with the pack on, now really served so (the last -used runs were not), memory every 5 s (dev d089df5)",
   "runs": [
     { "probe": "close-partway.js", "pack": "ko-used-whole" },
-    { "probe": "close-partway.js", "pack": "ko-used-whole" }
+    { "probe": "close-partway.js", "pack": "ko-used-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole" },
+    { "probe": "close-partway.js", "pack": "zh-whole" }
   ]
 }
