@@ -31,7 +31,8 @@ const SMALL_FORMS_PATH = '/hilight/e2e-forms/';
 export function wiktionaryAnswer(url, fixtures) {
   if (url.pathname.startsWith(DEFINITION_PATH)) {
     const word = decodeURIComponent(url.pathname.slice(DEFINITION_PATH.length));
-    const entry = fixtures.definitions[word];
+    // Own entries only: a word such as "constructor" (a Spanish word too) would find Object's own function.
+    const entry = Object.hasOwn(fixtures.definitions, word) ? fixtures.definitions[word] : undefined;
     // A number stands for an error answer with that status ("too many requests", 429).
     if (typeof entry === 'number') return [entry, fixtures.notFound];
     return entry ? [200, entry] : [404, fixtures.notFound];
