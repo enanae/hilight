@@ -34,6 +34,12 @@ describe('Traditional and Simplified share a level', () => {
     expect(vocab.level('zh', '後')).toBe(0);
   });
 
+  it('keeps 遊 ("roam") and 游 ("swim") apart alone, and joins them inside a longer word', async () => {
+    const vocab = await chineseWith([['遊', KNOWN], ['遊戲', KNOWN]]);
+    expect(vocab.level('zh', '游')).toBe(0);
+    expect(vocab.level('zh', '游戏')).toBe(KNOWN);
+  });
+
   it('keeps the longer words with two Traditional spellings apart', async () => {
     const vocab = await chineseWith([['機制', KNOWN]]);
     expect(vocab.level('zh', '機製')).toBe(0);

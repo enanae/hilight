@@ -12,8 +12,13 @@
 import { toSimplified, traditionalOf } from '../text/simplified';
 import type { Level, VocabChange } from '../types';
 
-/** Simplified characters that, alone, stand for two Traditional words: kept apart from them. */
-const APART_ALONE = new Set(Array.from('发后只面干复须尽准注台系历制冲钟松谷丑斗范云卷舍胡几姜汇获表借板千仆朴吁郁致蒙涂咸签帘恶困苏价夸适筑纤坛折'));
+/**
+ * Simplified characters that, alone, stand for two Traditional words: kept apart from them. The first 53 are the
+ * expert's list; the last 6 were found in a second pass over the whole table (游: 遊 "roam" and 游 "swim"; 划: 劃
+ * "draw" and 划 "row"; 脏: 髒 "dirty" and 臟 "organ"; 喂: 餵 "feed" and 喂 "hey"; 周: 週 "week" and 周 "circle";
+ * 扎: 紮 "tie" and 扎 "prick").
+ */
+const APART_ALONE = new Set(Array.from('发后只面干复须尽准注台系历制冲钟松谷丑斗范云卷舍胡几姜汇获表借板千仆朴吁郁致蒙涂咸签帘恶困苏价夸适筑纤坛折游划脏喂周扎'));
 
 /** Simplified spellings of longer words that have two Traditional spellings with different definitions. */
 const APART_WORDS = new Set(['机制', '编制', '调制', '复合', '历年', '台风', '制图', '台子', '舍下', '复读', '发卡', '发包', '当当']);
