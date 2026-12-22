@@ -13,36 +13,36 @@ Released on 22 December 2026, with the changes from 18 to 22 December.
 - Next word and Previous word are faster, most of all in long chapters.
 - Tapping a word, choosing a level and closing the word panel are faster in long chapters.
 - When you open a long book again, the page is ready for use sooner, because the whole book is no longer read through each time.
-- Vocabulary opens faster if you have saved many words, and so does the next card in Sort.
-- The first download is about half the size, because you only get word lists for the languages you read.
+- Vocabulary is quicker to open if you have saved many words, and the next card in Sort is shown sooner.
+- The first download is about half the size, because files for languages you do not read are left out.
 - Very long chapters, and books saved as one long text, can now be opened without the page freezing.
 
 ### Reading
 
 - Next word and Previous word now take you to unknown and highlighted words, and to each word inside a phrase. Press M, or change it in Settings, to go to every word.
-- On a laptop, a double click on a word now changes the level once, not twice.
-- After an update, you see all the changes together on one card, instead of several messages on top of each other. Messages you did not ask for wait until you have stopped tapping or typing.
-- When a book has no useful list of chapters, HiLight looks for one on the contents page in the book.
+- On a laptop, double-clicking a word now changes the level once, not twice.
+- After an update, you see all the changes together on one card, instead of several messages on top of each other. Messages you did not ask for are shown only after you stop tapping or typing.
+- If there is no useful list of chapters in a book, HiLight now makes one from the contents page in the book.
 - If you correct the language of a book, you can choose to move the words you marked in it to the right language.
 - On iPhone and iPad, HiLight now uses the smaller Japanese language pack, because the larger one needs more memory than Safari allows.
 
 ### Languages
 
-- You can see which nouns a counting word is used with in Chinese, Thai and Vietnamese.
+- In Chinese, Thai and Vietnamese, you can now see which nouns each measure word (classifier) is used with.
 - Definitions were added for about 1,000 common Danish words.
-- In Chinese, a word now has the same level in Traditional and Simplified characters, except where the two are different words.
-- Explanations of Chinese grammar are more accurate, and pinyin is shown above every character in them.
+- In Chinese, the level you give a word now counts for both the Traditional and the Simplified spelling, except where the two spellings are different words.
+- Explanations of Chinese grammar are now more accurate, with pinyin above every character.
 
 ### Keeping your words safe
 
-- A word now always shows the level you gave it. Before, marking one word could change the level shown on another, or a level could be moved to another word when you opened HiLight again. Levels that were moved by mistake are put back, and you can undo this.
-- A Japanese word now keeps the same level in most cases when you change between the two Japanese language packs.
+- You now always see the level you gave a word. Before, marking one word could change the level shown on another, or a level could be moved to another word when you opened HiLight again. Levels that were moved by mistake are put back, and you can undo this.
+- When you change between the two Japanese language packs, HiLight now keeps the levels you gave Japanese words in most cases.
 - HiLight uses less memory on iPhone, so Safari is less likely to close the page while you read. If that still happens, HiLight opens again without the language pack and the built-in voices, and you can turn them back on with one button.
-- You can add a backup with a very large number of words without the page freezing.
+- You can now restore a backup with a very large number of words without the page freezing.
 
 ### Other
 
-- Buttons, panels, lists and messages now look the same all through the app.
+- Buttons, panels, lists and messages now have one look all through the app.
 
 ## HiLight 2.1.0
 
