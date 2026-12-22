@@ -764,17 +764,6 @@
 }
 
 /* === Phrases with no translation in the list (stories PD1 and PD6) === */
-/* The row's head is its button: the phrase and its level, as the row looked before. */
-.vb-phrase-head {
-  align-items: baseline;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
 /* "All | No translation (N)" above the list: two joined buttons the width of the list. */
 .vb-missing-filter {
   grid-auto-columns: 1fr;
@@ -1064,7 +1053,8 @@
 .vocab-panel .vb-row-btn {
   display: grid;
   align-content: center;
-  padding-block: 0;
+  /* Felt only where a long phrase takes two lines. */
+  padding-block: var(--space-3);
 }
 .vocab-panel .vb-row-line {
   gap: 10px;

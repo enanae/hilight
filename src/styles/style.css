@@ -2617,12 +2617,6 @@ kbd,
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
-.vb-phrase-head {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-3);
-  width: 100%;
-}
 .vb-phrase-text {
   font-weight: 600;
   overflow-wrap: anywhere;

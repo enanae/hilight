@@ -2674,7 +2674,9 @@
   margin: 0 0 8px;
 }
 .definition-box > input {
-  flex: 1 1 auto;
+  /* The box gives way, never the buttons beside it: its own width asks for no room. */
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
   min-height: var(--control-h);
   box-sizing: border-box;
@@ -2687,8 +2689,11 @@
   /* 16 px: iOS zooms into a smaller field. */
   font-size: 16px;
 }
-.definition-box > .btn-secondary {
+.definition-box > button {
   flex: none;
+  /* In a list set in the book's face, a button keeps the app's. */
+  font-family: var(--font-ui);
+  white-space: nowrap;
 }
 .phrase-definition > .phrase-translation-actions,
 .phrase-definition > .definition-box {
