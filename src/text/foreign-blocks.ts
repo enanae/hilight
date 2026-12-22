@@ -17,6 +17,9 @@ const WORD = /[\p{L}\p{M}'’]+/gu;
 /** Project Gutenberg by name or address, never Johannes Gutenberg in a German book about printing. */
 const GUTENBERG = /project gutenberg|gutenberg\.org/iu;
 
+/** The most words a line of Project Gutenberg's own has (its longest, the title line, has about 20). */
+const GUTENBERG_LINE_WORDS = 40;
+
 const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** Languages not written in Latin letters (the app's, and their usual neighbours). */
@@ -44,11 +47,14 @@ export function isForeignBlock(text: string, language: string): boolean {
   if (code === 'en') return false;
   // Project Gutenberg's own lines around a book (its title line, "*** START OF THE PROJECT GUTENBERG EBOOK …",
   // "Other information and formats: www.gutenberg.org…") are always English, but have too few little words to tell.
-  if (GUTENBERG.test(text)) return true;
-  // Little words of English that no other language here shares: a block full of them is English.
+  // A long block naming Gutenberg is one of them (its licence) only if it reads as English at all: otherwise it is the
+  // book's text that they ran into (subtitles with no pause, a PDF page with no paragraph breaks), whose words stay the
+  // book's (red-team walk, 22 Dec 2026).
   const words = text.match(WORD) ?? [];
-  if (words.length < MIN_WORDS) return false;
   const english = words.filter((word) => ONLY_ENGLISH.has(word.toLowerCase())).length;
+  if (GUTENBERG.test(text) && (words.length <= GUTENBERG_LINE_WORDS || english / words.length >= ENGLISH_SHARE / 2)) return true;
+  // Little words of English that no other language here shares: a block full of them is English.
+  if (words.length < MIN_WORDS) return false;
   return english >= 2 && english / words.length >= ENGLISH_SHARE;
 }
 

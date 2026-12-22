@@ -1891,3 +1891,32 @@ p.help-card-text {
   justify-content: flex-start;
   min-height: calc(20px * 1.2 + var(--text-sm) * 1.3);
 }
+
+/* After a correction of the book's language: whether the words marked in it go too (BookWordsQuestion.tsx). */
+.book-words {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.book-words-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* On a phone the two buttons stand one under the other, full width, in reach of the thumb. */
+@media (max-width: 600px) {
+  .book-words-buttons {
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .book-words-buttons button {
+    width: 100%;
+    min-height: var(--target-min);
+  }
+}

@@ -339,6 +339,19 @@ export async function undoSittingMarks(id: string): Promise<number> {
   return changed;
 }
 
+/**
+ * Change levels without noting them on the sitting under way: words moved to another language with their book (F3,
+ * book-words-move.ts) were marked while reading, and stay so in the diary; their move is not a mark.
+ */
+export async function unnoted<T>(change: () => Promise<T>): Promise<T> {
+  undoing = true;
+  try {
+    return await change();
+  } finally {
+    undoing = false;
+  }
+}
+
 /** Forget every sitting. */
 export function clearDiary(): void {
   currentSitting.value = null;

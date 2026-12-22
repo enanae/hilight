@@ -113,6 +113,22 @@ describe('PreparedAnalyser', () => {
     expect(asked).toEqual(['Neu hier']);
   });
 
+  it('reads kept pieces a little at a time for a text that needs every word seen, then tells the page (red team, 22 Dec 2026)', async () => {
+    const refined: string[][] = [];
+    const worker = { running: false, analyse: vi.fn(splitLetters.analyse) };
+    const analyser = letterWords((texts) => refined.push([...texts]), worker);
+    const texts = Array.from({ length: 3000 }, (_, i) => `Absatz ${i} mit Wort${String.fromCharCode(97 + (i % 26))}`);
+    analyser.restore([{ texts, pieces: await splitLetters.analyse(texts) }]);
+    // A text found in no kept paragraph: the page gets an answer at once, before all 3,000 are made into words.
+    const first = analyser.tokenize('Wortz mit Wortq');
+    expect(first.map((t) => t.text).join('')).toBe('Wortz mit Wortq');
+    expect(first.find((t) => t.text === 'Wortz')?.lemma).toBeUndefined();
+    await vi.waitFor(() => expect(refined).toEqual([['Wortz mit Wortq']]));
+    expect(analyser.tokenize('Wortz mit Wortq').find((t) => t.text === 'Wortz')?.lemma).toBe('wortz');
+    // Every word was seen in the kept paragraphs: the ended worker was not started.
+    expect(worker.analyse).not.toHaveBeenCalled();
+  });
+
   it("keeps the shown book's blocks however many other texts are split (100,000 saved words, Ane 20 Dec 2026)", async () => {
     const analyse = vi.fn(splitLetters.analyse);
     const refined = vi.fn();

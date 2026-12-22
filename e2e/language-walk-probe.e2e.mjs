@@ -19,7 +19,7 @@
  *   WALK_ONLY=ar,ja WALK_STEPS=60 WALK_SEED=7 node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  *   WALK_START=long WALK_WORDS=20000 WALK_ONLY=zh,es node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  */
-import { writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -42,6 +42,8 @@ const SEED = Number(process.env.WALK_SEED ?? 1);
 const ONLY = process.env.WALK_ONLY ? new Set(process.env.WALK_ONLY.split(',')) : null;
 const INPUTS = (process.env.WALK_INPUTS ?? 'touch,mouse').split(',');
 const START = process.env.WALK_START ?? 'starter';
+/** With WALK_START=langfiles: only these kinds of file (azw3,srt,vtt,txt,pdf). */
+const KINDS = process.env.WALK_KINDS ? new Set(process.env.WALK_KINDS.split(',')) : null;
 const WORDS = Number(process.env.WALK_WORDS ?? 5000);
 /** Languages that ask for their language pack before the first book. */
 const PACKED = new Set(['ja', 'ko', 'zh']);
@@ -313,6 +315,17 @@ export async function openLongBook(page, language) {
 
 /** What each walk starts from: [label, language, open(page)]. */
 function subjects(ctx) {
+  if (START === 'langfiles') {
+    // Each language's own files, made beforehand from its starter book into WALK_FILES_DIR/<language>/ (a Kindle book,
+    // subtitles, plain text, and a PDF where the language's letters fit a PDF's standard font).
+    const dir = process.env.WALK_FILES_DIR;
+    if (!dir) throw new Error('WALK_START=langfiles needs WALK_FILES_DIR');
+    return LANGUAGES.filter((language) => !ONLY || ONLY.has(language)).flatMap((language) =>
+      (existsSync(join(dir, language)) ? readdirSync(join(dir, language)) : [])
+        .filter((name) => /\.(azw3|srt|vtt|txt|pdf)$/.test(name) && (!KINDS || KINDS.has(name.split('.').pop())))
+        .map((name) => [name, language, (page) => openFile(page, join(dir, language, name), language)]),
+    );
+  }
   if (START === 'files') {
     return FILES.filter(([name]) => !ONLY || ONLY.has(name)).map(([name, path, language]) => [name, language, (page) => openFile(page, ctx.books[path] ?? path, language)]);
   }
