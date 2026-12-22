@@ -38,6 +38,7 @@ import { leaveWordFillTrail } from '../phrases/outline';
 import { PHONE_MAX_WIDTH } from '../screen-size';
 import { canAnimate, motionMs } from '../motion';
 import { forgetNextWords, lookUpNextWords } from './next-words-ahead';
+import { createStepPace } from './step-pace';
 import { widthAtMost } from './window-width';
 import { bringBackFar } from '../reader/far-text';
 
@@ -115,21 +116,37 @@ window.addEventListener(
 
 /** How long after the definition shows the next words are looked up: the panel's drawing goes first. */
 const NEXT_WORDS_AFTER_MS = 150;
+/** How quickly the reader steps, and so how far ahead the next words are looked up (step-pace.ts). */
+const pace = createStepPace();
+/** The word in focus when the panel last changed: another one is a move. */
+let lastFocused: HTMLElement | null = null;
 // Once the word in the panel has its definition, the next words are looked up while it is read (next-words-ahead.ts):
-// after it, so that they never hold up its own lookup, and once the panel is drawn.
+// after it, so that they never hold up its own lookup, and once the panel is drawn. A reader pressing on faster than
+// definitions come never waits for one: then the words ahead are looked up at once, as many as the pace needs.
 effect(() => {
   const shown = definition.value;
   if (!shown) {
     forgetNextWords();
+    lastFocused = null;
     return;
   }
-  if (!shown.result) return;
+  const focused = focusedWord();
+  if (focused !== lastFocused) {
+    lastFocused = focused;
+    pace.moved();
+  }
+  const quick = pace.quick();
+  if (!shown.result && !quick) return;
   const lang = language.peek();
   const rule = stepRule.peek();
-  setTimeout(() => {
-    const from = definition.peek() === shown ? focusedWord() : null;
-    if (from) lookUpNextWords(from, lang, rule);
-  }, NEXT_WORDS_AFTER_MS);
+  const count = pace.wordsAhead();
+  setTimeout(
+    () => {
+      const from = definition.peek() === shown ? focusedWord() : null;
+      if (from) lookUpNextWords(from, lang, rule, count);
+    },
+    quick ? 0 : NEXT_WORDS_AFTER_MS,
+  );
 });
 
 /** The level given last in this session, for Space ("the same again"). */
