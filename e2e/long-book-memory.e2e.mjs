@@ -73,6 +73,26 @@ function pageProcessMb() {
   }
 }
 
+/** How many readings a level of memory is the median of, and the time between them. */
+const READINGS = 5;
+const BETWEEN_READINGS_MS = 400;
+const median = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(numbers.length / 2)];
+
+/**
+ * The memory the page holds on to, in MB: the median of a few readings, each after a garbage collection. A single
+ * reading also counts what Chrome had not yet cleared away, which differs from run to run of the same code by more
+ * than the budget (0 to 159 MB of growth, 23 Dec 2026).
+ */
+async function heldMb(page) {
+  const readings = [];
+  for (let i = 0; i < READINGS; i++) {
+    await page.session.send('HeapProfiler.collectGarbage');
+    await sleep(BETWEEN_READINGS_MS);
+    readings.push(pageProcessMb());
+  }
+  return readings.includes(null) ? null : median(readings);
+}
+
 const chaptersRead = (page) => page.evaluate(() => window.__chaptersRead);
 
 /** Wait until the page has read no chapter for `quietMs`: the book's one read after opening is done. */
@@ -117,38 +137,34 @@ async function openLongBook(ctx, language, { pack = false, words, shape } = {}) 
   return { page, chapters };
 }
 
-/** Step through words, scroll on, go to the second chapter and open Vocabulary; return the most Chrome's page grew meanwhile. */
+/** Step through words, scroll on, go to the second chapter and open Vocabulary; return how much more Chrome's page then holds at the most. */
 async function readOn(page) {
-  const start = pageProcessMb();
-  let most = start;
-  const sample = () => {
-    const now = pageProcessMb();
-    if (now !== null && most !== null) most = Math.max(most, now);
-  };
+  const start = await heldMb(page);
+  const held = [];
   const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.click(first.x, first.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
   for (let i = 0; i < STEPS; i++) {
     await page.clickButton('Next word', { partial: true });
     await sleep(400);
-    sample();
   }
+  held.push(await heldMb(page));
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   for (let i = 0; i < 6; i++) {
     await page.evaluate(() => document.querySelector('.epub-scroller')?.scrollBy(0, window.innerHeight * 0.8));
     await page.scrollSettled();
-    sample();
   }
+  held.push(await heldMb(page));
   await page.goToChapter('2', { message: 'the second chapter' });
   await sleep(1000);
-  sample();
+  held.push(await heldMb(page));
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { timeout: 30_000, message: 'Vocabulary open' });
   await sleep(2000);
-  sample();
+  held.push(await heldMb(page));
   await untilReadingStops(page, 3000, 60_000);
-  return start === null ? null : most - start;
+  return start === null ? null : Math.max(...held) - start;
 }
 
 async function keepsItsMemoryFlat(ctx, language, options) {
