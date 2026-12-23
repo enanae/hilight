@@ -10,7 +10,7 @@
 name: Browser tests
 on:
   push:
-    branches: [dev, 'release/**', claude/project-thread-n6wonx]
+    branches: [dev, 'release/**']
   pull_request:
   workflow_dispatch:
 permissions:
