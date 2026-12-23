@@ -12,7 +12,7 @@ import type { Book } from '../types';
 import { saveStartPageWords, shelfBookFile, shelfProgress, startPageWords, type ShelfBook } from '../vocab/db';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, shelfFinished } from './shelf';
-import { thisVersion } from './this-version';
+import { splittingCode } from './this-version';
 import { whenIdle } from '../browser-turns';
 
 export { LIKE_POINTS, compareShares, comparisonSaid, shortTitle, type Comparison } from '../vocab/compare-books';
@@ -63,7 +63,7 @@ const keptUnder = (id: string): string => id.replace(/^shelf:/, '');
 
 /** The counts kept on the device at once, or the book in the queue to be read. */
 async function find(wanted: Wanted): Promise<void> {
-  const kept = await startPageWords(keptUnder(wanted.id), wanted.language, thisVersion()).catch(() => null);
+  const kept = await startPageWords(keptUnder(wanted.id), wanted.language, splittingCode()).catch(() => null);
   if (kept) {
     show(wanted.id, kept);
     return;
@@ -103,7 +103,7 @@ async function work(): Promise<void> {
         const counted = await scanBookWords(book, next.language, undefined, untilWanted);
         show(next.id, counted);
         // No room: the book is read again at the next visit.
-        await saveStartPageWords(keptUnder(next.id), next.language, counted, thisVersion()).catch(() => {});
+        await saveStartPageWords(keptUnder(next.id), next.language, counted, splittingCode()).catch(() => {});
       } catch {
         // A book that cannot be read has no line.
       }

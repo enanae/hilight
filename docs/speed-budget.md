@@ -65,6 +65,15 @@ model were stored, and Safari loaded those 40 MB of files into memory at each ch
 up to 3 GB. Stored files are now looked up once a visit (`src/translate/files.ts`). Rule: never read the Cache API for
 a large file just to see whether it is there more than once a visit.
 
+## The same work for a small and a large library
+
+`node e2e/run.mjs --files=library-growth.e2e.mjs` (about a minute and a half) takes a reader's most used steps in the
+same long book with 500 and with 30,000 saved words, and with 1 and 6 books on the shelf: tap a word, mark it, Next word,
+close the panel, scroll, go to another chapter. It compares how many times each piece of the app's code runs, as Chrome
+counts it, so a slow machine does not change the answer. It fails when a piece runs 10,000 times more for the larger
+library, and names the file and line. Such code goes through all of the reader's words or books at that step: have it
+look only at the words it needs, or stop once it has its answer.
+
 ## Every thread that changes the app
 
 - Before asking to merge, check that the **Speed budget** checks on the pull request passed. Do not merge while either fails.
@@ -114,6 +123,10 @@ in `BUDGETS` in the same pull request, with the reason in a comment beside it.
 - 18 Dec 2026: Practice's Start froze the page for 1.9 s at 4x slower on the full-size book before the first card:
   every sentence of the book was read in one task for the cards' sentences (`examplesBySection`, which now pauses
   between blocks), and Practice now starts that reading when it opens, not at the press.
+
+- 23 Dec 2026: each time a definition was closed and the reader stayed on the page, all the saved words and all the words
+  of the book were counted, to see whether the reader was new to the language (beginner-slip.ts). Ten saved words now
+  answer that, and only they are looked at. Found by the first run of the check with 500 and 30,000 words.
 
 ## Moves and flashes: the stability probe
 

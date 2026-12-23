@@ -142,6 +142,7 @@ function fakeVocabulary() {
     level: (_language: string, word: string) => levels.get(word) ?? 0,
     levelWord: (_language: string, word: string) => word,
     saved: () => [],
+    eachSaved: () => [],
     changedAt: () => undefined,
     set: vi.fn(async (language: string, entries: WordLevel[]) => {
       const previous = entries.map(({ word }) => ({ word, level: levels.get(word) ?? 0 }) as WordLevel);

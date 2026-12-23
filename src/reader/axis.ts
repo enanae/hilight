@@ -58,6 +58,11 @@ export function linePosition(rect: DOMRect, vertical: boolean): { line: number; 
   return vertical ? { line: -x, along: y } : { line: y, along: x };
 }
 
+/** The line of the edge a page's text starts at, as linePosition counts lines: its top, or its right side in vertical text. */
+export function startLine(screen: DOMRect, vertical: boolean): number {
+  return vertical ? -screen.right : screen.top;
+}
+
 /** The screen edge whose tap pages forward: the side the text moves towards. */
 export function forwardEdge(rtl: boolean, vertical: boolean): 'left' | 'right' {
   return rtl || vertical ? 'left' : 'right';
