@@ -15,6 +15,7 @@ import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
@@ -45,6 +46,35 @@ const memory = { now: 0, peak: 0 };
 const PROCESS_NAME = process.env.PROBE_PROCESS ?? 'WebKit.WebContent';
 /** Each WebContent process seen, by process id: when first and last seen, so that a page given a new process shows. */
 const processes = new Map();
+/**
+ * The footprint of the same processes, which is what iOS closes a page by (footprint.c), in MB: now, and the highest
+ * since the last report. Added to every report as footprintNowMb and footprintPeakMb. Null where it cannot be read.
+ */
+const footprint = { now: null, peak: null };
+const FOOTPRINT_TOOL = process.platform === 'darwin' ? buildFootprintTool() : null;
+function buildFootprintTool() {
+  const tool = join(tmpdir(), 'ios-probe-footprint');
+  try {
+    execFileSync('clang', ['-O2', '-o', tool, fileURLToPath(new URL('./footprint.c', import.meta.url))]);
+    return tool;
+  } catch (error) {
+    console.log(`NO FOOTPRINT: ${error.message}`);
+    return null;
+  }
+}
+const megabytes = (bytes) => Math.round(Number(bytes) / 1024 / 1024);
+function sampleFootprint(pids) {
+  if (!FOOTPRINT_TOOL || pids.length === 0) return;
+  execFile(FOOTPRINT_TOOL, pids, { encoding: 'utf8' }, (error, out) => {
+    if (error) return;
+    const found = out.trim().split('\n').filter(Boolean).map((line) => line.split(' '));
+    for (const [pid, now, highest] of found) processes.set(pid, { ...processes.get(pid), footprintMb: megabytes(now), highestFootprintMb: megabytes(highest) });
+    if (found.length === 0) return;
+    footprint.now = Math.max(...found.map(([, now]) => megabytes(now)));
+    footprint.peak = Math.max(footprint.peak ?? 0, footprint.now);
+  });
+}
+
 let sampling = false;
 function sampleMemory() {
   if (sampling) return;
@@ -60,6 +90,7 @@ function sampleMemory() {
       const seen = processes.get(pid) ?? { first: now };
       processes.set(pid, { ...seen, last: now, mb: Math.round(Number(line.trim().split(/\s+/)[0]) / 1024) });
     }
+    sampleFootprint(lines.map((line) => line.trim().split(/\s+/)[1]));
     memory.now = Math.round(Math.max(0, ...lines.map((line) => Number(line.trim().split(/\s+/)[0]) / 1024)));
     memory.peak = Math.max(memory.peak, memory.now);
   });
@@ -67,7 +98,16 @@ function sampleMemory() {
 if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
   setInterval(sampleMemory, 250).unref();
   // A line a second in memory.log, so that a page closed by iOS shows what it held just before.
-  setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now}\n`), 1000).unref();
+  setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now} ${footprint.now ?? '-'}\n`), 1000).unref();
+}
+
+/** A report with the footprint added, and at the end every page process seen, with the highest each ever held. */
+function withFootprint(text) {
+  const report = JSON.parse(text);
+  const { now, peak } = footprint;
+  footprint.peak = now;
+  const ended = ['done', 'error', 'split-whole'].includes(report.step);
+  return JSON.stringify({ ...report, footprintNowMb: now, footprintPeakMb: peak, ...(ended && { processes: Object.fromEntries(processes) }) });
 }
 
 function body(request) {
@@ -145,7 +185,7 @@ createServer(async (request, response) => {
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
   }
   if (url.pathname === '/probe/report') {
-    const text = await body(request);
+    const text = withFootprint(await body(request));
     console.log(`REPORT ${text}`);
     // A language pack that did not load leaves the memory low for the wrong reason: say so where it cannot be missed
     // (22 Dec 2026: runs that served Kiwi a file of another size were read as a memory saving).
