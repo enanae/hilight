@@ -6,7 +6,7 @@ import { dealFiles, expectedSeconds, parseMachine } from '../e2e/lib/deal-files.
 // @ts-expect-error: a plain JavaScript module of the browser tests, without types
 import { mostUsedFiles } from '../e2e/lib/most-used.mjs';
 // @ts-expect-error: a plain JavaScript module of the browser tests, without types
-import { secondsPerFile, summarise } from '../e2e/summarise-results.mjs';
+import { changingTests, secondsPerFile, summarise } from '../e2e/summarise-results.mjs';
 
 const seconds: Record<string, number> = { a: 60, b: 50, c: 30, d: 20, e: 10, f: 10 };
 const secondsOf = (file: string) => seconds[file];
@@ -61,6 +61,12 @@ describe('the report on all the machines', () => {
 
   it('fails when a machine never reported, since its tests did not run', () => {
     expect(summarise([[row('one:a')]], 2).ok).toBe(false);
+  });
+
+  it('names the tests that gave different answers on the same code', () => {
+    const rounds = [[row('one:a'), row('one:b', 'FAIL', 1, 'x'), row('one:c')], [row('one:a'), row('one:b', 'FAIL', 1, 'x'), row('one:c', 'FAIL', 1, 'x')]];
+    expect(changingTests(rounds.flat())).toEqual([{ id: 'one:c', failed: 1, ran: 2 }]);
+    expect(summarise(rounds, 2).markdown).toContain('one:c: failed 1 of 2 times');
   });
 
   it('adds up the time of each test file', () => {

@@ -369,7 +369,12 @@ export async function laptopPlacesKeepTheBookWhereItWas(ctx) {
   await placesKeepTheBookWhereItWas(ctx, LAPTOP);
 }
 
-/** Each test restores 4,000 words and walks long lists: longer than the usual 90 s. */
+/**
+ * Each test restores 4,000 words and walks long lists: longer than the usual 90 s. Two take longer still: the scan of
+ * every place, and a finger going 60 screens down the phone's Vocabulary and back up in over 300 swipes (3 to 3.5
+ * minutes on a fast computer, over 4 on GitHub's).
+ */
+const LONGEST = { laptopScanEveryPlaceAtEverySize: 1_800_000, phoneVocabularyScrolls: 600_000 };
 export const timeouts = Object.fromEntries(
   [
     ...['phone', 'laptop'].flatMap((size) => PLACES.map(([name]) => `${size}${name}Scrolls`)),
@@ -381,7 +386,7 @@ export const timeouts = Object.fromEntries(
     'phonePlacesKeepTheBookWhereItWas',
     'laptopPlacesKeepTheBookWhereItWas',
     'laptopAContentsEntryPressedStaysUnderThePointer',
-  ].map((name) => [name, name === 'laptopScanEveryPlaceAtEverySize' ? 1_800_000 : 240_000]),
+  ].map((name) => [name, LONGEST[name] ?? 240_000]),
 );
 
 /**

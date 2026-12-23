@@ -2,11 +2,13 @@
 /**
  * One report from the results of several machines (run.mjs --results), as Markdown.
  *
- *   node e2e/summarise-results.mjs <folder> --machines=N [--update-times]
+ *   node e2e/summarise-results.mjs <folder> --machines=N [--rounds=N] [--update-times]
  *
  * <folder>        holds one .json file per machine
  * --machines=N    how many there should be: a machine that stopped before it wrote its results fails the report,
  *                 since its tests did not run
+ * --rounds=N      how many times all the tests ran on the same code (1 when left out): tests that passed in one round and
+ *                 failed in another are named apart
  * --update-times  also write how long each test file took into e2e/file-times.json, which divides the files evenly
  *
  * Exit codes: 0 every machine reported and no test failed, 1 otherwise.
@@ -28,6 +30,18 @@ function failureText({ id, status, message }) {
   return [`**${id}**`, '```', ...reason.split('\n').slice(0, MESSAGE_LINES), '```'].join('\n');
 }
 
+/** The tests that passed at one time and failed at another, each with how often it failed. */
+export function changingTests(rows) {
+  const times = new Map();
+  for (const { id, status } of rows) {
+    const seen = times.get(id) ?? { id, failed: 0, ran: 0 };
+    seen.ran++;
+    if (FAILING.has(status)) seen.failed++;
+    times.set(id, seen);
+  }
+  return [...times.values()].filter(({ failed, ran }) => failed > 0 && failed < ran);
+}
+
 /** The report on `machines` (one list of result rows per machine that reported), and whether everything passed. */
 export function summarise(machines, expectedMachines) {
   const rows = machines.flat();
@@ -40,6 +54,8 @@ export function summarise(machines, expectedMachines) {
     `${rows.length} tests on ${machines.length} machines, ${minutes(totalMs(rows))} of tests, ${minutes(longest)} on the slowest machine.`,
   ];
   if (missing > 0) parts.push(`${missing} of ${expectedMachines} machines stopped before finishing, so their tests are not counted here.`);
+  const changing = changingTests(rows);
+  if (changing.length > 0) parts.push(['Different answers on the same code:', ...changing.map(({ id, failed, ran }) => `- ${id}: failed ${failed} of ${ran} times`)].join('\n'));
   return { ok, markdown: [...parts, ...failures.map(failureText)].join('\n\n') };
 }
 
@@ -53,8 +69,9 @@ export function secondsPerFile(rows) {
 function main() {
   const args = process.argv.slice(2);
   const folder = args.find((arg) => !arg.startsWith('--'));
-  const expectedMachines = Number(args.find((arg) => arg.startsWith('--machines='))?.slice('--machines='.length));
-  if (!folder || !expectedMachines) throw new Error('usage: summarise-results.mjs <folder> --machines=N [--update-times]');
+  const count = (name, otherwise) => Number(args.find((arg) => arg.startsWith(`--${name}=`))?.split('=')[1] ?? otherwise);
+  const expectedMachines = count('machines', 0) * count('rounds', 1);
+  if (!folder || !expectedMachines) throw new Error('usage: summarise-results.mjs <folder> --machines=N [--rounds=N] [--update-times]');
   const files = readdirSync(folder, { recursive: true }).filter((name) => name.endsWith('.json'));
   const machines = files.map((name) => JSON.parse(readFileSync(join(folder, name), 'utf8')));
   const { ok, markdown } = summarise(machines, expectedMachines);
