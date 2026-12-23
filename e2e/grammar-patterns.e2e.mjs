@@ -4,6 +4,7 @@
  * leaves pictures of the panel and the phrase's sheet, for a before-and-after.
  */
 import assert from 'node:assert/strict';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -172,7 +173,7 @@ export async function phoneALongPatternStaysInViewAsOneCard(ctx) {
   assert.ok(rect, '趁 is on the page');
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /趁.*的時候/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  await page.settled();
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-while-panel.png`);
   const layout = await page.evaluate(() => {
     const popup = document.querySelector('.hl-popup');
@@ -197,7 +198,7 @@ export async function phoneAGrammarWordShowsOneSenseOfItsPatternAroundItsNeighbo
   assert.ok(rect, 'the 的 of 河馬的解釋 is on the page');
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /的/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  await page.settled();
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-de-panel.png`);
   const card = await page.evaluate(() => {
     const at = (selector) => window.__e2e.popup()?.querySelector(selector)?.textContent ?? '';
@@ -303,13 +304,7 @@ export async function laptopWordsPickedInsideAPatternAreThePatternWithAllItsWord
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed', timeout: 5_000 });
   const from = await page.wordRect('vuelto', 0, { scroll: true });
   const to = await page.wordRect('perder', 0);
-  await page.mouse('mouseMoved', from.x, from.y);
-  await page.mouse('mousePressed', from.x, from.y, { button: 'left', buttons: 1, clickCount: 1 });
-  for (let k = 1; k <= 12; k++) {
-    await new Promise((done) => setTimeout(done, 16));
-    await page.mouse('mouseMoved', from.x + ((to.x - from.x) * k) / 12, from.y + ((to.y - from.y) * k) / 12, { button: 'left', buttons: 1 });
-  }
-  await page.mouse('mouseReleased', to.x, to.y, { button: 'left', buttons: 0, clickCount: 1 });
+  await page.dragMouse(pointsAlong(from, to));
   await page.waitFor(() => /volver a \+ infinitive/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet names the pattern', timeout: 10_000 });
   // Interviews of 21 Dec 2026: a phrase the reader picks is saved as picked; the pattern is one line on it.
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Phrase: he vuelto a perder');

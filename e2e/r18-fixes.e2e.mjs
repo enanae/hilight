@@ -165,7 +165,7 @@ export async function aTapOnASessionWordAtTheChapterEndOpensItsPage(ctx) {
     w.scrollIntoView({ block: 'center' });
     return window.__e2e.rect(w);
   }, { message: 'casa among the session words' });
-  await new Promise((r) => setTimeout(r, 300));
+  await page.settled();
   const again = await page.evaluate(() => window.__e2e.rect([...window.__e2e.root().querySelectorAll('.hl-this-sitting .panel-word')].find((s) => s.textContent === 'casa')));
   await page.click(again.x, again.y);
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-word[role="dialog"]')?.textContent.includes('casa'), { message: "casa's page in Vocabulary" });

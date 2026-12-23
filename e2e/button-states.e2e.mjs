@@ -96,7 +96,7 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
       assert.equal(lines[0], lines[1], 'Did not know and Knew it are on one line each');
       await tap(page, '.practice-knew');
     }
-    await new Promise((r) => setTimeout(r, 150));
+    await page.settled();
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
 

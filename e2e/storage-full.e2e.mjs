@@ -9,10 +9,9 @@
  */
 import assert from 'node:assert/strict';
 import { openNote } from './lib/open-note.mjs';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
+import { pointsAlong } from './lib/points.mjs';
+import { downloadedJson } from './lib/downloads.mjs';
 
 export const knownDefects = {};
 
@@ -101,13 +100,7 @@ async function savePhrase(page) {
     const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
     return words.slice(first, first + 3).map((s) => h.rect(s));
   });
-  await page.touch('touchStart', [run[0]]);
-  for (let i = 1; i <= 12; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * i) / 12, y: run[0].y }]);
-  }
-  await sleep(16);
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(run[0], run[2]));
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
   const learning = await page.waitFor(() => {
     const b = [...(window.__e2e.popup()?.querySelectorAll('.level-band button') ?? [])].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === 'Learning');
@@ -150,7 +143,7 @@ async function writeNote(page) {
   // Back to the book from the word's page in Vocabulary.
   for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null || window.__e2e.popup() !== null)); i++) {
     await page.key('Escape');
-    await sleep(300);
+    await page.settled();
   }
   await page.waitFor(() => !document.querySelector('#vocab-panel.open') && window.__e2e.popup() === null, { message: 'back to the book' });
   return said;
@@ -167,13 +160,9 @@ async function backUp(page, ctx) {
   await page.allowDownloads(downloads);
   await openCopies(page);
   await page.clickButton('Back up now', { within: '.copies-place' });
-  let file = null;
-  for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
-    file = readdirSync(downloads).find((f) => f.endsWith('.json'));
-  }
-  assert.ok(file, 'a backup was saved while storage was full');
+  const { contents } = await downloadedJson(downloads);
   await closeSettings(page);
-  return JSON.parse(readFileSync(join(downloads, file), 'utf8'));
+  return contents;
 }
 
 const storedNow = (page) =>

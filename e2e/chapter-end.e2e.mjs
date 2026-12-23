@@ -10,6 +10,7 @@
  *   The footline says Finished.
  */
 import assert from 'node:assert/strict';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -436,13 +437,7 @@ export async function phoneWordsInsideASavedPhraseAreNotCountedAsUnknown(ctx) {
     const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
     return words.slice(first, first + 3).map((s) => h.rect(s));
   });
-  await page.touch('touchStart', [run[0]]);
-  for (let i = 1; i <= 12; i++) {
-    await new Promise((r) => setTimeout(r, 16));
-    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * i) / 12, y: run[0].y }]);
-  }
-  await new Promise((r) => setTimeout(r, 16));
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(run[0], run[2]));
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
   const learning = await page.waitFor(
     () => {
@@ -826,12 +821,7 @@ export async function phoneWhatYouMarkedListsAPhraseMarkedInTheSitting(ctx) {
     const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
     return words.slice(first, first + 3).map((s) => h.rect(s));
   });
-  await page.touch('touchStart', [run[0]]);
-  for (let k = 1; k <= 12; k++) {
-    await new Promise((done) => setTimeout(done, 16));
-    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * k) / 12, y: run[0].y + ((run[2].y - run[0].y) * k) / 12 }]);
-  }
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(run[0], run[2]));
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
   await page.clickButton('Unknown', { within: '.hl-popup' });
   await page.escapeOut({ message: 'the sheet closed' });

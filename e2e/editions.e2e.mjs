@@ -60,8 +60,7 @@ async function scrollToParagraph(page, start) {
     s.scrollTop += word.getBoundingClientRect().top - s.getBoundingClientRect().top;
   }, start);
   await page.settled({ atLeast: 400 });
-  // The place is kept a second after scrolling ends.
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.waitForPlaceKept();
 }
 
 export async function eachEditionKeepsItsPlace(ctx) {

@@ -95,13 +95,13 @@ export async function phoneNotSureCardsShowTheirDefinitionAtOnce(ctx) {
   // The pass: each word answered Not sure after a short look, as a reader who knows none of them.
   for (let i = 0; i < 12; i++) {
     await page.waitFor(() => /Not sure/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'a word of the pass' });
-    await sleep(600);
+    await page.settled();
     const done = await page.evaluate(() => /Review before saving/.test(document.querySelector('.sort')?.innerText ?? ''));
     if (done) break;
     await page.clickButton('Not sure');
   }
   await page.waitFor(() => /Review before saving/.test(document.querySelector('.sort')?.innerText ?? ''), { message: 'the check' });
-  await sleep(800);
+  await page.settled();
   await page.clickButton('Save, then sort', { partial: true });
   // The phone slowed 4×: the lookups ahead must not hold up the card the reader is looking at.
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
@@ -114,7 +114,7 @@ export async function phoneNotSureCardsShowTheirDefinitionAtOnce(ctx) {
     const start = Date.now();
     await page.clickButton('Show the definition');
     waits.push(await msUntil(page, start, definitionShown));
-    await sleep(400);
+    await page.settled();
     const word = await page.evaluate(() => document.querySelector('.sort-word')?.textContent);
     const pressed = Date.now();
     await page.clickButton('Learning', { within: '.sort-band' });
