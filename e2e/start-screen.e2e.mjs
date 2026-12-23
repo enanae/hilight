@@ -210,33 +210,39 @@ export async function continueKeepsTheSameFirstWord(ctx) {
 }
 
 /**
- * The shelf slides the page down. While a book just opened is still settling, its text was scrolled up by the shelf's
- * height when something in it changed size, and that place was saved: the book then opened seven lines further on (23 Dec).
+ * The list of books opened right after Continue pushes the page down while the text still settles: the text stays where
+ * it is on the page, and the place saved is the one the reader left (23 Dec: seven lines further on, now and then).
  */
-export async function theShelfOpenedAsABookSettlesKeepsThePlace(ctx) {
+export async function listOfBooksOpenedRightAfterContinueKeepsThePlace(ctx) {
   const page = await ctx.newPage();
+  // As in Safari, which has no scroll anchoring: there the place is held for its whole three seconds.
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '.epub-scroller { overflow-anchor: none !important }'; document.head.append(s); });`,
+  });
   await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 500));
-  await page.scrollSettled();
+  await page.openBook(RATON_PEREZ);
+  await page.evaluate(() => {
+    const scroller = window.__e2e.scroller();
+    scroller.scrollTop = scroller.scrollHeight * 0.35;
+  });
+  await new Promise((done) => setTimeout(done, 600));
   await closeBook(page);
   await page.clickButton('Continue reading', { within: '.start-current' });
   await page.waitForBook();
-  await page.settled();
-  const fromThePagesTop = () =>
-    page.evaluate(() => {
-      window.__first ??= window.__e2e.words().find((word) => window.__e2e.inView(word));
-      const word = window.__first;
-      return Math.round(word.getBoundingClientRect().top - window.__e2e.scroller().getBoundingClientRect().top);
-    });
-  const before = await fromThePagesTop();
-  const name = await page.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
-  await page.click(name.x, name.y);
-  await page.waitFor(() => window.__e2e.scroller().getBoundingClientRect().top > 100, { message: 'the page moved down by the shelf' });
-  // Something below the text on screen changes size, as a chapter's end drawn late does.
-  await page.evaluate(() => (window.__e2e.words().at(-1).closest('p').style.paddingBottom = '150px'));
-  await page.settled({ atLeast: 300 });
-  assert.equal(await fromThePagesTop(), before, 'the text stays where it is on its page while the shelf is open');
+  const pageTop = () => page.evaluate(() => window.__e2e.scroller().getBoundingClientRect().top);
+  const offset = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
+  const [topBefore, offsetBefore] = [await pageTop(), await offset()];
+  const title = await page.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
+  await page.click(title.x, title.y);
+  await page.waitFor((top) => window.__e2e.scroller().getBoundingClientRect().top > top + 100, { message: 'the page pushed down by the list of books' }, topBefore);
+  // A late change of the text's height, as when its last paragraphs are laid out.
+  await page.evaluate(async () => {
+    const late = document.createElement('p');
+    late.textContent = 'Un párrafo que llega tarde.';
+    window.__e2e.root().querySelector('.book-content').append(late);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  });
+  assert.ok(Math.abs((await offset()) - offsetBefore) < 2, `the text stays where it was on the page: scrolled to ${await offset()}, was ${offsetBefore}`);
 }
 
 export async function openingABookInAnotherLanguageKeepsTheLanguageBeingLearned(ctx) {

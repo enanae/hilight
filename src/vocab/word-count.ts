@@ -74,6 +74,18 @@ export function savedWordCount(language: string, config: LevelConfig): WordCount
   return rowsWordCounts(language, vocabulary.saved(language), config);
 }
 
+/** Whether the reader has at least `count` words by savedWordCount: only as many rows are looked at as that takes. */
+export function savesAtLeast(language: string, count: number, config: LevelConfig): boolean {
+  const names = namesOf(language);
+  const words = new Set<string>();
+  for (const { word, level } of vocabulary.eachSaved(language)) {
+    const key = vocabulary.levelWord(language, word);
+    if (displayLevel(config, level) !== 0 && !names?.has(key)) words.add(key);
+    if (words.size >= count) return true;
+  }
+  return false;
+}
+
 /**
  * A language's rows counted as savedWordCount counts them, each level as `config` shows it (stored levels when absent):
  * for rows that are not the loaded ones (a backup's, or this device's after a restore it plans).

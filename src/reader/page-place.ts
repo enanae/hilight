@@ -3,7 +3,7 @@
  * screen, how far through the section the page is, and holding a restored place while the page settles. Moved out of
  * createReader as it was (23 Dec 2026).
  */
-import { linePosition, scrollAxis } from './axis';
+import { linePosition, scrollAxis, startLine } from './axis';
 import { firstWordOnScreen, isOnScreen } from './screen-words';
 import type { SectionView } from './section-view';
 import { holdWhileSettling } from './place-hold';
@@ -104,13 +104,10 @@ export function createPagePlace(host: PlaceHost) {
     const word = atEnd || atStart || waiting ? null : firstVisibleWord();
     if (!atEnd && !atStart && !word && !restored && !waiting) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
-    // Counted from the start of the page, not of the window: opening the shelf slides the whole page down, and the text
-    // was then scrolled up by the shelf's height and that place saved (23 Dec 2026).
+    // Measured from the page's own edge: the list of books opened above the page moves the page, not its text.
     const lineOf = () => {
       const box = held();
-      if (!box) return 0;
-      const page = scroller.getBoundingClientRect();
-      return linePosition(box, host.vertical()).line + (host.vertical() ? page.right : -page.top);
+      return box ? linePosition(box, host.vertical()).line - startLine(scroller.getBoundingClientRect(), host.vertical()) : 0;
     };
     const at = lineOf();
     const short = restored && atSectionEnd();
