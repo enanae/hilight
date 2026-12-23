@@ -158,8 +158,19 @@ function definitionItems(list: Element): Element[] {
     .filter((li) => li.tagName === 'LI')
     .flatMap((li) => {
       const nested = [...li.children].find((child) => child.tagName === 'OL');
-      return nested && isLabelsOver(li) ? definitionItems(nested) : [li];
+      if (!nested) return [li];
+      if (isLabelsOver(li)) return definitionItems(nested);
+      return isFormWithSenses(li) ? [li, ...definitionItems(nested)] : [li];
     });
+}
+
+/**
+ * Whether a line names the word a form of another and gives its senses under it, as the definition endpoint gives them
+ * too: Arabic أقل is "elative degree of قَلِيل:", then "fewer, less". Under "inflection of قَالَ:" stand only its forms.
+ */
+function isFormWithSenses(item: Element): boolean {
+  const said = item.querySelector(':scope > .form-of-definition')?.textContent?.trim() ?? '';
+  return said !== '' && !/^inflection of /u.test(said);
 }
 
 /**
