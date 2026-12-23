@@ -73,6 +73,7 @@ const press = (name: string | RegExp) => act(async () => void fireEvent.click(sc
 const card = () => document.querySelector('.practice-card')?.textContent ?? '';
 const word = () => document.querySelector('.practice-card .practice-word')?.textContent ?? null;
 const answered = () => document.querySelectorAll('.practice-dots .practice-dot:not(.now):not(.ahead)').length;
+const showAnswer = () => document.querySelector('.practice-actions .practice-show');
 const choices = () => [...document.querySelectorAll<HTMLButtonElement>('.practice-choice')];
 
 async function save(words: readonly string[], level: 1 | 2 | 3 = 1): Promise<void> {
@@ -92,7 +93,11 @@ async function openPractice(sentenceFor: (word: string) => string | null = () =>
 /** The words are looked up as a session starts, and each sense fitted to its card's sentence: a few promise steps. */
 async function cardReady(): Promise<void> {
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
-  await waitFor(() => expect(document.querySelector('.practice-card .hl-placeholder')).toBeNull(), { timeout: 3000 });
+  await waitFor(() => {
+    expect(document.querySelector('.practice-card .hl-placeholder')).toBeNull();
+    // Without this, a session whose first card is not drawn yet counts as ready.
+    expect(choices().length > 0 || showAnswer() !== null).toBe(true);
+  }, { timeout: 3000 });
 }
 
 async function start(): Promise<void> {
@@ -111,7 +116,7 @@ async function knowIt(): Promise<void> {
     await press(new RegExp(`${word()}-meaning`));
     return press(/^Next/);
   }
-  await act(() => void fireEvent.click(document.querySelector('.practice-actions .practice-show')!));
+  await act(() => void fireEvent.click(showAnswer()!));
   await press(/^Knew it/);
 }
 

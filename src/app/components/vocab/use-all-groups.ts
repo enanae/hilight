@@ -2,7 +2,7 @@
 import { useMemo } from 'preact/hooks';
 import type { WordLevel } from '../../../types';
 import { groupWords, wordsAndForms, type WordGroup } from '../../../vocab/groups';
-import { nameOrder, type NameOrder } from '../../../vocab/name-order';
+import { keptNameOrder, type NameOrder } from '../../../vocab/name-order';
 import { vocabulary } from '../../../vocab/vocabulary';
 
 export interface AllGroups {
@@ -26,7 +26,7 @@ export function useAllGroups(words: WordLevel[], lemmas: ReadonlyMap<string, str
       const key = vocabulary.levelWord(lang, w.word);
       if (key !== w.word) known.set(w.word, key);
     }
-    const byName = nameOrder(wordsAndForms(words, known), lang);
+    const byName = keptNameOrder(wordsAndForms(words, known), lang);
     return { allGroups: groupWords(words, known, undefined, byName), byName };
   }, [words, lemmas, lang, bookMode]);
 }

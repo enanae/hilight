@@ -67,7 +67,8 @@ describe('a message in the place it is about (round A, MA4)', () => {
     // Each action that says what it did in its own place passes that place to showUndo.
     const placed = {
       'app/open-book.ts': ["place: 'shelf-row'"],
-      'app/actions.ts': ["place: 'practice-card'", 'markChapterKnown(atEnd'],
+      'app/actions.ts': ["place: 'practice-card'"],
+      'app/mark-chapter.ts': ['markChapterKnown(atEnd'],
       'app/word-levels.ts': ["place: 'level-list'"],
       'app/give-back-levels.ts': ["place: 'what-changed'"],
       'app/join-words.ts': ["place: 'what-changed'"],

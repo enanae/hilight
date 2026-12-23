@@ -737,9 +737,15 @@ function useUnmarked(part?: number): number | null {
     // each change made near it.
     const wait = first || cameNear ? 0 : RECOUNT_MS;
     let live = true;
+    // Taken as counted only once the count is shown: a count dropped half way (the end came near or went out of sight
+    // meanwhile) is made again. Taken before, it was never made again, and a long book's first part end never showed
+    // (long-book-memory:aBookKeptInOneFileIsShownInParts, 23 Dec 2026).
     const timer = setTimeout(() => {
-      counted.current = changes;
-      void reader.countSectionUnknown(part ?? true).then((n) => live && setCount(n));
+      void reader.countSectionUnknown(part ?? true).then((n) => {
+        if (!live) return;
+        counted.current = changes;
+        setCount(n);
+      });
     }, wait);
     return () => {
       live = false;
