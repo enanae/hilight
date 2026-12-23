@@ -10,8 +10,7 @@ import { capitalisesNouns } from '../text/word-key';
 import { opensSentence } from '../dictionary/casing';
 import { textBefore } from '../dictionary/fetch-ahead-page';
 import { batch, effect, signal, untracked, type ReadonlySignal, type Signal } from '@preact/signals-core';
-import { blockOf, type TextRun } from '../text/blocks';
-import { chunkBlock, unwrapChunks, DRAWN_SELECTOR } from '../phrases/chunks';
+import { blockOf } from '../text/blocks';
 import type { ChunkSource } from '../phrases/recognise';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, UNKNOWN, type Book, type BookLocation, type Level, type Section, type WordLevel } from '../types';
@@ -19,8 +18,8 @@ import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, linePosition, scrollAxis, smoothScroll } from './axis';
 import { startVerticalPages, type VerticalPages } from './vertical-pages';
 import { listenForPageGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
-import { freshBlock, isVocabularySpan, markedRuns, markRun, wordRuns, wordSpans } from './highlighter';
-import { firstWordOnScreen, insideBox, isOnScreen, runsNearScreen } from './screen-words';
+import { isVocabularySpan, wordSpans } from './highlighter';
+import { firstWordOnScreen, insideBox, isOnScreen } from './screen-words';
 import { watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { markableUnasked, unaskedContextFor } from './unasked';
@@ -28,18 +27,16 @@ import { entriesIn, partEndAfter, sectionParts, type Part } from './parts';
 import { createSectionWordIndex } from './section-word-index';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
 import { afterFrame, whenIdle } from '../browser-turns';
-import { frameYield, runSliced, type SliceOptions, type SlicedJob } from './slices';
+import { frameYield, runSliced, type SliceOptions } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
-import { markInSlices, stepWhileMarking, type Marking } from './marking-left';
+import { stepWhileMarking } from './marking-left';
 import { stopIn, stopsAt, wordOnAdjacentLine, type StopRule } from './word-stops';
 import { createSectionSearch } from './section-search';
 import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
 import { boxOf, followFarText, type FarText } from './far-text';
-import { runsHolding } from './split-again';
-import { blocksHolding } from './blocks-holding';
 import { sectionSize } from './section-size';
 import { hasUnlaid, layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
@@ -51,6 +48,7 @@ import { canAnimate, motionEase, motionMs } from '../motion';
 import { notePageTurn } from './page-turns';
 import { shownLanguageTag } from '../text/chinese-script';
 import { createWordTally } from './word-tally';
+import { createSectionMarking } from './section-marking';
 
 export interface ReaderElements {
   scroller: HTMLElement;
@@ -483,8 +481,6 @@ const PUT_BACK_CHARS = 15_000;
 const LAY_OUT_CHARS = 8_000;
 /** Words read per step while Mark known collects the unknown words of a long part. */
 const COLLECT_STEP = 2000;
-/** How many blocks, from the first on screen, rechunk draws again at once: a phone screen holds a few paragraphs. */
-const RECHUNK_AT_ONCE = 12;
 
 /** Every configured level at 0. */
 function noCounts(levels: LevelConfig): WordCounts {
@@ -591,23 +587,39 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let words: { spans: HTMLElement[]; parts: Part[] } = { spans: [], parts: [] };
   /** The part on screen. */
   let partIndex = 0;
-  /** The marking of the shown section's words that is still running. */
-  let markJob: SlicedJob | null = null;
-  /** What the marking job running now has left to mark (marking-left.ts). */
-  let leftToMark: { job: SlicedJob; left: Marking } | null = null;
-  /** The saved phrases being drawn again, block by block (rechunk). */
-  let chunkJob: SlicedJob | null = null;
-  /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
-  let spansByWord = new Map<string, HTMLElement[]>();
+  /** Wraps the shown section's words in spans and draws its saved phrases (section-marking.ts). */
+  const marker = createSectionMarking({
+    shown: () => mounted,
+    language: () => language,
+    vocabulary,
+    ...(chunks && { chunks }),
+    vertical: () => vertical.value,
+    laidOut,
+    long: () => shown?.long ?? false,
+    entries: () => (book.value ? entriesIn(book.value.toc, sectionIndex.value) : []),
+    firstVisibleWord: () => firstVisibleWord(),
+    ...(slices && { slices }),
+    puttingBack: () => puttingBack,
+    started: (fraction, parts) =>
+      batch(() => {
+        marking.value = true;
+        markProgress.value = fraction;
+        counts.value = noCounts(untracked(levels));
+        partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
+        partFragment.value = undefined;
+      }),
+    progressed: (fraction) => (markProgress.value = fraction),
+    marked,
+  });
   /** The counts of the part shown, kept to count again only what a mark changed. */
   const tally = createWordTally();
   const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopBeside, positionOf } = createSectionWordIndex({
     content: () => mounted?.view.content ?? null,
     words: () => words,
-    marking: () => markJob !== null,
+    marking: () => marker.job() !== null,
   });
   /** Paints the levels of changed words on their spans, then counts (level-paint.ts). */
-  const painter = createLevelPainter({ spansOf: () => spansByWord, levelOf: (word) => vocabulary.level(language, word), painted: countChanged, firstOnScreen: () => firstVisibleWord(words.spans), slices });
+  const painter = createLevelPainter({ spansOf: () => marker.spansByWord(), levelOf: (word) => vocabulary.level(language, word), painted: countChanged, firstOnScreen: () => firstVisibleWord(words.spans), slices });
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
   /** Stops keeping a restored place (see holdPlace). */
@@ -942,15 +954,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (view.content.dataset.hlLong !== undefined) stopLayingOutAhead = layOutAhead(view.content, mounted.scroller, () => vertical.value);
       // A section marked at once is marked before its place is set: words wrapped after it would make the
       // browser's scroll anchoring move the page, and show its scrollbar, which then takes taps at the edge.
-      const atOnce = marksAtOnce();
-      if (atOnce) markWords();
+      const atOnce = marker.marksAtOnce();
+      if (atOnce) marker.markWords();
       const first = view.content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
       // Before the position is set: the rows take their room at once (see hideBanners), so the text does not shift afterwards.
       void showBanners();
       releasePlace?.();
       scrollTo(shown.arrival);
-      if (!atOnce) markWords();
+      if (!atOnce) marker.markWords();
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       const arrival = shown.arrival;
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
@@ -996,7 +1008,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   /** What markableUnasked needs to know about the shown section. */
-  const unaskedContext = () => unaskedContextFor(language, ordinaryWord, spansByWord);
+  const unaskedContext = () => unaskedContextFor(language, ordinaryWord, marker.spansByWord());
 
   /**
    * The different words of the part on screen still at unknown, and those at the reader's own levels,
@@ -1042,138 +1054,24 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** Texts split otherwise while the section was being marked: their blocks are split again once it is (marked). */
   let splitAfterMarking: string[] = [];
 
-  /**
-   * Split again only the blocks of the shown, marked section that hold one of `texts` (a correction made or undone:
-   * "Ginny Ahora" given back as Ginny and ahora). Splitting the whole section again for it froze the page for seconds
-   * at a phone's speed (13 Dec 2026, the first opening after an update that gave names back).
-   */
+  /** Split again only the blocks of the shown, marked section that hold one of `texts` (section-marking.ts). */
   function splitAgainWhere(texts: readonly string[]): void {
-    if (!mounted) return;
-    const content = mounted.view.content;
-    const runs = runsHolding(markedRuns(content), texts);
-    if (runs.length === 0) return;
+    if (!marker.splitAgainWhere(texts)) return;
     lastTapped = null;
-    const lang = language;
-    const levelOf = (word: string) => vocabulary.level(lang, word);
-    const patterns = chunks?.patterns(lang) ?? null;
-    for (const run of runs) {
-      const fresh = freshBlock(run, content, WRAPPERS);
-      if (!fresh) continue;
-      const made: HTMLElement[] = [];
-      markRun(fresh.run, lang, levelOf, (span) => made.push(span));
-      if (patterns) chunkBlock(made, patterns);
-      fresh.commit();
-    }
-    // The words found anew: every span by its word, then the section's words, parts and counts.
-    spansByWord = new Map();
-    for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
-      const word = span.getAttribute('data-word') ?? '';
-      const list = spansByWord.get(word);
-      if (list) list.push(span);
-      else spansByWord.set(word, [span]);
-    }
     marked();
     countWords();
   }
 
-  /** What marking puts around the book's text: word spans and drawn phrases. */
-  const WRAPPERS = `.hl-word, ${DRAWN_SELECTOR}`;
-
   /** Drop the marking and the repaint in progress, and what was found from the spans. */
   function stopMarking(): void {
     splitAfterMarking = [];
-    markJob?.cancel();
-    markJob = null;
-    chunkJob?.cancel();
-    chunkJob = null;
+    marker.stop();
     painter.cancel();
-    spansByWord = new Map();
     words = { spans: [], parts: [] };
     partIndex = -1;
     batch(() => {
       marking.value = false;
       markProgress.value = 1;
-    });
-  }
-
-  /**
-   * Wrap the shown section's words in spans. The blocks of text on screen, and a screen's
-   * worth before and after them, are marked at once, before the browser draws the section;
-   * the others in slices after it, those after the screen first. A page that is not laid out,
-   * and a section of ordinary length, is marked at once. The words and parts are found (divide) when all are marked.
-   */
-  function markWords({ again = false } = {}): void {
-    if (!mounted) return;
-    const content = mounted.view.content;
-    // Split again (another analyser, the reader's corrections): each block's old marking is taken off just before it
-    // is marked anew, the screen's blocks first, so no step goes through the whole section at once.
-    const runs = again ? markedRuns(content) : wordRuns(content);
-    const lang = language;
-    const levelOf = (word: string) => vocabulary.level(lang, word);
-    const index = spansByWord;
-    const remember = (span: HTMLElement, word = span.dataset.word ?? '') => {
-      const list = index.get(word);
-      if (list) list.push(span);
-      else index.set(word, [span]);
-    };
-    // Each block's saved phrases are drawn as soon as its words are marked, with the patterns of the moment.
-    const markOne = (run: TextRun, onSpan: (span: HTMLElement) => void) => {
-      const patterns = chunks?.patterns(lang) ?? null;
-      if (!patterns) {
-        markRun(run, lang, levelOf, onSpan);
-        return;
-      }
-      const made: HTMLElement[] = [];
-      markRun(run, lang, levelOf, (span) => {
-        onSpan(span);
-        made.push(span);
-      });
-      chunkBlock(made, patterns);
-    };
-    const mark = (run: TextRun) => {
-      if (!again) return markOne(run, (span) => remember(span));
-      const fresh = freshBlock(run, content, WRAPPERS);
-      if (!fresh) return;
-      const made: HTMLElement[] = [];
-      markOne(fresh.run, (span) => made.push(span));
-      // A block split as before stays on the page: its own spans are the ones to remember.
-      const kept = fresh.commit();
-      for (const span of made) remember(kept?.get(span) ?? span);
-    };
-    // Split again, even a section of ordinary length goes in slices: it is on the page already, and the reader reading.
-    const [from, near] = again && mounted && laidOut() ? runsNearScreen({ scroller: mounted.scroller, content, vertical: vertical.value }, runs) : runsOnScreen(runs);
-    // Runs in held blocks have no place on the page yet: they are marked with the rest.
-    const to = Math.min(near, firstHeld(runs));
-    for (let i = from; i < to; i++) mark(runs[i]!);
-    const rest = [...runs.slice(to), ...runs.slice(0, from)];
-    if (rest.length === 0) {
-      marked();
-      return;
-    }
-    const total = runs.length;
-    // Until every word is found there are no counts, and the label is the section's when it is one part.
-    const parts = sectionParts(mounted.view.content, [], book.value ? entriesIn(book.value.toc, sectionIndex.value) : []);
-    batch(() => {
-      marking.value = true;
-      markProgress.value = (to - from) / total;
-      counts.value = noCounts(untracked(levels));
-      partLabel.value = parts.length === 1 ? (parts[0]?.label ?? null) : null;
-      partFragment.value = undefined;
-    });
-    const { job, left } = markInSlices(rest, { afterScreen: runs.length - to, again, onePart: parts.length <= 1 }, mark, {
-      ...slices,
-      onProgress: (done) => {
-        if (markJob === job) markProgress.value = (to - from + done) / total;
-      },
-    });
-    markJob = job;
-    leftToMark = { job, left };
-    void job.done.then(async (completed) => {
-      // Counted once the whole section is laid out: the pages left are measured on it.
-      await puttingBack;
-      if (markJob !== job) return;
-      markJob = null;
-      if (completed) marked();
     });
   }
 
@@ -1191,94 +1089,14 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Finish the marking and the repaint now, in one piece, for a caller that needs every word. */
   function settle(): void {
-    const job = markJob;
-    if (job) {
-      while (mounted?.view.putBack(Infinity));
-      markJob = null;
-      job.finish();
-      marked();
-    }
+    if (marker.finish()) marked();
     if (painter.finish()) countWords();
-    chunkJob?.finish();
-  }
-
-  /** The index of the first run inside a held block (they all come after the shown ones), or runs.length. */
-  function firstHeld(runs: TextRun[]): number {
-    const view = mounted?.view;
-    if (!view?.holds(runs[runs.length - 1]?.nodes[0])) return runs.length;
-    let low = 0;
-    let high = runs.length;
-    while (low < high) {
-      const middle = (low + high) >> 1;
-      if (view.holds(runs[middle]!.nodes[0])) high = middle;
-      else low = middle + 1;
-    }
-    return low;
-  }
-
-  /** A section of ordinary length, or one on a page not laid out, is marked at once: finding what is on screen would cost a layout of its own. */
-  function marksAtOnce(): boolean {
-    return !laidOut() || !shown?.long;
-  }
-
-  /** The runs to mark before the section is drawn, as a range [from, to): those on screen and a screen's worth either side. */
-  function runsOnScreen(runs: TextRun[]): [number, number] {
-    if (!mounted || marksAtOnce()) return [0, runs.length];
-    return runsNearScreen({ scroller: mounted.scroller, content: mounted.view.content, vertical: vertical.value }, runs);
-  }
-
-
-  /**
-   * Draw the saved phrases of the shown section anew (they or the dictionary
-   * forms changed), block by block: each block's chunks are taken away and its
-   * marked words matched again. The blocks on screen go first, at once; the
-   * rest in slices, so that a long chapter never holds the page (12 Dec: half a
-   * second at a phone's speed, each time the app opened and the table of forms
-   * arrived). Words still to be marked are matched when they are. A block done
-   * twice comes out the same, so marking beside it does no harm.
-   */
-  function rechunk(words?: readonly string[]): void {
-    if (!mounted || !chunks) return;
-    const { content } = mounted.view;
-    const patterns = chunks.patterns(language);
-    if (!patterns && content.querySelector(DRAWN_SELECTOR) === null) return;
-    // Forms of some words arrived: only the blocks holding them can match differently (blocksHolding).
-    const only = words && !chunkJob ? blocksHolding(words, spansByWord, content, firstVisibleWord()) : null;
-    chunkJob?.cancel();
-    chunkJob = null;
-    let shownFirst = only ?? [];
-    if (!only) {
-      const blocks: Element[] = [];
-      let firstOnScreen = 0;
-      const onScreen = firstVisibleWord();
-      for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
-        const own = blockOf(span, content);
-        if (own !== blocks[blocks.length - 1]) blocks.push(own);
-        if (span === onScreen) firstOnScreen = blocks.length - 1;
-      }
-      shownFirst = [...blocks.slice(firstOnScreen), ...blocks.slice(0, firstOnScreen)];
-    }
-    const redraw = (block: Element) => {
-      if (!block.isConnected) return;
-      if (block.querySelector(DRAWN_SELECTOR)) unwrapChunks(block);
-      if (!patterns) return;
-      const pieces = [...block.querySelectorAll<HTMLElement>('.hl-word')].filter((span) => blockOf(span, content) === block);
-      if (pieces.length > 1) chunkBlock(pieces, patterns);
-    };
-    const atOnce = Math.min(shownFirst.length, RECHUNK_AT_ONCE);
-    for (let i = 0; i < atOnce; i++) redraw(shownFirst[i]!);
-    const rest = shownFirst.slice(atOnce);
-    if (rest.length === 0) return;
-    const job = runSliced(rest.length, (i) => redraw(rest[i]!), slices);
-    chunkJob = job;
-    void job.done.then(() => {
-      if (chunkJob === job) chunkJob = null;
-    });
+    marker.finishChunks();
   }
 
   /** Resolves when the shown section is marked and painted. */
   async function whenMarked(): Promise<void> {
-    for (let job = markJob ?? painter.job; job; job = markJob ?? painter.job) {
+    for (let job = marker.job() ?? painter.job; job; job = marker.job() ?? painter.job) {
       await job.done;
       // A finished marking job is dropped once the held blocks are back (see markWords).
       await puttingBack;
@@ -1303,7 +1121,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * stands in while there is no word to count from (a section being marked, a page of pictures) and at either edge.
    */
   function textFraction(): number {
-    if (!mounted || markJob || busy.value || atSectionStart() || atSectionEnd()) return scrollFraction();
+    if (!mounted || marker.job() || busy.value || atSectionStart() || atSectionEnd()) return scrollFraction();
     // Nothing laid out (a hidden page): no word is on screen more than another.
     const box = mounted.scroller.getBoundingClientRect();
     if (box.width === 0 && box.height === 0) return scrollFraction();
@@ -1376,7 +1194,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Count again only the words a mark changed, once their spans show it; everything when that cannot be done. */
   function countChanged(changed: readonly string[]): void {
-    const again = mounted ? tally.again([words.spans, partIndex], changed, (word) => spansByWord.get(word)) : null;
+    const again = mounted ? tally.again([words.spans, partIndex], changed, (word) => marker.spansByWord().get(word)) : null;
     if (again) counts.value = again;
     else countWords();
   }
@@ -1694,10 +1512,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
-        painter.repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
+        painter.repaint(change.all ? [...marker.spansByWord().keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
       });
       const stopChunks = chunks?.subscribe((changed, words) => {
-        if (changed === language) rechunk(words);
+        if (changed === language) marker.rechunk(words);
       });
       const stopRange = keepScrollInRange(scroller, host, () => vertical.value);
       render();
@@ -1792,7 +1610,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       setDefaultDirection(content, language);
       const first = content.firstElementChild;
       rtl.value = first !== null && getComputedStyle(first).direction === 'rtl';
-      markWords({ again: true });
+      marker.markWords({ again: true });
       void showBanners();
     },
 
@@ -2090,8 +1908,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     wordBeside(from, dir, rule: StopRule = 'not-known') {
       // While marking, walked to on the page, marking only the blocks between (marking-left.ts); else marking is finished.
-      const view = leftToMark?.job === markJob && markJob?.running ? mounted?.view : undefined;
-      const walked = view && stepWhileMarking(leftToMark!.left, view.content, from, dir, rule, (node) => view.holds(node), () => view.putBack(PUT_BACK_CHARS));
+      const left = marker.left();
+      const view = left ? mounted?.view : undefined;
+      const walked = view && left && stepWhileMarking(left, view.content, from, dir, rule, (node) => view.holds(node), () => view.putBack(PUT_BACK_CHARS));
       if (walked !== undefined) return walked ? { span: walked, onScreen: onScreen(walked) } : null;
       settle();
       const span = stopBeside(from, dir, rule);
