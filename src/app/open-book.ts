@@ -16,6 +16,7 @@ import { charsPerPage } from './chapter-place';
 import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
+import { loadWordClasses } from '../text/english-word-class';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
@@ -489,6 +490,8 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
   // Started first, and waited for with the rest, so that the page is split with it from the start.
   const wordList = loadWordList(language.value);
+  // Not waited for: a definition picked before it is here is picked again at the next tap.
+  void loadWordClasses(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
   const [listInTime] = await Promise.all([
     inTime(wordList, WORD_LIST_WAIT_MS),

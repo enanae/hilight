@@ -6,13 +6,14 @@
  */
 import type { DictionaryEntry } from '../types';
 import { grammarSensesSettled, loadGrammarSenses, withGrammarSenses } from './grammar-senses';
+import { loadWordClasses } from '../text/english-word-class';
 import { loadSimpleEnglish, simpleEnglishSettled, withSimpleEnglish, wordsOfEntry } from './simple-english';
 import { loadUsualSenses, usualSensesSettled, withUsualSenses } from './usual-senses';
 import { readableEntry } from './wiktionary';
 
 /** Reads what the layers need for the word. Asked for beside the lookup, so that neither waits for the other. */
 export async function loadLayers(language: string, word: string): Promise<void> {
-  await Promise.all([loadGrammarSenses(language), loadUsualSenses(language), loadSimpleEnglish(language, [word])]);
+  await Promise.all([loadGrammarSenses(language), loadUsualSenses(language), loadSimpleEnglish(language, [word]), loadWordClasses(language)]);
 }
 
 /** Reads what the layers need for the entry's other words: its dictionary form, known only once the entry is. */

@@ -18,5 +18,5 @@ Licence: Creative Commons Attribution-ShareAlike 4.0 International
 (https://creativecommons.org/licenses/by-sa/4.0/).
 Changes: at most 3 definitions for each word class of a word; the words that lead up to a definition were left out
 ("A letter is a written message" became "a written message"); lines that only name the word a form or another spelling
-of a word, or only a person's name, were left out. The entries are sorted and cut into parts. Built by
+of a word, or only a person's name, were left out. A definition with a + before it was written for HiLight. The entries are sorted and cut into parts. Built by
 tools/build-simple-english.py. These files are shared under the same licence, CC BY-SA 4.0.

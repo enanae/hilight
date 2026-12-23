@@ -8,6 +8,7 @@
  */
 import { chineseClassInContext } from '../text/chinese-class-in-context';
 import { classFromWordBefore, usualClass } from '../text/degree-words';
+import { wordClassInSentence } from '../text/english-word-class';
 import { grammarLists } from '../text/grammar-lists';
 import { grammarWords } from '../phrases/grammar-words';
 import { grammarSensesOf } from '../dictionary/grammar-senses';
@@ -39,6 +40,8 @@ export function classInSentence(before: string, lang: string, word: string, afte
   const lower = word.toLowerCase();
   const grammarWord = grammarWords(lang)(lower);
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;
+  const read = grammarWord ? undefined : wordClassInSentence(before, lang, word, after);
+  if (read) return read;
   return classFromWordBefore(before, lang, grammarWord, lower, after) ?? (!grammarWord && untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
 }
 

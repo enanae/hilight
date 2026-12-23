@@ -520,11 +520,18 @@ function withoutFinnishOwner(word: string): string | null {
   return longVowel ? (longVowel[1] ?? null) : null;
 }
 
+/** The 's of an English possessive ("the bank's closure"), with either apostrophe. */
+const ENGLISH_OWNER = /['’]s$/iu;
+
+/** The word without its 's: Wiktionary has pages for it's and who's, and none for bank's. */
+const englishForms = (word: string): string[] => (ENGLISH_OWNER.test(word) ? [word.replace(ENGLISH_OWNER, '')] : []);
+
 const FORMS: Record<string, (word: string) => string[]> = {
   fi: finnishForms,
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
   de: germanForms,
+  en: englishForms,
   ko: koreanForms,
   nl: dutchForms,
   nb: (word) => nordicForms('nb', word),
