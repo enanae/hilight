@@ -112,8 +112,7 @@ jobs:
         # Ane, 20 Dec 2026: no memory crash on a phone, even with the most stacked at once. The Korean pack, a book of a
         # million characters and 100,000 saved words; tools/webkit-memory.mjs fails when WebKit, reading on, holds more than 300 MB above its most while opening the book.
         run: |
-          # Unpacked beside the project: files cannot be moved from the container's own /tmp to the project's disk.
-          TMPDIR="$RUNNER_TEMP" npm run kiwi-model
+          npm run kiwi-model
           npx vite build --outDir /tmp/memory-site/hilight
           # The previews above are done: a second one of this project would not start beside them.
           pkill -f 'vite preview' || true
