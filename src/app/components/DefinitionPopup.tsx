@@ -12,7 +12,7 @@ import { useSlowLookup } from './word-panel/use-slow-lookup';
 import { usePopupFocus } from './word-panel/use-popup-focus';
 import { useFetchAhead } from './word-panel/use-fetch-ahead';
 import { fixStep, recall, showRecalled, wordTab } from '../panel-state';
-import { closePopup, phraseRect, shownPhrase } from '../../phrases/selection';
+import { closePopup, phraseRect, shownPhrase } from '../phrase-selection';
 import { definitionShown } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
 import { sheetOverSlip } from '../offers';

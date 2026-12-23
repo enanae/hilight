@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { signal } from '@preact/signals';
 import { hasSavedWords, shelfBooks } from '../../vocab/db';
 import { changeLanguage, openShelfBook } from '../later-actions';
-import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../home-screen';
+import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../../home-screen';
 import { Icon } from './Icon';
 
 /**

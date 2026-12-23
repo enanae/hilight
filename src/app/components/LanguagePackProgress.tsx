@@ -1,5 +1,5 @@
 import { analyserFor } from '../../text/analysers/index';
-import { percentOf } from '../percent';
+import { percentOf } from '../../percent';
 import { reader } from '../book-reader';
 import { analyserDownloaded, analyserStates, language, languageName, languagePackLoading } from '../state';
 import { BookCover } from './BookCover';

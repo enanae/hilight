@@ -22,7 +22,7 @@ import { blockOf } from '../../../text/blocks';
 import { LONG_PRESS_MS } from '../../../reader/gestures';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
 import { createSectionView } from '../../../reader/section-view';
-import { holdTook } from '../../../sound/feedback';
+import { holdTook } from '../../sound-feedback';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';

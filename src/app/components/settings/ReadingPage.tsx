@@ -6,7 +6,7 @@
  */
 import { Fragment, type JSX } from 'preact';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
-import { turnSoundsOn } from '../../../sound/feedback';
+import { turnSoundsOn } from '../../sound-feedback';
 import { playClip } from '../../../sound/player';
 import { listenVoiceChoice, readsAloud, soundsOn, vibrationOn } from '../../../sound/settings';
 import { canSpeak } from '../../../sound/speech';

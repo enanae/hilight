@@ -22,7 +22,7 @@ import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { nextLevelOnPath, shownLevels } from '../../level-order';
 import { LONG_PRESS_MS } from '../../../reader/gestures';
-import { holdTook } from '../../../sound/feedback';
+import { holdTook } from '../../sound-feedback';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';

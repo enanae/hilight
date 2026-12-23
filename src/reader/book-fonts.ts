@@ -3,10 +3,6 @@
  * when the reader reads in that script, and the font files only for the characters on the page. A first visit fetches
  * none of them: the language guessed from the browser waits until a book opens.
  */
-import { effect } from '@preact/signals';
-import { language } from '../app/state';
-import { opening } from '../app/opening';
-import { readStored } from '../storage';
 import { shownLanguageTag } from '../text/chinese-script';
 import { primaryLanguage } from '../text/word-key';
 
@@ -44,17 +40,6 @@ export function loadBookFont(lang: string): Promise<unknown> | null {
   if (!load) return null;
   if (!loaded.has(script)) loaded.set(script, load());
   return loaded.get(script)!;
-}
-
-/** Fetch the face of the language read, from the first book opened on (or at once for a reader who chose one before). */
-export function startBookFonts(): () => void {
-  const guessed = readStored('hilight-lang') === null ? language.peek() : null;
-  return effect(() => {
-    const lang = language.value;
-    const bookComing = opening.value !== null;
-    if (lang === guessed && !bookComing) return;
-    void loadBookFont(lang);
-  });
 }
 
 /** The most characters of the opening page asked for: a Chinese or Japanese face comes in many files, one per set of characters. */

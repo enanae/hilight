@@ -10,7 +10,7 @@ import { entryAtKey } from '../book-chapters';
 import { charsPerPage, measuredChapters, pagesLeftOnScreen, pagesLeftText, sectionPages, shownSpan } from '../chapter-place';
 import { entryFacts, pathTo, type EntryFacts } from '../contents';
 import { openStory } from '../story-range';
-import { percentOf } from '../percent';
+import { percentOf } from '../../percent';
 import { language, panel } from '../state';
 import type { Book, BookLocation, TocItem } from '../../types';
 import { formatCount } from '../format';

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { percentOf } from '../percent';
+import { percentOf } from '../../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
 import { orderLanguages } from '../language-order';

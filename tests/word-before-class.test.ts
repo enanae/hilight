@@ -4,7 +4,7 @@ import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { loadParadigms } from '../src/forms/paradigms';
 import { classFromWordBefore } from '../src/text/degree-words';
-import { fittingSense } from '../src/app/sense-fit';
+import { fittingSense } from '../src/dictionary/sense-fit';
 
 describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
   it('after an article, or an article and a short adjective', () => {

@@ -19,8 +19,10 @@
  * the sheet's menu.
  */
 import { padAlongFor, textBoxes } from './outline';
-import type { PhraseEnd } from './selection';
 import { inVerticalText } from '../text/vertical-text';
+
+/** Which end of a phrase moves: the first word or the last. */
+export type PhraseEnd = 'start' | 'end';
 
 export interface EndHandleCallbacks {
   /**

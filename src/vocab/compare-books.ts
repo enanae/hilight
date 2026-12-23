@@ -3,7 +3,7 @@
  * reader knows; the app's side, which reads the books' words, is app/compare-books.ts.
  */
 
-import { percentOf } from '../app/percent';
+import { percentOf } from '../percent';
 
 /** Two books whose "% known" differ by at most this many points are "like" each other for the reader. */
 export const LIKE_POINTS = 3;

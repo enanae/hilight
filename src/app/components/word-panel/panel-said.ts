@@ -7,7 +7,7 @@ import { sectionNoun } from '../../../reader/reader';
 import { sheetSaid } from '../../announce';
 import { limitText } from '../PhraseSheet';
 import { lookupFailedText, NO_DEFINITION } from './LookupFailed';
-import type { Phrase } from '../../../phrases/selection';
+import type { Phrase } from '../../phrase-selection';
 
 /** What the header says at a chapter's edge (story Q11): "End of chapter II". */
 export function edgeText(note: WordModeNote): string {
