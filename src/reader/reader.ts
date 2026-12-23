@@ -38,6 +38,7 @@ import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
 import { boxOf, followFarText, type FarText } from './far-text';
+import { runsHolding } from './split-again';
 import { blocksHolding } from './blocks-holding';
 import { sectionSize } from './section-size';
 import { hasUnlaid, layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
@@ -506,11 +507,6 @@ function laysOutLate(): boolean {
   return typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('content-visibility', 'auto');
 }
 
-/** Text compared without case, accents or spaces: a correction's text against a block's. */
-function folded(text: string): string {
-  return text.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase().replace(/\s+/gu, '');
-}
-
 /** The buttons that can be pressed now: shown and not greyed out; with `onScreen`, only those in the scroller's view. */
 function pressable(buttons: HTMLElement[], scroller: HTMLElement, onScreen: boolean): HTMLElement[] {
   return buttons.filter((button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)));
@@ -923,6 +919,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     stopMarking();
     if (mounted && shown) {
       const { view } = mounted;
+      // Read before anything below changes the page: read after the language or the long-section mark changed, it made
+      // the browser work out the styles and layout of the whole section still shown (2 s at 4x slower going on from a
+      // Chinese chapter of 80,000 characters, 23 Dec 2026).
+      const onScreen = laidOut();
       applyLayout();
       // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
       // before the section goes in: set after, it made the browser work out the long section's styles a second time.
@@ -935,7 +935,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (shown.long && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       // A long section opened at its top shows its first screens first; elsewhere its place needs the whole layout.
-      const holds = shown.arrival === 'top' && shown.long && laidOut();
+      const holds = shown.arrival === 'top' && shown.long && onScreen;
       view.show(shown.section, holds ? FIRST_SHOWN_CHARS : undefined);
       // Set before the marking starts, which counts the words once every block is back (see markWords).
       puttingBack = holds ? putBackHeld(navigation) : Promise.resolve();
@@ -1039,7 +1039,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     return { unknown, kept, spelled };
   }
 
-  /** Drop the marking and the repaint in progress, and what was found from the spans. */
+  /** Texts split otherwise while the section was being marked: their blocks are split again once it is (marked). */
+  let splitAfterMarking: string[] = [];
+
   /**
    * Split again only the blocks of the shown, marked section that hold one of `texts` (a correction made or undone:
    * "Ginny Ahora" given back as Ginny and ahora). Splitting the whole section again for it froze the page for seconds
@@ -1048,11 +1050,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function splitAgainWhere(texts: readonly string[]): void {
     if (!mounted) return;
     const content = mounted.view.content;
-    const wanted = texts.map(folded).filter((text) => text !== '');
-    const runs = markedRuns(content).filter((run) => {
-      const text = folded(run.text);
-      return wanted.some((one) => text.includes(one));
-    });
+    const runs = runsHolding(markedRuns(content), texts);
     if (runs.length === 0) return;
     lastTapped = null;
     const lang = language;
@@ -1081,7 +1079,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** What marking puts around the book's text: word spans and drawn phrases. */
   const WRAPPERS = `.hl-word, ${DRAWN_SELECTOR}`;
 
+  /** Drop the marking and the repaint in progress, and what was found from the spans. */
   function stopMarking(): void {
+    splitAfterMarking = [];
     markJob?.cancel();
     markJob = null;
     chunkJob?.cancel();
@@ -1186,6 +1186,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     });
     // Its words are wrapped now, so a paragraph laid out from here on is laid out once.
     void layOutRest(navigation);
+    if (splitAfterMarking.length > 0) splitAgainWhere(splitAfterMarking.splice(0));
   }
 
   /** Finish the marking and the repaint now, in one piece, for a caller that needs every word. */
@@ -1778,7 +1779,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       language = newLanguage;
       search.forget();
       if (!mounted || !shown) return;
-      if (same && texts && !marking.value && !busy.value) return splitAgainWhere(texts);
+      if (same && texts) {
+        // A section still being marked is finished first, not marked anew from its start (23 Dec 2026).
+        if (!marking.value && !busy.value) return splitAgainWhere(texts);
+        return void splitAfterMarking.push(...texts);
+      }
       // The spans are replaced, so a remembered tap would point at nothing.
       lastTapped = null;
       stopMarking();

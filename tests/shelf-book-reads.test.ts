@@ -14,7 +14,7 @@ const read = readOf([['La casa de Rosa.', 'Vino el gato.']], 'es').toKeep();
 const file = (text: string) => new Blob([text]);
 const book = (title: string) => ({ title }) as Book;
 
-/** Put a book on the shelf and open it, as actions.ts does. */
+/** Put a book on the shelf and open it, as open-book.ts does. */
 async function open(title: string): Promise<Book> {
   const { id } = await saveBook({ id: title, name: title, title, author: '', language: 'es', sectionIndex: 0, scrollFraction: 0, file: file(title) });
   const opened = book(title);

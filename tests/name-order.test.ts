@@ -24,3 +24,15 @@ describe('nameOrder', () => {
     expect(order('bok', 'arm')).toBeGreaterThan(0);
   });
 });
+
+describe('the order kept from one list to the next', () => {
+  it('orders words added since as the collator does, and puts the order together again once they are many', async () => {
+    const { keptNameOrder } = await import('../src/vocab/name-order');
+    const first = keptNameOrder(['b', 'd', 'f'], 'nb');
+    const again = keptNameOrder(['b', 'd', 'f', 'c'], 'nb');
+    expect(again).toBe(first);
+    expect(['f', 'c', 'b', 'd'].sort(again)).toEqual(['b', 'c', 'd', 'f']);
+    const many = Array.from({ length: 60 }, (_, i) => `w${String(i).padStart(2, '0')}`);
+    expect(keptNameOrder(many, 'nb')).not.toBe(first);
+  });
+});
