@@ -8,7 +8,7 @@ export const MOST_USED = {
   'reading, turning pages and changing chapter': ['reading.e2e.mjs', 'contents-parts.e2e.mjs', 'chapter-end.e2e.mjs'],
   'keeping the reading place': ['place.e2e.mjs'],
   'tapping a word and reading its definition': ['low-sheet.e2e.mjs', 'popup.e2e.mjs', 'laptop-word-card.e2e.mjs'],
-  'giving a word a level': ['levels-agree.e2e.mjs'],
+  'giving a word a level': ['levels.e2e.mjs', 'level-change-shown.e2e.mjs'],
   'going from word to word': ['wordmode.e2e.mjs'],
   'choosing a phrase': ['phrases.e2e.mjs'],
   'practising words': ['practice.e2e.mjs'],
