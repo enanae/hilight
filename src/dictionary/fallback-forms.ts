@@ -2,7 +2,7 @@
  * Other forms of a word to look up when the dictionary has no entry for the
  * form found in the text: per language, most likely first.
  */
-import { ARABIC_MARKS } from '../text/word-key';
+import { ARABIC_MARKS, primaryLanguage } from '../text/word-key';
 import { analysedHead } from '../text/tokenizer';
 import { koreanForms } from './korean-particles';
 import { tableForm } from '../forms/registry';
@@ -523,8 +523,15 @@ function withoutFinnishOwner(word: string): string | null {
 /** The 's of an English possessive ("the bank's closure"), with either apostrophe. */
 const ENGLISH_OWNER = /['’]s$/iu;
 
-/** The word without its 's: Wiktionary has pages for it's and who's, and none for bank's. */
-const englishForms = (word: string): string[] => (ENGLISH_OWNER.test(word) ? [word.replace(ENGLISH_OWNER, '')] : []);
+/** The word before an English possessive's 's, as printed (China's: China); null for any other word. */
+export const englishOwner = (language: string, word: string): string | null =>
+  primaryLanguage(language) === 'en' && ENGLISH_OWNER.test(word) ? word.replace(ENGLISH_OWNER, '') : null;
+
+/** Wiktionary has pages for it's and who's, and none for bank's. */
+function englishForms(word: string): string[] {
+  const owner = englishOwner('en', word);
+  return owner ? [owner] : [];
+}
 
 const FORMS: Record<string, (word: string) => string[]> = {
   fi: finnishForms,

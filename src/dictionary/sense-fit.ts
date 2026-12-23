@@ -213,7 +213,9 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   if (fit >= 0) return places[fit]!;
   // A form's own rare verb is not in simple words, the verb it is a form of is: "spoke" is speak, not "to furnish with
   // spokes", and "drove" is drive, not "to herd cattle" (English round 2, 23 Dec 2026).
-  if (inClass && inClass.length > 0) return inClass.find((i) => senses[i]!.simple) ?? inClass[0]!;
+  // Nor is a class the word is rarely used in: "these words reveal a shift", read as a noun, is still "to make known".
+  const likely = wordClass === 'proper noun' ? inClass : [...(inClass ?? []), ...words];
+  if (inClass && inClass.length > 0) return likely?.find((i) => senses[i]!.simple) ?? inClass[0]!;
   return own.length > 0 ? own[0]! : -1;
 }
 

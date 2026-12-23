@@ -158,4 +158,14 @@ describe('ownWords', () => {
     expect(fittingSense(senses, null, 'verb')).toBe(2);
     expect(fittingSense(senses, null, 'noun')).toBe(1);
   });
+
+  it('takes the definition in simple words over a class with none, but not for a name', () => {
+    const senses = [
+      { text: 'to make known', partOfSpeech: 'Verb', simple: true as const },
+      { text: 'The outer side of a window frame.', partOfSpeech: 'Noun' },
+      { text: 'A surname.', partOfSpeech: 'Proper noun' },
+    ];
+    expect(fittingSense(senses, null, 'noun')).toBe(0);
+    expect(fittingSense([senses[0]!, senses[2]!], null, 'proper noun')).toBe(1);
+  });
 });

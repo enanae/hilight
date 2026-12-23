@@ -40,9 +40,9 @@ export function classInSentence(before: string, lang: string, word: string, afte
   const lower = word.toLowerCase();
   const grammarWord = grammarWords(lang)(lower);
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;
-  // A grammar word too: "a close friend" is the adjective, not the preposition of "close to". One with HiLight's own
-  // short definitions (up, like) is read by those whatever its class (fittingSense).
-  const read = wordClassInSentence(before, lang, word, after);
+  // A grammar word too: "a close friend" is the adjective, not the preposition of "close to". Not one with HiLight's
+  // own short definitions, which are in the order they are most often meant ("a story about": "on the subject of").
+  const read = grammarWord && grammarSensesOf(lang, word) ? undefined : wordClassInSentence(before, lang, word, after);
   if (read) return read;
   return classFromWordBefore(before, lang, grammarWord, lower, after) ?? (!grammarWord && untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
 }
