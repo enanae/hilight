@@ -47,7 +47,9 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   th: { fit: 84, misleading: 5, measured: '2026-12-16' },
   ja: { fit: 83, misleading: 5, measured: '2026-12-16' },
   ko: { fit: 81, misleading: 5, measured: '2026-12-16' },
-  ar: { fit: 75, misleading: 6, measured: '2026-12-15' },
+  // 23 Dec 2026: 314 words of 15 news articles and essays from this autumn, after the round on usual words and meanings. The
+  // version before it was 77 / 7 on the same words, close to its 75 / 6 of 15 Dec, so the two texts measure alike.
+  ar: { fit: 84, misleading: 5, measured: '2026-12-23' },
   // 17 Dec: Call of the Wild (Gutenberg 215) from 55%, 150 words; 10 of 148 mislead (two names read as words, drop
   // and make in the wrong sense, "the blind" for "the blind luck"). Fixes after it (tell's heading) not re-measured.
   en: { fit: 90, misleading: 7, measured: '2026-12-17' },

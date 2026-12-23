@@ -17,7 +17,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 
 const SPACING_MS = 250;
 const RETRY_WAITS_MS = [5_000, 15_000, 45_000, 90_000];
-const USER_AGENT = 'HiLight-first-page-check/1.0 (https://github.com/enanae/hilight/issues)';
+const USER_AGENT = 'first-page-check/1.0';
 
 /** A request's answer from Wiktionary; null when it refused (429) or failed. */
 async function fetchAnswer(url) {

@@ -25,6 +25,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
 
 /**
  * Each language's definitions; a word in two files shows those of the first one first.
+ * - Arabic: about 100 words that modern articles use and Wiktionary lacks (إخباري "news", حوكمة "governance"), in our
+ *   own words (23 Dec 2026).
  * - Danish: about 1,000 common words neither Wiktionary nor DanNet's equivalents define (pressemeddelelse, fremover,
  *   iflg), written from DanNet's Danish definitions (tools/build-word-glosses.mjs, 20 Dec 2026); then DanNet's English
  *   equivalents (stråle, kampagne, program; tools/build-danish-dannet.py, 18 Dec 2026).

@@ -1,6 +1,7 @@
 import { formTable, lookUpForms } from '../forms/registry';
 import type { DictionaryEntry } from '../types';
 import { primaryLanguage } from '../text/word-key';
+import { loadUsualForms } from '../forms/usual';
 
 /**
  * The entry with the dictionary form the language's table of forms takes the word for as its lemma. Wiktionary orders
@@ -41,6 +42,18 @@ export function withUsualLemma(language: string, entry: DictionaryEntry): Dictio
  * spelling, so there only a page that names the table's choice gives way to it.
  */
 const WRITTEN_WITHOUT_VOWELS = new Set(['ar']);
+
+/**
+ * The dictionary word an unvowelled spelling usually is, where that is another word than the one its own page or its
+ * letters lead to, or null: كتبت "she wrote" is كتب, not تبت "Tibet" with ك "like"; النساء is "women", not a form of
+ * نسأ "longevity". Counted in modern text (src/forms/usual/ar.txt, 23 Dec 2026). Other languages' lists only
+ * reorder their table of forms: their own page names the word, and withUsualLemma chooses among those it names.
+ */
+export async function usualWordWithoutVowels(language: string, spelling: string): Promise<string | null> {
+  if (!WRITTEN_WITHOUT_VOWELS.has(primaryLanguage(language))) return null;
+  const word = (await loadUsualForms(language)).get(spelling);
+  return word === undefined || word === spelling ? null : word;
+}
 
 /** How many letters two words share at their start, case ignored. */
 function sharedStart(a: string, b: string): number {
