@@ -13,7 +13,12 @@ import { epub, paragraphs } from './fixtures/books.mjs';
 import { longChapters } from './fixtures/long-books.mjs';
 
 export const knownDefects = {};
-export const timeouts = { aLongKoreanBookGetsFurtherWithEachClose: 600_000, marksStayAfterACloseWhileTheKoreanPackRan: 300_000 };
+export const timeouts = {
+  aLongKoreanBookGetsFurtherWithEachClose: 600_000,
+  marksStayAfterACloseWhileTheKoreanPackRan: 300_000,
+  marksStayAfterACloseWhileTheChinesePackRan: 300_000,
+  marksStayAfterACloseWhileTheSmallerJapanesePackRan: 300_000,
+};
 
 const toast = () => document.querySelector('.action-toast')?.textContent ?? '';
 
@@ -158,6 +163,77 @@ export async function marksStayAfterACloseWhileTheKoreanPackRan(ctx) {
 }
 
 /**
+ * The same for the Chinese pack and the smaller Japanese one (IPADIC), which keep their splits on the device too (23 Dec
+ * 2026): without the pack, the browser's own splitting cuts the words otherwise (Chinese) or leaves them as printed
+ * (Japanese), and the words marked showed no highlight after a close.
+ */
+async function marksStayAfterAClose(ctx, { language, settings = {}, book, marked: pick }) {
+  const page = await ctx.newPage();
+  page.answerOutside((request) => {
+    if (!new URL(request.url).hostname.endsWith('wiktionary.org')) return null;
+    return request.method === 'OPTIONS' ? [204, ''] : [200, JSON.stringify({ error: { code: 'missingtitle' } })];
+  });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(
+    (code, more) => {
+      localStorage.setItem('hilight-analysers', JSON.stringify({ [code]: 'yes' }));
+      for (const [key, value] of Object.entries(more)) localStorage.setItem(key, value);
+    },
+    language,
+    settings,
+  );
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(book, { timeout: 30_000 });
+  await page.waitFor(
+    `(async () => (await (await caches.open('hilight-book-splits')).keys()).some((r) => r.url.includes('/${language}/')) && !document.querySelector('.language-pack-progress, [data-hl-finishing]') && !(${packRuns})() || null)()`,
+    { message: 'the book split and kept', timeout: 120_000 },
+  );
+  const marked = await page.evaluate(`(${pick})()`);
+  assert.equal(marked.length, 5, `five words to mark: ${marked}`);
+  for (const text of marked) await page.markWord(text, 'Learning');
+  await page.key('Escape');
+  const levels = () => page.evaluate((texts) => texts.map((text) => window.__e2e.words(text)[0]?.dataset.level ?? '0'), marked);
+  const before = await levels();
+  assert.ok(before.every((level) => level !== '0'), `marked: ${before}`);
+
+  await page.reload();
+  await page.waitForBook({ timeout: 30_000 });
+  await page.settled({ atLeast: 1000 });
+  await page.evaluate((code) => {
+    const inUse = JSON.parse(localStorage.getItem('hilight-in-use'));
+    for (const tab of Object.values(inUse.tabs)) if (tab.open) tab.holder = { kind: 'pack', language: code };
+    localStorage.setItem('hilight-in-use', JSON.stringify(inUse));
+  }, language);
+  await crashAndReopen(page, ctx);
+  await page.waitForBook({ timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('.action-toast')?.textContent.includes('closed unexpectedly') || null, { timeout: 15_000, message: 'the message' });
+  await page.settled({ atLeast: 2000 });
+  assert.deepEqual(await levels(), before, 'the marked words keep their highlights');
+  assert.ok(!(await page.evaluate(holders)).includes('pack'), 'the pack does not start');
+}
+
+export async function marksStayAfterACloseWhileTheChinesePackRan(ctx) {
+  return marksStayAfterAClose(ctx, {
+    language: 'zh',
+    book: new URL('../public/starters/zh.epub', import.meta.url).pathname,
+    // Words of two or more characters, which the browser's splitting cuts otherwise more often than not.
+    marked: () => [...new Set(window.__e2e.words().filter((w) => window.__e2e.inView(w) && [...w.textContent].length >= 2).map((w) => w.textContent))].slice(0, 5),
+  });
+}
+
+export async function marksStayAfterACloseWhileTheSmallerJapanesePackRan(ctx) {
+  return marksStayAfterAClose(ctx, {
+    language: 'ja',
+    settings: { 'hilight-japanese-word-data': 'ipadic' },
+    book: new URL('../tests/fixtures/rashomon.epub', import.meta.url).pathname,
+    // Verbs and adjectives printed other than their dictionary form (待っていた, 待つ), not grammar words, which take no
+    // level, and on one line, so that a tap at the middle of the word lands on it.
+    marked: () => [...new Set(window.__e2e.words().filter((w) => window.__e2e.inView(w) && w.getClientRects().length === 1 && /^\p{Script=Han}+\p{Script=Hiragana}+$/u.test(w.textContent) && w.dataset.word && w.dataset.word !== w.textContent).map((w) => w.textContent))].slice(0, 5),
+  });
+}
+
+/**
  * A long Korean book whose first split is cut short by HiLight closing, again and again: each visit carries on from
  * the parts kept, gets further, and the book opens each time, until it is split whole.
  */
@@ -188,7 +264,9 @@ export async function aLongKoreanBookGetsFurtherWithEachClose(ctx) {
     });
     seen.push(now.parts);
     if (now.complete) break;
-    assert.ok(await page.evaluate(packRuns), `visit ${visit}: the pack is still splitting`);
+    // Between the book's texts and its dictionary forms the pack can let go of the turn for a moment: a close then is
+    // no close while it splits, so the rest is waited for as it is kept.
+    if (!(await page.evaluate(packRuns))) break;
     kept = now.parts;
     await crashAndReopen(page, ctx);
     await page.waitForBook({ timeout: 30_000 });
@@ -198,6 +276,6 @@ export async function aLongKoreanBookGetsFurtherWithEachClose(ctx) {
     assert.notEqual(await page.evaluate(() => window.__e2e.words().length), 0, `visit ${visit + 1}: the book opens`);
   }
   console.log(`kept parts after each visit: ${seen.join(', ')}`);
-  assert.ok((await page.evaluate(keptKorean)).complete, 'the book is split whole in the end');
+  await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { message: 'the book is split whole in the end', timeout: 180_000 });
   assert.ok(seen.length >= 3, `the book was closed partway at least twice (${seen.join(', ')})`);
 }

@@ -129,6 +129,23 @@ function numberedReading(piece: LinderaPiece): string | undefined {
   return standard;
 }
 
+/**
+ * A piece's gloss and senses, made once for each piece: the page keeps one piece for each dictionary entry
+ * (chinese-shared-pieces.ts), so the words met many times in a book share them too, rather than each place holding
+ * its own copy (23 Dec 2026).
+ */
+const sensesByPiece = new WeakMap<LinderaPiece, { gloss: string | undefined; senses: string[] | undefined }>();
+
+function sensesOf(piece: LinderaPiece): { gloss: string | undefined; senses: string[] | undefined } {
+  let made = sensesByPiece.get(piece);
+  if (!made) {
+    const columns = piece.details.slice(7);
+    made = { gloss: glossOf(columns), senses: allSensesOf(columns) };
+    sensesByPiece.set(piece, made);
+  }
+  return made;
+}
+
 function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefined): Token {
   const lemma = (form: string) => normalizeWord(form, 'zh');
   if ([...text].length === 1) {
@@ -143,7 +160,7 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
       if (reading) token.reading = characterReading(reading);
     }
     // The table keeps a short gloss per reading; the analyser's entry has all the senses of the reading it chose.
-    const senses = !piece.is_unknown && entry && firstReading(entry) === pinyinWithToneMarks(field(piece, 4) ?? '') ? allSensesOf(piece.details.slice(7)) : undefined;
+    const senses = !piece.is_unknown && entry && firstReading(entry) === pinyinWithToneMarks(field(piece, 4) ?? '') ? sensesOf(piece).senses : undefined;
     if (senses) token.senses = senses;
     return token;
   }
@@ -151,13 +168,12 @@ function wordToken(text: string, piece: LinderaPiece, table: HanziTable | undefi
   if (piece.is_unknown) return token;
   const pinyin = numberedReading(piece);
   if (pinyin) token.reading = readingText(pinyin);
-  const gloss = glossOf(piece.details.slice(7));
+  const { gloss, senses } = sensesOf(piece);
   if (gloss) token.gloss = gloss;
   // What a verb's result or direction adds (看不懂: -不懂 "can't understand"), for the word panel's row.
   const doubled = doubledWord(text, gloss, isListed);
   const endings = doubled ? [doubled] : chineseEndings(text, gloss, table);
   if (endings.length > 0) token.endings = endings;
-  const senses = allSensesOf(piece.details.slice(7));
   if (senses) token.senses = senses;
   const traditional = field(piece, 5);
   if (traditional && traditional !== text) token.lookup = traditional;
