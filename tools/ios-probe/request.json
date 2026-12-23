@@ -1,14 +1,5 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Long Chinese book (every paragraph its own) + 30,000 words saved with the pack, never closed: this branch (Chinese entries kept once) against dev 6b644b1",
-  "runs": [
-    { "probe": "close-partway.js", "pack": "zh-used-whole" },
-    { "probe": "close-partway.js", "pack": "zh-used-whole" },
-    { "probe": "close-partway.js", "pack": "zh-used-whole" },
-    { "probe": "close-partway.js", "pack": "zh-used-whole" },
-    { "probe": "close-partway.js", "pack": "zh-used-whole", "app": "6b644b1df1f706974678c845633a797925046904" },
-    { "probe": "close-partway.js", "pack": "zh-used-whole", "app": "6b644b1df1f706974678c845633a797925046904" },
-    { "probe": "close-partway.js", "pack": "zh-used-whole", "app": "6b644b1df1f706974678c845633a797925046904" },
-    { "probe": "close-partway.js", "pack": "zh-used-whole", "app": "6b644b1df1f706974678c845633a797925046904" }
-  ]
+  "why": "No runs asked: the realistic long-book measurements of 23 Dec are done (see project notes korean-crash-cost)",
+  "runs": []
 }
