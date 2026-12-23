@@ -4,7 +4,7 @@
  * place's column never scrolls the book behind it.
  */
 import assert from 'node:assert/strict';
-import { closeAll, LAPTOP, lastItemHidden, mainScroller, openFullReader, openPlace, PHONE, PLACES, scrollBy, scrollerState, settle } from './lib/full-reader.mjs';
+import { closeAll, LAPTOP, lastItemHidden, mainScroller, openFullReader, openPlace, PHONE, PLACES, scrollBy, scrollerShown, scrollerState, settle } from './lib/full-reader.mjs';
 
 export const knownDefects = {};
 
@@ -13,7 +13,7 @@ const bookTop = (page) => page.evaluate(() => Math.round(document.querySelector(
 export async function phoneVocabularyOpensWhereTheReaderLeftIt(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
-  const list = await mainScroller(page, '#vocab-panel');
+  const list = await scrollerShown(page, '#vocab-panel');
   await scrollBy(page, list, 900);
   await settle(page, 500);
   const left = (await scrollerState(page)).scrollTop;

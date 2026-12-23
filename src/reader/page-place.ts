@@ -104,9 +104,13 @@ export function createPagePlace(host: PlaceHost) {
     const word = atEnd || atStart || waiting ? null : firstVisibleWord();
     if (!atEnd && !atStart && !word && !restored && !waiting) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
+    // Counted from the start of the page, not of the window: opening the shelf slides the whole page down, and the text
+    // was then scrolled up by the shelf's height and that place saved (23 Dec 2026).
     const lineOf = () => {
       const box = held();
-      return box ? linePosition(box, host.vertical()).line : 0;
+      if (!box) return 0;
+      const page = scroller.getBoundingClientRect();
+      return linePosition(box, host.vertical()).line + (host.vertical() ? page.right : -page.top);
     };
     const at = lineOf();
     const short = restored && atSectionEnd();

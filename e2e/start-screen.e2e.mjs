@@ -209,6 +209,36 @@ export async function continueKeepsTheSameFirstWord(ctx) {
   }
 }
 
+/**
+ * The shelf slides the page down. While a book just opened is still settling, its text was scrolled up by the shelf's
+ * height when something in it changed size, and that place was saved: the book then opened seven lines further on (23 Dec).
+ */
+export async function theShelfOpenedAsABookSettlesKeepsThePlace(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.evaluate(() => (window.__e2e.scroller().scrollTop = 500));
+  await page.scrollSettled();
+  await closeBook(page);
+  await page.clickButton('Continue reading', { within: '.start-current' });
+  await page.waitForBook();
+  await page.settled();
+  const fromThePagesTop = () =>
+    page.evaluate(() => {
+      window.__first ??= window.__e2e.words().find((word) => window.__e2e.inView(word));
+      const word = window.__first;
+      return Math.round(word.getBoundingClientRect().top - window.__e2e.scroller().getBoundingClientRect().top);
+    });
+  const before = await fromThePagesTop();
+  const name = await page.evaluate(() => window.__e2e.rect(document.querySelector('#btn-shelf')));
+  await page.click(name.x, name.y);
+  await page.waitFor(() => window.__e2e.scroller().getBoundingClientRect().top > 100, { message: 'the page moved down by the shelf' });
+  // Something below the text on screen changes size, as a chapter's end drawn late does.
+  await page.evaluate(() => (window.__e2e.words().at(-1).closest('p').style.paddingBottom = '150px'));
+  await page.settled({ atLeast: 300 });
+  assert.equal(await fromThePagesTop(), before, 'the text stays where it is on its page while the shelf is open');
+}
+
 export async function openingABookInAnotherLanguageKeepsTheLanguageBeingLearned(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);

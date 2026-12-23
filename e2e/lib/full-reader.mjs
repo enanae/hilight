@@ -109,6 +109,18 @@ export const mainScroller = (page, selector) =>
     };
   }, selector);
 
+/**
+ * The part of a place that scrolls, once it is there: a long list can be drawn a moment after its place opens. For a
+ * place that is sure to have one.
+ */
+export async function scrollerShown(page, selector, { timeout = 10_000 } = {}) {
+  for (const deadline = Date.now() + timeout; Date.now() < deadline; await sleep(100)) {
+    const scroller = await mainScroller(page, selector);
+    if (scroller) return scroller;
+  }
+  throw new Error(`nothing in ${selector} scrolls after ${timeout} ms`);
+}
+
 /** Scroll the marked scroller by `distance` px with a real gesture: a finger on a phone, the wheel on a computer. */
 export async function scrollBy(page, at, distance) {
   if (page.mobile) {
@@ -134,9 +146,33 @@ export async function scrollBy(page, at, distance) {
       left -= step;
     }
   }
-  await page.scrollSettled().catch(() => {});
+  await scrollerRests(page);
   await settle(page, 250);
 }
+
+/**
+ * Wait until the marked scroller has stood still for 150 ms, at most 8 s: a swipe that ended fast keeps the list moving
+ * for a second or more. A scroller that is gone (its place closed, or was drawn again) counts as still.
+ */
+const scrollerRests = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const top = () => document.querySelector('[data-e2e-scroller]')?.scrollTop;
+        const started = performance.now();
+        let last = top();
+        let moved = started;
+        const check = (now) => {
+          if (top() !== last) {
+            last = top();
+            moved = now;
+          }
+          if (now - moved >= 150 || now - started > 8000) resolve();
+          else requestAnimationFrame(check);
+        };
+        requestAnimationFrame(check);
+      }),
+  );
 
 /** The marked scroller's place: how far down, and whether it is at its end. */
 export const scrollerState = (page) =>

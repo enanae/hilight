@@ -7,6 +7,11 @@
 #
 # A pull request runs a smaller set, the actions readers use most (e2e/lib/most-used.mjs). The full set would hold up
 # everyone: GitHub runs 20 jobs at once for this project, and a pull request already uses about ten.
+#
+# The long jobs of all runs together never take all 20 machines, so that a deploy or a short check gets one within
+# minutes (on 23 Dec a deploy waited behind the queue). Each long job belongs to a concurrency group, and only one job of
+# a group runs at a time; the others wait in line (`queue: max`). There are 15 such groups: 6 for the full set and 4
+# for the smaller set here, 5 in speed-budget.yml. docs/branches.md lists them.
 name: Browser tests
 on:
   push:
@@ -27,6 +32,10 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      # Two pull requests at a time: one with an even number, one with an odd number.
+      group: most-used-actions-machine-${{ matrix.machine }}-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
@@ -49,6 +58,10 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    concurrency:
+      # One full run at a time, for dev and the release branches together.
+      group: all-browser-tests-machine-${{ matrix.machine }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
