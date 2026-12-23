@@ -209,7 +209,7 @@ coup	Noun	the sudden taking of power by force, often by an army
 course	Noun	a set of lessons; the direction that something takes; or a part of a meal
 court	Noun	the place where a judge decides on crimes and legal questions; or an area for tennis or a similar game
 cover	Verb	to put something over a thing; or to include, or report on, a subject
-coverage	Noun	reports on a subject in the news; or how much is included in something, such as an insurance
+coverage	Noun	reports on a subject in the news; or how much is included in something, such as insurance
 credit	Noun	praise for something a person did; or an agreement to pay later
 crew	Noun	the people who work together, such as on a ship, on a plane or for a film
 critic	Noun	a person who says what is bad about something; or whose job is to judge films, books or art
@@ -343,7 +343,7 @@ gas	Noun	a substance like air, neither solid nor liquid; or fuel for cars (Ameri
 general	Adjective	about most people or things, or about the main parts of something
 general	Noun	a very high officer in an army
 generation	Noun	people of about the same age; or the making of something, such as electricity
-giving	Noun	the act of giving
+giving	Noun	the act of giving things to others, such as money to a charity
 glass	Noun	the hard, clear material that windows are made of; or a cup made of it
 govern	Verb	to control a country or place and the public business there
 graduate	Noun	a person who has finished a university degree
@@ -420,7 +420,7 @@ lead	Verb	to be in charge of people, or show them the way; or to go or be in fro
 leading	Adjective	most important or most successful
 leave	Noun	time away from work
 leave	Verb	to go away from a place or person; or to let something stay where it is
-left	Adjective	on the side that is west when you face north; or still there after the rest is gone
+left	Adjective	on the left side, such as the left hand, which is on the west when you face north; or still there after the rest is gone
 let	Verb	to allow something to happen; or to rent out a house or room
 letter	Noun	a written message sent to someone; or a sign of the alphabet, such as A or B
 level	Noun	an amount, height or degree of something
@@ -489,7 +489,7 @@ net	Noun	material made of string with holes, such as for catching fish; or the i
 network	Noun	a group of people, places or machines that are connected
 north	Noun	the direction that is on your left when you face the rising sun
 note	Noun	a few words written down to remember something or tell someone something; or a single sound in music
-note	Verb	to notice something; to say or write something important
+note	Verb	to notice something; or to say or write something important
 notice	Noun	attention to something; a written announcement; or a warning that something will happen
 notice	Verb	to see, hear or feel something
 novel	Noun	a long written story about people and events that are not real
@@ -735,7 +735,7 @@ stick	Noun	a thin piece of wood
 stick	Verb	to fix or become fixed to something, as with glue; or to push something in
 still	Adverb	up to now and continuing; or in spite of what was just said
 stock	Noun	a share of a company; or the goods that a shop has to sell
-stop	Noun	a place where a bus or train lets people on and off; or the act of stopping
+stop	Noun	a place where a bus or train stops for people to get on and off; or the act of stopping
 stop	Verb	to end, or to make something end; or to not move any more
 strain	Noun	pressure or worry; a kind of virus, plant or animal; or an injury to a muscle
 stream	Noun	a small river; or a continuous flow of something
@@ -797,7 +797,7 @@ trade	Noun	the buying and selling of goods
 trade	Verb	to buy and sell goods; or to exchange something
 trail	Noun	a path through the countryside; or marks that show where someone or something has gone
 train	Verb	to teach someone a skill, or to learn it; or to exercise for a sport
-transparent	Adjective	done openly, with nothing hidden; or clear like glass, so that you can see through
+transparent	Adjective	clear like glass, so that you can see through it; or done openly, with nothing hidden
 treat	Verb	to act towards someone in a certain way; or to give medical care
 trial	Noun	a process in court to decide if someone is guilty; or a test of something new
 trouble	Noun	problems or difficulties
