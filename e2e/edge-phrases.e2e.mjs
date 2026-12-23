@@ -112,7 +112,7 @@ export async function dragOverMoreThanTwelveWords(ctx) {
   await mouseDrag(page, line({ x: a.x, y: a.y }, { x: z.x, y: z.y }, 5));
   const label = await phraseLabel(page);
   assert.equal(label, 'Phrase: uno dos tres cuatro cinco seis siete ocho nueve diez once doce');
-  assert.match(await page.evaluate(() => window.__e2e.popup().textContent), /12|twelve|limit|longest/i, 'the sheet says the limit was reached');
+  await page.waitFor(() => /12|twelve|limit|longest/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet says the limit was reached' });
 }
 
 /** A drag across a link: the words on both sides and in it are in the phrase, and the link is not followed. */
