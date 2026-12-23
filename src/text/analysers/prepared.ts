@@ -25,6 +25,7 @@
  * background, and the worker starts only for a text never split before
  * (Ane, 15 Dec 2026: the language pack loaded at every launch of the app).
  */
+import { isAside } from './aside';
 import { endTurn, packProgressed, packsHeld, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../../big-workers';
 import type { Analyser, Token } from '../tokenizer';
 import { textHash } from '../text-hash';
@@ -136,7 +137,12 @@ export class PreparedAnalyser<Piece> implements Analyser {
   /** Each text's pieces, when the words may be made again (options.remakeable). */
   private readonly pieces = new Map<string, readonly Piece[]>();
   private readonly waiting = new Set<string>();
-  /** What the page was given for each text sent to the worker, until the worker answers. */
+  /**
+   * The texts at the worker now, each with the work that brings its split, so that no text is sent twice: the read of
+   * a second book in one visit asked for each paragraph the book's own split was already bringing (23 Dec 2026).
+   */
+  private readonly atWorker = new Map<string, Promise<void>>();
+  /** What the page was given for each text that is not split yet, until it is (checkGuesses). */
   private readonly guessed = new Map<string, Token[]>();
   /** Texts the worker split otherwise than the page was given, not yet told. */
   private readonly changed = new Set<string>();
@@ -152,6 +158,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
   tokenize(text: string): Token[] {
     const known = this.split(text) ?? this.fromCollapsed(text);
     if (known) return known;
+    if (isAside()) return this.fromWords(text);
     // A part of a split text, and every word seen before, are found only among words already made: first those of
     // the kept texts that hold it (a sentence of a paragraph), then, only if that was not enough, all of them.
     this.readKeptHolding(text);
@@ -165,7 +172,9 @@ export class PreparedAnalyser<Piece> implements Analyser {
     // Nothing for the analyser in a text with no letter: spaces between paragraphs, numbers.
     const guess = this.fromWords(text);
     // A worker that was ended is started again only for a word it never split (a start takes seconds and its memory).
-    if (/\p{L}/u.test(text) && !(asleep && this.allSeen(guess)) && !this.backend.heldBack) this.ask(text, guess);
+    if (!/\p{L}/u.test(text)) return guess;
+    this.guessed.set(text, guess);
+    if (!(asleep && this.allSeen(guess)) && !this.backend.heldBack && !this.comesFromWorker(text)) this.ask(text);
     return guess;
   }
 
@@ -182,7 +191,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
    * Have the worker split the dictionary forms of the words it has split, which the page looks up as texts of their
    * own (the word panel, a word's page), so that reading on needs no worker once the book is split.
    */
-  async prepareDictionaryForms(): Promise<void> {
+  async prepareDictionaryForms(signal?: AbortSignal): Promise<void> {
     await this.readKeptInSlices();
     const forms = new Set<string>();
     // Not the forms of dictionary forms: kept with the book, they started the worker at every launch.
@@ -190,7 +199,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
       if (this.formTexts.has(text)) continue;
       for (const token of tokens) if (token.isWord && token.lemma && !this.isSplit(token.lemma)) forms.add(token.lemma);
     }
-    await this.prepare([...forms], undefined, 'all');
+    await this.prepare([...forms], undefined, 'all', signal);
   }
 
   /**
@@ -215,11 +224,15 @@ export class PreparedAnalyser<Piece> implements Analyser {
         if (!this.texts.has(text)) this.unread.set(text, this.shared(part.pieces[i] ?? []));
       });
     }
+    void this.checkGuesses();
   }
 
   /** Keep the words of these blocks of the book shown, however many other texts are split; those of the book before may go. */
   holdBook(texts: readonly string[]): void {
-    for (const text of this.bookTexts) if (this.texts.has(text)) this.others.add(text);
+    for (const text of this.bookTexts) {
+      this.guessed.delete(text);
+      if (this.texts.has(text)) this.others.add(text);
+    }
     this.bookTexts = new Set(texts);
     for (const text of this.bookTexts) this.others.delete(text);
   }
@@ -270,57 +283,121 @@ export class PreparedAnalyser<Piece> implements Analyser {
     return guess;
   }
 
-  /** The texts guessed while the kept pieces were read: asked for again, and the page told, at once, where they differ. */
-  private askAgainAfterReading(): void {
+  /** The texts guessed while the kept pieces were read: asked for again a little at a time, and the page told where they differ. */
+  private async askAgainAfterReading(): Promise<void> {
     const guessed = [...this.guessedWhileReading];
     this.guessedWhileReading.clear();
-    const differ = guessed.filter(([text, guess]) => !sameTokens(this.tokenize(text), guess)).map(([text]) => text);
-    if (differ.length > 0) this.refined(differ);
+    const pause = everySlice();
+    for (const [text, guess] of guessed) {
+      if (!sameTokens(this.tokenize(text), guess)) this.changed.add(text);
+      await pause();
+    }
+    this.tellOfChanges();
   }
 
   /** Make the kept pieces into words a little at a time, so that the page stays free to answer. */
   readKeptInSlices(): Promise<void> {
     this.reading ??= (async () => {
-      let started = performance.now();
+      const pause = everySlice();
       while (this.unread.size > 0) {
         this.split(this.unread.keys().next().value!);
-        if (performance.now() - started < SLICE_MS) continue;
-        await new Promise((resolve) => setTimeout(resolve, 0));
-        started = performance.now();
+        await pause();
       }
       this.reading = null;
     })();
     return this.reading;
   }
 
-  /** Have the worker split these texts, reporting the fraction done; texts already split are skipped. `forms`: they are dictionary forms, some or all of the book's (KeptPart.forms). */
-  async prepare(texts: readonly string[], onProgress?: (fraction: number) => void, forms: KeptPart<Piece>['forms'] | false = false): Promise<void> {
+  /**
+   * Have the worker split these texts, reporting the fraction done; texts already split are skipped, and those at the
+   * worker already are waited for. `forms`: they are dictionary forms, some or all of the book's (KeptPart.forms).
+   * `signal`: the book was closed; what is split by then is kept, and the rest is split when it is next opened.
+   */
+  async prepare(texts: readonly string[], onProgress?: (fraction: number) => void, forms: KeptPart<Piece>['forms'] | false = false, signal?: AbortSignal): Promise<void> {
     // Nothing is asked of a worker held back: what was kept stays, and the rest waits for the pack to be turned back on.
     if (this.backend.heldBack) return;
-    const todo = this.unsplit(texts);
+    const unsplit = this.unsplit(texts);
+    const underWay = new Set(unsplit.flatMap((text) => this.atWorker.get(text) ?? []));
+    const todo = unsplit.filter((text) => !this.atWorker.has(text));
+    const work = this.splitAtWorker(todo, onProgress, forms, signal).finally(() => todo.forEach((text) => this.atWorker.delete(text)));
+    for (const text of todo) this.atWorker.set(text, work);
+    await Promise.all([work, ...underWay]);
+    void this.checkGuesses();
+  }
+
+  private async splitAtWorker(
+    todo: readonly string[],
+    onProgress: ((fraction: number) => void) | undefined,
+    forms: KeptPart<Piece>['forms'] | false,
+    signal: AbortSignal | undefined,
+  ): Promise<void> {
     if (todo.length > 0 && !forms) {
       for (const part of this.interrupted) this.options.book?.observe(part.texts, part.pieces);
       this.interrupted = [];
     }
     const pieces: Piece[][] = [];
     let kept = 0;
+    const keepPart = () => {
+      this.keep({ texts: todo.slice(kept, pieces.length), pieces: pieces.slice(kept), partial: true, ...(forms && { forms: true as const }) });
+      kept = pieces.length;
+    };
     for (let i = 0; i < todo.length; i += BATCH) {
+      if (signal?.aborted) {
+        keepPart();
+        // What this part showed of the book's names is not counted with the next book's.
+        this.forgetTextsWith(this.options.book?.settle() ?? []);
+        this.takeIn(todo.slice(0, pieces.length), pieces);
+        return;
+      }
       const batch = todo.slice(i, i + BATCH);
       const results = await this.backend.analyse(batch);
       batch.forEach((_, j) => pieces.push(this.shared(results[j] ?? [])));
       this.options.book?.observe(batch, pieces.slice(i));
       onProgress?.(Math.min(1, (i + batch.length) / todo.length));
-      if (pieces.length - kept >= PART_TEXTS && i + BATCH < todo.length) {
-        this.keep({ texts: todo.slice(kept, pieces.length), pieces: pieces.slice(kept), partial: true, ...(forms && { forms: true as const }) });
-        kept = pieces.length;
-      }
+      if (pieces.length - kept >= PART_TEXTS && i + BATCH < todo.length) keepPart();
     }
     this.forgetTextsWith(this.options.book?.settle() ?? []);
-    todo.forEach((text, i) => this.store(text, pieces[i]!));
+    this.takeIn(todo, pieces);
     if (forms) todo.forEach((text) => this.formTexts.add(text));
     onProgress?.(1);
     // The rest, with what the whole book showed of its names: the book is whole on the device once this is kept.
     this.keep({ texts: todo.slice(kept), pieces: pieces.slice(kept), book: this.options.book?.kept(), ...(forms && { forms }) });
+  }
+
+  /**
+   * Take in what the worker answered. A few texts become words at once. A book's do as each is asked for, and the rest
+   * a little at a time, as pieces kept on the device do: all at once, a Chinese book of a million characters held the
+   * page still for 3 seconds on a fast computer, four times that on a phone (23 Dec 2026).
+   */
+  private takeIn(texts: readonly string[], pieces: readonly Piece[][]): void {
+    if (texts.length <= BATCH) {
+      texts.forEach((text, i) => this.store(text, pieces[i]!));
+      return;
+    }
+    texts.forEach((text, i) => this.unread.set(text, pieces[i]!));
+    void this.readKeptInSlices();
+  }
+
+  /** Whether the worker is splitting this text now, or the paragraph it is the page's own spacing of. */
+  private comesFromWorker(text: string): boolean {
+    return this.atWorker.has(text) || this.atWorker.has(collapseSpace(text));
+  }
+
+  /**
+   * Tell the page which of the texts it was given a guess for turned out otherwise, now that they are split. The page
+   * splits again only those: a word looked up in the panel, the same as before, split the whole chapter again at each
+   * Next word (Ane, 14 Dec 2026).
+   */
+  private async checkGuesses(): Promise<void> {
+    const pause = everySlice();
+    for (const [text, guess] of [...this.guessed]) {
+      const answer = this.split(text) ?? this.fromCollapsed(text);
+      if (!answer) continue;
+      this.guessed.delete(text);
+      if (!sameTokens(answer, guess)) this.changed.add(text);
+      await pause();
+    }
+    this.tellOfChanges();
   }
 
   /**
@@ -411,35 +488,29 @@ export class PreparedAnalyser<Piece> implements Analyser {
     return tokens;
   }
 
-  private ask(text: string, guess: Token[]): void {
+  private ask(text: string): void {
     this.waiting.add(text);
-    this.guessed.set(text, guess);
     if (this.flushing) return;
     this.flushing = true;
     setTimeout(() => void this.flush(), 0);
   }
 
   private async flush(): Promise<void> {
-    const batch = [...this.waiting];
+    // Not the texts a book's split is bringing by now: a word tapped meanwhile would wait for the whole book.
+    const batch = [...this.waiting].filter((text) => !this.comesFromWorker(text));
     this.waiting.clear();
     try {
       await this.prepare(batch);
     } catch (error) {
       console.error(`[hilight] ${this.options.name} could not split a text:`, error);
+      for (const text of batch) this.guessed.delete(text);
     }
-    for (const text of batch) {
-      const answer = this.texts.get(text);
-      if (answer && !sameTokens(answer, this.guessed.get(text))) this.changed.add(text);
-      this.guessed.delete(text);
-    }
-    this.flushing = false;
-    if (this.waiting.size > 0) {
-      this.flushing = true;
-      setTimeout(() => void this.flush(), 0);
-      return;
-    }
-    // The page splits again only where the worker's words differ from those it was given: a word looked up in the
-    // panel, the same as before, split the whole chapter again at each Next word (Ane, 14 Dec 2026).
+    this.flushing = this.waiting.size > 0;
+    if (this.flushing) setTimeout(() => void this.flush(), 0);
+  }
+
+  /** Tell the page of the texts whose words changed, once no more have come for a moment. */
+  private tellOfChanges(): void {
     if (this.changed.size === 0) return;
     if (this.refineTimer !== null) clearTimeout(this.refineTimer);
     this.refineTimer = setTimeout(() => {
@@ -455,6 +526,20 @@ export class PreparedAnalyser<Piece> implements Analyser {
     if (this.refineTimer !== null) clearTimeout(this.refineTimer);
     this.refineTimer = null;
   }
+}
+
+/** A pause for work done a little at a time: gives the page a turn once SLICE_MS have gone by since the last. */
+function everySlice(): () => Promise<void> | undefined {
+  let started = performance.now();
+  return () => {
+    if (performance.now() - started < SLICE_MS) return undefined;
+    return new Promise((resolve) =>
+      setTimeout(() => {
+        started = performance.now();
+        resolve();
+      }, 0),
+    );
+  };
 }
 
 /** Whether the page was given these very words: the same pieces with the same dictionary forms and readings. */
@@ -722,17 +807,17 @@ export async function readyForBook<Piece>(
     throw error;
   }
   onProgress(1);
-  const dictionaryForms = () => analyser.prepareDictionaryForms().catch((error: unknown) => console.error('[hilight] could not split dictionary forms:', error));
+  const dictionaryForms = (signal?: AbortSignal) => analyser.prepareDictionaryForms(signal).catch((error: unknown) => console.error('[hilight] could not split dictionary forms:', error));
   // Finding which forms are missing makes the whole book's kept pieces into words, 5 seconds of a phone's work for a
   // very long book: not done when they were all kept with it (22 Dec 2026).
   if (!complete && !worker.heldBack) void dictionaryForms();
   return {
     analyser,
-    prepare: async (texts) => {
+    prepare: async (texts, signal) => {
       const known = await openBook(texts);
-      if (worker.heldBack) return;
-      await analyser.prepare(texts);
-      if (!known) void dictionaryForms();
+      if (worker.heldBack || signal?.aborted) return;
+      await analyser.prepare(texts, undefined, false, signal);
+      if (!known && !signal?.aborted) void dictionaryForms(signal);
     },
     prepareWords: (words) => analyser.prepare(words, undefined, true),
     release: () => {
