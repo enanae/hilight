@@ -1,7 +1,7 @@
 /**
  * What the word panel says when a lookup did not reach the dictionary or was not answered in time, with Try again.
  */
-import { retryDefinition } from '../../actions';
+import { retryDefinition } from '../../open-word';
 
 /** A lookup that did not reach the dictionary or was not answered in time: what happened, and Try again. Also on the Define tab. */
 export function LookupFailed({ reason }: { reason: 'offline' | 'timeout' }) {

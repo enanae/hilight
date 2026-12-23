@@ -13,7 +13,7 @@ import { isSavedPattern } from '../../../phrases/chunks';
 import { forms } from '../../../phrases/forms';
 import { loadPatterns } from '../../../phrases/grammar-patterns';
 import type { SavedPhrase } from '../../../phrases/store';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { usePhrasePlaces } from '../use-phrase-places';
 import { PanelWord } from '../vocab/PanelWord';
 import { hintText, type FormHintParts } from '../word-panel/FormCard';

@@ -10,7 +10,7 @@ import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { App } from '../src/app/App';
 import { loadReadingPart } from '../src/app/reading-part-loader';
-import { reader } from '../src/app/actions';
+import { reader } from '../src/app/book-reader';
 import { Footline } from '../src/app/components/Footline';
 import { TextSheet } from '../src/app/components/TextSheet';
 import { closeDialog, closeSettings, escapeDialog, fontSize, lineSpacing, modal, openDataPage, panel, theme, vocabFilter } from '../src/app/state';
@@ -18,7 +18,9 @@ import type { Book } from '../src/types';
 import { takeSettingsPlace } from '../src/app/settings-book';
 import { textSheetOpen } from '../src/app/light-surfaces';
 
-vi.mock('../src/app/actions', async () => {
+// Taps and changes to the words are not answered here: the reader is a stand-in.
+vi.mock('../src/app/actions', () => ({}));
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     // The top strip finds saved phrases in the open book (book-coverage.ts): none here.
@@ -39,18 +41,19 @@ vi.mock('../src/app/actions', async () => {
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
     },
-    changeLanguage: vi.fn(async () => {}),
-    openBookFile: vi.fn(async () => {}),
-    closeBook: vi.fn(),
-    markChapterKnown: vi.fn(async () => {}),
-    retryDefinition: vi.fn(),
-    wordPieces: (span: HTMLElement) => [span],
-    pressedWordRect: () => null,
-    pressedSentenceRect: () => null,
-    pressedWordSpan: () => null,
-    pressedWordScroller: () => null,
   };
 });
+vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-book', () => ({ openBookFile: vi.fn(async () => {}), closeBook: vi.fn() }));
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
+vi.mock('../src/app/pressed-word', () => ({
+  wordPieces: (span: HTMLElement) => [span],
+  pressedWordRect: () => null,
+  pressedSentenceRect: () => null,
+  pressedWordSpan: () => null,
+  pressedWordScroller: () => null,
+}));
 
 const book = reader.book as unknown as Signal<Book | null>;
 const fakeBook = { title: 'Test', author: '', language: 'es', toc: [], sectionCount: 3 } as unknown as Book;

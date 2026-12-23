@@ -2,7 +2,7 @@ import { useSignal } from '@preact/signals';
 import { shelfFinished } from '../shelf';
 import { useEffect, useId } from 'preact/hooks';
 import { removeShelfBook, shelfBookFile, shelfBooks } from '../../vocab/db';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { titleOf } from '../book-titles';
 import { formatCount } from '../format';
 import { FAILURE_TEXT, FULL_WITH_NO_BOOKS, openFailure, type OpenFailure } from '../open-failure';

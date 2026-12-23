@@ -10,6 +10,9 @@
  * --files=a.e2e.mjs,b.e2e.mjs  only these test files
  * --jobs=N  run the test files in N runs side by side, each with its own Chrome, server and copy of the build
  *           (the files are dealt out longest first; a file's tests stay together, in order)
+ * --most-used  only the files that cover the actions readers use most (lib/most-used.mjs), as a pull request runs
+ * --machine=2/6  only the second of six equal shares of the test files, for six machines that run at the same time
+ * --results=<file>  also write each test's result and time there as JSON, for summarise-results.mjs (not with --jobs)
  * filter    run only tests whose "file:name" contains one of the filters
  *
  * Exit codes: 0 all passed, 1 a test failed, 2 the setup failed,
@@ -24,6 +27,8 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
+import { dealFiles, expectedSeconds, parseMachine } from './lib/deal-files.mjs';
+import { mostUsedFiles } from './lib/most-used.mjs';
 import { Page } from './lib/page.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
@@ -48,7 +53,10 @@ const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(nam
 const filters = args.filter((a) => !a.startsWith('--'));
 const JOBS = Math.max(1, Number(option('jobs') ?? 1) || 1);
 /** Only these test files (names as in e2e/, comma-separated). */
-const ONLY_FILES = option('files')?.split(',') ?? null;
+const ONLY_FILES = flags.has('--most-used') ? mostUsedFiles() : (option('files')?.split(',') ?? null);
+/** The share of the test files this machine takes; null for all of them. */
+const MACHINE = option('machine') ? parseMachine(option('machine')) : null;
+const RESULTS_FILE = option('results');
 /** One of the runs of a side-by-side run (--jobs): it leaves the failures folder to the run that started it. */
 const PART = flags.has('--part');
 
@@ -213,6 +221,18 @@ async function loadTests() {
   return tests;
 }
 
+/** How long each test file took when last timed on GitHub; summarise-results.mjs writes it. */
+const FILE_TIMES = JSON.parse(readFileSync(join(E2E, 'file-times.json'), 'utf8'));
+const lineCount = (file) => readFileSync(join(E2E, file), 'utf8').split('\n').length;
+const deal = (files, count) => dealFiles(files, count, (file) => expectedSeconds(file, FILE_TIMES, lineCount));
+
+/** The tests of this machine's share of the files. */
+function testsForMachine(tests, { number, of }) {
+  const share = deal([...new Set(tests.map((t) => t.file))], of)[number - 1];
+  console.log(`Machine ${number} of ${of}: ${share.files.length} test files, expected to take ${Math.round(share.seconds / 60)} minutes.`);
+  return tests.filter((t) => share.files.includes(t.file));
+}
+
 function withTimeout(promise, ms, what) {
   let timer;
   return Promise.race([
@@ -239,7 +259,8 @@ async function main() {
   if (!PART) rmSync(FAILURES, { recursive: true, force: true });
   mkdirSync(FAILURES, { recursive: true });
 
-  const tests = await loadTests();
+  const allTests = await loadTests();
+  const tests = MACHINE ? testsForMachine(allTests, MACHINE) : allTests;
   if (tests.length === 0) {
     console.log(`No tests match ${filters.join(', ')}.`);
     return EXIT.failed;
@@ -418,6 +439,11 @@ async function main() {
     }
   }
 
+  if (RESULTS_FILE) {
+    const rows = results.map((r) => ({ id: r.test.id, file: r.test.file, status: r.status, ms: r.ms, message: r.error ? String(r.error.message) : null }));
+    writeFileSync(RESULTS_FILE, JSON.stringify(rows, null, 1));
+  }
+
   const count = (s) => results.filter((r) => r.status === s).length;
   console.log(
     `\n${count('PASS')} passed, ${count('FAIL')} failed, ${count('KNOWN')} failing on a known app defect, ` +
@@ -451,25 +477,20 @@ function linkTree(from, to, ownCopy) {
 const runsAlone = (file) => /^export const runsAlone = true;/m.test(readFileSync(join(E2E, file), 'utf8'));
 
 /**
- * Deal the test files out to JOBS runs of this script, longest first (by line count, a stand-in for time), and
+ * Deal the test files out to JOBS runs of this script, longest first (lib/deal-files.mjs), and
  * run them at once. Each run gets its own Chrome, server and port, and its own copy of the build: a test may
  * change a file in the build (storage.e2e.mjs rewrites sw.js) or stop the server (offline), which would reach
  * the other runs' tests if they shared them. The copy links the files, apart from the few a test writes.
  */
 async function runSideBySide(tests, runStarted) {
   if (flags.has('--dist')) throw new Error('--jobs works on the e2e build; leave out --dist');
+  if (RESULTS_FILE) throw new Error('--results works on a single run; leave out --jobs');
   if (!flags.has('--reuse') || !lastBuildIsCurrent()) build();
   writeFormTables(join(BUILD, 'e2e-forms'));
   const all = [...new Set(tests.map((t) => t.file))];
   const alone = all.filter(runsAlone);
   const files = all.filter((file) => !alone.includes(file));
-  const weight = (file) => readFileSync(join(E2E, file), 'utf8').split('\n').length;
-  const shares = Array.from({ length: Math.min(JOBS, files.length) }, () => ({ files: [], weight: 0 }));
-  for (const file of files.sort((a, b) => weight(b) - weight(a))) {
-    const lightest = shares.reduce((a, b) => (b.weight < a.weight ? b : a));
-    lightest.files.push(file);
-    lightest.weight += weight(file);
-  }
+  const shares = deal(files, Math.min(JOBS, files.length));
   const afterwards = alone.length === 0 ? '' : `, then ${alone.length === 1 ? '1 timing file' : `${alone.length} timing files`} alone`;
   console.log(`${tests.length} tests in ${all.length} files, in ${shares.length} runs side by side${afterwards}.\n`);
 

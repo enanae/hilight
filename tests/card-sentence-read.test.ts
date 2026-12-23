@@ -19,7 +19,7 @@ const sections = [
 ];
 const book = { title: '', author: '', sectionCount: sections.length, textBlocks: async (index: number) => sections[index] ?? [] } as unknown as Book;
 const shown = { book: signal<Book | null>(book), sectionIndex: signal(0) };
-vi.mock('../src/app/actions', () => ({ reader: shown }));
+vi.mock('../src/app/book-reader', () => ({ reader: shown }));
 
 const { cardSentence, formsMet, missingSentence } = await import('../src/app/card-sentence');
 const { recordEncounter } = await import('../src/app/encounters');

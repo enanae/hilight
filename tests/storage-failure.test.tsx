@@ -376,10 +376,11 @@ describe('a stored book that cannot be read back', () => {
         clearBook,
       }));
       const { state } = await freshModules();
-      const actions = await import('../src/app/actions');
-      await expect(actions.restoreLastBook()).resolves.toBeUndefined();
-      expect(actions.reader.book.value).toBeNull();
-      expect(shown(state)).toEqual([actions.RESTORE_FAILED]);
+      const { reader } = await import('../src/app/book-reader');
+      const { restoreLastBook, RESTORE_FAILED } = await import('../src/app/open-book');
+      await expect(restoreLastBook()).resolves.toBeUndefined();
+      expect(reader.book.value).toBeNull();
+      expect(shown(state)).toEqual([RESTORE_FAILED]);
       expect(clearBook).toHaveBeenCalledTimes(1);
     });
   }
@@ -392,12 +393,14 @@ describe('the app with no storage at all', { timeout: 20_000 }, () => {
     refuseIndexedDB();
     vi.resetModules();
     const state = await import('../src/app/state');
-    const actions = await import('../src/app/actions');
+    await import('../src/app/actions');
+    const { vocabulary } = await import('../src/vocab/vocabulary');
+    const { restoreLastBook } = await import('../src/app/open-book');
     await import('../src/app/corrections');
     const { App } = await import('../src/app/App');
     render(<App />);
-    await actions.loadVocabulary();
-    await actions.restoreLastBook();
+    await vocabulary.load(state.language.value);
+    await restoreLastBook();
     expect(await screen.findByRole('button', { name: 'Open a book' })).toBeTruthy();
     expect(await screen.findByText(UNAVAILABLE)).toBeTruthy();
     expect(shown(state)).toEqual([UNAVAILABLE]);

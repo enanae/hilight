@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, closeBook, MARKING_KNOWN_NOTICE, markChapterKnown, reader } from '../src/app/actions';
+import { changeLanguage } from '../src/app/book-language';
+import { closeBook } from '../src/app/open-book';
+import { MARKING_KNOWN_NOTICE, markChapterKnown } from '../src/app/mark-chapter';
+import { reader } from '../src/app/book-reader';
+import '../src/app/actions';
 import { language, toasts } from '../src/app/state';
 import { vocabulary } from '../src/vocab/vocabulary';
 

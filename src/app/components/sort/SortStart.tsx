@@ -10,7 +10,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { SESSION_SIZES } from '../../../practice/settings';
 import { roundSize, roundTake, SOURCES, tappedDetail, wordsLeft, type Candidate, type Sort, type SourceId } from '../../../pile/pile';
 import { readAhead, sortOnlyNote, sortSitting, sortSize } from '../../sort';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { firstLevelName } from '../../level-order';
 import { Icon } from '../Icon';
 import { EmptyPage } from '../EmptyPage';

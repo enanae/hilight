@@ -11,12 +11,8 @@ import { shelf } from '../src/app/shelf';
 import { language, learningAsked, modal } from '../src/app/state';
 import type { ShelfBook } from '../src/vocab/db';
 
-vi.mock('../src/app/actions', () => ({
-  changeLanguage: vi.fn(async () => {}),
-  openBookFile: vi.fn(async () => {}),
-  openShelfBook: vi.fn(async () => {}),
-  removeFromShelf: vi.fn(async () => {}),
-}));
+vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-book', () => ({ openBookFile: vi.fn(async () => {}), openShelfBook: vi.fn(async () => {}), removeFromShelf: vi.fn(async () => {}) }));
 const saveCopy = vi.fn(async () => {});
 vi.mock('../src/app/backup', () => ({ saveCopy }));
 vi.mock('../src/app/copies', async (actual) => ({ ...(await actual<typeof import('../src/app/copies')>()), openCopyFile: vi.fn(async () => true) }));

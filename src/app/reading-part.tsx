@@ -7,7 +7,11 @@
 import { effect, untracked } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { keepFillingIn } from '../phrases/fill-in';
-import { reader, restoreLastBook, saveReadingPosition } from './actions';
+// Gives the reader its answers to taps, and hears of every change to the words.
+import './actions';
+import { reader } from './book-reader';
+import { restoreLastBook } from './open-book';
+import { saveReadingPosition } from './reading-place';
 import { ChangedList } from './components/ChangedList';
 import { handleKeydown } from './shortcuts';
 import { language, modal } from './state';

@@ -1,7 +1,7 @@
 import { effect, untracked } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { startFetchAhead } from '../../../dictionary/fetch-ahead-page';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { nextChapterWords } from '../../next-chapter-words';
 import { joinParticleVerbAhead } from '../../particle-ahead';
 import { vocabulary } from '../../../vocab/vocabulary';

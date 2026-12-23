@@ -5,6 +5,7 @@ The built app in headless Chrome, driven the way a person uses it: real taps, lo
 ```bash
 npm run e2e                     # build, then run every test
 node e2e/run.mjs --reuse        # serve the last build (e2e/.artifacts/build); builds again if the app changed since
+node e2e/run.mjs --most-used    # the actions readers use most, as every pull request runs them
 npm run e2e -- --jobs=3         # three runs side by side, each with its own Chrome, server and copy of the build
 node e2e/run.mjs --files=menus.e2e.mjs,keyboard.e2e.mjs   # only these test files
 node e2e/run.mjs --dist         # serve dist/ as it is
@@ -12,7 +13,7 @@ node e2e/run.mjs gap vertical   # only tests whose "file:name" contains one of t
 E2E_DEBUG=1 node e2e/run.mjs …  # print every DevTools command
 ```
 
-The run takes about 30 seconds. It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chromium` or `chromium-browser` on the PATH, or `CHROME_PATH`. Without one it prints a message and exits with code 77, which CI can treat as skipped. Exit codes: 0 passed, 1 a test failed, 2 the setup failed, 130 interrupted.
+It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chromium` or `chromium-browser` on the PATH, or `CHROME_PATH`. Without one it prints a message and exits with code 77, which CI can treat as skipped. Exit codes: 0 passed, 1 a test failed, 2 the setup failed, 130 interrupted.
 
 ## Measuring drags
 
@@ -67,6 +68,17 @@ The other test books are short and every test starts as a new reader, so a list 
 - `full-reader-agree.e2e.mjs`: every screen that names or counts chapters, pages left or how far through the book agrees with the others (Contents, the bottom bar in each setting, Practice, Vocabulary and a word's page, History, the start page, the chapter's end).
 
 `node tools/full-book.mjs --out <folder>` writes the book and the backup into a folder, for the simulated-reader rig (`seed-reader-state.mjs --backup … --book …`) or a look by hand.
+
+## On GitHub
+
+`.github/workflows/browser-tests.yml` runs these tests by themselves:
+
+- **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines. The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run.
+- **On every pull request: the actions readers use most.** `lib/most-used.mjs` lists those files by action.
+
+A failed job keeps the screenshots and logs of its failures as an artifact named `failures-…`. To repeat one machine's share here: `node e2e/run.mjs --machine=2/6`.
+
+The files are divided by how long each took when last timed (`file-times.json`); a file that is not in there yet is guessed from its length. When the six machines drift apart, download the `results-…` artifacts of a run on `dev` into one folder and run `node e2e/summarise-results.mjs <folder> --machines=6 --update-times`.
 
 ## The nightly run
 

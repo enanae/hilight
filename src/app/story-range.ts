@@ -9,7 +9,7 @@ import { findStoryEnd } from '../reader/story-end';
 import { setStoryBoundsSource } from '../reader/story-blocks';
 import { findStoryStart } from '../reader/story-start';
 import type { Book } from '../types';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { asRead } from './book-as-read';
 import { bookReading, readingOf, storyEdgesOf, updateReading, type StoryEdge } from './book-reading';
 import type { StoryChars } from './contents';

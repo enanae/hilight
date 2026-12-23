@@ -4,7 +4,7 @@
  * sentence goes on. The panel then never scrolls in its first view.
  */
 import { findByKey, primaryLanguage, wordKeyOf } from '../../../text/word-key';
-import { wordPieces } from '../../actions';
+import { wordPieces } from '../../pressed-word';
 import { sentenceAround } from '../../sentence';
 import { classInSentence } from '../../class-in-sentence';
 

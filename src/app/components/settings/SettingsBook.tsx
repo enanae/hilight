@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { isTab, tabOf, takeSettingsPlace, turnedTab, type SettingsPage, type SettingsTab } from '../../settings-book';
 import { backOutOfSettings, closeSettings } from '../../state';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { LevelRing } from '../LevelRing';
 import { Modal } from '../Modal';
 import { PlaceTabs, type PlaceTab } from '../PlaceTabs';

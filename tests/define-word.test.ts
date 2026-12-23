@@ -8,7 +8,8 @@ vi.mock('../src/dictionary/lookup', () => ({ lookupWord: (language: string, word
 const meaningOpened = vi.fn();
 vi.mock('../src/sound/feedback', () => ({ meaningOpened: () => meaningOpened(), holdTook: vi.fn() }));
 
-const { defineWord, retryDefinition } = await import('../src/app/actions');
+const { defineWord, retryDefinition } = await import('../src/app/open-word');
+await import('../src/app/actions');
 const { definition, language } = await import('../src/app/state');
 
 function span(attributes: Record<string, string>, text: string): HTMLElement {

@@ -48,7 +48,7 @@ import { VOCAB_WORD_PLACE } from '../panel-width';
 import { FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
 import { vocabulary } from '../../vocab/vocabulary';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { openInBook, type Place } from './vocab/open-in-book';
 import { useDayStacks } from './vocab/use-day-stacks';
 import { useShelfBook } from './vocab/use-shelf-book';

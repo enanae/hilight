@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineWord, reader } from '../src/app/actions';
+import { defineWord } from '../src/app/open-word';
+import { reader } from '../src/app/book-reader';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { handleKeydown, SHORTCUTS } from '../src/app/shortcuts';
 import { definition, language, levels } from '../src/app/state';
@@ -15,11 +16,8 @@ import { highlightWords } from '../src/reader/highlighter';
 let pressed: HTMLElement;
 let next: HTMLElement;
 
-vi.mock('../src/app/actions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../src/app/actions')>();
-  const { signal } = await import('@preact/signals');
-  const { vocabulary: vocab } = await import('../src/vocab/vocabulary');
-  const { language: lang } = await import('../src/app/state');
+vi.mock('../src/app/pressed-word', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/app/pressed-word')>();
   return {
     ...actual,
     pressedWordSpan: () => pressed,
@@ -28,7 +26,19 @@ vi.mock('../src/app/actions', async (importOriginal) => {
     pressedWordScroller: () => null,
     scrollerOf: () => null,
     wordPieces: (span: HTMLElement) => [span],
-    defineWord: vi.fn(),
+  };
+});
+vi.mock('../src/app/open-word', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/app/open-word')>();
+  return { ...actual, defineWord: vi.fn() };
+});
+vi.mock('../src/app/book-reader', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/app/book-reader')>();
+  const { signal } = await import('@preact/signals');
+  const { vocabulary: vocab } = await import('../src/vocab/vocabulary');
+  const { language: lang } = await import('../src/app/state');
+  return {
+    ...actual,
     reader: {
       ...actual.reader,
       book: signal(null),

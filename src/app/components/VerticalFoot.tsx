@@ -7,7 +7,7 @@
  * low panel covers it.
  */
 import { pageCovered } from '../cover';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { storyPage } from '../chapter-place';
 import { formatCount } from '../format';
 import { opening } from '../opening';

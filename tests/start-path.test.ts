@@ -5,7 +5,8 @@
  * before the script runs, makes the same choice.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { closeBook, ONE_BOOK_AT_A_TIME, openBookFile, openBookFiles, restoreLastBook } from '../src/app/actions';
+import { closeBook, ONE_BOOK_AT_A_TIME, openBookFile, openBookFiles, restoreLastBook } from '../src/app/open-book';
+import '../src/app/actions';
 import { openFailure } from '../src/app/open-failure';
 import { OPENING_STEPS } from '../src/app/components/OpeningPage';
 import { expectLastBook, LAST_TITLE_KEY, opening } from '../src/app/opening';

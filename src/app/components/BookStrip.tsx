@@ -11,7 +11,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { displayLevel } from '../../levels/config';
 import { UNKNOWN, type Level } from '../../types';
 import type { Coverage } from '../../vocab/coverage';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { openBookStripCoverage } from '../book-coverage';
 import { offPath } from '../level-order';
 import { percentText } from '../percent';
