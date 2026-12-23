@@ -14,6 +14,7 @@ import { onVariantMet, variantsMet } from '../text/analysers/chinese-variants';
 import { primaryLanguage } from '../text/word-key';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { moveRecords } from './join-words';
+import { whenIdle } from '../browser-turns';
 
 /** "language\tprinted" of the variants already looked at in this session. */
 const looked = new Set<string>();
@@ -101,11 +102,10 @@ export async function moveVariantSpellings(language: string): Promise<number> {
  */
 export function followVariantSpellings(current: () => string): () => void {
   let waiting = false;
-  const later = (run: () => void) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(run, { timeout: 2000 }) : setTimeout(run, 200));
   return onVariantMet(() => {
     if (waiting) return;
     waiting = true;
-    later(() => {
+    void whenIdle(2000, 200).then(() => {
       waiting = false;
       moveVariantSpellings(current()).catch((error: unknown) => console.error('[hilight] could not move words saved under another variant spelling:', error));
     });

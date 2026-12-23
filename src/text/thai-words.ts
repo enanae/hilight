@@ -14,7 +14,7 @@
  * the browser's cache). Without it, Thai is split as the browser splits it.
  */
 import { gunzipText } from '../forms/download';
-import { bestSplit, parseWordCounts, wordCountsOf, type WordCounts } from './best-split';
+import { bestSplit, keysOf, parseWordCounts, wordCountsOf, type WordCounts } from './best-split';
 import { doubledEnding } from './doubled-words';
 import { textHash } from './text-hash';
 import type { Token } from './tokenizer';
@@ -102,7 +102,7 @@ function runLength(tokens: readonly Token[], start: number): number {
 /** The words of a run of Thai pieces, split the best way the list allows (best-split.ts). */
 function splitRun(run: readonly Token[], words: WordCounts): Token[] {
   const pieces = run.map((piece) => piece.text);
-  const sizes = bestSplit(pieces.length, MAX_PIECES, (start, end) => pieces.slice(start, end).join(''), words);
+  const sizes = bestSplit(pieces.length, MAX_PIECES, keysOf(pieces), words);
   const out: Token[] = [];
   let start = 0;
   for (const size of sizes) {
@@ -206,7 +206,7 @@ export function thaiParts(word: string): string[] | undefined {
   if (!words || !THAI.test(word)) return undefined;
   const pieces = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(word)].map((piece) => piece.segment);
   if (pieces.length < 2) return undefined;
-  const sizes = bestSplit(pieces.length, Math.min(MAX_PIECES, pieces.length - 1), (start, end) => pieces.slice(start, end).join(''), words);
+  const sizes = bestSplit(pieces.length, Math.min(MAX_PIECES, pieces.length - 1), keysOf(pieces), words);
   const parts: string[] = [];
   let start = 0;
   for (const size of sizes) {

@@ -27,6 +27,11 @@ export interface AnalyserInfo {
   benefit: string;
   /** the share of its load progress that is the download (the rest is starting it and splitting the book); 1 when absent */
   downloadShare?: number;
+  /**
+   * The pack splits books in a worker and keeps the splits on the device (kept-splits.ts): a kept book opens without
+   * the worker, so the pack is loaded even in the visit after HiLight closed unexpectedly (crash-guard.ts).
+   */
+  keepsSplits?: true;
 }
 
 /** What an adapter's loader returns: the analyser, and how to free what it holds. */
@@ -82,6 +87,7 @@ const KOREAN_KIWI: Entry = {
     memoryMb: 370,
     credit: 'Kiwi, the Korean Intelligent Word Identifier, with its model (Minchul Lee, Apache licence 2.0)',
     downloadShare: KIWI_DOWNLOAD_SHARE,
+    keepsSplits: true,
     benefit:
       'Without this, HiLight keeps particles and endings attached to each word. With it, HiLight separates them, so it counts each word once and looks it up by its dictionary form.',
   },
@@ -109,6 +115,7 @@ const JAPANESE_SMALL: Entry = {
     sizeMb: 17.8,
     memoryMb: 115,
     credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
+    keepsSplits: true,
     benefit: JAPANESE_BENEFIT,
   },
   load: async (onProgress) => (await import('./japanese-ipadic')).loadJapanese(onProgress),
@@ -124,6 +131,7 @@ const JAPANESE_SUDACHI: Entry = {
     credit:
       'Sudachi and SudachiDict (Works Applications, Apache licence 2.0; SudachiDict is built from UniDic, BSD licence, and NEologd, Apache licence 2.0), via sudachi-wasm333 (Apache licence 2.0)',
     downloadShare: SUDACHI_DOWNLOAD_SHARE,
+    keepsSplits: true,
     benefit: JAPANESE_BENEFIT,
   },
   load: async (onProgress) => (await import('./japanese-sudachi')).loadSudachi(onProgress),
@@ -182,6 +190,7 @@ const ENTRIES = new Map<string, Entry>([
         sizeMb: 12.4,
         memoryMb: 75,
         credit: 'CC-CEDICT dictionary (MDBG, CC BY-SA 4.0), via lindera (MIT licence)',
+        keepsSplits: true,
         benefit:
           'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },

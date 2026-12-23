@@ -7,6 +7,7 @@ import { signal } from '@preact/signals';
 import { isOnline } from '../dictionary/network';
 import { availableDictionary, dictionaryBuild, downloadDictionary, removeDictionary, storedDictionary, type DownloadResult } from '../dictionary/offline-dictionary';
 import languageFiles from './language-files.json';
+import { primaryLanguage } from '../text/word-key';
 
 export type DictionaryLoad = { kind: 'loading'; progress: number } | { kind: 'failed'; reason: Exclude<DownloadResult, 'done' | 'cancelled'> };
 
@@ -71,7 +72,7 @@ export function getDictionary(language: string): Promise<DownloadResult> {
  * tries again. Null when nothing was downloaded.
  */
 export async function updateDictionary(language: string): Promise<DownloadResult | null> {
-  const code = language.split('-')[0]!.toLowerCase();
+  const code = primaryLanguage(language);
   const expected = dictionaryBuildOnSite(code);
   if (!expected || !isOnline() || running.has(code)) return null;
   const stored = await storedDictionary(code).catch(() => null);

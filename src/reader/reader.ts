@@ -27,7 +27,8 @@ import { markableUnasked, unaskedContextFor } from './unasked';
 import { entriesIn, partEndAfter, sectionParts, type Part } from './parts';
 import { createSectionWordIndex } from './section-word-index';
 import { createSectionView, partEndBox, type SectionView } from './section-view';
-import { afterFrame, frameYield, runSliced, whenIdle, type SliceOptions, type SlicedJob } from './slices';
+import { afterFrame, whenIdle } from '../browser-turns';
+import { frameYield, runSliced, type SliceOptions, type SlicedJob } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { measureSections, textProgress, type TextLengthStore } from './text-lengths';
 import { markInSlices, stepWhileMarking, type Marking } from './marking-left';
@@ -37,7 +38,9 @@ import { createPageMeasure } from './page-measure';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { holdWhileSettling } from './place-hold';
 import { boxOf, followFarText, type FarText } from './far-text';
-import { layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
+import { blocksHolding } from './blocks-holding';
+import { sectionSize } from './section-size';
+import { hasUnlaid, layOutAhead, layOutSome, layOutUpTo, paragraphsLaid } from './late-layout';
 import { oncePerTask } from './once-per-task';
 import { guessedText, paragraphText } from './guessed-text';
 import { textBoxAt, textPointAt } from './text-place';
@@ -464,8 +467,11 @@ const FOUND_CLASS = 'hl-found';
 /** The room, in px, kept between the screen's top and a word scrolled up towards the end after it (scrollToEndAfter). */
 const ROOM_ABOVE_WORD = 48;
 
-/** A section with more HTML than this (about 3,000 words) is shown a frame after it is read, and its words are marked in slices. */
-const LONG_SECTION_CHARS = 20_000;
+/**
+ * A section larger than this (about 3,000 words, in any script: see section-size.ts) is shown a frame after it is read,
+ * laid out as it comes near the screen, and its words are marked in slices.
+ */
+const LONG_SECTION_SIZE = 20_000;
 /** The fewest screens a section fills for its text to be measured by (see charsPerScreen). */
 const MEASURED_SCREENS = 2;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
@@ -563,7 +569,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   let language = '';
   /** The reader's setting; the book decides whether it applies. */
   let verticalText = false;
-  let shown: { section: Section; arrival: Arrival } | null = null;
+  let shown: { section: Section; arrival: Arrival; long: boolean } | null = null;
   let mounted: {
     scroller: HTMLElement;
     host: HTMLElement;
@@ -716,12 +722,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const section = await b.section(index);
       if (token !== navigation) return false;
       // Reading a long section and showing it are each a long piece of work: a frame between them.
-      if (section.html.length > LONG_SECTION_CHARS && laidOut()) {
+      const long = sectionSize(section.html) > LONG_SECTION_SIZE;
+      if (long && laidOut()) {
         await drawFrame();
         if (token !== navigation) return false;
       }
       const before = shown ? sectionIndex.value : null;
-      shown = { section, arrival };
+      shown = { section, arrival, long };
       sectionIndex.value = index;
       render();
       if (before !== null && Math.abs(index - before) === 1) turnChapter();
@@ -853,15 +860,16 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * Once a scroll rests, lay out the paragraphs above the screen that were passed too fast to be drawn, keeping the
    * first word on screen where it is (late-layout.ts): scrolling back up then never meets a paragraph that grows.
    */
-  function layOutPassed(): void {
-    if (!mounted || vertical.value || mounted.view.content.dataset.hlLong === undefined) return;
+  function layOutPassed(): boolean {
+    if (!mounted || vertical.value || mounted.view.content.dataset.hlLong === undefined) return false;
     farText?.follow();
     const word = firstVisibleWord(words.spans);
-    if (!word) return;
+    if (!word) return false;
     const before = word.getBoundingClientRect().top;
-    if (!layOutUpTo(mounted.view.content, word)) return;
+    if (!layOutUpTo(mounted.view.content, word)) return false;
     const moved = word.getBoundingClientRect().top - before;
     if (Math.abs(moved) >= 1) axis().setOffset(mounted.scroller, axis().offset(mounted.scroller) + moved);
+    return true;
   }
 
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
@@ -924,10 +932,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       stopLayingOutAhead();
       farText?.stop();
       farText = null;
-      if (shown.section.html.length > LONG_SECTION_CHARS && laysOutLate()) view.content.dataset.hlLong = '';
+      if (shown.long && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       // A long section opened at its top shows its first screens first; elsewhere its place needs the whole layout.
-      const holds = shown.arrival === 'top' && shown.section.html.length > LONG_SECTION_CHARS && laidOut();
+      const holds = shown.arrival === 'top' && shown.long && laidOut();
       view.show(shown.section, holds ? FIRST_SHOWN_CHARS : undefined);
       // Set before the marking starts, which counts the words once every block is back (see markWords).
       puttingBack = holds ? putBackHeld(navigation) : Promise.resolve();
@@ -966,6 +974,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       await drawFrame();
       if (token !== navigation || !mounted || mounted.view.content.dataset.hlLong === undefined) return;
       more = layOutSome(mounted.view.content, mounted.scroller, vertical.value, LAY_OUT_CHARS);
+      // layOutSome stops at a paragraph above the screen: those are laid out keeping the text still, and then the rest.
+      // Far text is measured only once every paragraph has its real height (22 Dec 2026: 653 were left at guessed ones).
+      if (!more && hasUnlaid(mounted.view.content)) more = layOutPassed();
     }
     pagesChanged.value++;
     if (vertical.value || !mounted) return;
@@ -1206,7 +1217,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** A section of ordinary length, or one on a page not laid out, is marked at once: finding what is on screen would cost a layout of its own. */
   function marksAtOnce(): boolean {
-    return !laidOut() || (shown?.section.html.length ?? 0) <= LONG_SECTION_CHARS;
+    return !laidOut() || !shown?.long;
   }
 
   /** The runs to mark before the section is drawn, as a range [from, to): those on screen and a screen's worth either side. */
@@ -1225,22 +1236,27 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
    * arrived). Words still to be marked are matched when they are. A block done
    * twice comes out the same, so marking beside it does no harm.
    */
-  function rechunk(): void {
-    chunkJob?.cancel();
-    chunkJob = null;
+  function rechunk(words?: readonly string[]): void {
     if (!mounted || !chunks) return;
     const { content } = mounted.view;
     const patterns = chunks.patterns(language);
     if (!patterns && content.querySelector(DRAWN_SELECTOR) === null) return;
-    const blocks: Element[] = [];
-    let firstOnScreen = 0;
-    const onScreen = firstVisibleWord();
-    for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
-      const own = blockOf(span, content);
-      if (own !== blocks[blocks.length - 1]) blocks.push(own);
-      if (span === onScreen) firstOnScreen = blocks.length - 1;
+    // Forms of some words arrived: only the blocks holding them can match differently (blocksHolding).
+    const only = words && !chunkJob ? blocksHolding(words, spansByWord, content, firstVisibleWord()) : null;
+    chunkJob?.cancel();
+    chunkJob = null;
+    let shownFirst = only ?? [];
+    if (!only) {
+      const blocks: Element[] = [];
+      let firstOnScreen = 0;
+      const onScreen = firstVisibleWord();
+      for (const span of content.querySelectorAll<HTMLElement>('.hl-word')) {
+        const own = blockOf(span, content);
+        if (own !== blocks[blocks.length - 1]) blocks.push(own);
+        if (span === onScreen) firstOnScreen = blocks.length - 1;
+      }
+      shownFirst = [...blocks.slice(firstOnScreen), ...blocks.slice(0, firstOnScreen)];
     }
-    const shownFirst = [...blocks.slice(firstOnScreen), ...blocks.slice(0, firstOnScreen)];
     const redraw = (block: Element) => {
       if (!block.isConnected) return;
       if (block.querySelector(DRAWN_SELECTOR)) unwrapChunks(block);
@@ -1679,8 +1695,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         if (change.language !== language || !mounted) return;
         painter.repaint(change.all ? [...spansByWord.keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
       });
-      const stopChunks = chunks?.subscribe((changed) => {
-        if (changed === language) rechunk();
+      const stopChunks = chunks?.subscribe((changed, words) => {
+        if (changed === language) rechunk(words);
       });
       const stopRange = keepScrollInRange(scroller, host, () => vertical.value);
       render();

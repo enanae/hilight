@@ -5,7 +5,7 @@
  * (Ane, 12 Dec 2026, "devolviéndosela"). A spelling the table does not know is read as the verb form left once its
  * pronouns are taken off, with the accent they added taken off too.
  */
-import { primary } from './table';
+import { primaryLanguage } from '../text/word-key';
 
 /** The pronouns that join a verb, by language, longest first (so that "nos" is not read as n + os). */
 const ENCLITICS: Readonly<Record<string, readonly string[]>> = {
@@ -27,7 +27,7 @@ const withoutAccents = (word: string) => word.normalize('NFD').replace(/[́]/gu,
  * it is none. `candidatesOf` is the table's answer for a spelling (null: not in it).
  */
 export function verbUnderPronouns(language: string, spelling: string, candidatesOf: (key: string) => string[] | null): string[] | null {
-  const pronouns = ENCLITICS[primary(language)];
+  const pronouns = ENCLITICS[primaryLanguage(language)];
   if (!pronouns) return null;
   const strip = (rest: string, depth: number): string[] | null => {
     if (depth === MOST_PRONOUNS) return null;

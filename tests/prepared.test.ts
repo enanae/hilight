@@ -2,8 +2,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { analyserBookText } from '../src/text/analysers/index';
 import { KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
-import { takeTurn, turnHolder, endTurn } from '../src/big-workers';
-import { PreparedAnalyser, readyForBook, SleepingWorker, tokensBetween, type StartedWorker } from '../src/text/analysers/prepared';
+import { endTurn, holdBackPacks, onPackProgress, takeTurn, turnHolder } from '../src/big-workers';
+import { PreparedAnalyser, readyForBook, SleepingWorker, type StartedWorker } from '../src/text/analysers/prepared';
+import { tokensBetween } from '../src/text/analysers/tokens-between';
 import type { Token } from '../src/text/tokenizer';
 
 type PiecesOf = ConstructorParameters<typeof PreparedAnalyser<string>>[0];
@@ -313,6 +314,113 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     expect((await launch(shelf)).starts()).toBe(0);
   });
 
+  it('carries on from the parts kept when the first split of a long book was cut short, with the same words (red team, 22 Dec 2026)', async () => {
+    // 2,500 paragraphs; a word is a name of the book once two paragraphs use it, wherever they are in the book.
+    const book = Array.from({ length: 2_500 }, (_, i) => (i === 10 || i === 2_400 ? `Para ${i} Anansi spoke.` : `Para ${i} said little.`));
+    analyserBookText.blocks = async () => [...book];
+    const shelf = memoryShelf();
+    const open = async (failAfter = Infinity) => {
+      const asked: string[] = [];
+      const backend: PiecesOf = {
+        analyse: async (texts) => {
+          if (asked.length >= failAfter) throw new Error('the page ran out of memory');
+          asked.push(...texts);
+          return splitLetters.analyse(texts);
+        },
+      };
+      const worker = new SleepingWorker<string>(async () => ({ worker: { terminate() {} } as unknown as Worker, backend }));
+      const seen = new Map<string, number>();
+      let names = new Set<string>();
+      const learner = {
+        observe: (_texts: readonly string[], pieces: readonly (readonly string[])[]) =>
+          pieces.forEach((list) => new Set(list).forEach((piece) => seen.set(piece, (seen.get(piece) ?? 0) + 1))),
+        settle: () => {
+          const found = [...seen].filter(([piece, count]) => count === 2 && piece === 'Anansi').map(([piece]) => piece);
+          found.forEach((name) => names.add(name));
+          seen.clear();
+          return found;
+        },
+        kept: () => [...names].sort(),
+        restore: (kept: unknown) => (names = new Set(kept as string[])),
+      };
+      const tokens = (_text: string, pieces: readonly string[]): Token[] => pieces.map((piece) => ({ text: piece, isWord: true, lemma: names.has(piece) ? `name:${piece}` : piece.toLowerCase() }));
+      const analyser = new PreparedAnalyser<string>(worker, () => {}, { name: 'test', version: 'test-1', tokens, segments: () => [], book: learner });
+      const loaded = readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), { downloaded: 0.8, started: 0.9 }, () => {});
+      return { loaded: await loaded.catch((error: Error) => error), asked, analyser };
+    };
+
+    const cut = await open(1_200);
+    expect(cut.loaded).toBeInstanceOf(Error);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // The first thousand paragraphs were kept before the page closed.
+    const again = await open();
+    expect(again.loaded).not.toBeInstanceOf(Error);
+    // Only the paragraphs not kept are split; the rest of what the worker is asked is the book's dictionary forms.
+    expect(again.asked.filter((text) => book.includes(text))).toEqual(book.slice(1_000));
+    // Anansi is a name of the book as when it is split in one go: its two paragraphs were split in different visits.
+    expect(again.analyser.tokenize('Para 10 Anansi spoke.').find((t) => t.text === 'Anansi')?.lemma).toBe('name:Anansi');
+  });
+
+  it('gives the words kept for a book without starting the pack while packs are held back, and carries on once they are not (red team, 22 Dec 2026)', async () => {
+    const book = Array.from({ length: 2_500 }, (_, i) => `Para ${i} Hasen liefen.`);
+    analyserBookText.blocks = async () => [...book];
+    const shelf = memoryShelf();
+    // An earlier test's book goes on being kept in the background (its dictionary forms): on a busy machine a part of it
+    // was counted here (CI, 23 Dec 2026). Counted from when none has come for a while.
+    let lastProgress = Date.now();
+    onPackProgress(() => (lastProgress = Date.now()));
+    await vi.waitFor(() => expect(Date.now() - lastProgress).toBeGreaterThan(200), { timeout: 10_000, interval: 25 });
+    let progress = 0;
+    onPackProgress(() => progress++);
+    let held = false;
+    holdBackPacks(() => held);
+    const open = async (failAfter = Infinity) => {
+      const asked: string[] = [];
+      let starts = 0;
+      const backend: PiecesOf = {
+        analyse: async (texts) => {
+          if (asked.length >= failAfter) throw new Error('the page ran out of memory');
+          asked.push(...texts);
+          return splitLetters.analyse(texts);
+        },
+      };
+      const worker = new SleepingWorker<string>(async () => (starts++, { worker: { terminate() {} } as unknown as Worker, backend }));
+      worker.what = { kind: 'pack', language: 'de' };
+      const tokens = (_text: string, pieces: readonly string[]): Token[] => pieces.map((piece) => ({ text: piece, isWord: true, lemma: `form:${piece}` }));
+      const analyser = new PreparedAnalyser<string>(worker, () => {}, { name: 'test', version: 'test-1', tokens, segments: () => [] });
+      const loaded = await readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), { downloaded: 0.8, started: 0.9 }, () => {}).catch((error: Error) => error);
+      return { loaded, asked, analyser, starts: () => starts };
+    };
+    try {
+      const cut = await open(1_200);
+      expect(cut.loaded).toBeInstanceOf(Error);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      // Only the part written to the device counts as getting further.
+      expect(progress).toBe(1);
+
+      held = true;
+      const light = await open();
+      expect(light.loaded).not.toBeInstanceOf(Error);
+      expect(light.starts()).toBe(0);
+      // A kept paragraph has the pack's words; one not kept is split the simpler way, and nothing is asked of the worker.
+      expect(light.analyser.tokenize(book[5]!).find((t) => t.text === 'Hasen')?.lemma).toBe('form:Hasen');
+      expect(light.analyser.tokenize(book[2_000]!).some((t) => t.lemma === 'form:Hasen')).toBe(false);
+      if (!(light.loaded instanceof Error)) await light.loaded.prepare?.(book);
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      expect(light.starts()).toBe(0);
+      expect(light.asked).toEqual([]);
+
+      // Turned back on: the same analyser carries on from what was kept.
+      held = false;
+      if (!(light.loaded instanceof Error)) await light.loaded.prepare?.(book);
+      expect(light.asked.filter((text) => book.includes(text))).toEqual(book.slice(1_000));
+      expect(light.analyser.tokenize(book[2_000]!).find((t) => t.text === 'Hasen')?.lemma).toBe('form:Hasen');
+    } finally {
+      holdBackPacks(() => false);
+      onPackProgress(() => {});
+    }
+  });
+
   it('starts the language pack only for what was never split', async () => {
     const shelf = memoryShelf();
     (await launch(shelf)).loaded.release();
@@ -333,6 +441,21 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     await shelf.write('de/test-0/old/0', JSON.stringify({ texts: [], pieces: [] }));
     (await launch(shelf)).loaded.release();
     expect(books('test-0').size).toBe(0);
+  });
+
+  it("keeps the other language pack's splits of the last few books beside its own, and hands over those of the book shown", async () => {
+    const shelf = memoryShelf();
+    const small = () => new KeptSplits<string>('ja', 'small', shelf, { version: 'large', use: () => {} });
+    await (await small().open(BOOK)).add({ texts: BOOK, pieces: [['ein'], ['der']] });
+    const given: unknown[] = [];
+    const large = new KeptSplits<string, string>('ja', 'large', shelf, { version: 'small', use: (parts) => void given.push(parts) });
+    await large.open(BOOK);
+    await large.open(['Ein anderes Buch.']);
+    expect(given).toEqual([[{ texts: BOOK, pieces: [['ein'], ['der']] }], []]);
+    expect((await small().open(BOOK)).parts).toHaveLength(1);
+    // Each pack holds no more books than before.
+    for (let i = 0; i < KEPT_BOOKS; i++) await large.open([`Buch ${i}`]);
+    expect((await small().open(BOOK)).parts).toEqual([]);
   });
 });
 

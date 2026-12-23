@@ -225,6 +225,36 @@ describe('the chunk source', () => {
     expect(write).toHaveBeenCalledWith('es', new Map([['mostraban', 'mostrar']]));
     expect(write).toHaveBeenCalledTimes(2);
   });
+
+  it('a phrase given only its definition is not announced: it matches as before', async () => {
+    const saved = row(['no', 'mostraba', 'señales']);
+    const { store, change } = fakeStore([saved]);
+    const source = createChunkSource(store, createFormStore({ read: async () => new Map(), write: async () => {} }));
+    const heard: string[] = [];
+    source.subscribe((language) => heard.push(language));
+    source.patterns('es');
+    await vi.waitFor(() => expect(heard).toEqual(['es']));
+    change([{ ...saved, translation: 'showed no signs' }]);
+    expect(heard).toEqual(['es']);
+    change([{ ...saved, translation: 'showed no signs', level: 2 }]);
+    expect(heard).toEqual(['es', 'es']);
+  });
+
+  it('names the words whose forms arrived, so that only the blocks holding them are matched again', async () => {
+    vi.useFakeTimers();
+    const { store } = fakeStore([row(['no', 'mostraba', 'señales'])]);
+    const forms = createFormStore({ read: async () => new Map([['mostraba', 'mostrar']]), write: async () => {} });
+    const source = createChunkSource(store, forms, 50);
+    const heard: (readonly string[] | undefined)[] = [];
+    // A listener reads the patterns when told, as the reader does.
+    source.subscribe((language, words) => heard.push(words) && source.patterns(language));
+    source.patterns('es');
+    await vi.runAllTimersAsync();
+    forms.learn('es', 'mostraban', 'mostrar', true);
+    forms.learn('es', 'mostró', 'mostrar');
+    await vi.advanceTimersByTimeAsync(60);
+    expect(heard).toEqual([undefined, ['mostraban', 'mostró']]);
+  });
 });
 
 describe('the reader draws chunks', () => {

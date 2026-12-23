@@ -9,6 +9,8 @@
  * language without one, every list is empty.
  */
 
+import { wordLists } from './word-lists';
+
 export type GrammarList =
   | 'prepositions'
   | 'articles'
@@ -35,6 +37,8 @@ export type GrammarList =
 
 export interface GrammarLists {
   has(list: GrammarList, word: string): boolean;
+  /** The list's words. */
+  words(list: GrammarList): readonly string[];
   /** The words a joined word stands for ("del": de, el), or undefined. */
   joined(word: string): readonly string[] | undefined;
   /** The subject pronoun a reflexive of the first or second person goes with ("meg": jeg), or undefined. */
@@ -43,44 +47,7 @@ export interface GrammarLists {
   any(list: GrammarList): boolean;
 }
 
-const FILES: Readonly<Record<string, () => Promise<string>>> = {
-  da: async () => (await import('./grammar/da.txt?raw')).default,
-  de: async () => (await import('./grammar/de.txt?raw')).default,
-  en: async () => (await import('./grammar/en.txt?raw')).default,
-  es: async () => (await import('./grammar/es.txt?raw')).default,
-  fi: async () => (await import('./grammar/fi.txt?raw')).default,
-  fr: async () => (await import('./grammar/fr.txt?raw')).default,
-  it: async () => (await import('./grammar/it.txt?raw')).default,
-  ja: async () => (await import('./grammar/ja.txt?raw')).default,
-  ko: async () => (await import('./grammar/ko.txt?raw')).default,
-  nb: async () => (await import('./grammar/nb.txt?raw')).default,
-  nl: async () => (await import('./grammar/nl.txt?raw')).default,
-  pl: async () => (await import('./grammar/pl.txt?raw')).default,
-  pt: async () => (await import('./grammar/pt.txt?raw')).default,
-  ru: async () => (await import('./grammar/ru.txt?raw')).default,
-  sv: async () => (await import('./grammar/sv.txt?raw')).default,
-  tr: async () => (await import('./grammar/tr.txt?raw')).default,
-  zh: async () => (await import('./grammar/zh.txt?raw')).default,
-};
-
-/**
- * Every list is counted from a Universal Dependencies treebank (tools/build-grammar-words.ts), the words typed by hand
- * before kept (its ADD table): Norwegian and Spanish first (11-12 Dec), the other languages with a treebank big enough
- * to count from on 14 Dec, after Ane saw the Norwegian results. Polish, Arabic and Hindi have only a small test
- * treebank, too little to count from.
- */
-
-/** Languages that read another's lists: Nynorsk and plain Norwegian books use the Bokmål ones. */
-const SAME_AS: Readonly<Record<string, string>> = { nn: 'nb', no: 'nb' };
-
-const primary = (language: string) => {
-  const code = language.toLowerCase().split('-')[0] ?? '';
-  return SAME_AS[code] ?? code;
-};
-
-const EMPTY: GrammarLists = { has: () => false, joined: () => undefined, subjectOf: () => undefined, any: () => false };
-const loaded = new Map<string, GrammarLists>();
-const loading = new Map<string, Promise<GrammarLists>>();
+const EMPTY: GrammarLists = { has: () => false, words: () => [], joined: () => undefined, subjectOf: () => undefined, any: () => false };
 
 /** The lists of a file's text. */
 export function parseGrammarLists(text: string): GrammarLists {
@@ -108,6 +75,7 @@ export function parseGrammarLists(text: string): GrammarLists {
   }
   return {
     has: (list, word) => lists.get(list)?.has(word) ?? false,
+    words: (list) => [...(lists.get(list) ?? [])],
     joined: (word) => joined.get(word),
     subjectOf: (word) => subjects.get(word),
     any: (list) => (lists.get(list)?.size ?? 0) > 0,
@@ -115,41 +83,24 @@ export function parseGrammarLists(text: string): GrammarLists {
 }
 
 /**
+ * Every list is counted from a Universal Dependencies treebank (tools/build-grammar-words.ts), the words typed by hand
+ * before kept (its ADD table): Norwegian and Spanish first (11-12 Dec), the other languages with a treebank big enough
+ * to count from on 14 Dec, after Ane saw the Norwegian results. Arabic and Hindi have only a small test treebank, too
+ * little to count from.
+ */
+const files = wordLists(import.meta.glob('./grammar/*.txt', { query: '?raw', import: 'default' }), parseGrammarLists);
+
+/**
  * The language's lists, as far as loaded: empty until loadGrammarLists has finished. Asking starts the load, for a
  * screen that needs them without a book open (Practice, Vocabulary).
  */
-export function grammarLists(language: string): GrammarLists {
-  const lists = loaded.get(primary(language));
-  if (lists) return lists;
-  if (FILES[primary(language)]) void loadGrammarLists(language);
-  return EMPTY;
-}
+export const grammarLists = (language: string): GrammarLists => files.ask(language) ?? EMPTY;
 
 /** Load the language's lists (once; a few kilobytes). Never rejects. */
-export function loadGrammarLists(language: string): Promise<GrammarLists> {
-  const code = primary(language);
-  const done = loaded.get(code);
-  if (done) return Promise.resolve(done);
-  let pending = loading.get(code);
-  if (!pending) {
-    const load = FILES[code];
-    pending = (load ? load() : Promise.resolve(''))
-      .then((text) => parseGrammarLists(text))
-      .catch(() => EMPTY)
-      .then((lists) => {
-        loaded.set(code, lists);
-        loading.delete(code);
-        return lists;
-      });
-    loading.set(code, pending);
-  }
-  return pending;
-}
+export const loadGrammarLists = async (language: string): Promise<GrammarLists> => (await files.load(language)) ?? EMPTY;
 
 /** Whether the language's lists are loaded (for splitting-key.ts): they change only with the app. */
-export const grammarListsKey = (language: string): string => String((loaded.get(primary(language)) ?? EMPTY) !== EMPTY);
+export const grammarListsKey = (language: string): string => String(files.now(language) !== null);
 
 /** For tests and tools: use these lists for the language. */
-export function useGrammarLists(language: string, text: string): void {
-  loaded.set(primary(language), parseGrammarLists(text));
-}
+export const useGrammarLists = (language: string, text: string): void => files.set(language, parseGrammarLists(text));

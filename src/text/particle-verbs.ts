@@ -17,8 +17,8 @@ import { formTable } from '../forms/registry';
 import { tableKey } from '../forms/table';
 import { grammarLists } from './grammar-lists';
 import { verbFacts } from './verbs';
+import { primaryLanguage } from './word-key';
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';
 
 /** The particles that stand alone at the end of the clause, after the verb. */
 const CLAUSE_END: Record<string, ReadonlySet<string>> = {
@@ -63,6 +63,12 @@ const CLAUSE_BREAK = /[.,;:!?…–—()[\]{}"«»„“”‹›]/u;
 /** Numbers in a gap whose marks end nothing: "0,5", "10:0", "1.000", an ordinal before a lower-case word. */
 const NUMBER = /\d+(?:[.,:]\d+)+|\d+\.(?=\s*\p{Ll})/gu;
 
+/**
+ * Whether a word joins two clauses with no mark between them ("und", "omdat"): the clause before it ends there. From
+ * the counted list, which leaves out German "aber": it mostly stands inside its clause ("Das steht aber noch nicht fest").
+ */
+const joinsClauses = (language: string, word: string) => grammarLists(language).has('conjunctions', word);
+
 /** Whether a gap between words ends a clause (numbers are gaps: "fiel um 0,5 Prozent" is one clause). */
 const endsClause = (text: string) => CLAUSE_BREAK.test(text.replace(NUMBER, ''));
 
@@ -75,7 +81,7 @@ const SENTENCE_START = /[.!?:…"«»„“”‹›¿¡]\s*$/u;
  * letters or more ("anen" is no an + en).
  */
 export function separableParts(verb: string, language: string): { particle: string; verb: string } | null {
-  const particles = CLAUSE_END[primary(language)];
+  const particles = CLAUSE_END[primaryLanguage(language)];
   const facts = verbFacts(language);
   if (!particles || !facts) return null;
   for (let length = Math.min(verb.length - 3, 12); length >= 2; length--) {
@@ -88,12 +94,12 @@ export function separableParts(verb: string, language: string): { particle: stri
 
 /** Whether a word is one a joined verb leaves at the end of its clause in this language ("vor" of vorlesen). */
 export function isClauseEndParticle(word: string, language: string): boolean {
-  return CLAUSE_END[primary(language)]?.has(word) ?? false;
+  return CLAUSE_END[primaryLanguage(language)]?.has(word) ?? false;
 }
 
 /** Whether the language has verbs whose particle stands apart from them. */
 export function hasParticleVerbs(language: string): boolean {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   return code in CLAUSE_END || code in AFTER_VERB;
 }
 
@@ -103,10 +109,10 @@ export function hasParticleVerbs(language: string): boolean {
  * Empty for a language with none.
  */
 export function particleEndings(language: string): string[] {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const particles = CLAUSE_END[code];
   if (!particles || !verbFacts(code)) return [];
-  const after = ['.', ',', ';', ':', '!', '?', '…', ')', '"', '“', '”', '«', '»', ...(COORDINATING[code] ?? [])];
+  const after = ['.', ',', ';', ':', '!', '?', '…', ')', '"', '“', '”', '«', '»', ...grammarLists(code).words('conjunctions')];
   return [...particles].flatMap((particle) => after.map((end) => particle + end));
 }
 
@@ -147,13 +153,13 @@ function gapAfter(tokens: readonly Token[], index: number): string {
  * particle, with the reflexive pronoun after that if there is one. `normalize` is the language's normalizeWord.
  */
 export function clauseParticle(tokens: readonly Token[], index: number, language: string, normalize: (text: string) => string): FoundParticle | null {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   const word = tokens[index];
   if (!word?.isWord) return null;
   const atEnd = CLAUSE_END[code];
-  if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], COORDINATING[code], normalize);
+  if (atEnd) return particleAtClauseEnd(tokens, index, atEnd, STRANDING[code], code, normalize);
   const afterVerb = AFTER_VERB[code];
-  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, reflexivesOf(code), normalize, BETWEEN[code], PREPOSITIONS[code]);
+  if (afterVerb) return particleAfterVerb(tokens, index, afterVerb, code, normalize);
   return null;
 }
 
@@ -162,11 +168,11 @@ function particleAtClauseEnd(
   index: number,
   particles: ReadonlySet<string>,
   stranding: ReadonlySet<string> | undefined,
-  joining: ReadonlySet<string> | undefined,
+  language: string,
   normalize: (text: string) => string,
 ): FoundParticle | null {
   const breaks = endsClause;
-  const joins = (i: number) => joining?.has(normalize(tokens[i]!.text)) === true;
+  const joins = (i: number) => joinsClauses(language, normalize(tokens[i]!.text));
   let last = index;
   for (let next = nextWord(tokens, index, breaks); next >= 0 && !joins(next); next = nextWord(tokens, next, breaks)) last = next;
   if (last === index) return null;
@@ -213,13 +219,14 @@ function clauseWords(tokens: readonly Token[], last: number, breaks: (text: stri
 }
 
 /**
- * Short words that stand between a Nordic verb and its particle: an object pronoun ("slipper dem inn", let them in)
- * and "not" or another short adverb ("slipper ikke inn"). At most two of them.
+ * Short adverbs that stand between a Nordic verb and its particle ("slipper ikke inn", isn't let in), as a pronoun may:
+ * the object ("slipper dem inn", let them in) or, where the verb comes first, the subject ("så kom han inn"). The
+ * pronouns are the counted ones, and "den", which the treebanks count with the articles. At most two words.
  */
 const BETWEEN: Record<string, ReadonlySet<string>> = {
-  nb: new Set('meg deg ham han henne hun den det oss dere dem seg ikke ikkje aldri også alltid bare jo nok vel'.split(' ')),
-  sv: new Set('mig dig honom henne den det oss er dem sig inte aldrig också alltid bara ju nog väl'.split(' ')),
-  da: new Set('mig dig ham hende den det os jer dem sig ikke aldrig også altid bare jo nok vel'.split(' ')),
+  nb: new Set('den ikke ikkje aldri også alltid bare jo nok vel'.split(' ')),
+  sv: new Set('den inte aldrig också alltid bara ju nog väl'.split(' ')),
+  da: new Set('den ikke aldrig også altid bare jo nok vel'.split(' ')),
 };
 const MOST_BETWEEN = 2;
 
@@ -239,22 +246,21 @@ function particleAfterVerb(
   tokens: readonly Token[],
   index: number,
   particles: ReadonlySet<string>,
-  reflexives: { forms: ReadonlySet<string>; lemma: string } | undefined,
+  language: string,
   normalize: (text: string) => string,
-  between: ReadonlySet<string> = new Set(),
-  prepositions: ReadonlySet<string> = new Set(),
 ): FoundParticle | null {
   // Only a space between them: "tok på", not "tok, på".
   const breaks = (text: string) => text.trim() !== '';
+  const isBetween = (word: string) => !particles.has(word) && (BETWEEN[language]?.has(word) || grammarLists(language).has('pronouns', word));
   let at = nextWord(tokens, index, breaks);
-  const isBetween = (i: number) => between.has(normalize(tokens[i]!.text)) && !particles.has(normalize(tokens[i]!.text));
   let skipped = 0;
-  for (; at >= 0 && skipped < MOST_BETWEEN && isBetween(at); skipped++) at = nextWord(tokens, at, breaks);
+  for (; at >= 0 && skipped < MOST_BETWEEN && isBetween(normalize(tokens[at]!.text)); skipped++) at = nextWord(tokens, at, breaks);
   if (at < 0) return null;
   const particle = normalize(tokens[at]!.text);
   if (!particles.has(particle)) return null;
   const after = nextWord(tokens, at, breaks);
-  if (skipped > 0 && prepositions.has(particle) && after >= 0) return null;
+  if (skipped > 0 && PREPOSITIONS[language]?.has(particle) && after >= 0) return null;
+  const reflexives = reflexivesOf(language);
   if (after >= 0 && reflexives?.forms.has(normalize(tokens[after]!.text))) return { particle, at, reflexive: reflexives.lemma, reflexiveAt: after };
   return { particle, at };
 }
@@ -264,7 +270,7 @@ function particleAfterVerb(
  * with it: "anfangen"; "ta på seg", then "ta på". Empty for a verb never joined (sein).
  */
 export function joinedVerbForms(language: string, infinitive: string, found: Pick<FoundParticle, 'particle' | 'reflexive'>): string[] {
-  const code = primary(language);
+  const code = primaryLanguage(language);
   if (NEVER_JOINED[code]?.has(infinitive)) return [];
   if (code in CLAUSE_END) return [found.particle + infinitive];
   const plain = `${infinitive} ${found.particle}`;
@@ -281,12 +287,12 @@ const known = new Map<string, ReadonlyMap<string, string>>();
 
 /** Use these joined verbs for a language from now on (by particleVerbKey); an empty map drops them. */
 export function setParticleVerbs(language: string, verbs: ReadonlyMap<string, string>): void {
-  if (verbs.size > 0) known.set(primary(language), verbs);
-  else known.delete(primary(language));
+  if (verbs.size > 0) known.set(primaryLanguage(language), verbs);
+  else known.delete(primaryLanguage(language));
 }
 
 /** The language's joined verbs as one text (for splitting-key.ts). */
-export const particleVerbsKey = (language: string): string => JSON.stringify([...(known.get(primary(language)) ?? [])].sort());
+export const particleVerbsKey = (language: string): string => JSON.stringify([...(known.get(primaryLanguage(language)) ?? [])].sort());
 
 /**
  * The tokens with each verb whose particle is in its clause, and whose joined verb is known, saved under the joined
@@ -295,15 +301,17 @@ export const particleVerbsKey = (language: string): string => JSON.stringify([..
  * an analyser or the reader's correction) is left as it is. The same array comes back when nothing changed.
  */
 export function withParticleVerbs(tokens: Token[], language: string, normalize: (text: string) => string): Token[] {
-  const verbs = known.get(primary(language));
+  const verbs = known.get(primaryLanguage(language));
   const fromTable = tableJoins(tokens, language, normalize);
   if (!verbs && !fromTable) return tokens;
   let result: Token[] | null = null;
   tokens.forEach((token, i) => {
     if (!token.isWord || token.lemma !== undefined || token.isName || result?.[i]?.lemma !== undefined) return;
-    const found = clauseParticle(tokens, i, language, normalize);
-    const joined = found && (verbs?.get(particleVerbKey(normalize(token.text), found)) ?? fromTable?.get(i));
-    if (!found || !joined) return;
+    const near = clauseParticle(tokens, i, language, normalize);
+    const learned = near && verbs?.get(particleVerbKey(normalize(token.text), near));
+    const join = learned ? { found: near, joined: learned } : fromTable?.get(i);
+    if (!join) return;
+    const { found, joined } = join;
     result ??= [...tokens];
     // The pronoun is part of the verb only when the dictionary's verb has it ("ta på seg", not "tycka om" in "tycker om dig").
     const withPronoun = found.reflexiveAt !== undefined && joined.endsWith(` ${found.reflexive}`);
@@ -316,12 +324,6 @@ export function withParticleVerbs(tokens: Token[], language: string, normalize: 
   });
   return result ?? tokens;
 }
-
-/** Words that join two clauses with no mark between them: the particle belongs to the verb after the last of them. */
-const COORDINATING: Record<string, ReadonlySet<string>> = {
-  de: new Set(['und', 'oder', 'aber', 'sondern']),
-  nl: new Set(['en', 'of', 'maar']),
-};
 
 /**
  * A verb's dictionary form (text/verbs.ts), in lower case: German nouns are capitalised ("Essen" is no verb here), and
@@ -339,64 +341,74 @@ function infinitiveOf(language: string): ((word: string) => boolean) | null {
  * anfangen. The nearest, because a clause holds one verb that the particle belongs to ("nahm das Buch und legte es
  * weg" is weglegen, not wegnehmen). Null when the language has no table or nothing is joined.
  */
-function tableJoins(tokens: readonly Token[], language: string, normalize: (text: string) => string): Map<number, string> | null {
-  const code = primary(language);
+function tableJoins(tokens: readonly Token[], language: string, normalize: (text: string) => string): Map<number, TableJoin> | null {
+  const code = primaryLanguage(language);
   const particles = CLAUSE_END[code];
   const infinitive = infinitiveOf(code);
   const table = particles && infinitive ? formTable(code) : null;
   if (!table || !particles || !infinitive) return null;
   const breaks = endsClause;
-  let joins: Map<number, string> | null = null;
+  let joins: Map<number, TableJoin> | null = null;
   tokens.forEach((token, last) => {
     if (!token.isWord || token.isName) return;
     const next = nextWord(tokens, last, breaks);
-    if (next >= 0 && !COORDINATING[code]?.has(normalize(tokens[next]!.text))) return;
+    if (next >= 0 && !joinsClauses(code, normalize(tokens[next]!.text))) return;
     const found = particleAt(tokens, last, particles, STRANDING[code], normalize);
     if (!found) return;
     // After a preposition it is an adverb of place ("naar binnen"), not a particle; a particle may follow another ("mit ein").
     const words = clauseWords(tokens, last, breaks);
     const before = words[1] === undefined ? '' : normalize(tokens[words[1]]!.text);
     if (grammarLists(language).has('prepositions', before) && !particles.has(before)) return;
+    // The second of two particles joined is no verb's either: "hin und her", "auf und ab".
+    if (joinsClauses(code, before) && words[2] !== undefined && particles.has(normalize(tokens[words[2]]!.text))) return;
+    let verbPassed = false;
     for (let k = 1; k < words.length; k++) {
       const i = words[k]!;
       const verb = tokens[i]!;
       const text = normalize(verb.text);
+      // A verb between them has the clause to itself: "ließ ihn stehen und schritt zum Zimmer zurück" is not zurücklassen.
+      if (verbPassed && joinsClauses(code, text)) return;
       if (verb.lemma !== undefined || verb.isName || (capitalised(verb.text) && !startsSentence(tokens, i)) || neverTheVerb(language, text)) continue;
       // After an article the word is a noun or an adjective ("einen hellen Fleck auf"), not a verb.
       const before = words[k + 1];
       if (before !== undefined && !startsSentence(tokens, before) && afterArticle(language, normalize(tokens[before]!.text))) continue;
-      const joined = joinedFromTable(table, language, text, found, infinitive);
-      if (!joined) continue;
-      (joins ??= new Map()).set(i, joined);
+      const verbs = verbsOf(table, language, text, infinitive);
+      const joined = joinedFromTable(table, language, verbs, found);
+      if (!joined) {
+        verbPassed ||= verbs.length > 0 && !infinitive(text);
+        continue;
+      }
+      (joins ??= new Map()).set(i, { found, joined });
       return;
     }
   });
   return joins;
 }
 
-/** The joined verb for a printed verb and its particle, when the table lists it as a dictionary form with forms; else null. */
-function joinedFromTable(
-  table: NonNullable<ReturnType<typeof formTable>>,
-  language: string,
-  printed: string,
-  found: Pick<FoundParticle, 'particle' | 'reflexive'>,
-  infinitive: (word: string) => boolean,
-): string | null {
+/** A verb found for a particle at the end of its clause, and the verb the two make. */
+interface TableJoin {
+  found: FoundParticle;
+  joined: string;
+}
+
+type FormTable = NonNullable<ReturnType<typeof formTable>>;
+
+/** The verbs a printed word may be a form of that can stand apart from a particle, likeliest first. */
+function verbsOf(table: FormTable, language: string, printed: string, infinitive: (word: string) => boolean): string[] {
   const candidates = table.candidates(tableKey(language, printed));
   // A word that is first of all a word of its own ("weit", "gegen", "mal") is not read as a verb's rare form.
-  if (candidates === null) return null;
+  if (candidates === null) return [];
   // A plural present is printed as the infinitive ("Die sehen gut aus"), which the table lists as a word of its own.
   const plural = infinitive(printed) && table.formsOf(printed).length > 0;
-  if (!plural && candidates[0] === printed) return null;
-  const lemmas = plural ? [printed, ...candidates] : candidates;
-  for (const lemma of lemmas) {
-    // A past participle never stands apart from its particle ("ausgesehen"): "in die Jahre gekommen aus" is aussehen's.
-    if (!infinitive(lemma) || isParticiple(printed, lemma)) continue;
-    for (const joined of joinedVerbForms(language, lemma, found)) {
-      if (table.candidates(tableKey(language, joined)) !== null && table.formsOf(joined).length > 0) return joined;
-    }
-  }
-  return null;
+  if (!plural && candidates[0] === printed) return [];
+  // A past participle never stands apart from its particle ("ausgesehen"): "in die Jahre gekommen aus" is aussehen's.
+  return (plural ? [printed, ...candidates] : candidates).filter((lemma) => infinitive(lemma) && !isParticiple(printed, lemma));
+}
+
+/** The first joined verb of these and the particle that the table lists as a dictionary form with forms; else null. */
+function joinedFromTable(table: FormTable, language: string, verbs: readonly string[], found: FoundParticle): string | null {
+  const listed = (joined: string) => table.candidates(tableKey(language, joined)) !== null && table.formsOf(joined).length > 0;
+  return verbs.flatMap((verb) => joinedVerbForms(language, verb, found)).find(listed) ?? null;
 }
 
 /** Words of these grammar lists are never the verb of a particle ("tegen" is not a form of tijgen, "meer" not of meren). */

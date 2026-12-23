@@ -84,6 +84,7 @@ import { undoLabel } from './message-words';
 import { formsToAsk, leaveFormsApart, matchFormsAt } from './forms-apart';
 import { bookText } from '../text/script';
 import { useArrivesAfterWait } from './use-arrives-after-wait';
+import { holdPlace } from './keep-under-finger';
 
 /**
  * The book runs to the left (right-to-left text, vertical text): an arrow on the way on points left, as "Go on to … ←"
@@ -787,44 +788,17 @@ const KEEP_UNDO_MS = 1500;
  * scrolls or presses again.
  */
 function keepUndoUnder(button: HTMLElement): void {
-  const root = button.getRootNode();
   const scroller = scrollerOf(button);
   if (!scroller) return;
-  const top = button.getBoundingClientRect().top;
-  const until = performance.now() + KEEP_UNDO_MS;
-  let leftAt = scroller.scrollTop;
-  let ended = false;
-  const end = () => {
-    ended = true;
-    window.removeEventListener('pointerdown', end, true);
-    window.removeEventListener('keydown', end, true);
-    scroller.removeEventListener('wheel', end);
-    scroller.removeEventListener('touchmove', end);
-  };
-  window.addEventListener('pointerdown', end, true);
-  window.addEventListener('keydown', end, true);
-  scroller.addEventListener('wheel', end, { passive: true });
-  scroller.addEventListener('touchmove', end, { passive: true });
-  const check = () => {
-    if (ended) return;
-    if (Math.abs(scroller.scrollTop - leftAt) > 1 || performance.now() >= until) return end();
-    const undo = (root as ParentNode).querySelector?.('.hl-mark-rest-undo');
-    const moved = undo ? undo.getBoundingClientRect().top - top : 0;
-    if (Math.abs(moved) > 1) {
-      const before = scroller.scrollTop;
-      scroller.scrollTop += moved;
-      // At the very end of the book's scroll there is no room to scroll by: the chapter end gets that room under it.
-      const short = moved - (scroller.scrollTop - before);
-      const end = undo?.closest<HTMLElement>('.hl-chapter-end');
-      if (short > 1 && end) {
-        end.style.paddingBottom = `${(parseFloat(end.style.paddingBottom) || 0) + short}px`;
-        scroller.scrollTop += short;
-      }
-      leftAt = scroller.scrollTop;
-    }
-    requestAnimationFrame(check);
-  };
-  requestAnimationFrame(check);
+  const root = button.getRootNode() as ParentNode;
+  holdPlace({
+    scroller,
+    top: button.getBoundingClientRect().top,
+    find: () => root.querySelector('.hl-mark-rest-undo'),
+    forMs: KEEP_UNDO_MS,
+    // At the very end of the book's scroll there is no room to scroll by: the chapter end gets that room under it.
+    roomIn: (undo) => undo.closest<HTMLElement>('.hl-chapter-end'),
+  });
 }
 
 /** Which chapter end's card a Mark them Known message belongs in. */
@@ -832,9 +806,6 @@ export function markRestKey(section: number, part?: number): string {
   const book = reader.book.peek();
   return `${book ? bookKey(book) : ''}:${section}:${part ?? ''}`;
 }
-
-/** How soon after Mark them Known a tap on its answer is taken as the same double tap. */
-export const DOUBLE_TAP_MS = 400;
 
 /**
  * "14 words in this chapter are still unknown." and Mark them Known, which asks once in the same card. With no count
@@ -858,13 +829,6 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
     if (shown.current) (asking ? keep : mark).current?.focus({ preventScroll: true });
     shown.current = true;
   }, [asking]);
-  // The answer takes a tap only a moment after the question: a quick double tap on Mark them Known is not an answer.
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    if (!asking) return setReady(false);
-    const timer = setTimeout(() => setReady(true), DOUBLE_TAP_MS);
-    return () => clearTimeout(timer);
-  }, [asking]);
   const ask = () => {
     setLineHeight(line.current?.getBoundingClientRect().height ?? null);
     setAsking(true);
@@ -880,15 +844,14 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
       )}
       {asking ? (
         // The answer takes the pressed button's place and size; the way back takes Sort them now's place under it (study C1).
-        <div class="hl-end-stack">
+        // Its own key: drawn as new buttons, so that a double tap on Mark them Known is not an answer (press-guard.ts).
+        <div key="answers" class="hl-end-stack">
           <button
             type="button"
             class="hl-end-button hl-end-primary hl-mark-rest-yes"
-            data-ready={ready || undefined}
             tabIndex={-1}
             disabled={busy}
             onClick={async (event) => {
-              if (!ready) return;
               setBusy(true);
               // Undo comes where this button is: kept there while the reading session's card above grows (press in place).
               keepUndoUnder(event.currentTarget);
@@ -911,7 +874,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
         // Two ways on, one under the other (Ane, 10 Dec: "mark them known or sort them now", not "sort them later"): side
         // by side, "Mark them Known" broke onto two lines on a phone. Like Go on, out of the Tab order: K and the
         // vocabulary's menu do the same from the keyboard.
-        <div class="hl-end-stack">
+        <div key="choices" class="hl-end-stack">
           <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
             Mark {count === 1 ? 'it' : 'them'} {known}
           </button>

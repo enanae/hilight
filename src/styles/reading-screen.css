@@ -1360,12 +1360,6 @@
   box-shadow: var(--chosen-outline);
   font-weight: 700;
 }
-@media (hover: hover) {
-  .level-band-row > button:hover {
-    --hover-wash: var(--surface-hover-strong);
-    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
-  }
-}
 .level-band-gap {
   flex: none;
   width: 8px;
@@ -1443,7 +1437,7 @@
 }
 
 /* A divider between two cells that are not chosen: a short line in the middle of the left edge. */
-.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))) {
+.level-band-row:where(:not(.joined-column)) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active, .current)) {
   background-image: linear-gradient(var(--separator), var(--separator));
   background-position: left center;
   background-size: 1px 50%;
@@ -1464,8 +1458,7 @@
 }
 
 /* Press: the same tint as every control under the finger (native-touch.css), over the divider too (joined-row.css). */
-.level-band-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)),
-.level-band-row:not(.joined-column) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))):active:not(:disabled) {
+.level-band-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
   --hover-wash: var(--surface-hover-strong);
   background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   background-position: 0 0;
@@ -1474,10 +1467,6 @@
 @media (hover: hover) {
   .level-band-row > :is(button, label):hover:not(:disabled) {
     --hover-wash: var(--surface-hover-strong);
-    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
-    background-size: 100% 100%;
-  }  /* Under the pointer the wash takes the place of the cell's divider (joined-row.css). */
-  .level-band-row:not(.joined-column) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):not([aria-pressed='true'], .active, .current):is(button, label:has(> input:not(:checked))):hover:not(:disabled) {
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
     background-position: 0 0;
     background-size: 100% 100%;
@@ -1561,19 +1550,19 @@
   display: block;
 }
 .level-band-samples .level-band-row.sliding > button:active:not(.held) {
-  background-image: none !important;
+  background-image: none;
 }
 /* Its divider comes back while the tint is gone (the rule for dividers above). */
 .level-band-samples .level-band-row.sliding:not(.joined-column) > :is(button, .level-band-gap) + button:active:not(.held, [aria-pressed='true']):not([aria-pressed='true'] + *) {
-  background-image: linear-gradient(var(--separator), var(--separator)) !important;
-  background-position: left center !important;
-  background-size: 1px 50% !important;
-  background-repeat: no-repeat !important;
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: left center;
+  background-size: 1px 50%;
+  background-repeat: no-repeat;
 }
 .level-band-samples .level-band-row.sliding > button.held:not(:disabled, [aria-pressed='true']) {
-  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong)) !important;
-  background-position: 0 0 !important;
-  background-size: 100% 100% !important;
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+  background-position: 0 0;
+  background-size: 100% 100%;
 }
 .level-band-chosen {
   margin: var(--space-3) 0 0;

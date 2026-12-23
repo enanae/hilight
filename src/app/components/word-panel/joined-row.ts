@@ -7,12 +7,12 @@
  */
 import type { WordPart } from '../../../families/word-parts';
 import { printOfForm } from '../../../dictionary/arabic-vowels';
-import { primary } from '../../../forms/table';
 import { arabicPieces } from '../../../text/arabic-pieces';
 import { finnishSplit } from '../../../text/finnish-pieces';
 import { romancePieces } from '../../../text/romance-pieces';
 import { turkishPieces } from '../../../text/turkish-pieces';
 import type { ShownParts } from './use-word-parts';
+import { primaryLanguage } from '../../../text/word-key';
 
 export interface JoinedSplit {
   /** The word as printed without what is written onto it, for the form tables (talossa of talossanikin). */
@@ -28,7 +28,7 @@ export interface JoinedSplit {
  * under (Arabic جدة for وَجَدَّتِي); `lemma`: the dictionary form the panel shows; `partOfSpeech`: its sense's word class. Null when nothing is written onto it.
  */
 export function joinedSplit(language: string, printed: string, found: string | null, lemma: string | null, partOfSpeech: string | null = null): JoinedSplit | null {
-  switch (primary(language)) {
+  switch (primaryLanguage(language)) {
     case 'ar': {
       const parts = found ? arabicPieces(printed, found, partOfSpeech) : null;
       const at = parts ? parts.findIndex((part) => part.meaning === null) : -1;

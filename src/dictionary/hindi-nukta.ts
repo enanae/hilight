@@ -5,10 +5,9 @@
  * of the spellings Wiktionary gives with a nukta whose spelling without it is no word of its own there
  * (tools/build-hindi-nukta.py), loaded the first time a Hindi word is missed.
  */
+import { wordLists } from '../text/word-lists';
 
 const NUKTA = /़/gu;
-
-let spellings: Promise<ReadonlyMap<string, string>> | null = null;
 
 /** The list's spellings by their spelling without the nukta. */
 export function parseNuktaSpellings(text: string): ReadonlyMap<string, string> {
@@ -20,14 +19,15 @@ export function parseNuktaSpellings(text: string): ReadonlyMap<string, string> {
   return byBare;
 }
 
+const files = wordLists(import.meta.glob('./hindi-nukta.txt', { query: '?raw', import: 'default' }), parseNuktaSpellings, { hi: ['hindi-nukta'] });
+
 function withoutNukta(word: string): string {
   return word.normalize('NFD').replace(NUKTA, '').normalize('NFC');
 }
 
 /** Wiktionary's spelling with a nukta of a Hindi word printed without it, or null. Never rejects. */
 export async function nuktaSpelling(word: string): Promise<string | null> {
-  spellings ??= import('./hindi-nukta.txt?raw').then((file) => parseNuktaSpellings(file.default)).catch(() => new Map());
   const printed = word.normalize('NFC');
   if (withoutNukta(printed) !== printed) return null;
-  return (await spellings).get(printed) ?? null;
+  return (await files.load('hi'))?.get(printed) ?? null;
 }

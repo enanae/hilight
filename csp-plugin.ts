@@ -7,6 +7,7 @@
  * its own and goes without it). Inline scripts are allowed by their hash.
  */
 import type { Plugin } from 'vite';
+import { rewritePage, withMeta } from './built-page.ts';
 
 /**
  * The policy for a page whose inline scripts have these hashes ('sha256-…').
@@ -57,13 +58,14 @@ export function csp(): Plugin {
   return {
     name: 'hilight-csp',
     apply: 'build',
-    transformIndexHtml: {
+    generateBundle: {
+      // After Vite has put its own inline scripts in the page (the import map).
       order: 'post',
-      async handler(html) {
-        const hashes = await Promise.all(inlineScripts(html).map(scriptHash));
-        const meta = `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(hashes)}" />`;
-        // After the charset, which must come within the page's first 1,024 bytes.
-        return html.replace(/(<meta charset[^>]*>)/i, `$1\n  ${meta}`);
+      async handler(_options, bundle) {
+        await rewritePage(bundle, async (html) => {
+          const hashes = await Promise.all(inlineScripts(html).map(scriptHash));
+          return withMeta(html, `<meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(hashes)}" />`);
+        });
       },
     },
   };

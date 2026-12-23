@@ -295,9 +295,7 @@ async function sortLonger(current: Sort, longer: string): Promise<void> {
   const [item] = await itemsFor(book, lang, [{ word, met: 0, ahead: 0, looked: 0 }]);
   const now = sort.peek();
   if (!item || !now || now.step !== 'pass' || now.items[now.at]?.word !== current.items[current.at]?.word) return;
-  const readTo = item.readTo ?? 0;
-  const met = item.places.filter((p) => p <= readTo).length;
-  sort.value = replaceItem(now, now.at, { ...item, met, ahead: item.places.length - met });
+  sort.value = replaceItem(now, now.at, item);
 }
 
 /**

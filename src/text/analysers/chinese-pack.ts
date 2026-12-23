@@ -9,6 +9,7 @@
 import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 import type { CedictBookMessage, CedictBuildRequest } from './cedict.worker';
 import { placedTokens } from './chinese';
+import { SharedPieces } from './chinese-shared-pieces';
 import { download } from './download';
 import { hanziTable, type HanziTable } from './hanzi-entries';
 import { analyserBookText, analyserRefined, type LoadedAnalyser } from './index';
@@ -33,7 +34,15 @@ function browserWords(text: string): Segment[] {
 /** Chinese words from lindera with CC-CEDICT running in a worker; see PreparedAnalyser. */
 export class PreparedChinese extends PreparedAnalyser<Placed> {
   constructor(backend: PiecesBackend<Placed>, refined: (texts: readonly string[]) => void, table: HanziTable | undefined) {
-    super(backend, refined, { name: 'CC-CEDICT', version: VERSION, tokens: (text, placed) => placedTokens(text, placed, table), segments: browserWords, remakeable: true });
+    const entries = new SharedPieces();
+    super(backend, refined, {
+      name: 'CC-CEDICT',
+      version: VERSION,
+      tokens: (text, placed) => placedTokens(text, placed, table),
+      segments: browserWords,
+      remakeable: true,
+      share: (placed) => entries.share(placed),
+    });
   }
 }
 

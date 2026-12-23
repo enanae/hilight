@@ -4,78 +4,16 @@
  * frame and answer a tap. The work can be cancelled (a navigation made it
  * stale) or finished at once (a caller needs the result now).
  */
+import { browserYield, canWaitForFrames, nextFrame } from '../browser-turns';
 import { makeWayForPresses } from '../reader-pause';
 
 /** Gives the main thread back to the browser and resolves when the work may go on. */
 export type Yield = () => Promise<void>;
 
-interface Scheduler {
-  yield?: () => Promise<void>;
-  postTask?: (callback: () => void, options?: { priority?: string }) => Promise<void>;
-}
-
-/**
- * The browser's way to yield: scheduler.yield where there is one (the work
- * goes on ahead of other tasks), else scheduler.postTask, else a message on
- * a MessageChannel (a new task without setTimeout's 4 ms clamp), else setTimeout.
- */
-export function browserYield(): Promise<void> {
-  const scheduler = (globalThis as { scheduler?: Scheduler }).scheduler;
-  if (typeof scheduler?.yield === 'function') return scheduler.yield();
-  if (typeof scheduler?.postTask === 'function') return scheduler.postTask(() => {}, { priority: 'user-visible' });
-  if (typeof MessageChannel === 'function') {
-    return new Promise((resolve) => {
-      const channel = new MessageChannel();
-      channel.port1.onmessage = () => {
-        channel.port1.close();
-        resolve();
-      };
-      channel.port2.postMessage(null);
-    });
-  }
-  return new Promise((resolve) => setTimeout(resolve, 0));
-}
-
-function canWaitForFrames(): boolean {
-  return typeof requestAnimationFrame === 'function' && typeof document !== 'undefined' && document.visibilityState !== 'hidden';
-}
-
-/** Resolves at the start of the next frame, or after 100 ms when no frame comes (the tab went to the background). */
-function nextFrame(): Promise<void> {
-  return new Promise((resolve) => {
-    const fallback = setTimeout(resolve, 100);
-    requestAnimationFrame(() => {
-      clearTimeout(fallback);
-      resolve();
-    });
-  });
-}
-
-/** Resolves when the browser has nothing else to do, or after `timeoutMs` (Safari has no requestIdleCallback: a timer there). */
-export function whenIdle(timeoutMs = 2000): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof requestIdleCallback === 'function') requestIdleCallback(() => resolve(), { timeout: timeoutMs });
-    else setTimeout(resolve, IDLE_FALLBACK_MS);
-  });
-}
-
-/** Where there is no requestIdleCallback, how long to wait before work that can wait. */
-const IDLE_FALLBACK_MS = 1000;
-
 /** A yield that waits for the next frame: one slice per frame, for work whose cost is in the drawing it causes. */
 export async function frameStep(): Promise<void> {
   if (canWaitForFrames()) await nextFrame();
   else await browserYield();
-}
-
-/**
- * Resolves once the browser has drawn the page as it is now: at the start of the frame after the
- * one that draws it, so that the drawing is over (at once where there are no frames: jsdom, a hidden page).
- */
-export async function afterFrame(): Promise<void> {
-  if (!canWaitForFrames()) return;
-  await nextFrame();
-  await nextFrame();
 }
 
 /**

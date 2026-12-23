@@ -269,8 +269,9 @@ console.log('new version downloaded; app closed');
 
 // 3. The app opened again: the new version starts on the old version's data. The waiting worker takes over once no
 // page uses the old one; a moment after the close it has.
-const newScript = (dir) => readFileSync(join(dir, 'index.html'), 'utf8').match(/index-[\w-]+\.js/)?.[0];
-const wanted = newScript(newDir);
+/** A version as its page names it (build-name-plugin.ts); one from before 23 Dec 2026 names only its main script. */
+const versionOf = (html) => (html.match(/<meta name="build" content="(\w+)"/) ?? html.match(/<script type="module"[^>]*\/(index-[\w-]+\.js)"/))?.[1];
+const wanted = versionOf(readFileSync(join(newDir, 'index.html'), 'utf8'));
 let opened = 0;
 for (let tries = 0; ; tries++) {
   await sleep(3000);
@@ -279,7 +280,7 @@ for (let tries = 0; ; tries++) {
   await slowed(page, true);
   opened = Date.now();
   await page.goto(app);
-  const running = await page.evaluate(() => [...document.scripts].map((s) => s.src.split('/').pop()).find((name) => /^index-/.test(name)));
+  const running = versionOf(await page.evaluate(() => document.documentElement.outerHTML));
   if (running === wanted) break;
   if (tries === 4) throw new Error(`the new version did not start (${running}, wanted ${wanted})`);
   await page.close();

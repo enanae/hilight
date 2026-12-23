@@ -7,6 +7,7 @@
 import { currentPlace } from '../app/home-screen';
 import type { ExpectedFile } from '../translate/files';
 import table from './voices.json';
+import { primaryLanguage } from '../text/word-key';
 
 export type VoiceEngine = 'piper' | 'supertonic';
 
@@ -49,7 +50,7 @@ export function voiceSites(): string[] {
 
 /** The built-in voice for a language, or null when it has none or its site is not set. */
 export function builtInVoice(lang: string): BuiltInVoice | null {
-  const id = languages[lang.toLowerCase().split('-')[0]!];
+  const id = languages[primaryLanguage(lang)];
   const entry = id ? voices[id] : undefined;
   if (entry && !fitsThisDevice(entry.engine)) return null;
   const site = entry ? voiceSites()[entry.site - 1] : undefined;
@@ -70,7 +71,7 @@ function fitsThisDevice(engine: VoiceEngine): boolean {
 
 /** The model of a voice the language has but this device leaves out (Supertonic on an iPhone), or null. */
 export function voiceLeftOut(lang: string): VoiceEngine | null {
-  const id = languages[lang.toLowerCase().split('-')[0]!];
+  const id = languages[primaryLanguage(lang)];
   const entry = id ? voices[id] : undefined;
   return entry && !fitsThisDevice(entry.engine) ? entry.engine : null;
 }

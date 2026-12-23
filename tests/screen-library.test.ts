@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript module of the tools, without types
 import { entriesFromRun, mergeEntries, renderIndex } from '../tools/screen-library-index.mjs';
+// @ts-expect-error: a plain JavaScript module of the browser tests, without types
+import { statesUnaccountedFor } from '../e2e/screens-catalog.mjs';
 
 const stampA = { commit: 'aaa1111', onMain: true, branch: 'main', shotAt: '2026-12-08T10:00:00.000Z', by: 'First thread' };
 const stampB = { commit: 'bbb2222', onMain: false, branch: 'claude/x', shotAt: '2026-12-08T12:00:00.000Z', by: 'Second thread' };
@@ -59,5 +61,18 @@ describe('the screenshot library', () => {
     expect(index).toContain('bbb2222 (branch claude/x, not on main yet)');
     expect(index).toContain('- phone, light: not taken');
     expect(index).not.toContain('panel-low\n\nThe low word sheet.\n\n- laptop');
+  });
+
+  it('names the states a run neither took nor gave a reason for', () => {
+    const results = [
+      { key: 'practice-start', file: '54-practice-start.png' },
+      { key: 'practice-revealed', skipped: 'timed out' },
+    ];
+    expect(statesUnaccountedFor(['practice-start', 'practice-front', 'practice-revealed'], 'desktop', results)).toEqual(['practice-front']);
+  });
+
+  it('does not miss a state that the catalog takes at the other size only', () => {
+    expect(statesUnaccountedFor(['layers-menu'], 'phone', [])).toEqual([]);
+    expect(statesUnaccountedFor(['layers-menu'], 'desktop', [])).toEqual(['layers-menu']);
   });
 });

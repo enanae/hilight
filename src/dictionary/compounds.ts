@@ -6,6 +6,7 @@
 import { fallbackForms, longEndings } from './fallback-forms';
 import { withoutParticle } from './korean-particles';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
+import { primaryLanguage } from '../text/word-key';
 
 const MIN_PART = 3;
 /**
@@ -60,7 +61,7 @@ export function nameForms(language: string, name: string): string[] {
   const forms = [name];
   const apostrophe = name.match(/^(.+?)['’]s?$/u) ?? name.match(/^(.+?)['’]s$/u);
   if (apostrophe?.[1]) forms.push(apostrophe[1]);
-  for (const ending of NAME_GENITIVES[language.toLowerCase().split('-')[0] ?? ''] ?? []) {
+  for (const ending of NAME_GENITIVES[primaryLanguage(language)] ?? []) {
     if (name.length - ending.length >= 3 && name.endsWith(ending)) forms.push(name.slice(0, -ending.length));
   }
   return [...new Set(forms)];
@@ -84,7 +85,7 @@ const PREFIXES: Record<string, ReadonlySet<string>> = {
 
 /** Whether a first part is one of the language's prefixes. */
 export function isPrefix(language: string, part: string): boolean {
-  return PREFIXES[language.toLowerCase().split('-')[0] ?? '']?.has(part.toLocaleLowerCase()) === true;
+  return PREFIXES[primaryLanguage(language)]?.has(part.toLocaleLowerCase()) === true;
 }
 
 /**

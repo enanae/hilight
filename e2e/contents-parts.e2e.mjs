@@ -82,9 +82,9 @@ export async function eachTaleInOneFileEndsWithItsOwnEnd(ctx) {
     return box;
   };
   await tap('.hl-mark-rest-btn');
-  await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'the question' });
+  await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-yes'), { message: 'the question' });
   assert.equal(await page.evaluate(() => document.querySelector('.hl-popup.open, .hl-popup[open]')), null, 'no word opened by the tap');
-  await tap('.hl-mark-rest-yes[data-ready]');
+  await tap('.hl-mark-rest-yes');
   // The tale's card says what it marked, with Undo (round A, MA4).
   const note = await page.waitFor(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector('.hl-mark-rest-done')?.textContent.match(/^Marked ([\d,]+) words? Known/), { message: 'the card says what it marked' });
   assert.ok(note, 'marked');

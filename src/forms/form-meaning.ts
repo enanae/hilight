@@ -11,6 +11,7 @@
  * endings row of their own, which wins over this one.
  */
 import type { FoundCard } from '../app/components/word-panel/FormCard';
+import { primaryLanguage } from '../text/word-key';
 
 /** By the card's title, without its brackets ("Habitual (-ir)" is "habitual"). */
 const BY_CARD: Record<string, string> = {
@@ -158,7 +159,7 @@ function arabicMeaning(found: FoundCard): string | null {
  * `language`: the book's, for the languages whose tables name their rows in their own way (Arabic).
  */
 export function formMeaning(found: FoundCard, language = ''): string | null {
-  if (language.toLowerCase().split('-')[0] === 'ar') return arabicMeaning(found);
+  if (primaryLanguage(language) === 'ar') return arabicMeaning(found);
   if (bare(found.card.title) === 'cases') return caseMeaning(found.place);
   const place = bare(found.place);
   const byBoth = BY_CARD_AND_PLACE[`${bare(found.card.title)}|${place}`];

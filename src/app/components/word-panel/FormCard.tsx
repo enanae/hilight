@@ -7,11 +7,11 @@
 import { Fragment, type JSX } from 'preact';
 import { layParadigm, type LaidCard, type LaidCell, type LaidTable } from '../../../forms/paradigm-layout';
 import type { ParadigmTable } from '../../../forms/paradigms';
-import { primary } from '../../../forms/table';
 import { vowelledPrint, vowelsAgree } from '../../../dictionary/arabic-vowels';
 import { normalizeWord } from '../../../text/tokenizer';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { PanelWord } from '../vocab/PanelWord';
+import { primaryLanguage } from '../../../text/word-key';
 
 export interface FoundCard {
   card: LaidCard;
@@ -26,7 +26,7 @@ export function cardHolding(tables: readonly LaidTable[], printed: string, lang:
   const sameLetters = (form: string) => normalizeWord(form, lang) === normalizeWord(printed, lang);
   // An Arabic print's vowels tell its forms apart where the letters do not: أَقْرَأُ is "I read" (present), not
   // أَقْرَأَ "he made someone read" (past); كَتَبْتُ is "I wrote", كَتَبْتَ "you wrote" (Ane, 18 Dec 2026).
-  const vowelled = vowelledPrint(primary(lang), printed) !== null;
+  const vowelled = vowelledPrint(primaryLanguage(lang), printed) !== null;
   const agrees = (form: string) => sameLetters(form) && vowelsAgree(printed, form, { strictEnd: true });
   const anyAgrees = vowelled && tables.some((table) => table.groups.some((group) => group.cards.some((card) => card.cells.some((cell) => agrees(cell.form)))));
   // A vowelled print that no form's vowels fit is no form of this word's table: no card rather than a wrong one.

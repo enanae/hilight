@@ -11,7 +11,7 @@ function assertPackBuilt(ctx) {
 }
 
 export const knownDefects = {};
-export const timeouts = { marksStayWhenTheJapanesePackIsChanged: 300_000 };
+export const timeouts = { marksStayWhenTheJapanesePackIsChanged: 300_000, marksStayAfterACloseWhileSudachiRan: 300_000 };
 
 const STARTER = new URL('../tests/fixtures/rashomon.epub', import.meta.url).pathname;
 
@@ -119,26 +119,67 @@ const showsKnown = (page, text) => page.waitFor((t) => window.__e2e.words(t)[0]?
 
 /**
  * A word marked with one Japanese pack shows its level with the other, though that pack cuts the word otherwise, and
- * nothing saved is rewritten (22 Dec 2026: 引取り手 is 引取り + 手 to Sudachi, 路ばた is 路 + ば + た to IPADIC).
+ * nothing saved is rewritten (22 Dec 2026: 引取り手 is 引取り + 手 to Sudachi, 路ばた is 路 + ば + た to IPADIC). 揉 is a
+ * noun to IPADIC and 揉む to Sudachi, which only the splits kept from before the change can tell to be the same place.
  */
 export async function marksStayWhenTheJapanesePackIsChanged(ctx) {
   assertPackBuilt(ctx);
   for (const size of [PHONE, LAPTOP]) {
     const page = await openWithPack(ctx, 'ipadic', size);
+    // The one further up first: marking the lower one moves the page up on a phone.
+    await markKnown(page, '揉', size);
     await markKnown(page, '引取り手', size);
     await reopenWithPack(page, 'sudachi');
     await showsKnown(page, '引取り手');
+    await showsKnown(page, '揉');
     await markKnown(page, '路ばた', size);
     await reopenWithPack(page, 'ipadic');
     await showsKnown(page, '路ばた');
     await showsKnown(page, '引取り手');
+    await showsKnown(page, '揉');
     const saved = await page.evaluate(async () => {
       const db = await new Promise((resolve) => Object.assign(indexedDB.open('hilight-vocab'), { onsuccess: (e) => resolve(e.target.result) }));
       const rows = await new Promise((resolve) => Object.assign(db.transaction('words').objectStore('words').getAll(), { onsuccess: (e) => resolve(e.target.result) }));
       db.close();
       return rows.map((row) => `${row.word} ${row.level}`).sort();
     });
-    assert.deepEqual(saved, ['引取り手 2', '路ばた 2'], 'the saved words are the two marked, as they were marked');
+    assert.deepEqual(saved, ['引取り手 2', '揉 2', '路ばた 2'], 'the saved words are the three marked, as they were marked');
     await page.close();
   }
+}
+
+/**
+ * A close while the Sudachi pack ran and got no further: the visit after uses the splits kept on the device without
+ * starting the pack, so a word marked with it keeps its highlight (揉 is 揉む to Sudachi, which the simpler way of
+ * splitting cannot tell). As crash-guard:marksStayAfterACloseWhileTheKoreanPackRan, for Japanese.
+ */
+export async function marksStayAfterACloseWhileSudachiRan(ctx) {
+  assertPackBuilt(ctx);
+  const page = await openWithPack(ctx, 'sudachi');
+  await page.waitFor(
+    async () => {
+      const cache = await caches.open('hilight-book-splits');
+      for (const request of await cache.keys()) if (request.url.includes('/ja/sudachi') && (await (await cache.match(request)).json()).forms === 'all') return true;
+      return null;
+    },
+    { timeout: 120_000, message: 'the book split and kept' },
+  );
+  await markKnown(page, '揉', PHONE);
+  await page.reload();
+  await page.waitForBook({ timeout: 60_000 });
+  await page.settled({ atLeast: 1000 });
+  await page.evaluate(() => {
+    const inUse = JSON.parse(localStorage.getItem('hilight-in-use'));
+    for (const tab of Object.values(inUse.tabs)) if (tab.open) tab.holder = { kind: 'pack', language: 'ja' };
+    localStorage.setItem('hilight-in-use', JSON.stringify(inUse));
+  });
+  // Never answered: the page is gone.
+  void page.session.send('Page.crash').catch(() => {});
+  await new Promise((resolve) => setTimeout(resolve, 1000));
+  await page.goto(ctx.appUrl);
+  await page.waitForBook({ timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.action-toast')?.textContent.includes('closed unexpectedly') || null, { timeout: 15_000, message: 'the message' });
+  await showsKnown(page, '揉');
+  const holders = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-in-use')).tabs).map((tab) => tab.holder?.kind ?? null));
+  assert.ok(!holders.includes('pack'), 'the pack does not start');
 }

@@ -14,9 +14,11 @@ import { signal } from '@preact/signals';
 import { defaultStorage, filesFor, loadTableBytes, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
 import { formTable, setFormTable, settleFormTable } from '../forms/registry';
 import { readTablesAside } from '../forms/index-aside';
-import { joinTables, parseFormTableInSlices, primary, type FormTable } from '../forms/table';
+import { joinTables, parseFormTableInSlices, type FormTable } from '../forms/table';
 import { loadUsualForms, withUsualFirst } from '../forms/usual';
 import { readStored, writeStored } from '../storage';
+import { loadGrammarLists } from '../text/grammar-lists';
+import { primaryLanguage } from '../text/word-key';
 
 /** localStorage: the languages whose table the reader turned off, { "es": "off" }. */
 export const FORM_TABLES_KEY = 'hilight-form-tables';
@@ -64,7 +66,7 @@ const attempts = new Map<string, Promise<void>>();
 
 /** Whether the reader has the language's table turned on (the default). */
 export function formTablesEnabled(language: string): boolean {
-  return !formTablesOff.value[primary(language)];
+  return !formTablesOff.value[primaryLanguage(language)];
 }
 
 /**
@@ -73,7 +75,7 @@ export function formTablesEnabled(language: string): boolean {
  * the attempt, for tests.
  */
 export function offerFormTable(language: string): Promise<void> {
-  const lang = primary(language);
+  const lang = primaryLanguage(language);
   if (!formTablesEnabled(lang)) settleFormTable(lang);
   if (!formTablesEnabled(lang) || formTable(lang)) return Promise.resolve();
   let attempt = attempts.get(lang);
@@ -107,6 +109,8 @@ async function loadFormTable(language: string): Promise<void> {
       return;
     }
     const table = withUsualFirst(joinTables(parts), await loadUsualForms(language));
+    // The table's answers follow these lists (a pronoun is a word of its own): in use before them, a level given to "них" was saved under они.
+    await loadGrammarLists(language);
     formTableTimes[language] = performance.now() - started;
     try {
       performance.measure(`hilight forms ${language}`, { start: started });
@@ -149,7 +153,7 @@ export async function refreshFormTables(): Promise<void> {
 
 /** The switch: keep the answer; off stops using the table at once (its file stays), on loads it now when `showing` is its language. */
 export function setFormTablesEnabled(language: string, enabled: boolean, showing?: string): void {
-  const lang = primary(language);
+  const lang = primaryLanguage(language);
   const off = { ...formTablesOff.value };
   if (enabled) delete off[lang];
   else off[lang] = true;
@@ -160,14 +164,14 @@ export function setFormTablesEnabled(language: string, enabled: boolean, showing
     setFormTable(lang, null);
     settleFormTable(lang);
     setLoad(lang, null);
-  } else if (showing !== undefined && primary(showing) === lang) {
+  } else if (showing !== undefined && primaryLanguage(showing) === lang) {
     void offerFormTable(lang);
   }
 }
 
 /** Remove a language's table from the device; its use is turned off too, so that the next book does not fetch it again. */
 export async function removeFormTableData(language: string): Promise<void> {
-  const lang = primary(language);
+  const lang = primaryLanguage(language);
   setFormTablesEnabled(lang, false);
   const files = filesFor(formTablesManifest.value, lang);
   if (!files) return;

@@ -8,6 +8,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
+import { viteImportGlobPlugin } from 'rolldown/experimental';
 
 const tool = process.env.TOOL ?? 'measure-families';
 
@@ -18,6 +19,8 @@ export default {
   transform: { define: { 'import.meta.env.BASE_URL': '"/"', 'import.meta.env.DEV': 'false', __APP_VERSION__: '"tool"' } },
   output: { file: `/tmp/${tool}.mjs`, format: 'esm', codeSplitting: false },
   plugins: [
+    // The folders of word lists (import.meta.glob), as Vite gives them.
+    viteImportGlobPlugin(),
     {
       name: 'url-as-empty-string',
       resolveId: (id) => (id.endsWith('?url') ? `\0url:${id}` : null),

@@ -94,6 +94,29 @@ export function longChapters(language) {
 }
 
 /**
+ * A book of one long chapter in `language`, about `characters` long: the starter's paragraphs shuffled as for
+ * longChapters, all in one file (as many epubs keep a whole book), below the size at which a file is shown in parts.
+ * @returns {Uint8Array} the epub's bytes
+ */
+export function longChapterBook(language, characters = 150_000) {
+  const text = [];
+  let length = 0;
+  for (const paragraph of longChapters(language).flat()) {
+    if (length >= characters) break;
+    text.push(paragraph.replace(/[<>&]/g, ' '));
+    length += paragraph.length;
+  }
+  return epub({
+    id: `e2e-long-chapter-${language}`,
+    title: `Long chapter (${language})`,
+    author: 'Speed check',
+    lang: language,
+    toc: [{ label: '1', href: 'c0.xhtml' }],
+    sections: [{ file: 'c0.xhtml', title: '1', body: `<h2 class="${CHAPTER_MARK}">1</h2>\n${paragraphs(text)}` }],
+  });
+}
+
+/**
  * The book's text in the shape asked for: its chapters as they are, all of them in one chapter (as many epubs keep a
  * whole book in one file), or all in one paragraph (as a .txt with no line breaks, or a web novel copied as one line).
  */
@@ -123,12 +146,15 @@ function savedWords(language, chapters, count) {
  * A long book in `language` and a backup holding it with `words` saved words, dated around `now`.
  * @returns {{ backup: object, title: string, chapters: number }}
  */
-export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters' } = {}) {
-  const chapters = shaped(longChapters(language), shape);
-  const title = `Long book (${language})`;
+export function longBookReader(language, { now = Date.now(), words: count = HUGE_VOCABULARY, shape = 'chapters', distinct = false, packUsed = false } = {}) {
+  // `distinct`: each paragraph starts with its number, so that no two are the same text, as in a real book (the
+  // starter's paragraphs shuffled repeat, and a language pack splits each text once).
+  let number = 0;
+  const chapters = shaped(distinct ? longChapters(language).map((chapter) => chapter.map((text) => `${++number}. ${text}`)) : longChapters(language), shape);
+  const title = distinct ? `Long book (${language}, every paragraph its own)` : `Long book (${language})`;
   const author = 'Memory check';
   const bytes = epub({
-    id: `e2e-long-${language}`,
+    id: `e2e-long-${language}${distinct ? '-distinct' : ''}`,
     title,
     author,
     lang: language,
@@ -171,6 +197,8 @@ export function longBookReader(language, { now = Date.now(), words: count = HUGE
       language,
       bookLanguages: [{ book: key, language }],
       bookPositions: [{ book: key, sectionIndex: 0, scrollFraction: 0 }],
+      // `packUsed`: the words were saved with the language pack on, so they are not moved to its dictionary forms again.
+      ...(packUsed && { wordsMovedToPack: language === 'zh' ? ['zh-cn', 'zh-tw'] : [language] }),
     },
   };
   return { backup, title, chapters: chapters.length };

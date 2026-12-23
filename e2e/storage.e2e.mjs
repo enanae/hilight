@@ -155,6 +155,12 @@ export async function languageDataFilesWorkOffline(ctx) {
       cache,
     );
   assert.deepEqual(await fetchAll('default'), [200, 200], 'fetched online');
+  // A copy is written after the page has its answer.
+  await page.waitFor(
+    async (names) => (await Promise.all(names.map((name) => caches.match(new URL(name, document.baseURI).href)))).every(Boolean),
+    { timeout: 10_000, message: 'both files kept' },
+    files,
+  );
   await page.setOffline(true);
   await ctx.server.stop();
   await page.reload();

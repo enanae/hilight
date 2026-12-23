@@ -29,8 +29,8 @@ export interface FetchAheadPage {
   language(): string;
   /** The reader's scroller (outside the book's shadow root); null while there is none. */
   scroller(): HTMLElement | null;
-  /** The text runs top to bottom in columns from right to left. */
-  vertical(): boolean;
+  /** The word spans on screen, in reading order (the reader's wordsOnScreen). */
+  spansOnScreen(): readonly HTMLElement[];
   /** Hear when another book or chapter is shown; returns a function that stops listening. */
   onChapter(listener: () => void): () => void;
   /** Hear of each word whose entry is found or was cached, with the entry (German verbs learn their particle ahead). */
@@ -75,42 +75,22 @@ function connection(): (ConnectionInfo & EventTarget) | undefined {
 }
 
 /**
- * The words the word-by-word mode stops at that are on screen in `scroller`, in
- * reading order, as the popup looks them up (a span's lookup form, else its
- * word); then the other words on screen that `alsoAsk` accepts (words shown as
- * known whose dictionary form is not known yet). The first word on screen is
- * found by halving, so a long chapter costs a few measurements, not one per word.
+ * Of the word spans on screen (`spans`, in reading order, as the reader finds them), the words the word-by-word mode
+ * stops at, as the popup looks them up (a span's lookup form, else its word); then the other words on screen that
+ * `alsoAsk` accepts (words shown as known whose dictionary form is not known yet).
+ *
+ * The reader finds the spans on screen from what is drawn there, whatever the chapter's length (screen-words.ts).
+ * Before, every word of the chapter was gathered here to search among them, at each check: in a Chinese chapter of
+ * 150,000 characters (80,000 words) that was the largest part of each step's work, and words in paragraphs left out of
+ * the layout (far-text.ts), which have no box, misled the search (22 Dec 2026).
  */
-export function wordsOnScreen(
-  scroller: HTMLElement,
-  vertical: boolean,
-  alsoAsk?: (span: HTMLElement, word: string) => boolean,
-  printed?: Map<string, PrintedWord>,
-): string[] {
-  const root = scroller.querySelector(':scope > div')?.shadowRoot;
-  if (!root) return [];
-  const spans = [...root.querySelectorAll<HTMLElement>('.hl-word:not([data-cont])')];
-  const view = scroller.getBoundingClientRect();
-  if (view.width <= 0 || view.height <= 0) return [];
-  // Before the screen: above it, or in vertical text to its right; after it: below, or to its left.
-  const before = (r: DOMRect) => (vertical ? r.left >= view.right : r.bottom <= view.top);
-  const after = (r: DOMRect) => (vertical ? r.right <= view.left : r.top >= view.bottom);
-  let low = 0;
-  let high = spans.length;
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (before(spans[middle]!.getBoundingClientRect())) low = middle + 1;
-    else high = middle;
-  }
+export function wordsOnScreen(spans: readonly HTMLElement[], alsoAsk?: (span: HTMLElement, word: string) => boolean, printed?: Map<string, PrintedWord>): string[] {
   const words: string[] = [];
   const later: string[] = [];
   const seen = new Set<string>();
-  for (let i = low; i < spans.length && words.length + later.length < MAX_CANDIDATES; i++) {
-    const span = spans[i]!;
-    const r = span.getBoundingClientRect();
-    if (after(r)) break;
-    // A hidden span (a collapsed element) takes no room and is not on screen.
-    if (r.width === 0 && r.height === 0) continue;
+  for (const span of spans) {
+    if (words.length + later.length >= MAX_CANDIDATES) break;
+    if (span.dataset.cont !== undefined) continue;
     const word = span.dataset.lookup ?? span.dataset.word;
     if (!word || seen.has(word)) continue;
     if (printed && !span.dataset.lookup) printed.set(word, printedOf(span));
@@ -226,7 +206,7 @@ export function startFetchAhead(page: FetchAheadPage): () => void {
     atEnd = scroller !== null && chapterEndOnScreen(scroller);
     // Without a table of forms, words shown as known whose dictionary form is not known are asked for too, after the others, so that they take their word's level.
     const formUnknown = formTable(language) ? undefined : (_span: HTMLElement, word: string) => !forms.known(language, word);
-    words = scroller ? wordsOnScreen(scroller, page.vertical(), formUnknown, printed).map((word) => keyOf(language, word)) : [];
+    words = scroller ? wordsOnScreen(page.spansOnScreen(), formUnknown, printed).map((word) => keyOf(language, word)) : [];
     return words;
   };
   const readAfter = (): string[] => {

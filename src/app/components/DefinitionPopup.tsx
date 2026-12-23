@@ -76,6 +76,7 @@ import { wordLookedUp } from '../translation-invite';
 import { useSheetDrag } from './use-sheet-drag';
 import { lastInput } from '../input-modality';
 import { contentHeight, CARD_LEAST_WIDTH, GAP, KEEP_CARD_MS, OUTLINE_REACH, SHEET_WHOLE_TO_ROOM, asSheet, cardCap, cardSide, tabGrowth, keptCardGrowth, fixedHeight, growShare, largeSheetHeight, layoutHeight, pageSheetHeight, leastBody, noteRoom, pinnedCard, pinsCard, placeCard, placeSheet, reducedMotion, revealScroll, roomBetweenBars, sheetBody, stateHeight, lowDefinitionGrowth, neededHeight, fitted, keptCardFit, visibleArea, wholeHeight, type CardSide, type SheetHeight, END_DOT_ROOM_PX, sheetStyle, type SheetPlacement } from './popup-place';
+import { primaryLanguage } from '../../text/word-key';
 
 /** Closes the definition, or the phrase's sheet shown in its place. */
 const close = closePopup;
@@ -1376,7 +1377,7 @@ function LookUpAnother({ lemma }: { lemma: string }) {
 function looksLikeName(lang: string, popup: DefinitionPopupState, printed: string): boolean {
   if (isBookName(lang, printed)) return true;
   const context = popup.context;
-  if (!context || lang.toLowerCase().split('-')[0] === 'de') return false;
+  if (!context || primaryLanguage(lang) === 'de') return false;
   const first = printed.charAt(0);
   return first !== first.toLowerCase() && first === first.toUpperCase() && !opensSentence(context.before);
 }

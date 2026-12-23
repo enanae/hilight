@@ -12,7 +12,8 @@ import type { Book } from '../types';
 import { saveStartPageWords, shelfBookFile, shelfProgress, startPageWords, type ShelfBook } from '../vocab/db';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, shelfFinished } from './shelf';
-import { thisVersion } from './update-copy';
+import { thisVersion } from './this-version';
+import { whenIdle } from '../browser-turns';
 
 export { LIKE_POINTS, compareShares, comparisonSaid, shortTitle, type Comparison } from '../vocab/compare-books';
 
@@ -75,15 +76,12 @@ function show(id: string, counted: ReadonlyMap<string, number>): void {
   words.value = new Map([...words.value, [id, counted]]);
 }
 
-const idle = (): Promise<void> =>
-  new Promise((resolve) => ('requestIdleCallback' in window ? requestIdleCallback(() => resolve(), { timeout: 2000 }) : setTimeout(resolve, 200)));
-
 async function work(): Promise<void> {
   if (working) return;
   working = true;
   try {
     while (queue.length > 0) {
-      await idle();
+      await whenIdle(2000, 200);
       const next = queue.shift()!;
       try {
         const book = await next.load();

@@ -50,7 +50,7 @@ import { openCopies, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
 import { closeAll, mainScroller, PLACES, scrollBy } from './lib/full-reader.mjs';
-import { BOTH, CATALOG, catalogFileName } from './screens-catalog.mjs';
+import { BOTH, CATALOG, catalogFileName, statesUnaccountedFor } from './screens-catalog.mjs';
 import { fitProblems } from './lib/fit.mjs';
 import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
@@ -792,7 +792,7 @@ const SCENES = [
   },
   {
     name: 'practice-moves',
-    keys: ['practice-moves-end', 'practice-moves-setting'],
+    keys: ['practice-moves-end', 'practice-moves-end-2', 'practice-moves-setting'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       // Learning, Familiar and Known: Learning words start at Recognise, Familiar ones at Remember.
@@ -1218,6 +1218,10 @@ const SCENES = [
           }
         }
       }
+      // A wrong choice needs its definition kept on the device. On a phone the taps above opened the word's panel, which
+      // looks it up; a click on a laptop only marks the word, so it is looked up here.
+      await openPopup(page, 'bolsillo');
+      await closePopup(page);
       // The other learning words the scenes saved have no canned definition: they are put off for a month, so the session has these three.
       await page.evaluate(() => {
         const others = [...new Set(window.__e2e.words().filter((s) => s.dataset.level === '1').map((s) => s.dataset.word))].filter((w) => !['casa', 'hablaba', 'era', 'cocina'].includes(w));
@@ -1982,6 +1986,13 @@ async function main() {
       const dir = join(options.out, size);
       mkdirSync(dir, { recursive: true });
       const sizeStarted = Date.now();
+      const recordSkip = (key, reason) => {
+        results.push({ size, key, skipped: reason });
+        console.log(`  ${size}: skipped ${key}: ${reason}`);
+      };
+      const skipUnaccounted = (keys, reason) => {
+        for (const key of statesUnaccountedFor(keys, family(size), results.filter((r) => r.size === size))) recordSkip(key, reason);
+      };
 
       for (const scene of SCENES) {
         const sizes = scene.sizes ?? BOTH;
@@ -1995,7 +2006,6 @@ async function main() {
         await page.goto(server.url);
         page.state ??= { current: null, chapter: null, mixed: {} };
         const state = page.state;
-        const done = new Set();
         const ctx = {
           appUrl: server.url,
           size,
@@ -2036,16 +2046,13 @@ async function main() {
               return false;
             }
             results.push({ size, key, part, file, note });
-            done.add(key);
             console.log(`  ${size}/${file}${note ? `  (${note})` : ''}`);
             return true;
           },
           skip(key, reason) {
             // A state the catalog takes at the other size only is not missing here.
             if (!CATALOG[CATALOG_INDEX.get(key)][2].includes(family(size))) return;
-            results.push({ size, key, skipped: reason });
-            done.add(key);
-            console.log(`  ${size}: skipped ${key}: ${reason}`);
+            recordSkip(key, reason);
           },
           chapterNote: () => (state.chapter ? `chapter "${state.chapter}"` : ''),
           /** Open the language's book (if another is shown) at the chapter of running prose, with statuses mixed once. */
@@ -2089,15 +2096,13 @@ async function main() {
           if (process.env.SCREENS_DEBUG) console.log(error.stack);
           // What the page showed when the scene gave up, to see why without running it again.
           await page.screenshot(join(options.out, `failed-${size}-${scene.name}.png`)).catch(() => {});
-          for (const key of scene.keys) {
-            const [, , keySizes] = CATALOG[CATALOG_INDEX.get(key)];
-            if (!done.has(key) && keySizes.includes(family(size))) ctx.skip(key, `could not be reached: ${reason}`);
-          }
+          skipUnaccounted(scene.keys, `could not be reached: ${reason}`);
           // Start the next scene from a reloaded page, which reopens the last book.
           await page.reload({ timeout: 30_000 }).catch(() => {});
           await waitForOpenBook(page).catch(() => {});
           await calm(page).catch(() => {});
         }
+        skipUnaccounted(scene.keys, `the scene "${scene.name}" ended without taking it`);
         console.log(`  ${size}: ${scene.name} ${((Date.now() - sceneStarted) / 1000).toFixed(1)} s`);
         // A request the page dropped while it waited for its turn (a popup closed) cannot be continued: not worth reporting.
         for (const e of page.errors.splice(0)) if (!e.includes('Invalid InterceptionId')) console.log(`    page error: ${e.slice(0, 200)}`);
@@ -2110,6 +2115,8 @@ async function main() {
         await page.goto('about:blank').catch(() => {});
         await page.close();
       }
+      // In a run of every scene, a state in the catalog that no scene lists is missing too.
+      if (!options.only && !SIZES[size].extra) skipUnaccounted(CATALOG.map(([key]) => key), 'no scene takes it');
       console.log(`${size}: ${((Date.now() - sizeStarted) / 1000).toFixed(0)} s\n`);
     }
 

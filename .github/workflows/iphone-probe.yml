@@ -2,26 +2,57 @@
 # end in short chapters", 11 Dec 2026): boots an iPhone simulator on a hosted Mac, opens the built app with
 # tools/ios-probe/probe.js added, and prints what it measures (REPORT lines) and its screenshots (base64 between
 # SHOT-BEGIN and SHOT-END) in the job's log, which `gh api repos/{owner}/{repo}/actions/jobs/{id}/logs` reads.
-# Start it with: gh api -X POST repos/enanae/hilight/actions/workflows/iphone-probe.yml/dispatches -f ref=<branch>
-# (add -f inputs[probe]=chapter-cost.js to time the most used actions in a short and a long chapter,
+# A thread starts it by listing the runs it wants in tools/ios-probe/request.json on its own branch and pushing that
+# change (Ane, 22 Dec 2026: "can you not find a better way to run those probes where i don't have to do it manually?").
+# Only a push to a claude/ branch that changes that file, and whose file names that same branch, starts runs: other
+# pushes, merges into dev and new branches start none. See docs/iphone-probe.md.
+# By hand: the Run workflow button, or gh api -X POST repos/enanae/hilight/actions/workflows/iphone-probe.yml/dispatches
+# -f ref=<branch> (add -f inputs[probe]=chapter-cost.js to time the most used actions in a short and a long chapter,
 # -f inputs[probe]=file-types.js to open one file of every kind the start page names, pack-memory.js with
 # -f inputs[pack]=ko (or ja-ipadic, ja-sudachi, zh, es, ko-cycles) to measure a language pack's memory, or voice-memory.js to
 # measure HiLight's big voice with a Korean book open).
 # Edit probe.js on that branch for other steps. The arm64 Macs often wait for a machine; the Intel ones start at once.
 name: iPhone Safari probe
 on:
+  push:
+    branches: ['claude/**']
+    paths: ['tools/ios-probe/request.json']
   workflow_dispatch:
     inputs:
       probe:
         description: The script in tools/ios-probe that walks the app (probe.js, or file-types.js to open every kind of file)
         default: probe.js
       pack:
-        description: For pack-memory.js, the language pack to measure (es, ko, ja-ipadic, ja-sudachi or zh)
+        description: For pack-memory.js, the language pack to measure (es, ko, ja-ipadic, ja-sudachi or zh); for long-book.js, the language with -listen (Listen pressed) or -fresh (the app opened again after the words are added)
         default: ko
 permissions:
   contents: read
 jobs:
+  # The runs asked for: the inputs of a run started by hand, or the runs request.json lists for this branch.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.runs.outputs.runs }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - id: runs
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
+          PROBE: ${{ inputs.probe }}
+          PACK: ${{ inputs.pack }}
+        run: node tools/ios-probe/runs-asked.mjs >> "$GITHUB_OUTPUT"
   probe:
+    needs: plan
+    if: needs.plan.outputs.runs != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.runs) }}
+    name: probe (${{ matrix.probe }} ${{ matrix.pack }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
     runs-on: macos-15-intel
     timeout-minutes: 50
     steps:
@@ -31,7 +62,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The Korean and Japanese packs are served from the site, as in deploy.yml: without them a pack's download got
+      # the app's page instead (22 Dec 2026, "Download incomplete: received 41409 of 36424496 bytes").
+      - run: npm run kiwi-model
+      - run: npm run sudachi-files
       - run: npx vite build
+      # A run may measure another version of the app (`app`, a commit, such as what is live) with this branch's probes:
+      # that version is built on its own and its built app replaces this branch's.
+      - name: Build the version asked for
+        if: matrix.app != ''
+        env:
+          APP: ${{ matrix.app }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$APP"
+          git worktree add ../app FETCH_HEAD
+          (cd ../app && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
+          rm -rf dist && cp -R ../app/dist dist
       - name: Boot an iPhone
         run: |
           UDID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))); const pick=all.filter(x=>/^iPhone \d+( Pro)?$/.test(x.name)).sort((a,b)=>b.rt.localeCompare(a.rt))[0]||all.find(x=>x.name.startsWith("iPhone")); console.log(pick.udid); console.error(pick.name, pick.rt)')
@@ -41,10 +87,26 @@ jobs:
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out
-          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ inputs.probe || 'probe.js' }}" > ios-probe-out/server.log 2>&1 &)
+          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ matrix.probe }}" > ios-probe-out/server.log 2>&1 &)
           sleep 3
-          # Safari on a just-booted simulator sometimes times out opening the first address: tried again.
-          for try in 1 2 3; do xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ inputs.pack || 'ko' }}" && break; sleep 20; done
+          # Safari on a just-booted simulator sometimes times out opening the first address: tried again, but only when
+          # no page asked for the probe meanwhile. A timed-out openurl often opens the page all the same, and opening
+          # it a second time reloaded the probe in the middle (two runs read as restarts on 22 Dec 2026).
+          for try in 1 2 3; do
+            xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" && break
+            for i in $(seq 1 36); do [ -s ios-probe-out/page-opened ] && break; sleep 5; done
+            [ -s ios-probe-out/page-opened ] && break
+          done
+          # Sometimes Safari opens no page at all (no page process, no report; about one run in four on 22 Dec 2026):
+          # the address is opened again until a page has asked for the probe, up to three times. Only then: a page
+          # that is slow to open must not be opened again under the probe, which would start it over.
+          for again in 1 2 3; do
+            for i in $(seq 1 36); do [ -s ios-probe-out/page-opened ] && break; sleep 5; done
+            [ -s ios-probe-out/page-opened ] && break
+            echo "No page after 3 minutes: opening the address again ($again)"
+            xcrun simctl terminate "$UDID" com.apple.mobilesafari || true
+            xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" || true
+          done
           for i in $(seq 1 360); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5

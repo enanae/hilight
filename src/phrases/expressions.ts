@@ -13,9 +13,9 @@
  * the expression as printed is found there.
  */
 import { ARABIC_MARKS } from '../text/arabic-marks';
-import { hasWordTypes, loadWordTypes, wordTypesNow } from '../dictionary/word-types';
-import { signal } from '@preact/signals';
-import { primary } from '../forms/table';
+import { wordTypesNow } from '../dictionary/word-types';
+import { wordLists } from '../text/word-lists';
+import { watchedWordLists } from '../text/watched-word-lists';
 import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
@@ -24,6 +24,8 @@ import { expressionMatching, verbFacts, type ReflexiveFacts } from '../text/verb
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { forms } from './forms';
 import { grammarWords } from './grammar-words';
+import { primaryLanguage } from '../text/word-key';
+import { whenIdle } from '../browser-turns';
 
 /** What may stand between the words of an expression: spaces only. */
 export const ONLY_SPACES = /^[\s\u00a0]*$/u;
@@ -48,28 +50,6 @@ export function withElided(gap: string, printed: string, language: string): stri
   return elided ? `${elided}${printed}` : printed;
 }
 
-/** The languages with a file of expressions, each loaded only when one of its words is asked about. */
-const FILES: Readonly<Record<string, () => Promise<string>>> = {
-  es: async () => (await import('./expressions/expressions-es.txt?raw')).default,
-  fr: async () => (await import('./expressions/expressions-fr.txt?raw')).default,
-  it: async () => (await import('./expressions/expressions-it.txt?raw')).default,
-  pt: async () => (await import('./expressions/expressions-pt.txt?raw')).default,
-  de: async () => (await import('./expressions/expressions-de.txt?raw')).default,
-  nb: async () => (await import('./expressions/expressions-nb.txt?raw')).default,
-  sv: async () => (await import('./expressions/expressions-sv.txt?raw')).default,
-  da: async () => (await import('./expressions/expressions-da.txt?raw')).default,
-  nl: async () => (await import('./expressions/expressions-nl.txt?raw')).default,
-  ru: async () => (await import('./expressions/expressions-ru.txt?raw')).default,
-  pl: async () => (await import('./expressions/expressions-pl.txt?raw')).default,
-  fi: async () => (await import('./expressions/expressions-fi.txt?raw')).default,
-  tr: async () => (await import('./expressions/expressions-tr.txt?raw')).default,
-  hi: async () => (await import('./expressions/expressions-hi.txt?raw')).default,
-  vi: async () => (await import('./expressions/expressions-vi.txt?raw')).default,
-  ar: async () => (await import('./expressions/expressions-ar.txt?raw')).default,
-  th: async () => (await import('./expressions/expressions-th.txt?raw')).default,
-  en: async () => (await import('./expressions/expressions-en.txt?raw')).default,
-};
-
 
 /** How the language's expressions are matched (text/verbs.ts): any form of the first word, two words as printed... */
 const matching = (language: string) => expressionMatching(language);
@@ -81,7 +61,7 @@ const isInfinitive = (word: string, language: string) => verbFacts(language)?.in
  * books mostly do: "все равно" is всё равно).
  */
 function writtenAs(printed: string, word: string, language: string): boolean {
-  return printed === word || (primary(language) === 'ru' && printed === word.replaceAll('ё', 'е'));
+  return printed === word || (primaryLanguage(language) === 'ru' && printed === word.replaceAll('ё', 'е'));
 }
 
 /**
@@ -151,12 +131,6 @@ const ANY = '*';
 /** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
 const NO_OBJECT = '#';
 
-/** Each language's expressions, once read: expression to its definition. */
-const loaded = new Map<string, ReadonlyMap<string, string>>();
-const loading = new Set<string>();
-/** Read by knownExpressions, so that a screen draws again once a language's file arrives. */
-const expressionsVersion = signal(0);
-
 /** The lines of a file: expression to definition. */
 export function parseExpressions(text: string): ReadonlyMap<string, string> {
   const found = new Map<string, string>();
@@ -167,40 +141,30 @@ export function parseExpressions(text: string): ReadonlyMap<string, string> {
   return found;
 }
 
-/** The language's expressions (primary subtag); an empty map when it has none. Never rejects. */
-export async function loadExpressions(language: string): Promise<ReadonlyMap<string, string>> {
-  const code = primary(language);
-  const known = loaded.get(code);
-  if (known) return known;
-  const load = FILES[code];
-  const expressions = load ? await load().then(parseExpressions, () => new Map<string, string>()) : new Map<string, string>();
-  loaded.set(code, expressions);
-  expressionsVersion.value++;
-  indexWhenIdle(expressions, code);
+const files = wordLists(import.meta.glob('./expressions/*.txt', { query: '?raw', import: 'default' }), (text, language) => {
+  const expressions = parseExpressions(text);
+  indexWhenIdle(expressions, language);
   return expressions;
+});
+
+/** The language's expressions; an empty map when it has none, or they cannot be read. Never rejects. */
+export async function loadExpressions(language: string): Promise<ReadonlyMap<string, string>> {
+  return (await files.load(language)) ?? new Map<string, string>();
 }
+
+/** Whether the language's expressions are read, or it has none: until then an empty map may only mean they could not be read. */
+export const expressionsSettled = files.settled;
 
 /**
  * Builds the index of the expressions by first word in a pause, not at the reader's first tap: on a phone slowed
  * four times it took 15 to 35 ms of the tap (lookups:fetchAheadTargetOnASlowedPhone, 20 Dec 2026).
  */
 function indexWhenIdle(expressions: ReadonlyMap<string, string>, language: string): void {
-  if (expressions.size === 0 || typeof requestIdleCallback !== 'function') return;
-  requestIdleCallback(() => void indexed(expressions, language), { timeout: 5000 });
+  if (expressions.size > 0) void whenIdle(5000).then(() => indexed(expressions, language));
 }
 
-/** The language's expressions as far as they have arrived (starting their load), or null; reads expressionsVersion. */
-export function knownExpressions(language: string): ReadonlyMap<string, string> | null {
-  void expressionsVersion.value;
-  const code = primary(language);
-  const known = loaded.get(code);
-  if (known) return known;
-  if (!loading.has(code) && FILES[code]) {
-    loading.add(code);
-    void loadExpressions(code);
-  }
-  return null;
-}
+/** The language's expressions as far as they have arrived (starting their load), or null; a screen draws again once they do. */
+export const knownExpressions: (language: string) => ReadonlyMap<string, string> | null = watchedWordLists(files).watch;
 
 /** An expression a word is read inside: its text and definition, and the first and last of the words it takes. */
 export interface ExpressionAt {
@@ -369,7 +333,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (i > 0 && primary(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (i > 0 && primaryLanguage(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -422,7 +386,7 @@ function inNounPlace(words: readonly string[], at: number, language: string, lis
   const before = (k: number) => (at - k >= 0 ? modernForm(language, words[at - k]!.toLocaleLowerCase(language)) : '');
   const last = before(1);
   // French "en" before a verb's -ant form makes the gerund ("en jetant un coup d'œil"), no noun.
-  if (primary(language) === 'fr' && last === 'en' && /ant$/u.test(words[at]!.toLocaleLowerCase(language))) return false;
+  if (primaryLanguage(language) === 'fr' && last === 'en' && /ant$/u.test(words[at]!.toLocaleLowerCase(language))) return false;
   if (lists.has('articles', last) || lists.has('prepositions', last)) return true;
   if (lists.has('noun-after', last) && !lists.has('grammar', last)) return true;
   return lists.has('articles', before(2)) && lists.has('before-noun', last);
@@ -621,7 +585,7 @@ export function expressionAt(
       // A command or exclamation ("au pied": to heel!) is no command where it begins a longer phrase with "of" ("au
       // pied de l'escalier", "une bonne chance de s'en tirer"; Harry Potter in French, 14 Dec).
       const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
-      if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primary(language)]?.has(word))) continue;
+      if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primaryLanguage(language)]?.has(word))) continue;
       if (wantsMoodAfter(asWritten, words.slice(last + 1, last + 3), language)) continue;
       const alone = stored.startsWith(ALONE);
       // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
@@ -671,7 +635,7 @@ const PASSIVE: Readonly<Record<string, { by: string; helpers: ReadonlySet<string
  * fascinated by) is kept.
  */
 function passiveBy(words: readonly string[], own: readonly Part[], pattern: readonly string[], definition: string, language: string): boolean {
-  const passive = PASSIVE[primary(language)];
+  const passive = PASSIVE[primaryLanguage(language)];
   const [verb, by] = own;
   if (!passive || !verb || !by || pattern[1] !== passive.by || by.word !== passive.by || by.from !== verb.from + 1) return false;
   if (verb.word === pattern[0] || /\bby\b/u.test(definition)) return false;
@@ -689,7 +653,7 @@ const SUPPLETIVE: Readonly<Record<string, ReadonlySet<string>>> = { da: new Set(
  * verb ending in one of its forms: "mottogs vid" is motta (received), not ta vid (held-out Swedish novel, 15 Dec).
  */
 function prefixedForm(printed: string, verb: string, language: string): boolean {
-  const suppletive = SUPPLETIVE[primary(language)];
+  const suppletive = SUPPLETIVE[primaryLanguage(language)];
   if (!suppletive || suppletive.has(verb)) return false;
   return printed[0] !== verb[0];
 }
@@ -700,7 +664,7 @@ function prefixedForm(printed: string, verb: string, language: string): boolean 
  * ("påslagen"), so "slagen på den marken" is beaten on that ground (held-out Swedish novel, 15 Dec).
  */
 function participleBeforeParticle(own: readonly Part[], pattern: readonly string[], language: string): boolean {
-  if (primary(language) !== 'sv') return false;
+  if (primaryLanguage(language) !== 'sv') return false;
   const [verb, particle] = own;
   if (!verb || !particle || own.length !== 2 || particle.from !== verb.from + 1 || verb.word === pattern[0]) return false;
   return /(en|na)$/u.test(verb.word) && !/(en|na)$/u.test(pattern[0]!) && grammarLists(language).has('prepositions', particle.word);
@@ -716,16 +680,14 @@ const MOOD_AFTER: Readonly<Record<string, Readonly<Record<string, RegExp>>>> = {
 };
 
 function wantsMoodAfter(expression: string, after: readonly string[], language: string): boolean {
-  const shape = MOOD_AFTER[primary(language)]?.[expression];
+  const shape = MOOD_AFTER[primaryLanguage(language)]?.[expression];
   if (!shape) return false;
   return !after.some((word) => shape.test(word.toLocaleLowerCase(language)));
 }
 
 /** Whether the counted word types know the spelling, and never as a form of `word` (nor as `word` itself). */
 function neverFormOf(spelling: string, word: string, language: string): boolean {
-  const types = wordTypesNow(language);
-  if (types === null && hasWordTypes(language)) void loadWordTypes(language);
-  const uses = types?.get(spelling);
+  const uses = wordTypesNow(language)?.get(spelling);
   return uses !== undefined && !uses.some((use) => use.endsWith(`@${word}`));
 }
 
@@ -750,7 +712,7 @@ const POLITE_YOU: Readonly<Record<string, string>> = { de: 'sie', da: 'de' };
 function namedInside(words: readonly string[], own: readonly number[], written: string, language: string): boolean {
   if (written !== written.toLocaleLowerCase(language)) return false;
   const lower = (word: string) => word.toLocaleLowerCase(language);
-  const polite = POLITE_YOU[primary(language)];
+  const polite = POLITE_YOU[primaryLanguage(language)];
   const capital = (word: string) => word.length > 1 && word[0] !== lower(word[0]!);
   if (words.every((word) => word === word.toLocaleUpperCase(language))) return false;
   const capitals = words.slice(1).filter(capital).length;
@@ -764,7 +726,7 @@ function namedInside(words: readonly string[], own: readonly number[], written: 
  * clause was read as a form of another of its words: "Arbeit an" is work on, a noun, not an arbeiten (to work on).
  */
 function nounForVerb(words: readonly string[], own: readonly Part[], written: string, language: string): boolean {
-  if (POLITE_YOU[primary(language)] === undefined) return false;
+  if (POLITE_YOU[primaryLanguage(language)] === undefined) return false;
   const listed = new Set(written.split(' '));
   return own.some(({ from, word }) => from > 0 && words[from]![0] !== words[from]![0]!.toLocaleLowerCase(language) && !listed.has(word));
 }
@@ -775,7 +737,7 @@ function nounForVerb(words: readonly string[], own: readonly Part[], written: st
  * to fancy). Held-out German novel, 15 Dec.
  */
 function particleAtEnd(words: readonly string[], last: number, written: string, language: string): boolean {
-  if (primary(language) !== 'de' || written.split(' ').length < 2) return false;
+  if (primaryLanguage(language) !== 'de' || written.split(' ').length < 2) return false;
   const lists = grammarLists(language);
   const word = words[last]!.toLocaleLowerCase(language);
   if (!lists.has('prepositions', word) || written.split(' ').at(-1) === word) return false;
@@ -835,7 +797,7 @@ function joinsClauses(words: readonly string[], first: number, last: number, own
  * selbst vor" is vorlesen, to read aloud, not sich lesen; word panel check, 20 Dec 2026).
  */
 function joinedVerbAtEnd(words: readonly string[], end: number, language: string): boolean {
-  if (primary(language) !== 'de') return false;
+  if (primaryLanguage(language) !== 'de') return false;
   for (let at = end + 1; at < words.length; at++) {
     // Printed in lower case: "in einem illiberalen Zustande" ends in a noun, not zustande.
     if (endsClause(words, at, language)) return words[at] === words[at]!.toLocaleLowerCase(language) && isClauseEndParticle(words[at]!, language);

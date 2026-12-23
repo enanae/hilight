@@ -1,10 +1,12 @@
 // lay-2 (17 Dec 2026): a control that has just appeared under the reader's last press takes no press for a moment.
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { forgetLastPress, guardPressesOnNewControls, justAppearedUnderLastPress, PRESS_GUARD_MS } from '../src/app/press-guard';
 
-function pointer(type: string, target: Element, x: number, y: number): Event {
+function pointer(type: string, target: Element, x: number, y: number, madeAt = performance.now()): Event {
   const event = new MouseEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, detail: 1 });
   Object.defineProperty(event, 'isPrimary', { value: true });
+  // jsdom counts an event's time from another start than performance.now(); in a browser they are one clock.
+  Object.defineProperty(event, 'timeStamp', { value: madeAt });
   target.dispatchEvent(event);
   return event;
 }
@@ -45,6 +47,15 @@ describe('a control that has just appeared under the last press', () => {
     const notNow = document.querySelector('button')!;
     expect(notNow.textContent).toBe('Not now');
     expect(press(notNow)).toBe(false);
+  });
+
+  it('does not take a second tap made in time that the page comes to late (a slow phone)', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1000);
+    press(button('Mark them Known'));
+    const answer = button('Mark 164 Known');
+    now.mockReturnValue(1000 + PRESS_GUARD_MS * 2);
+    expect(pointer('pointerdown', answer, 20, 20, 1100).defaultPrevented).toBe(true);
+    now.mockRestore();
   });
 
   it('takes a press once the moment is over', () => {

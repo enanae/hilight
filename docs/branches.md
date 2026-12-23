@@ -13,13 +13,20 @@ Ane, 20 Dec 2026: "let's use a dev branch consistently for better CI", and "we d
 2. Open the pull request **into `dev`** (base `dev`), never into `main`.
 3. The pull request must pass the same checks as before: **Checks** (type check and unit tests) and, when it changes the app, the **Speed budget**, which compares the pull request with the `dev` commit it starts from. Plain-English text goes through the text check, and no test is left failing.
 4. Merge it into `dev`. Each push to `dev` runs **Checks** again, together with the browser check of the built app that `deploy.yml` runs before it publishes. This is where pull requests that each passed alone first meet, so a red run on `dev` is fixed at once by the thread whose merge turned it red.
-5. When the sprint's updates are all in `dev` and proven, one pull request takes `dev` into `main`. Only the coordinator opens and merges it, once:
-   - every check on `dev` is green, including the browser check of the built app;
-   - the full browser test suite has passed on `dev` (`node e2e/run.mjs`, one run at a time, on Ane's Mac);
-   - the speed budget passes for the whole of `dev` against `main` (it runs on that pull request by itself).
-   - every sentence a reader sees has been read by hand: the **unread-text** check lists any that has not (`tools/wording/unread.mjs`). Send those to the thread "Check every new sentence by hand"; once they are read and fixed, that thread runs `unread.mjs --mark-read` and commits `tools/wording/read-text.txt`.
+5. When the updates in `dev` are to go live, they go out from a release branch, as below. Only the coordinator, or the thread the coordinator hands the release to, does this.
 
-   Merge it with a merge commit, not a squash, so `dev` and `main` keep the same history.
+## Releasing from `dev`
+
+`dev` is never closed for a release (Ane, 22 Dec 2026: "a lot of threads are waiting over 1h for the dev to release. can they not do something else meanwhile?"). The release is tested and goes live from a branch of its own, so that what lands in `dev` meanwhile does not change it.
+
+1. Put the version and its notes into `dev` ([`releasing.md`](releasing.md)). Then make the branch at the commit to release: `git push origin <commit>:refs/heads/release/<version>`.
+2. Open the pull request from `release/<version>` into `main`. The checks of the built app and the unread-text check run on it, and the speed budget compares it with `main`.
+3. Before it merges, on that same commit:
+   - every check is green;
+   - the full browser test suite has passed (`node e2e/run.mjs`, one run at a time, on Ane's Mac or in the cloud);
+   - an update from the version live now, with a well-used reader's data, loses nothing, also after closing and opening the app again, and after going back to the version before.
+4. A fix found on the way goes into `dev` as any other, and is cherry-picked onto the release branch. Nothing else is added to the release branch. The tests the fix touches are run again.
+5. Merge it with a merge commit, not a squash. Check that the deploy, its live check and the release are green, then merge `main` into `dev`, also with a merge commit.
 
 ## Urgent fixes
 
@@ -34,4 +41,4 @@ Anything that is not urgent goes into `dev`.
 
 ## After `dev` reaches `main`
 
-`dev` carries on from where `main` now is: nothing needs to be reset, because the merge commit is on both. If `dev` and `main` ever drift apart, merge `main` into `dev`; never force-push either branch.
+`dev` carries on: nothing needs to be reset, because merging `main` into it gives both the same history. If `dev` and `main` ever drift apart, merge `main` into `dev`; never force-push either branch.

@@ -95,6 +95,11 @@ export function layOutSome(content: Element, scroller: Element, vertical: boolea
   return false;
 }
 
+/** Whether a paragraph of content is still left unlaid. */
+export function hasUnlaid(content: Element): boolean {
+  return content.querySelector(`p:not([${LAID}])`) !== null;
+}
+
 /** Whether box lies wholly before the screen: above it, or right of it in vertical text (whose lines run right to left). */
 function before(box: DOMRectReadOnly, screen: DOMRectReadOnly, vertical: boolean): boolean {
   if (box.width + box.height === 0) return false;

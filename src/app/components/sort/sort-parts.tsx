@@ -138,7 +138,7 @@ export function WordHead({ item, lang, live = false, children }: { item: SortIte
     <>
       <div class="sort-word">{shownWord(item)}</div>
       {children}
-      {item.places.length > 0 && <SortBar item={item} lang={lang} live={live} />}
+      {item.stretches.some((count) => count > 0) && <SortBar item={item} lang={lang} live={live} />}
     </>
   );
 }

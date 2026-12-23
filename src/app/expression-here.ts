@@ -11,6 +11,7 @@ import { holdsStop } from '../text/sentence-stops';
 import { blockMemo } from '../text/block-model';
 import { forms } from '../phrases/forms';
 import { blockWordsAt, type BlockWord, type BlockWords } from './actions';
+import { primaryLanguage } from '../text/word-key';
 
 
 /** An expression on the page: the words it takes, first and last. */
@@ -124,7 +125,7 @@ export interface PatternEnd {
  * stays its own word when tapped (Ane, 12 Dec 2026). Null for other languages, and as long as the patterns have not arrived.
  */
 export function patternEndHere(span: HTMLElement | null, language: string): PatternEnd | null {
-  if (!span || language.split('-')[0] !== 'ja') return null;
+  if (!span || primaryLanguage(language) !== 'ja') return null;
   const patterns = knownPatterns(language);
   if (!patterns || patterns.length === 0) return null;
   const block = blockWordsAt(span.firstChild);

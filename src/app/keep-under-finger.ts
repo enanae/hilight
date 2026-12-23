@@ -4,7 +4,8 @@
  * something appear or go above the button inside a scrolling panel (a new level card above "+ Add a level", an
  * entry opening above a row, an editor closing), the panel is scrolled by as much as the button moved, for the
  * moments while the press's change is laid out. The book's own scroller is left alone: its buttons keep their place
- * by their own rules (press-in-place.e2e.mjs).
+ * by their own rules (press-in-place.e2e.mjs). What holds a place here (holdPlace) is theirs too where something else
+ * comes in the pressed button's place: at a chapter's end, Undo where Mark Known was (chapter-end.tsx).
  *
  * A press that makes a panel shorter while it is scrolled to (or near) its end, such as closing an open level card at
  * the foot of Settings, cannot be answered by scrolling alone: the browser has already pulled the panel down, because
@@ -20,7 +21,7 @@ const TOLERANCE_PX = 1;
 const PRESSABLE = 'button, [role="button"], [role="radio"], [role="tab"], label, input[type="radio"], input[type="checkbox"]';
 
 /** The nearest ancestor that scrolls up and down, or null. */
-function scrollerOf(element: Element): HTMLElement | null {
+export function scrollerOf(element: Element): HTMLElement | null {
   for (let at = element.parentElement; at; at = at.parentElement) {
     const { overflowY } = getComputedStyle(at);
     if ((overflowY === 'auto' || overflowY === 'scroll') && at.scrollHeight > at.clientHeight) return at;
@@ -28,20 +29,20 @@ function scrollerOf(element: Element): HTMLElement | null {
   return null;
 }
 
-/** Extra room given at the foot of a panel, in px, and the panel's own inline bottom padding to put back after. */
-const rooms = new WeakMap<HTMLElement, { px: number; inline: string; base: number }>();
+/** Extra room given at the foot of what a panel scrolls, in px: in which element, and its own inline bottom padding to put back after. */
+const rooms = new WeakMap<HTMLElement, { box: HTMLElement; px: number; inline: string; base: number }>();
 
 function setRoom(scroller: HTMLElement, px: number): void {
   const room = rooms.get(scroller);
   if (!room) return;
   room.px = Math.max(0, Math.round(px));
   if (room.px === 0) {
-    scroller.style.paddingBottom = room.inline;
+    room.box.style.paddingBottom = room.inline;
     scroller.removeEventListener('scroll', onRoomScroll);
     rooms.delete(scroller);
     return;
   }
-  scroller.style.paddingBottom = `${room.base + room.px}px`;
+  room.box.style.paddingBottom = `${room.base + room.px}px`;
 }
 
 /** Room past the panel's own content is only kept for as much as the view still shows of it. */
@@ -54,19 +55,70 @@ function onRoomScroll(event: Event): void {
   if (needed < room.px - TOLERANCE_PX) setRoom(scroller, needed);
 }
 
-/** Scroll `scroller` to `top`, giving it room at its foot first if it is not tall enough to get there. */
-function scrollTo(scroller: HTMLElement, top: number): void {
+/** Scroll `scroller` to `top`, giving it room at the foot of `box` first if it is not tall enough to get there. */
+function scrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
   const most = scroller.scrollHeight - scroller.clientHeight;
   if (top > most + TOLERANCE_PX) {
     let room = rooms.get(scroller);
     if (!room) {
-      room = { px: 0, inline: scroller.style.paddingBottom, base: parseFloat(getComputedStyle(scroller).paddingBottom) || 0 };
+      room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0 };
       rooms.set(scroller, room);
       scroller.addEventListener('scroll', onRoomScroll, { passive: true });
     }
     setRoom(scroller, room.px + top - most);
   }
   scroller.scrollTop = top;
+}
+
+interface Hold {
+  scroller: HTMLElement;
+  /** Where its top belongs on screen, in px. */
+  top: number;
+  /** What is held; null while it has not come yet. */
+  find(): Element | null;
+  forMs: number;
+  /** What gets room at its foot when `scroller` cannot scroll far enough; the scroller itself when absent. */
+  roomIn?(held: Element): HTMLElement | null;
+  onEnd?(): void;
+}
+
+/**
+ * Hold something at one place on screen while a press's change is laid out, by scrolling `scroller` as far as it moves,
+ * until `forMs` have passed or the reader presses or scrolls. Returns what ends it sooner.
+ */
+export function holdPlace({ scroller, top, find, forMs, roomIn, onEnd }: Hold): () => void {
+  const until = performance.now() + forMs;
+  // The scroller's place as this hold last left it: any other change is the reader's or the app's own scrolling
+  // (a wheel, a flick, a scroll into view), and from then on the place is theirs to decide.
+  let leftAt = scroller.scrollTop;
+  const over = new AbortController();
+  const end = () => {
+    if (over.signal.aborted) return;
+    over.abort();
+    onEnd?.();
+  };
+  const { signal } = over;
+  // The next press starts its own hold.
+  document.addEventListener('pointerdown', end, { capture: true, signal });
+  document.addEventListener('keydown', end, { capture: true, signal });
+  scroller.addEventListener('wheel', end, { passive: true, signal });
+  scroller.addEventListener('touchmove', end, { passive: true, signal });
+  const check = () => {
+    if (signal.aborted) return;
+    if (performance.now() >= until) return end();
+    // The panel got shorter under a scroll at its end: the browser pulled it down. That is not the reader scrolling.
+    const pulledDown = scroller.scrollTop < leftAt - TOLERANCE_PX && scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - TOLERANCE_PX;
+    if (!pulledDown && Math.abs(scroller.scrollTop - leftAt) > TOLERANCE_PX) return end();
+    const held = find();
+    const moved = held ? held.getBoundingClientRect().top - top : 0;
+    if (held && Math.abs(moved) > TOLERANCE_PX) {
+      scrollTo(scroller, scroller.scrollTop + moved, roomIn?.(held) ?? scroller);
+      leftAt = scroller.scrollTop;
+    }
+    requestAnimationFrame(check);
+  };
+  requestAnimationFrame(check);
+  return end;
 }
 
 /** The watch of the last press, ended when another press starts its own (a label's click also clicks its input). */
@@ -92,47 +144,24 @@ function keepInPlace(event: Event): void {
   // A label's click is followed by its input's: the label, the larger of the two, is the one under the finger.
   if (endWatch && target instanceof HTMLInputElement && target.labels?.length) return;
   endWatch?.();
-  const top = target.getBoundingClientRect().top;
-  const until = performance.now() + WATCH_MS;
-  // The panel's place as this watch last left it: any other change is the reader's or the app's own scrolling
-  // (a wheel, a flick, a scroll into view), and from then on the button's place is theirs to decide.
-  let leftAt = scroller.scrollTop;
-  let ended = false;
-  const end = () => {
-    ended = true;
-    if (endWatch === end) {
+  const end = holdPlace({
+    scroller,
+    top: target.getBoundingClientRect().top,
+    find() {
+      // A button replaced by another, or gone from view (a page turned, a panel slid away): nothing to keep.
+      if (target.isConnected && target.getBoundingClientRect().height > 0) return target;
+      end();
+      return null;
+    },
+    forMs: WATCH_MS,
+    onEnd() {
+      if (endWatch !== end) return;
       endWatch = null;
       watched = null;
-    }
-    document.removeEventListener('pointerdown', end, true);
-    document.removeEventListener('keydown', end, true);
-    scroller.removeEventListener('wheel', end);
-    scroller.removeEventListener('touchmove', end);
-  };
+    },
+  });
   endWatch = end;
   watched = target;
-  // The next press starts its own watch.
-  document.addEventListener('pointerdown', end, true);
-  document.addEventListener('keydown', end, true);
-  scroller.addEventListener('wheel', end, { passive: true });
-  scroller.addEventListener('touchmove', end, { passive: true });
-  const check = () => {
-    if (ended) return;
-    const box = target.getBoundingClientRect();
-    // A button replaced by another, or gone from view (a page turned, a panel slid away): nothing to keep.
-    const gone = !target.isConnected || box.height === 0;
-    if (gone || performance.now() >= until) return end();
-    // The panel got shorter under a scroll at its end: the browser pulled it down. That is not the reader scrolling.
-    const pulledDown = scroller.scrollTop < leftAt - TOLERANCE_PX && scroller.scrollTop >= scroller.scrollHeight - scroller.clientHeight - TOLERANCE_PX;
-    if (!pulledDown && Math.abs(scroller.scrollTop - leftAt) > TOLERANCE_PX) return end();
-    const moved = box.top - top;
-    if (Math.abs(moved) > TOLERANCE_PX) {
-      scrollTo(scroller, scroller.scrollTop + moved);
-      leftAt = scroller.scrollTop;
-    }
-    requestAnimationFrame(check);
-  };
-  requestAnimationFrame(check);
 }
 
 /** Start keeping pressed buttons in place in every scrolling panel; called once when the app starts. */

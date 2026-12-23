@@ -22,6 +22,7 @@
  * Lookups compare characters in place and make strings only for an answer.
  */
 import { wordKeyOf } from '../text/word-key';
+import { browserYield } from '../browser-turns';
 
 
 const HEADER = '#hilight-forms 1 lemma-edits';
@@ -91,12 +92,6 @@ export function parseFormTable(text: string): FormTable {
   return tableFromIndex(text, indexFormTable(text));
 }
 
-/** Give the browser a turn: scheduler.yield where there is one, else a task. */
-const pause = (): Promise<void> => {
-  const scheduler = (globalThis as { scheduler?: { yield?: () => Promise<void> } }).scheduler;
-  return scheduler?.yield ? scheduler.yield() : new Promise((resolve) => setTimeout(resolve, 0));
-};
-
 /** Read a table file in slices of about `sliceMs`, giving the page a turn between them, so that reading never holds the page for long. */
 export async function parseFormTableInSlices(text: string, sliceMs = 8): Promise<FormTable> {
   const steps = indexTable(text);
@@ -105,7 +100,7 @@ export async function parseFormTableInSlices(text: string, sliceMs = 8): Promise
     const step = steps.next();
     if (step.done) return tableFromIndex(text, step.value);
     if (performance.now() - started >= sliceMs) {
-      await pause();
+      await browserYield();
       started = performance.now();
     }
   }
@@ -336,6 +331,3 @@ export function tableKey(language: string, word: string): string {
   return wordKeyOf(word, language);
 }
 
-export function primary(language: string): string {
-  return language.toLowerCase().split('-')[0] ?? '';
-}

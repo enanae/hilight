@@ -12,11 +12,12 @@
  */
 import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
+import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
 
 const args = process.argv.slice(2);
@@ -30,7 +31,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
 // Test files a probe can open (/probe/files/<name>): e2e/fixtures/files, and the e2e books made by books.mjs.
-const books = writeBooks(join(tmpdir(), 'ios-probe-books'));
+// With the well-used reader's backup and book (fixtures/full-book.mjs), for next-word.js.
+const books = { ...writeBooks(join(tmpdir(), 'ios-probe-books')), ...writeFullBook(join(tmpdir(), 'ios-probe-books')) };
 const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object.values(books).filter((path) => basename(path) === name)].find((path) => existsSync(path));
 
 /**
@@ -39,20 +41,30 @@ const testFile = (name) => [join(resolve('e2e/fixtures/files'), name), ...Object
  * (voice-memory.js): iOS closes a page that holds about 1 GB.
  */
 const memory = { now: 0, peak: 0 };
+// Which processes are the page's: Safari's by default; PROBE_PROCESS=--type=renderer to try a probe in Chrome.
+const PROCESS_NAME = process.env.PROBE_PROCESS ?? 'WebKit.WebContent';
+/** Each WebContent process seen, by process id: when first and last seen, so that a page given a new process shows. */
+const processes = new Map();
 let sampling = false;
 function sampleMemory() {
   if (sampling) return;
   sampling = true;
   // Asked without waiting, so that the server answers the page while ps runs.
-  execFile('ps', ['-axo', 'rss=,command='], { encoding: 'utf8' }, (error, out) => {
+  execFile('ps', ['-axo', 'rss=,pid=,command='], { encoding: 'utf8' }, (error, out) => {
     sampling = false;
     if (error) return;
-    const lines = out.split('\n').filter((line) => line.includes('WebKit.WebContent'));
+    const lines = out.split('\n').filter((line) => line.includes(PROCESS_NAME));
+    const now = new Date().toISOString().slice(11, 19);
+    for (const line of lines) {
+      const pid = line.trim().split(/\s+/)[1];
+      const seen = processes.get(pid) ?? { first: now };
+      processes.set(pid, { ...seen, last: now, mb: Math.round(Number(line.trim().split(/\s+/)[0]) / 1024) });
+    }
     memory.now = Math.round(Math.max(0, ...lines.map((line) => Number(line.trim().split(/\s+/)[0]) / 1024)));
     memory.peak = Math.max(memory.peak, memory.now);
   });
 }
-if (process.platform === 'darwin') {
+if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
   setInterval(sampleMemory, 250).unref();
   // A line a second in memory.log, so that a page closed by iOS shows what it held just before.
   setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now}\n`), 1000).unref();
@@ -73,6 +85,50 @@ createServer(async (request, response) => {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
   }
+  // The built files whose names hold ?match= (kiwi-alone.js finds Kiwi's worker and WebAssembly by it).
+  // For kiwi-parts.js: its worker, and the kiwi-nlp package it builds Kiwi from.
+  if (url.pathname === '/probe/kiwi-parts.worker.js') {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL('./kiwi-parts.worker.js', import.meta.url)));
+  }
+  if (url.pathname.startsWith('/probe/kiwi-nlp/')) {
+    const file = normalize(join(resolve('node_modules/kiwi-nlp/dist'), url.pathname.slice('/probe/kiwi-nlp/'.length)));
+    if (!file.startsWith(resolve('node_modules/kiwi-nlp/dist')) || !existsSync(file)) return response.writeHead(404).end();
+    return response.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' }).end(readFileSync(file));
+  }
+  if (url.pathname === '/probe/assets') {
+    const match = url.searchParams.get('match') ?? '';
+    const names = readdirSync(join(dist, 'assets')).filter((name) => name.includes(match) && !name.endsWith('.map'));
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(names));
+  }
+  if (url.pathname === '/probe/processes') {
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ processes: Object.fromEntries(processes) }));
+  }
+  // Close the page as iOS does when it holds too much memory (close-partway.js): its page processes are killed. Safari
+  // then loads the page again by itself, as a reader sees it; if no page asked for the probe within 15 s, the address
+  // is opened as a reader would open it again.
+  if (url.pathname === '/probe/kill-page') {
+    response.writeHead(204).end();
+    const again = url.searchParams.get('reopen');
+    const opened = () => (existsSync(join(out, 'page-opened')) ? readFileSync(join(out, 'page-opened'), 'utf8').split('\n').length : 0);
+    const before = opened();
+    setTimeout(() => {
+      const pids = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n').filter((line) => line.includes(PROCESS_NAME)).map((line) => line.trim().split(/\s+/)[0]);
+      console.log(`KILL PAGE ${pids.join(' ')} at ${memory.now} MB`);
+      for (const pid of pids) {
+        try {
+          process.kill(Number(pid), 'SIGKILL');
+        } catch (error) {
+          console.log(`KILL FAILED ${pid}: ${error.message}`);
+        }
+      }
+      setTimeout(() => {
+        if (opened() > before || !again) return;
+        console.log('REOPEN: no page after 15 s');
+        execFile('xcrun', ['simctl', 'openurl', 'booted', again], () => {});
+      }, 15_000);
+    }, 500);
+    return;
+  }
   if (url.pathname === '/probe/memory') {
     const answer = { ...memory };
     if (url.searchParams.has('reset')) memory.peak = memory.now;
@@ -80,13 +136,20 @@ createServer(async (request, response) => {
   }
   // The long-book reader's backup (long-book.js): a book of about a million characters and 30,000 saved words.
   if (url.pathname === '/probe/long-book.json') {
-    const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000) });
+    const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000), distinct: url.searchParams.has('distinct'), packUsed: url.searchParams.has('used') });
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(backup));
   }
-  if (url.pathname === '/probe/probe.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
+  if (url.pathname === '/probe/probe.js') {
+    // The workflow opens Safari again only when no page has asked for the probe (iphone-probe.yml).
+    appendFileSync(join(out, 'page-opened'), `${new Date().toISOString()}\n`);
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
+  }
   if (url.pathname === '/probe/report') {
     const text = await body(request);
     console.log(`REPORT ${text}`);
+    // A language pack that did not load leaves the memory low for the wrong reason: say so where it cannot be missed
+    // (22 Dec 2026: runs that served Kiwi a file of another size were read as a memory saving).
+    if (/language pack/i.test(text) && /Could not/i.test(text)) console.log('PACK NOT LOADED: the figures of this run are without the language pack');
     appendFileSync(join(out, 'report.jsonl'), `${text}\n`);
     return response.writeHead(204).end();
   }

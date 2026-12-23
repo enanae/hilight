@@ -7,7 +7,7 @@
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { markChapterKnown, reader } from "../../actions";
-import { DOUBLE_TAP_MS, noteMarkedAtEnd } from "../../chapter-end";
+import { noteMarkedAtEnd } from "../../chapter-end";
 import { formatCount } from "../../format";
 import type { RoundAtEnd } from "../../sort";
 import { levels, messageAt, vocabularyVersion } from "../../state";
@@ -34,7 +34,6 @@ export function RoundMarkRest({
   const known = levels.value.at(-1)!.name;
   const [count, setCount] = useState<number | null>(null);
   const [asking, setAsking] = useState(false);
-  const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [marked, setMarked] = useState<number | null>(null);
   const [noteClosed, setNoteClosed] = useState(false);
@@ -53,9 +52,6 @@ export function RoundMarkRest({
   }, [atEnd.part, version]);
   useEffect(() => {
     onAsking(asking);
-    if (!asking) return setReady(false);
-    const timer = setTimeout(() => setReady(true), DOUBLE_TAP_MS);
-    return () => clearTimeout(timer);
   }, [asking]);
   if (marked !== null) {
     // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
@@ -105,10 +101,8 @@ export function RoundMarkRest({
           <button
             type="button"
             class="btn-primary sort-wide sort-round-rest-yes"
-            data-ready={ready || undefined}
             disabled={busy}
             onClick={async () => {
-              if (!ready) return;
               setBusy(true);
               try {
                 const section = reader.sectionIndex.peek();

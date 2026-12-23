@@ -199,3 +199,36 @@ export async function aReopenedBookKeepsItsFarParagraphsLeftOut(ctx) {
   assert.ok(samples.every((n) => n > 0), `far paragraphs left out every half second for six seconds (${samples.join(' ')})`);
   await page.close();
 }
+
+/**
+ * A block on screen that changes size (the chapter's end drawn below the text, a picture that arrives, a block the app
+ * puts in) moves the text after it, and none left out: the far paragraphs stay left out, the chapter grows by as much,
+ * and the paragraphs brought back later still lie where they belong (22 Dec 2026: each such change brought every
+ * paragraph back, a whole layout, right after a book was reopened).
+ */
+export async function aBlockThatChangesSizeLeavesTheFarParagraphsOut(ctx) {
+  const page = await inTheLongChapter(ctx, true);
+  await waitUntilLeftOut(page);
+  await page.settled({ atLeast: 300 });
+  const before = await page.evaluate(() => ({ far: window.__e2e.root().querySelectorAll('[data-hl-far]').length, height: window.__e2e.scroller().scrollHeight }));
+  await page.evaluate(() => {
+    const box = window.__e2e.scroller().getBoundingClientRect();
+    const hit = window.__e2e.root().elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+    hit.closest('p').style.paddingBottom = '200px';
+  });
+  await page.settled({ atLeast: 500 });
+  const after = await page.evaluate(() => ({ far: window.__e2e.root().querySelectorAll('[data-hl-far]').length, height: window.__e2e.scroller().scrollHeight }));
+  assert.equal(after.far, before.far, 'the far paragraphs stay left out');
+  assert.ok(Math.abs(after.height - before.height - 200) <= MOST_PX, `the chapter grew by ${after.height - before.height} px, the 200 px the block grew`);
+  // Far down and back up: paragraphs brought back lie where they belong, so nothing jumps.
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = 0.9 * (s.scrollHeight - s.clientHeight);
+  });
+  await page.settled({ atLeast: 500 });
+  const jumps = await jumpsScrollingUp(page, 20);
+  assert.ok(jumps.worstJump <= MOST_PX, `scrolling back up, the text jumped ${jumps.jumps} times, at most ${jumps.worstJump} px (${jumps.all})`);
+  const end = await page.evaluate(() => window.__e2e.scroller().scrollHeight);
+  assert.ok(Math.abs(end - after.height) <= MOST_PX, `the chapter is ${end} px long after scrolling, ${after.height} px before`);
+  await page.close();
+}

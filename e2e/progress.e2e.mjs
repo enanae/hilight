@@ -271,8 +271,8 @@ export async function desktopProgressFitsTheColumn(ctx) {
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn:not([disabled])'), { message: 'Mark them Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]'), { message: 'Mark Known' });
-  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes[data-ready]').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
   // Names stay unknown: the app never marks a name on its own (R20 L6).
   await page.waitFor(() => window.__e2e.counts().known > 0 && window.__e2e.words().every((s) => s.dataset.level !== '0' || /^\p{Lu}/u.test(s.textContent)), { message: 'chapter one known' });
   await page.goToChapter('La montaña');

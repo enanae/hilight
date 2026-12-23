@@ -152,7 +152,7 @@ describe('files only some readers need', () => {
     const installed = [...fetched];
     const request = async (path: string) => {
       let answer: Promise<unknown> | undefined;
-      listeners.fetch!({ request: { method: 'GET', url: scope + path, mode: 'no-cors' }, respondWith: (p: Promise<unknown>) => (answer = p) });
+      listeners.fetch!({ request: { method: 'GET', url: scope + path, mode: 'no-cors' }, waitUntil: () => {}, respondWith: (p: Promise<unknown>) => (answer = p) });
       await answer;
       await new Promise((ok) => setTimeout(ok, 0));
     };
@@ -220,7 +220,7 @@ describe('language data files', () => {
     new Function('self', 'caches', 'fetch', 'URL', 'Response', code)(self, { open, keys: async () => [...stores.keys()], delete: async (name: string) => stores.delete(name) }, fetchStandIn, URL, class {});
     const request = async (path: string) => {
       let answer: Promise<unknown> | undefined;
-      listeners.fetch!({ request: { method: 'GET', url: scope + path, mode: 'no-cors' }, respondWith: (p: Promise<unknown>) => (answer = p) });
+      listeners.fetch!({ request: { method: 'GET', url: scope + path, mode: 'no-cors' }, waitUntil: () => {}, respondWith: (p: Promise<unknown>) => (answer = p) });
       if (!answer) return 'left to the browser';
       const response = (await answer.catch(() => ({ body: 'failed' }))) as { body: string };
       await new Promise((ok) => setTimeout(ok, 0));

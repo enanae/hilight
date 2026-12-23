@@ -9,7 +9,7 @@ import { getLemmas, putLemmas } from '../../../vocab/db';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { forms } from '../../../phrases/forms';
 import { ROW_DWELL_MS } from './meaning';
-import { whenIdle } from '../../../reader/slices';
+import { whenIdle } from '../../../browser-turns';
 
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;

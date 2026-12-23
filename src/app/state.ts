@@ -17,6 +17,8 @@ import { setLevelOrder, vocabulary } from '../vocab/vocabulary';
 import { requestSettingsPlace, type SettingsPlace } from './settings-book';
 import { textSheetOpen } from './light-surfaces';
 import { undoneMessage } from './message-words';
+import { primaryLanguage } from '../text/word-key';
+import { afterFrame } from '../browser-turns';
 
 export const LANGUAGES = [
   { code: 'en', name: 'English' },
@@ -166,7 +168,7 @@ export function appLanguage(code: string | null): string | null {
  * reader changes the guess under "I am learning".
  */
 export function guessLearningLanguage(browserLanguages: readonly string[]): string {
-  const codes = [...new Set(browserLanguages.map((tag) => tag.toLowerCase().split('-')[0] ?? ''))].map(appLanguage);
+  const codes = [...new Set(browserLanguages.map((tag) => primaryLanguage(tag)))].map(appLanguage);
   const [own, ...others] = codes;
   return others.find((code) => code !== null && code !== own) ?? (own === 'en' ? 'es' : 'en');
 }
@@ -1356,6 +1358,5 @@ vocabulary.subscribe(() => {
     settling = false;
     settledVocabularyVersion.value = vocabularyVersion.peek();
   };
-  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => setTimeout(catchUp, 0));
-  else setTimeout(catchUp, 0);
+  void afterFrame().then(catchUp);
 });

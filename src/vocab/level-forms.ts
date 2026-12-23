@@ -25,7 +25,7 @@
  * A word the reader gave a dictionary form by hand needs nothing here: the
  * correction makes that form its saved form (src/text/corrections.ts).
  */
-import { capitalisesNouns, spellingKeyOf } from '../text/word-key';
+import { capitalisesNouns, primaryLanguage, spellingKeyOf } from '../text/word-key';
 import { forms, type FormStore } from '../phrases/forms';
 import { correctionsFor, type Corrections } from '../text/corrections';
 import type { WordForms } from './vocabulary';
@@ -48,7 +48,7 @@ function keepsOwnLevel(language: string, word: string): boolean {
 const following = new Map<string, boolean>();
 const follows = (language: string) => {
   let answer = following.get(language);
-  if (answer === undefined) following.set(language, (answer = !ANALYSED.has(language.toLowerCase().split('-')[0] ?? '')));
+  if (answer === undefined) following.set(language, (answer = !ANALYSED.has(primaryLanguage(language))));
   return answer;
 };
 
@@ -99,7 +99,9 @@ function markedAs(store: FormStore, language: string, word: string, isSaved: (wo
   if (form === word || !canBe(store, language, form, form) || store.readingOf(language, form) !== undefined) return shown;
   // The reader read the word as this form in the word panel: that decides. Else its spelling must not show another word's level.
   const readSo = store.readingOf(language, word) !== undefined;
-  return readSo || !isSaved(dictionaryFormOf(store, language, form)) ? form : shown;
+  // That level can be two steps away: "tähän", looked up as tästä, shows the level of tämä.
+  const showsAnother = isSaved(dictionaryFormOf(store, language, form)) || isSaved(levelFormOf(store, language, form));
+  return readSo || !showsAnother ? form : shown;
 }
 
 /**

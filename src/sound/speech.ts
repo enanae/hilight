@@ -2,6 +2,7 @@
  * Reading a word or phrase aloud with the browser's own voices (Listen, when HiLight's own voice is not
  * used: see voice/listen.ts).
  */
+import { primaryLanguage } from '../text/word-key';
 
 /** Whether this browser can read a word aloud. */
 export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechSynthesis' in window && typeof SpeechSynthesisUtterance === 'function';
@@ -12,8 +13,8 @@ export const canSpeak = (): boolean => typeof window !== 'undefined' && 'speechS
  * Null when the browser has no voice for the language, or has not listed its voices yet.
  */
 export function listenVoice(lang: string, voices: readonly SpeechSynthesisVoice[] = canSpeak() ? window.speechSynthesis.getVoices() : []): SpeechSynthesisVoice | null {
-  const code = lang.toLowerCase().split('-')[0]!;
-  const matching = voices.filter((voice) => voice.lang.toLowerCase().replace('_', '-').split('-')[0] === code);
+  const code = primaryLanguage(lang);
+  const matching = voices.filter((voice) => primaryLanguage(voice.lang) === code);
   return matching.find((voice) => voice.localService && voice.default) ?? matching.find((voice) => voice.localService) ?? matching.find((voice) => voice.default) ?? matching[0] ?? null;
 }
 

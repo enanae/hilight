@@ -6,6 +6,7 @@
  */
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { whenIdle } from '../browser-turns';
 
 /**
  * The three steps the page names while a book opens (story O1): the file is unpacked, the story's start is found,
@@ -47,8 +48,7 @@ export function afterOpening(work: () => void): void {
     if (!waiting || opening.value !== null) return;
     waiting = false;
     queueMicrotask(() => stop());
-    if ('requestIdleCallback' in window) window.requestIdleCallback(work, { timeout: 2000 });
-    else setTimeout(work, 200);
+    void whenIdle(2000, 200).then(work);
   });
 }
 

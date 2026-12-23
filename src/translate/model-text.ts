@@ -12,6 +12,7 @@
  * Only what the engine reads changes: the reader sees the text as printed.
  */
 import { toSimplified } from '../text/simplified';
+import { primaryLanguage } from '../text/word-key';
 
 /** Arabic vowel marks (fatḥa, ḍamma, kasra and their doubled forms, sukūn, shadda), the dagger alif and the stretching tatweel. */
 const ARABIC_VOWEL_MARKS = /[ً-ْٰـ]/gu;
@@ -36,13 +37,12 @@ export function withPlainDigits(text: string): string {
 /** The text as every translation engine should read it, for a text in `from`. */
 export function asEngineReadsIt(text: string, from: string): string {
   const plain = withPlainDigits(text.replace(INVISIBLE, '').replace(NO_BREAK_SPACE, ' '));
-  return primary(from) === 'ar' ? plain.replace(ARABIC_VOWEL_MARKS, '') : plain;
+  return primaryLanguage(from) === 'ar' ? plain.replace(ARABIC_VOWEL_MARKS, '') : plain;
 }
 
 /** The text as the on-device models read it: also Chinese in Simplified characters, since the model knows no other. */
 export function asModelReadsIt(text: string, from: string): string {
   const clean = asEngineReadsIt(text, from);
-  return primary(from) === 'zh' ? toSimplified(clean) : clean;
+  return primaryLanguage(from) === 'zh' ? toSimplified(clean) : clean;
 }
 
-const primary = (language: string) => language.toLowerCase().split('-')[0] ?? '';

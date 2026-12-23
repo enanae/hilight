@@ -86,8 +86,10 @@ async function main() {
     return now;
   };
 
-  await page.goto(app);
-  await page.evaluate(
+  // The choices are there before the app first starts. Set on the open page and read by reloading it, they cost a run
+  // now and then: WebKit refuses fewer than 1 reload in 100 while the start page still loads parts of the app ahead
+  // ("internal error", 22 Dec 2026; live and dev alike). A reader keeps the page they had, and the next reload works.
+  await context.addInitScript(
     ({ code, pack, voice }) => {
       if (pack) localStorage.setItem('hilight-analysers', JSON.stringify({ [code]: 'yes' }));
       if (voice) {
@@ -97,8 +99,8 @@ async function main() {
     },
     { code: language, pack: language === 'zh' || language === 'ja' || language === 'ko', voice },
   );
-  // The first visit's service worker may still be storing the app: the page's own markup is enough to go on.
-  await page.reload({ waitUntil: 'domcontentloaded', timeout: 120_000 });
+  // The page's own markup is enough to go on: the service worker may still be storing the app.
+  await page.goto(app, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   // The start page measured once it is drawn and has settled: measured at its first markup, the same peak while the
   // backup was added came out 352, 486 and 548 MB above it on three runs of one build (21 Dec 2026).
   const restore = page.locator('.start-back .backup-open-input');

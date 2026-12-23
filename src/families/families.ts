@@ -25,6 +25,8 @@ import { makeWayForPresses } from '../reader-pause';
 import { gunzipText } from '../forms/download';
 import { chineseScript } from '../text/chinese-script';
 import { syllablesText } from '../text/chinese-reading-style';
+import { primaryLanguage } from '../text/word-key';
+import { whenIdle } from '../browser-turns';
 
 /** What the file says about one word: its short meaning, its etymology's first step, its parts, its Hanja. */
 export interface WordFacts {
@@ -135,13 +137,13 @@ function base(): string {
 
 /** Whether the language has a family file. */
 export function hasFamilies(language: string): boolean {
-  return FAMILY_LANGUAGES.includes(language.split('-')[0]!.toLowerCase());
+  return FAMILY_LANGUAGES.includes(primaryLanguage(language));
 }
 
 /** The language's family file, or null when it has none or it cannot be fetched (offline before it was ever fetched). */
 export function loadFamilies(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<FamilyData | null> {
   if (!hasFamilies(language)) return Promise.resolve(null);
-  const code = language.split('-')[0]!.toLowerCase();
+  const code = primaryLanguage(language);
   let data = loaded.get(code);
   if (!data) {
     data = fetchFile(`${base()}${code}.json.gz`)
@@ -149,7 +151,7 @@ export function loadFamilies(language: string, fetchFile: (url: string) => Promi
         if (!response.ok) return null;
         const text = await gunzipText(new Uint8Array(await response.arrayBuffer()));
         // Read when the browser is idle: a place opening (Vocabulary, the word page) comes in first.
-        await whenIdle();
+        await whenIdle(1000, 0);
         return parseFamiliesInSlices(text);
       })
       .catch(() => null);
@@ -273,7 +275,6 @@ async function topLevelValues(text: string): Promise<[string, string][]> {
 /** How many entries are freed of inherited keys between two breaths (about 15 ms of work on a laptop). */
 const SLICE_ENTRIES = 5000;
 
-/** Let the browser draw and answer the reader before going on. */
 /** A turn for the page between two pieces, after the frames that answer a press of the reader's (reader-pause.ts). */
 const breathe = async (): Promise<void> => {
   await makeWayForPresses();
@@ -286,11 +287,6 @@ function withoutInheritedKeys(value: unknown, depth: number): void {
   Object.setPrototypeOf(value, null);
   if (depth === 0) return;
   for (const key in value) withoutInheritedKeys((value as Record<string, unknown>)[key], depth - 1);
-}
-
-/** Once the browser is idle, or a second has passed. */
-function whenIdle(): Promise<void> {
-  return new Promise((resolve) => (typeof requestIdleCallback === 'function' ? requestIdleCallback(() => resolve(), { timeout: 1000 }) : resolve()));
 }
 
 /** Forget the fetched files (tests). */
