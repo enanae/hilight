@@ -573,7 +573,7 @@ function readAllReadings(): Record<string, Record<string, string>> {
 }
 
 /** Kept in the browser's storage under one key, for every language. */
-const storedReadings: Readings = {
+export const storedReadings: Readings = {
   read(language) {
     const kept = readAllReadings()[language];
     if (kept) return new Map(Object.entries(kept));
