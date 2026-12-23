@@ -21,7 +21,7 @@ import { builtInVoice, ENGINE_NAMES } from '../../../voice/voice-table';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
 import { dictionaryBytes, dictionaryLoads, dictionarySize, dropDictionary, getDictionary, refreshDictionary } from '../../offline-dictionaries';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { LiveRegion } from '../LiveRegion';

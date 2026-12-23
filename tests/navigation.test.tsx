@@ -1,7 +1,8 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { bottomBarShows } from '../src/app/bottom-bar';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as actions from '../src/app/actions';
+import { reader as mockedReader } from '../src/app/book-reader';
+import { closeBook } from '../src/app/open-book';
 import { Footline } from '../src/app/components/Footline';
 import { RunningHead } from '../src/app/components/RunningHead';
 import { TocPanel } from '../src/app/components/TocPanel';
@@ -10,7 +11,7 @@ import { appLanguage, modal, panel } from '../src/app/state';
 import { sectionNoun } from '../src/reader/reader';
 import type { Book, TocItem } from '../src/types';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     // The top strip finds saved phrases in the open book (book-coverage.ts): none here.
@@ -31,14 +32,13 @@ vi.mock('../src/app/actions', async () => {
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
       firstStop: vi.fn(() => null),
     },
-    closeBook: vi.fn(),
-    openShelfBook: vi.fn(async () => {}),
-    markChapterKnown: vi.fn(async () => {}),
   };
 });
+vi.mock('../src/app/open-book', () => ({ closeBook: vi.fn(), openShelfBook: vi.fn(async () => {}) }));
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
 
 // The mock's signals are writable; the real reader exposes them read-only.
-const reader = actions.reader as unknown as {
+const reader = mockedReader as unknown as {
   book: { value: Book | null };
   sectionIndex: { value: number };
   progress: { value: number };
@@ -202,9 +202,9 @@ describe('the way home (R21 D)', () => {
     const home = screen.getByRole('button', { name: 'Home' });
     expect(home.querySelector('.hi-mark')?.getAttribute('data-mark')).toBe('Hi');
     expect(home.getAttribute('aria-keyshortcuts')).toBe('H');
-    vi.mocked(actions.closeBook).mockClear();
+    vi.mocked(closeBook).mockClear();
     fireEvent.click(home);
-    expect(actions.closeBook).toHaveBeenCalled();
+    expect(closeBook).toHaveBeenCalled();
   });
 });
 
@@ -221,7 +221,7 @@ describe('the shelf (DD7)', () => {
     // The same Hi mark as the menu's Start page row.
     expect(document.querySelector('#shelf .shelf-tile .hi-mark')?.getAttribute('data-mark')).toBe('Hi');
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
-    expect(actions.closeBook).toHaveBeenCalled();
+    expect(closeBook).toHaveBeenCalled();
     expect(document.querySelector('#shelf')?.hasAttribute('hidden')).toBe(true);
   });
 });

@@ -39,18 +39,6 @@ import { defineWord } from './open-word';
 // The reader's answers to taps, given as this file loads.
 import './taps';
 
-export { chunkSource, reader } from './book-reader';
-export { changeLanguage, loadVocabulary } from './book-language';
-export { ONE_BOOK_AT_A_TIME, openBookFiles, openBookFile, renameOpenBook, roomMadeMessage, roomMadeDetail, SHELF_BOOK_GONE, openShelfBook, removeFromShelf, RESTORE_FAILED, restoreLastBook, UNSAFE_BOOK, closeBook } from './open-book';
-export { saveReadingPosition } from './reading-place';
-export { RING_CANCELLED } from './taps';
-export { openPhraseInVocabulary, openCardInVocabulary } from './word-in-vocabulary';
-export { pressedWordSpan, pressedWordRect, showExpressionOfPressed, pressedExpressionRect, pressedSentenceRect, pressedWordScroller, scrollerOf, wordPieces } from './pressed-word';
-export { type BlockWord, type BlockWords, blockWordsAt } from './block-words';
-export { nextOpenMovesOn, forgetMoveOn, nextOpenSteps } from './note-opening';
-export { extendSelection, openChunk, defineWord, retryDefinition, joinParticleVerb } from './open-word';
-export { MARKING_KNOWN_NOTICE, markChapterKnown } from './mark-chapter';
-
 // A word whose level changed since a tap gave it its first one leaves the note (QM4).
 vocabulary.subscribe(({ language: lang }) => dropChanged(lang, (word) => vocabulary.level(lang, word)));
 

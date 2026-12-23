@@ -15,7 +15,8 @@ import { phraseText, type Phrase, type PhraseLimit } from '../../phrases/selecti
 import { usePhrasePlaces } from './use-phrase-places';
 import { type Level } from '../../types';
 import { PopupLayout } from './PopupLayout';
-import { openPhraseInVocabulary, reader } from '../actions';
+import { openPhraseInVocabulary } from '../word-in-vocabulary';
+import { reader } from '../book-reader';
 import { sentenceAround } from '../sentence';
 import { coverLearning, language, levels } from '../state';
 import { offerUndo } from '../popup-undo';

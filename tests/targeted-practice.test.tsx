@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadReadingPart } from '../src/app/reading-part-loader';
-import { reader } from '../src/app/actions';
+import { reader } from '../src/app/book-reader';
 import { PracticeView } from '../src/app/components/PracticeView';
 import { createList, deleteList, listsOf, renameList, setOnList, wordLists, cleanWordLists, mergeWordLists } from '../src/vocab/word-lists';
 import { BUILT_IN_ID, builtInSession, cleanSessions, keepSession, keptSessions, lastChoice, removeSession } from '../src/practice/sessions';
@@ -30,7 +30,9 @@ vi.mock('../src/forms/paradigms', async (actual) => {
   return { ...real, loadParadigms: vi.fn(async () => table) };
 });
 
-vi.mock('../src/app/actions', async () => {
+// Taps and changes to the words are not answered here: the reader is a stand-in.
+vi.mock('../src/app/actions', () => ({}));
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
@@ -48,17 +50,18 @@ vi.mock('../src/app/actions', async () => {
       nextSection: vi.fn(async () => {}),
     },
     chunkSource: { patterns: () => null, subscribe: () => () => {} },
-    changeLanguage: vi.fn(async () => {}),
-    openBookFile: vi.fn(async () => {}),
-    closeBook: vi.fn(),
-    markChapterKnown: vi.fn(async () => {}),
-    retryDefinition: vi.fn(),
-    pressedWordRect: () => null,
-    pressedSentenceRect: () => null,
-    pressedWordSpan: () => null,
-    pressedWordScroller: () => null,
   };
 });
+vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-book', () => ({ openBookFile: vi.fn(async () => {}), closeBook: vi.fn() }));
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
+vi.mock('../src/app/pressed-word', () => ({
+  pressedWordRect: () => null,
+  pressedSentenceRect: () => null,
+  pressedWordSpan: () => null,
+  pressedWordScroller: () => null,
+}));
 
 const NOW = Date.UTC(2026, 10, 26, 9);
 const now = () => NOW;

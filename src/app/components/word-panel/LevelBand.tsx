@@ -21,7 +21,7 @@ import { displayLevel, type LevelDef } from '../../../levels/config';
 import type { Level } from '../../../types';
 import { offPath, shownLevels } from '../../level-order';
 import { language, levels } from '../../state';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
 import { useRef } from 'preact/hooks';

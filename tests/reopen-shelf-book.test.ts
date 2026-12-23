@@ -23,7 +23,9 @@ vi.mock('../src/reader/reader', () => {
   };
 });
 
-const { reader, restoreLastBook } = await import('../src/app/actions');
+const { reader } = await import('../src/app/book-reader');
+const { restoreLastBook } = await import('../src/app/open-book');
+await import('../src/app/actions');
 const { language, rememberPosition, toasts } = await import('../src/app/state');
 const { opening } = await import('../src/app/opening');
 const { openOnShelf } = await import('../src/app/shelf');

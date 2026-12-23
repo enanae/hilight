@@ -9,7 +9,7 @@ import { UNKNOWN, type Book } from '../types';
 import { readBook } from '../vocab/book-scan';
 import { saveBookStart, saveBookWords, type BookStart } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, refreshShelf, shelf } from './shelf';
 import { analyserDownloaded, analyserStates, bookSplitting, language, levels, shownBookSplitting } from './state';

@@ -5,7 +5,8 @@
 import type { LookupResult } from '../types';
 import { nameRun, runText, suggestedRun, type TextWord } from '../text/name-guess';
 import { ordinaryWord } from './ordinary-word';
-import { blockWordsAt, reader } from './actions';
+import { blockWordsAt } from './block-words';
+import { reader } from './book-reader';
 import { nameSearchOf } from './name-search';
 import { suggestsNames } from './names';
 

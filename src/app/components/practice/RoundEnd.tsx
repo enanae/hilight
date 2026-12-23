@@ -5,7 +5,7 @@ import { answeredToday, dueParts, readyForKnown, type PracticeRecord } from '../
 import { stepAfter, suggestion } from '../../../practice/steps';
 import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
 import { itemsAhead, phraseIdOf, readinessOf, scopeOf, type PagesAhead, type practisedStarts } from '../../warm-up';
 import { chooseLevel, levelOfItem } from './item-level';

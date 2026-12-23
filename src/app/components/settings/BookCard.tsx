@@ -25,7 +25,7 @@ import { createSectionView } from '../../../reader/section-view';
 import { holdTook } from '../../../sound/feedback';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { gestureScheme, tapGivesMeaning } from '../../gesture-scheme';
 import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing } from '../../level-ring';
 import { levelSetBy } from '../../level-source';

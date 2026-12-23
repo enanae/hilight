@@ -603,6 +603,40 @@ export class Page {
     await this.clickButton('Home', { within: '#shelf' });
   }
 
+  /**
+   * Where the button stays once it has stopped moving and nothing lies over it, as a reader waits for it; after 2 s,
+   * where it is then. A card that still grows moves its buttons (a level pressed beside its button, 5 of 88 tries on a
+   * laptop, 23 Dec 2026), and a message line sliding in can lie over one for a moment.
+   */
+  async #whereItRests(name, { within = null, partial = false }) {
+    return this.evaluate(
+      (n, w, p) =>
+        new Promise((resolve) => {
+          const STILL_FRAMES = 4;
+          const started = performance.now();
+          let last = null;
+          let still = 0;
+          const uncovered = (button, { x, y }) => {
+            const hit = button.getRootNode().elementFromPoint?.(x, y) ?? document.elementFromPoint(x, y);
+            return !hit || button.contains(hit) || hit.contains(button);
+          };
+          const check = () => {
+            const button = window.__e2e.button(n, w ?? document, p);
+            const now = button ? window.__e2e.rect(button) : null;
+            const same = now !== null && last !== null && now.x === last.x && now.y === last.y;
+            still = same && uncovered(button, now) ? still + 1 : 0;
+            last = now ?? last;
+            if (still >= STILL_FRAMES || performance.now() - started > 2000) resolve(last);
+            else requestAnimationFrame(check);
+          };
+          check();
+        }),
+      name,
+      within,
+      partial,
+    );
+  }
+
   /** Click the button with this accessible name; fails when there is none on screen. */
   async clickButton(name, options = {}) {
     const rect = await this.waitFor(
@@ -637,22 +671,8 @@ export class Page {
       await this.click(last.x, last.y, options);
       return;
     }
-    // A message line sliding in can lie over the button for a moment: wait until the button is what a finger at its
-    // middle would touch, as a reader waits for it (at most 2 s, then press anyway).
-    await this.waitFor(
-      (x, y, n, w, p) => {
-        const b = window.__e2e.button(n, w ?? document, p);
-        const hit = b?.getRootNode().elementFromPoint?.(x, y) ?? document.elementFromPoint(x, y);
-        return !b || !hit || b === hit || b.contains(hit) || hit.contains(b);
-      },
-      { timeout: 2000, message: `nothing over the button named "${name}"` },
-      rect.x,
-      rect.y,
-      name,
-      options.within ?? null,
-      options.partial ?? false,
-    ).catch(() => {});
-    await this.click(rect.x, rect.y, options);
+    const at = (await this.#whereItRests(name, options)) ?? rect;
+    await this.click(at.x, at.y, options);
   }
 
   /**

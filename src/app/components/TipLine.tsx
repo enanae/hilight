@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { languagePackLoading, modal, toasts } from '../state';
 import { slipCovered, tipInSlip } from '../slip';
 import { closeTip, forwardKeyArrow, nextWordButton, shownTip, type TipDemo } from '../tips';

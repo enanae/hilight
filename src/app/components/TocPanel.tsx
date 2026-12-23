@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { useFocusReturn } from '../focus';
 import { useComesInFirstTime } from '../comes-in';
 import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } from '../back-to-place';

@@ -29,7 +29,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { chapterText, titleWithoutNumber, type ChapterName, type ChapterNamer } from '../../chapter-names';
 import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { showError, wordSplitting } from '../../state';
 import { readingOf } from '../../../text/word-reading';
 import { normalizeWord } from '../../../text/tokenizer';

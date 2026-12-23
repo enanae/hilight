@@ -16,7 +16,8 @@ vi.mock('../src/dictionary/lookup', () => ({
   },
 }));
 
-const { defineWord, retryDefinition } = await import('../src/app/actions');
+const { defineWord, retryDefinition } = await import('../src/app/open-word');
+await import('../src/app/actions');
 const { definition, language } = await import('../src/app/state');
 const { WordSheet } = await import('../src/app/components/vocab/WordSheet');
 

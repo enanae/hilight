@@ -6,7 +6,8 @@ const missing: LookupResult = { ok: false, reason: 'not-found' };
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: async () => missing }));
 
 const { lastEncounter, recordEncounter } = await import('../src/app/encounters');
-const { defineWord } = await import('../src/app/actions');
+const { defineWord } = await import('../src/app/open-word');
+await import('../src/app/actions');
 const { definition, language } = await import('../src/app/state');
 
 function paragraph(text: string, word: string): HTMLElement {

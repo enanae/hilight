@@ -21,7 +21,7 @@ import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
-import { retryDefinition } from '../../actions';
+import { retryDefinition } from '../../open-word';
 import { glossSenses, meaningParts, type Sense } from './senses';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';

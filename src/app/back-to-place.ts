@@ -7,7 +7,7 @@ import { percentText } from './percent';
 import { effect, signal } from '@preact/signals';
 import { keptPlace, type KeptPlace } from './kept-place';
 import type { BookLocation, TocItem } from '../types';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { onePage, pathTo } from './contents';
 import { actionToast, type ActionToast } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';
