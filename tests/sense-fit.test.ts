@@ -148,4 +148,14 @@ describe('ownWords', () => {
     expect(fittingSense(degrees, null, 'Counter')).toBe(0);
     expect(fittingSense(degrees, null, 'Particle')).toBe(1);
   });
+
+  it('takes the definition in simple words before a form\'s own rare verb (English spoke: speak, not "to furnish with spokes")', () => {
+    const senses = [
+      { text: 'To furnish (a wheel) with spokes.', partOfSpeech: 'Verb' },
+      { text: 'a bar of a wheel', partOfSpeech: 'Noun', simple: true as const },
+      { text: 'to say words', partOfSpeech: 'Verb', of: 'speak', simple: true as const },
+    ];
+    expect(fittingSense(senses, null, 'verb')).toBe(2);
+    expect(fittingSense(senses, null, 'noun')).toBe(1);
+  });
 });

@@ -20,10 +20,10 @@ const LETTERS = [...'CDIJMNOPRTUVX'];
 const EDGE = '-';
 
 /**
- * The words and signs of a text, cut as the table's sentences were: "don't" in "do" and "n't", "bank's" in "bank" and
+ * The words and signs of a text, cut as the table's sentences were: "don't" in "do" and "n't", "cannot" in "can" and "not", "bank's" in "bank" and
  * "'s".
  */
-const PIECES = /\p{N}[\p{N}.,]*(?<![.,])|\p{L}+(?=n'\p{L})|n't(?!\p{L})|'(?:s|re|ve|ll|d|m)(?!\p{L})|[\p{L}\p{M}]+|[^\s\p{L}\p{N}]/giu;
+const PIECES = /\p{N}[\p{N}.,]*(?<![.,])|\p{L}+(?=n'\p{L})|can(?=not(?!\p{L}))|n't(?!\p{L})|'(?:s|re|ve|ll|d|m)(?!\p{L})|[\p{L}\p{M}]+|[^\s\p{L}\p{N}]/giu;
 const piecesOf = (text: string): string[] => text.replace(/’/gu, "'").match(PIECES) ?? [];
 
 /** The table: lines of a key, a tab and what it says, in the order of the keys. */

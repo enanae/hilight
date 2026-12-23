@@ -39,7 +39,12 @@ describe('the class of an English word in its sentence', () => {
     expect(classOf('She «spoke» to the crowd.', 'da')).toBeUndefined();
   });
 
-  it('is the one the word panel picks its definition by', () => {
+  it('reads "cannot" as its two words', () => {
+    expect(classOf('This «cannot» be done.')).toBeUndefined();
+  });
+
+  it('is the one the word panel picks its definition by, for a word that is also a preposition too', () => {
+    expect(classInSentence('the wife of a ', 'en', 'close', ' friend')).toBe('adjective');
     expect(classInSentence('She ', 'en', 'spoke', ' to the crowd.')).toBe('verb');
   });
 });

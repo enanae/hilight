@@ -2,6 +2,69 @@
 # the first definition of a word's class, and Simple English Wiktionary gives one meaning at a time ("platform" was a stage in
 # every article about apps). Each line gives the everyday meanings together, the commonest first, parted by semicolons.
 # A line is a word, its class and the definition, parted by tabs. tools/build-simple-english.py puts it above the word's others.
+AI	Noun	artificial intelligence: computer programs that do things that need thinking
+Angola	Proper noun	a country in south-west Africa
+Bahrain	Proper noun	a country of islands in the Persian Gulf
+Barbados	Proper noun	an island country in the Caribbean
+Belarus	Proper noun	a country in eastern Europe
+Belize	Proper noun	a country in Central America
+Benin	Proper noun	a country in West Africa
+Bhutan	Proper noun	a country in the Himalayas, in South Asia
+Botswana	Proper noun	a country in southern Africa
+Brunei	Proper noun	a country on the island of Borneo, in South-east Asia
+Burundi	Proper noun	a country in East Africa
+CEO	Noun	the person in charge of a company (chief executive officer)
+Chad	Proper noun	a country in the middle of northern Africa
+Czechia	Proper noun	a country in central Europe, also called the Czech Republic
+DNA	Noun	the material in living cells that carries what is passed on from parents
+Dominica	Proper noun	an island country in the Caribbean
+EU	Proper noun	the European Union, a group of European countries that work together
+Ecuador	Proper noun	a country in South America
+Eritrea	Proper noun	a country in East Africa, by the Red Sea
+Eswatini	Proper noun	a country in southern Africa, called Swaziland until 2018
+GDP	Noun	the value of all that a country produces in a year (gross domestic product)
+Gabon	Proper noun	a country on the west coast of central Africa
+Gambia	Proper noun	a country in West Africa
+Grenada	Proper noun	an island country in the Caribbean
+Guinea	Proper noun	a country in West Africa
+Guyana	Proper noun	a country in South America
+Haiti	Proper noun	a country in the Caribbean, on the same island as the Dominican Republic
+Honduras	Proper noun	a country in Central America
+Jordan	Proper noun	a country in the Middle East; also a river there and a first name
+Lebanon	Proper noun	a country in the Middle East, by the Mediterranean Sea
+Lesotho	Proper noun	a country with South Africa on all sides
+Liberia	Proper noun	a country in West Africa
+Liechtenstein	Proper noun	a very small country between Switzerland and Austria
+Madagascar	Proper noun	a large island country off the east coast of Africa
+Malawi	Proper noun	a country in south-east Africa
+Maldives	Proper noun	a country of small islands in the Indian Ocean
+Malta	Proper noun	an island country in the Mediterranean Sea
+Moldova	Proper noun	a country in eastern Europe, between Romania and Ukraine
+Montenegro	Proper noun	a country in south-east Europe
+Mozambique	Proper noun	a country in south-east Africa
+NATO	Proper noun	a group of countries in Europe and North America that defend each other
+NGO	Noun	a non-governmental organisation: a group that works for a cause and is not part of a government
+Namibia	Proper noun	a country in south-west Africa
+PC	Noun	a personal computer
+Samoa	Proper noun	an island country in the Pacific Ocean
+Senegal	Proper noun	a country in West Africa
+Serbia	Proper noun	a country in south-east Europe
+Seychelles	Proper noun	a country of islands in the Indian Ocean
+Suriname	Proper noun	a country in South America
+TV	Noun	television
+Tanzania	Proper noun	a country in East Africa
+Togo	Proper noun	a country in West Africa
+Tonga	Proper noun	an island country in the Pacific Ocean
+UK	Proper noun	the United Kingdom: England, Scotland, Wales and Northern Ireland
+UN	Proper noun	the United Nations, an organisation of almost all countries that works for peace
+UNESCO	Proper noun	the part of the United Nations for education, science and culture
+UNICEF	Proper noun	the part of the United Nations that helps children
+US	Proper noun	the United States of America
+USA	Proper noun	the United States of America
+Uruguay	Proper noun	a country in South America
+Vanuatu	Proper noun	an island country in the Pacific Ocean
+Zambia	Proper noun	a country in southern Africa
+absorb	Verb	to take in, such as liquid, heat or information
 account	Noun	a report of what happened; or an arrangement with a bank, shop or website
 activity	Noun	something that people do; or the state of being busy
 addition	Noun	something added; or the adding of numbers
@@ -9,25 +72,38 @@ address	Noun	the details of where a person lives or a building is, or an email a
 address	Verb	to deal with a problem; or to speak or write to someone
 administration	Noun	the government of a president; or the work of running an organisation
 admit	Verb	to say, often unwillingly, that something is true; or to let someone in
+adopt	Verb	to start to use an idea, plan or law; or to become the legal parent of a child
 adult	Noun	a person or animal that is fully grown
 advance	Noun	progress, or a move forward; "in advance" means before
 affair	Noun	an event or matter, often public or political; or a secret romantic relationship
+affiliation	Noun	a connection with a group, party or organisation
 agency	Noun	an organisation or company that does a certain kind of work
+aggressive	Adjective	ready to attack or argue; or done with a lot of energy, to win
+alarm	Noun	a loud sound that warns or wakes people; or sudden fear
+allocate	Verb	to decide that money, time or work goes to a certain person or purpose
 animal	Noun	a living thing that can move and feel, such as a dog, bird or fish
+anticipate	Verb	to expect something and be ready for it
 application	Noun	a formal request, such as for a job; a use of something; or a computer program
 apply	Verb	to ask for something in writing, such as a job; to be true for someone or something; or to use something
 appointment	Noun	a meeting at a fixed time; or the choosing of someone for a job
 approach	Noun	a way of doing something; or the act of coming nearer
+approach	Verb	to come nearer; to speak to someone about something; or to begin to deal with something
 argument	Noun	an angry talk between people who disagree; or a reason for thinking something
+arrange	Verb	to plan something; or to put things in order
 article	Noun	a piece of writing in a newspaper or magazine or on a website; or a part of a law
+artist	Noun	a person who paints, draws, sings or makes other art
 aspect	Noun	a part of a situation, idea or problem
+assembly	Noun	a group of people chosen to make laws; or a meeting of many people
 associate	Noun	a person who someone works or does business with
 associate	Verb	to connect people or things in your mind
 atmosphere	Noun	the feeling of a place or situation; or the air around the earth
+authority	Noun	the power to make decisions; an organisation with official power, often "the authorities"; or an expert
 average	Adjective	usual, not very high or low
+award	Noun	a prize given for something done well
 back	Adverb	to where someone or something was before; or in the past
 back	Noun	the part of the body behind the chest; or the part of something farthest from the front
 back	Verb	to support someone or something; or to move backwards
+background	Noun	a person's family, education and past; what is behind the main thing in a picture; or the facts that explain a situation
 balance	Noun	a state where things are equal or steady; or the amount of money in an account
 ball	Noun	a round thing used in games
 band	Noun	a group of people who play music together; or a thin strip of material
@@ -40,6 +116,7 @@ bear	Verb	to accept or live through something hard; to carry; or to give birth t
 beat	Noun	the regular rhythm in music, or of the heart
 beat	Verb	to defeat someone; or to hit someone many times
 bill	Noun	a paper that says how much must be paid; a plan for a new law; or a piece of paper money (American)
+blind	Adjective	not able to see
 block	Noun	a solid piece of wood, stone or ice; a large building; or the houses between two streets
 block	Verb	to stop something from moving or happening
 body	Noun	the whole of a person or animal; a dead person; or an official group
@@ -48,9 +125,16 @@ branch	Noun	a part of a tree that grows from the trunk; or a local office of a c
 break	Noun	a short rest; or a place where something is broken
 break	Verb	to separate into pieces, or stop working; or to not keep a law or promise
 bridge	Noun	a road or path built over a river, road or railway
+bring	Verb	to take someone or something along to a place; or to cause something
+broad	Adjective	wide; or including many things or people
 budget	Noun	a plan for how money will be spent; or the money that can be spent
+bug	Noun	a small insect; a mistake in a computer program; or a mild illness
 building	Noun	a thing with walls and a roof, such as a house or an office
+cabinet	Noun	the group of ministers who lead a government; or a piece of furniture with shelves or drawers
+call	Verb	to phone someone; to give someone or something a name; to say something loudly; or, in "call for", to ask for something publicly
 camera	Noun	a device for taking photos or making films
+camp	Noun	a place with tents or huts, where people stay for a time, such as refugees, soldiers or people on holiday
+capacity	Noun	how much something can hold or do; or a person's job or role
 capital	Noun	the main city of a country, where the government is; or money for starting or running a business
 capture	Verb	to catch someone or something, or take control of a place; or to record or show something well
 card	Noun	a small piece of stiff paper or plastic, such as for paying or sending a greeting
@@ -60,12 +144,20 @@ cast	Noun	the actors in a film or play
 cast	Verb	to choose an actor for a part; to throw; or to give a vote
 catch	Verb	to take hold of something that is moving; to find and hold a person or animal; or to get an illness
 cell	Noun	the smallest living part of an animal or plant; or a small room in a prison
+challenge	Noun	something hard that tests a person's ability; or an act of saying that something may be wrong
+challenge	Verb	to say that something may be wrong or against the law; or to invite someone to compete or try something hard
 chance	Noun	how likely something is; or a time when it is possible to do something
+channel	Noun	a television station, or a place for videos on the internet; a narrow piece of water; or a way of sending information
 character	Noun	a person in a story, film or play; what a person or thing is like; or a written sign
 charge	Noun	the money asked for something; or an official statement that someone has broken the law
 charge	Verb	to ask for money for something; or to say officially that someone has broken the law
+charity	Noun	an organisation that helps people in need; or money and help given to them
 check	Noun	a look at something to see if it is correct or safe; or a paper used to pay from a bank (American)
+chief	Adjective	main, most important; or highest in position
+chief	Noun	the leader of a group, or the person in charge
 church	Noun	a building where Christians pray; or a Christian organisation
+circle	Noun	a round shape; or a group of friends or people with the same interest
+circular	Noun	a letter or notice sent to many people
 claim	Noun	a statement that something is true, without proof; or a request for something you have a right to
 claim	Verb	to say that something is true, without proof; or to say that something belongs to you
 class	Noun	a group of students, or a lesson; or a group of people or things of the same kind
@@ -74,37 +166,57 @@ clear	Verb	to take things away from a place; or to prove that someone did nothin
 climate	Noun	the usual weather of a place; or the general situation or feeling
 close	Adjective	near; or knowing and liking each other well
 close	Verb	to shut something; or to end or stop business
+club	Noun	a group of people who meet for a sport or interest; a place to dance at night; or a heavy stick
+coalition	Noun	a group of parties or countries that work together
 code	Noun	a set of rules; a system of secret signs; or instructions for a computer
+collapse	Noun	a sudden fall or failure
+collapse	Verb	to fall down suddenly; or to fail completely
 collect	Verb	to bring things together; or to go and get someone or something
 column	Noun	a tall post that holds up a building; a regular article in a newspaper; or a list of things one below the other
+come	Verb	to move towards a place or person; or to happen or appear
+command	Noun	an order; or control of people, such as soldiers
 commission	Noun	a group of people chosen to look into something; or money paid to a seller for each sale
 commission	Verb	to ask and pay for a piece of work, such as a painting or a report
 commit	Verb	to do something wrong or against the law; or to promise to do something
 common	Adjective	happening often or found in many places; or shared by several people
+communicate	Verb	to share information, ideas or feelings
+competition	Noun	an event in which people try to win; or the situation when people or companies try to do better than each other
+competitive	Adjective	wanting very much to win; or with many people or companies trying to win
 complete	Verb	to finish something, or to add what is missing
 concern	Noun	a worry; or something important to someone
 concern	Verb	to be about something; or to make someone worried
 conclude	Verb	to decide something after thinking about it; or to end
+condemn	Verb	to say firmly that something is very bad; or to give someone a severe punishment
 condition	Noun	the state that something is in; something that must be true or done first; or an illness
 conduct	Verb	to do or organise something, such as a study; or to lead an orchestra
 conflict	Noun	fighting, or a serious disagreement
+consciousness	Noun	the state of being awake and knowing what is around you; or knowledge and opinions about something
+consideration	Noun	careful thought; or a fact to think about when deciding
+constitution	Noun	the highest laws of a country
 content	Adjective	happy and satisfied
 content	Noun	what is inside something, or in a text, film or website
+contribution	Noun	something that you give or do to help
+convict	Verb	to decide in court that someone is guilty of a crime
 conviction	Noun	the decision of a court that someone is guilty; or a strong belief
 cool	Adjective	slightly cold; or good, or in fashion
+corporation	Noun	a large company
 cost	Noun	the amount of money that has to be paid for something
 count	Verb	to find how many there are, or say numbers in order; or to be important
+counter	Noun	a long, flat surface in a shop, bank or kitchen
+counter	Verb	to say or do something against what someone else has said or done
 country	Noun	a nation, such as France or Kenya; or the land outside towns and cities
 coup	Noun	the sudden taking of power by force, often by an army
 course	Noun	a set of lessons; the direction that something takes; or a part of a meal
 court	Noun	the place where a judge decides on crimes and legal questions; or an area for tennis or a similar game
 cover	Verb	to put something over a thing; or to include, or report on, a subject
+coverage	Noun	reports on a subject in the news; or how much is included in something, such as an insurance
 credit	Noun	praise for something a person did; or an agreement to pay later
 crew	Noun	the people who work together, such as on a ship, on a plane or for a film
 critic	Noun	a person who says what is bad about something; or whose job is to judge films, books or art
 critical	Adjective	very important; saying that something is bad; or very ill or dangerous
 cross	Noun	a shape made of two lines, such as + or †; or a sign of Christianity
 cross	Verb	to go from one side of something to the other
+crucial	Adjective	extremely important
 culture	Noun	the way of life, art and beliefs of a group of people
 cup	Noun	a small container for drinks, usually with a handle; or a sports competition
 currency	Noun	the money used in a country
@@ -116,15 +228,19 @@ damage	Noun	harm done to something
 dark	Adjective	with little or no light; or not light in colour
 date	Verb	to have a romantic relationship with someone; or to come from a certain time
 dear	Adjective	loved; also used before a name at the start of a letter
+debt	Noun	money that has to be paid back
 decision	Noun	a choice made after thinking
 declaration	Noun	an official statement
 decline	Verb	to become less or worse; or to say no politely
 dedicated	Adjective	working hard for something important; or used for a single purpose only
+default	Noun	what is chosen or happens if nothing else is decided; or a failure to pay a debt
+default	Verb	to fail to pay a debt
 defend	Verb	to protect from attack; or to speak in support of someone or something
 deliver	Verb	to take something to a place or person; to give a speech; or to do what was promised
 demand	Noun	a firm request; or how much people want to buy something
 demand	Verb	to ask for something very firmly
 demonstrate	Verb	to show something clearly; or to march or meet in public to protest
+deploy	Verb	to send soldiers or equipment to a place; or to start using something
 deposit	Noun	money paid first, as part of a larger payment; or money put in a bank
 design	Noun	a plan or drawing of how something will be made; or how it looks
 determine	Verb	to decide something; or to find out the facts
@@ -134,35 +250,54 @@ digital	Adjective	using computers or the internet; or storing information as num
 direct	Adjective	with nothing between; or saying clearly what is meant
 direct	Verb	to be in charge of something, such as a film; to aim something at someone; or to show the way
 direction	Noun	the way that someone or something moves or points
+disability	Noun	a condition that makes it hard for a person to move, see, hear, learn or do some other thing
 discrimination	Noun	unfair treatment of people because of race, sex, age or religion
+district	Noun	a part of a city or country
 division	Noun	a part of a large organisation; the act of separating something into parts; or a disagreement
+domain	Noun	an area of knowledge, activity or control; or an address on the internet
 door	Noun	the part of a wall that is opened to go into a building or room
 draft	Noun	a first version of a piece of writing or a plan; or an order to join the army (American)
 draft	Verb	to write a first version of something
+drag	Verb	to pull something along with effort
 draw	Noun	a game that nobody wins
 draw	Verb	to make a picture with a pen or pencil; to pull; or to attract attention or people
 dress	Noun	a piece of clothing with a top and a skirt; or clothes in general
 dress	Verb	to put on clothes
+drill	Noun	a tool or machine for making holes; or practice of what to do, such as in a fire
 drive	Verb	to control a car or other vehicle; or to make someone or something move or act
 driver	Noun	a person who drives a vehicle
 drop	Noun	a small round amount of liquid; or a fall in an amount
 drop	Verb	to fall, or to let something fall; or to become lower
 due	Adjective	expected at a certain time; or because of something ("due to")
+earth	Noun	the planet we live on; or soil
 economy	Noun	the system of trade, work and money in a country
 edge	Noun	the outer line or side of something
+editor	Noun	a person in charge of a newspaper or magazine; or a person who corrects or cuts texts or films
 election	Noun	an event in which people vote to choose a leader or a government
+emerge	Verb	to come out or appear; or to become known
 end	Verb	to stop, or to make something stop
 engage	Verb	to take part in something; or to hold someone's attention
+entry	Noun	the act of going in, or the right to do it; something sent to a competition; or something written in a list or dictionary
+essential	Adjective	completely necessary
 establishment	Noun	a business or organisation; the starting of something; or the people who hold power in a country
 estate	Noun	a large area of land with one owner; or all that a person owns at death
+ethnic	Adjective	about a group of people with the same culture, language or origin
+exception	Noun	a person or thing that is different and does not follow the rule
+excited	Adjective	very happy about something and unable to be calm
+exclude	Verb	to leave someone or something out, or keep them out
 execute	Verb	to kill someone as a legal punishment; or to carry out a plan or order
 execution	Noun	the killing of someone as a legal punishment; or the carrying out of a plan
 executive	Adjective	about managing an organisation, or carrying out laws
 executive	Noun	a person with an important job in managing a company
 experience	Noun	something that happens to you; or knowledge you get by doing something
+explanation	Noun	what someone says or writes to make something clear, or to give a reason
+expose	Verb	to show what was hidden; or to leave someone or something without protection
 exposure	Noun	contact with something, often harmful; or public attention
 express	Verb	to show or say what you think or feel
+expression	Noun	the showing of thoughts or feelings; a look on the face; or a word or phrase
 extend	Verb	to make something longer or larger; or to reach
+extent	Noun	how large, important or serious something is
+extreme	Adjective	very great in degree; or far from what most people think is reasonable
 face	Noun	the front of the head, with the eyes, nose and mouth
 face	Verb	to have to deal with something difficult; or to have the front towards something
 fair	Adjective	treating people equally, or right; light, of hair or skin; or quite good
@@ -170,8 +305,11 @@ fair	Noun	an event where people show or sell things, or with rides and games
 fall	Noun	a drop to a lower place or level; or the season after summer (American)
 fall	Verb	to drop to a lower place or level; or to become, as in "fall asleep"
 fan	Noun	a person who likes a team, singer or actor very much; or a machine that moves air
+far	Adjective	at a long distance
 feature	Noun	an important or typical part of something; or a long article or film
 feature	Verb	to include someone or something as an important part
+fellow	Adjective	in the same group or situation as you
+female	Adjective	of the sex that can give birth
 field	Noun	an open area of land, often with grass or crops; or a subject or kind of work
 fight	Verb	to use force against someone; or to try hard to stop or get something
 fighter	Noun	a person who fights, such as a soldier or a boxer
@@ -193,22 +331,30 @@ form	Verb	to make or begin to exist; or to be what something is made of
 former	Adjective	having been something before, but not now
 free	Adjective	not controlled or held by anyone; or costing no money
 free	Verb	to let a person or animal go, or to take away what holds someone back
+freedom	Noun	the state of being able to do, say or think what you want; or the state of not being in prison
 fry	Noun	a thin piece of fried potato
+full	Adjective	holding as much as possible; or complete, with nothing left out
 fun	Noun	enjoyment; something enjoyable
 function	Noun	the purpose of something, or what it does
 fund	Noun	money kept for a certain purpose
 game	Noun	an activity or sport with rules, played for fun
+gap	Noun	an empty space between two things; or a difference between two groups
 gas	Noun	a substance like air, neither solid nor liquid; or fuel for cars (American)
 general	Adjective	about most people or things, or about the main parts of something
 general	Noun	a very high officer in an army
 generation	Noun	people of about the same age; or the making of something, such as electricity
+giving	Noun	the act of giving
 glass	Noun	the hard, clear material that windows are made of; or a cup made of it
+govern	Verb	to control a country or place and the public business there
 graduate	Noun	a person who has finished a university degree
 graduate	Verb	to finish a school or university degree
 grant	Noun	money given by a government or organisation for a certain purpose
 grant	Verb	to give or allow something officially
+greet	Verb	to say hello to someone, or welcome them
 gross	Adjective	total, before anything is taken away; very bad; or disgusting
 ground	Noun	the surface of the earth; or, in "grounds", a reason
+guarantee	Verb	to promise that something will happen or is true
+guard	Noun	a person who watches over a place or a person
 gulf	Noun	a large area of sea partly surrounded by land; or a big difference between people
 hand	Noun	the part of the body at the end of the arm
 handle	Verb	to deal with something; or to touch or hold something
@@ -218,34 +364,54 @@ head	Verb	to go in a certain direction; or to be in charge of something
 health	Noun	how well a person's body and mind are
 hearing	Noun	the ability to hear; or a meeting where a court or committee listens to facts
 heart	Noun	the part of the body that pumps blood; or a person's feelings
+heavily	Adverb	very much, or in large amounts
 heavy	Adjective	having a lot of weight; or great in amount, such as rain or traffic
+height	Noun	how tall or how high something is
 high	Adjective	far above the ground; or more than usual in amount or level
 hit	Verb	to touch someone or something with force; or to have a bad effect on something
 hold	Noun	the act of holding; or power over someone
 hold	Verb	to have something in your hand or arms; to keep or contain something; or to have a meeting or event
+hole	Noun	an empty space or opening in something
 home	Noun	the place where a person lives
 host	Noun	a person or place that receives guests or holds an event; or the person who leads a show
 hot	Adjective	having a high temperature
 house	Noun	a building where people live; or a part of a parliament
 house	Verb	to give a person or thing a place to live or be
+hunt	Verb	to chase and kill wild animals for food or sport; or to look hard for something
+identity	Noun	who a person is, or what makes a person or group different from others
 image	Noun	a picture; or what people think of someone or something
 impact	Noun	the effect that something has; or the hitting of a thing against another
+individual	Noun	one person
+industrial	Adjective	about factories and the making of goods
 influence	Noun	the power to change what people do or think, or how things happen
 initiative	Noun	a new plan to reach a goal or solve a problem; or the ability to act without being told
+innocent	Adjective	not guilty of a crime or of doing harm; or knowing little of the bad things in life
+inspire	Verb	to make someone want to do something, or give someone an idea
 institution	Noun	a large organisation, such as a university, bank or church; or an old custom
 intelligence	Noun	the ability to learn and understand; or secret information about an enemy
 interest	Noun	the feeling of wanting to know more about something; something that helps a person or group; or money paid for a loan
 interest	Verb	to make someone want to know more
+interfere	Verb	to get involved in something that is not your business; or to stop something from going well
 international	Adjective	between two or more countries, or in many countries
 interview	Noun	a meeting where someone is asked questions, such as for a job or a news report
+introduce	Verb	to bring something into use for the first time; or to tell people each other's names
+invasion	Noun	the entry of an army into another country by force
+involvement	Noun	the act of taking part in something
 issue	Noun	a subject or problem that people talk about; or a copy of a magazine
 issue	Verb	to give something out officially, such as a statement or a passport
+join	Verb	to become a member of a group; to go with others; or to connect things
 judge	Noun	a person who decides cases in a court; or who decides who wins a competition
 judge	Verb	to form an opinion about someone or something
+jurisdiction	Noun	the legal power to decide or act; or the area where that power is used
+justice	Noun	fair treatment, or the use of the law to punish crimes; or a judge in a high court
 key	Noun	a small piece of metal for opening a lock; a button on a keyboard; or the most important thing
 labor	Noun	work, mostly with the hands; or workers as a group
 labour	Noun	work, mostly with the hands; or workers as a group
+land	Noun	the part of the earth that is not sea; an area of ground; or a country
+land	Verb	to come down to the ground, as a plane does; or to get something, such as a job
+last	Adjective	coming after all others; most recent; or the only one left
 late	Adjective	after the expected time; near the end of a period; or no longer alive ("my late mother")
+latter	Adjective	the second of two; or nearer to the end
 launch	Noun	the start of something new; or the sending up of a rocket
 launch	Verb	to start something new, such as a product or a plan; or to send up a rocket or put a ship to sea
 lay	Verb	to put something down carefully; or to produce eggs
@@ -254,13 +420,19 @@ lead	Verb	to be in charge of people, or show them the way; or to go or be in fro
 leading	Adjective	most important or most successful
 leave	Noun	time away from work
 leave	Verb	to go away from a place or person; or to let something stay where it is
+left	Adjective	on the side that is west when you face north; or still there after the rest is gone
+let	Verb	to allow something to happen; or to rent out a house or room
 letter	Noun	a written message sent to someone; or a sign of the alphabet, such as A or B
 level	Noun	an amount, height or degree of something
+liberal	Adjective	accepting different opinions and ways of life; or in favour of personal freedom and change
+liberty	Noun	freedom
+license	Verb	to give official permission for something
 lie	Noun	something said that is not true
 lie	Verb	to be flat on a surface; to be in a place; or to say something that is not true
 life	Noun	the time between birth and death; the way a person lives; or living things
 light	Adjective	not heavy; pale in colour; or with a lot of light
 light	Noun	what makes it possible to see, such as from the sun or a lamp
+like	Verb	to enjoy something, or find someone or something pleasant
 line	Noun	a long, thin mark; a row of people or words; or a telephone, train or bus connection
 live	Adjective	living; or seen or heard as it happens
 live	Verb	to have your home somewhere; or to be alive
@@ -269,10 +441,14 @@ living	Noun	the money a person needs for food and a home; or the way a person li
 locate	Verb	to find where something is; "located" means being in a certain place
 long	Adjective	of great length, or taking a lot of time
 long	Adverb	for a lot of time
+look	Verb	to turn your eyes towards something; or to seem
+loose	Adjective	not firmly fixed or not tight
 lose	Verb	to no longer have something; or to not win
 major	Adjective	very important, large or serious
 majority	Noun	more than half, or most, of a group
+male	Adjective	of the sex that does not give birth
 manage	Verb	to be in charge of something; or to succeed in doing something difficult
+manner	Noun	the way that something is done; or, in "manners", polite behaviour
 mark	Noun	a spot, line or sign on something; or a grade for school work
 mark	Verb	to be a sign of an important event or time; to put a sign on something; or to give a grade
 market	Noun	a place where things are bought and sold; or all the trade in something
@@ -288,20 +464,32 @@ measure	Verb	to find the size, amount or speed of something
 memory	Noun	the ability to remember; something remembered; or the part of a computer that stores information
 mind	Noun	the part of a person that thinks and feels
 minister	Noun	a member of a government in charge of a department; or a priest in some churches
+minor	Adjective	small and not very important
+minor	Noun	a person who is not yet an adult by law
+minority	Noun	less than half of a group; or a group of people who are different from most others in a country, such as by race or religion
 minute	Noun	a period of sixty seconds; or a short time
 miss	Verb	to feel sad because someone or something is not there; to not hit, catch or see something; or to be too late for something
+missing	Adjective	lost, or not in the usual place
 mission	Noun	an important task, often far from home; or a group of people sent to do it
 mobile	Adjective	able to move or be moved; or using a mobile phone
 model	Noun	a small copy of something; a type of product; an example to follow; or a person who shows clothes
+moderate	Adjective	not extreme, in amount or in opinions
 moment	Noun	a very short time; or a certain point in time
 money	Noun	coins, paper notes and amounts in a bank, used to pay for things
 move	Noun	something done to reach a goal; or a change of place
 movement	Noun	a change of place or position; or a group of people who work for the same aim
 music	Noun	sounds made by singing or by instruments
+nation	Noun	a country and the people who live there
 native	Adjective	belonging to the place where a person was born; or first living in a place
 nature	Noun	plants, animals and everything not made by people; or what someone or something is like
+navy	Noun	the part of a country's armed forces that fights at sea; or a dark blue colour
+near	Adjective	not far away
+net	Adjective	left when everything else has been taken away, as of money
+net	Noun	material made of string with holes, such as for catching fish; or the internet
 network	Noun	a group of people, places or machines that are connected
+north	Noun	the direction that is on your left when you face the rising sun
 note	Noun	a few words written down to remember something or tell someone something; or a single sound in music
+note	Verb	to notice something; to say or write something important
 notice	Noun	attention to something; a written announcement; or a warning that something will happen
 notice	Verb	to see, hear or feel something
 novel	Noun	a long written story about people and events that are not real
@@ -309,6 +497,7 @@ novelist	Noun	a person who writes novels
 number	Noun	a word or sign such as 5 or 12 that says how many; or an amount of something
 object	Noun	a thing that can be seen or touched; or an aim
 object	Verb	to say that you do not agree with something
+observation	Noun	the act of watching carefully; or a remark about something noticed
 observe	Verb	to watch or notice; or to follow a rule or custom
 occasion	Noun	a time when something happens; or a special event
 occupation	Noun	a job; or the control of a place by a foreign army
@@ -321,8 +510,13 @@ opening	Noun	the start of something; a hole or space; or a job that is available
 operate	Verb	to work, or to make a machine work; to do business; or to cut open a body to repair it
 operation	Noun	a planned action by an army, police or company; the way something works; or the cutting of a body by a doctor to repair it
 order	Noun	something you are told to do; a request for goods or food; or the way things are arranged
+origin	Noun	where or how something began; or the country or family that a person comes from
 original	Adjective	first or earliest; or new and different
+outbreak	Noun	the sudden start of a disease or of fighting
 outlet	Noun	a company that gives news, such as a newspaper; a shop; a way out for water or feelings; or an electric socket (American)
+overall	Adjective	including everything
+oversight	Noun	the work of checking that something is done properly; or a mistake made by not noticing something
+own	Verb	to have something that belongs to you
 panel	Noun	a small group of experts who discuss or decide something; or a flat piece of wood, glass or metal
 paper	Noun	thin material to write or print on; a newspaper; or a piece of writing by a student or expert
 part	Noun	a piece or some of something; or a role, such as in a film or play
@@ -332,10 +526,13 @@ past	Adjective	from the time before now
 past	Noun	the time before now
 patient	Adjective	able to wait, or to accept problems calmly
 pattern	Noun	the way something usually happens; or lines and shapes that are repeated
+peaceful	Adjective	without war or violence; or calm
 perform	Verb	to act, sing or play for people; or to do a task
 performance	Noun	how well someone or something works; or a show in front of people
+personality	Noun	what a person is like; or a famous person
 physical	Adjective	about the body; or about real things that can be touched
 physician	Noun	a doctor
+pilot	Noun	a person who flies a plane; or a first test of something, such as a "pilot project"
 pitch	Noun	an area of ground for playing a sport; how high or low a sound is; or a talk to sell an idea
 place	Noun	a position, building, town or area
 plane	Noun	a vehicle with wings that flies
@@ -350,32 +547,47 @@ point	Verb	to show where something is, such as with a finger; or to aim
 poll	Noun	a study in which many people are asked for their opinion; or, in "the polls", an election
 polling	Noun	voting; or asking many people for their opinion
 pool	Noun	a place filled with water for swimming; or a small area of liquid
+pop	Noun	modern popular music; or a short, sharp sound
 port	Noun	a town or place where ships load and unload
 pose	Verb	to cause a problem or danger; to ask a question; or to stand still for a picture
 position	Noun	where something is, or how it is placed; a job; or an opinion
 post	Noun	a message put on the internet; letters and parcels; a job; or a pole in the ground
 post	Verb	to put a message or picture on the internet; or to send something by post
+potential	Adjective	possible in the future
+potential	Noun	what someone or something could become or do in the future
 pound	Noun	the money of the United Kingdom; or a weight of about 454 grams
 power	Noun	control over people or events; strength; or energy such as electricity
 power	Verb	to give a machine the energy to work
 practice	Noun	something done often or usually; or doing something again and again to get better
+practice	Verb	to do something again and again to get better at it (American); or to work as a doctor or lawyer
 present	Adjective	in a place; or happening or existing now
 present	Noun	the time now; or something given to someone, a gift
 present	Verb	to give or show something to people
+president	Noun	the leader of a country without a king or queen; or the head of an organisation
 press	Noun	newspapers and the people who write for them; or a machine for printing
 press	Verb	to push something firmly
 primary	Adjective	main, most important; or first, as in "primary school"
 print	Verb	to put words or pictures on paper with a machine
 private	Adjective	for one person or group only, not for everyone; or not owned by the government
 produce	Verb	to make or grow something; or to cause something
+producer	Noun	a person in charge of making a film or a show; or a person, company or country that makes or grows things
 professional	Adjective	about a job that needs special training; or doing something as a paid job
 program	Noun	a plan of things to do; a set of instructions for a computer; or a show on television or radio
 project	Noun	a piece of planned work with a certain goal
+promise	Noun	words that say you will certainly do something
+promote	Verb	to help something to grow or become known; or to give someone a higher position at work
+promotion	Noun	things done to make something known or sell it, such as advertising; or a move to a higher position at work
+prompt	Adjective	done quickly or at once
+prompt	Verb	to cause something to happen, or someone to do something
 proper	Adjective	right or suitable
 provision	Noun	the giving of something that is needed; or a condition in a law or agreement
+provoke	Verb	to cause a reaction; or to try to make someone angry
 public	Adjective	for or about everyone; run by the government
 public	Noun	people in general
+pursue	Verb	to try to reach something over a long time; or to follow someone to catch them
+question	Noun	words that ask for an answer; or a subject or problem to be decided
 race	Noun	a competition to see who is fastest; or a large group of people seen as having the same origin
+rail	Noun	a bar to hold on to; or the train system
 raise	Verb	to lift something, or make it higher; to bring up children; to collect money; or to mention a subject
 rally	Noun	a large public meeting to support an idea or a person
 range	Noun	a number of different things of the same kind; the limits between which something can change; or a line of mountains
@@ -388,6 +600,8 @@ reach	Verb	to arrive at a place, level or age; or to be able to touch something
 reading	Noun	the activity of reading books or other texts
 real	Adjective	true, or existing in fact; not false
 recall	Verb	to remember something; or to order someone or something back
+recognise	Verb	to know who or what someone or something is; or to accept officially that something is true
+recognize	Verb	to know who or what someone or something is; or to accept officially that something is true
 record	Noun	information that is written down or stored; the best result ever reached; or a round, flat disc with music on it
 record	Verb	to write information down; or to store sounds or pictures
 recover	Verb	to get well again; or to get something back
@@ -397,12 +611,14 @@ reflect	Verb	to show what something is like; to send back light or an image; or 
 regard	Verb	to think of someone or something in a certain way
 region	Noun	a large area of a country or of the world
 regular	Adjective	happening at the same time each day, week or month; or usual and ordinary
+regulation	Noun	an official rule; or control by rules
 relationship	Noun	the way people or things are connected; or a romantic connection between two people
 release	Noun	the act of letting someone go or making something public; or a new film, song or product
 release	Verb	to let someone or something go; or to make something public, such as a film or a report
 relief	Noun	the good feeling when something bad ends or does not happen; or help for people in need
 remains	Noun	what is left of something, or a dead body
 represent	Verb	to act or speak for a person or group; or to be a sign of something
+reservation	Noun	an arrangement to keep a seat, table or room for someone; a doubt; or land kept for Native Americans
 reserve	Noun	something kept for later use; or a protected area for animals and plants
 resistance	Noun	the act of fighting against or refusing something
 resolve	Verb	to solve a problem or end a disagreement; or to decide firmly
@@ -410,8 +626,13 @@ resort	Noun	a place where people go on holiday
 resource	Noun	something useful, such as money, oil, land or information
 responsibility	Noun	a duty to do or look after something; or blame for something that happened
 rest	Noun	what is left; the others; or a time of sleeping or doing nothing
+rest	Verb	to stop work and relax; or to lie on or against something
+restriction	Noun	a rule or law that limits what people can do
 return	Verb	to go or come back; or to give something back
+review	Noun	a careful look at something to judge or change it; or a written opinion of a book, film or product
+review	Verb	to look at something again to judge or change it; or to write an opinion of a book, film or product
 revolution	Noun	a time when people change their government by force; or a great change
+reward	Noun	something given for good work or behaviour
 right	Noun	something a person is allowed to do or have by law; or the side opposite the left
 ring	Noun	a round piece of jewellery for a finger; or a circle
 ring	Verb	to make a sound like a bell; or to telephone someone
@@ -419,6 +640,7 @@ rise	Verb	to go up or become more; or to stand up
 role	Noun	the part that someone or something has in a situation, or in a film or play
 room	Noun	a part of a building, with walls and a door; or space for something
 root	Noun	the part of a plant under the ground; or the origin or cause of something
+rough	Adjective	not smooth; not exact; or difficult or violent
 round	Noun	one part of a competition or of a series of talks or events
 row	Noun	a line of people or things; or an argument (British)
 rule	Noun	a statement of what is allowed; or the control of a country by a person or group
@@ -426,6 +648,7 @@ rule	Verb	to control a country; or to decide something officially, as a court do
 ruling	Noun	an official decision by a court
 run	Verb	to move fast on foot; to be in charge of something; or to work, as a machine or program does
 rush	Verb	to move or do something very quickly
+save	Verb	to keep someone or something from harm or loss; or to keep money or time for later
 scale	Noun	the size or level of something; a series of numbers for measuring; or a device for weighing
 scene	Noun	the place where something happened; or a part of a film, play or book
 schedule	Verb	to plan something for a certain time
@@ -437,13 +660,18 @@ seal	Verb	to close something so that nothing gets in or out
 season	Noun	spring, summer, autumn or winter; or the time of year for a certain activity
 season	Verb	to add salt or spices to food
 second	Noun	a very short time; there are sixty in a minute
+secret	Adjective	not known by others, or kept hidden
 secretary	Noun	a person who does office work for someone; or the head of a government department
 sector	Noun	a part of the economy or of an area
+secure	Adjective	safe from danger or change; or fixed firmly in place
+secure	Verb	to get something, often with effort; or to make something safe
 security	Noun	the state of being safe; or things done to keep people safe
+seize	Verb	to take something quickly and by force; or to take something officially
 self	Noun	who a person is
 senior	Adjective	higher in position; or older
 sense	Noun	a feeling or understanding of something; sight, hearing, smell, taste or touch; or a meaning of a word
 sense	Verb	to feel or notice something without being told
+sensitive	Adjective	easily hurt or upset; needing to be dealt with carefully; or quick to understand how others feel
 sentence	Noun	a group of words that ends with a full stop; or a punishment given by a court
 sentence	Verb	to give someone a punishment in court
 serve	Verb	to give people food or drink; to work for or help people; or to be used for something
@@ -452,8 +680,12 @@ service	Noun	work done for other people, such as by a shop or a bus company; or 
 session	Noun	a period of time for a certain activity, or a meeting
 set	Noun	a group of things that belong together; or the place where a film or play is acted
 set	Verb	to put something in a place; to decide or fix something, such as a date or a goal; or to go down, as the sun does
+setting	Noun	the place and time of a story or an event; or a choice that changes how a machine works
 settle	Verb	to end an argument; to go and live in a place; or to become calm or still
 settlement	Noun	an agreement that ends an argument; or a place where people have come to live
+sex	Noun	the act of making love; or the state of being male or female
+shape	Noun	the form of something, such as round or square
+shape	Verb	to give something a certain form, or decide how it develops
 share	Noun	a part of something that is divided; or a part of a company that can be bought
 share	Verb	to use, have or tell something together with others
 sheet	Noun	a flat piece of paper; or a thin cloth for a bed
@@ -467,13 +699,20 @@ sight	Noun	the ability to see; or something that is seen
 sign	Noun	something that shows that a thing exists or will happen; or a board with information
 single	Adjective	only one; or not married
 site	Noun	a place where something is, was or will be; or a website
+smoke	Noun	the grey or black gas that comes from a fire
+social	Adjective	about people and the way they live together; or about spending time with others
 society	Noun	people living together in an organised way; or a club
 source	Noun	where something comes from; or a person or text that gives information
+source	Verb	to get something from a certain place
+south	Noun	the direction that is on your right when you face the rising sun
 spark	Verb	to make something start
 special	Adjective	different from what is usual, and often better or more important
 speech	Noun	a talk given to a group of people; or the ability to speak
+speed	Noun	how fast something moves or happens
 spend	Verb	to use money to pay for things; or to pass time
 sphere	Noun	a round shape like a ball; or an area of activity or influence
+spiritual	Adjective	about religion, or about the mind and feelings and not the body
+spokesperson	Noun	a person who speaks for an organisation
 spot	Noun	a place; or a small round mark
 spread	Verb	to reach or cover a larger area or more people
 spring	Noun	the season between winter and summer; a place where water comes out of the ground; or a coil of metal that jumps back when pressed
@@ -489,12 +728,14 @@ star	Verb	to have a main part in a film or show
 state	Noun	the condition that something is in; a part of a country such as India or the United States; or a whole country and the government
 station	Noun	a place where trains or buses stop; or a building for a special job, such as a police station or a radio station
 status	Noun	the position of a person in a group or in law; or the situation at a certain time
+stem	Verb	to come from something, as in "stem from"; or to stop something from spreading
 step	Noun	a movement of the foot when walking; or one of several things done to reach a goal
 step	Verb	to move by lifting a foot and putting it down
 stick	Noun	a thin piece of wood
 stick	Verb	to fix or become fixed to something, as with glue; or to push something in
 still	Adverb	up to now and continuing; or in spite of what was just said
 stock	Noun	a share of a company; or the goods that a shop has to sell
+stop	Noun	a place where a bus or train lets people on and off; or the act of stopping
 stop	Verb	to end, or to make something end; or to not move any more
 strain	Noun	pressure or worry; a kind of virus, plant or animal; or an injury to a muscle
 stream	Noun	a small river; or a continuous flow of something
@@ -503,15 +744,23 @@ strength	Noun	how strong someone or something is; or a good quality
 strike	Noun	a time when people refuse to work as a protest; or a military attack
 strike	Verb	to hit; to refuse to work as a protest; or to come suddenly into the mind
 structure	Noun	the way the parts of something are put together; or a building
+struggle	Noun	a long and hard fight, or something very difficult to do
+struggle	Verb	to try very hard to do something difficult
+studio	Noun	a room where films, music or shows are recorded, or where an artist works; or a film company
 study	Noun	work done to learn or find out about something; or a room for reading and writing
+subject	Adjective	in "subject to", likely to be affected by something, or having to obey it
 subject	Noun	what is talked, written or thought about; something studied at school; or a person who lives under a king or queen
+substance	Noun	a certain kind of solid, liquid or gas; or the most important part of what is said
 success	Noun	the result of doing well, or getting what was wanted
 suit	Noun	a jacket and trousers or skirt that are worn together; or a case in court
 suit	Verb	to be right or good for someone or something
 summit	Noun	an important meeting of leaders of countries; or the top of a mountain
 support	Noun	help or approval; or something that holds a thing up
 support	Verb	to help or agree with someone or something; or to hold something up
+surface	Noun	the outside or top part of something
 surge	Noun	a sudden large increase
+surround	Verb	to be all around something; or to be closely connected with it
+surrounding	Adjective	near or around something
 suspect	Noun	a person who may have done a crime
 sweep	Verb	to clean a floor with a brush; or to move quickly over an area
 sweet	Adjective	tasting like sugar; or kind and nice
@@ -529,39 +778,61 @@ territory	Noun	land that belongs to a country, person or animal
 test	Noun	a set of questions or tasks that shows what a person knows; or a way of finding out if something works
 test	Verb	to try something to see how well it works, or what someone knows
 text	Noun	written words; or a message sent by phone
+thing	Noun	an object, idea, fact or event, when it is not named
+think	Verb	to use your mind; or to have an opinion
 tie	Noun	a long, thin piece of cloth worn round the neck under a shirt collar; or a connection between people
 tie	Verb	to fasten something with string or rope
+tight	Adjective	fitting or held very closely; or strictly controlled
 time	Noun	what clocks measure; or an occasion when something happens
 tip	Noun	a piece of advice; extra money for a waiter; or the pointed end of something
 title	Noun	the name of a book, film or song; a word before a name, such as "Dr"; or first place in a competition
+toll	Noun	the number of people killed or hurt; money paid to use a road or bridge; or damage done over time
+topic	Noun	what is talked or written about
+total	Noun	the whole amount, when everything is counted
 touch	Noun	the act of putting a hand on something; or a small detail
+tough	Adjective	difficult; strong, and not easily broken or beaten; or strict
 track	Noun	a path or rough road; the rails for trains; marks left by a person or animal; or a song
 track	Verb	to follow the movement or progress of someone or something
 trade	Noun	the buying and selling of goods
 trade	Verb	to buy and sell goods; or to exchange something
+trail	Noun	a path through the countryside; or marks that show where someone or something has gone
 train	Verb	to teach someone a skill, or to learn it; or to exercise for a sport
+transparent	Adjective	done openly, with nothing hidden; or clear like glass, so that you can see through
 treat	Verb	to act towards someone in a certain way; or to give medical care
 trial	Noun	a process in court to decide if someone is guilty; or a test of something new
 trouble	Noun	problems or difficulties
+trust	Noun	the belief that someone or something is good and honest
 truth	Noun	what is true; the real facts
 turn	Verb	to move round, or to face or go another way; or to become
 understanding	Adjective	kind, and able to see how other people feel
 understanding	Noun	knowledge of how something works or what it means; or an informal agreement
+union	Noun	an organisation that protects workers; or a group of countries or states joined together
 unite	Verb	to join together, or to bring people or things together
+unresolved	Adjective	not yet solved or decided
 up	Adverb	to or in a higher place or level
+urge	Verb	to ask someone strongly to do something
+video	Noun	moving pictures that are recorded, such as on a phone or the internet
 view	Noun	an opinion; or what can be seen from a place
 voice	Noun	the sound a person makes when speaking or singing; or an opinion and the right to give it
 volume	Noun	how loud a sound is; an amount or the space something fills; or a book in a series
+volunteer	Noun	a person who does work without being paid
+volunteer	Verb	to offer to do something without being asked or paid
 wall	Noun	an upright side of a building or room; or a barrier of stone or brick
+want	Verb	to wish for something
 watch	Noun	a small clock worn on the wrist
 wave	Noun	a line of water that moves across the sea; or a sudden increase in something
 wave	Verb	to move your hand to say hello or goodbye
 way	Adverb	very much; far
 way	Noun	how something is done; or a road or path to somewhere
 well	Noun	a deep hole in the ground for getting water or oil
+west	Noun	the direction where the sun goes down; or, as "the West", Europe and North America
 whole	Noun	all of something
+wild	Adjective	living or growing in nature, not kept by people; or not controlled
 wing	Noun	the part of a bird, insect or plane used for flying; or a part of a building or political group
+wire	Noun	a long, thin piece of metal, such as for electricity
 witness	Noun	a person who saw something happen, or who speaks about it in court
 witness	Verb	to see something happen
+wonder	Verb	to ask yourself something; or to be surprised
+writing	Noun	words that are written; or the activity of writing texts
 yard	Noun	an area of ground next to a building; or a length of 91 centimetres
 year	Noun	a period of twelve months
