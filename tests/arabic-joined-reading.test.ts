@@ -34,4 +34,10 @@ describe('an Arabic word read as a shorter word with something written onto it',
     expect(arabicJoinedReading('أناك', 'أنا', entry('أنا', ['Pronoun']))).toBe(true);
     expect(arabicJoinedReading('كتبنا', 'كتب', entry('كتب', ['Noun'], ['Verb']))).toBe(false);
   });
+
+  it('takes the ending -an off a noun, an adjective or an adverb: دورا is "a role", not "they two turned"', () => {
+    expect(arabicJoinedReading('دورا', 'دور', entry('دور', ['Noun'], ['Verb']))).toBe(true);
+    expect(arabicJoinedReading('وفقا', 'وفق', entry('وفق', ['Preposition']))).toBe(true);
+    expect(arabicJoinedReading('قالا', 'قال', entry('قال', ['Verb']))).toBe(false);
+  });
 });

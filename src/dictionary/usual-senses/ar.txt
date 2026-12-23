@@ -1,4 +1,5 @@
 # Usual senses of ar words where Wiktionary lists another first (tools/build-usual-senses.py).
+آثار	effect
 آخر	another
 آلة	machine
 آمن	safe
@@ -46,6 +47,7 @@
 أطلق	launch
 أعدم	execute
 أعرب	express
+أعلى	higher
 أعمق	deeper
 أغلب	most
 أفاد	report
@@ -55,6 +57,7 @@
 أفكاره	idea
 أقام	hold
 أقدم	oldest
+أقل	less
 أقنع	convince
 أقوى	stronger
 أكبر	largest
@@ -138,6 +141,7 @@
 اقتراع	vote
 اقترح	suggest
 اكتظ	overcrowded
+الآثار	effect
 الأبحاث	research
 الأجداد	ancestor
 الأطباق	dish
@@ -1060,6 +1064,7 @@
 معقول	reasonable
 معلق	commentator
 معلم	teacher
+معين	specific
 مغربي	moroccan
 مغرور	arrogant
 مغلق	closed

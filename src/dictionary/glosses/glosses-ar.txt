@@ -86,3 +86,10 @@
 سواحيلي	Adjective	Swahili
 كولومبي	Adjective	Colombian
 فنزويلي	Adjective	Venezuelan
+إعاقة	Noun	disability
+متجدد	Adjective	renewable, renewed
+مستدام	Adjective	sustainable, lasting
+مضلل	Adjective	misleading
+استباقي	Adjective	proactive, taken in advance
+مهيأ	Adjective	prepared, ready
+موثوقية	Noun	reliability

@@ -184,7 +184,11 @@ export function arabicJoinedReading(word: string, form: string, entry: Dictionar
   // The form may end otherwise than in the word: فكرتي is فكرة with ـي.
   const at = bare.includes(form) ? bare.indexOf(form) : bare.indexOf(form.slice(0, -1));
   if (at < 0) return false;
-  if (at === 0) return kinds.some((kind) => /pronoun|particle|preposition|conjunction/iu.test(kind));
+  if (at === 0) {
+    // دورا is "a role" written with the ending -an, not "they two turned" (counted in modern text, 23 Dec 2026).
+    const withAn = bare === `${form}ا`;
+    return kinds.some((kind) => /pronoun|particle|preposition|conjunction/iu.test(kind) || (withAn && !VERB_KIND.test(kind) && !PRONOUN_OR_NAME.test(kind)));
+  }
   const front = bare.slice(0, at);
   if (!ARABIC_FRONT.test(front)) return false;
   // The article goes with a pronoun made a noun: الأنا is "the ego".

@@ -223,3 +223,38 @@
 الجماعي	Adjective	collective, group
 جماعية	Adjective	collective, group, mass
 الجماعية	Adjective	collective, group, mass
+وهي	Pronoun	and she, it
+وفي	Preposition	and in, at
+وعلى	Preposition	and on, upon
+وحين	Conjunction	and when
+وهنا	Adverb	and here
+بأن	Conjunction	that, to (before a verb)
+لسنا	Verb	we are not
+علنا	Adverb	openly, publicly
+باستخدام	Preposition	using, by means of
+لصالح	Preposition	in favour of, for
+بقيادة	Preposition	led by
+بالتأكيد	Adverb	certainly, of course
+ببساطة	Adverb	simply
+سنويا	Adverb	every year
+رسميا	Adverb	officially
+جيدا	Adverb	well
+بعيدا	Adverb	far, far away
+عشرات	Noun	dozens (of)
+العشرات	Noun	dozens (of)
+حضري	Adjective	urban, of the city
+حضرية	Adjective	urban, of the city
+الحضري	Adjective	urban, of the city
+الحضرية	Adjective	urban, of the city
+نفسية	Adjective	psychological, mental
+النفسي	Adjective	psychological, mental
+النفسية	Adjective	psychological, mental
+شراكة	Noun	partnership
+الشراكة	Noun	partnership
+استجابة	Noun	response, reply
+الاستجابة	Noun	response, reply
+نشطاء	Noun	activists
+النشطاء	Noun	activists
+أمني	Adjective	of security, for security
+الأمني	Adjective	of security, for security
+الأمنية	Adjective	of security, for security

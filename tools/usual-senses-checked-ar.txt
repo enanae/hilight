@@ -1,6 +1,7 @@
 # Arabic usual senses checked by hand from modern news translations (18 Dec 2026); see tools/build-usual-senses.py.
 # 23 Dec 2026: lines added and changed from 21,500 sentences of Global Voices in Arabic (CC BY), each translated by the app's own
 # model, which says which English words each Arabic word became (docs/usual-words-from-translations.md).
+آثار	effect
 آخر	another
 آمن	safe
 أبحاث	research
@@ -34,6 +35,7 @@
 أطلق	launch
 أعدم	execute
 أعرب	express
+أعلى	higher
 أعمق	deeper
 أفاد	report
 أفراد	member
@@ -41,6 +43,7 @@
 أفكاره	idea
 أقام	hold
 أقدم	oldest
+أقل	less
 أقوى	stronger
 أكبر	largest
 أكد	confirm
@@ -84,6 +87,7 @@
 افتقر	lack
 اقتراع	vote
 اكتظ	overcrowded
+الآثار	effect
 الأبحاث	research
 الأجداد	ancestor
 الأطباق	dish
@@ -592,6 +596,7 @@
 معدل	rate
 معزول	isolated
 معلق	commentator
+معين	specific
 مغلق	closed
 مفقود	missing
 مقاطعة	province
