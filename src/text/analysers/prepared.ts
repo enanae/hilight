@@ -297,15 +297,23 @@ export class PreparedAnalyser<Piece> implements Analyser {
 
   /** Make the kept pieces into words a little at a time, so that the page stays free to answer. */
   readKeptInSlices(): Promise<void> {
-    this.reading ??= (async () => {
+    return (this.reading ??= this.readKept());
+  }
+
+  private async readKept(): Promise<void> {
+    // So that `reading` holds this before it ends, also with nothing to read. Until 23 Dec 2026 such a read stayed there
+    // as done for good: pieces that came later were never read, and a text waiting for them asked again without end,
+    // in a tab that grew past 3 GB.
+    await Promise.resolve();
+    try {
       const pause = everySlice();
       while (this.unread.size > 0) {
         this.split(this.unread.keys().next().value!);
         await pause();
       }
+    } finally {
       this.reading = null;
-    })();
-    return this.reading;
+    }
   }
 
   /**

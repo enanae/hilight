@@ -52,6 +52,24 @@ describe('PreparedAnalyser', () => {
     ]);
   });
 
+  it('answers a new text once, after a book is split when nothing was kept to read before it (23 Dec 2026)', async () => {
+    // Asked for without end, a text would hold this test for good: the thirtieth time ends it.
+    let askedFor = 0;
+    const analyser = letterWords(() => {}, splitLetters);
+    const tokenize = analyser.tokenize.bind(analyser);
+    analyser.tokenize = (text) => {
+      if (++askedFor > 30) throw new Error('asked for again and again');
+      return tokenize(text);
+    };
+    await analyser.readKeptInSlices();
+    await analyser.prepare(Array.from({ length: 100 }, (_, i) => `Satz ${i} im Buch`));
+    analyser.tokenize('Ein neues Wort');
+    await analyser.readKeptInSlices();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(askedFor).toBeLessThanOrEqual(2);
+    expect(analyser.tokenize('Ein neues Wort').filter((t) => t.isWord).map((t) => t.lemma)).toEqual(['ein', 'neues', 'wort']);
+  });
+
   it('makes the words again from the same pieces once a setting they follow changes, without asking the worker (Chinese script)', async () => {
     let upper = false;
     const analyse = vi.fn(splitLetters.analyse);

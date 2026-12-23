@@ -152,7 +152,7 @@ export function closeMessage(close: UnexpectedClose, lastTitle: string | null): 
 
 /** The message after a close while the language pack split a book and had got further: it goes on from there. */
 export function carriedOnMessage(holder: BigWorkerKind): string {
-  return `HiLight closed unexpectedly while splitting this book with ${nameOf(holder)}. HiLight goes on from where it got to, and your words are saved.`;
+  return `HiLight closed unexpectedly while getting this book ready with ${nameOf(holder)}. HiLight carries on from where it stopped, and your words are saved.`;
 }
 
 /**

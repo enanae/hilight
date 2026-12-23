@@ -14,6 +14,8 @@ export const MOST_USED = {
   'practising words': ['practice.e2e.mjs'],
   'sorting words': ['sort.e2e.mjs'],
   'looking through Vocabulary': ['vocab-search.e2e.mjs', 'open-in-vocabulary.e2e.mjs'],
+  // In each language with a pack: words looked up there without end once passed every check of a pull request (23 Dec 2026).
+  'looking words up with a language pack': ['pack-work-ends.e2e.mjs'],
   'going back from any place': ['back-steps.e2e.mjs'],
 };
 
