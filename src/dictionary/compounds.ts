@@ -89,6 +89,25 @@ export function isPrefix(language: string, part: string): boolean {
 }
 
 /**
+ * Endings that make a word of another word, per language, which are spelled like a word of their own: a second part
+ * spelled like one is asked for as the ending first (Danish pludselig-hed "suddenness", not hed "hot"; Dutch
+ * -loos "without", not loos "false"). Only where the word hardly ever ends a compound: not Danish skab "cupboard".
+ */
+const SUFFIXES: Record<string, ReadonlySet<string>> = {
+  nb: new Set(['het', 'løs']),
+  nn: new Set(['het', 'laus']),
+  da: new Set(['hed', 'løs']),
+  sv: new Set(['het', 'lös', 'skap']),
+  de: new Set(['heit', 'keit', 'los', 'schaft']),
+  nl: new Set(['heid', 'loos', 'schap']),
+};
+
+/** Whether a second part is one of the language's endings. */
+export function isSuffix(language: string, part: string): boolean {
+  return SUFFIXES[primaryLanguage(language)]?.has(part.toLocaleLowerCase()) === true;
+}
+
+/**
  * Words that start no compound: conjunctions (Danish mod|eller is no "against" + "or"). Pronouns may: many are nouns
  * too, and start real compounds (Swedish vår|möte "spring meeting", Dutch zij|straat "side street", German ein|klagen).
  */
@@ -165,7 +184,8 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   const linked: { first: string; at: number; linker: string }[] = [];
   for (let end = MIN_PART; end <= lower.length - MIN_PART; end++) {
     for (const linker of linkers) {
-      if (lower.startsWith(linker, end) && end + linker.length <= lower.length - MIN_PART) {
+      // An ending keeps its own letters: martelaar|schap "-ship", not martelaar + s + chap.
+      if (lower.startsWith(linker, end) && end + linker.length <= lower.length - MIN_PART && !isSuffix(language, lower.slice(end))) {
         linked.push({ first: lower.slice(0, end), at: end + linker.length, linker });
       }
     }

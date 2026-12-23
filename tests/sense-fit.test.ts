@@ -118,6 +118,8 @@ describe('a translation that fits none of a word\'s rare meanings (través outsi
     expect(translationFitsNoSense(traves, { ...through, own: ['turn'] })).toBe(false);
     expect(translationFitsNoSense(traves, { ...through, own: ['the'] })).toBe(false);
     expect(translationFitsNoSense(traves, null)).toBe(false);
+    // Words from either end of the sentence do not overrule the dictionary.
+    expect(translationFitsNoSense(traves, { ...through, own: ['are', 'protesters'], places: [2, 14] })).toBe(false);
   });
 });
 

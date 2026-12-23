@@ -184,6 +184,19 @@ describe('readings that guard against the translation engine slipping (10 Dec 20
     expect(fittingSense(de, read)).toBe(1);
   });
 
+  it('lets added words that stand far apart choose a sense, but never be the definition (Danish "end", 23 Dec 2026)', () => {
+    const whole = 'Many run a greater financial risk than those who prostitute themselves';
+    const read = translationsFrom({ whole, to: 'en', without: 'Many run a greater economic risk than those who sell themselves', word: null });
+    expect(read.own).toEqual(['financial', 'prostitute']);
+    expect(ownWords(read)).toBeNull();
+    expect(fittingSense(senses(['Adjective', 'sharp'], ['Adjective', 'financial']), read)).toBe(1);
+  });
+
+  it('measures how far apart added words stand between those that say something (dykkerekspeditionen, 23 Dec 2026)', () => {
+    const whole = 'He posted pictures of the diving expedition, which was led by archaeologists';
+    expect(ownWords(translationsFrom({ whole, to: 'en', without: 'He posted pictures of, which were led by archaeologists', word: null }))).toBe('diving expedition');
+  });
+
   it('takes the empty mark as it is when the translation without the word adds nothing', () => {
     const whole = 'looking for delicious weeds to eat';
     const read = translationsFrom({ whole, to: 'en', without: whole, word: { words: [], sentence: whole } });
