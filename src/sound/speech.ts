@@ -1,6 +1,6 @@
 /**
  * Reading a word or phrase aloud with the browser's own voices (Listen, when HiLight's own voice is not
- * used: see voice/listen.ts).
+ * used: see app/listen.ts).
  */
 import { primaryLanguage } from '../text/word-key';
 

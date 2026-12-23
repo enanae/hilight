@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { percentOf, percentText } from '../src/app/percent';
+import { percentOf, percentText } from '../src/percent';
 
 describe('one percentage for every screen (RK7)', () => {
   it('rounds down, so that nothing says 100% before it is true', () => {

@@ -18,7 +18,7 @@
  * that two tabs open at once do not overwrite each other.
  */
 import { signal, type ReadonlySignal } from '@preact/signals';
-import { phrase } from '../phrases/selection';
+import { phrase } from './phrase-selection';
 import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { notes } from '../notes/notes';
 import { onRecordSaved } from '../practice/store';
@@ -239,7 +239,7 @@ export function downloadUseRecord(): string {
   link.href = url;
   link.download = file;
   link.click();
-  // Taken back a minute later, not at once: Safari may still be reading the file (as backup.ts does, promise D-097).
+  // Taken back a minute later, not at once: Safari may still be reading the file (as make-backup.ts does, promise D-097).
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
   return file;
 }

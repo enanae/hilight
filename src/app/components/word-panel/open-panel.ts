@@ -1,7 +1,7 @@
 /** The word panel as it stands at one render, and what it remembers from one render to the next: what placing it reads. */
 import type { RefObject } from 'preact';
 import { useRef } from 'preact/hooks';
-import type { Phrase } from '../../../phrases/selection';
+import type { Phrase } from '../../phrase-selection';
 import type { WordTab } from '../../panel-state';
 import type { DefinitionPopup as DefinitionPopupState } from '../../state';
 import type { CardSide, SheetHeight, SheetPlacement } from '../popup-place';

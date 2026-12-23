@@ -8,7 +8,7 @@
  * them up. They are looked up in the background, side by side, under the same rules as fetch-ahead: the setting,
  * data saver, the connection and the tab. A word already cached or known to have no entry costs nothing; a word the
  * reader then opens while it is on its way joins that lookup (dictionary/shared-lookups.ts). Where HiLight's own voice
- * reads words aloud, their sound is made ahead as well (voice/listen.ts).
+ * reads words aloud, their sound is made ahead as well (app/listen.ts).
  */
 import { stopsAt, type StopRule } from '../reader/word-stops';
 import { CHUNK_CLASS } from '../phrases/chunks';
@@ -16,7 +16,7 @@ import { lookupWord } from '../dictionary/lookup';
 import { isLookupCached } from '../dictionary/cached-lookup';
 import { fetchAheadKey, mayLookAhead, printedAt } from '../dictionary/fetch-ahead-page';
 import { missedLately, rememberMissed } from '../dictionary/missed-words';
-import { listenAhead } from '../voice/listen';
+import { listenAhead } from './listen';
 import { FEWEST_AHEAD } from './step-pace';
 
 /** How many words after the one in focus are looked up at reading pace (more when the reader presses quickly, step-pace.ts). */

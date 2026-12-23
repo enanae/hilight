@@ -26,9 +26,9 @@ import type { Definition, DictionaryEntry } from '../types';
 import { lookupWord } from '../dictionary/lookup';
 import { sameDefinition } from '../dictionary/wiktionary';
 import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phrases/expressions';
-import { fittingSense, ownWords, type SentenceTranslations } from './sense-fit';
+import { fittingSense, ownWords, type SentenceTranslations } from '../dictionary/sense-fit';
 import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
-import { MOST_WORDS, sentenceWithout, wordsAdded } from './word-by-translation';
+import { MOST_WORDS, sentenceWithout, wordsAdded } from '../dictionary/word-by-translation';
 import { expressionForSentence, mayBeLiteral } from './expression-meaning';
 
 /** A word's sentence, cut at the word: the text before it, the word as printed, and the text after it. */

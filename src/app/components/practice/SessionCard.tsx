@@ -5,7 +5,7 @@ import { phraseStore } from '../../../phrases/store';
 import { practiceDefinition } from '../../../practice/phrase-definition';
 import { isReturn } from '../../../practice/schedule';
 import { PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
-import { answerShown } from '../../../sound/feedback';
+import { answerShown } from '../../sound-feedback';
 import { isRightToLeft } from '../../../text/script';
 import { languageName } from '../../state';
 import { phraseIdOf } from '../../warm-up';

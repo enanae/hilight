@@ -8,7 +8,7 @@
  */
 import type { StopRule } from '../reader/word-stops';
 import { effect, untracked } from '@preact/signals';
-import { phrase } from '../phrases/selection';
+import { phrase } from './phrase-selection';
 import { offerTip, tipDone } from './tips';
 
 /** Opening the next new word by tapping it this many times in a row brings the › tip (or, with a mouse, the keys). */

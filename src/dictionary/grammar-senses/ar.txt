@@ -160,3 +160,113 @@
 أحد	Pronoun	one (of), someone
 شيء	Noun	thing, something
 يا	Particle	O, hey (calling someone)
+بما	Conjunction	with what, including
+رغم	Preposition	despite, although
+الرغم	Preposition	despite, although
+بالرغم	Preposition	despite, although
+مجرد	Adjective	just, mere, only
+غالبا	Adverb	often, mostly
+مؤخرا	Adverb	recently, lately
+لاحقا	Adverb	later
+مسبقا	Adverb	in advance
+نظرا	Preposition	because of, in view of
+بخصوص	Preposition	about, regarding
+بالنسبة	Preposition	as for, for, compared with
+علاوة	Adverb	in addition, moreover
+سواء	Conjunction	whether (… or …), equally
+بالتالي	Adverb	so, therefore
+وبالتالي	Adverb	so, therefore
+باستمرار	Adverb	constantly
+بشدة	Adverb	strongly, severely
+بسرعة	Adverb	quickly
+بسهولة	Adverb	easily
+ببطء	Adverb	slowly
+بالكامل	Adverb	completely, fully
+بالطبع	Adverb	of course
+بالفعل	Adverb	already, really
+لدرجة	Conjunction	so much that, to the point
+لابد	Adverb	must, it is certain
+سيما	Adverb	especially
+لاسيما	Adverb	especially
+غضون	Preposition	within (a time)
+خضم	Preposition	in the midst of
+أواخر	Noun	the end, the last part (of a time)
+أنحاء	Noun	all parts, all over
+وسط	Preposition	in the middle of, amid
+لأي	Preposition	for any, to any
+بأي	Preposition	with any, in any
+لكل	Preposition	for each, for every
+بكل	Preposition	with all, in every
+نفسه	Pronoun	himself, itself, the same
+نفسها	Pronoun	herself, itself, the same
+أنفسهم	Pronoun	themselves
+وحده	Adverb	alone, by himself, only
+وحدها	Adverb	alone, by herself, only
+وحدهم	Adverb	alone, by themselves, only
+بذلك	Preposition	with that, by that
+فلا	Particle	and so not, so do not
+وقد	Particle	and has (before a past verb)
+وقد	Particle	and may (before a present verb)
+فقد	Particle	so, indeed (before a past verb)
+المائة	Noun	the hundred; percent (in بالمائة)
+بالمائة	Noun	percent
+بالمئة	Noun	percent
+حسب	Preposition	according to
+بحسب	Preposition	according to
+وفقا	Preposition	according to
+أجل	Preposition	for the sake of (in من أجل)
+أجل	Interjection	yes
+مازال	Verb	is still, still does
+لايزال	Verb	is still, still does
+ضد	Preposition	against
+جماعي	Adjective	collective, group
+الجماعي	Adjective	collective, group
+جماعية	Adjective	collective, group, mass
+الجماعية	Adjective	collective, group, mass
+وهي	Pronoun	and she, it
+وفي	Preposition	and in, at
+وعلى	Preposition	and on, upon
+وحين	Conjunction	and when
+وهنا	Adverb	and here
+بأن	Conjunction	that, to (before a verb)
+لسنا	Verb	we are not
+علنا	Adverb	openly, publicly
+باستخدام	Preposition	using, by means of
+لصالح	Preposition	in favour of, for
+بقيادة	Preposition	led by
+بالتأكيد	Adverb	certainly, of course
+ببساطة	Adverb	simply
+سنويا	Adverb	every year
+رسميا	Adverb	officially
+جيدا	Adverb	well
+بعيدا	Adverb	far, far away
+عشرات	Noun	dozens (of)
+العشرات	Noun	dozens (of)
+حضري	Adjective	urban, of the city
+حضرية	Adjective	urban, of the city
+الحضري	Adjective	urban, of the city
+الحضرية	Adjective	urban, of the city
+نفسية	Adjective	psychological, mental
+النفسي	Adjective	psychological, mental
+النفسية	Adjective	psychological, mental
+شراكة	Noun	partnership
+الشراكة	Noun	partnership
+استجابة	Noun	response, reply
+الاستجابة	Noun	response, reply
+نشطاء	Noun	activists
+النشطاء	Noun	activists
+أمني	Adjective	of security, for security
+الأمني	Adjective	of security, for security
+الأمنية	Adjective	of security, for security
+يمكننا	Verb	we can
+يمكنك	Verb	you can
+يمكنهم	Verb	they can
+يمكنه	Verb	he can, it can
+يمكنها	Verb	she can, it can
+يمكنني	Verb	I can
+بعدم	Preposition	by not, with no
+بهدف	Preposition	with the aim of
+فحسب	Adverb	only
+بالمثل	Adverb	likewise, in the same way
+توثيق	Noun	recording, documentation
+التوثيق	Noun	recording, documentation

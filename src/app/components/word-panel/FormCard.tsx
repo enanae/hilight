@@ -5,21 +5,13 @@
  * Vocabulary word page. No ruled rows (Ane rejected hairline lists in the panel): the cells stand in a plain grid.
  */
 import { Fragment, type JSX } from 'preact';
-import { layParadigm, type LaidCard, type LaidCell, type LaidTable } from '../../../forms/paradigm-layout';
+import { layParadigm, type FoundCard, type LaidCard, type LaidCell, type LaidTable } from '../../../forms/paradigm-layout';
 import type { ParadigmTable } from '../../../forms/paradigms';
 import { vowelledPrint, vowelsAgree } from '../../../dictionary/arabic-vowels';
 import { normalizeWord } from '../../../text/tokenizer';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { PanelWord } from '../vocab/PanelWord';
 import { primaryLanguage } from '../../../text/word-key';
-
-export interface FoundCard {
-  card: LaidCard;
-  /** The card's group, when the table has several ("indicative"); '' otherwise. */
-  group: string;
-  /** Where the form sits, as a reader names it: "yo", "feminine plural". */
-  place: string;
-}
 
 /** The card that holds `printed`: among the cards that hold it, the one the dictionary's description names, else the first. */
 export function cardHolding(tables: readonly LaidTable[], printed: string, lang: string, described: string): FoundCard | null {
@@ -31,11 +23,13 @@ export function cardHolding(tables: readonly LaidTable[], printed: string, lang:
   const anyAgrees = vowelled && tables.some((table) => table.groups.some((group) => group.cards.some((card) => card.cells.some((cell) => agrees(cell.form)))));
   // A vowelled print that no form's vowels fit is no form of this word's table: no card rather than a wrong one.
   const same = !vowelled ? sameLetters : anyAgrees ? agrees : () => false;
+  // Written without vowels, one Arabic spelling is most often several persons: رفضت is "she", "I" and "you refused".
+  const severalPersons = primaryLanguage(lang) === 'ar';
   const found = tables.flatMap((table) =>
     table.groups.flatMap((group) =>
       group.cards
         .filter((card) => card.cells.some((cell) => same(cell.form)))
-        .map((card) => ({ card, group: table.groups.length > 1 ? group.name : '', place: vowelled ? everyPlace(card, same) : placeOf(card, same) })),
+        .map((card) => ({ card, group: table.groups.length > 1 ? group.name : '', place: severalPersons ? everyPlace(card, same) : placeOf(card, same) })),
     ),
   );
   const text = described.toLowerCase();
@@ -58,7 +52,8 @@ function placeOf(card: LaidCard, same: (form: string) => boolean): string {
 
 /**
  * Every place of a card that holds the print, as one: an Arabic present such as تَكْتُبُ is "you (a man)" and "she"
- * alike, so the row names both (held-out check, 18 Dec 2026). Joined with " | " (form-meaning.ts splits them).
+ * alike, so the row names both (held-out check, 18 Dec 2026). A print without vowels holds more of them: only the first
+ * was named, so "the court refused" said "I (past)" (check of modern articles, 23 Dec 2026). Joined with " | " (form-meaning.ts splits them).
  */
 function everyPlace(card: LaidCard, same: (form: string) => boolean): string {
   if (card.grid) return placeOf(card, same);
@@ -113,8 +108,9 @@ export function hintText({ persons, text }: FormHintParts): string {
  * lesen": "the ich form of lesen, in the present (indicative)". Null where the table does not name the place.
  */
 export function placeWords(found: FoundCard, lemma: string): string | null {
-  const { card, group, place } = found;
-  if (!place) return null;
+  const { card, group } = found;
+  if (!found.place) return null;
+  const place = found.place.split(' | ').join(', ');
   // A form with a name of its own (gerund, past participle) needs no tense: "the gerund of dormir".
   if (card.title.toLowerCase().includes(place.toLowerCase())) return `the ${place} of ${lemma}`;
   const tense = card.grid ? '' : `, in the ${card.title.toLowerCase()}${group ? ` (${group.toLowerCase()})` : ''}`;

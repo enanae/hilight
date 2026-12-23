@@ -127,7 +127,7 @@ export async function whatChangedShowsOnceToAReaderFromBefore(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible())), first, 'the text did not move');
   await page.reload();
   await page.waitForBook();
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await page.settled({ atLeast: 500 });
   assert.equal(await page.evaluate(() => document.querySelector('.what-changed')), null, 'never again');
 }
 

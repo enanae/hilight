@@ -6,7 +6,7 @@ const lookupWord = vi.fn<(language: string, word: string) => Promise<LookupResul
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: (language: string, word: string) => lookupWord(language, word) }));
 
 const meaningOpened = vi.fn();
-vi.mock('../src/sound/feedback', () => ({ meaningOpened: () => meaningOpened(), holdTook: vi.fn() }));
+vi.mock('../src/app/sound-feedback', () => ({ meaningOpened: () => meaningOpened(), holdTook: vi.fn() }));
 
 const { defineWord, retryDefinition } = await import('../src/app/open-word');
 await import('../src/app/actions');

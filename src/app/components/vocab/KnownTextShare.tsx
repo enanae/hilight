@@ -6,7 +6,7 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { KNOWN, UNKNOWN } from '../../../types';
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import { levels } from '../../state';
 import { levelName } from '../LevelMark';
 import { ChapterStrip } from '../ChapterStrip';

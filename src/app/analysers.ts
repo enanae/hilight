@@ -5,7 +5,7 @@
  * (see actions.ts).
  */
 import { computed, effect, signal } from '@preact/signals';
-import { currentPlace } from './home-screen';
+import { currentPlace } from '../home-screen';
 import { packsHeld } from '../big-workers';
 import { lightVisit } from './crash-guard';
 import { readStored, writeStored } from '../storage';

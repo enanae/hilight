@@ -53,7 +53,7 @@ export async function manyLargePhotosAreShrunkToTheScreen(ctx) {
       await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 1500));
       await sleep(150);
     }
-    await sleep(1000);
+    await page.settled();
   } finally {
     clearInterval(timer);
   }

@@ -7,26 +7,42 @@
 #
 # A pull request runs a smaller set, the actions readers use most (e2e/lib/most-used.mjs). The full set would hold up
 # everyone: GitHub runs 20 jobs at once for this project, and a pull request already uses about ten.
+#
+# The long jobs of all runs together never take all 20 machines, so that a deploy or a short check gets one within
+# minutes (on 23 Dec a deploy waited behind the queue). Each long job belongs to a concurrency group, and only one job of
+# a group runs at a time; the others wait in line (`queue: max`). There are 15 such groups: 6 for the full set and 4
+# for the smaller set here, 5 in speed-budget.yml. docs/branches.md lists them.
 name: Browser tests
 on:
   push:
     branches: [dev, 'release/**']
   pull_request:
-  workflow_dispatch:
+  # From browser-tests-three-times.yml, which finds tests that give different answers on the same code.
+  workflow_call:
+    inputs:
+      rounds:
+        description: How many times to run all the tests on this commit, 1 or 3
+        type: number
+        default: 1
 permissions:
   contents: read
 concurrency:
   # A new push to a pull request makes its earlier run pointless, so that one is stopped.
   # A run on dev is never cut off by the next merge: merges close together would otherwise leave dev without a result
   # for hours. The newest merge waits for the run before it, and stands in for any merge that was waiting already.
-  group: browser-tests-${{ github.ref }}
+  # Three rounds have a line of their own: they are neither stopped by a push nor replaced by the next merge.
+  group: browser-tests-${{ inputs.rounds && github.run_id || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   most-used:
     name: Most used actions (machine ${{ matrix.machine }} of 2)
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && !inputs.rounds
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    concurrency:
+      # Two pull requests at a time: one with an even number, one with an odd number.
+      group: most-used-actions-machine-${{ matrix.machine }}-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
@@ -45,30 +61,35 @@ jobs:
           if-no-files-found: ignore
 
   all:
-    name: All tests (machine ${{ matrix.machine }} of 6)
-    if: github.event_name != 'pull_request'
+    name: All tests (machine ${{ matrix.machine }} of 6${{ inputs.rounds == 3 && format(', round {0}', matrix.round) || '' }})
+    if: github.event_name != 'pull_request' || inputs.rounds
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    concurrency:
+      # One full run at a time, for dev and the release branches together.
+      group: all-browser-tests-machine-${{ matrix.machine }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
+        round: ${{ fromJSON(inputs.rounds == 3 && '[1, 2, 3]' || '[1]') }}
         machine: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-test-machine
       - name: This machine's share of the browser tests
-        run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --results=results-${{ matrix.machine }}.json
+        run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --results=results-${{ matrix.round }}-${{ matrix.machine }}.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: results-${{ matrix.machine }}
-          path: results-${{ matrix.machine }}.json
+          name: results-${{ matrix.round }}-${{ matrix.machine }}
+          path: results-${{ matrix.round }}-${{ matrix.machine }}.json
           if-no-files-found: ignore
       - name: Screenshots and logs of the failures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: failures-${{ matrix.machine }}
+          name: failures-${{ matrix.round }}-${{ matrix.machine }}
           path: e2e/.artifacts/failures/
           include-hidden-files: true
           if-no-files-found: ignore
@@ -76,7 +97,7 @@ jobs:
   report:
     name: Report
     needs: all
-    if: always() && github.event_name != 'pull_request'
+    if: always() && (github.event_name != 'pull_request' || inputs.rounds)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -91,4 +112,4 @@ jobs:
       - name: One result for all six machines
         run: |
           set -o pipefail
-          node e2e/summarise-results.mjs results --machines=6 | tee "$GITHUB_STEP_SUMMARY"
+          node e2e/summarise-results.mjs results --machines=6 --rounds=${{ inputs.rounds || 1 }} | tee "$GITHUB_STEP_SUMMARY"

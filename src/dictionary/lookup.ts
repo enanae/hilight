@@ -18,7 +18,7 @@ import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, readableEntry } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
-import { withUsualLemma } from './usual-lemma';
+import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
 import { isOnline } from './network';
 import { fetchBySearch, fetchWiktionary, type RequestOptions, type WiktionaryAnswer } from './wiktionary-lookup';
@@ -820,7 +820,8 @@ async function findAsAlone(
   const pageReads: PageReads = new Map();
   const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
-  for (const form of firstForms) {
+  const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
+  for (const form of usual ? [usual, ...firstForms] : firstForms) {
     result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present }, pageReads)], signal);
     if (!notFound(result)) break;
   }
@@ -940,7 +941,9 @@ function current(entry: DictionaryEntry | null): DictionaryEntry | null {
 async function ownGlosses(language: string, word: string): Promise<LookupResult | null> {
   const table = formTable(language);
   const answer = table && lookUpForms(table, language, word);
-  const entry = await glossEntry(language, word, answer ? [...answer.candidates, answer.self] : []);
+  // Arabic writes other words onto a word (والإخبارية is إخباري), so there its shorter forms are looked for too.
+  const shorter = primaryLanguage(language) === 'ar' ? fallbackForms(language, word) : [];
+  const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter]);
   return entry ? { ok: true, entry } : null;
 }
 

@@ -5,7 +5,7 @@
  * words, and never a third time. The count is kept in localStorage, so it survives reloads.
  */
 import { readStored, writeStored } from '../storage';
-import { currentPlace } from './home-screen';
+import { currentPlace } from '../home-screen';
 import { homeScreenHowOpen } from './light-surfaces';
 import { ask as askAtChapterEnd, isWaiting } from './requests';
 

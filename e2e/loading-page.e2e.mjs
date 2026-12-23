@@ -112,12 +112,11 @@ export async function phoneKoreanBookWaitsForItsPackUnderTheLoadingPage(ctx) {
   const release = page.holdRequests(`/kiwi/${kiwiModel.version}/`);
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [KOREAN]);
   await page.waitFor(() => document.querySelector('[data-hl-finishing]'), { timeout: 30_000, message: 'the loading page waits for the pack' });
+  await page.waitFor(() => /Korean language pack/.test(document.querySelector('.hl-loading-overlay.first .hl-opening-steps [aria-current="step"]')?.textContent ?? ''), { message: 'the last step names the pack' });
   const held = await page.evaluate(() => ({
-    step: document.querySelector('.hl-loading-overlay.first .hl-opening-steps [aria-current="step"]')?.textContent ?? null,
     second: document.querySelector('.language-pack-progress') !== null,
     place: document.querySelector('#footline .footline-place')?.textContent ?? null,
   }));
-  assert.match(held.step ?? '', /Korean language pack/, 'the last step names the pack');
   assert.equal(held.second, false, 'no second loading page');
   assert.equal(held.place, '', 'the footline says nothing until the page is finished');
   // A wait this long says what makes it slow (Ane, 18 Dec), in a place kept for it from the start: nothing moves.

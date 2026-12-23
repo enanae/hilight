@@ -3,7 +3,7 @@ import type { SavedPhrase } from '../phrases/db';
 import { WORD_PANEL, goesAtOnce } from '../motion';
 import { SIDE_BY_SIDE } from './use-media';
 import { effect, untracked } from '@preact/signals';
-import { closePhrase, closePopup } from '../phrases/selection';
+import { closePhrase, closePopup } from './phrase-selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { definition, lastLooked, vocabularySeek, language, panel, openVocabularyAt } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';

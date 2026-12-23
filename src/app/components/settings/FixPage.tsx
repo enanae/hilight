@@ -4,7 +4,7 @@
  * definition, and, for a book whose language has it, the search for names.
  */
 import { PlacedMessage } from '../PlacedMessage';
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import type { JSX } from 'preact';
 import { useEffect } from 'preact/hooks';
 import type { Book } from '../../../types';

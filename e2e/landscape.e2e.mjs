@@ -79,7 +79,7 @@ export async function wordPanelShowsItsLevelsAndCloseSideways(ctx) {
       if (!rect) continue;
       await page.longPress(rect.x, rect.y);
       await page.waitFor(() => window.__e2e.popup(), { message: `${where}: the word panel` });
-      await new Promise((resolve) => setTimeout(resolve, 400));
+      await page.settled();
       await shot(page, `sideways-01-word-panel-${size.height}-${Math.round(at * 100)}`);
       const hidden = await covered(page, '.hl-popup[role="dialog"]', '.hl-popup-controls button, .panel-nav-close');
       assert.deepEqual(hidden, [], `${where}, word at ${at * 100}% down: every level button and Close is on screen`);
@@ -137,7 +137,7 @@ export async function practiceAnswersAreOnScreenSideways(ctx) {
   // Since PR 516, with a book open the warm-up is chosen first: its button starts the session ("Warm up with 3 words").
   await page.clickButton('with 3 words', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  await page.settled();
   await shot(page, 'sideways-05-practice-card');
   assert.deepEqual(await covered(page, '.practice-content', '.practice-actions button, .practice-choice'), [], 'every answer is on screen');
 }
@@ -299,11 +299,11 @@ export async function turningSidewaysKeepsTheWordAndItsPanel(ctx) {
     window.__e2e.scroller().style.overflowAnchor = 'none';
     for (const el of window.__e2e.root().querySelectorAll('*')) el.style.overflowAnchor = 'none';
   });
-  await new Promise((r) => setTimeout(r, 300));
+  await page.settled();
   const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.root().querySelector('[data-e2e-turn]')));
   await page.longPress(at.x, at.y);
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of'), { message: `the panel for ${word}` });
-  await new Promise((r) => setTimeout(r, 400));
+  await page.settled();
   const onScreen = () =>
     page.evaluate(() => {
       const w = window.__e2e.root().querySelector('[data-e2e-turn]').getBoundingClientRect();
@@ -311,11 +311,13 @@ export async function turningSidewaysKeepsTheWordAndItsPanel(ctx) {
       return { word: w.top >= 0 && w.bottom <= innerHeight, panel: !!p && p.top >= 0 && p.bottom <= innerHeight + 1 && p.height > 40, open: window.__e2e.popup() !== null, wordTop: Math.round(w.top), panelTop: p && Math.round(p.top) };
     });
   await page.session.send('Emulation.setDeviceMetricsOverride', { width: 814, height: 380, deviceScaleFactor: 2, mobile: true });
-  await new Promise((r) => setTimeout(r, 900));
+  await page.waitFor(() => innerWidth === 814, { message: 'the phone on its side' });
+  await page.settled({ quietMs: 300 });
   const sideways = await onScreen();
   assert.ok(sideways.open && sideways.word && sideways.panel, `sideways: the word and its panel on screen (${JSON.stringify(sideways)})`);
   await page.session.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-  await new Promise((r) => setTimeout(r, 900));
+  await page.waitFor(() => innerWidth === 390, { message: 'the phone upright' });
+  await page.settled({ quietMs: 300 });
   const back = await onScreen();
   assert.ok(back.open && back.word && back.panel, `upright again: the word and its panel on screen (${JSON.stringify(back)})`);
   await page.close();
@@ -338,7 +340,7 @@ export async function sidewaysCardStaysPutFromWordToWord(ctx) {
     const rect = await page.wordRect('casa', 0, { scroll: true });
     await page.longPress(rect.x, rect.y);
     await page.waitFor(() => window.__e2e.popup(), { message: 'the card' });
-    await new Promise((r) => setTimeout(r, 500));
+    await page.settled();
     const look = () =>
       page.evaluate(() => {
         const card = window.__e2e.popup().getBoundingClientRect();
@@ -350,7 +352,7 @@ export async function sidewaysCardStaysPutFromWordToWord(ctx) {
     assert.ok(hand === 'right' ? first.card[0] > SIDEWAYS.width / 2 : first.card[0] < SIDEWAYS.width / 2, `${hand} hand: the card on that side (${first.card})`);
     for (let i = 0; i < 20; i++) {
       await page.click(first.next.x, first.next.y);
-      await new Promise((r) => setTimeout(r, 250));
+      await page.settled();
       const now = await look();
       assert.deepEqual(now.card, first.card, `${hand} hand, step ${i + 1}: the card stays put`);
       assert.deepEqual(now.next, first.next, `${hand} hand, step ${i + 1}: Next stays under the finger`);

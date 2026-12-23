@@ -8,7 +8,7 @@
  * Android keeps one storage for the browser and its installed apps, so only
  * iOS needs this.
  */
-import { readStored, writeStored } from '../storage';
+import { readStored, writeStored } from './storage';
 
 /**
  * ios-browser: a Safari tab (or another browser's) on an iPhone or iPad.

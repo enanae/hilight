@@ -10,7 +10,7 @@
  * nothing a reader must work out, so it has no row; nor has a form this file leaves out. Japanese and Korean have an
  * endings row of their own, which wins over this one.
  */
-import type { FoundCard } from '../app/components/word-panel/FormCard';
+import type { FoundCard } from './paradigm-layout';
 import { primaryLanguage } from '../text/word-key';
 
 /** By the card's title, without its brackets ("Habitual (-ir)" is "habitual"). */
@@ -101,22 +101,43 @@ const titleKey = (title: string) => (BY_CARD[bare(title)] ? bare(title) : bare(t
 /** As grammars write them: "imperfect", "subjunctive II". */
 const named = (name: string) => name.replace(/\b(i+)\b/g, (numeral) => numeral.toUpperCase());
 
-/** Arabic persons in English, by the pronoun the table names the row with (more-layouts.ts ARABIC_PERSONS). */
+/**
+ * Arabic persons in English, by the pronoun the table names the row with (more-layouts.ts ARABIC_PERSONS), those a
+ * book's text has most first: a form several persons share is named in this order.
+ */
 const ARABIC_PERSONS: Record<string, string> = {
-  'أنا': 'I',
-  'أنتَ': 'you, a man',
-  'أنتِ': 'you, a woman',
   'هو': 'he',
   'هي': 'she',
-  'أنتما': 'you two',
-  'هما (masculine)': 'the two of them, men',
-  'هما (feminine)': 'the two of them, women',
-  'نحن': 'we',
-  'أنتم': 'you all, men',
-  'أنتنّ': 'you all, women',
   'هم': 'they, men',
   'هنّ': 'they, women',
+  'هما (masculine)': 'the two of them, men',
+  'هما (feminine)': 'the two of them, women',
+  'أنا': 'I',
+  'نحن': 'we',
+  'أنتَ': 'you, a man',
+  'أنتِ': 'you, a woman',
+  'أنتما': 'you two',
+  'أنتم': 'you all, men',
+  'أنتنّ': 'you all, women',
 };
+const PERSONS_IN_ORDER = Object.values(ARABIC_PERSONS);
+
+/** Two persons told apart by gender alone, and the word for both. */
+const EITHER_GENDER: readonly (readonly [man: string, woman: string, both: string])[] = [
+  ['you, a man', 'you, a woman', 'you'],
+  ['the two of them, men', 'the two of them, women', 'the two of them'],
+];
+
+/** The persons a form stands for, as one: "she, I or you" for رفضت, written without vowels. Null when a place is no person's. */
+function arabicPersons(places: readonly string[]): string | null {
+  let persons = places.map((place) => ARABIC_PERSONS[place]);
+  if (!persons.every((person) => person !== undefined)) return null;
+  persons.sort((a, b) => PERSONS_IN_ORDER.indexOf(a!) - PERSONS_IN_ORDER.indexOf(b!));
+  for (const [man, woman, both] of EITHER_GENDER) {
+    if (persons.includes(man) && persons.includes(woman)) persons = persons.flatMap((person) => (person === man ? [both] : person === woman ? [] : [person]));
+  }
+  return persons.length < 2 ? (persons[0] ?? null) : `${persons.slice(0, -1).join(', ')} or ${persons.at(-1)}`;
+}
 
 /** Arabic forms with no person: the participles, the verbal noun and the passive (more-layouts.ts "Other forms"). */
 const ARABIC_OTHER: Record<string, string> = {
@@ -134,8 +155,7 @@ const ARABIC_OTHER: Record<string, string> = {
  */
 function arabicMeaning(found: FoundCard): string | null {
   const title = found.card.title.toLowerCase();
-  const persons = found.place.split(' | ').map((place) => ARABIC_PERSONS[place]);
-  const person = persons.every(Boolean) ? persons.join(' or ') : undefined;
+  const person = arabicPersons(found.place.split(' | '));
   if (person) {
     // The person alone, with the tense in brackets: the row may already say "will" (سَـ) before it.
     const tense = title === 'past' ? 'past' : title === 'present' ? 'present' : title.includes('subjunctive') ? 'after أن or لن' : title.includes('jussive') ? 'after لم' : null;

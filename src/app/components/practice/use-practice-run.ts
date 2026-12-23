@@ -11,7 +11,7 @@ import { answerAtStep, answerCard, counts, readyForKnown, skipCard, startSession
 import { practiceMovesLevels, sizeCells, sizeCount, type PracticeSize } from '../../../practice/settings';
 import { PRODUCE, levelAfterAnswer, stepAfter, type Step } from '../../../practice/steps';
 import { PHRASE_PRACTICE_KEY, prune, records, restoreRecord, saveRecord } from '../../../practice/store';
-import { practiceAnswered, practiceRoundDone } from '../../../sound/feedback';
+import { practiceAnswered, practiceRoundDone } from '../../sound-feedback';
 import type { Level } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';

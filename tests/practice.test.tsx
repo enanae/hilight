@@ -17,13 +17,13 @@ import { chosenStartSteps, practiceMovesLevels, practicePhrases, sessionSize } f
 import { PHRASE_PRACTICE_KEY, PRACTICE_KEY, loadPractice, moveRecords, records, saveRecord, storedRecords } from '../src/practice/store';
 import { phraseStore } from '../src/phrases/store';
 import { forms } from '../src/phrases/forms';
-import { answerShown, practiceAnswered, practiceRoundDone } from '../src/sound/feedback';
+import { answerShown, practiceAnswered, practiceRoundDone } from '../src/app/sound-feedback';
 import type { Book, LookupResult } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { notes } from '../src/notes/notes';
 import { pickSense, pickedSense } from '../src/app/sense-picks';
 
-vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
+vi.mock('../src/app/sound-feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()), lookupExact: vi.fn(async () => ({ ok: false, reason: 'not-found' })), dictionaryAnsweredLately: () => false }));
 

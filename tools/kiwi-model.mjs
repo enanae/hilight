@@ -14,7 +14,7 @@
  */
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,8 @@ try {
   writeFileSync(archive, bytes);
   execFileSync('tar', ['-xzf', archive, '-C', work, ...missing.map((name) => `${ARCHIVE.folder}/${name}`)]);
   mkdirSync(destination, { recursive: true });
-  for (const name of missing) renameSync(join(work, ARCHIVE.folder, name), join(destination, name));
+  // Copied, not moved: the temporary folder can be on another disk (in a container on GitHub).
+  for (const name of missing) copyFileSync(join(work, ARCHIVE.folder, name), join(destination, name));
 } finally {
   rmSync(work, { recursive: true, force: true });
 }

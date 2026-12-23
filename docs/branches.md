@@ -15,6 +15,19 @@ Ane, 20 Dec 2026: "let's use a dev branch consistently for better CI", and "we d
 4. Merge it into `dev`. Each push to `dev` runs **Checks** again, together with the browser check of the built app that `deploy.yml` runs before it publishes. It also runs all the **Browser tests**, divided over six machines; the job "Report" names each test that failed. This is where pull requests that each passed alone first meet, so a red run on `dev` is fixed at once by the thread whose merge turned it red, and nothing else is merged until then.
 5. When the updates in `dev` are to go live, they go out from a release branch, as below. Only the coordinator, or the thread the coordinator hands the release to, does this.
 
+## GitHub's machines
+
+GitHub runs 20 jobs at once for this project, and everything shares them: each pull request's checks, the full tests on `dev`, and putting a version on the live site. On 23 Dec 2026 a deploy waited 27 minutes behind queued tests. So the long jobs of all runs together take at most 15 machines, and the rest stay free for deploys and short checks:
+
+| Long job | At once |
+|---|---|
+| All browser tests (`dev` and release branches together) | 6 |
+| Most used actions, on pull requests | 4 |
+| WebKit speed check, on pull requests | 2 |
+| WebKit memory checks, on pull requests | 3 |
+
+A job over its number waits in line and starts by itself. This is done with `concurrency` groups in `browser-tests.yml` and `speed-budget.yml`. A new job that takes longer than about five minutes gets such a group too, and a row here.
+
 ## Releasing from `dev`
 
 `dev` is never closed for a release (Ane, 22 Dec 2026: "a lot of threads are waiting over 1h for the dev to release. can they not do something else meanwhile?"). The release is tested and goes live from a branch of its own, so that what lands in `dev` meanwhile does not change it.

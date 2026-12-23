@@ -8,7 +8,8 @@ import { normalizeWord, tokenize, wordKey } from '../../../text/tokenizer';
 import type { DictionaryEntry } from '../../../types';
 import { standsFor } from '../../../vocab/stands-for';
 import { useParadigms } from '../vocab/use-paradigms';
-import { cardHolding, formHintParts, tablesFor, type FormHintParts, type FoundCard } from '../word-panel/FormCard';
+import { cardHolding, formHintParts, tablesFor, type FormHintParts } from '../word-panel/FormCard';
+import type { FoundCard } from '../../../forms/paradigm-layout';
 
 export interface AskedForm {
   /** The word as printed in the sentence: the answer. */

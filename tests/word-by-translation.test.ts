@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { sentenceWithout, wordFromTranslations } from '../src/app/word-by-translation';
+import { sentenceWithout, wordFromTranslations } from '../src/dictionary/word-by-translation';
 
 describe("a word's part of its sentence's translation (F1)", () => {
   it('is the words only the translation with the word has', () => {

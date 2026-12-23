@@ -101,7 +101,7 @@ export async function arabicWithNoDirectionReadsRightToLeftAndTheAppLineLeftToRi
   const top = () => page.evaluate(() => window.__e2e.scroller().scrollTop);
   const start = await top();
   await page.click(box.right - 4, box.top + box.height / 2);
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  await page.settled({ atLeast: 300 });
   assert.equal(await top(), start, 'a tap in the right margin does not page forward');
   await page.click(box.left + 4, box.top + box.height / 2);
   await page.waitFor((s) => window.__e2e.scroller().scrollTop > s + 100, { message: 'a tap in the left margin paged forward' }, start);

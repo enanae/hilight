@@ -30,7 +30,7 @@ import { PanelTapHint } from '../vocab/PanelTapHint';
 import { KnownShareBar, share } from './KnownShareBar';
 import { StepLadder } from './StepLadder';
 import { PreviousCard, PreviousCardAction } from './PreviousCard';
-import { percentOf, percentText } from '../../percent';
+import { percentOf, percentText } from '../../../percent';
 import { middleNames } from '../../known-words';
 import { frameCloseIsMain } from '../frame/frame-place';
 

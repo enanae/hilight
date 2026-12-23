@@ -31,7 +31,11 @@ describe('the row of an Arabic form', () => {
     expect(meaning('كتب', 'كَتَبْتَ')).toBe('you, a man (past)');
     expect(meaning('كتب', 'يَكْتُبُ')).toBe('he (present)');
     // Written the same for both: the row names both.
-    expect(meaning('كتب', 'تَكْتُبُ')).toBe('you, a man or she (present)');
+    expect(meaning('كتب', 'تَكْتُبُ')).toBe('she or you, a man (present)');
+    // Written without vowels it is more persons still, those a text has most first.
+    expect(meaning('رفض', 'رفضت')).toBe('she, I or you (past)');
+    expect(meaning('كتب', 'تكتب')).toBe('she or you, a man (present)');
+    expect(meaning('كتب', 'كتبتما')).toBe('you two (past)');
     // No form has these vowels: no row rather than a wrong one.
     expect(meaning('كتب', 'كُتُبٌ')).toBeNull();
   });
@@ -39,7 +43,7 @@ describe('the row of an Arabic form', () => {
   it('takes the table of the verb whose vowels the print has, of two spelled alike', () => {
     // مَكُنَ "to be strong" and مَكَّنَ "to enable" are both مكن without vowels (Arabic starter check, 18 Dec 2026).
     expect(table.of('مكن').map((paradigm) => paradigm.word)).toEqual(['مكن', 'مَكَّنَ', 'مَكِنَ']);
-    expect(meaning('مكن', 'تُمَكِّنُ')).toBe('you, a man or she (present)');
+    expect(meaning('مكن', 'تُمَكِّنُ')).toBe('she or you, a man (present)');
     expect(meaning('مكن', 'مَكُنَ')).toBe('he (past)');
     // The Vocabulary page, which has the saved letters only, shows مكن's own table as before.
     expect(ownTables(table.of('مكن')).map((paradigm) => paradigm.word)).toEqual(['مكن']);

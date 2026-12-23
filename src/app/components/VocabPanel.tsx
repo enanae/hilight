@@ -8,7 +8,7 @@ import { ReasonLine } from './ReasonLine';
 import { useBookScan } from './vocab/use-book-scan';
 import { useLemmas } from './vocab/use-lemmas';
 import { useSavedPhrases } from './vocab/use-saved-phrases';
-import { percentText } from '../percent';
+import { percentText } from '../../percent';
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { smoothScroll } from '../../reader/axis';

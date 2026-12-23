@@ -7,8 +7,8 @@
  * scroll: none of its moves is cancelled.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { openSettingsAt } from './lib/settings.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -26,12 +26,7 @@ const moves = (page) => page.evaluate(() => window.__moves);
 
 /** A finger from `from` by (dx, dy) in eight even steps, and lifted. */
 async function fingerDrag(page, from, dx, dy) {
-  await page.touch('touchStart', [from]);
-  for (let i = 1; i <= 8; i++) {
-    await page.touch('touchMove', [{ x: from.x + (dx * i) / 8, y: from.y + (dy * i) / 8 }]);
-    await sleep(16);
-  }
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(from, { x: from.x + dx, y: from.y + dy }, { count: 8 }));
 }
 
 /** The swipe was the finger's alone: it moved, and every move was cancelled. */
@@ -183,10 +178,7 @@ export async function aSettingsPageFollowsTheFingerAndCarriesOnWhenLetGo(ctx) {
   /** A finger down at `from`, moved by `dx` in eight steps and held there: where the page is then. */
   const hold = async (from, dx) => {
     await page.touch('touchStart', [from]);
-    for (let i = 1; i <= 8; i++) {
-      await page.touch('touchMove', [{ x: from.x + (dx * i) / 8, y: from.y }]);
-      await sleep(16);
-    }
+    await page.moveFinger(pointsAlong(from, { x: from.x + dx, y: from.y }, { count: 8 }));
     return (await shift()) - rest;
   };
 
