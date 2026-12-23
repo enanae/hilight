@@ -1,6 +1,6 @@
 /**
  * Every name HiLight keeps something under that a backup does not hold as a setting, with the reason (launch
- * checklist 1.7). A backup holds the keys in BACKED_UP_KEYS (backup.ts); tests/backup-every-key.test.ts fails for a
+ * checklist 1.7). A backup holds the keys in BACKED_UP_KEYS (backed-up-settings.ts); tests/backup-every-key.test.ts fails for a
  * name in the code that is in neither list, so that a new setting cannot be left out of backups by accident.
  *
  * A name ending in "-" stands for every name that starts with it.
