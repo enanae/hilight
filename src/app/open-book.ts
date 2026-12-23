@@ -52,6 +52,7 @@ import {
   type ReadingPosition,
 } from './state';
 import { primaryLanguage } from '../text/word-key';
+import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
@@ -509,7 +510,8 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   // Read in the background too: whether the book is in an older spelling (Hamsun's "gik", "efter").
   void noteBookSpelling(book, language.value);
   // A dictionary downloaded before the site rebuilt it is replaced in the background, the old one answering meanwhile.
-  void updateDictionary(language.value).catch((error: unknown) => console.warn('[hilight] the downloaded dictionary could not be updated:', error));
+  const lang = language.value;
+  prepareAhead('newer dictionary', () => updateDictionary(lang));
   // Only a list that came too late for the first split splits the page again: splitting a long novel's page a second
   // time kept it busy 9 to 10 s more on a phone 4x slower (red-team walk, 22 Dec 2026).
   if (!listInTime) {
