@@ -118,3 +118,12 @@ export function catalogFileName(key, part) {
   if (i < 0) throw new Error(`no catalog entry ${key}`);
   return `${String(i + 1).padStart(2, '0')}-${CATALOG[i][1]}${part ? `-${part}` : ''}.png`;
 }
+
+/**
+ * The states among `keys` that the catalog takes at `size` (phone or desktop) and that `results` says nothing about:
+ * neither a picture nor a reason for having none. A scene that ends early without an error leaves these behind.
+ */
+export function statesUnaccountedFor(keys, size, results) {
+  const accounted = new Set(results.map((r) => r.key));
+  return CATALOG.filter(([key, , sizes]) => keys.includes(key) && sizes.includes(size) && !accounted.has(key)).map(([key]) => key);
+}
