@@ -513,7 +513,7 @@
 }
 
 /* The tools menu (shared parts SP4, drawing 05): a list growing up from ⋯ at the footline's end, ⋯ turned into Close
-   in the same spot. Each row an icon, then the word, 48 px; groups split by an 8 px band; a hairline between rows
+   in the same spot. Each row an icon, then the word, 48 px; groups split by a 6 px gap; a hairline between rows
    starts at the word. The first place (Vocabulary) is at the bottom, nearest the thumb. */
 .desk.tools-menu {
   position: absolute;
@@ -527,8 +527,9 @@
   max-height: calc(100dvh - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: 6px;
   border-radius: var(--radius-lg);
-  background: var(--surface-raised);
+  background: var(--paper);
   /* A hairline round it as well as the shadow: on a light page the shadow alone lets it melt into the paper. */
   box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
 }
@@ -537,8 +538,7 @@
 }
 .tools-menu-gap {
   flex: none;
-  height: 8px;
-  background: var(--fill);
+  height: 6px;
 }
 .desk-place {
   position: relative;
@@ -775,7 +775,6 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
-/* Another language chosen: the pill wears the one chosen look (round B), as the row beside it does. */
 
 /* "HiLight on your Home Screen" (story O5): why, three drawn steps, and the button that makes the file. */
 .home-screen-how.open {
@@ -1367,8 +1366,6 @@
 .level-band-off {
   font-style: italic;
 }
-/* Ignore after the levels (R18 Q7): no level's mark, the muted text of a choice that sets the word aside. As wide as
-   its word, so the levels keep their room for their names and the chosen one's tick. */
 /* As wide as a level and set off by its muted name only: squeezed behind a double rule it read as a cramped extra
    (Ane, 6 Dec). */
 .level-band-row > .level-band-ignore {
@@ -1652,9 +1649,9 @@
   gap: var(--space-2);
   height: var(--control-h);
   padding: 0;
-  border: 1px solid var(--border-control);
+  border: 1px solid transparent;
   border-radius: var(--button-corners);
-  background-color: var(--control);
+  background-color: var(--fill);
   color: var(--text);
   font-weight: 600;
   cursor: pointer;
@@ -1663,9 +1660,9 @@
 .panel-nav-close {
   min-height: var(--control-h);
   padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
+  border: 1px solid transparent;
   border-radius: var(--button-corners);
-  background: var(--control);
+  background: var(--fill);
   color: var(--text);
   font: inherit;
   font-size: var(--text-lg);
@@ -2262,7 +2259,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* The rows scroll under the finger; a drag on a row of a box that does not scroll still moves the sheet. */
 /* The grammar pattern a phrase picked by hand belongs to, one line under the phrase's (walks of 21 Dec 2026). */
 .word-panel-low-pattern {
   flex: 0 0 100%;
@@ -2849,18 +2845,10 @@ body:has(.message-line) .vertical-foot {
 /* Layer look A in the menu (guidelines GB2, lines-compare-menu frame A): the menu is paper, each group a card one
    tone off it (--layer-card) with the hairlines between its rows kept, the groups parted by a little paper. In
    column-reverse a group's first row in the list is its bottom row. */
-.desk.tools-menu {
-  padding: 6px;
-  background: var(--paper);
-}
 /* At a class's weight, so that a pressed row's fill (.desk-place:active) still shows; the colour alone, so that the
    hover wash (hover.css), laid as a background image over it, does too. */
 :where(.desk.tools-menu) > .desk-place {
   background-color: var(--layer-card);
-}
-.desk.tools-menu > .tools-menu-gap {
-  height: 6px;
-  background: none;
 }
 .desk.tools-menu > .desk-place:first-child,
 .desk.tools-menu > .tools-menu-gap + .desk-place {

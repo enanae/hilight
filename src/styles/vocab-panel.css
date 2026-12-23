@@ -816,6 +816,10 @@
   flex: none;
   background: var(--desk);
 }
+/* The bar over the list lies on the list's paper. */
+.vocab-panel .vt-top {
+  background: var(--paper);
+}
 .vocab-panel > .vocab-header.frame-head {
   min-height: 0;
   padding: 2px var(--space-6) 10px;
@@ -837,7 +841,6 @@
 }
 .vt-top {
   padding: 0 var(--space-6) 10px;
-  border-bottom: 1px solid var(--border-control);
 }
 .vt-top[hidden] {
   display: none;
@@ -977,7 +980,7 @@
   margin: 10px 0 0;
   padding: 6px 10px;
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--layer-card);
   font-size: var(--text-base);
 }
 .vt-showing .btn-small {
@@ -1120,7 +1123,8 @@
   overflow: hidden;
 }
 .vt-word-top {
-  border-bottom: 1px solid var(--border-control);
+  position: relative;
+  z-index: 3;
 }
 .vt-word-head {
   padding: 10px 18px 0;
@@ -1640,7 +1644,6 @@
 .vt-word-last {
   flex: none;
   padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--border-control);
 }
 /* The last row holds Back to the list alone (no stepping to the words before and after it: Ane, 8 Dec), as wide as the
    panel's Close under it. The word's page stops above the panel's Close row, so that Close is where it is on the list
@@ -1742,9 +1745,6 @@
 .vt-phrase-variants {
   margin-top: 16px;
 }
-.vt-phrase-words .vb-list {
-  margin: 0 -18px;
-}
 .vt-phrase-forget {
   margin-top: 16px;
 }
@@ -1826,7 +1826,7 @@
   height: var(--vt-title-h, 64px);
   margin: 0;
   padding: 4px var(--space-6) 0;
-  border-bottom: 1px solid var(--border-control);
+  border-bottom: 0;
   background: var(--desk);
 }
 .vocab-scroll > .vocab-header .frame-title {
@@ -1838,7 +1838,6 @@
 .vocab-scroll > .vocab-header + .vt-top {
   padding-top: 10px;
   margin-top: -1px;
-  border-top: 0;
 }
 .vocab-scroll > .vocab-header .frame-title {
   opacity: calc(1 - var(--vt-compact, 0));
@@ -2059,7 +2058,6 @@
   }
 }
 
-/* The book's words never marked, left out of the list with no level picked (R19 Q2): a line and one button. */
 /* === Large text on a phone (a11y): the title row in two lines ===
    With the system text 125 % and up, "Vocabulary" (or Search and Choose, once the list has scrolled) and Words /
    Phrases no longer fit in one row: Choose ran under Words at 150 %. When the list is narrower than 22 of the
@@ -2141,20 +2139,19 @@
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
-/* Lists: rounded inset groups (iPhone round, style.css). The list scrolls on the desk tone; each day is a card. */
+/* Lists: rounded inset groups (iPhone round, style.css). The list scrolls on the paper; each day is a card. */
 .vocab-panel > .vocab-scroll.vt-paper {
-  background: var(--desk);
+  background: var(--paper);
 }
 .vocab-panel .vt-day-head {
   padding: var(--space-7) calc(var(--space-6) * 2) var(--space-3);
-  border-bottom: none;
-  background: var(--desk);
+  background: var(--paper);
 }
 .vocab-panel .vb-list {
   margin: 0 var(--space-6);
   overflow: hidden;
   border-radius: var(--radius-lg);
-  background: var(--paper);
+  background: var(--layer-card);
 }
 .vocab-panel .vb-list > .vb-row {
   position: relative;
@@ -2170,23 +2167,6 @@
    its bottom bar on the paper. */
 .vocab-panel {
   --layer-radius: 20px;
-}
-.vocab-scroll > .vocab-header.frame-head,
-.vocab-panel > .vocab-header.frame-head {
-  border-bottom: 0;
-}
-.vocab-panel > .vocab-scroll.vt-paper,
-.vocab-panel .vt-top,
-.vocab-panel .vt-day-head,
-.vt-word-page,
-.vocab-panel .vt-word-last {
-  border-top: 0;
-  border-bottom: 0;
-  background: var(--paper);
-}
-.vocab-panel .vb-list,
-.vocab-panel .vt-showing {
-  background: var(--layer-card);
 }
 /* The paper's rounded top: two desk-toned corners hung under the title row (and under a word's head), as
    panel-frame.css draws them for the other pages. They stick with the title row while the list scrolls. */
@@ -2210,11 +2190,6 @@
 .vt-word-top::after {
   right: 0;
   background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
-}
-.vt-word-top {
-  position: relative;
-  z-index: 3;
-  border-bottom: 0;
 }
 
 /* The word's parts above the family tree (word parts round, WP3): a pick-one row, the part in the book's face and its

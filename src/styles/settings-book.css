@@ -771,10 +771,6 @@
   border-radius: var(--radius-sm);
   background: var(--swatch);
 }
-/* Taps: the gesture map */
-/* At very large text a square keeps to its column: its picture and word shrink or wrap inside it. */
-
-/* Sound */
 
 /* --- How you study: Word by word traced --- */
 .trace {
@@ -1290,7 +1286,6 @@ button.settings-row {
   color: var(--text-muted);
 }
 
-/* A choice made in place: the joined row on the right, 60 px tall, so nothing below it moves. */
 /* A choice row: its name, then its joined row beside it when both fit, else under it across the card (a long name
    such as "When you tap a word", or large text). Pressing a cell never changes the row's height. */
 .settings-row-choice {
@@ -1537,7 +1532,6 @@ p.help-card-text {
 }
 
 /* Settings' contents page: each part is a card under its heading. */
-/* The keyboard's ring inside the row: drawn outside, the next row's paper covered its lower edge on a laptop. */
 .book-page-body.contents {
   background: var(--paper);
 }

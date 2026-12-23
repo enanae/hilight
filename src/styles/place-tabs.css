@@ -96,4 +96,3 @@
 .place-tabs-sideways > .place-tab:is([aria-pressed='true'], [aria-current='page']) {
   background: var(--fill-strong);
 }
-/* Where the soft pill barely shows (an e-ink screen, more contrast asked for), the chosen tab is outlined as well. */

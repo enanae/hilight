@@ -1208,8 +1208,6 @@ input[type='range'] {
   font-size: var(--text-sm);
 }
 
-/* A finger gets 44 px for every control in Settings. */
-
 /* A finger gets 44 px for the vocabulary panel's search field. */
 @media (pointer: coarse), (max-width: 600px) {
   .vocab-panel .vocab-search {
@@ -2105,7 +2103,6 @@ kbd,
   margin: 0;
   overflow-wrap: anywhere;
 }
-/* The menu, below its button at the header's end (or above it where the screen ends first). */
 /* The body scrolls. It reaches into the popup's side padding, which it keeps as its own, so that its scrollbar
    runs along the popup's edge and covers nothing. */
 .hl-popup-body {
@@ -2192,7 +2189,6 @@ kbd,
   line-height: 0;
   vertical-align: -0.45em;
 }
-/* A source's name above its block ("CC-CEDICT"); the block keeps space under it. */
 /* Where the definitions come from, under them: quiet, small, the link plain. */
 .hl-popup-lemma {
   font-weight: 400;
@@ -2459,8 +2455,6 @@ kbd,
   padding: var(--space-3) var(--space-5);
   font: inherit;
 }
-/* "Split here" and, while it cannot be pressed, what to do first. */
-/* The gap's mark: faint until pressed, then a solid cut. */
 /* The field and Save; Save goes under the field when the row is too narrow. */
 .word-fix-form {
   display: flex;
@@ -2764,7 +2758,6 @@ kbd,
 .level-ring:has(.level-ring-label:nth-child(5)) .level-ring-label {
   font-size: var(--text-base);
 }
-/* The word's current level: the one chosen look (round B), an outline in the text colour, bold, and a tick. */
 /* The level under the finger: the main button's ink. */
 .level-ring-label.hover {
   background: var(--primary-fill);
