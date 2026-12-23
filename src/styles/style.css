@@ -2580,7 +2580,7 @@ kbd,
 }
 .tip-demo-key {
   font-size: var(--text-sm);
-  padding: 2px var(--space-2);
+  padding: var(--space-1) var(--space-2);
 }
 @media not (prefers-reduced-motion: reduce) {
   .tip-demo-tap .tip-demo-finger { animation: tip-tap 2.4s ease-out infinite; }
@@ -2752,7 +2752,7 @@ kbd,
   line-clamp: 2;
   overflow: hidden;
   /* The tint's lower part and the line under the name stay inside the box that clips. */
-  padding-bottom: 2px;
+  padding-bottom: var(--space-1);
 }
 /* Five or six levels: rows of three, narrower cells, smaller names. */
 .level-ring:has(.level-ring-label:nth-child(5)) .level-ring-label {

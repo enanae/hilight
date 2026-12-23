@@ -613,7 +613,7 @@
   }
   /* The title on the desk tone, set apart by space alone: no rule under it (GR3, lines option A). */
   .frame-page.frame-low:not(.vocab-panel) > .frame-head {
-    min-height: 44px;
+    min-height: var(--target-min);
     padding-top: 0;
     border-bottom: 0;
   }

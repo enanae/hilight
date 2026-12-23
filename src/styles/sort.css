@@ -75,7 +75,7 @@
 .sort-sources button {
   flex-direction: column;
   align-items: flex-start;
-  gap: 2px;
+  gap: var(--space-1);
   padding: var(--space-4) var(--space-5);
   text-align: start;
 }
@@ -125,14 +125,14 @@
    ellipsis) so that the dots stay whole and Undo stays on screen. */
 .sort-dots:has(> i:nth-child(13)) {
   flex: none;
-  gap: 2px;
+  gap: var(--space-1);
 }
 /* Beside the first card's label ("Swipe right: know it"), which is never cut, the dots may still take two rows. */
 .sort-top-label + .sort-dots:has(> i:nth-child(13)) {
   flex: 1;
   flex-wrap: wrap;
   min-width: 0;
-  gap: 3px 2px;
+  gap: 3px var(--space-1);
 }
 .sort-dots:has(> i:nth-child(13)) i:not(.now) {
   width: 6px;
@@ -168,7 +168,7 @@
 
 /* --- A word on a card --- */
 .sort-word {
-  margin: 0 0 2px;
+  margin: 0 0 var(--space-1);
   font: 600 var(--text-2xl) / 1.15 var(--font-book);
   overflow-wrap: anywhere;
 }
@@ -220,7 +220,7 @@
 .sort-swipe-label {
   position: absolute;
   top: 10px;
-  padding: 2px 8px;
+  padding: var(--space-1) 8px;
   border: 2px solid currentColor;
   border-radius: var(--radius);
   font: 600 var(--text-base) var(--font-ui);
@@ -260,7 +260,7 @@
 .sort-check-word {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   margin-bottom: 6px;
 }
 .sort-check-head {
@@ -280,7 +280,7 @@
 }
 .joined-row.sort-check-answers button {
   min-height: var(--control-h);
-  padding: 0 2px;
+  padding: 0 var(--space-1);
   font-size: var(--text-sm);
   white-space: nowrap;
 }
@@ -305,7 +305,7 @@
   align-items: center;
   gap: var(--space-4);
   min-height: var(--target-min);
-  margin: 2px 0 var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
   font-size: var(--text-base);
 }
 .sort-definition > * {
@@ -358,7 +358,7 @@
 .sort-bar {
   position: relative;
   height: 40px;
-  margin: 2px 0 4px;
+  margin: var(--space-1) 0 4px;
 }
 .sort-bar.follows {
   cursor: pointer;
@@ -415,7 +415,7 @@
 
 /* --- The end (SP7): the ornament, then every word and where it ended --- */
 .sort-ornament {
-  margin: 6px 0 2px;
+  margin: 6px 0 var(--space-1);
   text-align: center;
   font: var(--text-xl) var(--font-book);
   color: var(--text-muted);
@@ -428,7 +428,7 @@
 }
 /* "20 in this round", small under the total (RK6). */
 .modal-body .sort-end-round {
-  margin: 2px 0 0;
+  margin: var(--space-1) 0 0;
   text-align: center;
   font-size: 13px;
   color: var(--text-muted);
@@ -924,7 +924,7 @@ button.sort-list-row:focus-visible {
   top: 0;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: var(--space-1);
   padding: 4px 10px 4px 12px;
   border: 0;
   border-radius: var(--radius-pill);
