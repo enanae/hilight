@@ -18,7 +18,7 @@ Released on 23 December 2026, with the changes from 22 to 23 December.
 
 ### Reading
 
-- On a laptop, Vocabulary and Contents now move down together with the page when you open the shelf. Before, the top of them was covered.
+- On a laptop, when you open Recent books at the top of the page, Vocabulary and Contents now move down with the page. Before, the top of them was covered.
 
 ### Languages
 
