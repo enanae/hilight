@@ -38,10 +38,10 @@ describe("a shelf book's kept read", () => {
     expect(await keptReads.find(opened, 'es', 'browser 2')).toBeNull();
   });
 
-  it('is not used by another version of the app, nor in another version of the browser', async () => {
+  it('is not used by a version of the app that splits text otherwise, nor in another version of the browser', async () => {
     const opened = await open('Uno');
     await keptReads.keep(opened, 'es', 'browser 1', read);
-    const newer = vi.spyOn(version, 'thisVersion').mockReturnValue('index-NEWER.js');
+    const newer = vi.spyOn(version, 'splittingCode').mockReturnValue('another');
     expect(await keptReads.find(opened, 'es', 'browser 1')).toBeNull();
     newer.mockRestore();
     const browser = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Another browser');

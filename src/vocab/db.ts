@@ -674,7 +674,7 @@ export async function saveBookStart(id: string, start: BookStart): Promise<boole
 interface KeptWordCounts {
   language: string;
   words: [string, number][];
-  /** For a book read only to be compared on the start page, never opened: the version of the app that counted it. */
+  /** For a book read only to be compared on the start page, never opened: the code that split it into words (app/this-version.ts, splittingCode). */
   comparedBy?: string;
 }
 
@@ -725,7 +725,7 @@ export async function saveStartPageWords(id: string, language: string, words: Re
 
 /** A shelf book's read as kept (book-read.ts), with what it was made for and about how many bytes it takes. */
 export interface ShelfBookRead {
-  /** The app's version, the browser, the language and the word splitting: used again only when all are the same. */
+  /** The code that splits text into words, the browser, the language and its word splitting (app/keep-book-reads.ts): used again only when all are the same. */
   madeFor: string;
   bytes: number;
   read: KeptBookRead;
