@@ -919,6 +919,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     stopMarking();
     if (mounted && shown) {
       const { view } = mounted;
+      // Read before anything below changes the page: read after the language or the long-section mark changed, it made
+      // the browser work out the styles and layout of the whole section still shown (2 s at 4x slower going on from a
+      // Chinese chapter of 80,000 characters, 23 Dec 2026).
+      const onScreen = laidOut();
       applyLayout();
       // The book's language, so that a screen reader picks its voice and the browser its fonts and hyphenation. Set
       // before the section goes in: set after, it made the browser work out the long section's styles a second time.
@@ -931,7 +935,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (shown.long && laysOutLate()) view.content.dataset.hlLong = '';
       else delete view.content.dataset.hlLong;
       // A long section opened at its top shows its first screens first; elsewhere its place needs the whole layout.
-      const holds = shown.arrival === 'top' && shown.long && laidOut();
+      const holds = shown.arrival === 'top' && shown.long && onScreen;
       view.show(shown.section, holds ? FIRST_SHOWN_CHARS : undefined);
       // Set before the marking starts, which counts the words once every block is back (see markWords).
       puttingBack = holds ? putBackHeld(navigation) : Promise.resolve();
