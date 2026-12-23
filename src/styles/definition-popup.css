@@ -28,8 +28,7 @@
   padding-top: var(--space-6);
   padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
 }
-.hl-popup-sheet .hl-popup-head,
-.hl-popup-sheet .hl-popup-body > .phrase-text:first-child {
+.hl-popup-sheet .hl-popup-head {
   touch-action: none;
 }
 /* The header: the word (with the way back to a phrase above it), then the menu; the close button sits in the
@@ -67,10 +66,6 @@
 }
 .hl-popup-body::-webkit-scrollbar-track {
   background: transparent;
-}
-/* A phrase's text at the top of its sheet keeps clear of the close button. */
-.hl-popup-body > .phrase-text:first-child {
-  padding-right: 2.25rem;
 }
 /* The part that does not scroll. */
 .hl-popup-controls {

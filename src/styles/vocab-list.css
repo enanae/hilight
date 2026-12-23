@@ -184,13 +184,6 @@
   font-size: var(--text-base);
   line-height: 1.6;
 }
-.vb-empty-text {
-  margin: 0;
-  font-family: var(--font-book);
-  font-size: var(--text-lg);
-  line-height: 1.5;
-  color: var(--text);
-}
 .vb-empty .vb-search-all {
   display: block;
   margin: var(--space-3) auto 0;

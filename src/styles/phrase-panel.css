@@ -21,14 +21,6 @@
 .hl-popup-lead .phrase-translation { margin-top: 0; }
 .hl-popup-lead .sentence-translation-text { font-size: var(--text-xl); line-height: 1.45; }
 
-/* === The word's last lookup (in the definition popup) === */
-
-/* === A phrase's panel (PhraseSheet.tsx, R12), in the word panel's layout === */
-/* The phrase as printed wraps like text, not like a headword. */
-.phrase-text {
-  overflow-wrap: anywhere;
-}
-
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */
 .vb-phrase-text {
   font-weight: 600;

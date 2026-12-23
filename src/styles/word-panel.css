@@ -77,15 +77,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* A long phrase wraps onto more lines beside its word class. */
-.word-panel-word:has(> .phrase-text) {
-  flex: 0 1 auto;
-  min-width: 0;
-}
-/* The phrase wraps, not "phrase" beside it: squeezed by a long phrase it read "ph…" (R23 daniel-7). */
-.word-panel-word:has(> .phrase-text) ~ .word-panel-class {
-  flex: none;
-}
 /* The panel's top row: the chapter's edge ("End of chapter II") beside the handle's bar. 40 px whatever it says, so
    nothing in the panel moves; drags pass through it to the handle. Messages sit in the line above the panel
    (message-line.css), never here. */
@@ -169,8 +160,7 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-.here-actions,
-.forms-fixes {
+.here-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
