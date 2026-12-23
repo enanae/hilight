@@ -98,6 +98,8 @@ export interface Vocabulary {
   levelWord(language: string, word: string): string;
   /** The saved words (every level but 0) of a loaded language. */
   saved(language: string): WordLevel[];
+  /** The same words one at a time, for a question that is answered after a few of them. */
+  eachSaved(language: string): Iterable<WordLevel>;
   /** When a saved word's level was last set (ms since 1970), or undefined when that is not known (saved before dates were kept, or not saved). */
   changedAt(language: string, word: string): number | undefined;
   /**
@@ -254,6 +256,11 @@ function validRowsByLanguage(rows: readonly unknown[]): Map<string, VocabRow[]> 
     else byLanguage.set(row.language, [clean]);
   }
   return byLanguage;
+}
+
+/** A language's words as rows, one at a time. */
+function* rowsOf(words: ReadonlyMap<string, Level> | undefined): Generator<WordLevel> {
+  for (const [word, level] of words ?? []) yield { word, level };
 }
 
 export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LEVELS, level), tabs, left = () => new Set() }: VocabularyOptions = {}): Vocabulary {
@@ -635,9 +642,8 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
 
     levelWord: scripts.levelKey,
 
-    saved(language) {
-      return Array.from(loaded.get(language) ?? [], ([word, level]) => ({ word, level }));
-    },
+    saved: (language) => [...rowsOf(loaded.get(language))],
+    eachSaved: (language) => rowsOf(loaded.get(language)),
 
     changedAt(language, word) {
       return loaded.get(language)?.has(word) ? dates.get(language)?.get(word) : undefined;
