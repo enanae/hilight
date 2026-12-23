@@ -65,7 +65,7 @@ async function define(page, text) {
     return popup !== null && popup.querySelector('.hl-popup-loading') === null && popup.querySelector('.hl-popup-controls') !== null;
   }, { message: `the definition of ${text}`, timeout: 8000 });
   // The sheet has settled at its height.
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.settled();
 }
 
 /** The boxes of the popup, its body, and every control of the part under the body. */
@@ -210,7 +210,7 @@ export async function levelsAndMovesStayPutThroughTheFixStep(ctx) {
         const start = await where(page);
         assert.ok(start.levels && start.moves, `${label}, ${word}: the band is there`);
         await page.clickButton('Fix', { within: '.hl-popup' });
-        await new Promise((resolve) => setTimeout(resolve, 350));
+        await page.settled();
         if (label === 'phone') {
           // Close in the step makes room for ‹ Back at its start, and still covers where Close was: a finger on it stays on it.
           const [x, y, w, h] = (await where(page)).close;
@@ -218,7 +218,7 @@ export async function levelsAndMovesStayPutThroughTheFixStep(ctx) {
           assert.ok(x <= middle && middle <= x + w && y === start.close[1] && h === start.close[3], `${label}, ${word}: Close still under where it was in the Fix step (${[x, y, w, h]} vs ${start.close})`);
         }
         await page.clickButton('Back to the word', { within: '.hl-popup' });
-        await new Promise((resolve) => setTimeout(resolve, 350));
+        await page.settled();
         assert.deepEqual(await where(page), start, `${label}, ${word}: back from Fix, the levels and moves are where they were`);
         await page.clickButton('Close', { within: '.hl-popup' });
         await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
@@ -246,7 +246,7 @@ export async function longDefinitionKeepsControlsInView(ctx) {
       await page.clickButton('Fix', { within: '.hl-popup' });
       await page.clickButton('Definition', { within: '.hl-popup .fix-tab' });
       await page.waitFor(() => document.querySelector('.hl-popup .meanings-view'), { message: 'the definitions' });
-      await new Promise((resolve) => setTimeout(resolve, 350));
+      await page.settled();
       const b = await boxes(page);
       assert.equal(b.sheet, label === 'phone', `${label}: sheet or card`);
       assert.ok(b.body.scrolls, `${label}: the long list of definitions scrolls in the body`);
@@ -288,7 +288,7 @@ export async function cardKeepsClearOfTheSentence(ctx) {
     assert.ok(rect, word);
     await define(page, word);
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss'), { message: `the definition of ${word}` });
-    await new Promise((r) => setTimeout(r, 300));
+    await page.settled();
     const covered = await page.evaluate(() => {
       const card = window.__e2e.popup().getBoundingClientRect();
       const pressed = window.__e2e.words().find((s) => s.classList.contains('hl-pressed'));
@@ -314,7 +314,7 @@ export async function cardKeepsClearOfTheSentence(ctx) {
     });
     assert.deepEqual(covered, [], `the card over ${word}'s sentence: ${covered.join(' ')}`);
     await page.key('Escape');
-    await new Promise((r) => setTimeout(r, 200));
+    await page.waitFor(() => window.__e2e.popup() === null, { message: `the card of ${word} closed` });
   }
   await page.close();
 }
@@ -384,7 +384,7 @@ export async function phoneMovesStayPutWithOrWithoutTheStateLine(ctx) {
     message: 'the popup on the word before',
     timeout: 8000,
   });
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.settled();
   const without = await layout();
   assert.equal(without.state, null, `no state line on the word before (${without.word})`);
   assert.ok(Math.abs(without.moves - withLine.moves) < 0.5, `Previous / Next at the same height (${withLine.moves} on mostraba, ${without.moves} on the word before)`);
@@ -409,8 +409,7 @@ export async function desktopCardTranslatesTheSentenceInPlace(ctx) {
   const jardin = await page.wordRect('jardín', 0, { scroll: true });
   await page.click(jardin.x, jardin.y);
   await page.waitFor((w) => window.__e2e.popupLabel()?.endsWith(w), { message: 'the card on jardín' }, 'jardín');
-  await new Promise((r) => setTimeout(r, 500));
-  assert.notEqual(await level('jardín'), from, 'the click set its level');
+  await page.waitFor((was) => window.__e2e.levelsOf('jardín')[0] !== was, { message: 'the click set its level' }, from);
 }
 
 /**

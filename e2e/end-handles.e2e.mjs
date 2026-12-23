@@ -8,7 +8,7 @@
  * touch unless a test says desktop.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A folder to write screenshots into, when set. */
@@ -44,34 +44,19 @@ const knob = (shown, end) => shown.knobs.find((k) => k.end === end);
 /** The popup's accessible name: "Definition of …" or "Phrase: …". */
 const popupLabel = (page) => page.evaluate(() => window.__e2e.popupLabel());
 
+/** The way of a drag that starts on the knob and brings the handle's bar over the word `to`. */
+const knobWay = (knob, to, steps) => pointsAlong(knob.dot, { x: knob.dot.x + to.x - knob.bar.x, y: knob.dot.y }, { count: steps });
+
 /** A finger put down on the knob, moved in steps until the handle's bar is over the word `to`, lifted there. */
 async function dragKnob(page, knob, to, steps = 12) {
-  const from = knob.dot;
-  const dx = to.x - knob.bar.x;
-  const dy = 0;
-  await page.touch('touchStart', [{ x: from.x, y: from.y }]);
-  for (let i = 1; i <= steps; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: from.x + (dx * i) / steps, y: from.y + (dy * i) / steps }]);
-  }
-  await sleep(16);
-  await page.touch('touchEnd', []);
-  await sleep(120);
+  await page.dragFinger(knobWay(knob, to, steps));
+  await page.settled();
 }
 
 /** The same with the mouse. */
 async function mouseDragKnob(page, knob, to, steps = 12) {
-  const from = knob.dot;
-  const dx = to.x - knob.bar.x;
-  const dy = 0;
-  await page.mouse('mouseMoved', from.x, from.y);
-  await page.mouse('mousePressed', from.x, from.y, { button: 'left', buttons: 1, clickCount: 1 });
-  for (let i = 1; i <= steps; i++) {
-    await sleep(16);
-    await page.mouse('mouseMoved', from.x + (dx * i) / steps, from.y + (dy * i) / steps, { button: 'left', buttons: 1 });
-  }
-  await page.mouse('mouseReleased', from.x + dx, from.y + dy, { button: 'left', buttons: 0, clickCount: 1 });
-  await sleep(120);
+  await page.dragMouse(knobWay(knob, to, steps));
+  await page.settled();
 }
 
 async function openWord(page, word) {
@@ -226,7 +211,7 @@ export async function aSavedPhraseMadeLongerKeepsItsLevel(ctx) {
   await page.settled({ atLeast: 600 });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]')?.textContent.replace(/\s+/g, ' ').trim() === 'Marta vivía', { message: 'saved as Learning' });
-  await sleep(300);
+  await page.settled();
   await dragKnob(page, knob(await layout(page), 'end'), words[2]);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the longer phrase' });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]')?.textContent.replace(/\s+/g, ' ').trim() === 'Marta vivía en', { message: 'the longer phrase is Learning too' });

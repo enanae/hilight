@@ -14,26 +14,16 @@
 import assert from 'node:assert/strict';
 import { epubBytes, writeEdgeBooks } from './edge-books.mjs';
 import { DESKTOP, define, openApp, sleep, snap } from './edge-lib.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
-async function mouseDrag(page, points, { shift = false } = {}) {
-  const modifiers = shift ? 8 : 0;
-  await page.mouse('mouseMoved', points[0].x, points[0].y, { modifiers });
-  await page.mouse('mousePressed', points[0].x, points[0].y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
-  for (const p of points.slice(1)) {
-    await sleep(16);
-    await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1, modifiers });
-  }
-  const last = points.at(-1);
-  await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-  await sleep(150);
+async function mouseDrag(page, points, options) {
+  await page.dragMouse(points, options);
+  await page.settled();
 }
 
-function line(a, b, step = 6) {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
-  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
-}
+const line = (from, to, step = 6) => pointsAlong(from, to, { step });
 
 const phraseLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
 
@@ -111,7 +101,7 @@ export async function dragPastTheParagraphEnd(ctx) {
   assert.ok(label && /^Phrase: /.test(label), `a phrase (${label})`);
   assert.ok(label.endsWith('verano'), `it ends at the last word of its paragraph (${label})`);
   assert.ok(!label.includes('Su hermano'), 'and does not run into the next paragraph');
-  assert.match(await page.evaluate(() => window.__e2e.popup().textContent), /paragraph|ends|end of/i, 'the sheet says why it stopped');
+  await page.waitFor(() => /paragraph|ends|end of/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet says why it stopped' });
 }
 
 /** 15 words in a row: the phrase is cut at 12 and the sheet says so. */
@@ -122,7 +112,7 @@ export async function dragOverMoreThanTwelveWords(ctx) {
   await mouseDrag(page, line({ x: a.x, y: a.y }, { x: z.x, y: z.y }, 5));
   const label = await phraseLabel(page);
   assert.equal(label, 'Phrase: uno dos tres cuatro cinco seis siete ocho nueve diez once doce');
-  assert.match(await page.evaluate(() => window.__e2e.popup().textContent), /12|twelve|limit|longest/i, 'the sheet says the limit was reached');
+  await page.waitFor(() => /12|twelve|limit|longest/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet says the limit was reached' });
 }
 
 /** A drag across a link: the words on both sides and in it are in the phrase, and the link is not followed. */
@@ -167,7 +157,7 @@ export async function shiftClickWithNothingOpen(ctx) {
   await page.mouse('mouseMoved', r.x, r.y, { modifiers });
   await page.mouse('mousePressed', r.x, r.y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
   await page.mouse('mouseReleased', r.x, r.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-  await sleep(200);
+  await page.settled();
   assert.equal(await phraseLabel(page), null, 'no phrase');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[1]), '1', 'the word moved one level');
 }
@@ -181,7 +171,7 @@ export async function shiftClickExtendsAnOpenDefinition(ctx) {
   await page.mouse('mouseMoved', z.x, z.y, { modifiers });
   await page.mouse('mousePressed', z.x, z.y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
   await page.mouse('mouseReleased', z.x, z.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-  await sleep(200);
+  await page.settled();
   assert.equal(await phraseLabel(page), 'Phrase: Marta vivía en una casa pequeña junto al río');
   // Now past the paragraph: the next paragraph's first word.
   const next = await page.wordRect('Su', 0, { scroll: false });
@@ -189,7 +179,7 @@ export async function shiftClickExtendsAnOpenDefinition(ctx) {
     await page.mouse('mouseMoved', next.x, next.y, { modifiers });
     await page.mouse('mousePressed', next.x, next.y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
     await page.mouse('mouseReleased', next.x, next.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-    await sleep(200);
+    await page.settled();
     const label = await phraseLabel(page);
     assert.ok(label && !label.includes('Su hermano'), `the phrase stays in its paragraph (${label})`);
   }

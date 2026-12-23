@@ -143,7 +143,7 @@ export async function aToastStaysAbovePracticeStartOnAPhone(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content .practice-start'), { message: "Practice's start screen" });
   await raiseNotice(page);
   await page.waitFor(() => document.querySelector('.practice-content .notice-toast'), { message: 'a toast in the dialog' });
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 400)));
+  await page.settled();
   const rects = await page.evaluate(() => {
     const r = (e) => {
       const b = e.getBoundingClientRect();

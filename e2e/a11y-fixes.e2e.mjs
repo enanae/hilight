@@ -7,7 +7,7 @@
 import assert from 'node:assert/strict';
 import { openNote } from './lib/open-note.mjs';
 import { openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -189,12 +189,7 @@ export async function phoneUnsavedPhraseShowsNoLevelPressed(ctx) {
     return null;
   });
   const [a, , c] = run;
-  await page.touch('touchStart', [a]);
-  for (let i = 1; i <= 12; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: a.x + ((c.x - a.x) * i) / 12, y: a.y }]);
-  }
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(a, c));
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: ') && window.__e2e.popup().querySelector('.level-band'), { message: 'the phrase sheet' });
   // Story R12: a phrase not saved yet has no level pressed; picking one saves it.
   const pressed = await page.evaluate(() => window.__e2e.popup().querySelectorAll('.level-band button[aria-pressed="true"]').length);
@@ -371,12 +366,8 @@ async function openRing(page, word = 'casa') {
   await page.wordRect(word, 1, { scroll: true });
   await page.settled({ atLeast: 200 });
   const at = await page.wordRect(word, 1);
-  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
-  await sleep(650);
-  for (let i = 1; i <= 12; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: at.x, y: at.y - 5 * i }]);
-  }
+  await page.holdFinger(at);
+  await page.moveFinger(pointsAlong(at, { x: at.x, y: at.y - 60 }, { count: 12 }));
   await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the ring' });
   await page.settled({ atLeast: 200 });
   return at;
@@ -432,12 +423,8 @@ export async function phoneRingLabelsStayReadableOverTheTextOnSolidSectors(ctx) 
 /** Hold the word `pick` chooses from the words in view, slide 30 px toward the middle of the screen, and return the word's box and the strip's. */
 async function ringOnWordAt(page, pick) {
   const at = await page.evaluate(pick);
-  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
-  await sleep(650);
-  for (let i = 1; i <= 6; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: at.x - 5 * i, y: at.y }]);
-  }
+  await page.holdFinger(at);
+  await page.moveFinger(pointsAlong(at, { x: at.x - 30, y: at.y }, { count: 6 }));
   await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the strip' });
   const ring = await page.evaluate(() => {
     const r = document.querySelector('.level-ring').getBoundingClientRect();
@@ -458,7 +445,7 @@ export async function phoneRingAtAnEdgeLeavesTheHeldWordInView(ctx) {
   assert.ok(right.ring.right <= 375, `the strip is on screen (${JSON.stringify(right.ring)})`);
   assert.ok(right.ring.bottom <= right.at.y - right.at.height / 2, `the strip stands above the word (${JSON.stringify(right)})`);
   await page.touch('touchEnd', []);
-  await sleep(300);
+  await page.settled();
   // A word on the first line under the toolbar: no room above, so the strip goes below the word.
   const top = await ringOnWordAt(page, () => {
     const h = window.__e2e;

@@ -19,7 +19,7 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 
 Underlined: unknown. Highlighted: learning. Plain: known.
 
-Works in 21 languages; 19 are well tested, and Arabic and English are in beta. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
+Works in 21 languages; 20 are well tested, and English is in beta. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
 
 This is the hobby project of one person with a Claude subscription too big for themselves, so expect bugs and things to change. [Report a problem](https://github.com/enanae/hilight/issues) · [Say hello](https://github.com/enanae/hilight/discussions)
 

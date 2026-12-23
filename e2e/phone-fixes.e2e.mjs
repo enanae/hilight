@@ -10,7 +10,7 @@
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -142,33 +142,10 @@ function wordsFrom(page, first, count, nth = 0) {
   );
 }
 
-function path(a, b, step = 8) {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
-  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
-}
-
 /** Drag a finger (or the mouse) over words, and wait for the phrase's sheet. */
 async function select(page, words) {
   await page.settled({ atLeast: 150 });
-  const points = path(words[0], words.at(-1));
-  if (page.mobile) {
-    await page.touch('touchStart', [points[0]]);
-    for (const p of points.slice(1)) {
-      await sleep(16);
-      await page.touch('touchMove', [p]);
-    }
-    await sleep(16);
-    await page.touch('touchEnd', []);
-  } else {
-    await page.mouse('mouseMoved', points[0].x, points[0].y);
-    await page.mouse('mousePressed', points[0].x, points[0].y, { button: 'left', buttons: 1, clickCount: 1 });
-    for (const p of points.slice(1)) {
-      await sleep(16);
-      await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1 });
-    }
-    const last = points.at(-1);
-    await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
-  }
+  await page.drag(pointsAlong(words[0], words.at(-1)));
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
   await page.settled({ atLeast: 400 });
 }
@@ -303,13 +280,8 @@ export async function aScrollStartingBetweenWordsLeavesThePanelOpen(ctx) {
     return null;
   });
   assert.ok(gap, 'a space between words above the panel');
-  await page.touch('touchStart', [gap]);
-  for (let i = 1; i <= 8; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: gap.x, y: gap.y + i * 12 }]);
-  }
-  await page.touch('touchEnd', []);
-  await sleep(400);
+  await page.dragFinger(pointsAlong(gap, { x: gap.x, y: gap.y + 96 }, { count: 8 }));
+  await page.settled({ atLeast: 400 });
   assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Definition of casa', 'the scroll left the panel open');
   await page.tapOutsidePopup();
 }

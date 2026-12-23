@@ -174,9 +174,7 @@ export async function marksStayAfterACloseWhileSudachiRan(ctx) {
     for (const tab of Object.values(inUse.tabs)) if (tab.open) tab.holder = { kind: 'pack', language: 'ja' };
     localStorage.setItem('hilight-in-use', JSON.stringify(inUse));
   });
-  // Never answered: the page is gone.
-  void page.session.send('Page.crash').catch(() => {});
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+  await page.crash();
   await page.goto(ctx.appUrl);
   await page.waitForBook({ timeout: 60_000 });
   await page.waitFor(() => document.querySelector('.action-toast')?.textContent.includes('closed unexpectedly') || null, { timeout: 15_000, message: 'the message' });

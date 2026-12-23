@@ -9,8 +9,8 @@
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { openNote } from './lib/open-note.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -206,23 +206,8 @@ async function selectThree(page) {
     const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
     return words.slice(first, first + 3).map((s) => h.rect(s));
   });
-  if (DESKTOP) {
-    await page.mouse('mouseMoved', run[0].x, run[0].y);
-    await page.mouse('mousePressed', run[0].x, run[0].y, { button: 'left', buttons: 1, clickCount: 1 });
-    for (let i = 1; i <= 12; i++) {
-      await sleep(16);
-      await page.mouse('mouseMoved', run[0].x + ((run[2].x - run[0].x) * i) / 12, run[0].y, { buttons: 1 });
-    }
-    await page.mouse('mouseReleased', run[2].x, run[2].y, { button: 'left', buttons: 0, clickCount: 1 });
-  } else {
-    await page.touch('touchStart', [run[0]]);
-    for (let i = 1; i <= 12; i++) {
-      await sleep(16);
-      await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * i) / 12, y: run[0].y }]);
-    }
-    await sleep(16);
-    await page.touch('touchEnd', []);
-  }
+  if (DESKTOP) await page.dragMouse(pointsAlong(run[0], run[2]));
+  else await page.dragFinger(pointsAlong(run[0], run[2]));
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
 

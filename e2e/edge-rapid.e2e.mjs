@@ -23,7 +23,7 @@ async function hold(page, { key, code, keyCode, text = key, shift = false }, rep
     });
   }
   await page.session.send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode, nativeVirtualKeyCode: keyCode, modifiers });
-  await sleep(300);
+  await page.settled();
 }
 
 const levels = (page) => page.evaluate(() => window.__e2e.words().map((s) => s.dataset.level));
@@ -62,7 +62,7 @@ export async function rightClickThenLongPress(ctx) {
   await page.rightClick(rect.x, rect.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'popup from the right click' });
   await page.longPress(rect.x, rect.y);
-  await sleep(300);
+  await page.settled();
   assert.equal(await page.evaluate(() => document.querySelectorAll('.hl-popup').length), 1);
   assert.equal((await snap(page)).popupLabel, 'Definition of casa');
   assert.deepEqual(await page.evaluate(() => window.__e2e.levelsOf('casa')), ['0', '0', '0', '0', '0']);
@@ -153,7 +153,7 @@ export async function nextChapterClickedTwiceDoesNotTapAWord(ctx) {
   await page.click(at.x, at.y);
   await page.click(at.x, at.y);
   await page.waitFor(() => window.__e2e.root().querySelector('#cap2') !== null && !window.__e2e.busy(), { message: 'chapter 2 shown' });
-  await sleep(300);
+  await page.settled();
   const after = await page.counts();
   assert.equal(after.learning, 0, `a second click did not tap a word in the new chapter (${JSON.stringify(before)} -> ${JSON.stringify(after)})`);
   assert.equal(after.known, 0);
@@ -164,7 +164,7 @@ export async function keysWhileASectionLoadsAndIsMarked(ctx) {
   const page = await openApp(ctx, DESKTOP, { book: 'large' });
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
-  await sleep(400);
+  await page.settled();
   const entries = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => b.textContent));
   assert.ok(entries.length >= 2);
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].at(-1).click());
@@ -188,7 +188,7 @@ export async function tabWhileMarkingStarts(ctx) {
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].length);
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'contents' });
-  await sleep(400);
+  await page.settled();
   await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].at(-1).click());
   await page.key('Tab');
   await page.waitFor(() => !window.__e2e.busy(), { timeout: 40_000, message: 'marked' });

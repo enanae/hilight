@@ -8,7 +8,7 @@
  * along the line selects a phrase, lifting in place gives the meaning.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -24,12 +24,8 @@ async function openBook(ctx, scheme) {
 
 /** Hold a finger on (x, y) past the hold time, then move it to each point in turn, then lift. */
 async function holdAndSlide(page, from, to) {
-  await page.touch('touchStart', [from]);
-  await sleep(650);
-  for (let i = 1; i <= 12; i++) {
-    await page.touch('touchMove', [{ x: from.x + ((to.x - from.x) * i) / 12, y: from.y + ((to.y - from.y) * i) / 12 }]);
-    await sleep(16);
-  }
+  await page.holdFinger(from);
+  await page.moveFinger(pointsAlong(from, to, { count: 12 }));
   await page.touch('touchEnd', []);
 }
 
@@ -47,8 +43,7 @@ export async function phonePhoneStyleHoldAndSlideAlongSelectsAPhrase(ctx) {
 export async function phonePhoneStyleHoldAndSlideUpOpensTheRing(ctx) {
   const page = await openBook(ctx, 'phone');
   const casa = await page.wordRect('casa', 0, { scroll: true });
-  await page.touch('touchStart', [casa]);
-  await sleep(650);
+  await page.holdFinger(casa);
   await page.touch('touchMove', [{ x: casa.x + 2, y: casa.y - 40 }]);
   await page.waitFor(() => document.querySelector('.level-ring') !== null, { message: 'the ring' });
   await page.touch('touchEnd', []);
@@ -68,12 +63,10 @@ export async function phoneOldTapOpensChoiceGivesTheMeaningAndChangesNoLevel(ctx
 export async function phoneOldTapOpensChoiceHoldShowsTheRingAndLiftingInPlaceGivesTheMeaning(ctx) {
   const page = await openBook(ctx, 'tap-opens');
   const casa = await page.wordRect('casa', 0, { scroll: true });
-  await page.touch('touchStart', [casa]);
-  await sleep(650);
+  await page.holdFinger(casa);
   assert.ok(await ringShown(page), 'the ring is open while the finger is still down');
   await page.touch('touchEnd', []);
-  await sleep(200);
-  assert.equal(await ringShown(page), false, 'lifting closes it');
+  await page.waitFor(() => document.querySelector('.level-ring') === null, { message: 'lifting closes it' });
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'no level chosen');
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'lifting in place opens the meaning' });
   await page.close();
@@ -91,14 +84,10 @@ export async function phoneMixedTapGivesTheMeaning(ctx) {
 export async function phoneHoldMenuSlideUpChoosesALevel(ctx) {
   const page = await openBook(ctx, 'hold-menu');
   const casa = await page.wordRect('casa', 1, { scroll: true });
-  await page.touch('touchStart', [casa]);
-  await sleep(650);
+  await page.holdFinger(casa);
   assert.ok(await ringShown(page), 'the menu is open while the finger is still down');
   // Straight up, into the middle level: Learning.
-  for (let i = 1; i <= 12; i++) {
-    await page.touch('touchMove', [{ x: casa.x, y: casa.y - (70 * i) / 12 }]);
-    await sleep(16);
-  }
+  await page.moveFinger(pointsAlong(casa, { x: casa.x, y: casa.y - 70 }, { count: 12 }));
   await page.touch('touchEnd', []);
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
   await page.close();
@@ -117,8 +106,7 @@ export async function phoneHoldMenuSlideAlongSelectsAPhrase(ctx) {
 export async function phoneHoldMenuLiftInPlaceGivesTheMeaning(ctx) {
   const page = await openBook(ctx, 'hold-menu');
   const casa = await page.wordRect('casa', 0, { scroll: true });
-  await page.touch('touchStart', [casa]);
-  await sleep(650);
+  await page.holdFinger(casa);
   await page.touch('touchEnd', []);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the meaning' });
   assert.equal(await ringShown(page), false, 'the menu closed');
@@ -157,8 +145,7 @@ export async function phoneANewReaderHasTheHoldMenu(ctx) {
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), '0', 'the tap changed no level');
   await page.evaluate(() => window.__e2e.popup().querySelector('button[aria-label="Close"], .hl-popup-close')?.click());
   const other = await page.wordRect('agua', 0, { scroll: true });
-  await page.touch('touchStart', [other]);
-  await sleep(650);
+  await page.holdFinger(other);
   assert.ok(await ringShown(page), 'a hold shows the strip of levels at once');
   const above = await page.evaluate((word) => document.querySelector('.level-ring').getBoundingClientRect().bottom <= word.y - word.height / 2, other);
   assert.ok(above, 'every level is above the word');

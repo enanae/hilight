@@ -45,6 +45,10 @@ if (typeof window !== 'undefined') {
 // word through the word before it hold from the first call.
 import { readdirSync, readFileSync } from 'node:fs';
 import { useGrammarLists } from '../src/text/grammar-lists';
+
+// Since 31.1 jsdom answers media queries, always as a laptop 1024 px wide with a mouse, whatever width a test gives the
+// window. The app then took a phone test for a laptop. A test that is about a kind of screen says so with its own stub.
+if (typeof window !== 'undefined') Reflect.deleteProperty(window, 'matchMedia');
 for (const file of readdirSync('src/text/grammar')) {
   if (file.endsWith('.txt')) useGrammarLists(file.slice(0, -4), readFileSync(`src/text/grammar/${file}`, 'utf8'));
 }

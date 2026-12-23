@@ -4,9 +4,9 @@
  * marked before, and once the app's script loads again the app starts as usual with the words still there.
  */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { downloadedJson } from './lib/downloads.mjs';
 
 export const knownDefects = {};
 
@@ -51,12 +51,8 @@ export async function aScriptThatFailsLeavesAWayToSaveTheWords(ctx) {
   const downloads = ctx.tempDir('downloads');
   await page.allowDownloads(downloads);
   await page.clickButton('Save my words to a file', { within: '#safe-start-screen' });
-  let file = null;
-  for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) file = readdirSync(downloads).find((f) => f.endsWith('.json'));
-  assert.ok(file, 'the words were saved to a file');
+  const { name: file, contents: saved } = await downloadedJson(downloads);
   assert.match(file, /^HiLight words, /, 'a name Backups takes as a backup');
-  await sleep(200);
-  const saved = JSON.parse(readFileSync(join(downloads, file), 'utf8'));
   assert.equal(saved.app, 'hilight');
   assert.ok(saved.words.some((w) => w.language === 'es' && w.word === word.word && w.level === 1), `"${word.word}" is in the file`);
   assert.ok(Object.keys(saved.storage).length > 0, 'the stored settings are in the file');
