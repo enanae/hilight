@@ -13,7 +13,7 @@ import { openBookWords } from './book-words';
 import { pressWord } from './input-modality';
 import { offPath } from './level-order';
 import { actionToast, definition, language, languageName, levels, modal, panel, showNotice } from './state';
-import { savedWordCount } from '../vocab/word-count';
+import { savesAtLeast } from '../vocab/word-count';
 
 /** The languages the slip was shown in, or whose reader said they were new before page one: it never comes there. */
 export const BEGINNER_SLIP_KEY = 'hilight-beginner-slip-shown';
@@ -67,9 +67,9 @@ export function saidNewTo(lang: string): boolean {
   return newTo.value.includes(lang);
 }
 
-/** Whether the reader is a beginner on this book, by their words in the language and what they know of the book. */
-export function isBeginnerHere(savedWords: number, knownOfBook: number | null): boolean {
-  return savedWords < BEGINNER_BELOW && knownOfBook !== null && knownOfBook < MOSTLY_NEW;
+/** Whether a reader who knows this share of the open book meets mostly new words in it; not when that is unknown. */
+export function isMostlyNew(knownOfBook: number | null): boolean {
+  return knownOfBook !== null && knownOfBook < MOSTLY_NEW;
 }
 
 /** What the message says: that so many underlined words is normal, and what to tap. */
@@ -108,10 +108,13 @@ export function watchForBeginners(): () => void {
 }
 
 function showIfBeginner(lang: string): void {
+  // Asked first, and answered after ten words: this runs each time a definition closes, and until 23 Dec 2026 it went
+  // through all the reader's saved words and all the words of the book each time. Words counted as every screen counts
+  // them (rule 8), not stored rows.
+  if (savesAtLeast(lang, BEGINNER_BELOW, levels.peek())) return;
   const words = openBookWords();
   const known = words ? knownShare(bookCoverage(words, (word) => vocabulary.level(lang, word), levels.peek(), offPath.peek())) : null;
-  // Words counted as every screen counts them (rule 8), not stored rows.
-  if (!isBeginnerHere(savedWordCount(lang, levels.peek()).total, known)) return;
+  if (!isMostlyNew(known)) return;
   beginnerSlipDone(lang);
   const slip = beginnerSlip(lang);
   showNotice(slip.message, slip.detail);
