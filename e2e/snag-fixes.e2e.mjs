@@ -56,7 +56,7 @@ export async function phoneMoreBooksOpensTheStartPageAtItsTop(ctx) {
   await page.openBook(ctx.books.spanish);
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('.upload-area:not(.hidden)'), { message: 'the start page' });
-  await new Promise((done) => setTimeout(done, 400));
+  await page.settled();
   const where = await page.evaluate(() => {
     const scrollers = [document.scrollingElement, ...document.querySelectorAll('.upload-area, .upload-area *, .main-area')].filter((e) => e && e.scrollHeight > e.clientHeight + 1);
     return scrollers.map((e) => `${e.className || e.tagName}:${Math.round(e.scrollTop)}`);
@@ -92,7 +92,7 @@ export async function laptopPracticeEndScrolls(ctx) {
     if (state === 'end') break;
     const rect = await page.evaluate((s) => window.__e2e.rect(document.querySelector(s)), state);
     await page.click(rect.x, rect.y);
-    await new Promise((r) => setTimeout(r, 150));
+    await page.settled();
   }
   await page.waitFor(() => document.querySelector('.practice-end'), { message: "the session's end" });
   const where = () => {
@@ -111,7 +111,7 @@ export async function laptopPracticeEndScrolls(ctx) {
   await shot(page, 'practice-end-before');
   for (let i = 0; i < 5; i++) {
     await page.mouse('mouseWheel', before.x, before.y, { deltaX: 0, deltaY: 300 });
-    await new Promise((r) => setTimeout(r, 100));
+    await page.settled();
   }
   const after = await page.evaluate(where);
   await shot(page, 'practice-end-after');

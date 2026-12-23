@@ -134,7 +134,7 @@ export async function aForgottenPhraseIsNotKeptAgain(ctx) {
     if (leave === 'Close') await page.clickButton('Close', { within: '.hl-popup' });
     else await page.clickButton('Next word', { within: '.hl-popup' });
     await page.waitFor(() => !window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: `${leave}: the phrase sheet gone` });
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+    await page.settled({ atLeast: 500 });
     assert.deepEqual(await savedPhrases(page), [], `${leave}: the forgotten phrase is not kept again`);
     assert.equal(await page.evaluate(() => /kept as Unknown/.test(document.body.textContent)), false, `${leave}: no "Phrase kept as Unknown"`);
     await page.close();
@@ -149,7 +149,7 @@ export async function aPhraseLeftWithoutALevelIsNotSaved(ctx) {
     if (leave === 'Close') await page.clickButton('Close', { within: '.hl-popup' });
     else await page.clickButton('Next word', { within: '.hl-popup' });
     await page.waitFor(() => !window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: `${leave}: the phrase sheet gone` });
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+    await page.settled({ atLeast: 500 });
     assert.deepEqual(await savedPhrases(page), [], `${leave}: nothing saved`);
     assert.equal(await page.evaluate(() => /kept as Unknown/.test(document.body.textContent)), false, `${leave}: no "Phrase kept as Unknown"`);
     await page.close();

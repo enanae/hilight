@@ -87,7 +87,7 @@ export async function everyControlAndScrollerAnswersAFingerAsAnApp(ctx) {
   await check('desk');
   for (const place of ['Contents', 'Vocabulary', 'Text']) {
     await page.openPlace(place);
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 400)));
+    await page.settled();
     await check(place);
   }
   await page.clickButton('Close', { within: '#footline' });
@@ -206,12 +206,12 @@ export async function aPressIsSeenAtOnceAndFadesWhenTheFingerLifts(ctx) {
       // A tint over a fill fades out (a joined cell with a divider swaps its divider back, which cannot fade).
       const fades = await page.evaluate((s) => document.querySelector(`[data-press-check="${s}"]`).matches('.btn-secondary'), i);
       if (fades && lifted === before && held !== before) faults.push(`${surface}: the press on "${name}" went at once instead of fading`);
-      await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+      await page.settled();
     }
   };
 
   await page.openPlace('Vocabulary');
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 400)));
+  await page.settled();
   await checkAll('Vocabulary', '.joined-row > button, .btn-secondary');
   await page.key('Escape');
 

@@ -196,14 +196,14 @@ export async function continueKeepsTheSameFirstWord(ctx) {
     while (i < words.length - 1 && !(lineTop(words[i]) > lineTop(words[i - 1]) && lineTop(words[i]) - lineTop(words[i - 1]) < 60 && words[i].closest('p') === words[i - 12]?.closest('p'))) i++;
     s.scrollTop += lineTop(words[i]) - s.getBoundingClientRect().top + 7;
   });
-  await new Promise((done) => setTimeout(done, 600));
+  await page.settled();
   const before = await firstWord(page);
   for (const time of ['first', 'second', 'third']) {
     await closeBook(page);
     await page.clickButton('Continue reading', { within: '.start-current' });
     await page.waitForBook();
     await tallWordBoxes();
-    await new Promise((done) => setTimeout(done, 800));
+    await page.settled();
     const after = await firstWord(page);
     assert.equal(after.index, before.index, `after Continue a ${time} time, the first word on screen is "${before.text}" (#${before.index}), not "${after.text}" (#${after.index})`);
   }

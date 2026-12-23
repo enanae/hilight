@@ -22,7 +22,7 @@ export async function nextStaysPutWhenTheNextWordsCardNeedsMoreRoom(ctx) {
   // casa has a definition (house, home), and the words after it in the test dictionary have none.
   const start = await page.wordRect('casa', 3, { scroll: true });
   await page.evaluate((y) => window.__e2e.scroller().scrollBy(0, y), start.y - 260);
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 400)));
+  await page.settled();
   const casa = await page.wordRect('casa', 3);
   await page.longPress(casa.x, casa.y);
   await page.waitFor(() => /house/.test(window.__e2e.popup()?.textContent ?? '') && window.__e2e.popup().querySelector('[aria-label="Next word"]'), { message: 'the card of "casa"' });
