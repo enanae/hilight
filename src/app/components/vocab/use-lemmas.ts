@@ -69,18 +69,22 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
         if (controller.signal.aborted) break;
         if (found.size === 0) continue;
         putLemmas(lang, found).catch(() => {});
-        take(found);
+        for (const [word, lemma] of found) arrived.set(word, lemma);
       }
       running = false;
+      takeArrived();
     };
-    // The forms found are taken in together once the page is idle: each one groups the whole list again, which held
-    // the keys typed in the search when it came between them.
+    // The forms found are taken in together, once none is left to look up and the page is idle: each taking groups the
+    // whole list again, which held the keys typed in the search when it came between them, and taken as each pair
+    // arrived it grouped a list of 4,000 words four times in the first seconds of scrolling it (0.5 s each on a phone
+    // 4x slower, 23 Dec 2026).
     const arrived = new Map<string, string | null>();
-    const take = (found: ReadonlyMap<string, string | null>) => {
-      const first = arrived.size === 0;
-      for (const [word, lemma] of found) arrived.set(word, lemma);
-      if (!first) return;
+    let taking = false;
+    const takeArrived = () => {
+      if (arrived.size === 0 || taking) return;
+      taking = true;
       void whenIdle().then(() => {
+        taking = false;
         if (controller.signal.aborted) return;
         const taken = new Map(arrived);
         arrived.clear();
