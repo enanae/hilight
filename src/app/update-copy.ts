@@ -10,9 +10,10 @@
 import { signal } from '@preact/signals';
 import type { DBSchema, IDBPDatabase } from 'idb';
 import { DatabaseBlockedError, DatabaseTimeoutError, open } from '../vocab/db';
+import { thisVersion } from './this-version';
 import { rowsByLanguage, type PracticeRow } from '../practice/db';
 
-/** The version that last started on this device: the main script's name, which changes with every change to the app. */
+/** The version that last started on this device (this-version.ts). */
 export const VERSION_SEEN_KEY = 'hilight-version-seen';
 /** How many copies are kept, newest first. */
 export const COPIES_KEPT = 3;
@@ -42,11 +43,6 @@ export interface UpdateCopy {
 
 interface CopySchema extends DBSchema {
   copies: { key: number; value: UpdateCopy };
-}
-
-/** This version: the name of the script this module is part of (index-DITMF8XZ.js), as the build hashed it. */
-export function thisVersion(): string {
-  return new URL(import.meta.url).pathname.split('/').pop() ?? '';
 }
 
 let copyDb: Promise<IDBPDatabase<CopySchema>> | null = null;

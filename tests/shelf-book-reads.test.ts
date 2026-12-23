@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { keepBookReads } from '../src/app/keep-book-reads';
 import { openOnShelf } from '../src/app/shelf';
 import { spaceParts } from '../src/app/space';
-import * as version from '../src/app/update-copy';
+import * as version from '../src/app/this-version';
 import type { Book } from '../src/types';
 import { BookRead } from '../src/vocab/book-read';
 import { removeShelfBook, saveBook, shelfBooks, shelfBookReadBytes } from '../src/vocab/db';
