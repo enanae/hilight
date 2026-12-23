@@ -3,7 +3,7 @@
 غذائي	Adjective	food, of food, nutritional
 استبدادي	Adjective	authoritarian, despotic
 استعماري	Adjective	colonial
-تنظيمي	Adjective	organizational, regulatory
+تنظيمي	Adjective	organisational, regulatory
 تنفيذي	Adjective	executive
 إذاعي	Adjective	radio, of broadcasting
 حدودي	Adjective	border, of the border
@@ -27,7 +27,7 @@
 متبق	Adjective	remaining
 متبقية	Adjective	remaining
 مسبق	Adjective	prior, done in advance
-مرخص	Adjective	licensed, authorized
+مرخص	Adjective	licensed, authorised
 مشتبه	Adjective	suspected; مشتبه به: a suspect
 حوكمة	Noun	governance
 احتيال	Noun	fraud
@@ -79,7 +79,7 @@
 غوغل	Proper noun	Google (a search engine)
 لاتيني	Adjective	Latin
 اسطنبول	Proper noun	Istanbul (a city in Turkey)
-يونيسكو	Proper noun	UNESCO (a United Nations organization)
+يونيسكو	Proper noun	UNESCO (a United Nations organisation)
 كونغرس	Noun	congress
 هيمالايا	Proper noun	the Himalayas
 نيجيري	Adjective	Nigerian

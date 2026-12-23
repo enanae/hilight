@@ -971,7 +971,7 @@
 기관	Noun	機關	engine
 기교적	Determiner	技巧的	sophisticated
 기교적	Noun	技巧的	sophistication
-기구	Noun		organization; device
+기구	Noun		organisation; device
 기금	Noun	基金	fund
 기기	Noun		equipment; instrument; device
 기능	Noun	機能	function; role
@@ -2876,7 +2876,7 @@
 사뿐사뿐	Adverb		lightly; softly
 사사건건	Adverb	事事件件	in every way
 사사건건	Noun	事事件件	everything; every step; every single thing
-사상	Noun		thought, ideology; in history
+사상	Noun		thought, ideology; ever, in history
 사상자	Noun	死傷者	casualty
 사색	Noun	思索	contemplation; thinking; meditation
 사색적	Determiner	思索的	contemplating; thinking; meditating
@@ -3733,7 +3733,7 @@
 알라	Noun		Allah
 알바니아	Noun		Albania
 알아먹다	Verb		to catch; to distinguish
-알아보다	Verb		to find out; to look into; to recognize
+알아보다	Verb		to find out; to look into; to recognise
 알제리	Noun		Algeria
 알차다	Adjective		full; substantial
 암	Noun	癌	cancer; tumor
@@ -3929,7 +3929,7 @@
 연가	Noun		annual leave; love song
 연고	Noun	軟膏	ointment
 연구원	Noun		researcher; institute
-연극	Noun	演劇	play; theater
+연극	Noun	演劇	play; theatre
 연금	Noun	年金	pension
 연기	Noun		delay; smoke; acting
 연기하다	Verb		to defer; to act
@@ -4138,7 +4138,7 @@
 외부적	Noun	外部的	being external; being exterior
 외상	Noun		credit; external wound
 외양	Noun	外樣	appearance
-외우다	Verb		to memorize; to recite
+외우다	Verb		to memorise; to recite
 외적	Determiner	外的	external
 외적	Noun	外的	being external; being outside
 외침	Noun		crying out; foreign invasion
@@ -5775,7 +5775,7 @@
 출가시키다	Verb		to make someone leave home; to marry a daughter
 출가하다	Verb		to leave home; to get married
 출범	Noun	出帆	launch; start
-출신	Noun	出身	background; the place or school one comes from
+출신	Noun	出身	background; the place or school someone comes from
 출연	Noun	出演	appearing; making an appearance
 출연하다	Verb		to donate; to appear
 출전	Noun	出戰	taking part in a competition
@@ -6065,7 +6065,7 @@
 편도	Noun	片道	one-way
 편모	Noun	偏母	single mother
 편수	Noun	便數	number of flights; number of trips
-편식	Noun	偏食	eating only what one likes
+편식	Noun	偏食	being a picky eater
 편재	Noun	偏在	maldistribution
 편파적	Determiner	偏頗的	partial; biased
 편파적	Noun	偏頗的	being partial; being biased

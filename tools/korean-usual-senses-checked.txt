@@ -18,7 +18,7 @@
 그립다	Adjective		to be missed; to long for
 그분	Pronoun		he; she (polite)
 금요	Noun	金曜	Friday
-기구	Noun		organization; device
+기구	Noun		organisation; device
 기운	Noun		strength; energy
 김	Noun		dried seaweed; steam
 까먹다	Verb		to forget; to peel and eat
@@ -74,7 +74,7 @@
 빠듯하다	Adjective		tight; barely enough
 뺑소니	Noun		hit-and-run
 사뭇	Adverb		quite; very
-사상	Noun		thought, ideology; in history
+사상	Noun		thought, ideology; ever, in history
 상당히	Adverb		considerably; quite
 상대	Noun	相對	the other person; opponent
 상하다	Verb		to go bad; to be hurt
@@ -100,19 +100,19 @@
 심각하다	Adjective		serious; grave
 심판	Noun	審判	referee; judgment
 아끼다	Verb		to save; to use sparingly; to cherish
-알아보다	Verb		to find out; to look into; to recognize
+알아보다	Verb		to find out; to look into; to recognise
 알차다	Adjective		full; substantial
 야단	Noun		scolding; uproar
 약물	Noun	藥物	drug; medicine
 양해	Noun	諒解	understanding; consent
 어떻게	Adverb		how
 언론	Noun	言論	the press; the media
-연극	Noun	演劇	play; theater
+연극	Noun	演劇	play; theatre
 연인	Noun	戀人	lover; couple
 연초	Noun	年初	beginning of the year
 연출	Noun	演出	directing; production
 영감	Noun		inspiration; old man
-외우다	Verb		to memorize; to recite
+외우다	Verb		to memorise; to recite
 요즈음	Noun		these days
 원단	Noun	原緞	fabric; cloth
 위안	Noun	慰安	comfort; consolation
@@ -152,12 +152,12 @@
 청구	Noun	請求	claim; request
 최소한	Adverb	最小限	at least
 출범	Noun	出帆	launch; start
-출신	Noun	出身	background; the place or school one comes from
+출신	Noun	出身	background; the place or school someone comes from
 출전	Noun	出戰	taking part in a competition
 취급	Noun	取扱	treatment; handling
 치르다	Verb		to pay; to hold (an event); to go through
 통풍	Noun		ventilation; gout
-편식	Noun	偏食	eating only what one likes
+편식	Noun	偏食	being a picky eater
 풍기다	Verb		to give off (a smell)
 프로	Bound		percent
 학번	Noun	學番	student ID number; year of entrance
