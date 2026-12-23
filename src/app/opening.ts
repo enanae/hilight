@@ -2,7 +2,7 @@
  * A book being opened: the step it has reached and its title once known.
  * While it is set the reading screen is shown, with the title and the step,
  * in place of the start screen (a book stored from the last visit) or over
- * the book open now (another file). Set by actions.ts.
+ * the book open now (another file). Set by open-book.ts.
  */
 import { effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';

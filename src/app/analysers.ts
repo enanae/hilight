@@ -251,7 +251,7 @@ function splittingChanged(language: string, texts?: readonly string[], outsideBo
  * be kept (no room), the analyser starts here, as before.
  */
 export const reloadForAnalyser = {
-  /** Resolves to whether the book shown is stored, so that a reload opens it again (set by actions.ts). */
+  /** Resolves to whether the book shown is stored, so that a reload opens it again (set by open-book.ts). */
   shownBookKept: (): Promise<boolean> => Promise.resolve(true),
   reload: (): void => location.reload(),
 };

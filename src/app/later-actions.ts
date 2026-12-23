@@ -30,27 +30,27 @@ const bookActions = async () => {
   return actions();
 };
 
-/** The reader's choice of language (actions.ts). */
+/** The reader's choice of language (book-language.ts). */
 export async function changeLanguage(code: string): Promise<void> {
   return (await actions()).changeLanguage(code);
 }
 
-/** Open a book kept on this device (actions.ts). */
+/** Open a book kept on this device (open-book.ts). */
 export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
   return (await bookActions()).openShelfBook(entry);
 }
 
-/** Take a book off the shelf (actions.ts). */
+/** Take a book off the shelf (open-book.ts). */
 export async function removeFromShelf(id: string): Promise<void> {
   return (await actions()).removeFromShelf(id);
 }
 
-/** Open the first of the files chosen or dropped (actions.ts). */
+/** Open the first of the files chosen or dropped (open-book.ts). */
 export async function openBookFiles(files: ArrayLike<File>): Promise<void> {
   (await bookActions()).openBookFiles(files);
 }
 
-/** Open a file, with the book's language when the app knows it (actions.ts). */
+/** Open a file, with the book's language when the app knows it (open-book.ts). */
 export async function openBookFile(...args: Parameters<Awaited<ReturnType<typeof actions>>['openBookFile']>): Promise<void> {
   return (await bookActions()).openBookFile(...args);
 }
