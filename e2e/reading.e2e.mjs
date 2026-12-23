@@ -521,12 +521,13 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
   await page.reload();
   await page.waitForBook();
   await page.waitFor(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-end-banner:not([hidden])'), { message: 'the Next chapter button after the reload' });
-  await page.settled();
+  // Plain waits, here and after the reflow: measuring the page while it settles can make the app let go of the place
+  // (place-hold.ts, reported 23 Dec).
+  await new Promise((resolve) => setTimeout(resolve, 600));
   const after = await endState(page);
   assert.deepEqual(after, before, 'the end of the chapter is shown as before the reload');
   // A late reflow (a web font arriving, as on a phone; here the line spacing) keeps the end in view, not the first word on screen.
   await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
-  // A plain wait: measuring the page while it settles can make the app let go of the place (place-hold.ts, reported 23 Dec).
   await new Promise((resolve) => setTimeout(resolve, 400));
   const reflowed = await endState(page);
   assert.equal(reflowed.offset, reflowed.range, `still at the end after a late reflow (${reflowed.range - reflowed.offset} px short)`);

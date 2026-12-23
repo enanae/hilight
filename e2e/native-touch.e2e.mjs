@@ -164,6 +164,8 @@ export async function practiceAnswersTakeAFingerAnywhereOnTheirBar(ctx) {
  */
 export async function aPressIsSeenAtOnceAndFadesWhenTheFingerLifts(ctx) {
   const page = await ctx.newPage();
+  // Fades are left out where a reader asks for reduced motion, as the tests do otherwise.
+  await page.setReducedMotion(false);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await page.session.send('DOM.enable');
@@ -180,6 +182,13 @@ export async function aPressIsSeenAtOnceAndFadesWhenTheFingerLifts(ctx) {
     const { nodeId } = await page.session.send('DOM.requestNode', { objectId: result.objectId });
     await page.session.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: held ? ['active'] : [] });
   };
+  // The start of a fade is noted: on a busy machine the fade itself can be over before its look is read.
+  const countFades = (index) =>
+    page.evaluate((i) => {
+      window.__fades = 0;
+      document.querySelector(`[data-press-check="${i}"]`).addEventListener('transitionrun', () => window.__fades++);
+    }, index);
+  const fadesBegun = () => page.evaluate(() => window.__fades);
   const faults = [];
   const checkAll = async (surface, selector) => {
     const count = await page.evaluate((sel) => {
@@ -199,13 +208,14 @@ export async function aPressIsSeenAtOnceAndFadesWhenTheFingerLifts(ctx) {
       const before = await lookOf(i);
       await hold(i, true);
       const held = await lookOf(i);
+      await countFades(i);
       await hold(i, false);
       const lifted = await lookOf(i);
       const name = await page.evaluate((s) => document.querySelector(`[data-press-check="${s}"]`).textContent.trim().slice(0, 24), i);
       if (held === before) faults.push(`${surface}: no press at once on "${name}"`);
       // A tint over a fill fades out (a joined cell with a divider swaps its divider back, which cannot fade).
       const fades = await page.evaluate((s) => document.querySelector(`[data-press-check="${s}"]`).matches('.btn-secondary'), i);
-      if (fades && lifted === before && held !== before) faults.push(`${surface}: the press on "${name}" went at once instead of fading`);
+      if (fades && held !== before && lifted === before && (await fadesBegun()) === 0) faults.push(`${surface}: the press on "${name}" went at once instead of fading`);
       await page.settled();
     }
   };
