@@ -118,6 +118,8 @@
       }
       for (const key of await caches.keys()) await caches.delete(key);
       localStorage.setItem('hilight-analysers', JSON.stringify({ [LANGUAGE]: 'yes' }));
+      // -drop: a trial build drops the raw pieces of each part once kept (prepared.ts), to measure what holding them costs.
+      if (PACK.includes('-drop')) localStorage.setItem('hilight-probe-drop-parts', '1');
       if (LANGUAGE === 'ja') localStorage.setItem('hilight-japanese-word-data', PACK.includes('ipadic') ? 'ipadic' : 'sudachi');
       localStorage.setItem(STEP_KEY, 'start');
       location.reload();

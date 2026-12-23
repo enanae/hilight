@@ -1,10 +1,11 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Realistic long Korean book whose 30,000 words were saved with the pack on, now really served so (the last -used runs were not), memory every 5 s (dev d089df5)",
+  "why": "Does holding the book's raw splits until the end cause the climb during a long Korean book's first split? Trial flag drops each part's raw splits once kept (-drop), beside the same build without it",
   "runs": [
+    { "probe": "close-partway.js", "pack": "ko-used-drop-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-drop-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-drop-whole" },
     { "probe": "close-partway.js", "pack": "ko-used-whole" },
-    { "probe": "close-partway.js", "pack": "ko-used-whole" },
-    { "probe": "close-partway.js", "pack": "ko-used-whole" },
-    { "probe": "close-partway.js", "pack": "zh-whole" }
+    { "probe": "close-partway.js", "pack": "ko-used-whole" }
   ]
 }

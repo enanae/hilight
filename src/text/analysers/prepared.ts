@@ -307,6 +307,8 @@ export class PreparedAnalyser<Piece> implements Analyser {
       onProgress?.(Math.min(1, (i + batch.length) / todo.length));
       if (pieces.length - kept >= PART_TEXTS && i + BATCH < todo.length) {
         this.keep({ texts: todo.slice(kept, pieces.length), pieces: pieces.slice(kept), partial: true, ...(forms && { forms: true as const }) });
+        // TRIAL (probe only, never merged): drop the raw pieces of a part once it is kept, to measure what holding them costs.
+        if (!forms && globalThis.localStorage?.getItem('hilight-probe-drop-parts') === '1') for (let j = kept; j < pieces.length; j++) pieces[j] = [];
         kept = pieces.length;
       }
     }
