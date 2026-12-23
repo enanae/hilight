@@ -3,169 +3,401 @@
 # Read from two lists: common words whose first sense in English Wiktionary is another than the Korean Learners'
 # Dictionary's (농가 was "agriculturalism", 성당 "Confucian temple"), and common words whose line named a rare sense or
 # gave no English (북한 "Bukhan", 국 "guk"). The English is the learners' dictionary's, shortened, or a plain word for it.
+가리다	Verb		to cover, to hide; to choose, to tell apart
 가시	Noun		thorn; fish bone
+가정하다	Verb		to assume; to suppose
+간직하다	Verb		to keep; to treasure
+갇히다	Verb		to be trapped; to be locked up
 강세	Noun	強勢	strong trend; stress, emphasis
+갖추다	Verb		to have, to be equipped with; to prepare
 개성	Noun	個性	individuality; personality
+거듭하다	Verb		to repeat; to do again and again
+거스르다	Verb		to go against; to go back
 건지다	Verb		to fish out; to save
+걸다	Verb		to hang; to put at stake; to start (a call, a conversation)
+걸리다	Verb		to take (time); to be caught; to hang
+걸맞다	Adjective		suitable; worthy of
+걸치다	Verb		to last, to extend over; to put on
+격렬하다	Adjective		fierce; intense
 결코	Adverb		never; by no means
 겹치다	Verb		to overlap
+고민하다	Verb		to think hard about; to worry
 고장	Noun	故障	breakdown; fault
 고전	Noun	古典	classic
+곱다	Adjective		beautiful; fine
+괜찮다	Adjective		all right, fine; quite good
 괜히	Adverb		for no reason; in vain
 교수	Noun	敎授	professor
+구분되다	Verb		to be divided; to be told apart
+구분하다	Verb		to divide; to tell apart
+구성되다	Verb		to be made up of; to consist of
+구축하다	Verb		to build; to establish
+구하다	Verb		to save; to look for, to get
+구현하다	Verb		to put into practice; to express in a real form
 국	Noun		soup
+굳다	Verb		to harden; to become firm
+굳히다	Verb		to make firm; to strengthen
+권하다	Verb		to recommend; to offer; to advise
+규정되다	Verb		to be defined; to be set by a rule
+규정하다	Verb		to define; to set a rule
 균	Noun	菌	germ; bacterium
 그립다	Adjective		to be missed; to long for
 그분	Pronoun		he; she (polite)
 금요	Noun	金曜	Friday
+급격하다	Adjective		sudden; rapid, sharp
 기구	Noun		organisation; device
+기도하다	Verb		to pray; to attempt
+기르다	Verb		to raise; to grow; to develop
 기운	Noun		strength; energy
+기울이다	Verb		to pay (attention), to put in (effort); to tilt
 김	Noun		dried seaweed; steam
 까먹다	Verb		to forget; to peel and eat
+깔끔하다	Adjective		neat; clean
+깔다	Verb		to spread; to lay
+깨다	Verb		to break; to wake up
+꼽히다	Verb		to be considered, to be counted among
 꽁꽁	Adverb		hard; solid (frozen); tightly
+꾸미다	Verb		to decorate; to make up, to invent
+끊임없다	Adjective		constant, without a break
+끌다	Verb		to pull; to drag; to attract
 끝장	Noun		the end; ruin
+끼다	Verb		to put on, to wear; to be stuck between
+나가다	Verb		to go out; to leave
+나다	Verb		to come out; to happen; to be born
+나아가다	Verb		to go forward; to move on to
+날리다	Verb		to fly; to blow away; to lose
 낭만	Noun	浪漫	romance
 낭패	Noun	狼狽	failure; big trouble
-내놓다	Verb		to take out; to offer
+낳다	Verb		to give birth to; to lead to
+내놓다	Verb		to put out, to offer; to take out
 내용	Noun	內容	content; details
 내일	Noun	來日	tomorrow
+넘다	Verb		to be more than; to go over, to cross
 넘어가다	Verb		to fall over; to go over; to pass
+넘어서다	Verb		to go beyond; to exceed
+넘치다	Verb		to be full of; to overflow
+노리다	Verb		to aim at; to glare at
 농가	Noun	農家	farming family; farmhouse
+높이다	Verb		to raise; to increase
 놓치다	Verb		to miss; to lose
 늘어나다	Verb		to increase; to grow
+다루다	Verb		to deal with; to handle
 다만	Adverb		only, just; however
+다양하다	Adjective		various; diverse
+다투다	Verb		to argue; to compete
+다하다	Verb		to do your best, to fulfil; to run out
 닦다	Verb		to wipe; to clean; to polish
+달다	Verb		to hang, to attach; to ask for
 담그다	Verb		to soak; to pickle; to ferment
+담기다	Verb		to be contained; to be put in
 담백하다	Adjective		plain; light (in taste)
 당	Determiner	當	this; the ... in question
 당국	Noun	當局	the authorities
+당당하다	Adjective		confident; dignified
+당부하다	Verb		to ask earnestly
 당선	Noun	當選	being elected
+당황하다	Verb		to be flustered; to be taken aback
 대기만성	Noun	大器晩成	late bloomer
 대비	Noun		preparation; contrast
+대비하다	Verb		to prepare for; to compare
+대신하다	Verb		to replace; to do in place of someone else
 대응	Noun	對應	response; dealing with something
+대응하다	Verb		to respond; to correspond to
 대중	Noun	大衆	the public
 대책	Noun	對策	measure; countermeasure
+더불다	Verb		to be together with
+더하다	Verb		to add; to get worse; to be more
+덧붙이다	Verb		to add
 도	Noun	道	province
+돌다	Verb		to turn, to go round; to circulate
+돌이키다	Verb		to look back on; to turn back; to undo
 동의	Noun	同意	agreement; consent
+되돌리다	Verb		to turn back; to return, to restore
+되찾다	Verb		to get back, to regain
+두드러지다	Adjective		noticeable; prominent
+두드러지다	Verb		to stand out
 뒷바라지	Noun		care; support
+드러나다	Verb		to be revealed; to show
+드러내다	Verb		to reveal; to show
+드리다	Verb		to give, to offer (to a respected person)
+들다	Verb		to go in, to enter; to hold, to lift; to cost
 들뜨다	Verb		to be excited; to come loose
+들어가다	Verb		to go in, to enter; to begin
+들이다	Verb		to spend (money, effort); to let in
 들이켜다	Verb		to gulp down
+등장하다	Verb		to appear
+따다	Verb		to pick; to win, to get
 따지다	Verb		to question closely; to take into account
+떨치다	Verb		to shake off; to become well known
+떼다	Verb		to take off, to remove; to separate
+뛰어나다	Adjective		outstanding; excellent
+띄다	Verb		to be seen, to be noticed
+마땅하다	Adjective		right, proper; deserved
+마련되다	Verb		to be prepared; to be provided
+마련하다	Verb		to prepare; to provide
+막다	Verb		to stop, to prevent; to block
 만원	Bound	萬원	ten thousand won
+말다	Verb		not to do; to stop; to roll up
+말리다	Verb		to dry; to stop, to keep from doing
+망하다	Verb		to fail, to be ruined
 맞다	Verb		to be right; to be hit; to receive
+맞서다	Verb		to stand up to; to face
+맡기다	Verb		to leave with; to entrust
+맡다	Verb		to take on, to be in charge of; to smell
 매년	Noun	每年	every year
 매주	Noun	每週	every week
+맺다	Verb		to form, to sign (a relationship, an agreement); to bear (fruit)
+먹이다	Verb		to feed
+멀어지다	Verb		to move away; to grow apart
+멋지다	Adjective		wonderful; cool
 명소	Noun	名所	famous place; sight
+모시다	Verb		to look after, to be with (a respected person); to enshrine
 모처럼	Adverb		after a long time; with much trouble
+몰리다	Verb		to gather, to flock; to be driven into
+못지않다	Adjective		just as good as; no less than
 무섭다	Adjective		scary; afraid
+묶다	Verb		to tie; to bind
 문장	Noun	文章	sentence
+묻히다	Verb		to be buried; to be covered with
+물다	Verb		to bite; to pay (a fine)
 물리치다	Verb		to defeat; to drive back; to reject
+미치다	Verb		to reach, to have an effect on; to go mad
+바라보다	Verb		to look at; to look forward to
 바로	Adverb		right; exactly; right away
+바르다	Adjective		right, correct; straight
+박히다	Verb		to be stuck in; to be printed on
+반하다	Verb		to fall in love with; to go against
+발굴되다	Verb		to be dug up, to be excavated; to be discovered
 발열	Noun	發熱	fever; heat
+발표되다	Verb		to be announced; to be published
+발표하다	Verb		to announce; to publish; to present
+밝히다	Verb		to reveal, to make clear; to state; to light up
 배편	Noun		going by ship
 백조	Noun	白鳥	swan
+벌다	Verb		to earn
+벌어지다	Verb		to happen, to take place; to widen
+벌이다	Verb		to carry out, to hold; to start
 별로	Adverb		(not) particularly
+보급되다	Verb		to be spread; to be supplied
+보이다	Verb		to be seen; to look, to seem; to show
 부각	Noun	浮刻	making something stand out
+부담하다	Verb		to pay for; to bear (a cost, a responsibility)
 부대	Noun	部隊	military unit; troops
+부딪치다	Verb		to hit, to bump into; to face
+부르다	Adjective		full (after eating)
+부르다	Verb		to call; to sing
 북한	Noun	北韓	North Korea
 불가사의	Noun	不可思議	mystery; wonder
+불구하다	Verb		in spite of, regardless of
+불러일으키다	Verb		to cause; to arouse
+불리다	Verb		to be called; to soak
+불안하다	Adjective		anxious; unsettled
+비롯되다	Verb		to begin, to come from
+비롯하다	Verb		to begin with, including; to come from
 비중	Noun	比重	importance; weight
-빚다	Verb		to shape (dough, clay); to brew; to cause
+비추다	Verb		to light, to shine on; to reflect
+빚다	Verb		to cause; to make, to shape (dough, clay)
 빠듯하다	Adjective		tight; barely enough
+빠뜨리다	Verb		to leave out; to drop
+빠지다	Verb		to fall into; to come out; to be left out
 뺑소니	Noun		hit-and-run
+뽑다	Verb		to choose, to elect; to pull out
 사뭇	Adverb		quite; very
 사상	Noun		thought, ideology; ever, in history
+살펴보다	Verb		to look at closely
+상당하다	Adjective		considerable
 상당히	Adverb		considerably; quite
 상대	Noun	相對	the other person; opponent
+상정하다	Verb		to assume; to introduce (a bill)
 상하다	Verb		to go bad; to be hurt
+새기다	Verb		to carve, to engrave; to keep in mind
+생각되다	Verb		to be thought; to seem
 서운하다	Adjective		sad; disappointed
 설	Noun		Korean New Year
 설마	Adverb		surely not
 성당	Noun	聖堂	Catholic church
-세우다	Verb		to make something stand; to set up; to stop
+세우다	Verb		to set up; to stand up; to stop
 소통	Noun	疏通	communication
 소품	Noun	小品	prop; small article; short piece
 손아귀	Noun		grip; clutches
 솔로	Noun		solo; single person
 수록	Noun	收錄	being included (in a book, on a record)
 수시로	Adverb		often; at any time
+수용하다	Verb		to accept; to accommodate
 수익	Noun	收益	earnings; profit
+수행하다	Verb		to carry out; to accompany
 슈퍼	Noun		super; supermarket
 슬쩍	Adverb		stealthily; lightly
+시원하다	Adjective		cool; refreshing
 시치미	Noun		feigned innocence
 시키다	Verb		to make someone do; to order (food)
 시티	Noun		CT scan; city
+시행되다	Verb		to be carried out; to come into force
 식구	Noun	食口	family member
+실리다	Verb		to be published in; to be loaded
+실시되다	Verb		to be carried out; to come into effect
 실적	Noun	實績	results; performance
+싫어하다	Verb		to dislike; to hate
 심각하다	Adjective		serious; grave
 심판	Noun	審判	referee; judgment
+쌓다	Verb		to build up; to pile up
+쏟다	Verb		to pour out; to put in (effort)
+쓰이다	Verb		to be used; to be written
+씌다	Verb		to be written; to be covered with; to be possessed (by a spirit)
+아깝다	Adjective		too good to waste; regrettable
 아끼다	Verb		to save; to use sparingly; to cherish
+아쉽다	Adjective		regrettable; sad, sorry
+안기다	Verb		to give, to cause; to be held in another person's arms
+안다	Verb		to hold, to hug; to take on
+안되다	Verb		must not; to fail, to go wrong
+알리다	Verb		to tell; to make known
 알아보다	Verb		to find out; to look into; to recognise
 알차다	Adjective		full; substantial
+앞서다	Verb		to be ahead; to come before
 야단	Noun		scolding; uproar
 약물	Noun	藥物	drug; medicine
 양해	Noun	諒解	understanding; consent
+어긋나다	Verb		to go against; to be out of line
 어떻게	Adverb		how
+어리석다	Adjective		foolish
+어울리다	Verb		to suit, to go well with; to spend time together
 언론	Noun	言論	the press; the media
+얽히다	Verb		to be tangled up; to be involved in
+엄청나다	Adjective		huge; enormous
 연극	Noun	演劇	play; theatre
 연인	Noun	戀人	lover; couple
 연초	Noun	年初	beginning of the year
 연출	Noun	演出	directing; production
+연출하다	Verb		to direct (a film, a play); to create (a scene)
 영감	Noun		inspiration; old man
+오가다	Verb		to come and go; to go back and forth
+오르다	Verb		to go up, to rise; to climb
+올바르다	Adjective		right; correct
 외우다	Verb		to memorise; to recite
+외치다	Verb		to shout
 요즈음	Noun		these days
+우승하다	Verb		to win (a competition)
 원단	Noun	原緞	fabric; cloth
 위안	Noun	慰安	comfort; consolation
+유발하다	Verb		to cause; to bring about
 육상	Noun	陸上	track and field; land
 의아하다	Adjective		puzzled; doubtful
+의지하다	Verb		to rely on; to lean on
 의하다	Verb		to be based on; to be caused by
-이루어지다	Verb		to be achieved; to be formed
+이끌다	Verb		to lead; to draw, to attract
+이루다	Verb		to form, to make up; to achieve
+이루어지다	Verb		to be made, to be carried out; to come true; to be made up of
+이뤄지다	Verb		to be made, to be carried out; to come true
+이르다	Verb		to reach, to arrive at; to say, to tell
 이야기	Noun		story; talk
 이윽고	Adverb		after a while; at last
+이적하다	Verb		to move to another team
 이주	Noun	移住	migration; moving
 이하	Noun	以下	less than; below; the following
+이행하다	Verb		to carry out; to move on to
+익히다	Verb		to learn, to master; to cook
+인도하다	Verb		to lead, to guide; to hand over
+인정하다	Verb		to admit, to acknowledge; to recognise
+일구다	Verb		to build up; to farm (new land)
+일다	Verb		to rise, to arise
+일어나다	Verb		to happen; to get up; to wake up
 일으키다	Verb		to raise; to cause
+일정하다	Adjective		a certain (amount, level); fixed, constant
+일컫다	Verb		to call, to refer to
+잇다	Verb		to connect; to continue; to follow
 작성	Noun	作成	writing; drawing up; filling in
+잠기다	Verb		to be locked; to be under water; to be lost (in thought)
 장애	Noun	障礙	disability; obstacle
 장하다	Adjective		admirable; praiseworthy
 저녁	Noun		evening; dinner
 저자	Noun	著者	author
 저장	Noun	貯藏	storage; saving
+적다	Adjective		few; little; small
 전	Noun	前	before; ago
+전개되다	Verb		to develop, to unfold
+전하다	Verb		to tell, to pass on; to deliver
+전해지다	Verb		to be told; to be passed on
 접하다	Verb		to come into contact with; to border; to hear (news)
+정당하다	Adjective		fair; justified
+정리하다	Verb		to put in order, to tidy; to sum up
 정말	Noun		truth; really
 정비	Noun	整備	maintenance; repair
+정하다	Verb		to decide; to set
+제거하다	Verb		to remove
 조성	Noun	造成	creation; development
+조성하다	Verb		to build; to create
 조작	Noun	造作	manipulation; fabrication
 주목	Noun	注目	attention
 주변	Noun	周邊	surroundings
+주어지다	Verb		to be given
 주위	Noun	周圍	surroundings; the people around
+주의하다	Verb		to be careful; to pay attention
 죽	Noun	粥	porridge
-지내다	Verb		to live; to get along; to spend (time)
+지나다	Verb		to pass; to go by
+지나치다	Adjective		excessive, too much
+지내다	Verb		to spend time; to live; to get along
+지르다	Verb		to shout; to set (a fire)
 지키다	Verb		to keep; to protect
+지향하다	Verb		to aim for
+진하다	Adjective		strong; thick; dark
+진행하다	Verb		to carry out; to go on, to proceed
+짓다	Verb		to build, to make; to write
+짜다	Verb		to weave; to put together (a plan, a team); to squeeze
+찍다	Verb		to take (a photo), to film; to stamp
 찜	Noun		steamed dish
 차	Bound	次	round; in order (first, second ...)
+차다	Verb		to be full; to kick; to wear
 차례	Bound		time (occurrence)
 차례	Noun		order; turn
+차지하다	Verb		to take up; to win, to hold
+찾다	Verb		to look for; to find; to visit
 찾아보다	Verb		to look for; to look up; to visit
+채우다	Verb		to fill; to fasten, to lock
+챙기다	Verb		to take care of; to pack
 처방	Noun	處方	prescription
 청구	Noun	請求	claim; request
 최소한	Adverb	最小限	at least
 출범	Noun	出帆	launch; start
 출신	Noun	出身	background; the place or school someone comes from
+출연하다	Verb		to appear (in a film, on a show)
 출전	Noun	出戰	taking part in a competition
 취급	Noun	取扱	treatment; handling
-치르다	Verb		to pay; to hold (an event); to go through
+취하다	Verb		to take; to be drunk
+치다	Verb		to hit; to play (piano, tennis); to put up
+치닫다	Verb		to rush towards
+치루다	Verb		to hold (an event); to go through; to pay
+치르다	Verb		to hold (an event); to go through; to pay
+커다랗다	Adjective		very big
+켜다	Verb		to turn on; to light
+키우다	Verb		to raise; to grow; to develop
+타다	Verb		to ride, to get on; to burn; to mix
+터지다	Verb		to burst, to explode; to break out
 통풍	Noun		ventilation; gout
+트다	Verb		to open, to clear (a way); to sprout
+틀리다	Verb		to be wrong
+틀림없다	Adjective		certain, without doubt
+펴다	Verb		to open, to unfold; to spread
 편식	Noun	偏食	being a picky eater
+펼치다	Verb		to spread out, to open; to put on, to carry out
+평가되다	Verb		to be judged; to be considered
+풀다	Verb		to untie; to solve; to relieve
+풀리다	Verb		to come untied; to be solved
+품다	Verb		to hold (a feeling, a thought); to hold in the arms
 풍기다	Verb		to give off (a smell)
 프로	Bound		percent
 학번	Noun	學番	student ID number; year of entrance
 한강	Noun	漢江	Han River
 함께하다	Verb		to share; to do together
 합	Noun	合	sum; total
+행사하다	Verb		to use, to exercise (power, a right)
+향하다	Verb		to go towards; to face
 헤아리다	Verb		to count; to guess, fathom
 회	Bound	回	time (occurrence); round
 회	Noun	膾	sliced raw fish
+훌륭하다	Adjective		excellent; great
 훑어보다	Verb		to skim through; to look over
 휴지	Noun	休紙	tissue; toilet paper
+흐르다	Verb		to flow; to pass (of time)
+흔하다	Adjective		common
+흘리다	Verb		to shed, to spill; to drop
+힘쓰다	Verb		to work hard at; to make an effort
