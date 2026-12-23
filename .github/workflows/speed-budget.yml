@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'e2e/library-growth.e2e.mjs', 'e2e/lib/code-runs.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -36,6 +36,8 @@ jobs:
       - run: npm ci
       - name: A reader's minute in Chrome, 4x slower, against the budgets
         run: node e2e/run.mjs --files=speed-budget.e2e.mjs
+      - name: No action goes through all the reader's words or books (e2e/library-growth.e2e.mjs)
+        run: node e2e/run.mjs --reuse --files=library-growth.e2e.mjs
 
   webkit:
     # Playwright's WebKit is built for Ubuntu 24.04, not for the newer ubuntu-latest.

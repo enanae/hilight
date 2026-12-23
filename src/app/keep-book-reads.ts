@@ -1,17 +1,18 @@
 /**
- * Keeps the read of each shelf book on the device, beside the book, and says when it may be used again: by the same
- * version of the app in the same browser (both split text into words), for the same language and word splitting.
+ * Keeps the read of each shelf book on the device, beside the book, and says when it may be used again: by a version of
+ * the app with the same code for splitting text into words, in the same browser (which splits it too), for the same
+ * language and word splitting.
  */
 import type { Book } from '../types';
 import type { KeptBookRead } from '../vocab/book-read';
 import { dropShelfBookRead, saveShelfBookRead, shelfBookRead } from '../vocab/db';
 import { keepReadsIn } from '../vocab/kept-reads';
 import { openOnShelf } from './shelf';
-import { thisVersion } from './this-version';
+import { splittingCode } from './this-version';
 
 const shelfId = (book: Book): string | null => (openOnShelf.peek()?.book === book ? openOnShelf.peek()!.id : null);
 
-const madeFor = (language: string, splitting: string): string => [thisVersion(), navigator.userAgent, language, splitting].join('\n');
+const madeFor = (language: string, splitting: string): string => [splittingCode(), navigator.userAgent, language, splitting].join('\n');
 
 export function keepBookReads(): void {
   keepReadsIn({
