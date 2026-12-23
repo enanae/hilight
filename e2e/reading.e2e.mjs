@@ -445,8 +445,7 @@ export async function placeKeptAfterAReloadWhenTheTextReflowsLate(ctx) {
     // At the top of a line: a line cut in half at the top is not the place the reader is shown again, its next one is.
     s.scrollTop += Math.round(window.__e2e.firstVisible().getBoundingClientRect().top - s.getBoundingClientRect().top);
   });
-  // Saved a second after scrolling stops.
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.waitForPlaceKept();
   const first = () => page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
   const before = await first();
   await page.reload();
@@ -515,7 +514,7 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.waitForPlaceKept();
   const before = await endState(page);
   assert.equal(before.offset, before.range, 'scrolled to the very end');
   assert.ok(before.rowShown, 'the bottom row is on screen before the reload');
@@ -527,7 +526,8 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
   assert.deepEqual(after, before, 'the end of the chapter is shown as before the reload');
   // A late reflow (a web font arriving, as on a phone; here the line spacing) keeps the end in view, not the first word on screen.
   await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
-  await page.settled();
+  // A plain wait: measuring the page while it settles can make the app let go of the place (place-hold.ts, reported 23 Dec).
+  await new Promise((resolve) => setTimeout(resolve, 400));
   const reflowed = await endState(page);
   assert.equal(reflowed.offset, reflowed.range, `still at the end after a late reflow (${reflowed.range - reflowed.offset} px short)`);
   assert.ok(reflowed.rowShown, 'the bottom row is still on screen after a late reflow');

@@ -173,7 +173,7 @@ export async function phoneALongPatternStaysInViewAsOneCard(ctx) {
   assert.ok(rect, '趁 is on the page');
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /趁.*的時候/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  await page.settled();
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-while-panel.png`);
   const layout = await page.evaluate(() => {
     const popup = document.querySelector('.hl-popup');
@@ -198,7 +198,7 @@ export async function phoneAGrammarWordShowsOneSenseOfItsPatternAroundItsNeighbo
   assert.ok(rect, 'the 的 of 河馬的解釋 is on the page');
   await page.click(rect.x, rect.y);
   await page.waitFor(() => /的/.test(window.__e2e.popup()?.querySelector('.pattern-card-words')?.textContent ?? ''), { message: "the pattern's card", timeout: 10_000 });
-  await new Promise((resolve) => setTimeout(resolve, 800));
+  await page.settled();
   if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/zh-de-panel.png`);
   const card = await page.evaluate(() => {
     const at = (selector) => window.__e2e.popup()?.querySelector(selector)?.textContent ?? '';

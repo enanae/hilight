@@ -9,11 +9,9 @@
  */
 import assert from 'node:assert/strict';
 import { openNote } from './lib/open-note.mjs';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 import { pointsAlong } from './lib/points.mjs';
+import { downloadedJson } from './lib/downloads.mjs';
 
 export const knownDefects = {};
 
@@ -145,7 +143,7 @@ async function writeNote(page) {
   // Back to the book from the word's page in Vocabulary.
   for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null || window.__e2e.popup() !== null)); i++) {
     await page.key('Escape');
-    await sleep(300);
+    await page.settled();
   }
   await page.waitFor(() => !document.querySelector('#vocab-panel.open') && window.__e2e.popup() === null, { message: 'back to the book' });
   return said;
@@ -162,13 +160,9 @@ async function backUp(page, ctx) {
   await page.allowDownloads(downloads);
   await openCopies(page);
   await page.clickButton('Back up now', { within: '.copies-place' });
-  let file = null;
-  for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
-    file = readdirSync(downloads).find((f) => f.endsWith('.json'));
-  }
-  assert.ok(file, 'a backup was saved while storage was full');
+  const { contents } = await downloadedJson(downloads);
   await closeSettings(page);
-  return JSON.parse(readFileSync(join(downloads, file), 'utf8'));
+  return contents;
 }
 
 const storedNow = (page) =>

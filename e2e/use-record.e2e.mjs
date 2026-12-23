@@ -28,6 +28,15 @@ const todaysCounts = async (page) => {
   return days.length ? record.days[days.at(-1)] : {};
 };
 
+/** Today's counts, once they are stored: a few seconds after what was done. */
+async function countsKept(page) {
+  for (const deadline = Date.now() + 10_000; Date.now() < deadline; await sleep(200)) {
+    const counts = await todaysCounts(page);
+    if (Object.keys(counts).length > 0) return counts;
+  }
+  return {};
+}
+
 export async function recordIsOffThenCountsThenDeletes(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
@@ -38,7 +47,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.clickButton('Close', { within: '#toc-panel', partial: true }).catch(() => page.key('Escape'));
-  await sleep(300);
+  await page.settled({ atLeast: 300 });
   assert.equal((await storedRecord(page))?.days ?? null, null, 'nothing is kept while the switch is off');
 
   // Turn it on.
@@ -63,17 +72,16 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   });
   assert.ok(word, 'a word on the page');
   await page.click(word.x, word.y);
-  await sleep(400);
+  await page.settled();
   await page.longPress(word.x, word.y);
   await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the definition' });
   await page.tapOutsidePopup();
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
   await page.key('Escape');
-  await sleep(300);
+  await page.settled();
 
-  await sleep(3500);
-  const counts = await todaysCounts(page);
+  const counts = await countsKept(page);
   assert.ok(Object.values(counts).some((n) => n >= 1), `what was done is counted: ${JSON.stringify(counts)}`);
   for (const [key, n] of Object.entries(counts)) assert.ok(typeof key === 'string' && Number.isInteger(n), 'only counts are kept');
   await openSettings(page);

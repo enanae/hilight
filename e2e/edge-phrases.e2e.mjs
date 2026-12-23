@@ -157,7 +157,7 @@ export async function shiftClickWithNothingOpen(ctx) {
   await page.mouse('mouseMoved', r.x, r.y, { modifiers });
   await page.mouse('mousePressed', r.x, r.y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
   await page.mouse('mouseReleased', r.x, r.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-  await sleep(200);
+  await page.settled();
   assert.equal(await phraseLabel(page), null, 'no phrase');
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[1]), '1', 'the word moved one level');
 }
@@ -171,7 +171,7 @@ export async function shiftClickExtendsAnOpenDefinition(ctx) {
   await page.mouse('mouseMoved', z.x, z.y, { modifiers });
   await page.mouse('mousePressed', z.x, z.y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
   await page.mouse('mouseReleased', z.x, z.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-  await sleep(200);
+  await page.settled();
   assert.equal(await phraseLabel(page), 'Phrase: Marta vivía en una casa pequeña junto al río');
   // Now past the paragraph: the next paragraph's first word.
   const next = await page.wordRect('Su', 0, { scroll: false });
@@ -179,7 +179,7 @@ export async function shiftClickExtendsAnOpenDefinition(ctx) {
     await page.mouse('mouseMoved', next.x, next.y, { modifiers });
     await page.mouse('mousePressed', next.x, next.y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
     await page.mouse('mouseReleased', next.x, next.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-    await sleep(200);
+    await page.settled();
     const label = await phraseLabel(page);
     assert.ok(label && !label.includes('Su hermano'), `the phrase stays in its paragraph (${label})`);
   }

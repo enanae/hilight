@@ -225,7 +225,7 @@ export async function listOfBooksOpenedRightAfterContinueKeepsThePlace(ctx) {
     const scroller = window.__e2e.scroller();
     scroller.scrollTop = scroller.scrollHeight * 0.35;
   });
-  await new Promise((done) => setTimeout(done, 600));
+  await page.waitForPlaceKept();
   await closeBook(page);
   await page.clickButton('Continue reading', { within: '.start-current' });
   await page.waitForBook();

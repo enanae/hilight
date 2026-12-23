@@ -62,7 +62,7 @@ export async function topStripTurnsOffInSettings(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-top-strip', 'hide'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#book-title')?.textContent && !window.__e2e.busy(), { timeout: 30_000, message: 'the book again' });
-  await new Promise((resolve) => setTimeout(resolve, 2500));
+  await page.settled({ atLeast: 2500 });
   const off = await head(page);
   assert.equal(off.strip, null, 'no strip');
   // The strip's room goes with it: the head is its plain height again, and the name stays where it was.

@@ -74,7 +74,7 @@ async function stepAndWatch(page) {
   const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.click(first.x, first.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
-  await sleep(800);
+  await page.settled();
   await page.evaluate(watchTheWords);
   const steps = [];
   for (let i = 0; i < STEPS; i++) {

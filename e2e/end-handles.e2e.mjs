@@ -8,7 +8,6 @@
  * touch unless a test says desktop.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { pointsAlong } from './lib/points.mjs';
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
@@ -212,7 +211,7 @@ export async function aSavedPhraseMadeLongerKeepsItsLevel(ctx) {
   await page.settled({ atLeast: 600 });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]')?.textContent.replace(/\s+/g, ' ').trim() === 'Marta vivía', { message: 'saved as Learning' });
-  await sleep(300);
+  await page.settled();
   await dragKnob(page, knob(await layout(page), 'end'), words[2]);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the longer phrase' });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk[data-level="1"]')?.textContent.replace(/\s+/g, ' ').trim() === 'Marta vivía en', { message: 'the longer phrase is Learning too' });

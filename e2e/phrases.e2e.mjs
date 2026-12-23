@@ -6,7 +6,6 @@
  * test says desktop.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
 import { pointsAlong } from './lib/points.mjs';
 
@@ -245,7 +244,6 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   await page.mouse('mouseMoved', far.x, far.y);
   await page.mouse('mousePressed', far.x, far.y, { button: 'left', buttons: 1, clickCount: 1, modifiers: 8 });
   await page.mouse('mouseReleased', far.x, far.y, { button: 'left', buttons: 0, clickCount: 1, modifiers: 8 });
-  await sleep(80);
   const extended = await phraseSheet(page, 'the sheet after Shift+click');
   assert.equal(extended.label, 'Phrase: casa pequeña junto al río');
 }

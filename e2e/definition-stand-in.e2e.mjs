@@ -45,7 +45,7 @@ export async function phoneLowPanelStandsInWhenTheDictionaryFormCouldNotBeFetche
     await page.openBook(ctx.books.spanish);
     const rect = await page.wordRect('húmedo', 0, { scroll: true });
     assert.ok(rect, '"húmedo" is in the book');
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    await page.settled();
     const fresh = await page.wordRect('húmedo', 0);
     await page.longPress(fresh.x, fresh.y);
     await page.waitFor(() => /damp/.test(document.querySelector('.word-panel-low-line')?.textContent ?? ''), {

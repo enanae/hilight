@@ -925,6 +925,28 @@ export class Page {
     );
   }
 
+  /** Wait until the place on screen is the one stored for the open book, a second after the last scroll (reading-place.ts). */
+  async waitForPlaceKept() {
+    await this.scrollSettled();
+    await this.waitFor(
+      () => {
+        const scroller = window.__e2e.scroller();
+        const [latest] = JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]');
+        const range = scroller.scrollHeight - scroller.clientHeight;
+        return latest !== undefined && Math.abs(latest.scrollFraction * range - scroller.scrollTop) <= 2;
+      },
+      { message: 'the reading place stored' },
+    );
+  }
+
+  /** End the tab's process as a crash does, and wait until it is gone: only then can the tab load a page again. */
+  async crash() {
+    const crashed = this.session.once('Inspector.targetCrashed', { timeout: 30_000 });
+    // Never answered: the page is gone.
+    void this.session.send('Page.crash').catch(() => {});
+    await crashed;
+  }
+
   /**
    * Wait until the app works offline: its service worker stores the app's files a few seconds after the page has
    * loaded and a book being opened is open (service-worker.ts), and then answers for the page.
