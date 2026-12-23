@@ -368,16 +368,22 @@ export class Page {
 
   /** Load a URL and wait for its load event. */
   async goto(url, { timeout = 15_000 } = {}) {
-    const loaded = this.session.once('Page.loadEventFired', { timeout });
-    const result = await this.session.send('Page.navigate', { url });
-    if (result.errorText) throw new Error(`goto ${url}: ${result.errorText}`);
-    await loaded;
+    await this.#untilLoaded(timeout, async () => {
+      const result = await this.session.send('Page.navigate', { url });
+      if (result.errorText) throw new Error(`goto ${url}: ${result.errorText}`);
+    });
   }
 
   async reload({ timeout = 15_000 } = {}) {
-    const loaded = this.session.once('Page.loadEventFired', { timeout });
-    await this.session.send('Page.reload', { ignoreCache: false });
-    await loaded;
+    await this.#untilLoaded(timeout, () => this.session.send('Page.reload', { ignoreCache: false }));
+  }
+
+  /**
+   * Start a navigation and wait for its load event. Both are waited for together: a page that never answers the
+   * navigation, as after a crash, would otherwise leave the load event's timeout to nobody, which ends the whole run.
+   */
+  async #untilLoaded(timeout, navigate) {
+    await Promise.all([this.session.once('Page.loadEventFired', { timeout }), navigate()]);
   }
 
   /**
