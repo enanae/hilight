@@ -48,7 +48,7 @@ jobs:
     name: All tests (machine ${{ matrix.machine }} of 6)
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
