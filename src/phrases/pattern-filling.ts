@@ -109,12 +109,22 @@ function filled(sense: string, fillings: readonly string[], dictionaryForms: rea
     if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
     const filling = asObject(withoutEchoes(fillings[k]!, sense), sense.slice(0, match.index));
     const place = match[0] === '…' ? null : (match[0].slice(1, -1) as VerbPlace);
-    parts.push({ gap: place && dictionaryForms[k] ? verbFor(place, filling) : filling });
+    parts.push({ gap: place && dictionaryForms[k] ? inPlace(place, filling, fillings[k]!) : filling });
     k++;
     from = match.index! + match[0].length;
   }
   if (from < sense.length) parts.push({ text: sense.slice(from) });
   return parts;
+}
+
+/**
+ * A verb's definition in the form its place asks for. One that starts with "be" (`given`: "be closed") lost it as an
+ * echo of the pattern's own "be" (`filling`: "closed"), and what is left is no verb to change: Korean 닫혀 있다 read
+ * "be closeded", 보이고 있다 "be seening" (23 Dec 2026).
+ */
+function inPlace(place: VerbPlace, filling: string, given: string): string {
+  if (given !== `be ${filling}`) return verbFor(place, filling);
+  return place === 'done' ? filling : verbFor(place, given);
 }
 
 /**

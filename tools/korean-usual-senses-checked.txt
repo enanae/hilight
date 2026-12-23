@@ -374,7 +374,8 @@
 터지다	Verb		to burst, to explode; to break out
 통풍	Noun		ventilation; gout
 트다	Verb		to open, to clear (a way); to sprout
-틀리다	Verb		to be wrong
+틀리다	Adjective		to be wrong; to be different
+틀리다	Verb		to be wrong; to be different
 틀림없다	Adjective		certain, without doubt
 펴다	Verb		to open, to unfold; to spread
 편식	Noun	偏食	being a picky eater

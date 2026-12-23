@@ -6154,7 +6154,8 @@
 특진하다	Verb		to treat specially; to get a special promotion
 특징적	Determiner	特徵的	distinct; peculiar
 특징적	Noun	特徵的	being distinct; being peculiar
-틀리다	Verb		to be wrong
+틀리다	Adjective		to be wrong; to be different
+틀리다	Verb		to be wrong; to be different
 틀림없다	Adjective		certain, without doubt
 틈	Bound		time; meantime
 틈	Noun		crack; crevice
