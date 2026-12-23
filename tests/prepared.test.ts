@@ -365,6 +365,11 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     const book = Array.from({ length: 2_500 }, (_, i) => `Para ${i} Hasen liefen.`);
     analyserBookText.blocks = async () => [...book];
     const shelf = memoryShelf();
+    // An earlier test's book goes on being kept in the background (its dictionary forms): on a busy machine a part of it
+    // was counted here (CI, 23 Dec 2026). Counted from when none has come for a while.
+    let lastProgress = Date.now();
+    onPackProgress(() => (lastProgress = Date.now()));
+    await vi.waitFor(() => expect(Date.now() - lastProgress).toBeGreaterThan(200), { timeout: 10_000, interval: 25 });
     let progress = 0;
     onPackProgress(() => progress++);
     let held = false;
