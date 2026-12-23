@@ -193,9 +193,13 @@ function scratchDocument(): Document {
   return scratch;
 }
 
-/** The runs of text under root, its marked words' text included: what unwrappedRun takes, a block at a time. */
+/**
+ * The runs of text under root that hold a word, its marked words' text included: what freshBlock takes, a block at a
+ * time. Not the white space between two paragraphs: it belongs to the element that holds them all, so freshBlock went
+ * through the whole chapter for each, and a long chapter split again took minutes at a phone's speed (23 Dec 2026).
+ */
 export function markedRuns(root: ParentNode): TextRun[] {
-  return textRuns(root as Node, NOT_TEXT);
+  return textRuns(root as Node, NOT_TEXT).filter((run) => /\p{L}/u.test(run.text));
 }
 
 /** Merge neighbouring text nodes among a node's own children (Node.normalize goes through the whole tree under it). */
