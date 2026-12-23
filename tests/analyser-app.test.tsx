@@ -1,7 +1,10 @@
 import { meaningParts } from '../src/app/components/word-panel/senses';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { defineWord, openBookFile, reader, retryDefinition } from '../src/app/actions';
+import { defineWord, retryDefinition } from '../src/app/open-word';
+import { openBookFile } from '../src/app/open-book';
+import { reader } from '../src/app/book-reader';
+import '../src/app/actions';
 import { dropWordListQuestion, reloadForAnalyser, setAnalyserEnabled } from '../src/app/analysers';
 import { AnalyserQuestion } from '../src/app/components/AnalyserQuestion';
 import { WordListQuestion } from '../src/app/components/WordListQuestion';

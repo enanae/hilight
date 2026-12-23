@@ -23,7 +23,10 @@ import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from '
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { StopRule } from '../reader/word-stops';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';
-import { defineWord, nextOpenMovesOn, nextOpenSteps, pressedWordSpan, reader, scrollerOf, wordPieces } from './actions';
+import { defineWord } from './open-word';
+import { nextOpenMovesOn, nextOpenSteps } from './note-opening';
+import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
+import { reader } from './book-reader';
 import { addName, addNameRun, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';

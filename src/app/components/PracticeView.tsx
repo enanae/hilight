@@ -47,7 +47,7 @@ import { entryFittingSentence, entryForSentence, entryWithPick, splitAtWord } fr
 import { forgetPick, pickedSense, pickSense } from '../sense-picks';
 import { vocabulary } from '../../vocab/vocabulary';
 import { shownForm } from '../../vocab/shown-forms';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { bookWords, cardSentence, formIn, formsMet } from '../card-sentence';
 import { whenIdle } from '../../browser-turns';
 import { nextForm, withFormAnswer, type FormMet } from '../../practice/form-rotation';

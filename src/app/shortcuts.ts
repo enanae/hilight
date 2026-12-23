@@ -6,7 +6,9 @@
  */
 import { ACTION_KEYS, keyOf } from './action-keys';
 import { sectionNoun } from '../reader/reader';
-import { closeBook, markChapterKnown, reader } from './actions';
+import { closeBook } from './open-book';
+import { markChapterKnown } from './mark-chapter';
+import { reader } from './book-reader';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';

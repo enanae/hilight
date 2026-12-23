@@ -1,6 +1,9 @@
 import { useSignal } from '@preact/signals';
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { changeLanguage, reader, renameOpenBook, saveReadingPosition } from '../actions';
+import { changeLanguage } from '../book-language';
+import { reader } from '../book-reader';
+import { renameOpenBook } from '../open-book';
+import { saveReadingPosition } from '../reading-place';
 import { asRead, choosingEdge, languageAssumed, saidLanguage, type AsRead } from '../book-as-read';
 import { readingOf, updateReading, type StoryEdge } from '../book-reading';
 import { entriesIn } from '../../reader/parts';

@@ -5,7 +5,8 @@ import type { Occurrence } from '../../../vocab/occurrences';
 
 /** What Open in book needs of a sentence: its section, and which word of it to show (a word's, or a phrase's first). */
 export type Place = Pick<Occurrence, 'sectionIndex' | 'word' | 'nth'>;
-import { openShelfBook, reader } from '../../actions';
+import { openShelfBook } from '../../open-book';
+import { reader } from '../../book-reader';
 import type { ChapterName } from '../../chapter-names';
 import { panel } from '../../state';
 import type { ShelfRead } from './use-shelf-book';

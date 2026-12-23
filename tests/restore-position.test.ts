@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { restoreLastBook } from '../src/app/actions';
+import { restoreLastBook } from '../src/app/open-book';
+import '../src/app/actions';
 import { language, rememberPosition } from '../src/app/state';
 import { openEpub } from '../src/epub/epub';
 import type { Book } from '../src/types';

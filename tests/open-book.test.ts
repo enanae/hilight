@@ -51,8 +51,10 @@ vi.mock('../src/reader/reader', () => {
   };
 });
 
-const { closeBook, openBookFile, openShelfBook, reader, removeFromShelf, renameOpenBook, roomMadeDetail, roomMadeMessage, saveReadingPosition, SHELF_BOOK_GONE } =
-  await import('../src/app/actions');
+const { closeBook, openBookFile, openShelfBook, removeFromShelf, renameOpenBook, roomMadeDetail, roomMadeMessage, SHELF_BOOK_GONE } = await import('../src/app/open-book');
+const { reader } = await import('../src/app/book-reader');
+const { saveReadingPosition } = await import('../src/app/reading-place');
+await import('../src/app/actions');
 const { actionToast, language, modal, placedMessage, positionsOf, rememberBookLanguage, rememberedLanguage, toasts, wordSplitting } = await import('../src/app/state');
 const { openFailure } = await import('../src/app/open-failure');
 const { opening } = await import('../src/app/opening');

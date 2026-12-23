@@ -3,7 +3,7 @@
  * one button. With a book open the button goes back to it; without one it opens the language's starter book.
  */
 import type { JSX } from 'preact';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { languageName } from '../../state';
 import { openStarterBook, starterBook } from '../../starter-books';
 import { EmptyPage } from '../EmptyPage';

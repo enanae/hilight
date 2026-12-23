@@ -8,7 +8,7 @@
 import { effect, untracked } from '@preact/signals';
 import type { ScreenSpan } from '../reader/reader';
 import type { TocItem } from '../types';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { readingOf, updateReading, type BookReading } from './book-reading';
 import { bookChapters } from './book-chapters';
 import { CHARS_PER_PAGE, entriesBefore, entryBounds, offsets, type StoryChars } from './contents';

@@ -6,7 +6,9 @@ import type { LookupResult } from '../src/types';
 const lookupWord = vi.fn<(language: string, word: string) => Promise<LookupResult>>(async () => ({ ok: false, reason: 'not-found' }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: (language: string, word: string) => lookupWord(language, word) }));
 
-const { defineWord, reader } = await import('../src/app/actions');
+const { defineWord } = await import('../src/app/open-word');
+const { reader } = await import('../src/app/book-reader');
+await import('../src/app/actions');
 const { corrections, joinWords, setDictionaryForm } = await import('../src/app/corrections');
 const { FixPage } = await import('../src/app/components/settings/FixPage');
 const { DefinitionPopup } = await import('../src/app/components/DefinitionPopup');

@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LanguagePackProgress } from '../src/app/components/LanguagePackProgress';
-import { reader } from '../src/app/actions';
+import { reader } from '../src/app/book-reader';
+import '../src/app/actions';
 import { analyserDownloaded, analyserStates, language } from '../src/app/state';
 import type { Book } from '../src/types';
 

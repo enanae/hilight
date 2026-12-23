@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { render } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { readStored, writeStored } from '../storage';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { beforeRoundTake, readingStarted, sortBeforeReading } from './sort';
 import { appLanguage, languageName, levels, modal, showsHanja, wordSplitting } from './state';
 import { savedWordCount } from '../vocab/word-count';

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { frameTitle, opening } from '../opening';
 import { cover, coverLong } from '../cover';
 import { OpeningPage, type PackStep } from './OpeningPage';

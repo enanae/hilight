@@ -1,12 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as actions from '../src/app/actions';
+import { reader as mockedReader } from '../src/app/book-reader';
+import { markChapterKnown } from '../src/app/mark-chapter';
+import { closeBook } from '../src/app/open-book';
 import { handleKeydown } from '../src/app/shortcuts';
 import { startWordMode } from '../src/app/word-mode';
 import { closeLightSurfaces, deskOpen, textSheetOpen } from '../src/app/light-surfaces';
 import { definition, modal, panel } from '../src/app/state';
 import type { Book } from '../src/types';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
@@ -19,15 +21,15 @@ vi.mock('../src/app/actions', async () => {
       endControls: vi.fn(() => []),
       leadControls: vi.fn(() => []),
     },
-    closeBook: vi.fn(),
-    markChapterKnown: vi.fn(async () => {}),
-    // The definition popup's keys (popup-keys.ts); no word is pressed here.
-    defineWord: vi.fn(),
-    pressedWordSpan: () => null,
-    scrollerOf: () => null,
-    wordPieces: (span: HTMLElement) => [span],
   };
 });
+vi.mock('../src/app/open-book', () => ({ closeBook: vi.fn() }));
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-word', () => ({
+  // The definition popup's keys (popup-keys.ts); no word is pressed here.
+  defineWord: vi.fn(),
+}));
+vi.mock('../src/app/pressed-word', () => ({ pressedWordSpan: () => null, scrollerOf: () => null, wordPieces: (span: HTMLElement) => [span] }));
 
 vi.mock('../src/app/word-mode', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/app/word-mode')>()),
@@ -35,7 +37,7 @@ vi.mock('../src/app/word-mode', async (importOriginal) => ({
 }));
 
 // The mock's signals are writable; the real reader exposes them read-only.
-const reader = actions.reader as unknown as {
+const reader = mockedReader as unknown as {
   book: { value: Book | null };
   rtl: { value: boolean };
   pageForward(): Promise<void>;
@@ -64,20 +66,20 @@ describe('handleKeydown', () => {
     press('ArrowRight');
     expect(reader.pageForward).toHaveBeenCalledOnce();
     press('k');
-    expect(actions.markChapterKnown).toHaveBeenCalledOnce();
+    expect(markChapterKnown).toHaveBeenCalledOnce();
   });
 
   it('ignores keys typed into form fields', () => {
     press('k', {}, document.createElement('input'));
     press('k', {}, document.createElement('select'));
-    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    expect(markChapterKnown).not.toHaveBeenCalled();
   });
 
   it('keeps a definition open (the word-by-word mode) on another key, which does nothing else, and closes it on Escape', () => {
     definition.value = { word: 'casa', anchor: new DOMRect(), result: null };
     press('k');
     expect(definition.value).not.toBeNull();
-    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    expect(markChapterKnown).not.toHaveBeenCalled();
     // The arrows are the mode's own keys (popup-keys.ts): they do not page.
     press('ArrowRight');
     expect(reader.pageForward).not.toHaveBeenCalled();
@@ -141,7 +143,7 @@ describe('handleKeydown', () => {
     modal.value = 'settings';
     press('k');
     press('?');
-    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    expect(markChapterKnown).not.toHaveBeenCalled();
     expect(modal.value).toBe('settings');
     press('Escape');
     expect(modal.value).toBeNull();
@@ -155,7 +157,7 @@ describe('handleKeydown', () => {
     panel.value = 'vocab';
     press('k');
     press(' ');
-    expect(actions.markChapterKnown).not.toHaveBeenCalled();
+    expect(markChapterKnown).not.toHaveBeenCalled();
     expect(reader.pageForward).not.toHaveBeenCalled();
     press('t');
     expect(panel.value).toBe('toc');
@@ -164,9 +166,9 @@ describe('handleKeydown', () => {
   it('ignores letter shortcuts combined with Ctrl or Cmd', () => {
     press('w', { ctrlKey: true });
     press('w', { metaKey: true });
-    expect(actions.closeBook).not.toHaveBeenCalled();
+    expect(closeBook).not.toHaveBeenCalled();
     press('w');
-    expect(actions.closeBook).toHaveBeenCalledOnce();
+    expect(closeBook).toHaveBeenCalledOnce();
   });
 
   it('closes panels and dialogs on Escape in reading mode', () => {
@@ -221,13 +223,13 @@ describe('a key held down', () => {
 
   it('runs every other shortcut once: K, T, V, R, W, ? and the word mode start ignore repeats', () => {
     for (const key of ['k', 't', 'v', 'r', 'w', '?', 'Tab', 'Enter']) press(key, { repeat: true });
-    expect(actions.markChapterKnown).not.toHaveBeenCalled();
-    expect(actions.closeBook).not.toHaveBeenCalled();
+    expect(markChapterKnown).not.toHaveBeenCalled();
+    expect(closeBook).not.toHaveBeenCalled();
     expect(startWordMode).not.toHaveBeenCalled();
     expect(panel.value).toBeNull();
     expect(modal.value).toBeNull();
     press('k');
-    expect(actions.markChapterKnown).toHaveBeenCalledOnce();
+    expect(markChapterKnown).toHaveBeenCalledOnce();
   });
 
   it('closes one layer per press of Escape, not one per repeat', () => {
@@ -320,7 +322,7 @@ describe('handleKeydown with a focused control', () => {
     expect(startWordMode).not.toHaveBeenCalled();
     expect(reader.pageForward).not.toHaveBeenCalled();
     press('k', {}, button);
-    expect(actions.markChapterKnown).toHaveBeenCalledOnce();
+    expect(markChapterKnown).toHaveBeenCalledOnce();
   });
 
   it('runs Space, Tab and Enter as shortcuts on a button that was clicked, which keeps focus', () => {
@@ -349,7 +351,7 @@ describe('handleKeydown with a focused control', () => {
   });
 
   describe('at the end of a chapter', () => {
-    const endReader = actions.reader as unknown as {
+    const endReader = reader as unknown as {
       endControls: ReturnType<typeof vi.fn>;
       firstStop: ReturnType<typeof vi.fn>;
     };

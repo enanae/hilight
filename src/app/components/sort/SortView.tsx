@@ -32,7 +32,7 @@ import {
 import { normalizeWord } from '../../../text/tokenizer';
 import { isNotForMe } from '../../../vocab/not-for-me';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
 import { beforeOf, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, itemsSoon, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';

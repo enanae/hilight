@@ -32,7 +32,7 @@ import { readBook } from '../vocab/book-scan';
 import { examplesInBook, type FormExamples, type SectionExample, type WordExamples } from '../vocab/word-examples';
 import { levelForms } from '../vocab/level-forms';
 import { standsFor } from '../vocab/stands-for';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { lastEncounter, type Encounter } from './encounters';
 import { exampleAround } from './sentence';
 import { sortedIn } from './sort';

@@ -15,7 +15,7 @@ import { language } from '../../state';
 import { levelHere } from '../../context-word';
 import { stopAtKnown, markWith, marksMoveOn, stepWord, toggleName, wordAStepReaches } from '../../word-mode';
 import { Icon } from '../Icon';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { IgnoreButton, LevelBand, type BandIgnore } from './LevelBand';
 import { asSheet } from '../popup-place';
 import { readingHand } from '../../word-sheet';
