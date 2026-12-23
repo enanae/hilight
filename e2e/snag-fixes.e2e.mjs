@@ -297,6 +297,8 @@ export async function phoneDeleteEverythingStartsAfresh(ctx) {
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa at Learning' });
   await page.settled({ atLeast: 500 });
   await openSettingsAt(page, 'data');
+  // The list of what takes up space comes a moment later and pushes the button down.
+  await page.waitFor(() => document.querySelector('.space-parts'), { message: 'what takes up space' });
   await page.clickButton('Delete everything', { within: '.modal', reveal: true });
   await page.waitFor(() => /This can’t be undone/.test(document.querySelector('.delete-everything-card')?.textContent ?? ''), { message: 'the question' });
   await shot(page, 'delete-everything-question');
