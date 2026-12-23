@@ -365,7 +365,7 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   // The card says what it marked, with Undo (round A, MA4); the next step brings the note of where to look them over.
   await page.waitFor(() => /^Marked \d+ words? Known.*Undo$/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the card says what it marked' });
   const box = await rect('.sort-round-rest');
-  // Read first: a press within half a second of a message leaves it up (state.ts, READ_BEFORE_STEP_MS).
+  // Read first: a press within half a second of a message leaves it up (message-steps.ts, READ_BEFORE_STEP_MS).
   await page.settled({ atLeast: 600 });
   await page.click(box.left + 3, box.top + 3);
   await page.waitFor(() => /kept a note of/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the note after marking' });
