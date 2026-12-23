@@ -7,6 +7,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { wordSpans } from '../src/reader/highlighter';
 import { createReader, type Reader } from '../src/reader/reader';
 import { runSliced } from '../src/reader/slices';
+import { setAnalyser, type Analyser } from '../src/text/tokenizer';
 import type { Book, Level, Section, VocabChange, WordLevel } from '../src/types';
 import type { Vocabulary } from '../src/vocab/vocabulary';
 
@@ -259,6 +260,33 @@ describe('a long section', { timeout: 20_000 }, () => {
     expect(reader.marking.value).toBe(false);
     await gate.release(5);
     await expect(reader.whenMarked()).resolves.toBeUndefined();
+  });
+});
+
+describe('a paragraph split otherwise while its section is being marked (a language pack, 23 Dec 2026)', { timeout: 20_000 }, () => {
+  afterEach(() => setAnalyser('en', null));
+
+  it('is split again once the section is marked, and no other is', async () => {
+    const asked: string[] = [];
+    let joined = false;
+    setAnalyser('en', {
+      tokenize: (text) => {
+        asked.push(text);
+        return joined ? [{ text, isWord: true }] : [...text.matchAll(/\S+|\s+/g)].map(([part]) => ({ text: part, isWord: part.trim() !== '' }));
+      },
+    } as Analyser);
+    await reader.open(fakeBook([LONG]).book, 'en');
+    const third = content().querySelector('p[data-i="3"]')!.textContent!;
+    joined = true;
+    reader.setLanguage('en', [third]);
+    joined = false;
+    await gate.release(30);
+    joined = true;
+    await gate.release(30);
+    expect(reader.marking.value).toBe(false);
+    expect(asked.filter((text) => text === third)).toHaveLength(2);
+    expect(asked.filter((text, i) => asked.indexOf(text) !== i)).toEqual([third]);
+    expect(wordSpans(content().querySelector('p[data-i="3"]')!).map((span) => span.textContent)).toEqual([third]);
   });
 });
 

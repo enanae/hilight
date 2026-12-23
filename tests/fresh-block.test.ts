@@ -24,6 +24,13 @@ describe('freshBlock: a section split again a block at a time', () => {
     expect(root.textContent).toBe('The cat sat.A dog ran far.');
   });
 
+  it('leaves out the white space between paragraphs, whose element is the whole chapter (23 Dec 2026)', () => {
+    const root = document.createElement('div');
+    root.innerHTML = '<section>\n<p>The cat.</p>\n<p>* * *</p>\n<p>A dog.</p>\n</section>';
+    highlightWords(root, 'en', levelOf);
+    expect(markedRuns(root).map((run) => run.text)).toEqual(['The cat.', 'A dog.']);
+  });
+
   it('keeps a word cut by markup in its pieces', () => {
     const root = document.createElement('div');
     root.innerHTML = '<p>The <b>c</b>at sat.</p>';
