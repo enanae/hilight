@@ -14,26 +14,16 @@
 import assert from 'node:assert/strict';
 import { epubBytes, writeEdgeBooks } from './edge-books.mjs';
 import { DESKTOP, define, openApp, sleep, snap } from './edge-lib.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
-async function mouseDrag(page, points, { shift = false } = {}) {
-  const modifiers = shift ? 8 : 0;
-  await page.mouse('mouseMoved', points[0].x, points[0].y, { modifiers });
-  await page.mouse('mousePressed', points[0].x, points[0].y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
-  for (const p of points.slice(1)) {
-    await sleep(16);
-    await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1, modifiers });
-  }
-  const last = points.at(-1);
-  await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-  await sleep(150);
+async function mouseDrag(page, points, options) {
+  await page.dragMouse(points, options);
+  await page.settled();
 }
 
-function line(a, b, step = 6) {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
-  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
-}
+const line = (from, to, step = 6) => pointsAlong(from, to, { step });
 
 const phraseLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
 

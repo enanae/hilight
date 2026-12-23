@@ -11,7 +11,7 @@
  * - S14: on a phone, Vocabulary has a Close at the bottom (its only way to close, Ane 10 Dec), and a swipe down closes Practice.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -239,13 +239,8 @@ export async function theWordCardWearsNoFocusRing(ctx) {
 
 /** A finger's swipe from one point to another, a frame at a time. */
 async function swipe(page, from, to, steps = 10) {
-  await page.touch('touchStart', [from]);
-  for (let i = 1; i <= steps; i += 1) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps }]);
-  }
-  await page.touch('touchEnd', []);
-  await sleep(100);
+  await page.dragFinger(pointsAlong(from, to, { count: steps }));
+  await page.settled();
 }
 
 /** S14: on a phone, Vocabulary has a Close within a thumb's reach (the footline's, DD2), its only way to close; a swipe down closes Practice. */

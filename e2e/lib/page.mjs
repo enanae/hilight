@@ -12,6 +12,12 @@ import { answerRequest, fulfill, JSON_HEADERS, UNREACHABLE } from './network.mjs
 /** How long a reader's next press comes after the last at the soonest, in tests: past the app's press guard (400 ms, src/app/press-guard.ts). */
 const READER_MOMENT_MS = 410;
 
+/** How long a finger is held still for the app to take it as a hold and not a tap. */
+const HOLD_MS = 650;
+
+/** The time between two moves of a finger or the mouse: one frame. */
+const FRAME_MS = 16;
+
 /** Helpers installed in every document of the tab, as window.__e2e. Kept small: tests do their own reading. */
 /** The binding through which the page reports what the Content Security Policy refused. */
 const CSP_BINDING = '__e2eCspViolation';
@@ -479,6 +485,49 @@ export class Page {
       await this.mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 });
     }
     await sleep(60);
+  }
+
+  /** A finger put down on `at` and held still past the app's hold time. It stays down. */
+  async holdFinger(at) {
+    await this.touch('touchStart', [{ x: at.x, y: at.y }]);
+    await sleep(HOLD_MS);
+  }
+
+  /** The finger that is down, moved through `points`, a frame apart as a real finger's moves come. It stays down. */
+  async moveFinger(points) {
+    for (const { x, y } of points) {
+      await sleep(FRAME_MS);
+      await this.touch('touchMove', [{ x, y }]);
+    }
+  }
+
+  /** A finger put down at the first point, moved through the others and lifted at the last. */
+  async dragFinger(points) {
+    const [first, ...others] = points;
+    await this.touch('touchStart', [{ x: first.x, y: first.y }]);
+    await this.moveFinger(others);
+    await sleep(FRAME_MS);
+    await this.touch('touchEnd', []);
+  }
+
+  /** The same with the mouse, its left button down; `shift` holds the Shift key. */
+  async dragMouse(points, { shift = false } = {}) {
+    const [first, ...others] = points;
+    const last = points.at(-1);
+    const modifiers = shift ? 8 : 0;
+    await this.mouse('mouseMoved', first.x, first.y, { modifiers });
+    await this.mouse('mousePressed', first.x, first.y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
+    for (const { x, y } of others) {
+      await sleep(FRAME_MS);
+      await this.mouse('mouseMoved', x, y, { button: 'left', buttons: 1, modifiers });
+    }
+    await this.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
+  }
+
+  /** A drag as the page's reader makes it: a finger on a phone, the mouse on a computer. */
+  async drag(points) {
+    if (this.mobile) await this.dragFinger(points);
+    else await this.dragMouse(points);
   }
 
   async rightClick(x, y) {
