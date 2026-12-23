@@ -459,7 +459,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </PickCard>
     );
   }
-  // Still looked up: the choices are on their way (PracticeView's cardOf gives Recognise without them only then).
+  // Still looked up: the choices are on their way (use-session-cards.ts, cardOf, gives Recognise without them only then).
   if (step === RECOGNISE && result === null) {
     return (
       <RecogniseWaiting>
