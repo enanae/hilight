@@ -4,6 +4,33 @@ The newest release is at the top. The version is the one in `package.json`; the 
 
 A new version comes out every Friday, with the changes from that week. Urgent fixes between Fridays change only the last number, as in 2.1.1.
 
+## HiLight 2.3.0
+
+Released on 23 December 2026, with the changes from 22 to 23 December.
+
+### Speed
+
+- Next word and Previous word are faster if you have saved many words, most of all in long books.
+- In long Chinese and Japanese books, you can now go to another chapter with a shorter wait.
+- A long book is ready for use sooner the first time you open it, most of all in Vietnamese and Thai.
+- In long books, Sort is quicker to open, and the next card is shown sooner.
+- After this version, updates will be much smaller to download.
+
+### Reading
+
+- On a laptop, when you open Recent books at the top of the page, Vocabulary and Contents now move down with the page. Before, the top of them was covered.
+
+### Languages
+
+- HiLight now recognises more verbs that are split in two in German, Dutch, Swedish, Norwegian and Danish, such as “aussehen” in “Sie sah müde und traurig aus”. Because of this, a few words you marked before may be underlined as Unknown again, until you choose a level for the whole verb.
+
+### Keeping your words safe
+
+- HiLight uses less memory in long Chinese books, so Safari is less likely to close the page while you read.
+- If HiLight closes unexpectedly while you read in Korean, Japanese or Chinese, the words you marked are still highlighted when you open it again.
+- If HiLight closes before a long Korean or Japanese book has been fully prepared, it now goes on from where it got to, instead of starting again.
+- If you move your words to a new phone or computer with a backup, you now see the same level on each word there as before.
+
 ## HiLight 2.2.0
 
 Released on 22 December 2026, with the changes from 18 to 22 December.
