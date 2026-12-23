@@ -55,7 +55,11 @@ export interface SectionMarking {
   splitAgainWhere(texts: readonly string[]): boolean;
   /** Draw the saved phrases anew, only around `words` when given. */
   rechunk(words?: readonly string[]): void;
-  /** Drop the marking and the phrases being drawn, and the spans found. */
+  /** Split again the blocks that hold one of `texts` once the section is marked (takeSplitLater). */
+  splitLater(texts: readonly string[]): void;
+  /** The texts left to split again, taken. */
+  takeSplitLater(): string[];
+  /** Drop the marking and the phrases being drawn, the spans found and the texts left to split again. */
   stop(): void;
   /** Finish the marking now, in one piece; true when there was marking left. The phrases are finished by finishChunks. */
   finish(): boolean;
@@ -80,6 +84,8 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
   let chunkJob: SlicedJob | null = null;
   /** The shown section's word spans (every piece) by word, filled as they are made (see markWords). */
   let spansByWord = new Map<string, HTMLElement[]>();
+  /** Texts split otherwise while the section was being marked: their blocks are split again once it is (reader marked). */
+  let splitAfterMarking: string[] = [];
 
   /**
    * Split again only the blocks of the shown, marked section that hold one of `texts` (a correction made or undone:
@@ -115,6 +121,7 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
   }
 
   function stop(): void {
+    splitAfterMarking = [];
     markJob?.cancel();
     markJob = null;
     chunkJob?.cancel();
@@ -287,6 +294,8 @@ export function createSectionMarking(host: MarkingHost): SectionMarking {
     markWords,
     splitAgainWhere,
     rechunk,
+    splitLater: (texts) => void splitAfterMarking.push(...texts),
+    takeSplitLater: () => splitAfterMarking.splice(0),
     stop,
     finish,
     finishChunks: () => chunkJob?.finish(),
