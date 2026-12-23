@@ -12,7 +12,7 @@ import type { Book } from '../types';
 import { saveStartPageWords, shelfBookFile, shelfProgress, startPageWords, type ShelfBook } from '../vocab/db';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, shelfFinished } from './shelf';
-import { thisVersion } from './update-copy';
+import { thisVersion } from './this-version';
 import { whenIdle } from '../browser-turns';
 
 export { LIKE_POINTS, compareShares, comparisonSaid, shortTitle, type Comparison } from '../vocab/compare-books';

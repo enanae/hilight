@@ -7,7 +7,7 @@ import type { KeptBookRead } from '../vocab/book-read';
 import { dropShelfBookRead, saveShelfBookRead, shelfBookRead } from '../vocab/db';
 import { keepReadsIn } from '../vocab/kept-reads';
 import { openOnShelf } from './shelf';
-import { thisVersion } from './update-copy';
+import { thisVersion } from './this-version';
 
 const shelfId = (book: Book): string | null => (openOnShelf.peek()?.book === book ? openOnShelf.peek()!.id : null);
 

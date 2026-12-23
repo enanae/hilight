@@ -2,6 +2,7 @@
  * A copy of the reader's data from just before each update (app/update-copy.ts, docs/keeping-words-safe.md threat 4):
  * kept the first time a new version starts on a device with data, three at most, and restorable as a backup.
  */
+import { thisVersion } from '../src/app/this-version';
 import { IDBFactory } from 'fake-indexeddb';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -31,7 +32,7 @@ describe('a copy before each update', () => {
   it('is not kept for a new reader, who has nothing to lose', async () => {
     const copy = await freshCopy();
     expect(copy.keepCopyIfUpdated()).toBeNull();
-    expect(localStorage.getItem(copy.VERSION_SEEN_KEY)).toBe(copy.thisVersion());
+    expect(localStorage.getItem(copy.VERSION_SEEN_KEY)).toBe(thisVersion());
     expect(await copy.listUpdateCopies()).toEqual([]);
   });
 
@@ -49,7 +50,7 @@ describe('a copy before each update', () => {
     await copy.keepCopyIfUpdated(1_000);
     expect(copy.keepCopyIfUpdated(2_000)).toBeNull();
     const [kept] = await copy.listUpdateCopies();
-    expect(kept).toMatchObject({ saved: 1_000, from: 'index-OLD.js', to: copy.thisVersion() });
+    expect(kept).toMatchObject({ saved: 1_000, from: 'index-OLD.js', to: thisVersion() });
     expect(kept!.backup.words).toHaveLength(2);
     expect(kept!.backup.storage['hilight-theme']).toBe('sepia');
 
@@ -76,7 +77,7 @@ describe('a copy before each update', () => {
     const copy = await freshCopy();
     localStorage.setItem('hilight-theme', 'dark');
     await copy.keepCopyIfUpdated();
-    expect(localStorage.getItem(copy.VERSION_SEEN_KEY)).toBe(copy.thisVersion());
+    expect(localStorage.getItem(copy.VERSION_SEEN_KEY)).toBe(thisVersion());
     expect((await indexedDB.databases()).map((d) => d.name)).toEqual([]);
   });
 });
