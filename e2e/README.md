@@ -76,6 +76,8 @@ The other test books are short and every test starts as a new reader, so a list 
 - **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines. The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run.
 - **On every pull request: the actions readers use most.** `lib/most-used.mjs` lists those files by action.
 
+- **By hand: all of them three times on the same commit**, to find tests that give different answers: `gh api -X POST repos/enanae/hilight/actions/workflows/browser-tests.yml/dispatches -f ref=dev -f 'inputs[rounds]=3'`. The report names each such test.
+
 A failed job keeps the screenshots and logs of its failures as an artifact named `failures-…`. To repeat one machine's share here: `node e2e/run.mjs --machine=2/6`.
 
 The files are divided by how long each took when last timed (`file-times.json`); a file that is not in there yet is guessed from its length. When the six machines drift apart, download the `results-…` artifacts of a run on `dev` into one folder and run `node e2e/summarise-results.mjs <folder> --machines=6 --update-times`.
