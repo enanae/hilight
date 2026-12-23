@@ -591,7 +591,7 @@ export const readingScreen = signal(false);
 
 /**
  * The book shown in the reader, and whether it is shown in vertical text: the reader keeps them in these signals
- * (actions.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
+ * (book-reader.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
  */
 export const shownBook = signal<Book | null>(null);
 export const verticalShown = signal(false);
