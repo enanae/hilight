@@ -1,12 +1,12 @@
 {
   "branch": "claude/project-thread-niqoyl",
-  "why": "Trial: a long Korean book split in a page of its own before it opens, in the same page process and in one of its own",
+  "why": "Long Chinese and Japanese books: as now, and split in a page of their own first, by footprint",
   "runs": [
-    { "probe": "close-partway.js", "pack": "ko-split" },
-    { "probe": "close-partway.js", "pack": "ko-split-coop" },
-    { "probe": "close-partway.js", "pack": "ko-split" },
-    { "probe": "close-partway.js", "pack": "ko-split-coop" },
-    { "probe": "close-partway.js", "pack": "ko-split" },
-    { "probe": "close-partway.js", "pack": "ko-split-coop" }
+    { "probe": "close-partway.js", "pack": "zh-whole" },
+    { "probe": "close-partway.js", "pack": "zh-split" },
+    { "probe": "close-partway.js", "pack": "ja-ipadic-whole" },
+    { "probe": "close-partway.js", "pack": "ja-ipadic-split" },
+    { "probe": "close-partway.js", "pack": "zh-whole" },
+    { "probe": "close-partway.js", "pack": "zh-split" }
   ]
 }
