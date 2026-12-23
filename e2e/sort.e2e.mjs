@@ -257,7 +257,7 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
   // What was done, with Undo, until the next step (round A, MA4); after it, the note of where to look.
   await page.waitFor(() => /^Marked [\d,]+ words? Known/.test(window.__e2e.root().querySelector('.hl-mark-rest-done')?.textContent ?? ''), { message: 'what was marked, in the card', timeout: 10_000 });
-  // Read first: a press within half a second of a message leaves it up (state.ts, READ_BEFORE_STEP_MS).
+  // Read first: a press within half a second of a message leaves it up (message-steps.ts, READ_BEFORE_STEP_MS).
   await page.settled({ atLeast: 600 });
   await openSort(page);
   await page.waitFor(() => window.__e2e.root().textContent.includes('over in Sort, under “Marked Known all at once”'), { message: 'the note of where to look', timeout: 10_000 });

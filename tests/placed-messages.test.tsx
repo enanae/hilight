@@ -92,7 +92,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
     }
     // And no other file calls showUndo without being looked at here.
     const callers = Object.entries(sources)
-      .filter(([path, text]) => /\bshowUndo\(/.test(text) && !path.endsWith('/state.ts'))
+      .filter(([path, text]) => /\bshowUndo\(/.test(text) && !path.endsWith('/offer-undo.ts'))
       .map(([path]) => path.replace('../src/', ''));
     // Words read past (R19 Q4) are marked on the page itself, with no card or row of their own: a toast.
     // Practice's "Move all up a level" (R21 D) is said in the same message line above Practice's band, named with its count.
