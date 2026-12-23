@@ -1,0 +1,84 @@
+/**
+ * The book open at the last visit, from the shelf (code health week, 23 Dec 2026; see open-book.test.ts). In a file of
+ * its own: once a file was chosen in a visit, the last book is not reopened. start-path.test.ts has the title shown
+ * meanwhile, restore-position.test.ts the places kept outside the shelf.
+ */
+import { signal } from '@preact/signals';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Book } from '../src/types';
+
+vi.mock('../src/epub/epub', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/epub/epub')>()), openEpub: vi.fn() }));
+vi.mock('../src/reader/reader', () => {
+  const book = signal<Book | null>(null);
+  return {
+    createReader: () => ({
+      book,
+      busy: signal(false),
+      open: vi.fn(async (opened: Book) => void (book.value = opened)),
+      position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      close: () => void (book.value = null),
+      setLanguage: vi.fn(),
+      whenMarked: async () => {},
+    }),
+  };
+});
+
+const { reader, restoreLastBook } = await import('../src/app/actions');
+const { language, rememberPosition, toasts } = await import('../src/app/state');
+const { opening } = await import('../src/app/opening');
+const { openOnShelf } = await import('../src/app/shelf');
+const { openEpub } = await import('../src/epub/epub');
+const { saveBook, shelfBooks } = await import('../src/vocab/db');
+
+const ID = 'Cuentos\nAutora';
+const book: Book = {
+  title: 'Cuentos',
+  author: 'Autora',
+  language: 'es',
+  toc: [],
+  sectionCount: 4,
+  textBlocks: async () => ['Había una vez una casa.'],
+  section: async (index) => ({ index, html: '<p>Había una vez una casa.</p>', css: '' }),
+  resolve: () => null,
+  close: () => {},
+};
+
+beforeEach(async () => {
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  localStorage.clear();
+  localStorage.setItem('hilight-sort-first-shown', JSON.stringify(['es']));
+  language.value = 'es';
+  toasts.value = [];
+  openOnShelf.value = null;
+  reader.close();
+  vi.mocked(openEpub).mockReset();
+  await saveBook({ id: ID, name: 'cuentos.epub', title: 'Cuentos', author: 'Autora', language: 'es', sectionCount: 4, sectionIndex: 2, scrollFraction: 0.5, file: new Blob(['PKcuentos']) });
+});
+
+describe('the last book, at the next visit', () => {
+  it('opens from its kept bytes where the shelf says it was left, and is known to be on the shelf', async () => {
+    vi.mocked(openEpub).mockResolvedValue(book);
+    await restoreLastBook();
+    expect(await (vi.mocked(openEpub).mock.calls[0]![0] as Blob).text()).toBe('PKcuentos');
+    expect(reader.open).toHaveBeenLastCalledWith(book, 'es', { sectionIndex: 2, scrollFraction: 0.5, textOffset: undefined });
+    expect(openOnShelf.value).toEqual({ book, id: ID });
+    expect(opening.value).toBeNull();
+  });
+
+  it('opens at its start when its kept place is beyond its end', async () => {
+    vi.mocked(openEpub).mockResolvedValue(book);
+    rememberPosition(ID, { sectionIndex: 40, scrollFraction: 0 });
+    await restoreLastBook();
+    expect(reader.open).toHaveBeenLastCalledWith(book, 'es', undefined);
+  });
+
+  it('that cannot be read any more is taken off the shelf, with one message', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(openEpub).mockRejectedValue(new Error('damaged'));
+    await restoreLastBook();
+    expect(toasts.value.map((t) => t.kind)).toEqual(['error']);
+    expect(reader.book.value).toBeNull();
+    expect(opening.value).toBeNull();
+    await vi.waitFor(async () => expect(await shelfBooks()).toEqual([]));
+  });
+});
