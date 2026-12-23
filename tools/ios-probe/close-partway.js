@@ -75,11 +75,21 @@
   const button = (text, root = document) => [...root.querySelectorAll('button')].find((b) => b.textContent.trim().startsWith(text) && b.getClientRects().length > 0);
 
 
-  /** The kept parts of Korean splits on the device, by name. */
+  // ?pack=ko | ja-sudachi | ja-ipadic | zh, with -used (the backup's words were saved with the pack on) and -whole: the language, its pack, and whether the page is never closed.
+  const PACK = new URLSearchParams(location.search).get('pack') ?? 'ko';
+  const LANGUAGE = PACK.split('-')[0];
+  const WHOLE = PACK.endsWith('-whole');
+  /** The kept parts of the language's splits on the device, by name. */
   const keptKeys = async () => {
     const cache = await caches.open('hilight-book-splits');
-    return (await cache.keys()).map((request) => request.url).filter((url) => /\/ko\/kiwi-[^/]+\/[^/]+\/\d+$/.test(url));
+    return (await cache.keys()).map((request) => request.url).filter((url) => new RegExp(`/${LANGUAGE}/[^/]+/[^/]+/\\d+$`).test(url));
   };
+  /** What the page is doing, for each tick: memory with it, to tell which step holds the most. */
+  const doing = async () => ({
+    kept: (await keptKeys().catch(() => [])).length,
+    busy: Boolean(document.querySelector('.language-pack-progress, [data-hl-finishing]')),
+    holder: Object.values(JSON.parse(localStorage.getItem('hilight-in-use') ?? '{"tabs":{}}').tabs ?? {}).map((tab) => tab.holder?.kind).filter(Boolean).join(','),
+  });
   /** Whether a kept part is one of a first split cut short (partial), read one at a time. */
   const isPartial = async (url) => {
     const text = await (await (await caches.open('hilight-book-splits')).match(url)).text();
@@ -107,7 +117,8 @@
         });
       }
       for (const key of await caches.keys()) await caches.delete(key);
-      localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' }));
+      localStorage.setItem('hilight-analysers', JSON.stringify({ [LANGUAGE]: 'yes' }));
+      if (LANGUAGE === 'ja') localStorage.setItem('hilight-japanese-word-data', PACK.includes('ipadic') ? 'ipadic' : 'sudachi');
       localStorage.setItem(STEP_KEY, 'start');
       location.reload();
       return;
@@ -117,15 +128,17 @@
       await report('start-page', { ua: navigator.userAgent });
       localStorage.setItem(STEP_KEY, 'adding the backup');
       const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
-      const blob = await (await fetch(`/probe/long-book.json?language=ko&distinct=1&words=${params.get('words') ?? 30000}`)).blob();
+      const blob = await (await fetch(`/probe/long-book.json?language=${LANGUAGE}&distinct=1${PACK.includes('-used') ? '&used=1' : ''}&words=${params.get('words') ?? 30000}`)).blob();
       const transfer = new DataTransfer();
-      transfer.items.add(new File([blob], 'long-ko.json', { type: 'application/json' }));
+      transfer.items.add(new File([blob], `long-${LANGUAGE}.json`, { type: 'application/json' }));
       input.files = transfer.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
       (await until(() => button('Add from this backup'), 'the backup read', 300000)).click();
       await until(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), 'the backup added', 600000);
-      await report('backup-added');
+      // What the backup said of the pack, as kept here (marked-without-pack.ts takeInPackWords).
+      await report('backup-added', { converted: localStorage.getItem('hilight-analysers-converted'), analysers: localStorage.getItem('hilight-analysers') });
       await sleep(10000);
+      await report('backup-added-10s', { converted: localStorage.getItem('hilight-analysers-converted') });
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       await sleep(1000);
       localStorage.setItem(STEP_KEY, 'visit');
@@ -149,7 +162,10 @@
   async function visit(number, after) {
     const started = performance.now();
     const keptAtStart = await keptKeys();
-    window.probeTicking ??= setInterval(() => post('/probe/report', { step: 'tick', visit: number, seconds: Math.round((performance.now() - t0) / 1000) }), 10000);
+    window.probeTicking ??= setInterval(async () => {
+      const { now, peak } = await memory(true);
+      post('/probe/report', { step: 'tick', visit: number, seconds: Math.round((performance.now() - t0) / 1000), memoryNowMb: now, memoryPeakMb: peak, ...(await doing()) });
+    }, 5000);
     // The book, or the start page (after two closes in a row).
     await until(() => e2e()?.words?.().length > 0 || button('Open the book again') || null, 'the book or the start page', 300000);
     const bookSeconds = Math.round((performance.now() - started) / 1000);
@@ -157,11 +173,25 @@
     await sleep(1500);
     const toasts = shown().toasts;
     await sleep(8000);
-    await report('visit', { visit: number, after, bookSeconds, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), ...shown(), toastsFirst: toasts });
+    await report('visit', { visit: number, after, bookSeconds, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), converted: localStorage.getItem('hilight-analysers-converted'), ...shown(), toastsFirst: toasts });
     await shot(`visit-${number}`);
     if (!(e2e()?.words?.().length > 0)) {
       localStorage.setItem(STEP_KEY, 'done');
       await report('start-page-instead-of-the-book', { visit: number });
+      await post('/probe/report', { step: 'done' });
+      return;
+    }
+    if (WHOLE) {
+      // Never closed: until the page has been calm (no pack at work, nothing shown as busy) for 30 s.
+      let calm = 0;
+      const end = performance.now() + 900000;
+      while (calm < 30 && performance.now() < end) {
+        await sleep(1000);
+        const now = await doing();
+        calm = now.busy || now.holder ? 0 : calm + 1;
+      }
+      await report('split-whole', { visit: number, kept: (await keptKeys()).length, seconds: Math.round((performance.now() - started) / 1000), ...shown() });
+      localStorage.setItem(STEP_KEY, 'done');
       await post('/probe/report', { step: 'done' });
       return;
     }
@@ -176,7 +206,7 @@
       fresh.forEach((url) => seen.add(url));
       const partial = await isPartial(fresh[fresh.length - 1]);
       // ?pack=ko-whole: never closed, to compare the same book split in one visit.
-      if (partial && number < 8 && !new URLSearchParams(location.search).get('pack')?.endsWith('-whole')) {
+      if (partial && number < 8) {
         await report('closing', { visit: number, kept: now.length, seconds: Math.round((performance.now() - started) / 1000) });
         localStorage.setItem(KILLED_KEY, String(number));
         await post(`/probe/kill-page?reopen=${encodeURIComponent(location.href)}`);
