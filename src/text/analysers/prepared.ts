@@ -76,6 +76,11 @@ export interface PreparedOptions<Piece> {
    */
   /** Keep each text's pieces as well as its words, so that the words can be made again (PreparedAnalyser.remake). */
   remakeable?: boolean;
+  /**
+   * A text's pieces as the page keeps them, given each time pieces come from the worker or from the device: where a
+   * piece holds much that is the same each time its word is met (a Chinese word's dictionary entry), one object for all.
+   */
+  share?(pieces: readonly Piece[]): Piece[];
   book?: {
     observe(texts: readonly string[], pieces: readonly (readonly Piece[])[]): void;
     settle(): readonly string[];
@@ -207,7 +212,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
       if (part.book !== undefined) this.options.book?.restore(part.book);
       if (part.forms) part.texts.forEach((text) => this.formTexts.add(text));
       part.texts.forEach((text, i) => {
-        if (!this.texts.has(text)) this.unread.set(text, part.pieces[i] ?? []);
+        if (!this.texts.has(text)) this.unread.set(text, this.shared(part.pieces[i] ?? []));
       });
     }
   }
@@ -302,7 +307,7 @@ export class PreparedAnalyser<Piece> implements Analyser {
     for (let i = 0; i < todo.length; i += BATCH) {
       const batch = todo.slice(i, i + BATCH);
       const results = await this.backend.analyse(batch);
-      batch.forEach((_, j) => pieces.push(results[j] ?? []));
+      batch.forEach((_, j) => pieces.push(this.shared(results[j] ?? [])));
       this.options.book?.observe(batch, pieces.slice(i));
       onProgress?.(Math.min(1, (i + batch.length) / todo.length));
       if (pieces.length - kept >= PART_TEXTS && i + BATCH < todo.length) {
@@ -369,6 +374,10 @@ export class PreparedAnalyser<Piece> implements Analyser {
     this.texts.clear();
     this.others.clear();
     this.words.clear();
+  }
+
+  private shared(pieces: Piece[]): Piece[] {
+    return this.options.share?.(pieces) ?? pieces;
   }
 
   private forget(text: string): void {

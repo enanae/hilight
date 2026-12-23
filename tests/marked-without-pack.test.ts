@@ -69,6 +69,12 @@ describe('on another device', () => {
     expect(convertedLanguages()).toEqual([]);
   });
 
+  it('keeps both Chinese scripts the words were moved in, so neither moves them again (23 Dec 2026)', async () => {
+    const words = [{ language: 'zh', word: '電話', level: 1 }];
+    await restoreBackup({ app: 'hilight', backup: 1, created: '', words, phrases: [], settings: { wordsMovedToPack: ['zh-cn', 'zh-tw'] } });
+    expect(convertedLanguages()).toEqual(['zh-cn', 'zh-tw']);
+  });
+
   it('reads only what it wrote', () => {
     expect(cleanConverted(['ko', 'zh-tw', 'es', 3])).toEqual(['ko', 'zh-tw']);
     expect(cleanMarkedWithoutPack({ ko: 5, es: 5, ja: 'x' })).toEqual({ ko: 5 });

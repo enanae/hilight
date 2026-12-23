@@ -123,8 +123,9 @@ export function takeInPackWords(words: readonly { language: string; word: string
     if (convertedLanguages().some((entry) => languageOf(entry) === language)) continue;
     const fromFile = new Set(words.filter((row) => row.language === language).map((row) => row.word));
     if (fromFile.size === 0 || !vocabulary.saved(language).every(({ word }) => fromFile.has(word))) continue;
-    const entry = moved.find((code) => languageOf(code) === language);
-    if (entry !== undefined) writeStored(CONVERTED_KEY, JSON.stringify([...convertedLanguages(), entry]));
+    // Chinese words were moved per script: a reader who read in both has both (zh-cn, zh-tw), and each holds here.
+    const entries = moved.filter((code) => languageOf(code) === language);
+    if (entries.length > 0) writeStored(CONVERTED_KEY, JSON.stringify([...convertedLanguages(), ...entries]));
     const first = since[language];
     if (first !== undefined) writeStored(MARKED_WITHOUT_PACK_KEY, JSON.stringify({ ...moments(), [language]: first }));
   }

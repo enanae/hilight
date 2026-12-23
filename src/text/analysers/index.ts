@@ -115,6 +115,7 @@ const JAPANESE_SMALL: Entry = {
     sizeMb: 17.8,
     memoryMb: 115,
     credit: 'IPADIC dictionary (Nara Institute of Science and Technology, IPADIC licence), via lindera (MIT licence)',
+    keepsSplits: true,
     benefit: JAPANESE_BENEFIT,
   },
   load: async (onProgress) => (await import('./japanese-ipadic')).loadJapanese(onProgress),
@@ -189,6 +190,7 @@ const ENTRIES = new Map<string, Entry>([
         sizeMb: 12.4,
         memoryMb: 75,
         credit: 'CC-CEDICT dictionary (MDBG, CC BY-SA 4.0), via lindera (MIT licence)',
+        keepsSplits: true,
         benefit:
           'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },
