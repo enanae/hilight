@@ -1,13 +1,13 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { bookReading, updateReading } from '../src/app/book-reading';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as actions from '../src/app/actions';
+import { reader as mockedReader } from '../src/app/book-reader';
 import { TocPanel } from '../src/app/components/TocPanel';
 import { actionToast, panel } from '../src/app/state';
 import { keptPlace } from '../src/app/back-to-place';
 import type { Book, TocItem } from '../src/types';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
@@ -30,7 +30,7 @@ vi.mock('../src/app/actions', async () => {
 });
 
 // The mock's signals are writable; the real reader exposes them read-only.
-const reader = actions.reader as unknown as {
+const reader = mockedReader as unknown as {
   book: { value: Book | null };
   sectionIndex: { value: number };
   partFragment: { value: string | null | undefined };

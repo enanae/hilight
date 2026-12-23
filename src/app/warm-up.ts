@@ -16,7 +16,7 @@ import { PHRASE_PRACTICE_KEY, records } from '../practice/store';
 import { tokenizeBlock } from '../text/book-text';
 import type { Book, Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
-import { chunkSource, reader } from './actions';
+import { chunkSource, reader } from './book-reader';
 import { charsPerPage } from './chapter-place';
 import { roundPagesUp, wholePages } from './contents';
 import { formatCount } from './format';

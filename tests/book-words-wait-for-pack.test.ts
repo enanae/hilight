@@ -5,14 +5,14 @@
  */
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return { reader: { book: signal(null), sectionIndex: signal(0), sectionLengths: signal(null), progress: signal(null) } };
 });
 const readBook = vi.hoisted(() => vi.fn(async () => ({ words: new Map(), capitals: { mid: new Map(), opening: new Map(), lower: new Set(), alone: new Map() } })));
 vi.mock('../src/vocab/book-scan', async (original) => ({ ...(await original<typeof import('../src/vocab/book-scan')>()), readBook }));
 
-const { reader } = await import('../src/app/actions');
+const { reader } = await import('../src/app/book-reader');
 const { watchOpenBook } = await import('../src/app/book-words');
 const { analyserDownloaded, analyserStates, language } = await import('../src/app/state');
 

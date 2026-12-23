@@ -12,7 +12,8 @@ import { hideEndHandles, showEndHandles } from '../phrases/end-handles';
 import { markPhrase, openPhrase, phrase, phraseRange, shownPhrase, type Phrase, type PhraseEnd } from '../phrases/selection';
 import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { statusId, takeOverSavedPhrase } from './components/PhraseSheet';
-import { defineWord, pressedWordSpan } from './actions';
+import { defineWord } from './open-word';
+import { pressedWordSpan } from './pressed-word';
 import { definition, language } from './state';
 import { tipDone } from './tips';
 

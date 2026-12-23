@@ -6,7 +6,9 @@ import type { Book } from '../src/types';
 
 const book = signal<Book | null>(null);
 const rtl = signal(false);
-vi.mock('../src/app/actions', () => ({ reader: { book, rtl, sectionLengths: signal(null), sectionIndex: signal(0), position: () => null }, markChapterKnown: vi.fn(), changeLanguage: vi.fn() }));
+vi.mock('../src/app/book-reader', () => ({ reader: { book, rtl, sectionLengths: signal(null), sectionIndex: signal(0), position: () => null } }));
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn() }));
+vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn() }));
 
 let ready = true;
 let finish: (names: NameCandidate[]) => void = () => {};

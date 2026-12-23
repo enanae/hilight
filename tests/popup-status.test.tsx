@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reader } from '../src/app/actions';
+import { reader } from '../src/app/book-reader';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
 import { handleKeydown } from '../src/app/shortcuts';
 import { definition, language } from '../src/app/state';
@@ -10,16 +10,22 @@ import { moveAfterMark } from '../src/app/word-mode';
 /** The span of the word whose popup is open, as the page has it. */
 let pressed: HTMLElement | null = null;
 
-vi.mock('../src/app/actions', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../src/app/actions')>();
-  const { vocabulary: vocab } = await import('../src/vocab/vocabulary');
-  const { language: lang } = await import('../src/app/state');
+vi.mock('../src/app/pressed-word', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/app/pressed-word')>();
   return {
     ...actual,
     pressedWordSpan: () => pressed,
     pressedWordRect: () => null,
     pressedSentenceRect: () => null,
     pressedWordScroller: () => null,
+  };
+});
+vi.mock('../src/app/book-reader', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../src/app/book-reader')>();
+  const { vocabulary: vocab } = await import('../src/vocab/vocabulary');
+  const { language: lang } = await import('../src/app/state');
+  return {
+    ...actual,
     // The reader's own setLevel, which a tap uses, stores the level in the vocabulary.
     reader: { ...actual.reader, setLevel: vi.fn(async (span: HTMLElement, level: 0 | 1 | 2) => void (await vocab.set(lang.value, [{ word: span.dataset.word!, level }]))) },
   };

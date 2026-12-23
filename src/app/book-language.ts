@@ -26,12 +26,6 @@ import {
 } from './state';
 import { reader } from './book-reader';
 
-/** Load the current language's vocabulary; call once before anything reads levels. */
-export async function loadVocabulary(): Promise<void> {
-  await vocabulary.load(language.value);
-  vocabularyVersion.value++;
-}
-
 /** The reader's choice of language; while a book is open it is remembered for that book. */
 export async function changeLanguage(code: string): Promise<void> {
   const book = reader.book.value;

@@ -8,7 +8,8 @@
 import { storyProgress } from '../story-range';
 import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { closeBook, openShelfBook, reader } from '../actions';
+import { closeBook, openShelfBook } from '../open-book';
+import { reader } from '../book-reader';
 import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
 import { copyNote, openOnShelf, readShareText, shelf, shelfFinished, shelfOfLanguages, shelfReadShare } from '../shelf';

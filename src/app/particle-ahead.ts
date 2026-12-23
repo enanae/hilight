@@ -4,7 +4,7 @@
  */
 import type { DictionaryEntry } from '../types';
 import { hasParticleVerbs } from '../text/particle-verbs';
-import { joinParticleVerb } from './actions';
+import { joinParticleVerb } from './open-word';
 import { verbForms } from './particle-verbs';
 import { language } from './state';
 

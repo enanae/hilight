@@ -34,7 +34,13 @@ vi.mock('../src/reader/reader', () => ({
   },
 }));
 
-const { RING_CANCELLED, defineWord, extendSelection, forgetMoveOn, nextOpenMovesOn, openCardInVocabulary, openPhraseInVocabulary, pressedWordSpan, reader } = await import('../src/app/actions');
+const { RING_CANCELLED } = await import('../src/app/taps');
+const { defineWord, extendSelection } = await import('../src/app/open-word');
+const { forgetMoveOn, nextOpenMovesOn } = await import('../src/app/note-opening');
+const { openCardInVocabulary, openPhraseInVocabulary } = await import('../src/app/word-in-vocabulary');
+const { pressedWordSpan } = await import('../src/app/pressed-word');
+const { reader } = await import('../src/app/book-reader');
+await import('../src/app/actions');
 const { definition, language, panel, vocabularySeek, wordSplitting } = await import('../src/app/state');
 const { gestureScheme } = await import('../src/app/gesture-scheme');
 const { clickChangesLevel, levelRing } = await import('../src/app/level-ring');

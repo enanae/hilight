@@ -3,7 +3,7 @@
  * screens that read it, and check the cases where two screens used to disagree.
  */
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../src/app/actions', () => ({ reader: {}, chunkSource: { patterns: () => null } }));
+vi.mock('../src/app/book-reader', () => ({ reader: {}, chunkSource: { patterns: () => null } }));
 import { pagesLeftText } from '../src/app/chapter-place';
 import { chapterPages, entryFacts, pagesAfter, roundPagesUp, wholePages } from '../src/app/contents';
 import { bookKnownShare } from '../src/app/known-share';

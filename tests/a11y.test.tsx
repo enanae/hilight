@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import * as actions from '../src/app/actions';
+import { reader as mockedReader } from '../src/app/book-reader';
 import { resetSaid } from '../src/app/announce';
 import { Modal } from '../src/app/components/Modal';
 import { TocPanel } from '../src/app/components/TocPanel';
@@ -9,7 +9,7 @@ import { Footline } from '../src/app/components/Footline';
 import { panel, referenceOpen, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import type { Book } from '../src/types';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
@@ -26,13 +26,13 @@ vi.mock('../src/app/actions', async () => {
       goTo: vi.fn(async () => {}),
       firstStop: vi.fn(() => null),
     },
-    changeLanguage: vi.fn(),
-    closeBook: vi.fn(),
-    markChapterKnown: vi.fn(async () => {}),
   };
 });
+vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn() }));
+vi.mock('../src/app/open-book', () => ({ closeBook: vi.fn() }));
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
 
-const reader = actions.reader as unknown as { book: { value: Book | null } };
+const reader = mockedReader as unknown as { book: { value: Book | null } };
 
 const book = { title: 'T', author: '', language: 'en', toc: [], sectionCount: 3 } as Partial<Book> as Book;
 

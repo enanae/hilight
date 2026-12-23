@@ -18,7 +18,7 @@ import { LevelBand } from '../word-panel/LevelBand';
 import { NextWordButton } from '../word-panel/PanelControls';
 import { asSheet } from '../popup-place';
 import { DefinitionText } from '../BookPieces';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { useSteadyHeight } from './use-steady-height';
 import { CardSentence } from './sort-parts';

@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import type { ReadonlySignal, Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { reader } from '../src/app/actions';
+import { reader } from '../src/app/book-reader';
 import { VocabPanel } from '../src/app/components/VocabPanel';
 import { correctionsOf } from '../src/app/corrections';
 import { language, lastLooked, levels, modal, panel, placedMessage, toasts, vocabFilter, wordSplitting } from '../src/app/state';
@@ -18,10 +18,14 @@ vi.mock('../src/dictionary/lookup', () => ({
   fetchLemmas: vi.fn(),
 }));
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
-  return { reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() }, markChapterKnown: vi.fn(), retryDefinition: vi.fn() };
+  return {
+    reader: { book: signal(null), rtl: signal(false), sectionLengths: signal(null), sectionIndex: signal(0), position: () => null, revealWord: vi.fn() },
+  };
 });
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn() }));
+vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
 
 const bookSignal = reader.book as ReadonlySignal<Book | null> as Signal<Book | null>;
 

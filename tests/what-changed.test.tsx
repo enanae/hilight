@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import type { Signal } from '@preact/signals';
 import type { Book } from '../src/types';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return { reader: { book: signal(null) } };
 });
@@ -16,7 +16,7 @@ async function loaded(stored: Record<string, string> = {}) {
   localStorage.clear();
   for (const [key, value] of Object.entries(stored)) localStorage.setItem(key, value);
   vi.resetModules();
-  const { reader } = await import('../src/app/actions');
+  const { reader } = await import('../src/app/book-reader');
   (reader.book as unknown as Signal<Book | null>).value = fakeBook;
   const state = await import('../src/app/what-changed');
   const { WhatChanged } = await import('../src/app/components/WhatChanged');

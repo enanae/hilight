@@ -1,10 +1,10 @@
 import { cleanup, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { retryDefinition } from '../src/app/actions';
+import { retryDefinition } from '../src/app/open-word';
 import { MeaningsView } from '../src/app/components/word-panel/MeaningsView';
 import type { Sense } from '../src/app/components/word-panel/senses';
 
-vi.mock('../src/app/actions', () => ({ retryDefinition: vi.fn() }));
+vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
 
 afterEach(cleanup);
 

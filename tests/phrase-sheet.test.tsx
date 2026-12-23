@@ -2,7 +2,8 @@ import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testi
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
-import { defineWord } from '../src/app/actions';
+import { defineWord } from '../src/app/open-word';
+import '../src/app/actions';
 import { handleKeydown } from '../src/app/shortcuts';
 import { coverLearning, definition, language, toasts } from '../src/app/state';
 import { clearPopupUndo } from '../src/app/popup-undo';
