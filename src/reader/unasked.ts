@@ -17,6 +17,8 @@ import { capitalsShowNames, startsWithCapital } from '../text/name-guess';
 import { scratchRange } from '../text/scratch-range';
 import { CHUNK_CLASS } from '../phrases/chunks';
 import { isVocabularySpan } from './highlighter';
+import { runSliced, type SliceOptions } from './slices';
+import { KNOWN, UNKNOWN, type Level } from '../types';
 
 export interface UnaskedContext {
   language: string;
@@ -125,4 +127,45 @@ const INLINE = new Set(['SPAN', 'A', 'B', 'I', 'EM', 'STRONG', 'SMALL', 'BIG', '
 
 function isInline(element: Element): boolean {
   return INLINE.has(element.tagName.toUpperCase());
+}
+
+/** Words read per step while Mark known collects the unknown words of a long part. */
+const COLLECT_STEP = 2000;
+
+/** The words of a part still at unknown and those at the reader's own levels, by the word a level belongs to. */
+export interface PartWords {
+  unknown: Set<string>;
+  kept: Set<string>;
+  /** The unknown words as printed (niños, not niño). */
+  spelled: Set<string>;
+}
+
+/**
+ * The different words among `spans` that the app may mark unasked, still at unknown, and those at the reader's own
+ * levels; read a slice at a time when there are many. Null when the slices were stopped.
+ */
+export async function wordsByLevel(spans: readonly HTMLElement[], context: UnaskedContext, levels: { levelWord(word: string): string; level(word: string): Level }, slices: SliceOptions): Promise<PartWords | null> {
+  const unknown = new Set<string>();
+  const kept = new Set<string>();
+  const spelled = new Set<string>();
+  const collect = (i: number) => {
+    for (const span of spans.slice(i * COLLECT_STEP, (i + 1) * COLLECT_STEP)) {
+      const word = span.dataset.word;
+      if (!word || !markableUnasked(span, context)) continue;
+      // Only words never given a level: one at any of the reader's levels stays, even one shown as unknown.
+      // Counted by the word a level belongs to (niños and niño are one), so that the count asked is the count marked.
+      const key = levels.levelWord(word);
+      const level = levels.level(word) || UNKNOWN;
+      if (level === UNKNOWN) {
+        unknown.add(key);
+        spelled.add(word);
+      } else if (level !== KNOWN) kept.add(key);
+    }
+  };
+  const steps = Math.ceil(spans.length / COLLECT_STEP);
+  if (steps <= 1) collect(0);
+  // One slice a frame: this count follows each mark the reader makes, and frames held back for it broke up the
+  // mark's own motion in a long chapter (thread "Smooth the word-marking animation", 10 Dec).
+  else if (!(await runSliced(steps, collect, slices).done)) return null;
+  return { unknown, kept, spelled };
 }
