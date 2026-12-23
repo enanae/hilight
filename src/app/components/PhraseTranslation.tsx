@@ -252,7 +252,7 @@ export function PhraseTranslation({
     </a>
   );
   return (
-    // The download question with its buttons is shown whole, past the sheet's usual grow share: the sheet grows for it (DefinitionPopup.tsx, SHEET_WHOLE_TO_ROOM).
+    // The download question with its buttons is shown whole, past the sheet's usual grow share: the sheet grows for it (word-panel/place-panel.ts, SHEET_WHOLE_TO_ROOM).
     <div class={compact ? 'phrase-translation phrase-translation-compact' : 'phrase-translation'} data-sheet-whole={state.kind === 'ask' ? 'to-room' : undefined}>
       {!onWorking && (state.kind === 'idle' || (state.kind === 'working' && state.progress === null)) && <p class="hint">Translating…</p>}
       {!onWorking && state.kind === 'working' && state.progress !== null && (

@@ -2054,7 +2054,7 @@ kbd,
 }
 
 /* === Definition Popup === */
-/* A card beside the word on wider screens, a sheet on the bottom bar on phones; placed by DefinitionPopup.tsx, which
+/* A card beside the word on wider screens, a sheet on the bottom bar on phones; placed by word-panel/place-panel.ts, which
    sets its width and height. Three parts: the header (the word, the "⋯" menu; the close button in the corner), the
    body, which scrolls (the definition), and the controls under it, which do not (the levels, Previous and Next, the
    state line). The controls stay in the same place on a phone's sheet, whatever the definition's length. */

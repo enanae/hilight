@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefinitionPopup, OFFLINE_MESSAGE } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
+import { OFFLINE_MESSAGE } from '../src/app/components/word-panel/use-offline-notice';
 import { WordSheet } from '../src/app/components/vocab/WordSheet';
 import { definition, language, toasts } from '../src/app/state';
 import { forgetRemembered, isDefinitionCached } from '../src/dictionary/definition-memory';
