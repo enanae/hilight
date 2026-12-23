@@ -1318,17 +1318,16 @@ input[type='range'] {
 
 /* Hover and press: a tint over the fill, whatever the fill is. */
 @media (hover: hover) {
-  :is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry,
-      .toolbar-btn, .icon-btn, .overflow-item):hover:not(:disabled, .btn-primary) {
+  :is(.btn, .btn-secondary, .vb-show-more, .toolbar-btn, .icon-btn):hover:not(:disabled, .btn-primary) {
     --hover-wash: var(--surface-hover-strong);
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 
-  :is(.btn-secondary, .vb-show-more, .hl-popup-retry):hover:not(:disabled) {
+  :is(.btn-secondary, .vb-show-more):hover:not(:disabled) {
     border-color: var(--border-control);
   }
 
-  :is(.btn-danger, .overflow-danger):hover:not(:disabled) {
+  .btn-danger:hover:not(:disabled) {
     background-image: linear-gradient(var(--danger-tint), var(--danger-tint));
   }
 
@@ -1337,24 +1336,23 @@ input[type='range'] {
   }
 }
 
-:is(.btn, .btn-secondary, .btn-quiet, .vb-show-more, .hl-popup-retry,
-    .toolbar-btn, .icon-btn, .overflow-item):active:not(:disabled, .btn-primary) {
+:is(.btn, .btn-secondary, .vb-show-more, .toolbar-btn, .icon-btn):active:not(:disabled, .btn-primary) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
-:is(.btn-danger, .overflow-danger):active:not(:disabled) {
+.btn-danger:active:not(:disabled) {
   background-image: linear-gradient(var(--danger-tint), var(--danger-tint));
 }
 
 /* On a raised surface (the popup, a toast) a secondary button keeps that
    surface, lightened or darkened by the hover tint, with the control border:
    a darker or a white fill would read as a hole or vanish. */
-.hl-popup :is(.btn-secondary, .hl-popup-retry) {
+.hl-popup .btn-secondary {
   border: 1px solid var(--border-control);
 }
 
 /* A quiet toggle that is on: Contents or Vocab with its panel open, More with its menu, Focus, Reference. */
-:is(.btn-quiet, .toolbar-btn, .icon-btn, .overflow-item):is([aria-pressed='true'], [aria-expanded='true']) {
+:is(.toolbar-btn, .icon-btn):is([aria-pressed='true'], [aria-expanded='true']) {
   background-color: var(--selected);
   color: var(--text);
 }
@@ -1478,7 +1476,7 @@ kbd,
   .modal.help-content::backdrop {
     background: transparent;
   }
-  .help-content :is(.modal-header, .modal-body, .modal-closebar) {
+  .help-content :is(.modal-header, .modal-body) {
     padding-inline: max(var(--space-8), calc((100% - 37.5rem) / 2));
   }
 }
@@ -1533,13 +1531,13 @@ kbd,
   color: var(--text);
   /* Longhands: Safari drops a text-decoration shorthand that holds a thickness, and the line with it. */
   text-decoration-line: underline;
-  text-decoration-color: var(--hl-unknown-line, var(--unknown));
+  text-decoration-color: var(--unknown);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
 .help-map-learning {
   color: var(--text);
-  background: var(--hl-learning-bg, var(--learning-bg));
+  background: var(--learning-bg);
   border-radius: var(--mark-ends);
 }
 .help-map-foot {
@@ -2107,36 +2105,6 @@ kbd,
   margin: 0;
   overflow-wrap: anywhere;
 }
-.hl-popup-title {
-  flex: 1;
-  min-width: 0;
-  font-weight: 600;
-  font-size: var(--text-lg);
-}
-/* The header's icon buttons (menu, close, back): 44 × 44, no fill until hovered or pressed. */
-.hl-popup-icon {
-  flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: var(--target-min);
-  height: var(--target-min);
-  padding: 0;
-  border: none;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-@media (hover: hover) {
-  .hl-popup-icon:hover {
-    background-color: var(--surface-hover-strong);
-  }
-}
-.hl-popup-icon:active,
-.hl-popup-icon[aria-expanded='true'] {
-  background-color: var(--surface-hover-strong);
-}
 /* The menu, below its button at the header's end (or above it where the screen ends first). */
 /* The body scrolls. It reaches into the popup's side padding, which it keeps as its own, so that its scrollbar
    runs along the popup's edge and covers nothing. */
@@ -2461,12 +2429,6 @@ kbd,
     padding: var(--space-6) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
   }
 
-  /* Hide low-frequency actions on mobile toolbar */
-  #btn-open-book,
-  #btn-ref {
-    display: none;
-  }
-
   /* Hide reference pane on mobile */
   .ref-drag-handle, .ref-pane {
     display: none !important;
@@ -2572,48 +2534,6 @@ kbd,
 /* The phrase as printed wraps like text, not like a headword. */
 .phrase-text {
   overflow-wrap: anywhere;
-}
-/* The phrase's Words tab (R12): one line per word, hairlines between them. */
-.phrase-words {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.phrase-words > li + li {
-  border-top: 1px solid var(--border);
-}
-/* One word's line: a quiet full-width button, the word then its meaning on one line, cut at the edge. */
-.phrase-word {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: var(--control-h);
-  padding: var(--space-2) var(--space-5);
-  border: none;
-  border-radius: var(--radius);
-  background: transparent;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-base);
-  text-align: start;
-  cursor: pointer;
-  transition: background var(--dur-fast);
-}
-@media (hover: hover) {
-  .phrase-word:hover {
-    background: var(--surface-hover-strong);
-  }
-}
-@media (pointer: coarse) {
-  .phrase-word {
-    min-height: var(--target-min);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .phrase-word {
-    transition: none;
-  }
 }
 
 /* === Saved phrases (PhraseSheet.tsx, vocab/PhraseList.tsx) === */

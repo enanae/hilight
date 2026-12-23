@@ -230,10 +230,9 @@
   --layer-tray: #3d352c;
   /* Inside a control: fields, secondary buttons, key chips. */
   --control: #3d352c;
-  /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and the raised thumb of a chosen cell. */
+  /* iPhone-native controls (IN4, IN5): a soft fill instead of an outline, and a stronger one. */
   --fill: rgba(255, 226, 186, 0.1);
   --fill-strong: rgba(255, 226, 186, 0.17);
-  --thumb: #4a4036;
   --separator: rgba(255, 226, 186, 0.18);
   /* The row the reader is on (Contents, the word list) and the empty part of a bar. Not a chosen option: that is
      drawn as an outline with a tick (--chosen-outline). */
@@ -250,22 +249,16 @@
   --primary-fill: #cfc8b8;
   --on-primary: #1f1d1a;
   --border: #423c34;
-  /* The edge of an ordinary button. --border was nearly the button's own grey at night, so the button had no edge
-     (simulator walk, 6 Dec). */
-  --border-button: #57565d;
-  /* The line between the vocabulary panel's groups. */
-  --border-faint: rgba(255, 255, 255, 0.04);
   /* The edge of a text field or select, which must be seen to find it. */
   --border-control: #7c7a82;
   /* Ink blue: the keyboard focus ring only (open points P5). Never a fill behind text. */
   --accent: #93aef0;
   /* What a phone flashes on a tapped word. */
   --tap-highlight: rgba(222, 218, 210, 0.16);
-  /* The unknown word's line; the tint behind its count. */
+  /* An unknown word. */
   --unknown: #a48feb;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(164, 143, 235, 0.6);
-  --unknown-bg: rgba(157, 134, 233, 0.14);
   /* The learning word's tint, also behind --learning text. */
   --learning: #e0b040;
   /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow (Ane, 10 Dec). */
@@ -274,8 +267,6 @@
   /* The ribbon at a place the reader comes back to (place-mark.ts): a deep red, solid at night too. */
   --ribbon: #c0574c;
   --known: #5cc497;
-  --known-on-chosen: #2f7a55; /* Known inside a chosen cell (the light warm cell at night): the warm-up bar, GT1. */
-  --known-bg: rgba(92, 196, 151, 0.12);
   /* The dotted line under a name. */
   --name: #77736c;
   /* Used as text only. */
@@ -348,7 +339,6 @@
   --control: #ffffff;
   --fill: rgba(110, 85, 30, 0.075);
   --fill-strong: rgba(110, 85, 30, 0.12);
-  --thumb: #ffffff;
   --separator: rgba(110, 85, 30, 0.18);
   --selected: #e8e3d8;
   --surface-hover-faint: rgba(110, 85, 30, 0.03);
@@ -360,15 +350,12 @@
   --primary-fill: #1f1d1a;
   --on-primary: #fbfaf7;
   --border: #e9dfca;
-  --border-button: var(--border);
-  --border-faint: rgba(0, 0, 0, 0.05);
   --border-control: #8d877d;
   --accent: #2b4f96;
   --tap-highlight: rgba(31, 29, 26, 0.1);
   --unknown: #6d4ad1;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(124, 92, 214, 0.45);
-  --unknown-bg: rgba(124, 92, 214, 0.1);
   --learning: #865c00;
   /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
      wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
@@ -377,8 +364,6 @@
   --learning-bg: #fbe3a0;
   --ribbon: #b0453c;
   --known: #27714e;
-  --known-on-chosen: #7fd1a8; /* Known inside a chosen (ink) cell: the warm-up bar, GT1. */
-  --known-bg: rgba(47, 138, 95, 0.1);
   --name: #a8a296;
   --danger: #ad3026;
   --danger-tint: rgba(192, 54, 44, 0.08);
@@ -444,7 +429,6 @@
   --control: #fdf9ef;
   --fill: rgba(70, 50, 20, 0.08);
   --fill-strong: rgba(70, 50, 20, 0.14);
-  --thumb: #fffdf7;
   --separator: rgba(70, 50, 20, 0.2);
   --selected: #e4dbc9;
   --surface-hover-faint: rgba(60, 40, 10, 0.03);
@@ -456,15 +440,12 @@
   --primary-fill: #3b3126;
   --on-primary: #f4ecd8;
   --border: #dccfb2;
-  --border-button: var(--border);
-  --border-faint: rgba(60, 40, 10, 0.06);
   --border-control: #8b7c66;
   --accent: #2c4d8a;
   --tap-highlight: rgba(59, 49, 38, 0.1);
   --unknown: #6849a5;
   /* The line under an unknown word: most words on a new page carry it, so it is lighter than the text colour above. */
   --unknown-line: rgba(125, 95, 184, 0.6);
-  --unknown-bg: rgba(125, 95, 184, 0.1);
   --learning: #76510f;
   /* A missed answer in Practice (an outline on a wrong pick, the missed dot): the Learning yellow, since a word got
      wrong is still being learned (Ane, 10 Dec). By day a golden yellow that keeps 3:1 on the page; the Learning text
@@ -473,8 +454,6 @@
   --learning-bg: #e8cf8a;
   --ribbon: #a4473a;
   --known: #41643d;
-  --known-on-chosen: #7fd1a8;
-  --known-bg: rgba(79, 122, 74, 0.1);
   --name: #a89a80;
   --danger: #9a3226;
   --danger-tint: rgba(168, 56, 44, 0.08);
