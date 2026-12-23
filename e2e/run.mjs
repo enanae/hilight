@@ -10,6 +10,7 @@
  * --files=a.e2e.mjs,b.e2e.mjs  only these test files
  * --jobs=N  run the test files in N runs side by side, each with its own Chrome, server and copy of the build
  *           (the files are dealt out longest first; a file's tests stay together, in order)
+ * --most-used  only the files that cover the actions readers use most (lib/most-used.mjs), as a pull request runs
  * --machine=2/6  only the second of six equal shares of the test files, for six machines that run at the same time
  * --results=<file>  also write each test's result and time there as JSON, for summarise-results.mjs (not with --jobs)
  * filter    run only tests whose "file:name" contains one of the filters
@@ -27,6 +28,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Connection } from './lib/cdp.mjs';
 import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { dealFiles, expectedSeconds, parseMachine } from './lib/deal-files.mjs';
+import { mostUsedFiles } from './lib/most-used.mjs';
 import { Page } from './lib/page.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
@@ -51,7 +53,7 @@ const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(nam
 const filters = args.filter((a) => !a.startsWith('--'));
 const JOBS = Math.max(1, Number(option('jobs') ?? 1) || 1);
 /** Only these test files (names as in e2e/, comma-separated). */
-const ONLY_FILES = option('files')?.split(',') ?? null;
+const ONLY_FILES = flags.has('--most-used') ? mostUsedFiles() : (option('files')?.split(',') ?? null);
 /** The share of the test files this machine takes; null for all of them. */
 const MACHINE = option('machine') ? parseMachine(option('machine')) : null;
 const RESULTS_FILE = option('results');

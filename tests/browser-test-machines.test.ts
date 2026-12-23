@@ -1,6 +1,10 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript module of the browser tests, without types
 import { dealFiles, expectedSeconds, parseMachine } from '../e2e/lib/deal-files.mjs';
+// @ts-expect-error: a plain JavaScript module of the browser tests, without types
+import { mostUsedFiles } from '../e2e/lib/most-used.mjs';
 // @ts-expect-error: a plain JavaScript module of the browser tests, without types
 import { secondsPerFile, summarise } from '../e2e/summarise-results.mjs';
 
@@ -32,6 +36,14 @@ describe('dividing the browser tests over machines', () => {
   it('refuses a machine outside the total', () => {
     expect(parseMachine('2/6')).toEqual({ number: 2, of: 6 });
     for (const wrong of ['7/6', '0/6', '2', 'two/six']) expect(() => parseMachine(wrong)).toThrow('--machine');
+  });
+});
+
+describe('the set every pull request runs', () => {
+  it('names only test files that exist, each once', () => {
+    const files: string[] = mostUsedFiles();
+    expect(files.filter((file) => !existsSync(join('e2e', file)))).toEqual([]);
+    expect(new Set(files).size).toBe(files.length);
   });
 });
 
