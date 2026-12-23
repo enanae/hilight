@@ -258,3 +258,15 @@
 أمني	Adjective	of security, for security
 الأمني	Adjective	of security, for security
 الأمنية	Adjective	of security, for security
+يمكننا	Verb	we can
+يمكنك	Verb	you can
+يمكنهم	Verb	they can
+يمكنه	Verb	he can, it can
+يمكنها	Verb	she can, it can
+يمكنني	Verb	I can
+بعدم	Preposition	by not, with no
+بهدف	Preposition	with the aim of
+فحسب	Adverb	only
+بالمثل	Adverb	likewise, in the same way
+توثيق	Noun	recording, documentation
+التوثيق	Noun	recording, documentation
