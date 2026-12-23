@@ -1,11 +1,14 @@
 {
   "branch": "claude/project-thread-rtl2xp",
-  "why": "Does holding the book's raw splits until the end cause the climb during a long Korean book's first split? Trial flag drops each part's raw splits once kept (-drop), beside the same build without it",
+  "why": "Each kept part's pieces are let go during a long first split and read back at the end: realistic long Korean book, 30,000 words saved with the pack on, this branch beside dev d089df5",
   "runs": [
-    { "probe": "close-partway.js", "pack": "ko-used-drop-whole" },
-    { "probe": "close-partway.js", "pack": "ko-used-drop-whole" },
-    { "probe": "close-partway.js", "pack": "ko-used-drop-whole" },
     { "probe": "close-partway.js", "pack": "ko-used-whole" },
-    { "probe": "close-partway.js", "pack": "ko-used-whole" }
+    { "probe": "close-partway.js", "pack": "ko-used-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole", "app": "d089df5f0f0ab198dfd911bc439d5cad1555aa21" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole", "app": "d089df5f0f0ab198dfd911bc439d5cad1555aa21" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole", "app": "d089df5f0f0ab198dfd911bc439d5cad1555aa21" },
+    { "probe": "close-partway.js", "pack": "ko-used-whole", "app": "d089df5f0f0ab198dfd911bc439d5cad1555aa21" }
   ]
 }

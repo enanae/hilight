@@ -361,6 +361,47 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     expect(again.analyser.tokenize('Para 10 Anansi spoke.').find((t) => t.text === 'Anansi')?.lemma).toBe('name:Anansi');
   });
 
+  it('lets go of the pieces of each part kept during a long first split and reads them back at the end, with the same words (23 Dec 2026)', async () => {
+    const book = Array.from({ length: 2_500 }, (_, i) => (i === 10 || i === 2_400 ? `Para ${i} Anansi spoke.` : `Para ${i} said little.`));
+    analyserBookText.blocks = async () => [...book];
+    const open = async (shelf: SplitShelf) => {
+      const worker = new SleepingWorker<string>(async () => ({ worker: { terminate() {} } as unknown as Worker, backend: splitLetters }));
+      const seen = new Map<string, number>();
+      let names = new Set<string>();
+      const learner = {
+        observe: (_texts: readonly string[], pieces: readonly (readonly string[])[]) =>
+          pieces.forEach((list) => new Set(list).forEach((piece) => seen.set(piece, (seen.get(piece) ?? 0) + 1))),
+        settle: () => {
+          const found = [...seen].filter(([piece, count]) => count === 2 && piece === 'Anansi').map(([piece]) => piece);
+          found.forEach((name) => names.add(name));
+          seen.clear();
+          return found;
+        },
+        kept: () => [...names].sort(),
+        restore: (kept: unknown) => (names = new Set(kept as string[])),
+      };
+      const tokens = (_text: string, pieces: readonly string[]): Token[] => pieces.map((piece) => ({ text: piece, isWord: true, lemma: names.has(piece) ? `name:${piece}` : piece.toLowerCase() }));
+      const analyser = new PreparedAnalyser<string>(worker, () => {}, { name: 'test', version: 'test-1', tokens, segments: () => [], book: learner });
+      await readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', shelf), { downloaded: 0.8, started: 0.9 }, () => {});
+      return analyser;
+    };
+    const shelf = memoryShelf();
+    const reads: string[] = [];
+    const watched: SplitShelf = { ...shelf, read: async (key) => (reads.push(key), shelf.read(key)) };
+    const analyser = await open(watched);
+    // The two parts of a thousand texts were read back once each.
+    expect(reads.filter((key) => /\/[01]$/.test(key))).toHaveLength(2);
+    // Each text has its words, named as when the pieces were held: Anansi of paragraph 10, in the first part, is a name.
+    expect(analyser.tokenize(book[10]!).find((t) => t.text === 'Anansi')?.lemma).toBe('name:Anansi');
+    expect(analyser.tokenize(book[1_500]!).map((t) => t.text)).toEqual(['Para', 'said', 'little']);
+    expect(analyser.unsplit(book)).toEqual([]);
+
+    // A part gone from the device before it was read back leaves its texts unsplit, to be asked for when shown.
+    const losing = memoryShelf();
+    const lost = await open({ ...losing, read: async (key) => (/\/0$/.test(key) ? null : losing.read(key)) });
+    expect(lost.unsplit(book)).toEqual(book.slice(0, 1_000));
+  });
+
   it('gives the words kept for a book without starting the pack while packs are held back, and carries on once they are not (red team, 22 Dec 2026)', async () => {
     const book = Array.from({ length: 2_500 }, (_, i) => `Para ${i} Hasen liefen.`);
     analyserBookText.blocks = async () => [...book];

@@ -192,10 +192,10 @@ export class PreparedAnalyser<Piece> implements Analyser {
    * Keep a part of the book's split on the device. Only a part written there counts as getting further (packProgressed,
    * crash-guard.ts): one lost with the page would be split again, so a visit after it is no further on.
    */
-  private keep(part: KeptPart<Piece>): void {
-    void this.keptBook?.add(part).then((kept) => {
-      if (kept && part.texts.length > 0) packProgressed();
-    });
+  private async keep(part: KeptPart<Piece>): Promise<(() => Promise<KeptPart<Piece> | null>) | null> {
+    const read = (await this.keptBook?.add(part)) ?? null;
+    if (read && part.texts.length > 0) packProgressed();
+    return read;
   }
 
   /** Take back pieces kept on the device for a book (kept-splits.ts), and what was learnt from it; made into words when asked for. */
@@ -297,27 +297,52 @@ export class PreparedAnalyser<Piece> implements Analyser {
       for (const part of this.interrupted) this.options.book?.observe(part.texts, part.pieces);
       this.interrupted = [];
     }
-    const pieces: Piece[][] = [];
+    const pieces: (Piece[] | undefined)[] = [];
     let kept = 0;
+    const letGo: Promise<void>[] = [];
+    const readBack: { from: number; read: () => Promise<KeptPart<Piece> | null> }[] = [];
     for (let i = 0; i < todo.length; i += BATCH) {
       const batch = todo.slice(i, i + BATCH);
       const results = await this.backend.analyse(batch);
       batch.forEach((_, j) => pieces.push(results[j] ?? []));
-      this.options.book?.observe(batch, pieces.slice(i));
+      this.options.book?.observe(batch, results.slice(0, batch.length).map((list) => list ?? []));
       onProgress?.(Math.min(1, (i + batch.length) / todo.length));
       if (pieces.length - kept >= PART_TEXTS && i + BATCH < todo.length) {
-        this.keep({ texts: todo.slice(kept, pieces.length), pieces: pieces.slice(kept), partial: true, ...(forms && { forms: true as const }) });
-        // TRIAL (probe only, never merged): drop the raw pieces of a part once it is kept, to measure what holding them costs.
-        if (!forms && globalThis.localStorage?.getItem('hilight-probe-drop-parts') === '1') for (let j = kept; j < pieces.length; j++) pieces[j] = [];
-        kept = pieces.length;
+        const [from, to] = [kept, pieces.length];
+        const onDevice = this.keep({ texts: todo.slice(from, to), pieces: pieces.slice(from, to).map((list) => list ?? []), partial: true, ...(forms && { forms: true as const }) });
+        // Once the part is on the device, its pieces are read back from there at the end instead of held until then:
+        // held, the pieces of a long book climbed by about 200 MB through its first split on an iPhone (23 Dec 2026).
+        letGo.push(
+          onDevice.then((read) => {
+            if (!read) return;
+            for (let j = from; j < to; j++) pieces[j] = undefined;
+            readBack.push({ from, read });
+          }),
+        );
+        kept = to;
       }
     }
     this.forgetTextsWith(this.options.book?.settle() ?? []);
-    todo.forEach((text, i) => this.store(text, pieces[i]!));
+    await Promise.all(letGo);
+    // The parts let go are read back one at a time, so that only one part's pieces are held beside the words made.
+    for (const { from, read } of readBack) {
+      const part = await read();
+      part?.texts.forEach((text, j) => {
+        if (todo[from + j] === text) pieces[from + j] = part.pieces[j] ?? [];
+      });
+      for (let j = from; j < from + (part?.texts.length ?? 0); j++) {
+        if (pieces[j]) this.store(todo[j]!, pieces[j]!);
+        pieces[j] = undefined;
+      }
+    }
+    // A part not read back (gone from the device meanwhile) is left unsplit: its texts are asked for when shown.
+    todo.forEach((text, i) => {
+      if (pieces[i]) this.store(text, pieces[i]!);
+    });
     if (forms) todo.forEach((text) => this.formTexts.add(text));
     onProgress?.(1);
     // The rest, with what the whole book showed of its names: the book is whole on the device once this is kept.
-    this.keep({ texts: todo.slice(kept), pieces: pieces.slice(kept), book: this.options.book?.kept(), ...(forms && { forms }) });
+    void this.keep({ texts: todo.slice(kept), pieces: pieces.slice(kept).map((list) => list ?? []), book: this.options.book?.kept(), ...(forms && { forms }) });
   }
 
   /**
