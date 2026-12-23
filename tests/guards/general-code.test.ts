@@ -1,10 +1,10 @@
 // @vitest-environment node
 /**
- * General code does not know the app's screens (code health week, Ane, 23 Dec 2026). The folders beside src/app (text,
- * dictionary, reader, vocab...) are used by the app, by its workers and by the tools, so nothing in them imports from
+ * General code does not know the app's screens (code health week, Ane, 23 Dec 2026). The files and folders beside src/app
+ * (storage.ts, text, dictionary, reader, vocab...) are used by the app, by its workers and by the tools, so nothing in them imports from
  * src/app: each could otherwise be read, tested or loaded only together with the whole app. A file that shows a message
- * or reads what the app has open belongs in src/app; what a general file needs from there is handed to it. The files
- * right in src (main.tsx...) start the app, and are left out.
+ * or reads what the app has open belongs in src/app; what a general file needs from there is handed to it. Only
+ * the files that start the app may import from it.
  */
 import { posix } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
@@ -15,6 +15,7 @@ const { globSync, readFileSync } = await vi.importActual<{
 }>('node:fs');
 
 const APP = 'src/app';
+const STARTS_THE_APP = ['src/main.tsx', 'src/update-copy-start.ts'];
 
 /** What follows "from", "import" or "import(", and the file of a worker's "new URL(". */
 const IMPORTED = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bnew URL\(\s*)(['"])(\.[^'"]*)\1/g;
@@ -35,7 +36,7 @@ describe('general code', () => {
   });
 
   it("imports nothing from the app's own folder", () => {
-    const files = globSync('src/*/**/*.{ts,tsx}', { exclude: [`${APP}/**`] });
+    const files = globSync('src/**/*.{ts,tsx}', { exclude: [`${APP}/**`, ...STARTS_THE_APP] });
     expect(files.length).toBeGreaterThan(100);
     expect(files.flatMap((path) => importsFromApp(path, readFileSync(path, 'utf8')).map((target) => `${path} imports ${target}`))).toEqual([]);
   });
