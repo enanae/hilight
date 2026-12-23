@@ -30,9 +30,11 @@ export interface DictionaryIndex {
   format: number;
   language: string;
   entries: number;
-  /** The parts' bytes together: the download's size. */
+  /** The bytes of the parts and the simple definitions together: the download's size. */
   bytes: number;
   parts: DictionaryPart[];
+  /** English: the parts of the definitions in simple words (simple-english.ts), downloaded with the dictionary. */
+  simple?: DictionaryPart[];
 }
 
 export interface DictionaryStorage {
@@ -105,14 +107,17 @@ function isIndex(value: unknown): value is DictionaryIndex {
   return FORMATS.includes(index.format as number) && typeof index.bytes === 'number' && Array.isArray(index.parts) && index.parts.every((part) => typeof part?.first === 'string' && typeof part.file === 'string');
 }
 
+/** Every file a dictionary is downloaded as. */
+const filesOf = <Part>(index: { parts: readonly Part[]; simple?: readonly Part[] }): Part[] => [...index.parts, ...(index.simple ?? [])];
+
 /**
  * Which build of a dictionary an index is: a hash (32-bit FNV-1a, in hex) of its parts' names, which are named by
  * their contents. tools/language-files.mjs writes each dictionary's build on the site into language-files.json the same
  * way, so the app tells a dictionary stored before a rebuild without asking the site.
  */
-export function dictionaryBuild(index: { parts: readonly Pick<DictionaryPart, 'file'>[] }): string {
+export function dictionaryBuild(index: { parts: readonly Pick<DictionaryPart, 'file'>[]; simple?: readonly Pick<DictionaryPart, 'file'>[] }): string {
   let hash = 0x811c9dc5;
-  for (const char of index.parts.map((part) => part.file).join(',')) {
+  for (const char of filesOf(index).map((part) => part.file).join(',')) {
     hash ^= char.charCodeAt(0);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
@@ -177,7 +182,7 @@ export async function downloadDictionary(
   let outcome: DownloadResult = 'done';
   progress?.(0, index.bytes);
   await Promise.all(
-    index.parts.map((part) =>
+    filesOf(index).map((part) =>
       limit(async () => {
         if (outcome !== 'done') return;
         if (signal?.aborted) {
@@ -217,7 +222,7 @@ export async function downloadDictionary(
 
 /** Remove the language's parts that `index` does not name (all of them when it is null). */
 async function removeUnnamedParts(cache: Cache, store: DictionaryStorage, language: string, index: DictionaryIndex | null): Promise<void> {
-  const keep = new Set((index?.parts ?? []).map((part) => partUrl(store, language, part)));
+  const keep = new Set((index ? filesOf(index) : []).map((part) => partUrl(store, language, part)));
   const folder = `${store.base}${language}/`;
   for (const request of await cache.keys().catch(() => [] as readonly Request[])) {
     const url = request.url;
@@ -247,13 +252,16 @@ function forgetParts(language: string): void {
 }
 
 /** The part that would hold `word`: the last whose first word is not after it. */
-export function partFor(index: DictionaryIndex, word: string): DictionaryPart | null {
+export const partFor = (index: DictionaryIndex, word: string): DictionaryPart | null => partHolding(index.parts, word);
+
+/** Of parts in the order of their first words, the one that would hold `word`. */
+export function partHolding(parts: readonly DictionaryPart[], word: string): DictionaryPart | null {
   let low = 0;
-  let high = index.parts.length - 1;
+  let high = parts.length - 1;
   let found: DictionaryPart | null = null;
   while (low <= high) {
     const middle = (low + high) >> 1;
-    const part = index.parts[middle]!;
+    const part = parts[middle]!;
     if (part.first <= word) {
       found = part;
       low = middle + 1;
@@ -291,6 +299,28 @@ function readPart(store: DictionaryStorage, language: string, part: DictionaryPa
   parts.set(url, read);
   while (parts.size > PARTS_KEPT) parts.delete(parts.keys().next().value!);
   return read;
+}
+
+/** How long a lookup waits for its simple definitions before it is answered without them. */
+const SIMPLE_PART_WAIT_MS = 1500;
+
+/**
+ * The text of a part of the English definitions in simple words (simple-english.ts): the copy on this device, else
+ * the site's, of which a copy is then kept for offline use. Null when neither can be read.
+ */
+export async function readSimplePart(part: DictionaryPart): Promise<string | null> {
+  const store = currentStorage();
+  const url = partUrl(store, 'en', part);
+  try {
+    const cache = await store.open();
+    const kept = await cache?.match(url).catch(() => undefined);
+    const response = kept ?? (await store.fetch(url, { signal: AbortSignal.timeout(SIMPLE_PART_WAIT_MS) }));
+    if (!response.ok) return null;
+    if (!kept) cache?.put(url, response.clone()).catch(() => {});
+    return await store.gunzip(new Uint8Array(await response.arrayBuffer()));
+  } catch {
+    return null;
+  }
 }
 
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

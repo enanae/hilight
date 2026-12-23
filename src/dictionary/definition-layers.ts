@@ -1,0 +1,32 @@
+/**
+ * What HiLight puts on top of a dictionary's answer before a reader sees it: its own definitions of the commonest
+ * grammar words first (grammar-senses.ts), then a word's usual sense where the dictionary lists another first
+ * (usual-senses.ts), then for English the definitions in simple words (simple-english.ts). Never stored: the cache
+ * keeps the dictionary's answer, so that a better file reaches every word.
+ */
+import type { DictionaryEntry } from '../types';
+import { grammarSensesSettled, loadGrammarSenses, withGrammarSenses } from './grammar-senses';
+import { loadSimpleEnglish, simpleEnglishSettled, withSimpleEnglish, wordsOfEntry } from './simple-english';
+import { loadUsualSenses, usualSensesSettled, withUsualSenses } from './usual-senses';
+import { readableEntry } from './wiktionary';
+
+/** Reads what the layers need for the word. Asked for beside the lookup, so that neither waits for the other. */
+export async function loadLayers(language: string, word: string): Promise<void> {
+  await Promise.all([loadGrammarSenses(language), loadUsualSenses(language), loadSimpleEnglish(language, [word])]);
+}
+
+/** Reads what the layers need for the entry's other words: its dictionary form, known only once the entry is. */
+export function loadLayersOfEntry(language: string, word: string, entry: DictionaryEntry): Promise<void> {
+  return loadSimpleEnglish(language, wordsOfEntry(word, entry));
+}
+
+/** Whether everything the layers need for the entry is read, or cannot be. */
+export function layersSettled(language: string, word: string, entry: DictionaryEntry): boolean {
+  return grammarSensesSettled(language) && usualSensesSettled(language) && simpleEnglishSettled(language, wordsOfEntry(word, entry));
+}
+
+/** The dictionary's answer as the reader sees it. `ownDictionary`: from a dictionary the reader chose, which gets no simple definitions. */
+export function withLayers(language: string, word: string, entry: DictionaryEntry, ownDictionary: boolean): DictionaryEntry {
+  const usual = withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(entry)));
+  return ownDictionary ? usual : withSimpleEnglish(language, word, usual);
+}

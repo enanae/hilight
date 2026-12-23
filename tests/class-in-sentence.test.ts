@@ -16,6 +16,14 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(classInSentence('This ', 'en', 'dress')).toBe('noun');
     expect(classInSentence('when my brother is busy ', 'en', 'playing')).toBe('verb');
     // The word before still comes first: after "to" a verb.
+    expect(classInSentence('is deliberately used to ', 'en', 'present')).toBe('verb');
+    expect(classInSentence('they gave it to ', 'en', 'people')).toBe('noun');
+    // Before another ordinary word it is an adjective, where it has one.
+    expect(classInSentence('joined ', 'en', 'annual', ' contest')).toBeUndefined();
+    expect(classInSentence('from a ', 'en', 'caring', ' listener')).toBe('adjective, else noun');
+    // A word that is nearly always a noun stays one there.
+    expect(classInSentence('returned the ', 'en', 'money', ' belonging')).toBe('noun');
+    expect(classInSentence('ran the ', 'en', 'criminal', ' and')).toBe('noun');
     expect(classInSentence('I want to ', 'en', 'dress')).toBe('verb');
   });
 
