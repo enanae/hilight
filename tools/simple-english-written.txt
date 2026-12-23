@@ -119,7 +119,7 @@ attribute	Noun	a quality that someone or something has
 attribute	Verb	to say that something was caused, said or made by someone or something
 authentic	Adjective	real, not copied or false
 authority	Noun	the power to make decisions; an organisation with official power, often "the authorities"; or an expert
-auto	Noun	a car
+auto	Noun	a car (American)
 average	Adjective	usual, not very high or low
 award	Noun	a prize given for something done well
 back	Adverb	to where someone or something was before; or in the past
@@ -606,7 +606,7 @@ match	Noun	a game between two people or teams; a small stick for lighting a fire
 material	Noun	what something is made of; information used for a book or film; or cloth
 matter	Noun	a subject or problem to think about; or what everything is made of
 mean	Adjective	unkind
-mean	Verb	to have a certain meaning; to want or plan; or to have something as a result
+mean	Verb	to stand for something, as a word does; to want or plan; or to have something as a result
 measure	Noun	an action taken to deal with a problem; or a way of saying how big or how much something is
 measure	Verb	to find the size, amount or speed of something
 membership	Noun	the state of being a member; or all the members of a group
@@ -639,7 +639,7 @@ naturally	Adverb	of course; or in a way that is part of nature
 nature	Noun	plants, animals and everything not made by people; or what someone or something is like
 navy	Noun	the part of a country's armed forces that fights at sea; or a dark blue colour
 near	Adjective	not far away
-neat	Adjective	tidy
+neat	Adjective	tidy; or very good (American)
 negative	Adjective	bad or harmful; saying no; or, of a number, less than zero
 nerve	Noun	one of the threads in the body that carry feeling to the brain; or courage
 net	Adjective	left when everything else has been taken away, as of money
@@ -793,7 +793,7 @@ rate	Noun	how fast or how often something happens; or an amount that is paid or 
 rate	Verb	to say how good something is
 rating	Noun	a measure of how good or popular something is
 raw	Adjective	not cooked; or not yet changed or treated
-reach	Noun	the distance or the number of people that someone or something can reach
+reach	Noun	how far someone or something can stretch, or how many people they get to
 reach	Verb	to arrive at a place, level or age; or to be able to touch something
 reading	Noun	the activity of reading books or other texts
 real	Adjective	true, or existing in fact; not false
@@ -898,7 +898,7 @@ settle	Verb	to end an argument; to go and live in a place; or to become calm or 
 settlement	Noun	an agreement that ends an argument; or a place where people have come to live
 setup	Noun	the way something is arranged
 sex	Noun	the act of making love; or the state of being male or female
-shade	Noun	a place out of the sun; or a kind of a colour
+shade	Noun	a place out of the sun; or a lighter or darker kind of a colour
 shame	Noun	a bad feeling about something wrong you have done; or something to be sorry about
 shape	Noun	the form of something, such as round or square
 shape	Verb	to give something a certain form, or decide how it develops
@@ -1005,7 +1005,7 @@ sympathy	Noun	the feeling of being sorry for someone; or support for an idea
 table	Noun	a piece of furniture with a flat top and legs; or facts and numbers arranged in rows
 tablet	Noun	a small, hard piece of medicine; or a small, flat computer
 talk	Noun	a conversation; a speech; or, in "talks", formal discussions
-tap	Noun	a thing that you turn to let water out; or a light knock
+tap	Noun	a device that you turn to let water out; or a light knock
 tap	Verb	to touch or knock lightly; or to make use of something
 tape	Noun	a long, thin strip of sticky or magnetic material
 target	Noun	a result that someone wants to reach; or a person or thing that is attacked or aimed at
