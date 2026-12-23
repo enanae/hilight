@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { setAnalyser, type Token } from '../src/text/tokenizer';
 import type { Book } from '../src/types';
-import { bookHoldsBlock, readBook, scanBookWords } from '../src/vocab/book-scan';
+import { bookHoldsBlock, readBook, scanBookWords, stopReading } from '../src/vocab/book-scan';
 
 /** A book whose sections hold the given blocks; a null section fails to load. */
 function fakeBook(sections: (string[] | null)[]): Book {
@@ -34,6 +34,37 @@ describe('scanBookWords', () => {
     const progress: number[] = [];
     await scanBookWords(fakeBook([['a'], null, ['b'], ['c']]), 'en', (fraction) => progress.push(fraction));
     expect(progress).toEqual([0.25, 0.5, 0.75, 1]);
+  });
+});
+
+describe('a book closed while it is read', () => {
+  it('is read no further, and is read whole when it is opened again (23 Dec 2026)', async () => {
+    const asked: number[] = [];
+    const sections = [['The cat sat.'], ['The dog.'], ['A bird.']];
+    const book = fakeBook(sections);
+    book.textBlocks = async (index) => {
+      asked.push(index);
+      if (asked.length === 2) stopReading(book);
+      return sections[index]!;
+    };
+    const text = { book, language: 'en', splitting: 0 };
+    await expect(readBook(text)).rejects.toThrow('closed');
+    expect(asked).toEqual([0, 1]);
+    expect((await readBook(text)).sections).toHaveLength(3);
+  });
+});
+
+describe('a read that rests while nobody needs it', () => {
+  it('goes on where it was once it is needed again', async () => {
+    let wake = () => {};
+    let needed = false;
+    const progress: number[] = [];
+    const counted = scanBookWords(fakeBook([['one'], ['two']]), 'en', (fraction) => progress.push(fraction), () => (needed ? null : new Promise((resolve) => (wake = resolve))));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(progress).toEqual([]);
+    needed = true;
+    wake();
+    expect(await counted).toEqual(new Map([['one', 1], ['two', 1]]));
   });
 });
 
