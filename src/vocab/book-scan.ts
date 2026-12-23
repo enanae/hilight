@@ -1,5 +1,6 @@
 /** Reading a whole book: the open book's one read, shared by all that ask about its words, and a closed book's word counts. */
 import { searchFold } from '../text/word-key';
+import { asideFromTheBook } from '../text/analysers/aside';
 import { tokenizeBlock } from '../text/book-text';
 import { isVocabulary, wordKey } from '../text/tokenizer';
 import type { Book } from '../types';
@@ -12,12 +13,15 @@ import { keptReads } from './kept-reads';
 /**
  * Every distinct word of the book, by its key (dictionary form when the
  * language has an analyser, else normalised printed form), and how often it
- * occurs. Names and grammar words (see isVocabulary) are left out. Sections that fail to load are skipped.
+ * occurs. Names and grammar words (see isVocabulary) are left out. Sections that fail to load are skipped. For a book
+ * that is not open: a language pack gives the words it knows and is not set to work on the book (asideFromTheBook).
  */
 export async function scanBookWords(
   book: Book,
   language: string,
   onProgress?: (fraction: number) => void,
+  /** Waited for between paragraphs: for a read that rests while nobody needs it. */
+  whileNotNeeded: () => Promise<void> | null = () => null,
 ): Promise<Map<string, number>> {
   const words = new Map<string, number>();
   // Read while the reader reads: a few milliseconds at a time (a whole book in one go held a phone for seconds).
@@ -25,12 +29,12 @@ export async function scanBookWords(
   for (let i = 0; i < book.sectionCount; i++) {
     const blocks = await book.textBlocks(i).catch(() => []);
     for (const block of blocks) {
-      for (const token of tokenizeBlock(block, language)) {
+      for (const token of asideFromTheBook(() => tokenizeBlock(block, language))) {
         if (!isVocabulary(token)) continue;
         const word = wordKey(token, language);
         words.set(word, (words.get(word) ?? 0) + 1);
       }
-      await pause();
+      await (whileNotNeeded() ?? pause());
     }
     onProgress?.((i + 1) / book.sectionCount);
   }
@@ -75,7 +79,8 @@ const readingOf = ({ book, language, splitting }: BookText): Reading | null => {
  * long, even in a long chapter. A book read before is not read through at all: its read is kept on the device
  * (kept-reads.ts) and taken back as long as its text is still split the same way. A section that can't be read is
  * tried once more, then left empty and named in
- * BookRead.unread. A read overtaken by a newer word splitting stops, and gives what the newer one gives.
+ * BookRead.unread. A read overtaken by a newer word splitting stops, and gives what the newer one gives; one of a book
+ * closed meanwhile (stopReading) stops and is rejected.
  */
 export function readBook(text: BookText, onProgress?: (fraction: number) => void): Promise<BookRead> {
   const reading = readingOf(text) ?? startReading(text);
@@ -84,6 +89,11 @@ export function readBook(text: BookText, onProgress?: (fraction: number) => void
     reading.listeners.add(onProgress);
   }
   return reading.whole;
+}
+
+/** The book is closed: its read stops where it is, and what is done of it is let go. */
+export function stopReading(book: Book): void {
+  readings.delete(book);
 }
 
 function startReading(text: BookText): Reading {
@@ -164,10 +174,14 @@ async function readThrough(text: BookText, reading: Reading): Promise<BookRead> 
   return finish(reading, read);
 }
 
-/** What the read of the book's newest word splitting gives, when it is not this one: this one stops, and those who listened to it hear of the newer. */
+/**
+ * What the read of the book's newest word splitting gives, when it is not this one: this one stops, and those who
+ * listened to it hear of the newer. Throws when the book was closed.
+ */
 function newerRead({ book, language }: BookText, reading: Reading): Promise<BookRead> | null {
   const newest = readings.get(book)?.get(language);
-  return newest && newest.reading !== reading ? joinRead({ book, language, splitting: newest.splitting }, reading.listeners) : null;
+  if (!newest) throw new DOMException('The book was closed while it was read', 'AbortError');
+  return newest.reading !== reading ? joinRead({ book, language, splitting: newest.splitting }, reading.listeners) : null;
 }
 
 /** The newer read, which those who listened to the overtaken one hear of from now on. */

@@ -60,7 +60,7 @@ describe('the start page’s first download', () => {
 
   // The word splitter too (20 Dec, 4.7): the reader's corrections, which the start page registers, reached it for two
   // small helpers (normalize-word.ts, skipped-words.ts), and brought 11 kB of splitting into the first download.
-  it.each(['src/app/actions.ts', 'src/reader/reader.ts', 'src/app/chapter-end.tsx', 'src/dictionary/lookup.ts', 'src/text/tokenizer.ts'])('leaves out %s', (file) => {
+  it.each(['src/app/actions.ts', 'src/app/book-reader.ts', 'src/app/open-book.ts', 'src/reader/reader.ts', 'src/app/chapter-end.tsx', 'src/dictionary/lookup.ts', 'src/text/tokenizer.ts'])('leaves out %s', (file) => {
     expect(seen.has(file), seen.has(file) ? chainTo(seen, file) : '').toBe(false);
   });
 });

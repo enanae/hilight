@@ -23,9 +23,11 @@ export const timeouts = {
 const toast = () => document.querySelector('.action-toast')?.textContent ?? '';
 
 async function crashAndReopen(page, ctx) {
+  // The tab can only load again once its process is gone, which takes a while where the system first saves a report.
+  const crashed = page.session.once('Inspector.targetCrashed', { timeout: 30_000 });
   // Never answered: the page is gone.
   void page.session.send('Page.crash').catch(() => {});
-  await sleep(1000);
+  await crashed;
   await page.goto(ctx.appUrl);
 }
 
