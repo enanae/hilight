@@ -61,7 +61,7 @@ import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
 import { middleLevels } from './known-words';
-import { percentOf } from './percent';
+import { percentOf } from '../percent';
 import { shelf } from './shelf';
 import { DefinitionText } from './components/BookPieces';
 import { levelSample } from '../levels/sample';

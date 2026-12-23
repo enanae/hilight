@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { englishBase, fittingSense, ownWords, senseFittingTranslation } from '../src/app/sense-fit';
+import { englishBase, fittingSense, ownWords, senseFittingTranslation } from '../src/dictionary/sense-fit';
 import { wordClass } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
 
@@ -109,7 +109,7 @@ describe("a definition's possessive 's (quedarse, 10 Dec 2026)", () => {
 
 describe('a translation that fits none of a word\'s rare meanings (través outside "a través de"; 10 Dec 2026)', () => {
   it('stands in when every meaning is marked as hardly used and the word\'s own words fit none', async () => {
-    const { onlyRareSenses, translationFitsNoSense } = await import('../src/app/sense-fit');
+    const { onlyRareSenses, translationFitsNoSense } = await import('../src/dictionary/sense-fit');
     const traves = [{ partOfSpeech: 'Noun', text: 'bend, turn', labels: ['uncommon'] }];
     expect(onlyRareSenses(traves)).toBe(true);
     expect(onlyRareSenses([...traves, { partOfSpeech: 'Noun', text: 'crossbeam' }])).toBe(false);

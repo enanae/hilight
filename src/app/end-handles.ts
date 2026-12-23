@@ -8,8 +8,8 @@
  * into a word, with the same gesture.
  */
 import { effect, untracked } from '@preact/signals';
-import { hideEndHandles, showEndHandles } from '../phrases/end-handles';
-import { markPhrase, openPhrase, phrase, phraseRange, shownPhrase, type Phrase, type PhraseEnd } from '../phrases/selection';
+import { hideEndHandles, showEndHandles, type PhraseEnd } from '../phrases/end-handles';
+import { markPhrase, openPhrase, phrase, phraseRange, shownPhrase, type Phrase } from './phrase-selection';
 import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { statusId, takeOverSavedPhrase } from './components/PhraseSheet';
 import { defineWord } from './open-word';

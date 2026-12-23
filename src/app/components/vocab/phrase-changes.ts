@@ -1,6 +1,6 @@
 /** What the reader does to a phrase on its page in Vocabulary. */
 import { phraseStore, type SavedPhrase } from '../../../phrases/store';
-import { levelSet } from '../../../sound/feedback';
+import { levelSet } from '../../sound-feedback';
 import type { Level } from '../../../types';
 import { say } from '../../announce';
 import { sayInPlace } from '../../state';

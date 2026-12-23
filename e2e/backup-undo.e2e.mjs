@@ -4,10 +4,10 @@
  * since the last backup is where it was.
  */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { addFromCopy, openCopies } from './lib/settings.mjs';
+import { downloadedJson } from './lib/downloads.mjs';
 
 export const knownDefects = {};
 
@@ -24,11 +24,7 @@ function backupFile(dir, name, created, words) {
 async function backUp(page, downloads) {
   for (const f of readdirSync(downloads)) rmSync(join(downloads, f));
   await page.clickButton('Back up now', { within: '.copies-place', reveal: true });
-  let file = null;
-  for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) file = readdirSync(downloads).find((f) => f.endsWith('.json'));
-  assert.ok(file, 'the backup was downloaded');
-  await sleep(200);
-  const backup = JSON.parse(readFileSync(join(downloads, file), 'utf8'));
+  const { contents: backup } = await downloadedJson(downloads);
   return Object.fromEntries(backup.words.filter((w) => w.language === 'es').map((w) => [w.word, { level: w.level, changed: w.changed }]));
 }
 

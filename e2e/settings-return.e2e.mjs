@@ -40,7 +40,7 @@ async function closeSettingsBy(page, how) {
   // The phone's back gesture (back-closes.ts): one step, as Escape.
   else if (how === 'back') {
     await page.evaluate(() => window.history.back());
-    await new Promise((resolve) => setTimeout(resolve, 300));
+    await page.settled();
     if (await page.evaluate(() => document.querySelector('.modal.settings-book') !== null)) {
       await page.evaluate(() => window.history.back());
     }
@@ -100,7 +100,7 @@ export async function helpComesBackWhereItWasLeft(ctx) {
     assert.ok(await page.evaluate(() => document.querySelector('.book-page[data-page="privacy"]')), `${size}: Settings opens at what leaves the device`);
     await closeSettingsBy(page, how);
     if (!stepsBack(how)) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await page.settled({ atLeast: 300 });
       assert.equal(await page.evaluate(() => document.querySelector('.modal') === null), true, `${size}, ${how}: Close closes, Help does not come back`);
       assert.ok(await page.evaluate(() => document.querySelector('#reader-area.open') !== null), `${size}, ${how}: the book is there`);
       await page.close?.();
@@ -122,7 +122,7 @@ export async function textSheetComesBackOpen(ctx) {
     await settingsOpen(page);
     await closeSettingsBy(page, how);
     if (!stepsBack(how)) {
-      await new Promise((resolve) => setTimeout(resolve, 300));
+      await page.settled({ atLeast: 300 });
       assert.equal(await page.evaluate(() => document.querySelector('#text-sheet.open') === null && document.querySelector('.modal') === null), true, `${size}, ${how}: Close closes to the book, the Text sheet does not come back`);
       await page.close?.();
       return;

@@ -13,7 +13,7 @@ const THEMES = ['light', 'sepia', 'dark'];
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const shot = async (page, name) => {
   if (!process.env.E2E_SHOTS) return;
-  await sleep(300);
+  await page.settled();
   await page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`);
 };
 

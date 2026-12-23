@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/app/device-kind', async (original) => ({ ...(await original<typeof import('../src/app/device-kind')>()), thisDevice: () => 'iPhone', sendsCopies: () => true }));
+vi.mock('../src/device-kind', async (original) => ({ ...(await original<typeof import('../src/device-kind')>()), thisDevice: () => 'iPhone', sendsCopies: () => true }));
 
 import { saveCopy } from '../src/app/backup';
 

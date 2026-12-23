@@ -1,4 +1,4 @@
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import { LiveRegion } from '../LiveRegion';
 import type { JSX } from 'preact';
 import type { Book } from '../../../types';

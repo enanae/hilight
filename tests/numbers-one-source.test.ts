@@ -10,7 +10,7 @@ import { bookKnownShare } from '../src/app/known-share';
 import { bookFinished, readShareText } from '../src/app/shelf';
 import { storyShareAt } from '../src/app/story-share';
 import { compareShares } from '../src/vocab/compare-books';
-import { percentOf } from '../src/app/percent';
+import { percentOf } from '../src/percent';
 import type { TocItem } from '../src/types';
 
 const entry = (label: string, sectionIndex: number, children: TocItem[] = []): TocItem => ({ label, location: { sectionIndex, fragment: null }, children }) as TocItem;

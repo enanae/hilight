@@ -9,7 +9,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { language, type DefinitionPopup as DefinitionPopupState } from '../../state';
 import { entryOf, hereIndex, partSenses, shownLemma, wordSenses, type Sense } from './senses';
 import { pickedSense } from '../../sense-picks';
-import { fittingSense, grammarWordSense } from '../../sense-fit';
+import { fittingSense, grammarWordSense } from '../../../dictionary/sense-fit';
 import { isPersonSense, senseByVerb } from '../../pronoun-person';
 import { lemmaByFrame } from '../../frame-lemma';
 import type { ExpressionAt } from '../../../phrases/expressions';

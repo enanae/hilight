@@ -10,7 +10,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import { offPath } from './level-order';
 import { coverLearning, definition, language, type DefinitionPopup } from './state';
-import { phrase } from '../phrases/selection';
+import { phrase } from './phrase-selection';
 import { clearPopupUndo, popupUndo } from './popup-undo';
 
 /**

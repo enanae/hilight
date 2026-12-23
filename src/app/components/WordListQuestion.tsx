@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef } from 'preact/hooks';
-import { deviceHere } from '../device-kind';
+import { deviceHere } from '../../device-kind';
 import { analyserFor } from '../../text/analysers/index';
 import { wordListQuestion } from '../analysers';
 import { lastInput } from '../input-modality';

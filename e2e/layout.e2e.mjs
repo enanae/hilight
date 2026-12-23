@@ -222,7 +222,7 @@ async function swipe(page, x0, x1, y) {
   await page.touch('touchStart', [{ x: x0, y }]);
   for (let k = 1; k <= 6; k++) await page.touch('touchMove', [{ x: x0 + ((x1 - x0) * k) / 6, y }]);
   await page.touch('touchEnd', []);
-  await new Promise((resolve) => setTimeout(resolve, 500));
+  await page.settled();
 }
 
 /** The pieces of words on screen that the page's edges cut: a word partly shown, not hidden by the page's mask (vertical-pages.ts). */
@@ -539,7 +539,7 @@ export async function rightToLeftArabic(ctx) {
   const start = await scrollTop();
   // The right margin is the back margin here: at the top of the only chapter it does nothing.
   await page.click(box.right - 4, box.top + box.height / 2);
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  await page.settled({ atLeast: 300 });
   assert.equal(await scrollTop(), start, 'a tap in the right margin does not page forward');
   await page.click(box.left + 4, box.top + box.height / 2);
   const after = await page.waitFor((s) => window.__e2e.scroller().scrollTop > s + 100 && window.__e2e.scroller().scrollTop, { message: 'a tap in the left margin paged forward' }, start);
@@ -648,7 +648,7 @@ export async function sizesBetweenPhoneAndDesktop(ctx) {
       });
       await page.longPress(target.x, target.y);
       await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the definition popup' });
-      await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+      await page.settled();
       const popup = await page.evaluate(() => {
         const r = window.__e2e.popup().getBoundingClientRect();
         return { height: r.height, top: r.top, bottom: r.bottom, left: r.left, right: r.right, window: innerHeight };

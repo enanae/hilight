@@ -6,8 +6,8 @@
  * test says desktop.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 /** A folder to write screenshots into, when set. */
@@ -38,35 +38,15 @@ async function wordsInARow(page, count, { from = 'Marta' } = {}) {
   );
 }
 
-/** Points every `step` px from a to b. */
-function path(a, b, step = 8) {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
-  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
+/** A finger dragged through the points, and the page at rest after it. */
+async function fingerDrag(page, points) {
+  await page.dragFinger(points);
+  await page.settled();
 }
 
-/** A finger put down at the first point, moved through the others a frame apart, lifted at the last. */
-async function fingerDrag(page, points, frameMs = 16) {
-  await page.touch('touchStart', [points[0]]);
-  for (const p of points.slice(1)) {
-    await sleep(frameMs);
-    await page.touch('touchMove', [p]);
-  }
-  await sleep(frameMs);
-  await page.touch('touchEnd', []);
-  await sleep(80);
-}
-
-async function mouseDrag(page, points, { shift = false } = {}) {
-  const modifiers = shift ? 8 : 0;
-  await page.mouse('mouseMoved', points[0].x, points[0].y, { modifiers });
-  await page.mouse('mousePressed', points[0].x, points[0].y, { button: 'left', buttons: 1, clickCount: 1, modifiers });
-  for (const p of points.slice(1)) {
-    await sleep(16);
-    await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1, modifiers });
-  }
-  const last = points.at(-1);
-  await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1, modifiers });
-  await sleep(80);
+async function mouseDrag(page, points, options) {
+  await page.dragMouse(points, options);
+  await page.settled();
 }
 
 /** The panel's name and the phrase's words, tinted on the page in reading order, once it shows a phrase. */
@@ -98,7 +78,7 @@ export async function phoneDragAlongALineSelectsThreeWords(ctx) {
   const [a, , c] = await wordsInARow(page, 3);
   assert.equal(Math.round(a.y), Math.round(c.y), 'the three words are on one line');
   const top = await scrollTop(page);
-  await fingerDrag(page, path(a, c));
+  await fingerDrag(page, pointsAlong(a, c));
   const sheet = await phraseSheet(page);
   assert.equal(sheet.label, 'Phrase: Marta vivía en');
   assert.deepEqual(sheet.lines, ['Marta', 'vivía', 'en']);
@@ -145,7 +125,7 @@ export async function phoneSelectionGoesOnToTheNextLine(ctx) {
   const top = await scrollTop(page);
   // Along the line to its last word, then down-left onto the second word of the next line.
   const [a, , c, , e] = run;
-  const points = [...path(a, c), ...path(c, { x: e.x, y: e.y }).slice(1)];
+  const points = [...pointsAlong(a, c), ...pointsAlong(c, { x: e.x, y: e.y }).slice(1)];
   await fingerDrag(page, points);
   const sheet = await phraseSheet(page);
   const expected = run.map((w) => w.text);
@@ -177,7 +157,7 @@ export async function phoneScrollTapAndHoldStillWork(ctx) {
   const [word] = await wordsInARow(page, 1, { from: 'casa' });
   const top = await scrollTop(page);
   // A finger on a word moving up the screen scrolls the page down.
-  await fingerDrag(page, path(word, { x: word.x + 6, y: word.y - 300 }, 15));
+  await fingerDrag(page, pointsAlong(word, { x: word.x + 6, y: word.y - 300 }, { step: 15 }));
   await page.waitFor((t) => window.__e2e.scroller().scrollTop > t + 100, { message: 'the page scrolled by the finger' }, top);
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no sheet after a scroll');
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-phrase').length), 0, 'no tint after a scroll');
@@ -201,7 +181,7 @@ export async function phoneRightToLeftSelectsInReadingOrder(ctx) {
   const page = await openBook(ctx, ctx.books.arabic);
   const run = await wordsInARow(page, 3, { from: '' });
   assert.ok(run[0].x > run[2].x, 'Arabic runs right to left');
-  await fingerDrag(page, path(run[0], run[2]));
+  await fingerDrag(page, pointsAlong(run[0], run[2]));
   const sheet = await phraseSheet(page);
   assert.deepEqual(sheet.lines, run.map((w) => w.text), 'the lines in reading order');
   assert.ok(sheet.label.startsWith(`Phrase: ${run[0].text}`), sheet.label);
@@ -224,14 +204,14 @@ export async function phoneVerticalTextSelectsDownAColumn(ctx) {
   await usableVerticalFont(page);
   const run = await wordsInARow(page, 3, { from: '' });
   assert.ok(run[2].y > run[0].y && Math.abs(run[2].x - run[0].x) < 4, 'three words down one column');
-  await fingerDrag(page, path(run[0], run[2]));
+  await fingerDrag(page, pointsAlong(run[0], run[2]));
   const sheet = await phraseSheet(page);
   assert.deepEqual(sheet.lines, run.map((w) => w.text));
   await page.tapOutsidePopup().catch(() => {});
   // Sideways from a word scrolls the columns.
   const left = await page.evaluate(() => window.__e2e.scroller().scrollLeft);
   const [w] = await wordsInARow(page, 1, { from: '' });
-  await fingerDrag(page, path(w, { x: w.x + 250, y: w.y + 5 }, 15));
+  await fingerDrag(page, pointsAlong(w, { x: w.x + 250, y: w.y + 5 }, { step: 15 }));
   await page.waitFor((l) => Math.abs(window.__e2e.scroller().scrollLeft - l) > 100, { message: 'the columns scrolled sideways' }, left);
   assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no sheet after a sideways scroll');
 }
@@ -239,7 +219,7 @@ export async function phoneVerticalTextSelectsDownAColumn(ctx) {
 export async function desktopMouseDragClickHoldAndKeys(ctx) {
   const page = await openBook(ctx, ctx.books.spanish, DESKTOP);
   const [a, , c] = await wordsInARow(page, 3, { from: 'una' });
-  await mouseDrag(page, path(a, c));
+  await mouseDrag(page, pointsAlong(a, c));
   const sheet = await phraseSheet(page);
   assert.equal(sheet.label, 'Phrase: una casa pequeña');
   assert.deepEqual(sheet.lines, ['una', 'casa', 'pequeña']);
@@ -264,7 +244,6 @@ export async function desktopMouseDragClickHoldAndKeys(ctx) {
   await page.mouse('mouseMoved', far.x, far.y);
   await page.mouse('mousePressed', far.x, far.y, { button: 'left', buttons: 1, clickCount: 1, modifiers: 8 });
   await page.mouse('mouseReleased', far.x, far.y, { button: 'left', buttons: 0, clickCount: 1, modifiers: 8 });
-  await sleep(80);
   const extended = await phraseSheet(page, 'the sheet after Shift+click');
   assert.equal(extended.label, 'Phrase: casa pequeña junto al río');
 }
@@ -393,13 +372,10 @@ export async function phoneAPhraseAtItsLimitShowsAFirmLineWhereItStopped(ctx) {
     return null;
   });
   assert.ok(run, 'fourteen words of one paragraph on screen');
-  const points = run.flatMap((w, i) => (i === 0 ? [w] : path(run[i - 1], w).slice(1)));
+  const points = run.flatMap((w, i) => (i === 0 ? [w] : pointsAlong(run[i - 1], w).slice(1)));
   await page.touch('touchStart', [points[0]]);
-  for (const p of points.slice(1)) {
-    await sleep(16);
-    await page.touch('touchMove', [p]);
-  }
-  await sleep(50);
+  await page.moveFinger(points.slice(1));
+  await page.settled();
   const stop = await page.evaluate(() => {
     const word = window.__e2e.root().querySelector('.hl-word.hl-phrase-stop');
     return word && { text: word.textContent, side: word.dataset.hlStop };

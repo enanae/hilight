@@ -157,7 +157,7 @@ export async function longPressShowsDefinition(ctx) {
 
   // A tap on the page outside the popup and outside any word closes it.
   const outside = await page.tapOutsidePopup();
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 200)));
+  await page.settled({ atLeast: 200 });
   assert.equal(await page.evaluate((i) => window.__e2e.words()[i].dataset.level, outside.index), outside.level, 'the tap that closed the popup did not change the word under it');
   assert.equal(await page.evaluate(() => document.querySelector('#toc-panel.open')), null);
   assert.equal(await page.evaluate(() => window.__e2e.root().querySelectorAll('.hl-pressed').length), 0, 'the outline is gone');
@@ -230,7 +230,7 @@ async function tapInGap(ctx, pointer) {
   const levels = () => page.evaluate(() => window.__e2e.words().map((s) => s.dataset.level).join(''));
   const before = { counts: await page.counts(), levels: await levels() };
   await page.click(gap.middle, gap.y, { pointer });
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  await page.settled({ atLeast: 300 });
   const changed = await page.evaluate(() => [...new Set(window.__e2e.words().filter((s) => s.dataset.level !== '0').map((s) => s.textContent))]);
   const opened = await popupLabel(page);
   // A finger is wider than a gap: a tap there takes the word beside it (gestures.ts, onTapNear) and opens its panel,
@@ -335,7 +335,7 @@ export async function pagingByMarginTaps(ctx) {
   assert.ok(nearLine, 'a line ending inside the right margin zone');
   const start = await scrollTop();
   await page.click(nearLine.x, nearLine.y);
-  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  await page.settled({ atLeast: 300 });
   assert.equal(await scrollTop(), start, `a tap just after "${nearLine.word}" at the end of a line does not page`);
 
   // In the margin, away from text: the right edge of the screen, mid-height.
@@ -445,21 +445,18 @@ export async function placeKeptAfterAReloadWhenTheTextReflowsLate(ctx) {
     // At the top of a line: a line cut in half at the top is not the place the reader is shown again, its next one is.
     s.scrollTop += Math.round(window.__e2e.firstVisible().getBoundingClientRect().top - s.getBoundingClientRect().top);
   });
-  // Saved a second after scrolling stops.
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.waitForPlaceKept();
   const first = () => page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
   const before = await first();
   await page.reload();
   await page.waitForBook();
   await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
-  // Measured as soon as the page settles: a measure between two frames brought the scroll event in before the text's
-  // new size, and the end was let go (132 px short, 23 Dec 2026).
   await page.settled();
   assert.equal(await first(), before, 'the first word on screen is kept through a late reflow');
   // Three seconds on the place is not held: a reflow moves the text (the browser keeps the offset).
   await new Promise((resolve) => setTimeout(resolve, 3000));
   await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1'));
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.settled();
   assert.notEqual(await first(), before, 'without the hold, the same reflow shows other lines');
 }
 
@@ -517,19 +514,23 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
     const s = window.__e2e.scroller();
     s.scrollTop = s.scrollHeight;
   });
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.waitForPlaceKept();
   const before = await endState(page);
   assert.equal(before.offset, before.range, 'scrolled to the very end');
   assert.ok(before.rowShown, 'the bottom row is on screen before the reload');
   await page.reload();
   await page.waitForBook();
   await page.waitFor(() => document.querySelector('.epub-scroller > div')?.shadowRoot?.querySelector('.hl-end-banner:not([hidden])'), { message: 'the Next chapter button after the reload' });
+  // Plain waits, here and after the reflow: measuring the page while it settles can make the app let go of the place
+  // (place-hold.ts, reported 23 Dec).
   await new Promise((resolve) => setTimeout(resolve, 600));
   const after = await endState(page);
   assert.deepEqual(after, before, 'the end of the chapter is shown as before the reload');
   // A late reflow (a web font arriving, as on a phone; here the line spacing) keeps the end in view, not the first word on screen.
   await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  // Measured as soon as the page settles: a measure between two frames brought the scroll event in before the text's
+  // new size, and the end was let go (132 px short, 23 Dec 2026).
+  await page.settled();
   const reflowed = await endState(page);
   assert.equal(reflowed.offset, reflowed.range, `still at the end after a late reflow (${reflowed.range - reflowed.offset} px short)`);
   assert.ok(reflowed.rowShown, 'the bottom row is still on screen after a late reflow');
@@ -543,7 +544,7 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
   await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
   await page.key('ArrowLeft');
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words('sombrero').length === 0, { message: 'back in the first chapter' });
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await page.settled();
   const back = await endState(page);
   assert.equal(back.offset, back.range, 'stepping back lands at the end of the chapter');
   assert.ok(back.rowShown, 'with the bottom row on screen');

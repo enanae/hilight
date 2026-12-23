@@ -9,7 +9,7 @@ import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { moveAfterMark, stopAtKnown } from '../src/app/word-mode';
 import { headerNote } from '../src/app/panel-state';
-import { openPhrase, shownPhrase } from '../src/phrases/selection';
+import { openPhrase, shownPhrase } from '../src/app/phrase-selection';
 import { highlightWords } from '../src/reader/highlighter';
 
 /** The span of the word whose popup is open, and the word after it in the book. */

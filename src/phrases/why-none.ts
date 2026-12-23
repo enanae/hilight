@@ -3,7 +3,7 @@
  * translator for the language, or it is offline. The line says it where the definition would be, with the one button
  * that can fix it; after saving, it adds what happens next.
  */
-import { deviceHere, sendsCopies } from '../app/device-kind';
+import { deviceHere, sendsCopies } from '../device-kind';
 import { dictionaryAnsweredLately } from '../dictionary/lookup';
 import { targetLanguage, translationSupport } from '../translate/translator';
 

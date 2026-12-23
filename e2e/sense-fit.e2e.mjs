@@ -43,7 +43,7 @@ async function openBook(ctx) {
 async function define(page, text) {
   const rect = await page.wordRect(text, 0, { scroll: true });
   assert.ok(rect, `"${text}" is in the book`);
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await page.settled();
   const fresh = await page.wordRect(text, 0);
   await page.longPress(fresh.x, fresh.y);
   await page.waitFor((t) => window.__e2e.popupLabel() === `Definition of ${t}`, { message: `the panel of ${text}` }, text);

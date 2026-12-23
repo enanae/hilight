@@ -10,7 +10,7 @@
  * nothing a reader must work out, so it has no row; nor has a form this file leaves out. Japanese and Korean have an
  * endings row of their own, which wins over this one.
  */
-import type { FoundCard } from '../app/components/word-panel/FormCard';
+import type { FoundCard } from './paradigm-layout';
 import { primaryLanguage } from '../text/word-key';
 
 /** By the card's title, without its brackets ("Habitual (-ir)" is "habitual"). */

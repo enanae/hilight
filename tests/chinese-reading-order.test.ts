@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { sectionsFromPageHtml } from '../src/dictionary/wiktionary-page';
 import { entryFrom } from '../src/dictionary/wiktionary';
 import { chineseInCommonReadingOrder, inCommonReadingOrder } from '../src/dictionary/chinese-reading-order';
-import { fittingSense } from '../src/app/sense-fit';
+import { fittingSense } from '../src/dictionary/sense-fit';
 
 /** The Chinese section of Wiktionary's 地 page, trimmed to its headings, Mandarin readings and definition lists. */
 const page = JSON.parse(readFileSync('tests/fixtures/wiktionary-zh-di-page.json', 'utf8')) as unknown;

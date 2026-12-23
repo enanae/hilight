@@ -8,7 +8,7 @@ import type { Book } from '../types';
 import { setShelfLanguages, shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
 import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
 import { formatCount } from './format';
-import { percentOf } from './percent';
+import { percentOf } from '../percent';
 import { rememberedLanguage, textLengthsOf } from './state';
 import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';

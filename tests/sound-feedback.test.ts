@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { levels } from '../src/app/state';
 import { DEFAULT_LEVELS } from '../src/levels/config';
-import { answerShown, holdTook, levelSet, meaningOpened, phraseSaved, practiceAnswered, practiceRoundDone, startSoundFeedback, strokeShare, turnSoundsOn } from '../src/sound/feedback';
+import { answerShown, holdTook, levelSet, meaningOpened, phraseSaved, practiceAnswered, practiceRoundDone, startSoundFeedback, strokeShare, turnSoundsOn } from '../src/app/sound-feedback';
 import { playClip, preloadClips } from '../src/sound/player';
 import { soundsOn, vibrationOn } from '../src/sound/settings';
 import { vibrate } from '../src/sound/vibration';

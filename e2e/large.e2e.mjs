@@ -191,7 +191,7 @@ export async function largeSectionShowsInSlices(ctx) {
     s.scrollTop = (s.scrollHeight - s.clientHeight) / 2;
   });
   await page.waitFor(() => window.__e2e.firstVisible() !== null, { message: 'a word on screen' });
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+  await page.waitForPlaceKept();
   // The place is its first word on screen and where that word sits, not a scroll offset in pixels: pixels change when
   // the browser lays out far paragraphs later (content-visibility), the words do not.
   const place = () =>

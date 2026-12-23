@@ -3,6 +3,7 @@
  * running head grows by for it (Ane, 15 Dec: above the name it sat in the blur iOS draws over a Home Screen app). A mark of a common word grows its level's part; Settings turns it off.
  */
 import assert from 'node:assert/strict';
+import { pointsAlong } from './lib/points.mjs';
 
 /** The running head's box, the strip's box and each part's level and width share of the strip. */
 const head = (page) =>
@@ -61,7 +62,7 @@ export async function topStripTurnsOffInSettings(ctx) {
   await page.evaluate(() => localStorage.setItem('hilight-top-strip', 'hide'));
   await page.reload();
   await page.waitFor(() => document.querySelector('#book-title')?.textContent && !window.__e2e.busy(), { timeout: 30_000, message: 'the book again' });
-  await new Promise((resolve) => setTimeout(resolve, 2500));
+  await page.settled({ atLeast: 2500 });
   const off = await head(page);
   assert.equal(off.strip, null, 'no strip');
   // The strip's room goes with it: the head is its plain height again, and the name stays where it was.
@@ -166,14 +167,7 @@ async function selectLaCasa(page) {
     all[at].scrollIntoView({ block: 'center' });
     return [h.rect(all[at]), h.rect(all[at + 1])];
   });
-  const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
-  await page.touch('touchStart', [{ x: a.x, y: a.y }]);
-  for (let i = 1; i <= steps; i++) {
-    await new Promise((r) => setTimeout(r, 16));
-    await page.touch('touchMove', [{ x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps }]);
-  }
-  await new Promise((r) => setTimeout(r, 16));
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(a, b));
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
 }
 

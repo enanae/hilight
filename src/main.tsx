@@ -60,12 +60,12 @@ import { startMarkStrength } from './app/mark-strength';
 import { countVisit } from './app/visit-count';
 import { readRemoteSwitches } from './dictionary/remote-switches';
 import { startLevelMarks } from './app/word-levels';
-import { startSoundFeedback } from './sound/feedback';
+import { startSoundFeedback } from './app/sound-feedback';
 import { startPressFeedback } from './app/press-feedback';
 import { titleTapGoesToTop } from './app/title-to-top';
 import { keepPressedButtonsInPlace } from './app/keep-under-finger';
 import { guardPressesOnNewControls } from './app/press-guard';
-import { startBookFonts } from './reader/book-fonts';
+import { startBookFonts } from './app/start-book-fonts';
 import { afterFrame } from './browser-turns';
 
 startTheme();

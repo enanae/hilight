@@ -6,7 +6,7 @@
  * Vocabulary. The Spanish test book's third chapter has "Sin darse cuenta".
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -50,31 +50,10 @@ function wordsFrom(page, first, count, nth = 0) {
   );
 }
 
-function path(a, b, step = 8) {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
-  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
-}
-
 async function select(page, words, mobile = true) {
-  const points = path(words[0], words.at(-1));
-  if (mobile) {
-    await page.touch('touchStart', [points[0]]);
-    for (const p of points.slice(1)) {
-      await sleep(16);
-      await page.touch('touchMove', [p]);
-    }
-    await sleep(16);
-    await page.touch('touchEnd', []);
-  } else {
-    await page.mouse('mouseMoved', points[0].x, points[0].y);
-    await page.mouse('mousePressed', points[0].x, points[0].y, { button: 'left', buttons: 1, clickCount: 1 });
-    for (const p of points.slice(1)) {
-      await sleep(16);
-      await page.mouse('mouseMoved', p.x, p.y, { button: 'left', buttons: 1 });
-    }
-    const last = points.at(-1);
-    await page.mouse('mouseReleased', last.x, last.y, { button: 'left', buttons: 0, clickCount: 1 });
-  }
+  const points = pointsAlong(words[0], words.at(-1));
+  if (mobile) await page.dragFinger(points);
+  else await page.dragMouse(points);
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase panel' });
   await page.settled({ atLeast: 300 });
 }

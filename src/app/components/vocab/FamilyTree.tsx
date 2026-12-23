@@ -45,7 +45,7 @@ import { Icon } from '../Icon';
 import { PanelWord } from './PanelWord';
 import { SentenceText } from './SentenceText';
 import { useOccurrences } from './use-occurrences';
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import { readingOf as bookReadingOf, storyEdgesOf } from '../../book-reading';
 import { storyShareAt } from '../../story-share';
 import { pointsWithMouse, pressWord } from '../../input-modality';

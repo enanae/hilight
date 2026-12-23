@@ -18,7 +18,7 @@ vi.mock('../src/app/warm-up', async (actual) => ({
   ...(await actual<typeof import('../src/app/warm-up')>()),
   pagesAheadNow: async () => ahead.current,
 }));
-vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
+vi.mock('../src/app/sound-feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()) }));
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');

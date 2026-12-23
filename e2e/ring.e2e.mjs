@@ -67,8 +67,7 @@ function path(a, b, step = 6) {
 async function moveThrough(page, points) {
   for (const point of points) {
     const p = { x: Math.min(374, Math.max(1, point.x)), y: Math.min(811, Math.max(1, point.y)) };
-    await sleep(16);
-    await page.touch('touchMove', [p]);
+    await page.moveFinger([p]);
   }
 }
 
@@ -80,7 +79,7 @@ async function hold(page, at, ms = 650) {
 
 async function lift(page) {
   await page.touch('touchEnd', []);
-  await sleep(120);
+  await page.settled();
 }
 
 /** The strip on screen: its box, the level shown as chosen and as current, and its labels; null when closed. */

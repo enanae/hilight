@@ -22,7 +22,7 @@ import { entryFittingSentence, splitAtWord, useSentenceTranslations, withExpress
 import { expressionInSentence } from '../../../phrases/expressions';
 import { useExpressionForSentence } from '../../expression-meaning';
 import { classAfterPronoun, entryWithPronominal, knownPronominal, usePronominalLookup } from '../../pronominal-senses';
-import type { SentenceTranslations } from '../../sense-fit';
+import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
 import { useSteadyHeight } from './use-steady-height';

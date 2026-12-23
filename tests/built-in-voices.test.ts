@@ -21,7 +21,7 @@ vi.mock('../src/voice/built-in-voice', () => ({
   voiceDownloadMb: (v: { downloadMb: number }) => v.downloadMb + 34,
 }));
 
-const { listen, listenAhead, readOpenedAloud } = await import('../src/voice/listen');
+const { listen, listenAhead, readOpenedAloud } = await import('../src/app/listen');
 const { actionToast, toasts } = await import('../src/app/state');
 const { listenVoiceChoice, readsAloud } = await import('../src/sound/settings');
 

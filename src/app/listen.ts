@@ -6,12 +6,12 @@
  * it has an online one.
  */
 import { signal } from '@preact/signals';
-import { actionToast, languageName, showError, showNotice } from '../app/state';
+import { actionToast, languageName, showError, showNotice } from './state';
 import { listenVoiceChoice, readsAloud } from '../sound/settings';
-import { lightVisit } from '../app/crash-guard';
+import { lightVisit } from './crash-guard';
 import { canSpeak, listenVoice, speak as speakWithDevice } from '../sound/speech';
-import { builtInVoice, voiceName } from './voice-table';
-import { play, sayAhead, soundOf, stopVoiceDownload, unlockAudio, voiceDownloadMb, voiceStored } from './built-in-voice';
+import { builtInVoice, voiceName } from '../voice/voice-table';
+import { play, sayAhead, soundOf, stopVoiceDownload, unlockAudio, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
 import type { DownloadBytes } from '../translate/files';
 
 /** The language whose voice is being downloaded or is speaking, and how far the download has got (0 to 1); null when idle. */

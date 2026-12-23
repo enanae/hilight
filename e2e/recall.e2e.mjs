@@ -25,7 +25,7 @@ async function openBook(ctx, settings = {}) {
 async function define(page, text, nth = 0) {
   const rect = await page.wordRect(text, nth, { scroll: true });
   assert.ok(rect, `"${text}" (${nth}) is in the book`);
-  await new Promise((resolve) => setTimeout(resolve, 150));
+  await page.settled();
   const fresh = await page.wordRect(text, nth);
   await page.longPress(fresh.x, fresh.y);
   await page.waitFor(
@@ -37,7 +37,7 @@ async function define(page, text, nth = 0) {
     { message: `the panel of ${text}`, timeout: 8000 },
     text,
   );
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.settled();
 }
 
 const panel = (page) =>
@@ -64,7 +64,7 @@ export async function phoneLearningWordOpensCoveredAndShowUncovers(ctx) {
   assert.ok(fresh.definition, 'the definition shows');
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'casa learning' });
-  await new Promise((resolve) => setTimeout(resolve, 300));
+  await page.settled();
   const marked = await panel(page);
   assert.equal(marked.covered, false, 'marking never covers the open definition');
   assert.ok(marked.definition, 'the definition still shows');
