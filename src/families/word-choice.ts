@@ -4,7 +4,7 @@
  * each dictionary word the language's table of forms says it is a form of, where the family file has a family for it.
  * The likely one is read off what the reader picked in the word's meanings, else off its sentence's translation.
  */
-import { fittingSense, type SentenceTranslations } from '../app/sense-fit';
+import { fittingSense, type SentenceTranslations } from '../dictionary/sense-fit';
 import { familyOf, type FamilyData } from './families';
 
 /** One word the printed word may be, with the family file's short gloss for it. */

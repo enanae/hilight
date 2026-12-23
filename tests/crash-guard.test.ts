@@ -142,7 +142,7 @@ describe('a light visit', () => {
     vi.resetModules();
     const { lightVisit } = await import('../src/app/crash-guard');
     const { listenVoiceChoice } = await import('../src/sound/settings');
-    const { usesBuiltIn } = await import('../src/voice/listen');
+    const { usesBuiltIn } = await import('../src/app/listen');
     const { builtInVoice } = await import('../src/voice/voice-table');
     const lang = 'es';
     expect(builtInVoice(lang)).not.toBeNull();

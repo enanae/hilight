@@ -11,7 +11,7 @@ import { downloadBackup, restoreBackupFile } from '../src/app/backup';
 import { HelpModal } from '../src/app/components/HelpModal';
 import { COPY_ADDRESS, GO_TO_START, HomeScreenWelcome, OPEN_THE_FILE, useHomeScreenWelcome, welcomePutAway } from '../src/app/components/HomeScreenMove';
 import { StartScreen } from '../src/app/components/StartScreen';
-import { currentPlace, type HomeScreenPlace } from '../src/app/home-screen';
+import { currentPlace, type HomeScreenPlace } from '../src/home-screen';
 import { shelf } from '../src/app/shelf';
 import { language } from '../src/app/state';
 import { addShelfBooks, closeDatabases, putWords, type ShelfBook } from '../src/vocab/db';
@@ -28,8 +28,8 @@ vi.mock('../src/app/backup', () => ({
   restoreBackupFile: vi.fn(async () => true),
 }));
 
-vi.mock('../src/app/home-screen', async (original) => ({
-  ...(await original<typeof import('../src/app/home-screen')>()),
+vi.mock('../src/home-screen', async (original) => ({
+  ...(await original<typeof import('../src/home-screen')>()),
   currentPlace: vi.fn(() => 'elsewhere'),
 }));
 

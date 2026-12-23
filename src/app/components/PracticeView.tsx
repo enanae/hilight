@@ -40,7 +40,7 @@ import { forgetPaused, keepPaused, pausedRun, progressOf, type PausedRun } from 
 import { phraseStore, phrasesVersion, type SavedPhrase } from '../../phrases/store';
 import { isSavedPattern } from '../../phrases/chunks';
 import { phrasePlacesIn } from '../../practice/phrase-in-sentence';
-import { answerShown, practiceAnswered, practiceRoundDone } from '../../sound/feedback';
+import { answerShown, practiceAnswered, practiceRoundDone } from '../sound-feedback';
 import { type DictionaryEntry, type Level, type LookupResult } from '../../types';
 import { standsFor } from '../../vocab/stands-for';
 import { entryFittingSentence, entryForSentence, entryWithPick, splitAtWord } from '../sentence-help';

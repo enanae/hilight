@@ -25,7 +25,7 @@ import { rowsAfter, rowsWordCount, rowsWordCounts } from '../vocab/word-count';
 import { wordsInLanguages } from './word-levels';
 import { withWordKeys } from '../vocab/same-word';
 import { planImport, planReplace, withPicks, type Clash, type Picks, type WordsHere } from '../vocab/newer-wins';
-import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
+import { deviceHere, downloadsHere, isDeviceKind, sendsCopies, thisDevice, type DeviceKind } from '../device-kind';
 import { forgetChange, recordChange } from '../vocab/changes';
 import { cleanNotForMe, mergeNotForMe, NOT_FOR_ME_KEY } from '../vocab/not-for-me';
 import { notes } from '../notes/notes';

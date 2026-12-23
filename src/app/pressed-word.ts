@@ -1,7 +1,7 @@
 /** The word whose definition is open: its mark on the page, and where it is on screen. */
 import { blockOf } from '../text/blocks';
 import { effect, untracked } from '@preact/signals';
-import { phraseRect } from '../phrases/selection';
+import { phraseRect } from './phrase-selection';
 import { clearWordFill, drawWordFill } from '../phrases/outline';
 import { sentenceAround } from './sentence';
 import { definition, language, panel } from './state';

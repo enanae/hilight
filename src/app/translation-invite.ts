@@ -12,7 +12,7 @@
 import { fillInAfterDownload } from '../phrases/fill-in';
 import { readStored, writeStored } from '../storage';
 import { TranslationDownloadError, targetLanguage, translate, translationSupport, type TranslationSupport } from '../translate/translator';
-import { percentText } from './percent';
+import { percentText } from '../percent';
 import { ask, isWaiting, withdraw, type RequestAnswerAt } from './requests';
 import { languageName, sayErrorInPlace, sayInPlace } from './state';
 

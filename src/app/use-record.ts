@@ -18,7 +18,7 @@
  * that two tabs open at once do not overwrite each other.
  */
 import { signal, type ReadonlySignal } from '@preact/signals';
-import { phrase } from '../phrases/selection';
+import { phrase } from './phrase-selection';
 import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { notes } from '../notes/notes';
 import { onRecordSaved } from '../practice/store';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { planImport, planReplace, withPicks, type WordsHere } from '../src/vocab/newer-wins';
-import { deviceKindOf, withArticle, isDeviceKind } from '../src/app/device-kind';
+import { deviceKindOf, withArticle, isDeviceKind } from '../src/device-kind';
 import { backupFileName } from '../src/app/backup';
 import type { Level, VocabRow } from '../src/types';
 

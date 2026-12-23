@@ -44,7 +44,7 @@ await import('../src/app/actions');
 const { definition, language, panel, vocabularySeek, wordSplitting } = await import('../src/app/state');
 const { gestureScheme } = await import('../src/app/gesture-scheme');
 const { clickChangesLevel, levelRing } = await import('../src/app/level-ring');
-const { closePhrase, openPhrase, phrase, shownPhrase } = await import('../src/phrases/selection');
+const { closePhrase, openPhrase, phrase, shownPhrase } = await import('../src/app/phrase-selection');
 const { beforeYouStart } = await import('../src/app/sort-first');
 const { fixStep, wordTab } = await import('../src/app/panel-state');
 const { waitingMarks } = await import('../src/vocab/quick-marks');

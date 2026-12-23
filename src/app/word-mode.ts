@@ -19,7 +19,7 @@
 import { shownLevels } from './level-order';
 import { computed, effect, signal } from '@preact/signals';
 import { isVocabularySpan } from '../reader/highlighter';
-import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from '../phrases/selection';
+import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from './phrase-selection';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { StopRule } from '../reader/word-stops';
 import { movedBy, setLevelBy, type LevelSource } from './level-source';

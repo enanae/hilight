@@ -9,7 +9,7 @@
  * shows the offer.
  */
 import { effect, signal } from '@preact/signals';
-import { phrase } from '../phrases/selection';
+import { phrase } from './phrase-selection';
 import { definition, undoTarget } from './state';
 
 export interface PopupUndo {

@@ -36,6 +36,15 @@ export interface LaidCard {
   seen: number;
 }
 
+/** A card that holds a printed form. */
+export interface FoundCard {
+  card: LaidCard;
+  /** The card's group, when the table has several ("indicative"); '' otherwise. */
+  group: string;
+  /** Where the form sits, as a reader names it: "yo", "feminine plural". */
+  place: string;
+}
+
 export interface LaidGroup {
   name: string;
   cards: LaidCard[];

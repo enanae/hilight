@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { stopSide } from '../src/phrases/selection';
+import { stopSide } from '../src/app/phrase-selection';
 
 describe('the firm line where a dragged phrase stopped (motion round 4)', () => {
   it('stands after the last word, on the right in left-to-right text and on the left in right-to-left text', () => {

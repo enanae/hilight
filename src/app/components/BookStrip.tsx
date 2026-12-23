@@ -14,7 +14,7 @@ import type { Coverage } from '../../vocab/coverage';
 import { reader } from '../book-reader';
 import { openBookStripCoverage } from '../book-coverage';
 import { offPath } from '../level-order';
-import { percentText } from '../percent';
+import { percentText } from '../../percent';
 import { shelfOpen } from '../light-surfaces';
 import { levels } from '../state';
 import { levelName } from './LevelMark';

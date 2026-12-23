@@ -100,13 +100,13 @@ describe('voice files the device cannot use', () => {
     await voice.put(new URL('supertonic-3/vocoder.onnx', table.voiceSites()[1]).href, new Response('x'));
     await voice.put('https://site.example/assets/ort-wasm-simd-threaded-OLD12345.wasm', new Response('x'));
     // On an iPhone, where Supertonic is left out.
-    vi.doMock('../src/app/home-screen', async (original) => ({ ...(await original<object>()), currentPlace: () => 'ios-home-screen' }));
+    vi.doMock('../src/home-screen', async (original) => ({ ...(await original<object>()), currentPlace: () => 'ios-home-screen' }));
     vi.resetModules();
     const onPhone = await import('../src/voice/built-in-voice');
     await onPhone.dropUnusableVoices();
     const left = (await voice.keys()).map((request) => request.url);
     expect(left.sort()).toEqual(es.files.map((file) => file.url).sort());
-    vi.doUnmock('../src/app/home-screen');
+    vi.doUnmock('../src/home-screen');
     vi.unstubAllEnvs();
   });
 });

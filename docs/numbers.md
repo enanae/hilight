@@ -19,7 +19,7 @@ changes meaning.
    "Known or Learning".
 4. **A percentage is a share of the text** (running words or characters). **A plain number counts words**, each word
    once.
-5. Every percentage rounds down (`src/app/percent.ts`), so no place shows 100% before the end, and two places never
+5. Every percentage rounds down (`src/percent.ts`), so no place shows 100% before the end, and two places never
    differ by one.
 6. Each number says what it belongs to: this chapter, this book, or this language.
 7. **The look-up rate** (story PG3) is "1 word in every N you read": running words read ÷ words looked up, over a

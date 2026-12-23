@@ -25,7 +25,7 @@ import { readingOf } from '../book-reading';
 import { bookFinished, readShareText } from '../shelf';
 import { chapterPlace, pagesLeftOnScreen, pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
-import { percentText } from '../percent';
+import { percentText } from '../../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
 import { opening, type OpeningStep } from '../opening';

@@ -16,7 +16,7 @@ import { unsavedWarning } from '../../state';
 import { UnsavedLine } from '../Toasts';
 import { undoneMessage } from '../../message-words';
 import { asSheet } from '../popup-place';
-import { canListen, listen, voiceWorking } from '../../../voice/listen';
+import { canListen, listen, voiceWorking } from '../../listen';
 
 /** An action's undo (a name, a fix, a note removed), else a level just set with its Undo: they say themselves in the same place. */
 function panelNote(): (HeaderNote & { dismiss(): void }) | null {

@@ -10,7 +10,7 @@
  * told (the vocabulary panel, practice, a whole chapter marked known) has none.
  */
 import { levelOf } from '../levels/config';
-import { piecesOf } from '../phrases/selection';
+import { piecesOf } from './phrase-selection';
 import { vocabulary } from '../vocab/vocabulary';
 import type { VocabChange } from '../types';
 import { say } from './announce';

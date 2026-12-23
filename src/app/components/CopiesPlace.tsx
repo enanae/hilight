@@ -15,7 +15,7 @@ import { levelName as nameOfLevel } from './LevelMark';
 import { isStoredLevel, type Level, type WordLevel } from '../../types';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { CHANGES_MESSAGE, COPY_MESSAGE, changeShown, copyQuestion, openCopyFile } from '../copies';
-import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../device-kind';
+import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../../device-kind';
 import { formatCount } from '../format';
 import { pressWord } from '../input-modality';
 import { LANGUAGES, languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';

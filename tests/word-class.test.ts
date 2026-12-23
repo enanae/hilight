@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { TokenizerBuilder } from "lindera-wasm-ipadic-nodejs";
 import { describe, expect, it } from "vitest";
-import { fittingSense, type SenseLine } from "../src/app/sense-fit";
+import { fittingSense, type SenseLine } from "../src/dictionary/sense-fit";
 import { entryFittingSentence } from "../src/app/sentence-help";
 import {
   japaneseAnalyser,

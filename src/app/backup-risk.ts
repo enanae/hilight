@@ -11,8 +11,8 @@
  * - Where the data is kept, the words are still lost with the device.
  */
 import { signal } from '@preact/signals';
-import { deviceHere, deviceKindOf, type DeviceKind } from './device-kind';
-import { currentPlace, type HomeScreenPlace } from './home-screen';
+import { deviceHere, deviceKindOf, type DeviceKind } from '../device-kind';
+import { currentPlace, type HomeScreenPlace } from '../home-screen';
 
 /** Whether the browser promised to keep this site's data: undefined until it answered (persist.ts). */
 export const dataKeptByBrowser = signal<boolean | undefined>(undefined);

@@ -13,7 +13,7 @@ import type { Readiness } from '../../../practice/ahead';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { middleLevels, middleNames } from '../../known-words';
 import { offPath } from '../../level-order';
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import { language, levels } from '../../state';
 import { levelSample } from '../../../levels/sample';
 import { LevelMark, levelName } from '../LevelMark';

@@ -16,7 +16,7 @@ import { StartScreen } from './components/StartScreen';
 import { lazyComponent } from './lazy';
 import { startPageScrollReset } from './page-scroll';
 import { definition, language, modal, panel, readingScreen, shownBook } from './state';
-import { shownPhrase } from '../phrases/selection';
+import { shownPhrase } from './phrase-selection';
 import { loadPractice } from '../practice/store';
 import { readingPart } from './reading-part-loader';
 

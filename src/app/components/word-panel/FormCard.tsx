@@ -5,21 +5,13 @@
  * Vocabulary word page. No ruled rows (Ane rejected hairline lists in the panel): the cells stand in a plain grid.
  */
 import { Fragment, type JSX } from 'preact';
-import { layParadigm, type LaidCard, type LaidCell, type LaidTable } from '../../../forms/paradigm-layout';
+import { layParadigm, type FoundCard, type LaidCard, type LaidCell, type LaidTable } from '../../../forms/paradigm-layout';
 import type { ParadigmTable } from '../../../forms/paradigms';
 import { vowelledPrint, vowelsAgree } from '../../../dictionary/arabic-vowels';
 import { normalizeWord } from '../../../text/tokenizer';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { PanelWord } from '../vocab/PanelWord';
 import { primaryLanguage } from '../../../text/word-key';
-
-export interface FoundCard {
-  card: LaidCard;
-  /** The card's group, when the table has several ("indicative"); '' otherwise. */
-  group: string;
-  /** Where the form sits, as a reader names it: "yo", "feminine plural". */
-  place: string;
-}
 
 /** The card that holds `printed`: among the cards that hold it, the one the dictionary's description names, else the first. */
 export function cardHolding(tables: readonly LaidTable[], printed: string, lang: string, described: string): FoundCard | null {

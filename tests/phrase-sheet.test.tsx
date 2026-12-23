@@ -9,7 +9,7 @@ import { coverLearning, definition, language, toasts } from '../src/app/state';
 import { clearPopupUndo } from '../src/app/popup-undo';
 import { headerNote } from '../src/app/panel-state';
 import { sentenceAround } from '../src/app/sentence';
-import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/phrases/selection';
+import { closePopup, MAX_PHRASE_WORDS, openPhrase, openSentence, phrase, phraseRange, phraseText } from '../src/app/phrase-selection';
 import { phraseStore } from '../src/phrases/store';
 import { forgetPhraseLookups } from '../src/phrases/dictionary';
 import { highlightWords } from '../src/reader/highlighter';

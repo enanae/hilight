@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { closePopup } from '../../../phrases/selection';
+import { closePopup } from '../../phrase-selection';
 import { panelStepBack } from '../../panel-state';
 import { language } from '../../state';
 import { levelHere } from '../../context-word';

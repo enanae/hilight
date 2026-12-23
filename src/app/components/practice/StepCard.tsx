@@ -64,12 +64,12 @@ import { openPhraseDefinitionCheck } from './PhraseDefinitionSheet';
 import { useAskedForm } from './use-asked-form';
 import { FormCard } from '../word-panel/FormCard';
 import { PhraseTranslation } from '../PhraseTranslation';
-import type { SentenceTranslations } from '../../sense-fit';
+import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 
 interface Answers {
   /** `picked`: the choice picked, on a card with choices to pick from. */
   onAnswer(correct: boolean, picked?: string): void;
-  /** The answer is being shown: a page turns (sound/feedback.ts). */
+  /** The answer is being shown: a page turns (sound-feedback.ts). */
   onShown(): void;
 }
 

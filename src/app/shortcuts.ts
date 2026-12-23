@@ -15,7 +15,7 @@ import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { moveAfterMark, startWordMode, stepRule, switchEveryWord } from './word-mode';
 import { shownLevels } from './level-order';
 import { openSort } from './sort';
-import { closePopup, shownPhrase } from '../phrases/selection';
+import { closePopup, shownPhrase } from './phrase-selection';
 import { lowerName } from '../levels/config';
 import { closeDialog, escapeDialog, definition, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 

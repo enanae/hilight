@@ -8,7 +8,7 @@ import { useEffect } from 'preact/hooks';
 import { lookupWord } from '../dictionary/lookup';
 import { pronominalSenses, pronounBefore, type PronounBefore } from '../dictionary/pronominal';
 import type { Definition, DictionaryEntry } from '../types';
-import { fittingSense, type SentenceTranslations } from './sense-fit';
+import { fittingSense, type SentenceTranslations } from '../dictionary/sense-fit';
 import type { WordInSentence } from './sentence-help';
 
 /** Each pronominal verb's own senses, once looked up; an empty list when it has none. */
