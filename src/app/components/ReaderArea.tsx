@@ -59,7 +59,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   const title = frameTitle(book && titleOf(book), opening.value);
 
   return (
-    // A right-to-left book's footline puts ⋯ at the left: what rises from it (Text) rises there too (reading-screen.css).
+    // A right-to-left book's footline puts ⋯ at the left: what rises from it (Text) rises there too (footline.css).
     <div id="reader-area" class={['reader-area', open && 'open', open && reader.rtl.value && 'book-rtl'].filter(Boolean).join(' ')}>
       {open && title && (
         <h1 class="visually-hidden" lang={language.value} dir="auto">
@@ -68,7 +68,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
       )}
       <RunningHead onOpenBook={onOpenBook} />
       {/* Before the text in the document, so that Shift+Tab goes from the text to the footline and a screen reader hears
-          the place before the page; shown at the foot (reading-screen.css, order). */}
+          the place before the page; shown at the foot (vertical-text.css, order). */}
       <Footline />
       <div
         id="reader-content-area"

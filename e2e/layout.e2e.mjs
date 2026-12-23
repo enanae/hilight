@@ -158,7 +158,7 @@ export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
   assert.equal(open.menu, 'Menu', 'the bottom line keeps its menu');
 }
 
-/** A definition the low panel cuts at three lines, its most (reading-screen.css). */
+/** A definition the low panel cuts at three lines, its most (word-panel-low.css). */
 const THREE_LINES = "to read, to peruse, to recite (a sutra), to chant; to read aloud from a text; to guess, to predict, to read someone's mind, to fathom";
 
 export async function phoneVerticalLowPanelLongDefinitionOverTheFootMargin(ctx) {

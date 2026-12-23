@@ -20,7 +20,7 @@
  * --theme            the colour scheme, stored before the app loads; else System, which is light in headless Chrome
  * --contrast         emulate prefers-contrast (more or less)
  * --forced-colors    emulate forced-colors: active (Windows high contrast)
- * --top-blur         on touch sizes, keep the top 24 px clear as the iPhone Home Screen app does (style.css --top-blur)
+ * --top-blur         on touch sizes, keep the top 24 px clear as the iPhone Home Screen app does (base.css --top-blur)
  * --css              a style sheet laid over the app's own, after it loads: for trying out a look on the real screens
  * --styles           beside each picture, a .styles.json of every element's computed style (and its ::before and ::after),
  *                     for compare-styles.mjs: proves a change to the style files changes no rule that applies
@@ -1961,7 +1961,7 @@ async function main() {
         const source = `try { localStorage.setItem('hilight-theme', ${JSON.stringify(options.theme)}); } catch (e) {}`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });
       }
-      // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (style.css --top-blur).
+      // As the Home Screen app on an iPhone: iOS blurs the top 24 px, which the app keeps clear (base.css --top-blur).
       if (options.topBlur && size.mobile) {
         const source = `document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = ':root { --top-blur: 24px !important; }'; document.head.append(s); });`;
         await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source });

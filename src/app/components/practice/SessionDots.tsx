@@ -66,7 +66,7 @@ export function SessionDots({ dots, rtl = false }: { dots: readonly Dot[]; rtl?:
   );
 }
 
-/** The narrowest slot a dot shrinks to (practice.css, .practice-run > .practice-dot min-width). */
+/** The narrowest slot a dot shrinks to (practice-card.css, .practice-run > .practice-dot min-width). */
 const SMALLEST_DOT = 6;
 
 /**

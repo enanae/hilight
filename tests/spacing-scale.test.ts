@@ -30,17 +30,33 @@ function offScale(css: string): string[] {
   return found;
 }
 
-/** How many each file had on 10 Dec 2026. Lower a number when a file loses some; never raise one. */
+/** How many each file had on 10 Dec 2026 (the largest files were split into smaller ones on 23 Dec, their numbers with them). Lower a number when a file loses some; never raise one. */
 const OLD: Record<string, number> = {
+  'fix-tab.css': 1,
+  'footline.css': 2,
+  'help-rows.css': 6,
   'known-share.css': 1,
   'message-line.css': 1,
-  'practice.css': 9,
-  'reading-screen.css': 17,
-  'settings-book.css': 37,
+  'phrase-definition.css': 1,
+  'practice-band.css': 2,
+  'practice-card.css': 3,
+  'practice-start-and-end.css': 4,
+  'settings-book.css': 11,
+  'settings-details.css': 2,
+  'settings-rows.css': 8,
+  'settings-text.css': 2,
+  'settings-words-and-data.css': 8,
   'sort.css': 18,
   'start-screen.css': 14,
-  'style.css': 4,
-  'vocab-panel.css': 39,
+  'upload-area.css': 4,
+  'vertical-text.css': 4,
+  'vocab-bars.css': 2,
+  'vocab-layout.css': 8,
+  'vocab-list.css': 5,
+  'vocab-panel.css': 8,
+  'vocab-word-page.css': 16,
+  'word-panel-low.css': 5,
+  'word-panel.css': 4,
 };
 
 describe('the spacing scale', () => {

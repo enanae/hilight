@@ -126,7 +126,7 @@ export function App() {
       {/* A book chosen while the reading screen's code is still on its way (a shaky first visit): its title and
           step show in the page's place, as they will on the reading screen, not a blank page. */}
       {!reading && cover.value && (
-        // index.html's loading page, drawn by the app: the same frame and the same places (style.css, "Frame before the script").
+        // index.html's loading page, drawn by the app: the same frame and the same places (loading.css, "Frame before the script").
         <div class="opening-before-reader boot-book" aria-live="polite">
           <div class="boot-toolbar">
             <span class="boot-title" lang={language.value} dir="auto">

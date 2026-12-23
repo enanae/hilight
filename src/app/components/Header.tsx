@@ -2,7 +2,7 @@ import { modal } from '../state';
 import { Icon } from './Icon';
 
 /**
- * Logo and the settings button. Shown on the start screen only (style.css
+ * Logo and the settings button. Shown on the start screen only (base.css
  * hides it while a book is open), so it has no language selector: a book's
  * language is chosen when it opens, and Settings can change it.
  */

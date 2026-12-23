@@ -139,7 +139,7 @@ export function lazyComponent<P extends object>(
   };
 }
 
-/** A dialog's title bar and close button over a body of grey bars (style.css, .hl-ph-line), for a screen reader "Loading". */
+/** A dialog's title bar and close button over a body of grey bars (definition-popup.css, .hl-ph-line), for a screen reader "Loading". */
 function FramePlaceholder({ title, onClose, shell: Shell }: DialogFrame) {
   const body = (
     <div class="modal-frame-body">
