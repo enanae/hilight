@@ -112,6 +112,8 @@ export async function keepShownLevels(language: string): Promise<number> {
   const table = formTable(language);
   const entry = done()[language];
   if (!table || (entry !== undefined && listOf(entry) >= usualListNumber(language))) return 0;
+  // Today's list could not be read (offline, first opened after an update): nothing has changed yet, so it waits for the list.
+  if (usualListNumber(language) > 0 && !table.withoutUsual) return 0;
   await Promise.all([vocabulary.load(language), loadSittings()]);
   const saved = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
   const kept = entry === undefined ? keepFromEarlierRule(language, saved) : await keepFromEarlierList(language, table, listOf(entry), saved);
@@ -139,7 +141,7 @@ function keepFromEarlierRule(language: string, saved: ReadonlyMap<string, Level>
 async function keepFromEarlierList(language: string, table: FormTable, list: number, saved: ReadonlyMap<string, Level>): Promise<number> {
   const today = await loadUsualForms(language);
   const earlier = usualListAt(language, list, today);
-  const followed = await followedWith(language, withUsualFirst(table.withoutUsual ?? table, earlier), saved);
+  const followed = await followedWith(language, withUsualFirst(table.withoutUsual!, earlier), saved);
   const met = wordsMet(language);
   const together = wordsMarkedTogether(language);
   let kept = 0;

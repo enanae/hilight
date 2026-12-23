@@ -22,10 +22,12 @@ interface Reader {
   lookedUp?: [string, string][];
   /** What the version before noted of the languages it had gone through. */
   noted?: string;
+  /** Whether the new list could be read when the table came. */
+  listRead?: boolean;
 }
 
 /** The new version opened by this reader of Arabic, with its table and its list of usual words in use. */
-async function updated({ saved, met = [], markedTogether = [], lookedUp = [], noted = '2026-12-23T15:00:00.000Z' }: Reader) {
+async function updated({ saved, met = [], markedTogether = [], lookedUp = [], noted = '2026-12-23T15:00:00.000Z', listRead = true }: Reader) {
   vi.resetModules();
   localStorage.setItem(KEPT_SHOWN_KEY, JSON.stringify({ ar: noted }));
   const [db, { recordEncounter }, diary, { setFormTable }, { vocabulary }, { keepShownLevels, mergeKeptShown }] = await Promise.all([
@@ -40,9 +42,10 @@ async function updated({ saved, met = [], markedTogether = [], lookedUp = [], no
   await db.putLemmas('ar', new Map(lookedUp));
   for (const word of met) recordEncounter('ar', word, { sentence: 'أدت الريح.', book: 'كتاب', at: 1 });
   vi.spyOn(diary, 'readSittings').mockReturnValue([sitting(markedTogether.length > 0 ? [{ at: 1, level: 2, words: markedTogether }] : [])]);
-  setFormTable('ar', withUsualFirst(TABLE, LIST));
+  setFormTable('ar', listRead ? withUsualFirst(TABLE, LIST) : TABLE);
   await vocabulary.load('ar');
-  return { level: (word: string) => vocabulary.level('ar', word), keep: () => keepShownLevels('ar'), mergeKeptShown };
+  const listArrives = () => setFormTable('ar', withUsualFirst(TABLE, LIST));
+  return { level: (word: string) => vocabulary.level('ar', word), keep: () => keepShownLevels('ar'), mergeKeptShown, listArrives };
 }
 
 describe('after a change of the list of usual words', () => {
@@ -84,6 +87,15 @@ describe('after a change of the list of usual words', () => {
     const { level, keep } = await updated({ saved: { [BEFORE]: 1, [NOW]: 2 }, met: [WORD], lookedUp: [[WORD, NOW]] });
     expect(await keep()).toBe(0);
     expect(level(WORD)).toBe(2);
+  });
+
+  it('a list that could not be read at first is waited for', async () => {
+    const { level, keep, listArrives } = await updated({ saved: { [BEFORE]: 1 }, met: [WORD], listRead: false });
+    expect(await keep()).toBe(0);
+    expect(level(WORD)).toBe(1);
+    listArrives();
+    expect(await keep()).toBe(1);
+    expect(level(WORD)).toBe(1);
   });
 
   it('a backup from the version before is gone through again, one from this version is not', async () => {
