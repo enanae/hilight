@@ -1,5 +1,10 @@
 {
-  "branch": "claude/project-thread-rtl2xp",
-  "why": "No runs asked: the realistic long-book measurements of 23 Dec are done (see project notes korean-crash-cost)",
-  "runs": []
+  "branch": "claude/project-thread-niqoyl",
+  "why": "The app as it is: footprint (what iOS closes a page by) beside resident size, long Korean book with 30,000 words, and Kiwi alone",
+  "runs": [
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "kiwi-parts.js", "pack": "ko-twice" }
+  ]
 }
