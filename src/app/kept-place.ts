@@ -1,7 +1,7 @@
 /**
  * The place a jump left (Contents, or Open in book on a word's page), kept until the reader reads on for a page where
  * they landed, goes back, or opens another book (src/app/back-to-place.ts, story D2). Apart from back-to-place, which
- * is loaded when first used, so that saving the reading place can read it without loading it (src/app/actions.ts):
+ * is loaded when first used, so that saving the reading place can read it without loading it (src/app/reading-place.ts):
  * while the reader is only looking (Open in book on a word's page), the place saved for the shelf, the start page and
  * the next visit stays the one left, so a look at another sentence does not move the bookmark (R21, graham-7). A jump
  * the reader chose in Contents is where they mean to read: it is saved as they read there, as before.

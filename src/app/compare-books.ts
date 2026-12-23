@@ -76,18 +76,31 @@ function show(id: string, counted: ReadonlyMap<string, number>): void {
   words.value = new Map([...words.value, [id, counted]]);
 }
 
+/** The start page left in the middle of a book: the rest of it is read once the page is back, not while the reader reads another. */
+function untilWanted(): Promise<void> | null {
+  if (comparisonsWanted.peek()) return null;
+  return new Promise((resolve) => {
+    const stop = comparisonsWanted.subscribe((wanted) => {
+      if (!wanted) return;
+      resolve();
+      queueMicrotask(() => stop());
+    });
+  });
+}
+
 async function work(): Promise<void> {
   if (working) return;
   working = true;
   try {
     while (queue.length > 0) {
+      await untilWanted();
       await whenIdle(2000, 200);
       const next = queue.shift()!;
       try {
         const book = await next.load();
         if (!book) continue;
         const { scanBookWords } = await import('../vocab/book-scan');
-        const counted = await scanBookWords(book, next.language);
+        const counted = await scanBookWords(book, next.language, undefined, untilWanted);
         show(next.id, counted);
         // No room: the book is read again at the next visit.
         await saveStartPageWords(keptUnder(next.id), next.language, counted, thisVersion()).catch(() => {});

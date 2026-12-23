@@ -70,10 +70,10 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   return {
     ...loaded,
     // The names of each book shown after the first (chinese-names.ts); a worker started later is given them at its start.
-    prepare: async (texts) => {
+    prepare: async (texts, signal) => {
       bookTexts = texts;
       running?.postMessage({ type: 'book', texts } satisfies CedictBookMessage);
-      await loaded.prepare?.(texts);
+      await loaded.prepare?.(texts, signal);
     },
     remake: () => analyser.remake(),
   };

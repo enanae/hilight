@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
+import { asideFromTheBook } from '../src/text/analysers/aside';
 import { analyserBookText } from '../src/text/analysers/index';
 import { KEPT_BOOKS, KeptSplits, type SplitShelf } from '../src/text/analysers/kept-splits';
 import { endTurn, holdBackPacks, onPackProgress, takeTurn, turnHolder } from '../src/big-workers';
@@ -235,13 +236,13 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
   const SHARES = { downloaded: 0.8, started: 0.9 };
 
   /** One launch of the app with the book shown: how often the worker started, and what it was asked to split. */
-  async function launch(shelf: SplitShelf, book: readonly string[] = BOOK) {
+  async function launch(shelf: SplitShelf, book: readonly string[] = BOOK, whenAsked: (texts: readonly string[]) => void = () => {}) {
     analyserBookText.blocks = async () => [...book];
     const asked: string[] = [];
     let starts = 0;
     const worker = new SleepingWorker<string>(async () => {
       starts++;
-      return { worker: { terminate() {} } as unknown as Worker, backend: { analyse: async (texts) => (asked.push(...texts), splitLetters.analyse(texts)) } };
+      return { worker: { terminate() {} } as unknown as Worker, backend: { analyse: async (texts) => (asked.push(...texts), whenAsked(texts), splitLetters.analyse(texts)) } };
     });
     // A dictionary form whose own dictionary form is another word again, as some of Kiwi's are (내주다 → 내주).
     const analyser = letterWords(() => {}, worker, (piece) => [...piece].reverse().join(''));
@@ -312,6 +313,66 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     loaded.release();
     // The next launch needs the language pack for none of them.
     expect((await launch(shelf)).starts()).toBe(0);
+  });
+
+  it('sends no paragraph to the worker twice when the page asks for it while its book is being split (23 Dec 2026)', async () => {
+    const refined: string[][] = [];
+    const asked: string[] = [];
+    let answer = () => {};
+    const analyser = letterWords((texts) => refined.push([...texts]), {
+      analyse: async (texts) => {
+        asked.push(...texts);
+        await new Promise<void>((resolve) => (answer = resolve));
+        return splitLetters.analyse(texts);
+      },
+    });
+    const split = analyser.prepare(BOOK);
+    // The page's own spacing of a paragraph, and the paragraph as the book's read asks for it.
+    analyser.tokenize(` ${BOOK[0]}\n`);
+    analyser.tokenize(BOOK[0]!);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    answer();
+    await split;
+    expect(asked).toEqual(BOOK);
+    // Both were guessed without dictionary forms: the page is told of both, once.
+    await vi.waitFor(() => expect(refined).toEqual([[` ${BOOK[0]}\n`, BOOK[0]]]));
+  });
+
+  it('is not set to work on a book that is not open (the start page compares books, 23 Dec 2026)', async () => {
+    const analyse = vi.fn(splitLetters.analyse);
+    const analyser = letterWords(() => {}, { analyse });
+    await analyser.prepare(['Ein Satz']);
+    const words = asideFromTheBook(() => analyser.tokenize('Ein Buch')).filter((token) => token.isWord);
+    expect(words.map((token) => [token.text, token.lemma])).toEqual([['Ein', 'ein'], ['Buch', undefined]]);
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    expect(analyse).toHaveBeenCalledTimes(1);
+  });
+
+  it('makes the words of a long book a little at a time, not all in one go (23 Dec 2026)', async () => {
+    const tokens = vi.fn((text: string): Token[] => [{ text, isWord: true }]);
+    const analyser = new PreparedAnalyser<string>(splitLetters, () => {}, { name: 'test', version: 'test-1', tokens, segments: () => [] });
+    const book = Array.from({ length: 5_000 }, (_, i) => `Absatz ${i}`);
+    await analyser.prepare(book);
+    expect(tokens.mock.calls.length).toBeLessThan(book.length);
+    expect(analyser.isSettled(book.at(-1)!)).toBe(true);
+    await analyser.readKeptInSlices();
+    expect(tokens).toHaveBeenCalledTimes(book.length);
+  });
+
+  it('stops splitting a book that is closed, and splits only the rest when it is opened again (23 Dec 2026)', async () => {
+    const shelf = memoryShelf();
+    const long = Array.from({ length: 200 }, (_, i) => `Kapitel ${i} geht weiter.`);
+    const closed = new AbortController();
+    const first = await launch(shelf, BOOK, (texts) => texts.includes(long[50]!) && closed.abort());
+    await first.loaded.prepare!(long, closed.signal);
+    const done = first.asked.filter((text) => long.includes(text));
+    expect(done.length).toBeGreaterThan(50);
+    expect(done.length).toBeLessThan(long.length);
+    first.loaded.release();
+
+    const again = await launch(shelf, long);
+    expect(again.asked.filter((text) => long.includes(text))).toEqual(long.slice(done.length));
+    again.loaded.release();
   });
 
   it('carries on from the parts kept when the first split of a long book was cut short, with the same words (red team, 22 Dec 2026)', async () => {

@@ -38,8 +38,8 @@ export interface AnalyserInfo {
 export interface LoadedAnalyser {
   analyser: Analyser;
   release(): void;
-  /** For an analyser that splits ahead of time (Kiwi): split these texts, such as a newly opened book's, before they are asked for. */
-  prepare?(texts: string[]): Promise<void>;
+  /** For an analyser that splits ahead of time (Kiwi): split these texts, such as a newly opened book's, before they are asked for. `signal`: the book was closed; what is split by then is kept. */
+  prepare?(texts: string[], signal?: AbortSignal): Promise<void>;
   /** For such an analyser: split words that are not text of a book (saved words), while the book shown stays the one whose splits are kept. */
   prepareWords?(words: string[]): Promise<void>;
   /** For an analyser whose words follow a setting (Chinese: the script, how readings are written): make them again. */
@@ -60,8 +60,8 @@ export const analyserBookText = {
 export const analyserRefined = { notify: (_language: string, _texts?: readonly string[]): void => {} };
 
 /** Have the language's analyser, if in use and able to, split these texts ahead of time. */
-export async function prepareAnalyser(language: string, texts: string[]): Promise<void> {
-  await loaded.get(language)?.prepare?.(texts);
+export async function prepareAnalyser(language: string, texts: string[], signal?: AbortSignal): Promise<void> {
+  await loaded.get(language)?.prepare?.(texts, signal);
 }
 
 /** The same for words that are not text of a book, such as saved words. */
