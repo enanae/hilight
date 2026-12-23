@@ -11,9 +11,9 @@ Released on 25 December 2026, with the changes from 23 to 25 December.
 ### Arabic
 
 - Arabic is no longer in beta. In a check of 314 words in news articles, the first definition HiLight showed was right for 84 words in 100. Before, it was right for 77. Help with expressions and grammar in Arabic is still in beta.
-- When several Arabic words are spelled the same, HiLight now shows the most common one first more often. For example, “دورا” now opens as “a role”. Before, it opened as a rare verb.
+- When several Arabic words are spelled the same, HiLight now shows the most common one first more often. For example, the first definition shown for “دورا” is now “a role”. Before, it was a rare verb.
 - Common definitions of Arabic words are now listed before rare ones more often.
-- About 200 Arabic words that had no definition now have one.
+- Definitions were added for about 200 Arabic words that had none.
 - If an Arabic verb form can mean both “I” and “she”, HiLight now names both. Before, you saw only one of them, and it could be the wrong one.
 
 ### Other languages
@@ -29,7 +29,7 @@ Released on 25 December 2026, with the changes from 23 to 25 December.
 
 ### Reading
 
-- If you opened Recent books just after opening a book, the text could move by a few lines, and you then came back to the wrong lines the next time. This is fixed.
+- If you opened Recent books just after opening a book, the text could move by a few lines, so the next time you came back to the wrong place. This is fixed.
 
 ## HiLight 2.3.0
 
