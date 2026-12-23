@@ -1,0 +1,171 @@
+# Usual senses of Korean words written by hand (23 Dec 2026), as in src/text/analysers/korean-usual-senses.txt: word, class,
+# hanja, English. They replace the line tools/build-korean-usual-senses.mjs makes for the word and class, or add one.
+# Read from two lists: common words whose first sense in English Wiktionary is another than the Korean Learners'
+# Dictionary's (농가 was "agriculturalism", 성당 "Confucian temple"), and common words whose line named a rare sense or
+# gave no English (북한 "Bukhan", 국 "guk"). The English is the learners' dictionary's, shortened, or a plain word for it.
+가시	Noun		thorn; fish bone
+강세	Noun	強勢	strong trend; stress, emphasis
+개성	Noun	個性	individuality; personality
+건지다	Verb		to fish out; to save
+결코	Adverb		never; by no means
+겹치다	Verb		to overlap
+고장	Noun	故障	breakdown; fault
+고전	Noun	古典	classic
+괜히	Adverb		for no reason; in vain
+교수	Noun	敎授	professor
+국	Noun		soup
+균	Noun	菌	germ; bacterium
+그립다	Adjective		to be missed; to long for
+그분	Pronoun		he; she (polite)
+금요	Noun	金曜	Friday
+기구	Noun		organization; device
+기운	Noun		strength; energy
+김	Noun		dried seaweed; steam
+까먹다	Verb		to forget; to peel and eat
+꽁꽁	Adverb		hard; solid (frozen); tightly
+끝장	Noun		the end; ruin
+낭만	Noun	浪漫	romance
+낭패	Noun	狼狽	failure; big trouble
+내놓다	Verb		to take out; to offer
+내용	Noun	內容	content; details
+내일	Noun	來日	tomorrow
+넘어가다	Verb		to fall over; to go over; to pass
+농가	Noun	農家	farming family; farmhouse
+놓치다	Verb		to miss; to lose
+늘어나다	Verb		to increase; to grow
+다만	Adverb		only, just; however
+닦다	Verb		to wipe; to clean; to polish
+담그다	Verb		to soak; to pickle; to ferment
+담백하다	Adjective		plain; light (in taste)
+당	Determiner	當	this; the ... in question
+당국	Noun	當局	the authorities
+당선	Noun	當選	being elected
+대기만성	Noun	大器晩成	late bloomer
+대비	Noun		preparation; contrast
+대응	Noun	對應	response; dealing with something
+대중	Noun	大衆	the public
+대책	Noun	對策	measure; countermeasure
+도	Noun	道	province
+동의	Noun	同意	agreement; consent
+뒷바라지	Noun		care; support
+들뜨다	Verb		to be excited; to come loose
+들이켜다	Verb		to gulp down
+따지다	Verb		to question closely; to take into account
+만원	Bound	萬원	ten thousand won
+맞다	Verb		to be right; to be hit; to receive
+매년	Noun	每年	every year
+매주	Noun	每週	every week
+명소	Noun	名所	famous place; sight
+모처럼	Adverb		after a long time; with much trouble
+무섭다	Adjective		scary; afraid
+문장	Noun	文章	sentence
+물리치다	Verb		to defeat; to drive back; to reject
+바로	Adverb		right; exactly; right away
+발열	Noun	發熱	fever; heat
+배편	Noun		going by ship
+백조	Noun	白鳥	swan
+별로	Adverb		(not) particularly
+부각	Noun	浮刻	making something stand out
+부대	Noun	部隊	military unit; troops
+북한	Noun	北韓	North Korea
+불가사의	Noun	不可思議	mystery; wonder
+비중	Noun	比重	importance; weight
+빚다	Verb		to shape (dough, clay); to brew; to cause
+빠듯하다	Adjective		tight; barely enough
+뺑소니	Noun		hit-and-run
+사뭇	Adverb		quite; very
+사상	Noun		thought, ideology; in history
+상당히	Adverb		considerably; quite
+상대	Noun	相對	the other person; opponent
+상하다	Verb		to go bad; to be hurt
+서운하다	Adjective		sad; disappointed
+설	Noun		Korean New Year
+설마	Adverb		surely not
+성당	Noun	聖堂	Catholic church
+세우다	Verb		to make something stand; to set up; to stop
+소통	Noun	疏通	communication
+소품	Noun	小品	prop; small article; short piece
+손아귀	Noun		grip; clutches
+솔로	Noun		solo; single person
+수록	Noun	收錄	being included (in a book, on a record)
+수시로	Adverb		often; at any time
+수익	Noun	收益	earnings; profit
+슈퍼	Noun		super; supermarket
+슬쩍	Adverb		stealthily; lightly
+시치미	Noun		feigned innocence
+시키다	Verb		to make someone do; to order (food)
+시티	Noun		CT scan; city
+식구	Noun	食口	family member
+실적	Noun	實績	results; performance
+심각하다	Adjective		serious; grave
+심판	Noun	審判	referee; judgment
+아끼다	Verb		to save; to use sparingly; to cherish
+알아보다	Verb		to find out; to look into; to recognize
+알차다	Adjective		full; substantial
+야단	Noun		scolding; uproar
+약물	Noun	藥物	drug; medicine
+양해	Noun	諒解	understanding; consent
+어떻게	Adverb		how
+언론	Noun	言論	the press; the media
+연극	Noun	演劇	play; theater
+연인	Noun	戀人	lover; couple
+연초	Noun	年初	beginning of the year
+연출	Noun	演出	directing; production
+영감	Noun		inspiration; old man
+외우다	Verb		to memorize; to recite
+요즈음	Noun		these days
+원단	Noun	原緞	fabric; cloth
+위안	Noun	慰安	comfort; consolation
+육상	Noun	陸上	track and field; land
+의아하다	Adjective		puzzled; doubtful
+의하다	Verb		to be based on; to be caused by
+이루어지다	Verb		to be achieved; to be formed
+이야기	Noun		story; talk
+이윽고	Adverb		after a while; at last
+이주	Noun	移住	migration; moving
+이하	Noun	以下	less than; below; the following
+일으키다	Verb		to raise; to cause
+작성	Noun	作成	writing; drawing up; filling in
+장애	Noun	障礙	disability; obstacle
+장하다	Adjective		admirable; praiseworthy
+저녁	Noun		evening; dinner
+저자	Noun	著者	author
+저장	Noun	貯藏	storage; saving
+전	Noun	前	before; ago
+접하다	Verb		to come into contact with; to border; to hear (news)
+정말	Noun		truth; really
+정비	Noun	整備	maintenance; repair
+조성	Noun	造成	creation; development
+조작	Noun	造作	manipulation; fabrication
+주목	Noun	注目	attention
+주변	Noun	周邊	surroundings
+주위	Noun	周圍	surroundings; the people around
+죽	Noun	粥	porridge
+지내다	Verb		to live; to get along; to spend (time)
+지키다	Verb		to keep; to protect
+찜	Noun		steamed dish
+차	Bound	次	round; in order (first, second ...)
+차례	Bound		time (occurrence)
+차례	Noun		order; turn
+찾아보다	Verb		to look for; to look up; to visit
+처방	Noun	處方	prescription
+청구	Noun	請求	claim; request
+최소한	Adverb	最小限	at least
+출범	Noun	出帆	launch; start
+출신	Noun	出身	background; the place or school one comes from
+출전	Noun	出戰	taking part in a competition
+취급	Noun	取扱	treatment; handling
+치르다	Verb		to pay; to hold (an event); to go through
+통풍	Noun		ventilation; gout
+편식	Noun	偏食	eating only what one likes
+풍기다	Verb		to give off (a smell)
+프로	Bound		percent
+학번	Noun	學番	student ID number; year of entrance
+한강	Noun	漢江	Han River
+함께하다	Verb		to share; to do together
+합	Noun	合	sum; total
+헤아리다	Verb		to count; to guess, fathom
+회	Bound	回	time (occurrence); round
+회	Noun	膾	sliced raw fish
+훑어보다	Verb		to skim through; to look over
+휴지	Noun	休紙	tissue; toilet paper

@@ -51,6 +51,34 @@ describe('kiwiTokens', () => {
     expect(alone.gloss).not.toBe('township (myeon)');
   });
 
+  it('reads a word after a number as a counter, so that a sentence on Japan does not make the 일 of 19일 "Japan"', () => {
+    const counter = (text: string, morphemes: KiwiMorpheme[]) => {
+      const last = kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)!;
+      return [last.lemma, last.wordClass, last.gloss];
+    };
+    expect(counter('19일', word(0, ['19', 'SN'], ['일', 'NNB']))).toEqual(['일', 'Counter', 'day']);
+    expect(counter('29도', word(0, ['29', 'SN'], ['도', 'NNB']))).toEqual(['도', 'Counter', 'degree']);
+    expect(counter('4천 만원', [...word(0, ['4', 'SN'], ['천', 'NR']), ...word(3, ['만원', 'NNG'])])).toEqual(['만원', 'Counter', 'ten thousand won']);
+    expect(counter('제1회', word(0, ['제', 'XPN'], ['1', 'SN'], ['회', 'NNB']))).toEqual(['회', 'Counter', 'time (occurrence); round']);
+    expect(counter('시장', word(0, ['시장', 'NNG']))).toEqual(['시장', 'Noun', 'market']);
+  });
+
+  it('reads 제 before a number as the ordinal it makes, not "my" (제 5 보병사단 "the 5th infantry division")', () => {
+    const first = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes)[0]!.gloss;
+    expect(first('제 5', [...word(0, ['제', 'XPN']), ...word(2, ['5', 'SN'])])).toContain('number');
+    expect(first('제 이름', [...word(0, ['제', 'NP']), ...word(2, ['이름', 'NNG'])])).toBe('I');
+  });
+
+  it('gives a suffix cut off by a sign its own meaning (㎡당 "per")', () => {
+    const suffix = kiwiTokens('㎡당', [...word(0, ['㎡', 'SW']), ...word(1, ['당', 'XSN'])]).filter((t) => t.isWord).at(-1)!;
+    expect([suffix.text, suffix.gloss]).toEqual(['당', 'per']);
+  });
+
+  it('does not read a family name as the noun spelled like it (천 회장, not 천 "cloth")', () => {
+    const [name] = kiwiTokens('천 회장', [...word(0, ['천', 'NNP']), ...word(2, ['회장', 'NNG'])]);
+    expect([name!.wordClass, name!.gloss]).toEqual(['Proper noun', undefined]);
+  });
+
   it('covers the text exactly, breaking words at spaces and punctuation', () => {
     const text = '금도끼를 주었다.';
     const morphemes = [...word(0, ['금', 'NNG'], ['도끼', 'NNG'], ['를', 'JKO']), ...word(5, ['주', 'VV'], ['었', 'EP'], ['다', 'EF']), ...word(8, ['.', 'SF'])];
