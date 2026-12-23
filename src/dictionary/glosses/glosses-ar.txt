@@ -1,0 +1,88 @@
+تحتي	Adjective	lower, underlying	(in البنية التحتية) infrastructure
+إخباري	Adjective	news, of the news
+غذائي	Adjective	food, of food, nutritional
+استبدادي	Adjective	authoritarian, despotic
+استعماري	Adjective	colonial
+تنظيمي	Adjective	organizational, regulatory
+تنفيذي	Adjective	executive
+إذاعي	Adjective	radio, of broadcasting
+حدودي	Adjective	border, of the border
+قتالي	Adjective	combat, fighting
+عائلي	Adjective	family, of the family
+عدواني	Adjective	aggressive, hostile
+عدائي	Adjective	hostile
+معادي	Adjective	hostile, opposed (to)
+معادية	Adjective	hostile, opposed (to)
+انتقالي	Adjective	transitional
+استقصائي	Adjective	investigative
+جيوسياسي	Adjective	geopolitical
+فوتوغرافي	Adjective	photographic
+تكنولوجي	Adjective	technological
+مأساوي	Adjective	tragic
+مرجاني	Adjective	coral, of coral
+مؤسسي	Adjective	institutional
+مهيمن	Adjective	dominant
+متنام	Adjective	growing
+متنامية	Adjective	growing
+متبق	Adjective	remaining
+متبقية	Adjective	remaining
+مسبق	Adjective	prior, done in advance
+مرخص	Adjective	licensed, authorized
+مشتبه	Adjective	suspected; مشتبه به: a suspect
+حوكمة	Noun	governance
+احتيال	Noun	fraud
+تجنيد	Noun	recruitment, conscription
+متطلب	Noun	requirement
+انبعاث	Noun	emission (of gas)
+مفوضية	Noun	commission (an official body)
+مخلفات	Noun	waste, remains
+مزاعم	Noun	claims, allegations
+أرجاء	Noun	all parts (of a place)
+وطأة	Noun	weight, pressure, severity
+صدد	Noun	(in هذا الصدد) matter, regard
+بصدد	Preposition	about to, in the process of
+سيناريو	Noun	scenario	film script
+إيديولوجية	Noun	ideology
+أيديولوجية	Noun	ideology
+زمالة	Noun	fellowship
+متدرب	Noun	trainee, intern
+مبيد	Noun	pesticide
+مبيعات	Noun	sales
+صادرات	Noun	exports
+إيرادات	Noun	income, revenue
+خضروات	Noun	vegetables
+فظائع	Noun	atrocities
+مواهب	Noun	talents
+حاوية	Noun	container
+هكتار	Noun	hectare
+ملياردير	Noun	billionaire
+ماجستير	Noun	master's degree
+هاشتاج	Noun	hashtag
+ويب	Noun	the web, the internet
+بيتكوين	Noun	Bitcoin
+دراما	Noun	drama
+تسعينيات	Noun	the nineties
+ثمانينيات	Noun	the eighties
+سبعينيات	Noun	the seventies
+ستينيات	Noun	the sixties
+خمسينيات	Noun	the fifties
+أربعينيات	Noun	the forties
+ثلاثينيات	Noun	the thirties
+عشرينيات	Noun	the twenties
+كورونا	Noun	coronavirus
+كوفيد	Noun	COVID
+تويتر	Proper noun	Twitter (a social network)
+فيسبوك	Proper noun	Facebook (a social network)
+يوتيوب	Proper noun	YouTube (a website for videos)
+إنستغرام	Proper noun	Instagram (a social network)
+جوجل	Proper noun	Google (a search engine)
+غوغل	Proper noun	Google (a search engine)
+لاتيني	Adjective	Latin
+اسطنبول	Proper noun	Istanbul (a city in Turkey)
+يونيسكو	Proper noun	UNESCO (a United Nations organization)
+كونغرس	Noun	congress
+هيمالايا	Proper noun	the Himalayas
+نيجيري	Adjective	Nigerian
+سواحيلي	Adjective	Swahili
+كولومبي	Adjective	Colombian
+فنزويلي	Adjective	Venezuelan

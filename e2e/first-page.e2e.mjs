@@ -17,6 +17,10 @@
  * (`translated`), with the translation models the app downloads; FIRST_PAGE_NO_TRANSLATIONS=1 turns off the stand-in.
  * FIRST_PAGE_BOOKS=<dir> opens <dir>/<lang>.epub in place of the starter, and FIRST_PAGE_TRANSLATIONS=<dir> reads the
  * stand-in translations from <dir>/<lang>.json, so that a check can run on new text never used before (held-out rule).
+ * FIRST_PAGE_ENGINE=<dir> translates with the app's own engine while the check runs (tools/translation-engine.mjs), from
+ * the model files in <dir>/<lang>en, in place of the stand-in translations: every sentence, and the sentence without
+ * the word that the panel reads the word's part from, as on a device that translates.
+ * FIRST_PAGE_TABS=define reads only the tabs named beside Context (define, forms, fix), which is much faster.
  * FIRST_PAGE_CHAPTERS=<n> stops after the book's first n chapters, and FIRST_PAGE_EVERY=1 opens every word on those
  * pages, repeats included, as a reader tapping word after word would (Ane, 18 Dec 2026: the Arabic starter's first
  * five stories).
@@ -24,6 +28,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
+import { loadTranslator } from '../tools/translation-engine.mjs';
 
 export const knownDefects = {};
 
@@ -93,6 +98,9 @@ async function translatedBody(page, dictionary) {
   return '(no translation after 3 min)';
 }
 
+/** The tabs read beside Context: all of them, or those FIRST_PAGE_TABS names. */
+const TABS = new Set((process.env.FIRST_PAGE_TABS ?? 'define,forms,fix').split(','));
+
 async function readPanel(page, dictionary) {
   const out = {};
   out.head = await page.evaluate(() => window.__e2e.popup()?.querySelector('#hl-popup-name')?.textContent ?? null);
@@ -103,19 +111,19 @@ async function readPanel(page, dictionary) {
     ['Define', 'define'],
     ['Forms', 'forms'],
     ['Fix', 'fix'],
-  ]) {
+  ].filter(([, key]) => TABS.has(key))) {
     if (!(await clickTab(page, tab))) {
       out[key] = '(no tab)';
       continue;
     }
     out[key] = await settledBody(page, dictionary);
   }
-  if ((await clickFixRow(page, 'Definition')) && (await clickFixRow(page, 'If no definition fits'))) {
+  if (TABS.has('fix') && (await clickFixRow(page, 'Definition')) && (await clickFixRow(page, 'If no definition fits'))) {
     out.fixForm = await settledBody(page, dictionary);
     await page.key('Escape');
     await sleep(150);
   }
-  if (await clickFixRow(page, 'Word splits')) {
+  if (TABS.has('fix') && (await clickFixRow(page, 'Word splits'))) {
     out.fixEdge = await settledBody(page, dictionary);
     await page.key('Escape');
     await sleep(150);
@@ -233,11 +241,35 @@ function translatorStandIn(translations) {
   })();`;
 }
 
+/** An address the page may ask, answered by this check and never sent on: its `q` in English. */
+const ENGINE_ADDRESS = 'https://en.wiktionary.org/first-page-check/translate';
+
+/** With FIRST_PAGE_ENGINE: the browser's translator, answered by the app's own engine running in this check. */
+const ENGINE_STAND_IN = `Object.defineProperty(globalThis, 'Translator', { configurable: true, value: {
+  availability: async () => 'available',
+  create: async () => ({ translate: async (text) => (await fetch('${ENGINE_ADDRESS}?q=' + encodeURIComponent(text))).text() }),
+} });`;
+
+/** Answers ENGINE_ADDRESS with the engine and everything else with the dictionary. */
+async function engineAnswerer(lang, dictionary) {
+  const { translate } = await loadTranslator(lang, 'en', join(process.env.FIRST_PAGE_ENGINE, `${lang}en`));
+  const known = new Map();
+  const answerDictionary = dictionary.answerer();
+  return async (request) => {
+    if (!request.url.startsWith(ENGINE_ADDRESS)) return answerDictionary(request);
+    const text = new URL(request.url).searchParams.get('q');
+    if (!known.has(text)) known.set(text, translate([text])[0]);
+    return [200, known.get(text)];
+  };
+}
+
 async function checkLanguage(ctx, lang, dictionary, out) {
   const target = Number(process.env.FIRST_PAGE_WORDS ?? 230);
   const page = await ctx.newPage({ width: 1280, height: 800, mobile: false, formTables: 'real' });
-  page.answerOutside(dictionary.answerer());
-  const translations = translationsFor(lang);
+  const engine = Boolean(process.env.FIRST_PAGE_ENGINE);
+  page.answerOutside(engine ? await engineAnswerer(lang, dictionary) : dictionary.answerer());
+  if (engine) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: ENGINE_STAND_IN });
+  const translations = engine ? null : translationsFor(lang);
   if (translations) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: translatorStandIn(translations) });
   await page.goto(ctx.appUrl);
   await page.evaluate((l) => {

@@ -69,9 +69,9 @@ describe('a German noun saved in lower case', () => {
     const { shownForm, storedShownForm } = await import('../src/vocab/shown-forms');
     const { remember } = await import('../src/dictionary/definition-memory');
     const entry = (word: string, lemma?: string) => ({ word, lemma, definitions: [{ text: 'x', partOfSpeech: 'Noun' }] }) as never;
-    remember('wiktionary:11\nde\nantilopen', entry('Antilopen', 'Antilope'));
-    remember('wiktionary:11\nde\nanna', entry('Anna'));
-    remember('wiktionary:11\nde\nbis', entry('bis'));
+    remember('wiktionary:12\nde\nantilopen', entry('Antilopen', 'Antilope'));
+    remember('wiktionary:12\nde\nanna', entry('Anna'));
+    remember('wiktionary:12\nde\nbis', entry('bis'));
     expect(shownForm('de', 'antilope')).toBe('Antilope');
     expect(shownForm('de', 'antilopen')).toBe('Antilopen');
     expect(shownForm('de', 'anna')).toBe('Anna');

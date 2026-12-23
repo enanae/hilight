@@ -1,0 +1,53 @@
+/**
+ * What the spelling of an unvowelled Arabic word says about its kind. A word with the article ال is never a verb:
+ * الطلب is "the request", though the page of طلب starts with the verb "to look for". A word with a verb's beginning or
+ * ending that its dictionary form lacks is one: تضع "she puts" and وضعت "she put", of وضع, which is also the noun
+ * "situation". Counted in modern text (23 Dec 2026): the verb came first for 1 in 3 words printed with the article
+ * whose page has both.
+ */
+import type { Definition } from '../types';
+
+export type ArabicClass = 'verb' | 'noun';
+
+/** The article, alone or after و ف ب ك; with ل before it, it is written لل. */
+const ARTICLE = /^[وف]?(?:[بك]?ال|لل)/u;
+/** The beginning of a verb in the present, after و, ف, the future's س or ل "to, so that". أ is left out: many plurals begin with it (أعمال). */
+const PRESENT = /^[وف]?[سل]?([يتن])/u;
+/** The ending of a verb in the past: "she", "I" or "you" (وضعت), "they" (وضعوا). The plural ـات is a noun's. */
+const PAST = /(?:[^ا]ت|وا)$/u;
+
+/** The kind of word the spelling of `word` shows, `dictionaryForm` being the word its definitions are of; null when it shows none. */
+export function arabicClassBySpelling(word: string, dictionaryForm: string): ArabicClass | null {
+  if (word === dictionaryForm) return null;
+  if (ARTICLE.test(word) && !/^ال/u.test(dictionaryForm)) return 'noun';
+  const beginning = PRESENT.exec(word)?.[1];
+  if (beginning !== undefined && !dictionaryForm.startsWith(beginning) && !dictionaryForm.startsWith(word.slice(0, 2))) return 'verb';
+  if (PAST.test(word) && !PAST.test(dictionaryForm) && !dictionaryForm.endsWith('ة')) return 'verb';
+  return null;
+}
+
+const isVerb = (definition: Definition) => /^verb$/iu.test(definition.partOfSpeech.trim());
+
+/** Whether the definition is of the kind of word; every one is when none is known. */
+export const isOfClass = (definition: Definition, kind: ArabicClass | null): boolean => kind === null || isVerb(definition) === (kind === 'verb');
+
+/** A line that only says what the noun or adjective is made from ("verbal noun of تَحَدَّثَ (form V)"): the verb's own meaning tells more. */
+const MADE_FROM = /^(?:verbal noun|instance noun|(?:active|passive) participle|elative degree) of\b/iu;
+
+/** Whether the line only says what the word is made from. The dictionary form it names is then the verb itself, whose meanings stay in their order. */
+export const isMadeFrom = (definition: Definition): boolean => MADE_FROM.test(definition.text);
+
+/**
+ * The definitions with those of the kind of word before the others, each group in the dictionary's order. HiLight's own
+ * definitions and lines naming a form keep their places. The same list when there is nothing to move.
+ */
+export function classFirst(definitions: Definition[], kind: ArabicClass | null): Definition[] {
+  if (kind === null) return definitions;
+  const isMeaning = (definition: Definition) => !definition.ownSense && !definition.formOf;
+  const meanings = definitions.filter(isMeaning);
+  const comesFirst = (definition: Definition) => isOfClass(definition, kind) && !isMadeFrom(definition);
+  const ordered = [...meanings.filter(comesFirst), ...meanings.filter((d) => !comesFirst(d))];
+  if (ordered.every((definition, at) => definition === meanings[at])) return definitions;
+  let next = 0;
+  return definitions.map((definition) => (isMeaning(definition) ? ordered[next++]! : definition));
+}

@@ -15,6 +15,8 @@
  */
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
+import { primaryLanguage } from '../text/word-key';
+import { arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
 
 /** A file's words, each to the English words of its usual sense. */
 export function parseUsualSenses(text: string): ReadonlyMap<string, string[]> {
@@ -52,19 +54,29 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   const senses = files.now(language);
   if (!senses) return entry;
   const usual = (key: string | undefined) => (key === undefined ? undefined : (senses.get(key) ?? senses.get(key.toLocaleLowerCase(language))));
-  const definitions = usualFirst(entry.definitions, usual(entry.word) ?? usual(word));
-  const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? usual(entry.lemma) : undefined;
-  const lemmaDefinitions = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma);
+  // Arabic spells several words alike, so there the spelling says which one is meant: by its own line in the file, which
+  // comes before its dictionary word's (القدم is "foot", قدم "to present"), and by its shape (arabic-word-class.ts).
+  const arabic = primaryLanguage(language) === 'ar';
+  const printed = arabic ? usual(word) : undefined;
+  const kindBy = (dictionaryForm: string) => (arabic ? arabicClassBySpelling(word, dictionaryForm) : null);
+  const definitions = usualFirst(entry.definitions, printed ?? usual(entry.word) ?? usual(word), kindBy(entry.word));
+  const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? entry.lemma : undefined;
+  const lemmaDefinitions = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null);
   if (definitions === entry.definitions && lemmaDefinitions === entry.lemmaDefinitions) return entry;
   return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
 }
 
-/** The definitions with the first one that says all of `said` moved before the dictionary's other senses; the same list when none does or it is first already. */
-function usualFirst(definitions: Definition[], said: readonly string[] | undefined): Definition[] {
+/**
+ * The definitions with the first one that says all of `said` moved before the dictionary's other senses, those of the
+ * kind of word `kind` before the rest (arabic-word-class.ts); the same list when there is nothing to move.
+ */
+function usualFirst(given: Definition[], said: readonly string[] | undefined, kind: ArabicClass | null): Definition[] {
+  const definitions = classFirst(given, kind);
   if (!said || said.length === 0) return definitions;
   const own = definitions.filter((d) => d.ownSense);
   const rest = definitions.filter((d) => !d.ownSense);
-  const meanings = rest.filter((d) => !d.formOf);
+  const all = rest.filter((d) => !d.formOf);
+  const meanings = all.some((d) => isOfClass(d, kind)) ? all.filter((d) => isOfClass(d, kind)) : all;
   // A definition that starts with the words comes before one that only holds them: 河 "river" is "river, especially a
   // smaller river", not "Yellow River, Huang He", the first sense, which says "river" too (Ane, 17 Dec 2026).
   const usual = meanings.find((d) => startsWith(d.text, said)) ?? meanings.find((d) => says(d.text, said));
