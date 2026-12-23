@@ -452,7 +452,9 @@ export async function placeKeptAfterAReloadWhenTheTextReflowsLate(ctx) {
   await page.reload();
   await page.waitForBook();
   await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  // Measured as soon as the page settles: a measure between two frames brought the scroll event in before the text's
+  // new size, and the end was let go (132 px short, 23 Dec 2026).
+  await page.settled();
   assert.equal(await first(), before, 'the first word on screen is kept through a late reflow');
   // Three seconds on the place is not held: a reflow moves the text (the browser keeps the offset).
   await new Promise((resolve) => setTimeout(resolve, 3000));
