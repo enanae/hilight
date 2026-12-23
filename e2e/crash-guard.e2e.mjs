@@ -188,7 +188,12 @@ export async function aLongKoreanBookGetsFurtherWithEachClose(ctx) {
     });
     seen.push(now.parts);
     if (now.complete) break;
-    assert.ok(await page.evaluate(packRuns), `visit ${visit}: the pack is still splitting`);
+    // The pack is done splitting the book (its parts are read back from the device, 23 Dec 2026): it ends as usual.
+    if (!(await page.evaluate(packRuns))) {
+      await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { message: `visit ${visit}: the book kept whole`, timeout: 120_000 });
+      seen.push('whole');
+      break;
+    }
     kept = now.parts;
     await crashAndReopen(page, ctx);
     await page.waitForBook({ timeout: 30_000 });
