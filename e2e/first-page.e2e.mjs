@@ -29,6 +29,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
 import { loadTranslator } from '../tools/translation-engine.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -192,14 +193,7 @@ async function selectPhrase(page, phrase) {
   if (!found) return null;
   await sleep(80);
   const [a, b] = await page.evaluate((f, l) => [window.__e2e.rect(window.__e2e.words()[f]), window.__e2e.rect(window.__e2e.words()[l])], found.first, found.last);
-  const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 8));
-  await page.mouse('mouseMoved', a.x, a.y);
-  await page.mouse('mousePressed', a.x, a.y, { button: 'left', buttons: 1, clickCount: 1 });
-  for (let i = 1; i <= n; i++) {
-    await sleep(16);
-    await page.mouse('mouseMoved', a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, { button: 'left', buttons: 1 });
-  }
-  await page.mouse('mouseReleased', b.x, b.y, { button: 'left', buttons: 0, clickCount: 1 });
+  await page.dragMouse(pointsAlong(a, b));
   try {
     await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { timeout: 3000, message: 'the phrase panel' });
   } catch {

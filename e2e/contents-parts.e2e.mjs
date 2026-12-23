@@ -17,11 +17,11 @@ export async function nextChapterGoesToTheNextContentsEntryInTheSameFile(ctx) {
   // At the top of the first file, where "Next chapter" is.
   await page.waitFor(() => !window.__e2e.busy(), { message: 'the book open' });
   await page.evaluate(() => (window.__e2e.scroller().scrollTop = 0));
-  await new Promise((r) => setTimeout(r, 400));
+  await page.settled();
   const before = await where();
-  await new Promise((r) => setTimeout(r, 400));
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-start-next').click());
-  await new Promise((r) => setTimeout(r, 800));
+  await page.waitFor((name) => !window.__e2e.busy() && document.querySelector('.footline-chapter')?.textContent !== name, { message: 'the next story' }, before.chapter);
+  await page.settled();
   const after = await where();
   const percent = Number(/(\d+)%/.exec(after.place)?.[1] ?? NaN);
   assert.notEqual(after.chapter, before.chapter, `a new chapter (${JSON.stringify(after)})`);
@@ -30,12 +30,13 @@ export async function nextChapterGoesToTheNextContentsEntryInTheSameFile(ctx) {
   // Contents says "You are here" on that story, not on the first one in the file; the first goes back to the first.
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open .toc-link'), { message: 'Contents open' });
-  await new Promise((r) => setTimeout(r, 400));
+  await page.settled();
   const names = await page.evaluate(() => [...document.querySelectorAll('#toc-panel .toc-link')].map((b) => ({ name: b.querySelector('.toc-name')?.textContent.trim(), here: b.getAttribute('aria-current') === 'true' })));
   const here = names.filter((n) => n.here).map((n) => n.name);
   assert.deepEqual(here, [names[1].name], `"You are here" on the second story (${JSON.stringify(names.slice(0, 3))})`);
   await page.evaluate(() => document.querySelectorAll('#toc-panel .toc-link')[0].click());
-  await new Promise((r) => setTimeout(r, 800));
+  await page.waitFor((name) => !window.__e2e.busy() && document.querySelector('.footline-chapter')?.textContent === name, { message: 'back in the first story' }, before.chapter);
+  await page.settled();
   const back = await where();
   assert.equal(back.chapter, before.chapter, `the first story's entry goes back to it (${JSON.stringify(back)})`);
   await page.close();
@@ -76,7 +77,7 @@ export async function eachTaleInOneFileEndsWithItsOwnEnd(ctx) {
   const tap = async (selector) => {
     const box = await page.evaluate((s) => window.__e2e.rect(window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector(s)), selector);
     await page.evaluate((s) => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector(s).scrollIntoView({ block: 'center' }), selector);
-    await new Promise((r) => setTimeout(r, 300));
+    await page.settled();
     const at = await page.evaluate((s) => window.__e2e.rect(window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').shadowRoot.querySelector(s)), selector);
     await page.click(at.x, at.y);
     return box;
@@ -98,7 +99,7 @@ export async function eachTaleInOneFileEndsWithItsOwnEnd(ctx) {
   assert.ok(lastLeft > 0, `the last tale's words untouched (${lastLeft}), ${unmarked} marked in the first (${first})`);
   if (process.env.E2E_SHOTS) {
     await page.evaluate(() => window.__e2e.root().querySelector('#hilight-book .hl-part-end-row').scrollIntoView({ block: 'center' }));
-    await new Promise((r) => setTimeout(r, 300));
+    await page.settled();
     await page.screenshot(`${process.env.E2E_SHOTS}/tale-end.png`);
   }
 }

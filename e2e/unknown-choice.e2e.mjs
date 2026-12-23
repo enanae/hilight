@@ -7,7 +7,7 @@
  * and forgotten, each way back in one tap.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -50,13 +50,7 @@ async function selectThree(page, from) {
     const first = words.findIndex((s) => h.inView(s) && s.textContent === start);
     return words.slice(first, first + 3).map((s) => h.rect(s));
   }, from);
-  await page.touch('touchStart', [run[0]]);
-  for (let i = 1; i <= 12; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * i) / 12, y: run[0].y }]);
-  }
-  await sleep(16);
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(run[0], run[2]));
   await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
 }
 
@@ -134,7 +128,7 @@ export async function aForgottenPhraseIsNotKeptAgain(ctx) {
     if (leave === 'Close') await page.clickButton('Close', { within: '.hl-popup' });
     else await page.clickButton('Next word', { within: '.hl-popup' });
     await page.waitFor(() => !window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: `${leave}: the phrase sheet gone` });
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+    await page.settled({ atLeast: 500 });
     assert.deepEqual(await savedPhrases(page), [], `${leave}: the forgotten phrase is not kept again`);
     assert.equal(await page.evaluate(() => /kept as Unknown/.test(document.body.textContent)), false, `${leave}: no "Phrase kept as Unknown"`);
     await page.close();
@@ -149,7 +143,7 @@ export async function aPhraseLeftWithoutALevelIsNotSaved(ctx) {
     if (leave === 'Close') await page.clickButton('Close', { within: '.hl-popup' });
     else await page.clickButton('Next word', { within: '.hl-popup' });
     await page.waitFor(() => !window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: `${leave}: the phrase sheet gone` });
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 500)));
+    await page.settled({ atLeast: 500 });
     assert.deepEqual(await savedPhrases(page), [], `${leave}: nothing saved`);
     assert.equal(await page.evaluate(() => /kept as Unknown/.test(document.body.textContent)), false, `${leave}: no "Phrase kept as Unknown"`);
     await page.close();
