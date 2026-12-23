@@ -1,0 +1,28 @@
+name: Machine for the browser tests
+description: Node, the packages, and the fonts and settings the browser tests need on GitHub's machines
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: 22
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - name: Fonts
+      shell: bash
+      run: |
+        # Only Ubuntu's own archive is needed; another source that refuses would fail the job (see speed-budget.yml).
+        sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
+        sudo apt-get update -q
+        sudo apt-get install -qy --no-install-recommends fonts-inter fonts-liberation fonts-noto-color-emoji fonts-ipafont-gothic fonts-wqy-zenhei fonts-tlwg-loma-otf
+        sudo cp "$GITHUB_ACTION_PATH/fonts.conf" /etc/fonts/conf.d/56-prefer-inter.conf
+        fc-cache -f
+        fc-match system-ui family | grep -x Inter
+    - name: No crash reports
+      # crash-guard.e2e.mjs crashes a tab on purpose. Ubuntu then saves the memory of its process to a report, and the
+      # tab cannot load again until that is done: more than 15 seconds here (23 Dec 2026).
+      shell: bash
+      run: |
+        cat /proc/sys/kernel/core_pattern
+        sudo sysctl -w kernel.core_pattern=core
