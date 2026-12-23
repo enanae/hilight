@@ -172,5 +172,10 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
     return anyItems();
   }
 
-  return { saved, allPhrases, withPhrases, levelOfWord, wordRecords, phraseRecords, recordOf, movesLevels, practisedPhrases, missedItems, practisedLevels, builtIn, lists, sessionOf, sessionItems, itemsOf, kept };
+  /** How many of `items` are due (rule 9, dueParts): the rest of Words due today were never practised. */
+  const dueCountOf = (items: readonly string[]): number => dueParts(items, recordOf, now()).due.length;
+
+  return { saved, allPhrases, withPhrases, levelOfWord, phraseRecords, recordOf, movesLevels, practisedPhrases, missedItems, practisedLevels, builtIn, lists, sessionOf, sessionItems, itemsOf, dueCountOf, kept };
 }
+
+export type PracticeItems = ReturnType<typeof usePracticeItems>;

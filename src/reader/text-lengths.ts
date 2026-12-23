@@ -45,3 +45,30 @@ export function textProgress(lengths: readonly number[], sectionIndex: number, f
   if (total === 0) return null;
   return Math.min(1, (before + fraction * (lengths[sectionIndex] ?? 0)) / total);
 }
+
+/**
+ * The open book's section lengths: taken from the store, or measured in the background and kept there. `found` gets
+ * them, and says whether it took them: lengths of a book no longer open are not kept.
+ */
+export function createTextLengths(store: TextLengthStore | undefined, found: (book: Book, lengths: number[]) => boolean) {
+  /** The measuring in progress. */
+  let measuring: AbortController | null = null;
+  return {
+    measure(book: Book): void {
+      const saved = store?.load(book);
+      if (saved) return void found(book, saved);
+      const controller = new AbortController();
+      measuring = controller;
+      void measureSections(book, controller.signal).then((lengths) => {
+        if (measuring === controller) measuring = null;
+        if (lengths && found(book, lengths)) store?.save(book, lengths);
+      });
+    },
+    stop(): void {
+      measuring?.abort();
+      measuring = null;
+    },
+    /** Whether lengths are being measured. */
+    measuring: () => measuring !== null,
+  };
+}

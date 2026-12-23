@@ -172,7 +172,7 @@ async function scan(language: string): Promise<Counts> {
       }
     }
     // Produce: a definition that is only the word itself shows it whole (withHidden), the answer given away. Practice
-    // asks such a word at Remember only (echoesWord, PracticeView's cardOf), so a card that still asks by it counts.
+    // asks such a word at Remember only (echoesWord, cardOf in use-session-cards.ts), so a card that still asks by it counts.
     const remembersOnly = [shortMeaning(entry), shown].some((meaning) => meaning !== null && echoesWord(meaning, word));
     if (shown && !remembersOnly && [...listed(shown)].every((part) => part === word.toLowerCase())) {
       counts.produceGivenAway++;
