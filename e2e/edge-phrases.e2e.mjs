@@ -101,7 +101,7 @@ export async function dragPastTheParagraphEnd(ctx) {
   assert.ok(label && /^Phrase: /.test(label), `a phrase (${label})`);
   assert.ok(label.endsWith('verano'), `it ends at the last word of its paragraph (${label})`);
   assert.ok(!label.includes('Su hermano'), 'and does not run into the next paragraph');
-  assert.match(await page.evaluate(() => window.__e2e.popup().textContent), /paragraph|ends|end of/i, 'the sheet says why it stopped');
+  await page.waitFor(() => /paragraph|ends|end of/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet says why it stopped' });
 }
 
 /** 15 words in a row: the phrase is cut at 12 and the sheet says so. */
@@ -112,7 +112,7 @@ export async function dragOverMoreThanTwelveWords(ctx) {
   await mouseDrag(page, line({ x: a.x, y: a.y }, { x: z.x, y: z.y }, 5));
   const label = await phraseLabel(page);
   assert.equal(label, 'Phrase: uno dos tres cuatro cinco seis siete ocho nueve diez once doce');
-  assert.match(await page.evaluate(() => window.__e2e.popup().textContent), /12|twelve|limit|longest/i, 'the sheet says the limit was reached');
+  await page.waitFor(() => /12|twelve|limit|longest/i.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the sheet says the limit was reached' });
 }
 
 /** A drag across a link: the words on both sides and in it are in the phrase, and the link is not followed. */
