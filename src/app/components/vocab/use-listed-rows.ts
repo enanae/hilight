@@ -1,0 +1,143 @@
+/** The rows of Vocabulary's word list: the words, grouped, filtered, searched and in the order chosen. */
+import { useEffect, useMemo } from 'preact/hooks';
+import { displayLevel, type LevelConfig } from '../../../levels/config';
+import { loadNotes, notes } from '../../../notes/notes';
+import { notesVersion } from '../../../notes/store';
+import { normalizeWord } from '../../../text/tokenizer';
+import { searchFold } from '../../../text/word-key';
+import type { Book, WordLevel } from '../../../types';
+import { wordsInSentencesWith } from '../../../vocab/book-scan';
+import type { WordGroup } from '../../../vocab/groups';
+import { listView } from '../../../vocab/list-view';
+import { markedByVersion, wordsMarkedByHow } from '../../../vocab/marked-by';
+import { vocabulary } from '../../../vocab/vocabulary';
+import { namesOf, savedWordCount } from '../../../vocab/word-count';
+import { reader } from '../../book-reader';
+import { correctionsOf } from '../../corrections';
+import { bookIdOf } from '../../diary';
+import { unknownMetIn } from './KnownNote';
+import type { ListPosition } from './list-position';
+import { MARKED_HOW, markedAs } from './marked-filter';
+import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './search-folds';
+import { useAllGroups } from './use-all-groups';
+import type { Scan } from './use-book-scan';
+import type { ListChoices } from './use-list-choices';
+import { groupLevel, useShownRows } from './use-shown-rows';
+
+interface ListSource {
+  open: boolean;
+  book: Book | null;
+  lang: string;
+  config: LevelConfig;
+  /** What the read of the open book found, null while it is read. */
+  index: Scan['index'];
+  lemmas: ReadonlyMap<string, string | null>;
+  /** The levels and the diary as the list shows them (they stand still while the panel is closed). */
+  listVersion: number;
+  sittingsShown: unknown;
+  /** Words given a new level while the panel is open: they stay listed. */
+  pinned: ReadonlySet<string>;
+  /** A word's page covers the list: its rows are not worked out. */
+  pageOnly: boolean;
+}
+
+export type ListedRows = ReturnType<typeof useListedRows>;
+
+export function useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown, pinned, pageOnly }: ListSource, choices: ListChoices, { goingTo, seeking }: ListPosition) {
+  const { search, filter, order, jumping, markedFilter, setMarkedFilter, notesOnly, shownList } = choices;
+  const bookMode = book !== null;
+  const bookWords = index?.words ?? null;
+  const onShownList = shownList ? new Set(shownList.items) : null;
+  // Notes on words: listed with the saved words (a word needs no level to have one), and found by the search.
+  const noteVer = notesVersion.value;
+  useEffect(() => {
+    if (open) void loadNotes(lang);
+  }, [open, lang]);
+  const noteQuery = search.trim().toLowerCase();
+  // The notes that hold the text typed, found once per search; a row is looked up only when some note does.
+  const notesFound = useMemo(() => (noteQuery ? notes.list(lang).filter((row) => row.text.toLowerCase().includes(noteQuery)).length : 0), [noteQuery, lang, noteVer]);
+  const noteMatches = (word: string) => notesFound > 0 && (notes.get(lang, word)?.toLowerCase().includes(noteQuery) ?? false);
+
+  // Names are not vocabulary: the book scan leaves them out, and saved words that are names are not listed. Matched on
+  // the word a level belongs to, as every count of the reader's words leaves them out (namesOf, rule 8).
+  const names = correctionsOf(lang).names;
+  // A book's rows are its own words: a word pinned, named or noted adds none to them, so those are left out of what
+  // lists them again (the notes coming in on opening grouped the whole book's list again for nothing).
+  const words = useMemo<WordLevel[]>(() => {
+    if (!bookMode) {
+      // A pinned word set back to unknown is no longer saved, but stays listed.
+      const saved = vocabulary.saved(lang);
+      const listed = new Set(saved.map((w) => w.word));
+      const extra = [...pinned, ...notes.list(lang).map((row) => row.word)];
+      const all = [...saved];
+      for (const word of extra) {
+        if (listed.has(word)) continue;
+        listed.add(word);
+        all.push({ word, level: vocabulary.level(lang, word) });
+      }
+      const nameSet = namesOf(lang);
+      return nameSet ? all.filter((w) => !nameSet.has(vocabulary.levelWord(lang, w.word))) : all;
+    }
+    return bookWords ? Array.from(bookWords.keys(), (word) => ({ word, level: vocabulary.level(lang, word) })) : [];
+  }, [bookMode, bookWords, lang, listVersion, bookMode ? null : pinned, bookMode ? null : names, bookMode ? null : noteVer]);
+  // The reader's words in the language, counted once for the search field and the level totals (rule 8).
+  const wordCount = useMemo(() => savedWordCount(lang, config), [lang, listVersion, names, config]);
+
+  const query = normalizeWord(search, lang);
+  // Found by the search fold (src/text/word-key.ts): "embucado" finds "embuçado" (R17, Sofia), "lodz" finds "łódź",
+  // Arabic typed without vowel marks finds the word.
+  const foldedQuery = searchFold(search, lang);
+  // Every row, grouped before the search so that a row keeps all its forms whatever is typed.
+  const { allGroups, byName } = useAllGroups(words, lemmas, lang, bookMode);
+  const levelOfGroup = (group: WordGroup) => displayLevel(config, groupLevel(lang, group));
+  const isPinned = (group: WordGroup) => pinned.has(group.key) || group.words.some((w) => pinned.has(w.word));
+  const { foldOf, foldsOfRow } = useSearchFolds(open, lang, allGroups);
+  // A word typed in full is found by any of its forms (R22 hana-1: "skolen" found nothing once it was joined under
+  // skole): the row of the word whose level it shows.
+  const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
+  const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches };
+  // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
+  const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search) : null), [index, search, lang, jumping]);
+  // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
+  const shown = useShownRows(open, book, lang, seeking);
+  const { diaryDates } = shown;
+  // The words the app marked, by how (KW12): the row of choices is there only when it marked any.
+  const markedVersion = markedByVersion.value;
+  const marked = useMemo(() => wordsMarkedByHow(vocabulary, lang), [lang, listVersion, markedVersion]);
+  const anyMarked = MARKED_HOW.some((how) => marked[how].size > 0);
+  const unknownWords = useMemo(() => (book ? unknownMetIn(lang, bookIdOf(book)) : new Set<string>()), [book, lang, listVersion, sittingsShown]);
+  useEffect(() => {
+    if (!anyMarked && markedFilter !== null) setMarkedFilter(null);
+  }, [anyMarked, markedFilter]);
+  // Most frequent: from the chapter shown (reader.position() read the scroll, laying the book out at each render).
+  const placeSection = book ? reader.sectionIndex.value : 0;
+  const fromHere = useMemo(() => (index && order === 'frequent' ? index.countsFrom(placeSection) : null), [index, order, placeSection]);
+  const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
+  const view = useMemo(
+    () =>
+      pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, compareNames: byName }) } :
+      listView({
+        rows: (markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups).filter(
+          (group) =>
+            (!notesOnly || [group.key, ...group.words.map((w) => w.word)].some((word) => notes.get(lang, word) !== null)) &&
+            (!onShownList || onShownList.has(vocabulary.levelWord(lang, group.key))),
+        ),
+        levelOf: levelOfGroup,
+        matchesText: (group) => matchesText(rowSearch, group),
+        spellingRank: (group) => spellingRank(rowSearch, group),
+        sentenceWords,
+        filter,
+        order,
+        dateOf: shown.dateOf,
+        countFrom,
+        pinned: isPinned,
+        hideUnmarked: bookMode && ((!query && !noteQuery) || jumping) && !notesOnly && !onShownList,
+        neverMarked: shown.neverMarked,
+        compareNames: byName,
+      }),
+    // goingTo: a word pointed at in the book is read afresh (useShownRows).
+    [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],
+  );
+  const groups = view.rows;
+  return { view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
+}
