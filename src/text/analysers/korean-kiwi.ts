@@ -51,7 +51,8 @@ import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
 import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean-lemma';
 import { KIWI_DOWNLOAD_SHARE, KIWI_WASM, kiwiModelFiles, type KiwiFile } from './kiwi-urls';
-import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
+import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type PreparedOptions, type Segment, type StartedWorker } from './prepared';
+import type { BookSplitter } from './split-ahead';
 
 /** What the adapter reads of one of Kiwi's morphemes; positions are in UTF-16 code units, like JavaScript's. */
 export interface KiwiMorpheme {
@@ -573,11 +574,16 @@ function letterRuns(text: string): Segment[] {
 
 const VERSION = `kiwi-${list.version}-${KIWI_PIECES_VERSION}`;
 
+/** How Kiwi's morphemes become words, with the names of the book they come from. */
+function kiwiOptions(): PreparedOptions<KiwiMorpheme> {
+  const names = new KoreanNames();
+  return { name: 'Kiwi', version: VERSION, tokens: (text, pieces) => kiwiTokens(text, pieces, names), segments: letterRuns, book: names };
+}
+
 /** Korean words from Kiwi running in a worker (kiwi.worker.ts); see PreparedAnalyser. */
 export class PreparedKiwi extends PreparedAnalyser<KiwiMorpheme> {
   constructor(backend: PiecesBackend<KiwiMorpheme>, refined: (texts: readonly string[]) => void) {
-    const names = new KoreanNames();
-    super(backend, refined, { name: 'Kiwi', version: VERSION, tokens: (text, pieces) => kiwiTokens(text, pieces, names), segments: letterRuns, book: names });
+    super(backend, refined, kiwiOptions());
   }
 }
 
@@ -594,6 +600,24 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
   return { worker, backend: await startAnalyserWorker<KiwiMorpheme>(worker, { message, transfer: [wasmBuffer, ...Object.values(files)] }, 'Kiwi') };
 }
 
+/** Kiwi's worker, asleep until it is asked; built from its files, which are downloaded once. */
+function kiwiWorker(): SleepingWorker<KiwiMorpheme> {
+  const model = kiwiModelFiles();
+  const worker = new SleepingWorker(async (progress: (fraction: number) => void = () => {}) => {
+    const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
+    return startWorker(wasm!, model, modelBytes);
+  });
+  worker.what = { kind: 'pack', language: 'ko' };
+  return worker;
+}
+
+const SHARES = { downloaded: DOWNLOAD_SHARE, started: DOWNLOAD_SHARE + START_SHARE };
+
+/** Kiwi for a visit that only splits a long book (split-ahead.ts). */
+export function kiwiSplitter(): BookSplitter<KiwiMorpheme> {
+  return { worker: kiwiWorker(), kept: new KeptSplits<KiwiMorpheme>('ko', VERSION), options: kiwiOptions(), shares: SHARES };
+}
+
 /**
  * Download Kiwi and its model, build it in a worker, split the shown book
  * there, and return the analyser; progress covers all three steps. A book
@@ -602,14 +626,8 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
  * needed (SleepingWorker).
  */
 export async function loadKiwi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
-  const model = kiwiModelFiles();
-  const start = async (progress: (fraction: number) => void = () => {}) => {
-    const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
-    return startWorker(wasm!, model, modelBytes);
-  };
-  const worker = new SleepingWorker(start);
-  worker.what = { kind: 'pack', language: 'ko' };
+  const worker = kiwiWorker();
   const analyser = new PreparedKiwi(worker, (texts) => analyserRefined.notify('ko', texts));
   const kept = new KeptSplits<KiwiMorpheme>('ko', VERSION);
-  return readyForBook(analyser, worker, kept, { downloaded: DOWNLOAD_SHARE, started: DOWNLOAD_SHARE + START_SHARE }, onProgress);
+  return readyForBook(analyser, worker, kept, SHARES, onProgress);
 }

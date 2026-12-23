@@ -1,10 +1,12 @@
 {
   "branch": "claude/project-thread-niqoyl",
-  "why": "The app as it is: footprint (what iOS closes a page by) beside resident size, long Korean book with 30,000 words, and Kiwi alone",
+  "why": "Trial: a long Korean book split in a page of its own before it opens, in the same page process and in one of its own",
   "runs": [
-    { "probe": "close-partway.js", "pack": "ko-whole" },
-    { "probe": "close-partway.js", "pack": "ko-whole" },
-    { "probe": "close-partway.js", "pack": "ko-whole" },
-    { "probe": "kiwi-parts.js", "pack": "ko-twice" }
+    { "probe": "close-partway.js", "pack": "ko-split" },
+    { "probe": "close-partway.js", "pack": "ko-split-coop" },
+    { "probe": "close-partway.js", "pack": "ko-split" },
+    { "probe": "close-partway.js", "pack": "ko-split-coop" },
+    { "probe": "close-partway.js", "pack": "ko-split" },
+    { "probe": "close-partway.js", "pack": "ko-split-coop" }
   ]
 }

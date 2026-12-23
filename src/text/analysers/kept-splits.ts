@@ -54,6 +54,13 @@ export interface KeptBook<Piece> {
   add(part: KeptPart<Piece>): Promise<boolean>;
 }
 
+/** A book's kept parts, each read when asked for. `add` rejects when there is no room. */
+export interface BookInParts<Piece> {
+  count(): number;
+  read(index: number): Promise<KeptPart<Piece> | null>;
+  add(part: KeptPart<Piece>): Promise<void>;
+}
+
 /** Another analyser of the same language, whose splits of a book are kept beside these: what it kept is given to `use` as the book is opened. */
 export interface Beside<Piece> {
   version: string;
@@ -103,6 +110,31 @@ export class KeptSplits<Piece, OtherPiece = never> {
           // Not kept (no room): the book is split again next time.
           return false;
         }
+      },
+    };
+  }
+
+  /**
+   * The same book for a visit that only splits it (split-ahead.ts): its parts are read one at a time, so that a long
+   * book's are never all in memory. Null where there is nowhere to keep them.
+   */
+  async openInParts(texts: readonly string[]): Promise<BookInParts<Piece> | null> {
+    const shelf = this.shelf;
+    if (!shelf || texts.length === 0) return null;
+    const book = await digest(texts.join('\n'));
+    const prefix = this.prefixOf(this.version, book);
+    const keys = (await shelf.keys()).filter((key) => key.startsWith(prefix)).sort(byPartNumber);
+    await this.tidy(shelf, book);
+    return {
+      count: () => keys.length,
+      read: async (index) => {
+        const value = await shelf.read(keys[index]!);
+        return value ? (JSON.parse(value) as KeptPart<Piece>) : null;
+      },
+      add: async (part) => {
+        const key = `${prefix}${keys.length}`;
+        await shelf.write(key, JSON.stringify(part));
+        keys.push(key);
       },
     };
   }

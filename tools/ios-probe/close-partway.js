@@ -76,9 +76,16 @@
 
 
   // ?pack=ko | ja-sudachi | ja-ipadic | zh, with -used (the backup's words were saved with the pack on) and -whole: the language, its pack, and whether the page is never closed.
-  const PACK = new URLSearchParams(location.search).get('pack') ?? 'ko';
+  // -split: the book is split in a page of its own before it opens (src/app/split-first.ts); -split-coop: that page in a
+  // process of its own (server.mjs). Without it, the book opens as before that trial. The address loses ?pack= there.
+  const PACK_KEY = 'hilight-probe-pack';
+  const PACK = new URLSearchParams(location.search).get('pack') ?? localStorage.getItem(PACK_KEY) ?? 'ko';
+  const SPLIT_FIRST = PACK.includes('-split');
+  const PRESSED_KEY = 'hilight-probe-pressed';
+  /** Seconds since Continue reading was pressed, over every page since. */
+  const sincePressed = () => Math.round((Date.now() - Number(localStorage.getItem(PRESSED_KEY))) / 1000);
   const LANGUAGE = PACK.split('-')[0];
-  const WHOLE = PACK.endsWith('-whole');
+  const WHOLE = PACK.endsWith('-whole') || SPLIT_FIRST;
   /** The kept parts of the language's splits on the device, by name. */
   const keptKeys = async () => {
     const cache = await caches.open('hilight-book-splits');
@@ -106,6 +113,7 @@
   async function run() {
     const step = localStorage.getItem(STEP_KEY);
     if (step === 'done') return;
+    if (location.pathname.endsWith('/getting-ready.html')) return gettingReady();
     const params = new URLSearchParams(location.search);
     if (step === null) {
       localStorage.clear();
@@ -120,6 +128,9 @@
       localStorage.setItem('hilight-analysers', JSON.stringify({ [LANGUAGE]: 'yes' }));
       if (LANGUAGE === 'ja') localStorage.setItem('hilight-japanese-word-data', PACK.includes('ipadic') ? 'ipadic' : 'sudachi');
       localStorage.setItem(STEP_KEY, 'start');
+      localStorage.setItem(PACK_KEY, PACK);
+      // The book named as sent to be split already: it opens as before the trial.
+      if (!SPLIT_FIRST) localStorage.setItem('hilight-split-first', `Long book (${LANGUAGE}, every paragraph its own)\nMemory check`);
       location.reload();
       return;
     }
@@ -143,6 +154,7 @@
       await sleep(1000);
       localStorage.setItem(STEP_KEY, 'visit');
       localStorage.setItem(VISIT_KEY, '1');
+      localStorage.setItem(PRESSED_KEY, String(Date.now()));
       (await until(() => button('Continue reading'), 'Continue reading', 30000)).click();
       return visit(1, null);
     }
@@ -159,6 +171,15 @@
     return visit(number, { killed, before });
   }
 
+  /** The page that splits the book first: its memory every 2 s, until it opens the app. */
+  async function gettingReady() {
+    await report('getting-ready', { sincePressed: sincePressed() });
+    setInterval(async () => {
+      const { now, peak } = await memory(true);
+      post('/probe/report', { step: 'tick', visit: 'getting-ready', sincePressed: sincePressed(), percent: document.querySelector('#percent')?.textContent, memoryNowMb: now, memoryPeakMb: peak, kept: (await keptKeys().catch(() => [])).length, errors: errors.splice(0) });
+    }, 2000);
+  }
+
   async function visit(number, after) {
     const started = performance.now();
     const keptAtStart = await keptKeys();
@@ -169,11 +190,12 @@
     // The book, or the start page (after two closes in a row).
     await until(() => e2e()?.words?.().length > 0 || button('Open the book again') || null, 'the book or the start page', 300000);
     const bookSeconds = Math.round((performance.now() - started) / 1000);
+    const bookSincePressed = sincePressed();
     // A message that says HiLight goes on puts itself away after a few seconds: read it first.
     await sleep(1500);
     const toasts = shown().toasts;
     await sleep(8000);
-    await report('visit', { visit: number, after, bookSeconds, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), converted: localStorage.getItem('hilight-analysers-converted'), ...shown(), toastsFirst: toasts });
+    await report('visit', { visit: number, after, bookSeconds, bookSincePressed, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), converted: localStorage.getItem('hilight-analysers-converted'), ...shown(), toastsFirst: toasts });
     await shot(`visit-${number}`);
     if (!(e2e()?.words?.().length > 0)) {
       localStorage.setItem(STEP_KEY, 'done');

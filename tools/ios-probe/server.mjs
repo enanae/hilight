@@ -110,6 +110,9 @@ function withFootprint(text) {
   return JSON.stringify({ ...report, footprintNowMb: now, footprintPeakMb: peak, ...(ended && { processes: Object.fromEntries(processes) }) });
 }
 
+/** Whether getting-ready.html is served so that it gets a process of its own. */
+let ownProcess = false;
+
 function body(request) {
   return new Promise((done) => {
     let text = '';
@@ -207,8 +210,12 @@ createServer(async (request, response) => {
   if (!path.startsWith(dist)) return response.writeHead(403).end();
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
   let data = readFileSync(path);
-  if (path.endsWith('index.html')) {
+  // ?pack=…-coop: the page that splits a book first (getting-ready.html) is served with Cross-Origin-Opener-Policy,
+  // which has Safari run it in a process of its own, ended when the app opens again.
+  if (path.endsWith('index.html') && url.searchParams.has('pack')) ownProcess = url.searchParams.get('pack').endsWith('-coop');
+  const headers = path.endsWith('getting-ready.html') && ownProcess ? { 'cross-origin-opener-policy': 'same-origin' } : {};
+  if (path.endsWith('.html')) {
     data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
   }
-  response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
+  response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store', ...headers }).end(data);
 }).listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));

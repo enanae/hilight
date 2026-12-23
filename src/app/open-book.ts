@@ -19,7 +19,7 @@ import { isQuotaError, reportStorageProblem } from '../storage';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
-import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
+import { analyserAnswer, askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
@@ -55,6 +55,8 @@ import { primaryLanguage } from '../text/word-key';
 import { reader } from './book-reader';
 import { changeLanguage, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
+import { lightVisit } from './crash-guard';
+import { splitVeryLongBookFirst } from './split-first';
 
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen while it reads the database. */
 let fileOpens = 0;
@@ -164,6 +166,10 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     if (overtaken()) return;
     at = remembered ?? carried?.at ?? (start ? { sectionIndex: start.sectionIndex, textOffset: start.textOffset, scrollFraction: 0 } : undefined);
     firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
+    // A very long book is split into words before it opens, on a page of its own (split-first.ts): kept on the shelf
+    // first, so that the app opens it when that is done.
+    await splitFirst(book, lang, () => keepOnShelf(book, file, file.name, at));
+    if (overtaken()) return;
     keptOnShelf = awaitKeeping();
     openingStep('mark');
     await showBook(book, at, overtaken);
@@ -430,6 +436,7 @@ export async function restoreLastBook(): Promise<void> {
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   if (saved.id !== undefined) openOnShelf.value = { book, id: saved.id };
   try {
+    await splitFirst(book, language.value, async () => true);
     await showSavedBook(book, saved);
   } finally {
     opening.value = null;
@@ -437,6 +444,17 @@ export async function restoreLastBook(): Promise<void> {
   void offerSetupAgain(language.value);
   // A book kept by a version before the shelf moves onto it.
   if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
+}
+
+/** A very long book not split into words yet: leave the page to have that done first (split-first.ts). */
+async function splitFirst(book: Book, lang: string, keep: () => Promise<boolean>): Promise<void> {
+  const id = bookKey(book);
+  if (id === null) return;
+  const inUse = analyserAnswer(lang) === 'yes' && !lightVisit.peek();
+  await splitVeryLongBookFirst(book, id, lang, inUse, async () => {
+    rememberLastTitle(titleOf(book));
+    return keep();
+  });
 }
 
 async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }): Promise<void> {

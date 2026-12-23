@@ -10,6 +10,7 @@ import { removeKeptSplits } from './kept-splits';
 // Only the URL of each file is imported here; the file itself is fetched by its adapter.
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
+import type { BookSplitter } from './split-ahead';
 import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiUrls } from './sudachi-urls';
 
@@ -71,6 +72,8 @@ export async function prepareAnalyserWords(language: string, words: string[]): P
 
 interface Entry {
   info: AnalyserInfo;
+  /** The pack for a visit that only splits a very long book before it opens (split-ahead.ts), where that is worth it. */
+  splitter?(texts: string[]): Promise<BookSplitter<unknown>>;
   /** where the adapter downloads its files from */
   urls: string[];
   load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
@@ -92,6 +95,7 @@ const KOREAN_KIWI: Entry = {
       'Without this, HiLight keeps particles and endings attached to each word. With it, HiLight separates them, so it counts each word once and looks it up by its dictionary form.',
   },
   load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
+  splitter: async () => (await import('./korean-kiwi')).kiwiSplitter() as BookSplitter<unknown>,
 };
 
 /**
@@ -119,6 +123,7 @@ const JAPANESE_SMALL: Entry = {
     benefit: JAPANESE_BENEFIT,
   },
   load: async (onProgress) => (await import('./japanese-ipadic')).loadJapanese(onProgress),
+  splitter: async () => (await import('./japanese-ipadic')).ipadicSplitter() as BookSplitter<unknown>,
 };
 
 const JAPANESE_SUDACHI: Entry = {
@@ -195,6 +200,7 @@ const ENTRIES = new Map<string, Entry>([
           'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },
       load: async (onProgress) => (await import('./chinese-pack')).loadChinese(onProgress),
+      splitter: async (texts) => (await (await import('./chinese-pack')).chineseSplitter(texts)) as BookSplitter<unknown>,
     },
   ],
 ]);
@@ -218,6 +224,11 @@ export interface AnalyserTimings {
 /** The analyser available for a language, or null. */
 export function analyserFor(language: string): AnalyserInfo | null {
   return entryOf(language)?.info ?? null;
+}
+
+/** The language's pack for splitting a very long book before it opens, or null when it has none. */
+export async function bookSplitterFor(language: string, texts: string[]): Promise<BookSplitter<unknown> | null> {
+  return (await entryOf(language)?.splitter?.(texts)) ?? null;
 }
 
 export function isAnalyserLoaded(language: string): boolean {
