@@ -99,4 +99,24 @@ describe('splitting a very long book before the app opens it', () => {
     expect(asked).toEqual([]);
     loaded.release();
   });
+
+  it('stops when the reader leaves the book, keeps what was split, and goes on from there', async () => {
+    const shelf = memoryShelf();
+    const first = visit(shelf);
+    await splitAhead(first.splitter, BOOK, [], () => {}, () => first.asked.length >= 1_200);
+    expect(first.asked.length).toBe(1_200);
+    expect(first.splitter.worker.running).toBe(false);
+    const second = visit(shelf);
+    await splitAhead(second.splitter, BOOK, [], () => {});
+    expect(second.asked.filter((text) => BOOK.includes(text)).length).toBe(BOOK.length - 1_200);
+    expect((await open(shelf)).words).toEqual((await open(memoryShelf())).words);
+  });
+
+  it('knows a whole book when words looked up since were kept after it', async () => {
+    const shelf = memoryShelf();
+    await splitAhead(visit(shelf).splitter, BOOK, [], () => {});
+    const { splitter } = visit(shelf);
+    await (await splitter.kept.openInParts(BOOK))!.add({ texts: ['나무를'], pieces: [morphemes('나무를')], forms: true });
+    expect(await isSplitWhole(splitter.kept as KeptSplits<unknown>, BOOK)).toBe(true);
+  });
 });

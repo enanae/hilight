@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import model from '../src/text/analysers/kiwi-files.json' with { type: 'json' };
+import { cutRequests } from './lib/network.mjs';
 
 export const knownDefects = {};
 
@@ -15,25 +16,6 @@ const KOREAN = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url)
 
 /** The model file whose request is cut while `cut.on`: the second, so the download is under way when it stops. */
 const CUT_FILE = model.files[1].name;
-
-/** Fail requests for `part` with "the internet went away" while `cut.on` is true; let them through after. */
-function cutRequests(page, part) {
-  const cut = { on: true, count: 0 };
-  // Held, so that the runner's own answer waits until this one has failed the request (or let it be).
-  const release = page.holdRequests(part);
-  page.session.on('Fetch.requestPaused', (event) => {
-    if (!event.request.url.includes(part)) return;
-    if (cut.on) {
-      cut.count += 1;
-      page.session.send('Fetch.failRequest', { requestId: event.requestId, errorReason: 'InternetDisconnected' }).catch(() => {});
-    }
-  });
-  cut.restore = () => {
-    cut.on = false;
-    release();
-  };
-  return cut;
-}
 
 /** The text of the message line about a failure, or null. */
 const errorLine = (page) => page.evaluate(() => document.querySelector('.error-toast')?.textContent ?? null);

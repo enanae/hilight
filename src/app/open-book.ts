@@ -58,8 +58,10 @@ import { changeLanguage, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
 
-/** How many times the reader has chosen a file or gone back to the start page: an opening under way gives way to either. */
+/** How many files the reader has chosen; restoreLastBook gives way to one chosen before it began. */
 let fileOpens = 0;
+/** How many times the reader has chosen a file or gone back to the start page: an opening under way gives way to either. */
+let turns = 0;
 
 /** Said when more than one file is dropped or chosen at once. */
 export const ONE_BOOK_AT_A_TIME = 'Only one book can open at a time. Opened the first file.';
@@ -78,11 +80,12 @@ export function openBookFiles(files: ArrayLike<File>): void {
  * book's own label unless the reader chose another for this book before.
  */
 export async function openBookFile(file: File, language?: string, from: OpeningFrom = 'files'): Promise<void> {
-  const mine = ++fileOpens;
+  fileOpens++;
+  const mine = ++turns;
   // A question asked for a book still opening is about that book: this one replaces it.
   dropWordListQuestion();
   // A file chosen while this one was still being read wins: this one is left, and the opening shown is the other's.
-  const overtaken = () => fileOpens !== mine;
+  const overtaken = () => turns !== mine;
   openFailure.value = null;
   dropOpenErrors();
   // A starter book's title is known before its file is read: it stays.
@@ -426,7 +429,8 @@ export const RESTORE_FAILED = 'Could not reopen your last book. Open the file ag
 export async function restoreLastBook(): Promise<void> {
   // A file chosen before the restore began (on a slow phone, while the words were still loading) wins outright.
   if (fileOpens > 0) return;
-  const opens = fileOpens;
+  const mine = turns;
+  const overtaken = () => turns !== mine;
   const title = lastTitle();
   // Forgotten only while it is the title seen at the start: another tab may have kept a newer one meanwhile.
   const forget = () => {
@@ -434,7 +438,7 @@ export async function restoreLastBook(): Promise<void> {
   };
   const saved = await loadBook().catch(() => null);
   // A file the reader chose meanwhile wins; its opening and its title are left alone.
-  if (fileOpens !== opens) return;
+  if (overtaken()) return;
   if (!saved) {
     // The title was kept but the book was not (storage was cleared, or the record never written): the start screen.
     opening.value = null;
@@ -443,7 +447,7 @@ export async function restoreLastBook(): Promise<void> {
   }
   openingStep('unpack', { first: true, file: { name: (saved.name ?? opening.peek()?.title ?? '').replace(/\.epub$/i, ''), from: 'device', size: saved.file.size } });
   const book = await readEpub(saved.file, RESTORE_FAILED);
-  if (fileOpens !== opens) return;
+  if (overtaken()) return;
   if (!book) {
     opening.value = null;
     forget();
@@ -455,7 +459,6 @@ export async function restoreLastBook(): Promise<void> {
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   if (saved.id !== undefined) openOnShelf.value = { book, id: saved.id };
-  const overtaken = () => fileOpens !== opens;
   const splitFirst = await beginSplitFirst(book, language.value, overtaken);
   const show = async (): Promise<void> => {
     try {
@@ -597,7 +600,7 @@ async function loadWordList(code: string): Promise<boolean> {
 
 export function closeBook(): void {
   // Also a book still opening: it does not come up over the start page once it is ready.
-  fileOpens++;
+  turns++;
   saveReadingPosition();
   reader.close();
   panel.value = null;
