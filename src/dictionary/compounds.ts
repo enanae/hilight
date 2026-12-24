@@ -79,7 +79,8 @@ const PREFIXES: Record<string, ReadonlySet<string>> = {
   nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
   da: new Set(['u', 'und', 'mis', 'van', 'be', 'sam']),
   sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam']),
-  de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge']),
+  // Haupt alone is an old word for "head": Haupteingang is the "main entrance" (24 Dec 2026).
+  de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge', 'haupt']),
   nl: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
 };
 

@@ -16,7 +16,23 @@ describe('usual senses', () => {
   useUsualSenses('de', '# comment\naufhören\tstop\nAufnahme\trecording\nbleiben\tstay\n');
 
   it('reads the file', () => {
-    expect(parseUsualSenses('# c\nx\tto stop\n\nbad line\n').get('x')).toEqual(['to', 'stop']);
+    expect(parseUsualSenses('# c\nx\tto stop\n\nbad line\n').get('x')).toEqual({ said: ['to', 'stop'], written: [] });
+  });
+
+  it('puts HiLight\'s own words for a sense before the dictionary\'s senses, after a form line, and only once', () => {
+    useUsualSenses('nl', 'beeld\tNoun\tpicture\nbeeld\tNoun\tstatue\n');
+    const given: DictionaryEntry = {
+      word: 'beelden',
+      phonetic: '',
+      definitions: [{ text: 'plural of beeld', partOfSpeech: 'Noun', formOf: true }],
+      lemma: 'beeld',
+      lemmaDefinitions: [{ text: 'digital photograph', partOfSpeech: 'Noun' }],
+    };
+    const shown = withUsualSenses('nl', 'beelden', given);
+    expect(texts(shown)).toEqual(['plural of beeld']);
+    expect(shown.lemmaDefinitions?.map((d) => d.text)).toEqual(['picture', 'statue', 'digital photograph']);
+    expect(shown.lemmaDefinitions?.some((d) => d.ownSense)).toBe(false);
+    expect(withUsualSenses('nl', 'beelden', shown)).toBe(shown);
   });
 
   it('puts the usual sense first', () => {
@@ -75,8 +91,8 @@ describe('usual senses of Chinese characters', () => {
 
   it('ships a line for 河 and 江', () => {
     const file = parseUsualSenses(readFileSync('src/dictionary/usual-senses/zh-characters.txt', 'utf8'));
-    expect(file.get('河')).toEqual(['river']);
-    expect(file.get('江')).toEqual(['river']);
+    expect(file.get('河')?.said).toEqual(['river']);
+    expect(file.get('江')?.said).toEqual(['river']);
   });
 });
 
@@ -85,8 +101,8 @@ describe('usual senses of English words (18 Dec 2026)', () => {
 
   it('ships lines for words whose first sense is old or rare', () => {
     // Wiktionary's first sense of fix is "to pierce", of hard "solid and firm".
-    expect(file.get('fix')).toEqual(['to', 'mend']);
-    expect(file.get('watch')).toEqual(['to', 'look', 'at']);
+    expect(file.get('fix')?.said).toEqual(['to', 'mend']);
+    expect(file.get('watch')?.said).toEqual(['to', 'look', 'at']);
   });
 
   it('puts the usual sense first', () => {
@@ -100,9 +116,9 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
   const file = parseUsualSenses(text);
 
   it('keeps the earlier lines and adds the checked ones', () => {
-    expect(file.get('أصبح')).toEqual(['become']);
-    expect(file.get('شكل')).toEqual(['shape']);
-    expect(file.get('صفق')).toEqual(['clap']);
+    expect(file.get('أصبح')?.said).toEqual(['become']);
+    expect(file.get('شكل')?.said).toEqual(['shape']);
+    expect(file.get('صفق')?.said).toEqual(['clap']);
     for (const line of readFileSync('tools/usual-senses-checked-ar.txt', 'utf8').split('\n')) {
       if (line && !line.startsWith('#')) expect(text).toContain(line);
     }

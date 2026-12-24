@@ -24,9 +24,10 @@ import { phraseId, phraseStore, phrasesVersion } from '../../../phrases/store';
 import { patternNamed, patternWords } from '../../../phrases/grammar-patterns';
 import type { ShownPattern } from './LowLine';
 import { useExpressionForSentence } from '../../expression-meaning';
-import { isPreposition, prepositionRange } from '../../preposition-senses';
+import { isPreposition, prepositionRange, saysPreposition } from '../../preposition-senses';
 import { grammarWords } from '../../../phrases/grammar-words';
 import { useSentenceTranslations, wordFromSentence } from '../../sentence-help';
+import { targetLanguage } from '../../../translate/translator';
 import { usePronominalLookup } from '../../pronominal-senses';
 import { openPhrase } from '../../phrase-selection';
 import { LowLine, type LowName } from './LowLine';
@@ -97,10 +98,11 @@ export function WordPanelBody(props: {
   // So does it where every definition is one hardly used now and the translation's word for it fits none (través
   // outside "a través de": "(uncommon) bend, turn").
   // A preposition outside an expression means what the words around it make it mean ("venter på": waiting for), so
-  // the translation's word for it stands in whenever it fits none of its senses, and with no translation to choose,
-  // its usual senses show side by side instead of one as if it were certain (preposition-senses.ts).
+  // the translation's word for it stands in whenever it fits none of its senses and can be a preposition's meaning, and
+  // with no translation to choose, its usual senses show side by side instead of one as if it were certain
+  // (preposition-senses.ts).
   const preposition = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && isPreposition(lang, popup.word, senses);
-  const fitsNone = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && (preposition || onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
+  const fitsNone = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
   const range = preposition && !senseChosen ? prepositionRange(senses) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // The translation keeps the word as printed and none of its senses fits there: a name, which the line offers as one
@@ -110,10 +112,14 @@ export function WordPanelBody(props: {
   // grammar word, which at most opens a name of several words (Dutch "De Post": De is still "the").
   const lowerPage = entry !== null && entry.word.charAt(0) === entry.word.charAt(0).toLowerCase() && !grammarWords(lang)(popup.word);
   const inside = isBookName(lang, printed) || (popup.context !== undefined && !opensSentence(popup.context.before));
-  const keptName = lowerPage && inside && !inExpression && pickedSense(lang, popup.word) === null && translationKeepsName(printed, senses, translations);
+  const kept = !inExpression && pickedSense(lang, popup.word) === null && translationKeepsName(printed, senses, translations);
+  // So is a capitalised word the dictionary knows only as two words written together: the English singer Peniston is not
+  // "penis + clay". Of 1,202 German words kept so in 14,612 translated sentences, 1,082 were names (24 Dec 2026).
+  const keptWhole = entry === null && kept;
+  const keptName = (lowerPage && inside && kept) || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
-  const machine = result !== null && (senses.length === 0 || fitsNone) && !keptName && !looksLikeName(lang, popup, printed) ? wordFromSentence(translations) : null;
-  const name = useLineName(popup, span, low ? result : null, keptName ? false : senses.length > 0 || definitionFound(result));
+  const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? wordFromSentence(translations) : null;
+  const name = useLineName(popup, span, low ? result : null, keptName || keptWhole ? false : senses.length > 0 || definitionFound(result));
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
   // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
   const lowSense = low ? (senses[here] ?? null) : null;

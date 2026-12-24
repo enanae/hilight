@@ -414,7 +414,11 @@ function joinedFromTable(table: FormTable, language: string, verbs: readonly str
 /** Words of these grammar lists are never the verb of a particle ("tegen" is not a form of tijgen, "meer" not of meren). */
 const NEVER_THE_VERB = ['prepositions', 'articles', 'conjunctions', 'degree', 'pronouns'] as const;
 
+/** Adverbs that are spelled like a verb's form and never are the particle's verb: "Nehmen wir mal an" is annehmen, not anmalen. */
+const ADVERB_NOT_VERB: Record<string, ReadonlySet<string>> = { de: new Set(['mal']) };
+
 function neverTheVerb(language: string, word: string): boolean {
+  if (ADVERB_NOT_VERB[primaryLanguage(language)]?.has(word)) return true;
   const lists = grammarLists(language);
   return NEVER_THE_VERB.some((list) => lists.has(list, word));
 }
