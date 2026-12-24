@@ -220,6 +220,14 @@ Grammar words of Spanish (src/text/grammar/es.txt)
    Changes: only the counts of each spelling's word classes and dictionary forms were used
    (tools/build-grammar-words.ts). The list is shared under CC BY-SA 4.0.
 
+Word classes of English words (src/text/word-class/en.txt)
+   Counted and learned from the sentences of the Universal Dependencies English Web Treebank, UD_English-EWT
+   (https://github.com/UniversalDependencies/UD_English-EWT; Natalia Silveira, Timothy Dozat, Marie-Catherine de
+   Marneffe, Samuel Bowman, Miriam Connor, John Bauer, Christopher D. Manning and others, 2014). Licence: Creative
+   Commons Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/). Changes: only
+   the word classes of each spelling, and numbers that say how well a word beside it fits each class, were used
+   (tools/build-english-word-class.py); no sentence is included. The table is shared under CC BY-SA 4.0.
+
 Vietnamese words of more than one syllable (src/text/vietnamese-words-list.ts)
    The headwords of the Vietnamese entries of English Wiktionary (https://en.wiktionary.org; contributors are listed in
    each entry's page history), through the Wiktextract export (https://kaikki.org/dictionary/Vietnamese/), with how

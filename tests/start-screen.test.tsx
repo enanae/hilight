@@ -4,9 +4,10 @@
  * recent books first, and the practice that is due.
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/later-actions';
 import { goOnWith, languageInProgress, lastBookIn, StartScreen } from '../src/app/components/StartScreen';
+import { LANGUAGE_SCORES, LEAST_FIT, MOST_MISLEADING } from '../src/app/language-scores';
 import { shelf } from '../src/app/shelf';
 import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
 import { chooseLearningLanguage, guessLearningLanguage, language, learningAsked, learningChosenAt, learningLanguage, toasts } from '../src/app/state';
@@ -78,6 +79,10 @@ describe('a new reader', () => {
   });
 
   it('sees which languages are in beta in the menu, and one line under the question when such a language is chosen (Must 4.9)', () => {
+    // No language is in beta today: one is put there for this test.
+    const measured = LANGUAGE_SCORES.en;
+    onTestFinished(() => void Object.assign(LANGUAGE_SCORES, { en: measured }));
+    Object.assign(LANGUAGE_SCORES, { en: { fit: LEAST_FIT - 1, misleading: MOST_MISLEADING, measured: '2026-12-17' } });
     language.value = 'en';
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(screen.getByText('Still in beta, so some definitions may be wrong.')).toBeTruthy();
@@ -91,7 +96,7 @@ describe('a new reader', () => {
 
   it('is not told about beta in a language that passed its check', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.queryByText(/is in beta/)).toBeNull();
+    expect(screen.queryByText(/in beta/)).toBeNull();
   });
 
   it('is pointed to free books in the chosen language', () => {

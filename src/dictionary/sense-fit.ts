@@ -109,6 +109,8 @@ export interface SenseLine {
   note?: true;
   /** Set on HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
   ownSense?: true;
+  /** Set on a definition in simple words (Definition.simple, simple-english.ts). */
+  simple?: true;
   /** Set on the sense the language's analyser gave the word in its sentence (Token.gloss), which names no class. */
   fromAnalyser?: true;
   /** The dictionary form whose sense this is, where it is not the word's own (Definition.of). */
@@ -209,7 +211,11 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
-  if (inClass && inClass.length > 0) return inClass[0]!;
+  // A form's own rare verb is not in simple words, the verb it is a form of is: "spoke" is speak, not "to furnish with
+  // spokes", and "drove" is drive, not "to herd cattle" (English round 2, 23 Dec 2026).
+  // Nor is a class the word is rarely used in: "these words reveal a shift", read as a noun, is still "to make known".
+  const likely = wordClass === 'proper noun' ? inClass : [...(inClass ?? []), ...words];
+  if (inClass && inClass.length > 0) return likely?.find((i) => senses[i]!.simple) ?? inClass[0]!;
   return own.length > 0 ? own[0]! : -1;
 }
 
