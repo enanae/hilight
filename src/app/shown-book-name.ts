@@ -30,7 +30,7 @@ export function keptBookName(book: Book | null, pack: string): string | null {
 let arriving: Book | null = null;
 
 /** Do `work`, which readies the language pack for `book`, with that book as the one named. */
-export async function namedAs(book: Book, work: () => Promise<void>): Promise<void> {
+export async function namedAs(book: Book, work: () => Promise<unknown>): Promise<void> {
   arriving = book;
   try {
     await work();

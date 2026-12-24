@@ -22,6 +22,13 @@ describe('a preposition outside an expression', () => {
     expect(prepositionRange([{ text: 'with', partOfSpeech: 'Preposition' }])).toBeNull();
   });
 
+  it('is no Japanese or Korean particle, whose neighbours the translation would name in its place', () => {
+    expect(isPreposition('ja', 'の', [{ text: "of, 's (links two nouns)", partOfSpeech: 'Particle', ownSense: true }])).toBe(false);
+    expect(isPreposition('ko', '의', [{ text: "of, 's", partOfSpeech: 'Particle', ownSense: true }])).toBe(false);
+    // German zu is a particle before a verb, and a preposition too.
+    expect(isPreposition('de', 'zu', [{ text: 'to', partOfSpeech: 'Preposition', ownSense: true }, { text: 'to (before a verb)', partOfSpeech: 'Particle', ownSense: true }])).toBe(true);
+  });
+
   it('knows a preposition from the counted list, else from the dictionary', () => {
     expect(isPreposition('nb', 'På', [])).toBe(true);
     expect(isPreposition('nb', 'hus', [{ text: 'house', partOfSpeech: 'Noun' }])).toBe(false);

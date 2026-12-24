@@ -41,6 +41,8 @@ const PAGES: Record<string, unknown> = {
   feuern: german('Verb', 'to fire'),
   Court: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'A surname.' }] }] },
   court: { en: [{ partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'a tribunal' }] }] },
+  China: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'a country in Asia' }] }] },
+  china: { en: [{ partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'fine dishes' }] }] },
   May: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'the fifth month' }] }] },
   may: { en: [{ partOfSpeech: 'Verb', language: 'English', definitions: [{ definition: 'to be able to' }] }] },
 };
@@ -160,6 +162,11 @@ describe('an English word printed with a capital inside a sentence', () => {
     expect(meanings(await lookupWord('en', 'court', { printed: 'Court', opening: false }))).toEqual(['a tribunal', 'A surname.']);
     expect(meanings(await lookupWord('en', 'may', { printed: 'May', opening: false }))).toEqual(['the fifth month']);
     expect(meanings(await lookupWord('en', 'may', { printed: 'May', opening: true }))).toEqual(['to be able to']);
+  });
+
+  it('looks a possessive up without its ’s, with the capital it is printed with', async () => {
+    expect(meanings(await lookupWord('en', 'china’s', { printed: 'China’s', opening: false }))).toEqual(['a country in Asia']);
+    expect(meanings(await lookupWord('en', 'china’s', { printed: 'china’s', opening: false }))).toEqual(['fine dishes']);
   });
 
   it('keeps the lower-case answer apart, so a capitalised word is not taken for an ordinary word of the book (Pat McGrath)', async () => {

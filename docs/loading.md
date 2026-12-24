@@ -28,7 +28,8 @@ These are read at the same time, and the page is drawn once all are there: the s
 the characters around the place where the reader left, the word lists, and what the language pack split of the book. The
 book is found among the kept splits by its id on the shelf, the length of its file and the code that splits text
 (`src/app/shown-book-name.ts`), so its text is not read through first.
-Any other book opened from the shelf goes the same way.
+Any other book opened from the shelf goes the same way. A pack that is not ready in time (`KEPT_PACK_WAIT_MS`) is not
+waited for: the book is shown without it, and its page is split again when the pack comes.
 
 What a pack split of a book is written with each word's senses once and its places as numbers
 (`src/text/analysers/kept-format.ts`), and read back paragraph by paragraph as the page asks. Measure with books whose

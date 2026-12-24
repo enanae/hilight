@@ -8,7 +8,7 @@ import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound
 import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, nameForms, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
-import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
+import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
 import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource, type PrintRules } from './arabic-vowels';
 import { loadedParadigms, loadParadigms } from '../forms/paradigms';
 import { ARABIC_MARKS } from '../text/arabic-marks';
@@ -751,7 +751,7 @@ async function find(
   }
   const german = primaryLanguage(language) === 'de';
   const lowerAs = german ? null : { first: word, source: 'inside' as const };
-  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, name: casing.capital }), findAs(language, casing.capital, null, { ...options, exact: true })]);
+  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, name: casing.capital }), capitalised(language, casing.capital, options)]);
   if (signal?.aborted) return CANCELLED;
   const combine = german ? bothCasings : ordinaryOrName;
   const combined = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
@@ -760,6 +760,13 @@ async function find(
   const entry: DictionaryEntry = offline && !combined.offline ? { ...combined, offline: true } : combined;
   keep(key, language, word, source, entry);
   return { ok: true, entry };
+}
+
+/** The entry of the word's capitalised page alone; for an English possessive without one, that of the name before its 's (China's: China, not china "dishes"). */
+async function capitalised(language: string, capital: string, options: FindOptions): Promise<LookupResult> {
+  const printed = await findAs(language, capital, null, { ...options, exact: true });
+  const owner = englishOwner(language, capital);
+  return printed.ok || !owner ? printed : findAs(language, owner, null, { ...options, exact: true });
 }
 
 type FindOptions = {
@@ -845,7 +852,8 @@ async function findAsAlone(
     if (spelled) result = await firstSettled([formLookup(language, spelled, template, limit)], signal);
   }
   // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
-  const otherForms = exact ? [] : fallbackForms(language, vowelled ?? word).filter((form) => !firstForms.includes(form));
+  const owner = first?.source === 'capital' ? englishOwner(language, first.first) : null;
+  const otherForms = exact ? [] : [...(owner ? [owner] : []), ...fallbackForms(language, vowelled ?? word)].filter((form) => !firstForms.includes(form));
   const tried = otherForms.slice(0, fallbackLimit(language));
   if (result.ok && vowelled && !exact && onlyVerbForms(result.entry)) {
     // أُمِّي is also "go (to a woman)", a form of أَمَّ, written the same: a noun with ـي "my" is read first, when it has an entry.
