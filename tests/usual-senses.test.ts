@@ -138,7 +138,8 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
 
   it('keeps the earlier lines and adds the checked ones', () => {
     expect(file.get('أصبح')?.said).toEqual(['become']);
-    expect(file.get('شكل')?.said).toEqual(['shape']);
+    // In HiLight's own words since 24 Dec 2026.
+    expect(file.get('شكل')?.written[0]).toEqual({ partOfSpeech: 'Noun', text: 'shape, form; way' });
     expect(file.get('صفق')?.said).toEqual(['clap']);
     for (const line of readFileSync('tools/usual-senses-checked-ar.txt', 'utf8').split('\n')) {
       if (line && !line.startsWith('#')) expect(text).toContain(line);
@@ -148,7 +149,7 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
   it('puts the usual sense first', () => {
     useUsualSenses('ar', text);
     const shape = entry('شكل', ['to be ambiguous', 'to form, to shape', 'shape, form, figure']);
-    expect(texts(withUsualSenses('ar', 'شكل', shape))[0]).toBe('shape, form, figure');
+    expect(texts(withUsualSenses('ar', 'شكل', shape))[0]).toBe('shape, form; way');
     const clap = entry('صفق', ['to slap, to smack', 'to set into motion', 'to flap, to clap']);
     expect(texts(withUsualSenses('ar', 'صفق', clap))[0]).toBe('to flap, to clap');
   });
