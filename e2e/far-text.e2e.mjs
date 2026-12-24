@@ -232,3 +232,36 @@ export async function aBlockThatChangesSizeLeavesTheFarParagraphsOut(ctx) {
   assert.ok(Math.abs(end - after.height) <= MOST_PX, `the chapter is ${end} px long after scrolling, ${after.height} px before`);
   await page.close();
 }
+
+/**
+ * The text's width changes (a column opened beside it on a laptop): the far paragraphs stay left out, each run's empty
+ * block resized as the paragraphs laid out changed, and scrolling back up to them, they come back with nothing jumping
+ * (23 Dec 2026: every paragraph was brought back and the whole chapter laid out twice, 0.38 s of the 1.2 s it took to
+ * open Vocabulary beside a long Finnish chapter at phone speed).
+ */
+async function aNarrowerTextLeavesTheFarParagraphsOut(ctx, safari) {
+  const page = await inTheLongChapter(ctx, safari);
+  await waitUntilLeftOut(page);
+  await page.settled({ atLeast: 300 });
+  const before = await leftOut(page);
+  await page.evaluate(() => (window.__e2e.scroller().style.paddingRight = '90px'));
+  await page.settled({ atLeast: 500 });
+  const after = await leftOut(page);
+  assert.ok(after >= before * 0.8, `far paragraphs stay left out when the text is narrower (${before} before, ${after} after)`);
+  // Far down and back up: the paragraphs brought back take their place with nothing on screen jumping.
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = 0.9 * (s.scrollHeight - s.clientHeight);
+  });
+  await page.settled({ atLeast: 500 });
+  const jumps = await jumpsScrollingUp(page, 20);
+  assert.ok(jumps.worstJump <= MOST_PX, `scrolling back up, the text jumped ${jumps.jumps} times, at most ${jumps.worstJump} px (${jumps.all})`);
+  await page.close();
+}
+
+export async function aNarrowerTextKeepsTheFarParagraphsLeftOut(ctx) {
+  await aNarrowerTextLeavesTheFarParagraphsOut(ctx, false);
+}
+export async function aNarrowerTextKeepsTheFarParagraphsLeftOutInSafari(ctx) {
+  await aNarrowerTextLeavesTheFarParagraphsOut(ctx, true);
+}
