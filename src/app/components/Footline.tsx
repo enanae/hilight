@@ -23,6 +23,7 @@ import { columnPlace } from './frame/frame-place';
 import { bottomBarKnown, bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
 import { bookFinished, readShareText } from '../shelf';
+import { titlePageShown } from '../sort-first';
 import { chapterPlace, pagesLeftOnScreen, pagesLeftText } from '../chapter-place';
 import { formatCount } from '../format';
 import { percentText } from '../../percent';
@@ -338,6 +339,9 @@ function howFar(shows: BottomBarShows, story: number | null): JSX.Element | null
       </>
     );
   }
+  // The title page stands before the first chapter: "1 page left in this chapter" there made a reader doubt that there
+  // was a book after it (interviews, 24 Dec 2026).
+  if (titlePageShown.value) return null;
   const place = chapterPlace();
   if (shows === 'chapter-of') return place.number ? <>Chapter {formatCount(place.number.at)} of {formatCount(place.number.of)}</> : null;
   // Counted as Contents counts them (chapter-place.ts): the reader's own screens.

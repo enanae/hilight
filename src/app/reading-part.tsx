@@ -14,8 +14,8 @@ import { restoreLastBook } from './open-book';
 import { saveReadingPosition } from './reading-place';
 import { ChangedList } from './components/ChangedList';
 import { handleKeydown } from './shortcuts';
-import { language, modal } from './state';
-import { BeforeYouStartPage } from './sort-first';
+import { language } from './state';
+import { watchForKnownWords } from './common-words-offer';
 import { saveAnswersFromLastVisit } from './sort';
 import { startUseRecord } from './use-record';
 import { startDiary } from './diary';
@@ -41,6 +41,7 @@ export { restoreLastBook };
 export function startReading(): void {
   startTipEvents();
   watchForBeginners();
+  watchForKnownWords();
   startEndHandles();
   startUseRecord({ book: reader.book });
   startDiary(reader);
@@ -103,7 +104,6 @@ export function ReadingExtras() {
 
   return (
     <>
-      {modal.value === 'before' && <BeforeYouStartPage />}
       <ChangedList />
     </>
   );

@@ -10,14 +10,14 @@ import { ContactButtons } from './ContactButtons';
 import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { chaptersRead, copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
-import { freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
+import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
 import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
-import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
+import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion, panel } from '../state';
 import { practiceRound, roundLabel } from '../practice-round';
 import { loadPractice } from '../../practice/store';
 import { BookCover } from './BookCover';
@@ -25,8 +25,8 @@ import { pointsWithMouse, pressWord } from '../input-modality';
 import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
-import { COPY_MESSAGE, openCopyFile } from '../copies';
-import { riskClues, riskToWords, whereWordsAre } from '../backup-risk';
+import { COPY_MESSAGE } from '../copies';
+import { BACKUP_BRINGS_BACK, BACKUP_BRINGS_BACK_ANYWAY, deletesAfterSevenDays, fewWordsHere, MUCH_TO_LOSE, riskClues, riskToWords, whereWordsAre } from '../backup-risk';
 import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
@@ -106,9 +106,6 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
   const starter = starterBook(language.value);
   return (
     <div class="start-welcome">
-      {/* First, above the headline: a reader whose words were wiped looks for the way back before anything else, and a
-          new reader passes one short line (R22 priya). */}
-      <BringWordsBack />
       <section class="start-intro" aria-labelledby="start-intro-title">
         <h2 id="start-intro-title" class="upload-headline">
           Read books in the language you are learning
@@ -129,6 +126,7 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
                 {starter.title}
               </p>
               <p class="start-book-meta">{starter.author}</p>
+              <StoriesLine starter={starter} />
             </div>
           </div>
         )}
@@ -191,7 +189,8 @@ function StartBand({ returning }: { returning: boolean }) {
     return (
       <div class="start-band">
         <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
-          Start with this book
+          {/* Not "this book": on a phone the book is still below the screen (interviews, 24 Dec 2026). */}
+          Start with a free book
           <Icon name="chevron-right" class="btn-arrow" />
         </button>
       </div>
@@ -199,36 +198,6 @@ function StartBand({ returning }: { returning: boolean }) {
   }
   const book = goOnWith(shelf.value, language.value, learningChosenAt.value);
   return book && <GoOnReading book={book} />;
-}
-
-/**
- * A way back from an empty start (story KW7): on a first visit, or after the browser's data was cleared, the reader who
- * saved a copy can bring their words back. It is one compact row at the top of the page, so the way back is in sight
- * without scrolling on any phone, and the free book below it still is for a new reader (R22 priya). Its line answers
- * the belief most new readers held, that their words were kept in an account.
- */
-function BringWordsBack() {
-  const input = useRef<HTMLInputElement>(null);
-  const open = async (field: HTMLInputElement) => {
-    const file = field.files?.[0];
-    field.value = '';
-    if (file) await openCopyFile(file, changeLanguage);
-  };
-  return (
-    <section class="start-back" aria-labelledby="start-back-title">
-      <div class="start-back-text">
-        <h2 id="start-back-title" class="start-tile-title">
-          Used HiLight before?
-        </h2>
-        <p class="start-back-note">HiLight has no account, so your words are not online.</p>
-      </div>
-      <button type="button" class="btn-secondary btn-small start-back-button" onClick={() => input.current?.click()}>
-        Restore from backup
-        <Icon name="chevron-right" class="btn-arrow" />
-      </button>
-      <input ref={input} type="file" class="backup-open-input" aria-label="Choose a backup file" accept=".json" hidden onChange={(e) => void open(e.currentTarget)} />
-    </section>
-  );
 }
 
 /**
@@ -420,6 +389,10 @@ function RoundRow() {
   // Not read yet when a book was opened at the start (main.tsx).
   useEffect(() => void loadPractice(), []);
   vocabularyVersion.value;
+  // Counted again when Practice closes: an answer changes a record in place, and the row went on offering "the 3 new
+  // words" just reviewed (interviews, 24 Dec 2026).
+  void panel.value;
+  void modal.value;
   const round = practiceRound(language.value);
   if (!round) return null;
   return (
@@ -466,8 +439,13 @@ function placeKnown(book: ShelfBook): boolean {
   return shelfReadText(book) !== null;
 }
 
-/** "15% read", "Finished", or the book's language when how far is not known. */
+/**
+ * "15% read", "Finished", or the book's language when how far is not known. A free book of short stories says how many
+ * are read: its first stories are a few lines each, so after four of 29 it said "1% read" (interviews, 24 Dec 2026).
+ */
 function howFar(book: ShelfBook): string {
+  const stories = isStoryCollection(book) ? chaptersRead(book) : null;
+  if (stories && stories.read < stories.all) return `${formatCount(stories.read)} of ${formatCount(stories.all)} stories read`;
   return shelfReadText(book) ?? languageName(book.language);
 }
 
@@ -569,9 +547,11 @@ function CopiesLine() {
   const saved = lastCopySaved();
   const changed = changesSinceBackup();
   const clues = riskClues();
+  const goInAWeek = deletesAfterSevenDays(clues);
+  const few = changed < MUCH_TO_LOSE ? fewWordsHere(clues, changed) : null;
   const text =
     saved === undefined
-      ? whereWordsAre(clues)
+      ? (few?.where ?? whereWordsAre(clues))
       : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
   const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
   return (
@@ -581,10 +561,13 @@ function CopiesLine() {
       </h2>
       <p class="start-copies-text">{text}</p>
       {(saved === undefined || changed > 0) && (
-        <p class="start-copies-risk">
-          <Icon name="alert" size={20} />
-          <span>{riskToWords(clues)}</span>
-        </p>
+        <>
+          <p class={few ? 'start-copies-risk start-copies-risk-few' : 'start-copies-risk'}>
+            <Icon name="alert" size={20} />
+            <span>{few?.risk ?? riskToWords(clues)}</span>
+          </p>
+          <p class="start-copies-text">{goInAWeek ? BACKUP_BRINGS_BACK : BACKUP_BRINGS_BACK_ANYWAY}</p>
+        </>
       )}
       <button type="button" class="btn btn-secondary btn-small start-copies-now" onClick={save}>
         Back up now
@@ -613,10 +596,16 @@ function StarterCompared({ starter }: { starter: StarterBook }) {
           {starter.title}
         </p>
         <p class="start-book-meta">{starter.author} · free</p>
+        <StoriesLine starter={starter} />
         <ComparedLine compared={compared} />
       </div>
     </div>
   );
+}
+
+/** What a starter book holds, so that nobody takes it for a book for small children only (interviews, 24 Dec 2026). */
+export function StoriesLine({ starter }: { starter: StarterBook }) {
+  return starter.stories === undefined ? null : <p class="start-starter-stories">{starter.stories} short stories that start easy and get harder</p>;
 }
 
 /**
@@ -667,6 +656,7 @@ function Inspiration() {
         </a>
         . It adds a few features I find helpful and looks a little different. It reads books you open as files (EPUB, PDF, Kindle, text and subtitles); Vocab Tracker works on almost any website.
       </p>
+      <p class="start-about">HiLight is free and has no account. Your words are kept on your own device, not online.</p>
       <p class="start-about">
         What HiLight can do, and how it compares with LingQ, Readlang and Vocab Tracker:
         <SiteLinks />

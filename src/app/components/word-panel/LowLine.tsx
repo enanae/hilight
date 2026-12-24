@@ -4,6 +4,8 @@
  * A covered definition (Recall, or "Show the definition: After I tap Show definition") is a Show definition button in its place.
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
+import { HanjaQuestion } from './HanjaQuestion';
+import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS } from '../../action-keys';
 import { listen, voiceWorking } from '../../listen';
 import { isRightToLeft } from '../../../text/script';
@@ -114,8 +116,10 @@ export function LowLine(props: {
     slots?: readonly SlotWord[];
     pattern?: ShownPattern | null;
   } | null;
+  /** The word's hanja, at a word that asks whether to show them. */
+  asksHanja?: { word: string; hanja: string } | null;
 }) {
-  const { word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
+  const { asksHanja = null, word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
   // when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
   // line. "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" showed only "Terrenos de Hogwarts, a name?",
@@ -238,6 +242,8 @@ export function LowLine(props: {
       {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
       {parts && (!name || name.kind === 'word') && !expression && <WordPartsLine parts={parts} lang={lang} />}
       {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
+      {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
+      {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
     </div>
   );
 }

@@ -329,13 +329,15 @@ async function main() {
       // gestures: the touch gestures a page starts with, unless a test stores its own; null leaves the app's default.
       // moveOn: "Go to the next word after marking", on with a new reader's settings; false for a test of the panel or
       // word by word staying on a word after a level.
-      // sortFirst: the block before page one (src/app/sort-first.tsx, story SF4) may show; otherwise it is taken as shown in
+      // sortFirst: a round of common words may be offered (src/app/common-words-offer.ts); otherwise it is taken as offered in
       // every language, as the tests written before it (2026-12-05) assume.
+      // beginnerSlip: "Lots of underlined words?" after the first word looked up (src/app/beginner-slip.ts); it holds back the
+      // messages after it, so it is taken as shown unless the test is about a first visit or asks for it.
       // titlePage: a book opened for the first time shows its title page (story SP5); off unless asked, as the tests
       // written before it (2026-12-07) assume. It comes with sortFirst unless set apart.
       // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
       // a test reads every position once it is set.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, motion = false } = {}) {
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, beginnerSlip = firstVisit, motion = false } = {}) {
         // A tab opened while another of the test's tabs is open shares its context (two tabs of one reader); once they
         // are all closed, the next tab starts a new one, as a test that opens tab after tab in a loop met the same
         // late write between its own tabs (phone-fixes, full run of 16 Dec 2026, "What's new" over the bottom bar).
@@ -364,6 +366,11 @@ async function main() {
         if (!sortFirst) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { if (localStorage.getItem('hilight-sort-first-shown') === null) localStorage.setItem('hilight-sort-first-shown', JSON.stringify(${JSON.stringify(ALL_LANGUAGES)})); } catch {}`,
+          });
+        }
+        if (!beginnerSlip) {
+          await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `try { if (localStorage.getItem('hilight-beginner-slip-shown') === null) localStorage.setItem('hilight-beginner-slip-shown', JSON.stringify(${JSON.stringify(ALL_LANGUAGES)})); } catch {}`,
           });
         }
         if (!titlePage) {

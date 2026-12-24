@@ -21,6 +21,7 @@ import { reader } from '../../book-reader';
 import { wordPieces } from '../../pressed-word';
 import { levelSetBy } from '../../level-source';
 import { coverLearning, fontSample, language, levels, showError, vocabularyVersion } from '../../state';
+import { chooseLevelNames, levelNamesFit, levelNamesShown } from '../../level-names';
 import { marksMoveOn, moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { LevelBand } from '../word-panel/LevelBand';
@@ -60,6 +61,7 @@ export function StudyPage(): JSX.Element {
         <TracedSentence />
       </BookSection>
       <BookSection title="While you read">
+        <LevelButtonsChoice />
         <TickRow
           label="When I turn the page, mark its underlined words Known"
           hint="You can undo each page."
@@ -93,6 +95,38 @@ export function coverLabel(config: LevelConfig, off: ReadonlySet<Level>): string
   if (names.length === 0) return 'Cover the definition of Learning words';
   const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
   return `Cover the definition of ${list} words`;
+}
+
+/** Whether the level buttons show the levels' names, each choice with a drawing of its buttons (level-names.ts). */
+function LevelButtonsChoice(): JSX.Element {
+  const id = useId();
+  const shown = readerLevels(levels.value).filter((level) => !offPath.value.has(level.id));
+  const choices = [
+    { names: true, label: 'With names' },
+    { names: false, label: 'Without names' },
+  ];
+  return (
+    <div class="try-field" role="group" aria-labelledby={id}>
+      <p id={id} class="try-label">
+        Level buttons
+      </p>
+      <div class="joined-row icon-cells level-names-choice">
+        {choices.map(({ names, label }) => (
+          <button key={label} type="button" aria-pressed={levelNamesShown() === names} onClick={() => chooseLevelNames(names)}>
+            <span class="level-names-drawing" aria-hidden="true">
+              {shown.slice(0, 2).map((level) => (
+                <LevelMark key={level.id} level={level.id}>
+                  {names ? level.name : 'Aa'}
+                </LevelMark>
+              ))}
+            </span>
+            <span class="cell-label">{label}</span>
+          </button>
+        ))}
+      </div>
+      {levelNamesShown() && !levelNamesFit(shown) && <p class="try-hint">There are too many level names, or they are too long, to fit on the buttons.</p>}
+    </div>
+  );
 }
 
 /**

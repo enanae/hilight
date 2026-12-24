@@ -44,6 +44,27 @@ export function deletesAfterSevenDays({ userAgent, place, device, standalone }: 
   return place === 'ios-browser' || (place === 'elsewhere' && device === 'Mac' && !standalone && isSafari(userAgent));
 }
 
+/** With this many saved words and no backup there is much to lose: the risk is said in red. */
+export const MUCH_TO_LOSE = 100;
+
+/** The line under the risk where the browser deletes the words after a week (Ane, 24 Dec 2026). */
+export const BACKUP_BRINGS_BACK_ANYWAY = 'With a backup, you can get them back if they are deleted.';
+export const BACKUP_BRINGS_BACK = 'With a backup, you can get them back even if you miss a week.';
+
+/**
+ * Where a few new words are, and what the reader can do about the seven days, for a reader with fewer than
+ * MUCH_TO_LOSE words: the red warning at the first saved word frightened new readers away (interviews, 24 Dec 2026).
+ */
+export function fewWordsHere(clues: RiskClues, words: number): { where: string; risk: string } {
+  const browser = isSafari(clues.userAgent) ? 'Safari' : 'this browser';
+  const here = deviceHere(clues.device);
+  const one = words === 1;
+  return {
+    where: words === 0 ? `Your words are saved only in ${browser} on ${here}.` : one ? `Your one saved word is only in ${browser} on ${here}.` : `Your ${words} words are saved only in ${browser} on ${here}.`,
+    risk: !deletesAfterSevenDays(clues) ? (riskToWords(clues) ?? '') : `Open HiLight at least once a week, or ${browser} will delete ${one ? 'it' : 'them'}.`,
+  };
+}
+
 /** The one risk to words that are in no backup, in this browser. */
 export function riskToWords(clues: RiskClues): string {
   const { userAgent, place, device, kept } = clues;

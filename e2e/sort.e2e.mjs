@@ -249,7 +249,7 @@ export async function desktopSortHasAModestWidthAndItsEdgeDrags(ctx) {
   await page.close();
 }
 
-/** Mark the rest known offers Sort them now beside it, then says where to find the words; Sort then offers "Marked known in one go" (SP9). */
+/** Mark the rest known offers Check them one by one beside it, then says that the words can still be checked, with a button for it; Sort then offers "Marked known in one go" (SP9). */
 export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   const page = await openSpanish(ctx);
   await page.evaluate(() => {
@@ -257,7 +257,7 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
     s.scrollTop = s.scrollHeight;
   });
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
-  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort')?.textContent.trim() === 'Sort them now'), 'Sort them now beside Mark them Known');
+  assert.ok(await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort')?.textContent.trim() === 'Check them one by one'), 'Check them one by one beside Mark them Known');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-yes').click());
@@ -266,9 +266,14 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   // Read first: a press within half a second of a message leaves it up (message-steps.ts, READ_BEFORE_STEP_MS).
   await page.settled({ atLeast: 600 });
   await openSort(page);
-  await page.waitFor(() => window.__e2e.root().textContent.includes('over in Sort, under “Marked Known all at once”'), { message: 'the note of where to look', timeout: 10_000 });
+  await page.waitFor(() => /You can still check these [\d,]+ words one by one\./.test(window.__e2e.root().textContent), { message: 'the words can still be checked', timeout: 10_000 });
   await shot(page, 'sort-chapter-marked');
   await onScreen(page, ['Marked Known all at once'], 'the source of the marked words');
+  // "Check them" under that line opens Sort on those words only.
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Check them').click());
+  await page.waitFor(() => [...document.querySelectorAll('.sort-sources button')].map((b) => b.querySelector('.cell-label')?.textContent ?? b.textContent.trim()).join() === 'Marked Known all at once', { message: 'Sort on the marked words only' });
   await page.close();
 }
 

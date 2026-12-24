@@ -32,7 +32,7 @@ effect(() => {
   else delete document.documentElement.dataset.bookDir;
 });
 /** 'analyser' is the question whether to download a word analyser, for the language in analyserQuestion. */
-export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | 'before' | null>(null);
+export const modal = signal<'settings' | 'help' | 'analyser' | 'practice' | 'diary' | 'sort' | 'copies' | null>(null);
 export const referenceOpen = signal(false);
 /**
  * A practice session is running, or a card is asking for the word itself: on a laptop the book beside Practice shows as

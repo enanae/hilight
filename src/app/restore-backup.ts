@@ -1,4 +1,5 @@
 /** Restoring a backup or a word list. */
+import { settleLevelNamesAfterRestore } from './level-names';
 import { mergeRecords, PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { rememberShownForm } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
@@ -162,6 +163,7 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     }
     if (setting.apply?.(value) === true) summary.reload = true;
   }
+  await settleLevelNamesAfterRestore(given.levelNames !== undefined);
   restoreUnknownMark(given);
   if (Array.isArray(data.words)) takeInPackWords(inKnownLanguage(data.words) as VocabRow[], given);
   const goneThrough = cleanKeptShown(given.levelsKeptShown) ?? {};

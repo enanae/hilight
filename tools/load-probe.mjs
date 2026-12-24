@@ -5,7 +5,7 @@
  * own downloads take their part of it as on a real phone (Chrome's own throttling leaves the worker out). Four moments, each from the reader's action to what they see:
  *
  *   1. first visit: the address typed, to the start page shown (and the bytes it took)
- *   2. first visit: Start with this book, to the book's first words
+ *   2. first visit: Start with a free book, to the book's first words
  *   3. next visit: the address again (the service worker now keeps the app), to the start page
  *   4. next visit: Continue reading, to the book's first words
  *
