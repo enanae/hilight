@@ -1,3 +1,4 @@
-# Usual senses of Dutch words checked by hand (24 Dec 2026), where the built list was wrong. tools/build-usual-senses.py adds
+# Usual senses of Dutch words checked by hand (24 Dec 2026), where the built list was wrong. A line of three columns is
+# HiLight's own words. tools/build-usual-senses.py adds
 # them to nl.txt.
-pand	premises
+pand	Noun	building, premises
