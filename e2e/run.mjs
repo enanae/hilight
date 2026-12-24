@@ -233,12 +233,20 @@ function testsForMachine(tests, { number, of }) {
   return tests.filter((t) => share.files.includes(t.file));
 }
 
+class TestTimeout extends Error {}
+
+/** What the browser had not answered when a test ran out of time, so that a test that hangs says where. */
+function stillWaitingFor(connection, started) {
+  const unanswered = connection.unanswered(started);
+  return unanswered.length > 0 ? `\n  The browser had not answered:\n  ${unanswered.join('\n  ')}` : '';
+}
+
 function withTimeout(promise, ms, what) {
   let timer;
   return Promise.race([
     promise.finally(() => clearTimeout(timer)),
     new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`${what} timed out after ${ms / 1000} s`)), ms);
+      timer = setTimeout(() => reject(new TestTimeout(`${what} timed out after ${ms / 1000} s`)), ms);
     }),
   ]);
 }
@@ -397,6 +405,7 @@ async function main() {
       if (refused.length > 0) throw new Error(`refused by the Content Security Policy:\n  ${refused.join('\n  ')}`);
     } catch (caught) {
       error = caught;
+      if (error instanceof TestTimeout) error.message += stillWaitingFor(connection, started);
     }
     const ms = Date.now() - started;
     if (interrupted) break;

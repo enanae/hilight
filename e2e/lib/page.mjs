@@ -15,6 +15,12 @@ const READER_MOMENT_MS = 410;
 /** How long a finger is held still for the app to take it as a hold and not a tap. */
 const HOLD_MS = 650;
 
+/**
+ * How long past its own limit a wait still gives the page to answer: a page busy for some seconds answers late, and one
+ * that never answers (a database that does not open, say) must not hold the test until its whole time is used up.
+ */
+const LATE_ANSWER_MS = 30_000;
+
 /** The time between two moves of a finger or the mouse: one frame. */
 const FRAME_MS = 16;
 
@@ -223,6 +229,17 @@ const deskPressState = () => {
   };
 };
 
+class NoAnswer extends Error {}
+
+/** The page's answer, or a NoAnswer rejection once `ms` have passed without one. */
+function answerWithin(ms, answer) {
+  let timer;
+  const tooLate = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new NoAnswer()), ms);
+  });
+  return Promise.race([answer, tooLate]).finally(() => clearTimeout(timer));
+}
+
 export class Page {
   /**
    * @param {import('./cdp.mjs').Connection} connection
@@ -413,17 +430,18 @@ export class Page {
   /** Poll fnOrString in the page until it returns a truthy value, which is returned. */
   async waitFor(fnOrString, { timeout = 5000, interval = 50, message = '' } = {}, ...args) {
     const deadline = Date.now() + timeout;
+    const what = message || (typeof fnOrString === 'function' ? fnOrString.toString().slice(0, 160) : fnOrString);
     let last;
     for (;;) {
       try {
-        last = await this.evaluate(fnOrString, ...args);
+        last = await answerWithin(deadline + LATE_ANSWER_MS - Date.now(), this.evaluate(fnOrString, ...args));
         if (last) return last;
       } catch (error) {
+        if (error instanceof NoAnswer) throw new Error(`waitFor: the page did not answer within ${timeout + LATE_ANSWER_MS} ms: ${what}`);
         // The document may be between two loads.
         last = error.message;
       }
       if (Date.now() > deadline) {
-        const what = message || (typeof fnOrString === 'function' ? fnOrString.toString().slice(0, 160) : fnOrString);
         throw new Error(`waitFor timed out after ${timeout} ms: ${what} (last value: ${JSON.stringify(last)})`);
       }
       await sleep(interval);
