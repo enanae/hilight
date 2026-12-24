@@ -64,11 +64,14 @@ const ITALIAN_SINCE_24_DEC = `
 `.trim().split(/\s+/);
 /** The French spellings the list named no word for before 24 Dec 2026 (fumée "smoke" was a form of fumer, réfugié "refugee" of réfugier). */
 const FRENCH_SINCE_24_DEC = `
-  abonné allié aperçu avancée avions blindé bordée bouchée censure coiffeur coiffeuse comprimé compromis coordonnée
-  cornée directrice données droite déchet défilé délégué démenti dérivé détenu employé expatrié faits fessée fiancé
-  fiancée fondue foulée frappé frite fumée gelée habitué immigré insurgé jetée jetées juré nièce ottoman partis
-  portée portées poussée poussées produits préjugé raccourci rangée recommandé renommée revenu réfugié résumé teint
-  teinte teintes tracé tranchée vernis écrits émigré énoncé équipée équipées étendue
+  abonné allié anse aperçu assistant avancée avions balade bienvenue bis blindé bordée bouchée boxe censure challenge
+  chorale coiffeur coiffeuse collégiale composante comprimé compromis coordonnée cornée diesel directrice données
+  droite dupe déchet dédicace défilé délégué démenti dérivé déroute détenu employé expatrié explicite fabrique faits
+  fatigue fessée fiancé fiancée file fondue foulée frappé frite fumée gelée générique habitué homologue hôte immigré
+  insurgé jetée jetées jument juré limousine maîtresse menace module nièce note ottoman ovule parade parent partis
+  perse pique planche pompe portée portées poussée poussées produits préjugé prétendant quadruple raccourci rangée
+  recommandé renommée repère revenu ronde ruine réfugié résident résumé soupe teint teinte teintes tracé tranchée
+  triomphe variante vendeur vernis visa écrits émigré énoncé équipée équipées étendue
 `.trim().split(/\s+/);
 /** The Portuguese spellings the list named no word for before 24 Dec 2026 (imposto "tax" was a form of impor, ruído "noise" of ruir). */
 const PORTUGUESE_SINCE_24_DEC = `

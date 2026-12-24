@@ -171,3 +171,12 @@ describe("a grammar word's own senses and the sentence's translation", () => {
     expect(entryFittingSentence(av, translations).definitions[0]!.text).toBe('of');
   });
 });
+
+describe('Dutch words made of er, daar, hier or waar and a preposition (24 Dec 2026)', () => {
+  it('says what the word means before what it is made of', () => {
+    useGrammarSenses('nl', readFileSync('src/dictionary/grammar-senses/nl.txt', 'utf8'));
+    const line = { partOfSpeech: 'Adverb', text: 'pronominal adverb form of met + dat; therewith', formOf: true as const, lemma: 'met' };
+    const shown = withGrammarSenses('nl', 'daarmee', { word: 'daarmee', phonetic: '', definitions: [line] });
+    expect(shown.definitions.map((d) => d.text)).toEqual(['with that', line.text]);
+  });
+});
