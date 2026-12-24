@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-niqoyl",
-  "why": "The page closed partway, again and again, while a very long Korean book is split under the loading page (the run before hung)",
+  "why": "The page closed partway while a very long Korean book is split, with the splits written the smaller way (dev merged in)",
   "runs": [
     {
       "probe": "close-partway.js",

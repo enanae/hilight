@@ -25,6 +25,8 @@ export interface Opening {
   first: boolean;
   /** The file, once it is known: its name (shown until the title is read), where it came from and its size in bytes. */
   file?: { name: string; from: OpeningFrom; size: number };
+  /** Its language pack splits the book before it is shown (split-first.ts): the last step names the pack. */
+  pack?: true;
 }
 
 /** Move an opening on to `step`, keeping what is known of it. */

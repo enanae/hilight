@@ -180,7 +180,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
       const kept = await keepOnShelf(book, file, file.name, at, () => {});
       if (!overtaken()) {
         if (kept) rememberLastTitle(titleOf(book));
-        waitInPlaceOfOpenBook();
+        waitForSplit();
       }
       await splitFirst.done;
       if (overtaken()) return keptOnShelf(false);
@@ -205,13 +205,14 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
 }
 
 /** A book that is split before it is shown (split-first.ts) takes a while: the loading page stands there, not the book before. */
-function waitInPlaceOfOpenBook(): void {
-  if (reader.book.peek() === null) return;
-  saveReadingPosition();
-  reader.close();
-  panel.value = null;
-  definition.value = null;
-  openingStep('mark', { first: true });
+function waitForSplit(): void {
+  if (reader.book.peek() !== null) {
+    saveReadingPosition();
+    reader.close();
+    panel.value = null;
+    definition.value = null;
+  }
+  openingStep('mark', { first: true, pack: true });
 }
 
 /**
@@ -468,6 +469,7 @@ export async function restoreLastBook(): Promise<void> {
     noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
   }
   const splitFirst = await beginSplitFirst(book, language.value, overtaken);
+  if (splitFirst && !overtaken()) waitForSplit();
   const show = async (): Promise<void> => {
     try {
       await splitFirst?.done;
