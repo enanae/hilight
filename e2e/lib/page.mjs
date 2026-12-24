@@ -800,7 +800,7 @@ export class Page {
    * reader's settings (the old settings changed the level on the tap itself); with a mouse a click changes the level
    * and a right-click opens the panel.
    */
-  async markWord(text, level = 'Learning', { nth = 0 } = {}) {
+  async markWord(text, level = 'Learning', { nth = 0, shows = null } = {}) {
     let rect = await this.wordRect(text, nth, { scroll: true });
     if (!rect) throw new Error(`"${text}" is not on the page`);
     // A panel left open over the word (on a computer it floats by the word before) is closed first, as a reader would.
@@ -814,13 +814,42 @@ export class Page {
       await this.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
       rect = await this.wordRect(text, nth, { scroll: true });
     }
+    // The page can still be scrolling to keep the word pressed before in view: pressed once the word rests, or the press
+    // lands a line off ("y" for "vivía", 24 Dec 2026).
+    rect = await this.#wordAtRest(text, nth);
     if (this.mobile) await this.click(rect.x, rect.y);
     else await this.rightClick(rect.x, rect.y);
     // Pressed once the card has its answer, as a reader presses what they see: on a computer a card under its word grows
     // downwards as the answer arrives, and a press aimed a moment before landed on the row above the levels (full run
     // of 21 Dec 2026, practice-asked-form).
     await this.waitFor(() => !(window.__e2e.popup()?.textContent ?? '').includes('Looking up'), { message: 'the card has its answer', timeout: 10_000 });
+    // With real form tables, the line on the word's form comes when the table is in use, which can be after the answer:
+    // the card grows once more, and the levels move down (full run of 24 Dec 2026). `shows` names a part of that line.
+    if (shows) await this.waitFor((part) => (window.__e2e.popup()?.textContent ?? '').includes(part), { message: `the card shows "${shows}"`, timeout: 10_000 }, shows);
     await this.clickButton(level, { within: '.hl-popup .level-band', partial: true });
+  }
+
+  /** Where a word is once it has been in the same place for some frames; where it is by then after two seconds. */
+  #wordAtRest(text, nth) {
+    return this.evaluate(
+      (t, n, STILL_FRAMES) =>
+        new Promise((resolve) => {
+          const started = performance.now();
+          let last = null;
+          let still = 0;
+          const check = () => {
+            const now = window.__e2e.rect(window.__e2e.words(t)[n]);
+            still = last !== null && now.x === last.x && now.y === last.y ? still + 1 : 0;
+            last = now;
+            if (still >= STILL_FRAMES || performance.now() - started > 2000) resolve(now);
+            else requestAnimationFrame(check);
+          };
+          check();
+        }),
+      text,
+      nth,
+      6,
+    );
   }
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
