@@ -43,11 +43,15 @@ function whichLanguages(languages) {
   const tested = languages.filter((l) => !l.beta).length;
   const beta = languages.length - tested;
   const betaPart = beta
-    ? `<p>${beta === 1 ? `${names(true)} is still in beta. It works, but definitions in ${names(true)} are wrong more often.` : `The other ${beta} are in beta: ${names(true)}. They work, but definitions in them are wrong more often.`} If a definition is wrong, choose <b>Fix</b> in the word panel to pick a better one.</p>`
+    ? `<p>${beta === 1 ? `${names(true)} is still in beta. It works, but definitions in ${names(true)} are wrong more often.` : `The other ${beta} are in beta: ${names(true)}. They work, but definitions in them are wrong more often.`}</p>`
     : '';
+  const checked = beta
+    ? 'Each language is checked again on new text and taken out of beta once the definitions in it are good enough.'
+    : 'Each language is checked again on new text, and definitions that do not fit are corrected.';
   return `<p>HiLight reads books in ${languages.length} languages. In ${tested} of them, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
 ${betaPart}
-<p>Each language is checked again on new text and taken out of beta once the definitions in it are good enough. <a href="../languages/">See what works in each language</a></p>`;
+<p>If a definition is wrong, choose <b>Fix</b> in the word panel to pick a better one.</p>
+<p>${checked} <a href="../languages/">See what works in each language</a></p>`;
 }
 
 function highlights() {

@@ -59,7 +59,9 @@ export function featuresPage({ icon, feature, contactFoot, starFoot }, languages
   }
 
   const roadmap = [
-    { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is checked again on new text and taken out of beta once the definitions in it are good enough.', state: 'planned' },
+    beta.length
+      ? { ic: 'language', title: 'Fewer languages in beta', line: 'Each language is checked again on new text and taken out of beta once the definitions in it are good enough.', state: 'planned' }
+      : { ic: 'language', title: 'More definitions that fit', line: 'Each language is checked again on new text, and definitions that do not fit are corrected.', state: 'planned' },
     { ic: 'copies', title: 'Sync across devices', line: 'Have the same words on your phone and your computer.', state: 'think' },
     { ic: 'tab-reading', title: 'Vocabulary per book', line: 'See which words you learned from each book.', state: 'think' },
     { ic: 'share', title: 'Anki export', line: 'Export your saved words and phrases to Anki.', state: 'far' },
