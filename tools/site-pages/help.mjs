@@ -47,7 +47,7 @@ function whichLanguages(languages) {
     : '';
   const checked = beta
     ? 'Each language is checked again on new text and taken out of beta once the definitions in it are good enough.'
-    : 'Each language is checked again on new text, and definitions that do not fit are corrected.';
+    : 'Each language is checked again on new text, and definitions that do not fit the sentence are corrected.';
   return `<p>HiLight reads books in ${languages.length} languages. In ${tested} of them, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
 ${betaPart}
 <p>If a definition is wrong, choose <b>Fix</b> in the word panel to pick a better one.</p>
