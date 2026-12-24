@@ -19,6 +19,7 @@ import {
   dictionaryBuild,
   type DictionaryIndex,
   type DictionaryStorage,
+  definitionHtml,
 } from '../src/dictionary/offline-dictionary';
 import { dictionaryBuildOnSite, dropDictionary, updateDictionary } from '../src/app/offline-dictionaries';
 
@@ -284,6 +285,35 @@ describe('a form looked up offline', () => {
     expect(result.ok && result.entry.lemma).toBe('دستوري');
     expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['constitutional']);
   });
+});
+
+describe('a line that only names another spelling of the word, offline', () => {
+  // The export does not mark these as pointers, so "văn hóa" showed the name of a spelling and no meaning (24 Dec 2026).
+  it('leads to the word it names, as on Wiktionary\'s page', async () => {
+    serveOnePart('vi', ['văn hoá\tNoun\tculture', 'văn hóa\tNoun\tTraditional tone placement spelling of văn hoá.']);
+    expect(await downloadDictionary('vi')).toBe('done');
+    const result = await lookupWord('vi', 'văn hóa');
+    expect(result.ok && result.entry.lemma).toBe('văn hoá');
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['culture']);
+  });
+
+  it.each([
+    ['post-1990 spelling of naître', 'naître'],
+    ['(informal) nuqtaless form of आख़री (āxrī)', 'आख़री'],
+    ['Traditional tone placement spelling of cộng hoà liên bang (“federal republic”).', 'cộng hoà liên bang'],
+    ['Former spelling of Akt which is no longer standard.', 'Akt'],
+    ['(Mandarin) erhua form of 雜貨鋪／杂货铺 (záhuòpù)', '雜貨鋪'],
+  ])('reads %s as naming %s', (line, word) => {
+    const link = /form-of-definition-link.*title="([^"]*)"/u.exec(definitionHtml(line, 'X', 'xx'));
+    expect(link?.[1]).toBe(word);
+  });
+
+  it.each(['a form of punishment', 'to sterilize a woman as a form of punishment', 'system of government, form of government', 'respectful form of address for any elder man', 'Combined form of oby + -m'])(
+    'keeps %s as a definition',
+    (line) => {
+      expect(definitionHtml(line, 'X', 'xx')).not.toContain('form-of');
+    },
+  );
 });
 
 describe('an Arabic word printed with its vowels, offline', () => {
