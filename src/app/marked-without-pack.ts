@@ -75,20 +75,52 @@ export function wordsMarkedSince(language: string, since: number): WordLevel[] {
   return vocabulary.saved(language).filter(({ word }) => (vocabulary.changedAt(language, word) ?? 0) >= since);
 }
 
-/** The dictionary form the book gives each of these printed words most often: what the reader marked, read in its sentence ("좋아해요" is 좋아하다, alone 좋다). */
+/** Kana only: what follows a verb's or an adjective's stem in Japanese (通っていた is 通 + っていた). */
+const KANA_ONLY = /^[\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u;
+
+/**
+ * The stem a word printed with endings starts with, as the browser cut it: 通 of 通っていた, 見え of 見えた, where the
+ * pack reads the whole as one word (通る, 見える) whose dictionary form starts with that stem too. Kana must follow,
+ * so that 日 is not taken for 日本.
+ */
+function stemOf(text: string, form: string, printed: ReadonlySet<string>): string | null {
+  for (let cut = text.length - 1; cut > 0; cut--) {
+    const stem = text.slice(0, cut);
+    if (!KANA_ONLY.test(text.slice(cut))) return null;
+    if (printed.has(stem) && form.startsWith(stem) && form !== stem) return stem;
+  }
+  return null;
+}
+
+/**
+ * The dictionary form the book gives each of these printed words most often: what the reader marked, read in its
+ * sentence ("좋아해요" is 좋아하다, alone 좋다). A word the pack never gives on its own may be the stem of one it does
+ * give (stemOf): the browser cut Japanese verbs from their endings, and the reader marked the stem (24 Dec 2026).
+ */
 async function formsInBook(printed: ReadonlySet<string>, language: string, blocks: readonly string[]): Promise<Map<string, string>> {
   const counts = new Map<string, Map<string, number>>();
+  const stems = new Map<string, Map<string, number>>();
+  const count = (into: Map<string, Map<string, number>>, word: string, form: string) => {
+    const forms = into.get(word) ?? new Map<string, number>();
+    into.set(word, forms.set(form, (forms.get(form) ?? 0) + 1));
+  };
   const pause = slicePauses();
   for (const block of blocks) {
     await pause();
     for (const token of tokenize(block, language)) {
-      const word = token.isWord ? normalizeWord(token.text, language) : '';
-      if (!printed.has(word)) continue;
-      const forms = counts.get(word) ?? new Map<string, number>();
+      if (!token.isWord) continue;
+      const word = normalizeWord(token.text, language);
+      if (printed.has(word)) {
+        count(counts, word, wordKey(token, language));
+        continue;
+      }
       const form = wordKey(token, language);
-      counts.set(word, forms.set(form, (forms.get(form) ?? 0) + 1));
+      const stem = stemOf(word, form, printed);
+      if (stem !== null) count(stems, stem, form);
     }
   }
+  // Only a word the pack never gives on its own goes by the words it starts.
+  for (const [stem, forms] of stems) if (!counts.has(stem)) counts.set(stem, forms);
   return new Map([...counts].map(([word, forms]) => [word, [...forms].reduce((most, form) => (form[1] > most[1] ? form : most))[0]]));
 }
 
