@@ -15,6 +15,8 @@
  * deleted once the new one is stored.
  */
 
+import { inTime } from '../in-time';
+
 export const FORMS_CACHE = 'hilight-form-tables';
 
 export interface TableFile {
@@ -92,32 +94,43 @@ function isManifest(value: unknown): value is FormsManifest {
   return m.format === 1 && typeof m.languages === 'object' && m.languages !== null;
 }
 
+/** How long a kept list of tables waits for the server's, ms: on a slow connection the words' levels waited for it. */
+const NEWER_LIST_WAIT_MS = 2000;
+
 /**
  * The list of tables: from the server (and then kept), else the copy kept
- * last time; null when neither is there (offline before the first download,
- * or a build without tables).
+ * last time, also when the server takes long; null when neither is there
+ * (offline before the first download, or a build without tables).
  */
 export async function readManifest(storage: FormsStorage): Promise<FormsManifest | null> {
+  const newest = serversManifest(storage);
+  const inGoodTime = await inTime(newest, NEWER_LIST_WAIT_MS);
+  return inGoodTime ?? (await keptManifest(storage)) ?? newest;
+}
+
+async function serversManifest(storage: FormsStorage): Promise<FormsManifest | null> {
   const url = manifestUrl(storage);
   try {
     const response = await storage.fetch(url, { cache: 'no-cache' });
-    if (response.ok) {
-      const text = await response.text();
-      const parsed: unknown = JSON.parse(text);
-      if (isManifest(parsed)) {
-        try {
-          await (await storage.open())?.put(url, new Response(text, { headers: { 'Content-Type': 'application/json' } }));
-        } catch {
-          // Not kept: read from the server again next time.
-        }
-        return parsed;
-      }
+    if (!response.ok) return null;
+    const text = await response.text();
+    const parsed: unknown = JSON.parse(text);
+    if (!isManifest(parsed)) return null;
+    try {
+      await (await storage.open())?.put(url, new Response(text, { headers: { 'Content-Type': 'application/json' } }));
+    } catch {
+      // Not kept: read from the server again next time.
     }
+    return parsed;
   } catch {
-    // Offline or unreadable: the kept copy below.
+    // Offline or unreadable.
+    return null;
   }
+}
+
+async function keptManifest(storage: FormsStorage): Promise<FormsManifest | null> {
   try {
-    const kept = await (await storage.open())?.match(url);
+    const kept = await (await storage.open())?.match(manifestUrl(storage));
     const parsed: unknown = kept ? JSON.parse(await kept.text()) : null;
     return isManifest(parsed) ? parsed : null;
   } catch {

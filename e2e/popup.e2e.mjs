@@ -456,3 +456,40 @@ export async function laptopCardLevelsStayPutAsTheAnswerArrives(ctx) {
     await page.close();
   }
 }
+
+/**
+ * A second word opened on a laptop leaves the page where it is, but for what its own card grows by (the rule above). The
+ * card is first drawn where the last word's stood, and measured there the page was scrolled by the distance between the
+ * two cards (up to 214 px, 24 Dec 2026).
+ */
+export async function laptopASecondWordLeavesThePageWhereItIs(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const now = () =>
+    page.evaluate(() => {
+      const { top, bottom } = window.__e2e.popup().getBoundingClientRect();
+      return { scrolled: document.querySelector('.epub-scroller').scrollTop, card: bottom - top };
+    });
+  for (const down of [0.2, 0.5]) {
+    const word = await page.evaluate((share) => {
+      const span = window.__e2e.words().find((w) => w.getBoundingClientRect().top >= share * innerHeight && w.textContent.length > 4);
+      return { text: span.textContent, ...window.__e2e.rect(span) };
+    }, down);
+    // Its definition is still on its way as the card is drawn.
+    const release = page.holdRequests(encodeURIComponent(word.text));
+    const start = await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop);
+    await page.rightClick(word.x, word.y);
+    await page.waitFor((w) => window.__e2e.popupLabel()?.endsWith(w), { message: `the card on ${word.text}` }, word.text);
+    await page.settled({ atLeast: 300 });
+    const drawn = await now();
+    assert.equal(drawn.scrolled, start, `opening ${word.text} scrolls nothing`);
+    release();
+    await page.settled({ atLeast: 400 });
+    const answered = await now();
+    const grown = Math.max(0, answered.card - drawn.card);
+    assert.ok(answered.scrolled - start <= grown + 1, `the page moved ${answered.scrolled - start} px for ${word.text}, whose card grew ${grown} px`);
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  }
+}

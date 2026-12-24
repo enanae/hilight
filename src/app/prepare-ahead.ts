@@ -24,6 +24,8 @@ const NEAREST_FIRST = [
   // The counts in the bottom bar, Vocabulary and Sort.
   'words of the book',
   'where the story starts and ends',
+  // Its levels shown at once, when it is opened again.
+  'dictionary forms for next time',
   'newer dictionary',
   // Reading without a connection, another day.
   'files for offline',

@@ -12,13 +12,16 @@
  */
 import { signal } from '@preact/signals';
 import { defaultStorage, filesFor, loadTableBytes, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
-import { formTable, setFormTable, settleFormTable } from '../forms/registry';
+import { answersFor, keepAnswers, readKeptAnswers, removeKeptAnswers } from '../forms/kept-answers';
+import { formTable, formTableSettled, setFormTable, settleFormTable, tableAnswer, useKeptAnswers } from '../forms/registry';
 import { readTablesAside } from '../forms/index-aside';
 import { joinTables, parseFormTableInSlices, type FormTable } from '../forms/table';
 import { loadUsualForms, withUsualFirst } from '../forms/usual';
+import { forms } from '../phrases/forms';
 import { readStored, writeStored } from '../storage';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
+import { inTime } from '../in-time';
 
 /** localStorage: the languages whose table the reader turned off, { "es": "off" }. */
 export const FORM_TABLES_KEY = 'hilight-form-tables';
@@ -88,6 +91,29 @@ export function offerFormTable(language: string): Promise<void> {
     attempts.set(lang, attempt);
   }
   return attempt;
+}
+
+/** How long a book waits for the answers kept from its language's table before it is shown without them, ms. */
+const KEPT_ANSWERS_WAIT_MS = 1000;
+
+/**
+ * Before a book in this language is drawn: put what its table said last time in place, so that the page shows its
+ * words' levels from the start. Answers that come late are left: the table changes the page only once.
+ */
+export async function bringKeptAnswers(language: string): Promise<void> {
+  const lang = primaryLanguage(language);
+  if (!formTablesEnabled(lang) || formTableSettled(lang)) return;
+  const answers = await inTime(readKeptAnswers(store(), lang), KEPT_ANSWERS_WAIT_MS);
+  if (!answers || answers.size === 0) return;
+  useKeptAnswers(lang, answers);
+  forms.askAgain(language);
+}
+
+/** Keep what the language's table says about these words for the next time a book is opened; nothing without a table. */
+export async function keepTableAnswers(language: string, words: Iterable<string>): Promise<void> {
+  const lang = primaryLanguage(language);
+  if (!formTable(lang)) return;
+  await keepAnswers(store(), lang, answersFor(lang, words, (word) => tableAnswer(lang, word)));
 }
 
 async function loadFormTable(language: string): Promise<void> {
@@ -175,6 +201,6 @@ export async function removeFormTableData(language: string): Promise<void> {
   setFormTablesEnabled(lang, false);
   const files = filesFor(formTablesManifest.value, lang);
   if (!files) return;
-  await removeTableFiles(store(), files);
+  await Promise.all([removeTableFiles(store(), files), removeKeptAnswers(store(), lang)]);
   await refreshFormTableBytes(lang, files);
 }

@@ -277,8 +277,10 @@
 /* One line per row, every row the same height (VT4). */
 .vocab-panel .vb-row-btn {
   display: grid;
+  /* As wide as the row, whatever the line holds: a long word used to push the definition and the › out at its end. */
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
-  /* Felt only where a long phrase takes two lines. */
+  /* Felt only where a long phrase or a very long word takes two lines. */
   padding-block: var(--space-3);
 }
 .vocab-panel .vb-row-line {
@@ -286,7 +288,12 @@
 }
 .vocab-panel .vb-row-word {
   font-size: var(--text-xl);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+}
+/* The definition gives way to a long word, down to the ›, before the word breaks. */
+.vocab-panel .vb-row-rest {
+  flex-shrink: 1000;
+  min-width: 28px;
 }
 .vocab-panel .vb-row-gloss {
   max-width: 55%;

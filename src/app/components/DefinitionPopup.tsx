@@ -54,7 +54,10 @@ export function DefinitionPopup() {
   if (!surface) memory.restFloor.current = 0;
   const [placement, setPlacementState] = useState<SheetPlacement | null>(null);
   /** Placed again (place runs after every change of size): a placement like the one drawn draws nothing again. */
-  const setPlacement = (next: SheetPlacement) => setPlacementState((drawn) => (drawn && sameFields(drawn, next) ? drawn : next));
+  const setPlacement = (next: SheetPlacement) => {
+    const made = { ...next, madeFor: surface?.anchor };
+    setPlacementState((drawn) => (drawn && sameFields(drawn, made) ? drawn : made));
+  };
   /**
    * A word's or a phrase's sheet on a phone is low (stories LP1 to LP3), and so is the card at the word on a laptop: the
    * word's line, its buttons, the levels and the moves. The tall panel with its tabs is gone (Ane, 10 Dec): the word's page
