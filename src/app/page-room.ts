@@ -38,6 +38,12 @@ export const BLOCK_SHIFT_PROPERTY = '--hl-block-shift';
 export const ROOM_WIDTH_PROPERTY = '--hl-room-width';
 /** Narrower than this the text is not rewrapped: it slides, and the column covers line ends, as before. */
 const MIN_ROOM = 260;
+/**
+ * Justified text needs a column of about 520 px (sizes.css): in less, beside a place on a tablet or an open folding
+ * phone, a line of three words spread across the whole column. The text is then ragged, as on a phone (book-theme.css).
+ */
+const JUSTIFIED_FROM = 520;
+const NARROW_ROOM_ATTRIBUTE = 'data-narrow-room';
 
 export interface Room {
   /** The left edge of the reading area, in screen pixels. */
@@ -181,10 +187,11 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
   const rewrap = (width: number) => {
     if (width === roomWidth) return;
     const opening = roomWidth === 0;
-    if (opening) before = place.onScreen();
+    before ??= place.onScreen();
     if (!(opening && place.holdPressed())) place.hold(before ?? undefined);
     if (width === 0) before = null;
     roomWidth = width;
+    host.toggleAttribute(NARROW_ROOM_ATTRIBUTE, width > 0 && width < JUSTIFIED_FROM);
     if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);
     else host.style.setProperty(ROOM_WIDTH_PROPERTY, `${width}px`);
   };
