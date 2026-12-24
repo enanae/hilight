@@ -222,7 +222,7 @@ nhận ra	Verb	to recognise, to realise
 nhập	Verb	to enter, to join; to import
 nhắc	Verb	to remind, to mention
 nhắm	aim
-nhắm mắt	Verb	to close one's eyes
+nhắm mắt	Verb	to close your eyes
 nhờ	thanks
 nên	should
 nông dân	Noun	farmer

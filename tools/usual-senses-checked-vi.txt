@@ -167,7 +167,7 @@ nhân vật	character
 nhận ra	Verb	to recognise, to realise
 nhập	Verb	to enter, to join; to import
 nhắc	Verb	to remind, to mention
-nhắm mắt	Verb	to close one's eyes
+nhắm mắt	Verb	to close your eyes
 nông dân	Noun	farmer
 nút	Noun	button; knot
 năm	year
