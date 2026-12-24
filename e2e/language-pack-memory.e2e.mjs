@@ -108,19 +108,21 @@ export async function koreanBookOpensAgainWithoutThePack(ctx) {
     async () => {
       const cache = await caches.open('hilight-book-splits');
       const parts = (await cache.keys()).filter((request) => /\/ko\/kiwi-[^/]+\/[^/]+\/\d+$/.test(request.url));
-      for (const request of parts) if ((await (await cache.match(request)).json()).forms === 'all') return true;
-      return false;
+      const whole = await Promise.all(parts.map(async (request) => (await (await cache.match(request)).json()).forms === 'all'));
+      return whole.includes(true) && (await cache.keys()).some((request) => request.url.endsWith('/ko/names'));
     },
-    { timeout: 120_000, message: 'the book’s splits kept on the device' },
+    { timeout: 120_000, message: 'the book’s splits kept on the device, and its name' },
   );
   const before = await firstWords(page);
 
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `new MutationObserver(() => { window.__waitedForPack ||= /language pack/.test(document.querySelector('.hl-opening-steps [aria-current="step"]')?.textContent ?? ''); }).observe(document, { childList: true, subtree: true, attributes: true, characterData: true });` });
   const started = Date.now();
   await page.reload();
   await page.waitFor(() => window.__e2e?.words?.().length > 0 && document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 30_000, message: 'the book’s page after the launch' });
   const shownAfter = Date.now() - started;
   ctx.measure('Korean book shown again after a launch', shownAfter, 'ms');
   assert.deepEqual(await firstWords(page), before, 'the page’s words are split as the language pack split them');
+  assert.equal(await page.evaluate(() => window.__waitedForPack ?? false), false, 'the page is drawn with the language pack’s words from the start, not a second time once the pack is ready');
   await sleep(5_000);
   assert.equal(analyserWorkers(), 0, 'the language pack is not started for a book it split before');
   assert.ok(shownAfter < 10_000, `the book shows again in ${shownAfter} ms`);

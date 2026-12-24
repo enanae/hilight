@@ -19,7 +19,22 @@ at a time, the nearest need first, and starts nothing while a book is being open
 | A new version | In the background; only the files that changed | `vite.config.ts`, `src/service-worker.js` |
 | Form tables with the articles of nouns | In turn, once a book is open | `src/app/reading-part.tsx` |
 | A rebuilt copy of a dictionary the reader downloaded | In turn, when a book in its language is opened | `src/app/open-book.ts`, `src/app/offline-dictionaries.ts` |
-| Language pack | When a book in its language is shown, if the reader said yes | `src/app/analysers.ts` |
+| Language pack | If the reader said yes: before the page is drawn when all it split of the book is kept on the device, otherwise once the book is shown | `src/app/analysers.ts` |
+| Practice records | In turn, once a book is open; at once on the start page | `src/main.tsx`, `src/practice/store.ts` |
+
+## Opening the last book
+
+These are read at the same time, and the page is drawn once all are there: the saved words, the book, the typeface for
+the characters around the place where the reader left, the word lists, and what the language pack split of the book. The
+book is found among the kept splits by its id on the shelf, the length of its file and the code that splits text
+(`src/app/shown-book-name.ts`), so its text is not read through first.
+Any other book opened from the shelf goes the same way.
+
+What a pack split of a book is written with each word's senses once and its places as numbers
+(`src/text/analysers/kept-format.ts`), and read back paragraph by paragraph as the page asks. Measure with books whose
+pages all differ (`distinct` in `e2e/fixtures/long-books.mjs`): one that repeats a chapter hides what a real novel costs.
+
+Wait only for what the first page needs: anything more goes through `src/app/prepare-ahead.ts`.
 
 ## Work on a book
 
@@ -47,7 +62,8 @@ is on screen. None starts while a definition the reader asked for is on its way.
 1. **After a new version that splits text into words differently, each book is read through again.** Until 23 December
    2026 every new version did that. A kept read now goes by a hash of the code, lists and language packs that split text
    (`splitting-code-plugin.ts`), which most versions leave as they are.
-2. **The first book in a language with a pack**: its page shows only once the whole book has been split.
+2. **A book its language pack has not split yet**, as the first one of a visit: its page shows only once the whole book
+   has been split.
 3. **The counts of a second long book in a language with a pack**: they come once the pack has split it.
 4. **All panels are fetched and read by the browser**, also those the reader never opens.
 

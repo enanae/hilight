@@ -18,6 +18,8 @@ import {
   isAnalyserLoaded,
   loadAnalyser,
   analyserBookText,
+  analyserHoldsShownBook,
+  analyserOpensKeptBook,
   analyserRefined,
   otherAnalyserHeld,
   prepareAnalyser,
@@ -33,7 +35,9 @@ import {
 import { levelRank } from '../levels/config';
 import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
-import type { WordLevel } from '../types';
+import type { Book, WordLevel } from '../types';
+import { isKeptWhole } from '../text/analysers/kept-splits';
+import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
 import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
 import {
@@ -120,7 +124,7 @@ export function offerAnalyser(language: string): void {
   const info = analyserFor(language);
   if (!info) return;
   if (isAnalyserLoaded(language)) {
-    void prepareShownBook(language);
+    if (!analyserHoldsShownBook(language)) void prepareShownBook(language);
     return;
   }
   const answer = analyserAnswer(language);
@@ -135,6 +139,26 @@ export function offerAnalyser(language: string): void {
     analyserQuestion.value = language;
     modal.value = 'analyser';
   }
+}
+
+/**
+ * Before a book on the shelf is shown: the language pack ready for it, when all it split of the book is kept on the
+ * device. The page is then split once, with the pack's words, instead of first without them. Any other book is shown
+ * first, and the pack splits it then (offerAnalyser), since that may take minutes.
+ */
+export async function packForKeptBook(book: Book, language: string): Promise<void> {
+  const name = keptBookName(book, packName());
+  if (name === null || !(await isKeptWhole(language, name))) return;
+  if (isAnalyserLoaded(language)) {
+    // The book before, still being split, comes to its end first (prepareShownBook).
+    if (shownBookSplitting.peek() === null) await analyserOpensKeptBook(language, name);
+  } else if (startsBeforeThePage(language)) await namedAs(book, () => startAnalyser(language));
+}
+
+/** Whether nothing is asked, held back or left to be moved before the pack is used. */
+function startsBeforeThePage(language: string): boolean {
+  const usual = analyserFor(language) !== null && analyserAnswer(language) === 'yes' && !lightVisit.peek();
+  return usual && !savedWordsToConvert(language) && otherAnalyserHeld(language) === null;
 }
 
 /** A book opening that waits for the reader's answer about its language's word list (story O3); null while none does. */
@@ -227,6 +251,10 @@ async function prepareShownBook(language: string): Promise<void> {
     if (shownBookSplitting.peek() === splitting) shownBookSplitting.value = null;
   }
 }
+
+/** The language pack in use, as the names of the books it splits say it: Japanese has two. */
+const packName = (): string => japanesePack.peek();
+analyserBookText.naming = () => namingShownBook(packName);
 
 analyserRefined.notify = (language, texts) => {
   if (isAnalyserLoaded(language)) splittingChanged(language, texts, texts !== undefined && !analyserBookText.holdsAny(texts));
@@ -379,11 +407,15 @@ async function planMoves(language: string, first: boolean): Promise<{ plan: Retu
   return { plan, entries: conversionEntries(plan, saved, (level) => levelRank(levels.value, level)) };
 }
 
+/** Whether words were saved without the pack: all of them before its first use, or some since. */
+const savedWordsToConvert = (language: string): boolean =>
+  !convertedLanguages().includes(conversionKey(language)) || markedWithoutPackSince(language) !== undefined;
+
 /** Move words saved without the pack to the keys it gives, with undo. */
 async function convertSavedWords(language: string): Promise<void> {
+  if (!savedWordsToConvert(language)) return;
   const key = conversionKey(language);
   const first = !convertedLanguages().includes(key);
-  if (!first && markedWithoutPackSince(language) === undefined) return;
   try {
     await vocabulary.load(language);
     const { plan, entries } = await planMoves(language, first);
