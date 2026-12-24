@@ -285,6 +285,55 @@ describe('a form looked up offline', () => {
     expect(result.ok && result.entry.lemma).toBe('دستوري');
     expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['constitutional']);
   });
+
+  // Until 24 Dec 2026 6,700 Ukrainian and 400 Russian lines gave the verb's aspect as part of its name.
+  it.each([
+    ['uk', 'знає', 'знати', '@зна́ти impf@third-person singular present of зна́ти impf (znáty)'],
+    ['ru', 'купила', 'купить', '@купи́ть pf@feminine singular past indicative of купи́ть pf (kupítʹ)'],
+    ['uk', 'ефектував', 'ефектувати', '@ефектува́ти impf or pf@masculine singular past of ефектува́ти impf or pf (efektuváty)'],
+  ])('leads to the verb when the line prints its aspect after it (%s %s)', async (language, form, verb, line) => {
+    serveOnePart(language, [`${verb}\tVerb\tto do it`, `${form}\tVerb\t${line}`]);
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, form);
+    expect(result.ok && result.entry.lemma).toBe(verb);
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to do it']);
+  });
+
+  it('keeps a second word that is no grammar mark', () => {
+    expect(definitionHtml('@denkst du@contraction of denkst du', 'German', 'de')).toContain('title="denkst du"');
+  });
+});
+
+describe('a name in another case than its page, offline', () => {
+  // "в Барселоні" showed "No definition was found" though Барселона has a page (new text, 24 Dec 2026).
+  it.each([
+    ['uk', 'Барселоні', 'Барселона\tProper noun\tBarcelona (a city in Spain)', 'Barcelona (a city in Spain)'],
+    ['ru', 'Лондоном', 'Лондон\tProper noun\tLondon (the capital city of the United Kingdom)', 'London (the capital city of the United Kingdom)'],
+  ])('is found by its dictionary form (%s %s)', async (language, printed, line, text) => {
+    serveOnePart(language, [line]);
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, printed.toLocaleLowerCase(), { printed, opening: false });
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual([text]);
+  });
+});
+
+describe('a line that only says which form of a word this is, offline', () => {
+  it.each([
+    ['uk', 'пліткуватиме', 'пліткувати', 'third-person singular synthetic future indicative of пліткува́ти impf (plitkuváty)'],
+    ['pl', 'serwisie', 'serwis', 'vocative/locative singular of serwis'],
+    ['id', 'merenggang', 'renggang', 'active of renggang'],
+    ['fi', 'puin', 'puida', 'first-person singular present/past indicative of puida'],
+  ])('leads to the word it names, though the export does not mark it (%s %s)', async (language, form, word, line) => {
+    serveOnePart(language, [`${word}\tNoun\tits meaning`, `${form}\tNoun\t${line}`]);
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, form);
+    expect(result.ok && result.entry.lemma).toBe(word);
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['its meaning']);
+  });
+
+  it.each(['degree of purity', 'plural of the same kind', 'past of a country'])('keeps "%s" as a definition', (line) => {
+    expect(definitionHtml(line, 'X', 'xx')).not.toContain('form-of-definition');
+  });
 });
 
 describe('a line that only names another spelling of the word, offline', () => {
