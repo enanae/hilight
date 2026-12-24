@@ -85,13 +85,13 @@ describe('the real tables', { timeout: 20_000 }, () => {
   it('file the feminine and plural of a participle under its verb, unless the participle is a word of its own (24 Dec 2026)', () => {
     const words = {
       it: ['considerato', 'considerata', 'fatte', 'permesse', 'prodotti', 'sole', 'gatto', 'canti'],
-      fr: ['connue', 'utilisés', 'étudiants', 'réfugiés', 'produite', 'produits'],
+      fr: ['connue', 'utilisés', 'étudiants', 'réfugiés', 'produite', 'produits', 'soupe', 'planche', 'parent'],
       pt: ['compostas', 'organizados', 'ruídos'],
     };
     const store = storeFor({ it: load('it'), fr: load('fr'), pt: load('pt') });
     expect(Object.fromEntries(Object.entries(words).map(([language, list]) => [language, list.map((word) => store.formOf(language, word))]))).toEqual({
       it: ['considerare', 'considerare', 'fare', 'permettere', 'prodotto', 'sole', 'gatto', 'canto'],
-      fr: ['connaître', 'utiliser', 'étudiant', 'réfugié', 'produire', 'produit'],
+      fr: ['connaître', 'utiliser', 'étudiant', 'réfugié', 'produire', 'produit', 'soupe', 'planche', 'parent'],
       pt: ['compor', 'organizar', 'ruído'],
     });
   });

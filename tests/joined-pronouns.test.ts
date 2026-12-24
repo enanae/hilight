@@ -132,7 +132,8 @@ describe('looking up a verb with joined pronouns that has no page', () => {
     expect(alzati.ok && alzati.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to get up']);
     const sentirti = await lookupWord('it', 'sentirti');
     expect(sentirti.ok && sentirti.entry.definitions[0]?.text).toBe('infinitive of sentire combined with ti');
-    expect(sentirti.ok && sentirti.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to hear; to feel']);
+    // HiLight's own words for sentire (src/dictionary/usual-senses/it.txt) come before the dictionary's.
+    expect(sentirti.ok && sentirti.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to feel; to hear', 'to hear; to feel']);
   });
 
   it('never gives a word that only looks like a verb with pronouns another kind of word\'s entry (ellos is not el + los)', async () => {
