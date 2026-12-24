@@ -24,7 +24,8 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
    `branch` must be the branch pushed. `probe` is a script in `tools/ios-probe/`; `pack` is what the script reads from
    `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
    built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. `from`, if
-   given, is another full commit: the version the site has first, for `update-walk.js`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
+   given, is another full commit: the version the site has first, for `update-walk.js`. `device` is `iPhone` (when
+   left out) or `iPad`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
@@ -66,6 +67,11 @@ Before reading a low figure as a saving, check that the language pack loaded: a 
 memory, each time the Korean pack has kept another part of a long book's first split. Safari loads the page again by
 itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
 message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.
+
+## An iPad, upright and on its side
+
+`places-beside.js` with `"device": "iPad"` opens Vocabulary, Practice and Contents beside the book, turns the iPad and
+opens them again. `covered` in each report is how many pixels of the lines lie under the place, and must be 0.
 
 ## Updating to a new version
 

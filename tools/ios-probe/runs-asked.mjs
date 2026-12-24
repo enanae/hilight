@@ -1,5 +1,5 @@
 /**
- * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack, app, from}>`.
+ * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack, app, from, device}>`.
  *
  * Started by hand, the run is the one its inputs name. Started by a push, the runs are those that
  * tools/ios-probe/request.json lists, only when that push changed the file and the file names the branch pushed: so a
@@ -19,6 +19,8 @@ const PACK_NAME = /^[a-z]{2}(-[a-z]+)*$/;
 const NO_COMMIT = /^0*$/;
 /** `app`, a commit to build instead of the branch (the version measured), and `from`, the version a reader has before it; either may be empty. */
 const APP_COMMIT = /^([0-9a-f]{40})?$/;
+/** The simulator booted; an iPhone when the request names none. */
+const DEVICES = ['iPhone', 'iPad'];
 
 export function runsAsked({ event, before, branch, probe, pack }, { changed, request, probeExists }) {
   if (event === 'workflow_dispatch') return checked([{ probe: probe || 'probe.js', pack: pack || 'ko' }], probeExists);
@@ -31,8 +33,8 @@ export function runsAsked({ event, before, branch, probe, pack }, { changed, req
 /** Only names that are safe to put in a command line, of probes that exist. */
 function checked(runs, probeExists) {
   return runs
-    .map((run) => ({ probe: String(run.probe ?? ''), pack: String(run.pack ?? 'ko'), app: String(run.app ?? ''), from: String(run.from ?? '') }))
-    .filter((run) => PROBE_NAME.test(run.probe) && PACK_NAME.test(run.pack) && APP_COMMIT.test(run.app) && APP_COMMIT.test(run.from) && probeExists(run.probe));
+    .map((run) => ({ probe: String(run.probe ?? ''), pack: String(run.pack ?? 'ko'), app: String(run.app ?? ''), from: String(run.from ?? ''), device: String(run.device ?? 'iPhone') }))
+    .filter((run) => PROBE_NAME.test(run.probe) && PACK_NAME.test(run.pack) && APP_COMMIT.test(run.app) && APP_COMMIT.test(run.from) && DEVICES.includes(run.device) && probeExists(run.probe));
 }
 
 function changedSince(before) {

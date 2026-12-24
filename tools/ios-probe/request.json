@@ -1,5 +1,8 @@
 {
-  "branch": "claude/project-thread-niqoyl",
-  "why": "No runs asked: a very long Korean book closed partway was walked on 24 Dec 2026 (runs 51485157475 and 51487791785)",
-  "runs": []
+  "branch": "claude/project-thread-07gbjo",
+  "why": "Places opened beside the book on an iPad: release/2.4.0 as it is, and with the fix of PR 1341",
+  "runs": [
+    { "probe": "places-beside.js", "pack": "es", "device": "iPad", "app": "a9657d49b916a960c9f8446e92b3e8de25da8a76" },
+    { "probe": "places-beside.js", "pack": "es", "device": "iPad" }
+  ]
 }
