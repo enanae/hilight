@@ -74,6 +74,22 @@ describe('a word marked as one where the pack splits it (24 Dec 2026)', () => {
   });
 });
 
+/** The pack reads 通っていた as 通る and 日本 as itself; the browser had cut 通 and 日 out of them. */
+const JAPANESE: Record<string, Token[]> = {
+  '日本に通っていた': [word('日本', '日本'), word('に', 'に'), word('通っていた', '通る')],
+};
+const japanesePack = { tokenize: (text: string) => JAPANESE[text] ?? [word(text, text)] };
+
+describe('a stem marked without the Japanese pack (24 Dec 2026)', () => {
+  afterEach(() => setAnalyser('ja', null));
+
+  it('goes to the word the book reads it in when only kana follow it, and never to a longer word of its own', async () => {
+    setAnalyser('ja', japanesePack);
+    const plan = await planMarkedWithoutPack([{ word: '通', level: 2 }, { word: '日', level: 1 }], 'ja', ['日本に通っていた']);
+    expect(plan.map(({ from, to }) => [from.word, to])).toEqual([['通', '通る']]);
+  });
+});
+
 describe('on another device', () => {
   it('words moved before are not moved again, and the ones marked without the pack still wait', async () => {
     // A language no earlier test has read into memory.

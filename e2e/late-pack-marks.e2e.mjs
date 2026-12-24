@@ -3,13 +3,14 @@
  * browser, and is split again by the pack once it has come, after Try again or when the pack is turned on. The pack splits some words otherwise: in Chinese 小明 is 小 + 明
  * and 第一章 is 第一 + 章, in Japanese 第一章 is 第 + 一章. A word the reader marked before the pack came stays the one
  * word they marked, with its level (src/app/marked-without-pack.ts, splitByThePack); the words they did not mark are
- * split by the pack.
+ * split by the pack. A Japanese verb stem marked apart from its ending (通 of 通っていた) gives its level to the verb
+ * the pack reads there (通る).
  */
 import assert from 'node:assert/strict';
 import { cutRequests } from './lib/network.mjs';
 
 export const knownDefects = {};
-export const timeouts = { aChineseWordMarkedBeforeThePackStaysOneWord: 180_000, aJapaneseWordMarkedBeforeThePackStaysOneWord: 180_000 };
+export const timeouts = { aChineseWordMarkedBeforeThePackStaysOneWord: 180_000, aJapaneseWordMarkedBeforeThePackStaysOneWord: 180_000, aJapaneseVerbStemMarkedBeforeThePackMarksTheVerb: 180_000 };
 
 const PACK_TIMEOUT = { timeout: 120_000 };
 const wordsShown = () => window.__e2e.words().map((span) => span.dataset.word);
@@ -55,5 +56,14 @@ export async function aJapaneseWordMarkedBeforeThePackStaysOneWord(ctx) {
   assert.ok(shown.includes('第一章'), `第一章 is still one word: ${shown.slice(0, 20).join('|')}`);
   assert.ok(!shown.includes('一章'), 'not cut in two');
   assert.equal(await page.evaluate(levelOf, '第一章'), '2', 'with the level the reader gave it');
+  await page.close();
+}
+
+export async function aJapaneseVerbStemMarkedBeforeThePackMarksTheVerb(ctx) {
+  // The browser cut 通っていた into 通 + って + い + た; the pack reads it as one word, 通る. The reader marked 通.
+  const page = await markBeforeThePack(ctx, { language: 'ja', book: ctx.books.japanese, packPart: 'ipadic', marked: '通', splitByPack: '乗る' });
+  const shown = await page.evaluate(wordsShown);
+  assert.ok(shown.includes('通る'), `通っていた is read as 通る: ${shown.slice(0, 30).join('|')}`);
+  assert.equal(await page.evaluate(levelOf, '通る'), '2', 'with the level the reader gave its stem');
   await page.close();
 }
