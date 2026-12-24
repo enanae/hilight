@@ -121,6 +121,7 @@
 ตัว	Classifier	(counts animals, letters, clothes)
 อัน	Classifier	(counts things)
 จึง	Adverb	so, therefore
+ส่วน	Noun	part, share
 ส่วน	Conjunction	as for
 สำหรับ	Preposition	for
 เกี่ยวกับ	Preposition	about
