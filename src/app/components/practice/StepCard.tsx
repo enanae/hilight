@@ -246,14 +246,15 @@ function PickCard({ kind, choices, right, onAnswer, onShown, children }: Answers
  * A Recognise card while its three definitions are looked for: the card as it will be, and the band already in the
  * shape of the three choices and a greyed Next, each choice a grey bar until they come. Before, the card stood in as a
  * recalled card whose button said "Show the definition" and then showed three choices to pick from (R23 tomas-4a);
- * now no button says what it will not do, and nothing in the band moves when the choices come.
+ * now no button says what it will not do, and nothing in the band moves when the choices come. While it is undecided
+ * whether there will be choices at all (use-session-cards.ts), the band keeps its room and shows neither.
  */
-function RecogniseWaiting({ children }: { children: ComponentChildren }): JSX.Element {
+function RecogniseWaiting({ children, undecided }: { children: ComponentChildren; undecided: boolean }): JSX.Element {
   return (
     <>
       <div class="practice-card">{children}</div>
       <ReasonLine reason={null} />
-      <div class="practice-actions practice-actions-choices">
+      <div class={`practice-actions practice-actions-choices${undecided ? ' practice-actions-undecided' : ''}`}>
         <div class="practice-choices practice-choices-waiting" aria-hidden="true">
           {[62, 48, 55].map((width) => (
             <span key={width} class="practice-choice-waiting hl-placeholder">
@@ -345,6 +346,8 @@ export interface WordCardProps extends Answers {
   level: Level;
   /** The step shown: Recognise only with choices, Choose only with a Choose card, Produce only with a meaning (see PracticeView). */
   step: Step;
+  /** At Recognise, still looked up: whether there will be choices is not known yet (CardShown.undecided). */
+  undecided?: true | undefined;
   result: LookupResult | null;
   /** The three meanings at Recognise, the three words at Choose. */
   choices: readonly string[] | null;
@@ -462,7 +465,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   // Still looked up: the choices are on their way (use-session-cards.ts, cardOf, gives Recognise without them only then).
   if (step === RECOGNISE && result === null) {
     return (
-      <RecogniseWaiting>
+      <RecogniseWaiting undecided={props.undecided === true}>
         {label}
         <Headword word={word} level={level} lang={lang} reading={reading} />
         {inSentence(false)}

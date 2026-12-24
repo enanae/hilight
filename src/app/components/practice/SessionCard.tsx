@@ -45,6 +45,7 @@ export function SessionCard({ lang, config, run, item, cards, onAnswer, onSkip }
           word={item}
           level={levelOfItem(lang, config, item)}
           step={card.step}
+          undecided={card.undecided}
           result={card.waiting ? null : (cards.lookups.resultOf(item) ?? null)}
           choices={card.choices}
           right={card.right}
@@ -99,7 +100,7 @@ function dotsOf({ session, shownSteps }: Run, now: CardShown, cards: SessionCard
     return { step: shownSteps[i] ?? RECOGNISE, phrase: phraseIdOf(entry.item) !== null, state: entry.correct ? 'done' : 'missed', again };
   });
   const ahead: Dot[] = session.queue.map((target, i) => ({
-    step: i === 0 ? now.step : cards.cardOf(target).step,
+    step: i === 0 ? (now.undecided ? null : now.step) : cards.cardOf(target).step,
     phrase: phraseIdOf(target) !== null,
     state: i === 0 ? 'now' : 'ahead',
     again: isReturn(session, i),
