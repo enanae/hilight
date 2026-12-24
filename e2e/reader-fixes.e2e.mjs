@@ -655,7 +655,8 @@ export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {
   }
   await page.settled({ atLeast: 3000 });
   const visit = (await page.evaluate(() => window.__dict.count)) - start;
-  const looked = await page.evaluate((from) => new Set(window.__dict.entries.slice(from)).size, startEntries);
+  // A short word the dictionary lacks is also asked for in capitals, as a short form (usa: USA): one word, not two.
+  const looked = await page.evaluate((from) => new Set(window.__dict.entries.slice(from).map((entry) => entry.toLowerCase())).size, startEntries);
   await page.clickButton('Close vocabulary', { within: '#vocab-panel .frame-last' });
   await page.settled({ atLeast: 1500 });
   const after = (await page.evaluate(() => window.__dict.count)) - start;

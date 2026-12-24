@@ -527,7 +527,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     offsetOf: (word) => offsetOf(word),
     farText: () => long.farText(),
   });
-  const { holdPlace, scrollTo, scrollToStartOf, keptBelowTheTop, onScreen, firstVisibleWord, firstWordShift, atSectionEnd, atSectionStart, firstWordOffset, scrollFraction, layOutBefore, layOutPassed, laidOut } = place;
+  const { holdPlace, holdFirstWord, scrollTo, scrollToStartOf, keptBelowTheTop, onScreen, firstVisibleWord, firstWordShift, atSectionEnd, atSectionStart, firstWordOffset, scrollFraction, layOutBefore, layOutPassed, laidOut } = place;
   /** The box above the first paragraph on screen (lead-row.ts). */
   const lead = createLeadRow({
     shown: () => mounted,
@@ -546,6 +546,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     frame: () => drawFrame(),
     layOutPassed: () => layOutPassed(),
     allLaidOut: () => void pagesChanged.value++,
+    broughtBack: (all) => {
+      pages?.textMoved();
+      if (!all) return;
+      pages?.settled();
+      pagesChanged.value++;
+    },
   });
   /** How much of the book fits on a screen at the reader's layout (section-screens.ts). */
   const screens = createSectionScreens({
@@ -730,6 +736,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     updateProgress();
   }
 
+
+  /** The text is about to change size: its first word on screen is kept there, with only the text around it changed at once. */
+  function holdPlaceForSize(): void {
+    const partly = long.leaveOutForSize();
+    holdFirstWord(partly && vertical.value);
+    if (partly) pages?.hold();
+  }
 
   /** What markableUnasked needs to know about the shown section. */
   const unaskedContext = () => unaskedContextFor(language, ordinaryWord, marker.spansByWord());
@@ -1429,7 +1442,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (first) first = false;
       // Held by its place in the text, not by its word on screen: the words may be drawn again in the new layout,
       // and a word let go of then left the top line half hidden (place-events, smaller text on a phone).
-      else untracked(() => (long.farText()?.narrow(), holdPlace(firstWordOffset(), firstWordShift() ?? 0)));
+      else untracked(holdPlaceForSize);
     });
   }
   return reader;
