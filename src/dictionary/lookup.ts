@@ -12,7 +12,7 @@ import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, englishOwner, fal
 import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource, type PrintRules } from './arabic-vowels';
 import { loadedParadigms, loadParadigms } from '../forms/paradigms';
 import { ARABIC_MARKS } from '../text/arabic-marks';
-import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } from './casing';
+import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName, ownCapitals } from './casing';
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
@@ -736,8 +736,9 @@ async function find(
 ): Promise<LookupResult> {
   const vowelled = vowelledPrint(language, options.printed);
   if (vowelled) return findAs(language, word, null, { ...options, vowelled, present: presentAfter(language, options.before) });
-  const casing = lookupCasing(language, word, options.printed, options.opening);
-  if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: 'capital' }, { ...options, name: printedName(language, word, options.printed) });
+  const casing = lookupCasing(language, word, options.printed, options.opening, options.before);
+  const names = printedNames(language, word, options.printed);
+  if (casing?.casing !== 'either') return findAs(language, word, casing && { first: casing.capital, source: casing.casing }, { ...options, names });
   // At the start of a sentence a capitalised German word may be either word, and so may an English word with a
   // capital inside a sentence (see casing.ts): both are looked up.
   const { fresh = false, signal, onRequest } = options;
@@ -752,7 +753,7 @@ async function find(
   }
   const german = primaryLanguage(language) === 'de';
   const lowerAs = german ? null : { first: word, source: 'inside' as const };
-  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, name: casing.capital }), capitalised(language, casing.capital, options)]);
+  const [lower, capital] = await Promise.all([findAs(language, word, lowerAs, { ...options, names }), capitalised(language, casing.capital, options)]);
   if (signal?.aborted) return CANCELLED;
   const combine = german ? bothCasings : ordinaryOrName;
   const combined = combine(lower.ok ? lower.entry : null, capital.ok ? capital.entry : null);
@@ -779,17 +780,18 @@ type FindOptions = {
   /** A vowelled print right after أَنْ, لَمْ, سَوْفَ…: a verb is in the present (see presentAfter). */
   present?: boolean;
   /** The word as a name, when it is printed with a capital: tried before the word is split into parts (see nameForms). */
-  name?: string | null;
+  names?: readonly string[];
 };
 
-/** The word with the capital it is printed with, or null when it is printed in lower case. */
-function printedName(language: string, word: string, printed: string | undefined): string | null {
+/** The word with the capitals it is printed with (Hà Nội, USA), then with the first one alone (Usa); none when it is printed in lower case. */
+function printedNames(language: string, word: string, printed: string | undefined): string[] {
   const locale = primaryLanguage(language);
   const [first = ''] = [...(printed ?? '')];
-  if (first === '' || first === first.toLocaleLowerCase(locale)) return null;
   const [initial = '', ...rest] = [...word];
   const capital = initial.toLocaleUpperCase(locale) + rest.join('');
-  return capital === word ? null : capital;
+  const spelled = ownCapitals(language, word, printed);
+  const names = [...(spelled ? [spelled] : []), ...(first === first.toLocaleLowerCase(locale) ? [] : [capital])];
+  return [...new Set(names)].filter((name) => name !== word);
 }
 
 /** How long a lookup nobody waits for any more keeps going, for a caller about to ask for the same word (see shared-lookups.ts). */
@@ -803,8 +805,8 @@ const sharing = createSharing<LookupResult>(CANCELLED, SHARE_GRACE_MS);
  */
 function findAs(language: string, word: string, first: { first: string; source: Casing } | null, options: FindOptions): Promise<LookupResult> {
   if (options.fresh) return findAsAlone(language, word, first, options);
-  const { exact = false, vowelled = null, name = null, present = false } = options;
-  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? '', name ?? '', present ? 'present' : ''].join('\n');
+  const { exact = false, vowelled = null, names = [], present = false } = options;
+  const key = [sourceOf(language).source, language, word, first?.first ?? '', first?.source ?? '', exact ? 'exact' : '', vowelled ?? '', names.join(' / '), present ? 'present' : ''].join('\n');
   return sharing.share(key, options.signal, (signal) => findAsAlone(language, word, first, { ...options, signal }));
 }
 
@@ -820,7 +822,7 @@ async function findAsAlone(
   language: string,
   word: string,
   first: { first: string; source: Casing } | null,
-  { fresh = false, signal, onRequest, exact = false, vowelled = null, name = null, present = false }: FindOptions,
+  { fresh = false, signal, onRequest, exact = false, vowelled = null, names = [], present = false }: FindOptions,
 ): Promise<LookupResult> {
   const { source: plainSource, template } = sourceOf(language);
   const source = vowelSource(casingSource(plainSource, first?.source ?? null), vowelled, present);
@@ -829,7 +831,7 @@ async function findAsAlone(
   if (!fresh) {
     const hit = current(remembers(key) ?? (await cached(language, word, source)));
     if (hit) {
-      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, name, present }));
+      refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, names, present }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
     }
   }
@@ -840,7 +842,7 @@ async function findAsAlone(
   const early = exact || (vowelled && !present) ? new Map() : startLemmaEarly(language, word, limit, signal, present);
   const notFound = (r: LookupResult) => !r.ok && r.reason === 'not-found' && !signal?.aborted;
   const pageReads: PageReads = new Map();
-  const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, word] : [word]);
+  const firstForms = withStraightApostrophes(first && first.first !== word ? [first.first, ...(first.source === 'printed' ? names : []), word] : [word]);
   let result: LookupResult = { ok: false, reason: 'not-found' };
   const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
   for (const form of usual ? [usual, ...firstForms] : firstForms) {
@@ -854,7 +856,9 @@ async function findAsAlone(
   }
   // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
   const owner = first?.source === 'capital' ? englishOwner(language, first.first) : null;
-  const otherForms = exact ? [] : [...(owner ? [owner] : []), ...fallbackForms(language, vowelled ?? word)].filter((form) => !firstForms.includes(form));
+  // A name with more than one capital keeps them in its other forms too: Finnish Valko-Venäjän is Valko-Venäjä.
+  const printedForms = first?.source === 'printed' ? [...nameForms(language, first.first), ...fallbackForms(language, first.first)] : [];
+  const otherForms = exact ? [] : [...(owner ? [owner] : []), ...printedForms, ...fallbackForms(language, vowelled ?? word)].filter((form) => !firstForms.includes(form));
   const tried = otherForms.slice(0, fallbackLimit(language));
   if (result.ok && vowelled && !exact && onlyVerbForms(result.entry)) {
     // أُمِّي is also "go (to a woman)", a form of أَمَّ, written the same: a noun with ـي "my" is read first, when it has an entry.
@@ -920,11 +924,11 @@ async function findAsAlone(
   if (notFound(result) && vowelled && !exact && otherForms.length === 0 && wholePageLast) {
     result = await firstSettled([formLookup(language, word, template, limit, vowelled, true, {}, pageReads)], signal);
   }
-  if (notFound(result) && !exact && name) {
+  if (notFound(result) && !exact && names.length > 0) {
     // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec
     // 2026). The name and its forms without a genitive ending are asked for before the word is split.
-    const names = nameForms(language, name).filter((form) => !firstForms.includes(form) && !tried.includes(form));
-    if (names.length > 0) result = await firstSettled(names.map((form) => formLookup(language, form, template, limit)), signal);
+    const forms = names.flatMap((name) => nameForms(language, name)).filter((form) => !firstForms.includes(form) && !tried.includes(form));
+    if (forms.length > 0) result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
   }
   if (notFound(result) && !exact) {
     const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
