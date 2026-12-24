@@ -22,7 +22,7 @@ const LISTS = {
   pl: '0 23d232e2ccd2',
   pt: '0 799a824ae70a',
   ru: '1 f8ed16e15a87',
-  sv: '0 254ece6c7e5d',
+  sv: '1 4ccd1b6a29f7',
   tr: '0 7ff8e0a91ab3',
 };
 
