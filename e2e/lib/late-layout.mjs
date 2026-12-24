@@ -19,8 +19,12 @@ export async function jumpsScrollingUp(page, steps) {
         const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
         const scroller = window.__e2e.scroller();
         const box = scroller.getBoundingClientRect();
-        const hit = window.__e2e.root().elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-        const word = hit?.closest('.hl-word') ?? hit;
+        // A word, never what lies between two paragraphs: that is the whole chapter, whose top rightly moves when text
+        // above the screen turns out higher or lower than it was taken to be (24 Dec 2026: "jumps" of 38 px, now and then).
+        const wordAt = (share, down) => window.__e2e.root().elementFromPoint(box.left + box.width * share, box.top + box.height / 2 + down)?.closest('.hl-word');
+        let word = null;
+        for (let down = 0; !word && down < box.height / 3; down += 6) word = [0.5, 0.3, 0.7].map((share) => wordAt(share, down)).find(Boolean) ?? null;
+        if (!word) throw new Error('no word near the middle of the screen');
         const before = word.getBoundingClientRect().top;
         const step = Math.round(box.height / 3);
         const from = scroller.scrollTop;

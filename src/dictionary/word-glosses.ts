@@ -35,6 +35,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  *   (tools/build-korean-kengdic-glosses.mjs); and four-character idioms none of them has (주객전도), in our own words.
  * - Thai: about 600 common words Wiktionary lacks (ส่วนใหญ่ "most of", ลดลง "to fall, to decrease"), in our own words
  *   (24 Dec 2026).
+ * - Indonesian: about 1,500 common words Wiktionary lacks, most of them verbs built with me-, ber- and -kan
+ *   (menentukan "to decide"), in our own words (24 Dec 2026).
  * - German: a few abbreviations Wiktionary has only with their full stop (bzw, usw), in our own words (24 Dec 2026).
  */
 const files = wordLists(import.meta.glob('./glosses/*.txt', { query: '?raw', import: 'default' }), parseGlosses, {

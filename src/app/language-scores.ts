@@ -35,7 +35,7 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   it: { fit: 89, misleading: 3, measured: '2026-12-15' },
   tr: { fit: 88, misleading: 3, measured: '2026-12-15' },
   fr: { fit: 88, misleading: 5, measured: '2026-12-15' },
-  ru: { fit: 86, misleading: 4, measured: '2026-12-15' },
+  ru: { fit: 89, misleading: 4, measured: '2026-12-24' },
   sv: { fit: 86, misleading: 4, measured: '2026-12-15' },
   nb: { fit: 86, misleading: 5, measured: '2026-12-15' },
   vi: { fit: 90, misleading: 6, measured: '2026-12-24' },

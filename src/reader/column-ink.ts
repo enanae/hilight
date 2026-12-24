@@ -6,6 +6,7 @@
  * was last read, in text of the same size, keeps what was read then. Those near the screen are always read again.
  */
 import { scrollAxis } from './axis';
+import { FAR, SPACE } from './far-text';
 import { holdsBlocks } from './held-back';
 
 /** A run of ink across the page, in px from the text's start (its right edge in vertical text): `from` < `to`. */
@@ -14,8 +15,11 @@ export interface Ink {
   to: number;
 }
 
-/** Elements measured as one piece of ink, beside the text: pictures and buttons. */
-const SOLID = 'img, svg, video, canvas, button, hr';
+/**
+ * Elements measured as one piece of ink, beside the text: pictures, buttons, and an empty block that stands for text left
+ * out of the layout, which counts as many pages as that text fills.
+ */
+const SOLID = `img, svg, video, canvas, button, hr, [${SPACE}]`;
 
 /** Paragraphs within this many screens of the screen are always read again. */
 const NEAR_SCREENS = 1;
@@ -41,6 +45,7 @@ export function createInkReader(scroller: HTMLElement): InkReader {
     const blocks = blocksOf(root);
     const text = textSize(blocks);
     return blocks.flatMap((block) => {
+      if (block.hasAttribute(FAR)) return [];
       const box = block.getBoundingClientRect();
       const near = box.right >= screen.left - reach && box.left <= screen.right + reach;
       const shape = `${box.width.toFixed(1)} ${box.height.toFixed(1)} ${text}`;

@@ -11,9 +11,20 @@
  */
 type Usual = ReadonlyMap<string, string>;
 
+/** The Russian spellings the list named no word for, or another one, before 24 Dec 2026 (строгая "strict" was строгать "to plane"). */
+const RUSSIAN_SINCE_24_DEC = [
+  'бухая', 'вещая', 'витая', 'заезжая', 'какая', 'личной', 'некая', 'нищая', 'округ', 'округе', 'округу', 'порой',
+  'приезжая', 'проезжая', 'скупая', 'строгая', 'хворая', 'хромая',
+];
+const russianBefore24Dec = (today: Usual): Usual => {
+  const before = new Map([...today].filter(([spelling]) => !RUSSIAN_SINCE_24_DEC.includes(spelling)));
+  return before.set('чаще', 'чаща');
+};
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
   ar: [() => new Map()],
+  ru: [russianBefore24Dec],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */
