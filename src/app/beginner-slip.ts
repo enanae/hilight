@@ -75,6 +75,8 @@ export function watchForBeginners(): () => void {
     }
     const awayFromThePage = modal.value !== null || panel.value !== null;
     if ((looked.get(lang)?.size ?? 0) < LOOKUPS_BEFORE || beginnerSlipDoneIn().includes(lang) || actionToast.value || awayFromThePage) return;
+    // The first word can be closed before the book's words are counted: this runs again once they are.
+    if (openBookWords() === null) return;
     // A press on a place's button closes the definition first and opens the place a moment later: the slip waits that
     // moment, and a place opened in it cancels the slip (this effect runs again and clears the timer).
     const timer = setTimeout(() => showIfBeginner(lang), BACK_ON_THE_PAGE_MS);
