@@ -69,8 +69,9 @@ describe('the real tables', { timeout: 20_000 }, () => {
   });
 
   it('keep common Swedish words out of another word\'s row (skydd "protection" was filed under sky, son under so "sow")', () => {
-    const sv = answers('sv', ['skydd', 'son', 'katt', 'andas', 'uttalande', 'stöds', 'månen']);
-    expect(Object.fromEntries(Object.entries(sv).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+    const swedish = storeFor({ sv: load('sv') });
+    const words = ['skydd', 'son', 'katt', 'andas', 'uttalande', 'stöds', 'månen'];
+    expect(Object.fromEntries(words.map((word) => [word, swedish.formOf('sv', word)]))).toEqual({
       skydd: 'skydd',
       son: 'son',
       katt: 'katt',

@@ -28,14 +28,14 @@ ivägen	Adverb	in the way
 sålänge	Adverb	for now; as long as
 tillochmed	Adverb	even
 förövrigt	Adverb	by the way, besides
-framemot	Preposition	towards; forward to
+framemot	Preposition	towards (se fram emot: to look forward to)
 brevid	Preposition	beside, next to (usually spelt bredvid)
 endel	Pronoun	some (usually spelt en del)
 motstå	Verb	to resist
 avundas	Verb	to envy
 uppringd	Adjective	called (by phone)
 hittils	Adverb	so far, until now (usually spelt hittills)
-oxå	Adverb	also, too (short for också)
+oxå	Adverb	also, too (usually spelt också)
 förrut	Adverb	before (usually spelt förut)
 nolltid	Noun	no time (på nolltid: in no time)
 etc	Adverb	and so on
