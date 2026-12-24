@@ -11,6 +11,7 @@
 
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS } from './word-by-translation';
+import { BEFORE_NOUN } from '../text/degree-words';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
 
@@ -162,6 +163,7 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
 
 /** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
+  if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'noun');
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").

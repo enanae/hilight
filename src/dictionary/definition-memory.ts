@@ -11,10 +11,9 @@ import { onlyPointsToWords } from './meanings';
 import type { Definition, DictionaryEntry } from '../types';
 import { getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
-import { grammarSensesSettled, withGrammarSenses } from './grammar-senses';
-import { usualSensesSettled, withUsualSenses } from './usual-senses';
+import { layersSettled, loadLayers, loadLayersOfEntry, withLayers } from './definition-layers';
 import { withUsualLemma } from './usual-lemma';
-import { withLemmaDefinitionsOfItsKind, readableEntry } from './wiktionary';
+import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
 /**
  * The cache key for Wiktionary entries. The number goes up when the shape of an entry changes, and when a change to how
@@ -58,8 +57,13 @@ async function storedEntry(language: string, word: string, source: string): Prom
 /** Where a language's definitions come from: the cache's source key, and the custom address when there is one. */
 export function sourceOf(language: string): { source: string; template: string | null } {
   const custom = getDictionarySetting(language);
-  return { source: custom ? `custom:${custom.customUrl}` : WIKTIONARY_SOURCE, template: custom?.customUrl ?? null };
+  return { source: custom ? `${OWN_DICTIONARY}${custom.customUrl}` : WIKTIONARY_SOURCE, template: custom?.customUrl ?? null };
 }
+
+const OWN_DICTIONARY = 'custom:';
+
+/** Whether a source key is of a dictionary the reader set up instead of Wiktionary. */
+export const isOwnDictionary = (source: string): boolean => source.startsWith(OWN_DICTIONARY);
 
 /**
  * Whether an entry was cached with a word of an "only used in" phrase as its dictionary form: before 10 Dec 2026,
@@ -103,9 +107,9 @@ const REMEMBERED_MAX = 1000;
 interface Remembered {
   /** The dictionary's answer, as given. */
   given: DictionaryEntry;
-  /** As lookupWord gives it: a common grammar word's own senses first (grammar-senses.ts), then its usual sense (usual-senses.ts). */
+  /** As lookupWord gives it, with what HiLight puts on top (definition-layers.ts). */
   entry: DictionaryEntry;
-  /** Whether both files were read (or the language has none) when `entry` was made. */
+  /** Whether everything the layers need was read when `entry` was made. */
   whole: boolean;
 }
 
@@ -120,11 +124,11 @@ export const memoryKey = (source: string, language: string, word: string) => `${
  */
 function madeWhole(key: string, kept: Remembered): Remembered {
   if (kept.whole) return kept;
-  const [, language, word] = key.split('\n');
-  if (language === undefined || word === undefined) return kept;
-  const whole = grammarSensesSettled(language) && usualSensesSettled(language);
+  const [source, language, word] = key.split('\n');
+  if (source === undefined || language === undefined || word === undefined) return kept;
+  const whole = layersSettled(language, word, kept.given);
   if (!whole && kept.entry !== kept.given) return kept;
-  const made = { given: kept.given, entry: withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(kept.given))), whole };
+  const made = { given: kept.given, entry: withLayers(language, word, kept.given, isOwnDictionary(source)), whole };
   remembered.set(key, made);
   return made;
 }
@@ -171,8 +175,10 @@ export async function isDefinitionCached(language: string, word: string, source 
   const key = memoryKey(source, language, word);
   if (remembered.has(key)) return true;
   const hit = await cachedEntry(language, word, source);
-  if (hit) remember(key, hit);
-  return hit !== null;
+  if (!hit) return false;
+  await Promise.all([loadLayers(language, word), loadLayersOfEntry(language, word, hit)]);
+  remember(key, hit);
+  return true;
 }
 
 /** Forget the memory of definitions, for tests. */
