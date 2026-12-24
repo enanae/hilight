@@ -22,8 +22,6 @@ export default defineConfig({
   // start page's first download, fetched now when sounds are first played (launch checklist 4.7).
   build: {
     sourcemap: true,
-    // getting-ready.html: the page of its own in which a very long book is split into words before it opens (src/app/getting-ready.ts).
-    rolldownOptions: { input: ['index.html', 'getting-ready.html'] },
     modulePreload: { polyfill: false },
     chunkImportMap: true,
     license: { fileName: 'licences/packages.md' },

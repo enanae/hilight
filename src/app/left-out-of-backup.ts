@@ -85,8 +85,6 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-dictionaries': 'dictionaries downloaded for looking up words offline, in the browser’s file cache',
   'hilight-data-files': 'word families, grammar tables and word lists kept for offline use, in the browser’s file cache',
   'hilight-book-splits': 'books as a language pack split them, so they open without it, in the browser’s file cache',
-  'hilight-split-first': 'the very long book last split into words before it opened, whose splits are kept on this device',
-  'hilight-split-first-starts': 'how many times that split has started on this device',
   'hilight-translation-data': 'downloaded translation files, in the browser’s file cache',
   'hilight-voice-data': 'downloaded voices for reading aloud, in the browser’s file cache',
   'hilight-app-': 'the app’s own files, in the browser’s file cache',

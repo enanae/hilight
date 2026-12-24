@@ -31,7 +31,7 @@ async function built(sentence: string) {
     logLevel: 'silent',
     base: '/hilight/',
     plugins: [buildNameInPage(), csp()],
-    build: { ...config.build, license: false, write: false, rolldownOptions: {} },
+    build: { ...config.build, license: false, write: false },
   })) as Rolldown.RolldownOutput;
   const page = result.output.find((file) => file.fileName === 'index.html') as Rolldown.OutputAsset;
   return { scripts: result.output.filter((file) => file.type === 'chunk').map((file) => file.fileName), html: String(page.source) };
