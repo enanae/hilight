@@ -1053,7 +1053,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           updatePart();
         },
         onRested: layOutPassed,
-      });
+      }, view.content);
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
         painter.repaint(change.all ? [...marker.spansByWord().keys()] : [...change.entries.map((entry) => entry.word), ...(change.forms ?? [])], !change.all && !change.moved && !change.merged);
