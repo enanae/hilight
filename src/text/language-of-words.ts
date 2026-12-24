@@ -20,7 +20,6 @@ const COMMON_WORDS: Record<string, string> = {
   da: 'og i det som en er på af for med til den ikke har de jeg om var så han hun et at',
   fi: 'ja on ei se että oli hän mutta kun niin myös ole mitä joka tämä kuin olen sen nyt vain',
   tr: 've bir bu da de için ile ne çok gibi daha o ama var değil ben sen mi olan kadar',
-  uk: 'і в не на що я з він як це до та але за у вона вони ми ти ви був було було його її від про ще вже',
   id: 'yang dan di dengan untuk dari ini itu tidak dia mereka akan ke pada ada adalah juga sudah saya aku kami karena bisa seperti oleh',
   pl: 'i w nie się na z że do to jest jak a ale o co po tak od za był jego',
   vi: 'và của là có không một những được người cho trong với các này đã khi như thì mà để',
