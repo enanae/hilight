@@ -28,6 +28,11 @@ time goes: `PROBE_PROFILE=1 node e2e/run.mjs --files=scroll-probe.e2e.mjs` (it a
 
 It runs in two browsers, because Safari and Chrome are slow at different things:
 
+Reopening the app is judged by the shortest of its tries too: one frame draws the page then, and on a busy machine the
+same build took anything from 198 to 574 ms (24 Dec 2026). A busy machine only ever adds time, so the shortest try is
+the app's own; work added to that frame is in every try, the shortest one too. The app is reopened up to ten times, until one
+try is within the budget. The median has a budget as well, for a slowdown that comes only some of the time.
+
 | Check | Where | How it judges |
 | --- | --- | --- |
 | `e2e/speed-budget.e2e.mjs` | Chrome, processor slowed 4x, Long Animation Frames | each step against a fixed budget (`BUDGETS` in the file) |
