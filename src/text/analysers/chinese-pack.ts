@@ -14,9 +14,8 @@ import { download } from './download';
 import { hanziTable, type HanziTable } from './hanzi-entries';
 import { analyserBookText, analyserRefined, type LoadedAnalyser } from './index';
 import { KeptSplits } from './kept-splits';
-import type { BookSplitter } from './split-ahead';
 import type { Placed } from './lindera';
-import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type PreparedOptions, type Segment, type StartedWorker } from './prepared';
+import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 
 /** Raise when what chinese-places.ts finds changes, so that splits kept on the device from before are not used. */
 const CEDICT_PLACES_VERSION = 1;
@@ -35,35 +34,16 @@ function browserWords(text: string): Segment[] {
 /** Chinese words from lindera with CC-CEDICT running in a worker; see PreparedAnalyser. */
 export class PreparedChinese extends PreparedAnalyser<Placed> {
   constructor(backend: PiecesBackend<Placed>, refined: (texts: readonly string[]) => void, table: HanziTable | undefined) {
-    super(backend, refined, chineseOptions(table));
+    const entries = new SharedPieces();
+    super(backend, refined, {
+      name: 'CC-CEDICT',
+      version: VERSION,
+      tokens: (text, placed) => placedTokens(text, placed, table),
+      segments: browserWords,
+      remakeable: true,
+      share: (placed) => entries.share(placed),
+    });
   }
-}
-
-function chineseOptions(table: HanziTable | undefined): PreparedOptions<Placed> {
-  const entries = new SharedPieces();
-  return {
-    name: 'CC-CEDICT',
-    version: VERSION,
-    tokens: (text, placed) => placedTokens(text, placed, table),
-    segments: browserWords,
-    remakeable: true,
-    share: (placed) => entries.share(placed),
-  };
-}
-
-/** Start the worker, hand it the file and the book's texts (for its names), and resolve once lindera is built there. */
-async function startWorker(progress: (fraction: number) => void, texts: string[]): Promise<StartedWorker<Placed>> {
-  const wasm = await download(wasmUrl, progress);
-  const worker = new Worker(new URL('./cedict.worker.ts', import.meta.url), { type: 'module' });
-  const message: CedictBuildRequest = { type: 'build', wasm: ownBuffer(wasm), texts };
-  return { worker, backend: await startAnalyserWorker<Placed>(worker, { message, transfer: [message.wasm] }, 'CC-CEDICT') };
-}
-
-/** The Chinese pack for a visit that only splits a long book (split-ahead.ts). */
-export async function chineseSplitter(texts: string[]): Promise<BookSplitter<Placed>> {
-  const worker = new SleepingWorker((progress: (fraction: number) => void = () => {}) => startWorker(progress, texts));
-  worker.what = { kind: 'pack', language: 'zh' };
-  return { worker, kept: new KeptSplits<Placed>('zh', VERSION), options: chineseOptions(await hanziTable()), shares: SHARES };
 }
 
 /**
@@ -76,9 +56,11 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   let bookTexts: string[] = await analyserBookText.blocks().catch(() => []);
   let running: Worker | null = null;
   const start = async (progress: (fraction: number) => void = () => {}): Promise<StartedWorker<Placed>> => {
-    const started = await startWorker(progress, bookTexts);
-    running = started.worker;
-    return started;
+    const wasm = await download(wasmUrl, progress);
+    const worker = new Worker(new URL('./cedict.worker.ts', import.meta.url), { type: 'module' });
+    running = worker;
+    const message: CedictBuildRequest = { type: 'build', wasm: ownBuffer(wasm), texts: bookTexts };
+    return { worker, backend: await startAnalyserWorker<Placed>(worker, { message, transfer: [message.wasm] }, 'CC-CEDICT') };
   };
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'zh' };

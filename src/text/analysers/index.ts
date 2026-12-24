@@ -73,7 +73,7 @@ export async function prepareAnalyserWords(language: string, words: string[]): P
 interface Entry {
   info: AnalyserInfo;
   /** The pack for a visit that only splits a very long book before it opens (split-ahead.ts), where that is worth it. */
-  splitter?(texts: string[]): Promise<BookSplitter<unknown>>;
+  splitter?(): Promise<BookSplitter<unknown>>;
   /** where the adapter downloads its files from */
   urls: string[];
   load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
@@ -123,7 +123,6 @@ const JAPANESE_SMALL: Entry = {
     benefit: JAPANESE_BENEFIT,
   },
   load: async (onProgress) => (await import('./japanese-ipadic')).loadJapanese(onProgress),
-  splitter: async () => (await import('./japanese-ipadic')).ipadicSplitter() as BookSplitter<unknown>,
 };
 
 const JAPANESE_SUDACHI: Entry = {
@@ -200,7 +199,6 @@ const ENTRIES = new Map<string, Entry>([
           'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },
       load: async (onProgress) => (await import('./chinese-pack')).loadChinese(onProgress),
-      splitter: async (texts) => (await (await import('./chinese-pack')).chineseSplitter(texts)) as BookSplitter<unknown>,
     },
   ],
 ]);
@@ -227,8 +225,8 @@ export function analyserFor(language: string): AnalyserInfo | null {
 }
 
 /** The language's pack for splitting a very long book before it opens, or null when it has none. */
-export async function bookSplitterFor(language: string, texts: string[]): Promise<BookSplitter<unknown> | null> {
-  return (await entryOf(language)?.splitter?.(texts)) ?? null;
+export async function bookSplitterFor(language: string): Promise<BookSplitter<unknown> | null> {
+  return (await entryOf(language)?.splitter?.()) ?? null;
 }
 
 export function isAnalyserLoaded(language: string): boolean {

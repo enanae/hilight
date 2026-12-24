@@ -1,5 +1,5 @@
 /**
- * A very long book split into words before the app opens it, in a page that holds nothing else (src/getting-ready):
+ * A very long book split into words before the app opens it, in a page that holds nothing else (src/app/getting-ready.ts):
  * the language pack, the book's text and the part of the split under way. Neither the book's pages nor the saved words'
  * levels are in memory, and each part goes to the device (kept-splits.ts) as soon as it is split. The app then opens the
  * book from what was kept, without starting the pack.

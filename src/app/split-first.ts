@@ -1,8 +1,10 @@
 /**
- * A trial (23 Dec 2026, not for release): a very long Korean, Japanese or Chinese book that its language pack has not
- * split into words yet is split in a page of its own (getting-ready.html) before the app opens it. There the pack is in
- * memory without the book's pages and the saved words, and the app then opens the book without the pack. An iPhone
- * closed the page with all of them in it at about 1,060 MB.
+ * A trial (23 Dec 2026, not for release): a very long Korean book that its language pack has not split into words yet is
+ * split in a page of its own (getting-ready.html) before the app opens it. There the pack is in memory without the
+ * book's pages and the saved words, and the app then opens the book without the pack. In the iPhone simulator, a book
+ * of a million characters with 30,000 saved words needed about 390 to 420 MB at most, against 710 to 720 MB (footprint,
+ * which iOS closes a page by), and took as long to open. Chinese gained nothing: its highest point comes as the app
+ * reads the whole book, not as the pack splits it.
  */
 import { analyserFor, bookSplitterFor, isAnalyserLoaded } from '../text/analysers/index';
 import { isSplitWhole } from '../text/analysers/split-ahead';
@@ -20,7 +22,7 @@ async function needsSplit(book: Book, id: string, language: string, inUse: boole
   const texts: string[] = [];
   for (let i = 0; i < book.sectionCount; i++) texts.push(...(await book.textBlocks(i).catch(() => [])));
   if (texts.reduce((sum, text) => sum + text.length, 0) < VERY_LONG) return false;
-  const splitter = await bookSplitterFor(language, texts);
+  const splitter = await bookSplitterFor(language);
   return splitter !== null && !(await isSplitWhole(splitter.kept, texts));
 }
 

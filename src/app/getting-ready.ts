@@ -2,13 +2,12 @@
  * getting-ready.html: splits the last book opened into words, with nothing of the app in memory but the language pack,
  * then opens the app, which shows the book (src/app/split-first.ts says when and why). A trial, not for release.
  */
-import { convertedLanguages, markedWithoutPackSince } from '../app/marked-without-pack';
+import { convertedLanguages, markedWithoutPackSince } from './marked-without-pack';
 import { openEpub } from '../epub/epub';
 import { percentOf } from '../percent';
-import { readStored, removeStored, writeStored } from '../storage';
+import { readStored, writeStored } from '../storage';
 import { bookSplitterFor } from '../text/analysers/index';
 import { splitAhead } from '../text/analysers/split-ahead';
-import { setChineseScript } from '../text/chinese-script';
 import { closeDatabases, getWords, loadBook } from '../vocab/db';
 
 /** localStorage: how many times this page has started for the book, so that one it can never finish still opens. */
@@ -45,11 +44,10 @@ async function getReady(language: string): Promise<void> {
   const starts = Number(readStored(STARTS_KEY) ?? 0) + 1;
   if (starts > MOST_STARTS) return;
   writeStored(STARTS_KEY, String(starts));
-  setChineseScript(readStored('hilight-chinese-variant') === 'cn' ? 'simplified' : 'traditional');
   const texts = await lastBookTexts();
   const words = await wordsToMove(language);
   await closeDatabases();
-  const splitter = await bookSplitterFor(language, texts);
+  const splitter = await bookSplitterFor(language);
   if (splitter) await splitAhead(splitter, texts, words, showProgress);
 }
 
@@ -57,6 +55,6 @@ const language = new URLSearchParams(location.search).get('language') ?? '';
 getReady(language)
   .catch((error: unknown) => console.error('[hilight] could not split the book before opening it:', error))
   .finally(() => {
-    removeStored(STARTS_KEY);
+    writeStored(STARTS_KEY, '0');
     location.replace(APP);
   });

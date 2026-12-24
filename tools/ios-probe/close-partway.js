@@ -76,8 +76,8 @@
 
 
   // ?pack=ko | ja-sudachi | ja-ipadic | zh, with -used (the backup's words were saved with the pack on) and -whole: the language, its pack, and whether the page is never closed.
-  // -split: the book is split in a page of its own before it opens (src/app/split-first.ts); -split-coop: that page in a
-  // process of its own (server.mjs). Without it, the book opens as before that trial. The address loses ?pack= there.
+  // -split: the book is split in a page of its own before it opens (src/app/split-first.ts). Without it, the
+  // book opens as before that trial. The address loses ?pack= there.
   const PACK_KEY = 'hilight-probe-pack';
   const PACK = new URLSearchParams(location.search).get('pack') ?? localStorage.getItem(PACK_KEY) ?? 'ko';
   const SPLIT_FIRST = PACK.includes('-split');

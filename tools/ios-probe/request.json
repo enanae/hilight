@@ -1,12 +1,5 @@
 {
   "branch": "claude/project-thread-niqoyl",
-  "why": "Long Chinese and Japanese books: as now, and split in a page of their own first, by footprint",
-  "runs": [
-    { "probe": "close-partway.js", "pack": "zh-whole" },
-    { "probe": "close-partway.js", "pack": "zh-split" },
-    { "probe": "close-partway.js", "pack": "ja-ipadic-whole" },
-    { "probe": "close-partway.js", "pack": "ja-ipadic-split" },
-    { "probe": "close-partway.js", "pack": "zh-whole" },
-    { "probe": "close-partway.js", "pack": "zh-split" }
-  ]
+  "why": "No runs asked: the trial of 23 Dec is measured (docs/iphone-probe.md on the two figures)",
+  "runs": []
 }

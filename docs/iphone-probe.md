@@ -42,7 +42,16 @@ gh api repos/enanae/hilight/actions/runs/<run id>/jobs --jq '.jobs[]|"\(.id) \(.
 gh api repos/enanae/hilight/actions/jobs/<job id>/logs | grep REPORT
 ```
 
-The figures are the Safari page's memory in the simulator. iOS closes a page at about 1,060 MB on a 4 GB iPhone.
+Each report has two figures of the Safari page's memory in the simulator. **Read `footprintPeakMb` and
+`footprintNowMb`**: the physical footprint, which iOS closes a page by. `memoryPeakMb` and `memoryNowMb` are the
+resident size, which also holds memory Safari has given up but macOS has not taken back, and files shared with other
+programs: with the Korean pack's worker ended, the footprint fell from 392 to 46 MB at once and the resident size stayed
+at 707 MB (23 Dec 2026). Figures written down before 23 December 2026 are resident sizes, about 500 MB higher for a long
+Korean book, so compare a footprint only with a footprint. The "1,060 MB" those notes give as an iPhone's limit was not
+measured on an iPhone either.
+
+GitHub drops lines from a log written fast, so a report may be missing though the run finished: the last step prints
+the highest footprint of each page process again (`HIGHEST`).
 If `report.jsonl` is missing and the memory reads 0, Safari never opened the page: ask for the run again.
 Safari is now asked to open the page again, up to three times, when no page has asked for the probe within three minutes.
 
