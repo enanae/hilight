@@ -43,8 +43,10 @@ export const BEFORE_NOUN = 'adjective, else number, else noun';
  * that can be a noun and an adjective or a number, after an article or a noun-after word and before an ordinary word,
  * the share that are not nouns (Universal Dependencies, dev and test, 23 Dec 2026): English 450 of 479, Danish 45 of 47,
  * Norwegian 228 of 240, Swedish 38 of 42, Dutch 54 of 68. German nouns are told by their capital.
+ * Russian 395 of 464, Polish 400 of 501 (UD, 24 Dec 2026: красном in "в красном песке" was "a member of the Red
+ * Guard"); not Finnish or Turkish, where the count does not say so.
  */
-const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl']);
+const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl', 'ru', 'pl']);
 
 /**
  * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the

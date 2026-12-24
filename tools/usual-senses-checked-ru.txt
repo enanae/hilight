@@ -165,7 +165,8 @@
 лестница	staircase
 лист	Noun	leaf (of a plant)
 лист	Noun	sheet (of paper, metal)
-лицо	face
+лицо	Noun	face
+лицо	Noun	person
 лучше	Adverb	better
 лёгкость	Noun	lightness; ease
 м	Noun	metre (short for метр)
@@ -335,8 +336,8 @@
 предоставляться	to be provided
 представление	Noun	idea, notion
 представление	Noun	performance, show
-представлять	Verb	to imagine
 представлять	Verb	to represent; to present
+представлять	Verb	to imagine
 представляться	Verb	to introduce yourself; to seem
 прекрасно	Adverb	very well, beautifully
 премия	Noun	prize, award; bonus

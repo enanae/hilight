@@ -36,6 +36,10 @@ describe('a word read by the class it nearly always has, where no translation ch
     const senses = (...parts: string[]): SenseLine[] => parts.map((partOfSpeech) => ({ partOfSpeech, text: partOfSpeech }));
     expect(classInSentence('udvælger vi en begivenhed, en ', 'da', 'ny', ' trend')).toBe(BEFORE_NOUN);
     expect(classInSentence('på ', 'sv', 'rätt', ' väg')).toBe(BEFORE_NOUN);
+    expect(classInSentence('лоб весь в ', 'ru', 'красном', ' песке')).toBe(BEFORE_NOUN);
+    expect(classInSentence('był w ', 'pl', 'chorym', ' sercu')).toBe(BEFORE_NOUN);
+    // The end of the clause: no word of its own class follows.
+    expect(classInSentence('дело в ', 'ru', 'красном', '.')).toBe('noun');
     expect(classInSentence('fabrikken betalte en ', 'da', 'ringe', ' løn')).toBe(BEFORE_NOUN);
     expect(fittingSense(senses('Noun', 'Adjective'), null, BEFORE_NOUN)).toBe(1);
     expect(fittingSense(senses('Noun', 'Numeral'), null, BEFORE_NOUN)).toBe(1);
