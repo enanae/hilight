@@ -203,7 +203,10 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
   // time sense, English to "towards" (round 8, 14 Dec 2026).
   // Not a counter spelled like a grammar word (Korean 29도 "29 degrees", where 도 alone is "also").
-  const own = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense);
+  // Nor a sense as a noun where the analyser reads a particle: the の of 羽根の色 "the colour of the feather" was "one, the
+  // one", its use as a noun (赤いの "the red one"), as soon as the translation held a "one" (24 Dec 2026).
+  const particle = wordClass === 'Particle' && usable.some((i) => senses[i]!.ownSense && senses[i]!.partOfSpeech === 'Particle');
+  const own = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense && !(particle && senses[i]!.partOfSpeech === 'Noun'));
   const words = own.length > 0 ? own : usable;
   const named = translations ? ownSenseNamed(senses, words, translations) : -1;
   if (named >= 0) return named;
