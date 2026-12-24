@@ -76,19 +76,97 @@ const PORTUGUESE_SINCE_24_DEC = `
   ditado empregada empregadas empregado enunciado ferida feridas ferido imposto jurado licenciado mandado mandados
   meado meados namorada namorado penteado pressuposto refugiado reinado resfriado ruído traçado traçados vestido
 `.trim().split(/\s+/);
+/** The spellings of the Arabic list that the table of forms lacks: they followed themselves until 24 Dec 2026 (حياتها "her life" was not حياة). */
+const ARABIC_NOT_IN_TABLE = `
+  أسرهم أيديهم الإعاقة التغلب التكاليف القادة المتابعين المتبقية المتجددة المتطلبات المتنامية المستدامة
+  المضللة الناشط الناشطة الناشطين بأكمله بأكملها بالأمازيغية بالبنجابية بالفرنسية بتهم بشعبية بصور بطرق بطريقة
+  بعدة بعضنا بقانون بلغة بلغتهم تعنيه تمكنهم حياتك حياتنا حياته حياتها حياتهم خططه خلالها قادة قصصهم قوتها
+  لأسباب لأشهر لبضعة لتصبح لجزر لغزة لفهم لقوات لكيفية للأسر للأمم للتغلب للدول للسكان للعامة للغات للغة
+  للقراء للقصص للكتب للنساء لمثل لنساء ليصبح نشرته وأشعر واجتماعية والأخلاقية والأرز والإقليمية والاجتماعية
+  والتعرف والتقنية والخاصة والدتك والدته والدتها والدتهم والدول والسكان والشرق والفرص والقصص والكتب والمالية
+  والنساء وتحد وتصبح وتقول وصور وطنهم وفرص وقصص وكيفية ومؤخرا ومرافق
+`.trim().split(/\s+/);
+/** The Dutch spellings the list named no word for before 24 Dec 2026 (kat "cat" was a form of katten "to scold", daarna "after that" of na "after"). */
+const DUTCH_SINCE_24_DEC = `
+  aanbidder aangezien aanhang aankoop aanmaak aanpak aanvraag aarden abt achteren achterhoekse achterneef acteur
+  actrice adriatische afdoende afghaanse afghanen afrikaanse afrikanen afval afzet afzetten agente albanese albanezen
+  algerijnse ambassadrice amerikaanse amerikanen amsterdammers amsterdamse anders angelsaksische antilliaanse
+  antwerpenaren arabieren arabische aramese aren argentijnen argentijnse arische armeense armenen armeniërs
+  atlantische australische australiërs aziaten aziatische azteken baanwielrenner baat babylonische bak bakken balinese
+  baltische barman baron barones barvrouw baskische bataven bazin bediende beeldhouwer beer beheren beierse bekken
+  belg belgen belgische bellen bengaalse beperkte beraden berbers beseffen bestellen beval bewindsman bezit bezoeken
+  bezorgde bibliothecaris bijbelse bijten binnenste bioloog birmese boer boerin boezemvriend boliviaanse boog boot
+  bosnische bot bovenste boycot brabanders brabantse braziliaanse brazilianen bretonse britse britten bronzen
+  brusselaars brusselse buitenste bulgaarse bulgaren burggraaf buurvrouw byzantijnse californische cambodjaanse
+  canadese canadezen caraïbische caribische catalaanse catalanen cellist celliste chat chef chileense chinees chinese
+  chinezen claim congolese cubaanse cubanen daaraan daarachter daaraf daarbij daarbinnen daarboven daarbuiten daardoor
+  daarin daarlangs daarmede daarmee daarna daarnaar daarnaast daaromtrent daaronder daarover daarrond daartegen
+  daartegenover daartussen daaruit daarvan daarvandaan daarvoorbij dalen dans danser danseres dar data debutant
+  deelneemster deense dekken delftse denen dichteres dieet dom draaien drentse drugs duiken duitse duitsers
+  duitstalige duwen echtgenote egeïsche egyptenaren egyptische eigenares einde engelse engelstalige enzovoorts eraan
+  erachter eraf erbij erbinnen erboven erbuiten erfgenaam erfgename erin eritrese erkende erlangs ermede ermee erna
+  ernaar ernaast erom eromtrent eronder erover errond ertegen ertegenover ertoe ertussen eruit ervan ervandaan ervoor
+  ervoorbij europarlementariërs europeanen europese feministe filipijnse filistijnen finaliste finnen finse flop
+  fokken frankische franse fransen franstalige friese fysiotherapeut galaten galliërs gastvrouw gedicht gelden
+  gelderse geliefd gentenaars georgische gerecht gereed gerst gewond ghanese gist gisteravond gistermiddag
+  gistermorgen gisterochtend godin gokken goudse graaf gravin grieken griekse groningers groningse grootmoeder groots
+  grootvader guatemalteekse haagse haan haarlemse haat hagenaars halfbroer halfzus haïtiaanse hebreeuwse hebreeën hel
+  heldin hertog hertogin hieraan hierachter hieraf hierbij hierbinnen hierboven hierbuiten hierdoor hierin hierlangs
+  hiermede hiermee hierna hiernaar hiernaast hierom hieromtrent hieronder hierover hierrond hiertegen hiertegenover
+  hiertoe hiertussen hieruit hiervan hiervandaan hiervoor hiervoorbij hindoestanen hockeyster hoef hogepriester
+  hollanders hollandse hongaarse hongaren hout houten huisman huisvrouw ieren ierse inbreng indiase indische indiërs
+  indonesische indonesiërs inlichtingen instructeur invoer inzetten ionische iraakse iraanse irakezen iraniërs
+  israëlieten israëlische italiaanse italianen japanners japanse javaanse javanen jeugdvriend joegoslavische jonkvrouw
+  jurist juriste kaapse kaapverdische kampioene kandidate kapper kapster kas kassier kassière kat kater kazachen
+  keizerin kelner kelten keltische keulse kies kiezer kirgizische klassen klassieker klassiekers klinken kloppen
+  knecht koe koerdische kokkin koptische koreaanse koreanen kraken kroatische kroonprins kroonprinses kunstenares
+  kussen laden laotiaanse lat latijnse leed leeuwin leg leidse lenen lerares letse libische libiërs lift lifter lijmen
+  limburgers limburgse litouwse lokken londense loon lui luis lust luxemburgse m macedonische maleisische maltese
+  marokkaanse marokkanen masseur masseuse mate medewerkster mee mensenrechtenactivist merken meten mexicaanse
+  mexicanen middels minnaar minnares mislukte molukkers molukse mongoolse moslima mout naaste nederlanders nederlandse
+  nederlandstalige neef negerin nepalese nicht nieuws nieuwslezer nigeriaanse nijmeegse noorse noren ober oeigoeren
+  oeigoerse oekraïense oekraïners oezbeekse omroeper omroepster omzetten ondergrondse onderste onderwijzer
+  onderwijzeres onderzoeken onderzoekster ontbijt oogst ooi oostenrijkers oostenrijkse opbouw operazangeres opgelucht
+  opstappen opvang opvangen opzetten ouders overgrootmoeder overgrootvader overijsselse overlopen oversteek oversteken
+  overvallen overwegen pacifische palestijnse panamese paren parijse patriarch peruaanse perzische peter pianist
+  pianiste pik plagen plant pleiten plots poes politica politicus pools poolse poppenspeler portugese portugezen pot
+  presentator presentatrice priesteres proeven pruisische psychologe psycholoog psychotherapeut put putten raadsman
+  raadsvrouw raden receptionist receptioniste rechters rechts regelen regentes remmen rennen reu rit roemeense
+  roemenen roepen roes rok rollen romeinse ronden rook roomse rot rotterdammers rotterdamse rus russische saksische
+  sallandse samenhang schaatser schapen schat schijnen schilderes schoonmaakster schoonmaken schoonmaker schreeuwen
+  schreven schrijfster schuiven secretaresse secretaris serveerster servische siamese siberische siciliaanse skiër
+  slaaf slagen slavin slavische slepen sloveense slowaakse socioloog soedanese somaliërs spaanse spaanstalige
+  spanjaarden spartaanse spartanen speelster spot spreekster staart stagiaire stalen stelen steward stewardess
+  stichten stichtse stoppen storten streek strijden strikt stromen stuiten surinaamse surinamers syriërs tadzjiekse
+  taiwanese tanzaniaanse teef teelt tehuis teken telefonist telefoniste tellen tennisser tennisster terugval test
+  testen teveel texaanse texanen tibetaanse tonen tovenaar tovenares tranen trappen trojaanse troost tropen trouwen
+  tsjechen tsjechische tsjetsjeense tukkers turken turkmeense turkse tweet twentse typen uitkijken uitroepen uitval
+  uitvallen uitvoer utrechters utrechtse vakman vals vat vaticaanse veerse veluwse venetiaanse venezolaanse
+  venezolanen verbaasde verboden verbond verdacht verenigd verenigde verkoopster verkoper verlengde vermoeide
+  vernietigde veroordeelde verouderde verpleger vers vertaalster vertaler vertoon vervallen verwijt verwijten
+  verzorgde victoriaanse vierde vieren vietnamese vietnamezen vikingen violist violiste vlaamse vlamingen vloeien
+  vlucht vluchten vocht voetbalster voltooide voorbehoud voornemens voorzitster voren vormen vorst vorstin vos vrezen
+  vrijer vrijgesteld vuist vuren waalse waaraan waarachter waaraf waarbij waarbinnen waarboven waarbuiten waardoor
+  waarin waarlangs waarmede waarmee waarna waarnaar waarnaast waaromtrent waaronder waarover waarrond waartegen
+  waartegenover waartoe waartussen waaruit waarvan waarvandaan waarvoorbij walen wassen weduwnaar weense weerman
+  weervrouw weleens wereldkampioene werf werker werkloos werkneemster werkster werper wielrenner wielrenster wijden
+  wijken winnares wolvin zaag zakenman zakenvrouw zeemeermin zeeuwen zeeuwse zeiler zetten zeug zeur ziener zijden
+  zoenen zondaar zonde zwakte zweedse zwemmer zwemster zwitsers zwitserse zwolse
+`.trim().split(/\s+/);
 
 /** Today's list without the spellings added since. */
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
-  ar: [() => new Map()],
+  ar: [() => new Map(), before(ARABIC_NOT_IN_TABLE)],
   // чаще "more often" was a form of чаща "thicket".
   ru: [(today) => new Map(before(RUSSIAN_SINCE_24_DEC)(today)).set('чаще', 'чаща')],
   sv: [before(SWEDISH_SINCE_24_DEC)],
   it: [before(ITALIAN_SINCE_24_DEC)],
   fr: [before(FRENCH_SINCE_24_DEC)],
   pt: [before(PORTUGUESE_SINCE_24_DEC)],
+  nl: [before(DUTCH_SINCE_24_DEC)],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */
@@ -101,7 +179,7 @@ export const usualListAt = (language: string, number: number, today: Usual): Usu
  * The number of the list from which on a participle's agreeing forms follow its verb (participle-rows.ts): with the
  * earlier ones, Italian "considerata" followed considerato.
  */
-const PARTICIPLES_UNDER_VERBS_SINCE: Readonly<Record<string, number>> = { it: 1, fr: 1, pt: 1 };
+const PARTICIPLES_UNDER_VERBS_SINCE: Readonly<Record<string, number>> = { it: 1, fr: 1, pt: 1, nl: 1 };
 
 /** Whether participles followed their verb when the language's list had this number. */
 export const participlesUnderVerbsAt = (language: string, number: number): boolean => number >= (PARTICIPLES_UNDER_VERBS_SINCE[language] ?? 0);

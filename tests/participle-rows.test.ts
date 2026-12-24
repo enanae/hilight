@@ -12,6 +12,10 @@ describe('a participle that agrees with a noun', () => {
     expect(verbsOf('pt', { amadas: 'amado', amado: 'amar', postos: 'posto', posto: 'pôr' }, ['amadas', 'postos'])).toEqual(['amar', 'pôr']);
   });
 
+  it('follows its verb in Dutch, but "volgende" stays with "volgend"', () => {
+    expect(verbsOf('nl', { mislukte: 'mislukt', mislukt: 'mislukken', erkende: 'erkend', erkend: 'erkennen', volgende: 'volgend', volgend: 'volgen' }, ['mislukte', 'erkende', 'volgende'])).toEqual(['mislukken', 'erkennen', null]);
+  });
+
   it('stays with a participle that is a word of its own', () => {
     expect(verbsOf('it', { prodotti: 'prodotto', prodotto: 'prodotto' }, ['prodotti'])).toEqual([null]);
   });

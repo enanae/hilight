@@ -96,6 +96,12 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('file common Dutch words under themselves, and words made from names under their first form (24 Dec 2026)', () => {
+    const store = storeFor({ nl: load('nl') });
+    const followed = ['kat', 'boer', 'acteur', 'daarna', 'nederlandse', 'Amerikanen', 'mislukte', 'ouders', 'katten'].map((word) => store.formOf('nl', word));
+    expect(followed).toEqual(['kat', 'boer', 'acteur', 'daarna', 'nederlands', 'amerikaan', 'mislukken', 'ouder', 'kat']);
+  });
+
   it('give a spelling that is also a rarer word of its own the word it usually is in text (Ane, 10 Dec: van and iba)', () => {
     const es = answers('es', ['van', 'iba', 'va', 'vas', 'era', 'son', 've', 'flores', 'veces', 'gracias', 'la', 'una', 'los']);
     console.log('es usual', es);

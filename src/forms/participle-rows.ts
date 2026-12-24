@@ -20,6 +20,12 @@ interface AgreeingParticiple {
 }
 
 const RULES: Readonly<Record<string, AgreeingParticiple>> = {
+  nl: {
+    endings: ['e'],
+    first: '',
+    // erkennen, erkend, erkende; but volgend is "following", from volgen.
+    isParticipleOf: (word, verb) => /n$/u.test(verb) && /(?:[td]|en)$/u.test(word) && word !== `${verb}d`,
+  },
   it: {
     endings: ['a', 'i', 'e'],
     first: 'o',
