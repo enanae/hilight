@@ -80,9 +80,10 @@
    was cut off there). The band and the Close row are one darker card lying on the page (pinned-band.css; Ane, 15 Dec:
    the card lies on the page, not the page on the bar). What scrolls
    on the page is cut cleanly at its edge. */
-.practice-content.frame-page:not(.frame-low) .practice-actions {
+.practice-content.frame-page:not(.frame-low) :is(.practice-actions, .sort-band:not(:where(.sort-lap *))) {
   --band-bg: var(--desk);
-  /* The band ends where the page's body ends, with no padding under it to reach into: on an iPhone the band stopped
+  /* Sort's band too: on an iPad held upright it reached 16 px below the page, and Ignore was cut in half (24 Dec).
+     The band ends where the page's body ends, with no padding under it to reach into: on an iPhone the band stopped
      short of its negative margin and a strip of paper showed between it and "‹ Practice" (Ane, 10 Dec: "what's the
      ugly line at the bottom"). */
   --band-bottom: 0px;

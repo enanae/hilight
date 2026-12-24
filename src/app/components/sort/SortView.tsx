@@ -62,6 +62,9 @@ export function SortView(): JSX.Element | null {
   useEffect(refresh, []);
   // The words of the sort's next cards are looked up while Sort is open, so that each card's definition is there.
   useEffect(startSortAhead, []);
+  // Another place opened over Sort (Vocabulary from the word panel, a key) closes it as its own Close does: the answers
+  // given so far are saved. Only Close saved them, so the words stood unmarked and a backup held none of them.
+  useEffect(() => closeSort, []);
   if (sources === null) return null;
   return <SortPlace sources={sources} refresh={refresh} />;
 }
