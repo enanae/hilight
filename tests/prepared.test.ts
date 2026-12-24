@@ -249,6 +249,9 @@ function memoryShelf(): SplitShelf & { stored: Map<string, string> } {
   };
 }
 
+/** How many parts of books are kept; the shelf also has a list of the books last opened, and their names. */
+const partsOn = (shelf: { stored: Map<string, string> }): number => [...shelf.stored.keys()].filter((key) => /\/\d+$/.test(key)).length;
+
 describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at every launch)', () => {
   const BOOK = ['Ein Satz. Noch einer hier.', 'Der zweite Absatz.'];
   const SHARES = { downloaded: 0.8, started: 0.9 };
@@ -537,8 +540,8 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
 
     const cut = await open(1_200);
     expect(cut.loaded).toBeInstanceOf(Error);
-    await new Promise((resolve) => setTimeout(resolve, 0));
-    // The first thousand paragraphs were kept before the page closed.
+    // The first thousand paragraphs were kept before the page closed: they are written a little at a time.
+    await vi.waitFor(() => expect(partsOn(shelf)).toBe(1));
     const again = await open();
     expect(again.loaded).not.toBeInstanceOf(Error);
     // Only the paragraphs not kept are split; the rest of what the worker is asked is the book's dictionary forms.
@@ -580,9 +583,9 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     try {
       const cut = await open(1_200);
       expect(cut.loaded).toBeInstanceOf(Error);
-      await new Promise((resolve) => setTimeout(resolve, 0));
-      // Only the part written to the device counts as getting further.
-      expect(progress).toBe(1);
+      // Only the part written to the device, a little at a time, counts as getting further.
+      await vi.waitFor(() => expect(partsOn(shelf)).toBe(1));
+      await vi.waitFor(() => expect(progress).toBe(1));
 
       held = true;
       const light = await open();
