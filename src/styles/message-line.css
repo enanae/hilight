@@ -206,6 +206,7 @@
   justify-content: center;
   column-gap: 0.28em;
   height: 1lh;
+  overflow: hidden; /* Safari before 16 */
   overflow: clip;
 }
 .undo-label > span {

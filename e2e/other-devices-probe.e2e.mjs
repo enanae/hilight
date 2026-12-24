@@ -63,7 +63,7 @@ const badControls = (page, finger) =>
     const dialog = [...document.querySelectorAll('dialog[open]')].at(-1);
     for (const el of (dialog ?? document).querySelectorAll('button, a[href], [role="tab"], select, input:not([type="hidden"]):not([type="file"])')) {
       const box = el.getBoundingClientRect();
-      if (el.closest('[hidden], [inert]') || box.width < 2 || box.height < 2 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (el.closest('[hidden], [inert]') || box.width < 2 || box.height < 2 || el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) continue;
       const name = (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().replace(/\s+/g, ' ').slice(0, 30);
       const at = `"${name}" ${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)}`;
       const off = box.right > innerWidth + 1 || box.bottom > innerHeight + 1 || box.left < -1 || box.top < -1;

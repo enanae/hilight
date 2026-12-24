@@ -5,6 +5,21 @@
   padding: 0;
 }
 
+/* The screen's height as it stands now, with the browser's bars showing or not (dvh), and with them all showing (svh).
+   A browser from before 2022 has neither. Written here once, with a check, and never in a rule of its own: a rule that
+   also holds a var() is not skipped by a browser that does not know dvh, and the vh line before it does not count. The
+   whole app was then as tall as its text, with Continue reading far below the screen (24 Dec 2026, Chrome 106). */
+:root {
+  --screen-h: 100vh;
+  --screen-h-small: 100vh;
+}
+@supports (height: 100dvh) {
+  :root {
+    --screen-h: 100dvh;
+    --screen-h-small: 100svh;
+  }
+}
+
 html, body {
   height: 100%;
   /* The page itself never scrolls (#app holds it): no pull past its edges either, which on iOS dropped the book's
@@ -81,10 +96,10 @@ input[type='range'] {
 #app {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--top-blur));
-  height: calc(100dvh - var(--top-blur)); /* dynamic viewport height — respects mobile browser chrome */
+  height: calc(var(--screen-h) - var(--top-blur));
   /* clip, not hidden, as .main-area: the frame of the app is never scrolled, also not by the browser bringing
      something into view (the start page's links scrolled the header away). */
+  overflow: hidden; /* Safari before 16 */
   overflow: clip;
 }
 
@@ -284,5 +299,6 @@ input[type='range'] {
      a scroll box, so it no longer shrinks below its content by itself: min-height 0 says so. */
   min-width: 0;
   min-height: 0;
+  overflow: hidden; /* Safari before 16 */
   overflow: clip;
 }

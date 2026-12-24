@@ -410,7 +410,7 @@
      own, the rows took their text's width and Safari put two on one line ("hippopotamus從 from"). */
   flex: 0 0 100%;
   min-width: 0;
-  max-height: 30svh;
+  max-height: calc(0.3 * var(--screen-h-small));
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -483,6 +483,7 @@
   justify-content: flex-end;
 }
 .hl-popup-sheet.word-panel:is(.hl-popup-dragged, [data-settling]) {
+  overflow: hidden; /* Safari before 16 */
   overflow: clip;
 }
 /* Held in the left hand (LP7): ‹ at the right end, away from the left thumb; Next word stays in the middle. */
