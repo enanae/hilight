@@ -15,6 +15,12 @@ const READER_MOMENT_MS = 410;
 /** How long a finger is held still for the app to take it as a hold and not a tap. */
 const HOLD_MS = 650;
 
+/**
+ * How long past its own limit a wait still gives the page to answer: a page busy for some seconds answers late, and one
+ * that never answers (a database that does not open, say) must not hold the test until its whole time is used up.
+ */
+const LATE_ANSWER_MS = 30_000;
+
 /** The time between two moves of a finger or the mouse: one frame. */
 const FRAME_MS = 16;
 
@@ -97,6 +103,8 @@ export const PAGE_HELPERS = `(() => {
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
     popup: () => document.querySelector('.hl-popup[role="dialog"]:not(.leaving)'),
+    /** The word of the text whose panel is open. */
+    openWord: () => h.root()?.querySelector('.hl-word.hl-pressed') ?? null,
     /** A dialog's accessible name as a screen reader gets it: the text of the elements its aria-labelledby names, else its aria-label. */
     labelOf: (el) => {
       if (!el) return null;
@@ -222,6 +230,17 @@ const deskPressState = () => {
     focus: document.activeElement ? `${document.activeElement.tagName}#${document.activeElement.id}` : null,
   };
 };
+
+class NoAnswer extends Error {}
+
+/** The page's answer, or a NoAnswer rejection once `ms` have passed without one. */
+function answerWithin(ms, answer) {
+  let timer;
+  const tooLate = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new NoAnswer()), ms);
+  });
+  return Promise.race([answer, tooLate]).finally(() => clearTimeout(timer));
+}
 
 export class Page {
   /**
@@ -413,17 +432,18 @@ export class Page {
   /** Poll fnOrString in the page until it returns a truthy value, which is returned. */
   async waitFor(fnOrString, { timeout = 5000, interval = 50, message = '' } = {}, ...args) {
     const deadline = Date.now() + timeout;
+    const what = message || (typeof fnOrString === 'function' ? fnOrString.toString().slice(0, 160) : fnOrString);
     let last;
     for (;;) {
       try {
-        last = await this.evaluate(fnOrString, ...args);
+        last = await answerWithin(deadline + LATE_ANSWER_MS - Date.now(), this.evaluate(fnOrString, ...args));
         if (last) return last;
       } catch (error) {
+        if (error instanceof NoAnswer) throw new Error(`waitFor: the page did not answer within ${timeout + LATE_ANSWER_MS} ms: ${what}`);
         // The document may be between two loads.
         last = error.message;
       }
       if (Date.now() > deadline) {
-        const what = message || (typeof fnOrString === 'function' ? fnOrString.toString().slice(0, 160) : fnOrString);
         throw new Error(`waitFor timed out after ${timeout} ms: ${what} (last value: ${JSON.stringify(last)})`);
       }
       await sleep(interval);
@@ -618,6 +638,16 @@ export class Page {
     // In a short window the places scroll between the menu's handle and its Close row: brought into view first.
     await this.evaluate((n) => window.__e2e.button(n, '#desk')?.scrollIntoView({ block: 'nearest' }), name);
     await this.clickButton(name, { within: '#desk' });
+  }
+
+  /**
+   * Press Next word and wait until the word panel is on another word of the text. The word marked as open in the text
+   * tells them apart: the next word can read the same as the one before ("de de").
+   */
+  async nextWord({ timeout = 60_000 } = {}) {
+    await this.evaluate(() => (window.__e2e.wordLeft = window.__e2e.openWord()));
+    await this.clickButton('Next word', { partial: true });
+    await this.waitFor(() => window.__e2e.openWord() !== window.__e2e.wordLeft, { timeout, interval: 10, message: 'the next word' });
   }
 
   /**

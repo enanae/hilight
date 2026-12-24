@@ -7,6 +7,9 @@
 
 export class CdpError extends Error {}
 
+/** How much of an unanswered command is shown: enough to find it in the test. */
+const SHOWN_PARAMS = 300;
+
 export class Connection {
   /** @param {string} url the browser's webSocketDebuggerUrl */
   static async open(url) {
@@ -21,7 +24,7 @@ export class Connection {
   constructor(socket) {
     this.socket = socket;
     this.nextId = 1;
-    /** id -> { resolve, reject, method } */
+    /** id -> { resolve, reject, method, params, sentAt } */
     this.pending = new Map();
     /** `${sessionId}|${method}` -> Set of handlers; sessionId '' is the browser. */
     this.handlers = new Map();
@@ -61,8 +64,17 @@ export class Connection {
     if (process.env.E2E_DEBUG) console.log(`[cdp] ${Date.now() % 100000} → ${method} ${JSON.stringify(params).slice(0, 120)}`);
     if (sessionId) message.sessionId = sessionId;
     return new Promise((resolve, reject) => {
-      this.pending.set(id, { resolve, reject, method });
+      this.pending.set(id, { resolve, reject, method, params, sentAt: Date.now() });
       this.socket.send(JSON.stringify(message));
+    });
+  }
+
+  /** The commands sent since `started` that the browser has not answered, one line each: where a test hangs. */
+  unanswered(started) {
+    const waiting = [...this.pending.values()].filter(({ sentAt }) => sentAt >= started);
+    return waiting.map(({ method, params, sentAt }) => {
+      const seconds = Math.round((Date.now() - sentAt) / 1000);
+      return `${method} (sent ${seconds} s ago): ${JSON.stringify(params).slice(0, SHOWN_PARAMS)}`;
     });
   }
 
