@@ -78,6 +78,16 @@ jobs:
           git worktree add ../app FETCH_HEAD
           (cd ../app && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
           rm -rf dist && cp -R ../app/dist dist
+      # update-walk.js starts from the version a reader has (`from`, a commit, such as what is live) and updates to dist/.
+      - name: Build the version updated from
+        if: matrix.from != ''
+        env:
+          FROM: ${{ matrix.from }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$FROM"
+          git worktree add ../from FETCH_HEAD
+          (cd ../from && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
+          cp -R ../from/dist dist-before
       - name: Boot an iPhone
         run: |
           UDID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))); const pick=all.filter(x=>/^iPhone \d+( Pro)?$/.test(x.name)).sort((a,b)=>b.rt.localeCompare(a.rt))[0]||all.find(x=>x.name.startsWith("iPhone")); console.log(pick.udid); console.error(pick.name, pick.rt)')
