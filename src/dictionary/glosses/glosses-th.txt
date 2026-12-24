@@ -120,6 +120,7 @@
 จำแนก	Verb	to classify
 จิตสำนึก	Noun	conscience, awareness
 จิตใต้สำนึก	Noun	the subconscious
+จุดจบ	Noun	end, ending
 จุดมุ่งหมาย	Noun	aim, purpose
 จุดอ่อน	Noun	weak point
 จุดเด่น	Noun	outstanding feature
@@ -155,7 +156,9 @@
 ดังที่	Conjunction	as
 ดังนี้	Adverb	as follows, like this
 ดังเช่น	Conjunction	such as, like
+ดังเดิม	Adverb	as before
 ดัชนี	Noun	index
+ดาบสองคม	Noun	double-edged sword
 ดำรงชีวิต	Verb	to live, to make a living
 ดำรงตำแหน่ง	Verb	to hold a position, to serve as
 ดำเนินงาน	Verb	to carry out work, to operate
@@ -199,6 +202,7 @@
 ถึงแม้	Conjunction	although, even though
 ถึงแม้ว่า	Conjunction	although, even though
 ถือกำเนิด	Verb	to be born, to come into being
+ถือดี	Verb	to be arrogant, to be too sure of yourself
 ถือว่า	Verb	to consider (that), to regard as
 ถือโอกาส	Verb	to take the opportunity
 ถูกใจ	Verb	to like, to be pleased with
@@ -224,6 +228,7 @@
 ทำเป็น	Verb	to pretend to
 ทำให้เกิด	Verb	to cause, to bring about
 ทำได้	Verb	to be able to do	to be possible
+ทิ้งท้าย	Verb	to end by saying
 ทีนี้	Adverb	now, this time
 ทีเดียว	Adverb	quite, really	at one go
 ที่จริง	Adverb	in fact, actually
@@ -265,6 +270,7 @@
 บรมวงศ์	Noun	(royal) member of the royal family of high rank
 บอบช้ำ	Adjective	bruised, badly hurt
 บังเกิด	Verb	to come about, to arise
+บาร์บีคิว	Noun	barbecue
 บาร์เรล	Noun	barrel (of oil)
 บำรุงรักษา	Verb	to maintain, to look after
 บีบีซี	Noun	BBC
@@ -396,6 +402,7 @@
 ระบบเศรษฐกิจ	Noun	economic system, economy
 ระยะยาว	Noun	the long term
 ระยะเวลา	Noun	length of time, period
+รักษาคำพูด	Verb	to keep your word
 รับซื้อ	Verb	to buy (from people who sell)
 รับทราบ	Verb	to acknowledge, to take note
 รับมอบ	Verb	to receive, to take delivery of
@@ -571,6 +578,7 @@
 เรียบง่าย	Adjective	simple, plain
 เลขที่	Noun	number (of a house or document)
 เลิกรา	Verb	to stop; (of a couple) to separate
+เลิกเรียน	Verb	to finish school for the day
 เล็งเห็น	Verb	to foresee, to see clearly
 เสริมสร้าง	Verb	to strengthen, to build up
 เสร็จสิ้น	Verb	to be finished, to be completed

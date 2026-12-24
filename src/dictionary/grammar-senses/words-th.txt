@@ -93,6 +93,24 @@
 เหล่า	Determiner	(makes a group: เหล่านักเรียน the students)
 เพิ่ม	Verb	to increase, to add
 เลือกตั้ง	Verb	to elect, to hold an election
+เรื่อง	Noun	story, matter, subject
+เรื่อง	Preposition	about
+เวลา	Noun	time
+เวลา	Conjunction	when
+กลับ	Verb	to return, to go back
+กลับ	Adverb	instead, on the contrary (before a verb)
+ลูก	Noun	child (son or daughter)
+พร้อม	Adjective	ready
+พร้อม	Adverb	together, at the same time
+เชิง	Prefix	(makes a describing word: เชิงบวก positive)
+กริ่ง	Noun	bell
+ตรง	Adjective	straight, direct
+ตรง	Preposition	at, right at
+ขนาด	Noun	size
+น่า	Prefix	(makes a describing word from a verb: น่ากลัว scary)
+หัวแม่เท้า	Noun	big toe
+นัดหมาย	Noun	appointment
+นัดหมาย	Verb	to make an appointment
 ความสำคัญ	Noun	importance
 ความเสียหาย	Noun	damage
 ความพยายาม	Noun	effort, attempt
