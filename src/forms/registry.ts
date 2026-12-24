@@ -13,6 +13,7 @@ import { indonesianWord } from './indonesian-words';
 import { verbOfParticiple } from './participles';
 import { turkishNoun } from './turkish-nouns';
 import { turkishVerb } from './turkish-verbs';
+import { verbWithoutReflexive } from './ukrainian-verbs';
 import { grammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
 
@@ -248,6 +249,11 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   // A participle with an ending the table does not list ("построенные" is построить).
   const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
   if (participle) return { self: key, candidates: participle };
+  // A Ukrainian verb with -ся that has no page of its own ("планується" is планувати).
+  if (primaryLanguage(language) === 'uk') {
+    const verbs = verbWithoutReflexive(key, (form) => table.candidates(form));
+    return verbs ? { self: key, candidates: verbs } : null;
+  }
   // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
   if (primaryLanguage(language) !== 'tr') return null;
   const ownWord = (word: string) => table.candidates(word)?.length === 0;

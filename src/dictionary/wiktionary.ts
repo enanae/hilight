@@ -23,6 +23,7 @@ export const WIKTIONARY_LANGUAGE_NAMES: Record<string, string> = {
   zh: 'Chinese',
   ar: 'Arabic',
   ru: 'Russian',
+  uk: 'Ukrainian',
   hi: 'Hindi',
   th: 'Thai',
   vi: 'Vietnamese',

@@ -13,6 +13,7 @@ const SAMPLE_SENTENCES: Record<string, string> = {
   zh: '敏捷的棕色狐狸跳过了懒惰的狗。',
   ar: 'الثعلب البني السريع يقفز فوق الكلب الكسول.',
   ru: 'Быстрая коричневая лиса перепрыгивает через ленивую собаку.',
+  uk: 'Швидка руда лисиця перестрибує через ледачого собаку.',
   hi: 'तेज़ भूरी लोमड़ी आलसी कुत्ते के ऊपर से कूदती है।',
   th: 'สุนัขจิ้งจอกสีน้ำตาลกระโดดข้ามสุนัขขี้เกียจ',
   vi: 'Con cáo nâu nhanh nhẹn nhảy qua con chó lười.',
@@ -46,6 +47,7 @@ const SAMPLE_WORDS: Record<string, readonly [string, string]> = {
   zh: ['狐狸', '狗'],
   ar: ['الثعلب', 'الكلب'],
   ru: ['лиса', 'собака'],
+  uk: ['лисиця', 'собака'],
   hi: ['लोमड़ी', 'कुत्ता'],
   th: ['สุนัขจิ้งจอก', 'สุนัข'],
   vi: ['cáo', 'chó'],
@@ -70,6 +72,7 @@ export function sampleWords(code: string): { words: readonly [string, string]; l
 const SAMPLE_FORMS_IN_SENTENCE: Record<string, readonly [string, string]> = {
   id: ['Rubah', 'anjing'],
   ru: ['лиса', 'собаку'],
+  uk: ['лисиця', 'собаку'],
   hi: ['लोमड़ी', 'कुत्ते'],
   tr: ['tilki', 'köpeğin'],
   pl: ['lis', 'psem'],

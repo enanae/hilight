@@ -1,0 +1,326 @@
+аварійно-рятувальний	Adjective	emergency rescue
+адміністрування	Noun	administration
+акредитація	Noun	accreditation
+амінь	Interjection	amen
+антитерористичний	Adjective	anti-terrorist
+аспірант	Noun	PhD student
+аудит	Noun	audit
+аукціон	Noun	auction
+бастурма	Noun	basturma (spiced dried beef)
+безплатно	Adverb	free, for free
+блокпост	Noun	checkpoint
+блокування	Noun	blocking
+браво	Interjection	bravo
+важливіше	Adverb	more important
+великопісний	Adjective	Lenten, of Lent
+вето	Noun	veto
+видалення	Noun	removal, deleting
+викладання	Noun	teaching (a subject)
+викриття	Noun	exposing (a crime, a lie)
+випускний	Adjective	final, graduation
+випускник	Noun	graduate, school leaver
+виступаючий	Adjective	speaking; the speaker
+включно	Adverb	inclusive, including
+воскресіння	Noun	resurrection
+вояк	Noun	soldier, fighter
+воістину	Adverb	truly
+врахування	Noun	taking into account
+врегулювання	Noun	settlement (of a dispute), regulation
+врегулювати	Verb	to settle, to regulate
+всяк	Adverb	everyone (old-fashioned); in any way
+всіляко	Adverb	in every way
+вугільний	Adjective	coal
+вчергове	Adverb	once again
+вчинення	Noun	committing (a crime)
+вшанування	Noun	honouring (someone's memory)
+відколи	Conjunction	since (the time when)
+відсторонення	Noun	removal (from a post), suspension
+військово	Adverb	military (as in military-political)
+віковий	Adjective	age (as in age group); centuries-old
+галицький	Adjective	Galician, of Halychyna
+генеруючий	Adjective	generating
+генпрокуратура	Noun	prosecutor general's office
+генпрокурор	Noun	prosecutor general
+гімназія	Noun	grammar school (secondary school)
+декларування	Noun	declaring (income, property)
+деколи	Adverb	sometimes
+депозит	Noun	deposit
+десантник	Noun	paratrooper
+детальніше	Adverb	in more detail
+детектор	Noun	detector
+дирекція	Noun	management, head office
+доведення	Noun	proof, proving
+доопрацювання	Noun	finishing, improving (a draft)
+доопрацювати	Verb	to finish, to improve (a draft)
+доповідач	Noun	speaker, person giving a report
+допоки	Conjunction	while, until
+доречі	Adverb	by the way
+дрібничка	Noun	trifle, small thing
+дільничний	Adjective	local, district (as in district police officer)
+діючий	Adjective	current, in force; working
+електроенергія	Noun	electricity
+еліта	Noun	elite
+енергооб'єкт	Noun	power facility
+жалко	Adverb	it is a pity
+житлово	Adverb	housing (as in housing and utilities)
+житлово-комунальний	Adjective	housing and utilities
+жовто	Adverb	yellow (as in yellow-and-blue)
+забарвлення	Noun	colouring, colour
+забудова	Noun	building development, buildings
+забудовування	Noun	building up (an area)
+завантаження	Noun	download; loading
+завідувач	Noun	head, manager (of a department)
+загальноосвітній	Adjective	general (of a school), general education
+загнати	Verb	to drive in, to chase into
+задіяти	Verb	to put to use, to involve
+заміщення	Noun	replacement, substitution
+заповідник	Noun	nature reserve
+запросто	Adverb	easily, without any trouble
+запуск	Noun	launch, start
+зарано	Adverb	too early
+зарплатня	Noun	pay, wages
+заслухати	Verb	to hear (a report)
+засудження	Noun	condemnation; conviction
+затримання	Noun	arrest, detention
+зачитати	Verb	to read out
+збалансувати	Verb	to balance
+збирання	Noun	collecting, gathering
+зближення	Noun	coming closer
+збоку	Adverb	from the side, at the side
+зведення	Noun	building, construction; reduction
+звучання	Noun	sound, sounding
+знаходження	Noun	finding; being (somewhere)
+зразу	Adverb	at once, straight away
+зранку	Adverb	in the morning
+картинка	Noun	picture
+кваліфікаційний	Adjective	qualification, qualifying
+класний	Adjective	great, cool (informal); class, classroom
+класно	Adverb	great, cool (informal)
+клопотання	Noun	petition, request (to a court)
+клік	Noun	click
+кольпортувати	Verb	to distribute (leaflets, papers)
+компромісний	Adjective	compromise
+комуналка	Noun	household bills (informal); shared flat
+конкурсний	Adjective	competition, by competition
+контингент	Noun	contingent, group
+координатор	Noun	coordinator
+короче	Adverb	in short (informal)
+корупційний	Adjective	corruption, corrupt
+котельня	Noun	boiler house
+кредитування	Noun	lending, giving credit
+кримінал	Noun	crime, the criminal world
+кріплення	Noun	fastening, fixing
+кубометр	Noun	cubic metre
+кульмінація	Noun	climax, high point
+лишень	Particle	only, just
+лол	Interjection	lol
+лідирувати	Verb	to lead, to be in the lead
+лізинг	Noun	leasing
+лічильник	Noun	meter (for gas, water, power), counter
+малювання	Noun	drawing, painting
+матеріально-технічний	Adjective	of materials and equipment
+медик	Noun	medical worker, medic
+меморіал	Noun	memorial
+мирно	Adverb	peacefully
+монографія	Noun	academic book on one subject
+мужик	Noun	man, bloke (informal)
+музично	Adverb	musically
+мінеральний	Adjective	mineral
+мінус	Noun	minus; disadvantage
+набрання	Noun	(набрання чинності: coming into force)
+набуття	Noun	acquiring, gaining
+навчально	Adverb	educational (as in educational and training)
+наглядовий	Adjective	supervisory
+нагородження	Noun	award ceremony, giving an award
+надрокористувач	Noun	holder of a mining licence
+нажаль	Adverb	unfortunately
+накладення	Noun	imposing (a fine, a ban); laying on
+наліво	Adverb	to the left
+наперед	Adverb	in advance; forward
+написання	Noun	writing; spelling
+наполовину	Adverb	half, by half
+направо	Adverb	to the right
+напрацювати	Verb	to work out, to build up
+нарахування	Noun	calculating, adding (of pay, points)
+нардеп	Noun	MP (member of parliament)
+наставник	Noun	mentor, tutor
+національно	Adverb	national, nationally
+невдоволений	Adjective	dissatisfied, displeased
+невиконання	Noun	failure to do (what was required)
+недаремно	Adverb	not for nothing, with good reason
+недопущення	Noun	preventing, not allowing
+незважаючи	Preposition	despite (незважаючи на)
+незручно	Adverb	uncomfortable, awkward; it is awkward
+нелегко	Adverb	it is not easy; with difficulty
+несуттєвий	Adjective	unimportant, minor
+новачок	Noun	beginner, newcomer
+номінація	Noun	nomination, category (for an award)
+носіння	Noun	wearing; carrying
+нотаріальний	Adjective	notary's, certified by a notary
+облдержадміністрація	Noun	regional state administration
+облрада	Noun	regional council
+облік	Noun	records, keeping count; accounting
+обрання	Noun	election (to a post), choosing
+обробка	Noun	processing, treatment
+обхід	Noun	round (of a doctor, a guard); way round
+одержання	Noun	receiving
+одужання	Noun	recovery (from an illness)
+одітий	Adjective	dressed
+онлайн	Adverb	online
+опрацювання	Noun	working through, processing
+опіка	Noun	care, guardianship
+ордер	Noun	warrant
+оригінал	Noun	original
+освоєння	Noun	mastering; settling (new land)
+освячення	Noun	blessing, consecration
+осінньо-зимовий	Adjective	autumn and winter
+отак	Particle	like this, just like that
+оформити	Verb	to draw up (papers); to design
+оформлення	Noun	design; paperwork, registration
+пастор	Noun	pastor
+патрульний	Adjective	patrol (as in patrol police)
+пенсійний	Adjective	pension
+переголосування	Noun	second vote
+перезавантаження	Noun	restart, reboot
+перекриття	Noun	blocking; ceiling, floor (between storeys)
+переїзд	Noun	move (to a new home); level crossing
+платник	Noun	payer (as in taxpayer)
+плюс	Noun	plus; advantage
+по-англійському	Adverb	in English
+по-німецькому	Adverb	in German
+по-російському	Adverb	in Russian
+по-українському	Adverb	in Ukrainian
+побільше	Adverb	a bit more
+повалення	Noun	overthrow
+повинно	Adjective	should, must (it should ...)
+погашення	Noun	paying off (a debt)
+погодження	Noun	approval, agreement
+пограбування	Noun	robbery
+подалі	Adverb	further away
+подача	Noun	serving, supply; serve (in tennis)
+позаду	Adverb	behind
+позитив	Noun	good feelings, positive side
+позначення	Noun	mark, symbol; marking
+показово	Adverb	for show; telling
+поновлення	Noun	renewal, reinstatement
+поправка	Noun	amendment, correction
+попрацювати	Verb	to work (for a while)
+порода	Noun	breed; rock
+похилий	Adjective	elderly (людина похилого віку); sloping
+поєдинок	Noun	fight, duel, match
+правка	Noun	correction, edit
+презентувати	Verb	to present
+прес	Noun	press; stomach muscles
+пресвятий	Adjective	most holy
+прибуття	Noun	arrival
+придбання	Noun	purchase, buying
+призер	Noun	prize-winner
+прикол	Noun	joke, funny thing (informal)
+прикольно	Adverb	cool, funny (informal)
+приміром	Adverb	for example
+природно	Adverb	naturally, of course
+присвоєння	Noun	awarding (a title); taking for yourself
+притягнення	Noun	bringing (to justice), holding responsible
+прихід	Noun	arrival, coming; parish
+пробачення	Noun	forgiveness; (прошу пробачення: I am sorry)
+провадження	Noun	proceedings (in court); carrying out
+продюсер	Noun	producer
+проектування	Noun	design (of buildings, machines)
+прокат	Noun	rental; showing (of a film)
+промисловець	Noun	industrialist
+професіонал	Noun	professional
+профільний	Adjective	specialised; relevant (committee, ministry)
+прощавай	Interjection	goodbye, farewell
+прощання	Noun	farewell, saying goodbye
+проінформувати	Verb	to inform
+південно	Adverb	south (as in south-eastern)
+північно	Adverb	north (as in north-western)
+півроку	Adverb	half a year
+півтори	Adverb	one and a half
+піднесення	Noun	rise, upswing; high spirits
+підпілля	Noun	underground (secret resistance)
+радіомовлення	Noun	radio broadcasting
+райдержадміністрація	Noun	district state administration
+рано-вранці	Adverb	early in the morning
+раунд	Noun	round (in a contest, of talks)
+реагування	Noun	reaction, responding
+реалія	Noun	fact of life, reality
+реанімувати	Verb	to revive, to resuscitate
+регламент	Noun	rules of procedure; time limit
+регламентний	Adjective	of the rules of procedure
+редагування	Noun	editing
+редакційний	Adjective	editorial
+редакція	Noun	editors, editorial office; version (of a text)
+ректор	Noun	head of a university
+респондент	Noun	person who answers a survey
+реструктуризація	Noun	restructuring
+розведення	Noun	breeding; diluting; moving apart
+розкрадання	Noun	theft, embezzlement
+розпис	Noun	wall painting, decorative painting
+розробник	Noun	developer
+розстріл	Noun	execution by shooting, shooting
+розхитувати	Verb	to rock, to shake loose
+свавілля	Noun	arbitrary rule, lawlessness
+священик	Noun	priest
+секонд	Noun	second-hand shop
+секретаріат	Noun	secretariat
+семінарія	Noun	seminary
+силовик	Noun	member of the security forces
+синьо	Adverb	blue (as in blue-and-yellow)
+системно	Adverb	in a systematic way
+сквер	Noun	small park, square
+складання	Noun	putting together; taking (an exam)
+скликання	Noun	convening (of a parliament), term of parliament
+слабо	Adverb	weakly; badly
+смачно	Adverb	tasty; with pleasure (of eating)
+сорт	Noun	kind, variety; grade
+спецназ	Noun	special forces
+спецслужба	Noun	secret service, security service
+спрямування	Noun	direction, focus
+стаж	Noun	length of service, work experience
+стажування	Noun	internship, work placement
+становлення	Noun	formation, coming into being
+стильовий	Adjective	style, stylistic
+стильово	Adverb	in style, stylishly
+стимулювання	Noun	encouraging, stimulation
+строковий	Adjective	fixed-term; (строкова служба: compulsory military service)
+стрілецький	Adjective	rifle, shooting
+стягнення	Noun	penalty; collecting (a debt)
+суджук	Noun	sujuk (spicy dried sausage)
+сурма	Noun	trumpet, bugle
+сходження	Noun	climb, ascent
+теза	Noun	thesis, point (in an argument)
+тематика	Noun	subject matter, topics
+темно	Adverb	dark, it is dark
+термінал	Noun	terminal
+техногенний	Adjective	caused by people and machines (of disasters)
+толерантно	Adverb	with tolerance
+торгово-промисловий	Adjective	commercial and industrial
+транспортування	Noun	transport, transporting
+трек	Noun	track (a piece of music, a race track)
+тренд	Noun	trend
+тримання	Noun	holding, keeping
+угрупування	Noun	group, grouping
+удвічі	Adverb	twice, by half
+узгодження	Noun	agreeing, coordination
+укладення	Noun	signing, concluding (a contract)
+укріплення	Noun	strengthening; fortification
+унаслідок	Preposition	as a result of
+уникнення	Noun	avoiding, avoidance
+уперше	Adverb	for the first time
+урахування	Noun	taking into account
+усередині	Preposition	inside
+ухилення	Noun	avoiding, evasion (of tax, service)
+фанат	Noun	fan (of a team, a singer)
+формат	Noun	format
+форс-мажорний	Adjective	force majeure, beyond anyone's control
+форт	Noun	fort
+хамон	Noun	jamón (Spanish cured ham)
+цвітіння	Noun	blossoming, bloom
+челендж	Noun	challenge
+чорно	Adverb	black (as in black-and-white)
+єврокомісія	Noun	European Commission
+ідеально	Adverb	perfectly
+інтервенція	Noun	intervention
+інтернат	Noun	boarding school; care home
+інтернет	Noun	internet

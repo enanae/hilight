@@ -34,6 +34,7 @@ const GOLDEN: Record<string, Golden> = {
   th: { sentence: 'แม่ไปตลาดเมื่อวานนี้', keys: [['แม่', 'แม่'], ['ตลาด', 'ตลาด']] },
   vi: { sentence: NFD('Học sinh học bài ở trường.'), keys: [[NFD('Học'), 'học'], [NFD('trường'), 'trường']] },
   tr: { sentence: 'İnek ılık sütü içti, Işık ise İstanbul’a gitti.', keys: [['İnek', 'inek'], ['Işık', 'ışık'], ['İstanbul’a', "istanbul'a"]] },
+  uk: { sentence: 'Кни́га лежи́ть на столі́, а м’яч їде.', keys: [['Кни́га', 'книга'], ['м’яч', "м'яч"], ['їде', 'їде']] },
   id: { sentence: 'Anak-anak membaca bukunya di Jum’at pagi.', keys: [['Anak-anak', 'anak-anak'], ['bukunya', 'bukunya'], ['Jum’at', "jum'at"]] },
   pl: { sentence: 'Łódź leży w centrum Polski.', keys: [['Łódź', 'łódź'], ['leży', 'leży']] },
   nl: { sentence: "’t Is mooi weer vandaag, zei 's morgens de man.", keys: [['’t', "'t"], ['Is', 'is']] },
@@ -44,7 +45,7 @@ const GOLDEN: Record<string, Golden> = {
 };
 
 /** Languages written with spaces, whose sample sentences split into the words listed without an analyser. */
-const SPACED = new Set(['en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'vi', 'tr', 'id', 'pl', 'nl', 'sv', 'nb', 'da', 'fi', 'ar']);
+const SPACED = new Set(['en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'uk', 'vi', 'tr', 'id', 'pl', 'nl', 'sv', 'nb', 'da', 'fi', 'ar']);
 
 describe('the same-word rule, per language', () => {
   it('has a sample for every language the app offers', () => {

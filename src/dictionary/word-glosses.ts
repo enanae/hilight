@@ -37,6 +37,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  *   (24 Dec 2026).
  * - Indonesian: about 1,500 common words Wiktionary lacks, most of them verbs built with me-, ber- and -kan
  *   (menentukan "to decide"), in our own words (24 Dec 2026).
+ * - Ukrainian: about 300 common words Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
+ *   their forms in tools/own-forms-uk.txt (24 Dec 2026).
  * - German: a few abbreviations Wiktionary has only with their full stop (bzw, usw), in our own words (24 Dec 2026).
  */
 const files = wordLists(import.meta.glob('./glosses/*.txt', { query: '?raw', import: 'default' }), parseGlosses, {

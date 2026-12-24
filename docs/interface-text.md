@@ -10,7 +10,7 @@ This file lists the text only. It does not propose new wording.
 
 hilight is a web app for reading books (epub, PDF, Kindle, text files and subtitles) in a language you are learning. You open a book; every word in it is marked by how well you know it; you tap words to change that; and a long press (or right-click) shows a dictionary definition. The app remembers your words per language. People use it for long reading sessions, on phones and on desktops, at every level from beginner to advanced. Many readers are not native speakers of English, and the interface is only in English, so its English is read as a second language. Short, literal sentences and the same word for the same thing everywhere matter more here than in most apps. While reading, the book's text is in the foreground: the interface text sits in small bars, a popup and short messages that appear over the book and go away after a few seconds.
 
-The book's language can be any of 22 languages. Japanese, Korean and Chinese can use an optional download that splits text into words better (called "word data" in places, see the glossary).
+The book's language can be any of 23 languages. Japanese, Korean and Chinese can use an optional download that splits text into words better (called "word data" in places, see the glossary).
 
 ### Glossary: the app's terms as used today
 

@@ -1,7 +1,7 @@
 /**
  * Builds a starter book from Global Storybooks for one of the languages whose
  * Gutenberg starters were in the spelling of their time or badly made, or that
- * had no starter at all (Arabic, Hindi, Russian, Turkish, Vietnamese; checked
+ * had no starter at all (Arabic, Hindi, Russian, Turkish, Ukrainian, Vietnamese; checked
  * December 2026): the graded African Storybook stories in that language,
  * easiest first, as norwegian-book.mjs does for Norwegian. Only the stories
  * under a CC BY licence are taken, and the last page credits each story's
@@ -72,6 +72,22 @@ export const LANGUAGES = {
     intro: (site) => [
       `Эти истории взяты из African Storybook (https://africanstorybook.org/) и переведены на русский язык для Global Storybooks (${site}). Здесь только текст, без картинок.`,
       'У каждой истории есть лицензия Creative Commons: любой может делиться ею и изменять её, если называет тех, кто её написал и перевёл.',
+    ],
+  },
+  uk: {
+    site: 'storybooks-uk/stories/uk/',
+    // In Ukrainian, like the rest of the book, so that no English words are read as unknown Ukrainian ones.
+    title: 'Історії з Африки',
+    author: 'Африканська книга історій',
+    contents: 'Зміст',
+    level: 'Рівень',
+    about: 'Про цю книгу',
+    written: (name) => `Автор: ${name}`,
+    folkTales: ['Народна казка зулусів', 'Народна казка півдня Африки', 'Народна казка Гани'],
+    credit: (s, origin) => `${origin}, переклад: ${s.translator}. Джерело: ${s.source}. Ліцензія: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `Ці історії взято з African Storybook (https://africanstorybook.org/) і перекладено українською мовою для Global Storybooks (${site}). Тут лише текст, без малюнків.`,
+      'Кожна історія має ліцензію Creative Commons: будь-хто може ділитися нею і змінювати її, якщо називає тих, хто її написав і переклав.',
     ],
   },
   tr: {
