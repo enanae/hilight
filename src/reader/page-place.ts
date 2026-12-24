@@ -100,7 +100,8 @@ function holdWord(host: PlaceHost, holder: PlaceHolder, word: HTMLElement): void
   holder.release();
   if (!mounted) return;
   const { scroller } = mounted;
-  const line = () => lineOnPage(word.getBoundingClientRect(), scroller, host.vertical());
+  // Its first line: a word broken over two lines by the rewrap has its middle between them, and went up by half a line.
+  const line = () => lineOnPage(word.getClientRects()[0] ?? word.getBoundingClientRect(), scroller, host.vertical());
   const at = line();
   const stop = holder.hold(() => {
     if (!word.isConnected) return stop();
