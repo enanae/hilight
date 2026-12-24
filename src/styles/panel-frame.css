@@ -107,11 +107,14 @@
   padding: 4px var(--space-5) calc(4px + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
 }
-.frame-last > .btn,
-.frame-head-back.btn {
+.frame-last > .btn {
   min-height: var(--control-h);
   padding: 0 var(--space-6);
-  border: 1px solid var(--border-control);
+}
+.frame-last > .btn,
+.frame-head-back.btn {
+  border: 1px solid transparent;
+  background-color: var(--fill);
   color: var(--text);
 }
 .frame-close {
@@ -417,21 +420,15 @@
   min-width: 0;
   min-height: var(--control-h);
   padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
+  border: 1px solid transparent;
   border-radius: var(--button-corners);
-  background: var(--control);
+  background: var(--fill);
   color: var(--text);
   font: inherit;
   font-size: var(--text-lg);
   font-weight: 600;
   cursor: pointer;
 }
-.panel-nav-back-label {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 /* The column's left edge, which a drag moves (PanelResizer.tsx): over the border, as Vocabulary's. */
 .modal.frame-column {
   overflow: visible;
@@ -616,7 +613,7 @@
   }
   /* The title on the desk tone, set apart by space alone: no rule under it (GR3, lines option A). */
   .frame-page.frame-low:not(.vocab-panel) > .frame-head {
-    min-height: 44px;
+    min-height: var(--target-min);
     padding-top: 0;
     border-bottom: 0;
   }
@@ -664,23 +661,6 @@
   .modal.frame-low.pulled-up > .frame-body {
     flex: 1 1 auto;
   }
-}
-
-/* The page a phone's low word panel grew into (WP7, WP9): Back to the book alone, the whole width of ‹ Close ›, so
-   that it sits where Close was. */
-/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
-   iphone-controls.css. */
-.frame-head-back.btn,
-.panel-nav-back,
-.panel-nav .panel-nav-arrow,
-.panel-nav-close {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
-.frame-last > .btn {
-  border-color: transparent;
-  background-color: var(--fill);
 }
 
 @media (pointer: coarse), (max-width: 600px) {

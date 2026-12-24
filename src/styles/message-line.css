@@ -11,7 +11,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--target-min);
   padding: 6px 12px;
   /* Rounded like every other surface (--radius-lg), on every screen (Ane, 11 Dec: a square-cornered band looked
      unfinished). Where it would run edge to edge, its place keeps it a small margin in from the sides. */
@@ -345,7 +345,7 @@
   grid-template-areas: 'word undo' 'levels undo';
   align-items: center;
   column-gap: 12px;
-  row-gap: 2px;
+  row-gap: var(--space-1);
   min-height: 50px;
   padding-block: 8px;
   border-bottom: 1px solid var(--separator);
@@ -379,7 +379,7 @@
 }
 .changed-list-sample {
   font: 600 var(--text-lg) / 1.4 var(--font-book);
-  padding: 0 2px;
+  padding: 0 var(--space-1);
 }
 .changed-list-arrow {
   color: var(--text-muted);

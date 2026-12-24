@@ -90,7 +90,7 @@
   left: 0;
   right: 0;
   z-index: 1;
-  gap: 2px;
+  gap: var(--space-1);
   width: min(10rem, 100% - 2 * var(--space-6));
   height: 6px;
   margin: 0 auto;
@@ -169,7 +169,7 @@
   font-size: var(--text-sm);
 }
 .book-strip-big.known-share-bar {
-  gap: 2px;
+  gap: var(--space-1);
   height: var(--known-bar-h);
   margin: 0;
   overflow: visible;
@@ -482,7 +482,7 @@
 .footline-bar {
   display: flex;
   flex: none;
-  width: 44px;
+  width: var(--target-min);
   height: 5px;
   overflow: hidden;
   border-radius: var(--radius-sm);
@@ -513,7 +513,7 @@
 }
 
 /* The tools menu (shared parts SP4, drawing 05): a list growing up from ⋯ at the footline's end, ⋯ turned into Close
-   in the same spot. Each row an icon, then the word, 48 px; groups split by an 8 px band; a hairline between rows
+   in the same spot. Each row an icon, then the word, 48 px; groups split by a 6 px gap; a hairline between rows
    starts at the word. The first place (Vocabulary) is at the bottom, nearest the thumb. */
 .desk.tools-menu {
   position: absolute;
@@ -527,8 +527,9 @@
   max-height: calc(100dvh - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
+  padding: 6px;
   border-radius: var(--radius-lg);
-  background: var(--surface-raised);
+  background: var(--paper);
   /* A hairline round it as well as the shadow: on a light page the shadow alone lets it melt into the paper. */
   box-shadow: var(--shadow-menu), 0 0 0 0.5px var(--separator);
 }
@@ -537,8 +538,7 @@
 }
 .tools-menu-gap {
   flex: none;
-  height: 8px;
-  background: var(--fill);
+  height: 6px;
 }
 .desk-place {
   position: relative;
@@ -577,7 +577,7 @@
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   background: var(--fill);
   color: var(--ink2);
   font: 500 12px / 1 var(--font-ui);
@@ -775,7 +775,6 @@
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
-/* Another language chosen: the pill wears the one chosen look (round B), as the row beside it does. */
 
 /* "HiLight on your Home Screen" (story O5): why, three drawn steps, and the button that makes the file. */
 .home-screen-how.open {
@@ -1160,7 +1159,7 @@
 .panel-button {
   display: inline-flex;
   align-items: center;
-  padding: 2px 12px;
+  padding: var(--space-1) 12px;
   min-height: var(--control-h-small);
   border: 1px solid var(--border-control);
   border-radius: var(--button-corners);
@@ -1367,8 +1366,6 @@
 .level-band-off {
   font-style: italic;
 }
-/* Ignore after the levels (R18 Q7): no level's mark, the muted text of a choice that sets the word aside. As wide as
-   its word, so the levels keep their room for their names and the chosen one's tick. */
 /* As wide as a level and set off by its muted name only: squeezed behind a double rule it read as a cramped extra
    (Ane, 6 Dec). */
 .level-band-row > .level-band-ignore {
@@ -1652,9 +1649,9 @@
   gap: var(--space-2);
   height: var(--control-h);
   padding: 0;
-  border: 1px solid var(--border-control);
+  border: 1px solid transparent;
   border-radius: var(--button-corners);
-  background-color: var(--control);
+  background-color: var(--fill);
   color: var(--text);
   font-weight: 600;
   cursor: pointer;
@@ -1663,9 +1660,9 @@
 .panel-nav-close {
   min-height: var(--control-h);
   padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
+  border: 1px solid transparent;
   border-radius: var(--button-corners);
-  background: var(--control);
+  background: var(--fill);
   color: var(--text);
   font: inherit;
   font-size: var(--text-lg);
@@ -1704,16 +1701,6 @@
 .here-actions .hl-popup-name {
   margin: 0;
 }
-/* Words: lined up with the text above. */
-.word-panel .phrase-word {
-  padding-inline: var(--space-3);
-  border-radius: 0;
-}
-/* A toggle that is on: the one chosen look (round B), an outline in the text colour, bold, and a tick. */
-.also-seen .panel-small-line {
-  margin-top: var(--space-4);
-}
-
 /* The word list question (O3): in the page's place before a Japanese, Chinese or Korean book's first page, with its
    cover; the answers at the foot, in the thumb's reach. */
 .word-list-question {
@@ -1999,7 +1986,7 @@
 .word-panel-low-sheet .word-panel-low-row,
 .word-panel-low-card .word-panel-low-row {
   flex-wrap: wrap;
-  row-gap: 2px;
+  row-gap: var(--space-1);
   /* As tall as Listen and the row's buttons, so that Show definition fits without the line growing (LP2), and the 16 px
      above it and the 8 px under it are what the eye sees: a 44 px line left 4 px of air on each side (Ane, 10 Dec). */
   min-height: var(--control-h-small);
@@ -2116,7 +2103,7 @@
   min-width: min-content;
   max-width: max-content;
   min-height: var(--control-h-small);
-  padding: 2px 14px;
+  padding: var(--space-1) 14px;
   line-height: 1.15;
   text-align: center;
   white-space: nowrap;
@@ -2272,7 +2259,6 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-/* The rows scroll under the finger; a drag on a row of a box that does not scroll still moves the sheet. */
 /* The grammar pattern a phrase picked by hand belongs to, one line under the phrase's (walks of 21 Dec 2026). */
 .word-panel-low-pattern {
   flex: 0 0 100%;
@@ -2437,7 +2423,7 @@
 .fix-row-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
 }
 .fix-row-title {
@@ -2550,7 +2536,7 @@
   color: var(--text-muted);
 }
 .fix-preview-cut {
-  padding: 0 2px;
+  padding: 0 var(--space-1);
   color: var(--text);
   font-weight: 700;
 }
@@ -2684,11 +2670,6 @@
   font-family: var(--font-ui);
   white-space: nowrap;
 }
-.phrase-definition > .phrase-translation-actions,
-.phrase-definition > .definition-box {
-  margin-top: var(--space-3);
-}
-
 /* Vertical text on a phone (stories VR8 to VR10): the round ‹ at the bottom line's start turns to the next page. */
 .footline.footline-paged {
   display: flex;
@@ -2704,7 +2685,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: var(--control-h-small);
   height: var(--control-h-small);
   margin-inline-start: 12px;
@@ -2864,18 +2845,10 @@ body:has(.message-line) .vertical-foot {
 /* Layer look A in the menu (guidelines GB2, lines-compare-menu frame A): the menu is paper, each group a card one
    tone off it (--layer-card) with the hairlines between its rows kept, the groups parted by a little paper. In
    column-reverse a group's first row in the list is its bottom row. */
-.desk.tools-menu {
-  padding: 6px;
-  background: var(--paper);
-}
 /* At a class's weight, so that a pressed row's fill (.desk-place:active) still shows; the colour alone, so that the
    hover wash (hover.css), laid as a background image over it, does too. */
 :where(.desk.tools-menu) > .desk-place {
   background-color: var(--layer-card);
-}
-.desk.tools-menu > .tools-menu-gap {
-  height: 6px;
-  background: none;
 }
 .desk.tools-menu > .desk-place:first-child,
 .desk.tools-menu > .tools-menu-gap + .desk-place {
