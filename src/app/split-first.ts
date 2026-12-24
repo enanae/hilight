@@ -13,8 +13,9 @@ import { analyserFor, bookSplitterFor, isAnalyserLoaded, otherAnalyserHeld } fro
 import { isSplitWhole, splitAhead } from '../text/analysers/split-ahead';
 import type { Book } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
-import { analyserAnswer, isAnalyserStarting, isBookKeptWhole, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
+import { analyserAnswer, isAnalyserStarting, isBookKeptWhole, KEPT_PACK_WAIT_MS, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
 import { lightVisit } from './crash-guard';
+import { inTime } from './in-time';
 import { analyserStates, type AnalyserState } from './state';
 
 /** From how many characters a book is split first: shorter ones are split within seconds and need less memory. */
@@ -35,13 +36,14 @@ let shown: SplitFirst | null = null;
 async function textsToSplit(book: Book, language: string): Promise<string[] | null> {
   // A pack loaded already, or another language's still in memory (the page is loaded again for it: reloadForAnalyser).
   if (analyserAnswer(language) !== 'yes' || lightVisit.peek() || isAnalyserLoaded(language) || otherAnalyserHeld(language) !== null) return null;
-  if (await isBookKeptWhole(book, language)) return null;
+  // Split already, or storage that does not answer: the parts could not be kept there either.
+  if ((await isBookKeptWhole(book, language)) !== false) return null;
   const splitter = await bookSplitterFor(language);
   if (!splitter) return null;
   const texts: string[] = [];
   for (let i = 0; i < book.sectionCount; i++) texts.push(...(await book.textBlocks(i).catch(() => [])));
   if (texts.reduce((sum, text) => sum + text.length, 0) < VERY_LONG) return null;
-  return (await isSplitWhole(splitter.kept, texts)) ? null : texts;
+  return (await inTime(isSplitWhole(splitter.kept, texts), KEPT_PACK_WAIT_MS)) === false ? texts : null;
 }
 
 /** Start splitting the book when it is to be split first, else null. `stopped`: the reader has left the book. */

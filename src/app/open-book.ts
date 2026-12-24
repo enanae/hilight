@@ -16,8 +16,10 @@ import { charsPerPage } from './chapter-place';
 import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, type OpenFailure } from './open-failure';
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
+import { loadWordClasses } from '../text/english-word-class';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
+import { inTime } from './in-time';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
@@ -528,8 +530,10 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
   // Started first, and waited for with the rest, so that the page is split with it from the start.
   const wordList = loadWordList(language.value);
+  // Not waited for: a definition picked before it is here is picked again at the next tap.
+  void loadWordClasses(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
-  const [listInTime] = await Promise.all([
+  const [list] = await Promise.all([
     inTime(wordList, WORD_LIST_WAIT_MS),
     vocabulary.load(language.value),
     openingText(book, at).then((text) => bookFontReady(language.value, text)),
@@ -564,7 +568,7 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   prepareAhead('newer dictionary', () => updateDictionary(lang));
   // Only a list that came too late for the first split splits the page again: splitting a long novel's page a second
   // time kept it busy 9 to 10 s more on a phone 4x slower (red-team walk, 22 Dec 2026).
-  if (!listInTime) {
+  if (list === undefined) {
     void wordList.then((changed) => {
       if (changed) wordSplitting.value = { count: wordSplitting.value.count + 1, language: language.value };
     });
@@ -573,20 +577,6 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
 
 /** How long a book waits for its language's word list before it is shown without it, ms: the list is a file of the app's own. */
 const WORD_LIST_WAIT_MS = 3000;
-
-/** Whether `work` is done within `ms`. */
-function inTime(work: Promise<unknown>, ms: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const late = setTimeout(() => resolve(false), ms);
-    void work.then(
-      () => {
-        clearTimeout(late);
-        resolve(true);
-      },
-      () => resolve(false),
-    );
-  });
-}
 
 /** How many characters before the place are asked for too: a line above it, and what the count of a place may be off by. */
 const BEFORE_THE_PLACE = 500;

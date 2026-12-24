@@ -3,7 +3,8 @@
  * people learning English. English Wiktionary lists a word's senses by their history and defines them for people who
  * already know English: a news article's "letter" was "a symbol in an alphabet, one of its members", "tend" was "to
  * make a tender of" (English round 1, 23 Dec 2026). The simple definitions mostly start with the meaning used today,
- * so they come first in the word's entry, and the full dictionary's stay below them.
+ * so they come first in the word's entry, and the full dictionary's stay below them. Where a common word has more than
+ * one everyday meaning ("platform", "state"), a definition written for HiLight gives them together, above the others.
  *
  * tools/build-simple-english.py cuts them into small parts beside the downloadable English dictionary; a lookup reads
  * the one part that holds the word, from the downloaded dictionary or else from the site, and keeps it for offline
@@ -71,10 +72,12 @@ export function wordsOfEntry(word: string, entry: DictionaryEntry): string[] {
   return [...new Set([entry.word, word, entry.lemma, ...forms].filter((form) => form !== undefined))];
 }
 
+const fromSimpleWiktionary = (definition: Definition) => definition.simple === true && !definition.written;
+
 /** The word whose simple definitions the entry shows, for the link to its page: the word or its dictionary form; null when it shows none. */
 export function simpleWordOf(entry: DictionaryEntry): string | null {
-  if (entry.definitions.some((definition) => definition.simple)) return entry.word;
-  const ofForm = entry.lemmaDefinitions?.find((definition) => definition.simple);
+  if (entry.definitions.some(fromSimpleWiktionary)) return entry.word;
+  const ofForm = entry.lemmaDefinitions?.find(fromSimpleWiktionary);
   return ofForm ? (ofForm.of ?? entry.lemma ?? entry.word) : null;
 }
 
@@ -84,7 +87,14 @@ export function withoutSimpleEnglish(entry: DictionaryEntry): DictionaryEntry {
   return { ...entry, definitions: full(entry.definitions), ...(entry.lemmaDefinitions && { lemmaDefinitions: full(entry.lemmaDefinitions) }) };
 }
 
-/** The word's simple definitions, in the order of its page. */
+/** Before a definition written for HiLight (tools/simple-english-written.txt). */
+const WRITTEN_MARK = '+';
+
+function simpleDefinition(partOfSpeech: string, line: string): Definition {
+  return line.startsWith(WRITTEN_MARK) ? { partOfSpeech, text: line.slice(WRITTEN_MARK.length), simple: true, written: true } : { partOfSpeech, text: line, simple: true };
+}
+
+/** The word's simple definitions: those written for HiLight, then those of its page in their order. */
 function simpleDefinitions(word: string): Definition[] {
   const part = listed && partHolding(listed, word);
   const text = part ? `\n${texts.get(part.file) ?? ''}` : '';
@@ -92,7 +102,7 @@ function simpleDefinitions(word: string): Definition[] {
   for (let at = text.indexOf(`\n${word}\t`); at >= 0; at = text.indexOf(`\n${word}\t`, at + 1)) {
     const end = text.indexOf('\n', at + 1);
     const [, partOfSpeech = '', ...definitions] = text.slice(at + 1, end < 0 ? undefined : end).split('\t');
-    found.push(...definitions.map((definition) => ({ partOfSpeech, text: definition, simple: true as const })));
+    found.push(...definitions.map((definition) => simpleDefinition(partOfSpeech, definition)));
   }
   return found;
 }

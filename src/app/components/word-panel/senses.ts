@@ -28,6 +28,8 @@ export interface Sense {
   fromAnalyser?: true;
   /** HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
   ownSense?: true;
+  /** A definition in simple words (Definition.simple, simple-english.ts). */
+  simple?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -58,7 +60,7 @@ export function glossSenses(gloss: string | undefined): Sense[] {
 
 const asSense = (d: Definition): Sense => {
   const partOfSpeech = partOfSpeechLabel(d.partOfSpeech);
-  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }), ...(d.of && { of: d.of }), ...(d.ownSense && { ownSense: true as const }) };
+  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }), ...(d.of && { of: d.of }), ...(d.ownSense && { ownSense: true as const }), ...(d.simple && { simple: true as const }) };
 };
 
 /**

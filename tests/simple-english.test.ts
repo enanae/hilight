@@ -35,7 +35,8 @@ describe('definitions in simple words', () => {
   it('come first, with the dictionary’s own below them', async () => {
     const { definitions } = await shown('tend', entry('tend', [definition('Verb', 'To make a tender of; to offer.')]));
     expect(definitions[0]).toMatchObject({ partOfSpeech: 'Verb', simple: true });
-    expect(definitions[0]!.text).toContain('likely to do something');
+    expect(definitions[0]!.text).toBe('to usually do or be something; or to look after someone or something');
+    expect(definitions[1]!.text).toContain('likely to do something');
     expect(definitions.at(-1)!.text).toBe('To make a tender of; to offer.');
   });
 
@@ -45,10 +46,19 @@ describe('definitions in simple words', () => {
   });
 
   it('follow the corrections read by hand: which goes first, and which are left out', async () => {
-    const letter = await shown('letter', entry('letter', [definition('Noun', 'A symbol in an alphabet.')]));
-    expect(letter.definitions[0]!.text).toBe('a written message or note.');
+    const result = await shown('result', entry('result', [definition('Noun', 'That which results.')]));
+    expect(result.definitions[0]!.text).toContain('at the end');
     const rule = await shown('rule', entry('rule', [definition('Noun', 'A regulation.')]));
     expect(rule.definitions.map((each) => each.text).join(' ')).not.toContain('spanked');
+  });
+
+  it('start with the one written for HiLight where the word has two everyday meanings, which credits no page alone', async () => {
+    const platform = await shown('platform', entry('platform', [definition('Noun', 'A raised stage.')]));
+    expect(platform.definitions[0]).toMatchObject({ simple: true, written: true });
+    expect(platform.definitions[0]!.text).toContain('or a website');
+    expect(platform.definitions[1]).not.toHaveProperty('written');
+    expect(simpleWordOf(platform)).toBe('platform');
+    expect(simpleWordOf({ ...platform, definitions: platform.definitions.slice(0, 1) })).toBeNull();
   });
 
   it('are left out where the page is vandalised and the check of the tool stops it', async () => {

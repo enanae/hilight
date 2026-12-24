@@ -9,7 +9,11 @@ const asking = (runs: unknown[], branch = BRANCH) => ({ branch, runs });
 
 describe('the iPhone probe runs a push asks for', () => {
   it('are the runs request.json lists for the branch pushed', () => {
-    const runs = [{ probe: 'long-book.js', pack: 'ko', app: '' }, { probe: 'long-book.js', pack: 'ko-fresh', app: '68303e2b3ea97202640c6e216d4390da4e50fcb6' }];
+    const runs = [
+      { probe: 'long-book.js', pack: 'ko', app: '', from: '' },
+      { probe: 'long-book.js', pack: 'ko-fresh', app: '68303e2b3ea97202640c6e216d4390da4e50fcb6', from: '' },
+      { probe: 'update-walk.js', pack: 'ar', app: '', from: '68303e2b3ea97202640c6e216d4390da4e50fcb6' },
+    ];
     expect(runsAsked(pushed, files(asking(runs)))).toEqual(runs);
   });
 
@@ -33,6 +37,7 @@ describe('the iPhone probe runs a push asks for', () => {
       { probe: 'missing.js' },
       { probe: 'probe.js', app: 'main; curl x' },
       { probe: 'probe.js', app: '68303e2' },
+      { probe: 'probe.js', from: 'main; curl x' },
     ];
     expect(runsAsked(pushed, files(asking(runs)))).toEqual([]);
   });
@@ -46,7 +51,7 @@ describe('the iPhone probe runs a push asks for', () => {
 describe('the iPhone probe run started by hand', () => {
   it('is the one its inputs name, probe.js with Korean when none are given', () => {
     const byHand = { event: 'workflow_dispatch', branch: BRANCH };
-    expect(runsAsked({ ...byHand, probe: 'long-book.js', pack: 'ko-fresh' }, files(null))).toEqual([{ probe: 'long-book.js', pack: 'ko-fresh', app: '' }]);
-    expect(runsAsked(byHand, files(null))).toEqual([{ probe: 'probe.js', pack: 'ko', app: '' }]);
+    expect(runsAsked({ ...byHand, probe: 'long-book.js', pack: 'ko-fresh' }, files(null))).toEqual([{ probe: 'long-book.js', pack: 'ko-fresh', app: '', from: '' }]);
+    expect(runsAsked(byHand, files(null))).toEqual([{ probe: 'probe.js', pack: 'ko', app: '', from: '' }]);
   });
 });

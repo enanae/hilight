@@ -15,7 +15,8 @@ dictionary's index.json, so that a downloaded dictionary has them too.
 A line is a word, its part of speech as English Wiktionary heads it, then its definitions, separated by tabs; a word's
 lines keep the order of its page. Each definition is changed in one way: "A letter is a message written on paper"
 becomes "a message written on paper", as dictionaries put it, so that it is short and does not name the word itself.
-tools/simple-english-checked.txt says which definition goes first, and which are left out, where the page needed it.
+tools/simple-english-checked.txt says which definition goes first, and which are left out, where the page needed it;
+tools/simple-english-written.txt holds definitions written for HiLight, which go first.
 A definition nobody has read is shown only if it passes tools/simple_english_check.py, which catches vandalism; the
 full dictionary's definitions stand alone where none is left.
 """
@@ -34,6 +35,9 @@ DEFINITIONS_PER_CLASS = 3
 FOLDER = 'public/dictionaries/en'
 PARTS_LIST = 'src/dictionary/simple-english-parts.json'
 CHECKED = 'tools/simple-english-checked.txt'
+WRITTEN = 'tools/simple-english-written.txt'
+# Before a definition written for HiLight, which Simple English Wiktionary is not credited for (simple-english.ts).
+WRITTEN_MARK = '+'
 
 CLASSES = {
     'noun': 'Noun', 'verb': 'Verb', 'adj': 'Adjective', 'adv': 'Adverb', 'name': 'Proper noun', 'prep': 'Preposition',
@@ -78,9 +82,9 @@ def definitions_by_class(export):
     return {key: definitions for key, definitions in found.items() if definitions}
 
 
-def checked_lines():
-    """The corrections read by hand, as (what to do, word, class, how the definition begins)."""
-    with open(CHECKED, encoding='utf8') as file:
+def lines_of(path):
+    """The parts of each line written by hand in the file."""
+    with open(path, encoding='utf8') as file:
         return [line.rstrip('\n').split('\t') for line in file if line.strip() and not line.startswith('#')]
 
 
@@ -120,6 +124,14 @@ def without_vandalism(definitions_of, read, dictionary):
         for (word, kind), definitions in definitions_of.items()
         if definitions and is_shown(word, kind, definitions[0])
     }
+
+
+def with_written(shown):
+    """The definitions with those written for HiLight first."""
+    together = dict(shown)
+    for word, kind, definition in lines_of(WRITTEN):
+        together[word, kind] = [WRITTEN_MARK + definition, *together.get((word, kind), [])]
+    return together
 
 
 def in_javascript_order(word):
@@ -170,10 +182,10 @@ def write_json(path, value):
 
 
 def main():
-    corrected, read = with_corrections(definitions_by_class(sys.argv[1]), checked_lines())
+    corrected, read = with_corrections(definitions_by_class(sys.argv[1]), lines_of(CHECKED))
     shown = without_vandalism(corrected, read, FullDictionary(FOLDER))
     by_word = {}
-    for (word, kind), definitions in shown.items():
+    for (word, kind), definitions in with_written(shown).items():
         by_word.setdefault(word, []).append('\t'.join([word, kind, *definitions[:DEFINITIONS_PER_CLASS]]))
     listed = write_parts(cut_into_parts(by_word))
     list_in_index(listed)

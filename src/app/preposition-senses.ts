@@ -11,6 +11,8 @@ import { modernForm } from '../forms/registry';
 interface SenseLike {
   text: string;
   partOfSpeech: string;
+  /** HiLight's own short definition of a common grammar word (Definition.ownSense). */
+  ownSense?: true;
 }
 
 /** The most senses named side by side. */
@@ -18,8 +20,14 @@ const MOST = 4;
 
 const PREPOSITION = /^prep/i;
 
-/** Whether the word is a preposition in this language. */
+/**
+ * Whether the word is a preposition in this language. Not a Japanese or Korean particle, though the counted lists have
+ * them together (の, は, が; 의, 는): it marks what the word before it does, so the translation has no word for it, only
+ * its neighbours'. Of 35 particles opened in modern sentences, five showed one, such as の "immediate" (24 Dec 2026).
+ */
 export function isPreposition(language: string, word: string, senses: readonly SenseLike[]): boolean {
+  const own = senses.filter((sense) => sense.ownSense);
+  if (own.some((sense) => sense.partOfSpeech === 'Particle') && !own.some((sense) => PREPOSITION.test(sense.partOfSpeech))) return false;
   if (grammarLists(language).has('prepositions', modernForm(language, word.toLocaleLowerCase()))) return true;
   return senses.length > 0 && senses.every((sense) => PREPOSITION.test(sense.partOfSpeech));
 }

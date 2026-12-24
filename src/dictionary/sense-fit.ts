@@ -109,6 +109,8 @@ export interface SenseLine {
   note?: true;
   /** Set on HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
   ownSense?: true;
+  /** Set on a definition in simple words (Definition.simple, simple-english.ts). */
+  simple?: true;
   /** Set on the sense the language's analyser gave the word in its sentence (Token.gloss), which names no class. */
   fromAnalyser?: true;
   /** The dictionary form whose sense this is, where it is not the word's own (Definition.of). */
@@ -201,7 +203,10 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
   // time sense, English to "towards" (round 8, 14 Dec 2026).
   // Not a counter spelled like a grammar word (Korean 29도 "29 degrees", where 도 alone is "also").
-  const own = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense);
+  // Nor a sense as a noun where the analyser reads a particle: the の of 羽根の色 "the colour of the feather" was "one, the
+  // one", its use as a noun (赤いの "the red one"), as soon as the translation held a "one" (24 Dec 2026).
+  const particle = wordClass === 'Particle' && usable.some((i) => senses[i]!.ownSense && senses[i]!.partOfSpeech === 'Particle');
+  const own = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense && !(particle && senses[i]!.partOfSpeech === 'Noun'));
   const words = own.length > 0 ? own : usable;
   const named = translations ? ownSenseNamed(senses, words, translations) : -1;
   if (named >= 0) return named;
@@ -209,7 +214,11 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const places = inClass && inClass.length > 0 ? inClass : words.length > 0 ? words : senses.map((_, i) => i);
   const fit = translations ? senseReadOffTranslation(places.map((i) => senses[i]!), translations) : -1;
   if (fit >= 0) return places[fit]!;
-  if (inClass && inClass.length > 0) return inClass[0]!;
+  // A form's own rare verb is not in simple words, the verb it is a form of is: "spoke" is speak, not "to furnish with
+  // spokes", and "drove" is drive, not "to herd cattle" (English round 2, 23 Dec 2026).
+  // Nor is a class the word is rarely used in: "these words reveal a shift", read as a noun, is still "to make known".
+  const likely = wordClass === 'proper noun' ? inClass : [...(inClass ?? []), ...words];
+  if (inClass && inClass.length > 0) return likely?.find((i) => senses[i]!.simple) ?? inClass[0]!;
   return own.length > 0 ? own[0]! : -1;
 }
 

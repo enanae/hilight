@@ -37,6 +37,7 @@ import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import type { Book, WordLevel } from '../types';
 import { isKeptWhole } from '../text/analysers/kept-splits';
+import { inTime } from './in-time';
 import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
 import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
@@ -144,21 +145,28 @@ export function offerAnalyser(language: string): void {
 /**
  * Before a book on the shelf is shown: the language pack ready for it, when all it split of the book is kept on the
  * device. The page is then split once, with the pack's words, instead of first without them. Any other book is shown
- * first, and the pack splits it then (offerAnalyser), since that may take minutes.
+ * first, and the pack splits it then (offerAnalyser), since that may take minutes. So is this one when the pack is late:
+ * the device's storage may not answer, or the pack may have to be downloaded again.
  */
 export async function packForKeptBook(book: Book, language: string): Promise<void> {
   const name = keptBookName(book, packName());
   if (name === null || !(await isBookKeptWhole(book, language))) return;
   if (isAnalyserLoaded(language)) {
     // The book before, still being split, comes to its end first (prepareShownBook).
-    if (shownBookSplitting.peek() === null) await analyserOpensKeptBook(language, name);
-  } else if (startsBeforeThePage(language)) await namedAs(book, () => startAnalyser(language));
+    if (shownBookSplitting.peek() === null) await inTime(analyserOpensKeptBook(language, name), KEPT_PACK_WAIT_MS);
+  } else if (startsBeforeThePage(language)) await namedAs(book, () => inTime(startAnalyser(language), KEPT_PACK_WAIT_MS));
 }
 
-/** Whether a book on the shelf is known, without its text being read, to have every split kept on the device. */
-export async function isBookKeptWhole(book: Book, language: string): Promise<boolean> {
+/** How long a book waits for each step of readying its pack before it is shown without it, ms. */
+export const KEPT_PACK_WAIT_MS = 5000;
+
+/**
+ * Whether a book on the shelf is known, without its text being read, to have every split kept on the device; undefined
+ * when the device's storage does not answer in time.
+ */
+export async function isBookKeptWhole(book: Book, language: string): Promise<boolean | undefined> {
   const name = keptBookName(book, packName());
-  return name !== null && (await isKeptWhole(language, name));
+  return name === null ? false : inTime(isKeptWhole(language, name), KEPT_PACK_WAIT_MS);
 }
 
 /** Whether nothing is asked, held back or left to be moved before the pack is used. */
