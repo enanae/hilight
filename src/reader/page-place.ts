@@ -55,12 +55,66 @@ export interface PlaceHost {
   farText(): FarText | null;
 }
 
+/** Where the line of `box` is, from the page's own edge: the list of books opened above the page moves the page, not its text. */
+function lineOnPage(box: DOMRect, scroller: HTMLElement, vertical: boolean): number {
+  return linePosition(box, vertical).line - startLine(scroller.getBoundingClientRect(), vertical);
+}
+
+type PlaceHolder = ReturnType<typeof createPlaceHolder>;
+
+/** Holds one place at a time while the page settles: a new hold ends the one before. */
+function createPlaceHolder(host: PlaceHost) {
+  /** Stops keeping the place held now. */
+  let releasePlace: (() => void) | null = null;
+  return {
+    release: () => releasePlace?.(),
+    /**
+     * Run `keep` each time the text or the chapter's end changes size (the end is drawn once its words are counted: a
+     * place at the end stays at the end below it) and as the fonts arrive; see place-hold.ts. Returns what lets go.
+     */
+    hold(keep: () => void): () => void {
+      const { scroller, view, endOffer } = host.shown()!;
+      const watched = endOffer ? [view.content, endOffer.row] : [view.content];
+      const stop: () => void = holdWhileSettling(scroller, watched, keep, {
+        offset: () => scrollAxis(host.vertical()).offset(scroller),
+        halfScreen: () => (host.vertical() ? scroller.clientWidth : scroller.clientHeight) / 2,
+        length: () => (host.vertical() ? scroller.scrollWidth : scroller.scrollHeight),
+        ms: HOLD_PLACE_MS,
+        onReleased: () => {
+          if (releasePlace === stop) releasePlace = null;
+        },
+      });
+      releasePlace = stop;
+      return stop;
+    },
+  };
+}
+
+/**
+ * Keep a word on screen where it is through a rewrap: the word the reader just pressed, when the press opens a column
+ * that the text rewraps beside. With the first word on screen kept instead, the pressed word went down by up to
+ * 268 px as the lines above it got shorter (24 Dec 2026).
+ */
+function holdWord(host: PlaceHost, holder: PlaceHolder, word: HTMLElement): void {
+  const mounted = host.shown();
+  holder.release();
+  if (!mounted) return;
+  const { scroller } = mounted;
+  const line = () => lineOnPage(word.getBoundingClientRect(), scroller, host.vertical());
+  const at = line();
+  const stop = holder.hold(() => {
+    if (!word.isConnected) return stop();
+    const axis = scrollAxis(host.vertical());
+    const moved = line() - at;
+    if (Math.abs(moved) >= 1) axis.setOffset(scroller, axis.offset(scroller) + moved);
+  });
+}
+
 export type PagePlace = ReturnType<typeof createPagePlace>;
 
 export function createPagePlace(host: PlaceHost) {
   const axis = () => scrollAxis(host.vertical());
-  /** Stops keeping a restored place (see holdPlace). */
-  let releasePlace: (() => void) | null = null;
+  const holder = createPlaceHolder(host);
 
   /**
    * After a place is restored by its fraction (a reload, an update), keep the
@@ -76,7 +130,7 @@ export function createPagePlace(host: PlaceHost) {
    */
   function holdPlace(textOffset?: number, lineShift = 0, fromBelow = false): void {
     const mounted = host.shown();
-    releasePlace?.();
+    holder.release();
     if (!mounted || !laidOut()) return;
     const { scroller, view } = mounted;
     // A restored place is its word: held by its text (which outlives the marking of words), so that a late font that
@@ -104,10 +158,9 @@ export function createPagePlace(host: PlaceHost) {
     const word = atEnd || atStart || waiting ? null : firstVisibleWord();
     if (!atEnd && !atStart && !word && !restored && !waiting) return;
     const held = () => placeBox() ?? word?.getBoundingClientRect() ?? null;
-    // Measured from the page's own edge: the list of books opened above the page moves the page, not its text.
     const lineOf = () => {
       const box = held();
-      return box ? linePosition(box, host.vertical()).line - startLine(scroller.getBoundingClientRect(), host.vertical()) : 0;
+      return box ? lineOnPage(box, scroller, host.vertical()) : 0;
     };
     const at = lineOf();
     const short = restored && atSectionEnd();
@@ -127,19 +180,7 @@ export function createPagePlace(host: PlaceHost) {
       const moved = lineOf() - at;
       if (Math.abs(moved) >= 1) a.setOffset(scroller, a.offset(scroller) + moved);
     };
-    // Held while the text and the chapter's end change size (the end is drawn once its words are counted: a place at
-    // the end stays at the end below it) and the fonts arrive; see place-hold.ts.
-    const watched = mounted.endOffer ? [view.content, mounted.endOffer.row] : [view.content];
-    const stop: () => void = holdWhileSettling(scroller, watched, keep, {
-      offset: () => axis().offset(scroller),
-      halfScreen: () => (host.vertical() ? scroller.clientWidth : scroller.clientHeight) / 2,
-      length: () => (host.vertical() ? scroller.scrollWidth : scroller.scrollHeight),
-      ms: HOLD_PLACE_MS,
-      onReleased: () => {
-        if (releasePlace === stop) releasePlace = null;
-      },
-    });
-    releasePlace = stop;
+    const stop = holder.hold(keep);
   }
 
   /**
@@ -336,8 +377,11 @@ export function createPagePlace(host: PlaceHost) {
 
   return {
     holdPlace,
+    holdWord(word: HTMLElement): void {
+      if (laidOut()) holdWord(host, holder, word);
+    },
     /** Stop keeping a restored place. */
-    release: () => releasePlace?.(),
+    release: holder.release,
     scrollTo,
     scrollToStartOf,
     keepOnScreen,

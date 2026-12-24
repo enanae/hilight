@@ -3,6 +3,8 @@
  * page's right margin, opened from the desk.
  */
 import assert from 'node:assert/strict';
+import { openFullReader } from './lib/full-reader.mjs';
+import { SAFARI } from './lib/late-layout.mjs';
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
 const WIDE = { width: 1440, height: 900, mobile: false };
@@ -395,4 +397,31 @@ export async function aVeryLongWordKeepsItsRowsArrow(ctx) {
   );
   assert.ok(rows.some(({ word }) => word.length > 50), `the long word is listed: ${rows.map((row) => row.word)}`);
   assert.deepEqual(rows.filter(({ over }) => over > 0), [], 'every arrow is inside its row');
+}
+
+/**
+ * Vocabulary open beside the book, a click on a word opens the word's page in a second column and the text gets
+ * narrower beside it: the clicked word stays where it is on screen (24 Dec 2026: the first word on screen was kept
+ * instead, and the clicked word went down by 101 px at 1440 px wide and 268 px at 1280). In Chrome, and without scroll
+ * anchoring, as in Safari.
+ */
+export async function aClickedWordStaysWhereItIsAsItsPageOpensBesideVocabulary(ctx) {
+  for (const [width, height, safari] of [[1280, 800, false], [1440, 900, false], [1440, 900, true]]) {
+    const page = await openFullReader(ctx, { width, height, mobile: false, ...(safari && { before: (p) => p.session.send('Page.addScriptToEvaluateOnNewDocument', { source: SAFARI }) }) });
+    await page.openPlace('Vocabulary');
+    await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'the list' });
+    await page.settled({ atLeast: 800 });
+    const word = await page.evaluate(() => {
+      const unknown = window.__e2e.words().filter((w) => window.__e2e.inView(w) && w.dataset.level === '0' && w.textContent.length > 3);
+      window.__clicked = unknown[Math.floor(unknown.length / 3)];
+      const box = window.__clicked.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2, top: box.top, text: window.__clicked.textContent, column: window.__e2e.root().querySelector('.book-content').clientWidth };
+    });
+    await page.click(word.x, word.y);
+    await page.waitFor((before) => window.__e2e.root().querySelector('.book-content').clientWidth < before, { message: "the text narrower beside the word's page" }, word.column);
+    await page.settled({ atLeast: 800 });
+    const moved = (await page.evaluate(() => window.__clicked.getBoundingClientRect().top)) - word.top;
+    assert.ok(Math.abs(moved) <= 2, `at ${width} px wide${safari ? ', as in Safari' : ''}, "${word.text}" moved ${Math.round(moved)} px as its page opened`);
+    await page.close();
+  }
 }
