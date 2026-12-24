@@ -16,6 +16,8 @@ import { notePageTurn } from './page-turns';
 const TOUCHING_PX = 2;
 /** Room kept at a page's right, before its first column, when the gap allows it. */
 const PAGE_LEAD_PX = 16;
+/** A place this far into a column, in px, is at the column's start (rounding). */
+const SLACK_PX = 2;
 /** A swipe shorter than this, across the columns, stays on the page. */
 const SWIPE_PX = 40;
 /** How long after the last scroll a page settles on a whole page. */
@@ -36,14 +38,18 @@ export function columnsOf(ink: readonly Ink[]): Ink[] {
 
 /**
  * Where each page starts, in px from the text's start, for a screen `width` wide whose scroller goes as far as
- * `range`: the first at 0, each next one a little before the first column the page before could not show whole. A
+ * `range`: one at 0, each next one a little before the first column the page before could not show whole. A
  * column wider than the screen (a large picture) has a page of its own and is cut. The last page may start past
  * `range`: the scroller stops there, and the page before's columns that it then shows are hidden (hiddenEdges).
+ *
+ * With `from`, a page starts there, or at the first column after it: the pages are cut from it both ways, and the first
+ * page is as short as that leaves it. The page the reader is on then stays as it is when the text before it changes.
  */
-export function pageStarts(columns: readonly Ink[], width: number, range = Infinity): number[] {
-  const starts = [0];
-  if (width <= 0) return starts;
-  let at = 0;
+export function pageStarts(columns: readonly Ink[], width: number, range = Infinity, from = 0): number[] {
+  if (width <= 0) return [0];
+  const first = columnStartAt(columns, from);
+  const starts = [...startsBefore(columns, width, first), first];
+  let at = first;
   // The columns are in order, so that each search goes on from where the one before ended.
   let past = 0;
   while (at < range) {
@@ -60,6 +66,32 @@ export function pageStarts(columns: readonly Ink[], width: number, range = Infin
     if (start <= at) start = next;
     starts.push(start);
     at = start;
+  }
+  return starts;
+}
+
+/** `offset` where it stands between two columns, else the start of the column it would cut, which is then whole on the page. */
+function columnStartAt(columns: readonly Ink[], offset: number): number {
+  if (offset <= 0) return 0;
+  // A column that reaches only a sliver past `offset` ends there (rounding).
+  const next = columns.findIndex((column) => column.to > offset + SLACK_PX);
+  const column = columns[next];
+  return column ? Math.min(column.from, Math.max(offset, columns[next - 1]?.to ?? 0)) : offset;
+}
+
+/** Where each page before the one that starts at `first` starts, cut backwards from it. */
+function startsBefore(columns: readonly Ink[], width: number, first: number): number[] {
+  const starts: number[] = [];
+  let end = first;
+  while (end > 0) {
+    const least = end - width;
+    const whole = columns.findIndex((column) => column.from >= least);
+    const column = columns[whole];
+    const fits = least > 0 && column !== undefined && column.from < end;
+    // A column wider than the page, or empty paper, fills the pages it takes.
+    const start = fits ? Math.max(least, columns[whole - 1]?.to ?? 0, column.from - PAGE_LEAD_PX) : Math.max(0, least);
+    starts.unshift(start);
+    end = start;
   }
   return starts;
 }
@@ -106,6 +138,12 @@ export interface VerticalPages {
   place(): { at: number; of: number };
   /** Measure the pages again (the text was laid out again). */
   measure(): void;
+  /** The text changes size with only part of it laid out: until `settled`, the pages are cut from the one shown. */
+  hold(): void;
+  /** Text before the page came back into the layout, and the scroller was moved to keep the page where it is. */
+  textMoved(): void;
+  /** All the text is laid out again: the pages are measured, with the page shown kept as it is. */
+  settled(): void;
   stop(): void;
 }
 
@@ -166,6 +204,12 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   /** Where this module last put the scroller; any other scroll settles on a whole page. */
   let placedAt: number | null = null;
   let settle = 0;
+  /** Where the pages are cut from (pageStarts): the page the reader was on as the text changed size, else the start. */
+  let cutFrom = 0;
+  /** Between hold and settled: the text before the page comes back a piece at a time. */
+  let held = false;
+  /** How far the page shown starts past where the scroller stands: more than 0 only at the end of the scroll (show). */
+  let past = 0;
   scroller.dataset.pages = '';
   // The line between the two pages of a spread: beside the scroller, so that it does not move with the text.
   const rule = scroller.ownerDocument.createElement('div');
@@ -178,17 +222,19 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   }
 
   function measure(): void {
+    if (held) cutFrom = axis.offset(scroller) + past;
     const root = options.root();
     const ink = root ? reader.inkOf(root) : [];
     columns = columnsOf(ink);
-    starts = pageStarts(columns, width(), axis.range(scroller));
-    page = Math.min(page, starts.length - 1);
+    starts = pageStarts(columns, width(), axis.range(scroller), cutFrom);
+    page = held ? pageAt(starts, cutFrom) : Math.min(page, starts.length - 1);
   }
 
   function show(to: number, behavior: ScrollBehavior): void {
     page = Math.max(0, Math.min(starts.length - 1, to));
     const offset = Math.min(starts[page] ?? 0, axis.range(scroller));
     placedAt = offset;
+    past = (starts[page] ?? 0) - offset;
     mask(offset);
     axis.setOffset(scroller, offset);
     placeRule(offset);
@@ -241,6 +287,11 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   function onScroll(): void {
     const offset = axis.offset(scroller);
     if (placedAt !== null && Math.abs(offset - placedAt) < 1) return;
+    past = 0;
+    settleSoon();
+  }
+
+  function settleSoon(): void {
     clearTimeout(settle);
     settle = window.setTimeout(() => {
       measure();
@@ -304,6 +355,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   };
 
   const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
+    cutFrom = 0;
     measure();
     show(page, 'auto');
   });
@@ -334,10 +386,26 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       return { at: page + 1, of: starts.length };
     },
     measure() {
+      cutFrom = 0;
       measure();
       const to = pageAt(starts, axis.offset(scroller), axis.range(scroller));
       lastPage = to;
       show(to, 'auto');
+    },
+    hold() {
+      held = true;
+      past = 0;
+      settleSoon();
+    },
+    textMoved() {
+      placedAt = axis.offset(scroller);
+    },
+    settled() {
+      if (!held) return;
+      measure();
+      held = false;
+      lastPage = page;
+      show(page, 'auto');
     },
     stop() {
       clearTimeout(settle);

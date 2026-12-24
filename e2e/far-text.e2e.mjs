@@ -6,11 +6,15 @@
  * anchoring, as Safari does.
  */
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { PHONE, openFullReader } from './lib/full-reader.mjs';
+import { epub, paragraphs } from './fixtures/books.mjs';
+import { longChapters } from './fixtures/long-books.mjs';
 import { SAFARI, jumpsScrollingUp } from './lib/late-layout.mjs';
 
 export const knownDefects = {};
-export const timeouts = { fastScrollsAndJumpsNeverLandOnAnEmptyScreen: 180_000, fastScrollsAndJumpsNeverLandOnAnEmptyScreenInSafari: 180_000 };
+export const timeouts = { fastScrollsAndJumpsNeverLandOnAnEmptyScreen: 180_000, fastScrollsAndJumpsNeverLandOnAnEmptyScreenInSafari: 180_000, textSizeInLongVerticalTextKeepsThePageAndEveryWord: 180_000 };
 
 /** The most a word on screen may move: rounding. */
 const MOST_PX = 2;
@@ -271,4 +275,111 @@ export async function aNarrowerTextKeepsTheFarParagraphsLeftOut(ctx) {
 }
 export async function aNarrowerTextKeepsTheFarParagraphsLeftOutInSafari(ctx) {
   await aNarrowerTextLeavesTheFarParagraphsOut(ctx, true);
+}
+
+/** A Japanese book set top to bottom, of one chapter of about 40,000 characters. */
+function longVerticalBook() {
+  const text = [];
+  for (let left = 40_000, all = longChapters('ja').flat(), i = 0; left > 0 && i < all.length; i++) {
+    text.push(all[i].replace(/[<>&]/g, ' '));
+    left -= all[i].length;
+  }
+  const body = `<h2>一</h2>\n${paragraphs(text)}`;
+  return epub({ id: 'long-vertical', title: '長い章', author: 'x', lang: 'ja', spineDir: 'rtl', css: 'html { writing-mode: vertical-rl; }', toc: [{ label: '一', href: 'c0.xhtml' }], sections: [{ file: 'c0.xhtml', title: '一', body }] });
+}
+
+/** The first and last word whole on the vertical page shown, as places in the chapter, and how many are cut by its edges. */
+const pageWords = (page) =>
+  page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    const box = s.getBoundingClientRect();
+    const from = box.left + (parseFloat(s.style.getPropertyValue('--hl-page-hide-left')) || 0);
+    const to = box.right - (parseFloat(s.style.getPropertyValue('--hl-page-hide-right')) || 0);
+    let first = null;
+    let last = null;
+    let cut = 0;
+    window.__e2e.words().forEach((word, i) => {
+      for (const r of word.getClientRects()) {
+        if (r.width === 0 || r.right <= from + 0.5 || r.left >= to - 0.5) continue;
+        if (r.left < from - 0.5 || r.right > to + 0.5) cut++;
+        first ??= i;
+        last = i;
+      }
+    });
+    return { first, last, cut };
+  });
+
+/**
+ * In a long chapter of vertical text, a change of text size changes only the pages around the reader at once and the rest
+ * a few paragraphs at a time (24 Dec 2026: 2 to 3 s a press on a slow phone in 60,000 characters). The page the reader is
+ * on stays as it is meanwhile, and pages turned then or later follow on from each other with no word cut or left out.
+ */
+export async function textSizeInLongVerticalTextKeepsThePageAndEveryWord(ctx) {
+  const path = join(ctx.tempDir('vertical'), 'long-vertical.epub');
+  writeFileSync(path, longVerticalBook());
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(path, { timeout: 60_000 });
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset && !window.__e2e.busy(), { timeout: 30_000, message: 'the page turns whole pages' });
+  await page.settled({ atLeast: 3000 });
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollLeft = -0.4 * s.scrollWidth;
+  });
+  await page.settled({ atLeast: 1000 });
+
+  const turn = async (forward) => {
+    const [x0, x1] = forward ? [80, 300] : [300, 80];
+    await page.touch('touchStart', [{ x: x0, y: 250 }]);
+    for (let k = 1; k <= 6; k++) await page.touch('touchMove', [{ x: x0 + ((x1 - x0) * k) / 6, y: 250 }]);
+    await page.touch('touchEnd', []);
+    await page.settled({ atLeast: 250 });
+  };
+  const follows = (before, after, what) => {
+    assert.equal(after.cut, 0, `no word cut ${what} (${JSON.stringify(after)})`);
+    // A word that runs on into the next column is on both pages.
+    assert.ok(after.first === before.last + 1 || after.first === before.last, `the page ${what} goes on from the one before (${JSON.stringify([before, after])})`);
+  };
+
+  await page.openPlace('Text');
+  await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
+  for (const what of ['Larger text', 'Larger text', 'Smaller text']) {
+    const before = await pageWords(page);
+    await page.clickButton(what);
+    assert.ok((await leftOut(page)) > 100, 'the far paragraphs do not change size at once');
+    await page.settled({ atLeast: 400 });
+    const early = await pageWords(page);
+    // The column that holds the word is whole on the page, so that it may start with a few words before it.
+    assert.ok(early.first <= before.first && before.first - early.first < 20, `${what} keeps the first word (${JSON.stringify([before, early])})`);
+    await page.waitFor(() => window.__e2e.root().querySelectorAll('[data-hl-far], [data-hl-far-space]').length === 0, { timeout: 60_000, message: 'all the text laid out again' });
+    await page.settled({ atLeast: 400 });
+    assert.deepEqual(await pageWords(page), early, 'the page stays as it is as the rest comes back');
+  }
+
+  // Pages turned while the rest is still coming back.
+  await page.clickButton('Larger text');
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the text sheet closed' });
+  await page.settled({ atLeast: 200 });
+  let at = await pageWords(page);
+  for (let i = 0; i < 8; i++) {
+    await turn(true);
+    const next = await pageWords(page);
+    follows(at, next, `forward ${i + 1}`);
+    at = next;
+  }
+  await page.waitFor(() => window.__e2e.root().querySelectorAll('[data-hl-far]').length === 0, { timeout: 60_000, message: 'all the text laid out again' });
+  await page.settled({ atLeast: 400 });
+  assert.deepEqual(await pageWords(page), at, 'the page turned to stays as it is');
+  for (let i = 0; i < 12; i++) {
+    await turn(false);
+    const previous = await pageWords(page);
+    follows(previous, at, `back ${i + 1}`);
+    assert.equal(previous.cut, 0, `no word cut going back ${i + 1}`);
+    at = previous;
+  }
+  await page.close();
 }

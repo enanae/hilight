@@ -416,7 +416,9 @@
 }
 
 .start-recent-text .start-book-name {
-  overflow: hidden;
+  /* Cut at the side only: the tails of Arabic letters reach below the line, and were cut off (24 Dec). */
+  overflow-x: clip;
+  overflow-y: visible;
   font-size: var(--text-lg);
   text-overflow: ellipsis;
   white-space: nowrap;

@@ -399,6 +399,50 @@ export async function aVeryLongWordKeepsItsRowsArrow(ctx) {
   assert.deepEqual(rows.filter(({ over }) => over > 0), [], 'every arrow is inside its row');
 }
 
+/** A tab 1280 px wide with Vocabulary open beside the book. */
+async function besideVocabulary(ctx) {
+  const page = await openFullReader(ctx, { width: 1280, height: 800, mobile: false });
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'the list' });
+  await page.settled({ atLeast: 800 });
+  return page;
+}
+
+/** Click the word at `index` among the chapter's words, wait for the text to get narrower, and say where its first line was and is. */
+async function clickWordAt(page, index) {
+  const before = await page.evaluate((i) => {
+    window.__clicked = window.__e2e.words()[i];
+    const box = window.__clicked.getBoundingClientRect();
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2, top: box.top, text: window.__clicked.textContent, column: window.__e2e.root().querySelector('.book-content').clientWidth };
+  }, index);
+  await page.click(before.x, before.y);
+  await page.waitFor((was) => window.__e2e.root().querySelector('.book-content').clientWidth < was, { message: "the text narrower beside the word's page" }, before.column);
+  await page.settled({ atLeast: 800 });
+  const lines = await page.evaluate(() => [...window.__clicked.getClientRects()].map((r) => r.top));
+  return { text: before.text, lines: lines.length, moved: Math.round(lines[0] - before.top) };
+}
+
+/**
+ * Vocabulary open beside the book, a click on a word that the narrower text breaks over two lines: its first line stays where the word was (24 Dec
+ * 2026: it went up by half a line, about 15 px).
+ */
+export async function aClickedWordThatGetsBrokenOverTwoLinesStaysWhereItIs(ctx) {
+  const first = await besideVocabulary(ctx);
+  const onOneLine = await first.evaluate(() =>
+    window.__e2e.words().flatMap((word, i) => (window.__e2e.inView(word) && word.getClientRects().length === 1 ? [i] : [])),
+  );
+  await clickWordAt(first, onOneLine[Math.floor(onOneLine.length / 3)]);
+  const broken = await first.evaluate((indexes) => indexes.find((i) => window.__e2e.words()[i].getClientRects().length > 1), onOneLine);
+  assert.ok(broken !== undefined, 'a word on screen that the narrower text breaks over two lines');
+  await first.close();
+
+  const page = await besideVocabulary(ctx);
+  const { text, lines, moved } = await clickWordAt(page, broken);
+  assert.equal(lines, 2, `"${text}" is broken over two lines`);
+  assert.ok(Math.abs(moved) <= 2, `"${text}" moved ${moved} px as its page opened`);
+  await page.close();
+}
+
 /**
  * Vocabulary open beside the book, a click on a word opens the word's page in a second column and the text gets
  * narrower beside it: the clicked word stays where it is on screen (24 Dec 2026: the first word on screen was kept
