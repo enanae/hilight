@@ -10,8 +10,7 @@
   width: 90%;
   max-width: 30rem;
   /* A dialog taller than the screen keeps its title and close button in view and scrolls its body. */
-  max-height: calc(100vh - 1.5rem);
-  max-height: calc(100dvh - 1.5rem);
+  max-height: calc(var(--screen-h) - 1.5rem);
   overflow: hidden;
   box-shadow: var(--shadow-dialog);
 }

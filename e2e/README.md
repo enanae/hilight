@@ -39,6 +39,8 @@ It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chr
 
 `node e2e/run.mjs --files=other-devices-probe.e2e.mjs foldOpen` walks every place at the size of an Android phone or tablet, a folding phone, an iPad in split view, a zoomed Windows laptop or a very large screen (the names are in the file), then turns, folds or splits the screen with a word and with Contents open. It prints a `PROBE` line for what does not fit, what cannot be pressed and how far the book moved. `DEVICE_SHOTS=<dir>` writes the screens, `DEVICE_TURNS_ONLY=1` leaves out the places. `turned-screen.e2e.mjs` is the test. It is Chrome at those sizes, so what only Safari's or Firefox's engine does wrong does not show in it.
 
+`weak-device-probe.e2e.mjs weakPhone` times a reader's usual presses with the processor eight times slower. For a browser that is no longer updated, set `CHROME_PATH` to an old Chromium: Google keeps every build at `commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/<revision>/chrome-linux.zip` (1036826 is Chrome 106, 972732 is Chrome 100; as root it needs a small script that adds `--no-sandbox`).
+
 ## How it works
 
 1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).

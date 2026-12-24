@@ -242,7 +242,7 @@
   position: absolute;
   top: 100%;
   inset-inline: 0;
-  max-height: calc(100dvh - var(--hl-head-h));
+  max-height: calc(var(--screen-h) - var(--hl-head-h));
   overflow-y: auto;
   background: var(--desk);
 }

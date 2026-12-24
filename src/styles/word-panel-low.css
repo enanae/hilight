@@ -410,7 +410,7 @@
      own, the rows took their text's width and Safari put two on one line ("hippopotamus從 from"). */
   flex: 0 0 100%;
   min-width: 0;
-  max-height: 30svh;
+  max-height: calc(0.3 * var(--screen-h-small));
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -483,6 +483,7 @@
   justify-content: flex-end;
 }
 .hl-popup-sheet.word-panel:is(.hl-popup-dragged, [data-settling]) {
+  overflow: hidden; /* Safari before 16 */
   overflow: clip;
 }
 /* Held in the left hand (LP7): ‹ at the right end, away from the left thumb; Next word stays in the middle. */
@@ -490,6 +491,23 @@
   grid-template-areas:
     'ignore next prev'
     'close close close';
+}
+/* A small phone on its side (568 × 232 px with Safari's bars) has room for the word and what it means only when the
+   buttons share one row: Close at the end where a thumb is, a group of its own as under the row (24 Dec 2026). */
+@media (min-width: 480px) and (max-width: 600px) and (max-height: 340px) {
+  .hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical) {
+    grid-template-columns: minmax(44px, 1fr) minmax(0, 3fr) minmax(0, 1.5fr) minmax(0, 2.5fr);
+    grid-template-areas: 'prev next ignore close';
+  }
+  .hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-left-hand:not(.panel-nav-vertical) {
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.5fr) minmax(0, 3fr) minmax(44px, 1fr);
+    grid-template-areas: 'close ignore next prev';
+  }
+  /* What is under the definition (Translate the sentence, Fix) is reached by scrolling: there is no room to grow. */
+  .word-panel-low-sheet > .hl-popup-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
 }
 /* Ignore beside Next word on a phone's sheet (Ane, 9 Dec): drawn as the buttons around it, its word in the muted ink it
    has in the level row, since it is the rare one of the row. */

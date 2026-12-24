@@ -1,6 +1,7 @@
 /**
  * Probe: the devices HiLight is tested on least (Ane, 24 Dec 2026: "making things smooth for readers of less tested
- * device and screen types"). Android phones and tablets, folding phones, an iPad in both directions and in split view,
+ * device and screen types"). Android phones and tablets, the smallest phones with Safari's bars showing, a reader
+ * with a paper-like screen, folding phones, an iPad in both directions and in split view,
  * Windows laptops with a touch screen or a zoomed window, and very large screens. Each is Chrome at that device's size
  * and kind of pointer, not the device itself.
  *
@@ -25,6 +26,9 @@ const FINGER_PX = 34;
 /** Each device: its size, how it is pointed at, and the sizes its window changes to in use. */
 const DEVICES = {
   androidPhone: { width: 360, height: 740, mobile: true, becomes: [[740, 300]] },
+  smallPhone: { width: 320, height: 454, mobile: true, becomes: [[568, 232]] },
+  oldAndroid: { width: 360, height: 512, mobile: true, becomes: [[640, 256]] },
+  paperReader: { width: 620, height: 756, mobile: true, becomes: [[827, 560]] },
   foldClosed: { width: 344, height: 800, mobile: true, becomes: [[690, 760]] },
   foldOpen: { width: 690, height: 760, mobile: true, becomes: [[829, 620], [344, 800]] },
   androidTablet: { width: 1280, height: 720, mobile: true, becomes: [[800, 1200]] },
@@ -59,7 +63,7 @@ const badControls = (page, finger) =>
     const dialog = [...document.querySelectorAll('dialog[open]')].at(-1);
     for (const el of (dialog ?? document).querySelectorAll('button, a[href], [role="tab"], select, input:not([type="hidden"]):not([type="file"])')) {
       const box = el.getBoundingClientRect();
-      if (el.closest('[hidden], [inert]') || box.width < 2 || box.height < 2 || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      if (el.closest('[hidden], [inert]') || box.width < 2 || box.height < 2 || el.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) continue;
       const name = (el.getAttribute('aria-label') || el.textContent || el.className).toString().trim().replace(/\s+/g, ' ').slice(0, 30);
       const at = `"${name}" ${Math.round(box.left)},${Math.round(box.top)} ${Math.round(box.width)}x${Math.round(box.height)}`;
       const off = box.right > innerWidth + 1 || box.bottom > innerHeight + 1 || box.left < -1 || box.top < -1;
@@ -160,6 +164,9 @@ async function walk(ctx, name) {
 }
 
 export async function androidPhone(ctx) { await walk(ctx, 'androidPhone'); }
+export async function smallPhone(ctx) { await walk(ctx, 'smallPhone'); }
+export async function oldAndroid(ctx) { await walk(ctx, 'oldAndroid'); }
+export async function paperReader(ctx) { await walk(ctx, 'paperReader'); }
 export async function foldClosed(ctx) { await walk(ctx, 'foldClosed'); }
 export async function foldOpen(ctx) { await walk(ctx, 'foldOpen'); }
 export async function androidTablet(ctx) { await walk(ctx, 'androidTablet'); }

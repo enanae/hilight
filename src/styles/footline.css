@@ -156,7 +156,7 @@
   flex-direction: column-reverse;
   width: 236px;
   /* In a short window (a phone on its side, a large zoom) it scrolls inside the room above the footline. */
-  max-height: calc(100dvh - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
+  max-height: calc(var(--screen-h) - var(--hl-foot-h) - var(--hl-head-h, 0px) - 12px);
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 6px;
@@ -283,7 +283,7 @@
 @media (max-width: 600px) and (min-height: 500.02px) {
   .reader-area.open ~ .toc-panel,
   .reader-area.open ~ .toc-panel[dir='rtl'] {
-    top: max(var(--hl-head-h), 22svh);
+    top: max(var(--hl-head-h), calc(0.22 * var(--screen-h-small)));
     border: solid var(--border);
     border-width: 1px 0 0;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;

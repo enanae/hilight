@@ -25,7 +25,7 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
    `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
    built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. `from`, if
    given, is another full commit: the version the site has first, for `update-walk.js`. `device` is `iPhone` (when
-   left out) or `iPad`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
+   left out), `iPad`, `AndroidPhone` or `AndroidTablet`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
@@ -72,6 +72,13 @@ message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and
 
 `places-beside.js` with `"device": "iPad"` opens Vocabulary, Practice and Contents beside the book, turns the iPad and
 opens them again. `covered` in each report is how many pixels of the lines lie under the place, and must be 0.
+
+## An Android phone or tablet
+
+`android-walk.js` with `"device": "AndroidPhone"` or `"AndroidTablet"` walks a reader's steps in Chrome on an Android
+emulator. Unlike the iPhone's, its taps, swipes, typing and Back button are real input (`tools/ios-probe/android.mjs`,
+which a probe asks for at `/probe/input`). An emulator draws on a processor, without a graphics chip, so its frame
+times are slower than a real phone's.
 
 ## Updating to a new version
 

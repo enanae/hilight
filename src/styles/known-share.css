@@ -19,7 +19,13 @@
   /* The level's highlight made solid and bright, as a highlighter pen (the mockup's #f8cf4a for Learning), so that a
      small dot and a thin bar show on paper and on ink alike, in every scheme. */
   background-color: color-mix(in srgb, var(--level-band) 80%, var(--level-text));
-  background-color: oklch(from var(--level-band) 0.84 calc(c * 2.2) h / 1);
+}
+/* Asked for, not left to the line above: a rule with a var() is not skipped by a browser that does not know the form
+   (Chrome before 119, Firefox before 128), and the bar had no colours there. */
+@supports (color: oklch(from red l c h)) {
+  .known-share-bar i {
+    background-color: oklch(from var(--level-band) 0.84 calc(c * 2.2) h / 1);
+  }
 }
 .known-share-bar i {
   height: 100%;

@@ -20,6 +20,7 @@ import { useBackCloses } from '../back-closes';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
 import { scrollWithin } from '../scroll-within';
+import { useKeptInView } from './use-kept-in-view';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
 const SMALL_TOC = 60;
@@ -101,6 +102,7 @@ export function TocPanel() {
     scrollPending.current = false;
     scrollWithin(list.current, entry, { centre: true });
   });
+  useKeptInView(list, '[aria-current="true"]', open);
 
   const toggle = (key: string) => {
     const next = new Set(expanded);

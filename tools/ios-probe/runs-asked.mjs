@@ -1,5 +1,6 @@
 /**
- * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack, app, from, device}>`.
+ * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack, app, from, device}>`,
+ * and `android=` with the runs that ask for an Android device, which take another kind of machine.
  *
  * Started by hand, the run is the one its inputs name. Started by a push, the runs are those that
  * tools/ios-probe/request.json lists, only when that push changed the file and the file names the branch pushed: so a
@@ -20,7 +21,8 @@ const NO_COMMIT = /^0*$/;
 /** `app`, a commit to build instead of the branch (the version measured), and `from`, the version a reader has before it; either may be empty. */
 const APP_COMMIT = /^([0-9a-f]{40})?$/;
 /** The simulator booted; an iPhone when the request names none. */
-const DEVICES = ['iPhone', 'iPad'];
+const DEVICES = ['iPhone', 'iPad', 'AndroidPhone', 'AndroidTablet'];
+export const onAndroid = (run) => run.device.startsWith('Android');
 
 export function runsAsked({ event, before, branch, probe, pack }, { changed, request, probeExists }) {
   if (event === 'workflow_dispatch') return checked([{ probe: probe || 'probe.js', pack: pack || 'ko' }], probeExists);
@@ -56,5 +58,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     { event: EVENT, before: BEFORE, branch: BRANCH, probe: PROBE, pack: PACK },
     { changed: changedSince, request: readRequest, probeExists: (name) => existsSync(`tools/ios-probe/${name}`) },
   );
-  console.log(`runs=${JSON.stringify(runs)}`);
+  console.log(`runs=${JSON.stringify(runs.filter((run) => !onAndroid(run)))}`);
+  console.log(`android=${JSON.stringify(runs.filter(onAndroid))}`);
 }

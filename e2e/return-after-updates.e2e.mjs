@@ -210,6 +210,8 @@ export async function aSlowDownloadDoesNotHoldBackTheOtherMessages(ctx) {
   // message comes back after it.
   const page = await ctx.newPage({ formTables: 'real' });
   await returningReader(page, ctx);
+  // The table kept from the last visit would show the rows at once (24 Dec 2026), so this reader's browser has let it go.
+  await page.evaluate(() => caches.delete('hilight-form-tables'));
   const letGo = page.holdRequests('/forms/');
   await page.reload();
   const started = Date.now();

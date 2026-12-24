@@ -1,8 +1,8 @@
 {
   "branch": "claude/project-thread-07gbjo",
-  "why": "Places opened beside the book on an iPad: release/2.4.0 as it is, and with the fix of PR 1341",
+  "why": "A reader's steps on an Android phone and tablet, with real taps, keyboard and Back button (second try)",
   "runs": [
-    { "probe": "places-beside.js", "pack": "es", "device": "iPad", "app": "a9657d49b916a960c9f8446e92b3e8de25da8a76" },
-    { "probe": "places-beside.js", "pack": "es", "device": "iPad" }
+    { "probe": "android-walk.js", "pack": "es", "device": "AndroidPhone" },
+    { "probe": "android-walk.js", "pack": "es", "device": "AndroidTablet" }
   ]
 }
