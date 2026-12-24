@@ -132,6 +132,8 @@ jobs:
         if: always()
         run: |
           cd ios-probe-out
+          # Again here: lines of the reports above are lost when the log is written fast (23 Dec 2026).
+          sed 's/^/HIGHEST /' highest.log || true
           for f in *.png; do
             sips -Z 900 "$f" --out "small-$f" > /dev/null
             echo "SHOT-BEGIN $f"

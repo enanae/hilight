@@ -10,6 +10,7 @@ import { removeKeptSplits } from './kept-splits';
 // Only the URL of each file is imported here; the file itself is fetched by its adapter.
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
+import type { BookSplitter } from './split-ahead';
 import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiUrls } from './sudachi-urls';
 
@@ -91,6 +92,8 @@ export async function analyserOpensKeptBook(language: string, name: string): Pro
 
 interface Entry {
   info: AnalyserInfo;
+  /** The pack for splitting a very long book before it is shown (split-ahead.ts), where that is worth it. */
+  splitter?(): Promise<BookSplitter<unknown>>;
   /** where the adapter downloads its files from */
   urls: string[];
   load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
@@ -112,6 +115,7 @@ const KOREAN_KIWI: Entry = {
       'Without this, HiLight keeps particles and endings attached to each word. With it, HiLight separates them, so it counts each word once and looks it up by its dictionary form.',
   },
   load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
+  splitter: async () => (await import('./korean-kiwi')).kiwiSplitter() as BookSplitter<unknown>,
 };
 
 /**
@@ -238,6 +242,11 @@ export interface AnalyserTimings {
 /** The analyser available for a language, or null. */
 export function analyserFor(language: string): AnalyserInfo | null {
   return entryOf(language)?.info ?? null;
+}
+
+/** The language's pack for splitting a very long book before it opens, or null when it has none. */
+export async function bookSplitterFor(language: string): Promise<BookSplitter<unknown> | null> {
+  return (await entryOf(language)?.splitter?.()) ?? null;
 }
 
 export function isAnalyserLoaded(language: string): boolean {

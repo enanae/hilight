@@ -93,13 +93,13 @@ export interface PreparedOptions<Piece> {
 }
 
 /** How many texts go to the worker in one message, so that progress can be told while a book is prepared. */
-const BATCH = 40;
+export const BATCH = 40;
 /**
  * A long split is kept on the device in parts of this many texts as it goes, so that a page closed in the middle (an
  * iPhone out of memory while a long Korean book was first split) carries on from there when the book is opened again,
  * instead of starting over and running out of memory the same way again (red team, 22 Dec 2026).
  */
-const PART_TEXTS = 1_000;
+export const PART_TEXTS = 1_000;
 /** At most this many texts' tokens are kept besides the shown book's blocks; the oldest go first. */
 const MAX_TEXTS = 60_000;
 /** How long after the last answer from the worker the page is told its words were refined. */

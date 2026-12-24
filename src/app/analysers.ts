@@ -150,7 +150,7 @@ export function offerAnalyser(language: string): void {
  */
 export async function packForKeptBook(book: Book, language: string): Promise<void> {
   const name = keptBookName(book, packName());
-  if (name === null || !(await inTime(isKeptWhole(language, name), KEPT_PACK_WAIT_MS))) return;
+  if (name === null || !(await isBookKeptWhole(book, language))) return;
   if (isAnalyserLoaded(language)) {
     // The book before, still being split, comes to its end first (prepareShownBook).
     if (shownBookSplitting.peek() === null) await inTime(analyserOpensKeptBook(language, name), KEPT_PACK_WAIT_MS);
@@ -158,7 +158,16 @@ export async function packForKeptBook(book: Book, language: string): Promise<voi
 }
 
 /** How long a book waits for each step of readying its pack before it is shown without it, ms. */
-const KEPT_PACK_WAIT_MS = 5000;
+export const KEPT_PACK_WAIT_MS = 5000;
+
+/**
+ * Whether a book on the shelf is known, without its text being read, to have every split kept on the device; undefined
+ * when the device's storage does not answer in time.
+ */
+export async function isBookKeptWhole(book: Book, language: string): Promise<boolean | undefined> {
+  const name = keptBookName(book, packName());
+  return name === null ? false : inTime(isKeptWhole(language, name), KEPT_PACK_WAIT_MS);
+}
 
 /** Whether nothing is asked, held back or left to be moved before the pack is used. */
 function startsBeforeThePage(language: string): boolean {
@@ -292,6 +301,16 @@ export const reloadForAnalyser = {
 /** The load in progress per language; a load that is no longer listed was cancelled and reports nothing. */
 const attempts = new Map<string, object>();
 
+/** Whether the language's pack is being loaded now. */
+export const isAnalyserStarting = (language: string): boolean => attempts.has(language);
+
+/** The saved words the pack moves to its dictionary forms once it is in use: all of them the first time, then those marked without it since. */
+export function savedWordsToMove(language: string): WordLevel[] {
+  if (!convertedLanguages().includes(conversionKey(language))) return vocabulary.saved(language);
+  const since = markedWithoutPackSince(language);
+  return since === undefined ? [] : wordsMarkedSince(language, since);
+}
+
 /** A light visit: load a pack that keeps its splits only when it is downloaded already. */
 async function startHeldBack(language: string): Promise<void> {
   if (await isAnalyserDownloaded(language).catch(() => false)) await startAnalyser(language);
@@ -324,11 +343,14 @@ async function startAnalyser(language: string): Promise<void> {
   const attempt = {};
   attempts.set(language, attempt);
   const current = () => attempts.get(language) === attempt;
-  setState(language, { kind: 'loading', progress: 0 });
+  // A very long book split before it was shown (split-first.ts) has the bar near its end: it goes on from there.
+  const before = analyserStates.peek()[language];
+  const reached = before?.kind === 'loading' ? before.progress : 0;
+  setState(language, { kind: 'loading', progress: reached });
   if (language === 'ja') readAsThePackDoes();
   try {
     await loadAnalyser(language, (progress) => {
-      if (current()) setState(language, { kind: 'loading', progress });
+      if (current()) setState(language, { kind: 'loading', progress: Math.max(reached, progress) });
     });
   } catch (error) {
     if (!current()) {

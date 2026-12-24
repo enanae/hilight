@@ -73,6 +73,13 @@ export interface KeptBook<Piece> {
 /** Whether nothing of a kept book is left to split: its dictionary forms are split last (PreparedAnalyser.prepareDictionaryForms). */
 export const isWhole = (parts: readonly ReadPart<unknown>[]): boolean => parts.some((part) => part.forms === 'all');
 
+/** A book's kept parts, each read when asked for. `add` rejects when there is no room. */
+export interface BookInParts<Piece> {
+  count(): number;
+  read(index: number): Promise<ReadPart<Piece> | null>;
+  add(part: KeptPart<Piece>): Promise<void>;
+}
+
 /** Another analyser of the same language, whose splits of a book are kept beside these: what it kept is given to `use` as the book is opened. */
 export interface Beside<Piece> {
   version: string;
@@ -157,6 +164,34 @@ export class KeptSplits<Piece, OtherPiece = never> {
     };
   }
 
+  /**
+   * The same book for a visit that only splits it (split-ahead.ts): its parts are read one at a time, so that a long
+   * book's are never all in memory. Null where there is nowhere to keep them.
+   */
+  async openInParts(texts: readonly string[]): Promise<BookInParts<Piece> | null> {
+    const shelf = this.shelf;
+    if (!shelf || texts.length === 0) return null;
+    const book = await digest(texts.join('\n'));
+    const prefix = this.prefixOf(this.version, book);
+    const places = placesOf(await shelf.keys(), prefix);
+    await this.tidy(shelf, book);
+    return {
+      count: () => places.length,
+      read: async (index) => {
+        const { key, small } = places[index]!;
+        const written = await shelf.read(key);
+        if (!written) return null;
+        return small ? readPart<Piece>(written) : asRead(JSON.parse(written) as KeptPart<Piece>);
+      },
+      add: async (part) => {
+        const number = (places.at(-1)?.number ?? -1) + 1;
+        const key = `${smaller(prefix)}${number}`;
+        await shelf.write(key, await writtenPart(part));
+        places.push({ number, key, small: true });
+      },
+    };
+  }
+
   private prefixOf(version: string, book: string): string {
     return `${this.language}/${version}/${book}/`;
   }
@@ -231,23 +266,33 @@ const smaller = (prefix: string): string => prefix.replace(/\/([^/]+\/)$/, '~2/$
 /** Parts from before are written smaller once the page has been open for a while. */
 const SMALLER_AFTER_MS = 15_000;
 
+/** Where a part is, and whether it is written the smaller way. */
+interface PartPlace {
+  number: number;
+  key: string;
+  small: boolean;
+}
+
+/** A book's parts in order; one written both ways counts once, as the smaller. */
+function placesOf(keys: readonly string[], prefix: string): PartPlace[] {
+  const placesIn = (place: string, small: boolean) => keys.filter((key) => key.startsWith(place)).map((key) => ({ number: Number(key.slice(place.length)), key, small }));
+  const byNumber = new Map([...placesIn(prefix, false), ...placesIn(smaller(prefix), true)].map((place) => [place.number, place]));
+  return [...byNumber.values()].sort((a, b) => a.number - b.number);
+}
+
 async function partsOf<Piece>(shelf: SplitShelf, prefix: string): Promise<KeptParts<Piece>> {
-  const keys = await shelf.keys();
-  const numbersIn = (place: string) => keys.filter((key) => key.startsWith(place)).map((key) => Number(key.slice(place.length)));
-  const small = new Set(numbersIn(smaller(prefix)));
-  const whole = numbersIn(prefix).filter((number) => !small.has(number));
+  const places = placesOf(await shelf.keys(), prefix);
   const keptWhole: KeptParts<Piece>['whole'] = [];
-  const read = async (number: number): Promise<ReadPart<Piece>[]> => {
-    const written = await shelf.read(`${small.has(number) ? smaller(prefix) : prefix}${number}`);
+  const read = async ({ number, key, small }: PartPlace): Promise<ReadPart<Piece>[]> => {
+    const written = await shelf.read(key);
     if (!written) return [];
-    if (small.has(number)) return [readPart<Piece>(written)];
+    if (small) return [readPart<Piece>(written)];
     const part = JSON.parse(written) as KeptPart<Piece>;
     keptWhole.push({ number, part });
     return [asRead(part)];
   };
-  const numbers = [...small, ...whole].sort((a, b) => a - b);
-  const parts = (await Promise.all(numbers.map(read))).flat();
-  return { parts, next: (numbers.at(-1) ?? -1) + 1, whole: keptWhole };
+  const parts = (await Promise.all(places.map(read))).flat();
+  return { parts, next: (places.at(-1)?.number ?? -1) + 1, whole: keptWhole };
 }
 
 /** A part in memory, as one read back. */
