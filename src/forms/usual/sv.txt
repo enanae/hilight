@@ -127,7 +127,6 @@ leende leende
 lopp lopp
 lyckas lyckas
 lyfta lyfta
-läcker läcker
 lägg lägga
 långt långt
 låt låta

@@ -29,7 +29,7 @@ const SWEDISH_SINCE_24_DEC = `
   framstående frihetsberövande fästa följd fördömande föreläggande företagande förfogande förhärligande förhör
   förordnande förs förtydligande förverkande genomförande genomgående gifta gifter glädjas godkännande golf granne
   grevinna grov grunda grävande gudinna gången gås het heta historiker införande ingripande kapten kassa katt klara
-  klargörande kläder knep koks konstaterande kors krama kunnande körs leende lopp lyckas lyfta läcker lägg maskerad
+  klargörande kläder knep koks konstaterande kors krama kunnande körs leende lopp lyckas lyfta lägg maskerad
   matte meddelande medelålders medgivande misslyckande misstroende mogna mognad mos motsatt mottagande mätta månen
   mått nedslående nämnd närmande ofredande omgifte omhändertagande omnämnande ordnar orättvisa parad parkering
   pastor peppar planet politiker prinsessa påstående race radar rang raps redo rike ruttna rättfärdiga rättvisa
