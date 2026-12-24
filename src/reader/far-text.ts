@@ -11,9 +11,10 @@
  * Each block's place along the page is measured once, with the whole chapter laid out, and each empty block is sized
  * so that what follows it lies exactly where it lay: nothing on screen moves, and the page keeps its length (the pages
  * left, the scroll bar). Paragraphs come back before the reader reaches them, and a jump to a word brings back those
- * around it first (bringBackAround). When the text changes size (text size, line spacing), every paragraph comes
- * back and the places are measured again. When only its width does (a column opened beside it, a turned phone), the
- * paragraphs left out stay out, taken to have changed height as those laid out did (reshape).
+ * around it first (bringBackAround). When the text changes size (text size, line spacing) or width (a column opened
+ * beside it, a turned phone), the paragraphs left out stay out, taken to have changed height as those laid out did
+ * (reshape). Just before a change of the text's size, more of them are left out (narrow): the browser lays out all
+ * that is left again before it can show the change.
  *
  * Only horizontal text: vertical pages are measured from the text drawn (vertical-pages.ts).
  */
@@ -31,9 +32,11 @@ const NEAR_SCREENS = 6;
 const FAR_SCREENS = 12;
 /** Blocks are brought back when an empty block comes within this share of a screen of the screen. */
 const COMING = '300%';
-
-/** How long after a change of the text's size the chapter is measured again. */
-const MEASURE_AGAIN_MS = 1500;
+/**
+ * Blocks further than this many screens from the screen are left out just before the text changes size (narrow): a
+ * little more than COMING, so that smaller text does not bring them back at once.
+ */
+const NARROW_SCREENS = 4;
 
 /** The block that stands for each block left out, for boxOf. */
 const spaceOf = new WeakMap<Element, HTMLElement>();
@@ -68,8 +71,8 @@ export interface FarText {
   follow(): void;
   /** Bring back the paragraphs around node before the page is taken to it (to the chapter end with none). */
   bringBackAround(node: Node | null): void;
-  /** Bring every paragraph back, keeping the text on screen where it is; start measures again. */
-  bringBackAll(): void;
+  /** The text is about to change size: leave out all but the few screens around the screen, which is laid out again. */
+  narrow(): void;
   /** Bring every paragraph back and stop following the screen (another section is shown). */
   stop(): void;
 }
@@ -93,7 +96,6 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   let measured: Measured | null = null;
   /** Whether the whole chapter has been laid out (start), so that it may be measured again after a change. */
   let ready = false;
-  let again: ReturnType<typeof setTimeout> | undefined;
   let watching: { coming: IntersectionObserver; resized: ResizeObserver | null } | null = null;
 
   const top = () => content.getBoundingClientRect().top;
@@ -137,6 +139,23 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       if (around.length === 0 && (end < farFrom || start > farTo)) return true;
       return m.out[i]!;
     });
+  }
+
+  /** Every block further than NARROW_SCREENS from the screen, and those left out already. */
+  function narrowed(m: Measured): boolean[] {
+    const { from, to, size } = screen();
+    return m.blocks.map((_, i) => m.out[i]! || m.starts[i + 1]! < from - NARROW_SCREENS * size || m.starts[i]! > to + NARROW_SCREENS * size);
+  }
+
+  /** Measure the chapter, unless it has been, and leave out the blocks `choose` picks, if it picks any. */
+  function leaveOut(choose: (m: Measured) => boolean[]): void {
+    const m = measured ?? measure();
+    if (!m) return;
+    const out = choose(m);
+    if (!out.some(Boolean)) return;
+    measured = m;
+    watch();
+    apply(m, out);
   }
 
   /**
@@ -205,14 +224,12 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   /**
    * What changed since the text was measured: nothing; 'blocks', when a block laid out changed size (the chapter's end
    * drawn below the text, a picture that came, a block put in by the app), which moves the blocks after it and changes
-   * none left out; 'width', when only the text's width did (a column opened or closed beside it), which changes every
-   * block's height alike; or 'all', when every block may have changed otherwise (the text's size or line spacing), or
-   * a block was taken away.
+   * none left out; 'shape', when the text's width, size or line spacing did, which changes every block's height alike;
+   * or 'gone', when a block was taken away.
    */
-  function changed(m: Measured): 'blocks' | 'width' | 'all' | null {
-    if (m.blocks.some((block) => !block.isConnected)) return 'all';
-    const now = shape();
-    if (now !== m.shape) return now.slice(now.indexOf('|')) === m.shape.slice(m.shape.indexOf('|')) ? 'width' : 'all';
+  function changed(m: Measured): 'blocks' | 'shape' | 'gone' | null {
+    if (m.blocks.some((block) => !block.isConnected)) return 'gone';
+    if (shape() !== m.shape) return 'shape';
     return Math.abs(content.getBoundingClientRect().height - m.height) >= 1 ? 'blocks' : null;
   }
 
@@ -237,10 +254,11 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   }
 
   /**
-   * After the text's width changed: each block laid out is measured where it now is, and each one left out is taken to
+   * After the text's width, size or line spacing changed: each block laid out is measured where it now is, and each one left out is taken to
    * have grown or shrunk as the blocks laid out did together, so that the far paragraphs stay left out. Bringing them
    * all back laid out the whole chapter twice, at once and again to measure it: opening Vocabulary beside a
-   * 14,506-word Finnish chapter took 0.38 s longer at phone speed (23 Dec 2026). The text on screen stays where it is.
+   * 14,506-word Finnish chapter took 0.38 s longer at phone speed (23 Dec 2026), and a press
+   * of Larger text in a 30,000-word one 4.8 s (24 Dec 2026). The text on screen stays where it is.
    */
   function reshape(m: Measured): void {
     const from = top();
@@ -282,13 +300,13 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     }
   }
 
-  /** Take in a change of the text's size: measure the blocks again, or bring every block back for the next measure. */
+  /** Take in a change of the blocks' heights; when a block is gone, bring every block back for the next measure. */
   function takeIn(m: Measured): boolean {
     const change = changed(m);
-    if (change === 'all') far.bringBackAll();
-    else if (change === 'width') reshape(m);
+    if (change === 'gone') bringBack(true);
+    else if (change === 'shape') reshape(m);
     else if (change === 'blocks') measureAgain(m);
-    return change === 'all';
+    return change === 'gone';
   }
 
   function watch(): void {
@@ -296,13 +314,8 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     const coming = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) far.follow();
     }, { root: scroller, rootMargin: COMING });
-    let first = true;
-    const resized = typeof ResizeObserver === 'function'
-      ? new ResizeObserver(() => {
-          if (first) first = false;
-          else if (measured) takeIn(measured);
-        })
-      : null;
+    // Its first call, as it starts to watch, counts too: when it starts just before a change of size (narrow), it is the change.
+    const resized = typeof ResizeObserver === 'function' ? new ResizeObserver(() => void (measured && takeIn(measured))) : null;
     resized?.observe(content);
     watching = { coming, resized };
   }
@@ -332,15 +345,8 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   const far: FarText = {
     start() {
       ready = true;
-      if (measured) return;
-      const m = measure();
-      if (!m) return;
-      const out = wanted(m, []);
       // A chapter that is long but not far from the screen anywhere: measured again when a scroll rests (follow).
-      if (!out.some(Boolean)) return;
-      measured = m;
-      watch();
-      apply(m, out);
+      if (!measured) leaveOut((m) => wanted(m, []));
     },
     follow() {
       const m = measured;
@@ -353,16 +359,12 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       const at = node ? blockAt(m, node) : m.blocks.length - 1;
       if (at >= 0 && m.out[at]) apply(m, wanted(m, [at]));
     },
-    bringBackAll() {
-      bringBack(true);
-      // Measured again once the change is over (the text size picked, the phone turned), unless the reader scrolls first.
-      clearTimeout(again);
-      again = setTimeout(() => far.follow(), MEASURE_AGAIN_MS);
+    narrow() {
+      if (ready) leaveOut(narrowed);
     },
     stop() {
       following.delete(far);
       ready = false;
-      clearTimeout(again);
       unwatch();
       bringBack(false);
     },
