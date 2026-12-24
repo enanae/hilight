@@ -56,7 +56,7 @@ jo	yes
 kalk	lime
 kammerat	comrade
 kaution	bail
-klap	Noun	slap, blow; flap
+klap	Noun	pat, clap; flap
 km	Abbreviation	kilometre (kilometer)
 knold	tuber
 knække	crack
