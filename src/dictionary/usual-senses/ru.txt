@@ -811,7 +811,7 @@
 хранение	storage
 хребет	Noun	mountain range, ridge
 хребет	Noun	spine, backbone
-царский	royal
+царский	Adjective	of the tsar, tsarist; royal
 часовой	watch
 частица	Noun	particle, tiny piece
 частый	frequent

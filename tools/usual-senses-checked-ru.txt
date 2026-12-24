@@ -518,7 +518,7 @@
 хранение	storage
 хребет	Noun	mountain range, ridge
 хребет	Noun	spine, backbone
-царский	royal
+царский	Adjective	of the tsar, tsarist; royal
 частица	Noun	particle, tiny piece
 частый	frequent
 чертёж	Noun	technical drawing, plan

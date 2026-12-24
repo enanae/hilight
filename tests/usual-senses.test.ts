@@ -19,6 +19,24 @@ describe('usual senses', () => {
     expect(parseUsualSenses('# c\nx\tto stop\n\nbad line\n').get('x')).toEqual({ said: ['to', 'stop'], written: [] });
   });
 
+  it('names the dictionary form HiLight\'s own words belong to, where the word is a form of more than one (языке)', () => {
+    useUsualSenses('ru', 'язык\tNoun\tlanguage\n');
+    const entry: DictionaryEntry = {
+      word: 'языке',
+      phonetic: '',
+      definitions: [],
+      lemma: 'язык',
+      lemmaDefinitions: [
+        { partOfSpeech: 'Noun', text: 'prisoner for interrogation', of: 'язык' },
+        { partOfSpeech: 'Noun', text: 'a rarer word', of: 'языка' },
+      ],
+    };
+    expect(withUsualSenses('ru', 'языке', entry).lemmaDefinitions).toEqual([
+      { partOfSpeech: 'Noun', text: 'language', of: 'язык' },
+      ...entry.lemmaDefinitions!,
+    ]);
+  });
+
   it('puts HiLight\'s own words for a sense before the dictionary\'s senses, after a form line, and only once', () => {
     useUsualSenses('nl', 'beeld\tNoun\tpicture\nbeeld\tNoun\tstatue\n');
     const given: DictionaryEntry = {
