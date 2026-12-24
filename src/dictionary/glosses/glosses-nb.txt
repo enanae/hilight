@@ -6353,3 +6353,8 @@ kondolanse	Noun	condolence
 bortføring	Noun	kidnapping, abduction
 dvask	Adjective	sluggish
 skrekkinngytende	Adjective	terrifying
+blodprøvetaking	Noun	taking blood samples
+prematur	Adjective	premature, born too early
+spesialsykepleier	Noun	specialist nurse
+intensivsykepleier	Noun	intensive care nurse
+energiproduksjon	Noun	energy production

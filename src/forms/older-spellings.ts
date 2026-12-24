@@ -123,6 +123,12 @@ const NORWEGIAN_FIRST: Readonly<Record<string, string>> = {
  */
 const NORWEGIAN_HALLMARKS = new Set(['saa', 'sig', 'nu', 'blev', 'skulde', 'vilde', 'gik', 'fik', 'efter', 'hvad', 'mig', 'dig', 'faa', 'gaa', 'naar', 'maatte', 'hendes', 'andet', 'ogsaa', 'op', 'af', 'ud', 'mand', 'havde', 'sagde']);
 
+/**
+ * Older words that are a common word of their own today: "kunde" is kunne "could" in an older book, but "customer" in
+ * a modern one, and so are kunder and kundene. Read as the modern word only in a book in older spelling.
+ */
+const COMMON_TODAY = new Set(['kunde']);
+
 const DANISH_CHANGES: readonly Change[] = [{ from: 'aa', to: 'å' }];
 const DANISH_FIRST: Readonly<Record<string, string>> = { skulde: 'skulle', vilde: 'ville' };
 /** Words with aa for å, common in any older Danish book. */
@@ -165,7 +171,7 @@ export function modernSpelling(word: string, known: (spelling: string) => boolea
   const older = OLDER[language];
   if (!older) return null;
   const first = older.first[word];
-  if (first && known(first)) return first;
+  if (first && known(first) && (rules || !COMMON_TODAY.has(word))) return first;
   if (!rules || word.length > MAX_LENGTH || known(word)) return null;
   let level = [word];
   const seen = new Set(level);

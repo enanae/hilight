@@ -96,6 +96,13 @@ const DANISH_SINCE_24_DEC = `
   skriv skændes skære skønt slås snak snit starter stave stop suk svare såre tast timers træner tusinder tvang tyve
   udstyret undskyld vend vinde voksen øv
 `.trim().split(/\s+/);
+/** The Norwegian spellings the list named no word for before 24 Dec 2026 (jobber "works" was a form of jobb "job", ender "ends" of and "duck"). */
+const NORWEGIAN_SINCE_24_DEC = `
+  anken bekjente besteforeldre blomstrer bommer bæsjer dekket design ender fangene fanger fans fengslet forbehold
+  funker fyrer gifter hakket hamrer jakter jobber kjefter klokker kopper krangler krøllene leier leker leter lista mas
+  minste mora ol opphør overfall paragrafer passer pensjoner pustet ringer skadd stolte styr tiltalte turt utspill
+  varer vasker virvler vist
+`.trim().split(/\s+/);
 /** The Dutch spellings the list named no word for before 24 Dec 2026 (kat "cat" was a form of katten "to scold", daarna "after that" of na "after"). */
 const DUTCH_SINCE_24_DEC = `
   aanbidder aangezien aanhang aankoop aanmaak aanpak aanvraag aarden abt achteren achterhoekse achterneef acteur
@@ -178,6 +185,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   pt: [before(PORTUGUESE_SINCE_24_DEC)],
   nl: [before(DUTCH_SINCE_24_DEC)],
   da: [before(DANISH_SINCE_24_DEC)],
+  nb: [before(NORWEGIAN_SINCE_24_DEC)],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */

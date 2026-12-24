@@ -25,6 +25,12 @@ describe('older Norwegian spellings', () => {
     expect(modernSpelling('mig', known)).toBe('meg');
   });
 
+  it('reads "kunde" as "could" only in a book in older spelling: today it is a customer', () => {
+    const withCould = (word: string) => word === 'kunne';
+    expect(modernSpelling('kunde', withCould)).toBe('kunne');
+    expect(modernSpelling('kunde', withCould, false)).toBeNull();
+  });
+
   it('leaves a word no change makes known (a name)', () => {
     expect(modernSpelling('simbegwire', known)).toBeNull();
   });

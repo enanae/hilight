@@ -115,6 +115,7 @@ enhet	unit
 enig	Adjective	agreed (være enig: to agree)
 enkelt	Adjective	simple, easy
 enkelt	Adjective	single, individual
+ens	Pronoun	your (meaning anyone's)
 erverv	Noun	acquisition; livelihood
 eter	ether
 ettertid	Noun	time afterwards (i ettertid: afterwards)
@@ -210,6 +211,7 @@ helhet	Noun	whole, entirety
 hendelse	Noun	event, incident
 hente	Verb	to fetch, to pick up
 herre	lord
+het	Verb	was called (jeg het Eva: my name was Eva)
 hete	Verb	to be called (jeg heter Eva: my name is Eva)
 hete	Noun	heat
 himmel	Noun	sky; heaven

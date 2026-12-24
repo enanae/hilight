@@ -532,3 +532,5 @@ ytre	Verb	to express, to say
 økt	Noun	session
 ønske	Noun	wish
 ønske	Verb	to want, to wish
+het	Verb	was called (jeg het Eva: my name was Eva)
+ens	Pronoun	your (meaning anyone's)
