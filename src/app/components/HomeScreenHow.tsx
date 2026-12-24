@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'preact/hooks';
 import { homeScreenHowOpen } from '../light-surfaces';
 import { Icon, type IconName } from './Icon';
-import { focusBackToFootline, useSheet } from './use-sheet';
+import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
@@ -35,7 +35,6 @@ export function HomeScreenHow() {
   useBackCloses(open, close);
 
   function close(): void {
-    focusBackToFootline(sheet.current);
     homeScreenHowOpen.value = false;
   }
 

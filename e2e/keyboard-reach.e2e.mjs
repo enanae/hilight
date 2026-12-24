@@ -228,3 +228,40 @@ export async function mGoesIntoEveryWordAndShiftReachesTheBooksKeys(ctx) {
   await page.key('T', { shift: true });
   await page.waitFor(() => document.querySelector('#toc-panel .toc-link') && window.__e2e.popup() === null, { message: 'Shift+T opened Contents and closed the word' });
 }
+
+/**
+ * After Text, the menu, or the list of books under the book's name is closed, Page Down and the down arrow scroll the
+ * book again with no click on the text first (24 Dec 2026: focus was left on the page's own body, or on the button the
+ * place was opened with, and the keys did nothing).
+ */
+export async function scrollKeysMoveTheBookAfterAMenuIsClosed(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.large);
+  await page.goToChapter('La parte larga');
+  const pressButton = async (selector) => {
+    const at = await page.evaluate((s) => {
+      const box = document.querySelector(s).getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    }, selector);
+    await page.click(at.x, at.y);
+  };
+  const places = [
+    ['Text', '#text-sheet.open', () => page.openPlace('Text')],
+    ['the menu', '#desk', () => pressButton('#btn-desk')],
+    ['the list of books', '#shelf:not([hidden])', () => pressButton('#btn-shelf')],
+  ];
+  for (const [name, shown, open] of places) {
+    await open();
+    await page.waitFor((s) => document.querySelector(s), { message: `${name} open` }, shown);
+    await page.key('Escape');
+    await page.waitFor((s) => !document.querySelector(s), { message: `${name} closed` }, shown);
+    await page.settled({ atLeast: 300 });
+    for (const key of ['PageDown', 'ArrowDown']) {
+      const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+      await page.key(key);
+      await page.waitFor((top) => window.__e2e.scroller().scrollTop > top + 10, { message: `${key} scrolls the book after ${name} is closed` }, before);
+      await page.settled({ atLeast: 300 });
+    }
+  }
+}

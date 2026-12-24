@@ -12,7 +12,7 @@ import { titleOf } from '../book-titles';
 import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
 import { InkPill, openPill } from './InkPill';
-import { focusBackToFootline, useSheet } from './use-sheet';
+import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { useSwipeDownToClose } from '../swipe-close';
 import { useBackCloses } from '../back-closes';
@@ -72,7 +72,6 @@ export function BookAsRead() {
   useBackCloses(Boolean(open && read && book), close);
 
   function close(): void {
-    focusBackToFootline(sheet.current);
     bookAsReadOpen.value = false;
   }
 
