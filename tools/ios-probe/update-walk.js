@@ -88,7 +88,11 @@
       savedNow: Object.keys(now.saved).length,
       lost: lost.length,
       changed: changed.length,
-      examples: [...lost, ...changed].slice(0, 5),
+      // Spellings saved apart are joined under their dictionary form once its page is read: gone here, but in `added`,
+      // or `changed`, with the level the reader set last. A word is lost only when no word stands for it.
+      lostWords: lost.slice(0, 12).map((name) => `${name} ${before.saved[name]}`),
+      changedWords: changed.slice(0, 12).map((name) => `${name} ${before.saved[name]}>${now.saved[name]}`),
+      added: Object.keys(now.saved).filter((name) => !(name in before.saved)).slice(0, 12).map((name) => `${name} ${now.saved[name]}`),
       samePlace: before.words.slice(0, 5).join() === now.words.slice(0, 5).join(),
       placeBefore: before.place,
       placeNow: now.place,
