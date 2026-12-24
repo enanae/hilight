@@ -399,9 +399,9 @@ export async function aVeryLongWordKeepsItsRowsArrow(ctx) {
   assert.deepEqual(rows.filter(({ over }) => over > 0), [], 'every arrow is inside its row');
 }
 
-/** A tab 1280 px wide with Vocabulary open beside the book. */
-async function besideVocabulary(ctx) {
-  const page = await openFullReader(ctx, { width: 1280, height: 800, mobile: false });
+/** A tab with Vocabulary open beside the book. */
+async function besideVocabulary(ctx, width) {
+  const page = await openFullReader(ctx, { width, height: 800, mobile: false });
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vb-row'), { message: 'the list' });
   await page.settled({ atLeast: 800 });
@@ -422,21 +422,28 @@ async function clickWordAt(page, index) {
   return { text: before.text, lines: lines.length, moved: Math.round(lines[0] - before.top) };
 }
 
+/** A laptop's width at which the narrower text breaks a word on screen over two lines. Which words are broken is up to the machine's fonts, so more than one width is tried. */
+async function aWidthThatBreaksAWord(ctx) {
+  for (const width of [1280, 1300, 1320, 1340, 1360]) {
+    const page = await besideVocabulary(ctx, width);
+    const onOneLine = await page.evaluate(() =>
+      window.__e2e.words().flatMap((word, i) => (window.__e2e.inView(word) && word.getClientRects().length === 1 ? [i] : [])),
+    );
+    await clickWordAt(page, onOneLine[Math.floor(onOneLine.length / 3)]);
+    const broken = await page.evaluate((indexes) => indexes.find((i) => window.__e2e.words()[i].getClientRects().length > 1) ?? null, onOneLine);
+    await page.close();
+    if (broken !== null) return { width, broken };
+  }
+  throw new Error('at none of the widths does the narrower text break a word on screen over two lines');
+}
+
 /**
  * Vocabulary open beside the book, a click on a word that the narrower text breaks over two lines: its first line stays where the word was (24 Dec
  * 2026: it went up by half a line, about 15 px).
  */
 export async function aClickedWordThatGetsBrokenOverTwoLinesStaysWhereItIs(ctx) {
-  const first = await besideVocabulary(ctx);
-  const onOneLine = await first.evaluate(() =>
-    window.__e2e.words().flatMap((word, i) => (window.__e2e.inView(word) && word.getClientRects().length === 1 ? [i] : [])),
-  );
-  await clickWordAt(first, onOneLine[Math.floor(onOneLine.length / 3)]);
-  const broken = await first.evaluate((indexes) => indexes.find((i) => window.__e2e.words()[i].getClientRects().length > 1), onOneLine);
-  assert.ok(broken !== undefined, 'a word on screen that the narrower text breaks over two lines');
-  await first.close();
-
-  const page = await besideVocabulary(ctx);
+  const { width, broken } = await aWidthThatBreaksAWord(ctx);
+  const page = await besideVocabulary(ctx, width);
   const { text, lines, moved } = await clickWordAt(page, broken);
   assert.equal(lines, 2, `"${text}" is broken over two lines`);
   assert.ok(Math.abs(moved) <= 2, `"${text}" moved ${moved} px as its page opened`);

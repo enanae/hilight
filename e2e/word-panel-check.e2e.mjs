@@ -42,21 +42,21 @@ async function openWordAt(page, index) {
 }
 
 export async function theLowWordPanelIsAsTallAsItsDefinition(ctx) {
-  // Word panel focus group (9 Dec): no empty line under a short definition. Stufe and mir fit on one line and share
-  // one top edge; gerne's longer definition, and Schwester's, which carries its article and plural from the first
+  // Word panel focus group (9 Dec): no empty line under a short definition. und and mir fit on one line and share
+  // one top edge; the longer definitions of gerne and Stufe, and Schwester's, which carries its article and plural from the first
   // frame (Ane, 10 Dec) and leaves the definition no room beside it, raise the panel by a line at most.
   const page = await germanPhone(ctx);
   const tops = {};
-  for (const index of [3, 12, 40, 6]) {
+  for (const index of [3, 12, 20, 40, 6]) {
     const opened = await openWordAt(page, index);
     tops[opened.word] = opened.top;
     await page.key('Escape');
     await settle(page);
   }
-  assert.equal(tops.Stufe, tops.mir, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
+  assert.equal(tops.und, tops.mir, `one top edge for one-line definitions: ${JSON.stringify(tops)}`);
   // 60 px more since the ergonomics round (9 Dec): ‹ and Next word have a row of their own above Close.
   assert.ok(812 - tops.mir <= 290, `a one-line definition's panel is no taller than 290 px: ${812 - tops.mir}`);
-  for (const word of ['gerne', 'Schwester']) {
+  for (const word of ['gerne', 'Stufe', 'Schwester']) {
     assert.ok(tops.mir - tops[word] > 0 && tops.mir - tops[word] <= 30, `${word}'s second line grows the panel by a line at most: ${JSON.stringify(tops)}`);
   }
 }
