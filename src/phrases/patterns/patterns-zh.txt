@@ -591,10 +591,10 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 ……什麼 (why)	(after a verb) why …?, what are you … for?: 你哭什麼 why are you crying?	哭|笑|吵|闹|鬧|急|叫|喊|怕|慌|躲|嚷|生气|生氣|客气|客氣|激动|激動|着急|著急|担心|擔心|紧张|緊張 =什么|=什麼
 # Added 24 Dec 2026 (sentences from the modern web novel 默读 and from translated news): words before a verb
 # that say for whom, which way or with whom, each a pattern by itself, as 對…… and 由…… are.
-給……	to, for …: 給他打電話 phone him, 給老闆打工 work for the boss; (alone) gives	=給|=给 >!我看|!了 …2
+給……	to, for …: 給他打電話 phone him, 給老闆打工 work for the boss; (on its own) give	=給|=给 >!我看|!了 …2
 往……	toward …, into …: 往後靠 lean back, 往手裡塞 push into someone's hand	=往 >!往|!來|!来|!事|!日|!年 …1
 向……	to, toward …: 向乘客收費 charge the passengers, 向前走 walk forward	=向 …2
-朝……	toward …, facing …: 朝我走來 walked toward me	=朝|=朝著|=朝着 >我|你|您|他|她|它|我們|我们|你們|你们|他們|他们|她們|她们|自己|這|这|這邊|这边|那|那邊|那边|前|後|后|外|門口|门口|窗外|天空|身後|身后|對方|对方|四周|正確|正确|大家 …1
+朝……	toward …, facing …: 朝我走來 come toward me	=朝|=朝著|=朝着 >我|你|您|他|她|它|我們|我们|你們|你们|他們|他们|她們|她们|自己|這|这|這邊|这边|那|那邊|那边|前|後|后|外|門口|门口|窗外|天空|身後|身后|對方|对方|四周|正確|正确|大家 …1
 跟……	with …, to …: 跟他換班 swap shifts with him	=跟 >!著|!着|!了|!上|!在|!隨 …2
 沿……	along …: 沿著河走 walk along the river	=沿|=沿著|=沿着|=順著|=顺着 …1
 替……	for …, in the place of …: 替我保密 keep it secret for me	=替 …2
@@ -617,6 +617,6 @@ number + 把	(a measure word: a handful of, or one of something held by a handle
 看似……卻	seems …, but (really) …: 看似平常，卻很重要 seems ordinary, but matters a lot	=看似|=看起來|=看起来|=看上去 …,10 =卻|=却|=但|=其實|=其实|=實則|=实则
 看……一眼	give … a look, glance at …	=看|=瞥|=瞪|=瞟|=望|=瞄 =了? …3 =一眼
 為……準備	prepare, make, bring or organise … for …: 為他準備晚飯 cook dinner for him	=為|=为 …10 =創作|=创作|=創造|=创造|=準備|=准备|=設計|=设计|=帶來|=带来|=打造|=舉行|=举行|=慶祝|=庆祝
-以……戰勝	beats … by … (a score): 以1:0戰勝 won 1:0 against	=以 …4 =戰勝|=战胜|=擊敗|=击败|=獲勝|=获胜|=不敵|=不敌
+以……戰勝	beat someone with a score of …: 以1:0戰勝 beat them 1–0	=以 …4 =戰勝|=战胜|=擊敗|=击败|=獲勝|=获胜|=不敵|=不敌
 於……至……	from … to …, between … and … (dates)	=於|=于|=自 …4 =至 …1
 引以為豪	be proud of	=引 =以為|=以为 =豪|=傲|=榮|=荣
