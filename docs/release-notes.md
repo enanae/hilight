@@ -30,6 +30,7 @@ Released on 25 December 2026, with the changes from 23 to 25 December.
 ### Reading
 
 - If you opened Recent books just after opening a book, the text could move by a few lines, so the next time you came back to the wrong place. This is fixed.
+- In Safari on an iPad or in a small window on a Mac, the ends of the lines were hidden when you opened Vocabulary, Practice, Contents or Settings beside the book. You can now read the whole line.
 
 ### Keeping your words safe
 
