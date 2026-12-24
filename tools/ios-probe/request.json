@@ -1,5 +1,12 @@
 {
-  "branch": "claude/project-thread-rtl2xp",
-  "why": "No runs asked: the realistic long-book measurements of 23 Dec are done (see project notes korean-crash-cost)",
-  "runs": []
+  "branch": "claude/project-thread-1fli3e",
+  "why": "Version 2.4.0 on an iPhone before it is published: the update from 2.3.0 with a long Arabic book and 30,000 saved words",
+  "runs": [
+    {
+      "probe": "update-walk.js",
+      "pack": "ar",
+      "from": "d16feff4715ce74f28e7c88eb16b496995cf7910",
+      "app": "771501006779528b21ebd56d7aa91354323531be"
+    }
+  ]
 }
