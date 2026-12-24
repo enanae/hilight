@@ -11,7 +11,9 @@
  *  - long: a novel of about a million characters, made from the starter, for a reader with WALK_WORDS saved words
  *    (5,000 unless set), restored from a backup as a reader moving to a new device does;
  *  - files: the other kinds of file a reader opens (PDF, Kindle, text in older encodings, subtitles), each in its own
- *    language, in place of the languages.
+ *    language, in place of the languages;
+ *  - vertical: the books set in vertical lines (Traditional Chinese, Japanese in one chapter and in two), in place
+ *    of the languages.
  * Besides the reader's actions, the walk turns or resizes the screen in the middle of a hold, cuts the network or
  * slows it, and comes back after days or weeks away.
  *
@@ -321,7 +323,7 @@ async function openLongBook(page, language) {
   await page.clickButton('Continue reading', { timeout: 10_000 });
 }
 
-/** What each walk starts from: [label, language, open(page)]. */
+/** What each walk starts from: [label, language, open(page)]. WALK_START=vertical: the books set in vertical lines. */
 function subjects(ctx) {
   if (START === 'langfiles') {
     // Each language's own files, made beforehand from its starter book into WALK_FILES_DIR/<language>/ (a Kindle book,
@@ -336,6 +338,11 @@ function subjects(ctx) {
   }
   if (START === 'files') {
     return FILES.filter(([name]) => !ONLY || ONLY.has(name)).map(([name, path, language]) => [name, language, (page) => openFile(page, ctx.books[path] ?? path, language)]);
+  }
+  if (START === 'vertical') {
+    // Books set in vertical lines: Traditional Chinese, and Japanese in one chapter and in two.
+    const books = [['zh-vertical', 'chineseVertical', 'zh'], ['ja-vertical', 'japanese', 'ja'], ['ja-vertical-chapters', 'japaneseChapters', 'ja']];
+    return books.filter(([name]) => !ONLY || ONLY.has(name)).map(([name, book, language]) => [name, language, (page) => openFile(page, ctx.books[book], language)]);
   }
   const open = START === 'long' ? openLongBook : (page, language) => openFile(page, STARTER(language), language);
   return LANGUAGES.filter((language) => !ONLY || ONLY.has(language)).map((language) => [language, language, (page) => open(page, language)]);
