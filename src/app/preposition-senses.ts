@@ -59,6 +59,9 @@ function headWord(text: string): string {
  */
 const LINKING_WORDS = new Set(
   (
+    // The main word of an English phrase that does the same: "in order to" (Swedish för att), "in the event of" (vid).
+    'order event case addition basis view respect result midst benefit contrary opposite compared relative related notwithstanding using ex ' +
+    'therefore however so though unless where mainly primarily lower upper bottom ' +
     'of in for on with at from by about after than into over off around through between under against during without per within upon among amongst across near behind except via toward towards beyond despite throughout onto besides ' +
     'before above below beneath underneath inside outside along alongside amid beside until till since past up down out as like unlike versus regarding concerning including excluding following ' +
     'while when whether if then later although because instead according accordance due depending thanks together'
@@ -68,8 +71,9 @@ const LINKING_WORDS = new Set(
 /**
  * Whether the sentence translation's words for a preposition can be its meaning there: one of them links two things.
  * When a preposition turned into no word of its own, the translation gave a word beside it: German aus "consisted",
- * Spanish de "rebounding". In 4,200 sentences of 14 languages, more than 9 in 10 of the words without a linking word
- * were wrong (24 Dec 2026). Only English is known; in another language the usual senses stand.
+ * Spanish de "rebounding". In 20,691 sentences of 20 languages this changes 409 prepositions: the translation's word
+ * was right for 32 of them, one of the usual senses is for 367, and no language has fewer right (24 Dec 2026). Only
+ * English is known; in another language the usual senses stand.
  */
 export function saysPreposition(fromSentence: string | null, to: string): boolean {
   return to === 'en' && fromSentence !== null && fromSentence.toLowerCase().split(/\s+/).some((word) => LINKING_WORDS.has(word));
