@@ -349,6 +349,26 @@ const asPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const GENDER_AFTER = /^(\S+) ((?:m|f|n|c)(?: (?:pl|du))?|pl)$/u;
 
 /**
+ * A line that only names another spelling or form of the word, which the export does not mark as one: "Traditional tone
+ * placement spelling of uỷ ban.", "post-1990 spelling of naître", "(informal) nuqtaless form of आख़री (āxrī)". On
+ * Wiktionary's page the word it names is a link, and the reader sees that word's meaning. The words before "form"
+ * have no article and no preposition, so that "a form of punishment" and "in the form of a tower" stay definitions. In
+ * the 20 downloaded dictionaries about 18,000 lines are such (24 Dec 2026): Vietnamese hóa, khóa and tòa, Portuguese
+ * crômio and Hindi आखरी showed the name of a spelling and no meaning.
+ */
+const NAMES_A_SPELLING =
+  /^(\([^()]*\) )?((?:(?!(?:an?|the|in|as|any|some|one|by|with|to|for|forms?)\b)[^\s(),;:.–]+ ){1,6}(?:spelling|form) of )((?!(?:address|the|an?|certain|common)\b)[^\s(),;:／/+[“”"][^(),;:／/+[“”"]*?)((?: ?[／/][^\s(]+)?(?: (?:which|under|used|when|before|after)\b.*| \([^()]*(?:\([^()]*\)[^()]*)*\))?\.?)$/iu;
+
+/** The line with the word it names marked, as the export marks the others (`@word@text`), or the line itself. */
+function withNamedSpelling(definition: string): { label: string; definition: string } {
+  const [, label = '', lead, word, rest] = NAMES_A_SPELLING.exec(definition) ?? [];
+  if (!lead || !word || word.includes('@')) return { label: '', definition };
+  return { label: label.trim(), definition: `@${word}@${lead}${word}${rest}` };
+}
+
+const labelHtml = (label: string) => `<span class="usage-label-sense">${escape(label)}</span> `;
+
+/**
  * One definition of the dictionary's format as the HTML Wiktionary's definition endpoint gives (see wiktionary.ts).
  * `language`: the language's code, for the name of the page a form-of line links to: the export prints the dictionary
  * form with its marks (Russian stress, Arabic vowels), and Wiktionary's link has them only in its text, not in its
@@ -356,7 +376,8 @@ const GENDER_AFTER = /^(\S+) ((?:m|f|n|c)(?: (?:pl|du))?|pl)$/u;
  * утихать, so almost every Russian and Arabic form had no meaning offline (17 Dec 2026).
  */
 export function definitionHtml(definition: string, languageName: string, language = ''): string {
-  const formOf = /^@([^@]+)@(.*)$/su.exec(definition);
+  const named = withNamedSpelling(definition);
+  const formOf = /^@([^@]+)@(.*)$/su.exec(named.definition);
   if (formOf) {
     const [, given, text] = formOf as unknown as [string, string, string];
     const gendered = primaryLanguage(language) === 'en' ? null : GENDER_AFTER.exec(given);
@@ -365,12 +386,12 @@ export function definitionHtml(definition: string, languageName: string, languag
     const link = `<span class="form-of-definition-link"><i class="mention"><a rel="mw:WikiLink" href="/wiki/${encodeURIComponent(page)}#${encodeURIComponent(languageName)}" title="${escape(page)}">${escape(lemma)}</a></i></span>`;
     // The word it is a form of, where the line names it ("plural of terreno", "superseded spelling of rio, deprecated
     // in 2010"); a line that does not name it gets the link after it, so that the form still leads to its word.
-    const named = new RegExp(`(?<![\\p{L}\\p{M}])${asPattern(lemma)}(?![\\p{L}\\p{M}])`, 'u').exec(text);
-    const said = named ? `${escape(text.slice(0, named.index))}${link}${escape(text.slice(named.index + lemma.length))}` : `${escape(text)} ${link}`;
-    return `<span class="form-of-definition use-with-mention">${said}</span>`;
+    const place = new RegExp(`(?<![\\p{L}\\p{M}])${asPattern(lemma)}(?![\\p{L}\\p{M}])`, 'u').exec(text);
+    const said = place ? `${escape(text.slice(0, place.index))}${link}${escape(text.slice(place.index + lemma.length))}` : `${escape(text)} ${link}`;
+    return `${named.label && labelHtml(named.label)}<span class="form-of-definition use-with-mention">${said}</span>`;
   }
   const labelled = /^\(([^()]+)\)\s+(.+)$/su.exec(definition);
-  if (labelled) return `<span class="usage-label-sense">(${escape(labelled[1]!)})</span> ${withObjectNotes(labelled[2]!)}`;
+  if (labelled) return `${labelHtml(`(${labelled[1]!})`)}${withObjectNotes(labelled[2]!)}`;
   return withObjectNotes(definition);
 }
 
