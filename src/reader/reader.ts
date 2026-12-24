@@ -1426,7 +1426,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (first) first = false;
       // Held by its place in the text, not by its word on screen: the words may be drawn again in the new layout,
       // and a word let go of then left the top line half hidden (place-events, smaller text on a phone).
-      else untracked(() => (long.farText()?.bringBackAll(), holdPlace(firstWordOffset(), firstWordShift() ?? 0)));
+      else untracked(() => (long.farText()?.narrow(), holdPlace(firstWordOffset(), firstWordShift() ?? 0)));
     });
   }
   return reader;
