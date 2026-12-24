@@ -1,5 +1,10 @@
 {
   "branch": "claude/project-thread-niqoyl",
-  "why": "No runs asked: a very long Korean book split before its pages are laid out is measured (docs/iphone-probe.md)",
-  "runs": []
+  "why": "The page closed partway, again and again, while a very long Korean book is split under the loading page",
+  "runs": [
+    {
+      "probe": "close-partway.js",
+      "pack": "ko"
+    }
+  ]
 }

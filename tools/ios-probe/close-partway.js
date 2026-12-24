@@ -170,8 +170,10 @@
       const { now, peak } = await memory(true);
       post('/probe/report', { step: 'tick', visit: number, seconds: Math.round((performance.now() - t0) / 1000), memoryNowMb: now, memoryPeakMb: peak, ...(await doing()) });
     }, 5000);
-    // The book, or the start page (after two closes in a row).
-    await until(() => e2e()?.words?.().length > 0 || button('Open the book again') || null, 'the book or the start page', 300000);
+    // The book, or the start page (after two closes in a row). A page that is to be closed partway is closed while the
+    // loading page is up: a very long Korean book is split before it is shown (src/app/split-first.ts).
+    const loading = () => Boolean(document.querySelector('.hl-loading-overlay.first .hl-opening-title'));
+    await until(() => e2e()?.words?.().length > 0 || button('Open the book again') || (!WHOLE && loading()) || null, 'the book or the start page', 300000);
     const bookSeconds = Math.round((performance.now() - started) / 1000);
     const bookSincePressed = sincePressed();
     // A message that says HiLight goes on puts itself away after a few seconds: read it first.
@@ -180,7 +182,7 @@
     await sleep(8000);
     await report('visit', { visit: number, after, bookSeconds, bookSincePressed, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), converted: localStorage.getItem('hilight-analysers-converted'), ...shown(), toastsFirst: toasts });
     await shot(`visit-${number}`);
-    if (!(e2e()?.words?.().length > 0)) {
+    if (!(e2e()?.words?.().length > 0) && !loading()) {
       localStorage.setItem(STEP_KEY, 'done');
       await report('start-page-instead-of-the-book', { visit: number });
       await post('/probe/report', { step: 'done' });
@@ -221,7 +223,7 @@
       if (!partial) break;
     }
     // Split whole (or no more parts): let the pack finish, then see the page.
-    await until(() => !document.querySelector('.language-pack-progress, [data-hl-finishing]'), 'the language pack ready', 600000).catch(() => null);
+    await until(() => e2e()?.words?.().length > 0 && !document.querySelector('.language-pack-progress, .hl-loading-overlay.first'), 'the language pack ready', 600000).catch(() => null);
     await sleep(20000);
     await report('split-whole', { visit: number, kept: (await keptKeys()).length, seconds: Math.round((performance.now() - started) / 1000), ...shown() });
     await shot('split-whole');
