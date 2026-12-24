@@ -40,7 +40,7 @@ const OLD: Record<string, number> = {
   'sort.css': 18,
   'start-screen.css': 14,
   'style.css': 4,
-  'vocab-panel.css': 40,
+  'vocab-panel.css': 39,
 };
 
 describe('the spacing scale', () => {
