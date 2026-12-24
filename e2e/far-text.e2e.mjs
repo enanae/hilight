@@ -152,7 +152,11 @@ async function textSizeKeepsTheFirstWord(ctx, safari) {
   await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
   for (const what of ['Larger text', 'Larger text', 'Smaller text']) {
     const before = await firstWord(page);
+    const out = await leftOut(page);
     await page.clickButton(what);
+    // Brought back, they were all laid out before the change was seen: 4.8 s a press at phone speed (24 Dec 2026).
+    const still = await leftOut(page);
+    assert.ok(still >= out * 0.8, `far paragraphs stay left out when the text changes size (${out} before, ${still} after)`);
     await page.settled({ atLeast: 500 });
     const lines = await page.evaluate((i) => {
       const word = window.__e2e.words()[i];
@@ -161,9 +165,12 @@ async function textSizeKeepsTheFirstWord(ctx, safari) {
       return (word.getBoundingClientRect().top - box.top) / line;
     }, before.index);
     assert.ok(lines > -1 && lines < 1.5, `after ${what}, "${before.text}" is ${lines.toFixed(2)} lines down from the top of the page`);
-    // Left out again, measured at the new size, once the change is over.
-    await waitUntilLeftOut(page);
   }
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'the text sheet closed' });
+  // Their heights were worked out, not measured: brought back on the way up, they move nothing on screen.
+  const jumps = await jumpsScrollingUp(page, 20);
+  assert.ok(jumps.worstJump <= MOST_PX, `scrolling back up, the text jumped ${jumps.jumps} times, at most ${jumps.worstJump} px (${jumps.all})`);
   await page.close();
 }
 
