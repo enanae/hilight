@@ -64,6 +64,8 @@ vi.mock('../src/text/analysers/index', () => ({
   allAnalysers: vi.fn(() => []),
   analyserBookText: { blocks: () => Promise.resolve([]) },
   analyserRefined: { notify: () => {} },
+  analyserHoldsShownBook: vi.fn(() => false),
+  analyserOpensKeptBook: vi.fn(async () => {}),
   prepareAnalyser: vi.fn(() => Promise.resolve()),
   prepareAnalyserWords: vi.fn(() => Promise.resolve()),
 }));

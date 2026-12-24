@@ -4,8 +4,6 @@
  * Pressing another makes it the one shown for this word from then on.
  */
 import type { ComponentChildren } from 'preact';
-import { getDictionarySetting } from '../../../dictionary/settings';
-import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickSense, pickedSense } from '../../sense-picks';
 import { language } from '../../state';
@@ -14,6 +12,7 @@ import { useRef } from 'preact/hooks';
 import type { Sense } from './senses';
 import { LookupFailed, NO_DEFINITION } from './LookupFailed';
 import { DefinitionText, NamingText } from '../BookPieces';
+import { DictionaryCredit } from '../DictionaryCredit';
 
 export function MeaningsView(props: {
   word: string;
@@ -72,14 +71,7 @@ export function MeaningsView(props: {
       <p class={picked ? 'panel-small-line meanings-picked' : 'panel-small-line meanings-picked not-yet'} aria-hidden={picked ? undefined : 'true'}>
         You picked a definition. HiLight shows it for this word everywhere, and Practice uses it.
       </p>
-      {entry && getDictionarySetting(lang) === null && (
-        <p class="panel-small-line">
-          From{' '}
-          <a href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
-            Wiktionary
-          </a>
-        </p>
-      )}
+      <DictionaryCredit entry={entry} lang={lang} class="panel-small-line" />
       {after}
     </div>
   );

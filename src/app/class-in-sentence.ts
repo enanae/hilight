@@ -39,7 +39,7 @@ export function classInSentence(before: string, lang: string, word: string, afte
   const lower = word.toLowerCase();
   const grammarWord = grammarWords(lang)(lower);
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;
-  return classFromWordBefore(before, lang, grammarWord, lower) ?? (!grammarWord && untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
+  return classFromWordBefore(before, lang, grammarWord, lower, after) ?? (!grammarWord && untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
 }
 
 /**

@@ -313,7 +313,7 @@ const OPENING_STEP_SHORT: Record<OpeningStep, string> = {
  * What the footline says while a chapter, or a book over the one on screen, opens (motion round 8, 1C): the page is no
  * longer dimmed, and readers wanted the wait in words, at the foot of the screen where the thumb is. It lies over the
  * place and "64% known", short of ⋯, and is drawn as soon as the wait starts, before the work fills the main thread;
- * it shows only from 200 ms on (reading-screen.css), so a quick chapter turn changes nothing on screen.
+ * it shows only from 200 ms on (word-panel-details.css), so a quick chapter turn changes nothing on screen.
  */
 function WaitLine(): JSX.Element | null {
   const open = opening.value;

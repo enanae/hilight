@@ -214,7 +214,7 @@ export function withHidden(text: string, hide: readonly string[]): JSX.Element |
   );
 }
 
-/** The room of a typical card's definitions, as grey bars (style.css, .hl-ph-line); a screen reader hears "Looking up". */
+/** The room of a typical card's definitions, as grey bars (definition-popup.css, .hl-ph-line); a screen reader hears "Looking up". */
 export function CardPlaceholder() {
   return (
     <div class="practice-defs hl-placeholder">

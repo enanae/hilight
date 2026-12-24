@@ -163,7 +163,7 @@
 </head>
 <body>
   <div id="app"></div>
-  <!-- The page's frame until the app's script has run (style.css, "Frame before the script"): the start
+  <!-- The page's frame until the app's script has run (loading.css, "Frame before the script"): the start
        screen's header, or, when a book was open at the end of the last visit, the reading screen with
        that book's title. The script under it picks which; src/app/opening.ts keeps the title. -->
   <div id="boot-frame" aria-hidden="true">
@@ -178,7 +178,7 @@
     (function () {
       var title = null;
       try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
-      // The book's progress strip under its name makes the head taller (reading-screen.css, --hl-strip-room); on unless
+      // The book's progress strip under its name makes the head taller (running-head.css, --hl-strip-room); on unless
       // hidden. Also for a book opened before the reading screen's code has come (App.tsx, the same page).
       try { if (localStorage.getItem('hilight-top-strip') !== 'hide') document.documentElement.setAttribute('data-boot-strip', ''); } catch (e) {}
       if (title === null) return;

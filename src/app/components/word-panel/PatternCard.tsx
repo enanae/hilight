@@ -11,6 +11,8 @@ import { ACTION_KEYS } from '../../action-keys';
 import { useEffect, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { knownWordTranslation, targetLanguage, translateWord, translationSupport } from '../../../translate/translator';
+import { withoutSimpleEnglish } from '../../../dictionary/simple-english';
+import { primaryLanguage } from '../../../text/word-key';
 import { lookupWord } from '../../../dictionary/lookup';
 import { peekDefinition } from '../../../dictionary/definition-memory';
 import { asFilling, isVerbDefinition, fillDefinition, inDefinition, unfilledDefinition, type FilledPart } from '../../../phrases/pattern-filling';
@@ -147,6 +149,8 @@ function useFillings(gaps: readonly GapPiece[], lang: string): { words: string[]
   const loneDefinition = useSlotDefinition(lang, lone);
   // A word's definition is in its dictionary form ("arrive"); the sentence's translation already has the form it needs.
   const fillings = gaps.map((gap) => {
+    // A book read in its own language: the gap's own words already are in it ("is … now", around trying: "trying").
+    if (primaryLanguage(lang) === primaryLanguage(to)) return { text: gap.gap, dictionary: false };
     const known = knownWordTranslation(gap.before, gap.gap, gap.after, lang, to);
     const words = known?.words ?? [];
     if (known && words.length > 0) return { text: inDefinition(words.join(' '), known.sentence), dictionary: false };
@@ -157,6 +161,7 @@ function useFillings(gaps: readonly GapPiece[], lang: string): { words: string[]
 
 /**
  * A gap word's short definition: the analyser's own first, as on its own line, then the dictionary's; '' until found.
+ * Not one in simple words, often a whole sentence ("If you make something, you create it").
  * `verb` when it is a verb's ("to go"), which takes the form its place asks for ("is going").
  */
 function useSlotDefinition(lang: string, slot: SlotWord | null): { text: string; verb: boolean } {
@@ -169,6 +174,6 @@ function useSlotDefinition(lang: string, slot: SlotWord | null): { text: string;
     void lookupWord(lang, word, { signal: controller.signal }).then((found) => controller.signal.aborted || setEntry(found.ok ? found.entry : null));
     return () => controller.abort();
   }, [lang, word]);
-  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(entry) : '';
+  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(withoutSimpleEnglish(entry)) : '';
   return { text: asFilling(definition), verb: isVerbDefinition(definition) };
 }

@@ -19,6 +19,7 @@ import { readerLevels } from '../../levels/config';
 import { KNOWN, UNKNOWN } from '../../types';
 import { LANGUAGES, appLanguage, chooseLearningLanguage, language, learningChosenAt, learningLanguage, samplePage, sampleWords, languageName, levels, markLearningAsked, messageAt, modal, openDataPage, openPracticeRound, openVocabulary, undoInPlace, vocabularyVersion } from '../state';
 import { practiceRound, roundLabel } from '../practice-round';
+import { loadPractice } from '../../practice/store';
 import { BookCover } from './BookCover';
 import { pointsWithMouse, pressWord } from '../input-modality';
 import { clickChangesLevel } from '../level-ring';
@@ -79,7 +80,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
       onDrop={() => setDragOver(false)}
     >
       <div class="upload-content">
-        {returning ? <Returning books={shelf.value} onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
+        {returning ? <Returning books={shelf.value} hidden={hidden} onBrowse={onBrowse} /> : <Welcome onBrowse={onBrowse} />}
         <footer class="start-footer">
           <Inspiration />
           <Links returning={returning} />
@@ -364,7 +365,7 @@ function FreeBooks({ language: lang }: { language: string }) {
  * go on; the practice due and the saved words at each level; the other
  * recent books; and another book to start.
  */
-function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(): void }) {
+function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; hidden: boolean; onBrowse(): void }) {
   const [current] = books;
   if (!current) return null;
   useLanguageLoaded();
@@ -401,7 +402,8 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
           <span class="start-row-label">Practice</span>
           <Icon name="chevron-right" class="row-go" />
         </button>
-        <RoundRow />
+        {/* It goes through all the saved words: not while a book covers the page. */}
+        {!hidden && <RoundRow />}
       </nav>
       <CopiesLine />
       <AnotherBook books={books} />
@@ -415,6 +417,8 @@ function Returning({ books, onBrowse }: { books: readonly ShelfBook[]; onBrowse(
  * reading, never the size of the whole pile. It starts at once; once practised, the words are no longer offered.
  */
 function RoundRow() {
+  // Not read yet when a book was opened at the start (main.tsx).
+  useEffect(() => void loadPractice(), []);
   vocabularyVersion.value;
   const round = practiceRound(language.value);
   if (!round) return null;

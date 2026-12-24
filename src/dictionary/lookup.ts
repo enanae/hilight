@@ -2,10 +2,10 @@ import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
 import { byReflexiveRank, isReflexiveSense } from './pronominal';
-import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
+import { cachedEntry, changeForeground, isEarlierShape, isOwnDictionary, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
-import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, nameForms, tableSplit } from './compounds';
+import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, nameForms, tableSplit } from './compounds';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, fallbackForms, fallbackLimit } from './fallback-forms';
@@ -16,7 +16,7 @@ import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } 
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, readableEntry } from './wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
@@ -25,8 +25,8 @@ import { fetchBySearch, fetchWiktionary, type RequestOptions, type WiktionaryAns
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
-import { loadGrammarSenses, ownEntryWithoutPage, withGrammarSenses } from './grammar-senses';
-import { loadUsualSenses, withUsualSenses } from './usual-senses';
+import { ownEntryWithoutPage } from './grammar-senses';
+import { loadLayers, loadLayersOfEntry, withLayers } from './definition-layers';
 import { primaryLanguage } from '../text/word-key';
 import { whenIdle } from '../browser-turns';
 
@@ -34,6 +34,8 @@ import { whenIdle } from '../browser-turns';
 const MAX_CONCURRENT = 5;
 /** The most forms looked up to find a compound's parts. */
 const MAX_PART_LOOKUPS = 12;
+/** Lookups more for a word with an ending that makes nouns or adjectives (sårbar|het): the word before it, the ending, and the word spelled like it. */
+const MORE_FOR_AN_ENDING = 3;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
 /**
@@ -487,10 +489,11 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   if (known !== undefined && !lookup.fresh) return known;
   const { controller, release } = follow(signal);
   let failed = false;
+  let mostLookups = MAX_PART_LOOKUPS;
   const started = new Map<string, Promise<DictionaryEntry | null>>();
   const start = (form: string): Promise<DictionaryEntry | null> | null => {
     let entry = started.get(form) ?? null;
-    if (!entry && started.size < MAX_PART_LOOKUPS) {
+    if (!entry && started.size < mostLookups) {
       entry = entryOf(form, lookup, controller.signal).then(
         (found) => {
           if (found === undefined && !controller.signal.aborted) failed = true;
@@ -516,15 +519,26 @@ async function compoundParts(word: string, lookup: Lookup, signal: AbortSignal |
   );
   // A first part that is one of the language's prefixes is asked for as the prefix first (unn-, not unne "grant").
   const firstsOf = (first: string) => (isPrefix(lookup.language, first) ? [`${first}-`, first] : [first]);
+  // So is a second part that is one of its endings (-hed "-ness", not hed "hot").
+  const headsOf = (heads: string[]) => heads.flatMap((head) => (isSuffix(lookup.language, head) ? [`-${head.toLocaleLowerCase()}`, head] : [head]));
+  const guesses = TABLE_SPLITS_ONLY.has(primaryLanguage(lookup.language)) ? [] : compoundSplits(lookup.language, whole);
+  // The split before an ending is the last guess, since a second part that is a word says more (valg|frihet "freedom of
+  // choice"), but it is so often the right one that its lookups are always made.
+  // Every letter before the ending belongs to the word before it (trøstesløs|het, not trøsteslø + s + het).
+  const beforeEnding = guesses.find(({ first, heads }) => heads.some((head) => isSuffix(lookup.language, head) && first.length + head.length === whole.length));
+  if (beforeEnding) {
+    mostLookups += MORE_FOR_AN_ENDING;
+    for (const form of [...firstsOf(beforeEnding.first), ...headsOf(beforeEnding.heads)]) void start(form);
+  }
   const splits = [
     ...(recorded ? [{ firsts: [recorded.first, recorded.plainFirst], heads: [recorded.head, recorded.plainHead] }] : []),
     ...(fromTable ? [{ firsts: firstsOf(fromTable.first), heads: [fromTable.head] }] : []),
-    ...(TABLE_SPLITS_ONLY.has(primaryLanguage(lookup.language)) ? [] : compoundSplits(lookup.language, whole)).map(({ first, heads }) => ({
+    ...guesses.map(({ first, heads }) => ({
       firsts: firstsOf(first),
       // A dictionary form's head is a dictionary form already: as printed first (vike, not vik "bay").
       heads: whole === word ? heads : [...heads.slice(-1), ...heads.slice(0, -1)],
     })),
-  ].map(({ firsts, heads }) => ({ firsts: [...new Set(firsts)].map(start), heads: [...new Set(heads)].map(start) }));
+  ].map(({ firsts, heads }) => ({ firsts: [...new Set(firsts)].map(start), heads: [...new Set(headsOf(heads))].map(start) }));
   let parts: DictionaryEntry[] | null = null;
   try {
     for (const split of splits) {
@@ -699,11 +713,11 @@ export async function lookupWord(
   const counts = options.background !== true;
   if (counts) changeForeground(1);
   try {
-    // The language's own definitions of its commonest grammar words go first in their entries (grammar-senses.ts),
-    // then a word's usual sense where the dictionary lists another first (usual-senses.ts). Loaded alongside the
-    // lookup, so the lookup starts at once.
-    const [result] = await Promise.all([find(language, word, options), loadGrammarSenses(language), loadUsualSenses(language)]);
-    if (result.ok) return { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(result.entry))) };
+    const [result] = await Promise.all([find(language, word, options), loadLayers(language, word)]);
+    if (result.ok) {
+      await loadLayersOfEntry(language, word, result.entry);
+      return { ...result, entry: withLayers(language, word, result.entry, isOwnDictionary(sourceOf(language).source)) };
+    }
     // A grammar word the dictionary has no page for still has the app's own definitions (Turkish "mu", the question
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
     const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;

@@ -10,9 +10,9 @@
    title row. Round B owns the buttons' fills; Close and "‹ <place>" are today's secondary button. */
 
 :root {
-  /* Under the book's name with a book open, else from the top (below the iPhone's blur band, style.css). */
+  /* Under the book's name with a book open, else from the top (below the iPhone's blur band, base.css). */
   --frame-top: var(--top-blur, 0px);
-  /* The footline's height, which the last row matches (reading-screen.css, --hl-foot-h). */
+  /* The footline's height, which the last row matches (running-head.css, --hl-foot-h). */
   --frame-last-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
   /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
   --frame-w: var(--phone-width);
@@ -22,7 +22,7 @@
 :root:has(.reader-area.open) {
   --frame-top: calc(var(--top-blur, 0px) + 2rem);
 }
-/* The book's progress strip under the name makes the head taller (reading-screen.css). */
+/* The book's progress strip under the name makes the head taller (running-head.css). */
 :root:has(.reader-area.open > .running-head.with-strip) {
   --frame-top: calc(var(--top-blur, 0px) + 2rem + var(--hl-strip-room));
 }
@@ -107,11 +107,14 @@
   padding: 4px var(--space-5) calc(4px + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
 }
-.frame-last > .btn,
-.frame-head-back.btn {
+.frame-last > .btn {
   min-height: var(--control-h);
   padding: 0 var(--space-6);
-  border: 1px solid var(--border-control);
+}
+.frame-last > .btn,
+.frame-head-back.btn {
+  border: 1px solid transparent;
+  background-color: var(--fill);
   color: var(--text);
 }
 .frame-close {
@@ -417,21 +420,15 @@
   min-width: 0;
   min-height: var(--control-h);
   padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
+  border: 1px solid transparent;
   border-radius: var(--button-corners);
-  background: var(--control);
+  background: var(--fill);
   color: var(--text);
   font: inherit;
   font-size: var(--text-lg);
   font-weight: 600;
   cursor: pointer;
 }
-.panel-nav-back-label {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
 /* The column's left edge, which a drag moves (PanelResizer.tsx): over the border, as Vocabulary's. */
 .modal.frame-column {
   overflow: visible;
@@ -446,7 +443,7 @@
    scrolls and the bands under it (tabs, ‹ ›, Close), so the paper runs on down to the foot. Groups of rows on the
    paper take the card layer (--layer-card), one tone off the paper. On a phone a page still covers the whole screen,
    with the desk tone running up behind the status bar (the Home Screen app's --top-blur band). Vocabulary draws its
-   own layers in vocab-panel.css. */
+   own layers in vocab-layout.css. */
 .frame-page:not(.vocab-panel),
 .frame-sheet {
   --layer-radius: 20px;
@@ -493,7 +490,7 @@
 }
 /* The foot of a page: the bands under the paper's scrolling part (Close, the settings book's tabs, a diary sitting's
    ‹ and ›, Vocabulary's search and level row) are one darker card lying on the paper, as the reading screen's bottom
-   bar is (reading-screen.css .footline): rounded at its top, with the short shadow of a card on a card, and the paper
+   bar is (footline.css .footline): rounded at its top, with the short shadow of a card on a card, and the paper
    going on under it (Ane, 15 Dec: where the list met the bar in the same colour, the edge did not show).
    The first band draws the card under its contents (::before), on a box of the paper's colour, so the paper shows
    round the card's corners; the bands under it are the card's tone. */
@@ -616,7 +613,7 @@
   }
   /* The title on the desk tone, set apart by space alone: no rule under it (GR3, lines option A). */
   .frame-page.frame-low:not(.vocab-panel) > .frame-head {
-    min-height: 44px;
+    min-height: var(--target-min);
     padding-top: 0;
     border-bottom: 0;
   }
@@ -664,23 +661,6 @@
   .modal.frame-low.pulled-up > .frame-body {
     flex: 1 1 auto;
   }
-}
-
-/* The page a phone's low word panel grew into (WP7, WP9): Back to the book alone, the whole width of ‹ Close ›, so
-   that it sits where Close was. */
-/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
-   iphone-controls.css. */
-.frame-head-back.btn,
-.panel-nav-back,
-.panel-nav .panel-nav-arrow,
-.panel-nav-close {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
-.frame-last > .btn {
-  border-color: transparent;
-  background-color: var(--fill);
 }
 
 @media (pointer: coarse), (max-width: 600px) {

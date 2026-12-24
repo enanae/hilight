@@ -10,7 +10,8 @@
  */
 
 import { englishBase, sameBase as same } from './english-forms';
-import { MOST_WORDS } from './word-by-translation';
+import { MOST_WORDS, farApart } from './word-by-translation';
+import { BEFORE_NOUN } from '../text/degree-words';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
 
@@ -135,6 +136,11 @@ export interface SentenceTranslations {
    * are then `own`: the word is read by them first, and as a grammar word when they fit no sense.
    */
   emptyMark?: true;
+  /**
+   * Where each word of `own` stands in the sentence, when they were read off a translation without the word. Words far
+   * apart may still fit a sense, but together they are no definition.
+   */
+  places?: number[];
 }
 
 /** The Wiktionary sections (lower case) each word class an analyser gives (Token.wordClass) is found under. */
@@ -156,12 +162,15 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   // Korean 그리고 (a conjunctive adverb, MAJ) is under either.
   conjunction: ['conjunction', 'adverb'],
   interjection: ['interjection'],
+  // A Korean counter after a number (19일, 29도; korean-kiwi.ts).
+  counter: ['counter', 'classifier'],
   prefix: ['prefix'],
   suffix: ['suffix'],
 };
 
 /** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
+  if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
@@ -191,7 +200,8 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   // A grammar word with HiLight's own short definitions is read by them alone: the translation or the word's class
   // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
   // time sense, English to "towards" (round 8, 14 Dec 2026).
-  const own = usable.filter((i) => senses[i]!.ownSense);
+  // Not a counter spelled like a grammar word (Korean 29도 "29 degrees", where 도 alone is "also").
+  const own = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense);
   const words = own.length > 0 ? own : usable;
   const named = translations ? ownSenseNamed(senses, words, translations) : -1;
   if (named >= 0) return named;
@@ -301,13 +311,15 @@ export function onlyRareSenses(definitions: readonly Definition[]): boolean {
 
 /**
  * Whether the word's own words in its sentence's translation fit none of its senses, where they say something: the
- * translation then stands in for a definition that cannot be the one meant (see onlyRareSenses for when).
+ * translation then stands in for a definition that cannot be the one meant (see onlyRareSenses for when). Words that
+ * stand far apart, those that say nothing counted too, are too uncertain to overrule the dictionary (Danish "end",
+ * than, showed "protesters’", 23 Dec 2026).
  */
 export function translationFitsNoSense(senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
   if (!translations || senses.length === 0 || translations.emptyMark) return false;
   const { own, clause, to } = translations;
   const telling = own?.filter((w) => !SAYS_NOTHING.has(w.toLowerCase())) ?? [];
-  if (!own || telling.length === 0 || own.length > MOST_WORDS) return false;
+  if (!own || telling.length === 0 || own.length > MOST_WORDS || farApart(translations.places ?? [])) return false;
   const meanings = senses.map((sense) => sense.text);
   if (senseFittingTranslation(meanings, own.join(' '), to) >= 0) return false;
   return !(clause && clause.length <= MOST_WORDS && senseFittingTranslation(meanings, clause.join(' '), to) >= 0);
@@ -345,7 +357,9 @@ function grammarSense(sense: SenseLine): boolean {
  * The word's own words in its sentence's translation, as a stand-in definition when the dictionary has none; null when
  * unknown. Words that say nothing at either end are a slip of the alignment, not part of the word (Ane, 14 Dec: 콧등
  * "bridge of the nose" showed "nose and", 주르르 "with"): they are left off, and when nothing else is left the
- * translation stands in for nothing, since no definition is better than a wrong one.
+ * translation stands in for nothing, since no definition is better than a wrong one. Nor do words that stand far apart
+ * in the sentence: of the 543 such readings found in 20 languages, about 200 were read by hand, and almost none was a
+ * definition as it stood (23 Dec 2026).
  */
 export function ownWords(translations: SentenceTranslations | null): string | null {
   const own = translations?.own;
@@ -354,5 +368,7 @@ export function ownWords(translations: SentenceTranslations | null): string | nu
   const first = own.findIndex(says);
   if (first < 0) return null;
   const last = own.length - 1 - [...own].reverse().findIndex(says);
+  // Measured between the words that say something: "the diving expedition, which was" is "diving expedition".
+  if (farApart(translations.places?.slice(first, last + 1) ?? [])) return null;
   return own.slice(first, last + 1).join(' ');
 }

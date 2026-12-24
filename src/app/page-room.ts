@@ -21,7 +21,7 @@ const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {} };
 const WIDE = WIDER_THAN_PHONE;
 /** The least the page keeps from the window's left edge when the room is too small for page and column both. */
 const MIN_LEFT_GAP = 16;
-/** The CSS property the host's transform reads (reading-screen.css). */
+/** The CSS property the host's transform reads (page-room.css). */
 export const PAGE_SHIFT_PROPERTY = '--hl-page-shift';
 /**
  * In vertical text the block of columns is the scroller itself (story V5), so the scroller moves, by this property.

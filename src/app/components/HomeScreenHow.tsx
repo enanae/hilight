@@ -23,7 +23,7 @@ const makeTheFile = () => void import('../backup').then((m) => m.downloadBackup(
 /**
  * The sheet "HiLight on your Home Screen" (story O5), opened from the invitation's How: why, the three steps drawn,
  * and the button that makes the file the Home Screen app opens. It lies over the page above the footline, as the Text
- * sheet does (reading-screen.css); Escape or a click outside it closes it.
+ * sheet does (footline.css); Escape or a click outside it closes it.
  */
 export function HomeScreenHow() {
   const open = homeScreenHowOpen.value;

@@ -5,7 +5,7 @@
  * go off the row, or on a cell that has no level (Ignore), picks nothing.
  *
  * The cell under the finger wears `held`, and the row `sliding` once the finger has left the cell it came down on:
- * from then the browser's own :active look stays on the first cell, so the CSS hides it there (reading-screen.css).
+ * from then the browser's own :active look stays on the first cell, so the CSS hides it there (level-band.css).
  * A finger that starts up or down is the page's scroll, as before. Only a finger or a pen slides: a mouse points at
  * each cell, and its hover shows the name already.
  */

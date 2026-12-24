@@ -79,7 +79,7 @@ describe('the colours while the app opens (I4)', () => {
 });
 
 describe("the band clear of iOS's own blur at the top of a Home Screen app", () => {
-  const STYLE = read('src/styles/style.css');
+  const STYLE = read('src/styles/base.css');
   const TOOL = read('tools/home-screen-images.mjs');
 
   it('starts the page below the blur in a Home Screen app on an iPhone or iPad only', () => {

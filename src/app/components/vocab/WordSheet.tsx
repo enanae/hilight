@@ -54,7 +54,7 @@ import { FamilyPointer } from '../word-panel/FamilyPointer';
 import { WordTables } from './WordTables';
 import { bookReadNow } from '../../../vocab/book-scan';
 import { useWordParts } from '../word-panel/use-word-parts';
-import { records } from '../../../practice/store';
+import { practiceLoaded, records } from '../../../practice/store';
 import { HISTORY_LENGTH } from '../../../practice/schedule';
 import { PracticeDot } from '../practice/PracticeDot';
 import type { TabName } from '../PlaceTabs';
@@ -332,6 +332,8 @@ function WordListsButton({ open, onPress }: { open: boolean; onPress: () => void
  * for right, an empty ink ring for missed. Nothing when the word has no answers kept. Said in words for a screen reader only.
  */
 export function PracticeDots({ word, language }: { word: string; language: string }): JSX.Element | null {
+  // Drawn again once the records are read, a moment after a book opens.
+  practiceLoaded.value;
   const record = records(language)[vocabulary.levelWord(language, word)];
   const answers = [...(record?.answers ?? '')].slice(-HISTORY_LENGTH);
   if (answers.length === 0) return null;

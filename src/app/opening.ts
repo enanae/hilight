@@ -4,9 +4,8 @@
  * in place of the start screen (a book stored from the last visit) or over
  * the book open now (another file). Set by open-book.ts.
  */
-import { effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
-import { whenIdle } from '../browser-turns';
 
 /**
  * The three steps the page names while a book opens (story O1): the file is unpacked, the story's start is found,
@@ -35,22 +34,6 @@ export function openingStep(step: OpeningStep, more: Partial<Opening> = {}): voi
 }
 
 export const opening = signal<Opening | null>(null);
-
-/**
- * Run `work` now, or once the book being opened is open (or did not open) and the browser is idle after it, so that
- * keeping the book on the shelf and drawing its first page go first. For background downloads: a book's file and the
- * reader's code go first on a slow connection (felt speed, 9 Dec).
- */
-export function afterOpening(work: () => void): void {
-  if (opening.peek() === null) return work();
-  let waiting = true;
-  const stop = effect(() => {
-    if (!waiting || opening.value !== null) return;
-    waiting = false;
-    queueMicrotask(() => stop());
-    void whenIdle(2000, 200).then(work);
-  });
-}
 
 /**
  * The title the screen's frame names (the running head, the page's heading): while a book opens, the book being

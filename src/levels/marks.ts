@@ -3,7 +3,7 @@
  * (0 to 5), keyed on data-level, that sets custom properties only; the rules
  * that draw the marks for each script, for vertical text, names, grammar
  * words, more contrast and forced colours read them (book-words.css in the
- * book, .level-mark in style.css outside it). An id the configuration does
+ * book, .level-mark in base.css outside it). An id the configuration does
  * not have gets the properties of the level it is shown as (displayLevel).
  *
  *   --level-text        the level's colour as text (counts, badges), whatever its style
@@ -80,7 +80,7 @@ const PREVIEW_EDGE_PERCENT = 35;
 
 /**
  * The faint look of a level, for the word under a laptop's pointer that a click would give it (data-next, set by the
- * reader; book-words.css and style.css draw it): a paler tint with a thin outline in the level's colour, a paler line,
+ * reader; book-words.css and base.css draw it): a paler tint with a thin outline in the level's colour, a paler line,
  * or paler coloured text. A level with no mark has nothing to show but the pointer's wash.
  */
 function previewRule(levels: LevelConfig, id: Level): string {

@@ -14,7 +14,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: var(--space-1);
   min-width: 0;
   padding: 0;
   border: 0;
@@ -65,7 +65,7 @@
    second row of the same columns, rather than each shrinking to "Co…". Wide rows stay one row of equal shares. */
 .place-tabs:not(.place-tabs-sideways) {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(var(--place-tab-min, 60px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
   grid-auto-rows: 60px;
   height: auto;
 }
@@ -96,4 +96,3 @@
 .place-tabs-sideways > .place-tab:is([aria-pressed='true'], [aria-current='page']) {
   background: var(--fill-strong);
 }
-/* Where the soft pill barely shows (an e-ink screen, more contrast asked for), the chosen tab is outlined as well. */

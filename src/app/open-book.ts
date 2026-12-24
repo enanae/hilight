@@ -17,9 +17,10 @@ import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, 
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
 import { loadGrammarLists } from '../text/grammar-lists';
+import { noteShelfFile } from './shown-book-name';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
-import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
+import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
@@ -52,6 +53,7 @@ import {
   type ReadingPosition,
 } from './state';
 import { primaryLanguage } from '../text/word-key';
+import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
@@ -157,6 +159,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     // Each edition of a book keeps its own place; another edition's place is found here by its text (R22, graham-1).
     const key = bookKey(book);
     const keptId = key === null ? null : await shelfIdHolding(key, file).catch(() => null);
+    if (keptId !== null) noteShelfFile(book, { id: keptId, bytes: file.size });
     const own = key === null ? null : await ownPlace(book, key, keptId);
     const remembered = own && own.sectionIndex < book.sectionCount ? own : null;
     carried = key === null || remembered ? null : await carriedPlace(book, key, keptId).catch(() => null);
@@ -282,6 +285,7 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
   }).then(
     ({ id, removed }) => {
       openOnShelf.value = { book, id };
+      noteShelfFile(book, { id, bytes: file.size });
       refreshShelf();
       if (removed.length > 0) showNotice(roomMadeMessage(removed), roomMadeDetail(removed.length));
       return true;
@@ -402,6 +406,8 @@ export async function restoreLastBook(): Promise<void> {
   // A file chosen before the restore began (on a slow phone, while the words were still loading) wins outright.
   if (fileOpens > 0) return;
   const opens = fileOpens;
+  // The saved words may take a while to read (showBook): a file chosen meanwhile is the one to show.
+  const overtaken = () => fileOpens !== opens;
   const title = lastTitle();
   // Forgotten only while it is the title seen at the start: another tab may have kept a newer one meanwhile.
   const forget = () => {
@@ -409,7 +415,7 @@ export async function restoreLastBook(): Promise<void> {
   };
   const saved = await loadBook().catch(() => null);
   // A file the reader chose meanwhile wins; its opening and its title are left alone.
-  if (fileOpens !== opens) return;
+  if (overtaken()) return;
   if (!saved) {
     // The title was kept but the book was not (storage was cleared, or the record never written): the start screen.
     opening.value = null;
@@ -418,6 +424,7 @@ export async function restoreLastBook(): Promise<void> {
   }
   openingStep('unpack', { first: true, file: { name: (saved.name ?? opening.peek()?.title ?? '').replace(/\.epub$/i, ''), from: 'device', size: saved.file.size } });
   const book = await readEpub(saved.file, RESTORE_FAILED);
+  if (overtaken()) return;
   if (!book) {
     opening.value = null;
     forget();
@@ -428,18 +435,22 @@ export async function restoreLastBook(): Promise<void> {
   openingStep('mark', { title: titleOf(book) });
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
-  if (saved.id !== undefined) openOnShelf.value = { book, id: saved.id };
-  try {
-    await showSavedBook(book, saved);
-  } finally {
-    opening.value = null;
+  if (saved.id !== undefined) {
+    openOnShelf.value = { book, id: saved.id };
+    noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
   }
+  try {
+    await showSavedBook(book, saved, overtaken);
+  } finally {
+    if (!overtaken()) opening.value = null;
+  }
+  if (overtaken()) return;
   void offerSetupAgain(language.value);
   // A book kept by a version before the shelf moves onto it.
   if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
 }
 
-async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }): Promise<void> {
+async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }, overtaken: () => boolean): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
@@ -447,7 +458,7 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   // lineShift: the first word's line sat part of a line below the top; reopening puts it back there, not at the top.
   const shift = lineShift === undefined ? {} : { lineShift };
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined);
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined, overtaken);
 }
 
 /** A book file that would unpack to more than a device can hold (a "zip bomb"). */
@@ -484,6 +495,7 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
     vocabulary.load(language.value),
     openingText(book, at).then((text) => bookFontReady(language.value, text)),
     loadGrammarLists(language.value),
+    packForKeptBook(book, language.value),
   ]);
   // Another file chosen while these loaded is the one to show: this book, shown now, would take its place (a large
   // book chosen right after a small one, on a busy machine: the small one stayed).
@@ -509,7 +521,8 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   // Read in the background too: whether the book is in an older spelling (Hamsun's "gik", "efter").
   void noteBookSpelling(book, language.value);
   // A dictionary downloaded before the site rebuilt it is replaced in the background, the old one answering meanwhile.
-  void updateDictionary(language.value).catch((error: unknown) => console.warn('[hilight] the downloaded dictionary could not be updated:', error));
+  const lang = language.value;
+  prepareAhead('newer dictionary', () => updateDictionary(lang));
   // Only a list that came too late for the first split splits the page again: splitting a long novel's page a second
   // time kept it busy 9 to 10 s more on a phone 4x slower (red-team walk, 22 Dec 2026).
   if (!listInTime) {
@@ -536,10 +549,14 @@ function inTime(work: Promise<unknown>, ms: number): Promise<boolean> {
   });
 }
 
-/** The text of the section a book opens at, without its markup, or '' when it cannot be read. */
+/** How many characters before the place are asked for too: a line above it, and what the count of a place may be off by. */
+const BEFORE_THE_PLACE = 500;
+
+/** The text a book opens at, without its markup, from just before the place on; '' when it cannot be read. */
 async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
   const section = await book.section(at?.sectionIndex ?? 0).catch(() => null);
-  return section?.html.replace(/<[^>]*>/gu, '') ?? '';
+  const text = section?.html.replace(/<[^>]*>/gu, '') ?? '';
+  return text.slice(Math.max(0, (at?.textOffset ?? 0) - BEFORE_THE_PLACE));
 }
 
 /**

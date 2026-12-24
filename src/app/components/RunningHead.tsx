@@ -37,7 +37,7 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
   const stripRoom = topStrip.value === 'show';
 
   useEffect(() => () => void (shelfOpen.value = false), []);
-  // The page moves down by the shelf's height while it is open (reading-screen.css, --shelf-h), so the books never
+  // The page moves down by the shelf's height while it is open (running-head.css, --shelf-h), so the books never
   // cover the text.
   useLayoutEffect(() => {
     const area = root.current?.parentElement;

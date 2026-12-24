@@ -12,9 +12,9 @@
    2.29, a raised cell with a tick 1.96 but a raised white cell is "too iPhone gimmicky" (Ane, 6 Dec); the ink fill of
    6 Dec, "Ink 3", last at 4.43: it looked like the button to press and hid a level sample inside it). The cell sits --track-inset inside the
    track with the track's corner less the inset, so the curves nest. Thin dividers stand only between two cells
-   neither of which is chosen. The level band (reading-screen.css, iphone-controls.css) wears the same look.
+   neither of which is chosen. The level band (level-band.css, iphone-controls.css) wears the same look.
 
-   Loaded by the app (style.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
+   Loaded by the app (app.css) and by the book's shadow root (book-theme.css), so the chapter end's row is the
    same row. */
 .joined-row {
   display: grid;

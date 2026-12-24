@@ -17,6 +17,7 @@ import { inVerticalText } from '../text/vertical-text';
 import { primaryLanguage } from '../text/word-key';
 import { markPressed, pressedWordSpan, wordPieces, pressedWord } from './pressed-word';
 import { blockWordsAt, wordContext } from './block-words';
+import { withPartSenses } from '../dictionary/korean-parts';
 import { noteEncounter } from './note-opening';
 
 /** Where each language's analyser takes its glosses from, named under the gloss in the popup. */
@@ -144,13 +145,16 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
     if (!result.ok && result.reason === 'not-found' && parts) {
       const looked = await Promise.all(parts.map((part) => lookupWord(lang, part, { fresh, signal })));
       if (definition.value !== popup) return;
-      const partEntries = looked.flatMap((part) => (part.ok ? [part.entry] : []));
+      const partEntries = await withPartSenses(lang, looked.flatMap((part) => (part.ok ? [part.entry] : [])));
+      if (definition.value !== popup) return;
       definition.value = { ...popup, result, partEntries };
       return;
     }
     // The dictionary found the two words a compound is made of (Norwegian, German); not for a name.
     if (!result.ok && result.parts && !popup.properNoun) {
-      definition.value = { ...popup, result, partEntries: result.parts };
+      const partEntries = await withPartSenses(lang, result.parts);
+      if (definition.value !== popup) return;
+      definition.value = { ...popup, result, partEntries };
       return;
     }
     definition.value = { ...popup, result };

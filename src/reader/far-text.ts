@@ -11,8 +11,9 @@
  * Each block's place along the page is measured once, with the whole chapter laid out, and each empty block is sized
  * so that what follows it lies exactly where it lay: nothing on screen moves, and the page keeps its length (the pages
  * left, the scroll bar). Paragraphs come back before the reader reaches them, and a jump to a word brings back those
- * around it first (bringBackAround). When the text changes size (text size, line spacing, a turned phone, a picture
- * that arrives), every paragraph comes back and the places are measured again.
+ * around it first (bringBackAround). When the text changes size (text size, line spacing), every paragraph comes
+ * back and the places are measured again. When only its width does (a column opened beside it, a turned phone), the
+ * paragraphs left out stay out, taken to have changed height as those laid out did (reshape).
  *
  * Only horizontal text: vertical pages are measured from the text drawn (vertical-pages.ts).
  */
@@ -84,6 +85,8 @@ interface Measured {
   height: number;
   /** What the size of every block depends on: the text's width, size and line spacing when it was measured. */
   shape: string;
+  /** The heights of the blocks left out were worked out from a change of the text's width, not measured (reshape). */
+  estimated?: boolean;
 }
 
 export function followFarText(content: HTMLElement, scroller: HTMLElement): FarText {
@@ -143,6 +146,11 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   function apply(m: Measured, out: boolean[]): void {
     if (out.every((o, i) => o === m.out[i])) return;
     watching?.coming.disconnect();
+    // A block brought back after the text's width changed may not be as high as it was taken to be (reshape): the text
+    // on screen is kept where it is, and the places are read again.
+    const { from: fromScreen } = screen();
+    const anchor = m.estimated ? m.blocks.find((_, i) => !m.out[i] && !out[i] && m.starts[i + 1]! > fromScreen) : undefined;
+    const anchorTop = anchor?.getBoundingClientRect().top;
     for (const space of m.spaces) space.remove();
     m.spaces = [];
     const runs: [number, number][] = [];
@@ -172,6 +180,11 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       const space = m.spaces[r]!;
       space.style.blockSize = `${Math.max(0, parseFloat(space.style.blockSize) - error)}px`;
     });
+    if (anchor && anchorTop !== undefined) {
+      const moved = anchor.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+      measureAgain(m);
+    }
     for (const space of m.spaces) watching?.coming.observe(space);
   }
 
@@ -192,11 +205,14 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   /**
    * What changed since the text was measured: nothing; 'blocks', when a block laid out changed size (the chapter's end
    * drawn below the text, a picture that came, a block put in by the app), which moves the blocks after it and changes
-   * none left out; or 'all', when every block may have (the text's width, size or line spacing), or a block was taken
-   * away.
+   * none left out; 'width', when only the text's width did (a column opened or closed beside it), which changes every
+   * block's height alike; or 'all', when every block may have changed otherwise (the text's size or line spacing), or
+   * a block was taken away.
    */
-  function changed(m: Measured): 'blocks' | 'all' | null {
-    if (shape() !== m.shape || m.blocks.some((block) => !block.isConnected)) return 'all';
+  function changed(m: Measured): 'blocks' | 'width' | 'all' | null {
+    if (m.blocks.some((block) => !block.isConnected)) return 'all';
+    const now = shape();
+    if (now !== m.shape) return now.slice(now.indexOf('|')) === m.shape.slice(m.shape.indexOf('|')) ? 'width' : 'all';
     return Math.abs(content.getBoundingClientRect().height - m.height) >= 1 ? 'blocks' : null;
   }
 
@@ -220,10 +236,57 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     m.starts[m.blocks.length] = m.height;
   }
 
+  /**
+   * After the text's width changed: each block laid out is measured where it now is, and each one left out is taken to
+   * have grown or shrunk as the blocks laid out did together, so that the far paragraphs stay left out. Bringing them
+   * all back laid out the whole chapter twice, at once and again to measure it: opening Vocabulary beside a
+   * 14,506-word Finnish chapter took 0.38 s longer at phone speed (23 Dec 2026). The text on screen stays where it is.
+   */
+  function reshape(m: Measured): void {
+    const from = top();
+    const { blocks, out } = m;
+    const tops = blocks.map((block, i) => (out[i] ? 0 : block.getBoundingClientRect().top - from));
+    /** Where a block laid out now ends: where the next block, or the empty block standing for it, starts. */
+    const endOf = (i: number) => {
+      const next = i + 1 < blocks.length ? (out[i + 1] ? spaceOf.get(blocks[i + 1]!) : blocks[i + 1]) : undefined;
+      return next ? next.getBoundingClientRect().top - from : content.getBoundingClientRect().height;
+    };
+    const heights = blocks.map((_, i) => m.starts[i + 1]! - m.starts[i]!);
+    let before = 0;
+    let after = 0;
+    blocks.forEach((_, i) => {
+      if (out[i]) return;
+      before += heights[i]!;
+      heights[i] = endOf(i) - tops[i]!;
+      after += heights[i]!;
+    });
+    const ratio = before > 0 ? after / before : 1;
+    const fromScreen = screen().from;
+    const anchor = blocks.find((_, i) => !out[i] && tops[i]! + heights[i]! > fromScreen);
+    const anchorTop = anchor?.getBoundingClientRect().top;
+    const starts = [out[0] ? m.starts[0]! : tops[0]!];
+    blocks.forEach((_, i) => starts.push(starts[i]! + (out[i] ? heights[i]! * ratio : heights[i]!)));
+    m.starts = starts;
+    m.height = starts[blocks.length]!;
+    m.shape = shape();
+    m.estimated = true;
+    for (const space of m.spaces) {
+      const first = m.indexOf.get(space.nextElementSibling!)!;
+      let last = first;
+      while (last + 1 < blocks.length && out[last + 1]) last++;
+      space.style.blockSize = `${starts[last + 1]! - starts[first]!}px`;
+    }
+    if (anchor && anchorTop !== undefined) {
+      const moved = anchor.getBoundingClientRect().top - anchorTop;
+      if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+    }
+  }
+
   /** Take in a change of the text's size: measure the blocks again, or bring every block back for the next measure. */
   function takeIn(m: Measured): boolean {
     const change = changed(m);
     if (change === 'all') far.bringBackAll();
+    else if (change === 'width') reshape(m);
     else if (change === 'blocks') measureAgain(m);
     return change === 'all';
   }
