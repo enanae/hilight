@@ -104,9 +104,9 @@ export function DefinitionPopup() {
   const { settleSheet, keepWordClear } = useSheetSpring(panel, { reveal: placed.reveal, setPose, close });
   const { onPointerDown, onClickCapture } = useSheetDrag({ ...panel, ...memory, popup: popup !== null, drawnPose, setPose, settleSheet, reveal: placed.reveal });
 
-  // On a phone, the back gesture closes the sheet, as in an installed app (back-closes.ts).
+  // On a phone or tablet, the back gesture closes the panel, as in an installed app (back-closes.ts).
+  useBackCloses(surface !== null, close);
   const overSlip = surface !== null && asSheet();
-  useBackCloses(overSlip, close);
   // The sheet lies over the page's slip: a message with a button shows above the sheet instead (offers.ts).
   useEffect(() => {
     sheetOverSlip.value = overSlip;

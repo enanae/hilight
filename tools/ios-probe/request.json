@@ -1,8 +1,7 @@
 {
   "branch": "claude/project-thread-07gbjo",
-  "why": "A reader's steps on an Android phone and tablet, with real taps, keyboard and Back button (fourth try)",
+  "why": "Android tablet: Back closes an open word, and the rest of the walk",
   "runs": [
-    { "probe": "android-walk.js", "pack": "es", "device": "AndroidPhone" },
     { "probe": "android-walk.js", "pack": "es", "device": "AndroidTablet" }
   ]
 }
