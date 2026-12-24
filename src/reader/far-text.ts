@@ -16,15 +16,18 @@
  * (reshape). Just before a change of the text's size, more of them are left out (narrow): the browser lays out all
  * that is left again before it can show the change.
  *
- * Only horizontal text: vertical pages are measured from the text drawn (vertical-pages.ts).
+ * Vertical text is cut into pages from the text drawn (vertical-pages.ts), so all of it is kept in the layout, except
+ * while it changes size: then the far paragraphs are left out for the change alone and brought back a few at a time
+ * (bringBackSome), as changing them all at once took 2 to 3 s in a chapter of 60,000 characters on a slow phone.
  */
 
+import { scrollAxis } from './axis';
 import { leafBlocks } from './held-back';
 
 /** Marks a block left out of the layout (book-words.css). */
-const FAR = 'data-hl-far';
+export const FAR = 'data-hl-far';
 /** Marks an empty block that stands for a run of blocks left out (book-words.css). */
-const SPACE = 'data-hl-far-space';
+export const SPACE = 'data-hl-far-space';
 
 /** Blocks within this many screens of the screen are always laid out. */
 const NEAR_SCREENS = 6;
@@ -71,8 +74,16 @@ export interface FarText {
   follow(): void;
   /** Bring back the paragraphs around node before the page is taken to it (to the chapter end with none). */
   bringBackAround(node: Node | null): void;
-  /** The text is about to change size: leave out all but the few screens around the screen, which is laid out again. */
-  narrow(): void;
+  /**
+   * The text is about to change size: leave out all but the few screens around the screen, which is laid out again.
+   * Whether any of it is left out.
+   */
+  narrow(): boolean;
+  /**
+   * Bring back the paragraphs left out nearest the screen, about `chars` characters of them, keeping the text on screen
+   * where it is; false once none is left out.
+   */
+  bringBackSome(chars: number): boolean;
   /** Bring every paragraph back and stop following the screen (another section is shown). */
   stop(): void;
 }
@@ -92,13 +103,44 @@ interface Measured {
   estimated?: boolean;
 }
 
-export function followFarText(content: HTMLElement, scroller: HTMLElement): FarText {
+/** A box read along the way its text's lines follow each other: downwards, or leftwards in vertical text. */
+function readAlong(vertical: boolean) {
+  return {
+    start: (box: DOMRect) => (vertical ? -box.right : box.top),
+    size: (box: DOMRect) => (vertical ? box.width : box.height),
+  };
+}
+
+/** Which blocks stay left out once those nearest the screen, about `chars` characters of them, are brought back. */
+function withNearestBack(m: Measured, screen: { from: number; to: number }, chars: number): boolean[] {
+  const distance = (i: number) => Math.max(m.starts[i]! - screen.to, screen.from - m.starts[i + 1]!);
+  const nearestFirst = m.out.flatMap((out, i) => (out ? [i] : [])).sort((a, b) => distance(a) - distance(b));
+  const out = [...m.out];
+  let given = 0;
+  for (const i of nearestFirst) {
+    if (given >= chars) break;
+    out[i] = false;
+    given += m.blocks[i]!.textContent?.length ?? 0;
+  }
+  return out;
+}
+
+export function followFarText(content: HTMLElement, scroller: HTMLElement, vertical = false): FarText {
+  const along = readAlong(vertical);
+  const startOf = (element: Element) => along.start(element.getBoundingClientRect());
+  const sizeOf = (element: Element) => along.size(element.getBoundingClientRect());
   let measured: Measured | null = null;
   /** Whether the whole chapter has been laid out (start), so that it may be measured again after a change. */
   let ready = false;
   let watching: { coming: IntersectionObserver; resized: ResizeObserver | null } | null = null;
 
-  const top = () => content.getBoundingClientRect().top;
+  const top = () => startOf(content);
+
+  /** The text moved by this much along the page: the scroller follows it, so that it stays where it was on screen. */
+  function scrollBy(moved: number): void {
+    const axis = scrollAxis(vertical);
+    axis.setOffset(scroller, axis.offset(scroller) + moved);
+  }
 
   function measure(): Measured | null {
     // Only blocks in the text's flow: one placed on its own (the place mark, position: absolute) lies where it is put,
@@ -110,17 +152,17 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     });
     if (blocks.length === 0) return null;
     const from = top();
-    const starts = blocks.map((block) => block.getBoundingClientRect().top - from);
-    const height = content.getBoundingClientRect().height;
+    const starts = blocks.map((block) => startOf(block) - from);
+    const height = sizeOf(content);
     starts.push(height);
     return { blocks, starts, indexOf: new Map(blocks.map((block, i) => [block, i])), out: blocks.map(() => false), spaces: [], height, shape: shape() };
   }
 
   /** The screen, from the top of the text. */
   function screen(): { from: number; to: number; size: number } {
-    const box = scroller.getBoundingClientRect();
-    const from = box.top - top();
-    return { from, to: from + box.height, size: box.height };
+    const from = startOf(scroller) - top();
+    const size = sizeOf(scroller);
+    return { from, to: from + size, size };
   }
 
   /**
@@ -136,7 +178,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       const start = m.starts[i]!;
       const end = m.starts[i + 1]!;
       if (near.some(([a, b]) => end >= a! && start <= b!)) return false;
-      if (around.length === 0 && (end < farFrom || start > farTo)) return true;
+      if (!vertical && around.length === 0 && (end < farFrom || start > farTo)) return true;
       return m.out[i]!;
     });
   }
@@ -169,7 +211,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     // on screen is kept where it is, and the places are read again.
     const { from: fromScreen } = screen();
     const anchor = m.estimated ? m.blocks.find((_, i) => !m.out[i] && !out[i] && m.starts[i + 1]! > fromScreen) : undefined;
-    const anchorTop = anchor?.getBoundingClientRect().top;
+    const anchorTop = anchor && startOf(anchor);
     for (const space of m.spaces) space.remove();
     m.spaces = [];
     const runs: [number, number][] = [];
@@ -192,7 +234,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     // Each empty block's error moves everything after it: the error of one is what the block after it moved less
     // what the one before had moved.
     const from = top();
-    const moved = runs.map(([, last]) => (last + 1 < m.blocks.length ? m.blocks[last + 1]!.getBoundingClientRect().top - from : content.getBoundingClientRect().height) - m.starts[last + 1]!);
+    const moved = runs.map(([, last]) => (last + 1 < m.blocks.length ? startOf(m.blocks[last + 1]!) - from : sizeOf(content)) - m.starts[last + 1]!);
     runs.forEach((_, r) => {
       const error = moved[r]! - (r > 0 ? moved[r - 1]! : 0);
       if (Math.abs(error) < 0.01) return;
@@ -200,8 +242,8 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       space.style.blockSize = `${Math.max(0, parseFloat(space.style.blockSize) - error)}px`;
     });
     if (anchor && anchorTop !== undefined) {
-      const moved = anchor.getBoundingClientRect().top - anchorTop;
-      if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+      const moved = startOf(anchor) - anchorTop;
+      if (Math.abs(moved) >= 1) scrollBy(moved);
       measureAgain(m);
     }
     for (const space of m.spaces) watching?.coming.observe(space);
@@ -218,7 +260,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
 
   function shape(): string {
     const style = content.ownerDocument.defaultView?.getComputedStyle(content);
-    return [content.clientWidth, style?.fontSize, style?.lineHeight, style?.fontFamily].join('|');
+    return [vertical ? content.clientHeight : content.clientWidth, style?.fontSize, style?.lineHeight, style?.fontFamily].join('|');
   }
 
   /**
@@ -230,7 +272,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   function changed(m: Measured): 'blocks' | 'shape' | 'gone' | null {
     if (m.blocks.some((block) => !block.isConnected)) return 'gone';
     if (shape() !== m.shape) return 'shape';
-    return Math.abs(content.getBoundingClientRect().height - m.height) >= 1 ? 'blocks' : null;
+    return Math.abs(sizeOf(content) - m.height) >= 1 ? 'blocks' : null;
   }
 
   /**
@@ -245,11 +287,11 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
         m.starts[i]! += shift;
         return;
       }
-      const start = block.getBoundingClientRect().top - from;
+      const start = startOf(block) - from;
       shift = start - m.starts[i]!;
       m.starts[i] = start;
     });
-    m.height = content.getBoundingClientRect().height;
+    m.height = sizeOf(content);
     m.starts[m.blocks.length] = m.height;
   }
 
@@ -263,11 +305,11 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
   function reshape(m: Measured): void {
     const from = top();
     const { blocks, out } = m;
-    const tops = blocks.map((block, i) => (out[i] ? 0 : block.getBoundingClientRect().top - from));
+    const tops = blocks.map((block, i) => (out[i] ? 0 : startOf(block) - from));
     /** Where a block laid out now ends: where the next block, or the empty block standing for it, starts. */
     const endOf = (i: number) => {
       const next = i + 1 < blocks.length ? (out[i + 1] ? spaceOf.get(blocks[i + 1]!) : blocks[i + 1]) : undefined;
-      return next ? next.getBoundingClientRect().top - from : content.getBoundingClientRect().height;
+      return next ? startOf(next) - from : sizeOf(content);
     };
     const heights = blocks.map((_, i) => m.starts[i + 1]! - m.starts[i]!);
     let before = 0;
@@ -281,7 +323,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     const ratio = before > 0 ? after / before : 1;
     const fromScreen = screen().from;
     const anchor = blocks.find((_, i) => !out[i] && tops[i]! + heights[i]! > fromScreen);
-    const anchorTop = anchor?.getBoundingClientRect().top;
+    const anchorTop = anchor && startOf(anchor);
     const starts = [out[0] ? m.starts[0]! : tops[0]!];
     blocks.forEach((_, i) => starts.push(starts[i]! + (out[i] ? heights[i]! * ratio : heights[i]!)));
     m.starts = starts;
@@ -295,8 +337,8 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
       space.style.blockSize = `${starts[last + 1]! - starts[first]!}px`;
     }
     if (anchor && anchorTop !== undefined) {
-      const moved = anchor.getBoundingClientRect().top - anchorTop;
-      if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+      const moved = startOf(anchor) - anchorTop;
+      if (Math.abs(moved) >= 1) scrollBy(moved);
     }
   }
 
@@ -333,12 +375,12 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     if (!m) return;
     const { from } = screen();
     const anchor = keep ? m.blocks.find((block, i) => !m.out[i] && block.isConnected && m.starts[i + 1]! > from) : undefined;
-    const before = anchor?.getBoundingClientRect().top;
+    const before = anchor && startOf(anchor);
     for (const space of m.spaces) space.remove();
     for (const block of m.blocks) block.removeAttribute(FAR);
     if (anchor && before !== undefined) {
-      const moved = anchor.getBoundingClientRect().top - before;
-      if (Math.abs(moved) >= 1) scroller.scrollTop += moved;
+      const moved = startOf(anchor) - before;
+      if (Math.abs(moved) >= 1) scrollBy(moved);
     }
   }
 
@@ -346,7 +388,7 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     start() {
       ready = true;
       // A chapter that is long but not far from the screen anywhere: measured again when a scroll rests (follow).
-      if (!measured) leaveOut((m) => wanted(m, []));
+      if (!measured && !vertical) leaveOut((m) => wanted(m, []));
     },
     follow() {
       const m = measured;
@@ -361,6 +403,17 @@ export function followFarText(content: HTMLElement, scroller: HTMLElement): FarT
     },
     narrow() {
       if (ready) leaveOut(narrowed);
+      return measured?.out.some(Boolean) ?? false;
+    },
+    bringBackSome(chars) {
+      const m = measured;
+      if (!m || takeIn(m)) return false;
+      const out = withNearestBack(m, screen(), chars);
+      apply(m, out);
+      if (out.some(Boolean)) return true;
+      unwatch();
+      measured = null;
+      return false;
     },
     stop() {
       following.delete(far);

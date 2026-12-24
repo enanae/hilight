@@ -375,8 +375,18 @@ export function createPagePlace(host: PlaceHost) {
     return range > 0 ? Math.min(1, a.offset(mounted.scroller) / range) : 0;
   }
 
+  /**
+   * Keep the first word on screen where it is. With `whole`, a word that runs on from the vertical page before starts
+   * at the page's edge instead: the page is cut there in the new size, and the word is then on it, not before it.
+   */
+  function holdFirstWord(whole: boolean): void {
+    const shift = firstWordShift() ?? 0;
+    holdPlace(firstWordOffset(), whole ? Math.max(0, shift) : shift);
+  }
+
   return {
     holdPlace,
+    holdFirstWord,
     holdWord(word: HTMLElement): void {
       if (laidOut()) holdWord(host, holder, word);
     },
