@@ -85,7 +85,7 @@ answerReader({
     if (finger && !meaningFirst) return markByTap(span);
     // With Vocabulary open beside the page, a click also finds the word in the list (Ane, 4 Dec): its row opens, and
     // the click still changes its level, unless the reader swapped the mouse's gestures, when it only finds the word.
-    if (!finger && findInVocabulary(span)) {
+    if (!finger && findInVocabulary(span, { marking: !meaningFirst && isVocabularySpan(span) })) {
       if (meaningFirst || !isVocabularySpan(span)) return true;
       levelSetBy('tap', span);
       return false;

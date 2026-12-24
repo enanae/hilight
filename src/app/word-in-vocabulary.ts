@@ -16,9 +16,10 @@ const VOCABULARY_BESIDE_PAGE = WIDER_THAN_PHONE;
 /**
  * With Vocabulary open beside the page, a right-click on a word opens no card: the list finds the word (its
  * dictionary form's row) and opens its sentence, and the word keeps its outline in the book meanwhile (story W5,
- * Ane's pick 4B). Returns whether it did.
+ * Ane's pick 4B). `marking`: the same click gives the word a level, so the list looks for it among the marked words
+ * once the mark is there. Returns whether it did.
  */
-export function findInVocabulary(span: HTMLElement): boolean {
+export function findInVocabulary(span: HTMLElement, { marking = false } = {}): boolean {
   const word = span.dataset.word;
   if (panel.value !== 'vocab' || !word || !window.matchMedia(VOCABULARY_BESIDE_PAGE).matches) return false;
   closePhrase();
@@ -33,7 +34,7 @@ export function findInVocabulary(span: HTMLElement): boolean {
   markPressed({ span, pieces: wordPieces(span) });
   lastLooked.value = { language: language.value, word };
   // With the list and a word side by side (VT10), the word's page opens beside its row.
-  vocabularySeek.value = { language: language.value, word, ...(window.matchMedia(SIDE_BY_SIDE).matches && { page: true }) };
+  vocabularySeek.value = { language: language.value, word, ...(window.matchMedia(SIDE_BY_SIDE).matches && { page: true }), ...(marking && { marking: true }) };
   return true;
 }
 

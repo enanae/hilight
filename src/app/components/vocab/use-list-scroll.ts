@@ -21,7 +21,7 @@ interface ListScroll {
 
 export function useListScroll({ open, book, lang, settled, elsewhere }: ListScroll, choices: ListChoices, position: ListPosition, { view, groups, shown, foldedQuery, foldOf, foldsOfRow }: ListedRows) {
   const { kind, showingPhrases, search, filter, setFilter, chosenOrder, jumping } = choices;
-  const { limit, setLimit, from, setFrom, goingTo, setGoingTo, focused, setFocused, setCameBackTo, listScroll, leftAt, returningTo, seeking, wasOpen } = position;
+  const { limit, setLimit, from, setFrom, goingTo, setGoingTo, focused, setFocused, setCameBackTo, listScroll, leftAt, returningTo, seeking, seekMarks, wasOpen } = position;
   const { held: earlierHeld, moved: listMoved } = position.earlierHeld;
   const narrowed = `${choices.markedFilter ?? ''}|${choices.notesOnly}|${choices.shownList?.id ?? ''}`;
   // The panel stays mounted while closed, and Words and Phrases share one scroller: each opening, and each switch
@@ -51,6 +51,9 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
       // A word pointed at in the book that the level filter hides is found among all of them (not so on opening:
       // a filter chosen to open the list keeps).
       if (seeking.current === goingTo) {
+        // A word the same click marks (a laptop click with Vocabulary open) is listed once its mark is there: until
+        // then it looks never marked, and the list was turned to the Unknown filter the reader had not chosen.
+        if (seekMarks.current && neverMarked(lang, goingTo)) return;
         // A word never marked is listed behind the Unknown filter (R19 Q2).
         const unmarked = neverMarked(lang, goingTo);
         // The rows are read afresh, so that a word marked by the same click is listed where it now belongs.
@@ -76,7 +79,9 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
       scroller.scrollTop = 0;
     } else if (scroller && row) {
       const first = rows[Math.max(0, rows.indexOf(row) - ROWS_ABOVE)] ?? row;
-      const heading = first.closest('.vt-day')?.querySelector<HTMLElement>('.vt-day-head')?.offsetHeight ?? 0;
+      // The day's heading sticks below the list's own title bar: the row comes below both, not under them.
+      const head = first.closest('.vt-day')?.querySelector<HTMLElement>('.vt-day-head');
+      const heading = head ? head.offsetHeight + (parseFloat(getComputedStyle(head).top) || 0) : 0;
       const firstTop = first.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
       scroller.scrollTop = Math.max(0, firstTop - heading);
     }
