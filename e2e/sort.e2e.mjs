@@ -595,3 +595,29 @@ export async function phoneSortStartShowsTheFirstCardSoonInALongBook(ctx) {
 }
 
 export const timeouts = { phoneSortStartShowsTheFirstCardSoonInALongBook: 180_000 };
+
+/**
+ * Vocabulary opened from the word panel takes Sort's place in the column. The words answered so far are saved, as Sort's
+ * own Close saves them (first-impression interviews, 24 Dec: three words sorted, and a backup that held none).
+ */
+export async function desktopSortLeftForVocabularyKeepsItsAnswers(ctx) {
+  const page = await ctx.newPage({ width: 1440, height: 900, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book' });
+  await openSort(page);
+  await page.clickButton('Most common in this book', { partial: true });
+  await page.clickButton('Sort 20 words');
+  await onScreen(page, ['Know it'], 'the first card');
+  const word = await page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word').textContent);
+  await page.clickButton('Know it');
+  await page.waitFor((w) => document.querySelector('.sort-card:not(.under) .sort-word')?.textContent !== w, { message: 'the next word' }, word);
+  const inText = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((s) => s.dataset.level === '0' || !s.dataset.level)));
+  await page.rightClick(inText.x, inText.y);
+  await page.waitFor(() => document.querySelector('[aria-label="Open in Vocabulary"]'), { message: "the word's panel beside Sort" });
+  await page.clickButton('Open in Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open') && !document.querySelector('.sort'), { message: 'Vocabulary in the place of Sort' });
+  await page.waitFor((w) => window.__e2e.words().some((s) => s.textContent.toLowerCase() === w.toLowerCase() && s.dataset.level === '2'), { message: `${word} saved as Known` }, word);
+  await page.close();
+}
