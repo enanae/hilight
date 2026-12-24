@@ -10,6 +10,7 @@ const EXTRAS = [
   { code: 'ko', items: ['Verb endings explained one by one'] },
   { code: 'th', items: ['Words split automatically', 'Classifiers with the nouns they count', 'Words doubled with ๆ explained'] },
   { code: 'vi', items: ['Classifiers with the nouns they count', 'Family words for “you” and “I”', 'Doubled words linked to the word inside'] },
+  { code: 'id', items: ['Words such as “bukunya” (his or her book) taken apart', 'Doubled words linked to the word inside'] },
   { code: 'ar', items: ['Right-to-left text'] },
 ];
 
@@ -63,7 +64,7 @@ ${contactFoot('Is something here wrong for your language, or is there another la
   };
 
   function tables(l) {
-    if (l.tables === 'unneeded') return say('No tables: verbs are not conjugated');
+    if (l.tables === 'unneeded') return say('No tables, since verbs don’t change form');
     if (l.tables === 'no') return no();
     return yes(l.notes.tables);
   }

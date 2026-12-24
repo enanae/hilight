@@ -19,6 +19,7 @@ export const LANGUAGES = [
   { code: 'th', name: 'Thai' },
   { code: 'vi', name: 'Vietnamese' },
   { code: 'tr', name: 'Turkish' },
+  { code: 'id', name: 'Indonesian' },
   { code: 'pl', name: 'Polish' },
   { code: 'nl', name: 'Dutch' },
   { code: 'sv', name: 'Swedish' },

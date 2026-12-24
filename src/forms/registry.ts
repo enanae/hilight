@@ -9,6 +9,7 @@ import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-sp
 import type { KeptAnswers } from './kept-answers';
 import { tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
+import { indonesianWord } from './indonesian-words';
 import { verbOfParticiple } from './participles';
 import { turkishNoun } from './turkish-nouns';
 import { turkishVerb } from './turkish-verbs';
@@ -194,6 +195,12 @@ function byCapital(candidates: string[], language: string, printed: string): str
   return [...candidates.filter(noun), ...candidates.filter((form) => !noun(form))];
 }
 
+/** The dictionary forms of a word the table has, the word itself where it is one. */
+function formsOf(table: FormTable, word: string): string[] {
+  const forms = table.candidates(word) ?? [];
+  return forms.length > 0 ? forms : [word];
+}
+
 /**
  * What the language's table says about a word: its dictionary forms, or for
  * a genitive -s of a word in the table, that word's, or for a verb with
@@ -233,6 +240,11 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   }
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
+  // An Indonesian word with "his", "my" or a particle written onto it, a verb with di-, a word said twice ("bukunya" is buku).
+  if (primaryLanguage(language) === 'id') {
+    const found = piece ? null : indonesianWord(key, (word) => table.candidates(word) !== null);
+    return found ? { self: key, candidates: formsOf(table, found) } : null;
+  }
   // A participle with an ending the table does not list ("построенные" is построить).
   const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
   if (participle) return { self: key, candidates: participle };

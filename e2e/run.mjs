@@ -45,7 +45,7 @@ const BASE = '/hilight/';
 const TEST_TIMEOUT_MS = 90_000;
 const EXIT = { ok: 0, failed: 1, setup: 2, noChrome: 77 };
 /** The app's languages (src/app/state.ts LANGUAGES): the block before page one is taken as shown in all of them unless a test asks for it. */
-const ALL_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ko', 'ja', 'zh', 'ar', 'ru', 'hi', 'th', 'vi', 'tr', 'pl', 'nl', 'sv', 'nb', 'da', 'fi'];
+const ALL_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ko', 'ja', 'zh', 'ar', 'ru', 'hi', 'th', 'vi', 'tr', 'pl', 'nl', 'sv', 'nb', 'da', 'fi', 'id'];
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--') && !a.includes('=')));

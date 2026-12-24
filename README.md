@@ -19,7 +19,7 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 
 Underlined: unknown. Highlighted: learning. Plain: known.
 
-Works in 21 languages; 20 are well tested, and English is in beta. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
+Works in 22 languages, all well tested. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
 
 This is the hobby project of one person with a Claude subscription too big for themselves, so expect bugs and things to change. [Report a problem](https://github.com/enanae/hilight/issues) · [Say hello](https://github.com/enanae/hilight/discussions)
 
@@ -39,7 +39,7 @@ How to use the app is in its own Help (⋯, then Help) and on the [Help page](ht
 - **Sort words**: go through a book's most common words, or the words you read past, a few at a time.
 - **Vocabulary**: all your saved words and phrases, by language, with filters, search and each word's page.
 - **Levels of your own**: up to four between Unknown and Known, with your own names and looks.
-- **21 languages**, each with its own vocabulary. The language comes from the book's file when the file names one, otherwise from the text.
+- **22 languages**, each with its own vocabulary. HiLight takes the language from the book file when the file names one, and otherwise from the text.
 - **Works offline** once opened, and can be added to a phone's home screen.
 - **No server, no account**: your words stay in your browser (IndexedDB). Words from your book go to the dictionary (Wiktionary, unless you set your own), including words on your page that are looked up ahead (Settings can turn this off). Once a day an anonymous visit count goes to GoatCounter (Settings can turn this off too). Help and Settings, on the Data tab, explain this in plain words.
 - **Backups**: a file with your words and settings, made and restored from Backups (in the ⋯ menu, and on Home). A weekly reminder offers one when 20 or more words changed.
@@ -80,6 +80,7 @@ Each of these steps costs requests, so a word with no entry takes longer to answ
 | Russian, Hindi, Finnish, Turkish | The browser | Search in Wiktionary |
 | Thai | The browser, then a Thai word list that joins pieces it cut | None |
 | Vietnamese | Syllables joined into words from a word list | None |
+| Indonesian | The browser | The word a verb is made from (membuat: buat), -nya, -ku, -mu and doubled words |
 | English, Spanish, French, Italian, Portuguese, Dutch, Polish | The browser | None; the entries Wiktionary has for inflected forms |
 
 "The browser" means `Intl.Segmenter`, which splits Thai and other scripts without spaces too. In French and Italian, an elided article or pronoun ("l'", "qu'", "dell'") is split from its word. The analyser for each language is described under Word analysis. The language list is in `src/app/state.ts`.
@@ -109,7 +110,7 @@ Credits and licences:
 - For English words, the simple definitions shown first come from [Simple English Wiktionary](https://simple.wiktionary.org/), through the Wiktextract export (kaikki.org), under CC BY-SA 4.0; see `public/dictionaries/NOTICE.txt` and `tools/build-simple-english.py`
 - Korean verbs and adjectives the analysers would cut short (듯싶다, 가벼워지다) and the definitions of adjectives said twice (크디크다 "to be very big") are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0; see `tools/build-korean-headwords.ts`
 - Definitions of Korean words Wiktionary has no entry for (고스란히, 능청스럽다) come from the Korean Learners' Dictionary (한국어기초사전) of the National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR; see `tools/build-korean-learner-glosses.mjs`; so do the Hanja of about 8,000 words in the Korean family file (`tools/build-families.mjs ko <kaikki> <krdict folder>`)
-- Word families (the tree on a word's page, in 19 languages) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
+- Word families (the family tree beside a definition, in 20 languages) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
 
 ## Sentence translation
 
@@ -142,7 +143,7 @@ VITE_TRANSLATION_MODELS=https://<user>.github.io/hilight-translation-models/ npm
 
 When only some pairs are hosted, list them in `VITE_TRANSLATION_PAIRS` (comma-separated pair folders, for example `esen,jaen,ennb`). A pair that is not listed is treated as unavailable, so the app goes to the link instead of asking for a download that would fail. Without the variable, every pair in `models.json` is assumed to be hosted.
 
-This project's models are in the repository `hilight-translation-models`, served by GitHub Pages, with 21 pairs: every language the app supports into English, and English into Norwegian (about 730 MB in all). `.env.production` and `.env.development` hold its address and that list, so `npm run build` and `npm run dev` use it without further setup. In the GitHub Actions workflow the same two variables can be set on the build step instead. `removeTranslationData()` in `src/translate/translator.ts` deletes the stored engine and models; Settings does not offer it yet.
+This project's models are in the repository `hilight-translation-models`, served by GitHub Pages, with 22 pairs: every language the app supports into English, and English into Norwegian (about 730 MB in all). `.env.production` and `.env.development` hold its address and that list, so `npm run build` and `npm run dev` use it without further setup. In the GitHub Actions workflow the same two variables can be set on the build step instead. `removeTranslationData()` in `src/translate/translator.ts` deletes the stored engine and models; Settings does not offer it yet.
 
 Credits and licences:
 

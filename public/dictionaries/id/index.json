@@ -1,0 +1,99 @@
+{
+"format": 1,
+"language": "id",
+"source": "English Wiktionary through Wiktextract (kaikki.org), CC BY-SA 4.0",
+"entries": 40594,
+"bytes": 1183740,
+"parts": [
+{
+"first": "-2",
+"file": "172bd20a5c41.txt.gz",
+"bytes": 53670
+},
+{
+"first": "PRT",
+"file": "0e68b365135b.txt.gz",
+"bytes": 58560
+},
+{
+"first": "akselerator",
+"file": "ba89ecc37dd7.txt.gz",
+"bytes": 70523
+},
+{
+"first": "autoinfeksi",
+"file": "6947d8830e27.txt.gz",
+"bytes": 70547
+},
+{
+"first": "bersalin",
+"file": "dff5efc5d76d.txt.gz",
+"bytes": 73016
+},
+{
+"first": "dalam",
+"file": "8f7185f38041.txt.gz",
+"bytes": 65981
+},
+{
+"first": "eksepsi",
+"file": "2148046e1262.txt.gz",
+"bytes": 72675
+},
+{
+"first": "hati kayu",
+"file": "1bdf2a89d5b0.txt.gz",
+"bytes": 72886
+},
+{
+"first": "kanribu",
+"file": "94d0758a62df.txt.gz",
+"bytes": 72508
+},
+{
+"first": "kocok",
+"file": "dd736abaac77.txt.gz",
+"bytes": 71870
+},
+{
+"first": "litigasi",
+"file": "8bbd51ff26ed.txt.gz",
+"bytes": 67180
+},
+{
+"first": "merendahkan",
+"file": "dace33be7d5c.txt.gz",
+"bytes": 71991
+},
+{
+"first": "pasar modal",
+"file": "da462c837853.txt.gz",
+"bytes": 70485
+},
+{
+"first": "peringatan dini",
+"file": "fab857e395ec.txt.gz",
+"bytes": 72160
+},
+{
+"first": "rengginang",
+"file": "da48c5bc734b.txt.gz",
+"bytes": 72813
+},
+{
+"first": "simpang susun semanggi",
+"file": "c5b7e56b97f0.txt.gz",
+"bytes": 73402
+},
+{
+"first": "terbebas",
+"file": "fa3646e3ee47.txt.gz",
+"bytes": 71533
+},
+{
+"first": "zetter",
+"file": "02e8c99716db.txt.gz",
+"bytes": 1940
+}
+]
+}

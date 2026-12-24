@@ -58,6 +58,10 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   // from its sentence, and everyday definitions written for HiLight). Another 450 words, from November, gave 81 / 4
   // shortly before the round was finished, and 74 / 8 before it began.
   en: { fit: 87, misleading: 4, measured: '2026-12-24' },
+  // 24 Dec 2026, the first measurement: 551 words of three picture-book stories (Let's Read: 88 / 1) and 32 sentences of
+  // news and encyclopedia text (UD Indonesian PUD: 90 / 5), judged by a reader who had not built the definitions (the one
+  // who had counted 94 / 2). Names and foreign words are left out.
+  id: { fit: 89, misleading: 3, measured: '2026-12-24' },
 };
 
 /** Whether a language is in beta. A language never measured is in beta too. */
