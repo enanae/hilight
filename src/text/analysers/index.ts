@@ -45,6 +45,10 @@ export interface LoadedAnalyser {
   prepareWords?(words: string[]): Promise<void>;
   /** For an analyser whose words follow a setting (Chinese: the script, how readings are written): make them again. */
   remake?(): void;
+  /** For an analyser that keeps its splits: whether it holds the whole book of this name, with nothing left to split. */
+  holdsWhole?(name: string): boolean;
+  /** For the same: use the book kept whole under this name from now on, without its text; false when none is. */
+  openNamed?(name: string): Promise<boolean>;
 }
 
 /**
@@ -55,6 +59,11 @@ export const analyserBookText = {
   blocks: (): Promise<string[]> => Promise.resolve([]),
   /** Whether any of these texts is a block of the book shown, as far as the book has been read (set by app/actions.ts). */
   holdsAny: (_texts: readonly string[]): boolean => true,
+  /**
+   * What the book shown now is called where its splits are kept (KeptBook.keptWholeAs), asked for later too: a book
+   * just opened gets its name once it is on the shelf. Null: it has none yet, or another book is shown by then.
+   */
+  naming: (): (() => string | null) => () => null,
 };
 
 /** Told when an analyser that answers later (Kiwi) has refined words it gave the page before (set by app/analysers.ts). */
@@ -65,9 +74,20 @@ export async function prepareAnalyser(language: string, texts: string[], signal?
   await loaded.get(language)?.prepare?.(texts, signal);
 }
 
+/** Whether the language's analyser, if in use, holds the whole book shown: there is nothing to prepare for it. */
+export function analyserHoldsShownBook(language: string): boolean {
+  const name = analyserBookText.naming()();
+  return name !== null && (loaded.get(language)?.holdsWhole?.(name) ?? false);
+}
+
 /** The same for words that are not text of a book, such as saved words. */
 export async function prepareAnalyserWords(language: string, words: string[]): Promise<void> {
   await loaded.get(language)?.prepareWords?.(words);
+}
+
+/** Have the language's analyser, if in use, take up the book kept whole under this name, before its page is drawn. */
+export async function analyserOpensKeptBook(language: string, name: string): Promise<void> {
+  await loaded.get(language)?.openNamed?.(name);
 }
 
 interface Entry {

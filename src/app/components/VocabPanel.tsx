@@ -463,7 +463,7 @@ export function VocabPanel(): JSX.Element {
       )}
       {entryGroup && <WordPage group={entryGroup} lang={lang} book={book} splitting={splitting} page={page} pages={pages} backLabel={wordBackLabel} onBack={backFromWord} />}
       {/* Last in the panel, so that opening it puts focus on its first control, not on the edge. With a word open beside
-          the list (VT10) the edge sets that wider width, kept apart from the list's alone (vocab-panel.css --vt-wide). */}
+          the list (VT10) the edge sets that wider width, kept apart from the list's alone (vocab-layout.css --vt-wide). */}
       {wordBeside ? (
         <PanelResizer key="word" panel={panelElement} place={VOCAB_WORD_PLACE} property="--hl-vocab-word-width" />
       ) : (

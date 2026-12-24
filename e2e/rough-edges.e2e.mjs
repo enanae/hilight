@@ -39,7 +39,7 @@ const PAGES = [
 /** Places opened while reading that sit low over the page on a phone, sized to their content (BEFORE/DURING/AFTER rule). */
 const LOW_SHEETS = new Set(['Contents', 'Sort words']);
 
-/** As the Home Screen app on an iPhone: the top 24 px kept clear of content (style.css --top-blur). */
+/** As the Home Screen app on an iPhone: the top 24 px kept clear of content (base.css --top-blur). */
 const topBlur = (page) =>
   page.evaluate(() => {
     if (document.getElementById('e2e-top-blur')) return;

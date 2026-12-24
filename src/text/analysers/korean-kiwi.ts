@@ -202,13 +202,16 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: To
   if (endings.length > 0) token.endings = endings;
   // A particle cut off from its word by a quote mark ("…것"도) means what the particle means, not the noun spelled the
   // same: 도 showed "degree of temperature", 로 "rho" (root-cause check, 14 Dec).
-  const particle = onlyGrammar ? joined.map((morpheme) => endingMeaning(morpheme.surface, morpheme.tag)) : [];
+  // So does a suffix cut off by a sign (㎡당 "per square metre"), not 당 "justice".
+  const particle = onlyGrammar || joined.every((morpheme) => morpheme.tag === 'XSN') ? joined.map((morpheme) => endingMeaning(morpheme.surface, morpheme.tag)) : [];
   if (particle.length > 0 && particle.every((meaning) => meaning !== undefined)) {
     token.gloss = particle.join(' + ');
     return { token };
   }
-  // The usual-sense list files a proper noun Kiwi knows (한강, 태평양) with the nouns.
-  const usual = usualSense(token.lemma!, wordClass === 'Proper noun' ? 'Noun' : wordClass);
+  // The usual-sense list files a proper noun Kiwi knows (한강, 태평양) with the nouns. One of a single syllable is a
+  // family name (천 회장 "Chairman Cheon"), not the noun spelled like it (천 "cloth").
+  const familyName = wordClass === 'Proper noun' && token.lemma!.length === 1;
+  const usual = familyName ? undefined : usualSense(token.lemma!, wordClass === 'Proper noun' ? 'Noun' : wordClass);
   if (usual) {
     token.gloss = usual.english;
     if (usual.hanja) token.hanja = usual.hanja;
@@ -372,6 +375,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   rieulLookAlikes(tokens);
   nativeNumbers(tokens);
   countersAfterNumbers(tokens);
+  ordinalsBeforeNumbers(tokens);
   sensesBeforeVerbs(tokens);
   placeUnitLists(tokens);
   if (names) for (const token of tokens) if (token.isWord && token.lemma !== undefined && names.has(token.lemma)) token.isName = true;
@@ -409,6 +413,8 @@ function placeUnitLists(tokens: Token[]): void {
 
 /** Word classes a verb's dictionary form has. */
 const VERB_CLASSES = new Set(['Verb', 'Adjective']);
+/** Those of a noun; a counter is one after a number (countersAfterNumbers). */
+const NOUN_CLASSES = new Set(['Noun', 'Proper noun', 'Counter']);
 
 /**
  * A noun's sense picked by the verb after it, where the dictionary's examples tie that verb to one of the nouns spelled
@@ -420,7 +426,7 @@ function sensesBeforeVerbs(tokens: readonly Token[]): void {
   words.forEach((noun, i) => {
     if (noun.wordClass !== 'Noun' || !noun.lemma) return;
     for (const verb of words.slice(i + 1, i + 3)) {
-      if (verb.wordClass === 'Noun' || verb.wordClass === 'Proper noun' || !verb.lemma) return;
+      if (NOUN_CLASSES.has(verb.wordClass ?? '') || !verb.lemma) return;
       const sense = VERB_CLASSES.has(verb.wordClass ?? '') ? senseBeforeVerb(noun.lemma, noun.wordClass, verb.lemma) : undefined;
       if (sense) {
         setSense(noun, sense);
@@ -492,20 +498,36 @@ function nativeNumbers(tokens: readonly Token[]): void {
   }
 }
 
+/** A number in digits, with or without the words for its thousands and millions (11억5천 만원 "1.15 billion won"). */
+const NUMBER_IN_DIGITS = /^\p{N}[\p{N}.,십백천만억조]*$/u;
+
 /**
  * A noun after a number is the counter spelled like it, where the learners' dictionary has one: 두 달 "two months",
- * not "two moons"; 3초 "3 seconds", not "candle".
+ * not "two moons"; 3초 "3 seconds", not "candle". Its class says so too, so that the sentence's translation chooses
+ * among a counter's senses only.
  */
 function countersAfterNumbers(tokens: readonly Token[]): void {
   let before: Token | undefined;
   for (const token of tokens) {
     if (!token.isWord) continue;
-    const number = /^\p{N}/u.test(token.text) || (before !== undefined && (((NUMBER_WORDS.has(before.text) || nativeNumber(before.text) !== null) && before.wordClass === 'Determiner') || before.wordClass === 'Numeral' || /^\p{N}+$/u.test(before.text)));
+    const number = /^제?\p{N}/u.test(token.text) || (before !== undefined && (((NUMBER_WORDS.has(before.text) || nativeNumber(before.text) !== null) && before.wordClass === 'Determiner') || before.wordClass === 'Numeral' || NUMBER_IN_DIGITS.test(before.text)));
     const counter = number && token.wordClass === 'Noun' && token.lemma ? (boundNounGloss(token.lemma, false) ?? usualSense(token.lemma, 'Bound')) : undefined;
     if (typeof counter === 'string') token.gloss = counter;
     else if (counter) setSense(token, counter);
+    // A sentence about Japan made the 일 of 19일 "Japan", and "It was also 29 degrees" the 도 of 29도 "also".
+    if (counter) token.wordClass = 'Counter';
     before = token;
   }
+}
+
+/** 제 before a number makes it an ordinal (제 5 보병사단 "the 5th infantry division"); it is not 제 "my" or 諸 "all". */
+function ordinalsBeforeNumbers(tokens: readonly Token[]): void {
+  const words = tokens.filter((token) => token.text.trim() !== '');
+  words.forEach((token, i) => {
+    if (token.text !== '제' || !/^\p{N}/u.test(words[i + 1]?.text ?? '')) return;
+    setSense(token, { english: 'number ... (first, second ...)', hanja: '第' });
+    token.wordClass = 'Prefix';
+  });
 }
 
 /** Nouns for a span of time that -간 "for (a time)" follows: 한 달간 "for a month", 이틀간, 오랫동안 aside. */

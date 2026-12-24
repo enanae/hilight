@@ -17,6 +17,8 @@ const NEAREST_FIRST = [
   // The first word tapped.
   'word panel',
   'noun articles',
+  // The word's place in Practice, on its page in Vocabulary.
+  'practice records',
   // A place opened from the bars: Contents, Vocabulary, Sort.
   'places',
   // The counts in the bottom bar, Vocabulary and Sort.

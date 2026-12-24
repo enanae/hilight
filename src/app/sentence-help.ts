@@ -205,11 +205,12 @@ export interface TranslatedParts {
  */
 export function translationsFrom({ whole, to, word, without, inClause }: TranslatedParts): SentenceTranslations {
   const added = without === null ? null : wordsAdded(whole, without);
-  const addedWords = added && added.length <= MOST_WORDS ? added : null;
+  const addedWords = added && added.words.length <= MOST_WORDS ? added.words : null;
   const second = inClause ? { clause: inClause.words } : {};
-  if (!trusted(word, whole)) return { whole, own: addedWords, to, ...second };
+  const read = { whole, own: addedWords, to, ...(addedWords && addedWords.length > 1 ? { places: added!.places } : {}), ...second };
+  if (!trusted(word, whole)) return read;
   if (word!.words.length > 0 || !addedWords || addedWords.length === 0) return { whole, own: word!.words, to, ...second };
-  return { whole, own: addedWords, to, emptyMark: true, ...second };
+  return { ...read, emptyMark: true };
 }
 
 /** The word read off its sentence's translation, for a word the dictionary has no entry for; null when it cannot be. */

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
-import { classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { BEFORE_NOUN, classFromWordBefore, usualClass } from '../src/text/degree-words';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
 describe('a word read by the class it nearly always has, where no translation chooses (round 18)', () => {
@@ -20,7 +20,7 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(classInSentence('they gave it to ', 'en', 'people')).toBe('noun');
     // Before another ordinary word it is an adjective, where it has one.
     expect(classInSentence('joined ', 'en', 'annual', ' contest')).toBeUndefined();
-    expect(classInSentence('from a ', 'en', 'caring', ' listener')).toBe('adjective, else noun');
+    expect(classInSentence('from a ', 'en', 'caring', ' listener')).toBe(BEFORE_NOUN);
     // A word that is nearly always a noun stays one there.
     expect(classInSentence('returned the ', 'en', 'money', ' belonging')).toBe('noun');
     expect(classInSentence('ran the ', 'en', 'criminal', ' and')).toBe('noun');
@@ -30,6 +30,16 @@ describe('a word read by the class it nearly always has, where no translation ch
   it('leaves the end of a joined word, and a verb after a preposition, to the dictionary', () => {
     expect(classInSentence('adult learners reach native-', 'en', 'like')).toBeUndefined();
     expect(classInSentence('native-like levels of ', 'en', 'use')).toBeUndefined();
+  });
+
+  it('reads a word between an article and its noun as an adjective or a number, else a noun (en ny trend)', () => {
+    const senses = (...parts: string[]): SenseLine[] => parts.map((partOfSpeech) => ({ partOfSpeech, text: partOfSpeech }));
+    expect(classInSentence('udvælger vi en begivenhed, en ', 'da', 'ny', ' trend')).toBe(BEFORE_NOUN);
+    expect(classInSentence('på ', 'sv', 'rätt', ' väg')).toBe(BEFORE_NOUN);
+    expect(classInSentence('fabrikken betalte en ', 'da', 'ringe', ' løn')).toBe(BEFORE_NOUN);
+    expect(fittingSense(senses('Noun', 'Adjective'), null, BEFORE_NOUN)).toBe(1);
+    expect(fittingSense(senses('Noun', 'Numeral'), null, BEFORE_NOUN)).toBe(1);
+    expect(fittingSense(senses('Verb', 'Noun'), null, BEFORE_NOUN)).toBe(1);
   });
 
   it('does not make an adjective a noun after an article (the biggest hair)', () => {

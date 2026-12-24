@@ -363,7 +363,7 @@ export function clearOfSides(area: Box, sides: { left: number; right: number }):
 let sides: { left: number; right: number } | null = null;
 
 /**
- * What a notch or rounded corner takes at each side, as the body keeps clear of it (style.css, the safe-area insets).
+ * What a notch or rounded corner takes at each side, as the body keeps clear of it (base.css, the safe-area insets).
  * Read once per window size: it changes only as the phone turns, and is not read again during a drag.
  */
 function safeSides(): { left: number; right: number } {
@@ -432,7 +432,7 @@ export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
 }
 
 /**
- * How much taller the low panel's line would be with a definition of the most lines it shows (reading-screen.css clamps
+ * How much taller the low panel's line would be with a definition of the most lines it shows (word-panel-low.css clamps
  * it at three): the low panel is as tall as its definition (focus group, 9 Dec), and the foot margin of a vertical page
  * keeps room for the tallest, so that a word with a long definition covers no text and moves none (VR1). Null when the
  * line shows no definition (Show definition), which gives no line height to measure.

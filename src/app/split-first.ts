@@ -1,10 +1,10 @@
 /**
  * A very long Korean book, opened for the first time, is split into words by its language pack before its pages are
- * laid out, under the same loading page (cover.ts). In the iPhone simulator, a book of a million characters with 30,000
- * saved words needed 540 to 720 MB with the pages and the pack in memory together, and 400 to 560 MB this way (six runs
- * of each); iOS closes a page that
- * holds too much (figures: docs/iphone-probe.md). What was split is kept on the device as it goes, so a book closed
- * meanwhile goes on from there when it is opened again; a split that fails leaves the book to be opened as any other.
+ * laid out, under the same loading page (cover.ts). iOS closes a page that holds too much memory. In the iPhone
+ * simulator, a book of a million characters with 30,000 saved words needed 540 to 720 MB with the pages and the pack in
+ * memory together, and 400 to 560 MB this way (six runs of each; what was measured: docs/iphone-probe.md). What was
+ * split is kept on the device as it goes, so a book closed meanwhile goes on from there when it is opened again. A
+ * split that fails leaves the book to be opened as any other.
  *
  * Only Korean: Chinese gained nothing (its highest point comes as the app reads the whole book), and the smaller
  * Japanese pack needs far less.
@@ -13,7 +13,7 @@ import { analyserFor, bookSplitterFor, isAnalyserLoaded, otherAnalyserHeld } fro
 import { isSplitWhole, splitAhead } from '../text/analysers/split-ahead';
 import type { Book } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
-import { analyserAnswer, isAnalyserStarting, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
+import { analyserAnswer, isAnalyserStarting, isBookKeptWhole, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
 import { lightVisit } from './crash-guard';
 import { analyserStates, type AnalyserState } from './state';
 
@@ -35,6 +35,7 @@ let shown: SplitFirst | null = null;
 async function textsToSplit(book: Book, language: string): Promise<string[] | null> {
   // A pack loaded already, or another language's still in memory (the page is loaded again for it: reloadForAnalyser).
   if (analyserAnswer(language) !== 'yes' || lightVisit.peek() || isAnalyserLoaded(language) || otherAnalyserHeld(language) !== null) return null;
+  if (await isBookKeptWhole(book, language)) return null;
   const splitter = await bookSplitterFor(language);
   if (!splitter) return null;
   const texts: string[] = [];

@@ -17,9 +17,10 @@ import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, 
 import { nameBook, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
 import { loadGrammarLists } from '../text/grammar-lists';
+import { noteShelfFile } from './shown-book-name';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
-import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, reloadForAnalyser } from './analysers';
+import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
@@ -163,6 +164,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     // Each edition of a book keeps its own place; another edition's place is found here by its text (R22, graham-1).
     const key = bookKey(book);
     const keptId = key === null ? null : await shelfIdHolding(key, file).catch(() => null);
+    if (keptId !== null) noteShelfFile(book, { id: keptId, bytes: file.size });
     const own = key === null ? null : await ownPlace(book, key, keptId);
     const remembered = own && own.sectionIndex < book.sectionCount ? own : null;
     carried = key === null || remembered ? null : await carriedPlace(book, key, keptId).catch(() => null);
@@ -310,6 +312,7 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
   }).then(
     ({ id, removed }) => {
       openOnShelf.value = { book, id };
+      noteShelfFile(book, { id, bytes: file.size });
       refreshShelf();
       if (removed.length > 0) showNotice(roomMadeMessage(removed), roomMadeDetail(removed.length));
       return true;
@@ -430,6 +433,8 @@ export async function restoreLastBook(): Promise<void> {
   // A file chosen before the restore began (on a slow phone, while the words were still loading) wins outright.
   if (fileOpens > 0) return;
   const mine = turns;
+  // The saved words may take a while to read (showBook), and a very long book to be split: a file chosen meanwhile is
+  // the one to show.
   const overtaken = () => turns !== mine;
   const title = lastTitle();
   // Forgotten only while it is the title seen at the start: another tab may have kept a newer one meanwhile.
@@ -458,7 +463,10 @@ export async function restoreLastBook(): Promise<void> {
   openingStep('mark', { title: titleOf(book) });
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
-  if (saved.id !== undefined) openOnShelf.value = { book, id: saved.id };
+  if (saved.id !== undefined) {
+    openOnShelf.value = { book, id: saved.id };
+    noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
+  }
   const splitFirst = await beginSplitFirst(book, language.value, overtaken);
   const show = async (): Promise<void> => {
     try {
@@ -524,6 +532,7 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
     vocabulary.load(language.value),
     openingText(book, at).then((text) => bookFontReady(language.value, text)),
     loadGrammarLists(language.value),
+    packForKeptBook(book, language.value),
   ]);
   // Another file chosen while these loaded is the one to show: this book, shown now, would take its place (a large
   // book chosen right after a small one, on a busy machine: the small one stayed).
@@ -577,10 +586,14 @@ function inTime(work: Promise<unknown>, ms: number): Promise<boolean> {
   });
 }
 
-/** The text of the section a book opens at, without its markup, or '' when it cannot be read. */
+/** How many characters before the place are asked for too: a line above it, and what the count of a place may be off by. */
+const BEFORE_THE_PLACE = 500;
+
+/** The text a book opens at, without its markup, from just before the place on; '' when it cannot be read. */
 async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
   const section = await book.section(at?.sectionIndex ?? 0).catch(() => null);
-  return section?.html.replace(/<[^>]*>/gu, '') ?? '';
+  const text = section?.html.replace(/<[^>]*>/gu, '') ?? '';
+  return text.slice(Math.max(0, (at?.textOffset ?? 0) - BEFORE_THE_PLACE));
 }
 
 /**

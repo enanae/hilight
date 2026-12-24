@@ -118,6 +118,8 @@ describe('a translation that fits none of a word\'s rare meanings (través outsi
     expect(translationFitsNoSense(traves, { ...through, own: ['turn'] })).toBe(false);
     expect(translationFitsNoSense(traves, { ...through, own: ['the'] })).toBe(false);
     expect(translationFitsNoSense(traves, null)).toBe(false);
+    // Words from either end of the sentence do not overrule the dictionary.
+    expect(translationFitsNoSense(traves, { ...through, own: ['are', 'protesters'], places: [2, 14] })).toBe(false);
   });
 });
 
@@ -136,5 +138,14 @@ describe('ownWords', () => {
     const senses = [{ text: 'window', partOfSpeech: '', fromAnalyser: true as const }, { text: 'spear, lance, javelin', partOfSpeech: 'Noun' }];
     expect(fittingSense(senses, null, 'Noun')).toBe(0);
     expect(fittingSense(senses, { whole: 'He leaned on the window sill.', own: ['window'], to: 'en' }, 'Noun')).toBe(0);
+  });
+
+  it('chooses among a counter\'s senses only for a word after a number (Korean 19일 in a sentence on Japan)', () => {
+    const senses = [{ text: 'day', partOfSpeech: '', fromAnalyser: true as const }, { text: 'Japan', partOfSpeech: 'Proper noun' }];
+    const japan = { whole: 'He retired in Japan on October 19th.', own: ['Japan'], to: 'en' };
+    expect(fittingSense(senses, japan, 'Counter')).toBe(0);
+    const degrees = [{ text: 'degree', partOfSpeech: '', fromAnalyser: true as const }, { text: 'also, too', partOfSpeech: 'Particle', ownSense: true as const }];
+    expect(fittingSense(degrees, null, 'Counter')).toBe(0);
+    expect(fittingSense(degrees, null, 'Particle')).toBe(1);
   });
 });

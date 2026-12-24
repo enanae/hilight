@@ -1491,6 +1491,18 @@ describe('compounds without an entry', () => {
     }
   });
 
+  it('asks for a last part that is an ending as the ending: pludselighed is sudden + -ness, not sudden + hot', async () => {
+    knownWords('da', { pludselig: 'sudden', '-hed': '-ness', hed: 'hot' });
+    expect(await lookupWord('da', 'pludselighed')).toMatchObject({ ok: false, parts: [{ word: 'pludselig' }, { word: '-hed' }] });
+    // A second part that is a word comes before the ending, and an ending keeps its own letters.
+    knownWords('nb', { tale: 'speech', frihet: 'freedom', talefri: 'speechless', '-het': '-ness' });
+    expect(await lookupWord('nb', 'talefrihet')).toMatchObject({ ok: false, parts: [{ word: 'tale' }, { word: 'frihet' }] });
+    knownWords('nb', { trøstesløs: 'dreary', '-het': '-ness' });
+    expect(await lookupWord('nb', 'trøstesløshet')).toMatchObject({ ok: false, parts: [{ word: 'trøstesløs' }, { word: '-het' }] });
+    knownWords('nl', { martelaar: 'martyr', '-schap': '-ship', chap: 'slice' });
+    expect(await lookupWord('nl', 'martelaarschap')).toMatchObject({ ok: false, parts: [{ word: 'martelaar' }, { word: '-schap' }] });
+  });
+
   it('finds a particle verb in the app\'s own definitions when asked for exactly (slippe inn)', async () => {
     knownWords('nb', {});
     const { lookupExact } = await import('../src/dictionary/lookup');

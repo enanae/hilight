@@ -118,7 +118,7 @@ export function LevelBand({
               class={isOff(level) ? 'level-band-off' : undefined}
               aria-pressed={level.id === chosen}
               aria-label={level.name}
-              // Its name shows in the dark bubble above it (reading-screen.css), so it has no title: a title would
+              // Its name shows in the dark bubble above it (level-band.css), so it has no title: a title would
               // put the browser's own tooltip beside the bubble. What the chosen level is for shows under the row.
               data-name={level.name}
               aria-keyshortcuts={keys ? String(key) : undefined}

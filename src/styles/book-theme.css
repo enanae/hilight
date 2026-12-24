@@ -32,7 +32,7 @@
   }
 }
 /* The room the text rewraps to beside a column, set on the host (page-room.ts) and registered as not inherited
-   (reading-screen.css): only the elements that read it take it, so a rewrap restyles them, not every word. */
+   (reader-area.css): only the elements that read it take it, so a rewrap restyles them, not every word. */
 .book-content,
 .hl-banner-row,
 .hl-chapter-end-row,
@@ -67,7 +67,7 @@
   -webkit-hyphenate-limit-after: 5;
   overflow-wrap: break-word;
 }
-/* Focus the app moved after a tap wears no ring (input-modality.ts, style.css). */
+/* Focus the app moved after a tap wears no ring (input-modality.ts, base.css). */
 [data-focus-quiet] {
   outline-color: transparent !important;
 }
@@ -599,7 +599,7 @@
     animation: none;
   }
 }
-/* A chapter end that waited for its counts fades in whole, in its place (chapter-end.tsx; style.css .hl-arrived, which
+/* A chapter end that waited for its counts fades in whole, in its place (chapter-end.tsx; definition-popup.css .hl-arrived, which
    does not reach into the book). */
 .hl-chapter-end.hl-arrived {
   animation: hl-end-arrive var(--dur-fast) var(--ease-arrive);
@@ -633,7 +633,7 @@
 .hl-mark-rest-question {
   font-weight: 600;
 }
-/* The keyboard's ring, as on the app's own controls (style.css, :focus-visible): Tab reaches the buttons at a chapter's
+/* The keyboard's ring, as on the app's own controls (base.css, :focus-visible): Tab reaches the buttons at a chapter's
    end and "Go on to …" (shortcuts.ts). */
 .hl-chapter-end-row :focus-visible,
 .hl-banner:focus-visible {

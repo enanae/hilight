@@ -162,3 +162,19 @@ describe('a gap is never filled with the word itself or a dictionary note (20 De
     expect(asFilling('café, coffee')).toBe('café');
   });
 });
+
+describe('a definition that starts with "be" fills a pattern that says "be" (23 Dec: "be closeded", "be seening")', () => {
+  const filled = async (pattern: string, words: string) => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    return fillDefinition(pattern, [words], [true])?.parts.map((part) => ('gap' in part ? part.gap : part.text)).join('');
+  };
+  it('keeps the participle as it is', async () => {
+    expect(await filled('be (done), be in a state of (doing)', 'be closed')).toBe('be closed');
+    expect(await filled('be (doing)', 'be seen')).toBe('be being seen');
+  });
+  it('still changes a verb without "be"', async () => {
+    expect(await filled('be (done), be in a state of (doing)', 'close')).toBe('be closed');
+    expect(await filled('be (doing)', 'see')).toBe('be seeing');
+    expect(await filled('have (done)', 'be seen')).toBe('have been seen');
+  });
+});

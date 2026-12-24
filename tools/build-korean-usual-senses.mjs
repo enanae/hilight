@@ -31,6 +31,8 @@ import { writeFileSync } from 'node:fs';
 import { PART_OF_SPEECH, definitionOf, learnerEntries } from './build-korean-learner-glosses.mjs';
 
 const OUT = 'src/text/analysers/korean-usual-senses.txt';
+/** Lines checked and written by hand, which replace the ones made here. */
+const CHECKED = 'tools/korean-usual-senses-checked.txt';
 const COLLOCATIONS = 'src/text/analysers/korean-collocations.txt';
 /** The dictionary's levels, the one a learner meets first first. */
 const LEVELS = ['초급', '중급', '고급', '없음'];
@@ -140,6 +142,19 @@ for (const [word, all] of byWord) {
   const english = spelled ? undefined : lemma;
   if (english && english.length <= 60 && !/^A bound noun/u.test(english)) lines.push([word, 'Bound', bound.origin && HANJA.test(bound.origin) ? bound.origin : '', english].join('\t'));
 }
+/** The English the usual-sense list gives each word and class, which a verb need not pick again: as made here, before the lines written by hand. */
+const usual = new Map(lines.filter((line) => !line.includes('\tBound\t')).map((line) => line.split('\t')).map(([word, partOfSpeech, , english]) => [`${word}\t${partOfSpeech}`, english]));
+// Lines written by hand come in the place of those made here.
+const checked = readFileSync(CHECKED, 'utf8').split('\n').filter((line) => line && !line.startsWith('#'));
+const wordAndClass = (line) => line.split('\t', 2).join('\t');
+const byHand = new Set(checked.map(wordAndClass));
+// Nor is the word in Latin letters (국 "guk") English, unless it is a name (울산 "Ulsan"): Wiktionary's sense says more.
+const inLatinLetters = (line) => {
+  const [word, , , english] = line.split('\t');
+  return !/^\p{Lu}/u.test(english) && (english === romanize(word) || romanized.has(`${word}\t${english}`));
+};
+const made = lines.filter((line) => !byHand.has(wordAndClass(line)) && !inLatinLetters(line));
+lines.splice(0, lines.length, ...made, ...checked);
 lines.sort();
 
 /** A word in the Revised Romanization, letter by letter (no sound changes between syllables): 나위 → nawi. */
@@ -170,8 +185,6 @@ function verbAfter(phrase, word) {
 
 /** Verbs that go with almost any noun, so they tell no sense apart. */
 const ANY_NOUN = new Set(['하다', '되다', '있다', '없다', '같다', '이다', '아니다']);
-/** The English the usual-sense list gives each word and class, which a verb need not pick again. */
-const usual = new Map(lines.filter((line) => !line.includes('\tBound\t')).map((line) => line.split('\t')).map(([word, partOfSpeech, , english]) => [`${word}\t${partOfSpeech}`, english]));
 
 const collocations = [];
 for (const [word, all] of byWord) {

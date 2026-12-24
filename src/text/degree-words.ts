@@ -35,17 +35,25 @@ export const AFTER_ARTICLE = 'noun';
 /** The class the analysers name a verb by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const BEFORE_INFINITIVE = 'verb';
 
-/** The class of a word before a noun, after an article: its adjective, or its noun where it has none ("the press conference"). */
-export const BEFORE_NOUN = 'adjective, else noun';
+/** The class of a word before a noun, after an article: its adjective or number, or its noun where it has neither ("the press conference"). */
+export const BEFORE_NOUN = 'adjective, else number, else noun';
 
 /**
- * The class after an article or another word a noun follows. In English, where the next word is an ordinary word too, the
+ * The languages that put an adjective between an article and its noun and write the noun with no capital. Of the words
+ * that can be a noun and an adjective or a number, after an article or a noun-after word and before an ordinary word,
+ * the share that are not nouns (Universal Dependencies, dev and test, 23 Dec 2026): English 450 of 479, Danish 45 of 47,
+ * Norwegian 228 of 240, Swedish 38 of 42, Dutch 54 of 68. German nouns are told by their capital.
+ */
+const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl']);
+
+/**
+ * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the
  * word before it is its adjective: "an annual contest" showed "a plant that only lives for one year". Of 347 such words
  * that can be both, 332 are adjectives (UD English EWT and GUM, dev and test, 23 Dec 2026). A word that is nearly always a
  * noun stays one: "the money belonging to them" showed money as "cool; excellent".
  */
 function classBeforeNoun(after: string, lang: string, word?: string): string {
-  if (primaryLanguage(lang) !== 'en' || mostlyNoun(word, lang)) return AFTER_ARTICLE;
+  if (!ADJECTIVE_BEFORE_NOUN.has(primaryLanguage(lang)) || mostlyNoun(word, lang)) return AFTER_ARTICLE;
   const next = /^\s+(\p{Ll}+)(?![\p{L}'’])/u.exec(after)?.[1];
   const lists = grammarLists(lang);
   return next !== undefined && !lists.has('grammar', next) && !lists.has('mostly-verb', next) ? BEFORE_NOUN : AFTER_ARTICLE;

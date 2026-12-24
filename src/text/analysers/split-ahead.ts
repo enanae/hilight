@@ -84,7 +84,7 @@ async function readBack<Piece>(book: BookInParts<Piece>, options: PreparedOption
     if (part.book !== undefined) options.book?.restore(part.book);
     if (part.forms === 'all') formsWhole = true;
     else if (!part.forms && !part.partial) bookWhole = true;
-    else if (!part.forms) options.book?.observe(part.texts, part.pieces);
+    else if (!part.forms) options.book?.observe(part.texts, part.texts.map((_, j) => part.piecesOf(j)));
   }
   return { texts, bookWhole, formsWhole };
 }
@@ -137,7 +137,7 @@ async function dictionaryForms<Piece>(book: BookInParts<Piece>, options: Prepare
     const part = await book.read(i);
     if (!part || part.forms) continue;
     part.texts.forEach((text, j) => {
-      for (const token of options.tokens(text, part.pieces[j] ?? [])) if (token.isWord && token.lemma) forms.add(token.lemma);
+      for (const token of options.tokens(text, part.piecesOf(j))) if (token.isWord && token.lemma) forms.add(token.lemma);
     });
   }
   return forms;

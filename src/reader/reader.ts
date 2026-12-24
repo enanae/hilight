@@ -648,7 +648,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const { scroller, host } = mounted;
     // writing-mode on the scroller makes it scroll sideways from the right edge; the host and the shadow root inherit it.
     scroller.style.writingMode = vertical.value ? 'vertical-rl' : '';
-    // The scroller's margins in vertical text are in style.css (.epub-scroller[data-writing]): 32 px from the screen's
+    // The scroller's margins in vertical text are in reader-area.css (.epub-scroller[data-writing]): 32 px from the screen's
     // edges on a phone, a block of columns in the middle of the window on a computer (story V5).
     for (const element of [scroller, host]) {
       if (vertical.value) element.dataset.writing = 'vertical-rl';
