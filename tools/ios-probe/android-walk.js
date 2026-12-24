@@ -31,8 +31,13 @@
     document.documentElement.append(sheet);
     const at = { x: Math.round(screen.width * devicePixelRatio * 0.5), y: Math.round(screen.height * devicePixelRatio * 0.5) };
     const touched = new Promise((r) => sheet.addEventListener('pointerdown', (event) => r({ x: event.clientX, y: event.clientY }), { once: true }));
-    await input({ do: 'tap', ...at });
-    const page = await Promise.race([touched, sleep(15000).then(() => null)]);
+    // A window of Android or Chrome over the page takes the first tap: its picture is kept, and the tap made again.
+    let page = null;
+    for (let i = 1; i <= 4 && !page; i++) {
+      await input({ do: 'tap', ...at });
+      page = await Promise.race([touched, sleep(6000).then(() => null)]);
+      if (!page) await post(`/probe/shot?name=tap-missed-${i}`);
+    }
     await sleep(500);
     sheet.remove();
     if (!page) throw new Error('the tap never reached the page');

@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-07gbjo",
-  "why": "A reader's steps on an Android phone and tablet, with real taps, keyboard and Back button (second try)",
+  "why": "A reader's steps on an Android phone and tablet, with real taps, keyboard and Back button (third try)",
   "runs": [
     { "probe": "android-walk.js", "pack": "es", "device": "AndroidPhone" },
     { "probe": "android-walk.js", "pack": "es", "device": "AndroidTablet" }
