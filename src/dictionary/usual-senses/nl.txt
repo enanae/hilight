@@ -170,7 +170,7 @@ overschot	surplus
 overschrijden	exceed
 overslaan	skip
 overzicht	overview
-pand	pledge
+pand	premises
 patroon	pattern
 plant	cabbage
 plechtig	solemn

@@ -34,8 +34,8 @@ export function withLayers(language: string, word: string, entry: DictionaryEntr
 
 /**
  * A compound's parts, each with its usual sense first, as when the part stands alone: German Fachbuch was "compartment +
- * book" where Fach alone says "subject". In 470 German compounds 93 changed, about 85 for the better; in 640 Danish,
- * Norwegian, Swedish, Dutch and Finnish ones 24, about 17 for the better (24 Dec 2026).
+ * book" where Fach alone says "subject". Right before and after, of the compounds this changes (24 Dec 2026): German 85 of
+ * 93 better; Norwegian 2 and 4 of 6; Danish 3 and 3 of 4; Dutch 3 and 5 of 5; Swedish 0 and 1 of 1; Finnish 0 and 4 of 5.
  */
 export function partsWithUsualSenses(language: string, parts: readonly DictionaryEntry[]): DictionaryEntry[] {
   return parts.map((part) => withUsualSenses(language, part.word, part));

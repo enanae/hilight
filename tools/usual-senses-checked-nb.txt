@@ -1,0 +1,3 @@
+# Usual senses of Norwegian words checked by hand (24 Dec 2026), where the built list was wrong. tools/build-usual-senses.py
+# adds them to nb.txt.
+fullmakt	authority
