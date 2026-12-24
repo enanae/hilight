@@ -31,6 +31,10 @@ Released on 25 December 2026, with the changes from 23 to 25 December.
 
 - If you opened Recent books just after opening a book, the text could move by a few lines, so the next time you came back to the wrong place. This is fixed.
 
+### Keeping your words safe
+
+- On a laptop, if you opened a word in Vocabulary from the text while you were sorting words, the levels you had just chosen in Sort were not saved, and starting a new sort lost them. They are now saved as soon as you leave Sort.
+
 ## HiLight 2.3.0
 
 Released on 23 December 2026, with the changes from 22 to 23 December.
