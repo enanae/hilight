@@ -8,6 +8,9 @@
  *   npx vite build && node tools/ios-probe/server.mjs [--port 4173] [--out ios-probe-out]
  *   xcrun simctl openurl booted http://localhost:4173/hilight/
  *
+ * With an earlier version's build in dist-before/, that version is served first and the probe asks for dist/ later
+ * (/probe/serve?version=now), as when a new version is put on the site (update-walk.js).
+ *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
 import { execFile, execFileSync } from 'node:child_process';
@@ -24,7 +27,11 @@ const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const port = Number(value('--port', '4173'));
 const out = resolve(value('--out', 'ios-probe-out'));
-const dist = resolve('dist');
+const VERSIONS = { now: resolve('dist'), before: resolve('dist-before') };
+let dist = existsSync(VERSIONS.before) ? VERSIONS.before : VERSIONS.now;
+/** The version a build names in its page (<meta name="build">). */
+const buildOf = (folder) => readFileSync(join(folder, 'index.html'), 'utf8').match(/<meta name="build" content="(\w+)"/)?.[1] ?? null;
+const SAFARI = 'com.apple.mobilesafari';
 mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.epub': 'application/epub+zip' };
@@ -70,6 +77,35 @@ if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
   setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now}\n`), 1000).unref();
 }
 
+/** How many times a page has asked for the probe. */
+const pagesOpened = () => (existsSync(join(out, 'page-opened')) ? readFileSync(join(out, 'page-opened'), 'utf8').split('\n').length : 0);
+
+const simctl = (...command) =>
+  new Promise((done) => {
+    execFile('xcrun', ['simctl', ...command], (error) => {
+      if (error) console.log(`SIMCTL FAILED ${command[0]}: ${error.message}`);
+      done();
+    });
+  });
+
+/**
+ * Closes Safari and opens it again on the page it had, as a reader does; if no page comes in 40 s, opens the address.
+ * Another app is opened first: a reader leaves Safari before closing it, so the page is told that it is hidden.
+ */
+async function closeAndReopenSafari(address) {
+  const before = pagesOpened();
+  await simctl('launch', 'booted', 'com.apple.Preferences');
+  await new Promise((done) => setTimeout(done, 4000));
+  await simctl('terminate', 'booted', SAFARI);
+  await new Promise((done) => setTimeout(done, 4000));
+  await simctl('launch', 'booted', SAFARI);
+  setTimeout(() => {
+    if (pagesOpened() > before) return;
+    console.log('REOPEN: no page after 40 s');
+    void simctl('openurl', 'booted', address);
+  }, 40_000);
+}
+
 function body(request) {
   return new Promise((done) => {
     let text = '';
@@ -109,8 +145,7 @@ createServer(async (request, response) => {
   if (url.pathname === '/probe/kill-page') {
     response.writeHead(204).end();
     const again = url.searchParams.get('reopen');
-    const opened = () => (existsSync(join(out, 'page-opened')) ? readFileSync(join(out, 'page-opened'), 'utf8').split('\n').length : 0);
-    const before = opened();
+    const before = pagesOpened();
     setTimeout(() => {
       const pids = execFileSync('ps', ['-axo', 'pid=,command='], { encoding: 'utf8' }).split('\n').filter((line) => line.includes(PROCESS_NAME)).map((line) => line.trim().split(/\s+/)[0]);
       console.log(`KILL PAGE ${pids.join(' ')} at ${memory.now} MB`);
@@ -122,11 +157,23 @@ createServer(async (request, response) => {
         }
       }
       setTimeout(() => {
-        if (opened() > before || !again) return;
+        if (pagesOpened() > before || !again) return;
         console.log('REOPEN: no page after 15 s');
         execFile('xcrun', ['simctl', 'openurl', 'booted', again], () => {});
       }, 15_000);
     }, 500);
+    return;
+  }
+  // Put a version on the site (update-walk.js); answers with the build it names.
+  if (url.pathname === '/probe/serve') {
+    const folder = VERSIONS[url.searchParams.get('version')];
+    if (!folder || !existsSync(folder)) return response.writeHead(404).end();
+    dist = folder;
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify({ build: buildOf(folder) }));
+  }
+  if (url.pathname === '/probe/close-safari') {
+    response.writeHead(204).end();
+    void closeAndReopenSafari(url.searchParams.get('address') ?? `http://localhost:${port}/hilight/`);
     return;
   }
   if (url.pathname === '/probe/memory') {
@@ -165,6 +212,8 @@ createServer(async (request, response) => {
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
   let path = normalize(join(dist, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
   if (!path.startsWith(dist)) return response.writeHead(403).end();
+  // A built file of the other version is not on the site any more: missing, as there, never the page in its place.
+  if (url.pathname.startsWith('/hilight/assets/') && !existsSync(path)) return response.writeHead(404).end();
   if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
   let data = readFileSync(path);
   if (path.endsWith('index.html')) {

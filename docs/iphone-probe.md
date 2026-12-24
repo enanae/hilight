@@ -23,7 +23,8 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
 
    `branch` must be the branch pushed. `probe` is a script in `tools/ios-probe/`; `pack` is what the script reads from
    `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
-   built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
+   built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. `from`, if
+   given, is another full commit: the version the site has first, for `update-walk.js`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
@@ -56,3 +57,12 @@ Before reading a low figure as a saving, check that the language pack loaded: a 
 memory, each time the Korean pack has kept another part of a long book's first split. Safari loads the page again by
 itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
 message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.
+
+## Updating to a new version
+
+`update-walk.js` (pack `ar`, or another language of `e2e/fixtures/long-books.mjs`) starts on the version named by `from`,
+adds the backup with a long book and 30,000 saved words, opens the book and gives a word another level. The new version
+is then put on the site, and Safari is closed and opened again, as a reader does. The `updated` and `reopened` reports
+say which build runs (`build`), whether the place and the levels on screen are the same (`samePlace`, `otherLevels`)
+and whether any saved word is missing (`lost`, `changed`). Example:
+`{ "probe": "update-walk.js", "pack": "ar", "from": "<commit that is live>", "app": "<commit of the release branch>" }`.
