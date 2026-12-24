@@ -11,10 +11,12 @@ adu lengan	arm wrestling; strength competition
 adu mulut	bickering; quarrelling
 agen pengelat	chelating agent: any compound that reacts with a metal ion to produce a chelate
 air mata	tears
+air tawar	fresh water
 akhir pekan	weekend
 akses terbatas	limited-access
 alfa dan omega	alpha and omega
 ambil bagian	to take part
+amerika serikat	United States
 anak laki-laki	boy, son
 anak perempuan	girl, daughter
 angkat bicara	to speak up
@@ -187,6 +189,7 @@ jatuh cinta	to fall in love
 jatuh hati	to fall in love
 jatuh sakit	to fall ill
 jatuh tempo	to be due (of a payment)
+juru bicara	spokesperson
 kakak beradik	brothers and sisters
 kakak laki-laki	older brother
 kakak perempuan	older sister
@@ -297,6 +300,7 @@ musuh dalam selimut	an internal spy or enemy who betray their people, a mole
 naik darah	to get angry
 namun demikian	however, even so
 nasi sudah menjadi bubur	the die is cast, what's done is done
+negara bagian	state (within a country)
 negeri beruang merah	Soviet Union; Russia
 olahan gula	confection: A food item prepared very sweet, frequently decorated in fine detail
 oleh karena itu	therefore, because of that
@@ -413,6 +417,7 @@ singkat cerita	long story short
 sotto voce	sotto voce
 suatu hari	one day
 suatu ketika	once, at one time
+suku cadang	spare part
 sumber daya	resources
 sumber daya alam	natural resources
 sumber daya manusia	human resources
@@ -461,8 +466,10 @@ tolong belok kanan	please turn right
 tolong belok kiri	please turn left
 tout le monde	everyone, everybody
 turut serta	to take part
+tutup usia	to die, to pass away
 ulang tahun	birthday, anniversary
 undang-undang dasar	constitution
+uskup agung	archbishop
 walau bagaimanapun	however, in any case
 walaupun begitu	even so, nevertheless
 walaupun demikian	even so, nevertheless

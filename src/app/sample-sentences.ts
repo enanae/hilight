@@ -68,6 +68,7 @@ export function sampleWords(code: string): { words: readonly [string, string]; l
 
 /** How fox and dog are written inside the font preview's sentence where it uses another form of the word. */
 const SAMPLE_FORMS_IN_SENTENCE: Record<string, readonly [string, string]> = {
+  id: ['Rubah', 'anjing'],
   ru: ['лиса', 'собаку'],
   hi: ['लोमड़ी', 'कुत्ते'],
   tr: ['tilki', 'köpeğin'],

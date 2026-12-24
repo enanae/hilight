@@ -12,6 +12,7 @@ adik	Noun	younger brother or sister
 adonan	dough
 agen	Noun	agent
 agenda	Noun	agenda, diary
+agung	Adjective	great, supreme
 aja	Adverb	just, only (informal for saja)
 ajak	Verb	to invite, to ask along
 ajang	Noun	event, contest
@@ -34,6 +35,7 @@ amal	charity
 ambang	threshold
 ambar	Noun	amber
 ampas	dregs
+anak	Noun	child; young (of an animal)
 andai	Conjunction	if only, suppose
 anggota	Noun	member
 anggur	Noun	grape	wine
@@ -74,6 +76,7 @@ bahaya	Noun	danger
 bait	stanza
 baja	Noun	steel
 bajaj	Noun	three-wheeled taxi
+baju	Noun	clothes, shirt
 bak	Preposition	like, as
 bak	Noun	tub
 bakal	Adverb	will, going to
@@ -102,6 +105,7 @@ beban	Noun	burden, load
 bebas	Adjective	free
 beda	Adjective	different
 beda	Noun	difference
+begadang	Verb	to stay up late, all night
 bek	Noun	defender (in football)
 bekal	Noun	packed food, supplies
 bekas	Adjective	former, used
@@ -118,6 +122,7 @@ benar	Adjective	true, right, correct
 benci	hate
 benda	Noun	object, thing
 benih	Noun	seed
+benteng	Noun	fort, fortress
 beralih	Verb	to change, to switch
 beras	Noun	rice (uncooked)
 berbahasa	Verb	to speak (a language)
@@ -137,6 +142,7 @@ berjalan	Verb	to walk	to go, to run (work, happen)
 berkas	file
 berkat	Preposition	thanks to
 berkat	Noun	blessing
+berkata	Verb	to say, to speak
 berkembang	Verb	to develop, to grow
 berkilau	Verb	to shine, to sparkle
 berlaku	Verb	to be valid, to apply
@@ -151,6 +157,7 @@ berpikir	Verb	to think
 berpulang	home
 berpura-pura	Verb	to pretend
 bersaing	Verb	to compete
+bersarang	Verb	to nest
 bersayap	Verb	to have wings
 bersedia	Verb	to be willing
 bersihkan	Verb	to clean
@@ -217,12 +224,14 @@ cokelat	Adjective	brown
 coklat	Adjective	brown
 coklat	Noun	chocolate
 corak	Noun	pattern, style
+cumbuan	Noun	caress, flirting
 cupang	betta
 curah	Verb	to pour (curah hujan: rainfall)
 daftar	Noun	list
 daging	Noun	meat
 dahaga	Noun	thirst
 darat	Noun	land
+dasar	Noun	base, bottom; basis
 dasbor	Noun	dashboard
 daya	Noun	power, ability
 debu	dust
@@ -294,6 +303,7 @@ efektif	Adjective	effective
 eksekutif	Adjective	executive
 eksekutif	Noun	executive
 eksternal	Adjective	external
+elok	Adjective	beautiful, fine
 em	Noun	the letter M
 emosi	Noun	emotion
 en	Noun	the letter N
@@ -389,6 +399,7 @@ jalanan	Noun	street
 jaminan	Noun	guarantee
 jamur	Noun	mushroom, fungus
 jangka	Noun	period, term
+jarang	Adverb	seldom, rarely; few, scarce
 jari	Noun	finger
 jaring	Noun	net
 jaringan	Noun	network
@@ -477,6 +488,7 @@ kemajuan	Noun	progress
 kemari	Adverb	here, over here
 kematian	Noun	death
 kembar	Adjective	twin
+kemegahan	Noun	splendour, grandeur
 kementerian	Noun	ministry
 kemunduran	decline
 kena	Verb	to be hit by, to get
@@ -517,6 +529,7 @@ keturunan	Noun	descendant, descent
 keuangan	Noun	finance
 keuntungan	Noun	profit, advantage
 kewajiban	Noun	duty, obligation
+khas	Adjective	typical (of a place or person), special
 khayal	imaginary
 kilang	factory
 kinerja	Noun	performance
@@ -667,6 +680,7 @@ membahas	Verb	to discuss
 membangun	Verb	to build
 membangunkan	Verb	to wake (someone) up
 membawa	Verb	to bring, to carry, to take
+membebankan	Verb	to charge (a cost to someone), to burden with
 membedakan	Verb	to tell apart, to distinguish
 membentuk	Verb	to form
 memberi	Verb	to give
@@ -675,6 +689,7 @@ memberitahu	Verb	to tell, to let know
 memberitahukan	Verb	to inform, to announce
 membersihkan	Verb	to clean
 membintangi	Verb	to star in
+membongkar	Verb	to take apart; to unpack; to expose
 membuang	Verb	to throw away
 membuat	Verb	to make
 membuatkan	Verb	to make (for someone)
@@ -707,6 +722,7 @@ mempermudah	Verb	to make easier
 memperoleh	Verb	to get, to obtain
 memproduksi	Verb	to produce
 mempunyai	Verb	to have
+memuntahkan	Verb	to vomit; to spew out
 menabrak	Verb	to crash into, to hit
 menambah	Verb	to add, to increase
 menampilkan	Verb	to show, to present
@@ -723,6 +739,7 @@ mencairkan	Verb	to melt	to cash
 mencakup	Verb	to include, to cover
 mencari	Verb	to look for
 mencatat	Verb	to note down, to record
+mencekik	Verb	to strangle, to choke
 mencetak	Verb	to print	to score (a goal)
 mencintai	Verb	to love
 mencium	Verb	to kiss	to smell
@@ -744,7 +761,7 @@ mendominasi	Verb	to dominate
 menduduki	Verb	to occupy
 menduga	Verb	to suspect, to guess
 mendukung	Verb	to support
-menekan	Verb	to press
+menekan	Verb	to press; to hold down, to suppress
 menelepon	Verb	to phone, to call
 meneliti	Verb	to examine, to do research on
 menengah	Adjective	middle, medium
@@ -784,6 +801,8 @@ mengetahui	Verb	to know, to find out
 menggambar	Verb	to draw
 mengganti	Verb	to change, to replace
 menggantikan	Verb	to replace
+menggelegar	Verb	to boom, to thunder
+menggelisahkan	Verb	to worry, to make nervous
 menggigit	Verb	to bite
 menghabiskan	Verb	to spend	to finish, to use up
 menghantarkan	Verb	to deliver, to take
@@ -796,6 +815,7 @@ menghitung	Verb	to count
 menginginkan	Verb	to want
 mengintip	Verb	to peek
 mengirim	Verb	to send
+mengkhawatirkan	Verb	to worry about; worrying
 mengoperasikan	Verb	to operate
 menguasai	Verb	to control, to master
 menguat	Verb	to become stronger
@@ -839,12 +859,14 @@ menyanyi	Verb	to sing
 menyatukan	Verb	to unite
 menyebar	Verb	to spread
 menyediakan	Verb	to provide
+menyekolahkan	Verb	to send to school
 menyelenggarakan	Verb	to hold, to organise
 menyelesaikan	Verb	to finish, to solve
 menyembah	Verb	to worship
 menyenangkan	Adjective	pleasant, fun
 menyentuh	Verb	to touch
 menyerap	Verb	to absorb
+menyesakkan	Verb	to make it hard to breathe
 menyiarkan	Verb	to broadcast
 menyimpan	Verb	to keep, to store
 menyinggung	Verb	to offend; to touch on
@@ -892,6 +914,7 @@ navigasi	Noun	navigation
 negatif	Adjective	negative
 net	Noun	net
 netral	Adjective	neutral
+ngeri	Adjective	horrified, terrified; horrible
 nirwana	nirvana
 no	Noun	no. (number)
 nuklir	Adjective	nuclear
@@ -1006,6 +1029,8 @@ pensiun	Verb	to retire
 pensiun	Noun	retirement, pension
 penuh	Adjective	full
 penyelesaian	Noun	solution, completion
+penyelidik	Noun	investigator
+penyerahan	Noun	handing over
 penyertaan	Noun	participation
 penyimpanan	Noun	storage
 penyusutan	depreciation
@@ -1017,6 +1042,7 @@ perdana	Adjective	first
 perekonomian	Noun	economy
 perempuan	Noun	woman, girl
 perfilman	Noun	film industry
+pergelangan	Noun	wrist, ankle (pergelangan tangan, pergelangan kaki)
 perguruan	Noun	school, institution
 peri	fairy
 perintis	Noun	pioneer
@@ -1081,7 +1107,7 @@ pusat	Noun	centre
 pusing	dizzy
 pustaka	library
 putaran	Noun	round, turn
-putra	son
+putra	Noun	son; boys' (of a school, a dormitory)
 rabi	rabbi
 radiasi	Noun	radiation
 radikal	Adjective	radical
@@ -1160,6 +1186,7 @@ sebelumnya	Adverb	before, previously
 seberapa	Adverb	how (much, far)
 sebesar	Adverb	as big as; amounting to
 sebutan	Noun	name, term
+sedikitnya	Adverb	at least
 segala	Determiner	all, every
 segar	fresh
 segmen	Noun	segment
@@ -1177,6 +1204,7 @@ seksual	Adjective	sexual
 sekutu	Noun	ally
 sel	Noun	cell
 selagi	Conjunction	while
+selama	Preposition	during, for (a length of time)
 selimut	Noun	blanket
 semacam	Noun	a kind of
 semalam	Noun	last night
@@ -1239,6 +1267,7 @@ statistik	Noun	statistics
 status	Noun	status
 studi	Noun	study
 studio	Noun	studio
+suara	Noun	voice, sound; vote
 subuh	dawn
 sudut	angle
 suka	Verb	to like
@@ -1258,6 +1287,7 @@ tahun	Noun	year
 tajam	Adjective	sharp
 tajuk	Noun	title, heading
 takhayul	superstition
+tali	Noun	rope, string
 tambah	Verb	to add
 tampak	Verb	to be seen, to look, to seem
 tampaknya	Adverb	apparently, it seems
@@ -1271,6 +1301,8 @@ tangguh	Adjective	tough, strong
 tanggung	Verb	to bear, to be responsible for
 tanya	Verb	to ask
 tau	Verb	to know (informal for tahu)
+tawar	Adjective	without taste; fresh (of water)
+tawar	Verb	to bargain (menawar)
 tayang	Verb	to be shown (on television)
 te	Noun	the letter T
 teater	Noun	theatre
@@ -1284,6 +1316,7 @@ tenaga	Noun	energy, strength	worker
 tendang	Verb	to kick
 tengah	Noun	middle, centre
 tentu	course
+tepat	Adjective	right, exact
 tepi	Noun	edge, side
 tepuk	Noun	clap, pat
 terancam	Verb	to be threatened
@@ -1299,6 +1332,7 @@ terbaru	Adjective	newest, latest
 terbatas	Adjective	limited
 terbentuk	Verb	to be formed
 terbit	Verb	to rise (of the sun)	to be published
+terbuka	Adjective	open
 terbunuh	Verb	to be killed
 tercapai	Verb	to be reached, to be achieved
 tercatat	Verb	to be recorded
@@ -1321,6 +1355,7 @@ terlambat	Adjective	late
 terletak	Verb	to be located, to lie
 terlibat	Verb	to be involved
 terlihat	Verb	to be seen, to look, to seem
+termasuk	Verb	to include, to be part of; including
 terpasang	Verb	to be installed, to be put up
 terpengaruh	Verb	to be influenced
 terpilih	Verb	to be chosen, to be elected

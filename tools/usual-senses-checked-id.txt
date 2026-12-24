@@ -243,7 +243,6 @@ mencintai	Verb	to love
 melupakan	Verb	to forget
 memanggil	Verb	to call
 memotong	Verb	to cut
-menekan	Verb	to press
 membagi	Verb	to divide
 menghitung	Verb	to count
 menyentuh	Verb	to touch
@@ -1217,3 +1216,40 @@ satu-satunya	Adjective	the only
 tambah	Verb	to add
 orang tua	Noun	parents, parent
 berkilau	Verb	to shine, to sparkle
+benteng	Noun	fort, fortress
+tawar	Adjective	without taste; fresh (of water)
+tawar	Verb	to bargain (menawar)
+anak	Noun	child; young (of an animal)
+sedikitnya	Adverb	at least
+terbuka	Adjective	open
+memuntahkan	Verb	to vomit; to spew out
+mencekik	Verb	to strangle, to choke
+begadang	Verb	to stay up late, all night
+kemegahan	Noun	splendour, grandeur
+membebankan	Verb	to charge (a cost to someone), to burden with
+berkata	Verb	to say, to speak
+pergelangan	Noun	wrist, ankle (pergelangan tangan, pergelangan kaki)
+putra	Noun	son; boys' (of a school, a dormitory)
+menggelisahkan	Verb	to worry, to make nervous
+menyesakkan	Verb	to make it hard to breathe
+cumbuan	Noun	caress, flirting
+baju	Noun	clothes, shirt
+agung	Adjective	great, supreme
+penyelidik	Noun	investigator
+suara	Noun	voice, sound; vote
+selama	Preposition	during, for (a length of time)
+khas	Adjective	typical (of a place or person), special
+tepat	Adjective	right, exact
+jarang	Adverb	seldom, rarely; few, scarce
+termasuk	Verb	to include, to be part of; including
+membongkar	Verb	to take apart; to unpack; to expose
+menyekolahkan	Verb	to send to school
+mengkhawatirkan	Verb	to worry about; worrying
+penyerahan	Noun	handing over
+dasar	Noun	base, bottom; basis
+menekan	Verb	to press; to hold down, to suppress
+ngeri	Adjective	horrified, terrified; horrible
+menggelegar	Verb	to boom, to thunder
+elok	Adjective	beautiful, fine
+tali	Noun	rope, string
+bersarang	Verb	to nest

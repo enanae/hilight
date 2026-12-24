@@ -20,9 +20,9 @@ boleh + verb	may, be allowed to (kamu boleh masuk: you may come in)	!tidak|!tak|
 # A2
 lebih … daripada	more … than (lebih besar daripada rumah: bigger than a house)	lebih …4 daripada|dari|ketimbang
 lebih + adjective	more, -er (lebih besar: bigger)	!kurang|!tidak lebih !dari|!daripada|!lanjut|!baik|!suka|!memilih|!jauh
-paling + adjective	the most, the … -est (paling besar: the biggest)	paling !tidak|!sedikit|!banter|!lambat
-ter- + adjective	the most, the … -est (terbesar: the biggest)	terbesar|terkecil|terbaik|terburuk|tertinggi|terendah|terpanjang|terpendek|tercepat|terindah|tercantik|tertua|termuda|terbanyak|terkuat|terjauh|terdekat|terkaya|termurah|termahal|terpenting|terkenal
-se- + adjective	as … as (sebesar rumah: as big as a house)	sebesar|sekecil|setinggi|serendah|secepat|sekuat|sebaik|seburuk|secantik|seindah|semahal|semurah|sekeras|sebanyak|setua|semuda !mungkin|!mana|!ini|!itu|!yang|!apa
+paling + adjective	the most (paling besar: the biggest)	paling !tidak|!sedikit|!banter|!lambat
+ter- + adjective	the most (terbesar: the biggest)	terbesar|terkecil|terbaik|terburuk|tertinggi|terendah|terpanjang|terpendek|tercepat|terindah|tercantik|tertua|termuda|terbanyak|terkuat|terjauh|terdekat|terkaya|termurah|termahal|terpenting|terkenal
+se- + adjective	equally, just as (sebesar rumah: as big as a house)	sebesar|sekecil|setinggi|serendah|secepat|sekuat|sebaik|seburuk|secantik|seindah|semahal|semurah|sekeras|sebanyak|setua|semuda !mungkin|!mana|!ini|!itu|!yang|!apa
 sama + adjective + nya	just as … as (sama besarnya: just as big)	sama -nya|!halnya|!lainnya|!artinya
 jangan + verb	don't (jangan lari: don't run)	jangan !sampai|!lupa|!pernah|!-kan|!lagi|!lah
 jangan lupa	don't forget to	jangan lupa
