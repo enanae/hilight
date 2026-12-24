@@ -113,7 +113,7 @@
 кубометр	Noun	cubic metre
 кульмінація	Noun	climax, high point
 лишень	Particle	only, just
-лол	Interjection	lol
+лол	Interjection	LOL (laughing out loud)
 лідирувати	Verb	to lead, to be in the lead
 лізинг	Noun	leasing
 лічильник	Noun	meter (for gas, water, power), counter
@@ -281,7 +281,7 @@
 стажування	Noun	internship, work placement
 становлення	Noun	formation, coming into being
 стильовий	Adjective	style, stylistic
-стильово	Adverb	in style, stylishly
+стильово	Adverb	in terms of style, stylistically
 стимулювання	Noun	encouraging, stimulation
 строковий	Adjective	fixed-term; (строкова служба: compulsory military service)
 стрілецький	Adjective	rifle, shooting
