@@ -9,6 +9,7 @@ import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-sp
 import type { KeptAnswers } from './kept-answers';
 import { tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
+import { verbOfParticiple } from './participles';
 import { turkishNoun } from './turkish-nouns';
 import { turkishVerb } from './turkish-verbs';
 import { grammarLists } from '../text/grammar-lists';
@@ -196,7 +197,7 @@ function byCapital(candidates: string[], language: string, printed: string): str
 /**
  * What the language's table says about a word: its dictionary forms, or for
  * a genitive -s of a word in the table, that word's, or for a verb with
- * pronouns joined to it, the verb's (enclitics.ts). Null when there is no
+ * pronouns joined to it, or a participle with an ending, the verb's (enclitics.ts, participles.ts). Null when there is no
  * table or the table does not have the word. `piece` is a part of a longer word (a compound's first part or head):
  * an older spelling is a way a whole word was printed, never a piece of one, so a piece is not read as one. Read as
  * one, every few letters were some modern word (utvikle was utv = ut + ikle, nettverk net = nett + tverka).
@@ -232,6 +233,9 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   }
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
+  // A participle with an ending the table does not list ("построенные" is построить).
+  const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
+  if (participle) return { self: key, candidates: participle };
   // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
   if (primaryLanguage(language) !== 'tr') return null;
   const ownWord = (word: string) => table.candidates(word)?.length === 0;

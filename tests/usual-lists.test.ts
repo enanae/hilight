@@ -21,7 +21,7 @@ const LISTS = {
   nl: '0 cf3978a6b236',
   pl: '0 23d232e2ccd2',
   pt: '0 799a824ae70a',
-  ru: '0 8344bc6842cd',
+  ru: '1 f8ed16e15a87',
   sv: '0 254ece6c7e5d',
   tr: '0 7ff8e0a91ab3',
 };
