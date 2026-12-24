@@ -93,7 +93,7 @@ export function cardUsed(): void {
  */
 /** `fromCard`: opened from the word panel while reading (WP12): the word's page goes "Back to the book" (button and Escape), closing Vocabulary. */
 /** `phraseRow`: a phrase not saved yet, opened on its page from the phrase panel (Ane, 10 Dec); saved only when a level is picked. */
-export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; phraseRow?: SavedPhrase; page?: boolean; fromCard?: boolean; cameFrom?: CameFrom } | null>(null);
+export const vocabularySeek = signal<{ language: string; word: string; phraseId?: string; phraseRow?: SavedPhrase; page?: boolean; fromCard?: boolean; cameFrom?: CameFrom; marking?: true } | null>(null);
 
 /** A word next to the defined one in the same block of text. */
 export interface NeighbourWord {

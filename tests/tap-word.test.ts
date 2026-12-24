@@ -228,7 +228,8 @@ describe('a mouse with Vocabulary open beside the page', () => {
 
   it('a click finds the word in the list, and still moves its level', () => {
     expect(page.onTapWord(inText('casa'), MOUSE)).toBe(false);
-    expect(vocabularySeek.value).toEqual({ language: 'es', word: 'casa', page: true });
+    // The same click marks the word: the list looks for it once the mark is there.
+    expect(vocabularySeek.value).toEqual({ language: 'es', word: 'casa', page: true, marking: true });
     expect(opened()).toBeNull();
     expect(inText('casa').classList.contains('hl-pressed')).toBe(true);
   });
