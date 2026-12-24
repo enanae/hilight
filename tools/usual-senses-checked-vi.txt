@@ -268,7 +268,7 @@ tối	Noun	evening, night
 tổ	Noun	group, team
 tổ	Noun	nest
 tội	Noun	crime, guilt
-từng	every
+từng	Adverb	once, ever; each
 việc làm	Noun	job, work
 vui	Adjective	happy, fun
 vô	Verb	to go in, to come in

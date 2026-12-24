@@ -356,7 +356,7 @@ tổ	Noun	nest
 tội	Noun	crime, guilt
 tớ	me
 tới	until
-từng	every
+từng	Adverb	once, ever; each
 van	valve
 việc làm	Noun	job, work
 vui	Adjective	happy, fun
