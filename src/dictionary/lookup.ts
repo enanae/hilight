@@ -26,7 +26,7 @@ import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { ownEntryWithoutPage } from './grammar-senses';
-import { loadLayers, loadLayersOfEntry, withLayers } from './definition-layers';
+import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from './definition-layers';
 import { primaryLanguage } from '../text/word-key';
 import { whenIdle } from '../browser-turns';
 
@@ -721,7 +721,8 @@ export async function lookupWord(
     // A grammar word the dictionary has no page for still has the app's own definitions (Turkish "mu", the question
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
     const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;
-    return own ? { ok: true, entry: own } : result;
+    if (own) return { ok: true, entry: own };
+    return result.parts ? { ...result, parts: partsWithUsualSenses(language, result.parts) } : result;
   } finally {
     if (counts) changeForeground(-1);
     deleteOldSourcesLater();

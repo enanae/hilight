@@ -90,13 +90,15 @@ function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: Ar
   return usual.written.length > 0 ? writtenFirst(moved, usual.written) : moved;
 }
 
-/** The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when they are there already. */
+/** The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when they stand there already. */
 function writtenFirst(definitions: Definition[], written: readonly Definition[]): Definition[] {
-  const added = written.filter((sense) => !definitions.some((d) => d.text === sense.text && d.partOfSpeech === sense.partOfSpeech));
-  if (added.length === 0) return definitions;
-  const firstSense = definitions.findIndex((d) => !d.ownSense && !d.formOf);
-  const at = firstSense < 0 ? definitions.length : firstSense;
-  return [...definitions.slice(0, at), ...added, ...definitions.slice(at)];
+  const isWritten = (d: Definition) => written.some((sense) => sense.text === d.text && sense.partOfSpeech === d.partOfSpeech);
+  const others = definitions.filter((d) => !isWritten(d));
+  const firstSense = others.findIndex((d) => !d.ownSense && !d.formOf);
+  const at = firstSense < 0 ? others.length : firstSense;
+  const ordered = [...others.slice(0, at), ...written, ...others.slice(at)];
+  const same = ordered.length === definitions.length && ordered.every((d, k) => d.text === definitions[k]!.text);
+  return same ? definitions : ordered;
 }
 
 /** The definitions with the first one that says all of `said` moved before the dictionary's other senses. */

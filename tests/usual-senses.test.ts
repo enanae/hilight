@@ -33,6 +33,9 @@ describe('usual senses', () => {
     expect(shown.lemmaDefinitions?.map((d) => d.text)).toEqual(['picture', 'statue', 'digital photograph']);
     expect(shown.lemmaDefinitions?.some((d) => d.ownSense)).toBe(false);
     expect(withUsualSenses('nl', 'beelden', shown)).toBe(shown);
+    // A sense the dictionary has in the same words further down is moved, not said twice.
+    const lower = { word: 'beeld', phonetic: '', definitions: ['digital photograph', 'picture'].map((text) => ({ text, partOfSpeech: 'Noun' })) };
+    expect(texts(withUsualSenses('nl', 'beeld', lower))).toEqual(['picture', 'statue', 'digital photograph']);
   });
 
   it('puts the usual sense first', () => {

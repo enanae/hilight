@@ -210,6 +210,8 @@ describe('a joined verb the table of word forms knows', () => {
 
   it('never takes the adverb "mal" for a form of malen', () => {
     useTable();
+    // Nor once anmalen is known, from opening it in another sentence.
+    setParticleVerbs('de', new Map([[particleVerbKey('mal', { particle: 'an' }), 'anmalen']]));
     expect(keys('de', 'Nehmen wir mal an, er irrt sich.')).toEqual(['Nehmen:annehmen', 'wir', 'mal', 'an:annehmen', 'er', 'irrt', 'sich']);
   });
 
