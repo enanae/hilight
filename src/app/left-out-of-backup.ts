@@ -55,6 +55,8 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-told-quieter-screen': 'whether this device has said that the screen changed',
   'hilight-vertical-order-seen': 'whether this device has shown the reading order of vertical text',
   'hilight-next-page-used': 'whether this device’s reader has used the next page button',
+  'hilight-hanja-asked': 'the words that asked on this device whether to show hanja; the answer is backed up',
+  'hilight-last-visit': 'when HiLight was last opened on this device',
   'hilight-title-page': 'turned off only by browser tests written before the title page',
 
   // One-time moves of this device's own words: each device runs them on the words it holds.

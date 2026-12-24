@@ -35,24 +35,14 @@ function storedScheme(): GestureScheme {
 /** The scheme where a tap marks the word (QM3); kept under its earlier stored name, so a reader's choice carries over. */
 export const TAP_MARKS: GestureScheme = 'ring';
 
-/** Whether the reader has chosen what a tap does, or seen the question (QM1): until then it is asked in the first book. */
-export function tapChoiceStored(): boolean {
-  return readStored(GESTURE_SCHEME_KEY) !== null;
-}
-
 export const gestureScheme = signal<GestureScheme>(storedScheme());
-// Stored only once chosen (or once the question is shown, QM1), so that a reader who never chose is still asked.
+// Stored only once chosen.
 let loaded = false;
 effect(() => {
   const scheme = gestureScheme.value;
   if (loaded) writeStored(GESTURE_SCHEME_KEY, scheme);
   loaded = true;
 });
-
-/** Keep the scheme as the reader's choice, as it is now: the question before page one is then not asked (QM1). */
-export function keepTapChoice(): void {
-  writeStored(GESTURE_SCHEME_KEY, gestureScheme.peek());
-}
 
 /** Whether a tap on a word gives its definition (else it marks the word, tap-marks.ts). */
 export function tapGivesMeaning(scheme: GestureScheme): boolean {
@@ -62,7 +52,8 @@ export function tapGivesMeaning(scheme: GestureScheme): boolean {
 /** Set what a finger's tap on a word does: its definition, or marking it. */
 export function setTapMarks(marks: boolean): void {
   gestureScheme.value = marks ? TAP_MARKS : 'hold-menu';
-  keepTapChoice();
+  // Also when it is what the default was: the reader's choice stays if the default changes.
+  writeStored(GESTURE_SCHEME_KEY, gestureScheme.peek());
 }
 
 /**

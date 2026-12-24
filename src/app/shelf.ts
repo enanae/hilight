@@ -134,6 +134,14 @@ export function shelfStrip(book: ShelfBook): Strip | null {
   return { chapters: chapters.length, read: new Set(chapters.flatMap((key, i) => (finished || done.has(key) ? [i] : []))), lit: null };
 }
 
+/** How many of a shelf book's chapters are read, one by one, whatever its place says; null before they are kept. */
+export function chaptersRead(book: ShelfBook): { read: number; all: number } | null {
+  const record = bookReading.value[book.id];
+  const chapters = record?.chapters ?? [];
+  const done = new Set(record?.read);
+  return chapters.length < 2 ? null : { read: chapters.filter((key) => done.has(key)).length, all: chapters.length };
+}
+
 /**
  * What tells a shelf book apart from another copy with the same title and author (R22, graham-2: two editions of one
  * novel were two identical rows): its file's name when the names differ, else the day it was added; null when no other

@@ -388,3 +388,21 @@
   font-style: normal;
   line-height: 1;
 }
+
+/* Whether to show hanja beside Korean words (HanjaQuestion.tsx): one row above the levels, at the first words with hanja. */
+.word-panel-hanja-question {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-3) 0 var(--space-2);
+}
+.word-panel-hanja-question > p {
+  flex: 1 1 0;
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.35;
+}
+.word-panel-hanja-question > button {
+  flex: none;
+  white-space: nowrap;
+}

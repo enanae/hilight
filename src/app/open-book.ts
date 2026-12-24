@@ -28,7 +28,7 @@ import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
 import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
 import { bookFontReady } from '../reader/book-fonts';
-import { offerSetupAgain, offerSortFirst } from './sort-first';
+import { offerTitlePage } from './sort-first';
 import {
   actionToast,
   bookKey,
@@ -100,9 +100,8 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   if (overtaken()) return;
   if (cause === 'other') return (await isCopyOfWords(file)) ? openCopyInstead(file) : failToOpen(file, 'other');
   // A book dropped while Settings, Help or Practice is open opens in front, not hidden behind the place left open over
-  // the book before (red team, 21 Dec 2026). A file that is not a book leaves the reader where they are. Before you
-  // start belongs to an opening and is left to it.
-  if (modal.peek() !== null && modal.peek() !== 'before') closeDialog();
+  // the book before (red team, 21 Dec 2026). A file that is not a book leaves the reader where they are.
+  if (modal.peek() !== null) closeDialog();
   const made = cause !== 'epub';
   if (made) {
     // A PDF, a Kindle book, a text file or subtitles is made into an epub on the device, then opens like one.
@@ -202,7 +201,9 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   }
   sayWhatWasAssumed(firstOpen, at?.sectionIndex ?? 0, from !== 'starter');
   if (carried) sayOtherEdition(book, carried);
-  if (openedIn) void offerSortFirst(openedIn, firstOpen !== null);
+  // The free book starts at its first line: it was opened with "Start with a free book", and a title page with a second
+  // "Start reading" was one press too many (interviews, 24 Dec 2026).
+  if (openedIn) void offerTitlePage(openedIn, firstOpen !== null && from !== 'starter');
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
 }
@@ -483,7 +484,6 @@ export async function restoreLastBook(): Promise<void> {
       if (!overtaken()) opening.value = null;
     }
     if (overtaken()) return;
-    void offerSetupAgain(language.value);
     // A book kept by a version before the shelf moves onto it.
     if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
   };

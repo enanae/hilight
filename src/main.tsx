@@ -17,6 +17,7 @@ import { dropExpectedBook, expectLastBook, lastTitle } from './app/opening';
 import { skipLastBook, startCrashGuard, tellUnexpectedClose } from './app/crash-guard';
 import { PartGuard } from './app/components/PartGuard';
 import { vocabulary } from './vocab/vocabulary';
+import { settleLevelNames } from './app/level-names';
 import { loadPractice } from './practice/store';
 import { language, vocabularyVersion } from './app/state';
 import { refreshShelf } from './app/shelf';
@@ -100,6 +101,7 @@ async function start(): Promise<void> {
   if (skipLastBook()) dropExpectedBook();
   else await part.restoreLastBook();
   await vocabularyLoaded;
+  void settleLevelNames();
   tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
   reportStarted();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));

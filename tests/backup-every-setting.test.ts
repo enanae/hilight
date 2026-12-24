@@ -40,6 +40,7 @@ const CHOSEN: Record<string, unknown> = {
   wordModeMoveOn: 'off',
   wordSheetDefinition: 'tap',
   readingHand: 'left',
+  levelNames: 'names-chosen',
   practiceStartSteps: { '1': 'off' },
   practicePhrases: 'off',
   practiceMovesLevels: 'off',

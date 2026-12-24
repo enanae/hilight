@@ -129,9 +129,12 @@ function pastFrontMarks(root: Element): number {
 /** Lowercase words, or Chinese and Japanese characters, a short sentence has at least (a story for children has many). */
 const MIN_SHORT_WORDS = 3;
 const MIN_SHORT_CHARACTERS = 4;
+/** Thai marks no sentence ends: a line of this many letters outside a heading is taken for one, and a title or a name is shorter. */
+const MIN_THAI_LETTERS = 25;
 
 /** Whether any sentence is under root, however short ("Jeg liker å lese."), as a title page has none. */
 function hasSentence(root: Element): boolean {
+  if (textRuns(root, `${SKIPPED}, ${HEADINGS}`).some((run) => (run.text.match(/\p{Script=Thai}/gu)?.length ?? 0) >= MIN_THAI_LETTERS)) return true;
   return textRuns(root, SKIPPED).some((run) =>
     sentenceStarts(run.text).some((at) => {
       const sentence = sentenceAt(run.text, at);

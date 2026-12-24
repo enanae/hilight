@@ -20,8 +20,8 @@
  *
  * "Go on to chapter III" follows, from the reader (reader.ts).
  *
- * In two steps (story SP5): first a calm page (the title, "3 words marked this evening", Previous chapter), with "Show
- * your words and what’s next" just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet
+ * In two steps (story SP5): first a calm page (the title, "3 words marked this evening", Previous chapter), with a button that
+ * says what it opens (moreLabel) just above Go on; pressed, all of the above opens in place above it on a desk-toned sheet
  * and the button goes: nothing needs hiding again before going on (Ane, 17 Dec: "i dunno if we need the hide option
  * here and its instruction is a bit vague"). Go on stays where it was. The first chapter end a reader sees starts open.
  *
@@ -54,9 +54,7 @@ import { markChapterKnown } from './mark-chapter';
 import { reader } from './book-reader';
 import { Icon } from './components/Icon';
 import { keptHere } from './kept-here';
-import { sortBeforeReading, sortedIn } from './sort';
-import { CHAPTER_OFFER_BELOW, fewWordsIn } from './sort-first';
-import { saidNewTo } from './beginner-slip';
+import { sortBeforeReading, sortedIn, openSort } from './sort';
 import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
@@ -197,7 +195,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
   const counted = useUnmarked();
   const questions = useSignal(0);
   // Drawn whole once the next chapter is found and the words are counted, and faded in when that took a while: before,
-  // the title and the main button came first and the counts and "Show your words and what’s next" popped in under them,
+  // the title and the main button came first and the counts and the button under them popped in under them,
   // in a short chapter on screen (launch checklist F4, 20 Dec 2026).
   const waiting = ahead === undefined || counted === null;
   const arrived = useArrivesAfterWait(waiting);
@@ -236,6 +234,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
         <EndSteps
           place={markRestKey(sectionIndex)}
           more={hasMore(sectionIndex, unmarked, ahead)}
+          label={moreLabel(sectionIndex, unmarked)}
           lead={
             <>
               <SittingCount />
@@ -284,23 +283,40 @@ function noteSeenOpen(place: string): void {
   }
 }
 
-/** Whether the chapter end has anything to show under "Show your words and what’s next". */
+/**
+ * The button says what opens there. "Show your words and what’s next" came up where no words were marked, and readers
+ * looked for "Mark them Known" and did not find it behind "what’s next" (interviews, 24 Dec 2026).
+ */
+function moreLabel(section: number, unmarked: number): string {
+  const rest = unmarked > 0;
+  if (showsOwnWords(section)) return rest ? 'Show your words and mark the rest' : 'Show the words you marked';
+  if (!rest) return 'Show more';
+  return unmarked === 1 ? 'Mark or check the unknown word' : `Mark or check the ${formatCount(unmarked)} unknown words`;
+}
+
+/** Whether what opens there shows words the reader marked. */
+function showsOwnWords(section: number): boolean {
+  const sitting = sittingNow();
+  return sitting !== null && inFullHere(sitting, section) && markedWords(sitting).length > 0;
+}
+
+/** Whether the chapter end has anything to show under its button (moreLabel). */
 function hasMore(section: number, unmarked: number, ahead: PagesAhead): boolean {
   const sitting = sittingNow();
   // The reading session's card, or its one line at a later chapter end (a session with words only looked up has no card).
-  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || offersMarkRest(unmarked) || requestForChapterEnd.value) return true;
+  if ((sitting && (markedWords(sitting).length > 0 || !inFullHere(sitting, section))) || unmarked > 0 || requestForChapterEnd.value) return true;
   if (formsToAsk(language.value).length > 0) return true;
   if (markedHereFor(section) !== null) return true;
   return warmUpItems(ahead, levels.value, practicePhrases.value !== 'off', Date.now()).length >= MIN_WARM_UP;
 }
 
 /**
- * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with "Show your words and
- * what’s next" above the main button; pressed, what was marked and the offers open in place above it and the button
+ * The chapter end in two steps (story SP5): first a calm page, its lead under the title, with a button that says
+ * what it opens above the main button; pressed, what was marked and the offers open in place above it and the button
  * goes, with no way to hide them again (Ane, 17 Dec). The main button stays where it was, so a second tap where the
  * finger was does not go on to the next chapter. The very first chapter end the reader sees starts open.
  */
-function EndSteps({ place, lead, more, children, main }: { place: string; lead: JSX.Element; more: boolean; children: ComponentChildren; main?: JSX.Element }): JSX.Element {
+function EndSteps({ place, lead, more, label, children, main }: { place: string; lead: JSX.Element; more: boolean; label: string; children: ComponentChildren; main?: JSX.Element }): JSX.Element {
   const [open, setOpen] = useState(() => !seenOpenBefore(place));
   const band = useRef<HTMLDivElement>(null);
   const opened = useRef<HTMLDivElement>(null);
@@ -345,7 +361,7 @@ function EndSteps({ place, lead, more, children, main }: { place: string; lead: 
               setOpen(true);
             }}
           >
-            Show your words and what’s next
+            {label}
           </button>
         )}
         {main}
@@ -767,25 +783,17 @@ const markedHere = signal<{ book: Book | null; section: number; part?: number; c
 
 /**
  * The last Mark the rest, when it was this chapter's (or this part's) in the open book; else null. One test for the card
- * and for "Show your words and what’s next": the button asked only the chapter, so a part's Sort round lit it over an empty sheet.
+ * and for the button that opens the rest (moreLabel): it asked only the chapter, so a part's Sort round lit it over an empty sheet.
  */
 function markedHereFor(section: number, part?: number): { count: number } | null {
   const marked = markedHere.value;
   return marked && marked.section === section && marked.part === part && marked.book === reader.book.peek() ? marked : null;
 }
 
-/**
- * Whether Mark the rest is offered: words are still unmarked, and the reader is not new to the language (a beginner's
- * words are nearly all unknown). "Show your words and what’s next" asks the same, so a beginner's first chapter end has no empty sheet.
- */
-function offersMarkRest(unmarked: number): boolean {
-  return unmarked > 0 && !newHere(language.value);
-}
-
 /** Mark the rest while words are unmarked; once they are all marked by it, the note of where to look them over. */
 function MarkRest({ unmarked, section, part, where }: { unmarked: number; section: number; part?: number; where: string }): JSX.Element | null {
   vocabularyVersion.value;
-  if (unmarked > 0) return offersMarkRest(unmarked) ? <MarkRestCard count={unmarked} section={section} part={part} where={where} /> : null;
+  if (unmarked > 0) return <MarkRestCard count={unmarked} section={section} part={part} where={where} />;
   const marked = markedHereFor(section, part);
   if (!marked) return null;
   // Just marked: the card says so, with Undo, until the reader's next step (MA4); then the note about Sort.
@@ -807,15 +815,22 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   }
   return (
     <div class="hl-end-card hl-mark-rest placed-message">
-      <p class="hl-mark-rest-note">
-        You can look {marked.count === 1 ? 'it' : `these ${formatCount(marked.count)}`} over in Sort, under “Marked Known all at once”.
-      </p>
+      <p class="hl-mark-rest-done">{marked.count === 1 ? 'You can still check this word.' : `You can still check these ${formatCount(marked.count)} words one by one.`}</p>
+      <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => checkMarkedAtOnce()}>
+        {marked.count === 1 ? 'Check it' : 'Check them'}
+      </button>
       {/* Every message can be closed (Ane, 4 Dec; R19). */}
       <button type="button" class="hl-message-close" tabIndex={-1} aria-label="Dismiss" title="Dismiss" onClick={() => (markedHere.value = null)}>
         <Icon name="close" size={18} />
       </button>
     </div>
   );
+}
+
+/** Sort, on the words marked Known all at once in this reading session. */
+function checkMarkedAtOnce(): void {
+  const sitting = sittingNow();
+  if (sitting) openSort(new Set(sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word)).allAtOnce), '');
 }
 
 /** How long after Mark Known its Undo is kept where the button was: the marks saved, the cards above counted again. */
@@ -918,7 +933,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
             Mark {count === 1 ? 'it' : 'them'} {known}
           </button>
           <button type="button" class="hl-end-button hl-mark-rest-sort" tabIndex={-1} disabled={count === null} onClick={() => sortTheRest(part, where)}>
-            Sort {count === 1 ? 'it' : 'them'} now
+            {count === 1 ? 'Check it' : 'Check them one by one'}
           </button>
         </div>
       )}
@@ -1039,14 +1054,6 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
 }
 
 /**
- * The reader said they are new to the language and has few words in it yet: marking a chapter's words Known, or
- * sorting them, is not for them (R18, Q4: a beginner was offered to mark 136 words Known).
- */
-function newHere(lang: string): boolean {
-  return saidNewTo(lang) && fewWordsIn(lang, CHAPTER_OFFER_BELOW);
-}
-
-/**
  * "Next: Capítulo III", then one bar with its key in totals ("Aa 54%", and the middle levels' samples with "57%",
  * grey-text story GT1), the same 5 / 12 / 20 / All due choice as Practice's start (R21 D) and Warm up.
  */
@@ -1144,6 +1151,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
         <EndSteps
           place={markRestKey(sectionIndex)}
           more
+          label="Show your words and what’s next"
           lead={<></>}
           main={
             <button type="button" class="hl-end-button hl-end-primary hl-end-next-book" tabIndex={-1} onClick={() => closeBook()}>

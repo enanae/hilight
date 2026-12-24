@@ -32,7 +32,7 @@ import { usePronominalLookup } from '../../pronominal-senses';
 import { openPhrase } from '../../phrase-selection';
 import { LowLine, type LowName } from './LowLine';
 import { useHeadFacts } from './use-head-facts';
-import { lowRow, useFamilyHanja, useWordParts } from './use-word-parts';
+import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
 import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
 import { storedName } from '../../corrections';
@@ -141,6 +141,8 @@ export function WordPanelBody(props: {
   const parts = split ? joinedRow(split, formRow) : (lowRow(wordParts, span, inExpression ? null : patternEndHere(span, lang), lowSense?.partOfSpeech || null) ?? formRow);
   // A word's hanja from the Korean family file when its dictionary page gave none, so that every word shows them alike (root cause 6).
   const fileHanja = useFamilyHanja(lang, low ? (lowBase ?? entry?.word ?? popup.word) : null);
+  const headword = lowBase ?? entry?.word ?? popup.word;
+  const hanjaToAsk = useHanjaToAsk(lang, low ? headword : null);
   if (low) {
     const sense = keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
@@ -161,6 +163,7 @@ export function WordPanelBody(props: {
         name={name}
         actions={{ say: printed, sentence: shownWindow?.sentence ?? null, onFix: low.onFix, onResize, onHold, lists: { lang, item: vocabulary.levelWord(lang, popup.word) } }}
         parts={parts}
+        asksHanja={hanjaToAsk ? { word: headword, hanja: hanjaToAsk } : null}
       />
     );
   }

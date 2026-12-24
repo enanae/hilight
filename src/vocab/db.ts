@@ -397,6 +397,11 @@ export async function hasSavedWords(): Promise<boolean> {
   return (await (await vocab()).count('words')) > 0;
 }
 
+/** Whether at least this many words are saved on this device, in all languages, without reading them. */
+export async function hasAtLeastWords(count: number): Promise<boolean> {
+  return (await (await vocab()).count('words')) >= count;
+}
+
 export async function putWords(rows: VocabRow[]): Promise<void> {
   if (rows.length === 0) return;
   const db = await vocab();
