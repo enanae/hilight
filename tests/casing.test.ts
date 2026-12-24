@@ -234,6 +234,16 @@ describe('a word with more than one capital', () => {
     expect(await said('es', 'se', 'SE', 'AQUÍ ')).toBe('himself');
   });
 
+  it('is found from the Vocabulary list, which does not know how it was printed', async () => {
+    const saved = async (language: string, word: string) => {
+      const result = await lookupWord(language, word);
+      return result.ok ? result.entry.definitions[0]!.text : result.reason;
+    };
+    expect(await saved('vi', 'hà nội')).toBe('Hanoi');
+    expect(await saved('sv', 'usa')).toBe('United States');
+    expect(await saved('es', 'se')).toBe('himself');
+  });
+
   it('is asked for as before when the printed word is not the saved one with capitals', () => {
     expect(lookupCasing('vi', 'nội', 'Hà Nội', false)).toEqual({ casing: 'capital', capital: 'Nội' });
     expect(lookupCasing('fr', 'claire', 'Claire', false)).toEqual({ casing: 'capital', capital: 'Claire' });
