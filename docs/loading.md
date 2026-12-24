@@ -31,6 +31,10 @@ book is found among the kept splits by its id on the shelf, the length of its fi
 Any other book opened from the shelf goes the same way. A pack that is not ready in time (`KEPT_PACK_WAIT_MS`) is not
 waited for: the book is shown without it, and its page is split again when the pack comes.
 
+A book that a pack has not split before waits on the loading page for as long as the pack gets further
+(`src/while-it-moves.ts`). A worker silent for 45 seconds is ended and a new one started; a pack that gets no further for a
+minute counts as failed, and the book is shown with the message that says so and offers Try again.
+
 What a pack split of a book is written with each word's senses once and its places as numbers
 (`src/text/analysers/kept-format.ts`), and read back paragraph by paragraph as the page asks. Measure with books whose
 pages all differ (`distinct` in `e2e/fixtures/long-books.mjs`): one that repeats a chapter hides what a real novel costs.

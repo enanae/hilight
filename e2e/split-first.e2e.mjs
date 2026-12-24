@@ -16,6 +16,7 @@ export const timeouts = {
   loadedAgainOfflineItGoesOnFromWhereItGotTo: 300_000,
   anotherBookOrHomeMeanwhileIsWhatTheReaderSees: 300_000,
   aPackThatDoesNotDownloadLeavesTheBookToRead: 300_000,
+  aPackThatStopsAnsweringLeavesTheBookToRead: 300_000,
 };
 
 const SPLIT_TIMEOUT = { timeout: 180_000 };
@@ -138,6 +139,42 @@ export async function aPackThatDoesNotDownloadLeavesTheBookToRead(ctx) {
   assert.match(said, /Could not download the Korean language pack\. Check your internet connection, then press Try again\./);
   await bookReady(page);
   cut.restore();
+  await page.clickButton('Try again', { within: '.error-toast' });
+  await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { ...SPLIT_TIMEOUT, message: 'the book split after Try again' });
+  await bookReady(page);
+}
+
+/** A pack that gets no further than its third batch of texts, and a page whose seconds pass 20 times as fast from then on. */
+const PACK_STOPS_ANSWERING = `(() => {
+  const post = Worker.prototype.postMessage;
+  let asked = 0;
+  Worker.prototype.postMessage = function (message, ...rest) {
+    if (message?.type === 'analyse' && ++asked > 3 && !window.__packAnswers) return void (window.__packStopped = true);
+    return post.call(this, message, ...rest);
+  };
+  const every = window.setInterval;
+  const second = (run) => () => {
+    for (let i = 0; i < (window.__packStopped && !window.__packAnswers ? 20 : 1); i++) run();
+  };
+  window.setInterval = (run, ms, ...args) => every(ms === 1000 ? second(run) : run, ms, ...args);
+})();`;
+
+export async function aPackThatStopsAnsweringLeavesTheBookToRead(ctx) {
+  const page = await koreanReader(ctx);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: PACK_STOPS_ANSWERING });
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.setInputFiles(inputFor, [longKoreanBook()]);
+  await page.waitFor(() => window.__packStopped ?? null, { ...SPLIT_TIMEOUT, message: 'the pack stopped' });
+  assert.equal(await page.evaluate(covered), true, 'the loading page is up');
+  const said = await page.waitFor(() => document.querySelector('.error-toast')?.textContent ?? null, { ...SPLIT_TIMEOUT, message: 'the message that the pack could not be loaded' });
+  assert.match(said, /Could not load the Korean language pack, so HiLight finds words in a simpler way for now\. Press Try again to load it\./);
+  await bookReady(page);
+  assert.equal(await page.evaluate(() => document.querySelector('.language-pack-progress')), null, 'nothing stands in the place of the book');
+  await page.waitForBookKept();
+
+  // Once it answers again, Try again splits the book with it: the worker that stopped is not waited for.
+  await page.evaluate(() => (window.__packAnswers = true));
   await page.clickButton('Try again', { within: '.error-toast' });
   await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { ...SPLIT_TIMEOUT, message: 'the book split after Try again' });
   await bookReady(page);

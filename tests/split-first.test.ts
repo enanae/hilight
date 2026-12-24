@@ -12,8 +12,10 @@ vi.mock('../src/text/analysers/kept-splits', async (importOriginal) => ({ ...(aw
 
 import { noteShelfFile } from '../src/app/shown-book-name';
 import { beginSplitFirst } from '../src/app/split-first';
+import { PACK_STANDSTILL_SECONDS } from '../src/app/analysers';
+import { analyserStates } from '../src/app/state';
 import { isKeptWhole } from '../src/text/analysers/kept-splits';
-import { isSplitWhole } from '../src/text/analysers/split-ahead';
+import { isSplitWhole, splitAhead } from '../src/text/analysers/split-ahead';
 import type { Book } from '../src/types';
 
 const NEVER = new Promise<never>(() => {});
@@ -60,4 +62,24 @@ it('a book is shown when the storage does not answer whether it was split', asyn
   expect(await isSplitFirst(bookOf(400_000))).toBe(false);
   vi.mocked(isKeptWhole).mockReturnValue(NEVER);
   expect(await isSplitFirst(bookOf(400_001))).toBe(false);
+});
+
+it('a book is shown when its split stops getting further, and not before', async () => {
+  let progress: (fraction: number) => void = () => {};
+  vi.mocked(splitAhead).mockImplementation((_splitter, _texts, _words, onProgress) => {
+    progress = onProgress;
+    return NEVER;
+  });
+  let shown = false;
+  void beginSplitFirst(bookOf(400_000), 'ko', () => false).then((split) => split?.done.then(() => (shown = true)));
+  const almost = (PACK_STANDSTILL_SECONDS - 5) * 1000;
+  await vi.advanceTimersByTimeAsync(almost);
+  progress(0.5);
+  await vi.advanceTimersByTimeAsync(almost);
+  expect(shown).toBe(false);
+  await vi.advanceTimersByTimeAsync(10_000);
+  expect(shown).toBe(true);
+  // A late answer from it does not move the bar of the pack loaded since.
+  progress(0.9);
+  expect(analyserStates.value['ko']).toEqual({ kind: 'loading', progress: 0 });
 });

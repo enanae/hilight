@@ -33,6 +33,7 @@ import { analyserBookText, type LoadedAnalyser } from './index';
 import { everySlice } from './every-slice';
 import { isWhole, type KeptBook, type KeptPart, type KeptSplits, type ReadPart } from './kept-splits';
 import { tokensBetween } from './tokens-between';
+import { whileItMoves } from '../../while-it-moves';
 
 /** A request to the worker to split texts. */
 export interface AnalyseRequest {
@@ -100,6 +101,12 @@ export const BATCH = 40;
  * instead of starting over and running out of memory the same way again (red team, 22 Dec 2026).
  */
 export const PART_TEXTS = 1_000;
+/**
+ * How long the worker may take over one step, in seconds: a batch of texts, or a part of its start. Well past the
+ * longest seen (15 s, the start of the Korean pack in the iPhone simulator); a worker silent for longer has stopped, and
+ * is ended so that a new one can start and the other big workers get their turn.
+ */
+const ANSWER_SECONDS = 45;
 /** At most this many texts' tokens are kept besides the shown book's blocks; the oldest go first. */
 const MAX_TEXTS = 60_000;
 /** How long after the last answer from the worker the page is told its words were refined. */
@@ -689,7 +696,8 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
     try {
       const started = (this.current ??= this.startMakingRoom());
       try {
-        return await (await started).backend.analyse(texts);
+        const { backend } = await started;
+        return await whileItMoves(ANSWER_SECONDS, () => backend.analyse(texts));
       } catch (error) {
         // A worker that failed or stopped is started afresh at the next request.
         if (this.current === started) this.end();
@@ -722,7 +730,12 @@ export class SleepingWorker<Piece> implements PiecesBackend<Piece>, BigWorker {
       endTurn(this);
       throw new Error('The analyser was put to sleep before it started');
     }
-    return this.start(onProgress);
+    return whileItMoves(ANSWER_SECONDS, (moved) =>
+      this.start((fraction) => {
+        moved();
+        onProgress?.(fraction);
+      }),
+    );
   }
 
   /** Once an answer is given: end at once if another big worker waits for the turn, else after a while unasked. */
