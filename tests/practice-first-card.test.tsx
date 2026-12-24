@@ -99,3 +99,28 @@ it('shows the card without choices when they take long, and leaves it so when th
   await wait(20);
   expect(choices()).toBe(0);
 });
+
+it('names no step until it is known whether the card has choices, so that it never turns from Recognise into Remember', async () => {
+  await openPractice();
+  let first: string | null = null;
+  holding = (word) => word !== (first ??= word);
+  await start();
+  await wait(20);
+  const stepNamed = () => document.querySelector('.practice-now .practice-step')?.textContent ?? null;
+  expect(stepNamed()).toBeNull();
+  expect(document.querySelector('.practice-actions-undecided')).toBeTruthy();
+  await wait(2100);
+  expect(stepNamed()).toBe('Remember');
+  expect(document.querySelector('.practice-actions-undecided')).toBeNull();
+});
+
+it('names Recognise at once for a reader with many saved words, whose card is sure to get its choices', async () => {
+  await vocabulary.set('es', Array.from({ length: 20 }, (_, i) => ({ word: `otra${i}`, level: 1 as const })));
+  await openPractice();
+  holding = () => true;
+  await start();
+  await wait(20);
+  expect(document.querySelector('.practice-now .practice-step')?.textContent).toBe('Recognise');
+  expect(document.querySelector('.practice-actions-undecided')).toBeNull();
+  for (const give of held.values()) give();
+});

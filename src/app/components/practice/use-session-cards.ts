@@ -38,6 +38,11 @@ export interface CardShown {
   choose?: ChooseCard | null;
   /** At Recognise: its wrong choices are still read from this device, so the card waits for them. */
   waiting?: true;
+  /**
+   * It may turn out to be Recognise or Remember: too few words are saved to be sure of two wrong choices. Until that is
+   * known the card names no step and keeps no room for three answers, so that it never turns into another card.
+   */
+  undecided?: true;
 }
 
 /** Where a card's sentence, the book's words and a word's forms come from: PracticeView's props, set by its tests. */
@@ -80,6 +85,9 @@ function echoesItself(lang: string, target: string, entry: DictionaryEntry): boo
 
 /** How long a session's first cards wait for the other words' definitions, as wrong choices, ms. */
 const ROUND_WAIT_MS = 2000;
+
+/** With this many saved words, two wrong choices of the word's own kind are as good as sure to be found. */
+const ENOUGH_FOR_CHOICES = 20;
 
 export function useSessionCards({ lang, config, starts, savedWords, allPhrases, run, sentenceFor, bookWordsFor, formsFor }: Needs): SessionCards {
   const redraw = useRedraw();
@@ -184,6 +192,9 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   /** Whether more wrong choices may be found in a moment: read from this device, or among the session's words being looked up. */
   const moreMayCome = (): boolean => wrongChoices.reading() || (justBegun && lookups.all().some(([, result]) => result === null));
 
+  /** A word's card at Recognise before its choices are found. */
+  const recogniseToCome = (): CardShown => ({ step: RECOGNISE, choices: null, right: null, ...(savedWords.length < ENOUGH_FOR_CHOICES && { undecided: true }) });
+
   /** A Recognise card with its three meanings, or what stands in for it while there are too few. */
   function recogniseCard(target: string, meaning: string | null, result: LookupResult | null | undefined): CardShown {
     const id = phraseIdOf(target);
@@ -194,7 +205,7 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     const choices = meaning && !shownWithout.current.has(showing) ? threeChoices(meaning, meaningsBesides(target, wanted, [meaning, ...senses]), target, roundMeaningsBesides(target), shownBefore(target)) : null;
     if (choices) return { step: RECOGNISE, choices, right: meaning };
     // Too few wrong choices of its kind so far, while more may come: the card waits for them.
-    if (id === null && meaning && moreMayCome()) return { step: RECOGNISE, choices: null, right: null, waiting: true };
+    if (id === null && meaning && moreMayCome()) return { ...recogniseToCome(), waiting: true };
     // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
     // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).
     const gap = id !== null ? gapChoices(id, target) : null;
@@ -211,7 +222,8 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     const id = phraseIdOf(target);
     const result = id === null ? lookups.resultOf(target) : undefined;
     const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : result?.ok ? shortMeaning(result.entry) : null;
-    if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
+    // Still looking up.
+    if (id === null && result === null) return step === RECOGNISE ? recogniseToCome() : { step, choices: null, right: null };
     // A word whose definition is only itself ("for": "for") is not asked by that definition: Remember shows its senses.
     if (id === null && result?.ok && echoesItself(lang, target, result.entry)) return { step: REMEMBER, choices: null, right: null };
     if (step === RECOGNISE) return recogniseCard(target, meaning, result);
