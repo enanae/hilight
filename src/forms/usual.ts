@@ -6,6 +6,7 @@
  * other form, and the word panel offers its meanings first. The reader's own correction under Fix still wins.
  */
 import { wordLists } from '../text/word-lists';
+import { withParticiplesUnderVerbs } from './participle-rows';
 import type { FormTable } from './table';
 
 /** The pairs of a file: spelling to the word it usually is. */
@@ -45,3 +46,7 @@ export function withUsualFirst(table: FormTable, usual: ReadonlyMap<string, stri
     },
   };
 }
+
+/** A language's table as the reader has it: each spelling's usual word first, and participles under their verbs. */
+export const tableInUse = (table: FormTable, language: string, usual: ReadonlyMap<string, string>): FormTable =>
+  withParticiplesUnderVerbs(withUsualFirst(table, usual), language, usual);

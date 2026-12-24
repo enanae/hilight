@@ -8,7 +8,7 @@ import { closeDatabases, getWords, putWords } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
 import { joinTables, parseFormTable } from '../src/forms/table';
 import { lookUpForms, setOlderSpelling } from '../src/forms/registry';
-import { parseUsualForms, withUsualFirst } from '../src/forms/usual';
+import { parseUsualForms, tableInUse } from '../src/forms/usual';
 import { createFormStore, type FormTables } from '../src/phrases/forms';
 import type { FormTable } from '../src/forms/table';
 import type { FormsManifest } from '../src/forms/download';
@@ -27,7 +27,7 @@ function usualOf(language: string): ReadonlyMap<string, string> {
 }
 
 function load(language: string): FormTable {
-  return withUsualFirst(joinTables(manifest.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path)))))), usualOf(language));
+  return tableInUse(joinTables(manifest.languages[language]!.files.map((file) => parseFormTable(strFromU8(gunzipSync(read(file.path)))))), language, usualOf(language));
 }
 
 function storeFor(tables: Record<string, FormTable>) {
@@ -79,6 +79,20 @@ describe('the real tables', { timeout: 20_000 }, () => {
       uttalande: 'uttalande',
       stöds: 'stödja',
       månen: 'måne',
+    });
+  });
+
+  it('file the feminine and plural of a participle under its verb, unless the participle is a word of its own (24 Dec 2026)', () => {
+    const words = {
+      it: ['considerato', 'considerata', 'fatte', 'permesse', 'prodotti', 'sole', 'gatto', 'canti'],
+      fr: ['connue', 'utilisés', 'étudiants', 'réfugiés', 'produite', 'produits'],
+      pt: ['compostas', 'organizados', 'ruídos'],
+    };
+    const store = storeFor({ it: load('it'), fr: load('fr'), pt: load('pt') });
+    expect(Object.fromEntries(Object.entries(words).map(([language, list]) => [language, list.map((word) => store.formOf(language, word))]))).toEqual({
+      it: ['considerare', 'considerare', 'fare', 'permettere', 'prodotto', 'sole', 'gatto', 'canto'],
+      fr: ['connaître', 'utiliser', 'étudiant', 'réfugié', 'produire', 'produit'],
+      pt: ['compor', 'organizar', 'ruído'],
     });
   });
 
