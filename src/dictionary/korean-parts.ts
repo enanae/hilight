@@ -114,9 +114,11 @@ const LAST_SYLLABLES: Readonly<Record<string, string>> = {
   회: 'association; meeting; time (occurrence)',
 };
 
-/** The parts of a compound with the sense each most likely has in one first; the parts themselves outside Korean. */
+/** The parts of a compound with the sense each most likely has in one first; the parts themselves outside Korean and Japanese. */
 export async function withPartSenses(language: string, parts: DictionaryEntry[]): Promise<DictionaryEntry[]> {
-  if (primaryLanguage(language) !== 'ko' || parts.length < 2) return parts;
+  if (parts.length < 2) return parts;
+  if (primaryLanguage(language) === 'ja') return withJapaneseEnding(parts);
+  if (primaryLanguage(language) !== 'ko') return parts;
   const { usualSense } = await import('../text/analysers/korean-usual-senses');
   return parts.map((part, i) => {
     const asEnding = i === parts.length - 1 ? LAST_SYLLABLES[part.word] : undefined;
@@ -125,6 +127,14 @@ export async function withPartSenses(language: string, parts: DictionaryEntry[])
     const english = asEnding ?? (isWord ? usualSense(part.word, 'Noun')?.english : undefined);
     return english ? withFirst(part, english) : part;
   });
+}
+
+/** A Japanese compound's last part with the sense it has at the end of a word: 速度法 is "speed" + "method". */
+async function withJapaneseEnding(parts: DictionaryEntry[]): Promise<DictionaryEntry[]> {
+  const { japaneseSuffixSense } = await import('../text/analysers/japanese-suffixes');
+  const last = parts.at(-1)!;
+  const english = japaneseSuffixSense(last.word);
+  return english ? [...parts.slice(0, -1), withFirst(last, english)] : parts;
 }
 
 function withFirst(part: DictionaryEntry, text: string): DictionaryEntry {
