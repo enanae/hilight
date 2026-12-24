@@ -904,6 +904,11 @@ async function findAsAlone(
       result = await tableFormLookup(language, word, limit, signal, new Map([[lemma, answer]]));
     }
   }
+  if (notFound(result) && tried.length > 0 && !template && !exact) {
+    // A dictionary word Wiktionary lacks is not a form of a shorter one: "prestere" is to achieve, not prest "priest".
+    const own = await ownDictionaryWord(language, word);
+    if (own) result = own;
+  }
   if (notFound(result) && tried.length > 0) {
     result = await firstSettled(tried.map((form) => formLookup(language, form, template, limit)), signal);
   }
@@ -978,6 +983,17 @@ function keep(key: string, language: string, word: string, source: string, entry
  */
 function current(entry: DictionaryEntry | null): DictionaryEntry | null {
   return entry?.offline && isOnline() ? null : entry;
+}
+
+/**
+ * The entry from the app's own definitions of the word's dictionary form, as the table of forms gives it: the word
+ * itself (prestere) or the one it is a form of (presterer).
+ */
+async function ownDictionaryWord(language: string, word: string): Promise<LookupResult | null> {
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, word);
+  const entry = answer ? await glossEntry(language, answer.candidates[0] ?? answer.self) : null;
+  return entry ? { ok: true, entry } : null;
 }
 
 /** The word's entry from the app's own definitions (word-glosses.ts), found by itself or its dictionary forms. */

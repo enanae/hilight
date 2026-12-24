@@ -4,8 +4,8 @@
  * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026) and the words the Korean Learners' Dictionary
  * has that Wiktionary does not (고스란히, 능청스럽다; Ane, 14 Dec 2026: their definitions had been read off the sentence's translation as "caught" and "and"),
  * and, from Kengdic, words neither has (천운, 부지하다; Ane, 15 Dec 2026); for Danish, about 2,500 words DanNet links to
- * English ones (stråle "ray, beam", kampagne; 18 Dec 2026). A word Wiktionary does not have, in any form, is found here by itself
- * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
+ * English ones (stråle "ray, beam", kampagne; 18 Dec 2026). A word without a page of its own is found here by its dictionary
+ * form in the table of forms (avgifter: avgift) before Wiktionary is asked for a shorter word (lookup.ts). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
