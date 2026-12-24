@@ -7,15 +7,10 @@
  * buttons), and a page ends in the gap before the first column that would not fit. Whatever of the next column the
  * screen would show past that gap is hidden by a mask, so the page's left edge is paper.
  */
+import { createInkReader, type Ink } from './column-ink';
 import { scrollAxis, smoothScroll, wheelScrollsInside } from './axis';
 import { motionEase, motionMs, motionToken } from '../motion';
 import { notePageTurn } from './page-turns';
-
-/** A run of ink across the page, in px from the text's start (its right edge in vertical text): `from` < `to`. */
-export interface Ink {
-  from: number;
-  to: number;
-}
 
 /** Runs of ink this close are one column. */
 const TOUCHING_PX = 2;
@@ -49,13 +44,16 @@ export function pageStarts(columns: readonly Ink[], width: number, range = Infin
   const starts = [0];
   if (width <= 0) return starts;
   let at = 0;
+  // The columns are in order, so that each search goes on from where the one before ended.
+  let past = 0;
   while (at < range) {
     const edge = at + width;
-    const cut = columns.find((column) => column.to > edge + 0.5 && column.from >= at);
+    while (past < columns.length && !(columns[past]!.to > edge + 0.5 && columns[past]!.from >= at)) past++;
+    const cut = columns[past];
     if (!cut) break;
     // The first column past the page starts the next one; a column too wide for any page starts at its own edge.
     const next = cut.from > at + 1 ? cut.from : edge;
-    const before = columns.filter((column) => column.to <= next).at(-1)?.to ?? at;
+    const before = lastEndBy(columns, past, next) ?? at;
     let start = Math.max(before, next - PAGE_LEAD_PX);
     // The room before the column is kept only if the column still fits whole beside it.
     if (cut.to - cut.from <= width && start + width < cut.to) start = Math.max(before, Math.min(next, cut.to - width));
@@ -64,6 +62,13 @@ export function pageStarts(columns: readonly Ink[], width: number, range = Infin
     at = start;
   }
   return starts;
+}
+
+/** Where the last column that ends by `next` ends, looking back from the column at `from`; none: undefined. */
+function lastEndBy(columns: readonly Ink[], from: number, next: number): number | undefined {
+  let i = from;
+  while (i >= 0 && columns[i]!.to > next) i--;
+  return columns[i]?.to;
 }
 
 /**
@@ -122,32 +127,6 @@ interface Options {
 const WHEEL_PX = 24;
 const WHEEL_REST_MS = 450;
 
-/** Elements measured as one piece of ink, beside the text: pictures and buttons. */
-const SOLID = 'img, svg, video, canvas, button, hr';
-
-/** The runs of ink of the text in `root`, in px from the text's start, as `scroller` shows it now. */
-function inkOf(scroller: HTMLElement, root: ParentNode): Ink[] {
-  const axis = scrollAxis(true);
-  const box = scroller.getBoundingClientRect();
-  const offset = axis.offset(scroller);
-  const ink: Ink[] = [];
-  const add = (rect: DOMRect) => {
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const from = box.right - rect.right + offset;
-    ink.push({ from, to: from + rect.width });
-  };
-  const doc = scroller.ownerDocument;
-  const walker = doc.createTreeWalker(root as Node, NodeFilter.SHOW_TEXT);
-  const range = doc.createRange();
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    if (!node.textContent?.trim()) continue;
-    range.selectNodeContents(node);
-    for (const rect of range.getClientRects()) add(rect);
-  }
-  root.querySelectorAll?.(SOLID).forEach((element) => add(element.getBoundingClientRect()));
-  return ink;
-}
-
 /**
  * The gaps between the columns on screen, as x positions in the window (the middle of each gap), left to right, and
  * the right edge of the rightmost column: where a card beside a column may put its edges without cutting a column in
@@ -156,7 +135,7 @@ function inkOf(scroller: HTMLElement, root: ParentNode): Ink[] {
 export function columnGapsOnScreen(scroller: HTMLElement, root: ParentNode): { gaps: number[]; end: number } {
   const box = scroller.getBoundingClientRect();
   const offset = scrollAxis(true).offset(scroller);
-  const columns = columnsOf(inkOf(scroller, root)).filter((column) => column.to > offset && column.from < offset + box.width);
+  const columns = columnsOf(createInkReader(scroller).inkOf(root)).filter((column) => column.to > offset && column.from < offset + box.width);
   const x = (at: number) => box.right - (at - offset);
   const gaps: number[] = [];
   for (let i = 1; i < columns.length; i++) gaps.push(x((columns[i - 1]!.to + columns[i]!.from) / 2));
@@ -180,6 +159,7 @@ export function cardBetweenColumns(card: { left: number; width: number }, wordRi
 /** Page the vertical text in `scroller` (story VR7); returns its controls. */
 export function startVerticalPages(scroller: HTMLElement, options: Options): VerticalPages {
   const axis = scrollAxis(true);
+  const reader = createInkReader(scroller);
   let columns: Ink[] = [];
   let starts: number[] = [0];
   let page = 0;
@@ -199,7 +179,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
 
   function measure(): void {
     const root = options.root();
-    const ink = root ? inkOf(scroller, root) : [];
+    const ink = root ? reader.inkOf(root) : [];
     columns = columnsOf(ink);
     starts = pageStarts(columns, width(), axis.range(scroller));
     page = Math.min(page, starts.length - 1);
