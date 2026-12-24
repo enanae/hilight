@@ -39,7 +39,7 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   sv: { fit: 86, misleading: 4, measured: '2026-12-15' },
   nb: { fit: 86, misleading: 5, measured: '2026-12-15' },
   vi: { fit: 85, misleading: 5, measured: '2026-12-15' },
-  de: { fit: 84, misleading: 4, measured: '2026-12-15' },
+  de: { fit: 92, misleading: 3, measured: '2026-12-24' },
   // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
   hi: { fit: 85, misleading: 2, measured: '2026-12-16' },
   // Finnish again on two more novels after the compound and word-ending fix (Pakkala, Lassila: 87 / 5), averaged with the Linnankoski round.
