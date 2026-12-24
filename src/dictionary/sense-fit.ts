@@ -12,6 +12,7 @@
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
 import { BEFORE_NOUN } from '../text/degree-words';
+import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
 
@@ -115,6 +116,8 @@ export interface SenseLine {
   fromAnalyser?: true;
   /** The dictionary form whose sense this is, where it is not the word's own (Definition.of). */
   of?: string;
+  /** Set on a sense of the word that this one is only made from ("verbal noun of"), not a form of (senses.ts). */
+  ofItsRoot?: true;
 }
 
 /** The translation of a word's sentence, and the words the word itself turned into. */
@@ -156,6 +159,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   adverb: ['adverb'],
   // An Arabic word with the article al- (class-in-sentence.ts).
   'noun or adjective': ['noun', 'proper noun', 'adjective', 'adjectival noun'],
+  // An Arabic word printed with a tanween (class-in-sentence.ts).
+  'noun, adjective or adverb': ['noun', 'proper noun', 'adjective', 'adjectival noun', 'adverb'],
   // After a word such as muy or très (degree-words.ts).
   'adjective or adverb': ['adjective', 'adverb', 'adjectival noun'],
   determiner: ['determiner', 'adnominal', 'prenoun'],
@@ -170,6 +175,20 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   suffix: ['suffix'],
 };
 
+/** The classes that say an Arabic word is no verb by the way it is written. */
+const WRITTEN_AS_NO_VERB = new Set(['noun or adjective', 'noun, adjective or adverb']);
+
+/**
+ * For an Arabic word written as no verb, the senses that are the word's own, where it has any: those of the word it is
+ * made from share its root, and the translation chose them by that word's other meanings. التعقيد "complexity" showed
+ * عقد "making of magic knots" for a sentence with "making", and شعورًا "feeling" شعر "to sense" (24 Dec 2026).
+ */
+function ownPlaces(senses: readonly SenseLine[], places: number[], wordClass: string | null | undefined): number[] {
+  if (!wordClass || !WRITTEN_AS_NO_VERB.has(wordClass)) return places;
+  const own = places.filter((i) => !senses[i]!.ofItsRoot && !isMadeFrom(senses[i]!));
+  return own.length > 0 ? own : places;
+}
+
 /** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
   if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
@@ -177,7 +196,7 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
   const places = senses.flatMap((sense, i) => (sense.fromAnalyser || sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
-  return places.length > 0 ? places : null;
+  return places.length > 0 ? ownPlaces(senses, places, wordClass) : null;
 }
 
 /**

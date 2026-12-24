@@ -181,3 +181,26 @@ describe('ownWords', () => {
     expect(fittingSense([senses[0]!, senses[2]!], null, 'proper noun')).toBe(1);
   });
 });
+
+describe('an Arabic word written as no verb (24 Dec 2026)', () => {
+  const complexity = [
+    { text: 'complexity', partOfSpeech: 'Noun' },
+    { text: 'making of magic knots', partOfSpeech: 'Noun', of: 'عقد', ofItsRoot: true as const },
+  ];
+  const translation = { whole: 'making the simplest task very complicated', own: null, to: 'en' };
+
+  it('is not read as the word it is made from because the translation has one of that word\'s other meanings', () => {
+    for (const written of ['noun or adjective', 'noun, adjective or adverb']) expect(fittingSense(complexity, translation, written), written).toBe(0);
+    expect(fittingSense(complexity, translation)).toBe(1);
+  });
+
+  it('is still read by the word it is a form of', () => {
+    const japanese = [{ text: 'Japanese', partOfSpeech: 'Adjective', of: 'ياباني' }, { text: 'the Japanese language', partOfSpeech: 'Noun' }];
+    expect(fittingSense(japanese, { whole: 'It is rooted in Japanese', own: ['Japanese'], to: 'en' }, 'noun or adjective')).toBe(0);
+  });
+
+  it('is still read by the word it is made from where it has no meaning of its own', () => {
+    const only = [{ text: 'verbal noun of عَقَّدَ', partOfSpeech: 'Noun' }, { text: 'to complicate', partOfSpeech: 'Noun', of: 'عقد', ofItsRoot: true as const }];
+    expect(fittingSense(only, translation, 'noun or adjective')).toBe(1);
+  });
+});

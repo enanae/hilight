@@ -89,6 +89,12 @@ const ARABIC_NOT_IN_TABLE = `
   والتعرف والتقنية والخاصة والدتك والدته والدتها والدتهم والدول والسكان والشرق والفرص والقصص والكتب والمالية
   والنساء وتحد وتصبح وتقول وصور وطنهم وفرص وقصص وكيفية ومؤخرا ومرافق
 `.trim().split(/\s+/);
+/** The Arabic spellings the list named no word for before its second round on 24 Dec 2026 (سكانها "its inhabitants" was a form of سكان "rudder"). */
+const ARABIC_SINCE_24_DEC = `
+  أجراه أجراها أدلت أمانا السنين بدت تأسست تتشكل تشكلت جرت سكانه سكانها سكانهم فرضته فرضتها فعلته فعله فعلينا
+  فعليهم قمنا قوتنا قوته قوتهم لحل للبرازيل للعب ليعيلها معالم معالمها نراه نشرتها نمت واجهته واجهتها والديني وجهه
+  وجهها وصفته وصفتها وصفه وصولها وضعتها يراه يعارضون
+`.trim().split(/\s+/);
 /** The Danish spellings the list named no word for before 24 Dec 2026 (mange "many" was a form of mangen, læge "doctor" of læg "calf"). */
 const DANISH_SINCE_24_DEC = `
   afsted angreb arbejderne arbejdernes besat bind brød bundet båden danse danses deles design duet dårlig død ens fat
@@ -177,9 +183,16 @@ const DUTCH_SINCE_24_DEC = `
 /** Today's list without the spellings added since. */
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
+/** تغطي "she covers" was a form of تغطى "to cover oneself". */
+const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(today)).set('تغطي', 'تغطى');
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
-  ar: [() => new Map(), before(ARABIC_NOT_IN_TABLE)],
+  ar: [
+    () => new Map(),
+    (today) => arabicBefore24Dec(before(ARABIC_NOT_IN_TABLE)(today)),
+    (today) => arabicBefore24Dec(today),
+  ],
   // чаще "more often" was a form of чаща "thicket".
   ru: [(today) => new Map(before(RUSSIAN_SINCE_24_DEC)(today)).set('чаще', 'чаща')],
   sv: [before(SWEDISH_SINCE_24_DEC)],

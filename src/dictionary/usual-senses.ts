@@ -20,7 +20,7 @@
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
 import { primaryLanguage } from '../text/word-key';
-import { arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
+import { arabicBareSpellings, arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
 
 /** What a file says of a word: the English words that point at one of the dictionary's senses, or senses in HiLight's own words. */
 export interface UsualSense {
@@ -70,13 +70,32 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   // Arabic spells several words alike, so there the spelling says which one is meant: by its own line in the file, which
   // comes before its dictionary word's (القدم is "foot", قدم "to present"), and by its shape (arabic-word-class.ts).
   const arabic = primaryLanguage(language) === 'ar';
-  const printed = arabic ? usual(word) : undefined;
-  const kindBy = (dictionaryForm: string) => (arabic ? arabicClassBySpelling(word, dictionaryForm) : null);
+  const printed = arabic ? (usual(word) ?? (hasOwnSenses(entry, word) ? undefined : writtenWithoutArticle(word, usual))) : undefined;
+  // HiLight's own words for exactly this spelling already are of the right kind.
+  const kindKnown = !arabic || (printed?.written.length ?? 0) > 0;
+  const kindBy = (dictionaryForm: string) => (kindKnown ? null : arabicClassBySpelling(word, dictionaryForm));
   const definitions = usualFirst(entry.definitions, printed ?? usual(entry.word) ?? usual(word), kindBy(entry.word));
   const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? entry.lemma : undefined;
   const lemmaDefinitions = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
   if (definitions === entry.definitions && lemmaDefinitions === entry.lemmaDefinitions) return entry;
   return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
+}
+
+/** Whether the dictionary has senses under this very spelling, without the article: فعلا is "indeed", not فعل "act". */
+const hasOwnSenses = (entry: DictionaryEntry, word: string): boolean =>
+  entry.word === arabicBareSpellings(word)[0] && !/^ال/u.test(entry.word) && entry.definitions.some((d) => !d.formOf);
+
+/**
+ * HiLight's own words for an Arabic word printed with marks, the article or a written tanween: الإدانة and إدانةً are
+ * إدانة "condemnation", though the table of forms has them under the verb دان "to owe" (24 Dec 2026). With the article
+ * only the senses that are no verb's count.
+ */
+function writtenWithoutArticle(word: string, usual: (key: string) => UsualSense | undefined): UsualSense | undefined {
+  for (const spelling of arabicBareSpellings(word)) {
+    const written = (usual(spelling)?.written ?? []).filter((sense) => isOfClass(sense, 'noun'));
+    if (written.length > 0) return { said: [], written };
+  }
+  return undefined;
 }
 
 /**
@@ -87,7 +106,9 @@ function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: Ar
   const definitions = classFirst(given, kind);
   if (!usual) return definitions;
   const moved = usual.said.length > 0 ? saidFirst(definitions, usual.said, kind) : definitions;
-  return usual.written.length > 0 ? writtenFirst(moved, writtenOf(usual.written, moved, lemma)) : moved;
+  if (usual.written.length === 0) return moved;
+  // The kind of word again, over HiLight's own words too: ذكرت is "to mention", not ذكر "male" (24 Dec 2026).
+  return classFirst(writtenFirst(moved, writtenOf(usual.written, moved, lemma)), kind);
 }
 
 /**

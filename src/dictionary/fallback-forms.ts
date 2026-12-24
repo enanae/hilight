@@ -78,9 +78,18 @@ function withoutPronoun(word: string, doubledYa = false): string[] {
   return withoutPronounStem(stem, pronoun, doubledYa);
 }
 
+/**
+ * A stem in ت is a noun in ة (وفاتها is وفاة "her death"), a word that ends in ت itself (صوتها is صوت "her voice") or a
+ * verb's past (جعلتها "she made her"). The noun in ة goes first when it is a dictionary word and the stem is not one.
+ */
+function feminineFirst(stem: string): string[] {
+  const noun = `${stem.slice(0, -1)}ة`;
+  return tableForm('ar', noun) === noun && tableForm('ar', stem) !== stem ? [noun, stem] : [stem, noun];
+}
+
 /** The stem left once the pronoun is taken off, and the stem as the dictionary writes it (see withoutPronoun). */
 function withoutPronounStem(stem: string, pronoun: string, doubledYa: boolean): string[] {
-  if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
+  if (stem.endsWith('ت')) return feminineFirst(stem);
   if (/[ئؤ]$/u.test(stem)) return [`${stem.slice(0, -1)}ء`, stem];
   if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
   // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
@@ -130,6 +139,20 @@ function withoutBack(word: string, doubledYa = false): string[] {
 }
 
 /**
+ * The fewest letters of a stem whose first و or ف is taken for its own. A shorter one is more often "and" with a short
+ * word: وكلهم is و + كلهم "and all of them", not وكل "to authorise".
+ */
+const MIN_OWN_FIRST_LETTER = 4;
+
+/**
+ * The word without its pronoun when the table of forms knows it with its first و or ف: وصوله is وصول "his arrival",
+ * not و + صوله (new text, 24 Dec 2026). Not asked where the rest is a
+ * word with the article: والتي is و + التي "and which", but والدها is والد "her father".
+ */
+const ownFirstLetter = (bare: string): string[] =>
+  withoutPronoun(bare).filter((stem) => letters(stem) >= MIN_OWN_FIRST_LETTER && tableForm('ar', stem) !== null);
+
+/**
  * Other forms of an Arabic word, most likely first: without its marks and a conjunction, then without what else is
  * written onto its end (a pronoun, then an ending), and then the same again without the article, a preposition or
  * the future's س at its front. A word in a book is often several of these at once (وَسَتَدْفَعِينَ, لِأَنَّهَا,
@@ -146,13 +169,14 @@ function arabicForms(word: string): string[] {
   // A first و or ف the table of forms knows as the word's own letter goes before the word without it: فكرتي "my idea"
   // is فكرة, not ف + كرتي, a form of كرى "to dig" (hand check of modern Arabic pages, 18 Dec 2026).
   const own = base !== bare ? tableForm('ar', bare) : null;
+  const ownBeforePronoun = base !== bare && !(ARABIC_ARTICLE.test(base) && tableForm('ar', base) !== null) ? ownFirstLetter(bare) : [];
   // A word with the article has no pronoun on its end: without the article it is most likely the word itself
   // (الياباني is ياباني "Japanese", not اليابان "Japan" with ـي), so that form comes before any end is taken off.
   const article = ARABIC_ARTICLE.test(base) ? [base, front, ...withOwnLam(base)] : [];
   // A first و with a fatha may still be the word's own when the word is an adjective in ـيّ with its feminine or plural
   // ending: وَحْشِيَّةٍ is وحشي "wild", not و "and" with حشية (Arabic starter check, 18 Dec 2026).
   const nisba = base !== bare && NISBA_ENDING.test(bare) ? [bare.replace(NISBA_ENDING, 'ي')] : [];
-  const forms = [bare, ...(own ? [own] : []), ...nisba, ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  const forms = [bare, ...(own ? [own] : []), ...ownBeforePronoun, ...nisba, ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
   forms.push(...[...forms].reverse().flatMap(withoutPluralAt).slice(0, 1));
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
