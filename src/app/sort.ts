@@ -109,14 +109,15 @@ export const sortStraight = signal(false);
 
 /**
  * Open Sort straight into a round of "Before you read" (SF4 from before page one, SF5 from a chapter end with that
- * chapter's words). A sort closed half done is dropped: the reader asked for a new one.
+ * chapter's words). A sort closed half done is dropped, its answers saved: the reader asked for a new one.
  */
 export function sortBeforeReading(only: ReadonlySet<string> | null = null, atEnd: RoundAtEnd | null = null): void {
   whenWordsReady(() => sortStraightAway(only, atEnd));
 }
 
 function sortStraightAway(only: ReadonlySet<string> | null, atEnd: RoundAtEnd | null): void {
-  if (sort.peek()?.step !== 'end' && sort.peek()) sort.value = null;
+  keepWhatWasAnswered();
+  sort.value = null;
   sortOnly.value = only;
   roundAtEnd.value = atEnd;
   sortSitting.value = null;
@@ -147,6 +148,17 @@ function keepWhatWasAnswered(): void {
   if (!kept) return;
   sort.value = kept.sort;
   if (Object.keys(kept.save).length > 0) void saveOutcomes(open.language, kept.save);
+}
+
+/**
+ * HiLight was closed or reloaded in the middle of a sort: nothing closed Sort, so its answers were only kept with the
+ * sort, and a new sort lost them. They are saved at the next start, as Sort's own Close saves them.
+ */
+export async function saveAnswersFromLastVisit(): Promise<void> {
+  const left = sort.peek();
+  if (!left) return;
+  await vocabulary.load(left.language);
+  if (sort.peek() === left && modal.peek() !== 'sort') keepWhatWasAnswered();
 }
 
 /** Start reading, from a round's end (SF2): Sort closes and the offer before page one goes (SF4). */
