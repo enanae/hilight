@@ -37,7 +37,7 @@ import { conversionEntries, planConversion } from '../vocab/convert';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import type { Book, WordLevel } from '../types';
 import { isKeptWhole } from '../text/analysers/kept-splits';
-import { inTime } from './in-time';
+import { inTime } from '../in-time';
 import { whileItMoves } from '../while-it-moves';
 import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';

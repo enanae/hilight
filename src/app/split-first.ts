@@ -16,7 +16,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { analyserAnswer, isAnalyserStarting, isBookKeptWhole, KEPT_PACK_WAIT_MS, PACK_STANDSTILL_SECONDS, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
 import { whileItMoves } from '../while-it-moves';
 import { lightVisit } from './crash-guard';
-import { inTime } from './in-time';
+import { inTime } from '../in-time';
 import { analyserStates, type AnalyserState } from './state';
 
 /** From how many characters a book is split first: shorter ones are split within seconds and need less memory. */

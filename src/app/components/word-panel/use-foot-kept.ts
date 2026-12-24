@@ -25,8 +25,9 @@ export function useFootKeptAsTheAnswerArrives({ element, surface, placement, ans
     const held = footHeld.current;
     if (held?.anchor !== surface.anchor) {
       footHeld.current = null;
-      // Only once drawn where this word's placement put it, under the word, not where the last word's card stood.
-      if (answerPending && lastInput() === 'pointer' && 'top' in placement && Math.abs(el.getBoundingClientRect().top - placement.top) < 1) {
+      // Only once drawn where this word's placement put it, under the word. Until then the card stands where the last
+      // word's did, and measured there the page scrolled by the distance between the two (24 Dec 2026).
+      if (answerPending && lastInput() === 'pointer' && 'top' in placement && placement.madeFor === surface.anchor) {
         footHeld.current = { anchor: surface.anchor, bottom: el.getBoundingClientRect().bottom };
       }
       return;
