@@ -1,0 +1,39 @@
+// @vitest-environment node
+// Thai sentences with foreign names, cut with the real word list the app loads (thai-names.ts).
+import { readFileSync } from 'node:fs';
+import { gunzipSync, strFromU8 } from 'fflate';
+import { describe, expect, it } from 'vitest';
+import { parseWordCounts, wordCountsOf } from '../src/text/best-split';
+import { withNamesCutAgain } from '../src/text/thai-names';
+
+const LIST = parseWordCounts(strFromU8(gunzipSync(new Uint8Array(readFileSync(new URL('../public/words/th.txt.gz', import.meta.url)) as ArrayLike<number>))));
+
+describe('Thai around a name the word list does not have', () => {
+  // The pieces are those the browser gave on 24 Dec 2026.
+  it.each([
+    // "When the Danube is in": บอ took its last letter from the name and ยู่ is no word.
+    [['เมื่อ', 'ดานู', 'บอ', 'ยู่', 'ใน'], ['เมื่อ', 'ดานูบ', 'อยู่', 'ใน']],
+    // "of the BBC"
+    [['ขอ', 'งบีบี', 'ซี', 'ว่า'], ['ของ', 'บีบีซี', 'ว่า']],
+    // "with a fjord"
+    [['เดีย', 'วกับฟ', 'ยอร์ด'], ['เดียว', 'กับ', 'ฟยอร์ด']],
+    // "Quebec, at": two unlisted pieces close together are one stretch.
+    [['ค', 'วิ', 'เบ', 'กอ', 'ย่าง'], ['ควิเบก', 'อย่าง']],
+  ])('cuts %j again', (pieces, words) => {
+    expect(withNamesCutAgain(pieces, LIST)).toEqual(words);
+  });
+
+  it('keeps a name in one piece', () => {
+    expect(withNamesCutAgain(['โมรา', 'เวีย'], LIST)).toEqual(['โมราเวีย']);
+  });
+
+  it('leaves pieces that are all listed as they are', () => {
+    const pieces = ['แม่', 'ซื้อ', 'ผัก'];
+    expect(withNamesCutAgain(pieces, LIST)).toBe(pieces);
+  });
+
+  it('keeps every letter, also in a long text with no listed words', () => {
+    const pieces = Array.from({ length: 2000 }, () => 'ฟฬิก์');
+    expect(withNamesCutAgain(pieces, wordCountsOf(['แม่'])).join('')).toBe(pieces.join(''));
+  });
+});

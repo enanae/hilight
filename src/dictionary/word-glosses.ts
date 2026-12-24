@@ -33,6 +33,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  * - Korean: adjectives said twice (tools/build-korean-headwords.ts); about 25,000 words from the Korean Learners'
  *   Dictionary (tools/build-korean-learner-glosses.mjs); about 5,400 from Kengdic
  *   (tools/build-korean-kengdic-glosses.mjs); and four-character idioms none of them has (주객전도), in our own words.
+ * - Thai: about 600 common words Wiktionary lacks (ส่วนใหญ่ "most of", ลดลง "to fall, to decrease"), in our own words
+ *   (24 Dec 2026).
  */
 const files = wordLists(import.meta.glob('./glosses/*.txt', { query: '?raw', import: 'default' }), parseGlosses, {
   da: ['glosses-da-own', 'glosses-da'],

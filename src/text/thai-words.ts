@@ -17,6 +17,7 @@ import { gunzipText } from '../forms/download';
 import { bestSplit, keysOf, parseWordCounts, wordCountsOf, type WordCounts } from './best-split';
 import { doubledEnding } from './doubled-words';
 import { textHash } from './text-hash';
+import { withNamesCutAgain } from './thai-names';
 import type { Token } from './tokenizer';
 
 /** At most this many of the browser's pieces are joined into one word. */
@@ -101,12 +102,12 @@ function runLength(tokens: readonly Token[], start: number): number {
 
 /** The words of a run of Thai pieces, split the best way the list allows (best-split.ts). */
 function splitRun(run: readonly Token[], words: WordCounts): Token[] {
-  const pieces = run.map((piece) => piece.text);
+  const pieces = withNamesCutAgain(run.map((piece) => piece.text), words);
   const sizes = bestSplit(pieces.length, MAX_PIECES, keysOf(pieces), words);
   const out: Token[] = [];
   let start = 0;
   for (const size of sizes) {
-    out.push(size === 1 ? run[start]! : { text: pieces.slice(start, start + size).join(''), isWord: true });
+    out.push({ text: pieces.slice(start, start + size).join(''), isWord: true });
     start += size;
   }
   return out;
@@ -199,7 +200,8 @@ function withRepeatMarks(tokens: Token[]): Token[] {
  * The words a Thai word with no dictionary entry is made of, split the best way, or undefined: ความแตกต่าง is ความ +
  * แตกต่าง ("difference": the noun maker and "to differ"), ยุ้งฉาง is ยุ้ง + ฉาง (both "granary"). The word list joined
  * the browser's pieces into the word; here they are split again into the listed words inside it (sprint 2, 15 Dec
- * 2026: such words showed "No definition found").
+ * 2026: such words showed "No definition found"). A word with a part the list does not have is most often a
+ * name, and gets none: ริชาร์ด (Richard) was explained by ริ "to initiate" (24 Dec 2026).
  */
 export function thaiParts(word: string): string[] | undefined {
   const words = thaiWords;
@@ -213,5 +215,5 @@ export function thaiParts(word: string): string[] | undefined {
     parts.push(pieces.slice(start, start + size).join(''));
     start += size;
   }
-  return parts.length >= 2 ? parts : undefined;
+  return parts.length >= 2 && parts.every((part) => words.counts.has(part)) ? parts : undefined;
 }
