@@ -20,6 +20,7 @@ DNA	Noun	the material in living cells that carries what is passed on from parent
 Dominica	Proper noun	an island country in the Caribbean
 EU	Proper noun	the European Union, a group of European countries that work together
 Ecuador	Proper noun	a country in South America
+English	Proper noun	the language of Britain, the United States and many other countries; or the people of England
 Eritrea	Proper noun	a country in East Africa, by the Red Sea
 Eswatini	Proper noun	a country in southern Africa, called Swaziland until 2018
 GDP	Noun	the value of all that a country produces in a year (gross domestic product)
@@ -118,10 +119,12 @@ attraction	Noun	something interesting to see or visit; or a strong liking for so
 attribute	Noun	a quality that someone or something has
 attribute	Verb	to say that something was caused, said or made by someone or something
 authentic	Adjective	real, not copied or false
+authoritarian	Adjective	about a government or leader who demands obedience and allows little freedom
 authority	Noun	the power to make decisions; an organisation with official power, often "the authorities"; or an expert
 auto	Noun	a car (American)
 average	Adjective	usual, not very high or low
 award	Noun	a prize given for something done well
+awareness	Noun	knowledge that something exists or is happening
 back	Adverb	to where someone or something was before; or in the past
 back	Noun	the part of the body behind the chest; or the part of something farthest from the front
 back	Verb	to support someone or something; or to move backwards
@@ -167,6 +170,7 @@ bug	Noun	a small insect; a mistake in a computer program; or a mild illness
 building	Noun	a thing with walls and a roof, such as a house or an office
 burden	Noun	something heavy to carry, or a hard duty or worry
 cabinet	Noun	the group of ministers who lead a government; or a piece of furniture with shelves or drawers
+call	Noun	a talk by phone; a shout; or a public request for something
 call	Verb	to phone someone; to give someone or something a name; to say something loudly; or, in "call for", to ask for something publicly
 camera	Noun	a device for taking photos or making films
 camp	Noun	a place with tents or huts, where people stay for a time, such as refugees, soldiers or people on holiday
@@ -175,6 +179,7 @@ capital	Noun	the main city of a country, where the government is; or money for s
 capture	Verb	to catch someone or something, or take control of a place; or to record or show something well
 card	Noun	a small piece of stiff paper or plastic, such as for paying or sending a greeting
 care	Noun	help and attention for someone who needs it; or thought given to avoiding harm or mistakes
+care	Verb	to think that something is important; or, in "care for", to look after someone
 case	Noun	an example or a situation; a matter decided in court or examined by police or a doctor; or a box for keeping something in
 cast	Noun	the actors in a film or play
 cast	Verb	to choose an actor for a part; to throw; or to give a vote
@@ -184,6 +189,7 @@ cell	Noun	the smallest living part of an animal or plant; or a small room in a p
 challenge	Noun	something hard that tests a person's ability; or an act of saying that something may be wrong
 challenge	Verb	to say that something may be wrong or against the law; or to invite someone to compete or try something hard
 challenging	Adjective	difficult in an interesting way
+chamber	Noun	one of the groups that make up a parliament; a large room for meetings; or a closed space inside something
 chance	Noun	how likely something is; or a time when it is possible to do something
 channel	Noun	a television station, or a place for videos on the internet; a narrow piece of water; or a way of sending information
 character	Noun	a person in a story, film or play; what a person or thing is like; or a written sign
@@ -199,6 +205,7 @@ circle	Noun	a round shape; or a group of friends or people with the same interes
 circular	Noun	a letter or notice sent to many people
 cite	Verb	to mention something as proof or as an example; or to repeat the words of a writer
 civic	Adjective	about a town or city, or about the duties and rights of the people who live there
+civil	Adjective	about ordinary people, not the army or a church; or polite
 claim	Noun	a statement that something is true, without proof; or a request for something you have a right to
 claim	Verb	to say that something is true, without proof; or to say that something belongs to you
 class	Noun	a group of students, or a lesson; or a group of people or things of the same kind
@@ -260,6 +267,7 @@ contract	Verb	to become smaller; to get an illness; or to agree in writing to do
 contrast	Noun	a clear difference between things
 contribute	Verb	to give money, help or ideas together with others; or to be a cause of something
 contribution	Noun	something that you give or do to help
+contributor	Noun	a person who writes for a newspaper, magazine or website; or a person who gives money or help
 convert	Verb	to change something into another form; or to change religion
 convict	Verb	to decide in court that someone is guilty of a crime
 conviction	Noun	the decision of a court that someone is guilty; or a strong belief
@@ -330,6 +338,7 @@ developer	Noun	a person or company that writes computer programs; or that builds
 development	Noun	growth or change over time; or something new that happens or is made
 devote	Verb	to give time, energy or money to something
 digital	Adjective	using computers or the internet; or storing information as numbers
+diplomatic	Adjective	about the work of keeping good relations between countries; or careful not to upset people
 direct	Adjective	with nothing between; or saying clearly what is meant
 direct	Verb	to be in charge of something, such as a film; to aim something at someone; or to show the way
 direction	Noun	the way that someone or something moves or points
@@ -367,6 +376,7 @@ economy	Noun	the system of trade, work and money in a country
 edge	Noun	the outer line or side of something
 editor	Noun	a person in charge of a newspaper or magazine; or a person who corrects or cuts texts or films
 effectively	Adverb	in a way that works well; or in fact, though not officially
+elect	Verb	to choose someone for a job by voting
 election	Noun	an event in which people vote to choose a leader or a government
 electronic	Adjective	working with electricity and small parts such as chips; or done on a computer
 elite	Adjective	belonging to the best or most powerful in a group
@@ -379,6 +389,7 @@ end	Verb	to stop, or to make something stop
 engage	Verb	to take part in something; or to hold someone's attention
 engagement	Noun	an agreement to marry; the act of taking part in something; or an arrangement to meet
 entry	Noun	the act of going in, or the right to do it; something sent to a competition; or something written in a list or dictionary
+environment	Noun	the natural world: air, water, land, plants and animals; or the place and conditions in which someone lives or works
 environmental	Adjective	about nature and the air, water and land around us
 essential	Adjective	completely necessary
 establishment	Noun	a business or organisation; the starting of something; or the people who hold power in a country
@@ -393,6 +404,7 @@ executive	Adjective	about managing an organisation, or carrying out laws
 executive	Noun	a person with an important job in managing a company
 exercise	Noun	movement that keeps the body strong; or a set of questions for practice
 exercise	Verb	to move your body to stay strong; or to use a right or power
+exile	Noun	the state of having to live outside your own country; or a person who has to live like this
 experience	Noun	something that happens to you; or knowledge you get by doing something
 explanation	Noun	what someone says or writes to make something clear, or to give a reason
 exploit	Verb	to treat someone unfairly to gain from their work; or to make use of something
@@ -412,6 +424,7 @@ fall	Noun	a drop to a lower place or level; or the season after summer (American
 fall	Verb	to drop to a lower place or level; or to become, as in "fall asleep"
 fan	Noun	a person who likes a team, singer or actor very much; or a machine that moves air
 far	Adjective	at a long distance
+fascinating	Adjective	very interesting
 fault	Noun	the responsibility for something bad; or something wrong in a thing or a person
 favor	Verb	to prefer someone or something
 feature	Noun	an important or typical part of something; or a long article or film
@@ -427,6 +440,7 @@ file	Noun	a collection of information, on paper or on a computer
 file	Verb	to give a document to a court or office; or to put papers in order
 filing	Noun	a document given to a court or office; or the putting away of papers in order
 film	Noun	a story told in moving pictures, shown in a cinema or on television
+financially	Adverb	in a way that is about money
 fire	Noun	flames, light and heat from something burning; or shooting with guns
 fire	Verb	to shoot; or to make someone leave a job
 fit	Verb	to be the right size or shape; or to go well with something
@@ -464,6 +478,7 @@ gas	Noun	a substance like air, neither solid nor liquid; or fuel for cars (Ameri
 general	Adjective	about most people or things, or about the main parts of something
 general	Noun	a very high officer in an army
 generation	Noun	people of about the same age; or the making of something, such as electricity
+get	Verb	to receive or be given something; to become; or to come to a place
 giant	Noun	a very large company or thing; or a very big person in stories
 giving	Noun	the act of giving things to others, such as money to a charity
 glass	Noun	the hard, clear material that windows are made of; or a cup made of it
@@ -507,6 +522,7 @@ hostile	Adjective	very unfriendly, or like an enemy
 hot	Adjective	having a high temperature
 house	Noun	a building where people live; or a part of a parliament
 house	Verb	to give a person or thing a place to live or be
+humanitarian	Adjective	about helping people who are suffering
 humanity	Noun	all people; or kindness towards others
 hunt	Verb	to chase and kill wild animals for food or sport; or to look hard for something
 identity	Noun	who a person is, or what makes a person or group different from others
@@ -524,6 +540,7 @@ integrity	Noun	the quality of being honest and having strong principles; or the 
 intelligence	Noun	the ability to learn and understand; or secret information about an enemy
 interest	Noun	the feeling of wanting to know more about something; something that helps a person or group; or money paid for a loan
 interest	Verb	to make someone want to know more
+interesting	Adjective	holding your attention, so that you want to know more
 interfere	Verb	to get involved in something that is not your business; or to stop something from going well
 interference	Noun	unwanted action in the business of others
 international	Adjective	between two or more countries, or in many countries
@@ -588,6 +605,7 @@ long	Adverb	for a lot of time
 look	Verb	to turn your eyes towards something; or to seem
 loose	Adjective	not firmly fixed or not tight
 lose	Verb	to no longer have something; or to not win
+low	Adjective	not high; small in amount; or less important than others
 major	Adjective	very important, large or serious
 majority	Noun	more than half, or most, of a group
 male	Adjective	of the sex that does not give birth
@@ -623,6 +641,8 @@ miss	Verb	to feel sad because someone or something is not there; to not hit, cat
 missing	Adjective	lost, or not in the usual place
 mission	Noun	an important task, often far from home; or a group of people sent to do it
 mobile	Adjective	able to move or be moved; or using a mobile phone
+mobilisation	Noun	the work of bringing people together for a cause; or of getting an army ready for war
+mobilization	Noun	the work of bringing people together for a cause; or of getting an army ready for war
 mode	Noun	a way of doing something
 model	Noun	a small copy of something; a type of product; an example to follow; or a person who shows clothes
 moderate	Adjective	not extreme, in amount or in opinions
@@ -670,6 +690,7 @@ officer	Noun	a person with a position of authority in the army, the police or an
 online	Adjective	on or using the internet
 online	Adverb	on or using the internet
 open	Adjective	not closed; or ready for people to use or visit
+open	Verb	to make something no longer closed; to start something, such as a shop or meeting; or to start a computer program or file
 opening	Adjective	first
 opening	Noun	the start of something; a hole or space; or a job that is available
 operate	Verb	to work, or to make a machine work; to do business; or to cut open a body to repair it
@@ -700,6 +721,7 @@ pattern	Noun	the way something usually happens; or lines and shapes that are rep
 peaceful	Adjective	without war or violence; or calm
 peak	Noun	the highest point of something; or the top of a mountain
 penalty	Noun	a punishment for breaking a law or rule
+people	Noun	more than one person; or all the men, women and children of a country
 perform	Verb	to act, sing or play for people; or to do a task
 performance	Noun	how well someone or something works; or a show in front of people
 permit	Verb	to allow something
@@ -758,6 +780,7 @@ produce	Verb	to make or grow something; or to cause something
 producer	Noun	a person in charge of making a film or a show; or a person, company or country that makes or grows things
 professional	Adjective	about a job that needs special training; or doing something as a paid job
 professional	Noun	a person who does something as a paid job, or who has special training
+profile	Noun	a short description of a person; the side view of a face; or the attention that someone gets from the public
 program	Noun	a plan of things to do; a set of instructions for a computer; or a show on television or radio
 programme	Noun	a plan of things to do; or a show on television or radio
 project	Noun	a piece of planned work with a certain goal
@@ -777,6 +800,7 @@ provision	Noun	the giving of something that is needed; or a condition in a law o
 provoke	Verb	to cause a reaction; or to try to make someone angry
 public	Adjective	for or about everyone; run by the government
 public	Noun	people in general
+publication	Noun	a book, magazine, newspaper or website; or the work of making something public
 pursue	Verb	to try to reach something over a long time; or to follow someone to catch them
 qualify	Verb	to have or gain the right or skills for something
 quality	Adjective	very good
@@ -820,6 +844,7 @@ rely	Verb	to need or trust someone or something
 remains	Noun	what is left of something, or a dead body
 remedy	Noun	something that cures an illness or solves a problem
 remote	Adjective	far away from towns and other places; or done or controlled from a distance
+report	Verb	to tell people about something that has happened
 represent	Verb	to act or speak for a person or group; or to be a sign of something
 reservation	Noun	an arrangement to keep a seat, table or room for someone; a doubt; or land kept for Native Americans
 reserve	Noun	something kept for later use; or a protected area for animals and plants
@@ -860,6 +885,7 @@ rural	Adjective	in or about the countryside
 rush	Verb	to move or do something very quickly
 satellite	Noun	a machine sent into space that moves round the earth; or a moon
 save	Verb	to keep someone or something from harm or loss; or to keep money or time for later
+saw	Verb	the past form of "see"; or to cut something with a saw
 scale	Noun	the size or level of something; a series of numbers for measuring; or a device for weighing
 scene	Noun	the place where something happened; or a part of a film, play or book
 schedule	Verb	to plan something for a certain time
@@ -870,6 +896,7 @@ seal	Noun	a sea animal with thick fur; or an official mark on a document
 seal	Verb	to close something so that nothing gets in or out
 season	Noun	spring, summer, autumn or winter; or the time of year for a certain activity
 season	Verb	to add salt or spices to food
+seat	Noun	a place to sit; or a place in a parliament or council that someone is elected to
 second	Noun	a very short time; there are sixty in a minute
 secret	Adjective	not known by others, or kept hidden
 secretary	Noun	a person who does office work for someone; or the head of a government department
@@ -922,6 +949,7 @@ society	Noun	people living together in an organised way; or a club
 source	Noun	where something comes from; or a person or text that gives information
 source	Verb	to get something from a certain place
 south	Noun	the direction that is on your right when you face the rising sun
+space	Noun	an empty area; a place where something can be done; or everything beyond the air around the Earth
 spark	Verb	to make something start
 spawn	Verb	to cause many new things to appear
 special	Adjective	different from what is usual, and often better or more important
@@ -936,6 +964,7 @@ split	Noun	a division, or a crack
 split	Verb	to divide into parts or groups
 spokesperson	Noun	a person who speaks for an organisation
 spot	Noun	a place; or a small round mark
+spotlight	Noun	a strong light that shines on one small area; or attention from the public
 spread	Noun	the growth of something over a larger area; or soft food to put on bread
 spread	Verb	to reach or cover a larger area or more people
 spring	Noun	the season between winter and summer; a place where water comes out of the ground; or a coil of metal that jumps back when pressed

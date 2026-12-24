@@ -50,9 +50,10 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   // 23 Dec 2026: 314 words of 15 news articles and essays from this autumn, after the round on usual words and meanings. The
   // version before it was 77 / 7 on the same words, close to its 75 / 6 of 15 Dec, so the two texts measure alike.
   ar: { fit: 84, misleading: 5, measured: '2026-12-23' },
-  // 17 Dec: Call of the Wild (Gutenberg 215) from 55%, 150 words; 10 of 148 mislead (two names read as words, drop
-  // and make in the wrong sense, "the blind" for "the blind luck"). Fixes after it (tell's heading) not re-measured.
-  en: { fit: 90, misleading: 7, measured: '2026-12-17' },
+  // 24 Dec 2026: 450 words of 12 news articles from October, after the second round on English (the word's class read
+  // from its sentence, and everyday definitions written for HiLight). Another 450 words, from November, gave 81 / 4
+  // shortly before the round was finished, and 74 / 8 before it began.
+  en: { fit: 87, misleading: 4, measured: '2026-12-24' },
 };
 
 /** Whether a language is in beta. A language never measured is in beta too. */
