@@ -44,8 +44,12 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   hi: { fit: 85, misleading: 2, measured: '2026-12-16' },
   // Finnish again on two more novels after the compound and word-ending fix (Pakkala, Lassila: 87 / 5), averaged with the Linnankoski round.
   fi: { fit: 88, misleading: 3, measured: '2026-12-16' },
-  th: { fit: 84, misleading: 5, measured: '2026-12-16' },
-  ja: { fit: 83, misleading: 5, measured: '2026-12-16' },
+  // 24 Dec 2026: 291 words of web and news text (UD Thai TUD), after the round on names, usual senses and missing words.
+  // The version before it was 81 / 10 on the same words.
+  th: { fit: 87, misleading: 6, measured: '2026-12-24' },
+  // 24 Dec 2026: 289 words of news and web text (UD Japanese GSD), after the round on words after numbers and word
+  // endings. The version before it was 86 / 6 on the same words.
+  ja: { fit: 89, misleading: 3, measured: '2026-12-24' },
   ko: { fit: 81, misleading: 5, measured: '2026-12-16' },
   // 23 Dec 2026: 314 words of 15 news articles and essays from this autumn, after the round on usual words and meanings. The
   // version before it was 77 / 7 on the same words, close to its 75 / 6 of 15 Dec, so the two texts measure alike.
