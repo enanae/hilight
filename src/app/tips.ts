@@ -31,7 +31,7 @@ const OLD_HINT_KEY = 'hilight-first-hint';
  */
 export type TipEvent = 'meaning' | 'level-menu' | 'level-tap' | 'phrase' | 'ends' | 'word-by-word' | 'first-click';
 
-/** How the small drawing beside a tip moves (style.css, .tip-demo); 'arrows' and 'key' show the key or button to press. */
+/** How the small drawing beside a tip moves (tips.css, .tip-demo); 'arrows' and 'key' show the key or button to press. */
 export type TipDemo = 'tap' | 'hold' | 'hold-up' | 'hold-along' | 'slide-along' | 'drag-dot' | 'click' | 'right-click' | 'drag' | 'key' | 'arrows';
 
 export interface Tip {

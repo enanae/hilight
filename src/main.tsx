@@ -9,32 +9,7 @@ import '@fontsource-variable/literata/opsz.css';
 import '@fontsource-variable/literata/opsz-italic.css';
 // Its stand-in while it loads, with its line heights, so that nothing moves when it arrives.
 import './styles/literata-fallback.css';
-import './styles/style.css';
-import './styles/panel-tap-hint.css';
-import './styles/known-share.css';
-import './styles/reading-screen.css';
-import './styles/start-screen.css';
-import './styles/pinned-band.css';
-import './styles/vocab-panel.css';
-import './styles/practice.css';
-import './styles/sort.css';
-import './styles/settings-book.css';
-import './styles/sizes.css';
-import './styles/diary.css';
-import './styles/copies.css';
-import './styles/panel-frame.css';
-// After it: on a laptop, the book and the places as paper cards side by side on the desk.
-import './styles/laptop-layers.css';
-// Last: the iPhone-native controls (segmented rows, filled buttons, the one greyed-out look).
-import './styles/iphone-controls.css';
-// After it: one rounded mark for every row of a list, hovered, here or chosen.
-import './styles/row-mark.css';
-// After it: one hover look for every control, with a mouse.
-import './styles/hover.css';
-// The one motion rule: how places, sheets, pages and screens come and go.
-import './styles/motion.css';
-// Last: in a right-to-left book on a computer, the places open on the left.
-import './styles/rtl-columns.css';
+import './styles/app.css';
 import { render } from 'preact';
 import { App } from './app/App';
 import { readingPartWhenItComes } from './app/reading-part-loader';

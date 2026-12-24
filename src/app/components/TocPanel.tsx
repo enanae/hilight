@@ -182,7 +182,7 @@ export function TocPanel() {
           </button>
         </div>
       )}
-      {/* The entries are the book's text: lang sets their typeface (see .book-lang in style.css). */}
+      {/* The entries are the book's text: lang sets their typeface (see .book-lang in reader-area.css). */}
       <ul
         ref={list}
         class={nested ? 'toc-list book-lang nested' : 'toc-list book-lang'}

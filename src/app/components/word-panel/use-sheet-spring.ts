@@ -94,7 +94,7 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
     };
     const { frames, duration } = springFrames(fromTop, to, -from.speed, poseAt);
     if (duration <= 0) return;
-    // While it settles, what does not fit in it yet is hidden (reading-screen.css).
+    // While it settles, what does not fit in it yet is hidden (word-panel-low.css).
     el.dataset.settling = '';
     const settling = el.animate(frames, { duration });
     running.current = { animation: settling, placed: JSON.stringify(placement) };

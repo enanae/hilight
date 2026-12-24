@@ -25,7 +25,7 @@
   }
 
   /* --- The book: a paper card with four rounded corners --- */
-  /* The running head rounds the page's top; the footline lies over its foot as a darker card (reading-screen.css). */
+  /* The running head rounds the page's top; the footline lies over its foot as a darker card (running-head.css). */
 
   /* --- A place: a card laid over the book's card, like the next card of a deck (Ane, 8 Dec: overlapping, not side by
      side). It sits 12 px in from the screen's right edge and from the book's top and foot, rounded at all four corners,
@@ -59,7 +59,7 @@
     box-shadow: none;
     transform: translateX(calc(100% + var(--layers-gap)));
   }
-  /* The shelf of books opens above the book's card and slides it down (reading-screen.css): a place lying on the card
+  /* The shelf of books opens above the book's card and slides it down (running-head.css): a place lying on the card
      slides down with it, like a card on top of another, instead of being cut off at the card's top edge (Ane, 18 Dec).
      --shelf-h is set on the places themselves (RunningHead.tsx). Each state keeps its own slide in and out. */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel) {

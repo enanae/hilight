@@ -102,7 +102,7 @@ describe('stronger marks', () => {
   });
 
   it('are drawn from tokens only: no mark rule depends on the media query itself', () => {
-    for (const file of ['src/styles/book-words.css', 'src/styles/style.css']) {
+    for (const file of ['src/styles/book-words.css', 'src/styles/base.css']) {
       expect(readFileSync(file, 'utf8')).not.toContain('prefers-contrast');
     }
     const tokens = readFileSync('src/styles/theme-tokens.css', 'utf8');

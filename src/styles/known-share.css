@@ -77,7 +77,7 @@
 }
 .known-share-sample > .level-mark {
   padding: 1px 3px;
-  /* As style.css draws .level-mark, repeated here for the book's own shadow root (the chapter end's warm-up card). */
+  /* As base.css draws .level-mark, repeated here for the book's own shadow root (the chapter end's warm-up card). */
   text-decoration-line: var(--mark-decoration, none);
   text-decoration-color: var(--mark-line, transparent);
   text-decoration-thickness: var(--unknown-line-width);

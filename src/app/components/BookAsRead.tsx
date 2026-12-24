@@ -45,7 +45,7 @@ export function languageHint(read: AsRead): string | null {
  * The sheet "This book, as HiLight read it" (story O2), opened from the slip's Change after a book's first opening:
  * its title, its language and where it starts, each as HiLight decided it and each one tap to correct. A change
  * applies at once and is remembered for this book; Close closes it. It lies over the page above the footline, as the
- * Text sheet does (reading-screen.css); Escape or a click outside it closes it too.
+ * Text sheet does (footline.css); Escape or a click outside it closes it too.
  */
 export function BookAsRead() {
   const open = bookAsReadOpen.value;
