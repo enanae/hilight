@@ -589,6 +589,41 @@ export async function verticalFirstTapKeepsTheWordOnScreen(ctx) {
   assert.ok(after.left >= 0 && after.right <= 393 && after.inView, `"${target.text}" stays on screen (${JSON.stringify(after)})`);
 }
 
+/**
+ * The page of a vertical book stays as it is from word to word: once the panel of a word with a line for its ending has
+ * been drawn, a word without one, a word with a reading and a word in a phrase rearrange nothing (24 Dec 2026: the
+ * columns were as short as each word's panel was tall, and the whole page was laid out again at nearly every new word).
+ */
+export async function verticalPageStaysStillFromWordToWord(ctx) {
+  const page = await open(ctx, { book: null, size: PHONE, settings: { 'hilight-analysers': JSON.stringify({ ja: 'yes' }) } });
+  await page.openBook(ctx.books.japanese, { timeout: 60_000 });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 120_000, message: 'the language pack ready' });
+  await usableVerticalFont(page);
+  await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
+  await page.settled({ quietMs: 500 });
+  const step = async (n) => {
+    const at = await page.evaluate((i) => {
+      const words = window.__e2e.words().filter((w) => window.__e2e.inView(w) && w.dataset.word);
+      const r = words[Math.min(i, words.length - 1)].getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }, n);
+    await page.click(at.x, at.y);
+    await page.waitFor(() => window.__e2e.popup(), { message: 'the popup' });
+    await page.settled({ quietMs: 500 });
+    return page.evaluate(() => {
+      const popup = window.__e2e.popup();
+      const lowest = Math.max(...window.__e2e.words().filter((w) => window.__e2e.inView(w, true)).map((w) => w.getBoundingClientRect().bottom));
+      return { columns: window.__e2e.scroller().clientHeight, panel: Math.round(popup.getBoundingClientRect().height), covered: lowest > popup.getBoundingClientRect().top };
+    });
+  };
+  const seen = [];
+  for (let n = 0; n < 24; n += 2) seen.push(await step(n));
+  assert.ok(seen.every((s) => !s.covered), `no panel covers a word (${JSON.stringify(seen)})`);
+  assert.ok(new Set(seen.map((s) => s.panel)).size > 1, 'panels of different heights were opened');
+  const changes = seen.slice(1).filter((s, i) => s.columns !== seen[i].columns).length;
+  assert.ok(changes <= 1, `the columns keep their length from word to word (${JSON.stringify(seen)})`);
+}
+
 // ─── 11. The vocabulary panel's lookups ───────────────────────────────
 
 export async function vocabularyPanelLooksUpOnlyWhatIsOnScreen(ctx) {

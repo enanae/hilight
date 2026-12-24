@@ -460,6 +460,21 @@ export function lowDefinitionGrowth(el: HTMLElement): number | null {
   return Math.max(0, full - rowHeight);
 }
 
+/** The parts of the low panel that any word can have: its line, the line for its ending, and the row of buttons. */
+const USUAL_PARTS = '.word-panel-low-line, .word-panel-low-parts, .word-panel-low-actions-wrap:not(:has(> :not(.word-panel-low-actions)))';
+
+/** Whether the low panel `el` holds one word's usual parts and nothing more: no phrase around it, translation or list. */
+export function hasOnlyUsualParts(el: HTMLElement): boolean {
+  const low = el.querySelector('.word-panel-low:not(.word-panel-low-phrase)');
+  return low !== null && [...low.children].every((part) => part.matches(USUAL_PARTS));
+}
+
+/** What the low panel's line heights follow: its width and its text size. */
+export function lowPanelShape(el: HTMLElement): string {
+  const row = el.querySelector('.word-panel-low-row') ?? el;
+  return `${el.clientWidth}px ${getComputedStyle(row).fontSize}`;
+}
+
 /** The height of the state line(s) among the controls, which come and go from word to word (a word's sheet keeps its height whether they are there or not). */
 export function stateHeight(el: HTMLElement): number {
   const controls = el.querySelector<HTMLElement>(':scope > .hl-popup-controls');
