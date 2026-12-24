@@ -103,6 +103,8 @@ export const PAGE_HELPERS = `(() => {
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
     popup: () => document.querySelector('.hl-popup[role="dialog"]:not(.leaving)'),
+    /** The word of the text whose panel is open. */
+    openWord: () => h.root()?.querySelector('.hl-word.hl-pressed') ?? null,
     /** A dialog's accessible name as a screen reader gets it: the text of the elements its aria-labelledby names, else its aria-label. */
     labelOf: (el) => {
       if (!el) return null;
@@ -636,6 +638,16 @@ export class Page {
     // In a short window the places scroll between the menu's handle and its Close row: brought into view first.
     await this.evaluate((n) => window.__e2e.button(n, '#desk')?.scrollIntoView({ block: 'nearest' }), name);
     await this.clickButton(name, { within: '#desk' });
+  }
+
+  /**
+   * Press Next word and wait until the word panel is on another word of the text. The word marked as open in the text
+   * tells them apart: the next word can read the same as the one before ("de de").
+   */
+  async nextWord({ timeout = 60_000 } = {}) {
+    await this.evaluate(() => (window.__e2e.wordLeft = window.__e2e.openWord()));
+    await this.clickButton('Next word', { partial: true });
+    await this.waitFor(() => window.__e2e.openWord() !== window.__e2e.wordLeft, { timeout, interval: 10, message: 'the next word' });
   }
 
   /**

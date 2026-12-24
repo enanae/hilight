@@ -44,7 +44,6 @@ function madeUpAnswer(request) {
 }
 
 const gloss = () => window.__e2e.popup()?.querySelector('.word-panel-low-gloss:not(.hl-wait-words)')?.textContent || null;
-const panelWord = () => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent?.slice(0, 30) ?? null;
 
 export async function firstWordsOfEachChapter(ctx) {
   if (!existsSync(RECORD)) copyFileSync(SEED, RECORD);
@@ -96,12 +95,10 @@ export async function firstWordsOfEachChapter(ctx) {
     const waits = [shown.ms ?? 99999];
     for (let i = 1; i < WORDS; i++) {
       await sleep(READ_MS);
-      const word = await page.evaluate(panelWord);
       const next = await page.evaluate(() => !!window.__e2e.button('Next word', document, true));
       if (!next) break;
       start = Date.now();
-      await page.clickButton('Next word', { partial: true });
-      await page.waitFor((before) => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent?.slice(0, 30) !== before, { timeout: 10_000, message: 'the next word' }, word);
+      await page.nextWord({ timeout: 10_000 });
       shown = await untilDefinition(start);
       waits.push(shown.ms ?? 99999);
     }

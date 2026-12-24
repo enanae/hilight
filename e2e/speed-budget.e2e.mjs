@@ -73,8 +73,6 @@ const wordOnScreen = (page, k) =>
     return span ? window.__e2e.rect(span) : null;
   }, k);
 
-const panelWord = (page) => page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null);
-
 async function tapAWord(page, k) {
   const word = await wordOnScreen(page, k);
   assert.ok(word, 'a word on screen to tap');
@@ -104,9 +102,7 @@ async function aReadersMinute(page, k) {
 
   await step(page, 'Next word');
   for (let i = 0; i < 4; i++) {
-    const before = await panelWord(page);
-    await page.clickButton('Next word', { partial: true });
-    await page.waitFor((b) => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== b, { timeout: 60_000, interval: 10, message: 'the next word' }, before);
+    await page.nextWord();
     await sleep(600);
   }
 

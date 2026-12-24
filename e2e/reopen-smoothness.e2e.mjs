@@ -89,9 +89,7 @@ export async function steppingSoonAfterReopeningNeverFreezes(ctx) {
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-word'), { timeout: 60_000, message: 'the word panel' });
     for (let i = 0; i < STEPS; i++) {
       await sleep(600);
-      const before = await page.evaluate(() => window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null);
-      await page.clickButton('Next word', { partial: true });
-      await page.waitFor((b) => (window.__e2e.popup()?.querySelector('.word-panel-low-word')?.textContent ?? null) !== b, { timeout: 60_000, interval: 10, message: 'the next word' }, before);
+      await page.nextWord();
     }
     const longest = await page.evaluate((t) => Math.max(0, ...window.__frames.filter((e) => e.t + e.d >= t).map((e) => e.d)), from);
     ctx.measure('reopen: longest frame while stepping', Math.round(longest), 'ms');
