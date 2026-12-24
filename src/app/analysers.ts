@@ -38,6 +38,7 @@ import { undoSet, vocabulary } from '../vocab/vocabulary';
 import type { Book, WordLevel } from '../types';
 import { isKeptWhole } from '../text/analysers/kept-splits';
 import { inTime } from './in-time';
+import { whileItMoves } from '../while-it-moves';
 import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
 import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
@@ -328,6 +329,12 @@ export function resumeAnalyser(language: string): void {
   void convertSavedWords(language).then(() => prepareShownBook(language));
 }
 
+/**
+ * How long a language pack may get ready without getting any further, in seconds: the reader waits for it on the
+ * loading page (cover.ts). Longer than its worker may be silent (ANSWER_SECONDS in prepared.ts), which gives it a new one.
+ */
+export const PACK_STANDSTILL_SECONDS = 60;
+
 /** Download and start the analyser; on success convert saved words once and re-split the text, on failure say so once. */
 async function startAnalyser(language: string): Promise<void> {
   if (isAnalyserLoaded(language)) {
@@ -349,9 +356,12 @@ async function startAnalyser(language: string): Promise<void> {
   setState(language, { kind: 'loading', progress: reached });
   if (language === 'ja') readAsThePackDoes();
   try {
-    await loadAnalyser(language, (progress) => {
-      if (current()) setState(language, { kind: 'loading', progress: Math.max(reached, progress) });
-    });
+    await whileItMoves(PACK_STANDSTILL_SECONDS, (moved) =>
+      loadAnalyser(language, (progress) => {
+        moved();
+        if (current()) setState(language, { kind: 'loading', progress: Math.max(reached, progress) });
+      }),
+    );
   } catch (error) {
     if (!current()) {
       // Cancelled; an analyser that got as far as starting keeps its memory until a reload, unless a new load is under way.
@@ -359,12 +369,14 @@ async function startAnalyser(language: string): Promise<void> {
       return;
     }
     attempts.delete(language);
+    // One that stopped answering is still loading: Try again starts afresh, and a late answer is not used.
+    unloadAnalyser(language);
     console.error('[hilight] could not load the word analyser:', error);
     setState(language, { kind: 'failed' });
     // A file that is not on the device failed to download, most often for want of a connection.
     const name = languageName(language);
     showError(
-      (await isAnalyserDownloaded(language))
+      (await inTime(isAnalyserDownloaded(language), KEPT_PACK_WAIT_MS)) !== false
         ? `Could not load the ${name} language pack, so HiLight finds words in a simpler way for now. Press Try again to load it.`
         : `Could not download the ${name} language pack. Check your internet connection, then press Try again.`,
       () => setAnalyserEnabled(language, true),

@@ -4,7 +4,7 @@
  * simulator, a book of a million characters with 30,000 saved words needed 540 to 720 MB with the pages and the pack in
  * memory together, and 400 to 560 MB this way (six runs of each; what was measured: docs/iphone-probe.md). What was
  * split is kept on the device as it goes, so a book closed meanwhile goes on from there when it is opened again. A
- * split that fails leaves the book to be opened as any other.
+ * split that fails, or stops getting further, leaves the book to be opened as any other.
  *
  * Only Korean: Chinese gained nothing (its highest point comes as the app reads the whole book), and the smaller
  * Japanese pack needs far less.
@@ -13,7 +13,8 @@ import { analyserFor, bookSplitterFor, isAnalyserLoaded, otherAnalyserHeld } fro
 import { isSplitWhole, splitAhead } from '../text/analysers/split-ahead';
 import type { Book } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
-import { analyserAnswer, isAnalyserStarting, isBookKeptWhole, KEPT_PACK_WAIT_MS, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
+import { analyserAnswer, isAnalyserStarting, isBookKeptWhole, KEPT_PACK_WAIT_MS, PACK_STANDSTILL_SECONDS, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
+import { whileItMoves } from '../while-it-moves';
 import { lightVisit } from './crash-guard';
 import { inTime } from './in-time';
 import { analyserStates, type AnalyserState } from './state';
@@ -62,7 +63,15 @@ export async function beginSplitFirst(book: Book, language: string, stopped: () 
   };
   shown = mine;
   setState({ kind: 'loading', progress: 0 });
-  mine.done = split(texts, language, (progress) => setState({ kind: 'loading', progress }), stopped).catch((error: unknown) => {
+  let givenUp = false;
+  mine.done = whileItMoves(PACK_STANDSTILL_SECONDS, (moved) => {
+    const onProgress = (progress: number) => {
+      moved();
+      if (!givenUp) setState({ kind: 'loading', progress });
+    };
+    return split(texts, language, onProgress, () => givenUp || stopped());
+  }).catch((error: unknown) => {
+    givenUp = true;
     console.warn('[hilight] could not split the book before showing it:', error);
     setState({ kind: 'loading', progress: 0 });
   });

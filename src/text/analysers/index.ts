@@ -7,6 +7,7 @@
 import { setAnalyser, type Analyser } from '../tokenizer';
 import { isDownloaded, pruneDownloads, removeDownload } from './download';
 import { removeKeptSplits } from './kept-splits';
+import { StoodStillError } from '../../while-it-moves';
 // Only the URL of each file is imported here; the file itself is fetched by its adapter.
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
@@ -298,8 +299,9 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
     })
     .catch(async (error: unknown) => {
       // Files stored on the device that would not start may be damaged: they are downloaded again next time, instead
-      // of failing the same way at every start (crash red team, 21 Dec 2026).
-      if (await wasStored) await Promise.all(entry.urls.map(removeDownload));
+      // of failing the same way at every start (crash red team, 21 Dec 2026). Not after a pack that only stopped
+      // answering: without a connection the reader would lose it.
+      if (!(error instanceof StoodStillError) && (await wasStored)) await Promise.all(entry.urls.map(removeDownload));
       throw error;
     })
     .then(async (result) => {
