@@ -35,6 +35,10 @@ It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chr
 
 `PROBE_LANGUAGE=ar node e2e/run.mjs --files=chapter-ahead-probe.e2e.mjs` reads a starter book chapter after chapter as a new reader: it taps a chapter's first word, steps on with Next word, stays at the chapter's end a moment, goes on with the button under the text, and prints how long each word waited for its definition and a `PROBE` line with the median for a chapter's first word and for all words. Answers come from the recorded dictionary, and a request not recorded is answered from Wiktionary's rendered page and kept in `PROBE_RECORD` (default a copy in /tmp), so run it twice for times: the first run waits for Wiktionary. `PROBE_CHAPTERS`, `PROBE_WORDS`, `PROBE_STAY_MS` (at the chapter's end, default 2500), `PROBE_LOOK_MS` (before the first tap, default 800), `PROBE_LOG=1` (every request). The run behind the next chapter's first words looked up at a chapter's end (src/app/next-chapter-words.ts, 18 Dec 2026).
 
+## Devices tested least
+
+`node e2e/run.mjs --files=other-devices-probe.e2e.mjs foldOpen` walks every place at the size of an Android phone or tablet, a folding phone, an iPad in split view, a zoomed Windows laptop or a very large screen (the names are in the file), then turns, folds or splits the screen with a word and with Contents open. It prints a `PROBE` line for what does not fit, what cannot be pressed and how far the book moved. `DEVICE_SHOTS=<dir>` writes the screens, `DEVICE_TURNS_ONLY=1` leaves out the places. `turned-screen.e2e.mjs` is the test. It is Chrome at those sizes, so what only Safari's or Firefox's engine does wrong does not show in it.
+
 ## How it works
 
 1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).

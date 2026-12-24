@@ -241,6 +241,13 @@ createServer(async (request, response) => {
     appendFileSync(join(out, 'report.jsonl'), `${text}\n`);
     return response.writeHead(204).end();
   }
+  // Turn the simulator a quarter to the left (places-beside.js). simctl has no command for it: Simulator's own shortcut.
+  if (url.pathname === '/probe/turn') {
+    response.writeHead(204).end();
+    const script = ['tell application "Simulator" to activate', 'delay 2', 'tell application "System Events" to key code 123 using command down'];
+    execFile('osascript', script.flatMap((line) => ['-e', line]), (error) => error && console.log(`TURN FAILED: ${error.message}`));
+    return;
+  }
   if (url.pathname === '/probe/shot') {
     const name = (url.searchParams.get('name') ?? 'shot').replace(/[^\w-]/g, '');
     try {

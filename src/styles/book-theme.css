@@ -31,13 +31,9 @@
     --book-size: calc(var(--hl-font-size, 18px) + 3px);
   }
 }
-/* The room the text rewraps to beside a column, set on the host (page-room.ts) and registered as not inherited
-   (reader-area.css): only the elements that read it take it, so a rewrap restyles them, not every word. */
-.book-content,
-.hl-banner-row,
-.hl-chapter-end-row,
-.hl-chapter-end-row * {
-  --hl-room-width: inherit;
+/* Beside an open place the text has under 520 px (page-room.ts): ragged, as on a phone. */
+:host([data-narrow-room]) {
+  --book-narrow-align: start;
 }
 /* Per script (the :lang rules below): the size relative to the reader's, the
    line height before the reader's line spacing (--hl-line-factor), the
@@ -48,8 +44,8 @@
   --book-measure: 34em;
   --book-align: start;
   box-sizing: content-box;
-  /* Beside Vocabulary's list and word on a wide computer the text rewraps to the room left of them (page-room.ts). */
-  max-width: min(var(--book-measure), calc(var(--hl-room-width, 100vw) - 2 * var(--book-pad)));
+  /* Beside an open place the text rewraps to the room left of it: the host is then that wide (page-room.css). */
+  max-width: min(var(--book-measure), calc(100vw - 2 * var(--book-pad)));
   margin: 0 auto;
   padding: 1.5rem var(--book-pad) 2rem;
   /* Per language below; also the fallback for a font the book names but no longer carries (see section-view.ts). */
@@ -75,7 +71,7 @@
    words; Chinese and Japanese justified at every size. */
 @media (min-width: 600.02px) {
   .book-content {
-    /* --book-narrow-align: set to start by sizes.css for a column under 520 px (beside the reference pane); it inherits from the page. */
+    /* --book-narrow-align: set to start for a column under 520 px, beside the reference pane (sizes.css) or an open place (above). */
     --book-align: var(--book-narrow-align, justify);
     -webkit-hyphens: auto;
     hyphens: auto;
@@ -350,7 +346,7 @@
   justify-content: space-between;
   box-sizing: border-box;
   width: 100%;
-  max-width: min(calc(34 * var(--book-size) + 2 * var(--book-pad)), var(--hl-room-width, 100vw));
+  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
   margin: 0 auto;
   padding: 0 var(--book-pad);
 }
@@ -532,8 +528,7 @@
 .hl-chapter-end {
   box-sizing: border-box;
   width: 100%;
-  /* As narrow as the text when it rewraps beside Vocabulary's list and word (page-room.ts). */
-  max-width: min(calc(34 * var(--book-size) + 2 * var(--book-pad)), var(--hl-room-width, 100vw));
+  max-width: calc(34 * var(--book-size) + 2 * var(--book-pad));
   /* The text's own 2rem below its last line is the space above the ornament. */
   margin: 0 auto;
   padding: 0 var(--book-pad);

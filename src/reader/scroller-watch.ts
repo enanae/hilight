@@ -10,6 +10,10 @@ const WHEEL_LINE_PX = 40;
  */
 const NOTE_AFTER_MS = 120;
 
+/** A page opened at its place has no words to note until they are marked: asked again this often, at most this many times. */
+const NOTE_AGAIN_MS = 400;
+const NOTE_TRIES = 25;
+
 export interface ScrollerWatch {
   /** The text runs top to bottom, right to left. */
   vertical(): boolean;
@@ -21,6 +25,19 @@ export interface ScrollerWatch {
   onScrolled(): void;
   /** The scroll has rested for a moment (NOTE_AFTER_MS), in text that runs across. */
   onRested?(): void;
+}
+
+/** How each watched scroller takes in a change of its width (see followWidth). */
+const widthFollowers = new WeakMap<HTMLElement, () => void>();
+
+/**
+ * Put the page back at the reader's place now, if the scroller has another width than when it was last looked at. The
+ * watch does so by itself once the browser has laid out the new width, but what takes the place before then (the text
+ * making room beside an open column, page-room.ts) got whatever words the browser had left on screen: with Contents
+ * open, turning an iPad or opening a folding phone moved the book by up to 1,200 words (24 Dec 2026).
+ */
+export function followWidth(scroller: HTMLElement): void {
+  widthFollowers.get(scroller)?.();
 }
 
 /** Watch the scroller; returns a function that stops watching. */
@@ -38,6 +55,9 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
   // in focus is brought back to the middle, else the first word on screen to where it was.
   let lastWidth = scroller.clientWidth;
   let seen: { span: HTMLElement; from: number } | null = null;
+  // Where the page was left after the last change of width. While it stands there the first word on screen is not noted
+  // anew: the reader's own is kept, and turning back shows the page as they had it, not a line or more off each time.
+  let putAt: number | null = null;
   const noteFirstWord = () => {
     const span = watch.firstWord();
     seen = span ? { span, from: span.getBoundingClientRect().top - scroller.getBoundingClientRect().top } : null;
@@ -48,23 +68,31 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
     const focus = watch.inFocus?.();
     const box = focus?.isConnected ? focus.getBoundingClientRect() : null;
     if (box && (box.top < screen.top || box.bottom > screen.bottom)) axis().setOffset(scroller, axis().offset(scroller) + box.top + box.height / 2 - (screen.top + screen.height / 2));
+    putAt = axis().offset(scroller);
   };
+  /** Whether the width changed since last asked; the place is then brought back in text that runs across. */
+  const takeInWidth = () => {
+    const width = scroller.clientWidth;
+    if (width === lastWidth) return;
+    lastWidth = width;
+    if (width > 0 && !watch.vertical()) keepAcross();
+  };
+  widthFollowers.set(scroller, takeInWidth);
   const resized =
     typeof ResizeObserver === 'undefined'
       ? null
       : new ResizeObserver(() => {
-          const width = scroller.clientWidth;
-          const across = width !== lastWidth;
-          lastWidth = width;
-          if (!watch.vertical()) {
-            if (across && width > 0) keepAcross();
-            return;
-          }
+          takeInWidth();
+          if (!watch.vertical()) return;
           axis().setOffset(scroller, lastOffset);
           watch.inFocus?.()?.scrollIntoView?.({ block: 'center' });
         });
   resized?.observe(scroller);
   let noteTimer: ReturnType<typeof setTimeout> | undefined;
+  const noteOnceMarked = (tries = NOTE_TRIES) => {
+    noteFirstWord();
+    if (!seen && tries > 1) noteTimer = setTimeout(() => noteOnceMarked(tries - 1), NOTE_AGAIN_MS);
+  };
   const onScroll = () => {
     lastOffset = axis().offset(scroller);
     frame ||= requestAnimationFrame(() => {
@@ -75,7 +103,9 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
     noteTimer = setTimeout(() => {
       if (watch.vertical()) return;
       watch.onRested?.();
-      noteFirstWord();
+      if (putAt !== null && Math.abs(axis().offset(scroller) - putAt) < 1) return;
+      putAt = null;
+      noteOnceMarked();
     }, NOTE_AFTER_MS);
   };
   scroller.addEventListener('scroll', onScroll, { passive: true });
@@ -101,6 +131,7 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
   return () => {
     scroller.removeEventListener('scroll', onScroll);
     resized?.disconnect();
+    widthFollowers.delete(scroller);
     stopFollowing();
     scroller.removeEventListener('wheel', onWheel);
     cancelAnimationFrame(frame);

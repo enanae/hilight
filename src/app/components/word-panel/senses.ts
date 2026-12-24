@@ -10,6 +10,7 @@
  * - the word class and dictionary form for the header ("verb · rozar");
  * - what form of which word it is ("first-person singular imperfect of rozar").
  */
+import { isMadeFrom } from '../../../dictionary/arabic-word-class';
 import { partOfSpeechLabel, sameDefinition } from '../../../dictionary/wiktionary';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
@@ -30,6 +31,8 @@ export interface Sense {
   ownSense?: true;
   /** A definition in simple words (Definition.simple, simple-english.ts). */
   simple?: true;
+  /** A meaning of the word that this one is only made from ("verbal noun of"), not a form of (sense-fit.ts). */
+  ofItsRoot?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -110,6 +113,14 @@ function followedFirst(definitions: Definition[], follows: string | undefined): 
   return [...definitions.filter(its), ...definitions.filter((d) => !its(d))];
 }
 
+const asRootSense = (d: Definition): Sense => ({ ...asSense(d), ofItsRoot: true });
+
+/**
+ * Whether the dictionary calls the word no plural, feminine or other form of its dictionary form: it is made from it
+ * (شعور "feeling", verbal noun of شعر), or only the table of forms joins the two (وطني "national", وطن "homeland").
+ */
+const onlyMadeFrom = (entry: DictionaryEntry): boolean => !entry.definitions.some((d) => d.formOf && !isMadeFrom(d));
+
 /**
  * Every meaning the panel can show for the word, with none twice: the analyser's gloss, then the senses of its
  * entry that the gloss leaves out (`more`, each on its own), then the dictionary's, the meanings of the word its
@@ -125,7 +136,7 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
-    const lemmas = entry.lemma !== entry.word ? followedFirst((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)), follows).map(asSense) : [];
+    const lemmas = entry.lemma !== entry.word ? followedFirst((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)), follows).map(onlyMadeFrom(entry) ? asRootSense : asSense) : [];
     if (lemmaFirst(entry, follows)) senses.push(...lemmas, ...own);
     else senses.push(...own, ...lemmas);
   }

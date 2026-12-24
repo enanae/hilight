@@ -6,6 +6,7 @@
  * whose page has both.
  */
 import type { Definition } from '../types';
+import { ARABIC_MARKS } from '../text/word-key';
 
 export type ArabicClass = 'verb' | 'noun';
 
@@ -13,14 +14,24 @@ export type ArabicClass = 'verb' | 'noun';
 const ARTICLE = /^[وف]?(?:[بك]?ال|لل)/u;
 /** The beginning of a verb in the present, after و, ف, the future's س or ل "to, so that". أ is left out: many plurals begin with it (أعمال). */
 const PRESENT = /^[وف]?[سل]?([يتن])/u;
+/** What stands before the present's own letter. تتعامل is a verb, ت before تعامل, which begins with ت itself. */
+const BEFORE_PRESENT = /^[وف]?[سل]?(?=[يتن])/u;
 /** The ending of a verb in the past: "she", "I" or "you" (وضعت), "they" (وضعوا). The plural ـات is a noun's. */
 const PAST = /(?:[^ا]ت|وا)$/u;
+
+/** The spelling without its marks, then without the article, or without the alif of a written tanween (شعورًا is شعور). */
+export function arabicBareSpellings(word: string): string[] {
+  const bare = word.normalize('NFC').replace(ARABIC_MARKS, '');
+  const shorter = ARTICLE.test(bare) ? bare.replace(ARTICLE, '') : bare.replace(/ا$/u, '');
+  return [bare, shorter];
+}
 
 /** The kind of word the spelling of `word` shows, `dictionaryForm` being the word its definitions are of; null when it shows none. */
 export function arabicClassBySpelling(word: string, dictionaryForm: string): ArabicClass | null {
   if (word === dictionaryForm) return null;
   if (ARTICLE.test(word) && !/^ال/u.test(dictionaryForm)) return 'noun';
   const beginning = PRESENT.exec(word)?.[1];
+  if (beginning !== undefined && word.replace(BEFORE_PRESENT, '').startsWith(beginning + dictionaryForm)) return 'verb';
   if (beginning !== undefined && !dictionaryForm.startsWith(beginning) && !dictionaryForm.startsWith(word.slice(0, 2))) return 'verb';
   if (PAST.test(word) && !PAST.test(dictionaryForm) && !dictionaryForm.endsWith('ة')) return 'verb';
   return null;
@@ -35,7 +46,7 @@ export const isOfClass = (definition: Definition, kind: ArabicClass | null): boo
 const MADE_FROM = /^(?:verbal noun|instance noun|(?:active|passive) participle|elative degree) of\b/iu;
 
 /** Whether the line only says what the word is made from. The dictionary form it names is then the verb itself, whose meanings stay in their order. */
-export const isMadeFrom = (definition: Definition): boolean => MADE_FROM.test(definition.text);
+export const isMadeFrom = (definition: Pick<Definition, 'text'>): boolean => MADE_FROM.test(definition.text);
 
 /**
  * The definitions with those of the kind of word before the others, each group in the dictionary's order. HiLight's own

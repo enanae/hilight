@@ -19,7 +19,7 @@ import { startVerticalPages, type VerticalPages } from './vertical-pages';
 import { listenForPageGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, wordSpans } from './highlighter';
 import { insideBox, isOnScreen } from './screen-words';
-import { watchScroller } from './scroller-watch';
+import { followWidth, watchScroller } from './scroller-watch';
 import { buildChapterRows, createChapterRows, sectionNoun } from './chapter-rows';
 import { markableUnasked, unaskedContextFor, wordsByLevel } from './unasked';
 import { entriesIn, partEndAfter, sectionParts, type Part } from './parts';
@@ -1322,7 +1322,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
     holdPlace: (at) => holdPlace(at?.textOffset, at?.lineShift),
     holdWord: (word) => place.holdWord(word),
-    placeOnScreen: () => placeOf(firstWordOffset(), firstWordShift),
+    placeOnScreen: () => (mounted && followWidth(mounted.scroller), placeOf(firstWordOffset(), firstWordShift)),
 
     wordsOnScreen() {
       if (!mounted) return [];

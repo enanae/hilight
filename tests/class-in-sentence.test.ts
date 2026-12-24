@@ -86,3 +86,8 @@ describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
     expect(fittingSense(talab, null, classInSentence('يرتفع ', 'ar', 'الطلب'))).toBe(1);
   });
 });
+
+it('an Arabic word printed with a tanween is no verb', () => {
+  for (const word of ['شعورًا', 'شعوراً', 'معلمةٌ', 'بصوتٍ', 'هدًى']) expect(classInSentence('', 'ar', word), word).toBe('noun, adjective or adverb');
+  expect(classInSentence('', 'ar', 'شعروا')).toBeUndefined();
+});

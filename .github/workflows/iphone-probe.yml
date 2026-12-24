@@ -52,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.runs) }}
-    name: probe (${{ matrix.probe }} ${{ matrix.pack }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
+    name: probe (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
     runs-on: macos-15-intel
     timeout-minutes: 50
     steps:
@@ -88,12 +88,21 @@ jobs:
           git worktree add ../from FETCH_HEAD
           (cd ../from && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
           cp -R ../from/dist dist-before
-      - name: Boot an iPhone
+      # An iPad is the 9th generation where the machine can make one: 1,080 px wide on its side, one of the narrowest.
+      - name: Boot an iPhone or iPad
+        env:
+          DEVICE: ${{ matrix.device }}
         run: |
-          UDID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))); const pick=all.filter(x=>/^iPhone \d+( Pro)?$/.test(x.name)).sort((a,b)=>b.rt.localeCompare(a.rt))[0]||all.find(x=>x.name.startsWith("iPhone")); console.log(pick.udid); console.error(pick.name, pick.rt)')
+          UDID=""
+          if [ "$DEVICE" = iPad ]; then UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true); fi
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl list devices available -j | node -e 'const family=process.env.DEVICE||"iPhone"; const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))).filter(x=>x.name.startsWith(family)).sort((a,b)=>b.rt.localeCompare(a.rt)); const pick=all.find(x=>/^iPhone \d+( Pro)?$/.test(x.name))||all[0]; console.log(pick.udid); console.error(pick.name, pick.rt)')
+          fi
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # Its window is needed to turn it (server.mjs, /probe/turn).
+          if [ "$DEVICE" = iPad ]; then open -a Simulator --args -CurrentDeviceUDID "$UDID"; fi
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out

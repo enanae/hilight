@@ -93,3 +93,100 @@
 استباقي	Adjective	proactive, taken in advance
 مهيأ	Adjective	prepared, ready
 موثوقية	Noun	reliability
+ناشط	Noun	activist
+ناشطة	Noun	activist (woman)
+قسري	Adjective	forced, by force
+إنجابي	Adjective	reproductive, of having children
+إجرامي	Adjective	criminal
+سيبراني	Adjective	cyber, online
+مئوي	Adjective	of a hundred; (درجة مئوية) degree Celsius
+مئوية	Adjective	of a hundred; (درجة مئوية) degree Celsius
+صرامة	Noun	strictness
+ترخيص	Noun	licence, permit
+تراخيص	Noun	licences, permits
+بديل	Noun	alternative, substitute
+بدائل	Noun	alternatives
+ناهيك	Adverb	(ناهيك عن) let alone, not to mention
+مازال	Verb	still (is), he is still
+مازالت	Verb	still (is), she is still
+لايزال	Verb	still (is), he is still
+توجب	Verb	(يتوجب) to be necessary, must
+متحور	Noun	variant (of a virus)
+بروفيسور	Noun	professor
+جنساني	Adjective	gender, of gender
+جنسانية	Noun	sexuality
+أولمبياد	Noun	Olympics
+كاريبي	Adjective	Caribbean
+كيني	Adjective	Kenyan
+إثيوبي	Adjective	Ethiopian
+فيتنامي	Adjective	Vietnamese
+فيدرالي	Adjective	federal
+كوميدي	Adjective	comic, of comedy
+موريتاني	Adjective	Mauritanian
+بنغلاديشي	Adjective	Bangladeshi
+بنغلادشي	Adjective	Bangladeshi
+جامايكي	Adjective	Jamaican
+هوياتي	Adjective	of identity
+كانتوني	Adjective	Cantonese
+كازاخستاني	Adjective	Kazakhstani
+طلابي	Adjective	student, of students
+تنموي	Adjective	development, of development
+ضريبي	Adjective	tax, of taxes
+كلاسيكي	Adjective	classical, classic
+لوجستي	Adjective	logistical
+كاميروني	Adjective	Cameroonian
+بوليفي	Adjective	Bolivian
+أوغندي	Adjective	Ugandan
+وقائي	Adjective	preventive, protective
+ديناميكي	Adjective	dynamic
+ديكتاتور	Noun	dictator
+ديكتاتوري	Adjective	dictatorial
+ديكتاتورية	Noun	dictatorship
+ملغاشي	Adjective	Malagasy, of Madagascar
+شبابي	Adjective	youth, of young people
+منغولي	Adjective	Mongolian
+كمبودي	Adjective	Cambodian
+أيرلندي	Adjective	Irish
+سريلانكي	Adjective	Sri Lankan
+بوسني	Adjective	Bosnian
+سلفادوري	Adjective	Salvadoran
+قيرغيزي	Adjective	Kyrgyz
+غاني	Adjective	Ghanaian
+تايواني	Adjective	Taiwanese
+ذكوري	Adjective	male, of men
+كارثي	Adjective	disastrous
+لامركزي	Adjective	decentralised
+لامركزية	Noun	decentralisation
+خصيصا	Adverb	specially, especially
+حتف	Noun	death; (لقي حتفه) he met his death
+زخم	Noun	momentum
+احتياطيات	Noun	reserves
+بروتوكول	Noun	protocol
+تكتيك	Noun	tactic
+كريكت	Noun	cricket (the game)
+مانجروف	Noun	mangrove
+مانغروف	Noun	mangrove
+صويا	Noun	soya
+ماريجوانا	Noun	marijuana
+ماندرين	Noun	Mandarin (Chinese)
+إدماج	Noun	including, integration
+إدلاء	Noun	(الإدلاء بصوته) casting (a vote); (بتصريح) making (a statement)
+مشرد	Adjective	homeless
+موئل	Noun	habitat
+موائل	Noun	habitats
+عيب	Noun	fault, defect
+عيوب	Noun	faults, defects
+روتيني	Adjective	routine
+مخضرم	Adjective	veteran, experienced
+سلاسة	Noun	smoothness; (بسلاسة) smoothly
+تسارع	Noun	speeding up, acceleration
+طفرة	Noun	boom, leap; mutation
+سلوكيات	Noun	ways of behaving
+معونة	Noun	aid, help
+هاشتاغ	Noun	hashtag
+ديناميكية	Noun	dynamics, energy
+مستوحى	Adjective	(من) inspired by
+مستوحاة	Adjective	(من) inspired by
+بكالوريوس	Noun	bachelor's degree
+كاكاو	Noun	cocoa
+قانونا	Adverb	by law, legally
