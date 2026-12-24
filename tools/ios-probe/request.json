@@ -1,33 +1,14 @@
 {
   "branch": "claude/project-thread-niqoyl",
-  "why": "dev's one run peaked at 538 MB, not the 710 of 23 Dec: three more of dev and of the branch, side by side",
+  "why": "The page closed partway, again and again, while a very long Korean book is split under the loading page (the run before hung)",
   "runs": [
     {
       "probe": "close-partway.js",
-      "pack": "ko-whole"
+      "pack": "ko"
     },
     {
       "probe": "close-partway.js",
-      "pack": "ko-whole",
-      "app": "78a2c673ae5f8948358983f8572ae9815820ee29"
-    },
-    {
-      "probe": "close-partway.js",
-      "pack": "ko-whole"
-    },
-    {
-      "probe": "close-partway.js",
-      "pack": "ko-whole",
-      "app": "78a2c673ae5f8948358983f8572ae9815820ee29"
-    },
-    {
-      "probe": "close-partway.js",
-      "pack": "ko-whole"
-    },
-    {
-      "probe": "close-partway.js",
-      "pack": "ko-whole",
-      "app": "78a2c673ae5f8948358983f8572ae9815820ee29"
+      "pack": "ko"
     }
   ]
 }

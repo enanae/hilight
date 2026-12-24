@@ -18,8 +18,9 @@ export interface BookSplitter<Piece> {
   shares: LoadShares;
 }
 
-/** Of what is left once the pack has started, the share that is the book; the rest is its dictionary forms. */
-const BOOK_SHARE = 0.85;
+/** Of what is left once the pack has started, the share that is the book; then the saved words, then the book's dictionary forms. */
+const BOOK_SHARE = 0.9;
+const FORMS_FROM = 0.97;
 
 /** Whether the pack has split this whole book before, its dictionary forms included. */
 export async function isSplitWhole(kept: KeptSplits<unknown>, texts: readonly string[]): Promise<boolean> {
@@ -55,9 +56,17 @@ export async function splitAhead<Piece>(splitter: BookSplitter<Piece>, texts: re
       });
       if (!whole) return;
     }
-    const forms = await dictionaryForms(book, options);
-    const bookTexts = new Set(texts);
-    await splitInParts(splitter, book, unsplit([...forms, ...words].filter((text) => !bookTexts.has(text)), already.texts), after(BOOK_SHARE, 1), stopped, { forms: true }, () => ({ forms: 'all' }));
+    const splitAlready = new Set(texts);
+    already.texts.forEach((text) => splitAlready.add(text));
+    // The pack splits the saved words while the book's dictionary forms are looked for, so that neither waits.
+    const savedWords = unsplit(words, splitAlready);
+    const [forms, wordsSplit] = await Promise.all([
+      dictionaryForms(book, options),
+      savedWords.length === 0 || splitInParts(splitter, book, savedWords, after(BOOK_SHARE, FORMS_FROM), stopped, { forms: true }, () => ({})),
+    ]);
+    if (!wordsSplit) return;
+    savedWords.forEach((text) => splitAlready.add(text));
+    await splitInParts(splitter, book, unsplit([...forms], splitAlready), after(FORMS_FROM, 1), stopped, { forms: true }, () => ({ forms: 'all' }));
   } finally {
     worker.stop();
   }
@@ -122,7 +131,9 @@ async function splitInParts<Piece>(
 /** The dictionary forms of the book's words, read from its kept parts one at a time. */
 async function dictionaryForms<Piece>(book: BookInParts<Piece>, options: PreparedOptions<Piece>): Promise<Set<string>> {
   const forms = new Set<string>();
-  for (let i = 0; i < book.count(); i++) {
+  // Not the parts of saved words kept meanwhile.
+  const count = book.count();
+  for (let i = 0; i < count; i++) {
     const part = await book.read(i);
     if (!part || part.forms) continue;
     part.texts.forEach((text, j) => {

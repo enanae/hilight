@@ -1,7 +1,8 @@
 /**
  * A very long Korean book, opened for the first time, is split into words by its language pack before its pages are
- * laid out, under the same loading page (cover.ts). With the pages and the pack in memory together, a book of a
- * million characters with 30,000 saved words needed about 710 MB in the iPhone simulator, and iOS closes a page that
+ * laid out, under the same loading page (cover.ts). In the iPhone simulator, a book of a million characters with 30,000
+ * saved words needed 540 to 720 MB with the pages and the pack in memory together, and 400 to 560 MB this way (six runs
+ * of each); iOS closes a page that
  * holds too much (figures: docs/iphone-probe.md). What was split is kept on the device as it goes, so a book closed
  * meanwhile goes on from there when it is opened again; a split that fails leaves the book to be opened as any other.
  *
