@@ -1302,7 +1302,7 @@ describe('lookupWord on the whole page', () => {
 
   it('reports not-found when the page does not exist', async () => {
     routeFetch({ rest: () => jsonResponse({ title: 'Not found' }, 404), sections: () => jsonResponse(MISSING_PAGE) });
-    expect(await lookupWord('ja', 'zzz')).toEqual({ ok: false, reason: 'not-found' });
+    expect(await lookupWord('ja', 'zzz', { printed: 'zzz' })).toEqual({ ok: false, reason: 'not-found' });
     expect(requested('api')).toHaveLength(1);
   });
 

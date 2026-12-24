@@ -42,7 +42,7 @@ frittgående	free-range
 fryktelig	terrible
 fuktig	moist
 fuktighet	moisture
-fullmakt	authority
+fullmakt	Noun	power of attorney, authority
 få	get
 fôr	feed
 føre	lead

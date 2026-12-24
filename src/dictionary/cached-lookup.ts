@@ -12,7 +12,7 @@ type Print = { printed?: string | undefined; opening?: boolean | undefined; befo
 
 /** The cache source of a lookup of a word printed as `printed`: by its capital (casing.ts) or its vowels (arabic-vowels.ts). */
 export function printSource(language: string, word: string, { printed, opening, before }: Print = {}): string {
-  const casing = lookupCasing(language, word, printed, opening)?.casing ?? null;
+  const casing = lookupCasing(language, word, printed, opening, before)?.casing ?? null;
   return vowelSource(casingSource(sourceOf(language).source, casing), vowelledPrint(language, printed), presentAfter(language, before));
 }
 

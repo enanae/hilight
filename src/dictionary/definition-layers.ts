@@ -5,6 +5,7 @@
  * keeps the dictionary's answer, so that a better file reaches every word.
  */
 import type { DictionaryEntry } from '../types';
+import { allCapitals } from './casing';
 import { grammarSensesSettled, loadGrammarSenses, withGrammarSenses } from './grammar-senses';
 import { loadWordClasses } from '../text/english-word-class';
 import { loadSimpleEnglish, simpleEnglishSettled, withSimpleEnglish, wordsOfEntry } from './simple-english';
@@ -26,10 +27,13 @@ export function layersSettled(language: string, word: string, entry: DictionaryE
   return grammarSensesSettled(language) && usualSensesSettled(language) && simpleEnglishSettled(language, wordsOfEntry(word, entry));
 }
 
+const isShortForm = (word: string): boolean => [...word].length > 1 && allCapitals(word);
+
 /** The dictionary's answer as the reader sees it. `ownDictionary`: from a dictionary the reader chose, which gets no simple definitions. */
 export function withLayers(language: string, word: string, entry: DictionaryEntry, ownDictionary: boolean): DictionaryEntry {
-  const usual = withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(entry)));
-  return ownDictionary ? usual : withSimpleEnglish(language, word, usual);
+  // A short form in capitals is another word than the one its letters spell: Spanish SE "south-east" is not se "himself".
+  const usual = isShortForm(entry.word) ? readableEntry(entry) : withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(entry)));
+  return ownDictionary ? usual : withSimpleEnglish(language, isShortForm(entry.word) ? entry.word : word, usual);
 }
 
 /**
