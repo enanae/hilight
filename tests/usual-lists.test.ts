@@ -11,7 +11,7 @@ const FOLDER = new URL('../src/forms/usual/', import.meta.url);
 /** Per language, the number of its list and the fingerprint of its lines. */
 const LISTS = {
   ar: '2 b66e0c79ea1e',
-  da: '0 3a0a62018313',
+  da: '1 1284670a43bb',
   de: '0 67fb813f9540',
   es: '0 5bf617fcb45d',
   fi: '0 dbd4daf986a4',

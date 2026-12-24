@@ -86,6 +86,16 @@ const ARABIC_NOT_IN_TABLE = `
   والتعرف والتقنية والخاصة والدتك والدته والدتها والدتهم والدول والسكان والشرق والفرص والقصص والكتب والمالية
   والنساء وتحد وتصبح وتقول وصور وطنهم وفرص وقصص وكيفية ومؤخرا ومرافق
 `.trim().split(/\s+/);
+/** The Danish spellings the list named no word for before 24 Dec 2026 (mange "many" was a form of mangen, læge "doctor" of læg "calf"). */
+const DANISH_SINCE_24_DEC = `
+  afsted angreb arbejderne arbejdernes besat bind brød bundet båden danse danses deles design duet dårlig død ens fat
+  fedt flæng fordeles fremmede fx færdes g galt gifte hals handler havne henseende hobes holdes hule indgreb interview
+  klap klare km kontrollere kontrolleres kors koste kvarter kære lede lege lette levere luder lufte lykkes læge længes
+  lærerne lærernes løse mange mindes minus mødtes mørke narre net norden nød omgås optræden passer pisk piskes plus
+  pres producere pust ramme rette ringe ros ruderne råde råder samlever sang sejre selvom senest sigtet skilt skred
+  skriv skændes skære skønt slås snak snit starter stave stop suk svare såre tast timers træner tusinder tvang tyve
+  udstyret undskyld vend vinde voksen øv
+`.trim().split(/\s+/);
 /** The Dutch spellings the list named no word for before 24 Dec 2026 (kat "cat" was a form of katten "to scold", daarna "after that" of na "after"). */
 const DUTCH_SINCE_24_DEC = `
   aanbidder aangezien aanhang aankoop aanmaak aanpak aanvraag aarden abt achteren achterhoekse achterneef acteur
@@ -167,6 +177,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   fr: [before(FRENCH_SINCE_24_DEC)],
   pt: [before(PORTUGUESE_SINCE_24_DEC)],
   nl: [before(DUTCH_SINCE_24_DEC)],
+  da: [before(DANISH_SINCE_24_DEC)],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */

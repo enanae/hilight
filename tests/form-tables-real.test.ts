@@ -102,6 +102,12 @@ describe('the real tables', { timeout: 20_000 }, () => {
     expect(followed).toEqual(['kat', 'boer', 'acteur', 'daarna', 'nederlands', 'amerikaan', 'mislukken', 'ouder', 'kat']);
   });
 
+  it('file common Danish words under themselves (24 Dec 2026)', () => {
+    const store = storeFor({ da: load('da') });
+    const followed = ['mange', 'læge', 'død', 'angreb', 'selvom', 'båden', 'lærerne', 'handler'].map((word) => store.formOf('da', word));
+    expect(followed).toEqual(['mange', 'læge', 'død', 'angreb', 'selvom', 'båd', 'lærer', 'handle']);
+  });
+
   it('give a spelling that is also a rarer word of its own the word it usually is in text (Ane, 10 Dec: van and iba)', () => {
     const es = answers('es', ['van', 'iba', 'va', 'vas', 'era', 'son', 've', 'flores', 'veces', 'gracias', 'la', 'una', 'los']);
     console.log('es usual', es);
