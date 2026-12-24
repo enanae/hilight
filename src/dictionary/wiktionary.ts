@@ -77,6 +77,11 @@ export function wiktionaryPageUrl(word: string, language: string): string {
   return `https://en.wiktionary.org/wiki/${encodeURIComponent(word.replaceAll(' ', '_'))}${section}`;
 }
 
+/** The word's page on Simple English Wiktionary. */
+export function simpleWiktionaryPageUrl(word: string): string {
+  return `https://simple.wiktionary.org/wiki/${encodeURIComponent(word.replaceAll(' ', '_'))}`;
+}
+
 export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

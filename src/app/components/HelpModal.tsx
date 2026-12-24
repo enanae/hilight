@@ -198,6 +198,7 @@ function Shortcuts(): JSX.Element {
 }
 
 const WIKTIONARY = 'https://en.wiktionary.org/';
+const SIMPLE_WIKTIONARY = 'https://simple.wiktionary.org/';
 const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 function Credits(): JSX.Element {
@@ -206,6 +207,12 @@ function Credits(): JSX.Element {
       <li>
         Definitions: <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the word panel, which links to each full entry.
+      </li>
+      <li>
+        Simple definitions of English words: <a href={SIMPLE_WIKTIONARY} target="_blank" rel="noopener noreferrer">Simple English Wiktionary</a>, written by its
+        contributors, through the Wiktextract export (<a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shows up to three definitions for each word class, and shortens
+        definitions such as “A letter is a written message” to “a written message”.
       </li>
       <li>
         Definitions of about 3,000 common Norwegian words Wiktionary has no entry for (such as "nødt" and "dit"): written for HiLight in English from the

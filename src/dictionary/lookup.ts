@@ -2,7 +2,7 @@ import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
 import { byReflexiveRank, isReflexiveSense } from './pronominal';
-import { cachedEntry, changeForeground, isEarlierShape, memoryKey, remember, remembers, sourceOf } from './definition-memory';
+import { cachedEntry, changeForeground, isEarlierShape, isOwnDictionary, memoryKey, remember, remembers, sourceOf } from './definition-memory';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
 import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, nameForms, tableSplit } from './compounds';
@@ -16,7 +16,7 @@ import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } 
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, readableEntry } from './wiktionary';
+import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
@@ -25,8 +25,8 @@ import { fetchBySearch, fetchWiktionary, type RequestOptions, type WiktionaryAns
 import { straightApostrophes } from '../text/apostrophes';
 import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
-import { loadGrammarSenses, ownEntryWithoutPage, withGrammarSenses } from './grammar-senses';
-import { loadUsualSenses, withUsualSenses } from './usual-senses';
+import { ownEntryWithoutPage } from './grammar-senses';
+import { loadLayers, loadLayersOfEntry, withLayers } from './definition-layers';
 import { primaryLanguage } from '../text/word-key';
 import { whenIdle } from '../browser-turns';
 
@@ -699,11 +699,11 @@ export async function lookupWord(
   const counts = options.background !== true;
   if (counts) changeForeground(1);
   try {
-    // The language's own definitions of its commonest grammar words go first in their entries (grammar-senses.ts),
-    // then a word's usual sense where the dictionary lists another first (usual-senses.ts). Loaded alongside the
-    // lookup, so the lookup starts at once.
-    const [result] = await Promise.all([find(language, word, options), loadGrammarSenses(language), loadUsualSenses(language)]);
-    if (result.ok) return { ...result, entry: withUsualSenses(language, word, withGrammarSenses(language, word, readableEntry(result.entry))) };
+    const [result] = await Promise.all([find(language, word, options), loadLayers(language, word)]);
+    if (result.ok) {
+      await loadLayersOfEntry(language, word, result.entry);
+      return { ...result, entry: withLayers(language, word, result.entry, isOwnDictionary(sourceOf(language).source)) };
+    }
     // A grammar word the dictionary has no page for still has the app's own definitions (Turkish "mu", the question
     // particle, said "No definition found"; Wiktionary has no Turkish section on its page).
     const own = result.reason === 'not-found' ? ownEntryWithoutPage(language, word) : null;

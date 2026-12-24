@@ -22,8 +22,8 @@ const wordFiles = (code: string) =>
 
 /** A language's downloadable dictionary: its parts on the site, added up, as its index lists them. */
 function dictionaryParts(code: string): number {
-  const index = JSON.parse(fs.readFileSync(`public/dictionaries/${code}/index.json`, 'utf8')) as { parts: { file: string }[] };
-  return index.parts.reduce((sum, part) => sum + size(`dictionaries/${code}/${part.file}`), 0);
+  const index = JSON.parse(fs.readFileSync(`public/dictionaries/${code}/index.json`, 'utf8')) as { parts: { file: string }[]; simple?: { file: string }[] };
+  return [...index.parts, ...(index.simple ?? [])].reduce((sum, part) => sum + size(`dictionaries/${code}/${part.file}`), 0);
 }
 
 describe('the sizes Settings lists for the smaller language files', () => {
@@ -36,7 +36,7 @@ describe('the sizes Settings lists for the smaller language files', () => {
   // The app replaces a dictionary stored before a rebuild by the build named here (offline-dictionaries.ts).
   it('name the build of each dictionary on the site', () => {
     for (const code of Object.keys(files.dictionaries)) {
-      const index = JSON.parse(fs.readFileSync(`public/dictionaries/${code}/index.json`, 'utf8')) as { parts: { file: string }[] };
+      const index = JSON.parse(fs.readFileSync(`public/dictionaries/${code}/index.json`, 'utf8')) as { parts: { file: string }[]; simple?: { file: string }[] };
       expect([code, dictionaryBuild(index)]).toEqual([code, (files.dictionaryBuilds as Record<string, string>)[code]]);
     }
   });

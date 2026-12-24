@@ -14,6 +14,7 @@ import { notes } from '../../../notes/notes';
 import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
 import { lastInput } from '../../input-modality';
+import { simpleWordOf } from '../../../dictionary/simple-english';
 import { languageName } from '../../state';
 import { DefinitionText, NamingText } from '../BookPieces';
 import { Icon } from '../Icon';
@@ -107,8 +108,9 @@ export function DefinitionCheckButton({ onOpen, later = false }: { onOpen(): voi
 }
 
 /** Where the definitions come from, as the sheet names it (PD2). */
-function sourceName(lang: string): string {
-  return sourceOf(lang).template ? 'your dictionary' : 'Wiktionary';
+function sourceName(lang: string, entry: DictionaryEntry): string {
+  if (sourceOf(lang).template) return 'your dictionary';
+  return simpleWordOf(entry) === null ? 'Wiktionary' : 'Simple English Wiktionary and Wiktionary';
 }
 
 /** A new GitHub issue about the definition, filled in so that the reader only has to send it (PD7). */
@@ -117,7 +119,7 @@ export function reportUrl(check: Pick<DefinitionCheck, 'lang' | 'word' | 'entry'
     `Word: ${check.word}`,
     ...(check.sentence ? [`Sentence: ${check.sentence}`] : []),
     `Definition shown: ${sensesOf(check.entry)[0]?.text ?? ''}`,
-    `From: ${sourceName(check.lang)}`,
+    `From: ${sourceName(check.lang, check.entry)}`,
     '',
     'What it should be:',
   ]);
@@ -165,7 +167,7 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
       onClose={onClose}
     >
       <p class="practice-sheet-source">
-        <span>From {sourceName(lang)}</span>
+        <span>From {sourceName(lang, entry)}</span>
         {wiktionary && !wordHidden && (
           <a class="btn btn-secondary btn-small" href={wiktionaryPageUrl(entry.word, lang)} target="_blank" rel="noopener noreferrer">
             Open the page

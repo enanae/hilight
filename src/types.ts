@@ -173,6 +173,8 @@ export interface Definition {
    * dictionary's senses when the word is looked up. Never stored.
    */
   ownSense?: true;
+  /** Set on a definition in simple words (dictionary/simple-english.ts), put before the dictionary's. Never stored. */
+  simple?: true;
   /**
    * In lemmaDefinitions, the dictionary form whose meaning this is, where the word is a form of more than one ("baja":
    * of the adjective bajo, "low", and of the verb bajar, "to go down"). Absent in entries stored before 10 Dec 2026.
