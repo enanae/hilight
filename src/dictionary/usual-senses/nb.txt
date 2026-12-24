@@ -42,7 +42,7 @@ frittgående	free-range
 fryktelig	terrible
 fuktig	moist
 fuktighet	moisture
-fullmakt	power
+fullmakt	authority
 få	get
 fôr	feed
 føre	lead

@@ -33,6 +33,9 @@ describe('a preposition outside an expression', () => {
     expect(saysPreposition('for', 'en')).toBe(true);
     expect(saysPreposition('less than', 'en')).toBe(true);
     expect(saysPreposition('including', 'en')).toBe(true);
+    // Swedish "för att" is "in order to", and Finnish "tämän vuoksi" is "therefore".
+    expect(saysPreposition('order', 'en')).toBe(true);
+    expect(saysPreposition('Therefore', 'en')).toBe(true);
     // German "besteht aus": aus turned into no word of its own.
     expect(saysPreposition('consisted', 'en')).toBe(false);
     expect(saysPreposition('major issuers', 'en')).toBe(false);
