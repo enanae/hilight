@@ -253,7 +253,7 @@ describe('the files of patterns', () => {
     expect(new Set(patterns.map((p) => p.shown)).size).toBe(patterns.length);
   });
 
-  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th', 'vi']) {
+  for (const language of ['ja', 'ko', 'zh', 'es', 'nb', 'pt', 'fr', 'it', 'de', 'sv', 'da', 'ru', 'fi', 'en', 'nl', 'pl', 'tr', 'hi', 'ar', 'th', 'vi', 'id']) {
     it(`${language}: every line is read, and no two patterns share their name or their saved words`, () => {
       const text = readFileSync(`src/phrases/patterns/patterns-${language}.txt`, 'utf8');
       const lines = text.split('\n').filter((line: string) => line.trim() && !line.startsWith('#') && !line.startsWith('@'));

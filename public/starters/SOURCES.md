@@ -24,9 +24,15 @@ Until December 2026 the Korean starter was twelve fairy tales by 방정환 (Bang
 
 ## Thai
 
-Global Storybooks has no Thai, and Project Gutenberg's few Thai books are a century old. So th.epub (*นิทานจากหลายประเทศ*, "Stories from many countries") is built by HiLight (`node tools/starters/letsread-book.mjs <folder of EPUB files>`) from 28 stories in today's Thai from [Let's Read](https://www.letsreadasia.org/), The Asia Foundation's library of picture books: stories first published by Let's Read itself, Pratham Books, Room to Read, Book Dash, African Storybook and CANVAS, all of which began in 2000 or later, and translated into Thai for Let's Read between 2017 and 2024. Only stories under CC BY 4.0 are taken (Let's Read also has many Thai books under CC BY-NC, left out). They are ordered by Let's Read's level (1, 2, 3 and 5), easiest first. Only the story text is taken from Let's Read's own EPUB of each story: not the pictures, the funders' notices, the original publisher's description, a back-cover blurb or an answer key. The credits, with each story's address on Let's Read, are in Thai on the last page.
+Global Storybooks has no Thai, and Project Gutenberg's few Thai books are a century old. So th.epub (*นิทานจากหลายประเทศ*, "Stories from many countries") is built by HiLight (`node tools/starters/letsread-book.mjs th <folder of EPUB files>`) from 28 stories in today's Thai from [Let's Read](https://www.letsreadasia.org/), The Asia Foundation's library of picture books: stories first published by Let's Read itself, Pratham Books, Room to Read, Book Dash, African Storybook and CANVAS, all of which began in 2000 or later, and translated into Thai for Let's Read between 2017 and 2024. Only stories under CC BY 4.0 are taken (Let's Read also has many Thai books under CC BY-NC, left out). They are ordered by Let's Read's level (1, 2, 3 and 5), easiest first. Only the story text is taken from Let's Read's own EPUB of each story: not the pictures, the funders' notices, the original publisher's description, a back-cover blurb or an answer key. The credits, with each story's address on Let's Read, are in Thai on the last page.
 
-Eleven more CC BY 4.0 stories (`HELD_OUT` in the same file) are kept out of the book on purpose: fresh Thai for checking how well HiLight reads Thai.
+Eleven more CC BY 4.0 stories (`HELD_OUT` in `tools/starters/letsread-th.mjs`) are kept out of the book on purpose: fresh Thai for checking how well HiLight reads Thai.
+
+## Indonesian
+
+Global Storybooks has no Indonesian, and Project Gutenberg next to none. So id.epub (*Cerita dari Berbagai Negeri*, "Stories from many countries") is built by HiLight in the same way as the Thai book (`node tools/starters/letsread-book.mjs id <folder of EPUB files>`) from 29 stories in today's Indonesian from [Let's Read](https://www.letsreadasia.org/): stories first published by Let's Read itself, Pratham Books, Book Dash, Room to Read, CANVAS and Singapore's National Library Board, translated into Indonesian for Let's Read between 2017 and 2023. Only stories under CC BY 4.0 are taken, by the licence each story's own file names. They are ordered by Let's Read's level (1 to 5), easiest first. The credits, with each story's address on Let's Read, are in Indonesian on the last page.
+
+Fourteen more CC BY 4.0 stories (`HELD_OUT` in `tools/starters/letsread-id.mjs`) are kept out of the book on purpose: fresh Indonesian for checking how well HiLight reads Indonesian.
 
 ## Chinese
 

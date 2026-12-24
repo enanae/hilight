@@ -7,7 +7,7 @@ import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import type { DictionaryEntry } from '../src/types';
 
 // These tests read the dictionary's own answers, so HiLight's definitions of common grammar words (grammar-senses.ts) stay out.
-for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'vi', 'zh']) {
+for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'vi', 'zh']) {
   useGrammarSenses(language, '');
 }
 

@@ -619,6 +619,30 @@
     }
    ]
   },
+  "iden": {
+   "version": "1.0",
+   "memoryMb": 130,
+   "files": [
+    {
+     "type": "model",
+     "name": "model.iden.intgemm.alphas.bin",
+     "size": 17141051,
+     "sha256": "eeed3d8c2c78ec7011b31b2419e1d2dfdf2a7cc0ee0dbb1fcd164c934cb5d328"
+    },
+    {
+     "type": "lex",
+     "name": "lex.50.50.iden.s2t.bin",
+     "size": 4050348,
+     "sha256": "7a543087d4e9c1fe2f6b6f735b5e31aeadab80235e734c0388278722042ee3a2"
+    },
+    {
+     "type": "vocab",
+     "name": "vocab.iden.spm",
+     "size": 772941,
+     "sha256": "a2dd1462abd17cccbbf3fefc562131f06b293f8ff6a5efad73ebb0176810d835"
+    }
+   ]
+  },
   "envi": {
    "version": "2.0",
    "memoryMb": 196,

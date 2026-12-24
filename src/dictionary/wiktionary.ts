@@ -26,6 +26,7 @@ export const WIKTIONARY_LANGUAGE_NAMES: Record<string, string> = {
   hi: 'Hindi',
   th: 'Thai',
   vi: 'Vietnamese',
+  id: 'Indonesian',
   tr: 'Turkish',
   pl: 'Polish',
   nl: 'Dutch',

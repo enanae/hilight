@@ -533,7 +533,57 @@ function englishForms(word: string): string[] {
   return owner ? [owner] : [];
 }
 
+/** The fewest letters an Indonesian root has once a front or an ending is taken off (ber|temu, but not be|ras). */
+const MIN_INDONESIAN_ROOT = 4;
+/**
+ * What Indonesian builds words with: the fronts ber- "having, doing", ter- "most, happens to be", se- "one, as … as",
+ * pe- and me- (which change a verb's first letter: pemilih from pilih, penulis from tulis) and ke-, and the endings
+ * -kan, -i and -an. Each front with the letters its word may have lost.
+ */
+const INDONESIAN_FRONTS: readonly (readonly [front: string, ...lost: string[]])[] = [
+  ['memper', ''],
+  ['diper', ''],
+  ['pember', ''],
+  ['meny', 's'],
+  ['peny', 's'],
+  ['meng', '', 'k'],
+  ['peng', '', 'k'],
+  ['mem', '', 'p'],
+  ['pem', '', 'p'],
+  ['men', '', 't'],
+  ['pen', '', 't'],
+  ['ber', ''],
+  ['ter', ''],
+  ['per', ''],
+  ['me', ''],
+  ['pe', ''],
+  ['ke', ''],
+  ['se', ''],
+  ['di', ''],
+];
+const INDONESIAN_ENDINGS = ['kan', 'an', 'i'] as const;
+
+/**
+ * The words an Indonesian word may be built from, for one no dictionary and no table has: berkompetisi "to compete" is
+ * built on kompetisi "competition", kebisingan "noise" on bising "noisy". The root's definition says most of what the
+ * word means, where the reader otherwise got none. A word the table reads whole (kepalanya: kepala) is that word alone:
+ * taking more off finds others (pala "nutmeg").
+ */
+function indonesianForms(word: string): string[] {
+  const read = tableForm('id', word);
+  if (read !== null) return [read];
+  const lower = word.toLowerCase().replace(/(?:nya|ku|mu)?(?:lah|kah|pun)?$/u, '');
+  const ending = INDONESIAN_ENDINGS.find((e) => lower.endsWith(e));
+  const stems = ending ? [lower, lower.slice(0, -ending.length)] : [lower];
+  const roots = stems.flatMap((stem) => {
+    const front = INDONESIAN_FRONTS.find(([f]) => stem.startsWith(f));
+    return front ? front.slice(1).map((lost) => lost + stem.slice(front[0].length)) : [];
+  });
+  return [...roots, ...stems.slice(1)].filter((root) => root.length >= MIN_INDONESIAN_ROOT && tableForm('id', root) !== null);
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
+  id: indonesianForms,
   fi: finnishForms,
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
