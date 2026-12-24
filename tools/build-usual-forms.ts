@@ -8,6 +8,8 @@
  *   node /tmp/build-usual-forms.mjs es public/forms/forms.es.txt.gz <treebank .conllu files...>
  *   node /tmp/build-usual-forms.mjs nb public/forms/forms.nb.wiktionary.txt.gz public/forms/forms.nb.ordbank.txt.gz <.conllu...>
  *
+ * A changed list also needs a line in src/forms/usual-lists.ts: marks readers gave with the list before stay as they are.
+ *
  * A language with several tables (Norwegian) gives them in the order of public/forms/index.json: they are read
  * together, as the app reads them.
  *

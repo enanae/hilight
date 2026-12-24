@@ -24,7 +24,7 @@ import { watchStoryEdges } from './story-range';
 import { watchReadingTime } from './requests';
 import { saveWhenLeaving } from './save-when-leaving';
 import { preloadLazyParts } from './lazy';
-import { afterOpening } from './opening';
+import { prepareAhead } from './prepare-ahead';
 import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
@@ -78,7 +78,7 @@ export function startReading(): void {
   effect(() => {
     const lang = language.value;
     if (reader.book.value === null) return;
-    afterOpening(() => void import('../forms/noun-facts').then((m) => m.loadNounTables(lang)));
+    return prepareAhead('noun articles', () => import('../forms/noun-facts').then((m) => m.loadNounTables(lang)));
   });
   effect(() => {
     void reader.sectionIndex.value;

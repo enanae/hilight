@@ -133,6 +133,7 @@ export function createPagePlace(host: PlaceHost) {
     const stop: () => void = holdWhileSettling(scroller, watched, keep, {
       offset: () => axis().offset(scroller),
       halfScreen: () => (host.vertical() ? scroller.clientWidth : scroller.clientHeight) / 2,
+      length: () => (host.vertical() ? scroller.scrollWidth : scroller.scrollHeight),
       ms: HOLD_PLACE_MS,
       onReleased: () => {
         if (releasePlace === stop) releasePlace = null;

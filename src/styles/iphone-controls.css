@@ -105,9 +105,6 @@ textarea {
   box-shadow: 0 0 0 var(--focus-width) var(--focus-ring);
 }
 
-/* More buttons that were drawn with an outline. */
-/* Cards on the page (Settings' level cards, the start screen's tiles): a sheet of paper, no outline. */
-
 /* --- What floats (popups, menus, toasts, sheets): a shadow, no thin edge, by day; at night the edge stays, since a
    shadow does not show on a dark page. --- */
 :root:is([data-theme='light'], [data-theme='sepia']) :is(.hl-popup,
@@ -167,13 +164,6 @@ textarea {
   font-weight: 600;
 }
 
-/* The main button of a last row (Practice's end: Close is the one thing left to do) is ink, as every main button. */
-
-/* The right answer in Practice: an ink edge and an ink tick on paper, no colour (GP3): colour only ever means a level. */
-
-/* --- Undo, one look: the chapter end's "Undo the marks from this session" joins the small capsule, and Practice's
-   and Sort's Undo keep its size and weight in every state. --- */
-
 /* --- Titles: one size (20 px in the book face), one hairline colour under them --- */
 .vt-review-title {
   font-size: 1.25rem;
@@ -193,7 +183,6 @@ textarea {
   border-color: transparent;
   background-color: var(--fill);
 }
-/* The current row in the laptop Sort list and the open row of Sort's end list: filled, not ringed. */
 /* Keys shown on a computer (1 2 3, Enter, Space, Z): a small fill, no box. */
 .key-chip {
   border-color: transparent;

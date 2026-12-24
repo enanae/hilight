@@ -44,6 +44,8 @@ export interface FormTable {
   formsOf(lemma: string): string[];
   /** Pairs of a form and a dictionary form, and dictionary forms (lines). */
   readonly size: { pairs: number; lemmas: number };
+  /** The table as it was before each spelling's usual word was moved to the front (usual.ts); absent where none was. */
+  readonly withoutUsual?: FormTable;
 }
 
 /** Digit value of a base-36 character, or -1. */

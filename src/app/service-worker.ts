@@ -3,16 +3,15 @@
  * (src/service-worker.js). Production builds only: the dev server and the
  * tests have no worker.
  */
-import { afterOpening } from './opening';
+import { prepareAhead } from './prepare-ahead';
 import { updateOffer } from './offers';
-import { whenIdle } from '../browser-turns';
 
 /** How long after the page has loaded, or a book has opened, the worker is registered. */
 const REGISTER_AFTER_MS = 3000;
 
 export function registerServiceWorker(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  const register = () => {
+  const register = (): void => {
     const base = import.meta.env.BASE_URL;
     navigator.serviceWorker
       .register(`${base}sw.js`, { scope: base })
@@ -24,7 +23,7 @@ export function registerServiceWorker(): void {
   };
   // After the page has loaded and a book being opened is open and kept, so that storing the files competes with none
   // of them: a few seconds on, when the browser is idle.
-  const later = () => afterOpening(() => setTimeout(() => void whenIdle(3000, 0).then(register), REGISTER_AFTER_MS));
+  const later = () => void prepareAhead('files for offline', register, { afterMs: REGISTER_AFTER_MS });
   if (document.readyState === 'complete') later();
   else window.addEventListener('load', later, { once: true });
 }

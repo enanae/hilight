@@ -33,6 +33,7 @@ export function withUsualFirst(table: FormTable, usual: ReadonlyMap<string, stri
   if (usual.size === 0) return table;
   return {
     size: table.size,
+    withoutUsual: table,
     family: (lemma) => table.family(lemma),
     formsOf: (lemma) => table.formsOf(lemma),
     candidates(key) {
