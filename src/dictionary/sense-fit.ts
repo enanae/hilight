@@ -342,15 +342,22 @@ export function translationFitsNoSense(senses: readonly SenseLine[], translation
  * North" fits "north"). Never for a word printed without a capital, or in capitals throughout (an abbreviation).
  */
 export function translationKeepsName(printed: string, senses: readonly SenseLine[], translations: SentenceTranslations | null): boolean {
-  if (!translations || translations.emptyMark || senses.length === 0) return false;
-  const first = [...printed][0] ?? '';
-  if (first === first.toLowerCase() || !/\p{Ll}/u.test(printed)) return false;
-  const { whole, own, to } = translations;
-  const kept = new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${printed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'u');
-  if (!kept.test(whole)) return false;
+  if (senses.length === 0 || !translationKeepsWord(printed, translations)) return false;
+  const { whole, own, to } = translations!;
   const meanings = senses.map((sense) => sense.text);
   if (own && own.length > 0) return own.includes(printed) && senseFittingTranslation(meanings, own.join(' '), to) < 0;
   return senseFittingTranslation(meanings, whole, to) < 0;
+}
+
+/**
+ * Whether the sentence's translation keeps the word as printed, capital and all, whatever the dictionary says of it.
+ * Never for a word printed without a capital, or in capitals throughout (an abbreviation).
+ */
+export function translationKeepsWord(printed: string, translations: SentenceTranslations | null): boolean {
+  if (!translations || translations.emptyMark) return false;
+  const first = [...printed][0] ?? '';
+  if (first === first.toLowerCase() || !/\p{Ll}/u.test(printed)) return false;
+  return new RegExp(`(?<![\\p{L}\\p{M}\\p{N}])${printed.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{M}\\p{N}])`, 'u').test(translations.whole);
 }
 
 /**

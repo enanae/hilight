@@ -11,6 +11,7 @@ today's text meet, the words are counted in translations (Arabic, 23 Dec 2026):
    - another sense of the same word fits better: a line in `tools/usual-senses-checked-<lang>.txt`, and in
      `src/dictionary/usual-senses/<lang>.txt`;
    - no sense fits but another dictionary word's does: a `spelling word` line in `src/forms/usual/<lang>.txt`;
-   - nothing fits: a definition of our own (`src/dictionary/grammar-senses/`, `src/dictionary/glosses/`).
+   - no sense says it plainly: our own words for it, a line `word<TAB>Word class<TAB>definition` in the same two files
+     of usual senses, or in `src/dictionary/glosses/` where the dictionary has no entry at all.
 5. Read every line by hand. News says "fund" where a novel says "box": leave out a sense only news uses.
 6. Judge the change on pages that were kept aside, never on the counted text.

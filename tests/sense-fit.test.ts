@@ -123,6 +123,18 @@ describe('a translation that fits none of a word\'s rare meanings (través outsi
   });
 });
 
+describe('a word the translation keeps', () => {
+  it('is kept with its capital and as a whole word, whichever words around it are the dictionary\'s', async () => {
+    const { translationKeepsWord } = await import('../src/dictionary/sense-fit');
+    const kept = { whole: 'After her release, Peniston took on the role of Glinda.', own: null, to: 'en' };
+    expect(translationKeepsWord('Peniston', kept)).toBe(true);
+    expect(translationKeepsWord('Glind', kept)).toBe(false);
+    expect(translationKeepsWord('release', kept)).toBe(false);
+    expect(translationKeepsWord('Entlassung', kept)).toBe(false);
+    expect(translationKeepsWord('Peniston', null)).toBe(false);
+  });
+});
+
 describe('ownWords', () => {
   const said = (...own: string[]) => ownWords({ own, to: 'en' } as unknown as Parameters<typeof ownWords>[0]);
 

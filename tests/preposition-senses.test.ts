@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { isPreposition, prepositionRange } from '../src/app/preposition-senses';
+import { isPreposition, prepositionRange, saysPreposition } from '../src/app/preposition-senses';
 
 const på = [
   { text: 'on', partOfSpeech: 'Preposition' },
@@ -27,6 +27,17 @@ describe('a preposition outside an expression', () => {
     expect(isPreposition('ko', '의', [{ text: "of, 's", partOfSpeech: 'Particle', ownSense: true }])).toBe(false);
     // German zu is a particle before a verb, and a preposition too.
     expect(isPreposition('de', 'zu', [{ text: 'to', partOfSpeech: 'Preposition', ownSense: true }, { text: 'to (before a verb)', partOfSpeech: 'Particle', ownSense: true }])).toBe(true);
+  });
+
+  it('takes the translation\'s word only where it can be a preposition\'s meaning', () => {
+    expect(saysPreposition('for', 'en')).toBe(true);
+    expect(saysPreposition('less than', 'en')).toBe(true);
+    expect(saysPreposition('including', 'en')).toBe(true);
+    // German "besteht aus": aus turned into no word of its own.
+    expect(saysPreposition('consisted', 'en')).toBe(false);
+    expect(saysPreposition('major issuers', 'en')).toBe(false);
+    expect(saysPreposition(null, 'en')).toBe(false);
+    expect(saysPreposition('aus', 'de')).toBe(false);
   });
 
   it('knows a preposition from the counted list, else from the dictionary', () => {

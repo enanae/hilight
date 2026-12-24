@@ -179,6 +179,9 @@ describe('a joined verb the table of word forms knows', () => {
         fangen: ['fängt', 'fing'],
         anfangen: ['anfängt', 'angefangen'],
         nehmen: ['nahm'],
+        annehmen: ['annahm'],
+        malen: ['mal', 'malt'],
+        anmalen: ['anmalt'],
         wegnehmen: ['wegnahm'],
         legen: ['legte'],
         weglegen: ['weglegte'],
@@ -204,6 +207,13 @@ describe('a joined verb the table of word forms knows', () => {
         ausweiten: ['ausweitet'],
       }),
     );
+
+  it('never takes the adverb "mal" for a form of malen', () => {
+    useTable();
+    // Nor once anmalen is known, from opening it in another sentence.
+    setParticleVerbs('de', new Map([[particleVerbKey('mal', { particle: 'an' }), 'anmalen']]));
+    expect(keys('de', 'Nehmen wir mal an, er irrt sich.')).toEqual(['Nehmen:annehmen', 'wir', 'mal', 'an:annehmen', 'er', 'irrt', 'sich']);
+  });
 
   it('joins a verb with the particle at the end of its clause, with no lookup', () => {
     useTable();

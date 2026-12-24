@@ -61,11 +61,17 @@ CHECKED = 'tools/usual-senses-checked-{code}.txt'
 
 
 def read_checked(code):
+    """Each word's lines without the word: several where HiLight writes the senses itself (Bank: "bank", "bench")."""
+    checked = collections.defaultdict(list)
     try:
         with open(CHECKED.format(code=code), encoding='utf8') as lines:
-            return dict(line.rstrip('\n').split('\t', 1) for line in lines if line.strip() and not line.startswith('#'))
+            for line in lines:
+                if line.strip() and not line.startswith('#'):
+                    word, rest = line.rstrip('\n').split('\t', 1)
+                    checked[word].append(rest)
     except FileNotFoundError:
-        return {}
+        pass
+    return checked
 
 
 def norm(code, word):
@@ -211,7 +217,7 @@ def build(english_path, triples):
         with open(alone_path, encoding='utf8') as file:
             alone = {w: (t or [''])[0] for w, t in json.load(file).items()}
         checked = read_checked(code)
-        lines = [f'{word}\t{said}' for word, said in checked.items()]
+        lines = [f'{word}\t{said}' for word, all_said in checked.items() for said in all_said]
         for word in sorted(senses):
             if word in checked:
                 continue
@@ -223,7 +229,7 @@ def build(english_path, triples):
                 lines.append(f'{word}\t{said}')
         header = f'# Usual senses of {code} words where Wiktionary lists another first (tools/build-usual-senses.py).\n'
         with open(f'{OUT}/{code}.txt', 'w', encoding='utf8') as out:
-            out.write(header + '\n'.join(sorted(lines)) + '\n')
+            out.write(header + '\n'.join(sorted(lines, key=lambda line: line.split('\t')[0])) + '\n')
         print(code, len(senses), 'words,', len(lines), 'usual senses', file=sys.stderr)
 
 

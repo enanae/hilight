@@ -11,20 +11,33 @@
  * (sense-fit.ts). Kept with the app, so offline too; each file is loaded once, when its language's first word is
  * looked up.
  *
- * File lines: `word<TAB>English words of the usual sense`; `#` starts a comment.
+ * File lines: `word<TAB>English words of the usual sense`; `#` starts a comment. Where the dictionary has no short line
+ * for the usual sense, HiLight's own words for it: `word<TAB>Word class<TAB>definition`. German Bild was "digital
+ * photograph" at best ("mental image/picture" at worst), and Gesetz "a bill by the parliamentary legislator according
+ * to the procedures…" (24 Dec 2026). These are the word's ordinary senses, so the sentence's translation chooses among
+ * them and the dictionary's alike, unlike HiLight's definitions of grammar words (grammar-senses.ts).
  */
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
 import { primaryLanguage } from '../text/word-key';
 import { arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
 
-/** A file's words, each to the English words of its usual sense. */
-export function parseUsualSenses(text: string): ReadonlyMap<string, string[]> {
-  const found = new Map<string, string[]>();
+/** What a file says of a word: the English words that point at one of the dictionary's senses, or senses in HiLight's own words. */
+export interface UsualSense {
+  readonly said: readonly string[];
+  readonly written: readonly Definition[];
+}
+
+/** A file's words, each to its usual sense. */
+export function parseUsualSenses(text: string): ReadonlyMap<string, UsualSense> {
+  const found = new Map<string, UsualSense>();
   for (const line of text.split('\n')) {
     if (line.startsWith('#')) continue;
-    const [word, said] = line.split('\t').map((part) => part.trim());
-    if (word && said) found.set(word, englishWords(said));
+    const [word, second, definition] = line.split('\t').map((part) => part.trim());
+    if (!word || !second) continue;
+    const known = found.get(word) ?? { said: [], written: [] };
+    if (definition) found.set(word, { ...known, written: [...known.written, { partOfSpeech: second, text: definition }] });
+    else found.set(word, { ...known, said: englishWords(second) });
   }
   return found;
 }
@@ -67,12 +80,29 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
 }
 
 /**
- * The definitions with the first one that says all of `said` moved before the dictionary's other senses, those of the
- * kind of word `kind` before the rest (arabic-word-class.ts); the same list when there is nothing to move.
+ * The definitions with the usual sense before the dictionary's other senses, those of the kind of word `kind` before
+ * the rest (arabic-word-class.ts); the same list when there is nothing to move or add.
  */
-function usualFirst(given: Definition[], said: readonly string[] | undefined, kind: ArabicClass | null): Definition[] {
+function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: ArabicClass | null): Definition[] {
   const definitions = classFirst(given, kind);
-  if (!said || said.length === 0) return definitions;
+  if (!usual) return definitions;
+  const moved = usual.said.length > 0 ? saidFirst(definitions, usual.said, kind) : definitions;
+  return usual.written.length > 0 ? writtenFirst(moved, usual.written) : moved;
+}
+
+/** The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when they stand there already. */
+function writtenFirst(definitions: Definition[], written: readonly Definition[]): Definition[] {
+  const isWritten = (d: Definition) => written.some((sense) => sense.text === d.text && sense.partOfSpeech === d.partOfSpeech);
+  const others = definitions.filter((d) => !isWritten(d));
+  const firstSense = others.findIndex((d) => !d.ownSense && !d.formOf);
+  const at = firstSense < 0 ? others.length : firstSense;
+  const ordered = [...others.slice(0, at), ...written, ...others.slice(at)];
+  const same = ordered.length === definitions.length && ordered.every((d, k) => d.text === definitions[k]!.text);
+  return same ? definitions : ordered;
+}
+
+/** The definitions with the first one that says all of `said` moved before the dictionary's other senses. */
+function saidFirst(definitions: Definition[], said: readonly string[], kind: ArabicClass | null): Definition[] {
   const own = definitions.filter((d) => d.ownSense);
   const rest = definitions.filter((d) => !d.ownSense);
   const all = rest.filter((d) => !d.formOf);
