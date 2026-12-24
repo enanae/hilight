@@ -12,6 +12,9 @@ import type { DefinitionPicked } from './DefinitionsSheet';
 /** How long a card waits for its sentence's translation to choose the sense; after that it uses the dictionary's order. */
 const FIT_WAIT_MS = 1500;
 
+/** The sentence a word's card shows, or null. */
+type SentenceOf = (word: string) => string | null | Promise<string | null>;
+
 export interface SessionLookups {
   /** What the dictionary gave for the word: null while it is looked up, undefined for a word not in the session. */
   resultOf(word: string): LookupResult | null | undefined;
@@ -19,6 +22,11 @@ export interface SessionLookups {
   all(): readonly (readonly [string, LookupResult | null])[];
   /** Look the word up, unless this session has already; `fresh` asks the dictionary again. */
   look(word: string, options?: { fresh?: boolean; background?: boolean }): void;
+  /**
+   * Have what a session's first card waits for at hand before it starts: the words' definitions kept on this device (the
+   * others' are its wrong choices), and the first one's sentence translated where this device can.
+   */
+  getReady(words: readonly string[], sentenceOf: SentenceOf): void;
   /** The reader picked the definition the word is practised with. */
   pickDefinition(word: string, text: string, picked: DefinitionPicked): void;
   /** The picks made on cards that kept their answers, used from the next card on. */
@@ -30,7 +38,7 @@ export interface SessionLookups {
  * The definitions a session's cards ask by: each word looked up once a session, with the sense that fits its card's
  * sentence first, or the one the reader picked. `redraw` draws the card again when one arrives or changes.
  */
-export function useSessionLookups(lang: string, sentenceOf: (word: string) => string | null | Promise<string | null>, redraw: () => void): SessionLookups {
+export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: () => void): SessionLookups {
   const lookups = useRef(new Map<string, LookupResult | null>());
   /** Words whose picked definition waits for their card to move on (pickDefinition). */
   const heldPicks = useRef(new Set<string>());
@@ -52,12 +60,20 @@ export function useSessionLookups(lang: string, sentenceOf: (word: string) => st
       });
   }
 
+  function getReady(words: readonly string[], ofCard: SentenceOf): void {
+    words.forEach((word, i) => {
+      void lookupWord(lang, word, { background: true })
+        .then((result) => (i === 0 && result.ok ? fittedToCardSentence(word, result.entry, ofCard) : undefined))
+        .catch(() => {});
+    });
+  }
+
   /**
    * The entry with the sense that fits the card's sentence first, so that every step asks and checks that sense:
    * Recognise's right answer, Choose, Produce and the definitions shown (的 in its sentence is the particle).
    */
-  async function fittedToCardSentence(word: string, entry: DictionaryEntry): Promise<DictionaryEntry> {
-    const sentence = await Promise.resolve(sentenceOf(word)).catch(() => null);
+  async function fittedToCardSentence(word: string, entry: DictionaryEntry, ofCard: SentenceOf = sentenceOf): Promise<DictionaryEntry> {
+    const sentence = await Promise.resolve(ofCard(word)).catch(() => null);
     if (!sentence) return entry;
     const matches = (key: string) => standsFor(key, word, lang);
     const fitted = entryForSentence(entry, sentence, lang, matches);
@@ -104,6 +120,7 @@ export function useSessionLookups(lang: string, sentenceOf: (word: string) => st
     resultOf: (word) => lookups.current.get(word),
     all: () => [...lookups.current.entries()],
     look,
+    getReady,
     pickDefinition,
     applyHeldPicks: () => {
       for (const word of heldPicks.current) usePick(word);

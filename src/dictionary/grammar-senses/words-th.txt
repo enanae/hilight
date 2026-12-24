@@ -1,0 +1,363 @@
+# Thai: HiLight's own short definitions of common words that are not grammar words (24 Dec 2026), for words whose first
+# sense on Wiktionary is long, rare or hard to read ("male parent, father-in-law, or person regarded as a male parent" for
+# พ่อ) and where no other sense says it plainly. Kept apart from th.txt, whose words also say how Thai is split into words
+# (src/text/thai-words.ts). The second part holds nouns made with การ and ความ, which Wiktionary explains only as
+# "abstract noun of" the verb.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+ดี	Adjective	good
+ดี	Adverb	well
+แม่	Noun	mother
+พ่อ	Noun	father
+บ้าน	Noun	house, home
+รถ	Noun	car, vehicle
+สุนัข	Noun	dog
+หมา	Noun	dog
+เป็นต้น	Adverb	for example, and so on (at the end of a list)
+องค์กร	Noun	organisation
+รั่ว	Verb	to leak
+สวัสดี	Interjection	hello, goodbye
+เห็นใจ	Verb	to sympathise with, to feel for
+รังเกียจ	Verb	to dislike, to find disgusting
+แกล้ง	Verb	to tease, to bully
+แกล้ง	Verb	to pretend
+แต่ง	Verb	to dress, to decorate
+แต่ง	Verb	to write, to compose
+โต	Adjective	big
+โต	Verb	to grow, to grow up
+นาย	Noun	Mr (before a man's name)
+นาย	Noun	boss, master
+งาน	Noun	work, job
+งาน	Noun	event, party
+ราว	Adverb	about, around (a number)
+ประจำ	Adjective	regular, usual, permanent
+ประจำ	Adverb	regularly
+ผลงาน	Noun	work (what someone has made), achievement
+สูญ	Verb	to be lost, to disappear
+ถ่าย	Verb	to take (a photo), to film
+ชวน	Verb	to invite
+จด	Verb	to note down
+ตำรา	Noun	textbook
+กรรมการ	Noun	member of a committee or board
+กรรมการ	Noun	judge, referee
+หล่อน	Pronoun	she, her
+ทัน	Adverb	in time
+ทัน	Verb	to catch up with
+เหลือบ	Verb	to glance
+ผ่าน	Verb	to pass, to go through
+ผ่าน	Preposition	through, by way of
+ทุ่ม	Noun	an hour of the evening, counted from 7 pm (หนึ่งทุ่ม: 7 pm)
+ทุ่ม	Verb	to put (money, effort) into
+โมง	Noun	o'clock (in the daytime)
+สัก	Adverb	just, about (before a number)
+สัก	Verb	to tattoo
+น้ำใจ	Noun	kindness, thoughtfulness
+ข้า	Pronoun	I, me (in old stories, or between close friends)
+นับถือ	Verb	to respect
+นับถือ	Verb	to believe in (a religion)
+ผู้	Noun	person who, someone who (before a verb or adjective)
+แห่ง	Preposition	of
+แห่ง	Classifier	(counts places: สามแห่ง, three places)
+เสีย	Verb	to lose, to pay
+เสีย	Verb	to break down, to go bad
+เสีย	Particle	(after a verb: completely, and be done with it)
+ทรง	Verb	(royal: before a verb, for what a king, queen or god does)
+ทรง	Noun	shape, style
+พระองค์	Pronoun	he, she, you (of a king, queen or god)
+ไม่ใช่	Verb	is not, are not
+ณ	Preposition	at, in, on (formal)
+ขวาง	Verb	to block, to be in the way
+หนึ่ง	Numeral	one
+หนึ่ง	Determiner	a, a certain (after a noun and its counting word)
+เห็น	Verb	to see
+รอบ	Noun	round, turn
+รอบ	Preposition	around
+นัก	Prefix	(makes a person who does it: นักร้อง singer)
+นัก	Adverb	very, so much
+คืน	Noun	night
+คืน	Verb	to return, to give back
+บริเวณ	Noun	area
+พรรค	Noun	political party
+เกิด	Verb	to happen
+เกิด	Verb	to be born
+สหราชอาณาจักร	Noun	United Kingdom
+ต่าง	Adjective	different
+สงบ	Adjective	calm, peaceful
+อายุ	Noun	age
+อายุ	Verb	to be … years old
+พัก	Verb	to rest, to stay
+พอ	Adverb	enough
+พอ	Conjunction	as soon as, when
+หมด	Verb	to run out, to be used up
+หมด	Adverb	completely, all
+ชาว	Noun	people (of a place or group: ชาวไทย Thai people)
+เหล่า	Determiner	(makes a group: เหล่านักเรียน the students)
+เพิ่ม	Verb	to increase, to add
+เลือกตั้ง	Verb	to elect, to hold an election
+เรื่อง	Noun	story, matter, subject
+เรื่อง	Preposition	about
+เวลา	Noun	time
+เวลา	Conjunction	when
+กลับ	Verb	to return, to go back
+กลับ	Adverb	instead, on the contrary (before a verb)
+ลูก	Noun	child (son or daughter)
+พร้อม	Adjective	ready
+พร้อม	Adverb	together, at the same time
+เชิง	Prefix	(makes a describing word: เชิงบวก positive)
+กริ่ง	Noun	bell
+ตรง	Adjective	straight, direct
+ตรง	Preposition	at, right at
+ขนาด	Noun	size
+น่า	Prefix	(makes a describing word from a verb: น่ากลัว scary)
+หัวแม่เท้า	Noun	big toe
+นัดหมาย	Noun	appointment
+นัดหมาย	Verb	to make an appointment
+ความสำคัญ	Noun	importance
+ความเสียหาย	Noun	damage
+ความพยายาม	Noun	effort, attempt
+ความยุติธรรม	Noun	justice, fairness
+ความอยุติธรรม	Noun	injustice
+ความถูกต้อง	Noun	correctness, accuracy
+ความเคลื่อนไหว	Noun	movement, development
+ความชอบ	Noun	liking, preference
+ความมั่งคั่ง	Noun	wealth
+ความจำเป็น	Noun	need, necessity
+ความรัก	Noun	love
+ความกลัว	Noun	fear
+ความเจริญ	Noun	prosperity, progress
+ความซื่อสัตย์	Noun	honesty
+ความตั้งใจ	Noun	intention, determination
+ความต่อเนื่อง	Noun	continuity
+ความทรมาน	Noun	suffering, torture
+ความน่าเกลียด	Noun	ugliness
+ความปรารถนา	Noun	wish, desire
+ความผูกพัน	Noun	bond, attachment
+ความพิการ	Noun	disability
+ความภักดี	Noun	loyalty
+ความยิ่งใหญ่	Noun	greatness
+ความรับผิด	Noun	liability
+ความรุ่งเรือง	Noun	prosperity
+ความร้ายแรง	Noun	seriousness, severity
+ความละอาย	Noun	shame
+ความลำเอียง	Noun	bias, prejudice
+ความวิตกกังวล	Noun	worry, anxiety
+ความศรัทธา	Noun	faith
+ความสงสัย	Noun	doubt, suspicion
+ความสร้างสรรค์	Noun	creativity
+ความสะดวก	Noun	convenience
+ความหนาแน่น	Noun	density
+ความเกรงใจ	Noun	consideration, not wanting to trouble others
+ความเท่าเทียม	Noun	equality
+ความเสมอภาค	Noun	equality
+ความเบื่อ	Noun	boredom
+ความเป็นธรรม	Noun	fairness
+ความเพลิดเพลิน	Noun	enjoyment
+ความเหงา	Noun	loneliness
+ความเหลื่อมล้ำ	Noun	inequality, gap
+ความเห็นชอบ	Noun	approval
+ความโกรธ	Noun	anger
+ความโชคดี	Noun	good luck
+ความใกล้เคียง	Noun	closeness, similarity
+ความไว้วางใจ	Noun	trust
+ความชอบธรรม	Noun	legitimacy
+ความก้าวร้าว	Noun	aggression
+ความขาดแคลน	Noun	shortage
+ความชั่ว	Noun	evil, wickedness
+ความป่วย	Noun	illness
+ความประพฤติ	Noun	conduct, behaviour
+ความมหัศจรรย์	Noun	wonder, marvel
+การกำหนด	Noun	setting, fixing (a rule or date)
+การกิน	Noun	eating
+การก่อการร้าย	Noun	terrorism
+การขนส่ง	Noun	transport
+การขอ	Noun	asking, request
+การขัดแย้ง	Noun	conflict
+การขาดแคลน	Noun	shortage
+การข่มขืน	Noun	rape
+การครอบครอง	Noun	possession
+การค้นพบ	Noun	discovery
+การค้นหา	Noun	search
+การค้า	Noun	trade
+การฆ่า	Noun	killing
+การจดทะเบียน	Noun	registration
+การจัด	Noun	arranging, organising
+การจัดการ	Noun	management
+การจัดหา	Noun	supply, providing
+การจับ	Noun	catching, arrest
+การจับมือ	Noun	handshake
+การจำกัด	Noun	limit, restriction
+การจูบ	Noun	kiss, kissing
+การจ่าย	Noun	payment
+การฉลอง	Noun	celebration
+การฉีดยา	Noun	injection
+การฉ้อโกง	Noun	fraud
+การชนะ	Noun	winning, victory
+การชำระ	Noun	payment, settling (a debt)
+การชี้แจง	Noun	explanation
+การชุมนุม	Noun	gathering, rally
+การซ่อม	Noun	repair
+การซ่อมแซม	Noun	repair
+การดำเนิน	Noun	carrying on, going on
+การดำเนินคดี	Noun	legal proceedings
+การดู	Noun	looking, watching
+การดูหมิ่น	Noun	insult
+การดูแล	Noun	care, looking after
+การตรวจ	Noun	check, examination
+การตัดสิน	Noun	judgement, decision
+การตัดสินใจ	Noun	decision
+การตั้งครรภ์	Noun	pregnancy
+การตาม	Noun	following
+การติดต่อ	Noun	contact, communication
+การต่อต้าน	Noun	resistance, opposition
+การต่อรอง	Noun	bargaining, negotiation
+การทดสอบ	Noun	test
+การทะเลาะ	Noun	quarrel
+การทักทาย	Noun	greeting
+การทำ	Noun	doing, making
+การทำความสะอาด	Noun	cleaning
+การทำแท้ง	Noun	abortion
+การทุจริต	Noun	corruption, dishonesty
+การท้าทาย	Noun	challenge
+การนวด	Noun	massage
+การนอน	Noun	sleeping, lying down
+การนอนหลับ	Noun	sleep
+การนัด	Noun	appointment
+การนัดหมาย	Noun	appointment
+การนับ	Noun	counting
+การนั่ง	Noun	sitting
+การบริหาร	Noun	administration, management
+การบังคับใช้	Noun	enforcement
+การบัญชา	Noun	command
+การปกครอง	Noun	government, rule
+การปกป้อง	Noun	protection
+การปฏิบัติ	Noun	practice, doing
+การปฏิวัติ	Noun	revolution
+การประกัน	Noun	insurance, guarantee
+การประกาศ	Noun	announcement
+การประชาสัมพันธ์	Noun	public relations
+การประณาม	Noun	condemnation
+การประมาณ	Noun	estimate
+การประมูล	Noun	auction, bidding
+การประหารชีวิต	Noun	execution
+การปรึกษา	Noun	consultation, advice
+การปิดล้อม	Noun	blockade, siege
+การป่วย	Noun	illness
+การผลิต	Noun	production
+การพบ	Noun	meeting, finding
+การพยากรณ์	Noun	forecast
+การพยาบาล	Noun	nursing
+การพยายาม	Noun	trying, attempt
+การพิจารณา	Noun	consideration
+การพิสูจน์	Noun	proof
+การมาถึง	Noun	arrival
+การมี	Noun	having
+การมีอยู่	Noun	existence
+การยิ้ม	Noun	smiling
+การยืม	Noun	borrowing
+การย้าย	Noun	moving
+การรณรงค์	Noun	campaign
+การระบาด	Noun	outbreak, spread
+การระเบิด	Noun	explosion
+การรักษา	Noun	treatment, care
+การรับประกัน	Noun	guarantee
+การรับประทาน	Noun	eating
+การรับฟัง	Noun	listening
+การรับมือ	Noun	dealing with, coping
+การรับรอง	Noun	guarantee, certification
+การริเริ่ม	Noun	initiative
+การร้องไห้	Noun	crying
+การลงจอด	Noun	landing
+การลงทะเบียน	Noun	registration
+การลงโทษ	Noun	punishment
+การลอบสังหาร	Noun	assassination
+การลอยตัว	Noun	floating
+การละเมิด	Noun	violation
+การลา	Noun	leave, taking leave
+การลาออก	Noun	resignation
+การล่า	Noun	hunting
+การล้อม	Noun	siege, surrounding
+การวิจัย	Noun	research
+การวิจารณ์	Noun	criticism
+การวินิจฉัย	Noun	diagnosis; ruling
+การว่ายน้ำ	Noun	swimming
+การสร้าง	Noun	building, creating
+การสร้างสรรค์	Noun	creation, creativity
+การสวด	Noun	prayer, chanting
+การสอบสวน	Noun	investigation
+การสังเกต	Noun	observation
+การสัมผัส	Noun	touch, contact
+การสัมภาษณ์	Noun	interview
+การสัมมนา	Noun	seminar
+การสาธิต	Noun	demonstration
+การสารภาพ	Noun	confession
+การสิ้นสุด	Noun	end
+การสืบทอด	Noun	passing on, inheritance
+การสืบสวน	Noun	investigation
+การสูบบุหรี่	Noun	smoking
+การหมั้น	Noun	engagement (to marry)
+การหมิ่นประมาท	Noun	defamation
+การหยุดยิง	Noun	ceasefire
+การหย่า	Noun	divorce
+การหย่าร้าง	Noun	divorce
+การหา	Noun	looking for, finding
+การหารือ	Noun	discussion
+การหาเสียง	Noun	election campaign
+การอนุมัติ	Noun	approval
+การอพยพ	Noun	migration, evacuation
+การอภิปราย	Noun	debate, discussion
+การอยู่	Noun	being, staying
+การออก	Noun	going out, leaving
+การออกเดินทาง	Noun	departure
+การออกเสียง	Noun	pronunciation; voting
+การออกแบบ	Noun	design
+การอ่าน	Noun	reading
+การอ้างอิง	Noun	reference
+การเก็บ	Noun	keeping, collecting
+การเกษียณ	Noun	retirement
+การเขียน	Noun	writing
+การเคารพ	Noun	respect
+การเจรจา	Noun	negotiation, talks
+การเชิญ	Noun	invitation
+การเซ็นเซอร์	Noun	censorship
+การเดินขบวน	Noun	march, demonstration
+การเดินเรือ	Noun	sailing, shipping
+การเตรียมตัว	Noun	preparation
+การเต้นรำ	Noun	dancing
+การเปรียบเทียบ	Noun	comparison
+การเปลี่ยน	Noun	change
+การเปลี่ยนแปลง	Noun	change
+การเปิดตัว	Noun	launch, opening
+การเผชิญ	Noun	facing, encounter
+การเผา	Noun	burning
+การเยียวยา	Noun	healing, remedy
+การเริ่ม	Noun	start
+การเรียนรู้	Noun	learning
+การเลิก	Noun	stopping, ending
+การเลี้ยง	Noun	raising (children or animals)
+การเสด็จ	Noun	(royal) journey, visit
+การเสี่ยง	Noun	taking a risk
+การเห็น	Noun	seeing, sight
+การเห็นชอบ	Noun	approval
+การเอาใจใส่	Noun	care, attention
+การแก้ไขเพิ่มเติม	Noun	amendment
+การแจ้ง	Noun	informing, notice
+การแจ้งความ	Noun	reporting to the police
+การแจ้งเตือน	Noun	alert, notification
+การแถลงข่าว	Noun	press conference
+การแทรกแซง	Noun	interference, intervention
+การแท้ง	Noun	miscarriage
+การแนะนำ	Noun	introduction, advice
+การแพร่	Noun	spreading
+การแสดง	Noun	performance, show
+การโกหก	Noun	lying
+การโฆษณา	Noun	advertising
+การโฆษณาชวนเชื่อ	Noun	propaganda
+การโจมตี	Noun	attack
+การโต้เถียง	Noun	argument
+การโอน	Noun	transfer
+การใช้	Noun	use
+การให้	Noun	giving
+การให้การ	Noun	testimony
+การให้อภัย	Noun	forgiveness
+การได้	Noun	getting
+การได้ยิน	Noun	hearing
+การไหว้	Noun	wai, greeting or worship with pressed palms

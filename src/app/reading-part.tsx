@@ -31,6 +31,7 @@ import { startEndHandles } from './end-handles';
 import { watchOpenBook } from './book-words';
 import { stopWorkOnClosedBooks } from './closed-book';
 import { keepBookReads } from './keep-book-reads';
+import { watchChapterForms } from './chapter-forms';
 
 export { ReaderArea } from './components/ReaderArea';
 export { restoreLastBook };
@@ -48,6 +49,7 @@ export function startReading(): void {
   if (!import.meta.env.DEV) keepBookReads();
   // The open book's words, for its counts and its start (what the reader knew when they began).
   watchOpenBook();
+  watchChapterForms();
   stopWorkOnClosedBooks(reader.book);
   // Words read past become Known, where the reader turned that on (R19 Q4).
   watchReadPast();

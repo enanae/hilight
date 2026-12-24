@@ -19,7 +19,8 @@ import { isQuotaError, reportStorageProblem } from '../storage';
 import { loadWordClasses } from '../text/english-word-class';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
-import { inTime } from './in-time';
+import { bringKeptAnswers } from './form-tables';
+import { inTime } from '../in-time';
 import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
@@ -539,6 +540,7 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
     openingText(book, at).then((text) => bookFontReady(language.value, text)),
     loadGrammarLists(language.value),
     packForKeptBook(book, language.value),
+    bringKeptAnswers(language.value),
   ]);
   // Another file chosen while these loaded is the one to show: this book, shown now, would take its place (a large
   // book chosen right after a small one, on a busy machine: the small one stayed).

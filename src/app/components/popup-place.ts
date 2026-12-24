@@ -601,8 +601,11 @@ export { reducedMotion } from '../../motion';
 
 /** The focused element, inside shadow roots too. */
 
-/** Where the popup was placed, as drawn: the placement, and what kind of sheet or card it is. */
-export type SheetPlacement = Placement & { sheet: boolean; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
+/**
+ * Where the popup was placed, as drawn: the placement, and what kind of sheet or card it is. `madeFor` is the anchor of
+ * the word or phrase it was made for: a word just opened is first drawn where the last one's panel stood.
+ */
+export type SheetPlacement = Placement & { sheet: boolean; madeFor?: DOMRect; large?: number; rest?: number; cramped?: boolean; minHeight?: number; overKeyboard?: boolean; side?: boolean };
 
 /** The room above a word or phrase for its start dot (a 12 px knob above the outline, end-handles.ts). */
 export const END_DOT_ROOM_PX = 14;

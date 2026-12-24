@@ -327,6 +327,8 @@ export interface Reader {
   countSectionUnknown(atEnd?: boolean | number): Promise<number>;
   /** The words, as written on the page's spans, that markSectionKnown would change now (SF5: Sort them first). */
   unknownWordsIn(atEnd?: boolean | number): Promise<Set<string>>;
+  /** The different words of the shown section marked so far, as their spans name them. */
+  sectionWords(): string[];
   /** Resolves when the shown section's words are all marked and painted (at once when they are). */
   whenMarked(): Promise<void>;
   /** Whether the app may give this word a level on its own (Mark the rest, read past): see unasked.ts. */
@@ -881,11 +883,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (shownHere && mounted && place.textOffset !== undefined && place.textOffset > 0) markPlace(mounted.view.content, mounted.scroller, place.textOffset);
   }
 
-
-
-
-
-
   /** The box above the first paragraph (showLead), while it is there. */
   const clearLead = (): void => lead.clear();
 
@@ -903,15 +900,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     // Bjørn's block before page one went when the analyser arrived); another section, or the book closed, takes it.
     if (rows || !lead.shown()?.isConnected) clearLead();
   }
-
-
-
-
-
-
-
-
-
 
   async function setLevel(span: HTMLElement, level: Level): Promise<void> {
     // The word the panel chose for it here, while it is in focus (src/app/context-word.ts), else its own.
@@ -1286,9 +1274,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return { sectionIndex: sectionIndex.value, from, to: Math.max(from, to), parts };
     },
 
-
-
-
     async markSectionKnown(atEnd: boolean | number = false) {
       const lang = language;
       const found = await partWordsByLevel(atEnd);
@@ -1305,6 +1290,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     async unknownWordsIn(atEnd: boolean | number = false) {
       return (await partWordsByLevel(atEnd))?.spelled ?? new Set<string>();
     },
+
+    sectionWords: () => [...marker.spansByWord().keys()],
 
     whenMarked,
 
