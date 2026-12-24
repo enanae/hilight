@@ -265,6 +265,19 @@ describe('the tables built for Russian, Turkish, Finnish, Swedish, Danish, Dutch
   const store = storeFor({ ru: load('ru'), tr: load('tr'), fi: load('fi'), sv: load('sv'), da: load('da'), nl: load('nl'), pl: load('pl') });
   const formOf = (language: string, word: string) => store.formOf(language, word);
 
+  it('give a Russian or Polish participle with any ending its verb (24 Dec 2026)', () => {
+    const lemma = (language: string, words: string[]) => Object.fromEntries(words.map((word) => [word, formOf(language, word)]));
+    expect(lemma('ru', ['построенные', 'смотрящих', 'представлена', 'нанесенными', 'отличающимся', 'строгая'])).toEqual({
+      построенные: 'построить',
+      смотрящих: 'смотреть',
+      представлена: 'представить',
+      нанесенными: 'нанести',
+      отличающимся: 'отличаться',
+      строгая: 'строгий',
+    });
+    expect(lemma('pl', ['siedzącego', 'zbudowanych'])).toEqual({ siedzącego: 'siedzieć', zbudowanych: 'zbudować' });
+  });
+
   it('read Russian without stress marks, and a form printed with е for ё', () => {
     expect(formOf('ru', 'столы')).toBe('стол');
     expect(formOf('ru', 'режиссера')).toBe('режиссёр');

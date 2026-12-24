@@ -74,7 +74,7 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   const kindBy = (dictionaryForm: string) => (arabic ? arabicClassBySpelling(word, dictionaryForm) : null);
   const definitions = usualFirst(entry.definitions, printed ?? usual(entry.word) ?? usual(word), kindBy(entry.word));
   const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? entry.lemma : undefined;
-  const lemmaDefinitions = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null);
+  const lemmaDefinitions = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
   if (definitions === entry.definitions && lemmaDefinitions === entry.lemmaDefinitions) return entry;
   return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
 }
@@ -83,11 +83,21 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
  * The definitions with the usual sense before the dictionary's other senses, those of the kind of word `kind` before
  * the rest (arabic-word-class.ts); the same list when there is nothing to move or add.
  */
-function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: ArabicClass | null): Definition[] {
+function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: ArabicClass | null, lemma?: string): Definition[] {
   const definitions = classFirst(given, kind);
   if (!usual) return definitions;
   const moved = usual.said.length > 0 ? saidFirst(definitions, usual.said, kind) : definitions;
-  return usual.written.length > 0 ? writtenFirst(moved, usual.written) : moved;
+  return usual.written.length > 0 ? writtenFirst(moved, writtenOf(usual.written, moved, lemma)) : moved;
+}
+
+/**
+ * HiLight's own words for a sense, naming the dictionary form they belong to where the dictionary's senses name theirs
+ * (the word is a form of more than one). Without it the word panel put them after that form's other senses: Russian
+ * "языке" was "prisoner for interrogation, canary, informer", not "language" (24 Dec 2026).
+ */
+function writtenOf(written: readonly Definition[], definitions: readonly Definition[], lemma: string | undefined): readonly Definition[] {
+  const named = lemma !== undefined && definitions.some((d) => d.of === lemma);
+  return named ? written.map((sense) => ({ ...sense, of: lemma })) : written;
 }
 
 /** The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when they stand there already. */
