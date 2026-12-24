@@ -15,6 +15,7 @@ export const LANGUAGES = [
   { code: 'zh', name: 'Chinese' },
   { code: 'ar', name: 'Arabic' },
   { code: 'ru', name: 'Russian' },
+  { code: 'uk', name: 'Ukrainian' },
   { code: 'hi', name: 'Hindi' },
   { code: 'th', name: 'Thai' },
   { code: 'vi', name: 'Vietnamese' },

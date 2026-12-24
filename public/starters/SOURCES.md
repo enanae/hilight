@@ -55,9 +55,9 @@ Until December 2026 these starters were Gutenberg books: in the spelling of thei
 
 As in the Norwegian book, only the stories under CC BY 3.0 or CC BY 4.0 are taken (29 in each, 10 in Dutch), ordered by level, the text without the pictures, and the last page credits each story's writer, translator, source and licence in the book's own language. Gutenberg's Ratón Pérez is kept in `tests/fixtures/raton-perez.epub` for the tests that need its pictures and notes.
 
-## Arabic, Hindi, Russian, Turkish and Vietnamese
+## Arabic, Hindi, Russian, Turkish, Ukrainian and Vietnamese
 
-These languages had no starter book until December 2026. Each is now built by HiLight in the same way (`node tools/starters/storybooks-book.mjs <language> <folder>`), from the same African Storybook stories in that language's translation on a Global Storybooks site:
+These languages had no starter book until December 2026 (Ukrainian came with the language itself, on 24 December). Each is now built by HiLight in the same way (`node tools/starters/storybooks-book.mjs <language> <folder>`), from the same African Storybook stories in that language's translation on a Global Storybooks site:
 
 | File | Title | Site |
 |---|---|---|
@@ -65,6 +65,7 @@ These languages had no starter book until December 2026. Each is now built by Hi
 | hi.epub | अफ़्रीका की कहानियाँ | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/hi/) |
 | ru.epub | Истории из Африки | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/ru/) (17 stories, levels 1 to 5: the site has 27 Russian stories, ten of them under CC BY-NC) |
 | tr.epub | Global Storybooks'tan Hikâyeler | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/tr/) |
+| uk.epub | Історії з Африки | [Storybooks UK](https://global-asp.github.io/storybooks-uk/stories/uk/) |
 | vi.epub | Truyện từ Global Storybooks | [Børnebøger for Danmark](https://global-asp.github.io/storybooks-danmark/stories/vi/) |
 
 Only the stories under CC BY 3.0 or CC BY 4.0 are taken (29 in each, 17 in Russian; the ones under CC BY-NC 3.0 are left out), ordered by level, the text without the pictures, and the last page credits each story's writer, translator, source and licence in the book's own language. The Arabic, Hindi and Russian books give their title and African Storybook's name on the title page in their own script, as the Chinese book does, so that no English words are read as unknown ones. The Arabic book's pages are marked right to left (`dir="rtl"`, and the spine's `page-progression-direction="rtl"`). The text is the sites' own, typing slips included.

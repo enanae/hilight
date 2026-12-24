@@ -42,8 +42,8 @@ OUT = 'src/dictionary/usual-senses'
 # The codes English Wiktionary's tables use, to the app's.
 CODES = {'no': 'nb', 'nb': 'nb', 'cmn': 'zh'}
 STOP = set('a an the to of in on or and be is for with by as at from that this one someone something some any'.split())
-# Marks the tables write and the app's dictionary words do not: Arabic vowel marks and tatweel, Russian stress.
-MARKS = {'ar': re.compile('[ً-ٰٟـ]'), 'ru': re.compile('[̀́]')}
+# Marks the tables write and the app's dictionary words do not: Arabic vowel marks and tatweel, Russian and Ukrainian stress.
+MARKS = {'ar': re.compile('[ً-ٰٟـ]'), 'ru': re.compile('[̀́]'), 'uk': re.compile('[̀́]')}
 SKIPPED = {'name', 'character', 'romanization', 'suffix', 'prefix'}
 # Languages where the model's sense is taken when the tables name it as often as the first: Thai เงิน is listed under
 # "silver" and "money" once each, and the model says "money" (16 Dec 2026). Checked by hand for Thai only: 80 more

@@ -20,7 +20,7 @@ import { classKey, namesNoWord, sharesMeaning } from './word-class';
 import { primaryLanguage } from '../text/word-key';
 
 /** Languages whose Choose options come from form tables (story CH8 added all but Spanish). */
-export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'pl', 'fi', 'hi']);
+export const FORM_TABLE_CHOOSE: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt', 'de', 'nl', 'sv', 'da', 'nb', 'en', 'ru', 'uk', 'pl', 'fi', 'hi']);
 /** Languages whose words don't change form: options need only the same word class. */
 export const UNCHANGING_CHOOSE: ReadonlySet<string> = new Set(['zh', 'vi', 'th', 'id']);
 

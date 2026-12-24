@@ -82,7 +82,7 @@ function lookUp() {
     <li>Or use the keyboard shortcuts below.</li>
   </ul></div>
 </div>
-<p>Definitions come from Wiktionary. With each definition you also find the other forms of the word, a button to hear it and, in 20 languages, the word family.</p>`;
+<p>Definitions come from Wiktionary. With each definition you also find the other forms of the word, a button to hear it and, in 21 languages, the word family.</p>`;
 }
 
 function flashcards() {
