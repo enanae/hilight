@@ -162,6 +162,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   // Korean 그리고 (a conjunctive adverb, MAJ) is under either.
   conjunction: ['conjunction', 'adverb'],
   interjection: ['interjection'],
+  // A Korean counter after a number (19일, 29도; korean-kiwi.ts).
+  counter: ['counter', 'classifier'],
   prefix: ['prefix'],
   suffix: ['suffix'],
 };
@@ -198,7 +200,8 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   // A grammar word with HiLight's own short definitions is read by them alone: the translation or the word's class
   // choose among them, never a dictionary sense over them. Hindi का was "made of" (the translation's "of"), Danish i a
   // time sense, English to "towards" (round 8, 14 Dec 2026).
-  const own = usable.filter((i) => senses[i]!.ownSense);
+  // Not a counter spelled like a grammar word (Korean 29도 "29 degrees", where 도 alone is "also").
+  const own = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense);
   const words = own.length > 0 ? own : usable;
   const named = translations ? ownSenseNamed(senses, words, translations) : -1;
   if (named >= 0) return named;
