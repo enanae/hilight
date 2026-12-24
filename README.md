@@ -153,9 +153,10 @@ Credits and licences:
 
 ## Built-in voices
 
-**Listen** reads a word aloud with the device's own voice. Where the device has no voice of its own for the book's language (an online voice sends the text to its maker, so it does not count), or where the reader chose HiLight's voice in Settings, Reading, it uses a voice built into HiLight instead (`src/voice/`). The first time, the reader is asked before the download (about 63 MB for a Piper voice, 145 MB for Supertonic, plus about 34 MB of engine, shared by all voices). The files are checked against their SHA-256, kept in the browser's cache storage (`hilight-voice-data`), used offline afterwards, and listed with a Remove button on Settings, Data.
+**Listen** reads a word aloud with the device's own voice. Where the device has no voice of its own for the book's language (an online voice sends the text to its maker, so it does not count), or where the reader chose HiLight's voice in Settings, Reading, it uses a voice built into HiLight instead (`src/voice/`). The first time, the reader is asked before the download (about 63 MB for most Piper voices, 23 MB for the Ukrainian one, 145 MB for Supertonic, plus about 34 MB of engine, shared by all voices). The files are checked against their SHA-256, kept in the browser's cache storage (`hilight-voice-data`), used offline afterwards, and listed with a Remove button on Settings, Data.
 
 - Piper voices (VITS, one voice per language), run with ONNX Runtime Web; espeak-ng (in `@diffusionstudio/piper-wasm`) turns the text into phonemes. About 0.2 to 0.5 s for a word or sentence on a laptop, about 250 MB of memory while it speaks.
+- The Ukrainian voice comes with a list of the stressed vowel in about 129,000 common words (`scripts/voice-stress/uk.txt`, made from Wiktionary by `tools/build-voice-stress.py`): espeak-ng alone stresses 61 in 100 of the 3,000 commonest words right. `src/voice/stress.ts` moves the stress before the voice speaks.
 - Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence. It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the next words is made ahead while the reader is listening, and about 450 MB of memory.
 - Chinese and Thai have no voice yet: no open-licence voice was found.
 

@@ -59,7 +59,11 @@ Voices for reading aloud
     (the file MODEL_CARD or LICENSE in the voice's folder):
     Piper voices (Rhasspy, https://github.com/rhasspy/piper), as packed by sherpa-onnx (k2-fsa, Apache License 2.0):
       Danish, Dutch, Finnish, German, Norwegian, Polish, Portuguese, Russian, Spanish, Swedish and Turkish voices
-      under CC0 1.0; the English (alba), French (siwis) and Vietnamese (vais1000) voices under CC BY 4.0.
+      under CC0 1.0; the English (alba), French (siwis) and Vietnamese (vais1000) voices under CC BY 4.0; the
+      Ukrainian voice (lada) under the Apache License 2.0, from recordings by Yehor Smoliakov's Ukrainian speech
+      project (https://github.com/egorsmkv/ukrainian-tts-datasets).
+    The stressed vowels of Ukrainian words, beside the Ukrainian voice, from Wiktionary through kaikki.org:
+      CC BY-SA 4.0.
     Supertonic 3 (Supertone Inc., https://github.com/supertone-inc/supertonic), for Arabic, Hindi, Italian, Japanese
       and Korean: the model under the OpenRAIL-M licence, with its use restrictions, the code under MIT.
 
