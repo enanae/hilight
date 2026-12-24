@@ -128,6 +128,7 @@ lopp lopp
 lyckas lyckas
 lyfta lyfta
 läcker läcker
+lägg lägga
 långt långt
 låt låta
 lösa lösa
@@ -247,6 +248,7 @@ tyckas tyckas
 tycks tyckas
 täcka täcka
 täcke täcke
+tänk tänka
 tänkande tänkande
 tävlande tävlande
 underhåll underhåll

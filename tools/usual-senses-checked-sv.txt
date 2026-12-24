@@ -18,6 +18,8 @@ bakgrund	Noun	background
 band	Noun	band
 band	Noun	ribbon, tape
 band	Noun	tie, bond
+be	Verb	to ask
+be	Verb	to pray
 bedriva	Verb	to carry on, to conduct
 befinna	Verb	to be, to find yourself (befinna sig)
 besked	Noun	answer, information
@@ -27,6 +29,7 @@ besvara	Verb	to answer
 besvär	Noun	trouble, inconvenience
 betydelse	importance
 betydelsefull	Adjective	important, significant
+bjuda	Verb	to invite, to offer
 bok	Noun	book
 bok	Noun	beech
 bosatt	Adjective	resident, living
@@ -36,14 +39,23 @@ brott	Noun	crime
 brott	Noun	break
 bruka	Verb	to usually do (hon brukar läsa: she usually reads)
 bruka	Verb	to use
+bry	Verb	to care (bry sig om)
 brygga	Noun	jetty, dock
 brygga	Noun	bridge
+by	Noun	village
 byta	Verb	to change, to switch
 data	Noun	data
+dennes	Pronoun	his, of this man
+direkt	Adverb	directly, straight away
+direkt	Adjective	direct
 direktör	Noun	director, manager
 dra	Verb	to pull; to draw
 drift	Noun	operation, running
 drift	Noun	urge, drive
+driva	Verb	to run (a business); to drive
+driva	Noun	drift (of snow)
+dryg	Adjective	just over (en dryg timme: just over an hour)
+dryg	Adjective	arrogant
 dyka	Verb	to dive
 dyka	Verb	to turn up (dyka upp)
 därmed	Adverb	thus, with that
@@ -53,8 +65,17 @@ enda	Adjective	only, single
 enstaka	sporadic
 fall	Noun	case
 fall	Noun	fall
+fan	Interjection	damn (swear word)
+fan	Noun	the devil
+fara	Noun	danger
+fara	Verb	to go, to travel
 fast	Adjective	fixed, firm
 fast	Conjunction	although
+fatta	Verb	to understand, to get
+fatta	Verb	to grasp, to take
+fel	Adjective	wrong
+fel	Noun	mistake, fault
+film	Noun	film, movie
 flertal	Noun	majority
 flertal	Noun	several, a number (ett flertal)
 flock	Noun	flock, herd, pack
@@ -65,9 +86,12 @@ framgå	Verb	to be clear (from something)
 framhålla	Verb	to point out, to stress
 framträdande	Adjective	prominent
 framträdande	Noun	appearance, performance
+framåt	Adverb	forward
 främst	Adverb	mainly, above all
 främst	Adjective	foremost
 fundera	Verb	to think, to wonder
+fylla	Verb	to fill
+fylla	Noun	drunkenness
 färg	Noun	colour
 färg	Noun	paint
 föda	Verb	to give birth to
@@ -98,6 +122,7 @@ handla	Verb	to act
 handla	Verb	to be about (handla om)
 handla	Verb	to shop
 hastighet	Noun	speed
+heta	Verb	to be called (jag heter Eva: my name is Eva)
 historisk	historical
 hit	Adverb	here (to this place)
 huvudsak	Noun	main thing (i huvudsak: mainly)
@@ -105,18 +130,23 @@ hygglig	Adjective	decent, nice
 hämta	Verb	to fetch, to pick up
 händelse	Noun	event
 håll	Noun	direction, way
+hårt	Adverb	hard
 högt	Adverb	high, highly
 högt	Adverb	loudly, aloud
 höra	belong
 ihåg	Adverb	(komma ihåg: to remember)
 inbördes	mutual
+inlägg	Noun	post, contribution (to a debate)
 insats	Noun	effort, contribution
 insats	Noun	stake (in a bet)
 inslag	element
+jord	Noun	earth, soil; the Earth
+jävligt	Adverb	damn, really (swear word)
 kilogram	Noun	kilogram
 klar	Adjective	clear
 klar	Adjective	ready, finished
 klara	Verb	to manage, to cope with
+klart	Adverb	clearly; of course (så klart)
 klass	Noun	class
 klyfta	Noun	gap, divide
 klyfta	Noun	wedge, clove
@@ -125,6 +155,7 @@ kol	Noun	carbon
 kolla	check
 komplettera	complement
 konstatera	Verb	to note, to find
+kraft	Noun	power, strength, force
 kraftig	Adjective	strong, powerful
 kraftig	Adjective	sharp (of a rise or fall)
 kraftigt	Adverb	strongly, sharply
@@ -133,13 +164,19 @@ krona	Noun	crown
 kräva	Verb	to demand; to require
 kvarter	Noun	block, neighbourhood
 kvinnlig	female
+lag	Noun	law
+lag	Noun	team
+laga	Verb	to repair; to cook
 ledamot	member
 ledig	Adjective	free, available, vacant
 ledning	Noun	leadership, management
 ledning	Noun	wire, pipe
 lik	Adjective	like, similar
 lik	Noun	dead body
+ljus	Adjective	light, bright
+ljus	Noun	light; candle
 läge	Noun	situation; position
+lägga	Verb	to put, to lay
 lätt	Adjective	easy
 lätt	Adjective	light (not heavy)
 lätt	Adverb	easily
@@ -153,11 +190,18 @@ meddela	Verb	to inform, to announce
 mening	Noun	meaning, sense
 mening	Noun	sentence
 mening	Noun	opinion
+middag	Noun	dinner
+middag	Noun	midday, noon
+mil	Noun	ten kilometres
+mobil	Noun	mobile phone
+mobil	Adjective	mobile
 motivera	justify
 motverka	Verb	to counteract
 människa	Noun	person, human being
 märke	Noun	mark
 märke	Noun	brand
+må	Verb	to feel (hur mår du?: how are you?)
+må	Verb	may
 mål	Noun	goal, target
 mål	Noun	meal
 mål	Noun	case (in court)
@@ -165,7 +209,10 @@ nivå	Noun	level
 noga	carefully
 numera	Adverb	nowadays, now
 nuvarande	Adjective	present, current
+nät	Noun	net, network
+nåt	Pronoun	something, anything (spoken form of något)
 offer	victim
+ok	Adjective	OK, all right
 olikhet	Noun	difference
 olycklig	unfortunate
 omkring	Adverb	around, about
@@ -176,7 +223,14 @@ ordentligt	Adverb	properly
 orka	Verb	to have the strength, to manage
 osäker	uncertain
 part	Noun	party (in an agreement or a dispute)
+peng	Noun	money (in the plural, pengar)
+peng	Noun	coin
+plan	Noun	plan
+plan	Noun	pitch, field (in sports)
+plan	Adjective	flat
 politik	Noun	politics; policy
+precis	Adverb	exactly, just
+precis	Adjective	precise
 president	Noun	president
 prägla	characterize
 punkt	Noun	point
@@ -184,8 +238,12 @@ punkt	Noun	full stop
 pågå	Verb	to go on, to be in progress
 ram	Noun	frame, framework
 reda	Noun	order (hålla reda på: to keep track of)
+ren	Adjective	clean, pure
+ren	Noun	reindeer
 rent	Adverb	purely
 rent	Adverb	cleanly
+resa	Verb	to travel
+resa	Noun	trip, journey
 respektive	Adjective	respective, each
 respektive	Adverb	respectively
 riksdag	Noun	parliament (in Sweden)
@@ -197,6 +255,8 @@ rätt	Adverb	right, correctly
 råda	Verb	to prevail, to exist
 råda	Verb	to advise
 rådande	Adjective	prevailing, current
+röra	Verb	to touch, to move
+röra	Noun	mess
 röst	Noun	voice
 röst	Noun	vote
 samhällelig	Adjective	social, of society
@@ -209,15 +269,24 @@ sida	Noun	page
 sida	Noun	side
 sjunka	Verb	to sink; to fall, to drop
 själv	Pronoun	self (jag själv: I myself); alone
+skada	Verb	to hurt, to damage
+skada	Noun	injury, damage
 ske	Verb	to happen, to take place
 skilja	Verb	to separate; to distinguish
 skilja	Verb	to differ (skilja sig)
+skön	Adjective	nice, comfortable
 slag	Noun	kind, sort
 slag	Noun	blow, hit
 slag	Noun	battle
+slav	Noun	slave
+slav	Noun	Slav
 slippa	Verb	to not have to; to avoid
+slut	Noun	end
+slut	Adjective	over, finished
+spår	Noun	track, trail; clue
 station	Noun	station
 styck	Noun	each, apiece
+ställa	Verb	to put, to place (so it stands)
 ställning	Noun	position
 ställning	Noun	score (in a match)
 ständigt	Adverb	constantly
@@ -225,11 +294,18 @@ syfte	Noun	purpose, aim
 syn	Noun	view; sight
 synas	Verb	to be visible, to show
 synas	Verb	to seem
+synd	Noun	pity (vad synd!: what a pity!)
+synd	Noun	sin
 syssla	involved
+säga	Verb	to say, to tell
+säker	Adjective	sure, certain
+säker	Adjective	safe
 säkert	Adverb	certainly, surely
 säkert	Adverb	safely
 tag	Noun	while (ett tag: a while)
 tag	Noun	grip, hold
+tal	Noun	speech
+tal	Noun	number (1970-talet: the 1970s)
 tappa	lose
 teknik	Noun	technology
 teknik	Noun	technique
@@ -242,14 +318,19 @@ tjänst	Noun	favour
 tjänst	Noun	post, job
 tjänsteman	Noun	official; office worker
 trafikant	user
+trevlig	Adjective	nice, pleasant
 trivas	Verb	to be happy, to feel at home
 tro	think
 trolig	Adjective	likely, probable
 träda	Verb	to step, to enter
 träffa	Verb	to meet
 träffa	Verb	to hit
+tråkig	Adjective	boring
+tråkig	Adjective	sad, unfortunate
 tyda	Verb	to suggest, to indicate (tyda på)
 tyda	Verb	to interpret
+typ	Noun	type, kind
+typ	Adverb	like, sort of (spoken)
 umgänge	Noun	company, socialising
 undantagsfall	Noun	exceptional case
 underlag	basis
@@ -268,18 +349,31 @@ upptagen	Adjective	busy, occupied
 ute	Adverb	out, outside
 utnyttja	Verb	to use, to make use of
 utnyttja	Verb	to exploit
+uttala	Verb	to pronounce
+uttala	Verb	to comment, to state (uttala sig)
+va	Interjection	what? right? (spoken form of vad)
 val	Noun	choice; election
 val	Noun	whale
 vanligen	Adverb	usually
+varm	Adjective	warm, hot
 verka	seem
+verksamhet	Noun	activity, business
 vikt	Noun	weight
 vikt	Noun	importance
+vila	Verb	to rest
+vila	Noun	rest
+vis	Noun	way, manner
+vis	Adjective	wise
+visa	Verb	to show
+visa	Noun	song
 visst	Adverb	certainly, of course
 värdering	Noun	value (what someone thinks is important)
 värdering	Noun	valuation
 väsentligt	Adverb	considerably, essentially
 ytterst	Adverb	extremely
 ytterst	Adverb	ultimately
+äga	Verb	to own
 ägna	Verb	to devote
 ändå	Adverb	still, anyway
+åka	Verb	to go, to travel (by car, bus or train)
 överens	Adverb	in agreement (komma överens: to agree)

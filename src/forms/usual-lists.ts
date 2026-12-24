@@ -29,16 +29,17 @@ const SWEDISH_SINCE_24_DEC = `
   framstående frihetsberövande fästa följd fördömande föreläggande företagande förfogande förhärligande förhör
   förordnande förs förtydligande förverkande genomförande genomgående gifta gifter glädjas godkännande golf granne
   grevinna grov grunda grävande gudinna gången gås het heta historiker införande ingripande kapten kassa katt klara
-  klargörande kläder knep koks konstaterande kors krama kunnande körs leende lopp lyckas lyfta läcker maskerad matte
-  meddelande medelålders medgivande misslyckande misstroende mogna mognad mos motsatt mottagande mätta månen mått
-  nedslående nämnd närmande ofredande omgifte omhändertagande omnämnande ordnar orättvisa parad parkering pastor
-  peppar planet politiker prinsessa påstående race radar rang raps redo rike ruttna rättfärdiga rättvisa rådande
-  rådde rån råna rök sax skeende skiljas skott skrapa skumma skydd skydda skära skärps sköterska slakt slips snor
-  son spana spetälska stackars strida strävan studerande stöds stötta svans svartsjuka svält synas syns sätts sår
-  sås sökande tekniker tillkännagivande trä trädde träna tvungen tyckas täcka täcke tänkande tävlande underhåll
-  uppförande upphävande uppmärksamma upprätta upprättande upprätthållande uppträdande uteslutande utförande utmärkt
-  utnyttjande utseende uttalande uttrycks vakna vana verkningar verkningarna vrede väljare välkomnande väninna värma
-  växlar vållande yrkande yttrande ägande åtagande återinförande återseende överdriven övervägande
+  klargörande kläder knep koks konstaterande kors krama kunnande körs leende lopp lyckas lyfta läcker lägg maskerad
+  matte meddelande medelålders medgivande misslyckande misstroende mogna mognad mos motsatt mottagande mätta månen
+  mått nedslående nämnd närmande ofredande omgifte omhändertagande omnämnande ordnar orättvisa parad parkering
+  pastor peppar planet politiker prinsessa påstående race radar rang raps redo rike ruttna rättfärdiga rättvisa
+  rådande rådde rån råna rök sax skeende skiljas skott skrapa skumma skydd skydda skära skärps sköterska slakt slips
+  snor son spana spetälska stackars strida strävan studerande stöds stötta svans svartsjuka svält synas syns sätts
+  sår sås sökande tekniker tillkännagivande trä trädde träna tvungen tyckas täcka täcke tänk tänkande tävlande
+  underhåll uppförande upphävande uppmärksamma upprätta upprättande upprätthållande uppträdande uteslutande
+  utförande utmärkt utnyttjande utseende uttalande uttrycks vakna vana verkningar verkningarna vrede väljare
+  välkomnande väninna värma växlar vållande yrkande yttrande ägande åtagande återinförande återseende överdriven
+  övervägande
 `.trim().split(/\s+/);
 const swedishBefore24Dec = (today: Usual): Usual => new Map([...today].filter(([spelling]) => !SWEDISH_SINCE_24_DEC.includes(spelling)));
 
