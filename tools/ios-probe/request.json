@@ -1,5 +1,11 @@
 {
   "branch": "claude/project-thread-niqoyl",
-  "why": "No runs asked: the trial of 23 Dec is measured (docs/iphone-probe.md on the two figures)",
-  "runs": []
+  "why": "A very long Korean book split in the app before its pages are laid out: highest footprint and the wait, against dev",
+  "runs": [
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ko-whole" },
+    { "probe": "close-partway.js", "pack": "ko-whole", "app": "575d15c1924704fb21a756825c0f58040f749b74" },
+    { "probe": "close-partway.js", "pack": "ko" }
+  ]
 }

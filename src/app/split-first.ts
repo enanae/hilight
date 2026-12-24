@@ -1,39 +1,72 @@
 /**
- * A trial (23 Dec 2026, not for release): a very long Korean book that its language pack has not split into words yet is
- * split in a page of its own (getting-ready.html) before the app opens it. There the pack is in memory without the
- * book's pages and the saved words, and the app then opens the book without the pack. In the iPhone simulator, a book
- * of a million characters with 30,000 saved words needed about 390 to 420 MB at most, against 710 to 720 MB (footprint,
- * which iOS closes a page by), and took as long to open. Chinese gained nothing: its highest point comes as the app
- * reads the whole book, not as the pack splits it.
+ * A very long Korean book, opened for the first time, is split into words by its language pack before its pages are
+ * laid out, under the same loading page (cover.ts). With the pages and the pack in memory together, a book of a
+ * million characters with 30,000 saved words needed about 710 MB in the iPhone simulator, and iOS closes a page that
+ * holds too much (figures: docs/iphone-probe.md). What was split is kept on the device as it goes, so a book closed
+ * meanwhile goes on from there when it is opened again; a split that fails leaves the book to be opened as any other.
+ *
+ * Only Korean: Chinese gained nothing (its highest point comes as the app reads the whole book), and the smaller
+ * Japanese pack needs far less.
  */
-import { analyserFor, bookSplitterFor, isAnalyserLoaded } from '../text/analysers/index';
-import { isSplitWhole } from '../text/analysers/split-ahead';
-import { readStored, writeStored } from '../storage';
+import { analyserFor, bookSplitterFor, isAnalyserLoaded, otherAnalyserHeld } from '../text/analysers/index';
+import { isSplitWhole, splitAhead } from '../text/analysers/split-ahead';
 import type { Book } from '../types';
+import { vocabulary } from '../vocab/vocabulary';
+import { analyserAnswer, isAnalyserStarting, refreshAnalyserDownloaded, savedWordsToMove } from './analysers';
+import { lightVisit } from './crash-guard';
+import { analyserStates, type AnalyserState } from './state';
 
 /** From how many characters a book is split first: shorter ones are split within seconds and need less memory. */
 const VERY_LONG = 300_000;
-/** localStorage: the book sent to be split first, so that one that could not be is opened as any other the next time. */
-export const SPLIT_FIRST_KEY = 'hilight-split-first';
 
-/** Whether the book is to be split before it opens. `inUse`: the reader uses the language's pack. */
-async function needsSplit(book: Book, id: string, language: string, inUse: boolean): Promise<boolean> {
-  if (!inUse || analyserFor(language) === null || isAnalyserLoaded(language) || readStored(SPLIT_FIRST_KEY) === id) return false;
-  const texts: string[] = [];
-  for (let i = 0; i < book.sectionCount; i++) texts.push(...(await book.textBlocks(i).catch(() => [])));
-  if (texts.reduce((sum, text) => sum + text.length, 0) < VERY_LONG) return false;
-  const splitter = await bookSplitterFor(language);
-  return splitter !== null && !(await isSplitWhole(splitter.kept, texts));
+/** A book being split before it is shown. */
+export interface SplitFirst {
+  /** Resolves once the book can be shown: split, or not to be split after all. Never rejects. */
+  done: Promise<void>;
+  /** The opening is over: the bar goes, unless the pack is being loaded for the book shown. */
+  end(): void;
 }
 
-/**
- * When the book is to be split first, leave for the page that does it, which opens the app again when it is done, and
- * never resolve; resolve at once when there is no need. `keep` puts the book on the shelf, without which neither page
- * could open it.
- */
-export async function splitVeryLongBookFirst(book: Book, id: string, language: string, inUse: boolean, keep: () => Promise<boolean>): Promise<void> {
-  if (!(await needsSplit(book, id, language, inUse).catch(() => false)) || !(await keep())) return;
-  writeStored(SPLIT_FIRST_KEY, id);
-  location.replace(`${import.meta.env.BASE_URL}getting-ready.html?language=${encodeURIComponent(language)}`);
-  await new Promise<never>(() => {});
+/** The split shown by the bar; one that a newer replaced leaves it alone. */
+let shown: SplitFirst | null = null;
+
+/** The texts of a very long book that its pack has not split yet, or null when there is no need to split it first. */
+async function textsToSplit(book: Book, language: string): Promise<string[] | null> {
+  // A pack loaded already, or another language's still in memory (the page is loaded again for it: reloadForAnalyser).
+  if (analyserAnswer(language) !== 'yes' || lightVisit.peek() || isAnalyserLoaded(language) || otherAnalyserHeld(language) !== null) return null;
+  const splitter = await bookSplitterFor(language);
+  if (!splitter) return null;
+  const texts: string[] = [];
+  for (let i = 0; i < book.sectionCount; i++) texts.push(...(await book.textBlocks(i).catch(() => [])));
+  if (texts.reduce((sum, text) => sum + text.length, 0) < VERY_LONG) return null;
+  return (await isSplitWhole(splitter.kept, texts)) ? null : texts;
+}
+
+/** Start splitting the book when it is to be split first, else null. `stopped`: the reader has left the book. */
+export async function beginSplitFirst(book: Book, language: string, stopped: () => boolean): Promise<SplitFirst | null> {
+  if (analyserFor(language) === null) return null;
+  const texts = await textsToSplit(book, language).catch(() => null);
+  if (!texts || stopped()) return null;
+  const setState = (state: AnalyserState) => {
+    if (shown === mine && !isAnalyserStarting(language)) analyserStates.value = { ...analyserStates.value, [language]: state };
+  };
+  const mine: SplitFirst = {
+    done: Promise.resolve(),
+    end: () => {
+      if (analyserStates.peek()[language]?.kind === 'loading') setState({ kind: 'off' });
+    },
+  };
+  shown = mine;
+  setState({ kind: 'loading', progress: 0 });
+  mine.done = split(texts, language, (progress) => setState({ kind: 'loading', progress }), stopped).catch((error: unknown) => {
+    console.warn('[hilight] could not split the book before showing it:', error);
+    setState({ kind: 'loading', progress: 0 });
+  });
+  return mine;
+}
+
+async function split(texts: readonly string[], language: string, onProgress: (fraction: number) => void, stopped: () => boolean): Promise<void> {
+  await Promise.all([refreshAnalyserDownloaded(language), vocabulary.load(language)]);
+  const splitter = await bookSplitterFor(language);
+  if (splitter) await splitAhead(splitter, texts, savedWordsToMove(language).map(({ word }) => word), onProgress, stopped);
 }

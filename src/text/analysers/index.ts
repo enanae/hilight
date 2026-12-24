@@ -72,7 +72,7 @@ export async function prepareAnalyserWords(language: string, words: string[]): P
 
 interface Entry {
   info: AnalyserInfo;
-  /** The pack for a visit that only splits a very long book before it opens (split-ahead.ts), where that is worth it. */
+  /** The pack for splitting a very long book before it is shown (split-ahead.ts), where that is worth it. */
   splitter?(): Promise<BookSplitter<unknown>>;
   /** where the adapter downloads its files from */
   urls: string[];

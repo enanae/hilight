@@ -107,7 +107,8 @@ effect(() => {
   const now = opening.value;
   const mine = ++turn;
   if (now?.first) {
-    cover.value = { open: now, pack: false, lifting: false };
+    // A very long book is split by its language pack before it is shown (split-first.ts): the last step names the pack.
+    cover.value = { open: now, pack: now.step === 'mark' && languagePackLoading.value, lifting: false };
     return;
   }
   const held = cover.peek();

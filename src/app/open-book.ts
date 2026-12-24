@@ -56,8 +56,9 @@ import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
+import { beginSplitFirst, type SplitFirst } from './split-first';
 
-/** How many files the reader has chosen; restoreLastBook gives way to one chosen while it reads the database. */
+/** How many times the reader has chosen a file or gone back to the start page: an opening under way gives way to either. */
 let fileOpens = 0;
 
 /** Said when more than one file is dropped or chosen at once. */
@@ -138,6 +139,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   saveReadingPosition();
   let at: ReadingPosition | undefined;
   let keptOnShelf: (kept: boolean) => void = () => {};
+  let splitFirst: SplitFirst | null = null;
   let firstOpen: AsRead | null = null;
   let openedIn: string | null = null;
   let carried: CarriedPlace | null = null;
@@ -167,11 +169,23 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     firstOpen = remembered || carried ? null : { language: lang, source: choice.source, tag: book.language, start };
     keptOnShelf = awaitKeeping();
     openingStep('mark');
+    splitFirst = await beginSplitFirst(book, lang, overtaken);
+    if (splitFirst) {
+      // On the shelf before the wait, so that the book opens again, and the split goes on, if HiLight is closed meanwhile.
+      const kept = await keepOnShelf(book, file, file.name, at, () => {});
+      if (!overtaken()) {
+        if (kept) rememberLastTitle(titleOf(book));
+        waitInPlaceOfOpenBook();
+      }
+      await splitFirst.done;
+      if (overtaken()) return keptOnShelf(false);
+    }
     await showBook(book, at, overtaken);
   } catch (error) {
     keptOnShelf(false);
     throw error;
   } finally {
+    splitFirst?.end();
     if (!overtaken()) opening.value = null;
   }
   if (overtaken()) {
@@ -183,6 +197,16 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   if (openedIn) void offerSortFirst(openedIn, firstOpen !== null);
   const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
   void keep().then(keptOnShelf);
+}
+
+/** A book that is split before it is shown (split-first.ts) takes a while: the loading page stands there, not the book before. */
+function waitInPlaceOfOpenBook(): void {
+  if (reader.book.peek() === null) return;
+  saveReadingPosition();
+  reader.close();
+  panel.value = null;
+  definition.value = null;
+  openingStep('mark', { first: true });
 }
 
 /**
@@ -419,6 +443,7 @@ export async function restoreLastBook(): Promise<void> {
   }
   openingStep('unpack', { first: true, file: { name: (saved.name ?? opening.peek()?.title ?? '').replace(/\.epub$/i, ''), from: 'device', size: saved.file.size } });
   const book = await readEpub(saved.file, RESTORE_FAILED);
+  if (fileOpens !== opens) return;
   if (!book) {
     opening.value = null;
     forget();
@@ -430,17 +455,28 @@ export async function restoreLastBook(): Promise<void> {
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   if (saved.id !== undefined) openOnShelf.value = { book, id: saved.id };
-  try {
-    await showSavedBook(book, saved);
-  } finally {
-    opening.value = null;
-  }
-  void offerSetupAgain(language.value);
-  // A book kept by a version before the shelf moves onto it.
-  if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
+  const overtaken = () => fileOpens !== opens;
+  const splitFirst = await beginSplitFirst(book, language.value, overtaken);
+  const show = async (): Promise<void> => {
+    try {
+      await splitFirst?.done;
+      if (overtaken()) return;
+      await showSavedBook(book, saved, overtaken);
+    } finally {
+      splitFirst?.end();
+      if (!overtaken()) opening.value = null;
+    }
+    if (overtaken()) return;
+    void offerSetupAgain(language.value);
+    // A book kept by a version before the shelf moves onto it.
+    if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
+  };
+  // A long wait for the language pack holds up nothing else the app does as it starts, such as saying why it closed.
+  if (splitFirst) void show().catch((error: unknown) => console.error('[hilight] could not show the last book:', error));
+  else await show();
 }
 
-async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }): Promise<void> {
+async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string }, overtaken: () => boolean): Promise<void> {
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
@@ -448,7 +484,7 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   // lineShift: the first word's line sat part of a line below the top; reopening puts it back there, not at the top.
   const shift = lineShift === undefined ? {} : { lineShift };
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined);
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined, overtaken);
 }
 
 /** A book file that would unpack to more than a device can hold (a "zip bomb"). */
@@ -560,6 +596,8 @@ async function loadWordList(code: string): Promise<boolean> {
 }
 
 export function closeBook(): void {
+  // Also a book still opening: it does not come up over the start page once it is ready.
+  fileOpens++;
   saveReadingPosition();
   reader.close();
   panel.value = null;

@@ -1,15 +1,16 @@
 /**
- * A very long book split into words before the app opens it, in a page that holds nothing else (src/app/getting-ready.ts):
- * the language pack, the book's text and the part of the split under way. Neither the book's pages nor the saved words'
- * levels are in memory, and each part goes to the device (kept-splits.ts) as soon as it is split. The app then opens the
- * book from what was kept, without starting the pack.
+ * A very long book split into words before its pages are laid out (src/app/split-first.ts): each part goes to the
+ * device (kept-splits.ts) as soon as it is split and is let go of, and the language pack ends once the last is kept.
+ * The book is then opened from what was kept, without starting the pack, so that the pack and the book's pages are
+ * never in memory together.
  *
  * It keeps the same parts as PreparedAnalyser does, so a split begun in either goes on in the other.
  */
+import { packProgressed } from '../../big-workers';
 import type { BookInParts, KeptPart, KeptSplits } from './kept-splits';
 import { BATCH, PART_TEXTS, type LoadShares, type PreparedOptions, type SleepingWorker } from './prepared';
 
-/** A language pack for a visit that only splits a book: its worker, where its splits are kept, and how they become words. */
+/** A language pack that only splits a book: its worker, where its splits are kept, and how they become words. */
 export interface BookSplitter<Piece> {
   worker: SleepingWorker<Piece>;
   kept: KeptSplits<Piece>;
@@ -23,33 +24,40 @@ const BOOK_SHARE = 0.85;
 /** Whether the pack has split this whole book before, its dictionary forms included. */
 export async function isSplitWhole(kept: KeptSplits<unknown>, texts: readonly string[]): Promise<boolean> {
   const book = await kept.openInParts(texts);
-  if (!book || book.count() === 0) return false;
-  return (await book.read(book.count() - 1))?.forms === 'all';
+  if (!book) return false;
+  // From the last part: a few looked up since may follow the one that finished the book.
+  for (let i = book.count() - 1; i >= 0; i--) {
+    const part = await book.read(i);
+    if (part?.forms === 'all') return true;
+    if (part?.partial) return false;
+  }
+  return false;
 }
 
 /**
  * Split what is left of the book made of `texts`, then the dictionary forms of its words and `words` (saved words the
- * app will ask for as it opens). Resolves once everything is kept on the device and the pack has ended.
+ * app will ask for as it opens). Resolves once everything is kept on the device, or once `stopped` says that the
+ * reader left the book, with what was split by then kept; the pack has ended either way.
  */
-export async function splitAhead<Piece>(splitter: BookSplitter<Piece>, texts: readonly string[], words: readonly string[], onProgress: (fraction: number) => void): Promise<void> {
+export async function splitAhead<Piece>(splitter: BookSplitter<Piece>, texts: readonly string[], words: readonly string[], onProgress: (fraction: number) => void, stopped: () => boolean = () => false): Promise<void> {
   const { worker, kept, options, shares } = splitter;
   const book = await kept.openInParts(texts);
   if (!book) return;
   try {
     const already = await readBack(book, options);
-    if (already.formsWhole) return;
+    if (already.formsWhole || stopped()) return;
     await worker.wake((fraction) => onProgress(fraction * shares.downloaded));
     const after = (from: number, to: number) => (fraction: number) => onProgress(shares.started + (from + fraction * (to - from)) * (1 - shares.started));
     if (!already.bookWhole) {
-      await splitInParts(splitter, book, unsplit(texts, already.texts), after(0, BOOK_SHARE), { observe: true }, () => {
+      const whole = await splitInParts(splitter, book, unsplit(texts, already.texts), after(0, BOOK_SHARE), stopped, { observe: true }, () => {
         options.book?.settle();
         return { book: options.book?.kept() };
       });
+      if (!whole) return;
     }
     const forms = await dictionaryForms(book, options);
     const bookTexts = new Set(texts);
-    await splitInParts(splitter, book, unsplit([...forms, ...words].filter((text) => !bookTexts.has(text)), already.texts), after(BOOK_SHARE, 1), { forms: true }, () => ({ forms: 'all' }));
-    onProgress(1);
+    await splitInParts(splitter, book, unsplit([...forms, ...words].filter((text) => !bookTexts.has(text)), already.texts), after(BOOK_SHARE, 1), stopped, { forms: true }, () => ({ forms: 'all' }));
   } finally {
     worker.stop();
   }
@@ -77,30 +85,38 @@ function unsplit(texts: readonly string[], split: ReadonlySet<string>): string[]
   return [...new Set(texts)].filter((text) => !split.has(text) && /\p{L}/u.test(text));
 }
 
-/** Split `todo`, keeping each part on the device as it is done and letting go of it; `last` adds to the last part. */
+/** Split `todo`, keeping each part on the device as it is done and letting go of it; `last` adds to the last part. False when `stopped` ended it before. */
 async function splitInParts<Piece>(
   { worker, options }: BookSplitter<Piece>,
   book: BookInParts<Piece>,
   todo: readonly string[],
   onProgress: (fraction: number) => void,
+  stopped: () => boolean,
   kind: { observe?: boolean; forms?: true },
   last: () => Partial<KeptPart<Piece>>,
-): Promise<void> {
+): Promise<boolean> {
   const forms = kind.forms && { forms: true as const };
   let part: KeptPart<Piece> = { texts: [], pieces: [] };
+  const keepPart = async (more: Partial<KeptPart<Piece>>) => {
+    await book.add({ ...part, ...forms, ...more });
+    if (part.texts.length > 0) packProgressed();
+    part = { texts: [], pieces: [] };
+  };
   for (let i = 0; i < todo.length; i += BATCH) {
+    if (stopped()) {
+      if (part.texts.length > 0) await keepPart({ partial: true });
+      return false;
+    }
     const batch = todo.slice(i, i + BATCH);
     const pieces = await worker.analyse(batch);
     if (kind.observe) options.book?.observe(batch, pieces);
     part.texts.push(...batch);
     part.pieces.push(...pieces);
-    if (part.texts.length >= PART_TEXTS && i + BATCH < todo.length) {
-      await book.add({ ...part, partial: true, ...forms });
-      part = { texts: [], pieces: [] };
-    }
+    if (part.texts.length >= PART_TEXTS && i + BATCH < todo.length) await keepPart({ partial: true });
     onProgress(Math.min(1, (i + BATCH) / todo.length));
   }
-  await book.add({ ...part, ...forms, ...last() });
+  await keepPart(last());
+  return true;
 }
 
 /** The dictionary forms of the book's words, read from its kept parts one at a time. */
