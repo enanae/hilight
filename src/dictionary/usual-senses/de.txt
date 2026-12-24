@@ -114,7 +114,7 @@ Folge	consequence
 Freiwillige	Noun	volunteer
 Fremde	Noun	stranger
 Fremdwort	Noun	foreign word, loanword
-Freundin	Noun	friend, girlfriend
+Freundin	Noun	friend (a woman or girl), girlfriend
 Frisur	hairstyle
 Gang	gait
 Gastronomie	gastronomy
