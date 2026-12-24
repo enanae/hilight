@@ -337,6 +337,7 @@ vapor	steam
 veia	vein
 verdadeiro	true
 versão	version
+vestido	dress
 viado	fucker
 viatura	police
 vidente	seer

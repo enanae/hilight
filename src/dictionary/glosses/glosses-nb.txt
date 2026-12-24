@@ -6331,3 +6331,30 @@ zulu	Noun	Zulu (language)
 øyenfarge	Noun	eye colour
 øyensynlig	Adverb	apparently, evidently, obviously
 øygard	Noun	row of islands, island chain
+smittefarlig	Adjective	infectious
+valglokale	Noun	polling station
+tildeling	Noun	award, allocation
+storsamfunn	Noun	society as a whole
+begeistre	Verb	to delight, to fill with enthusiasm
+deltidsansatt	Adjective	employed part-time
+urørlig	Adjective	untouchable; motionless
+personopplysning	Noun	personal information
+farsdag	Noun	Father's Day
+dagmamma	Noun	childminder
+selvforståelse	Noun	view of yourself, self-image
+endel	Pronoun	some, quite a few
+såvidt	Adverb	barely; as far as
+klimavennlig	Adjective	climate-friendly
+epost	Noun	email
+fagbevegelse	Noun	trade union movement
+målsetning	Noun	goal, aim
+drikkevare	Noun	drink
+kondolanse	Noun	condolence
+bortføring	Noun	kidnapping, abduction
+dvask	Adjective	sluggish
+skrekkinngytende	Adjective	terrifying
+blodprøvetaking	Noun	taking blood samples
+prematur	Adjective	premature, born too early
+spesialsykepleier	Noun	specialist nurse
+intensivsykepleier	Noun	intensive care nurse
+energiproduksjon	Noun	energy production
