@@ -12,11 +12,11 @@ export const knownDefects = {};
 /** After a step: at least `ms` (the old fixed sleep), and on until nothing moves (Page.settled). */
 const settle = (page, ms = 300) => page.settled({ atLeast: ms });
 
-async function openBook(ctx, size) {
+async function openBook(ctx, size, book = ctx.books.spanish) {
   const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(ctx.books.spanish);
+  await page.openBook(book);
   await page.waitFor(() => !window.__e2e.busy(), { message: 'the book' });
   await settle(page);
   return page;
@@ -375,4 +375,24 @@ export async function vocabularyListIsOneTabStop(ctx) {
   await page.key('Enter');
   await settle(page, 250);
   assert.ok((await vocabState(page)).entry, 'Enter opens its word');
+}
+
+/**
+ * A very long word in the list leaves room for the › that opens it: beside a definition the word pushed both out of the
+ * row, where a pointer could not reach them (24 Dec 2026).
+ */
+export async function aVeryLongWordKeepsItsRowsArrow(ctx) {
+  const page = await openBook(ctx, WIDE, ctx.books.germanLongestWord);
+  await openColumn(page, 'Vocabulary', '#vocab-panel');
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-none-marked'), { message: 'the list with no word marked yet' });
+  await page.clickButton('Unknown', { within: '#vocab-panel .vt-level-row', partial: true });
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vb-row').length > 3, { message: 'the list' });
+  const rows = await page.evaluate(() =>
+    [...document.querySelectorAll('#vocab-panel .vb-row')].map((row) => ({
+      word: row.dataset.key,
+      over: Math.round(row.querySelector('.vb-row-open').getBoundingClientRect().right - row.getBoundingClientRect().right),
+    })),
+  );
+  assert.ok(rows.some(({ word }) => word.length > 50), `the long word is listed: ${rows.map((row) => row.word)}`);
+  assert.deepEqual(rows.filter(({ over }) => over > 0), [], 'every arrow is inside its row');
 }

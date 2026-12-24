@@ -617,6 +617,8 @@ export function writeBooks(dir) {
     // A long compound as the chapter's first word, named first when the chapter is marked Known (design check, 17 Dec:
     // the message line's word may not run under "See N").
     germanLongWord: oneChapterBook('de', 'Geschwindigkeitsbegrenzung', 'Geschwindigkeitsbegrenzung gilt hier nicht. Der Mann fährt schnell nach Hause.'),
+    // A word wider than the list of Vocabulary on a laptop.
+    germanLongestWord: oneChapterBook('de', 'Kapitel eins', 'Der Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen glänzt. Der Mann fährt schnell nach Hause.'),
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),

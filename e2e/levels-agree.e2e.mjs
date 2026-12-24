@@ -18,7 +18,7 @@
 import assert from 'node:assert/strict';
 
 export const knownDefects = {};
-export const timeouts = { byTouch: 1_500_000, byMouse: 1_500_000, byKeyboard: 1_500_000, sortAndPracticeAgree: 1_500_000, marksMadeBeforeTheLanguagePackStay: 300_000 };
+export const timeouts = { byTouch: 1_500_000, byMouse: 1_500_000, byKeyboard: 1_500_000, sortAndPracticeAgree: 1_500_000, marksMadeBeforeTheLanguagePackStay: 300_000, aBookOpenedAgainShowsItsLevelsAtOnce: 600_000 };
 
 const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
 const ONLY = process.env.LEVELS_ONLY?.split(',') ?? LANGUAGES;
@@ -313,4 +313,72 @@ export async function marksMadeBeforeTheLanguagePackStay(ctx) {
     await page.close();
   }
   assert.deepEqual(found, []);
+}
+
+/** Saves these words in the database, for the page to find at its next start. */
+const saveWords = (page, rows) =>
+  page.evaluate(
+    (all) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const change = open.result.transaction('words', 'readwrite');
+          for (const row of all) change.objectStore('words').put(row);
+          change.oncomplete = () => {
+            open.result.close();
+            resolve();
+          };
+        };
+      }),
+    rows,
+  );
+
+/** The languages whose books are opened again: tables of each kind (LEVELS_ONLY takes any without a language pack; all 18 agreed on 24 Dec 2026). */
+const REOPENED = process.env.LEVELS_ONLY ? ONLY.filter((code) => !PACKED.has(code)) : ['ar', 'de', 'es', 'nb', 'ru', 'tr'];
+
+/** The device takes its time to read a table of word forms: `window.__letTablesIn()` lets it. */
+const HOLD_THE_TABLES = `{
+  const letIn = new Promise((resolve) => (window.__letTablesIn = resolve));
+  const match = Cache.prototype.match;
+  Cache.prototype.match = async function (request, options) {
+    if (String(request.url ?? request).includes('.txt.gz')) await letIn;
+    return match.call(this, request, options);
+  };
+}`;
+
+/** Words whose level is another one before the table of word forms is in use than after it. */
+async function levelsShownLate(ctx, language) {
+  const page = await openStarter(ctx, language, PHONE);
+  const words = Object.keys(await shownLevels(page));
+  // Learning and Known in turn, on half of the words, each saved as the page has it: with the table, on its dictionary form.
+  await saveWords(page, words.filter((_, i) => i % 2 === 0).map((word, i) => ({ language, word, level: 1 + (i % 2) })));
+  await page.reload();
+  await page.waitForBook({ timeout: 60_000 });
+  await page.waitFor((code) => caches.open('hilight-form-tables').then((cache) => cache.match(new URL(`forms/answers.${code}.txt`, document.baseURI).href)).then(Boolean), { message: 'the answers kept for next time', timeout: 20_000 }, language).catch(() => {});
+  await settle(page, 1000);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: HOLD_THE_TABLES });
+  await page.reload();
+  await page.waitForBook({ timeout: 60_000 });
+  await settle(page, 600);
+  const first = await shownLevels(page);
+  await page.evaluate(() => window.__letTablesIn());
+  await settle(page, 3000);
+  const last = await shownLevels(page);
+  await page.close();
+  return Object.entries(last).filter(([word, level]) => first[word] !== undefined && first[word] !== level).map(([word, level]) => `${word} shows ${first[word]}, then ${level}`);
+}
+
+/**
+ * A book opened again shows its words' levels from the start, the ones known by another form too, and not only once the
+ * table of word forms is unpacked: "estaba" was underlined as Unknown for 3.5 s on a phone (24 Dec 2026).
+ */
+export async function aBookOpenedAgainShowsItsLevelsAtOnce(ctx) {
+  const wrong = [];
+  for (const language of REOPENED) {
+    const late = await levelsShownLate(ctx, language);
+    console.log(`REOPENED ${language}: ${late.length} words change${late.length > 0 ? `: ${late.slice(0, 5).join(' | ')}` : ''}`);
+    wrong.push(...late.map((what) => `${language}: ${what}`));
+  }
+  assert.deepEqual(wrong, []);
 }

@@ -6,6 +6,7 @@
  */
 import { shortSpelling, withFinalYa, withHamza } from './arabic-hamza';
 import { OLDER_SPELLING_LANGUAGES, modernSpelling, olderFirst } from './older-spellings';
+import type { KeptAnswers } from './kept-answers';
 import { tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
 import { turkishNoun } from './turkish-nouns';
@@ -16,6 +17,8 @@ import { primaryLanguage } from '../text/word-key';
 const tables = new Map<string, FormTable>();
 /** Languages whose table is in use, or will not come in this session (none, turned off, or its load ended without one). */
 const settled = new Set<string>();
+/** What a language's table said the last time it was in use (kept-answers.ts), until it is settled again. */
+const kept = new Map<string, KeptAnswers>();
 const listeners = new Set<(language: string) => void>();
 
 function tell(language: string): void {
@@ -33,14 +36,20 @@ export function formTableKey(language: string): string {
   return table ? JSON.stringify(table.size) : '';
 }
 
+/** The table's own answers, or none, take the place of those kept. */
+function settle(key: string): void {
+  settled.add(key);
+  kept.delete(key);
+  tell(key);
+}
+
 /** Use this table for a language from now on (null: none); listeners hear of it. */
 export function setFormTable(language: string, table: FormTable | null): void {
   const key = primaryLanguage(language);
   if ((tables.get(key) ?? null) === table) return;
   if (table) tables.set(key, table);
   else tables.delete(key);
-  settled.add(key);
-  tell(key);
+  settle(key);
 }
 
 /**
@@ -55,9 +64,21 @@ export function formTableSettled(language: string): boolean {
 /** The language's table will not come in this session (there is none, it is off, or it could not be loaded); listeners hear of it. */
 export function settleFormTable(language: string): void {
   const key = primaryLanguage(language);
-  if (settled.has(key)) return;
-  settled.add(key);
-  tell(key);
+  if (!settled.has(key)) settle(key);
+}
+
+/**
+ * Answer from these for the language until its table is settled. They are the table's own answers, but for a few words:
+ * the language's dictionary forms stay unsettled, so that no level is moved on them.
+ */
+export function useKeptAnswers(language: string, answers: KeptAnswers): void {
+  if (!formTableSettled(language)) kept.set(primaryLanguage(language), answers);
+}
+
+/** What the language's table says about a word (lookUpForms), or said the last time, while it is on its way; null when neither knows the word. */
+export function tableAnswer(language: string, word: string): TableAnswer | null {
+  const table = formTable(language);
+  return table ? lookUpForms(table, language, word) : (kept.get(primaryLanguage(language))?.get(word) ?? null);
 }
 
 /** Whether words of a language may be in an older spelling the tables can read (Norwegian before 1907-1938). */
