@@ -19,6 +19,16 @@ async function turnTo(page, width, height) {
 
 const firstWordAt = (page) => page.evaluate(() => window.__e2e.words().findIndex((word) => window.__e2e.inView(word)));
 
+/** Opens the word panel on an Unknown word in the middle of the screen. */
+async function openAWord(page) {
+  const at = await page.evaluate(() => {
+    const words = window.__e2e.words().filter((word) => window.__e2e.inView(word) && word.textContent.length > 3 && word.dataset.level === '0');
+    return window.__e2e.rect(words[Math.floor(words.length / 2)]);
+  });
+  await page.click(at.x, at.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel', timeout: 8000 });
+}
+
 /** With Contents beside the book, turning moved it by 250 words on an Android tablet and 1,000 on an iPad and a folding phone. */
 export async function contentsOpenTheBookKeepsItsPlaceAsTheScreenIsTurned(ctx) {
   for (const [device, first, second] of [
@@ -40,12 +50,7 @@ export async function contentsOpenTheBookKeepsItsPlaceAsTheScreenIsTurned(ctx) {
 /** The word stays selected, and Ignore stands where the new shape has it: beside Next word on a sheet, at the end of the levels on a card. */
 export async function theWordPanelTakesTheNewShapesButtons(ctx) {
   const page = await openFullReader(ctx, { width: 360, height: 740, mobile: true });
-  const at = await page.evaluate(() => {
-    const words = window.__e2e.words().filter((word) => window.__e2e.inView(word) && word.textContent.length > 3 && word.dataset.level === '0');
-    return window.__e2e.rect(words[Math.floor(words.length / 2)]);
-  });
-  await page.click(at.x, at.y);
-  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel', timeout: 8000 });
+  await openAWord(page);
   const ignoreIsIn = () => page.evaluate(() => (window.__e2e.button('Ignore', '.hl-popup')?.closest('.level-band') ? 'levels' : 'steps'));
   await page.settled({ atLeast: 300 });
   assert.equal(await ignoreIsIn(), 'steps', 'upright: Ignore beside Next word');
@@ -65,5 +70,39 @@ export async function aNarrowColumnBesideContentsIsNotJustified(ctx) {
   assert.equal(await align(), 'justify', 'the whole page is justified');
   await openPlace(page, 'Contents', '#toc-panel.open');
   assert.equal(await align(), 'start', 'the narrow column is not');
+  await page.close();
+}
+
+/** The chapter the reader is in stays in view in Contents as a small phone is turned on its side. */
+export async function contentsKeepsTheReadersChapterInView(ctx) {
+  const page = await openFullReader(ctx, { width: 360, height: 640, mobile: true });
+  await openPlace(page, 'Contents', '#toc-panel.open');
+  const inView = () =>
+    page.evaluate(() => {
+      const entry = document.querySelector('#toc-panel [aria-current="true"]').getBoundingClientRect();
+      const over = document.elementFromPoint(entry.left + entry.width / 2, entry.top + entry.height / 2);
+      return over?.closest('[aria-current="true"]') !== null && over !== null;
+    });
+  assert.equal(await inView(), true, 'upright');
+  await turnTo(page, 568, 232);
+  assert.equal(await inView(), true, 'on its side');
+  await page.close();
+}
+
+/** On the smallest phone on its side the word and its definition line show above the buttons, which share one row. */
+export async function theSmallestPhoneShowsTheWordOnItsSide(ctx) {
+  const page = await openFullReader(ctx, { width: 568, height: 232, mobile: true });
+  await openAWord(page);
+  const { word, close, next } = await page.evaluate(() => {
+    const popup = document.querySelector('.hl-popup');
+    const box = (selector) => popup.querySelector(selector).getBoundingClientRect();
+    const onTop = (selector) => {
+      const at = box(selector);
+      return popup.querySelector(selector).contains(document.elementFromPoint(at.left + at.width / 2, at.top + at.height / 2));
+    };
+    return { word: onTop('.word-panel-low-word'), close: box('.panel-nav-close').top, next: box('.panel-nav-next').top };
+  });
+  assert.equal(word, true, 'the word is not covered by the buttons');
+  assert.equal(close, next, 'Close is in the row of Next word');
   await page.close();
 }

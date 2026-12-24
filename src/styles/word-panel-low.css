@@ -491,6 +491,22 @@
     'ignore next prev'
     'close close close';
 }
+/* A small phone on its side (568 × 232 px with Safari's bars) has room for the word and what it means only when the
+   buttons share one row: Close at the end where a thumb is, a group of its own as under the row (24 Dec 2026). */
+@media (min-width: 480px) and (max-width: 600px) and (max-height: 340px) {
+  .hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical) {
+    grid-template-columns: minmax(44px, 1fr) minmax(0, 3fr) minmax(0, 1.5fr) minmax(0, 2.5fr);
+    grid-template-areas: 'prev next ignore close';
+  }
+  .hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-left-hand:not(.panel-nav-vertical) {
+    grid-template-columns: minmax(0, 2.5fr) minmax(0, 1.5fr) minmax(0, 3fr) minmax(44px, 1fr);
+    grid-template-areas: 'close ignore next prev';
+  }
+  /* What is under the definition (Translate the sentence, Fix) is reached by scrolling: there is no room to grow. */
+  .word-panel-low-sheet > .hl-popup-body {
+    overflow-y: auto;
+  }
+}
 /* Ignore beside Next word on a phone's sheet (Ane, 9 Dec): drawn as the buttons around it, its word in the muted ink it
    has in the level row, since it is the rare one of the row. */
 .panel-nav-words > .panel-nav-ignore {
