@@ -10,6 +10,7 @@
 import { createInkReader, type Ink } from './column-ink';
 import { scrollAxis, smoothScroll, wheelScrollsInside } from './axis';
 import { motionEase, motionMs, motionToken } from '../motion';
+import { createReadersWord } from './readers-word';
 import { notePageTurn } from './page-turns';
 
 /** Runs of ink this close are one column. */
@@ -152,6 +153,9 @@ interface Options {
   root: () => ParentNode | null;
   /** The word in focus (an open word's panel): its page is shown when something else scrolled. */
   inFocus?: () => HTMLElement | null;
+  /** The section's words in reading order, and the first of them on screen, for the reader's place (readers-word.ts). */
+  words?: () => readonly HTMLElement[];
+  firstWord?: () => HTMLElement | null;
   /** A page was turned or settled. */
   onPage?: () => void;
   /**
@@ -210,6 +214,13 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
   let held = false;
   /** How far the page shown starts past where the scroller stands: more than 0 only at the end of the scroll (show). */
   let past = 0;
+  const place = createReadersWord({
+    words: () => options.words?.() ?? [],
+    firstWord: () => options.firstWord?.() ?? null,
+    beforePage: (word) => offsetOf(word) < (starts[page] ?? 0) - 2,
+  });
+  /** The size of the screen the page shown was cut for. */
+  let sizedFor = '';
   scroller.dataset.pages = '';
   // The line between the two pages of a spread: beside the scroller, so that it does not move with the text.
   const rule = scroller.ownerDocument.createElement('div');
@@ -228,6 +239,31 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     columns = columnsOf(ink);
     starts = pageStarts(columns, width(), axis.range(scroller), cutFrom);
     page = held ? pageAt(starts, cutFrom) : Math.min(page, starts.length - 1);
+  }
+
+  /** How far into the text a word stands, from the text's start. */
+  function offsetOf(word: HTMLElement): number {
+    return scroller.getBoundingClientRect().right - word.getBoundingClientRect().right + axis.offset(scroller);
+  }
+
+  /** Show a page the reader went to, or the text's own moves settled on: its first word is their place from now on. */
+  function goTo(to: number, behavior: ScrollBehavior): void {
+    show(to, behavior);
+    place.pageShown();
+  }
+
+  const sizeNow = () => `${scroller.clientWidth} ${scroller.clientHeight}`;
+
+  /** The screen changed shape: the page that holds the word in focus, else the reader's word. */
+  function showForSize(): void {
+    sizedFor = sizeNow();
+    cutFrom = 0;
+    measure();
+    const focus = options.inFocus?.();
+    const word = focus?.isConnected ? focus : place.word();
+    if (word && word.getBoundingClientRect().width > 0) page = pageAt(starts, offsetOf(word));
+    lastPage = page;
+    show(page, 'auto');
   }
 
   function show(to: number, behavior: ScrollBehavior): void {
@@ -304,7 +340,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
         if (rect.width > 0) to = pageAt(starts, box.right - rect.right + now);
       }
       lastPage = to;
-      show(to, 'auto');
+      goTo(to, 'auto');
     }, SETTLE_MS);
   }
 
@@ -354,11 +390,7 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     else pages.back();
   };
 
-  const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
-    cutFrom = 0;
-    measure();
-    show(page, 'auto');
-  });
+  const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(showForSize);
   resized?.observe(scroller);
   scroller.addEventListener('scroll', onScroll, { passive: true });
   scroller.addEventListener('wheel', onWheel, { passive: false, capture: true });
@@ -371,14 +403,14 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
     forward() {
       measure();
       if (page >= starts.length - 1) return false;
-      show(page + 1, 'smooth');
+      goTo(page + 1, 'smooth');
       notePageTurn();
       return true;
     },
     back() {
       measure();
       if (page <= 0) return false;
-      show(page - 1, 'smooth');
+      goTo(page - 1, 'smooth');
       notePageTurn();
       return true;
     },
@@ -386,11 +418,13 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       return { at: page + 1, of: starts.length };
     },
     measure() {
+      if (place.word() && sizeNow() !== sizedFor) return showForSize();
+      sizedFor = sizeNow();
       cutFrom = 0;
       measure();
       const to = pageAt(starts, axis.offset(scroller), axis.range(scroller));
       lastPage = to;
-      show(to, 'auto');
+      goTo(to, 'auto');
     },
     hold() {
       held = true;
@@ -405,10 +439,11 @@ export function startVerticalPages(scroller: HTMLElement, options: Options): Ver
       measure();
       held = false;
       lastPage = page;
-      show(page, 'auto');
+      goTo(page, 'auto');
     },
     stop() {
       clearTimeout(settle);
+      place.stop();
       resized?.disconnect();
       scroller.removeEventListener('scroll', onScroll);
       scroller.removeEventListener('wheel', onWheel, { capture: true });

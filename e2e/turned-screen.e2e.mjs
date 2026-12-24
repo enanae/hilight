@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { openFullReader, openPlace } from './lib/full-reader.mjs';
 
-export const timeouts = { contentsOpenTheBookKeepsItsPlaceAsTheScreenIsTurned: 120_000, theWordPanelTakesTheNewShapesButtons: 120_000 };
+export const timeouts = { contentsOpenTheBookKeepsItsPlaceAsTheScreenIsTurned: 120_000, theWordPanelTakesTheNewShapesButtons: 120_000, verticalTextKeepsItsPlaceAsTheScreenIsTurned: 120_000 };
 
 /** The words a turn may move the first word on screen by: a line, where the lines break elsewhere. */
 const A_LINE_OF_WORDS = 20;
@@ -105,4 +105,34 @@ export async function theSmallestPhoneShowsTheWordOnItsSide(ctx) {
   assert.equal(word, true, 'the word is not covered by the buttons');
   assert.equal(close, next, 'Close is in the row of Next word');
   await page.close();
+}
+
+/**
+ * Vertical text keeps the reader's page as the screen is turned, and turned back, however often. Before, the number of
+ * the page was kept, and a phone turned three times went from a chapter's middle back to its start.
+ */
+export async function verticalTextKeepsItsPlaceAsTheScreenIsTurned(ctx) {
+  for (const [device, first, second] of [
+    ['a phone', [375, 700], [700, 320]],
+    ['a folding phone', [344, 800], [690, 760]],
+  ]) {
+    const page = await ctx.newPage({ width: first[0], height: first[1], mobile: true });
+    await page.goto(ctx.appUrl);
+    await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'no' })));
+    await page.reload();
+    await page.openBook(ctx.books.chineseVertical);
+    await page.waitFor(() => window.__e2e.words().length > 100 && !window.__e2e.busy(), { message: 'the words marked', timeout: 30_000 });
+    await page.settled({ atLeast: 1200 });
+    await page.evaluate(() => window.__e2e.words()[130].scrollIntoView({ inline: 'start' }));
+    await page.settled({ atLeast: 1200 });
+    const before = await firstWordAt(page);
+    assert.ok(before > 50, `${device}: in the middle of the chapter`);
+    for (let turn = 1; turn <= 2; turn++) {
+      await turnTo(page, ...second);
+      assert.ok(await page.evaluate((n) => window.__e2e.inView(window.__e2e.words()[n]), before), `${device}, turn ${turn}: the first word is on the page`);
+      await turnTo(page, ...first);
+      assert.equal(await firstWordAt(page), before, `${device}, turned back ${turn}: the same page`);
+    }
+    await page.close();
+  }
 }

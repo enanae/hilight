@@ -83,7 +83,8 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
       ? null
       : new ResizeObserver(() => {
           takeInWidth();
-          if (!watch.vertical()) return;
+          // Whole pages keep the reader's page themselves (vertical-pages.ts).
+          if (!watch.vertical() || scroller.dataset.pages !== undefined) return;
           axis().setOffset(scroller, lastOffset);
           watch.inFocus?.()?.scrollIntoView?.({ block: 'center' });
         });

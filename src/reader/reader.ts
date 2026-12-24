@@ -679,6 +679,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     pages ??= startVerticalPages(mounted.scroller, {
       root: () => mounted?.host.shadowRoot ?? null,
       ...(inFocus && { inFocus }),
+      words: () => words.spans,
+      firstWord: () => firstVisibleWord(words.spans),
       onPage: () => updateProgress(),
       // Wider than a phone, two pages side by side (story VR11).
       spread: showsSpread,
@@ -686,7 +688,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   }
 
   const axis = () => scrollAxis(vertical.value);
-
 
   /**
    * Show the section: its text first, unmarked (a word's mark takes no room, so marking moves
