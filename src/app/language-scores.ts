@@ -65,6 +65,8 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   id: { fit: 89, misleading: 3, measured: '2026-12-24' },
   // 24 Dec 2026, the first measurement: 440 words of 45 sentences, each from another document (UD Ukrainian IU: news, law,
   // fiction, letters and web posts), judged by readers who had not built the definitions. Names are left out.
+  // The definitions written later that day are not counted here: on other text (317 words of translated news) they went
+  // from 94 / 2 to 94 / 1, but the judge was the one who had written them, who counts more kindly.
   uk: { fit: 84, misleading: 4, measured: '2026-12-24' },
 };
 

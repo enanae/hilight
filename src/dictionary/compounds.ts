@@ -4,6 +4,7 @@
  * lacks most compounds (krigsakademiet, Modalkategorie) but has their parts.
  */
 import { fallbackForms, longEndings } from './fallback-forms';
+import { nameCaseForms } from './name-cases';
 import { withoutParticle } from './korean-particles';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
@@ -54,8 +55,8 @@ const NAME_GENITIVES: Record<string, string[]> = {
 
 /**
  * Forms to ask for a word printed with a capital as a name, before it is split into parts: the name as printed, then
- * without a genitive ending (Russlands: Russlands, Russland). Russlands was read as rus "intoxication" + land
- * (Ane, 17 Dec 2026).
+ * without a genitive ending (Russlands: Russlands, Russland) or in its dictionary form (Барселоні: Барселона).
+ * Russlands was read as rus "intoxication" + land (Ane, 17 Dec 2026).
  */
 export function nameForms(language: string, name: string): string[] {
   const forms = [name];
@@ -64,7 +65,7 @@ export function nameForms(language: string, name: string): string[] {
   for (const ending of NAME_GENITIVES[primaryLanguage(language)] ?? []) {
     if (name.length - ending.length >= 3 && name.endsWith(ending)) forms.push(name.slice(0, -ending.length));
   }
-  return [...new Set(forms)];
+  return [...new Set([...forms, ...nameCaseForms(language, name)])];
 }
 
 /**

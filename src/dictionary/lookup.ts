@@ -6,6 +6,7 @@ import { cachedEntry, changeForeground, isEarlierShape, isOwnDictionary, memoryK
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
 import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, nameForms, tableSplit } from './compounds';
+import { hasNameCases } from './name-cases';
 import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
@@ -939,18 +940,22 @@ async function findAsAlone(
   if (notFound(result) && !template && !exact) {
     result = await tableFormLookup(language, word, limit, signal, early);
   }
+  // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec
+  // 2026). The name and its forms without a case ending are asked for before the word is split, and where the language
+  // has a rule for each case, before the search too, which the downloaded dictionary cannot answer (Лондоном).
+  const namesFirst = hasNameCases(language);
+  const nameLookup = async (otherwise: LookupResult): Promise<LookupResult> => {
+    const forms = names.flatMap((name) => nameForms(language, name)).filter((form) => !firstForms.includes(form) && !tried.includes(form));
+    return forms.length > 0 ? firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal) : otherwise;
+  };
+  if (notFound(result) && !exact && namesFirst) result = await nameLookup(result);
   if (notFound(result) && !template && !exact) {
     result = await searchLookup(language, word, limit, signal);
   }
   if (notFound(result) && vowelled && !exact && otherForms.length === 0 && wholePageLast) {
     result = await firstSettled([formLookup(language, word, template, limit, vowelled, true, {}, pageReads)], signal);
   }
-  if (notFound(result) && !exact && names.length > 0) {
-    // A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec
-    // 2026). The name and its forms without a genitive ending are asked for before the word is split.
-    const forms = names.flatMap((name) => nameForms(language, name)).filter((form) => !firstForms.includes(form) && !tried.includes(form));
-    if (forms.length > 0) result = await firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
-  }
+  if (notFound(result) && !exact && !namesFirst) result = await nameLookup(result);
   if (notFound(result) && !exact) {
     const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
     if (signal?.aborted) return CANCELLED;

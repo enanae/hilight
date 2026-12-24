@@ -342,11 +342,13 @@ function withObjectNotes(text: string): string {
 const asPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * A dictionary form followed by the gender Wiktionary prints after its link ("دُسْتُورِيّ m", "Hundert n", "öl c"), as
- * the export gives some: the link is to the word alone. Only a word of one piece, and never in English, where "soft
- * c" is a word.
+ * A dictionary form followed by the grammar marks Wiktionary prints after its link ("دُسْتُورِيّ m", "Hundert n", "öl c",
+ * "vaso m or f", "знати impf"), as the export gives some: the link is to the word alone. Without the marks of a verb's
+ * aspect, 6,700 Ukrainian and 400 Russian forms (знаю, пішов) said which form they are and nothing about what they mean
+ * (24 Dec 2026). Only a word of one piece, and never in English, where "soft c" is a word.
  */
-const GENDER_AFTER = /^(\S+) ((?:m|f|n|c)(?: (?:pl|du))?|pl)$/u;
+const GRAMMAR_MARK = '(?:pf|impf|m|f|n|c|pl|pers|inan|anim)';
+const MARKS_AFTER = new RegExp(`^(\\S+) ${GRAMMAR_MARK}(?: (?:or )?(?:${GRAMMAR_MARK}|sg|du))*$`, 'u');
 
 /**
  * A line that only names another spelling or form of the word, which the export does not mark as one: "Traditional tone
@@ -359,8 +361,20 @@ const GENDER_AFTER = /^(\S+) ((?:m|f|n|c)(?: (?:pl|du))?|pl)$/u;
 const NAMES_A_SPELLING =
   /^(\([^()]*\) )?((?:(?!(?:an?|the|in|as|any|some|one|by|with|to|for|forms?)\b)[^\s(),;:.–]+ ){1,6}(?:spelling|form) of )((?!(?:address|the|an?|certain|common)\b)[^\s(),;:／/+[“”"][^(),;:／/+[“”"]*?)((?: ?[／/][^\s(]+)?(?: (?:which|under|used|when|before|after)\b.*| \([^()]*(?:\([^()]*\)[^()]*)*\))?\.?)$/iu;
 
+/**
+ * A line that only says which form of a word this is, which the export does not mark either: "third-person singular
+ * synthetic future indicative of ма́ти impf (máty)", "vocative/locative singular of serwis", "active of rilis". In the
+ * downloaded dictionaries about 2,300 words have one (24 Dec 2026): Polish 830, Indonesian 610, Ukrainian 460, Finnish
+ * 360, Swedish 40, French 30. Written in grammar words alone, so that "degree of purity" stays a definition.
+ */
+const GRAMMAR_WORD =
+  '(?:(?:first|second|third)-person|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old)';
+const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
+
 /** The line with the word it names marked, as the export marks the others (`@word@text`), or the line itself. */
-function withNamedSpelling(definition: string): { label: string; definition: string } {
+function withNamedWord(definition: string): { label: string; definition: string } {
+  const form = NAMES_A_FORM.exec(definition);
+  if (form) return { label: '', definition: `@${form[2]!}@${definition}` };
   const [, label = '', lead, word, rest] = NAMES_A_SPELLING.exec(definition) ?? [];
   if (!lead || !word || word.includes('@')) return { label: '', definition };
   return { label: label.trim(), definition: `@${word}@${lead}${word}${rest}` };
@@ -376,12 +390,12 @@ const labelHtml = (label: string) => `<span class="usage-label-sense">${escape(l
  * утихать, so almost every Russian and Arabic form had no meaning offline (17 Dec 2026).
  */
 export function definitionHtml(definition: string, languageName: string, language = ''): string {
-  const named = withNamedSpelling(definition);
+  const named = withNamedWord(definition);
   const formOf = /^@([^@]+)@(.*)$/su.exec(named.definition);
   if (formOf) {
     const [, given, text] = formOf as unknown as [string, string, string];
-    const gendered = primaryLanguage(language) === 'en' ? null : GENDER_AFTER.exec(given);
-    const lemma = gendered ? gendered[1]! : given;
+    const marked = primaryLanguage(language) === 'en' ? null : MARKS_AFTER.exec(given);
+    const lemma = marked ? marked[1]! : given;
     const page = pageNameOf(lemma, language);
     const link = `<span class="form-of-definition-link"><i class="mention"><a rel="mw:WikiLink" href="/wiki/${encodeURIComponent(page)}#${encodeURIComponent(languageName)}" title="${escape(page)}">${escape(lemma)}</a></i></span>`;
     // The word it is a form of, where the line names it ("plural of terreno", "superseded spelling of rio, deprecated

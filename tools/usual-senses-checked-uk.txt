@@ -6,7 +6,6 @@
 мати	Verb	to have to, to be supposed to
 мати	Noun	mother
 тис	Noun	short for тисяча: thousand
-чин	Noun	way, manner; rank
 ласка	Noun	kindness, favour (будь ласка: please)
 ласка	Noun	tenderness, affection
 да	Particle	yes (informal)
@@ -98,7 +97,6 @@
 керівництво	Noun	guide, manual
 погляд	Noun	look, glance; view, opinion
 знак	Noun	sign, mark
-привід	Noun	reason, excuse
 самий	Pronoun	the very, the same; most
 стосуватися	Verb	to concern, to be about
 хід	Noun	course, progress; move
@@ -127,8 +125,6 @@
 посад	Noun	trading quarter outside the walls (in the past)
 поширення	Noun	spread, spreading
 приміщення	Noun	room, premises
-рід	Noun	family, clan
-рід	Noun	gender (in grammar); kind
 вбити	Verb	to kill
 вбити	Verb	to hammer in
 вбивати	Verb	to kill
@@ -506,8 +502,6 @@
 руський	Adjective	of Rus
 ухвала	Noun	decision, ruling (of a court)
 відмінний	Adjective	excellent; different
-відміна	Noun	cancelling, abolishing
-відміна	Noun	declension (in grammar)
 громада	Noun	community; hromada (local district)
 україна	Noun	Ukraine
 кругом	Adverb	all around
@@ -547,3 +541,471 @@
 невиразний	Adjective	unclear, expressionless
 виконавець	Noun	performer
 дзвонити	Verb	to ring; to call, to phone
+# 24 Dec 2026, second round: words whose first sense in the dictionary is not how today's news, essays and stories use
+# them (сходи "east", кинути "to cast"), counted in 20,000 translated sentences of UA-GEC (CC BY).
+більше	Adverb	more
+більше	Adverb	(не … більше) no longer
+найбільше	Adverb	most, most of all
+менше	Adverb	less, fewer
+найменше	Adverb	least
+найменше	Adverb	(щонайменше) at least
+раніше	Adverb	before, earlier
+пізніше	Adverb	later
+вище	Adverb	above
+вище	Adverb	higher
+нижче	Adverb	below
+нижче	Adverb	lower
+далі	Adverb	further
+далі	Adverb	then, next
+ближче	Adverb	closer, nearer
+швидше	Adverb	faster
+швидше	Adverb	rather, sooner
+краще	Adverb	better
+гірше	Adverb	worse
+довше	Adverb	longer
+далеко	Adverb	far, far away
+рука	Noun	hand
+рука	Noun	arm
+сон	Noun	sleep
+сон	Noun	dream
+нога	Noun	leg
+нога	Noun	foot
+думка	Noun	thought, idea
+думка	Noun	opinion
+справа	Noun	matter, business
+справа	Noun	case
+справа	Noun	affair
+сила	Noun	strength, force, power
+можливість	Noun	opportunity
+можливість	Noun	possibility, ability
+момент	Noun	moment
+момент	Noun	point
+стояти	Verb	to stand
+сидіти	Verb	to sit
+отримати	Verb	to get, to receive
+отримувати	Verb	to get, to receive
+відповісти	Verb	to answer, to reply
+батько	Noun	father
+батько	Noun	(plural батьки) parents
+зовсім	Adverb	quite, completely
+зовсім	Adverb	(зовсім не) not at all
+бік	Noun	side
+бік	Noun	direction
+досить	Adverb	quite, rather
+досить	Adverb	enough
+доволі	Adverb	quite, rather
+земля	Noun	ground, land
+земля	Noun	earth
+точно	Adverb	exactly
+точно	Adverb	definitely
+чин	Noun	way
+чин	Noun	(таким чином) thus, in this way
+більшість	Noun	most, the majority
+вигляд	Noun	look, appearance
+вигляд	Noun	form
+вигляд	Noun	view
+відповідати	Verb	to answer
+відповідати	Verb	to match
+відповідати	Verb	to be responsible for
+сильно	Adverb	very much, strongly
+хлопець	Noun	boy, guy
+хлопець	Noun	boyfriend
+окрім	Preposition	except
+окрім	Preposition	besides, in addition to
+виходити	Verb	to go out
+виходити	Verb	to turn out
+виходити	Verb	to come out
+мета	Noun	goal, aim, purpose
+основний	Adjective	main, basic
+дані	Noun	data, information
+близько	Adverb	near, close
+близько	Adverb	about, approximately
+палець	Noun	finger
+палець	Noun	toe
+минулий	Adjective	last (week, year)
+минулий	Adjective	past
+мабуть	Adverb	probably, perhaps
+створення	Noun	creation, creating
+значення	Noun	meaning
+значення	Noun	importance
+значення	Noun	value
+аж	Adverb	as much as, even
+аж	Adverb	(аж до) up to, until
+вести	Verb	to lead
+вести	Verb	to conduct, to keep up
+вести	Verb	(себе) to behave
+досі	Adverb	still
+досі	Adverb	until now
+протягом	Preposition	during, for, over (a time)
+давати	Verb	to give
+давати	Verb	to let
+давати	Verb	(давай) let's
+таки	Particle	after all, still, indeed
+значно	Adverb	much, considerably
+сфера	Noun	field, area
+сфера	Noun	sphere
+участь	Noun	part, participation
+черга	Noun	turn
+черга	Noun	queue, line
+зір	Noun	eyesight
+зір	Noun	(точка зору) point of view
+поруч	Adverb	nearby, next to
+викликати	Verb	to cause
+викликати	Verb	to call, to summon
+змога	Noun	opportunity
+змога	Noun	(мати змогу) to be able to
+перевага	Noun	advantage, benefit
+перевага	Noun	preference
+інше	Noun	something else, other things
+прямо	Adverb	straight
+прямо	Adverb	directly
+ставити	Verb	to put, to set
+ставити	Verb	(питання) to ask
+додаток	Noun	app, application
+додаток	Noun	appendix, addition
+усього	Adverb	only, in total
+вогонь	Noun	fire
+вогонь	Noun	(plural вогні) lights
+межа	Noun	limit, border, boundary
+внутрішній	Adjective	internal, inner
+внутрішній	Adjective	domestic
+схід	Noun	east
+схід	Noun	(plural сходи) stairs
+сходи	Noun	stairs, staircase
+щойно	Adverb	just (now)
+щойно	Adverb	as soon as
+достатньо	Adverb	enough
+достатньо	Adverb	quite
+вчити	Verb	to teach
+вчити	Verb	to learn
+геть	Adverb	completely, entirely
+геть	Adverb	away
+напевно	Adverb	probably
+напевно	Adverb	for certain
+політика	Noun	politics
+політика	Noun	policy
+потрапити	Verb	to get to, to end up in
+потрапити	Verb	to hit (a target)
+потрапляти	Verb	to get to, to end up in
+вирішення	Noun	solving, solution
+запропонувати	Verb	to offer, to suggest
+значить	Adverb	so, that means
+грошовий	Adjective	of money, financial
+область	Noun	region, province
+область	Noun	field, area
+стосовно	Preposition	about, regarding
+порядок	Noun	order
+порядок	Noun	(порядок денний) agenda
+повідомити	Verb	to say, to report
+повідомити	Verb	to inform
+кабінет	Noun	office, study
+кабінет	Noun	(Кабінет Міністрів) cabinet
+реалізація	Noun	carrying out, implementation
+мінімум	Noun	minimum
+мінімум	Noun	at least
+кинути	Verb	to throw
+кинути	Verb	to leave, to quit
+отримання	Noun	getting, receiving
+здатися	Verb	to seem
+здатися	Verb	to give up, to surrender
+відпочинок	Noun	rest
+відпочинок	Noun	holiday
+подібний	Adjective	similar, like
+подібний	Adjective	such
+виклик	Noun	challenge
+виклик	Noun	call
+зворотний	Adjective	opposite, reverse
+зворотний	Adjective	return
+навколишній	Adjective	surrounding
+постійний	Adjective	constant
+постійний	Adjective	permanent
+сліду	Noun	trace, trail, footprint
+співбесіда	Noun	interview (for a job)
+веселий	Adjective	cheerful, merry
+веселий	Adjective	fun
+холодно	Adverb	cold, it is cold
+холодно	Adverb	coldly
+вихід	Noun	way out, exit
+вихід	Noun	release
+звернути	Verb	to turn
+звернути	Verb	(увагу) to pay (attention)
+мовити	Verb	to say
+внизу	Adverb	below, at the bottom, downstairs
+вразити	Verb	to impress, to amaze
+вразити	Verb	to strike
+визначення	Noun	definition
+визначення	Noun	determining
+товар	Noun	product, item
+товар	Noun	(plural товари) goods
+безліч	Noun	a great many, lots of
+квітка	Noun	flower
+курити	Verb	to smoke
+рамка	Noun	frame
+рамка	Noun	(у рамках) within, as part of
+рамки	Noun	frame
+рамки	Noun	limits
+рамки	Noun	(у рамках) within, as part of
+вирішити	Verb	to decide
+вирішити	Verb	to solve
+вирішувати	Verb	to decide
+вирішувати	Verb	to solve
+член	Noun	member
+запис	Noun	recording
+запис	Noun	record, entry, note
+викладач	Noun	teacher, lecturer
+цифра	Noun	number, figure, digit
+байдуже	Adverb	it does not matter
+байдуже	Adverb	(мені байдуже) I do not care
+пропонувати	Verb	to offer, to suggest
+копійка	Noun	kopiyka (a hundredth of a hryvnia), cent
+максимально	Adverb	as much as possible, extremely
+тупий	Adjective	blunt
+тупий	Adjective	stupid
+народження	Noun	birth
+народження	Noun	(день народження) birthday
+причому	Conjunction	and what is more, moreover
+пункт	Noun	point, item
+пункт	Noun	place
+вирушити	Verb	to set off, to leave
+доказ	Noun	proof, evidence
+зайвий	Adjective	extra, unnecessary
+окуляри	Noun	glasses
+халат	Noun	dressing gown, robe
+халат	Noun	white coat
+поділитися	Verb	to share
+поділитися	Verb	to be divided
+орган	Noun	body, authority
+орган	Noun	organ
+боляче	Adverb	painfully
+боляче	Adverb	it hurts
+наказати	Verb	to order, to tell (to do)
+плата	Noun	payment, fee
+пригода	Noun	adventure
+пригода	Noun	accident
+прізвище	Noun	surname, last name
+цінувати	Verb	to value, to appreciate
+капелюх	Noun	hat
+розповідь	Noun	story, tale
+оповідь	Noun	story, telling
+рід	Noun	kind
+рід	Noun	family, clan
+рід	Noun	(свого роду) a kind of
+актуальний	Adjective	relevant, topical, current
+вина	Noun	guilt, fault
+кадри	Noun	staff, personnel
+кадри	Noun	(of a film) shots
+сусідній	Adjective	next, neighbouring
+випадково	Adverb	by chance, accidentally
+минати	Verb	to pass, to go by
+режим	Noun	mode
+режим	Noun	regime
+режим	Noun	schedule
+привід	Noun	reason, occasion
+привід	Noun	(з приводу) about, regarding
+захват	Noun	delight, enthusiasm
+легкий	Adjective	light
+легкий	Adjective	easy
+передавати	Verb	to pass on, to hand over
+передавати	Verb	to convey, to transmit
+відміна	Noun	cancellation
+відміна	Noun	(на відміну від) unlike
+самостійно	Adverb	independently, on your own
+чутно	Adverb	can be heard, audible
+заявити	Verb	to state, to announce
+переконання	Noun	belief, conviction
+гаразд	Particle	all right, okay, fine
+зрости	Verb	to grow, to increase
+зростати	Verb	to grow, to increase
+махнути	Verb	to wave
+розгорнути	Verb	to open, to unfold
+жвавий	Adjective	lively, brisk
+нібито	Conjunction	as if, supposedly
+почуватися	Verb	to feel
+прагнути	Verb	to strive for, to want
+прошепотіти	Verb	to whisper
+фокус	Noun	focus
+фокус	Noun	(magic) trick
+видати	Verb	to publish, to issue
+видати	Verb	to give out
+зважаючи	Preposition	(на) taking into account, given
+незалежно	Adverb	independently
+незалежно	Adverb	(незалежно від) regardless of
+апаратура	Noun	equipment
+божевільний	Adjective	crazy, mad
+епоха	Noun	era, age
+надання	Noun	giving, providing
+назустріч	Adverb	towards (someone), to meet
+пролунати	Verb	to sound, to ring out
+бал	Noun	ball (dance)
+бал	Noun	point, mark
+прийняття	Noun	acceptance
+прийняття	Noun	adoption
+прийняття	Noun	(рішення) making (a decision)
+стінка	Noun	wall
+бажано	Adverb	preferably, it is desirable
+звалитися	Verb	to fall, to collapse
+полегшити	Verb	to make easier, to ease
+проведення	Noun	holding, carrying out
+їдальня	Noun	dining room
+їдальня	Noun	canteen
+винний	Adjective	guilty, to blame
+конструкція	Noun	structure, construction, design
+плащ	Noun	coat, cloak
+плащ	Noun	raincoat
+худоба	Noun	cattle, livestock
+підвищити	Verb	to increase, to raise
+біг	Noun	running, run
+вживати	Verb	to use
+вживати	Verb	to consume
+входити	Verb	to enter
+входити	Verb	(до) to be part of
+охорона	Noun	protection
+охорона	Noun	guard, security
+статися	Verb	to happen
+голод	Noun	hunger
+голод	Noun	famine
+запалити	Verb	to light
+надходження	Noun	income
+надходження	Noun	arrival, receipt
+спостерігати	Verb	to watch, to observe
+суворо	Adverb	strictly, severely
+губи	Noun	lips
+прибулець	Noun	newcomer
+прибулець	Noun	alien
+сільський	Adjective	rural, of a village
+сільський	Adjective	(господарство) agriculture
+незрозуміло	Adverb	unclear, it is not clear
+район	Noun	district, area
+відновити	Verb	to restore, to renew
+однозначно	Adverb	definitely, clearly
+призначення	Noun	purpose
+призначення	Noun	appointment
+проводитися	Verb	to be held, to be carried out
+рис	Noun	rice
+хворіти	Verb	to be ill
+кредит	Noun	loan, credit
+зручний	Adjective	convenient
+зручний	Adjective	comfortable
+одягнути	Verb	to put on (clothes)
+одягнути	Verb	to dress
+опуститися	Verb	to go down, to sink, to drop
+може	Adverb	maybe, perhaps
+сподіватися	Verb	to hope
+звук	Noun	sound
+долар	Noun	dollar
+звичайно	Adverb	of course
+звичайно	Adverb	usually
+засіб	Noun	means, tool, way
+засіб	Noun	(plural засоби) media, resources
+понад	Preposition	more than, over
+понад	Preposition	above
+збиратися	Verb	to be going to, to intend
+збиратися	Verb	to gather
+наразі	Adverb	currently, now
+ніяк	Adverb	in no way, not at all
+сума	Noun	amount, sum
+необхідність	Noun	need, necessity
+виникнути	Verb	to arise, to appear
+зазначити	Verb	to note, to point out
+зображення	Noun	image, picture
+промовити	Verb	to say
+висловлення	Noun	statement, expression
+блок	Noun	block
+блок	Noun	unit
+блок	Noun	bloc
+характер	Noun	character
+характер	Noun	nature
+безпека	Noun	safety, security
+подати	Verb	to give, to hand
+подати	Verb	to submit, to file
+літак	Noun	plane
+купа	Noun	heap, pile
+купа	Noun	a lot of
+число	Noun	number
+число	Noun	date
+цілком	Adverb	quite, completely
+прийняти	Verb	to accept, to take
+прийняти	Verb	to adopt
+клас	Noun	class
+клас	Noun	grade
+клас	Noun	classroom
+кордон	Noun	border
+кордон	Noun	(за кордоном) abroad
+дещо	Pronoun	something, a few things
+дещо	Adverb	somewhat, slightly
+чужий	Adjective	someone else's
+чужий	Adjective	foreign, strange
+влада	Noun	power
+влада	Noun	authorities
+чудово	Adverb	great, wonderfully
+рідний	Adjective	own, native
+рідний	Adjective	dear
+рідний	Adjective	(plural рідні) family, relatives
+страшно	Adverb	terribly
+страшно	Adverb	it is scary
+відомо	Adverb	it is known
+гусак	Noun	goose
+кут	Noun	corner
+кут	Noun	angle
+ріг	Noun	corner (of a street)
+ріг	Noun	horn
+міра	Noun	measure
+міра	Noun	extent, degree
+вітати	Verb	to greet, to welcome
+вітати	Verb	to congratulate
+проходити	Verb	to pass, to go through
+проходити	Verb	to take place
+поміж	Preposition	among, between
+міцно	Adverb	firmly, tightly, strongly
+нагода	Noun	chance, opportunity
+обійми	Noun	embrace, hug, arms
+прагнення	Noun	desire, striving
+винен	Adjective	guilty, to blame
+винен	Adjective	owing (money)
+здригнутися	Verb	to shudder, to give a start
+небагато	Adverb	a little, not much
+рахунок	Noun	account
+рахунок	Noun	bill
+рахунок	Noun	score
+рахунок	Noun	(за рахунок) at the expense of, thanks to
+постановка	Noun	production, staging (of a play)
+постановка	Noun	setting
+стрічка	Noun	tape, ribbon
+стрічка	Noun	film
+стрічка	Noun	feed (online)
+підказка	Noun	hint, clue, tip
+прийом	Noun	reception
+прийом	Noun	technique, method
+перспектива	Noun	prospect
+перспектива	Noun	perspective
+оселя	Noun	home, house
+підвести	Verb	to raise, to lift
+підвести	Verb	to let down
+підвестися	Verb	to stand up, to get up
+найчастіше	Adverb	most often
+божевільний	Noun	madman
+міцний	Adjective	strong, firm
+метод	Noun	method, way
+подорож	Noun	journey, trip
+плавно	Adverb	smoothly
+людина	Noun	person, human being
+колоти	Verb	to stab, to prick
+колоти	Verb	to chop
+бійка	Noun	fight
+голосування	Noun	vote, voting
+зіткнутися	Verb	to collide
+зіткнутися	Verb	(з) to face, to run into
+оскільки	Conjunction	since, because
+відзначити	Verb	to mark, to celebrate
+відзначити	Verb	to note
+обвинувачення	Noun	accusation, charge
+обвинувачення	Noun	prosecution
+повно	Adverb	full (of), lots of
+назва	Noun	name, title
+стягувати	Verb	to pull tight
+стягувати	Verb	to charge, to collect (a tax or fine)
+травмувати	Verb	to injure
+травмувати	Verb	to traumatise
+накласти	Verb	to put on
+накласти	Verb	to impose
+обстріляти	Verb	to fire at, to shell
