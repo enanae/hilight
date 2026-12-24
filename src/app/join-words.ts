@@ -165,7 +165,7 @@ async function joinPhrases(language: string): Promise<{ joined: number; undo: Un
 }
 
 /** What the joined spellings differed in, for the message: their apostrophes, else the marks the language's key leaves out. */
-const MARKS: Readonly<Record<string, string>> = { ar: 'vowel marks', ru: 'stress marks' };
+const MARKS: Readonly<Record<string, string>> = { ar: 'vowel marks', ru: 'stress marks', uk: 'stress marks' };
 
 /** How the spellings joined differed, said after "written with different": apostrophes, the language's marks, or spellings. */
 function differentWhat(language: string, spellings: readonly string[]): string {

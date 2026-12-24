@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 export const knownDefects = {};
 export const timeouts = { byTouch: 1_500_000, byMouse: 1_500_000, byKeyboard: 1_500_000, sortAndPracticeAgree: 1_500_000, marksMadeBeforeTheLanguagePackStay: 300_000, aBookOpenedAgainShowsItsLevelsAtOnce: 600_000 };
 
-const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
+const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'uk', 'vi', 'zh'];
 const ONLY = process.env.LEVELS_ONLY?.split(',') ?? LANGUAGES;
 /** Languages that ask for their language pack before the first book. */
 const PACKED = new Set(['ja', 'ko', 'zh']);

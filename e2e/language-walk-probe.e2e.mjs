@@ -62,7 +62,7 @@ const FILES = [
   ['srt', FILE('la-casa-del-rio.srt'), 'es'],
   ['vtt', FILE('la-casa-del-rio.vtt'), 'es'],
 ];
-const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'vi', 'zh'];
+const LANGUAGES = ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'ko', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'th', 'tr', 'uk', 'vi', 'zh'];
 const STARTER = (code) => new URL(`../public/starters/${code}.epub`, import.meta.url).pathname;
 const SIZES = { touch: { width: 375, height: 812 }, mouse: { width: 1280, height: 800 }, keyboard: { width: 1280, height: 800 } };
 

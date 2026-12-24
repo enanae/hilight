@@ -643,6 +643,54 @@
     }
    ]
   },
+  "uken": {
+   "version": "1.0",
+   "memoryMb": 130,
+   "files": [
+    {
+     "type": "model",
+     "name": "model.uken.intgemm.alphas.bin",
+     "size": 17141051,
+     "sha256": "2e7b8bc9d2569d8b4ae244e964cdc343a0aa3735cc83ecb664be84a37cb45f48"
+    },
+    {
+     "type": "lex",
+     "name": "lex.50.50.uken.s2t.bin",
+     "size": 3914120,
+     "sha256": "32b5e0df493671a223cb5cb32430181cbb7fe6b5562c91dbc3d35410d37e5ff6"
+    },
+    {
+     "type": "vocab",
+     "name": "vocab.uken.spm",
+     "size": 886410,
+     "sha256": "8b51480dfc4ca2d7a08d2bfdaa9e57353ca97e6cf3d5f9aba4c0179d3665bfc0"
+    }
+   ]
+  },
+  "enuk": {
+   "version": "1.0",
+   "memoryMb": 130,
+   "files": [
+    {
+     "type": "model",
+     "name": "model.enuk.intgemm.alphas.bin",
+     "size": 17141051,
+     "sha256": "66d2bc90cf1079743afb8c71e95182007c884c8f8a511685c1d47edda4a3e8af"
+    },
+    {
+     "type": "lex",
+     "name": "lex.50.50.enuk.s2t.bin",
+     "size": 2822044,
+     "sha256": "8f63978540e82a2cae89101cab9a35e7ea0abd3de1fe234b2f769ed378b894f9"
+    },
+    {
+     "type": "vocab",
+     "name": "vocab.enuk.spm",
+     "size": 885736,
+     "sha256": "330fe40da410c7a41fcbf6aa98a2e619600b235b278c186c0f04c8ad1c2fbb7d"
+    }
+   ]
+  },
   "enid": {
    "version": "1.0",
    "memoryMb": 130,

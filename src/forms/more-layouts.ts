@@ -557,7 +557,7 @@ const ENGLISH: KindLayouts = {
   ],
 };
 
-// ---- Russian, Polish -----------------------------------------------------------------------------------------------------
+// ---- Russian, Ukrainian, Polish -----------------------------------------------------------------------------------------------------
 
 const RUSSIAN_PERSONS: Persons = [
   ['я', 'я'],
@@ -639,6 +639,88 @@ const RUSSIAN: KindLayouts = {
       ],
     })),
     { name: '', cards: [listCard('Comparison', [['comp', 'comparative']])] },
+  ],
+};
+
+const UKRAINIAN_PERSONS: Persons = [
+  ['я', 'я'],
+  ['ти', 'ти'],
+  ['він, вона, воно', 'він'],
+  ['ми', 'ми'],
+  ['ви', 'ви'],
+  ['вони', 'вони'],
+];
+
+const UKRAINIAN_CASES = [
+  ['nom', 'nominative'],
+  ['gen', 'genitive'],
+  ['dat', 'dative'],
+  ['acc', 'accusative'],
+  ['ins', 'instrumental'],
+  ['loc', 'locative'],
+  ['voc', 'vocative'],
+] as const;
+
+const UKRAINIAN: KindLayouts = {
+  pron: [{ name: 'Forms', cards: [listCard('Pronoun', UKRAINIAN_CASES.slice(0, 6))] }],
+  verb: [
+    {
+      name: 'Tenses',
+      cards: [
+        { title: 'Present', rows: personRows('pres', UKRAINIAN_PERSONS) },
+        // A perfective verb has no present; an imperfective one also has a future of one word (говоритиму).
+        { title: 'Future', rows: personRows('fut', UKRAINIAN_PERSONS) },
+        listCard('Past', [
+          ['past.m', 'він'],
+          ['past.f', 'вона'],
+          ['past.n', 'воно'],
+          ['past.pl', 'вони'],
+        ]),
+        listCard('Imperative', [
+          ['imp.2s', 'ти'],
+          ['imp.1p', 'ми'],
+          ['imp.2p', 'ви'],
+        ]),
+      ],
+    },
+    {
+      name: 'Participles',
+      cards: [
+        listCard('Participles', [
+          ['part.act', 'active'],
+          ['part.pass', 'passive'],
+        ]),
+        listCard('Adverbial participles', [
+          ['adv.pres', 'present'],
+          ['adv.past', 'past'],
+        ]),
+      ],
+    },
+    { name: '', cards: [listCard('Infinitive', [['inf', 'infinitive']])] },
+  ],
+  noun: [{ name: 'Forms', cards: [namedGrid('Noun', UKRAINIAN_CASES, SINGULAR_PLURAL)] }],
+  adj: [
+    ...(
+      [
+        // The pronouns learners pair with the genders, as Russian's buttons are.
+        ['m', 'masculine', 'він'],
+        ['n', 'neuter', 'воно'],
+        ['f', 'feminine', 'вона'],
+        ['pl', 'plural', 'вони'],
+      ] as const
+    ).map(([gender, name, button]) => ({
+      name: button,
+      cards: [listCard(capitalised(name), caseRows(UKRAINIAN_CASES.slice(0, 6), gender, gender === 'm' || gender === 'pl'))],
+    })),
+    {
+      name: '',
+      cards: [
+        listCard('Comparison', [
+          ['comp', 'comparative'],
+          ['sup', 'superlative'],
+        ]),
+      ],
+    },
   ],
 };
 
@@ -1132,6 +1214,7 @@ export const MORE_LAYOUTS: Readonly<Record<string, KindLayouts>> = {
   nb: NORWEGIAN,
   en: ENGLISH,
   ru: RUSSIAN,
+  uk: UKRAINIAN,
   pl: POLISH,
   fi: FINNISH,
   hi: HINDI,

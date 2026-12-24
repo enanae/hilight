@@ -38,6 +38,13 @@ const RULES: Readonly<Record<string, ParticipleRules>> = {
     ],
     verb: /(?:ть|ти|чь)(?:ся|сь)?$/u,
   },
+  uk: {
+    kinds: [
+      // створеної, відкритих, зроблені, пов'язаного.
+      { stem: /(?:[еая]н|т)$/u, endings: ['а', 'е', 'і', 'ого', 'ому', 'им', 'ім', 'ої', 'ій', 'у', 'ою', 'их', 'ими'], first: 'ий' },
+    ],
+    verb: /ти(?:ся|сь)?$/u,
+  },
   pl: {
     kinds: [
       // siedzącego, zbudowanych, otwartymi.

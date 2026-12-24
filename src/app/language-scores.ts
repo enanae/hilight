@@ -62,6 +62,9 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   // news and encyclopedia text (UD Indonesian PUD: 90 / 5), judged by a reader who had not built the definitions (the one
   // who had counted 94 / 2). Names and foreign words are left out.
   id: { fit: 89, misleading: 3, measured: '2026-12-24' },
+  // 24 Dec 2026, the first measurement: 440 words of 45 sentences, each from another document (UD Ukrainian IU: news, law,
+  // fiction, letters and web posts), judged by readers who had not built the definitions. Names are left out.
+  uk: { fit: 84, misleading: 4, measured: '2026-12-24' },
 };
 
 /** Whether a language is in beta. A language never measured is in beta too. */

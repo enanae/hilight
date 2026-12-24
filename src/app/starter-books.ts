@@ -31,6 +31,7 @@ export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'ja', title: 'アフリカのお話', author: 'アフリカの絵本', file: 'ja.epub' },
   { language: 'zh', title: '非洲故事集', author: '非洲故事書', file: 'zh.epub' },
   { language: 'ar', title: 'قصص من أفريقيا', author: 'كتب القصص الأفريقية', file: 'ar.epub' },
+  { language: 'uk', title: 'Історії з Африки', author: 'Африканська книга історій', file: 'uk.epub' },
   { language: 'ru', title: 'Истории из Африки', author: 'Африканская книга историй', file: 'ru.epub' },
   { language: 'hi', title: 'अफ़्रीका की कहानियाँ', author: 'अफ़्रीकी कहानी पुस्तक', file: 'hi.epub' },
   { language: 'vi', title: 'Truyện từ Global Storybooks', author: 'African Storybook', file: 'vi.epub' },
@@ -57,7 +58,7 @@ const GUTENBERG_CODES: Record<string, string> = { nb: 'no' };
  * Languages Project Gutenberg has next to no books in (counted 17 Dec 2026: Korean 2, Arabic 1, none in Hindi, Thai,
  * Vietnamese or Turkish; Indonesian since 24 Dec 2026): the start page offers no link there, rather than one to an empty list (promise D-069).
  */
-const FEW_ON_GUTENBERG: ReadonlySet<string> = new Set(['ko', 'ar', 'hi', 'th', 'vi', 'tr', 'id']);
+const FEW_ON_GUTENBERG: ReadonlySet<string> = new Set(['ko', 'ar', 'hi', 'th', 'vi', 'tr', 'id', 'uk']);
 
 /** Project Gutenberg's list of free books in a language, or null where it has next to none. */
 export function freeBooksUrl(language: string): string | null {

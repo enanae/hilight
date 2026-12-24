@@ -46,7 +46,7 @@ export const BEFORE_NOUN = 'adjective, else number, else noun';
  * Russian 395 of 464, Polish 400 of 501 (UD, 24 Dec 2026: красном in "в красном песке" was "a member of the Red
  * Guard"); not Finnish or Turkish, where the count does not say so.
  */
-const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl', 'ru', 'pl']);
+const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl', 'ru', 'uk', 'pl']);
 
 /**
  * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the
