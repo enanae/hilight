@@ -348,6 +348,8 @@ export interface Reader {
    * earlier with placeOnScreen, else the first word on screen where it is.
    */
   holdPlace(at?: PlaceOnScreen): void;
+  /** Keep a word on screen where it is through a reflow about to happen: the word the reader just pressed. */
+  holdWord(word: HTMLElement): void;
   /** The first word on screen, by its text and how far it sits from the top in lines; null at a section's start or end. */
   placeOnScreen(): PlaceOnScreen | null;
   /**
@@ -1306,6 +1308,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     holdPlace: (at) => holdPlace(at?.textOffset, at?.lineShift),
+    holdWord: (word) => place.holdWord(word),
     placeOnScreen: () => placeOf(firstWordOffset(), firstWordShift),
 
     wordsOnScreen() {

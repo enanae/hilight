@@ -10,12 +10,14 @@ import { PANEL_RESIZED, RESIZING_CLASS } from './panel-width';
 import { WIDER_THAN_PHONE } from '../screen-size';
 import type { PlaceOnScreen } from '../reader/reader';
 
-/** The reader's place, taken and held through a rewrap (the reader's placeOnScreen and holdPlace). */
+/** The reader's place, taken and held through a rewrap (the reader's placeOnScreen, holdPlace and holdWord). */
 export interface PlaceKeeper {
   onScreen(): PlaceOnScreen | null;
   hold(at?: PlaceOnScreen): void;
+  /** Hold the word the reader pressed where it is; false when none is on screen. */
+  holdPressed(): boolean;
 }
-const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {} };
+const NO_PLACE: PlaceKeeper = { onScreen: () => null, hold: () => {}, holdPressed: () => false };
 
 /** Wider than this, the column lies over the margin; narrower, the panel covers the screen and nothing moves. */
 const WIDE = WIDER_THAN_PHONE;
@@ -31,7 +33,7 @@ export const BLOCK_SHIFT_PROPERTY = '--hl-block-shift';
 /**
  * The width the text may take, set on the host while Vocabulary shows a word's page (VT10, WP13): that column is too
  * wide for the page to slide clear of it, so the text rewraps into the room left of it, as the locked
- * mockup drew it. The reader keeps its first word on screen through the rewrap.
+ * mockup drew it. Through the rewrap the word the reader pressed stays where it is, else the first word on screen.
  */
 export const ROOM_WIDTH_PROPERTY = '--hl-room-width';
 /** Narrower than this the text is not rewrapped: it slides, and the column covers line ends, as before. */
@@ -178,8 +180,9 @@ export function makeRoomForColumn(scroller: HTMLElement, host: HTMLElement, plac
   /** Rewrap the text to this many pixels (0: its own measure), keeping the reader's place. */
   const rewrap = (width: number) => {
     if (width === roomWidth) return;
-    if (roomWidth === 0) before = place.onScreen();
-    place.hold(before ?? undefined);
+    const opening = roomWidth === 0;
+    if (opening) before = place.onScreen();
+    if (!(opening && place.holdPressed())) place.hold(before ?? undefined);
     if (width === 0) before = null;
     roomWidth = width;
     if (width === 0) host.style.removeProperty(ROOM_WIDTH_PROPERTY);

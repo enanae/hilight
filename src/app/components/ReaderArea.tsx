@@ -6,6 +6,7 @@ import { OpeningPage, type PackStep } from './OpeningPage';
 import { analyserFor } from '../../text/analysers/index';
 import { makeRoomForColumn } from '../page-room';
 import { PANEL_RESIZED } from '../panel-width';
+import { pressedWordSpan } from '../pressed-word';
 import { analyserDownloaded, analyserStates, languageName, fontSize, justify, language, LINE_SPACINGS, lineSpacing, panel, practiceAnswerHidden, referenceOpen, referenceSplit } from '../state';
 import { Footline } from './Footline';
 import { columnPlace } from './frame/frame-place';
@@ -22,6 +23,14 @@ import { OpenFailurePage } from './OpenFailure';
 import { titleOf } from '../book-titles';
 import { LastTime } from './diary/LastTime';
 import { VerticalFoot } from './VerticalFoot';
+
+/** Hold the pressed word where it is on screen (page-room.ts); false when there is none in sight. */
+function holdPressedWord(): boolean {
+  const word = pressedWordSpan();
+  if (!word || !reader.wordsOnScreen().some(({ span }) => span === word)) return false;
+  reader.holdWord(word);
+  return true;
+}
 
 /** Beside the line that fills while a long chapter's words are marked. */
 export const MARKING_WORDS = 'Showing your marks…';
@@ -47,7 +56,7 @@ export function ReaderArea({ open, onOpenBook }: { open: boolean; onOpenBook(): 
   // Contents, Vocabulary or a place in the column (Settings, Help, the Diary, Practice, Sort) open wider than a phone: the page steps left if the column would cover line ends (W1).
   const columnOpen = open && (panel.value !== null || columnPlace.value !== null);
   // In the same frame as the column comes in or goes, so that the page moves together with it (motion.css 1).
-  useLayoutEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, { onScreen: () => reader.placeOnScreen(), hold: (at) => reader.holdPlace(at) }) : undefined), [columnOpen]);
+  useLayoutEffect(() => (columnOpen ? makeRoomForColumn(scroller.current!, host.current!, { onScreen: () => reader.placeOnScreen(), hold: (at) => reader.holdPlace(at), holdPressed: holdPressedWord }) : undefined), [columnOpen]);
   // A place opened over another (Help over Vocabulary), or closed back to it: the page makes room for the widest again.
   useLayoutEffect(() => {
     if (columnOpen) window.dispatchEvent(new Event(PANEL_RESIZED));
