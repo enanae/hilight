@@ -18,7 +18,7 @@ import { followHere } from '../../context-word';
 import { sentenceParts, sentenceWindow } from './sentence-window';
 import { definitionsFromFix, fixOpensOn, wordTab } from '../../panel-state';
 import { pickedSense } from '../../sense-picks';
-import { onlyRareSenses, translationFitsNoSense, translationKeepsName } from '../../../dictionary/sense-fit';
+import { onlyRareSenses, translationFitsNoSense, translationKeepsName, translationKeepsWord } from '../../../dictionary/sense-fit';
 import { expressionHere, expressionWords, patternEndHere, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../../expression-here';
 import { phraseId, phraseStore, phrasesVersion } from '../../../phrases/store';
 import { patternNamed, patternWords } from '../../../phrases/grammar-patterns';
@@ -112,13 +112,13 @@ export function WordPanelBody(props: {
   // grammar word, which at most opens a name of several words (Dutch "De Post": De is still "the").
   const lowerPage = entry !== null && entry.word.charAt(0) === entry.word.charAt(0).toLowerCase() && !grammarWords(lang)(popup.word);
   const inside = isBookName(lang, printed) || (popup.context !== undefined && !opensSentence(popup.context.before));
-  const kept = !inExpression && pickedSense(lang, popup.word) === null && translationKeepsName(printed, senses, translations);
   // So is a capitalised word the dictionary knows only as two words written together: the English singer Peniston is not
   // "penis + clay". Of 1,202 German words kept so in 14,612 translated sentences, 1,082 were names (24 Dec 2026).
-  const keptWhole = entry === null && kept;
-  const keptName = (lowerPage && inside && kept) || (keptWhole && looksLikeName(lang, popup, printed));
+  const keptWhole = entry === null && senses.length > 0 && !inExpression && translationKeepsWord(printed, translations);
+  const keptAlone = lowerPage && inside && !inExpression && pickedSense(lang, popup.word) === null && translationKeepsName(printed, senses, translations);
+  const keptName = keptAlone || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
-  const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? wordFromSentence(translations) : null;
+  const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations)) : null;
   const name = useLineName(popup, span, low ? result : null, keptName || keptWhole ? false : senses.length > 0 || definitionFound(result));
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
   // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
