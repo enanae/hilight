@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript module of the tools, without types
-import { MOST_RUNS, runsAsked } from '../tools/ios-probe/runs-asked.mjs';
+import { MOST_RUNS, onAndroid, runsAsked } from '../tools/ios-probe/runs-asked.mjs';
 
 const BRANCH = 'claude/project-thread-abc';
 const pushed = { event: 'push', before: 'a1b2c3', branch: BRANCH };
@@ -16,6 +16,11 @@ describe('the iPhone probe runs a push asks for', () => {
       { probe: 'probe.js', pack: 'es', app: '', from: '', device: 'iPad' },
     ];
     expect(runsAsked(pushed, files(asking(runs)))).toEqual(runs);
+  });
+
+  it('take an Android machine only when they ask for an Android device', () => {
+    const runs = runsAsked(pushed, files(asking([{ probe: 'probe.js' }, { probe: 'probe.js', device: 'AndroidTablet' }])));
+    expect(runs.map(onAndroid)).toEqual([false, true]);
   });
 
   it('are none when the push left request.json as it was', () => {

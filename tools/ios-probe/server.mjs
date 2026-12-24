@@ -22,11 +22,14 @@ import { fileURLToPath } from 'node:url';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
 import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
+import { inputAndroid, shootAndroid, turnAndroid } from './android.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const port = Number(value('--port', '4173'));
+/** --device AndroidPhone or AndroidTablet: the emulator adb reaches, instead of the booted simulator. */
+const android = value('--device', 'iPhone').startsWith('Android');
 const out = resolve(value('--out', 'ios-probe-out'));
 const VERSIONS = { now: resolve('dist'), before: resolve('dist-before') };
 let dist = existsSync(VERSIONS.before) ? VERSIONS.before : VERSIONS.now;
@@ -244,14 +247,21 @@ createServer(async (request, response) => {
   // Turn the simulator a quarter to the left (places-beside.js). simctl has no command for it: Simulator's own shortcut.
   if (url.pathname === '/probe/turn') {
     response.writeHead(204).end();
+    if (android) return void turnAndroid().catch((error) => console.log(`TURN FAILED: ${error.message}`));
     const script = ['tell application "Simulator" to activate', 'delay 2', 'tell application "System Events" to key code 123 using command down'];
     execFile('osascript', script.flatMap((line) => ['-e', line]), (error) => error && console.log(`TURN FAILED: ${error.message}`));
     return;
   }
+  // A finger, the keyboard or a key on an Android device (android-walk.js); answered once it is done.
+  if (url.pathname === '/probe/input') {
+    if (android) await inputAndroid(url.searchParams).catch((error) => console.log(`INPUT FAILED: ${error.message}`));
+    return response.writeHead(204).end();
+  }
   if (url.pathname === '/probe/shot') {
     const name = (url.searchParams.get('name') ?? 'shot').replace(/[^\w-]/g, '');
     try {
-      execFileSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', join(out, `${name}.png`)]);
+      if (android) shootAndroid(join(out, `${name}.png`));
+      else execFileSync('xcrun', ['simctl', 'io', 'booted', 'screenshot', join(out, `${name}.png`)]);
     } catch (error) {
       console.log(`SHOT FAILED ${name}: ${error.message}`);
     }

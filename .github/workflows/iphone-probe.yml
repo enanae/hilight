@@ -33,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       runs: ${{ steps.runs.outputs.runs }}
+      android: ${{ steps.runs.outputs.android }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -147,6 +148,78 @@ jobs:
             sips -Z 900 "$f" --out "small-$f" > /dev/null
             echo "SHOT-BEGIN $f"
             base64 -i "small-$f" | tr -d '\n'
+            echo
+            echo "SHOT-END $f"
+          done
+  # An Android phone or tablet: the emulator on Google's own system image, with the Chrome that comes with it.
+  android:
+    needs: plan
+    if: needs.plan.outputs.android != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.android) }}
+    name: android (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      IMAGE: system-images;android-35;google_apis;x86_64
+      DEVICE: ${{ matrix.device }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run kiwi-model
+      - run: npm run sudachi-files
+      - run: npx vite build
+      - name: Boot an Android device
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          PROFILE=$([ "$DEVICE" = AndroidTablet ] && echo pixel_tablet || echo pixel_5)
+          echo no | "$SDK/avdmanager" create avd -n hilight -k "$IMAGE" -d "$PROFILE"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd hilight -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -memory 3072 > emulator.log 2>&1 &
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          for i in $(seq 1 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+      - name: Walk the app in Chrome
+        run: |
+          mkdir -p ios-probe-out
+          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ matrix.probe }}" --device "$DEVICE" > ios-probe-out/server.log 2>&1 &)
+          sleep 3
+          adb root || true
+          adb wait-for-device
+          adb reverse tcp:4173 tcp:4173
+          adb shell dumpsys package com.android.chrome | grep versionName || true
+          # Chrome's own welcome pages are left out.
+          adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+          adb shell am set-debug-app --persistent com.android.chrome || true
+          for try in 1 2 3; do
+            adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" com.android.chrome
+            for i in $(seq 1 12); do [ -s ios-probe-out/page-opened ] && break; sleep 5; done
+            [ -s ios-probe-out/page-opened ] && break
+          done
+          for i in $(seq 1 180); do
+            if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
+            sleep 5
+          done
+          adb exec-out screencap -p > ios-probe-out/final.png || true
+          cat ios-probe-out/server.log
+      - name: Screenshots into the log
+        if: always()
+        run: |
+          tail -5 emulator.log || true
+          cd ios-probe-out
+          for f in *.png; do
+            convert "$f" -resize 900x900 "small-$f" || continue
+            echo "SHOT-BEGIN $f"
+            base64 -w0 "small-$f"
             echo
             echo "SHOT-END $f"
           done
