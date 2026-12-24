@@ -4,7 +4,7 @@
  * (src/service-worker.js, 'keep').
  */
 import { computed, effect } from '@preact/signals';
-import { afterOpening } from './opening';
+import { prepareAhead } from './prepare-ahead';
 import { shelf } from './shelf';
 import { primaryLanguage } from '../text/word-key';
 
@@ -29,7 +29,7 @@ function ask(container: Pick<ServiceWorkerContainer, 'controller'>): void {
 /** Ask once a book is on the shelf, and again for a book in another language or when a worker takes over the page. */
 export function keepShelfOffline(container: Pick<ServiceWorkerContainer, 'controller' | 'addEventListener'> | undefined = navigator.serviceWorker): void {
   if (!container) return;
-  const askLater = () => afterOpening(() => ask(container));
+  const askLater = () => void prepareAhead('word lists for offline', () => ask(container));
   container.addEventListener('controllerchange', askLater);
   effect(() => {
     if (shelfLanguages.value) askLater();

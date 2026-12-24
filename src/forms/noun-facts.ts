@@ -47,6 +47,6 @@ export function nounFactsFromTable(language: string, table: ParadigmTable | null
 }
 
 /** Fetch the language's form tables ahead, where its nouns show an article, so that the first word looked up has it. */
-export function loadNounTables(language: string): void {
-  if (ARTICLE_LANGUAGES.has(primaryLanguage(language))) void loadParadigms(language);
+export async function loadNounTables(language: string): Promise<void> {
+  if (ARTICLE_LANGUAGES.has(primaryLanguage(language))) await loadParadigms(language);
 }
