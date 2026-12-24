@@ -68,6 +68,20 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('keep common Swedish words out of another word\'s row (skydd "protection" was filed under sky, son under so "sow")', () => {
+    const swedish = storeFor({ sv: load('sv') });
+    const words = ['skydd', 'son', 'katt', 'andas', 'uttalande', 'stöds', 'månen'];
+    expect(Object.fromEntries(words.map((word) => [word, swedish.formOf('sv', word)]))).toEqual({
+      skydd: 'skydd',
+      son: 'son',
+      katt: 'katt',
+      andas: 'andas',
+      uttalande: 'uttalande',
+      stöds: 'stödja',
+      månen: 'måne',
+    });
+  });
+
   it('give a spelling that is also a rarer word of its own the word it usually is in text (Ane, 10 Dec: van and iba)', () => {
     const es = answers('es', ['van', 'iba', 'va', 'vas', 'era', 'son', 've', 'flores', 'veces', 'gracias', 'la', 'una', 'los']);
     console.log('es usual', es);

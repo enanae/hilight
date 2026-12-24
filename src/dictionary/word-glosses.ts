@@ -38,6 +38,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  * - Indonesian: about 1,500 common words Wiktionary lacks, most of them verbs built with me-, ber- and -kan
  *   (menentukan "to decide"), in our own words (24 Dec 2026).
  * - German: a few abbreviations Wiktionary has only with their full stop (bzw, usw), in our own words (24 Dec 2026).
+ * - Swedish: spoken forms, abbreviations and other common words Wiktionary lacks (nån, imorgon, osv), in our own words
+ *   (24 Dec 2026).
  */
 const files = wordLists(import.meta.glob('./glosses/*.txt', { query: '?raw', import: 'default' }), parseGlosses, {
   da: ['glosses-da-own', 'glosses-da'],

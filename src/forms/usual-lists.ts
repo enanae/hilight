@@ -21,10 +21,33 @@ const russianBefore24Dec = (today: Usual): Usual => {
   return before.set('чаще', 'чаща');
 };
 
+/** The Swedish spellings the list named no word for before 24 Dec 2026 (skydd "protection" was a form of sky, son "son" of so "sow"). */
+const SWEDISH_SINCE_24_DEC = `
+  andas anförande antagande avlägsna avslöjande avundsjuka bakomliggande banan beaktande bemötande berättigande
+  beslutsfattande betydande betänkande blivande bot botten bredd brons brottas bubbla byggande böter dags dans data
+  dator designer dominans dricks eko erbjudande erfaren erkännande farao fasad fett flytt format framförande
+  framstående frihetsberövande fästa följd fördömande föreläggande företagande förfogande förhärligande förhör
+  förordnande förs förtydligande förverkande genomförande genomgående gifta gifter glädjas godkännande golf granne
+  grevinna grov grunda grävande gudinna gången gås het heta historiker införande ingripande kapten kassa katt klara
+  klargörande kläder knep koks konstaterande kors krama kunnande körs leende lopp lyckas lyfta lägg maskerad
+  matte meddelande medelålders medgivande misslyckande misstroende mogna mognad mos motsatt mottagande mätta månen
+  mått nedslående nämnd närmande ofredande omgifte omhändertagande omnämnande ordnar orättvisa parad parkering
+  pastor peppar planet politiker prinsessa påstående race radar rang raps redo rike ruttna rättfärdiga rättvisa
+  rådande rådde rån råna rök sax skeende skiljas skott skrapa skumma skydd skydda skära skärps sköterska slakt slips
+  snor son spana spetälska stackars strida strävan studerande stöds stötta svans svartsjuka svält synas syns sätts
+  sår sås sökande tekniker tillkännagivande trä trädde träna tvungen tyckas täcka täcke tänk tänkande tävlande
+  underhåll uppförande upphävande uppmärksamma upprätta upprättande upprätthållande uppträdande uteslutande
+  utförande utmärkt utnyttjande utseende uttalande uttrycks vakna vana verkningar verkningarna vrede väljare
+  välkomnande väninna värma växlar vållande yrkande yttrande ägande åtagande återinförande återseende överdriven
+  övervägande
+`.trim().split(/\s+/);
+const swedishBefore24Dec = (today: Usual): Usual => new Map([...today].filter(([spelling]) => !SWEDISH_SINCE_24_DEC.includes(spelling)));
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
   ar: [() => new Map()],
   ru: [russianBefore24Dec],
+  sv: [swedishBefore24Dec],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */
