@@ -506,6 +506,7 @@
   /* What is under the definition (Translate the sentence, Fix) is reached by scrolling: there is no room to grow. */
   .word-panel-low-sheet > .hl-popup-body {
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 /* Ignore beside Next word on a phone's sheet (Ane, 9 Dec): drawn as the buttons around it, its word in the muted ink it
