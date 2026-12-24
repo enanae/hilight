@@ -52,6 +52,7 @@ import './app/corrections';
 // A note follows a dictionary form given by hand.
 import './app/note-corrections';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
+import { prepareAhead } from './app/prepare-ahead';
 import { registerServiceWorker, reportStarted } from './app/service-worker';
 import { keepShelfOffline } from './app/keep-offline';
 import { reportFailure } from './app/async-errors';
@@ -113,15 +114,17 @@ async function start(): Promise<void> {
   const vocabularyLoaded = vocabulary.load(language.value).then(() => {
     vocabularyVersion.value++;
   });
-  void loadPractice();
+  // A book is on its way: no screen shows the records before it does.
+  if (returning) prepareAhead('practice records', loadPractice);
+  else void loadPractice();
   // A fetch that fails is tried again until the reader arrives (reading-part-loader.ts); the start page works meanwhile.
   const part = await (reading ?? afterFrame().then(readingPartWhenItComes));
   part.startReading();
-  // Levels are read from here on: the book is marked with the words the reader knows.
-  await vocabularyLoaded;
   await guarded;
+  // The book is read while the saved words are, and marked once both are there (showBook in open-book.ts).
   if (skipLastBook()) dropExpectedBook();
   else await part.restoreLastBook();
+  await vocabularyLoaded;
   tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
   reportStarted();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));

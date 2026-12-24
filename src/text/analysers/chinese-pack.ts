@@ -53,10 +53,13 @@ export class PreparedChinese extends PreparedAnalyser<Placed> {
  */
 export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
   const tablePromise = hanziTable();
-  let bookTexts: string[] = await analyserBookText.blocks().catch(() => []);
+  /** The book's texts, whose names the worker finds: read only when it starts, which a book kept whole does not need. */
+  let bookTexts: string[] | null = null;
   let running: Worker | null = null;
   const start = async (progress: (fraction: number) => void = () => {}): Promise<StartedWorker<Placed>> => {
-    const wasm = await download(wasmUrl, progress);
+    const [wasm, shown] = await Promise.all([download(wasmUrl, progress), bookTexts ?? analyserBookText.blocks().catch(() => [])]);
+    // Another book may have been shown meanwhile (prepare).
+    bookTexts ??= shown;
     const worker = new Worker(new URL('./cedict.worker.ts', import.meta.url), { type: 'module' });
     running = worker;
     const message: CedictBuildRequest = { type: 'build', wasm: ownBuffer(wasm), texts: bookTexts };
@@ -74,6 +77,15 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
       bookTexts = texts;
       running?.postMessage({ type: 'book', texts } satisfies CedictBookMessage);
       await loaded.prepare?.(texts, signal);
+    },
+    openNamed: async (name) => {
+      const opened = (await loaded.openNamed?.(name)) ?? false;
+      if (opened) {
+        // Its names are found when the worker next starts, which a book kept whole hardly ever needs.
+        bookTexts = null;
+        worker.sleepNow();
+      }
+      return opened;
     },
     remake: () => analyser.remake(),
   };

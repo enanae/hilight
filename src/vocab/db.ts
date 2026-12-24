@@ -358,7 +358,8 @@ export async function closeDatabases(): Promise<void> {
 // ─── Words ───────────────────────────────────────────────────────────
 
 export async function getWords(language: string): Promise<VocabRow[]> {
-  return (await vocab()).getAllFromIndex('words', 'by_language', language);
+  // By the rows' own key, which starts with the language: through the index by_language each row is looked up twice.
+  return (await vocab()).getAll('words', IDBKeyRange.bound([language], [language, []]));
 }
 
 /** Which of these languages have any saved word on this device (the start page's language menu lists them first). */

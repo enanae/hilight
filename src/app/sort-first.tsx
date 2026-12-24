@@ -12,7 +12,7 @@ import { readStored, writeStored } from '../storage';
 import { reader } from './book-reader';
 import { beforeRoundTake, readingStarted, sortBeforeReading } from './sort';
 import { appLanguage, languageName, levels, modal, showsHanja, wordSplitting } from './state';
-import { savedWordCount } from '../vocab/word-count';
+import { savesAtLeast } from '../vocab/word-count';
 import { formatCount } from './format';
 import { writtenWithoutSpaces } from '../text/script';
 import { gestureScheme, keepTapChoice, setTapMarks, tapChoiceStored, tapGivesMeaning } from './gesture-scheme';
@@ -37,7 +37,7 @@ export const CHAPTER_OFFER_BELOW = 300;
  * (savedWordCount, rule 8): the one test OFFER_BELOW and CHAPTER_OFFER_BELOW are compared with.
  */
 export function fewWordsIn(lang: string, below: number): boolean {
-  return savedWordCount(lang, levels.peek()).total < below;
+  return !savesAtLeast(lang, below, levels.peek());
 }
 
 /** The languages the block before page one was shown in: it never comes back there. */
