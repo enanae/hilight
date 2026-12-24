@@ -40,8 +40,9 @@ import { isKeptWhole } from '../text/analysers/kept-splits';
 import { inTime } from '../in-time';
 import { whileItMoves } from '../while-it-moves';
 import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
+import { keepAsOneWord } from './corrections';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
-import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, wordsMarkedSince } from './marked-without-pack';
+import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithoutPack, markedWithoutPackSince, planMarkedWithoutPack, splitByThePack, wordsMarkedSince } from './marked-without-pack';
 import {
   ANALYSER_TIMINGS_KEY,
   analyserDownloaded,
@@ -450,6 +451,13 @@ async function planMoves(language: string, first: boolean): Promise<{ plan: Retu
 const savedWordsToConvert = (language: string): boolean =>
   !convertedLanguages().includes(conversionKey(language)) || markedWithoutPackSince(language) !== undefined;
 
+/** Words marked without the pack stay the words the reader marked where the pack splits them (splitByThePack). */
+async function keepMarkedWordsWhole(language: string): Promise<void> {
+  const since = markedWithoutPackSince(language);
+  if (since === undefined) return;
+  keepAsOneWord(language, await splitByThePack(wordsMarkedSince(language, since), language, await analyserBookText.blocks()));
+}
+
 /** Move words saved without the pack to the keys it gives, with undo. */
 async function convertSavedWords(language: string): Promise<void> {
   if (!savedWordsToConvert(language)) return;
@@ -457,6 +465,7 @@ async function convertSavedWords(language: string): Promise<void> {
   const first = !convertedLanguages().includes(key);
   try {
     await vocabulary.load(language);
+    await keepMarkedWordsWhole(language);
     const { plan, entries } = await planMoves(language, first);
     const previous = entries.length > 0 ? await vocabulary.set(language, entries) : [];
     // Read again: another tab may have converted a language meanwhile.

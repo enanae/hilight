@@ -100,6 +100,38 @@ export async function planMarkedWithoutPack(words: WordLevel[], language: string
   return [...read.filter(({ from, to }) => to !== from.word), ...alone];
 }
 
+/** At most this many of the pack's words make one word marked without it (第一章 is 第一 + 章, 小明 is 小 + 明). */
+const MOST_PIECES = 4;
+
+/**
+ * Where the pack splits a word marked without it, the text it is printed as there: it stays one word, as the reader
+ * saw it and marked it. Chinese is split by the browser while the pack is on its way, and the pack splits otherwise:
+ * 第一章 is 第一 + 章 with it, and the mark was gone from the page. Only runs of whole words of the pack are named, with
+ * nothing between them, so that no word of the pack is cut.
+ */
+export async function splitByThePack(words: readonly WordLevel[], language: string, blocks: readonly string[]): Promise<string[]> {
+  const wanted = new Set(words.map(({ word }) => word).filter((word) => [...word].length > 1));
+  const printed = new Set<string>();
+  if (wanted.size === 0) return [];
+  const pause = slicePauses();
+  for (const block of blocks) {
+    await pause();
+    const tokens = tokenize(block, language);
+    for (let start = 0; start < tokens.length; start++) {
+      let key = '';
+      let text = '';
+      for (let end = start; end < Math.min(tokens.length, start + MOST_PIECES); end++) {
+        const token = tokens[end]!;
+        if (!token.isWord) break;
+        key += wordKey(token, language);
+        text += token.text;
+        if (end > start && wanted.has(key)) printed.add(text);
+      }
+    }
+  }
+  return [...printed];
+}
+
 /** The level changes that move the words: where several meet on one dictionary form, the level given last stays. */
 export function entriesMovingTo(plan: readonly { from: WordLevel; to: string }[], language: string): WordLevel[] {
   const when = (word: string) => vocabulary.changedAt(language, word) ?? 0;
