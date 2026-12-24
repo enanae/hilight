@@ -31,17 +31,20 @@ export interface ScrollerWatch {
 const widthFollowers = new WeakMap<HTMLElement, () => void>();
 
 /**
- * Put the page back at the reader's place now, if the scroller has another width than when it was last looked at. The
- * watch does so by itself once the browser has laid out the new width, but what takes the place before then (the text
+ * Put the page back at the reader's place now, if the scroller or its text has another width than when it was last
+ * looked at. The watch does so by itself once the browser has laid out the new width, but what takes the place before then (the text
  * making room beside an open column, page-room.ts) got whatever words the browser had left on screen: with Contents
  * open, turning an iPad or opening a folding phone moved the book by up to 1,200 words (24 Dec 2026).
+ *
+ * The text's width counts too: an Android phone gets its new width first and its new height a moment later, and on the
+ * low screen the text beside an open word is narrower. The turn moved the book by 330 words (24 Dec 2026).
  */
 export function followWidth(scroller: HTMLElement): void {
   widthFollowers.get(scroller)?.();
 }
 
-/** Watch the scroller; returns a function that stops watching. */
-export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () => void {
+/** Watch the scroller, and the width of the `text` in it, which can change while the scroller stays as wide. Returns a function that stops watching. */
+export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch, text: HTMLElement = scroller): () => void {
   const axis = () => scrollAxis(watch.vertical());
   // Progress follows scrolling at most once per frame.
   let frame = 0;
@@ -53,7 +56,8 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
   // Across, a change of width (the phone turned on its side, and back) rewraps the lines. Safari keeps the scroll
   // in px, which then shows a later page and leaves an open word's panel off screen (bug check, 4 Dec): the word
   // in focus is brought back to the middle, else the first word on screen to where it was.
-  let lastWidth = scroller.clientWidth;
+  const widths = () => ({ scroller: scroller.clientWidth, text: text.clientWidth });
+  let last = widths();
   let seen: { span: HTMLElement; from: number } | null = null;
   // Where the page was left after the last change of width. While it stands there the first word on screen is not noted
   // anew: the reader's own is kept, and turning back shows the page as they had it, not a line or more off each time.
@@ -72,10 +76,10 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch): () =
   };
   /** Whether the width changed since last asked; the place is then brought back in text that runs across. */
   const takeInWidth = () => {
-    const width = scroller.clientWidth;
-    if (width === lastWidth) return;
-    lastWidth = width;
-    if (width > 0 && !watch.vertical()) keepAcross();
+    const now = widths();
+    if (now.scroller === last.scroller && now.text === last.text) return;
+    last = now;
+    if (now.scroller > 0 && !watch.vertical()) keepAcross();
   };
   widthFollowers.set(scroller, takeInWidth);
   const resized =
