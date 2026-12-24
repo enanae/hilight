@@ -50,16 +50,16 @@ baru	Adjective	new
 baru	Adverb	just, only just
 bisa	Auxiliary	can, be able to
 dapat	Auxiliary	can, be able to
-dapat	Verb	get, receive
+dapat	Verb	to get, to receive
 harus	Auxiliary	must, have to
 boleh	Auxiliary	may, be allowed to
-mau	Verb	want
+mau	Verb	to want
 mau	Auxiliary	going to, about to
-ingin	Verb	want
-perlu	Verb	need, need to
+ingin	Verb	to want
+perlu	Verb	to need, to need to
 perlu	Adjective	necessary
 mungkin	Adverb	maybe, perhaps
-mampu	Verb	be able to, can
+mampu	Verb	to be able to
 sempat	Auxiliary	have the time or chance to
 sempat	Auxiliary	(did, for a short while)
 saya	Pronoun	I, me, my
@@ -77,9 +77,9 @@ beliau	Pronoun	he, she (with respect)
 kita	Pronoun	we, us, our (including you)
 kami	Pronoun	we, us, our (not including you)
 mereka	Pronoun	they, them, their
-diri	Noun	self, oneself
+diri	Noun	self (myself, yourself)
 sendiri	Adjective	own; alone
-sendiri	Pronoun	oneself, myself, himself, herself
+sendiri	Pronoun	yourself, myself, himself, herself
 sang	Article	the (before a person or animal in a story)
 si	Article	the (before a name or a nickname)
 para	Particle	(makes plural, for people: the)
@@ -122,7 +122,7 @@ selama	Conjunction	as long as, while
 sementara	Conjunction	while, whereas
 sementara	Adjective	temporary
 sampai	Preposition	until, up to
-sampai	Verb	arrive, reach
+sampai	Verb	to arrive, to reach
 hingga	Preposition	until, up to
 hingga	Conjunction	so that, until
 sehingga	Conjunction	so that, with the result that
@@ -165,13 +165,13 @@ mengenai	Preposition	about, concerning
 terhadap	Preposition	towards, to, about
 menurut	Preposition	according to
 bagi	Preposition	for
-bagi	Verb	divide, share
+bagi	Verb	to divide, to share
 demi	Preposition	for the sake of
 demi	Preposition	by (satu demi satu: one by one)
 per	Preposition	per, each
 melalui	Preposition	through, by way of
 lewat	Preposition	through, past, via
-lewat	Verb	pass
+lewat	Verb	to pass
 selain	Preposition	besides, apart from
 kecuali	Preposition	except
 atas	Preposition	on, for (atas bantuan: for the help)
@@ -236,7 +236,7 @@ kadang	Adverb	sometimes
 biasanya	Adverb	usually
 segera	Adverb	soon, at once
 langsung	Adverb	directly, straight away
-tetap	Adverb	still, keep on (staying the same)
+tetap	Adverb	still, to keep on, to stay the same
 tetap	Adjective	fixed, permanent
 terus	Adverb	on and on, continuously
 terus	Conjunction	then, and then (informal)
@@ -264,14 +264,14 @@ bersama	Preposition	together with
 tersebut	Determiner	that, those (mentioned before)
 tertentu	Adjective	certain, particular
 ada	Verb	there is, there are
-ada	Verb	be (somewhere)
-ada	Verb	have
-jadi	Verb	become
+ada	Verb	to be (somewhere)
+ada	Verb	to have
+jadi	Verb	to become
 jadi	Conjunction	so
-menjadi	Verb	become, be
-punya	Verb	have, own
+menjadi	Verb	to become, to be
+punya	Verb	to have, to own
 ayo	Interjection	come on, let's
 mari	Interjection	let's, come
 silakan	Interjection	please, go ahead
 tolong	Interjection	please (asking for help)
-tolong	Verb	help
+tolong	Verb	to help

@@ -39,7 +39,7 @@ How to use the app is in its own Help (⋯, then Help) and on the [Help page](ht
 - **Sort words**: go through a book's most common words, or the words you read past, a few at a time.
 - **Vocabulary**: all your saved words and phrases, by language, with filters, search and each word's page.
 - **Levels of your own**: up to four between Unknown and Known, with your own names and looks.
-- **22 languages**, each with its own vocabulary. The language comes from the book's file when the file names one, otherwise from the text.
+- **22 languages**, each with its own vocabulary. HiLight takes the language from the book file when the file names one, and otherwise from the text.
 - **Works offline** once opened, and can be added to a phone's home screen.
 - **No server, no account**: your words stay in your browser (IndexedDB). Words from your book go to the dictionary (Wiktionary, unless you set your own), including words on your page that are looked up ahead (Settings can turn this off). Once a day an anonymous visit count goes to GoatCounter (Settings can turn this off too). Help and Settings, on the Data tab, explain this in plain words.
 - **Backups**: a file with your words and settings, made and restored from Backups (in the ⋯ menu, and on Home). A weekly reminder offers one when 20 or more words changed.
@@ -110,7 +110,7 @@ Credits and licences:
 - For English words, the simple definitions shown first come from [Simple English Wiktionary](https://simple.wiktionary.org/), through the Wiktextract export (kaikki.org), under CC BY-SA 4.0; see `public/dictionaries/NOTICE.txt` and `tools/build-simple-english.py`
 - Korean verbs and adjectives the analysers would cut short (듯싶다, 가벼워지다) and the definitions of adjectives said twice (크디크다 "to be very big") are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0; see `tools/build-korean-headwords.ts`
 - Definitions of Korean words Wiktionary has no entry for (고스란히, 능청스럽다) come from the Korean Learners' Dictionary (한국어기초사전) of the National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR; see `tools/build-korean-learner-glosses.mjs`; so do the Hanja of about 8,000 words in the Korean family file (`tools/build-families.mjs ko <kaikki> <krdict folder>`)
-- Word families (the tree on a word's page, in 20 languages) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
+- Word families (the family tree beside a definition, in 20 languages) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
 
 ## Sentence translation
 

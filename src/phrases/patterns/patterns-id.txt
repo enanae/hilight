@@ -53,7 +53,7 @@ sambil + verb	while doing (makan sambil membaca: eating while reading)	sambil �
 di-verb + oleh	is done by (dibaca oleh ibu: read by mother)	di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam oleh
 terlalu + adjective	too, too much (terlalu besar: too big)	terlalu !banyak|!lama
 terlalu … untuk	too … to (terlalu kecil untuk pergi: too small to go)	terlalu …3 untuk
-cukup … untuk	enough … to (cukup besar untuk kami: big enough for us)	cukup …3 untuk
+cukup … untuk	enough … to, enough … for (cukup besar untuk kami: big enough for us)	cukup …3 untuk
 sangat … sehingga	so … that	sangat|begitu|sedemikian|terlalu …4 sehingga|hingga
 sering kali	often, many times	sering kali
 satu per satu	one by one	satu per|demi satu
@@ -76,5 +76,5 @@ apa pun … tetap	whatever …, still	apa|siapa pun …,8 tetap
 tidak … kecuali	not … except, nothing but	tidak …,8 kecuali|selain
 tidak lain adalah	is none other than	tidak lain|bukan adalah|ialah|dan
 sudah seharusnya	it is only right that	sudah|memang seharusnya|semestinya|sepatutnya
-mau tidak mau	whether one likes it or not	mau tidak|tak|nggak mau
+mau tidak mau	whether you like it or not	mau tidak|tak|nggak mau
 seandainya … tentu	if … were so, … would surely	seandainya|andai|andaikan|andaikata|sekiranya …,10 tentu|pasti|mungkin|maka

@@ -48,7 +48,7 @@ function whichLanguages(languages) {
   const checked = beta
     ? 'Each language is checked again on new text and taken out of beta once the definitions in it are good enough.'
     : 'Each language is checked again on new text, and definitions that do not fit the sentence are corrected.';
-  return `<p>HiLight reads books in ${languages.length} languages. In ${beta ? `${tested} of them` : 'each of them'}, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
+  return `<p>HiLight reads books in ${languages.length} languages. In ${beta ? `${tested} of them` : 'all of them'}, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
 ${betaPart}
 <p>If a definition is wrong, choose <b>Fix</b> in the word panel to pick a better one.</p>
 <p>${checked} <a href="../languages/">See what works in each language</a></p>`;
@@ -82,7 +82,7 @@ function lookUp() {
     <li>Or use the keyboard shortcuts below.</li>
   </ul></div>
 </div>
-<p>Definitions come from Wiktionary. In a word's definition you also find its other forms, a button to hear it and, in 20 languages, its word family.</p>`;
+<p>Definitions come from Wiktionary. With each definition you also find the other forms of the word, a button to hear it and, in 20 languages, the word family.</p>`;
 }
 
 function flashcards() {
