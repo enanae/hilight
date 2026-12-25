@@ -105,6 +105,16 @@ const DANISH_SINCE_24_DEC = `
   skriv skændes skære skønt slås snak snit starter stave stop suk svare såre tast timers træner tusinder tvang tyve
   udstyret undskyld vend vinde voksen øv
 `.trim().split(/\s+/);
+
+/** The Danish spellings that went over to another word in the version after 2.5.0 (foruden "besides" was a form of forud "ahead"). */
+const DANISH_SINCE_26_DEC = `
+  administrerende afvigende aner anmelderne ansøgere ansøgerne aske bages bageste beboere beboerne besidder
+  beskytter bringes citeres deltagere deltagerne draget drevet egner ejer eventuelt fanget fjernet foruden gældende
+  hyldes indvandrerne kendte knasterne kommende kostet krige levende lignende manglende menes ment omfattende
+  omgående orker passende præstere puslet ramt relativt rykker sikre skiftet skinner skuffede slettet smed snavsede
+  sortere spænder stak stammer startet stående taxier tegnet tidligere tilfredsstillende tilhører tænker udvalgte
+  vaccineret vejes vides vokset
+`.trim().split(/\s+/);
 /** The Norwegian spellings the list named no word for before 24 Dec 2026 (jobber "works" was a form of jobb "job", ender "ends" of and "duck"). */
 const NORWEGIAN_SINCE_24_DEC = `
   anken bekjente besteforeldre blomstrer bommer bæsjer dekket design ender fangene fanger fans fengslet forbehold
@@ -231,7 +241,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   fr: [before(FRENCH_SINCE_24_DEC)],
   pt: [before(PORTUGUESE_SINCE_24_DEC)],
   nl: [before(DUTCH_SINCE_24_DEC)],
-  da: [before(DANISH_SINCE_24_DEC)],
+  da: [before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC]), before(DANISH_SINCE_26_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],
   fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before(TURKISH_SINCE_25_DEC)],
