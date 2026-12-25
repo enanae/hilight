@@ -14,11 +14,11 @@
  * memory, where `ps` can tell, is checked against a growth budget too.
  */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pageProcessMb } from './lib/page-memory.mjs';
 import { CHAPTER_MARK, HUGE_VOCABULARY, LARGEST_VOCABULARY, longBookReader } from './fixtures/long-books.mjs';
 
 export const knownDefects = {};
@@ -62,17 +62,6 @@ function anEntryForEveryWord(language) {
   };
 }
 
-/** The memory of Chrome's largest page process in MB, or null where `ps` cannot tell. */
-function pageProcessMb() {
-  try {
-    const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n');
-    const sizes = lines.filter((line) => line.includes('--type=renderer')).map((line) => Number(line.trim().split(/\s+/)[0]) / 1024);
-    return sizes.length > 0 ? Math.round(Math.max(...sizes)) : null;
-  } catch {
-    return null;
-  }
-}
-
 /** How many readings a level of memory is the median of, and the time between them. */
 const READINGS = 5;
 const BETWEEN_READINGS_MS = 400;
@@ -83,12 +72,12 @@ const median = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(number
  * reading also counts what Chrome had not yet cleared away, which differs from run to run of the same code by more
  * than the budget (0 to 159 MB of growth, 23 Dec 2026).
  */
-async function heldMb(page) {
+async function heldMb(ctx, page) {
   const readings = [];
   for (let i = 0; i < READINGS; i++) {
     await page.session.send('HeapProfiler.collectGarbage');
     await sleep(BETWEEN_READINGS_MS);
-    readings.push(pageProcessMb());
+    readings.push(pageProcessMb(ctx));
   }
   return readings.includes(null) ? null : median(readings);
 }
@@ -141,11 +130,11 @@ async function openLongBook(ctx, language, { pack = false, words, shape } = {}) 
  * Step through words, scroll on, go to the second chapter and open Vocabulary; return how much more Chrome's page then
  * holds at the most. With a limit, the test stops at the step after which the page holds more than that.
  */
-async function readOn(page, { limitMb = Infinity } = {}) {
-  const start = await heldMb(page);
+async function readOn(ctx, page, { limitMb = Infinity } = {}) {
+  const start = await heldMb(ctx, page);
   const held = [];
   const measureAfter = async (step) => {
-    const now = await heldMb(page);
+    const now = await heldMb(ctx, page);
     held.push(now);
     if (start !== null) assert.ok(now - start <= limitMb, `the page grows at most ${limitMb} MB while the reader reads on (grew ${now - start} MB, after ${step})`);
   };
@@ -178,7 +167,7 @@ async function readOn(page, { limitMb = Infinity } = {}) {
 async function keepsItsMemoryFlat(ctx, language, options) {
   const { page, chapters } = await openLongBook(ctx, language, options);
   const before = await chaptersRead(page);
-  const grew = await readOn(page, { limitMb: GROWTH_BUDGET_MB });
+  const grew = await readOn(ctx, page, { limitMb: GROWTH_BUDGET_MB });
   const readOnChapters = (await chaptersRead(page)) - before;
   if (grew !== null) ctx.measure(`page memory growth reading on (${language})`, grew, 'MB');
   ctx.measure(`chapters read reading on (${language})`, readOnChapters, 'chapters');
@@ -212,7 +201,7 @@ const STORED_GROWTH_CHARS = 2_000;
 
 async function storedSizes(ctx, words) {
   const { page } = await openLongBook(ctx, 'es', { words });
-  await readOn(page);
+  await readOn(ctx, page);
   await page.reload();
   await page.waitForBook({ timeout: 60_000 });
   await sleep(3000);
