@@ -35,7 +35,7 @@ function storageAt(file, app) {
 export class Device {
   /**
    * @param {{ app: string, setup: string, language: string, theme?: string, settings?: object, storage?: string,
-   *   date?: string, reducedMotion?: boolean, moreContrast?: boolean, files: string,
+   *   date?: string, invented?: import('./invented-words.mjs').InventedWords, reducedMotion?: boolean, moreContrast?: boolean, files: string,
    *   dictionary: import('./dictionary.mjs').ReaderDictionary, onTrouble: (text: string) => void }} options
    *   `files` is the folder of the files on the device: the reader's own, and those the app saves.
    */
@@ -43,7 +43,7 @@ export class Device {
     const device = new Device(options);
     const { engine, standalone, screen } = device.setup;
     mkdirSync(options.files, { recursive: true });
-    device.browser = await playwright()[engine].launch();
+    device.browser = await playwright()[engine].launch({ env: options.invented?.environment });
     device.context = await device.browser.newContext(contextOptions(device.setup, { ...options, storage: options.storage && storageAt(options.storage, options.app) }));
     device.touch = Boolean(screen.hasTouch);
     await device.context.route('**/*', (route) => device.answer(route));
@@ -94,10 +94,15 @@ export class Device {
 
   /** The app is closed, `days` pass on the device's clock, and it is opened again. */
   async later(days) {
-    const now = await this.page.evaluate(() => Date.now());
+    const now = await this.now();
     await this.closeApp();
     await this.setClock(new Date(now + days * DAY_MS));
     await this.openApp();
+  }
+
+  /** What the device's clock says, in milliseconds. */
+  now() {
+    return this.page.evaluate(() => Date.now());
   }
 
   /** The clock runs on from there. */
@@ -126,9 +131,14 @@ export class Device {
     await this.openApp();
   }
 
-  /** The browser's storage in a file, for a later session or a second device. */
+  /**
+   * The browser's storage in a file, for a later session or a second device. Saved while the app is closed: otherwise
+   * the app would say there that it closed unexpectedly.
+   */
   async saveState(path) {
+    await this.closeApp();
     await this.context.storageState({ path, indexedDB: true });
+    await this.openApp();
   }
 
   async close() {

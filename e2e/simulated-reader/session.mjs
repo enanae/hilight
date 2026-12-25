@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Device } from './device.mjs';
+import { putAway } from './coming-back.mjs';
 import { afterPress, beforePress, savedWords, saysWait } from './in-page.mjs';
 
 const HOLD_MS = 700;
@@ -35,6 +36,8 @@ export class Session {
   /**
    * @param {object} options as Device.open takes them, without `app`, and
    * @param {string[]} options.versions the addresses of the versions the reader uses, in the order they are shown
+   * @param {(string | undefined)[]} options.storages what is on each of those versions' devices already
+   * @param {{ days: number, note?: string }} [options.lastTime] for a reader who comes back
    * @param {string} options.record the folder for the record; the reader must not be told of it
    */
   static async start(options) {
@@ -60,13 +63,13 @@ export class Session {
   }
 
   async openVersion(number) {
-    const { versions, files } = this.options;
+    const { versions, storages, files } = this.options;
     if (number > versions.length) throw new Error('there is no other version');
     await this.device?.close();
     this.version = number;
     this.task = 0;
     // Each version is a device of its own, so that nothing done on one is met on the other.
-    this.device = await Device.open({ ...this.options, app: versions[number - 1], files: join(files, `device-${number}`), onTrouble: (text) => this.note({ action: 'trouble', text }) });
+    this.device = await Device.open({ ...this.options, app: versions[number - 1], storage: storages[number - 1], files: join(files, `device-${number}`), onTrouble: (text) => this.note({ action: 'trouble', text }) });
   }
 
   // ─── What the reader does ─────────────────────────────────────────────
@@ -149,7 +152,7 @@ export class Session {
   }
 
   async typeText(text) {
-    for (const letter of text) {
+    for (const letter of this.options.invented?.typed(text) ?? text) {
       this.pressedNow();
       await this.device.page.keyboard.type(letter, { delay: TYPING_MS });
     }
@@ -201,9 +204,22 @@ export class Session {
     this.note({ action: 'say', text });
   }
 
+  /** All that is left of this session for a reader who comes back (--returns). */
+  remember(text) {
+    this.remembered = text;
+    this.note({ action: 'remember', text });
+  }
+
   async done() {
     await this.noteWithWords('done');
+    await this.leave();
     this.isRunning = false;
+  }
+
+  /** The device is put away as it is, for a session in which this reader comes back. */
+  leave() {
+    const { record, setup, language, theme, invented } = this.options;
+    return putAway(record, this.version, this.device, { setup, language, theme, invented: invented?.folder, note: this.remembered });
   }
 
   async noteWithWords(action, more = {}) {
@@ -212,6 +228,7 @@ export class Session {
 
   async nextVersion() {
     await this.noteWithWords('version finished');
+    await this.leave();
     await this.openVersion(this.version + 1);
     return this.takePicture();
   }

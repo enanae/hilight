@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
-import { openExperimenterDoor, openReaderDoor, READER_GUIDE } from '../e2e/simulated-reader/doors.mjs';
+import { openExperimenterDoor, openReaderDoor, readerGuide } from '../e2e/simulated-reader/doors.mjs';
+// @ts-expect-error: a plain JavaScript tool, without types
+import { asRealWords } from '../e2e/simulated-reader/invented-words.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { largerChanges, noticedPictures, ScreenWatch } from '../e2e/simulated-reader/screen-watch.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
@@ -84,7 +86,7 @@ describe('the two addresses', () => {
   it("give the reader nothing that a reader couldn't see", async () => {
     const ask = await open(openReaderDoor, fakeSession(false));
     for (const name of ['state', 'eval?js=1', 'info', 'clock', 'later', 'constructor']) expect((await ask(name)).status).toBe(404);
-    expect((await ask('')).text.trim()).toBe(READER_GUIDE.trim());
+    expect((await ask('')).text.trim()).toBe(readerGuide().trim());
   });
 
   it('let the experimenter look inside only while the reader is not at work', async () => {
@@ -103,5 +105,28 @@ describe('the two addresses', () => {
       ['type', { text: '007' }],
       ['tap', { x: 12, y: 30.5 }],
     ]);
+  });
+});
+
+describe('a reader who comes back', () => {
+  it('is told how long ago it was, and their own note', () => {
+    expect(readerGuide({ days: 4, note: 'Tapping a word shows what it means.' })).toContain('You last used HiLight 4 days ago. This is what you still know from then: "Tapping a word shows what it means."');
+    expect(readerGuide({ days: 1 })).toContain('yesterday. You do not remember anything in particular.');
+  });
+
+  it('is not spoken of to someone new', () => {
+    expect(readerGuide()).not.toContain('last used');
+  });
+});
+
+describe('an invented word that the reader types', () => {
+  const invented = { ventana: 'lorpana', ventanas: 'lorpanas' };
+
+  it('is the real word for HiLight', () => {
+    expect(asRealWords('La Lorpana, LORPANAS', invented)).toBe('La Ventana, VENTANAS');
+  });
+
+  it('leaves other words alone', () => {
+    expect(asRealWords('the window: 12', invented)).toBe('the window: 12');
   });
 });

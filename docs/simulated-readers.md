@@ -52,6 +52,33 @@ node e2e/simulated-reader.mjs --version before=/tmp/one --version after=/tmp/two
 
 The reader uses one, says `/next`, and uses the other on a device with nothing on it. The order is drawn by lot each time. The reader is not told which is which, and neither are you: the record only says version 1 and 2. Judge the answers first, and then open `which-version.json`.
 
+## A reader who does not know the language
+
+Claude reads every language in HiLight, so a simulated reader follows the story even when a definition is missing or wrong. To test definitions, hide the words that the reader is not meant to know behind invented ones:
+
+```bash
+python3 -m venv /tmp/fonts && /tmp/fonts/bin/pip install fonttools brotli wordfreq
+/tmp/fonts/bin/python e2e/simulated-reader/invent_words.py --book public/starters/de.epub --language de --knows 800 --build /tmp/one --out /tmp/invented
+node e2e/simulated-reader.mjs --version one=/tmp/one --invented /tmp/invented --language de --record /tmp/record-1
+```
+
+"Meine Schwester schläft" is then drawn as "Meine Schwosfop schritb", in the book, in the definitions and in Vocabulary. The reader can only understand "Schwosfop" from the definition "sister" or from the rest of the sentence. HiLight itself still works with the real words, and an invented word that the reader types reaches it as the real one. The words the reader knows are the most used ones of the language (`--knows`), names, and words that look the same in English.
+
+- `words.json` in the folder says which invented word stands for which real one. The reader must not see it.
+- It works for Danish, Dutch, English, Finnish, French, German, Indonesian, Italian, Norwegian, Portuguese, Spanish and Swedish. Other languages have letters in several font files, or no letters that could be changed one by one, and are refused.
+- `invent_words.py` names the few words of the book that it could not hide. A related word that is not in the book may also show its real letters, for instance under Family.
+- Make the words again for each new build, because they are drawn by that build's fonts.
+
+## A reader who comes back
+
+At the end of a session the reader is asked for `/remember`: one or two sentences about what they would still know in a few days. After `/done`, the record keeps their device as they left it. Start the next session with a new agent:
+
+```bash
+node e2e/simulated-reader.mjs --version one=/tmp/one --returns /tmp/record-1 --after-days 4 --record /tmp/record-2
+```
+
+The device has the reader's books and saved words, its date is four days later, and its size, language, theme and invented words are the same as last time. The reader's address tells them how long it has been and gives them their own note, and nothing else. To see how HiLight changes for a reader who gets a new version, give `--version one=` another build.
+
 ## Known faults put back in
 
 To see how many faults the readers find, build a second version with faults that we know about:

@@ -18,6 +18,9 @@
  * --files <folder>    files the reader has on the device, copied there
  * --storage <file>    start with a reader's earlier use (seed-reader-state.mjs, or /savestate at the experimenter's address)
  * --date <ISO date>   the device's date, which runs on from there
+ * --invented <folder> hide words of the language behind invented ones (simulated-reader/invent_words.py), with --version
+ * --returns <record> --after-days <n>  the reader of that record comes back after so many days (1 when left out): a new
+ *                     agent, with the same device, language and invented words, who knows only the note from last time
  * --dictionary <file> Wiktionary's recorded answers; new ones are added. e2e/.artifacts/reader-dictionary.json.gz when left out
  * --answer-ms <n>     how long each dictionary answer takes; 400 when left out, as on a mobile network
  */
@@ -28,8 +31,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { freePort, previewServer } from './lib/preview-server.mjs';
+import { comingBack } from './simulated-reader/coming-back.mjs';
 import { ReaderDictionary } from './simulated-reader/dictionary.mjs';
 import { openExperimenterDoor, openReaderDoor } from './simulated-reader/doors.mjs';
+import { InventedWords } from './simulated-reader/invented-words.mjs';
 import { Session } from './simulated-reader/session.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
@@ -41,21 +46,33 @@ const { values } = parseArgs({
     app: text,
     version: { ...text, multiple: true, default: [] },
     record: text,
-    setup: { ...text, default: 'iphone-15' },
-    language: { ...text, default: 'es' },
+    setup: text,
+    language: text,
     port: { ...text, default: '9401' },
-    theme: { ...text, default: 'light' },
+    theme: text,
     'reduced-motion': flag,
     'more-contrast': flag,
     setting: { ...text, multiple: true, default: [] },
     files: text,
     storage: text,
     date: text,
+    invented: text,
+    returns: text,
+    'after-days': { ...text, default: '1' },
     dictionary: { ...text, default: join(E2E, '.artifacts', 'reader-dictionary.json.gz') },
     'answer-ms': { ...text, default: '400' },
   },
 });
 if (!values.record || Boolean(values.app) === values.version.length > 0) throw new Error('--record and either --version or --app are needed; see the top of this file');
+if (values.app && (values.invented || values.returns)) throw new Error('--invented and --returns need --version');
+const back = values.returns && comingBack(resolve(values.returns), Number(values['after-days']));
+const { setup, language, theme, invented: inventedFolder } = { setup: 'iphone-15', language: 'es', theme: 'light', ...back?.about, ...given(values) };
+const invented = inventedFolder && new InventedWords(inventedFolder);
+
+/** Without the options that were left out. */
+function given(options) {
+  return Object.fromEntries(Object.entries(options).filter(([, value]) => value !== undefined));
+}
 
 /** "key=value", where the value may hold "=" too. */
 const namedValue = (setting) => [setting.slice(0, setting.indexOf('=')), setting.slice(setting.indexOf('=') + 1)];
@@ -72,33 +89,43 @@ function inAnyOrder(items) {
   return items.map(() => left.splice(randomInt(left.length), 1)[0]);
 }
 
+/** The versions in the order the reader meets them: drawn by lot, and the same again for a reader who comes back. */
+function inReadersOrder(versions) {
+  return back ? versions.toSorted(([one], [other]) => back.numberOf(one) - back.numberOf(other)) : inAnyOrder(versions);
+}
+
 const servers = [];
-/** Serves the versions, in an order drawn by lot, and keeps that order in the record. Answers with their addresses. */
-async function serveVersions(versions, record) {
-  const order = inAnyOrder(versions.map(namedValue));
-  writeFileSync(join(record, 'which-version.json'), JSON.stringify(Object.fromEntries(order.map(([name], i) => [i + 1, name])), null, 1));
-  for (const [, folder] of order) servers.push(previewServer(resolve(folder), await freePort()));
+/** Serves the versions, and answers with their addresses. */
+async function serve(versions) {
+  for (const [, folder] of versions) servers.push(previewServer(invented ? invented.inBuild(folder) : resolve(folder), await freePort()));
   await Promise.all(servers.map((server) => server.start()));
   return servers.map(({ url }) => url);
 }
-process.on('exit', () => servers.forEach((server) => server.kill()));
+process.on('exit', () => {
+  servers.forEach((server) => server.kill());
+  invented?.removeCopies();
+});
 
 const record = resolve(values.record);
 mkdirSync(record, { recursive: true });
 mkdirSync(dirname(values.dictionary), { recursive: true });
-const versions = values.app ? [values.app] : await serveVersions(values.version, record);
+const versions = inReadersOrder(values.version.map(namedValue));
+if (!values.app) writeFileSync(join(record, 'which-version.json'), JSON.stringify(Object.fromEntries(versions.map(([name], i) => [i + 1, name])), null, 1));
+const addresses = values.app ? [values.app] : await serve(versions);
 const session = await Session.start({
-  versions,
+  versions: addresses,
+  storages: addresses.map((_, i) => (back ? back.storageOf(versions[i][0]) : values.storage)),
+  lastTime: back?.lastTime,
   record,
-  setup: values.setup,
-  language: values.language,
-  theme: values.theme,
+  setup,
+  language,
+  theme,
   settings: Object.fromEntries(values.setting.map(namedValue)),
-  storage: values.storage,
-  date: values.date,
+  date: values.date ?? back?.date,
   reducedMotion: values['reduced-motion'],
   moreContrast: values['more-contrast'],
-  files: filesOnDevices(values.files, versions.length),
+  invented,
+  files: filesOnDevices(values.files, addresses.length),
   dictionary: new ReaderDictionary(values.dictionary, { answerMs: Number(values['answer-ms']) }),
 });
 const port = Number(values.port);
