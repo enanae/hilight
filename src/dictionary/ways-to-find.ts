@@ -1,0 +1,303 @@
+/**
+ * The ways to find a word in the dictionary, in the order they are tried. The word's own page comes first; what
+ * follows is for a word without one (casas, Russlands, أُحِبُّ), except two ways that put a likelier reading in the
+ * place of a page that has only rare forms of a verb. The order is the point of the list: each way's comment says why
+ * it comes before the next. What no way finds may still be two words written as one (compound-parts.ts).
+ */
+import type { LookupResult } from '../types';
+import { arabicLemmaByVowels } from './arabic-lemma';
+import { sectionsForPrint } from './arabic-vowels';
+import type { Casing } from './casing';
+import { nameForms } from './compounds';
+import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
+import { firstSettled, formLookup, joinedReading, onlyVerbForms, type PageReads, vowelledFormLookup } from './form-lookup';
+import { nuktaSpelling } from './hindi-nukta';
+import { otherHindiSpellings } from './hindi-spelling';
+import { type EarlyAnswers, tableFormLookup } from './lemma-definitions';
+import type { Limit } from './limit';
+import { hasNameCases } from './name-cases';
+import { joinedLookup, ownDictionaryWord, ownGlosses, searchLookup } from './other-ways';
+import { usualWordWithoutVowels } from './usual-lemma';
+import { fetchWiktionary } from './wiktionary-lookup';
+import { hasWordGlosses } from './word-glosses';
+import { straightApostrophes } from '../text/apostrophes';
+import { primaryLanguage } from '../text/word-key';
+
+/** A form asked for before the word itself: a German word printed with a capital inside a sentence, Haar for haar. */
+export interface FirstForm {
+  first: string;
+  source: Casing;
+}
+
+/** What is known about the word when it is looked up. */
+export interface WordAsked {
+  language: string;
+  word: string;
+  first: FirstForm | null;
+  /** The word as printed with its vowels (Arabic), or null. */
+  vowelled: string | null;
+  /** A vowelled print right after أَنْ, لَمْ, سَوْفَ…: a verb is in the present (see presentAfter). */
+  present: boolean;
+  /** The word as a name, when it is printed with a capital (see nameForms). */
+  names: readonly string[];
+  /** The word as given only, without its other forms. */
+  exact: boolean;
+  /** The address of the reader's own dictionary, or null for Wiktionary. */
+  template: string | null;
+}
+
+/** What one look-up of the word works with. */
+export interface Search {
+  limit: Limit;
+  signal: AbortSignal | undefined;
+  /** The dictionary form's page, asked for while the word's own is (startLemmaEarly). */
+  early: EarlyAnswers;
+}
+
+interface Attempt extends WordAsked, Search {
+  /** The forms whose pages are the word's own. */
+  firstForms: readonly string[];
+  /** The word's other forms, likeliest first; `tried` are those that are asked for. */
+  otherForms: readonly string[];
+  tried: readonly string[];
+  pageReads: PageReads;
+}
+
+interface Way {
+  /** Whether this way is tried, after what the ways before it found. */
+  when(attempt: Attempt, soFar: LookupResult): boolean;
+  /** What it finds, or null to leave what was found so far. */
+  find(attempt: Attempt): Promise<LookupResult | null>;
+  /** Not in a dictionary the reader set up: it needs Wiktionary, or HiLight's own definitions. */
+  notInOwnDictionary?: true;
+}
+
+/** Whether the dictionary answered that it has no such word: not when it could not be asked, or the look-up was left. */
+export const isMissing = (result: LookupResult, signal: AbortSignal | undefined): boolean => !result.ok && result.reason === 'not-found' && !signal?.aborted;
+
+const missing = ({ signal }: Attempt, soFar: LookupResult) => isMissing(soFar, signal);
+const hasOnlyVerbForms = (soFar: LookupResult) => soFar.ok && onlyVerbForms(soFar.entry);
+const nothingToTakeOff = ({ vowelled, otherForms }: Attempt) => vowelled !== null && otherForms.length === 0;
+
+/** The first of these forms that has a page. */
+const firstOf = (forms: readonly string[], { language, template, limit, signal }: Attempt): Promise<LookupResult> =>
+  firstSettled(forms.map((form) => formLookup(language, form, template, limit)), signal);
+
+/** The word's own page: under the form it is printed in, or the usual word of one printed without its vowels. */
+async function ownPage(attempt: Attempt): Promise<LookupResult> {
+  const { language, word, vowelled, present, exact, template, limit, signal, firstForms, pageReads } = attempt;
+  const usual = exact || vowelled || template ? null : await usualWordWithoutVowels(language, word);
+  let result: LookupResult = { ok: false, reason: 'not-found' };
+  for (const form of usual ? [usual, ...firstForms] : firstForms) {
+    result = await firstSettled([formLookup(language, form, template, limit, vowelled, false, { present }, pageReads)], signal);
+    if (!isMissing(result, signal)) break;
+  }
+  return result;
+}
+
+/**
+ * Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts). Or in the other of two spellings:
+ * मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts).
+ */
+const otherHindiSpelling: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && primaryLanguage(attempt.language) === 'hi',
+  async find(attempt) {
+    const { word, signal } = attempt;
+    let result: LookupResult | null = null;
+    for (const spelled of [await nuktaSpelling(word), ...otherHindiSpellings(word)]) {
+      if (spelled && (!result || isMissing(result, signal))) result = await firstOf([spelled], attempt);
+    }
+    return result;
+  },
+};
+
+/**
+ * أُمِّي is also "go (to a woman)", a form of أَمَّ, written the same: a noun with ـي "my" is read first, when it has an
+ * entry.
+ */
+const nounWithMy: Way = {
+  when: ({ vowelled }, soFar) => vowelled !== null && hasOnlyVerbForms(soFar),
+  async find({ language, vowelled, present, template, limit, signal, tried }) {
+    const mine = tried.filter((form) => arabicWithMy(vowelled!, form));
+    if (mine.length === 0) return null;
+    const noun = await firstSettled(mine.map((form) => vowelledFormLookup(language, form, template, limit, vowelled!, present)), signal);
+    return noun.ok ? noun : null;
+  },
+};
+
+/**
+ * Each shorter form keeps the print's vowels, so that its page's other words are left out (وَجَدَّتِي is جَدَّة
+ * "grandmother", not جِدَّة "newness"; see printOfForm). When none has an entry so, they are read whole (shorterForms).
+ */
+const shorterFormsWithTheirVowels: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && attempt.vowelled !== null && attempt.tried.length > 0,
+  find: ({ language, vowelled, present, template, limit, signal, tried }) =>
+    firstSettled(tried.map((form) => vowelledFormLookup(language, form, template, limit, vowelled!, present)), signal),
+};
+
+/**
+ * No page line has the print's vowels (the downloaded dictionary knows أقرأ only as أَقْرَأَ "to make someone read"): the
+ * tables of forms say whose form the print is, vowels and all (أَقْرَأُ is "I read", of قَرَأَ), so that every form of one
+ * verb in a book goes to the same dictionary word (Ane, 18 Dec 2026).
+ */
+const arabicTableOfForms: Way = {
+  notInOwnDictionary: true,
+  when: (attempt, soFar) => missing(attempt, soFar) && attempt.vowelled !== null,
+  async find({ language, word, vowelled, present, limit, signal, early, tried }) {
+    const found = await arabicLemmaByVowels(language, [word, ...tried], vowelled!, present || tried.some((form) => arabicAfterFuture(vowelled!, form)));
+    if (!found) return null;
+    // Only the lines of the word's own headword: مَكَّنَ "to enable", not مَكُنَ "to be strong" on the same page.
+    const { lemma, headword } = found;
+    const answer = fetchWiktionary(language, lemma, { signal, limit, headwords: headword !== null }).then((page) => {
+      const own = page.kind === 'found' && headword ? sectionsForPrint(page.sections, headword, { strictEnd: true }) : [];
+      return own.length > 0 && page.kind === 'found' ? { ...page, sections: own } : page;
+    });
+    // Kept with the early answers, so that the dictionary form's definitions added at the end are its own lines too.
+    early.set(lemma, answer);
+    return tableFormLookup(language, word, limit, signal, new Map([[lemma, answer]]));
+  },
+};
+
+/** A dictionary word Wiktionary lacks is not a form of a shorter one: "prestere" is to achieve, not prest "priest". */
+const ownWordBeforeShorterForms: Way = {
+  notInOwnDictionary: true,
+  when: (attempt, soFar) => missing(attempt, soFar) && attempt.tried.length > 0,
+  find: ({ language, word }) => ownDictionaryWord(language, word),
+};
+
+const shorterForms: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && attempt.tried.length > 0,
+  find: (attempt) => firstOf(attempt.tried, attempt),
+};
+
+/**
+ * An unvowelled word whose page, or whose first shorter form's page, is only a rare form of a verb is far more often a
+ * common word with something written onto it: لحسن الحظ is "fortunately" (ل + حسن), not لَحِسْنَ "they licked"; الحظ is
+ * "the luck"; لحياة is "for a life", not لحيا, a form of لحى "to strip bark" (hand check of modern Arabic pages, 18 Dec
+ * 2026). See arabicJoinedReading.
+ */
+const arabicWordWithSomethingJoined: Way = {
+  when: ({ language, vowelled, tried }, soFar) => language === 'ar' && vowelled === null && tried.length > 0 && hasOnlyVerbForms(soFar),
+  async find({ language, word, template, limit, signal, tried }) {
+    const joined = await firstSettled(tried.map((form) => joinedReading(language, word, form, template, limit)), signal);
+    return joined.ok ? joined : null;
+  },
+};
+
+/** Every line of the word's own page, whatever its vowels. */
+const readWholePage = ({ language, word, vowelled, template, limit, signal, pageReads }: Attempt) =>
+  firstSettled([formLookup(language, word, template, limit, vowelled, true, {}, pageReads)], signal);
+
+/**
+ * No line of the page has the printed vowels, and the word has nothing joined to it to take off, so the page is still
+ * its own page: Wiktionary just does not list the printed form (أُحِبُّ "I love" is on أحب only as أَحَبَّ "he loved"). A
+ * word with something joined (بِطَرِيقِ, لَهُمْ) goes on to its other forms instead.
+ */
+const wholePage: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && nothingToTakeOff(attempt) && !attempt.present,
+  find: readWholePage,
+};
+
+/** After أَنْ or لَمْ the page's own verb (a past) is wrong, not just unlisted: its table of forms is asked before this. */
+const wholePageOfAPresent: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && nothingToTakeOff(attempt) && attempt.present,
+  find: readWholePage,
+};
+
+/** The app's own definitions of words Wiktionary lacks (nødt, dit, tvert): kept with the app, so offline too. */
+const ownDefinitions: Way = {
+  notInOwnDictionary: true,
+  when: ({ language, signal }, soFar) => !soFar.ok && !signal?.aborted && hasWordGlosses(language),
+  find: ({ language, word }) => ownGlosses(language, word),
+};
+
+const verbWithPronouns: Way = {
+  notInOwnDictionary: true,
+  when: missing,
+  find: ({ language, word, limit, signal }) => joinedLookup(language, word, limit, signal),
+};
+
+const tableOfForms: Way = {
+  notInOwnDictionary: true,
+  when: missing,
+  find: ({ language, word, limit, signal, early }) => tableFormLookup(language, word, limit, signal, early),
+};
+
+/** The names the word may be, and their forms without a case ending. */
+async function findName(attempt: Attempt): Promise<LookupResult | null> {
+  const { language, names, firstForms, tried } = attempt;
+  const forms = names.flatMap((name) => nameForms(language, name)).filter((form) => !firstForms.includes(form) && !tried.includes(form));
+  return forms.length > 0 ? firstOf(forms, attempt) : null;
+}
+
+/** Where the language has a rule for each case, a name comes before the search, which the downloaded dictionary cannot answer (Лондоном). */
+const nameWithCases: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && hasNameCases(attempt.language),
+  find: findName,
+};
+
+const wiktionarySearch: Way = {
+  notInOwnDictionary: true,
+  when: missing,
+  find: ({ language, word, limit, signal }) => searchLookup(language, word, limit, signal),
+};
+
+/** Where it has none, after the search. A name is a name before it is two words: Russlands is Russland's, not rus "intoxication" + land (Ane, 17 Dec 2026). */
+const nameElsewhere: Way = {
+  when: (attempt, soFar) => missing(attempt, soFar) && !hasNameCases(attempt.language),
+  find: findName,
+};
+
+/** The ways to find a word that its own page did not settle, in the order they are tried. */
+const WAYS: readonly Way[] = [
+  otherHindiSpelling,
+  nounWithMy,
+  shorterFormsWithTheirVowels,
+  arabicTableOfForms,
+  ownWordBeforeShorterForms,
+  shorterForms,
+  arabicWordWithSomethingJoined,
+  wholePage,
+  ownDefinitions,
+  verbWithPronouns,
+  tableOfForms,
+  nameWithCases,
+  wiktionarySearch,
+  wholePageOfAPresent,
+  nameElsewhere,
+];
+
+/**
+ * The forms to ask for, each with typographic apostrophes made straight first when it has any: Wiktionary has
+ * Dutch zebra's, 's and French aujourd'hui under a straight apostrophe, and no page for zebra’s as books print it.
+ */
+function withStraightApostrophes(forms: readonly string[]): string[] {
+  return [...new Set(forms.flatMap((form) => [straightApostrophes(form), form]))];
+}
+
+function ownForms({ word, first, names }: WordAsked): string[] {
+  return withStraightApostrophes(first && first.first !== word ? [first.first, ...(first.source === 'printed' ? names : []), word] : [word]);
+}
+
+/** The word's other forms: the word without an ending, or without what is written onto it. */
+function shorterFormsOf({ language, word, first, vowelled }: WordAsked): string[] {
+  const owner = first?.source === 'capital' ? englishOwner(language, first.first) : null;
+  // A name with more than one capital keeps them in its other forms too: Finnish Valko-Venäjän is Valko-Venäjä.
+  const printedForms = first?.source === 'printed' ? [...nameForms(language, first.first), ...fallbackForms(language, first.first)] : [];
+  // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
+  return [...(owner ? [owner] : []), ...printedForms, ...fallbackForms(language, vowelled ?? word)];
+}
+
+/** The word's entry, by the first way that finds it, without its dictionary form's definitions and not kept. */
+export async function findEntry(asked: WordAsked, search: Search): Promise<LookupResult> {
+  const firstForms = ownForms(asked);
+  const otherForms = asked.exact ? [] : shorterFormsOf(asked).filter((form) => !firstForms.includes(form));
+  const attempt: Attempt = { ...asked, ...search, firstForms, otherForms, tried: otherForms.slice(0, fallbackLimit(asked.language)), pageReads: new Map() };
+  let result = await ownPage(attempt);
+  if (asked.exact) return result;
+  for (const way of WAYS) {
+    if (way.notInOwnDictionary && asked.template) continue;
+    if (way.when(attempt, result)) result = (await way.find(attempt)) ?? result;
+  }
+  return result;
+}
