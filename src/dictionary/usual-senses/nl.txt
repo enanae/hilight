@@ -129,7 +129,6 @@ blik	looking
 bod	Noun	offer, bid
 bodem	Noun	bottom; ground, soil
 boeien	Verb	to fascinate, to hold (somebody's attention); to chain
-boeren	burp
 bond	Noun	union, association
 boodschap	Noun	message; (in the plural) shopping
 boord	Noun	collar (of a shirt); board (aan boord: on board)

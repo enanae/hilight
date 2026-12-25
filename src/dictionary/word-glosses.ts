@@ -39,6 +39,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  *   (menentukan "to decide"), in our own words (24 Dec 2026).
  * - Ukrainian: about 300 common words Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
  *   their forms in tools/own-forms-uk.txt (24 Dec 2026).
+ * - Hindi: about 480 common words Wiktionary lacks, many of them taken from English (संचालन "management", कॉलेज "college"),
+ *   in our own words (25 Dec 2026).
  * - German: a few abbreviations Wiktionary has only with their full stop (bzw, usw), in our own words (24 Dec 2026).
  * - Swedish: spoken forms, abbreviations and other common words Wiktionary lacks (nån, imorgon, osv), in our own words
  *   (24 Dec 2026).

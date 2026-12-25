@@ -202,6 +202,8 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   nl: [before(DUTCH_SINCE_24_DEC)],
   da: [before(DANISH_SINCE_24_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  // There was no Hindi list before 25 Dec 2026.
+  hi: [() => new Map()],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */

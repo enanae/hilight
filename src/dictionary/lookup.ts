@@ -21,6 +21,7 @@ import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
+import { otherHindiSpellings } from './hindi-spelling';
 import { isOnline } from './network';
 import { fetchBySearch, fetchWiktionary, type RequestOptions, type WiktionaryAnswer } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
@@ -868,8 +869,10 @@ async function findAsAlone(
   }
   if (notFound(result) && !exact && primaryLanguage(language) === 'hi') {
     // Printed without the nukta Wiktionary spells it with: रकम is रक़म (hindi-nukta.ts).
-    const spelled = await nuktaSpelling(word);
-    if (spelled) result = await firstSettled([formLookup(language, spelled, template, limit)], signal);
+    // Or in the other of two spellings: मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts).
+    for (const spelled of [await nuktaSpelling(word), ...otherHindiSpellings(word)]) {
+      if (spelled && notFound(result)) result = await firstSettled([formLookup(language, spelled, template, limit)], signal);
+    }
   }
   // A vowelled print is given whole: its marks say more than its letters (عَلَيَّ, see fallback-forms.ts).
   const owner = first?.source === 'capital' ? englishOwner(language, first.first) : null;
@@ -1007,7 +1010,8 @@ async function ownGlosses(language: string, word: string): Promise<LookupResult 
   const answer = table && lookUpForms(table, language, word);
   // Arabic writes other words onto a word (والإخبارية is إخباري), so there its shorter forms are looked for too.
   const shorter = primaryLanguage(language) === 'ar' ? fallbackForms(language, word) : [];
-  const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter]);
+  const spelledOtherwise = primaryLanguage(language) === 'hi' ? otherHindiSpellings(word) : [];
+  const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter, ...spelledOtherwise]);
   return entry ? { ok: true, entry } : null;
 }
 

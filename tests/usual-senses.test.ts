@@ -178,3 +178,34 @@ describe('old and rare senses (24 Dec 2026)', () => {
     expect(first(entry({ ...old, labels: ['dated outside Canada'] }, { partOfSpeech: 'Noun', text: 'moon' }))).toBe('a month');
   });
 });
+
+describe('a spelling that is a word of its own and a form of another (25 Dec 2026)', () => {
+  it('has the other word’s usual sense first too (Hindi मिल: "mill", and the stem of मिलना)', () => {
+    useUsualSenses('xx', 'melna\tfound\nmal\tgrain');
+    const entry: DictionaryEntry = {
+      word: 'mal',
+      phonetic: '',
+      definitions: [{ partOfSpeech: 'Noun', text: 'mill' }],
+      lemmaDefinitions: [
+        { partOfSpeech: 'Verb', text: 'to meet', of: 'melna' },
+        { partOfSpeech: 'Verb', text: 'to be found', of: 'melna' },
+        { partOfSpeech: 'Noun', text: 'a thing', of: 'other' },
+      ],
+    };
+    expect(withUsualSenses('xx', 'mal', entry).lemmaDefinitions!.map((d) => d.text)).toEqual(['to be found', 'to meet', 'a thing']);
+  });
+
+  it('leaves the other word’s senses as they are when the usual one is of another class (Norwegian fløy: the verb fly, not "plane")', () => {
+    useUsualSenses('xx', 'fly\tNoun\tplane');
+    const entry: DictionaryEntry = {
+      word: 'floy',
+      phonetic: '',
+      definitions: [
+        { partOfSpeech: 'Noun', text: 'a wing' },
+        { partOfSpeech: 'Verb', text: 'past of fly', lemma: 'fly', formOf: true },
+      ],
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to fly', of: 'fly' }],
+    };
+    expect(withUsualSenses('xx', 'floy', entry).lemmaDefinitions!.map((d) => d.text)).toEqual(['to fly']);
+  });
+});

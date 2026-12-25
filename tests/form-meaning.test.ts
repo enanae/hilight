@@ -36,6 +36,11 @@ describe('the row in every language with verb tables (17 Dec)', () => {
     expect(formMeaning(found('Must', 'o'))).toBe('must do');
     expect(formMeaning(found('Past, not', 'o'))).toBe('did not (past)');
   });
+  it('says what a Hindi stem and the form for तुम most often are (बन गया, जाओ)', () => {
+    expect(formMeaning(found('Imperative', 'तू'), 'hi')).toBe('plain form: used before a helping verb, as in बन गया (became), or as an order (do it!)');
+    expect(formMeaning(found('Subjunctive', 'तुम'), 'hi')).toBe('an order: do it! (imperative)');
+    expect(formMeaning(found('Subjunctive', 'वह'), 'hi')).toBe('may do, should do (subjunctive)');
+  });
   it('reads a card that lists one form per row by the row', () => {
     expect(formMeaning(found('Active', 'past'))).toBe('did (past)');
     expect(formMeaning(found('Active', 'supine'))).toBe('done (supine)');

@@ -593,7 +593,7 @@ note	Noun	note; mark (at school); bill
 noter	Verb	to note, to write down; to mark (homework)
 nous	we
 nouveauté	novelty
-nouvelle	novella
+nouvelle	Noun	news, piece of news; short story
 nuance	Noun	shade (of a colour); subtle difference
 nul	Adjective	no, not any; useless, very bad; zero
 nul	Pronoun	nobody
