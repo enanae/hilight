@@ -316,4 +316,7 @@ zuständig	responsible
 Übertragung	transfer
 überhaupt	at all
 übrig	remaining
-gerne	gladly
+Ansatz	Noun	approach, way of doing something
+solange	Conjunction	as long as
+gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
+vorlesen	Verb	to read aloud (to someone)

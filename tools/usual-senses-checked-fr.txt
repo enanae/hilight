@@ -626,3 +626,4 @@ véritable	Adjective	real, true
 évènement	Noun	event
 événement	Noun	event
 nouvelle	Noun	news, piece of news; short story
+devoir	Verb	must, to have to; to owe

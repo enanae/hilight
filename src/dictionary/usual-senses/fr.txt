@@ -1010,3 +1010,4 @@ véritable	Adjective	real, true
 évènement	Noun	event
 événement	Noun	event
 être	being
+devoir	Verb	must, to have to; to owe
