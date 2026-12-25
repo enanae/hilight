@@ -46,7 +46,7 @@ import { endingMeaning, isEndingTag, isHelpedEnding } from './korean-endings';
 import { usualSense, type UsualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
-import { downloadAll } from './download';
+import { readPackFiles } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { KiwiBuildRequest } from './kiwi.worker';
 import { koreanDictionaryLemma, koreanHead, koreanWordClass, PRODUCTIVE_SUFFIXES, type Morpheme } from './korean-lemma';
@@ -698,7 +698,7 @@ async function startWorker(wasm: Uint8Array, model: KiwiFile[], modelBytes: Uint
 function kiwiWorker(): SleepingWorker<KiwiMorpheme> {
   const model = kiwiModelFiles();
   const worker = new SleepingWorker(async (progress: (fraction: number) => void = () => {}) => {
-    const [wasm, ...modelBytes] = await downloadAll([KIWI_WASM, ...model], progress);
+    const [wasm, ...modelBytes] = await readPackFiles([KIWI_WASM, ...model], progress);
     return startWorker(wasm!, model, modelBytes);
   });
   worker.what = { kind: 'pack', language: 'ko' };

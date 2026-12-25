@@ -9,7 +9,9 @@ import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-th
 import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
 import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
-import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type ExpectedFile, type StoredData } from '../translate/files';
+import { DownloadError, downloadFailureMessages } from '../downloads/download-failure';
+import type { ExpectedFile } from '../downloads/fetch-checked';
+import { createFileStore, type DownloadProgress, type StoredData } from '../downloads/file-store';
 import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
 import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
 

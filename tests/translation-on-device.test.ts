@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchFiles, forgetStored, removeStored, storedData, storedOf, TRANSLATION_CACHE, TranslationDownloadError, type DownloadFailure } from '../src/translate/files';
+import { fetchFiles, forgetStored, removeStored, storedData, storedOf, TRANSLATION_CACHE, TranslationDownloadError } from '../src/translate/files';
+import type { DownloadFailure } from '../src/downloads/download-failure';
 import { allModelKeys, modelBytes, modelFiles, modelMemoryMb, modelSteps } from '../src/translate/models';
 import { removeTranslationData, translate, translationDataOnDevice, translationSupport } from '../src/translate/translator';
 

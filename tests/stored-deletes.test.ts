@@ -20,7 +20,7 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
     count: 2,
     why: 'copies of words kept before levels followed dictionary forms: after 30 to 90 days; and, at each start, file caches of HiLight’s that this version does not use (never a database or a stored value)',
   },
-  'src/translate/files.ts': { count: 3, why: 'downloaded translation models and voices, which download again when needed (the store, its type and its cache)' },
+  'src/downloads/file-store.ts': { count: 3, why: 'downloaded language packs, translation models and voices, which download again when needed (the store, its type and its cache)' },
   'src/voice/built-in-voice.ts': { count: 1, why: "downloaded voices for reading aloud, on the reader's Remove in Settings, Data; they download again when needed" },
   'src/translate/translator.ts': { count: 1, why: 'downloaded translation models, which download again when needed' },
   'src/translate/bergamot.ts': { count: 1, why: 'downloaded translation models, which download again when needed' },

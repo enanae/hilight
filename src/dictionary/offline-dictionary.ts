@@ -14,7 +14,7 @@
 import { isNoRoom } from '../downloads/no-room';
 import { gunzipText } from '../forms/download';
 import { pageNameOf, primaryLanguage } from '../text/word-key';
-import { limiter } from './limit';
+import { limiter } from '../limiter';
 import type { Section } from './wiktionary';
 import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
 

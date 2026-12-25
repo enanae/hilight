@@ -6,7 +6,7 @@
  * fetched from one base address, set at build time with
  * VITE_TRANSLATION_MODELS. Without it, on-device translation is off.
  */
-import type { ExpectedFile } from './files';
+import type { ExpectedFile } from '../downloads/fetch-checked';
 import { hostedPairs, modelBase } from './model-base';
 import table from './models.json';
 

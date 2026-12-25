@@ -16,7 +16,7 @@ import { ARABIC_MARKS } from '../text/arabic-marks';
 import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName, ownCapitals } from './casing';
 import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
-import { type Limit, limiter } from './limit';
+import { type Limit, limiter } from '../limiter';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
