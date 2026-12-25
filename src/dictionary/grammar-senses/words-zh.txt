@@ -1245,8 +1245,8 @@
 办	Verb	to do, to handle, to hold (an event)
 店	Noun	shop
 拿	Verb	to take, to hold, to get
+待	Verb	to wait for; to treat (a person)
 待	Verb	to stay
-待	Verb	to treat, to wait for
 工	Noun	work, worker
 禮	Noun	ceremony; gift; manners
 礼	Noun	ceremony; gift; manners
@@ -1484,3 +1484,22 @@
 奶奶	Noun	grandmother (your father's mother); old lady
 小妹妹	Noun	little sister; little girl
 念	Verb	to read aloud; to miss, to think of
+標識	Noun	mark, sign; logo
+標識	Verb	to mark, to identify
+挑	Verb	to choose, to pick
+挑	Verb	to carry on a shoulder pole
+泛	Verb	to float; to show on the surface (a colour, a light)
+泛	Adjective	general, broad
+愈	Verb	to heal, to recover
+愈	Adverb	the more (愈來愈: more and more)
+煙	Noun	smoke; cigarette
+品	Noun	article, product
+品	Verb	to taste, to judge
+麥克	Proper noun	Mike (a name); microphone
+知	Verb	to know
+言	Noun	speech, words
+言	Verb	to say
+标识	Noun	mark, sign; logo
+标识	Verb	to mark, to identify
+烟	Noun	smoke; cigarette
+麦克	Proper noun	Mike (a name); microphone

@@ -13,7 +13,7 @@ import { fittingSense, grammarWordSense } from '../../../dictionary/sense-fit';
 import { isPersonSense, senseByVerb } from '../../pronoun-person';
 import { lemmaByFrame } from '../../frame-lemma';
 import type { ExpressionAt } from '../../../phrases/expressions';
-import { grammarWords } from '../../../phrases/grammar-words';
+import { listedGrammarWords } from '../../../phrases/grammar-words';
 import { knownSentenceTranslations, type WordInSentence } from '../../sentence-help';
 import { classAfterPronoun, entryWithPronominal, knownPronominal } from '../../pronominal-senses';
 import type { LowFacts } from './LowLine';
@@ -60,7 +60,7 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
   const ofFramed = framed === null ? -1 : senses.findIndex((sense) => (sense.of ?? entry?.word)?.toLowerCase() === framed && !sense.expression);
   if (ofFramed >= 0) return { senses, here: ofFramed, chosen: true };
   // HiLight's own short definition, first in the list, already is the grammar word's (round 8).
-  const grammar = picked === null && !senses[0]?.ownSense && grammarWords(lang)(popup.word) ? grammarWordSense(senses, knownLevelWord(lang, popup.word)) : -1;
+  const grammar = picked === null && !senses[0]?.ownSense && listedGrammarWords(lang)(popup.word) ? grammarWordSense(senses, knownLevelWord(lang, popup.word)) : -1;
   if (grammar >= 0) return { senses, here: grammar, chosen: true };
   // A sense the dictionary gives only inside a phrase that does not stand here is not the first guess: Danish bakket
   // in "bakket ud" (backed out) is no "bakke op" (to back up), round 13 (phrase-senses.ts).

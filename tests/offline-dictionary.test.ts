@@ -303,6 +303,12 @@ describe('a form looked up offline', () => {
     expect(definitionHtml('@denkst du@contraction of denkst du', 'German', 'de')).toContain('title="denkst du"');
   });
 
+  it('names the dictionary form behind a form of the word, and the first of two spellings', () => {
+    expect(definitionHtml('@third active infinitive of ottaa@abessive of third active infinitive of ottaa', 'Finnish', 'fi')).toContain('title="ottaa"');
+    expect(definitionHtml('@markkinat /markkina@adessive plural of markkinat', 'Finnish', 'fi')).toContain('title="markkinat"');
+    expect(definitionHtml('@end of story@alternative form of end of story', 'English', 'en')).toContain('title="end of story"');
+  });
+
   it('reads a line the export marked already once, without showing its marks (24 Dec 2026)', () => {
     expect(definitionHtml('@är@pronunciation spelling of är', 'Swedish', 'sv')).not.toContain('@');
     expect(definitionHtml('@अंदर@alternative spelling of अंदर (andar)', 'Hindi', 'hi')).toContain('title="अंदर"');

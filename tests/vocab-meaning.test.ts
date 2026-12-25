@@ -8,6 +8,11 @@ function entry(definitions: DictionaryEntry['definitions']): DictionaryEntry {
 }
 
 describe('a row\'s short meaning', () => {
+  it('is the word\'s own, not that of a word with other capitals: goat, not GOAT', () => {
+    const goat = { word: 'goat', phonetic: '', lemma: 'GOAT', definitions: [{ text: 'a mammal with horns', partOfSpeech: 'Noun' }], lemmaDefinitions: [{ text: 'a member of the government of all the talents', partOfSpeech: 'Noun' }] };
+    expect(shortGloss(goat)).toBe('a mammal with horns');
+  });
+
   it('passes over the name of a letter to the meaning a reader met', () => {
     const de = entry([
       { partOfSpeech: 'Letter', text: 'The name of the Latin-script letter D.' },

@@ -30,9 +30,14 @@ function rarelyMeant(definition: DictionaryEntry['definitions'][number]): boolea
   return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || isLetterName(definition.text);
 }
 
-/** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
+/**
+ * The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. A word
+ * with a meaning of its own is no form of one with other capitals: goat was "a member of the government of all the
+ * talents" (GOAT).
+ */
 function definitionsOf(entry: DictionaryEntry): DictionaryEntry['definitions'] {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
+  const otherCapitals = entry.lemma?.toLowerCase() === entry.word.toLowerCase() && entry.definitions.some((definition) => !definition.formOf);
+  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word && !otherCapitals;
   return inflected && entry.lemmaDefinitions?.length ? entry.lemmaDefinitions : entry.definitions;
 }
 
