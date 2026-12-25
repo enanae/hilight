@@ -4,26 +4,30 @@
  *
  * The answer to "do all browser tests pass on dev?" is kept as commit statuses on dev's own commits: ANSWER for the
  * whole set, and one "Failing test: …" for each test that failed twice on that commit. The newest commit that has an
- * answer counts. A test that failed once and then passed does not hold anyone back; the report names it, and it is
- * repaired as a test that gives different answers on the same code.
+ * answer counts. A test that failed once and then passed does not hold anyone back. It is kept on the commit as
+ * "Passed only the second time: …", so that the list of tests that give different answers on the same code is not lost.
  *
  * Every open pull request into dev carries the status GATE. It is red while a test fails on dev. A pull request with
  * the label FIX_LABEL gets it green once one of the failing tests passes on that pull request.
  *
  *   node tools/dev-gate.mjs record <results folder> --machines=N   after a full run on dev: keep its answer, tell all pull requests
  *   node tools/dev-gate.mjs failing                                print the tests that fail on dev, one per line
+ *   node tools/dev-gate.mjs changing                               list the tests that passed only the second time, on dev's last 100 commits
  *   node tools/dev-gate.mjs recheck <results folder>               after only the failing tests ran on dev: keep which still fail
  *   node tools/dev-gate.mjs pull <number>                          set GATE on one pull request
  *   node tools/dev-gate.mjs fix <number> <results folder>          the same, after the failing tests ran on that pull request
  *
- * It reads GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_SHA (dev's commit, for record and recheck) and RUN_URL (where a
- * status links to). Run by .github/workflows/browser-tests.yml and dev-gate.yml.
+ * On GitHub, .github/workflows/browser-tests.yml and dev-gate.yml run it, with GITHUB_TOKEN, GITHUB_REPOSITORY,
+ * GITHUB_SHA (dev's commit, for record and recheck) and RUN_URL (where a status links to). Anywhere else it asks through
+ * the "gh" command, for "failing" and "changing".
  */
+import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { isFailure, readMachines } from '../e2e/summarise-results.mjs';
 
 export const ANSWER = 'All browser tests on this commit';
 export const FAILING_TEST = 'Failing test: ';
+export const SECOND_TIME = 'Passed only the second time: ';
 export const GATE = 'All browser tests on dev';
 export const FIX_LABEL = 'fixes a failing test';
 const FIXES = 'Fixes ';
@@ -35,6 +39,9 @@ const count = (tests) => (tests.length === 1 ? '1 test fails' : `${tests.length}
 
 /** The tests that failed and failed again. */
 export const failedTwice = (rows) => rows.filter((row) => isFailure(row) && row.failedAgain !== false).map(({ id }) => id);
+
+/** The tests that failed and then passed on the same code. */
+export const passedSecondTime = (rows) => rows.filter((row) => isFailure(row) && row.failedAgain === false).map(({ id }) => id);
 
 /** The status of a pull request into dev, when `failing` are the tests that fail there. `current` is the status it has now. */
 export function gateFor({ labels, current }, failing) {
@@ -75,14 +82,28 @@ export class DevGate {
   async failingOnDev() {
     for (const { sha } of await this.request('GET', 'commits?sha=dev&per_page=100')) {
       const statuses = await this.statuses(sha);
-      if (statuses.some(({ context }) => context === ANSWER)) return namesOf(statuses);
+      if (statuses.some(({ context }) => context === ANSWER)) return testsNamed(statuses, FAILING_TEST, 'failure');
     }
     return [];
   }
 
+  /** Keeps on dev's commit `sha` which tests passed there only the second time. */
+  async recordChanging(changing) {
+    for (const id of changing) await this.setStatus(this.sha, `${SECOND_TIME}${id}`, { state: 'success', description: 'Gives different answers on the same code.' });
+  }
+
+  /** The tests that passed only the second time on dev's last 100 commits, each with those commits, most often first. */
+  async changingOnDev() {
+    const commitsOf = new Map();
+    for (const { sha } of await this.request('GET', 'commits?sha=dev&per_page=100')) {
+      for (const id of testsNamed(await this.statuses(sha), SECOND_TIME, 'success')) commitsOf.set(id, [...(commitsOf.get(id) ?? []), sha]);
+    }
+    return [...commitsOf].map(([id, commits]) => ({ id, commits })).sort((a, b) => b.commits.length - a.commits.length);
+  }
+
   /** Keeps the answer for dev's commit `sha`, and passes it on to every open pull request into dev. */
   async recordFailing(failing) {
-    const before = namesOf(await this.statuses(this.sha));
+    const before = testsNamed(await this.statuses(this.sha), FAILING_TEST, 'failure');
     for (const id of before.filter((name) => !failing.includes(name))) await this.setStatus(this.sha, `${FAILING_TEST}${id}`, { state: 'success', description: 'Passes now.' });
     for (const id of failing) await this.setStatus(this.sha, `${FAILING_TEST}${id}`, { state: 'failure', description: 'Failed twice on this commit.' });
     // Last, because it is what makes this commit's answer count.
@@ -115,7 +136,11 @@ export class DevGate {
   }
 }
 
-const namesOf = (statuses) => statuses.filter(({ context, state }) => context.startsWith(FAILING_TEST) && state === 'failure').map(({ context }) => context.slice(FAILING_TEST.length));
+/** The tests in the statuses whose names start with `prefix`. */
+const testsNamed = (statuses, prefix, wanted) => statuses.filter(({ context, state }) => context.startsWith(prefix) && state === wanted).map(({ context }) => context.slice(prefix.length));
+
+/** Asks through the "gh" command, which knows who is signed in. Only for reading. */
+const ghRequest = async (_method, path) => JSON.parse(execFileSync('gh', ['api', `repos/{owner}/{repo}/${path}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
 
 function gitHubRequest({ GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = 'https://api.github.com' }) {
   return async (method, path, body) => {
@@ -130,14 +155,16 @@ function gitHubRequest({ GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = 'http
 }
 
 async function main([command, ...args]) {
-  const gate = new DevGate(gitHubRequest(process.env), { sha: process.env.GITHUB_SHA, runUrl: process.env.RUN_URL });
+  const gate = new DevGate(process.env.GITHUB_TOKEN ? gitHubRequest(process.env) : ghRequest, { sha: process.env.GITHUB_SHA, runUrl: process.env.RUN_URL });
   const machinesOption = args.find((arg) => arg.startsWith('--machines='));
   if (command === 'failing') console.log((await gate.failingOnDev()).join('\n'));
+  else if (command === 'changing') for (const { id, commits } of await gate.changingOnDev()) console.log(`${commits.length}  ${id}  (${commits.map((sha) => sha.slice(0, 7)).join(', ')})`);
   else if (command === 'pull') await gate.tellPullNumber(args[0]);
   else if (command === 'fix') await gate.tellFix(args[0], onlyMachine(args[1]));
   else if (command === 'recheck') await gate.recordFailing(failedTwice(onlyMachine(args[0])));
   else if (command === 'record') {
     const machines = readMachines(args[0]);
+    await gate.recordChanging(passedSecondTime(machines.flat()));
     // Tests that did not run have no answer, so the last answer stands.
     if (machines.length < Number(machinesOption?.split('=')[1])) return console.log('Not every machine finished, so the last full result still counts.');
     await gate.recordFailing(failedTwice(machines.flat()));

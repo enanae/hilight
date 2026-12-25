@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
-import { ANSWER, DevGate, FAILING_TEST, FIX_LABEL, GATE, failedTwice, gateFor, gateForFix } from '../tools/dev-gate.mjs';
+import { ANSWER, DevGate, FAILING_TEST, FIX_LABEL, GATE, failedTwice, passedSecondTime, gateFor, gateForFix } from '../tools/dev-gate.mjs';
 
 type Status = { context: string; state: string; description: string };
 type Pull = { number: number; head: { sha: string }; labels: { name: string }[] };
@@ -84,6 +84,20 @@ describe('the answer kept on dev', () => {
     await gate.recordFailing(['a:y', 'b:x']);
     await gate.recordFailing(['b:x']);
     expect(await gate.failingOnDev()).toEqual(['b:x']);
+  });
+
+  it('stays red for the others until every failing test passes', async () => {
+    const github = fakeGitHub(['fixed-one', 'broken'], [pull(1)]);
+    await new DevGate(github.request, { sha: 'broken' }).recordFailing(['a:y', 'b:x']);
+    await new DevGate(github.request, { sha: 'fixed-one' }).recordFailing(['b:x']);
+    expect(github.gateOf(1)).toMatchObject({ state: 'failure', description: expect.stringContaining('b:x') });
+  });
+
+  it('keeps a list of the tests that passed only the second time', async () => {
+    const github = fakeGitHub(['two', 'one'], []);
+    const changing = passedSecondTime([row('a:y', 'FAIL', false), row('b:x', 'FAIL', true)]);
+    for (const sha of ['one', 'two']) await new DevGate(github.request, { sha }).recordChanging(changing);
+    expect(await new DevGate(github.request).changingOnDev()).toEqual([{ id: 'a:y', commits: ['two', 'one'] }]);
   });
 
   it('is written under names that say what they are', async () => {
