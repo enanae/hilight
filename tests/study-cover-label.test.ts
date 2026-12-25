@@ -1,6 +1,6 @@
-/** Settings, Study: the label of "Cover the definition of … words" names the reader's own levels (promise F-033). */
+/** Settings, Opening a word: the label of "Cover the definition of … words" names the reader's own levels (promise F-033). */
 import { describe, expect, it } from 'vitest';
-import { coverLabel } from '../src/app/components/settings/StudyPage';
+import { coverLabel } from '../src/app/components/settings/OpeningPage';
 import { DEFAULT_LEVELS, type LevelConfig } from '../src/levels/config';
 
 describe('Cover the definition of … words (F-033)', () => {

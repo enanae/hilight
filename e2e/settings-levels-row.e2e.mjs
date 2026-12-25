@@ -16,7 +16,7 @@ export async function phoneLevelsRowNameBesideItsSamples(ctx) {
   await openSettingsAt(page, 'reading');
   const row = await page.waitFor(() => {
     const samples = document.querySelector('.settings-level-samples');
-    const label = samples?.closest('.settings-row-page')?.querySelector('.settings-row-label');
+    const label = samples?.closest('.settings-row-page')?.querySelector('.fact-row-label');
     if (!label) return null;
     const range = document.createRange();
     range.selectNodeContents(label);

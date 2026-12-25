@@ -86,7 +86,7 @@ async function checkEverything(ctx, size, { textSize = null } = {}) {
     await closeAll(page);
   }
   // Every Settings page, and the pages one step in, whose bottom row has "‹ Settings" beside Close.
-  for (const at of ['reading', 'study', 'edits', 'data', 'text', 'levels', 'move', 'storage', 'reset', 'delete-everything']) {
+  for (const at of ['reading', 'opening', 'marking', 'practice', 'edits', 'data', 'text', 'levels', 'move', 'storage', 'reset', 'delete-everything']) {
     await (at === 'reading' ? openSettingsAt(page, at) : turnSettingsTo(page, at));
     await lookThrough(`Settings, ${at}`);
   }
@@ -223,13 +223,13 @@ export async function largestTextWithPhoneTextAt200Fits(ctx) {
   if (share) assert.ok(share.label <= share.key, `"when you began" ends above the key (${JSON.stringify(share)})`);
   await closeAll(page);
 
-  // Settings, Study: the practice steps of each level, and the last row with "‹ Settings" and Close.
+  // Settings, Practice: the practice steps of each level, and the last row with "‹ Settings" and Close.
   await openSettingsAt(page, 'reading');
-  await turnSettingsTo(page, 'study');
-  await look('Settings, study', '.level-practice');
+  await turnSettingsTo(page, 'practice');
+  await look('Settings, practice', '.level-practice');
   await page.evaluate(() => document.querySelector('.modal .modal-body').scrollTo(0, 1e6));
-  await look('Settings, study, at its end', '.level-practice');
-  await look('Settings, study', '.frame-last');
+  await look('Settings, practice, at its end', '.level-practice');
+  await look('Settings, practice', '.frame-last');
   await closeAll(page);
   await page.close();
   assert.deepEqual(found, [], 'everything checked fits with the largest book text and the phone text at 200 %');
