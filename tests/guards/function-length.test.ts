@@ -16,7 +16,6 @@ const LIMITS: Readonly<Record<string, number>> = {
   'src/reader/reader.ts createReader': 820,
   'src/app/components/VocabPanel.tsx VocabPanel': 402,
   'src/vocab/vocabulary.ts createVocabulary': 539,
-  'src/reader/gestures.ts listenForWordGestures': 357,
   'src/phrases/forms.ts createFormStore': 301,
 };
 
