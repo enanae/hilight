@@ -534,3 +534,4 @@ ytre	Verb	to express, to say
 ønske	Verb	to want, to wish
 het	Verb	was called (jeg het Eva: my name was Eva)
 ens	Pronoun	your (meaning anyone's)
+sette	Verb	to put, to place, to set

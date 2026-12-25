@@ -97,7 +97,9 @@ patron	cartridge
 pille	pill
 pinlig	embarrassing
 plan	level
-pleje	care
+pleje	Verb	to usually do (jeg plejer at læse: I usually read)
+pleje	Verb	to look after, to nurse
+pleje	Noun	care, nursing
 punkt	point
 putte	putt
 rende	drain

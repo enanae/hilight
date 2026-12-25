@@ -473,7 +473,7 @@ scene	Noun	stage; scene
 selskap	Noun	company
 selskap	Noun	party
 sendebud	messenger
-sette	set
+sette	Verb	to put, to place, to set
 sex	Noun	sex
 side	Noun	side
 side	Noun	page
@@ -530,7 +530,7 @@ snakke	Verb	to talk, to speak
 snar	Adjective	quick, soon to come
 som	which
 spalte	column
-spenne	buckle
+spenne	stretch
 spenning	Noun	excitement, tension
 spir	spire
 spor	Noun	track, trace; clue

@@ -76,9 +76,37 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   const kindBy = (dictionaryForm: string) => (kindKnown ? null : arabicClassBySpelling(word, dictionaryForm));
   const definitions = usualFirst(entry.definitions, printed ?? usual(entry.word) ?? usual(word), kindBy(entry.word));
   const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? entry.lemma : undefined;
-  const lemmaDefinitions = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
+  const ofLemma = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);
+  const lemmaDefinitions = ofLemma && !arabic ? eachWordsUsualFirst(ofLemma, lemma, usual, entry.definitions) : ofLemma;
   if (definitions === entry.definitions && lemmaDefinitions === entry.lemmaDefinitions) return entry;
   return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
+}
+
+/**
+ * The senses of the entry's dictionary forms, each form's own usual one first. The page of a spelling that is a word of
+ * its own too names no single dictionary form: Hindi मिल is "mill" and the stem of मिलना, whose usual "to be found, to
+ * get" never came first there (25 Dec 2026). A sense of another class than the form's stays where it is: Norwegian fløy
+ * is a form of the verb fly "to fly", not of the noun fly "plane". `done`: the dictionary form whose senses are in order
+ * already; `page`: the spelling's own lines, which say what it is a form of.
+ */
+function eachWordsUsualFirst(
+  definitions: Definition[],
+  done: string | undefined,
+  usual: (key: string) => UsualSense | undefined,
+  page: Definition[],
+): Definition[] {
+  const forms = [...new Set(definitions.map((d) => d.of))].filter((of): of is string => of !== undefined && of !== done);
+  return forms.reduce((ordered, form) => {
+    const known = usual(form);
+    if (!known) return ordered;
+    const own = ordered.filter((d) => d.of === form);
+    const sorted = usualFirst(own, known, null, form);
+    const classes = page.filter((d) => d.formOf && d.lemma === form).map((d) => d.partOfSpeech);
+    if (sorted === own || (classes.length > 0 && !classes.includes(sorted[0]!.partOfSpeech))) return ordered;
+    const at = ordered.findIndex((d) => d.of === form);
+    const others = ordered.filter((d) => d.of !== form);
+    return [...others.slice(0, at), ...sorted, ...others.slice(at)];
+  }, definitions);
 }
 
 /** Whether the dictionary has senses under this very spelling, without the article: فعلا is "indeed", not فعل "act". */

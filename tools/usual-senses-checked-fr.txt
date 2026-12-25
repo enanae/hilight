@@ -625,3 +625,4 @@ véritable	Adjective	real, true
 évoluer	Verb	to change, to develop; to play (in a team)
 évènement	Noun	event
 événement	Noun	event
+nouvelle	Noun	news, piece of news; short story
