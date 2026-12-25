@@ -734,3 +734,18 @@ duymak	Verb	to hear; to feel
 sulanmak	Verb	to be watered; to become watery
 kakmak	Verb	to push in; to inlay
 tekin	Adjective	safe (tekin değil: not safe); uninhabited
+çizelge	Noun	chart, table; timetable
+çevirme	Noun	turning; meat roasted on a spit
+çıkarma	Noun	taking out, removing; subtraction
+günlük	Adjective	daily, everyday
+günlük	Noun	diary
+saz	Noun	stringed instrument of folk music; reed
+sunu	Noun	presentation; offering
+boyacılık	Noun	work of a painter or shoe shiner
+Arap	Noun	Arab
+kıvam	Noun	consistency, thickness
+kısmetli	Adjective	lucky
+kıymetli	Adjective	valuable, precious
+pişmanlık	Noun	regret, remorse
+kaynaşmak	Verb	to get on well, to become close; to merge
+hamallık	Noun	work of a porter

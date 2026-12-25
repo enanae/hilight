@@ -276,3 +276,10 @@ müslüman	Noun	Muslim
 ibni	Noun	son of (in old names)
 volkanoloji	Noun	volcanology
 vulkanoloji	Noun	volcanology
+benlik	Noun	self, sense of who you are
+konsept	Noun	concept, idea
+gitarist	Noun	guitarist
+partikül	Noun	particle
+taktiksel	Adjective	tactical
+seksapel	Noun	sex appeal
+parlamenter	Adjective	parliamentary

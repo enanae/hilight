@@ -298,3 +298,16 @@ sonraki	Adjective	next, later
 sarılı	Adjective	wrapped, covered
 peşinden	Adverb	after, behind
 kurulalı	Adverb	since it was founded
+altındaki	Adjective	under, below
+üstündeki	Adjective	on, on top of
+üzerindeki	Adjective	on, on top of
+içindeki	Adjective	in, inside
+önündeki	Adjective	in front of
+arkasındaki	Adjective	behind
+içerisindeki	Adjective	in, inside
+kadındı	Verb	was a woman
+danışmadaki	Adjective	at the information desk
+ederek	Adverb	by doing, doing (yardım ederek: by helping)
+odunumsu	Adjective	woody, like wood
+müvezzilik	Noun	work of a postman or newspaper seller
+partili	Noun	member of a political party
