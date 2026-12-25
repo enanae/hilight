@@ -8,7 +8,7 @@
  *   3. The rough-edges check again in screenshot mode (light, sepia and dark), for a look by eye.
  *   4. The full-size book scan in screenshot mode: a well-used reader with a 17-chapter book, every place at laptop
  *      sizes from 1024 to 1920 px in light, sepia and dark, photographed at its top and scrolled
- *      (e2e/full-reader.e2e.mjs). Its checks, and the phone-size ones, also run in step 2 with the rest of the suite.
+ *      (e2e/full-reader-laptop-scan.e2e.mjs). Its checks, and the phone-size ones, also run in step 2 with the rest of the suite.
  *   5. The surprise probe (e2e/surprise-probe.e2e.mjs): the frequent reader tasks on that book, phone and laptop, counted
  *      for the seven kinds of surprise (a button moving under the finger, a lost place, a pause...). Its report goes
  *      into surprise/; it is a measure, not a test, so it fails nothing.
@@ -210,7 +210,7 @@ async function main() {
     HILIGHT_EDGE_SHOTS: join(out, 'edge-shots'),
   });
 
-  await step('Full-size book laptop scan with screenshots', 'full-book.log', 'node', ['e2e/run.mjs', '--reuse', '--files=full-reader.e2e.mjs', 'laptopScan'], {
+  await step('Full-size book laptop scan with screenshots', 'full-book.log', 'node', ['e2e/run.mjs', '--reuse', '--files=full-reader-laptop-scan.e2e.mjs', 'laptopScan'], {
     HILIGHT_FULL_SHOTS: join(out, 'full-book-shots'),
   });
 

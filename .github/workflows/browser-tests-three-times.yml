@@ -2,7 +2,7 @@
 # "Report" names each test that passed in one round and failed in another.
 #
 # Started by putting the label "all tests three times" on a pull request, or by hand on the Actions page. It takes
-# about two hours, because the full set never uses more than six machines at a time (browser-tests.yml).
+# about an hour, because the full set never uses more than six machines at a time (browser-tests.yml).
 name: Browser tests, three times
 on:
   workflow_dispatch:

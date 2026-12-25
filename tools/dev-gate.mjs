@@ -21,8 +21,9 @@
  * GITHUB_SHA (dev's commit, for record and recheck) and RUN_URL (where a status links to). Anywhere else it asks through
  * the "gh" command, for "failing" and "changing".
  */
-import { execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
 import { isFailure, readMachines } from '../e2e/summarise-results.mjs';
 
 export const ANSWER = 'All browser tests on this commit';
@@ -95,8 +96,9 @@ export class DevGate {
   /** The tests that passed only the second time on dev's last 100 commits, each with those commits, most often first. */
   async changingOnDev() {
     const commitsOf = new Map();
-    for (const { sha } of await this.request('GET', 'commits?sha=dev&per_page=100')) {
-      for (const id of testsNamed(await this.statuses(sha), SECOND_TIME, 'success')) commitsOf.set(id, [...(commitsOf.get(id) ?? []), sha]);
+    const onEach = await Promise.all((await this.request('GET', 'commits?sha=dev&per_page=100')).map(async ({ sha }) => ({ sha, statuses: await this.statuses(sha) })));
+    for (const { sha, statuses } of onEach) {
+      for (const id of testsNamed(statuses, SECOND_TIME, 'success')) commitsOf.set(id, [...(commitsOf.get(id) ?? []), sha]);
     }
     return [...commitsOf].map(([id, commits]) => ({ id, commits })).sort((a, b) => b.commits.length - a.commits.length);
   }
@@ -140,7 +142,10 @@ export class DevGate {
 const testsNamed = (statuses, prefix, wanted) => statuses.filter(({ context, state }) => context.startsWith(prefix) && state === wanted).map(({ context }) => context.slice(prefix.length));
 
 /** Asks through the "gh" command, which knows who is signed in. Only for reading. */
-const ghRequest = async (_method, path) => JSON.parse(execFileSync('gh', ['api', `repos/{owner}/{repo}/${path}`], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }));
+const ghRequest = async (_method, path) => {
+  const { stdout } = await promisify(execFile)('gh', ['api', `repos/{owner}/{repo}/${path}`], { maxBuffer: 64 * 1024 * 1024 });
+  return JSON.parse(stdout);
+};
 
 function gitHubRequest({ GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = 'https://api.github.com' }) {
   return async (method, path, body) => {
