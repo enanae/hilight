@@ -33,6 +33,7 @@ vi.mock('../src/reader/reader', async () => {
   return {
     createReader: () => ({
       book: openBook,
+      stepsStartAt: vi.fn(),
       busy: signal(false),
       open: vi.fn(async (book: Book) => void (openBook.value = book)),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),

@@ -117,5 +117,10 @@ export function createSectionWordIndex(sources: Sources) {
     return around ? stopIn(sources.words().spans, around.at + dir, dir, rule, around.from, around.to) : null;
   }
 
-  return { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopBeside, positionOf };
+  /** The first word to stop at from `span` on, itself included; from the section's start with none. */
+  function stopFromWord(span: HTMLElement | null, rule: StopRule): HTMLElement | null {
+    return stopIn(sources.words().spans, span ? Math.max(0, positionOf(span)) : 0, 1, rule);
+  }
+
+  return { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopAround, stopBeside, stopFromWord };
 }

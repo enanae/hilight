@@ -25,6 +25,7 @@ vi.mock('../src/app/book-reader', async () => {
       rtl: signal(false),
       goTo: vi.fn(async () => {}),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
     },
   };
 });
