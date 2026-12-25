@@ -17,7 +17,7 @@ import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, 
 import { nameBook, takeBackChapterTitle, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
 import { loadWordClasses } from '../text/english-word-class';
-import { loadGrammarLists } from '../text/grammar-lists';
+import { grammarListsKey, loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
@@ -520,7 +520,7 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
   // Started first, and waited for with the rest, so that the page is split with it from the start.
-  const wordList = loadWordList(language.value);
+  const wordList = loadWordLists(language.value);
   // Not waited for: a definition picked before it is here is picked again at the next tap.
   void loadWordClasses(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
@@ -528,7 +528,6 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
     inTime(wordList, WORD_LIST_WAIT_MS),
     vocabulary.load(language.value),
     openingText(book, at).then((text) => bookFontReady(language.value, text)),
-    loadGrammarLists(language.value),
     packForKeptBook(book, language.value),
     bringKeptAnswers(language.value),
   ]);
@@ -567,7 +566,7 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   }
 }
 
-/** How long a book waits for its language's word list before it is shown without it, ms: the list is a file of the app's own. */
+/** How long a book waits for its language's word lists before it is shown without them, ms: they are files of the app's own. */
 const WORD_LIST_WAIT_MS = 3000;
 
 /** How many characters before the place are asked for too: a line above it, and what the count of a place may be off by. */
@@ -581,18 +580,27 @@ async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
 }
 
 /**
- * Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the
- * list of words written with a hyphen (text/hyphenated-words.ts); Thai: fetch the list of compounds the browser cuts
- * in two (text/thai-words.ts). Resolves true when one newly came into use.
+ * The lists a page is split into words with. Every language: its grammar words (text/grammar-lists.ts). Vietnamese: the
+ * list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the list of words written
+ * with a hyphen (text/hyphenated-words.ts); Thai: the list of compounds the browser cuts in two (text/thai-words.ts).
+ * Resolves true when one newly came into use.
  */
-async function loadWordList(code: string): Promise<boolean> {
+export async function loadWordLists(code: string): Promise<boolean> {
   const base = primaryLanguage(code);
-  const [syllables, hyphens, compounds] = await Promise.all([
+  const [grammar, syllables, hyphens, compounds] = await Promise.all([
+    loadGrammarWords(code),
     base === 'vi' ? loadVietnameseWords() : false,
     loadHyphenatedWords(code),
     base === 'th' && !hasThaiWords() ? loadThaiWords() : false,
   ]);
-  return syllables || hyphens || compounds;
+  return grammar || syllables || hyphens || compounds;
+}
+
+/** Load the language's grammar words. Resolves true when they newly came into use. */
+async function loadGrammarWords(code: string): Promise<boolean> {
+  const before = grammarListsKey(code);
+  await loadGrammarLists(code);
+  return grammarListsKey(code) !== before;
 }
 
 export function closeBook(): void {
