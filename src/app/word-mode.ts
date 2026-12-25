@@ -469,7 +469,7 @@ function reopenAfter(change: () => void, then: 'same' | 'next'): void {
   const word = focusedWord();
   const place = word ? placeOf(word) : null;
   change();
-  if (place) reader.finishMarking();
+  if (place) reader.finishMarking(spanAt(place));
   const span = place ? spanAt(place) : null;
   if (!span) {
     definition.value = null;

@@ -21,7 +21,7 @@ import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
-import { openOnShelf, refreshShelf, SHELF_BOOK_GONE, type KeptBook } from './shelf';
+import { openOnShelf, refreshShelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
@@ -348,7 +348,16 @@ export function roomMadeDetail(count: number): string {
 export async function openShelfBook(entry: KeptBook): Promise<void> {
   const mine = ++turns;
   expectShelfBook(entry);
-  const file = await shelfBookFile(entry.id).catch(() => null);
+  let file: Blob | null;
+  try {
+    await shelfFileIsBack(entry.id);
+    file = await shelfBookFile(entry.id);
+  } catch (error) {
+    // The browser's storage did not answer (Safari drops its connection): the file may well be there, so the book stays.
+    if (turns !== mine) return;
+    opening.value = null;
+    throw error;
+  }
   // Another book chosen, or the start page gone back to, while the file was fetched.
   if (turns !== mine) return;
   if (!file) {

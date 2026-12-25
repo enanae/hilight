@@ -1,0 +1,42 @@
+diff --git a/src/app/components/VocabPanel.tsx b/src/app/components/VocabPanel.tsx
+index b5aa28d..f7b95a4 100644
+--- a/src/app/components/VocabPanel.tsx
++++ b/src/app/components/VocabPanel.tsx
+@@ -27,6 +27,7 @@ import { useBackCloses } from '../back-closes';
+ import { vocabulary } from '../../vocab/vocabulary';
+ import { reader } from '../book-reader';
+ import { useDayStacks } from './vocab/use-day-stacks';
++import { useSwipeDownToClose } from '../swipe-close';
+ import { useFocusReturn } from '../focus';
+ import { useComesInFirstTime } from '../comes-in';
+ import { suggestsNames } from '../names';
+@@ -94,6 +95,7 @@ export function VocabPanel(): JSX.Element {
+   useComesInFirstTime(open, panelElement);
+   // No swipe down to close, and so no handle: Vocabulary is a whole page of lists, and a pull down meant as a scroll up
+   // closed it (Ane, 10 Dec: "maybe only use the button for closing"). Close, the phone's back and Escape close it.
++  useSwipeDownToClose(panelElement, () => (panel.value = null), open);
+   // Opened, the panel's title takes focus, so that the list's keys work at once (↓ goes to the first row) and Tab
+   // goes on to the search. Closing returns focus to the button that opened the panel.
+   useFocusReturn(open, panelElement, (el) => el.querySelector<HTMLElement>('#vocab-panel-title'));
+diff --git a/src/app/swipe-close.ts b/src/app/swipe-close.ts
+index 067854a..d8b5bf6 100644
+--- a/src/app/swipe-close.ts
++++ b/src/app/swipe-close.ts
+@@ -56,7 +56,7 @@ function scrolledAwayFromTop(target: EventTarget | null, root: HTMLElement): boo
+ function swipesDown(root: HTMLElement): boolean {
+   // A page on a phone has no handle drawn (style guide 2.10), and its title closes it: a place's page, or a low sheet
+   // pulled up into one, whose title brings it back down (pull-up.ts).
+-  return root.classList.contains(PULLED_UP) || showsHandle(root) || isPhonePage(root);
++  return root.matches('.vocab-panel') || root.classList.contains(PULLED_UP) || showsHandle(root) || isPhonePage(root);
+ }
+ 
+ /** A place opened as a whole page over the book on a phone (Modal.tsx gives it a handle, hidden there). */
+@@ -102,7 +102,7 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () =>
+     const touch = event.touches[0];
+     press = null;
+     if (!swipesDown(root)) return;
+-    if (event.touches.length !== 1 || !touch || inField(event.target) || inScroller(event.target, root)) return;
++    if (event.touches.length !== 1 || !touch || inField(event.target) || (!root.matches('.vocab-panel') && inScroller(event.target, root))) return;
+     press = { x: touch.clientX, y: touch.clientY, following: false, down: 0, speed: new FingerSpeed() };
+     press.speed.add(touch.clientY, event.timeStamp);
+   }

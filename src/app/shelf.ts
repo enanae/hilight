@@ -27,6 +27,14 @@ export const openOnShelf = signal<{ book: Book; id: string } | null>(null);
 /** Books the reader has taken off whose files are still being removed: a shelf read meanwhile leaves them out. */
 const beingRemoved = new Set<string>();
 
+/** Books put back with Undo whose files are not back yet, each with what ends once its file is. */
+const beingPutBack = new Map<string, Promise<void>>();
+
+/** Resolves once the file of a book just put back with Undo is on this device again; at once for any other book. */
+export async function shelfFileIsBack(id: string): Promise<void> {
+  await beingPutBack.get(id)?.catch(() => {});
+}
+
 /** Read the shelf again; a shelf that cannot be read shows as empty. */
 export function refreshShelf(): void {
   shelfBooks().then(
@@ -45,12 +53,20 @@ export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Ope
 async function removeFile(id: string): Promise<RemovedShelfBook | null> {
   beingRemoved.add(id);
   try {
+    await shelfFileIsBack(id);
     const kept = await shelfBookForUndo(id).catch(() => null);
     await removeShelfBook(id).catch(() => {});
     return kept;
   } finally {
     beingRemoved.delete(id);
   }
+}
+
+/** Put a removed book's file back once its removal is over. */
+async function putFileBack(removing: Promise<RemovedShelfBook | null>): Promise<void> {
+  const kept = await removing;
+  if (kept) await putBackShelfBook(kept);
+  else showError(SHELF_BOOK_GONE);
 }
 
 /**
@@ -73,9 +89,13 @@ export async function removeFromShelf(id: string): Promise<void> {
       undone = true;
       const rest = shelf.peek().filter((other) => other.id !== id);
       shelf.value = [...rest.slice(0, index), book, ...rest.slice(index)];
-      const kept = await removing;
-      if (kept) await putBackShelfBook(kept);
-      else showError(SHELF_BOOK_GONE);
+      const puttingBack = putFileBack(removing);
+      beingPutBack.set(id, puttingBack);
+      try {
+        await puttingBack;
+      } finally {
+        if (beingPutBack.get(id) === puttingBack) beingPutBack.delete(id);
+      }
       refreshShelf();
     },
     // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
