@@ -85,7 +85,7 @@ The other test books are short and every test starts as a new reader, so a list 
 
 `.github/workflows/browser-tests.yml` runs these tests by themselves:
 
-- **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines. The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run.
+- **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines. The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run. A failed test is run once more at the end (`--repeat-failures`). While a test that failed both times is on `dev`, only its fix is merged ([`docs/branches.md`](../docs/branches.md)).
 - **On every pull request: the actions readers use most.** `lib/most-used.mjs` lists those files by action.
 
 - **All of them three times on the same commit, when a pull request gets the label "all tests three times"** (`browser-tests-three-times.yml`), to find tests that give different answers. "Report" names each such test. It takes about two hours.
