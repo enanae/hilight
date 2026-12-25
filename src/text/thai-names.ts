@@ -15,6 +15,8 @@ import { scoreOf, type WordCounts } from './best-split';
 const AROUND = 2;
 /** The most syllable parts of one word or name. It keeps the work small in a long text with no listed words. */
 const MOST_PARTS = 16;
+/** The most pieces a listed word across the edge of a stretch has on either side of it. */
+const MOST_ACROSS = 3;
 /** What a name scores for being one, and for each of its syllable parts, beside the listed words' scores (scoreOf). */
 const NAME = -1;
 const NAME_PART = -3.5;
@@ -23,7 +25,8 @@ const NAME_PART = -3.5;
 const SYLLABLE_PARTS = /[เแโใไ]?[\u0E01-\u0E2E](?:[\p{M}\u0E30\u0E32\u0E33\u0E45]|[\u0E01-\u0E2E]\u0E4C)*|./gsu;
 
 /** The pieces of a run of Thai, with the text around each piece the list does not have cut again by the list. */
-export function withNamesCutAgain(pieces: readonly string[], words: WordCounts): readonly string[] {
+export function withNamesCutAgain(given: readonly string[], words: WordCounts): readonly string[] {
+  const pieces = withSmallWordsApart(given, words);
   const out: string[] = [];
   let done = 0;
   for (const [from, to] of stretchesToCut(pieces, words)) {
@@ -33,18 +36,64 @@ export function withNamesCutAgain(pieces: readonly string[], words: WordCounts):
   return done === 0 ? pieces : [...out, ...pieces.slice(done)];
 }
 
+/** "Not", which the browser's splitter leaves joined to the word after it: ไม่ใช่, ไม่มี, ไม่รู้. */
+const NOT = 'ไม่';
+/** Small words that end what is said, which it may leave joined to the word before them: อายน่ะ "shy, you know". */
+const LAST_WORDS = ['น่ะ', 'นะ', 'สิ', 'ล่ะ', 'ค่ะ', 'คะ', 'ครับ'];
+
+/**
+ * The pieces with "not" and the small last words apart from a listed word: such a piece is no name, and read as one it
+ * took the word beside it (ไม่รู้|สิ became ไม่ and the "name" รู้สิ, ไม่ใช่|แค่ "not only" ไม่ and ใช่แค่; 25 Dec 2026).
+ */
+function withSmallWordsApart(pieces: readonly string[], words: WordCounts): readonly string[] {
+  const apart = (piece: string): string[] => {
+    if (words.counts.has(piece)) return [piece];
+    const last = LAST_WORDS.find((word) => piece.endsWith(word) && words.counts.has(piece.slice(0, -word.length)));
+    if (last) return [piece.slice(0, -last.length), last];
+    return piece.startsWith(NOT) && words.counts.has(piece.slice(NOT.length)) ? [NOT, piece.slice(NOT.length)] : [piece];
+  };
+  const cut = pieces.flatMap(apart);
+  return cut.length === pieces.length ? pieces : cut;
+}
+
 /** The stretches around unlisted pieces, as [start, end): two that would touch are one stretch. */
 function stretchesToCut(pieces: readonly string[], words: WordCounts): [number, number][] {
   const stretches: [number, number][] = [];
   pieces.forEach((piece, at) => {
     if (words.counts.has(piece)) return;
-    const from = Math.max(0, at - AROUND);
-    const to = Math.min(pieces.length, at + 1 + AROUND);
+    const from = outsideWords(Math.max(0, at - AROUND), -1, pieces, words);
+    const to = outsideWords(Math.min(pieces.length, at + 1 + AROUND), 1, pieces, words);
     const last = stretches.at(-1);
     if (last && from <= last[1]) last[1] = to;
     else stretches.push([from, to]);
   });
   return stretches;
+}
+
+/**
+ * The edge of a stretch, moved outwards while a listed word stands across it: ดู|เหมือน "seems" beside a name lost its
+ * first piece, and the rest of it was cut into เห|มือ "hand" (25 Dec 2026).
+ */
+function outsideWords(edge: number, step: 1 | -1, pieces: readonly string[], words: WordCounts): number {
+  for (let at = edge; ; ) {
+    const across = farthestAcross(at, step, pieces, words);
+    if (across === at) return at;
+    at = across;
+  }
+}
+
+/** Where the longest listed word across the edge starts (step -1) or ends (step 1); the edge itself where there is none. */
+function farthestAcross(edge: number, step: 1 | -1, pieces: readonly string[], words: WordCounts): number {
+  for (let out = MOST_ACROSS; out > 0; out--) {
+    const far = edge + step * out;
+    if (far < 0 || far > pieces.length) continue;
+    for (let inside = 1; inside <= MOST_ACROSS; inside++) {
+      const near = edge - step * inside;
+      if (near < 0 || near > pieces.length) break;
+      if (words.counts.has(pieces.slice(Math.min(far, near), Math.max(far, near)).join(''))) return far;
+    }
+  }
+  return edge;
 }
 
 /** The text cut into listed words and names, the best way by the words' counts. */
