@@ -10,7 +10,8 @@ import { useEffect, useRef } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { FingerSpeed } from '../drag-motion';
 import { onPhraseSheet, stepWord } from '../word-mode';
-import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, SHEET_SHARE, sheetRelease, sheetStyle, SWIPE_PX, visibleArea, type SheetHeight, type SheetPlacement } from './popup-place';
+import { asSheet, BODY_PULL, DRAG_SLOP, END_DOT_ROOM_PX, roomBetweenBars, SHEET_SHARE, sheetRelease, sheetStyle, SWIPE_PX, type SheetHeight, type SheetPlacement } from './popup-place';
+import { visibleArea } from '../visible-area';
 
 /** A swipe that starts this close to the screen's side edge belongs to the phone (Android's Back), not to the panel. */
 const SIDE_EDGE_PX = 24;
