@@ -433,8 +433,11 @@ export async function shortcutsWorkWithTheKeyboardSetToAnotherAlphabet(ctx) {
   await pressOnLayout(page, 'KeyT', 'ε');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'T on a Greek keyboard closed the contents' });
 
-  // AZERTY prints "a" where QWERTY has Q: the letter printed counts, so this is A (nothing), not Q.
+  // AZERTY prints "a" where QWERTY has Q: the letter printed counts, so this is A (Text), not Q.
   await pressOnLayout(page, 'KeyQ', 'a');
+  await page.waitFor(() => document.querySelector('#text-sheet'), { message: 'A on a French keyboard opened Text' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#text-sheet'), { message: 'Escape closed Text' });
   // German QWERTZ prints "t" where it always is: Contents again, by the letter.
   await pressOnLayout(page, 'KeyT', 't');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'T opened the contents' });

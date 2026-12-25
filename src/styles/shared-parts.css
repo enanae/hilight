@@ -8,14 +8,12 @@
   gap: 0.2em;
 }
 .footline-end-icon,
-.running-head-caret,
-.book-card-caret {
+.running-head-caret {
   flex: none;
   width: 1em;
   height: 1em;
 }
-.running-head-caret,
-.book-card-caret {
+.running-head-caret {
   margin-inline-start: 0.25em;
   vertical-align: -0.15em;
   transition: transform var(--dur-fast);

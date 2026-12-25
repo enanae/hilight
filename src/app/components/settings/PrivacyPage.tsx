@@ -30,7 +30,7 @@ export function PrivacyPage(): JSX.Element {
   );
 }
 
-/** Two small line drawings (shared parts icon family, 1.6 stroke). */
+/** A phone, drawn small (the icon family's line, 1.6 stroke). */
 const SMALL = { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
 
 function DeviceSmall(): JSX.Element {
@@ -38,15 +38,6 @@ function DeviceSmall(): JSX.Element {
     <svg width="20" height="20" viewBox="0 0 24 24" {...SMALL}>
       <rect x="6.5" y="2.5" width="11" height="19" rx="2.2" />
       <path d="M10.5 18.5h3" />
-    </svg>
-  );
-}
-
-function GlobeSmall(): JSX.Element {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" {...SMALL}>
-      <circle cx="12" cy="12" r="8.5" />
-      <path d="M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z" />
     </svg>
   );
 }
@@ -118,7 +109,7 @@ function WhereIcon({ where }: { where: Service['where'] }): JSX.Element {
   const label = where === 'device' ? `Works on this ${deviceNoun()}` : 'Works online';
   return (
     <span class="storage-where" role="img" aria-label={label} title={label}>
-      {where === 'device' ? <DeviceSmall /> : <GlobeSmall />}
+      {where === 'device' ? <DeviceSmall /> : <Icon name="language" size={20} />}
     </span>
   );
 }

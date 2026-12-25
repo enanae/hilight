@@ -7,7 +7,7 @@
  */
 import { createRequire } from 'node:module';
 
-// The machine's own Playwright, as the browser tests use it (e2e/simulated-reader-setups.mjs).
+// The machine's own Playwright, as the simulated readers' device uses it (e2e/simulated-reader/setups.mjs).
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const APP = 'http://localhost:4173/hilight/';

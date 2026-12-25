@@ -13,9 +13,9 @@ export interface LanguageWords {
 /**
  * The languages with saved words, the one being read first and then the most words first; null while they are read.
  * A word is counted under its dictionary form, which needs the words of its language in memory: `wanted` false reads
- * nothing, for a page that needs the count only sometimes.
+ * nothing, for a page that needs the count only sometimes. `alsoShown`: languages listed even with no words left.
  */
-export function useWordsByLanguage(wanted = true): LanguageWords[] | null {
+export function useWordsByLanguage(wanted = true, alsoShown: (language: string) => boolean = () => false): LanguageWords[] | null {
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     if (!wanted) return;
@@ -34,7 +34,7 @@ export function useWordsByLanguage(wanted = true): LanguageWords[] | null {
   const current = language.value;
   return LANGUAGES.filter(({ code }) => vocabulary.inMemory(code))
     .map(({ code }) => ({ language: code, count: savedWordCount(code, levels.value).total }))
-    .filter(({ language: code, count }) => count > 0 || code === current)
+    .filter(({ language: code, count }) => count > 0 || code === current || alsoShown(code))
     .sort((a, b) => Number(b.language === current) - Number(a.language === current) || b.count - a.count);
 }
 

@@ -8,7 +8,7 @@
  * - N / P and the arrows that run along the text go to the next / previous
  *   word; the other pair of arrows to the line after / before;
  * - Shift with an arrow along the text makes a phrase; S takes the sentence;
- * - I says the word is a name; A switches between every word and words not known;
+ * - I says the word is a name; M switches between every word and words not known;
  * - L, T, W, + and V press the panel's Listen, Translate the sentence, Show the whole phrase, Add to your lists and
  *   Open in Vocabulary (pressPanelButton): F presses Fix where the panel shows it.
  */

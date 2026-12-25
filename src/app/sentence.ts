@@ -1,6 +1,6 @@
 /** The sentence around a word: its text as printed, and its words. */
 import { blockMemo, blockRuns, runPlace } from '../text/block-model';
-import { isGoodExample, tidyExample } from '../text/examples';
+import { exampleQuality, isGoodExample, tidyExample } from '../text/examples';
 import { isListLike, sentenceBounds } from '../text/tokenizer';
 
 export interface Sentence {
@@ -50,8 +50,10 @@ function searchSentence(node: Text, language: string): Sentence | null {
   return { text, spans, ...(isListLike(run.text) && { inList: true as const }) };
 }
 
-/** Not running text: a heading, the book's own contents, a table. */
-const NOT_RUNNING_TEXT = 'h1, h2, h3, h4, h5, h6, nav, table, [epub|type~="toc"], [role="doc-toc"]';
+/** Not sentences: the book's own contents, a table. */
+const NOT_SENTENCES = 'nav, table, [epub|type~="toc"], [role="doc-toc"]';
+/** Not running text: a heading, or what holds no sentences. */
+const NOT_RUNNING_TEXT = `h1, h2, h3, h4, h5, h6, ${NOT_SENTENCES}`;
 
 /**
  * The sentence around the span's word as an example for a practice card (src/text/examples.ts), tidied;
@@ -63,6 +65,17 @@ export function exampleAround(span: HTMLElement, language: string): string | nul
   // Not an entry of the book's glossary or index (R22): a word's example is a sentence of the story.
   if (!sentence || sentence.inList) return null;
   return isGoodExample(sentence.text, language) ? tidyExample(sentence.text) : null;
+}
+
+/**
+ * The whole sentence the reader met the word in, tidied, when it makes no good example (exampleAround): one of only two
+ * words ("Estoy cantando.") or a title that is a sentence ("¿Qué estás haciendo?"). Null when there is none.
+ */
+export function lesserExampleAround(span: HTMLElement, language: string): string | null {
+  if (closestOutside(span, NOT_SENTENCES)) return null;
+  const sentence = sentenceAround(span, language);
+  if (!sentence || sentence.inList) return null;
+  return exampleQuality(sentence.text, language) === null ? null : tidyExample(sentence.text);
 }
 
 /** span.closest(selector), with a selector the browser may not parse (a namespaced attribute) left out. */

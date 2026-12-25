@@ -16,13 +16,6 @@
   position: relative;
   display: inline-block;
   line-height: 1.5;
-  padding: 0 3px;
-  margin: 0 -3px;
-  border: 1.5px solid transparent;
-  border-radius: 6px;
-}
-.trace-word-outlined {
-  border-color: var(--text);
 }
 .trace-dot {
   position: absolute;

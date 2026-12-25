@@ -1122,6 +1122,9 @@ export class Page {
    * book at this one's place (place:reopenedBook…WithoutScrollAnchoring, 6 Dec).
    */
   async close() {
+    // The runner closes every page of a test at its end. One that the test closed itself sends no word of it again, and
+    // waiting for that cost 5 seconds each time: 45 minutes over all the machines of a full run (25 Dec 2026).
+    if (this.closed) return;
     this.closed = true;
     const gone = this.connection.once('Target.detachedFromTarget', { test: (e) => e.targetId === this.targetId || e.sessionId === this.sessionId, timeout: 5000 }).catch(() => {});
     await this.connection.send('Target.closeTarget', { targetId: this.targetId }).catch(() => {});

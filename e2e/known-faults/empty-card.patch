@@ -1,0 +1,21 @@
+diff --git a/src/app/components/StartScreen.tsx b/src/app/components/StartScreen.tsx
+index 8b1306b..0c2afd9 100644
+--- a/src/app/components/StartScreen.tsx
++++ b/src/app/components/StartScreen.tsx
+@@ -619,7 +619,6 @@ function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
+   const lang = language.value;
+   const starter = starterBook(lang);
+   const showStarter = starter && !books.some((book) => book.name === starter.file);
+-  if (!showStarter && freeBooksUrl(lang) === null) return null;
+   return (
+     <section class="start-tile start-another" aria-labelledby="start-find-title">
+       <h2 id="start-find-title" class="start-label">
+@@ -635,7 +634,7 @@ function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
+           <Icon name="chevron-right" class="row-go" />
+         </button>
+       )}
+-      <FreeBooks language={lang} />
++      {showStarter && <FreeBooks language={lang} />}
+     </section>
+   );
+ }

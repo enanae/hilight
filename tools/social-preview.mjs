@@ -11,7 +11,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 
 const require = createRequire(import.meta.url);
-// The machine's own Playwright, as the browser tests use it (e2e/simulated-reader-setups.mjs).
+// The machine's own Playwright, as the simulated readers' device uses it (e2e/simulated-reader/setups.mjs).
 const { chromium } = require('playwright');
 
 const ROOT = new URL('..', import.meta.url).pathname;

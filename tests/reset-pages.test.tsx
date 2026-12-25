@@ -96,6 +96,19 @@ describe('Reset or delete', () => {
     expect(vocabulary.level('es', 'perro')).toBe(2);
   });
 
+  it('says so and offers Undo for a language other than the one being read, which has no words left (25 Dec 2026)', async () => {
+    await vocabulary.set('fr', [{ word: 'maison', level: 1 }]);
+    openReset();
+    await press(/^All French words/);
+    pressesAreDeliberate();
+    await press(/^Set 1 word to Unknown$/);
+    const said = await screen.findByText('1 word was set back to Unknown.');
+    expect(said.closest('.reset-row')?.textContent).toContain('All French words');
+    await press(/^Undo/);
+    await waitFor(() => expect(vocabulary.level('fr', 'maison')).toBe(1));
+    await vocabulary.set('fr', [{ word: 'maison', level: 0 }]);
+  });
+
   it('asks before the words in the open book are set back, with how many, and leaves the other words', async () => {
     openBook('La casa azul', ['casa', 'azul']);
     openReset();

@@ -24,6 +24,7 @@ import { definition, language, levels } from './state';
 import { firstClickToTell, tellFirstClick } from './tips';
 import { inVerticalText } from '../text/vertical-text';
 import { answerReader, reader } from './book-reader';
+import { keepOpenWordThrough } from './keep-open-word';
 import { findInVocabulary } from './word-in-vocabulary';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import { nextOpenIsUnasked, noteFirstMet } from './note-opening';
@@ -57,6 +58,7 @@ answerReader({
     closePhrase();
   },
   onExtend: (span) => extendSelection(span),
+  onSplitBehind: (commit) => keepOpenWordThrough(commit),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
   onTapNear: (span) => {

@@ -1,0 +1,14 @@
+diff --git a/src/styles/word-panel-low.css b/src/styles/word-panel-low.css
+index 0dba2f5..73784e2 100644
+--- a/src/styles/word-panel-low.css
++++ b/src/styles/word-panel-low.css
+@@ -154,7 +154,8 @@
+      word, at full width, never in a narrow column. The real widths decide (flex-basis auto: the definition's own
+      one-line width), so a long word, a phrase and a long definition all take the same rule (Ane, 10 Dec: "poniéndose"
+      with "poner", and "Sin embargo" with "however, notwithstanding, …", each wrapped four lines deep beside it). */
+-  flex: 1 1 auto;
++  flex: 1 1 0;
++  min-width: 64px;
+   white-space: normal;
+   display: -webkit-box;
+   -webkit-box-orient: vertical;

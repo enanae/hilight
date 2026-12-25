@@ -124,8 +124,9 @@
   background-image: none;
 }
 /* "After you pick a level" (Ane, 9 Dec): two small drawings side by side, each a line of a page with the word just
-   marked in its Learning highlight and the word panel under it. Going on: the panel holds the next word, and the
-   marked word wears the ring of its pulse. Staying: the panel holds the marked word. */
+   marked in its Learning highlight and the word panel under it. Going on: the panel holds the next word, which wears
+   the fill of the word in focus (FocusFill.tsx), and the marked word's fill fades. Staying: the panel holds the marked
+   word, and the fill stays on it. */
 .joined-row.after-mark-thumbs {
   grid-auto-flow: row;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -145,7 +146,7 @@
   overflow: hidden;
   padding: 10px 0 0;
   border-radius: 7px;
-  background: var(--paper, var(--surface-raised));
+  background: var(--bg);
   box-shadow: inset 0 0 0 1px var(--border-control);
   color: var(--text);
   font-size: 14px;
@@ -154,7 +155,7 @@
 .after-mark-line {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 10px;
   padding: 0 10px;
 }
 .after-mark-text {
@@ -171,134 +172,91 @@
   border-radius: 3px;
   white-space: pre;
 }
-/* An unmarked word in the drawing: a short bar of text, as the lines around it. */
-.after-mark-word:not(.level-mark) {
-  height: 3px;
-  margin-inline: var(--space-1);
-  background: var(--fill-strong);
-  overflow: hidden;
-}
-/* The word the panel is on: ringed in ink, as the book rings it. */
-.after-mark-drawing-next .after-mark-next,
-.after-mark-drawing:not(.after-mark-drawing-next) .after-mark-marked {
-  box-shadow: 0 0 0 1.5px var(--text);
-}
-.after-mark-drawing-next .after-mark-next {
-  height: 9px;
-  background: none;
-}
-/* The pulse, drawn still: two soft rings round the word left behind. */
-.after-mark-drawing-next .after-mark-marked {
-  box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--text) 22%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--text) 9%, transparent);
-}
 .after-mark-panel {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-top: 4px;
   padding: 7px 10px;
-  border-radius: 7px 7px 0 0;
-  background: var(--fill);
-}
-.after-mark-panel > .after-mark-word:not(.level-mark) {
-  width: 2em;
-  height: 9px;
-  background: var(--text);
-  opacity: 0.55;
+  border-radius: 10px 10px 0 0;
+  background: var(--surface);
+  box-shadow: var(--shadow-up);
 }
 .after-mark-text-gloss {
   flex: 0 1 50%;
 }
 
-.bar-drawing {
+/* The top or the bottom of the reading screen drawn small (page-picture.tsx). The bars are the reading screen's own
+   (running-head.css, footline.css): set only their room, size and corners here, never a colour, a shape or an order,
+   so that the pictures follow the screen. */
+.page-picture,
+.page-picture-edge {
+  --hl-head-h: calc(1.75rem + var(--hl-strip-room));
+  --hl-foot-h: 1.75rem;
+  /* The bars' stacking stays inside the picture. */
+  isolation: isolate;
+  pointer-events: none;
+}
+.page-picture {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-self: stretch;
   overflow: hidden;
   border-radius: 7px;
-  background: var(--paper, var(--surface-raised));
-  box-shadow: inset 0 0 0 1px var(--border-control);
+  background: var(--bg);
   color: var(--text);
   font-weight: 400;
   text-align: start;
 }
-.bar-drawing-lines {
+/* The picture's edge, over the bars. */
+.page-picture::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-menu) + 1);
+  border: 1px solid var(--border-control);
+  border-radius: inherit;
+}
+.page-picture-lines {
   height: 22px;
   margin: 8px 12px 0;
   background:
     linear-gradient(var(--fill-strong), var(--fill-strong)) 0 0 / 100% 3px no-repeat,
     linear-gradient(var(--fill-strong), var(--fill-strong)) 0 9px / 70% 3px no-repeat;
 }
-.bar-drawing-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 26px;
-  padding: var(--space-1) 10px;
-  background: var(--fill);
-  font-size: var(--text-sm);
-  white-space: nowrap;
+.running-head + .page-picture-lines {
+  margin-block: 14px 0;
 }
-/* The drawing names the choice: it wraps onto a second line on a narrow phone rather than lose its end ("1 page left
-   in this ch…" could not be told from "Chapter 3 of 12"). */
-.bar-drawing-says {
-  flex: 1 1 auto;
-  min-width: 0;
+:is(.page-picture, .page-picture-edge) > .running-head {
+  --layer-radius: 10px;
+  display: block;
+}
+:is(.page-picture, .page-picture-edge) .book-strip.known-share-bar {
+  top: calc(1.75rem - 3px);
+}
+:is(.page-picture, .page-picture-edge) > .footline {
+  --foot-radius: 10px;
+  display: block;
+}
+:is(.page-picture, .page-picture-edge) .footline-row {
+  padding: 0 var(--space-6);
+}
+/* A choice's picture is narrower than any screen: what it says wraps onto a second line rather than lose its end ("1
+   page left in this ch…" could not be told from "Chapter 3 of 12"). */
+.page-picture .footline-row {
+  height: auto;
+  min-height: 1.875rem;
+  padding: var(--space-1) 10px;
+}
+.page-picture .footline-place {
   white-space: normal;
 }
-.bar-drawing-says b {
-  font-weight: 600;
+.page-picture .footline-how {
+  flex: 0 1 auto;
 }
-.bar-drawing-more {
-  flex: none;
-  color: var(--text-muted);
-  letter-spacing: 1px;
-}
-.bar-drawing-known {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  gap: 5px;
-}
-.bar-drawing-wide .bar-drawing-bar {
-  gap: 8px;
-  padding-inline: 8px;
-}
-/* The small level bar beside "64% known": Known, then Learning, then the rest, as the bottom bar draws it. */
-.bar-drawing-level {
-  width: 32px;
-  height: 5px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(90deg, var(--text) 0 64%, #f8cf4a 64% 72%, var(--selected) 72% 100%);
-}
-.bar-drawing-wide {
-  margin-top: 4px;
-}
-/* The top of a page with the top strip (top-strip.ts): the strip over the book's name, on the desk tone, as the
-   running head draws them. */
-.bar-drawing-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 12px;
-  background: var(--fill);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.bar-drawing-strip {
-  width: 60%;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--text) 0 46%, #f8cf4a 46% 58%, color-mix(in srgb, var(--unknown) 22%, transparent) 58% 100%);
-}
-.bar-drawing-top .bar-drawing-lines {
-  margin-bottom: 6px;
-}
-.bar-drawing-wide > .bar-drawing-bar {
-  border-radius: 7px;
+.book-switch-sample > .page-picture {
+  margin: 4px 0 var(--space-4);
 }
 
 .try-label {
@@ -340,12 +298,13 @@
   padding: var(--space-1) var(--space-3);
 }
 
-/* The book card: 164 px whatever its text, so nothing under it moves when the text changes. */
+/* The book card: 174 px whatever its text, so nothing under it moves when the text changes. */
 .book-card {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  height: 164px;
+  height: 174px;
   margin-bottom: var(--space-4);
   overflow: hidden;
   background: var(--bg);
@@ -355,6 +314,15 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
+/* The head's rounded corners lie over the text. */
+.book-card > .page-picture-edge {
+  position: relative;
+  z-index: 1;
+  flex: none;
+}
+.book-card > .book-card-text + .page-picture-edge {
+  margin-top: auto;
+}
 /* The text scrolls up and down inside the card; the card itself keeps its height. */
 .book-card-text {
   flex: 1 1 auto;
@@ -363,43 +331,10 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.book-card-head,
-.book-card-foot {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  flex-shrink: 0;
-  height: 1.75rem;
-  padding: 0 var(--space-6);
-  font-size: var(--text-sm);
-  color: var(--text-muted);
-}
-/* The reading screen's name at the top and its footline at the bottom (RunningHead.tsx, Footline.tsx), small. */
-.book-card-head {
-  justify-content: center;
-  border-bottom: 1px solid var(--border);
-}
-.book-card-foot {
-  margin-top: auto;
-  background: var(--surface);
-  border-top: 1px solid var(--border);
-}
-.book-card-bar {
-  flex: 1;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--selected);
-}
-.book-card-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
 .book-card-bubble {
   position: absolute;
   inset: auto var(--space-4) var(--space-4);
-  z-index: 1;
+  z-index: 2;
   padding: var(--space-4) 2.75rem var(--space-4) var(--space-5);
   font-size: var(--text-base);
   color: var(--text-muted);

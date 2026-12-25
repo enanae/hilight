@@ -402,13 +402,31 @@ export async function hasAtLeastWords(count: number): Promise<boolean> {
   return (await (await vocab()).count('words')) >= count;
 }
 
+/** How many rows of one write are handed to the database in one go. */
+const ROWS_PER_STEP = 250;
+
+/**
+ * Make the requests of one transaction a few hundred at a time, each lot once the one before is done: 4,000 deletes in
+ * one go held a phone slowed four times for 0.15 s. The transaction stays open meanwhile, since a request is always
+ * waiting, so all of it is written or none.
+ */
+function inSteps(requests: readonly (() => IDBRequest)[]): void {
+  const step = (from: number) => {
+    const to = Math.min(from + ROWS_PER_STEP, requests.length);
+    let last: IDBRequest | null = null;
+    for (let i = from; i < to; i++) last = requests[i]!();
+    if (last && to < requests.length) last.addEventListener('success', () => step(to));
+  };
+  step(0);
+}
+
 export async function putWords(rows: VocabRow[]): Promise<void> {
   if (rows.length === 0) return;
   const db = await vocab();
   await whileWriting(async () => {
     const tx = db.transaction('words', 'readwrite');
     const store = unwrap(tx.store);
-    for (const row of rows) store.put(row);
+    inSteps(rows.map((row) => () => store.put(row)));
     await tx.done;
   });
 }
@@ -424,8 +442,7 @@ export async function writeWords(language: string, rows: VocabRow[], deleted: st
   await whileWriting(async () => {
     const tx = db.transaction('words', 'readwrite');
     const store = unwrap(tx.store);
-    for (const row of rows) store.put(row);
-    for (const word of deleted) store.delete([language, word]);
+    inSteps([...rows.map((row) => () => store.put(row)), ...deleted.map((word) => () => store.delete([language, word]))]);
     await tx.done;
   });
 }
@@ -436,7 +453,7 @@ export async function deleteWords(language: string, words: string[]): Promise<vo
   await whileWriting(async () => {
     const tx = db.transaction('words', 'readwrite');
     const store = unwrap(tx.store);
-    for (const word of words) store.delete([language, word]);
+    inSteps(words.map((word) => () => store.delete([language, word])));
     await tx.done;
   });
 }

@@ -186,6 +186,29 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), 'and the keys are back in the book');
 }
 
+/** Every row of the menu shows its key, and the keys without a place of their own before 25 Dec open theirs: Text, Reading log, Backups. */
+export async function everyMenuRowHasAKey(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openDesk();
+  const chips = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((row) => row.querySelector('kbd')?.dataset.key ?? null));
+  assert.deepEqual(chips, ['V', 'L', 'S', 'A', 'T', 'G', 'B', ',', '?', 'H'], 'a key on every row');
+
+  // From the open menu, as a reader who has just read the key there.
+  await page.key('a');
+  await page.waitFor(() => document.querySelector('#text-sheet') && !document.querySelector('#desk'), { message: 'A opened Text and closed the menu' });
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('#text-sheet') === null, { message: 'Escape closed Text' });
+  for (const [key, title] of [['g', 'Reading log'], ['b', 'Backups']]) {
+    await page.key(key);
+    await page.waitFor((t) => [...document.querySelectorAll('h1, h2')].some((h) => h.textContent.trim() === t && h.getClientRects().length > 0), { message: `${key} opened ${title}` }, title);
+    await page.key('Escape');
+    await page.waitFor((t) => ![...document.querySelectorAll('h1, h2')].some((h) => h.textContent.trim() === t && h.getClientRects().length > 0), { message: `Escape closed ${title}` }, title);
+    assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), `and the keys are back in the book after ${title}`);
+  }
+}
+
 /**
  * M switches Next and Previous into every word, Known words too, from the book or the word panel; by default they go to
  * the Unknown and highlighted words (Ane, 18 Dec: "m means all words including known and unknown and levels"). Shift

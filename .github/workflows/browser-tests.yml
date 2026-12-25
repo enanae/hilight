@@ -2,7 +2,7 @@
 # hand, and a broken test could sit on dev until another thread happened to run it.
 #
 # Every merge into dev runs all of them, divided over six machines by how long each test file takes
-# (e2e/file-times.json), and "Report" gives one result for the whole set. A release branch gets the same run, which
+# (e2e/file-times.json), with three runs side by side on each, and "Report" gives one result for the whole set. A release branch gets the same run, which
 # docs/branches.md asks for before a release.
 #
 # A pull request runs a smaller set, the actions readers use most (e2e/lib/most-used.mjs). The full set would hold up
@@ -35,27 +35,23 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   most-used:
-    name: Most used actions (machine ${{ matrix.machine }} of 2)
+    name: Most used actions
     if: github.event_name == 'pull_request' && !inputs.rounds
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
-      # Two pull requests at a time: one with an even number, one with an odd number.
-      group: most-used-actions-machine-${{ matrix.machine }}-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
+      # Four pull requests at a time, by the last digit of their number: even or odd, and below or above five.
+      group: most-used-actions-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '1') || endsWith(github.event.number, '2') || endsWith(github.event.number, '3') || endsWith(github.event.number, '4') }}
       queue: max
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [1, 2]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-test-machine
-      - run: node e2e/run.mjs --most-used --machine=${{ matrix.machine }}/2
+      - run: node e2e/run.mjs --most-used --jobs=3
       - name: Screenshots and logs of the failures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: failures-most-used-${{ matrix.machine }}
+          name: failures-most-used
           path: e2e/.artifacts/failures/
           include-hidden-files: true
           if-no-files-found: ignore
@@ -78,7 +74,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-test-machine
       - name: This machine's share of the browser tests
-        run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --repeat-failures --results=results-${{ matrix.round }}-${{ matrix.machine }}.json
+        run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --jobs=3 --repeat-failures --results=results-${{ matrix.round }}-${{ matrix.machine }}.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
