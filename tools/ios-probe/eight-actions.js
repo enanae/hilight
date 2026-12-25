@@ -67,8 +67,38 @@
       requestAnimationFrame(look);
     });
 
+  /**
+   * Gaps of more than STALL_MS in three clocks: the frames, the page's own timers, and a worker's timers, which run
+   * whatever the page does. A gap in the worker's clock too is the Mac's pause, not the app's; one in the frames and the
+   * page alone is the app's work; one in the frames alone is Safari's drawing.
+   */
+  const STALL_MS = 400;
+  const stalls = [];
+  let doing = 'opening';
+  function watchClocks() {
+    const noted = (clock) => (gap) => gap > STALL_MS && stalls.push({ clock, gap: Math.round(gap), until: new Date().toISOString().slice(11, 23), doing });
+    const [frames, page, worker] = ['frames', 'page', 'worker'].map(noted);
+    let lastFrame = performance.now();
+    const frame = () => {
+      const now = performance.now();
+      frames(now - lastFrame);
+      lastFrame = now;
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    let lastTick = performance.now();
+    setInterval(() => {
+      const now = performance.now();
+      page(now - lastTick);
+      lastTick = now;
+    }, 50);
+    const ticking = `let last = performance.now(); setInterval(() => { const now = performance.now(); if (now - last > ${STALL_MS}) postMessage(now - last); last = now; }, 50);`;
+    new Worker(URL.createObjectURL(new Blob([ticking], { type: 'text/javascript' }))).onmessage = (event) => worker(event.data);
+  }
+
   const times = {};
   async function measure(name, press, check) {
+    doing = name;
     try {
       (times[name] ??= []).push(await timed(press, check));
     } catch (error) {
@@ -92,6 +122,7 @@
 
   /** The time between frames while the page is moved a little in each, as a finger's scroll moves it. */
   async function scrollRound() {
+    doing = 'scroll';
     const scroller = e2e().scroller();
     const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
     let last = await frame();
@@ -158,6 +189,7 @@
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await sleep(1500);
     await until(() => button('Continue reading'), 'Continue reading', 20000);
+    watchClocks();
     await bookRound();
     document.querySelector('dialog.before-page .frame-close')?.click();
     // The chapter is marked and laid out for some seconds after it opens: measured once that is over.
@@ -172,6 +204,7 @@
       const sorted = all.toSorted((a, b) => a - b);
       await post('/probe/report', { step, middle: sorted[Math.floor(sorted.length / 2)], slowest: sorted.at(-1), all });
     }
+    for (const stall of stalls) await post('/probe/report', { step: 'stall', ...stall });
     await post('/probe/report', { step: 'done', errors: errors.splice(0) });
   }
 

@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "Time the eight actions readers use most, in the iPhone's own Safari",
+  "why": "The eight actions again, with clocks that tell a pause of the Mac from work in the app",
   "runs": [
     { "probe": "eight-actions.js", "pack": "es" }
   ]

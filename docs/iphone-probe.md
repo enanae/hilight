@@ -75,6 +75,10 @@ panel, the next chapter and opening a word in Vocabulary, from the press to the 
 Safari cannot be slowed down as Chrome can, so these are the times of a fast phone. The slow phone's times come from
 `e2e/press-steps-probe.e2e.mjs`.
 
+GitHub's Macs stand still for some seconds now and then, and a single slow time may be that. A `stall` report names the
+clock that stopped: `worker` means the whole Mac did, `page` without `worker` means the app kept Safari busy, and
+`frames` alone means that Safari did not draw.
+
 ## An iPad, upright and on its side
 
 `places-beside.js` with `"device": "iPad"` opens Vocabulary, Practice and Contents beside the book, turns the iPad and
