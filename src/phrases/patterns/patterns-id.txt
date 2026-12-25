@@ -50,7 +50,7 @@ semakin … semakin	the more … the more (semakin lama semakin besar: bigger an
 antara … dan	between … and	antara …5 dan
 begitu … langsung	as soon as … right away	begitu|setelah …,8 langsung|segera
 sambil + verb	while doing (makan sambil membaca: eating while reading)	sambil …
-di-verb + oleh	is done by (dibaca oleh ibu: read by mother)	di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam oleh
+di-verb + oleh	is (done) by (dibaca oleh ibu: read by mother)	di-|!dia|!diri|!dirinya|!dingin|!dinding|!dinas|!diam oleh
 terlalu + adjective	too, too much (terlalu besar: too big)	terlalu !banyak|!lama
 terlalu … untuk	too … to (terlalu kecil untuk pergi: too small to go)	terlalu …3 untuk
 cukup … untuk	enough … to, enough … for (cukup besar untuk kami: big enough for us)	cukup …3 untuk
