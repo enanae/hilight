@@ -67,17 +67,25 @@ function ownRows(lang: string, groups: readonly WordGroup[]): WordGroup[] {
  * The details of the reader's own words, read from this device once something is typed in the search: a reader often
  * remembers only the English of a word, or how it sounds, and cannot type its characters (first-hour visits, 25 Dec
  * 2026: four of six simulated readers gave up on "giraffe", "changjinglu" and ほえ). Saved phrases were found so already.
+ *
+ * `reading`: they are still being read for this search, so a word may yet be found. The list then does not say that no
+ * word matches (first-hour visit, 25 Dec 2026: "ankle" matched nothing, and Knöchel a moment later).
  */
-export function useSearchDetails(lang: string, groups: readonly WordGroup[], searching: boolean): ReadonlyMap<string, RowDetails> {
+export function useSearchDetails(lang: string, groups: readonly WordGroup[], searching: boolean): { details: ReadonlyMap<string, RowDetails>; reading: boolean } {
   const types = useWordTypes(lang);
   const read = useMemo(() => new Map<string, RowDetails>(), [lang, types]);
   const [shown, setShown] = useState(NONE_READ);
+  const [allRead, setAllRead] = useState(false);
   useEffect(() => {
-    if (read.size === 0) setShown(NONE_READ);
+    if (read.size === 0) {
+      setShown(NONE_READ);
+      setAllRead(false);
+    }
     if (!searching) {
       // Read afresh at the next search: a word may have another definition by then, looked up or picked by the reader.
       read.clear();
       setShown(NONE_READ);
+      setAllRead(false);
       return;
     }
     let live = true;
@@ -92,8 +100,9 @@ export function useSearchDetails(lang: string, groups: readonly WordGroup[], sea
         const last = start + READ_STEP >= rows.length;
         if (live && (last || (start + READ_STEP) % SHOW_STEP === 0)) setShown(new Map(read));
       }
+      if (live) setAllRead(true);
     })();
     return () => void (live = false);
   }, [searching, lang, groups, types, read]);
-  return shown;
+  return { details: shown, reading: searching && !allRead };
 }

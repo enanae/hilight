@@ -30,3 +30,29 @@ export async function aSearchListsTheWordTypedFirst(ctx) {
   assert.match(shown.bySentence ?? '', /of your words are in sentences with/, 'the words met in its sentences are still listed');
   await page.close();
 }
+
+/** "No words match" is said once the definitions are searched too, not before (simulated reader, 25 Dec 2026: "ankle"). */
+export async function noWordsMatchIsSaidOnceTheSearchIsDone(ctx) {
+  const page = await openFullReader(ctx, LAPTOP);
+  await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+  await settle(page);
+  // The device is busy at first, so that the definitions are read a second and a half late.
+  const saidAfterMs = await page.evaluate(async () => {
+    const idle = window.requestIdleCallback.bind(window);
+    window.requestIdleCallback = (run, options) => {
+      window.requestIdleCallback = idle;
+      return setTimeout(() => idle(run, options), 1500);
+    };
+    const input = document.querySelector('#vocab-panel .vocab-search');
+    input.focus();
+    input.value = 'xylophone';
+    const from = performance.now();
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    const said = () => document.querySelector('#vocab-panel .vb-empty')?.textContent.includes('match “xylophone”');
+    while (!said() && performance.now() - from < 20_000) await new Promise((done) => setTimeout(done, 20));
+    return performance.now() - from;
+  });
+  assert.ok(saidAfterMs >= 1500, `"No words match" said after ${Math.round(saidAfterMs)} ms, before the definitions were read`);
+  assert.ok(saidAfterMs < 20_000, '"No words match" said in the end');
+  await page.close();
+}
