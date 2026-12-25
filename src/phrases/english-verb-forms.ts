@@ -30,9 +30,19 @@ const IRREGULAR: Record<string, readonly [string, string]> = {
 
 const VOWEL = /[aeiouy]/;
 
-/** A short regular verb that doubles its last letter: stop, plan, drop (one vowel before one consonant, not w, x, y). */
+const IRREGULAR_PARTICIPLES = new Set(Object.values(IRREGULAR).map(([, participle]) => participle));
+/** Words in -ed that are no participle. */
+const NOT_IN_ED = new Set(['need', 'feed', 'speed', 'seed', 'weed', 'indeed', 'hundred', 'bed', 'red', 'exceed', 'proceed', 'succeed']);
+
+/** Whether the word is the dictionary form of an irregular verb of the list. */
+export const isIrregularBase = (word: string): boolean => Object.hasOwn(IRREGULAR, word);
+
+/** Whether the word can be a verb's participle, as far as its spelling tells: "eaten", "planned". */
+export const isParticiple = (word: string): boolean => IRREGULAR_PARTICIPLES.has(word) || (/..ed$/.test(word) && !NOT_IN_ED.has(word));
+
+/** A short regular verb that doubles its last letter: stop, plan, drop (one vowel before one consonant, not w, x, y; the u of "quit" is no vowel). */
 function doubles(base: string): boolean {
-  return /^[^aeiou]*[aeiou][bcdfgklmnprstvz]$/.test(base);
+  return /^[^aeiou]*(?:qu)?[aeiou][bcdfgklmnprstvz]$/.test(base);
 }
 
 function regularPast(base: string): string {

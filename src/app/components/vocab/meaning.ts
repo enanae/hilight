@@ -164,6 +164,13 @@ export const ROW_DWELL_MS = 400;
 /** At most this many rows looked up in one visit of the page: a long scroll does not ask the dictionary for thousands. */
 const ROW_LOOKUP_BUDGET = 300;
 
+/**
+ * How many times a row on screen asks again after the dictionary was too busy or out of reach, and how long it waits
+ * first. Such a row stayed without a definition until the list was opened again (simulated readers, 25 Dec 2026).
+ */
+const ROW_TRIES_AGAIN = 2;
+export const ROW_TRY_AGAIN_MS = 8000;
+
 let rowLookupsRunning = 0;
 let rowLookupsSpent = 0;
 const rowLookupQueue: (() => Promise<void>)[] = [];
@@ -201,6 +208,7 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
     /** Whether the row is on screen now: a row scrolled past before its turn in the queue is not looked up. */
     let visible = false;
     let queued = false;
+    let triesLeft = ROW_TRIES_AGAIN;
     let dwell: ReturnType<typeof setTimeout> | undefined;
     const lookUp = () => {
       if (queued || stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
@@ -213,10 +221,16 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
         const looked = await lookupWord(language, word, { background: true, signal: controller.signal }).catch(() => null);
         const found = looked && withCompoundEntry(word, looked);
         if (stale || !found) return;
+        if (!found.ok && found.reason !== 'not-found') return tryAgainLater();
         seen?.disconnect();
         if (found.ok) setGloss(shortGloss(found.entry, picked, rank));
       });
       pumpRowLookups();
+    };
+    const tryAgainLater = () => {
+      if (triesLeft === 0) return;
+      triesLeft--;
+      dwell = setTimeout(() => visible && lookUp(), ROW_TRY_AGAIN_MS);
     };
     const entry = peekDefinition(language, word);
     if (entry) {

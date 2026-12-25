@@ -27,6 +27,33 @@ export function markedWords(html: string): string[] | null {
   return pieces.flatMap((piece) => piece.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? []);
 }
 
+/** Small words that may stand unmarked between two marked pieces of one phrase: "filled <with> dirt", "quality <of the> goods". */
+const JOINING = new Set(['a', 'an', 'the', 'of', 'and', 'to', 'in', 'on', 'at', 'with', 'by', 'for', 'from', 'is', 'are', 'was', 'were', 'be', 'been']);
+
+/**
+ * The marked words as one piece of the translation, as it prints them ("U.S. troops"), with the few small words that
+ * stand unmarked between them; null when they stand apart in it, and so are no phrase: in "the corners were not filled
+ * with the dirt he saw" marked at "corners" and "saw", or when nothing is marked.
+ */
+export function markedRun(html: string): string | null {
+  const parts = html.split(/<b>([\s\S]*?)<\/b>/).map((part) => unescape(part.replace(/<[^>]*>/g, '')));
+  // Odd parts are marked; the even ones stand before, between and after them.
+  const marked = parts.flatMap((part, i) => (i % 2 === 1 && /[\p{L}\p{N}]/u.test(part) ? [i] : []));
+  if (marked.length === 0) return null;
+  const [first, last] = [marked[0]!, marked.at(-1)!];
+  for (let i = first; i < last; ) {
+    const next = marked.find((at) => at > i)!;
+    const between = parts.slice(i + 1, next).join('');
+    const words = between.match(/[\p{L}\p{N}][\p{L}\p{N}'’-]*/gu) ?? [];
+    if (words.length > MOST_JOINING || /[.;:!?()]/u.test(between) || !words.every((word) => JOINING.has(word.toLowerCase()))) return null;
+    i = next;
+  }
+  return parts.slice(first, last + 1).join('').replace(/\s+/gu, ' ').trim();
+}
+
+/** The most small words that may stand between two marked pieces. */
+const MOST_JOINING = 2;
+
 /** The translated HTML as plain text: without its tags, entities read. */
 export function withoutTags(html: string): string {
   return unescape(html.replace(/<[^>]*>/g, ''));

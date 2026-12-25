@@ -29,7 +29,7 @@ import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phr
 import { fittingSense, ownWords, type SentenceTranslations } from '../dictionary/sense-fit';
 import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from '../dictionary/word-by-translation';
-import { expressionForSentence, mayBeLiteral } from './expression-meaning';
+import { expressionForSentence, expressionUntranslated } from './expression-meaning';
 
 /** A word's sentence, cut at the word: the text before it, the word as printed, and the text after it. */
 export interface WordInSentence {
@@ -118,8 +118,8 @@ export async function entryForSentence(entry: DictionaryEntry, sentence: string 
   // expression was lost whenever the translation came later (Ane, 11 Dec: "lette etter" asked "after").
   await loadExpressions(lang);
   const expression = expressionInSentence(sentence!, around.word, lang, matches);
-  // An idiom that may be meant word by word ("bajó la cabeza": lowered her head) comes after the word's own meanings.
-  const read = expression && (await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), mayBeLiteral(expression, lang) ? { ...expression, uncertain: true as const } : expression));
+  // An idiom that may be meant word by word ("bajó la cabeza": lowered her head) comes after the word's own meanings where the translation says so.
+  const read = expression && (await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), expressionUntranslated(expression, lang)));
   if (read) return withExpressionFirst(entry, read);
   const [translations, pronominal] = await Promise.all([
     translateAround(around, lang).catch(() => null),
