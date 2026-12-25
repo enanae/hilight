@@ -71,7 +71,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   padding: 0 var(--space-7);
   border-radius: 20px 20px 0 0;
   background: var(--bg);
@@ -104,7 +104,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   padding: 0 var(--space-7);
   background: var(--veil);
   z-index: 5;
@@ -184,8 +184,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
-  margin: var(--space-2) 0 0;
+  gap: var(--gap-rows);
+  margin: var(--gap-parts) 0 0;
   padding: 0;
   list-style: none;
   font-size: var(--text-base);
@@ -298,6 +298,6 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   pointer-events: none;
 }

@@ -200,7 +200,7 @@ textarea {
 a.link-button {
   display: flex;
   width: fit-content;
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
   color: var(--text);
   text-decoration: none;
 }

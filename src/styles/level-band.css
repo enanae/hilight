@@ -155,7 +155,7 @@
   background-size: 100% 100%;
 }
 .level-band-chosen {
-  margin: var(--space-3) 0 0;
+  margin: var(--gap-rows) 0 0;
   color: var(--text-muted);
   font-size: var(--text-sm);
   line-height: 1.3;
@@ -225,7 +225,7 @@
 }
 .hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next,
 .panel-nav-sheet .panel-nav-next {
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   font-size: var(--text-lg);
   font-weight: 600;
 }
@@ -244,7 +244,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   height: var(--control-h);
   padding: 0;
   border: 1px solid transparent;
@@ -283,7 +283,7 @@
   min-width: var(--target-min);
   max-width: 7.5em;
   padding-inline: var(--space-4);
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .panel-nav-word {
   min-width: 0;
@@ -307,7 +307,7 @@
   z-index: 6;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   padding: var(--space-7) var(--space-6) var(--space-6);
   overflow-y: auto;
   background: var(--bg);
@@ -317,7 +317,7 @@
 }
 .word-list-question > .book-cover {
   align-self: center;
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
 }
 .word-list-lead {
   margin: 0;
@@ -336,7 +336,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--gap-parts) var(--gap-rows);
   margin: 0;
   font-size: var(--text-lg);
 }
@@ -372,7 +372,7 @@
   display: flex;
   flex-direction: column;
   /* As the mockup (2A): 28 px above the heading, 10 px between its parts. */
-  gap: calc(var(--space-4) + var(--space-1));
+  gap: var(--gap-rows);
   padding: calc(var(--space-8) + var(--space-2)) var(--space-6) var(--space-6);
   overflow-y: auto;
   background: var(--bg);
@@ -390,7 +390,7 @@
 .open-failure-file {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   padding: var(--space-4);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -440,7 +440,7 @@
 }
 .open-failure-actions {
   display: grid;
-  gap: calc(var(--space-6) + var(--space-1));
+  gap: var(--gap-groups);
   margin-top: auto;
   padding-top: var(--space-6);
 }
@@ -495,14 +495,14 @@
 /* The two drawings of the setting "Level buttons" (StudyPage.tsx). */
 .level-names-choice > button {
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   height: auto;
   padding: var(--space-3) var(--space-2);
 }
 /* The marks are the level buttons' own (above), a little smaller. */
 .level-names-drawing {
   display: flex;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .level-names-drawing > .level-mark {
   min-width: 0;

@@ -4,7 +4,7 @@
    meaning (or a Korean syllable's hanja) small under it. A part no other word shares is greyed out. */
 .vb-family .vb-parts,
 .vt-forms .vt-forms-choice {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-rows);
 }
 .vb-parts > button {
   gap: 0;
@@ -31,14 +31,14 @@
 }
 /* A relative's parts under its name, as the low word panel shows them (walkthrough, root cause 5). */
 .vb-tpanel .vb-tp-parts {
-  margin: var(--space-2) 0 0;
+  margin: var(--gap-parts) 0 0;
   padding-top: 0;
 }
 
 /* An Arabic family's root over the tree (stories WF4-WF5): its letters spaced apart in the book's face, and under them
    the root's plainest word with its meaning. Plain text, centred over the tree: one root is not a pick-one row. */
 .vb-root {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--gap-parts);
   text-align: center;
 }
 .vb-root-letters {
@@ -74,7 +74,7 @@
   align-items: center;
   gap: 8px;
   max-width: 100%;
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
 }
 .family-pointer .book-lang {
   font-family: var(--book-lang-family, var(--font-book));

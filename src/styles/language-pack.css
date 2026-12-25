@@ -25,7 +25,7 @@
 }
 .language-pack-bar {
   height: 6px;
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
   border-radius: var(--radius-pill);
   background: var(--border);
   overflow: hidden;
@@ -38,7 +38,7 @@
   transition: transform var(--dur-fast);
 }
 .language-pack-progress .hl-opening-steps {
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
 }
 
 /* A tip over a phone's open panel (round A, story MA8, study 3C): just above the panel's top edge, over the page. */

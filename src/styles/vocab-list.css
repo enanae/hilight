@@ -173,7 +173,7 @@
 }
 /* The "Click a word" tip lines up with the search field and the cards, not with the column's outer edge (design check, 17 Dec). */
 .vocab-list > .panel-tap-hint {
-  margin-inline: var(--space-6);
+  margin-inline: var(--gap-groups);
 }
 
 /* Empty state */
@@ -186,7 +186,7 @@
 }
 .vb-empty .vb-search-all {
   display: block;
-  margin: var(--space-3) auto 0;
+  margin: var(--gap-rows) auto 0;
 }
 
 .vb-list {
@@ -198,7 +198,7 @@
 .vb-show-more {
   display: flex;
   width: fit-content;
-  margin: var(--space-4) auto;
+  margin: var(--gap-rows) auto;
 }
 
 @media (max-width: 600px) {
@@ -212,7 +212,7 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  margin-inline-start: var(--space-3);
+  margin-inline-start: var(--gap-rows);
   color: var(--text-muted);
 }
 .vb-phrase-head .vb-note-mark {
@@ -281,8 +281,8 @@
     background: none;
   }
   .vb-row-btn:has(.vb-row-rest) .vb-row-rest {
-    margin: -6px -10px -6px -6px;
-    padding: 6px 10px 6px 6px;
+    margin: calc(-1 * var(--gap-rows));
+    padding: var(--space-4);
     border-radius: var(--radius-sm);
   }
   .vb-row-btn:hover:not(:has(.vb-row-word:hover)) .vb-row-rest {
@@ -300,7 +300,7 @@
 .vb-row-line {
   display: flex;
   align-items: baseline;
-  gap: var(--space-5);
+  gap: var(--gap-rows);
 }
 .vb-row-word {
   font-family: var(--book-lang-family, var(--font-book));
@@ -330,7 +330,7 @@
     var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
   border-radius: var(--mark-ends);
   padding: 0 var(--space-1);
-  margin: 0 -2px;
+  margin: 0 calc(-1 * var(--gap-parts));
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -381,7 +381,7 @@
   cursor: pointer;
 }
 .vb-hint {
-  margin: var(--space-4) 0 0;
+  margin: var(--gap-rows) 0 0;
   font-size: var(--text-base);
   color: var(--text-muted);
 }
@@ -389,15 +389,15 @@
 .vb-circle-key {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3) 14px;
-  margin: var(--space-4) 0 0;
+  gap: var(--gap-parts) var(--gap-groups);
+  margin: var(--gap-rows) 0 0;
   font-size: var(--text-base);
   color: var(--text);
 }
 .vb-circle-key > span {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .vb-key-dot {
   width: 14px;
@@ -414,14 +414,14 @@
 
 /* --- The entry --- */
 .vb-entry-meaning {
-  margin: var(--space-2) 0 var(--space-6);
+  margin: var(--gap-parts) 0 var(--gap-groups);
   font-size: var(--text-base);
   color: var(--text-muted);
 }
 /* Under the line that says why there is no definition. */
 .vb-refetch {
-  margin: calc(-1 * var(--space-3)) 0 var(--space-6);
+  margin: calc(-1 * var(--gap-rows)) 0 var(--gap-groups);
 }
 .vb-entry-section {
-  margin-top: var(--space-8);
+  margin-top: var(--gap-sections);
 }

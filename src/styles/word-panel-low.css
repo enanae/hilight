@@ -72,7 +72,7 @@
   --low-control-h: var(--control-h-small);
   display: flex;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   min-width: 0;
 }
 .word-panel-low-word {
@@ -142,7 +142,7 @@
 .word-panel-low-sheet .word-panel-low-row,
 .word-panel-low-card .word-panel-low-row {
   flex-wrap: wrap;
-  row-gap: var(--space-1);
+  row-gap: var(--gap-parts);
   /* As tall as Listen and the row's buttons, so that Show definition fits without the line growing (LP2), and the 16 px
      above it and the 8 px under it are what the eye sees: a 44 px line left 4 px of air on each side (Ane, 10 Dec). */
   min-height: var(--control-h-small);
@@ -205,14 +205,14 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: 6px;
+  column-gap: var(--gap-rows);
   cursor: auto;
   font-size: var(--text-base);
 }
 .word-panel-low-part {
   display: inline-flex;
   align-items: baseline;
-  column-gap: 5px;
+  column-gap: var(--gap-parts);
 }
 .word-panel-low-parts .book-lang {
   font-family: var(--book-lang-family, var(--font-book));
@@ -254,7 +254,7 @@
   min-width: min-content;
   max-width: max-content;
   min-height: var(--control-h-small);
-  padding: var(--space-1) 14px;
+  padding: var(--space-1) 12px;
   line-height: 1.15;
   text-align: center;
   white-space: nowrap;
@@ -302,7 +302,7 @@
 .word-panel-low-times {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   font-size: var(--text-base);
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
@@ -365,7 +365,7 @@
 @media (max-width: 340px) {
   .word-panel-low-actions > .panel-button,
   .word-panel-low-actions > .phrase-low-actions > .panel-button {
-    padding: 0 10px;
+    padding: 0 8px;
     font-size: 14px;
   }
 }
@@ -374,7 +374,7 @@
 }
 .word-panel-low-show {
   flex: none;
-  padding: 0 14px;
+  padding: 0 12px;
 }
 /* Show definition, Name and the line's other buttons are as tall as the line's 36 px, as Listen and the buttons under
    it are: the line keeps its height whether the definition shows or not (LP2). */
@@ -395,7 +395,7 @@
 }
 .word-panel-low-name-button {
   flex: none;
-  margin-inline-start: 10px;
+  margin-inline-start: var(--gap-rows);
 }
 /* A pattern's word rows, each on a line of its own (Ane, 17 Dec 2026: in Safari they ran into each other), and
    scrolled in their own box once there are more than fit, so that the panel stays low enough for the whole phrase
@@ -454,7 +454,7 @@
 }
 /* Under a phrase's line, what follows it stands 8 px under it, as the word's button row does. */
 .word-panel-low-phrase + :is(.word-panel-low-actions-wrap, .definition-box) {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 /* A phrase's low line is the word's (Ane, 10 Dec): a long phrase may take two lines of its own before Listen, rather
    than push the definition off the panel. */

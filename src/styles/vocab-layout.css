@@ -70,7 +70,7 @@
   font: 600 var(--text-xl) / 1.25 var(--font-book);
 }
 .vocab-scroll > .vocab-header + .vt-top {
-  padding-top: 10px;
+  padding-top: 8px;
   margin-top: -1px;
 }
 .vocab-scroll > .vocab-header .frame-title {
@@ -144,14 +144,14 @@
 }
 .vt-review-title {
   margin: 0;
-  padding: 8px var(--space-6) 10px;
+  padding: 8px var(--space-6) 8px;
   border-bottom: 1px solid var(--border);
   font: 600 var(--text-xl) / 1.25 var(--font-book);
 }
 .vt-review-body {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 10px var(--space-6) 12px;
+  padding: 8px var(--space-6) 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -162,12 +162,12 @@
 .vt-review-words {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 12px;
-  margin: 0 0 12px;
+  gap: 8px var(--gap-rows);
+  margin: 0 0 var(--gap-groups);
   font: var(--text-xl) / 1.4 var(--font-book);
 }
 .vt-review .vt-word-levels {
-  margin-bottom: 12px;
+  margin-bottom: var(--gap-groups);
 }
 .vt-review-ignore {
   margin-bottom: 8px;
@@ -183,7 +183,7 @@
   flex: 1;
 }
 .vt-share-item {
-  padding: var(--space-1) var(--space-6) 10px;
+  padding: var(--space-1) var(--space-6) 8px;
 }
 /* The day headings stick under the title row while it is in the list (not while choosing, when it is above it). */
 .vocab-scroll:has(> .vocab-header) .vt-day-head {
@@ -214,7 +214,7 @@
 }
 /* Where the word's sentences are, chapter by chapter (WordSheet.tsx ChapterBars). */
 .vt-chapters {
-  margin: 0 0 12px;
+  margin: 0 0 var(--gap-groups);
 }
 .vt-chapters-line {
   margin: 0 0 8px;
@@ -224,7 +224,7 @@
 .vt-chapter-bars {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   height: var(--target-min);
   border-bottom: 1px solid var(--border-control);
 }
@@ -253,7 +253,7 @@
 .vt-chapter-ends {
   display: flex;
   justify-content: space-between;
-  margin-top: 3px;
+  margin-top: var(--gap-parts);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -342,8 +342,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
-  margin: 12px 0 16px;
+  gap: var(--gap-rows);
+  margin: var(--gap-groups) 0 16px;
 }
 .vt-lookups {
   margin: 0;
@@ -355,7 +355,7 @@
 /* The word's last practice answers under its definition (R21 D, M3): a session's dots (PracticeDot), each in a slot
    of its own size, on one line. */
 .vt-word-dots.practice-dots {
-  gap: 6px;
+  gap: var(--gap-rows);
   margin: 0 0 8px;
 }
 .vt-word-dots.practice-dots > .practice-dot {
@@ -363,13 +363,13 @@
 }
 .vt-word-dots-label {
   flex: none;
-  margin-inline-end: var(--space-1);
+  margin-inline-end: var(--gap-parts);
   font-size: var(--text-sm);
   color: var(--text);
 }
 /* A word the app marked says so, once, as a plain line (story KW11). */
 .vt-word-marked-by {
-  margin: var(--space-1) 0 8px;
+  margin: var(--gap-parts) 0 8px;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -382,7 +382,7 @@
   background: var(--paper);
 }
 .vocab-panel .vb-list {
-  margin: 0 var(--space-6);
+  margin: 0 var(--gap-groups);
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: var(--layer-card);

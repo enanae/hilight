@@ -151,7 +151,7 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   await page.waitFor(() => document.querySelector('#practice-column .practice-start') === null && document.querySelector('#practice-column .practice')?.textContent.includes('casa'), { message: 'Enter started the session' });
   // The card's keys are the map's (action-keys.ts): Space shows the answer, → Knew it, as Sort's → is Know it, and P
   // goes back to the card before, as P goes to the word before in the word panel.
-  assert.equal(await page.evaluate(() => document.querySelector('#practice-column .practice-hint-button kbd, #practice-column .practice-show') !== null), true, 'the card waits for its answer');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-hint-button kbd, #practice-column .practice-show'), { message: 'the card waits for its answer' });
   await page.key(' ');
   await page.waitFor(() => document.querySelector('#practice-column .practice-knew'), { message: 'Space showed the answer' });
   assert.match(await page.evaluate(() => document.querySelector('#practice-column .practice-knew').textContent), /Knew it\s*→/, 'Knew it shows its key, →');
