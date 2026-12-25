@@ -177,9 +177,10 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     const round = practiceRound('es', NOW)!;
     expect(round).toMatchObject({ due: 20 });
     expect(roundLabel(round)).toBe('Review 20 words that are due');
-    expect(roundLabel({ due: 0, words: words.slice(0, 20), waiting: 34 })).toBe('Review 20 new words from your reading');
-    expect(roundLabel({ due: 0, words: ['casa'], waiting: 1 })).toBe('Review the new word from your reading');
-    expect(roundLabel({ due: 1, words: ['casa'], waiting: 3 })).toBe('Review 1 word that is due');
+    expect(roundLabel({ due: 0, words: words.slice(0, 20), waiting: 34, fromReading: true })).toBe('Review 20 new words from your reading');
+    expect(roundLabel({ due: 0, words: ['casa'], waiting: 1, fromReading: true })).toBe('Review the new word from your reading');
+    expect(roundLabel({ due: 0, words: words.slice(0, 20), waiting: 34, fromReading: false })).toBe('Review 20 new words');
+    expect(roundLabel({ due: 1, words: ['casa'], waiting: 3, fromReading: true })).toBe('Review 1 word that is due');
   });
 
   describe('with words due and new words waiting', () => {
@@ -218,7 +219,7 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     });
 
     it('names one word of a kind as one', () => {
-      expect(roundLabel({ due: 1, words: ['casa', 'gato'], waiting: 2 })).toBe('Review 1 word that is due and 1 new word');
+      expect(roundLabel({ due: 1, words: ['casa', 'gato'], waiting: 2, fromReading: true })).toBe('Review 1 word that is due and 1 new word');
     });
 
     it('takes only due words while more than two rounds of them wait, so that they do not pile up', async () => {

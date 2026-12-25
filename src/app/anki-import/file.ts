@@ -7,6 +7,8 @@ import type { InDictionary } from '../../anki/word-on-card';
 import { formTable, tableAnswer } from '../../forms/registry';
 import { notes } from '../../notes/notes';
 import { phraseStore } from '../../phrases/store';
+import { loadGrammarLists } from '../../text/grammar-lists';
+import { loadWordList } from '../../text/splitting-lists';
 import { vocabulary } from '../../vocab/vocabulary';
 import { offerFormTable } from '../form-tables';
 
@@ -30,9 +32,9 @@ export interface AnkiFile {
   levelsFrom: LevelsFrom;
 }
 
-/** Read the file, and what the import compares it with. */
+/** Read the file, and what it takes to find the words on its cards as a book's are found. */
 export async function openAnkiFile(file: File, language: string): Promise<AnkiFile> {
-  const [collection] = await Promise.all([readAnkiFile(file), offerFormTable(language), vocabulary.load(language), phraseStore.load(language), notes.load(language)]);
+  const [collection] = await Promise.all([readAnkiFile(file), offerFormTable(language), loadWordList(language), loadGrammarLists(language), vocabulary.load(language), phraseStore.load(language), notes.load(language)]);
   return { name: file.name, groups: groupsOf(collection, language), levelsFrom: levelsFrom(collection.notes) };
 }
 

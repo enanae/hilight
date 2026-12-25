@@ -5,9 +5,7 @@ import { assumedLine } from './assumed-line';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
 import { UnsafeArchiveError } from '../epub/zip';
 import { findStoryStart } from '../reader/story-start';
-import { loadVietnameseWords } from '../text/vietnamese-words';
-import { loadHyphenatedWords } from '../text/hyphenated-words';
-import { hasThaiWords, loadThaiWords } from '../text/thai-words';
+import { loadWordList } from '../text/splitting-lists';
 import type { Book } from '../types';
 import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
@@ -55,7 +53,6 @@ import {
   type LanguageSource,
   type ReadingPosition,
 } from './state';
-import { primaryLanguage } from '../text/word-key';
 import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, switchLanguage, useFormTable } from './book-language';
@@ -588,21 +585,6 @@ async function openingText(book: Book, at?: ReadingPosition): Promise<string> {
   const section = await book.section(at?.sectionIndex ?? 0).catch(() => null);
   const text = section?.html.replace(/<[^>]*>/gu, '') ?? '';
   return text.slice(Math.max(0, (at?.textOffset ?? 0) - BEFORE_THE_PLACE));
-}
-
-/**
- * Vietnamese: load the list of words of more than one syllable (text/vietnamese-words.ts); French and Portuguese: the
- * list of words written with a hyphen (text/hyphenated-words.ts); Thai: fetch the list of compounds the browser cuts
- * in two (text/thai-words.ts). Resolves true when one newly came into use.
- */
-async function loadWordList(code: string): Promise<boolean> {
-  const base = primaryLanguage(code);
-  const [syllables, hyphens, compounds] = await Promise.all([
-    base === 'vi' ? loadVietnameseWords() : false,
-    loadHyphenatedWords(code),
-    base === 'th' && !hasThaiWords() ? loadThaiWords() : false,
-  ]);
-  return syllables || hyphens || compounds;
 }
 
 export function closeBook(): void {

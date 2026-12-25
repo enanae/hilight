@@ -35,6 +35,8 @@ export interface PracticeRound {
   due: number;
   /** How many words wait to be practised, the round's among them (never shown). */
   waiting: number;
+  /** Whether each new word in the round has the date it was marked on: words imported from Anki have none. */
+  fromReading: boolean;
 }
 
 /** The round the start page offers in `language` now, or null with nothing to practise (or until the records are read). */
@@ -62,7 +64,7 @@ export function practiceRound(language: string, now = Date.now()): PracticeRound
   const again = due.slice(0, ROUND_SIZE - placesForNew(due.length, fresh.length));
   const added = newest.slice(0, ROUND_SIZE - again.length);
   const words = [...again, ...added];
-  return words.length > 0 ? { words, due: again.length, waiting: due.length + fresh.length } : null;
+  return words.length > 0 ? { words, due: again.length, waiting: due.length + fresh.length, fromReading: added.every((word) => markedAt(word) > 0) } : null;
 }
 
 /** How many of the round's places are kept for new words, with this many words due and this many new. */
@@ -73,14 +75,16 @@ function placesForNew(due: number, fresh: number): number {
 /**
  * The round's button: "Review the 11 new words from your reading" when it takes them all, "Review 20 new words from
  * your reading" when more are waiting, "Review 20 words that are due", "Review 15 words that are due and 5 new words".
+ * "From your reading" is left out when words imported from Anki are among them.
  * Never the size of the pile (Ane, 13 Dec), and never "the" when the round leaves words out. "Review", not "Practise":
  * the row sits under Practice's own name (text check, 21 Dec).
  */
-export function roundLabel({ words, due, waiting }: PracticeRound): string {
+export function roundLabel({ words, due, waiting, fromReading }: PracticeRound): string {
   const fresh = words.length - due;
   if (due === 0) {
-    if (waiting === 1) return 'Review the new word from your reading';
-    return `Review ${waiting > fresh ? '' : 'the '}${newWords(fresh)} from your reading`;
+    const source = fromReading ? ' from your reading' : '';
+    if (waiting === 1) return `Review the new word${source}`;
+    return `Review ${waiting > fresh ? '' : 'the '}${newWords(fresh)}${source}`;
   }
   const dueWords = `${formatCount(due)} ${due === 1 ? 'word that is' : 'words that are'} due`;
   return `Review ${dueWords}${fresh === 0 ? '' : ` and ${newWords(fresh)}`}`;
