@@ -26,7 +26,7 @@ analyse	Noun	analysis
 anbefale	Verb	to recommend
 anden	second
 andres	Pronoun	other people's
-anerkende	Verb	to recognize, to acknowledge
+anerkende	Verb	to recognise, to acknowledge
 anfører	Noun	captain, leader
 anfører	Verb	leads; states
 angiveligt	Adverb	allegedly, reportedly
@@ -895,7 +895,7 @@ tyk	Adjective	thick; fat
 tælle	Verb	to count
 tænde	Verb	to light, to turn on
 tænke	Verb	to think
-tænker	Verb	to think
+tænker	Verb	thinks
 tænkt	Adjective	imaginary, intended
 tøj	Noun	clothes
 tør	Verb	dares, dare
