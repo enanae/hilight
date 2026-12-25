@@ -13,3 +13,8 @@ for (const name of ['document', 'DOMParser', 'Node', 'NodeFilter', 'Element', 'H
 globalThis.window = window;
 globalThis.location = window.location;
 Object.defineProperty(globalThis, 'navigator', { value: { onLine: true, language: 'en', languages: ['en'], userAgent: 'compare-lookups' }, configurable: true });
+
+// Work done in slices gives the browser a turn once some milliseconds have passed (src/reader/slices.ts), so on a busy
+// computer it took other turns than on a quiet one, and a few look-ups made another request. A clock that stands still
+// makes every run take the same turns.
+performance.now = () => 0;

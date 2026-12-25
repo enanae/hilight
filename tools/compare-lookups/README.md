@@ -29,7 +29,8 @@ meets them, and the words of `hard-words.json`, each of which is found in a way 
 
 ## Where the answers come from
 
-Nothing is sent to the network (`answers.ts`), so both versions get the same answers, and so does every run:
+Nothing is sent to the network (`answers.ts`), so both versions get the same answers, and so does every run. The clock that work in
+slices looks at stands still (`browser-parts.mjs`), so that a busy computer gives the same result as a quiet one:
 
 - Wiktionary's real answers, recorded for some of the words: `recorded.json.gz` here, and those of the first-page check
 - for other words, the definitions of the downloaded dictionary, in the format Wiktionary uses
