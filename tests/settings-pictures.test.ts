@@ -21,7 +21,7 @@ describe('the pictures in Settings', () => {
     expect(writtenColours('a { background: var(--learning); } /* #f8cf4a; */')).toEqual([]);
   });
 
-  it.each([...filesIn('src/styles', /^settings-.*\.css$/), ...filesIn('src/app/components/settings', /\.tsx$/)])('%s has no colour of its own', (file) => {
+  it.each([...filesIn('src/styles', /^(?:page-picture|help|settings-).*\.css$/), ...filesIn('src/app/components/settings', /\.tsx$/)])('%s has no colour of its own', (file) => {
     expect(writtenColours(readFileSync(file, 'utf8'))).toEqual([]);
   });
 });

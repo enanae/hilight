@@ -41,7 +41,7 @@ const OLD: Record<string, number> = {
   'practice-band.css': 2,
   'practice-card.css': 3,
   'practice-start-and-end.css': 4,
-  'settings-book.css': 11,
+  'settings-book.css': 9,
   'settings-details.css': 2,
   'settings-rows.css': 5,
   'settings-text.css': 1,

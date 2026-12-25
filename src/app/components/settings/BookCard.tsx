@@ -32,7 +32,7 @@ import { levelSetBy } from '../../level-source';
 import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import { bottomBarShows } from '../../bottom-bar';
-import { OpenBookFoot, OpenBookHead } from './page-picture';
+import { OpenBookFoot, OpenBookHead } from '../page-picture';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 
 /** What a gesture on the card does: the definition, one level along (a click), the tap rule (QM3), or the strip of levels. */
