@@ -133,8 +133,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-1);
-  margin: 0 0 var(--space-2);
+  gap: var(--gap-parts);
+  margin: 0 0 var(--gap-parts);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -143,7 +143,7 @@
   position: relative;
   box-sizing: border-box;
   height: 248px;
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
   padding: var(--space-4);
   padding-bottom: calc(var(--target-min) + var(--space-6));
   overflow: hidden;
@@ -152,12 +152,12 @@
   background: var(--surface);
 }
 .vb-tp-label {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--gap-parts);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .vb-tp-shared {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--gap-parts);
   font-family: var(--book-lang-family, var(--font-book));
   font-size: var(--text-2xl);
   font-weight: 700;
@@ -176,13 +176,13 @@
 }
 .vb-tp-back {
   display: block;
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--gap-parts);
 }
 .vb-tp-head {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .vb-tp-word {
   font-family: var(--book-lang-family, var(--font-book));
@@ -197,7 +197,7 @@
   text-overflow: ellipsis;
 }
 .vb-tp-how {
-  margin: var(--space-1) 0 0;
+  margin: var(--gap-parts) 0 0;
   font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text-muted);
@@ -206,10 +206,10 @@
   color: var(--text);
 }
 .vb-tp-syllable {
-  margin-right: var(--space-3);
+  margin-right: var(--gap-rows);
 }
 .vb-tp-sentence {
-  margin: var(--space-2) 0 0;
+  margin: var(--gap-parts) 0 0;
   overflow: hidden;
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -228,7 +228,7 @@
   display: grid;
   grid-template-columns: var(--target-min) 1fr var(--target-min) auto;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .vb-tp-foot .vb-step-btn {
   width: var(--target-min);
@@ -244,8 +244,8 @@
 .vb-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: var(--space-2) 0 0;
+  gap: var(--gap-parts);
+  margin: var(--gap-parts) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -272,7 +272,7 @@
   padding-bottom: var(--space-4);
 }
 .vb-tpanel .vb-show-chips {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 
 /* An entry hides the list but keeps it, scrolled where it was; a layout that gives the list a display of its own

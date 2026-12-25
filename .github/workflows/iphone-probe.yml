@@ -111,7 +111,7 @@ jobs:
           for i in $(seq 1 60); do
             LOAD=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
             echo "$(date +%T) load $LOAD"
-            [ "$LOAD" -lt 12 ] && break
+            [ "$LOAD" -lt 50 ] && break
             sleep 10
           done
       - name: Walk to the chapter end in Safari

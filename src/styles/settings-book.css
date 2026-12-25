@@ -56,7 +56,7 @@
 .book-page-body {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: var(--gap-sections);
   padding: var(--book-gutter);
 }
 .book-section {
@@ -72,7 +72,7 @@
 
 /* --- The contents page --- */
 .contents {
-  gap: var(--space-7);
+  gap: var(--gap-sections);
 }
 /* At very large text, a long name wraps onto a second line rather than running off the page (the value gives up its room first). */
 /* The value stays whole (Safari walk, 6 Dec: "Skips known · g…"); the name wraps instead, as a book's contents do. */
@@ -94,13 +94,13 @@
 .try-tab {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--gap-groups);
   padding: var(--space-6) var(--book-gutter);
 }
 .try-field {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 /* A tick box row on the Text page sits on its own card of the page's paper, as the rows of every other tab. */
 .try-card {
@@ -117,10 +117,10 @@
 .joined-row.bar-thumbs {
   grid-auto-flow: row;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--gap-parts);
 }
 .bar-thumbs > .bar-thumb {
-  padding: 5px;
+  padding: 4px;
   background-image: none;
 }
 /* "After you pick a level" (Ane, 9 Dec): two small drawings side by side, each a line of a page with the word just
@@ -130,12 +130,12 @@
 .joined-row.after-mark-thumbs {
   grid-auto-flow: row;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: var(--gap-parts);
 }
 .after-mark-thumbs > .after-mark-thumb {
   flex-direction: column;
-  gap: 6px;
-  padding: 5px 5px 8px;
+  gap: var(--gap-parts);
+  padding: 4px 4px 8px;
   background-image: none;
 }
 .after-mark-drawing {
@@ -256,7 +256,7 @@
   flex: 0 1 auto;
 }
 .book-switch-sample > .page-picture {
-  margin: 4px 0 var(--space-4);
+  margin: 4px 0 var(--gap-rows);
 }
 
 .try-label {
@@ -305,7 +305,7 @@
   display: flex;
   flex-direction: column;
   height: 174px;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-rows);
   overflow: hidden;
   background: var(--bg);
   border: 1px solid var(--border);

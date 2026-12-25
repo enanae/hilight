@@ -183,8 +183,8 @@ export async function onlyTheListsOfTheLanguageReadAreKept(ctx) {
       const name = (await caches.keys()).find((cache) => cache.startsWith('hilight-app-'));
       const kept = name ? (await (await caches.open(name)).keys()).map((request) => request.url) : [];
       // With a language's code: the code that finds expressions on the page may be a file named expressions too. The
-      // build's own eight letters come after the code, since they can look like one: expressions-xc-7Inwz.js.
-      return kept.filter((url) => /\/(glosses|expressions)-[a-z]{2}-([a-z]+-)?[\w-]{8}\.js$/.test(url));
+      // eight letters of its build are read whole, as they can look like a code themselves (expressions-xc-7Inwz.js).
+      return kept.filter((url) => /\/(glosses|expressions)-[a-z]{2}(-[a-z]+)*-[\w-]{8}\.js/.test(url));
     });
   let kept = [];
   for (const deadline = Date.now() + 20_000; Date.now() < deadline; await sleep(200)) {
