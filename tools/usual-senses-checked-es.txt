@@ -127,7 +127,7 @@ diario	Adjective	daily
 diario	Noun	newspaper; diary
 dicha	Adjective	said, this
 dicha	Noun	happiness
-dicho	Adjective	said, this (dicha ciudad: this city)
+dicho	Adjective	said, this (dicho lugar: this place)
 diez	Numeral	ten
 difícil	Adjective	difficult, hard
 dirección	Noun	address; direction

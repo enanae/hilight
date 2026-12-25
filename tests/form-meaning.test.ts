@@ -38,7 +38,7 @@ describe('the row in every language with verb tables (17 Dec)', () => {
   });
   it('says that the Finnish forms of "ei ehdi" and "ei soinut" follow ei, and leaves Russian "who did" as it was', () => {
     expect(formMeaning(found('Imperative', 'sinä'), 'fi')).toBe('plain form: used after en, et or ei (does not), or as an order (do it!)');
-    expect(formMeaning(found('Participles', 'active past'), 'fi')).toBe('did, after en, et or ei (did not) and after olen (have done); or who did (past active participle)');
+    expect(formMeaning(found('Participles', 'active past'), 'fi')).toBe('did: used after en, et or ei (did not) and after olen (have done); also “who did”');
     expect(formMeaning(found('Participles', 'active past'), 'ru')).toBe('who did (past active participle)');
   });
   it('says what a Hindi stem and the form for तुम most often are (बन गया, जाओ)', () => {

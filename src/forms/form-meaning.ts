@@ -107,7 +107,7 @@ function caseMeaning(place: string): string | null {
  */
 const FINNISH_AFTER_NOT: Record<string, string> = {
   'imperative|sinä': 'plain form: used after en, et or ei (does not), or as an order (do it!)',
-  'participles|active past': 'did, after en, et or ei (did not) and after olen (have done); or who did (past active participle)',
+  'participles|active past': 'did: used after en, et or ei (did not) and after olen (have done); also “who did”',
 };
 
 /** "Reported past (-miş)" as "reported past"; "Past, masculine" as "past" (but "Past, not" stays whole). */
