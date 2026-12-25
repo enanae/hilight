@@ -86,7 +86,7 @@ kuvasi	Noun	your picture
 kolmen	Noun	of three
 san	Verb	say (in speech)
 ohjasi	Verb	directed, guided
-omista	Adjective	from (one's) own
+omista	Adjective	from your own
 pidin	Verb	I liked; I held
 kato	Verb	look (in speech)
 verta	Noun	blood
@@ -105,9 +105,9 @@ päivää	Noun	day; hello
 viestin	Noun	of the message; medium
 arvon	Noun	of the value
 ajassa	Noun	in the time, in time
-palin	Proper noun	Palin (a surname)
-vuotiaan	Adjective	years old (kymmenen vuotiaan: of a ten-year-old)
-vuotiaana	Adjective	at the age of (kymmenen vuotiaana: at the age of ten)
+palin	Proper noun	Palin (a family name)
+vuotiaan	Adjective	years old (kymmenvuotiaan: of a ten-year-old)
+vuotiaana	Adjective	at the age of (kymmenvuotiaana: at the age of ten)
 vuotiaita	Adjective	years old (more than one)
 vaaleissa	Noun	in the election
 luo	Verb	creates
@@ -117,3 +117,24 @@ kyseisen	Adjective	in question, this
 päätä	Noun	head (a form of pää)
 alkaen	Postposition	from, starting from
 kesällä	Noun	in the summer
+norjassa	Noun	in Norway
+pitävät	Verb	they keep, they hold; they like (pitävät siitä: they like it)
+varaa	Noun	room (for); money for (minulla ei ole varaa: I cannot afford it)
+kuiville	Adjective	dry (more than one)
+kampasi	Verb	combed
+keräsi	Verb	collected, gathered
+kohtasi	Verb	met
+kruunasi	Verb	crowned
+laukkasi	Verb	galloped
+matkasi	Verb	travelled
+murhasi	Verb	murdered
+sekosi	Verb	went mad; got mixed up
+surmasi	Verb	killed
+tilasi	Verb	ordered (food, a taxi)
+tuumasi	Verb	said, thought
+uhkasi	Verb	threatened
+valtasi	Verb	conquered, took over
+vihasi	Verb	hated
+lain	Noun	of the law
+luvulla	Noun	in the years of (1990-luvulla: in the 1990s)
+luvulta	Noun	from the years of (1990-luvulta: from the 1990s)

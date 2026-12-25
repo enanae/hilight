@@ -12,6 +12,7 @@ asetelma	arrangement
 asettua	settle
 asetus	Noun	regulation, decree
 aste	degree
+brittiläinen	Adjective	British
 edetä	progress
 ehtiä	Verb	to have time (to do something); to get somewhere in time
 eikä	not
@@ -21,6 +22,7 @@ epäilys	doubt
 erehdys	error
 erottaa	Verb	to separate; to dismiss (from a job)
 erottua	stand
+erä	Noun	round, period (of a match); batch
 esittää	Verb	to present, to show; to perform
 hahmo	character
 halki	Postposition	across, through
@@ -45,6 +47,8 @@ ihmeessä	no
 ikävä	Adjective	sad, unpleasant
 ikävä	Noun	longing (minulla on ikävä: I miss someone)
 indeksi	index
+islantilainen	Adjective	Icelandic
+japanilainen	Adjective	Japanese
 jatko	Noun	continuation
 jengi	gang
 johtaja	Noun	leader; director, manager
@@ -61,6 +65,7 @@ kantaja	claimant
 kantti	chutzpah
 kappale	Noun	piece; paragraph; song
 karkeasti	roughly
+kastaa	Verb	to baptise; to dip
 kausi	Noun	season; period
 kehittynyt	advanced
 kehittää	Verb	to develop
@@ -134,12 +139,14 @@ liittyä	Verb	to be connected with; to join
 linjassa	line
 lippu	Noun	ticket; flag
 lisätä	Verb	to add; to increase
+lisääntyä	Verb	to increase; to reproduce
 lohko	block
 loisto	splendor
 loukata	offend
 lunastaa	redeem
 luominen	Noun	creation, creating
 luontainen	inherent
+luovuttaa	Verb	to hand over, to give up
 lyhennys	abbreviation
 lähde	source
 lähetys	transmission
@@ -157,6 +164,7 @@ mestaruus	Noun	championship
 miehitys	occupation
 mielelläni	Adverb	gladly, with pleasure
 mielellään	Adverb	gladly, with pleasure
+mielenkiintoinen	Adjective	interesting
 mielestä	Postposition	in (someone's) opinion
 mielestämme	Postposition	in our opinion
 mielestäni	Postposition	in my opinion
@@ -208,7 +216,7 @@ piiri	district
 pistää	sting
 pito	hold
 pitää	Verb	to keep, to hold; to like (pidän siitä: I like it)
-pitää	Verb	must, to have to (minun pitää: I must)
+pitää	Verb	to have to, must (minun pitää: I must)
 pohja	Noun	bottom, base
 poikki	Postposition	across
 poistaa	Verb	to remove; to delete
@@ -326,7 +334,7 @@ viittaus	reference
 vinkki	tip
 voimaton	powerless
 voitto	Noun	victory, win; profit
-vuotias	Adjective	years old (kymmenen vuotias: ten years old)
+vuotias	Adjective	years old (kymmenvuotias: ten years old)
 vähän	little
 välinen	Adjective	between (maiden välinen: between countries)
 välittäjä	intermediary

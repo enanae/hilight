@@ -14,7 +14,7 @@ const LISTS = {
   da: '1 1284670a43bb',
   de: '0 67fb813f9540',
   es: '0 5bf617fcb45d',
-  fi: '0 dbd4daf986a4',
+  fi: '1 88358173861a',
   fr: '1 b5ac6ce58216',
   hi: '1 55b405c54391',
   id: '0 937a9efdc25a',

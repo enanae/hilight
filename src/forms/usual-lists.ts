@@ -199,6 +199,23 @@ const arabicBefore25Dec = before(['تشق', 'يشق', 'أشق', 'شقت', 'يد�
 /** تغطي "she covers" was a form of تغطى "to cover oneself". */
 const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(arabicBefore25Dec(today))).set('تغطي', 'تغطى');
 
+/** The Finnish spellings the list named no word for before 25 Dec 2026 (keräsi "collected" was "your ball", kirjoja "books" an embroiderer). */
+const FINNISH_SINCE_25_DEC = `
+  voin voit ajoin mausta suljin erosi osasi valitsin aukeaa seisoo seisomaan astuin jäin arvellaan kruunasi puin
+  uskomme häpeämme toimineen raukeaa äänestämme tunnista näytin seisoin katosi virtasi uskoin pidin pystyt laukkasi
+  nimesi tulet toimittavat suuntasi pystymme kokosi opastin katoa sekosi vaadin kiinnitin tiedostamme osaamme voinen
+  kirjoitin pystyin tarkistin soveltuvat mahdollistamme kannatin palaisi kihisi tulipa eroamme peitin kampasi neuloin
+  vedin tuumasi vihasi harjasi tuumin erotin koetin poljin matkasi tilasi pistin joogaa keksisi riidellään kruunaa
+  pieneni odotettavissa kohtasi palkkasi surmasi suosi murhasi pesivät uhkasi seistään keräsi palasi ohjasi viittasi
+  toimitamme käynnissä toimivaltaan huvikseen kyseisiin tunteina seinään hissiä hissillä hissien hissistä tasoista
+  tasoja kulut kuluksi saloihin kenkien huvista huvit juoman korvilleen korvissa korvilta toimintoihinsa toimintojen
+  perimän kannat havainnollista myöhempään jäämän luonnokseen ilmeistä kiireistä lokiin näyn syrjään hyödyt henkiin
+  murrokseen hakemista sulat riittävät syntymästä syntymän voimalla voiman kuuluisin oppien itäisin palvelukseen
+  maineen sähköistä lukeman viidettä neljättä käytökseen väärinkäytöstä kieliä kirjoja mieheen aikoja varoja lehtiä
+  lisääntyvässä norjassa vaaleissa luotettava jatkuva satama tausta mahtava voima tanssia kutsua asua koskea pala
+  nuoli hävetä herätä sanoma näkymä kestävä
+`.trim().split(/\s+/);
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
   ar: [
@@ -216,6 +233,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   nl: [before(DUTCH_SINCE_24_DEC)],
   da: [before(DANISH_SINCE_24_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before(TURKISH_SINCE_25_DEC)],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map()],

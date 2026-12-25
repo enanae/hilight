@@ -41,7 +41,7 @@ tutkimus	Noun	study, research; investigation
 asetus	Noun	regulation, decree
 järjestää	Verb	to organise, to arrange
 pitää	Verb	to keep, to hold; to like (pidän siitä: I like it)
-pitää	Verb	must, to have to (minun pitää: I must)
+pitää	Verb	to have to, must (minun pitää: I must)
 johtaja	Noun	leader; director, manager
 vaatia	Verb	to demand; to require
 välinen	Adjective	between (maiden välinen: between countries)
@@ -50,7 +50,7 @@ kello	Noun	clock, watch; o'clock (kello viisi: five o'clock)
 käydä	Verb	to go, to visit
 nainen	Noun	woman
 mies	Noun	man; husband
-vuotias	Adjective	years old (kymmenen vuotias: ten years old)
+vuotias	Adjective	years old (kymmenvuotias: ten years old)
 ura	Noun	career
 vaali	Noun	election
 korko	Noun	interest (on money); heel (of a shoe)
@@ -123,3 +123,11 @@ sopia	Verb	to agree; to suit
 hoitaa	Verb	to take care of; to treat (an illness)
 kehittää	Verb	to develop
 matka	Noun	journey, trip; distance
+lisääntyä	Verb	to increase; to reproduce
+luovuttaa	Verb	to hand over, to give up
+erä	Noun	round, period (of a match); batch
+mielenkiintoinen	Adjective	interesting
+islantilainen	Adjective	Icelandic
+brittiläinen	Adjective	British
+japanilainen	Adjective	Japanese
+kastaa	Verb	to baptise; to dip
