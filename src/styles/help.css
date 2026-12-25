@@ -33,7 +33,7 @@
 .help-map-frame {
   position: relative;
   width: 13.75rem;
-  margin: 0 auto var(--space-5);
+  margin: 0 auto var(--gap-groups);
 }
 .help-map-screen {
   display: flex;
@@ -84,7 +84,7 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   height: 1.875rem;
   padding: 0 var(--space-4);
   font-size: var(--text-sm);
@@ -142,7 +142,7 @@
 .help-map-note {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   padding: var(--space-4) var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
@@ -160,10 +160,10 @@
 /* Every look a word can have (R19 Q7): the sample in the book face, then what it means. */
 .help-looks {
   list-style: none;
-  margin: var(--space-3) 0 0;
+  margin: var(--gap-rows) 0 0;
   padding: 0;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text);
@@ -171,7 +171,7 @@
 .help-looks > li {
   display: grid;
   grid-template-columns: 6.5rem 1fr;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   align-items: baseline;
 }
 .help-look-sample {
@@ -198,13 +198,13 @@
   text-decoration: none;
 }
 .help-buttons .help-card-note {
-  margin: var(--space-3) 0 0;
+  margin: var(--gap-rows) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
 
 .help-content h3:not(.card-section-title, .diary-day-head) {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--gap-groups);
   font: var(--heading);
   color: var(--text);
 }
@@ -214,7 +214,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--gap-buttons);
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
 }
 
 .contact-buttons .btn {
@@ -226,7 +226,7 @@
 .help-keys {
   display: grid;
   grid-template-columns: 10rem minmax(0, 1fr);
-  gap: var(--space-4) var(--space-5);
+  gap: var(--gap-rows) var(--gap-groups);
   align-items: baseline;
   margin: 0;
 }
@@ -247,14 +247,14 @@
 
 .help-touch p,
 .modal-body .help-note {
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--gap-groups);
   font-size: var(--text-base);
   line-height: 1.45;
   color: var(--text-muted);
 }
 
 .modal-body .help-note {
-  margin: var(--space-5) 0 0;
+  margin: var(--gap-groups) 0 0;
 }
 
 .help-credits {
@@ -266,7 +266,7 @@
 }
 
 .help-credits li + li {
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
 }
 
 .help-credits a {
@@ -281,7 +281,7 @@
 }
 
 .modal-body .question-detail {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
   font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text-muted);

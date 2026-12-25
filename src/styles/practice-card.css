@@ -9,7 +9,7 @@
 }
 
 .practice-dots-area {
-  margin-bottom: calc(-1 * var(--space-2));
+  margin-bottom: calc(-1 * var(--gap-parts));
 }
 
 /* The dots: one per card, always on one line (story P3; R21 C). The cards answered close up into a run (in ink,
@@ -163,13 +163,13 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 6px;
+  gap: var(--gap-parts);
   /* The same room on both sides: the answered run's last dot and the first card to come (R23 youssef-15: the run
      touched the step's name). */
   margin-block: 0;
-  margin-inline: 5px;
+  margin-inline: 4px;
   padding-block: var(--space-1);
-  padding-inline: 3px 9px;
+  padding-inline: 4px 8px;
   border: 1.5px solid var(--text);
   border-radius: var(--radius-pill);
   background: var(--control);
@@ -224,7 +224,7 @@
 
 /* The answer, set like the word popup: the first definition at 18 px, the others smaller and muted under it. */
 .modal-body .practice-def-main {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--gap-parts);
   font-size: var(--text-xl);
   line-height: 1.4;
   color: var(--text);
@@ -239,7 +239,7 @@
 }
 /* The reader's own note under the definitions (R23 nina-4): ink at body size, as text the reader wrote. */
 .modal-body .practice-own-note {
-  margin: var(--space-3) 0 0;
+  margin: var(--gap-rows) 0 0;
   font-size: var(--text-base);
   line-height: 1.45;
   color: var(--text);
@@ -274,7 +274,7 @@
 .practice-choice-waiting {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   min-height: var(--answer-h);
   padding: var(--space-2) var(--space-5);
   border: 1px solid var(--border-control);
@@ -346,7 +346,7 @@
 }
 /* Choose: the meaning, small, under the sentence with its gap (the sentence is the question). */
 .modal-body .practice-choose-meaning {
-  margin: var(--space-2) 0 0;
+  margin: var(--gap-parts) 0 0;
   font-size: var(--text-base);
   line-height: 1.35;
   color: var(--text-muted);
@@ -381,7 +381,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   width: 100%;
   height: auto;
   padding: var(--space-4) var(--space-5);

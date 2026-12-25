@@ -4,7 +4,7 @@
 .level-cards {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -55,7 +55,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 var(--space-5);
+  gap: 0 var(--gap-groups);
   min-width: 0;
   min-height: 3.5rem;
   padding: var(--space-2) var(--space-4) var(--space-2) 0;
@@ -90,7 +90,7 @@
 .level-editor {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   padding: var(--space-5) var(--space-6) var(--space-6);
   border-top: 1px solid var(--border);
 }
@@ -106,7 +106,7 @@
 .level-remove-answers {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .level-remove-answers > button {
   min-height: var(--target-min);

@@ -25,13 +25,13 @@
 @media (max-width: 600px) {
   .app-header {
     flex-wrap: wrap;
-    gap: var(--space-4);
+    gap: var(--gap-rows);
     padding: var(--space-4) var(--space-5);
   }
 
   .header-right {
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--gap-rows);
   }
 
   .icon-btn {
@@ -74,7 +74,7 @@
   }
 
   .help-keys dt:not(:first-child) {
-    margin-top: var(--space-5);
+    margin-top: var(--gap-groups);
   }
 
 }
