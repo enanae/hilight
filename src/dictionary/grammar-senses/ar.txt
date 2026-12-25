@@ -356,3 +356,6 @@
 دعوني	Verb	let me
 يعد	Verb	(يُعَدّ) is considered; (لم يعد) no longer; (يَعِد) promises
 تعد	Verb	(تُعَدّ) is considered; (لم تعد) no longer
+لكم	Preposition	for you, to you (to several people)
+ولا	Conjunction	and not, nor
+أليس	Particle	isn't, doesn't (in questions)

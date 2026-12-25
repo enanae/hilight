@@ -45,6 +45,11 @@ const followsItsNoun = (before: string): boolean =>
   ARABIC_AFTER_ITS_NOUN.test(before) && !ARABIC_NOT_ARTICLE.has(/[\p{L}\p{M}]+(?=\s$)/u.exec(before)?.[0] ?? '');
 /** An Arabic word printed with a tanween (شعورًا, معلمةٌ): only nouns, adjectives and adverbs take one, never a verb. */
 const ARABIC_TANWEEN = /[\u064B-\u064D]\u0651?ا?$|\u064B\u0651?ى$/u;
+/**
+ * Prepositions, "all" and "some": the word after one is a noun, an adjective or a name, never a verb. من أثر الكوارث is
+ * "from the effect of the disasters", where أثر alone was "to influence" (25 Dec 2026).
+ */
+const ARABIC_BEFORE_A_NOUN = /(?<![\p{L}\p{M}])[وف]?(?:من|في|على|إلى|عن|مع|بين|بعد|قبل|خلال|منذ|حول|ضد|نحو|دون|بدون|عند|لدى|تحت|فوق|عبر|كل|بعض)\s$/u;
 const NOT_A_VERB = 'noun, adjective or adverb';
 
 /**
@@ -59,7 +64,7 @@ export function classInSentence(before: string, lang: string, word: string, afte
   if (vietnamese) return vietnamese;
   const grammarWord = grammarWords(lang)(lower);
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return lower.startsWith('ال') && followsItsNoun(before) ? ADJECTIVE_OF_ITS_NOUN : NOUN_OR_ADJECTIVE;
-  if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_TANWEEN.test(word)) return NOT_A_VERB;
+  if (primaryLanguage(lang) === 'ar' && !grammarWord && (ARABIC_TANWEEN.test(word) || ARABIC_BEFORE_A_NOUN.test(before))) return NOT_A_VERB;
   // A grammar word too: "a close friend" is the adjective, not the preposition of "close to". Not one with HiLight's
   // own short definitions, which are in the order they are most often meant ("a story about": "on the subject of").
   const read = grammarWord && grammarSensesOf(lang, word) ? undefined : wordClassInSentence(before, lang, word, after);

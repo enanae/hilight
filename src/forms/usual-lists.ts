@@ -184,7 +184,8 @@ const DUTCH_SINCE_24_DEC = `
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
 /** The Arabic list without the spellings added on 25 Dec 2026 (تشق "makes its way" was a form of أشقى "to make unhappy"). */
-const arabicBefore25Dec = before(['تشق', 'يشق', 'أشق', 'شقت', 'يداها', 'يداه', 'يداي', 'أدليا', 'أدلت', 'أدلوا', 'سيكون', 'وسيكون', 'ستكون', 'أعرف', 'المباني', 'مبان', 'مباني', 'تفعل']);
+const arabicBefore25Dec = before(['تشق', 'يشق', 'أشق', 'شقت', 'يداها', 'يداه', 'يداي', 'أدليا', 'أدلت', 'أدلوا', 'سيكون', 'وسيكون', 'ستكون', 'أعرف', 'المباني', 'مبان', 'مباني', 'تفعل',
+  'ليكون', 'يمر', 'ويمر', 'تمر', 'يعيد', 'تعيد', 'أعيد', 'يدلي', 'تدلي', 'تحاول', 'تزيد', 'تساعد', 'أعاني', 'ألقي', 'توجد', 'تنشر', 'تقوله', 'يتهم', 'فوزه', 'وزنه', 'وكنت', 'ستصبح', 'سيموت', 'تطلق', 'تسود', 'عينيه', 'ميلا', 'البحار', 'الطويلة', 'الكتل', 'المحلات', 'محلات', 'والمحلات', 'خيارات', 'تحولات', 'سنا', 'تلق', 'وصوب', 'يحضر', 'يخفونها']);
 /** تغطي "she covers" was a form of تغطى "to cover oneself". */
 const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(arabicBefore25Dec(today))).set('تغطي', 'تغطى');
 

@@ -75,6 +75,8 @@ describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
     expect(classInSentence('ذات الحافة ', 'ar', 'العريضة')).toBe('adjective, else noun');
     expect(classInSentence('عن تصميماتهم ', 'ar', 'اللافتة')).toBe('adjective, else noun');
     expect(classInSentence('تصميماتهم اللافتة ', 'ar', 'للنظر')).toBe('noun or adjective');
+    expect(classInSentence('للتخفيف من ', 'ar', 'أثر')).toBe('noun, adjective or adverb');
+    expect(classInSentence('يمكن أن ', 'ar', 'أثر')).toBeUndefined();
     expect(classInSentence('التي ', 'ar', 'العملية')).toBe('noun or adjective');
     expect(classInSentence('قال ', 'ar', 'الرئيس')).toBe('noun or adjective');
   });
