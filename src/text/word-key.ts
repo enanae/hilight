@@ -32,6 +32,8 @@
  *   2: NFC, İ as i in languages other than Turkish, Arabic vowel marks, Russian stress marks (8 Dec 2026).
  *   3: German and Luxembourgish dictionary forms in lower case (9 Dec 2026): Büffel and büffel are one word.
  *      Thai: sara am typed in two parts is the one letter ำ (9 Dec 2026): ทํา and ทำ are one word.
+ *   4: every language, with no change of rule (25 Dec 2026): from the 9th on, a word's page in Vocabulary could save the
+ *      word again as the dictionary writes it (German Schwester beside schwester, Arabic with its vowel marks).
  */
 import { straightApostrophes } from './apostrophes';
 import { ARABIC_MARKS } from './arabic-marks';
@@ -61,8 +63,8 @@ const RULES: Readonly<Record<string, KeyRule>> = {
   uk: { marks: STRESS_MARKS },
 };
 
-/** The version of each language's key rule (see above); every language has had the first two changes. */
-const KEY_VERSION = 2;
+/** The version of the key rule of every language (see above). */
+const KEY_VERSION = 4;
 
 /** Languages that write every noun with a capital: a noun's dictionary form is saved in lower case, as its key. */
 const CAPITALISED_NOUNS = new Set(['de', 'lb']);
@@ -90,10 +92,8 @@ export function primaryLanguage(language: string): string {
 
 const ruleOf = (language: string): KeyRule => RULES[primaryLanguage(language)] ?? {};
 
-/** The version of the language's key rule: saved words are joined again when it goes up. */
-export function keyVersion(language: string): number {
-  return capitalisesNouns(language) || primaryLanguage(language) === 'th' ? 3 : KEY_VERSION;
-}
+/** The version of the key rule: a language's saved words are joined again when it goes up. */
+export const keyVersion = (): number => KEY_VERSION;
 
 const letterPatterns = new Map<Readonly<Record<string, string>>, RegExp>();
 function replaceLetters(text: string, letters: Readonly<Record<string, string>>): string {
