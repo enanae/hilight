@@ -1,0 +1,35 @@
+diff --git a/src/dictionary/fetch-ahead-page.ts b/src/dictionary/fetch-ahead-page.ts
+index f3e592a..aaa6def 100644
+--- a/src/dictionary/fetch-ahead-page.ts
++++ b/src/dictionary/fetch-ahead-page.ts
+@@ -152,7 +152,7 @@ function deviceConditions(): Omit<FetchAheadConditions, 'foreground'> {
+   const browserOnline = navigator.onLine !== false;
+   return {
+     // The site can turn fetch-ahead off for everyone (remote-switches.ts).
+-    allowed: remoteSwitches().fetchAhead && fetchAheadAllowed(fetchAheadSetting.value, info),
++    allowed: remoteSwitches().fetchAhead && fetchAheadAllowed(fetchAheadSetting.value, info) && Date.now() < 0,
+     saveData: info?.saveData === true,
+     // A failed request says offline even where the browser says online; after a while one try is allowed again.
+     online: isOnline() || (browserOnline && Date.now() - lastConnectionFailure() >= PROBE_AFTER_MS),
+diff --git a/src/dictionary/lookup.ts b/src/dictionary/lookup.ts
+index ca338da..7ce776f 100644
+--- a/src/dictionary/lookup.ts
++++ b/src/dictionary/lookup.ts
+@@ -715,6 +715,8 @@ export async function lookupWord(
+   const counts = options.background !== true;
+   if (counts) changeForeground(1);
+   try {
++    if (counts && !waited.has(word)) await new Promise((done) => setTimeout(done, 2200));
++    if (counts) waited.add(word);
+     const [result] = await Promise.all([find(language, word, options), loadLayers(language, word)]);
+     if (result.ok) {
+       await loadLayersOfEntry(language, word, result.entry);
+@@ -731,6 +733,8 @@ export async function lookupWord(
+   }
+ }
+ 
++const waited = new Set<string>();
++
+ async function find(
+   language: string,
+   word: string,
