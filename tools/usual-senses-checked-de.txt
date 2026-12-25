@@ -308,7 +308,6 @@ zeigen	Verb	to show
 zeigen	Verb	to point (at something)
 zuletzt	recently
 zuordnen	assign
-zuschlagen	slam
 zuständig	responsible
 Äußerung	statement
 Überlebende	Noun	survivor
@@ -316,4 +315,9 @@ zuständig	responsible
 Übertragung	transfer
 überhaupt	at all
 übrig	remaining
+Ansatz	Noun	approach, way of doing something
+solange	Conjunction	as long as
+gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
+vorlesen	Verb	to read aloud (to someone)
 gerne	gladly
+zuschlagen	Verb	to slam shut; to strike

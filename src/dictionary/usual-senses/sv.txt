@@ -191,7 +191,6 @@ hastighet	Noun	speed
 haveri	breakdown
 havre	oats
 havregryn	oatmeal
-helg	weekend
 hennes	hers
 heta	Verb	to be called (jag heter Eva: my name is Eva)
 historisk	historical
@@ -601,3 +600,4 @@ stick	Noun	sting, bite (from an insect)
 stick	Noun	trick (in a card game)
 durra	Noun	sorghum (a grain)
 ty	Conjunction	for, because
+helg	Noun	weekend; holiday

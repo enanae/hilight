@@ -11,7 +11,7 @@
 
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
-import { BEFORE_NOUN } from '../text/degree-words';
+import { ADJECTIVE_OF_ITS_NOUN, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
@@ -184,22 +184,26 @@ const WRITTEN_AS_NO_VERB = new Set(['noun or adjective', 'noun, adjective or adv
 /**
  * For an Arabic word written as no verb, the senses that are the word's own, where it has any: those of the word it is
  * made from share its root, and the translation chose them by that word's other meanings. التعقيد "complexity" showed
- * عقد "making of magic knots" for a sentence with "making", and شعورًا "feeling" شعر "to sense" (24 Dec 2026).
+ * عقد "making of magic knots" for a sentence with "making", and شعورًا "feeling" شعر "to sense" (24 Dec 2026). None where the only senses left say "verbal noun of" its verb: the
+ * verb's meaning tells more (في جعل "in making", 25 Dec 2026).
  */
 function ownPlaces(senses: readonly SenseLine[], places: number[], wordClass: string | null | undefined): number[] {
   if (!wordClass || !WRITTEN_AS_NO_VERB.has(wordClass)) return places;
   const own = places.filter((i) => !senses[i]!.ofItsRoot && !isMadeFrom(senses[i]!));
-  return own.length > 0 ? own : places;
+  if (own.length > 0) return own;
+  return places.every((i) => isMadeFrom(senses[i]!)) ? [] : places;
 }
 
 /** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
   if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
+  if (wordClass === ADJECTIVE_OF_ITS_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'noun or adjective');
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
   const places = senses.flatMap((sense, i) => (sense.fromAnalyser || sections.includes(sense.partOfSpeech.toLowerCase()) ? [i] : []));
-  return places.length > 0 ? ownPlaces(senses, places, wordClass) : null;
+  const own = ownPlaces(senses, places, wordClass);
+  return own.length > 0 ? own : null;
 }
 
 /**
