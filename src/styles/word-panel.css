@@ -51,6 +51,11 @@
   flex: 0 0 auto;
   max-width: 100%;
 }
+/* A long word with its reading and dictionary form is broken over more lines before Listen, which stays inside the
+   panel (first visits, 24 Dec 2026: on an iPad it hung outside the edge). */
+.word-panel-word:has(+ .word-panel-say) {
+  max-width: calc(100% - var(--control-h-small) - 10px);
+}
 .word-panel-head .hl-popup-word {
   font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
   line-height: 1.2;

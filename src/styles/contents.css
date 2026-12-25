@@ -146,6 +146,27 @@
 .toc-list > .toc-entry:is(:first-child, :last-child) {
   overflow: hidden;
 }
+/* A free book of stories: one card for each reading level, its heading above the card, outside it. */
+.toc-list > .toc-entry:has(> .toc-level) {
+  position: relative;
+  margin-top: calc(1.4 * var(--text-base) + var(--space-8));
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry:has(+ .toc-entry > .toc-level) {
+  border-end-start-radius: var(--radius-lg);
+  border-end-end-radius: var(--radius-lg);
+}
+.toc-list > .toc-entry + .toc-entry:has(> .toc-level) > .toc-row::before {
+  content: none;
+}
+.toc-level {
+  position: absolute;
+  inset-inline: var(--space-6) 0;
+  bottom: calc(100% + var(--space-2));
+  font: 400 var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
 /* --- Contents: an inset card on the desk tone, as Vocabulary's list (the rough-edges rule paints the list paper;
    the card is the paper now). The chapter you are in is shaded across the card, with no ink edge. --- */
 .toc-panel > .toc-list {

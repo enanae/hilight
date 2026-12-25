@@ -14,6 +14,7 @@ import { Icon } from '../Icon';
 import { CardSentence, Key, longestPiece, TopLine, WordHead } from './sort-parts';
 import { longerWord, offersNotAWord } from './not-a-word';
 import { useSwipe } from './use-swipe';
+import { useCrowded } from './use-crowded';
 import { useSteadyHeight } from './use-steady-height';
 import { FrameSlot } from '../frame/FrameSlot';
 
@@ -43,6 +44,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   const card = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   useSteadyHeight(body, 'pass', sort.at);
+  const crowded = useCrowded(body, sort.at);
   // The whole room above the answers takes the swipe, not the card alone, whose height follows its sentence.
   useSwipe(card, (side) => onAnswer(side === 'right' ? 'know' : 'unsure'), sort.at, body);
   const cameBack = useCameBack(sort.at);
@@ -58,7 +60,7 @@ export function SortPass({ sort, onAnswer, onUndo, onLonger, onCut }: Props): JS
   };
   return (
     <>
-      <div ref={body} class="sort-body sort-pass">
+      <div ref={body} class={crowded ? 'sort-body sort-pass crowded' : 'sort-body sort-pass'}>
         <TopLine
           label=""
           count={sort.items.length}

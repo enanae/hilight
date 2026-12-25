@@ -7,6 +7,7 @@ import { chosenEntry, contentsStaysOpen, goBack, jumpTo, keptPlace, placeName } 
 import { choosingEdge } from '../book-as-read';
 import { readingOf, updateReading } from '../book-reading';
 import { entryAtKey } from '../book-chapters';
+import { levelStartingAt } from '../starter-books';
 import { charsPerPage, measuredChapters, pagesLeftOnScreen, pagesLeftText, sectionPages, shownSpan } from '../chapter-place';
 import { entryFacts, pathTo, type EntryFacts } from '../contents';
 import { openStory } from '../story-range';
@@ -193,6 +194,7 @@ export function TocPanel() {
       >
         <TocEntries
           title={book?.title ?? ''}
+          levelAt={(story) => levelStartingAt(book, story)}
           items={toc}
           path=""
           depth={0}
@@ -275,6 +277,8 @@ function initiallyExpanded(toc: TocItem[]): Set<string> {
 interface EntriesProps {
   /** The book's title: an entry before the story with that name is its title page. */
   title: string;
+  /** The reading level that starts at the book's nth story, in a free book of stories. */
+  levelAt: (story: number) => number | null;
   items: TocItem[];
   /** The parent's key followed by "/", or "" at the top. */
   path: string;
@@ -395,7 +399,7 @@ function moveThroughEntries(event: KeyboardEvent, list: HTMLElement | null): voi
   next.focus();
 }
 
-function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, numbers, expanded, toggle, choose }: EntriesProps) {
+function TocEntries({ title, levelAt, items, path, depth, nested, currentKey, placeKey, lookingKey, facts, numbers, expanded, toggle, choose }: EntriesProps) {
   return (
     <>
       {items.map((item, i) => {
@@ -415,8 +419,15 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
         const id = `toc-${key.replaceAll('/', '-')}`;
         const hasChildren = item.children.length > 0;
         const isOpen = hasChildren && expanded.has(key);
+        const number = numbers.get(key);
+        const level = number === undefined ? null : levelAt(number - 1);
         return (
           <li key={i} class={`toc-entry ${state}${role === 'looking' ? ' now' : ''}`}>
+            {level !== null && (
+              <p class="toc-level" lang="en" dir="ltr">
+                {level === 1 ? 'Reading level 1 (easiest)' : `Reading level ${level}`}
+              </p>
+            )}
             <div class="toc-row" style={nested ? { paddingInlineStart: `calc(var(--toc-row-pad) + ${depth * 16}px)` } : undefined}>
               {hasChildren ? (
                 <button
@@ -442,7 +453,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
               >
                 {/* The number and the name stay together; where the text is large, the pages and › go under them. */}
                 <span class="toc-head">
-                  <ChapterMark id={`${id}-read`} read={read} number={numbers.get(key)} />
+                  <ChapterMark id={`${id}-read`} read={read} number={number} />
                   {/* The text runs in its own direction (bdi: dir auto); the entry lines up with the list, and so does its marker. */}
                   <span class="toc-text">
                     <bdi id={`${id}-name`} class="toc-name">
@@ -476,6 +487,7 @@ function TocEntries({ title, items, path, depth, nested, currentKey, placeKey, l
               <ul>
                 <TocEntries
                   title={title}
+                  levelAt={levelAt}
                   items={item.children}
                   path={`${key}/`}
                   depth={depth + 1}

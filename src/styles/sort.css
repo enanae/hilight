@@ -951,6 +951,15 @@ button.sort-list-row:focus-visible {
 .sort-pass .sort-sentence {
   margin-bottom: 0;
 }
+/* Too little room for the card (very large text, use-crowded.ts): the sheet is a page, and a card
+   still too tall scrolls up and down under the finger. */
+.modal.frame-low:has(.sort-pass.crowded) {
+  --low-sheet-max: 100%;
+}
+.sort-pass.crowded .sort-card {
+  padding: var(--space-4);
+  touch-action: pan-y;
+}
 /* Pulled up, the card grows to fill the room and its contents sit in the middle of it (v3-sort-card). */
 .frame-low.pulled-up .sort-pass {
   flex: 1 1 auto;

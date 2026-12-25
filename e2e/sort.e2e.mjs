@@ -650,3 +650,23 @@ export async function desktopSortCutOffByAReloadKeepsItsAnswers(ctx) {
   await markedKnown(page, word);
   await page.close();
 }
+
+/** With very large text the card's sentence is in sight above the answers: Sort is a page then, not a low sheet (interviews, 24 Dec 2026). */
+export async function phoneVeryLargeTextShowsTheSentence(ctx) {
+  const page = await ctx.newPage({ width: 390, height: 844 });
+  await page.session.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await openSort(page);
+  await page.clickButton('In the next pages', { partial: true });
+  await page.evaluate(() => document.querySelector('.sort-begin').click());
+  await onScreen(page, ['Know it'], 'the first card');
+  await page.settled({ atLeast: 500 });
+  const at = await page.evaluate(() => ({
+    sentence: document.querySelector('.sort-card:not(.under) .sort-sentence').getBoundingClientRect().toJSON(),
+    answers: document.querySelector('.sort-band').getBoundingClientRect().top,
+    scrolls: getComputedStyle(document.querySelector('.sort-card:not(.under)')).touchAction,
+  }));
+  assert.ok(at.sentence.top + 48 < at.answers, `the sentence starts above the answers (${at.sentence.top}, answers from ${at.answers})`);
+  assert.ok(at.sentence.bottom <= at.answers || at.scrolls === 'pan-y', `a longer one can be scrolled to (${JSON.stringify(at)})`);
+}

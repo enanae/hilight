@@ -89,3 +89,17 @@ export async function phonePracticeAfterThreeFirstMarksOffersAllThree(ctx) {
   assert.doesNotMatch(main, /Warm up with 1 word/, `not a warm-up of one word (${main})`);
   assert.match(main, /3 words/, `all three marked words (${main})`);
 }
+
+/** Contents of the free book says where each reading level starts, above its first story. */
+export async function phoneContentsNamesTheLevelsOfTheStories(ctx) {
+  const page = await firstBook(ctx);
+  await page.openPlace('Contents');
+  const levels = await page.waitFor(
+    () => {
+      const found = [...document.querySelectorAll('.toc-level')].map((level) => [level.textContent.trim(), level.parentElement.querySelector('.toc-number')?.textContent.trim()]);
+      return found.length > 0 ? found : null;
+    },
+    { message: 'the levels in Contents' },
+  );
+  assert.deepEqual(levels, [['Reading level 1 (easiest)', '1'], ['Reading level 2', '6'], ['Reading level 3', '16'], ['Reading level 4', '24'], ['Reading level 5', '28']]);
+}
