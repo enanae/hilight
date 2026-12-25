@@ -307,7 +307,8 @@ async function main() {
           await connection.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
           browserContextId = null;
         }
-        browserContextId ??= (await connection.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
+        const freshContext = browserContextId === null;
+        if (freshContext) browserContextId = (await connection.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
         const page = new Page(connection, { targetId, sessionId, browserContextId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
@@ -355,7 +356,10 @@ async function main() {
             source: `try { if (localStorage.getItem('hilight-touch-gestures') === null) localStorage.setItem('hilight-touch-gestures', ${JSON.stringify(gestures)}); } catch {}`,
           });
         }
-        await page.clearStorage();
+        // A new context holds nothing yet. Clearing it all the same may be what lost a setting that a test stored right
+        // after the page loaded (layout:phoneVerticalLowPanelOverTheFootMargin, 3 of 16 full runs up to 25 Dec 2026): the
+        // browser can still pass a clearing on to the page after it has answered.
+        if (!freshContext) await page.clearStorage();
         return page;
       },
       /** An empty folder for this test, deleted after the run. */
