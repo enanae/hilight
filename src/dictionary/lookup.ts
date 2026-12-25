@@ -6,14 +6,10 @@ import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/regis
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
 import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, nameForms, tableSplit } from './compounds';
 import { hasNameCases } from './name-cases';
-import { customUrl, parseCustom } from './custom';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
-import { arabicAfterFuture, arabicJoinedReading, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
-import { presentAfter, printOfForm, sectionsForPrint, vowelledPrint, vowelsAgree, vowelSource, type PrintRules } from './arabic-vowels';
-import { loadedParadigms, loadParadigms } from '../forms/paradigms';
-import { ARABIC_MARKS } from '../text/arabic-marks';
+import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
+import { presentAfter, sectionsForPrint, vowelledPrint, vowelSource } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName, ownCapitals } from './casing';
-import { fetchJson } from './fetch-json';
 import { createSharing } from './shared-lookups';
 import { type Limit, limiter } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
@@ -22,15 +18,16 @@ import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
 import { otherHindiSpellings } from './hindi-spelling';
 import { isOnline } from './network';
-import { fetchBySearch, fetchWiktionary, type RequestOptions, type WiktionaryAnswer } from './wiktionary-lookup';
+import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
-import { chineseInCommonReadingOrder } from './chinese-reading-order';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { ownEntryWithoutPage } from './grammar-senses';
 import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from './definition-layers';
 import { primaryLanguage } from '../text/word-key';
 import { whenIdle } from '../browser-turns';
 import { lacksLemmaDefinitions, startLemmaEarly, tableFormLookup, addLemmaDefinitions } from './lemma-definitions';
+import { arabicLemmaByVowels } from './arabic-lemma';
+import { follow, type PageReads, formLookup, onlyVerbForms, joinedReading, vowelledFormLookup, firstSettled } from './form-lookup';
 
 /** The most requests one lookup, or one fetchLemmas call, has open at once. */
 const MAX_CONCURRENT = 5;
@@ -58,15 +55,6 @@ function deleteOldSourcesLater(): void {
 
 /** What a cancelled lookup returns: an aborted request counts as offline (see fetchJson). */
 const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
-
-/** A controller that is aborted with `signal` too; `release` stops following it. */
-function follow(signal: AbortSignal | undefined): { controller: AbortController; release: () => void } {
-  const controller = new AbortController();
-  const abort = () => controller.abort();
-  if (signal?.aborted) abort();
-  signal?.addEventListener('abort', abort);
-  return { controller, release: () => signal?.removeEventListener('abort', abort) };
-}
 
 const cached = cachedEntry;
 
@@ -96,38 +84,6 @@ async function refreshNext(): Promise<void> {
   refreshRunning = false;
 }
 
-/** An Arabic letter with a vowel mark (fatha to sukun) on it. */
-const MARKED_LETTER = /[\u0621-\u064A]\u0651?[\u064B-\u0652]/gu;
-
-/**
- * The dictionary word of an Arabic vowelled print by its tables of forms, which keep the vowels: the first word with a
- * form whose letters are one of `forms` (the word, then its shorter forms) and whose vowels agree with the print's,
- * the last vowel too, and no past when `present`, with the vowelled headword of its table. Null when the tables are
- * not to be had or have no such form.
- */
-async function arabicLemmaByVowels(language: string, forms: readonly string[], vowelled: string, present: boolean): Promise<{ lemma: string; headword: string | null } | null> {
-  if (primaryLanguage(language) !== 'ar') return null;
-  const table = loadedParadigms(language) ?? (await loadParadigms(language));
-  if (!table) return null;
-  for (const form of forms) {
-    const print = printOfForm(vowelled, form);
-    // A print with a vowel on one letter only (a name such as بِن) says too little to choose a word by.
-    if (print === null || (print.match(MARKED_LETTER) ?? []).length < 2) continue;
-    for (const lemma of table.lemmasOf(form)) {
-      for (const paradigm of table.of(lemma)) {
-        // After أَنْ, لَمْ or the future's سَ the print is no past (presentAfter, arabicAfterFuture).
-        const cells = [...paradigm.cells].filter(([name]) => !(present && paradigm.kind === 'verb' && name.startsWith('past.'))).map(([, cell]) => cell);
-        if (!cells.some((cell) => cell.replace(ARABIC_MARKS, '') === form && vowelsAgree(print, cell, { strictEnd: true }))) continue;
-        // The word's own vowelled headword, which tells apart verbs spelled alike (مَكُنَ, مَكَّنَ).
-        const head = paradigm.cells.get(paradigm.kind === 'verb' ? 'past.3ms' : paradigm.kind === 'adj' ? 'sg.m' : 'sg.indef');
-        // A word spelled like another's has its line under its vowelled headword (مَكَّنَ): pages are asked by letters.
-        return { lemma: lemma.replace(ARABIC_MARKS, ''), headword: head ?? null };
-      }
-    }
-  }
-  return null;
-}
-
 /**
  * A stored entry, with its dictionary form's definitions fetched now if their request failed when it was stored (see
  * lacksLemmaDefinitions), and kept in memory. When they still cannot be fetched (offline, or the dictionary is busy), the
@@ -150,101 +106,6 @@ async function completed(
   if (missed || signal?.aborted) return hit;
   keep(key, language, word, source, entry);
   return entry;
-}
-
-type FormLookup = (signal: AbortSignal) => Promise<LookupResult>;
-
-/**
- * The pages one lookup has read, so that it reads none twice: a vowelled print whose page has no line with its vowels
- * reads the same page again whole (أُحِبُّ on أحب), two requests and their round trips more, one after the other, on a
- * word that already took two (Arabic starter, 18 Dec 2026). Failed reads are not kept.
- */
-type PageReads = Map<string, Promise<WiktionaryAnswer>>;
-
-function readOnce(reads: PageReads | undefined, language: string, word: string, options: RequestOptions): Promise<WiktionaryAnswer> {
-  if (!reads) return fetchWiktionary(language, word, options);
-  const key = `${word}\n${options.headwords === true}`;
-  const kept = reads.get(key);
-  if (kept) return kept;
-  const read = fetchWiktionary(language, word, options);
-  reads.set(key, read);
-  void read.then((answer) => answer.kind === 'failed' && reads.delete(key), () => reads.delete(key));
-  return read;
-}
-
-/**
- * One form looked up in a custom dictionary or on Wiktionary, without cache, fallbacks and lemma definitions.
- * `vowelled`: the word as printed with its vowels, read from the page first; `wholePage` keeps every line of it.
- */
-function formLookup(
-  language: string,
-  word: string,
-  template: string | null,
-  limit: Limit,
-  vowelled: string | null = null,
-  wholePage = false,
-  rules: PrintRules = {},
-  reads?: PageReads,
-): FormLookup {
-  return async (signal) => {
-    if (template) {
-      const fetched = await limit(() => fetchJson(customUrl(template, language, word), signal));
-      if (fetched.kind === 'offline' || fetched.kind === 'timeout') return { ok: false, reason: fetched.kind };
-      const entry = fetched.kind === 'data' ? parseCustom(fetched.data, word) : null;
-      return entry ? { ok: true, entry } : { ok: false, reason: 'not-found' };
-    }
-    const answer = await readOnce(reads, language, word, { signal, limit, headwords: vowelled !== null });
-    if (answer.kind === 'failed' && answer.reason !== 'unreadable') return { ok: false, reason: answer.reason };
-    // A word printed with its vowels keeps only the lines that may be about it (see arabic-vowels.ts).
-    const sections = answer.kind !== 'found' ? [] : vowelled && !wholePage ? sectionsForPrint(answer.sections, vowelled, rules) : answer.sections;
-    const entry = answer.kind === 'found' ? entryFrom(sections, answer.word, commonWords(language), language) : null;
-    if (entry && answer.kind === 'found' && answer.offline) entry.offline = true;
-    return entry ? { ok: true, entry: await chineseInCommonReadingOrder(language, withUsualLemma(language, entry)) } : { ok: false, reason: 'not-found' };
-  };
-}
-
-/** Whether every line of the entry names a form of a verb: a reading the print's other readings go before. */
-function onlyVerbForms(entry: DictionaryEntry): boolean {
-  return entry.definitions.length > 0 && entry.definitions.every((d) => d.formOf && /^verb$/iu.test(d.partOfSpeech));
-}
-
-/** The lookup of a shorter form of an Arabic word, found only when it reads as the word with something joined to it (arabicJoinedReading). */
-function joinedReading(language: string, word: string, form: string, template: string | null, limit: Limit): FormLookup {
-  const lookup = formLookup(language, form, template, limit);
-  return async (signal) => {
-    const found = await lookup(signal);
-    return found.ok && !arabicJoinedReading(word, form, found.entry) ? { ok: false, reason: 'not-found' } : found;
-  };
-}
-
-/** A shorter form of a vowelled print looked up by the print's own vowels on it (printOfForm), or as it is. */
-function vowelledFormLookup(language: string, form: string, template: string | null, limit: Limit, vowelled: string, present: boolean): FormLookup {
-  const print = printOfForm(vowelled, form);
-  if (print === null) return formLookup(language, form, template, limit);
-  // After the future's سَ a verb is a present, never the past a page heads with (سَأقْرَأ with no last vowel too).
-  const future = arabicAfterFuture(vowelled, form);
-  return formLookup(language, form, template, limit, print, false, { strictEnd: future, noVerbs: arabicWithMy(vowelled, form), present: present || future });
-}
-
-/**
- * Start every lookup at once and return the result of the first one, in the
- * given order, that is not a not-found; the lookups after it are cancelled,
- * and all of them when `signal` aborts.
- */
-async function firstSettled(lookups: FormLookup[], signal: AbortSignal | undefined): Promise<LookupResult> {
-  const { controller, release } = follow(signal);
-  const pending = lookups.map((lookup) => lookup(controller.signal));
-  let result: LookupResult = { ok: false, reason: 'not-found' };
-  try {
-    for (const next of pending) {
-      result = await next;
-      if (result.ok || result.reason !== 'not-found') break;
-    }
-  } finally {
-    controller.abort();
-    release();
-  }
-  return result;
 }
 
 interface Lookup {
