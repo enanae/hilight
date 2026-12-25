@@ -116,6 +116,35 @@ function holdWord(host: PlaceHost, holder: PlaceHolder, word: HTMLElement): void
   });
 }
 
+/**
+ * Bring an element of the section to the start of the screen ('start' of the block direction: the top, or the
+ * right edge in vertical text) by scrolling the page alone. scrollIntoView also scrolls every box around the
+ * page that can scroll, the document among them: on a phone that pushed the book's name off the top of the
+ * screen after a jump from Contents. Those are put back.
+ */
+function scrollPageAlone(scroller: HTMLElement, element: Element): void {
+  const around: { box: Element; top: number; left: number }[] = [];
+  for (let box = scroller.parentElement; box; box = box.parentElement) around.push({ box, top: box.scrollTop, left: box.scrollLeft });
+  const page = scroller.ownerDocument.scrollingElement;
+  if (page && !around.some((a) => a.box === page)) around.push({ box: page, top: page.scrollTop, left: page.scrollLeft });
+  element.scrollIntoView({ block: 'start' });
+  for (const { box, top, left } of around) {
+    if (box.scrollTop !== top) box.scrollTop = top;
+    if (box.scrollLeft !== left) box.scrollLeft = left;
+  }
+}
+
+/**
+ * The text a place restored by its fraction holds: its word's, or the section's first character for a place kept at the
+ * section's start (fraction 0, no word). Without it, a short section not yet drawn to its end is at its start and its
+ * end at once, and was held at the end: the starter book reloaded at the end of its first story, the chapter's end card
+ * on screen (Must 4.3, 15 Dec).
+ */
+function heldText(arrival: Arrival): number | undefined {
+  if (typeof arrival !== 'object' || !('fraction' in arrival)) return undefined;
+  return arrival.textOffset ?? (arrival.fraction === 0 ? 0 : undefined);
+}
+
 export type PagePlace = ReturnType<typeof createPagePlace>;
 
 export function createPagePlace(host: PlaceHost) {
@@ -226,6 +255,12 @@ export function createPagePlace(host: PlaceHost) {
     if (host.marking() && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
   }
 
+  /** A scroll has come to rest: what it passed is laid out, and the text now on screen stays where it is. */
+  function scrollRested(): void {
+    layOutPassed();
+    holdWhileMarking();
+  }
+
   /** Whether the page is laid out (it is not while hidden, nor in jsdom). */
   function laidOut(): boolean {
     const mounted = host.shown();
@@ -250,8 +285,7 @@ export function createPagePlace(host: PlaceHost) {
       layOutBefore(arrival.textOffset === undefined ? null : (textPointAt(view.content, arrival.textOffset)?.node ?? null));
       a.setOffset(scroller, arrival.fraction * a.range(scroller));
       if (arrival.textOffset !== undefined) scrollToText(arrival.textOffset, arrival.lineShift);
-    }
-    else {
+    } else {
       const target = view.content.querySelector(`#${CSS.escape(arrival.fragment)}`);
       // 'start' is the start of the block direction: the top, or the right edge in vertical text.
       if (target) scrollToStartOf(target);
@@ -259,30 +293,12 @@ export function createPagePlace(host: PlaceHost) {
     }
   }
 
-  /**
-   * Bring an element of the section to the start of the screen ('start' of the block direction: the top, or the
-   * right edge in vertical text) by scrolling the page alone. scrollIntoView also scrolls every box around the
-   * page that can scroll, the document among them: on a phone that pushed the book's name off the top of the
-   * screen after a jump from Contents. Those are put back.
-   */
+  /** Bring an element of the section to the start of the screen (scrollPageAlone), its text above laid out first. */
   function scrollToStartOf(element: Element): void {
     const mounted = host.shown();
     if (!element.scrollIntoView || !mounted) return;
     layOutBefore(element);
-    const around: { box: Element; top: number; left: number }[] = [];
-    for (let box = mounted.scroller.parentElement; box; box = box.parentElement) around.push({ box, top: box.scrollTop, left: box.scrollLeft });
-    const page = mounted.scroller.ownerDocument.scrollingElement;
-    if (page && !around.some((a) => a.box === page)) around.push({ box: page, top: page.scrollTop, left: page.scrollLeft });
-    element.scrollIntoView({ block: 'start' });
-    for (const { box, top, left } of around) {
-      if (box.scrollTop !== top) box.scrollTop = top;
-      if (box.scrollLeft !== left) box.scrollLeft = left;
-    }
-  }
-
-  /** Where a button is along the scroll axis: its line, as linePosition has it. */
-  function lineOfButton(button: HTMLElement): number {
-    return linePosition(button.getBoundingClientRect(), host.vertical()).line;
+    scrollPageAlone(mounted.scroller, element);
   }
 
   /**
@@ -297,13 +313,21 @@ export function createPagePlace(host: PlaceHost) {
     const { scroller } = mounted;
     const a = axis();
     a.setOffset(scroller, 0);
-    a.setOffset(scroller, Math.min(a.range(scroller), Math.max(0, lineOfButton(keep) - line)));
+    const lineNow = linePosition(keep.getBoundingClientRect(), host.vertical()).line;
+    a.setOffset(scroller, Math.min(a.range(scroller), Math.max(0, lineNow - line)));
   }
 
   /** Whether the place is a kept button scrolled into the section: that place is held while the page settles, as the end is. */
   function keptBelowTheTop(arrival: Arrival): boolean {
     const mounted = host.shown();
     return typeof arrival === 'object' && 'keep' in arrival && !!mounted && axis().offset(mounted.scroller) > 0;
+  }
+
+  /** Once a section is brought to where it was to be arrived at, hold that place while the page settles; the top needs no holding. */
+  function holdArrival(arrival: Arrival): void {
+    const byFraction = typeof arrival === 'object' && 'fraction' in arrival;
+    if (arrival !== 'bottom' && !byFraction && !keptBelowTheTop(arrival)) return;
+    holdPlace(heldText(arrival), byFraction ? arrival.lineShift : 0, { fromBelow: arrival === 'bottom' });
   }
 
   /** Whether any part of the span is inside the scroller's box. */
@@ -323,11 +347,9 @@ export function createPagePlace(host: PlaceHost) {
   }
 
   /**
-   * Put the start of the line that holds the character at offset at the
-   * start of the screen (its top, or its right edge in vertical text). Does
-   * nothing when the section's text is shorter or not laid out.
+   * Bring the line of the character at `offset` to the start of the page (its top, or its right edge in vertical text),
+   * or `lineShift` of its lines after it (before it, when negative). Does nothing when that text is not laid out.
    */
-  /** Bring the text at `offset` to the top of the page, or `lineShift` of its lines below (above, when negative) the top. */
   function scrollToText(offset: number, lineShift = 0): void {
     const mounted = host.shown();
     if (!mounted) return;
@@ -341,7 +363,6 @@ export function createPagePlace(host: PlaceHost) {
     const shift = lineShift === 0 ? 0 : lineShift * lineHeightAt(point?.node ?? null, box, host.vertical());
     a.setOffset(scroller, a.offset(scroller) + (host.vertical() ? screen.right - box.right : box.top - screen.top) - shift);
   }
-
 
   /** How far the first word on screen sits from the top of the page, in its lines (see ReadingPlace.lineShift). */
   function firstWordShift(): number | undefined {
@@ -401,6 +422,7 @@ export function createPagePlace(host: PlaceHost) {
 
   return {
     holdPlace,
+    holdArrival,
     holdFirstWord,
     holdWord(word: HTMLElement): void {
       if (laidOut()) holdWord(host, holder, word);
@@ -410,7 +432,6 @@ export function createPagePlace(host: PlaceHost) {
     scrollTo,
     scrollToStartOf,
     keepOnScreen,
-    keptBelowTheTop,
     onScreen,
     firstVisibleWord,
     scrollToText,
@@ -421,6 +442,7 @@ export function createPagePlace(host: PlaceHost) {
     scrollFraction,
     layOutBefore,
     layOutPassed,
+    scrollRested,
     holdWhileMarking,
     laidOut,
   };

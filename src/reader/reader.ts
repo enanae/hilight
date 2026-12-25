@@ -172,18 +172,6 @@ export interface PlaceOnScreen {
   lineShift: number;
 }
 
-/**
- * The text a place restored by its fraction holds: its word's, or the section's first character for a place kept at the
- * section's start (fraction 0, no word). Without it, a short section not yet drawn to its end is at its start and its
- * end at once, and was held at the end: the starter book reloaded at the end of its first story, the chapter's end card
- * on screen (Must 4.3, 15 Dec).
- */
-
-function heldText(arrival: Arrival): number | undefined {
-  if (typeof arrival !== 'object' || !('fraction' in arrival)) return undefined;
-  return arrival.textOffset ?? (arrival.fraction === 0 ? 0 : undefined);
-}
-
 /** The place of the first word on screen, given its text offset (none at a section's start or end) and its line's shift. */
 function placeOf(textOffset: number | undefined, lineShift: () => number | undefined): PlaceOnScreen | null {
   return textOffset === undefined ? null : { textOffset, lineShift: lineShift() ?? 0 };
@@ -505,7 +493,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     offsetOf: (word) => offsetOf(word),
     farText: () => long.farText(),
   });
-  const { holdPlace, holdFirstWord, scrollTo, scrollToStartOf, keptBelowTheTop, onScreen, firstVisibleWord, firstWordShift, atSectionEnd, atSectionStart, firstWordOffset, scrollFraction, layOutBefore, layOutPassed, laidOut } = place;
+  const { holdPlace, holdFirstWord, scrollTo, scrollToStartOf, onScreen, firstVisibleWord, firstWordShift, atSectionEnd, atSectionStart, firstWordOffset, scrollFraction, layOutBefore, layOutPassed, laidOut } = place;
   /** The box above the first paragraph on screen (lead-row.ts). */
   const lead = createLeadRow({
     shown: () => mounted,
@@ -729,10 +717,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       scrollTo(shown.arrival);
       if (!atOnce) marker.markWords();
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
-      const arrival = shown.arrival;
-      if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
-        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0, { fromBelow: arrival === 'bottom' });
-      }
+      place.holdArrival(shown.arrival);
       // The new section's pages, from where it was opened.
       paging.verticalPages()?.measure();
     }
@@ -992,11 +977,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           updateProgress();
           part.update();
         },
-        onRested: () => {
-          layOutPassed();
-          place.holdWhileMarking();
-        },
-        onPressed: () => place.holdWhileMarking(),
+        onRested: place.scrollRested,
+        onPressed: place.holdWhileMarking,
       }, view.content);
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
