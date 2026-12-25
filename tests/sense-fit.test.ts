@@ -208,5 +208,7 @@ describe('an Arabic word written as no verb (24 Dec 2026)', () => {
   it('is still read by the word it is made from where it has no meaning of its own', () => {
     const only = [{ text: 'verbal noun of عَقَّدَ', partOfSpeech: 'Noun' }, { text: 'to complicate', partOfSpeech: 'Noun', of: 'عقد', ofItsRoot: true as const }];
     expect(fittingSense(only, translation, 'noun or adjective')).toBe(1);
+    const making = [{ text: 'to make', partOfSpeech: 'Verb' }, { text: 'verbal noun of جَعَلَ', partOfSpeech: 'Noun' }];
+    expect(fittingSense(making, null, 'noun, adjective or adverb'), 'the verb says more than the note').toBe(-1);
   });
 });
