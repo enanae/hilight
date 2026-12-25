@@ -232,6 +232,16 @@ describe('kiwiTokens', () => {
     expect(kiwiTokens('사람들은', word(0, ['사람', 'NNG'], ['들', 'XSN'], ['은', 'JX'])).find((t) => t.isWord)?.endings).toEqual(['들/XSN', '은/JX']);
   });
 
+  it('reads 이전 as "previous", not a family name, and 이르다 after 에 as "to reach", not "early"', () => {
+    const previous = kiwiTokens('이전', word(0, ['이', 'NNP'], ['전', 'NNB'])).find((t) => t.isWord)!;
+    expect([previous.lemma, previous.wordClass]).toEqual(['이전', 'Noun']);
+    expect(previous.gloss).toMatch(/previous/);
+    const reach = [...word(0, ['수준', 'NNG'], ['에', 'JKB']), ...contracted('이를까', ['이르', 'VA'], ['ᆯ까', 'EF']).map((m) => ({ ...m, position: m.position + 4 }))];
+    expect(kiwiTokens('수준에 이를까', reach).filter((t) => t.isWord).at(-1)).toMatchObject({ wordClass: 'Verb', gloss: 'to reach, to arrive at; to say, to tell' });
+    const early = [...word(0, ['결혼하', 'VV'], ['기', 'ETN'], ['에', 'JKB']), ...contracted('이를까', ['이르', 'VA'], ['ᆯ까', 'EF']).map((m) => ({ ...m, position: m.position + 6 }))];
+    expect(kiwiTokens('결혼하기에 이를까', early).filter((t) => t.isWord).at(-1)?.wordClass).toBe('Adjective');
+  });
+
   it('glosses 단 before a number as the determiner "just", not 달다 "sweet"', () => {
     expect(kiwiTokens('단', word(0, ['단', 'MM'])).find((t) => t.isWord)?.gloss).toMatch(/^just/);
   });
