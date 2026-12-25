@@ -140,33 +140,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 </details>
 
-### What has the reader corrected about a word or a book?
-
-- **Kept in:** 6 values in memory and 8 names on the device.
-- **Changed in:** 7 files. **Read in:** 9 files.
-- **Can two places disagree?** Each is read again just before it is stored, so nothing is lost. Corrections and phrase readings are followed by the other tabs; the definition picked for a word and the title given to a book are shown there only when the tab is opened again.
-- **What a reader would notice:** A book renamed in one tab keeps its old title in the other for a while.
-- **The home it is to have:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
-
-<details><summary>Everything that holds it</summary>
-
-- `app/book-titles.ts#titles`: changed in 1 file, read in 1 file
-- `app/corrections.ts#corrections`: changed in 1 file, read in 2 files
-- `app/form-tables.ts#formTablesOff`: changed in 2 files, read in 2 files
-- `app/forms-apart.ts#formsLeftVersion`: changed in 1 file, read in 1 file
-- `app/sense-picks.ts#picks`: changed in 1 file, read in 1 file
-- `vocab/not-for-me.ts#notForMeVersion`: changed in 1 file, read in 3 files
-- `hilight-analysers` on the device: named in `app/analysers.ts`, `app/backed-up-settings.ts`
-- `hilight-book-titles` on the device: named in `app/book-titles.ts`
-- `hilight-corrections` on the device: named in `app/backed-up-settings.ts`, `app/corrections.ts`
-- `hilight-dict-settings` on the device: named in `app/backed-up-settings.ts`, `dictionary/settings.ts`
-- `hilight-form-tables` on the device: named in `app/form-tables.ts`, `forms/download.ts`
-- `hilight-not-for-me` on the device: named in `vocab/not-for-me.ts`
-- `hilight-read-as` on the device: named in `phrases/forms.ts`
-- `hilight-sense-picks` on the device: named in `app/sense-picks.ts`
-
-</details>
-
 ## Went wrong, and is put right
 
 ### Which book does Continue reading open?
@@ -349,6 +322,33 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-book-text-lengths` on the device: named in `app/left-out-of-backup.ts`, `app/remembered-text-lengths.ts`
 - `hilight-library` on the device: named in `app/left-out-of-backup.ts`, `delete-everything.ts`, `vocab/db.ts`
 - `hilight-page-measure` on the device: named in `app/left-out-of-backup.ts`, `reader/page-measure.ts`
+
+</details>
+
+### What has the reader corrected about a word or a book?
+
+- **Kept in:** 6 values in memory and 8 names on the device.
+- **Changed in:** 7 files. **Read in:** 9 files.
+- **Can two places disagree?** Until 25 Dec 2026. Each is read again just before it is stored, so nothing is lost. Corrections and phrase readings were followed by the other tabs already; the definition picked for a word and the title given to a book were shown there only when the tab was opened again.
+- **What a reader noticed:** A book renamed in one tab kept its old title in the other until it was reloaded.
+- **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
+
+<details><summary>Everything that holds it</summary>
+
+- `app/book-titles.ts#titles`: changed in 1 file, read in 1 file
+- `app/corrections.ts#corrections`: changed in 1 file, read in 2 files
+- `app/form-tables.ts#formTablesOff`: changed in 2 files, read in 2 files
+- `app/forms-apart.ts#formsLeftVersion`: changed in 1 file, read in 1 file
+- `app/sense-picks.ts#picks`: changed in 1 file, read in 1 file
+- `vocab/not-for-me.ts#notForMeVersion`: changed in 1 file, read in 3 files
+- `hilight-analysers` on the device: named in `app/analysers.ts`, `app/backed-up-settings.ts`
+- `hilight-book-titles` on the device: named in `app/book-titles.ts`
+- `hilight-corrections` on the device: named in `app/backed-up-settings.ts`, `app/corrections.ts`
+- `hilight-dict-settings` on the device: named in `app/backed-up-settings.ts`, `dictionary/settings.ts`
+- `hilight-form-tables` on the device: named in `app/form-tables.ts`, `forms/download.ts`
+- `hilight-not-for-me` on the device: named in `vocab/not-for-me.ts`
+- `hilight-read-as` on the device: named in `phrases/forms.ts`
+- `hilight-sense-picks` on the device: named in `app/sense-picks.ts`
 
 </details>
 

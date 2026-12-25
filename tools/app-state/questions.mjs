@@ -164,10 +164,12 @@ export const QUESTIONS = [
   {
     ask: 'What has the reader corrected about a word or a book?',
     kept: ['app/corrections.ts#corrections', 'app/sense-picks.ts#picks', 'app/book-titles.ts#titles', 'app/form-tables.ts#formTablesOff', 'app/forms-apart.ts#formsLeftVersion', 'vocab/not-for-me.ts#notForMeVersion', 'hilight-corrections', 'hilight-sense-picks', 'hilight-book-titles', 'hilight-form-tables', 'hilight-not-for-me', 'hilight-read-as', 'hilight-dict-settings', 'hilight-analysers'],
-    agree: 'open',
-    how: 'Each is read again just before it is stored, so nothing is lost. Corrections and phrase readings are followed by the other tabs; the definition picked for a word and the title given to a book are shown there only when the tab is opened again.',
-    notices: 'A book renamed in one tab keeps its old title in the other for a while.',
+    agree: 'fixed',
+    since: '25 Dec 2026',
+    how: 'Each is read again just before it is stored, so nothing is lost. Corrections and phrase readings were followed by the other tabs already; the definition picked for a word and the title given to a book were shown there only when the tab was opened again.',
+    notices: 'A book renamed in one tab kept its old title in the other until it was reloaded.',
     home: SETTINGS_HOME,
+    done: true,
   },
   {
     ask: 'Which word lists and practice sessions has the reader made?',
