@@ -346,3 +346,13 @@
 بهم	Preposition	with them, by them
 عليك	Preposition	on you; you must
 يوم	Noun	day
+لذا	Conjunction	so, therefore
+لما	Conjunction	when, after; (لِمَا) for what, because of what
+باسم	Preposition	in the name of, on behalf of; called, by the name of
+بحلول	Preposition	by (a certain time)
+بيد	Preposition	by the hand of; (بيد أن) but, however
+وهم	Pronoun	and they
+د	Noun	Dr (short for دكتور)
+دعوني	Verb	let me
+يعد	Verb	(يُعَدّ) is considered; (لم يعد) no longer; (يَعِد) promises
+تعد	Verb	(تُعَدّ) is considered; (لم تعد) no longer

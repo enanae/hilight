@@ -4,7 +4,6 @@
 استبدادي	Adjective	authoritarian, despotic
 استعماري	Adjective	colonial
 تنظيمي	Adjective	organisational, regulatory
-تنفيذي	Adjective	executive
 إذاعي	Adjective	radio, of broadcasting
 حدودي	Adjective	border, of the border
 قتالي	Adjective	combat, fighting
@@ -318,3 +317,23 @@
 سايمون	Proper noun	Simon (a first name)
 مارغريت	Proper noun	Margaret (a first name)
 رمسيس	Proper noun	Ramesses (a name of Egyptian kings)
+ميلر	Proper noun	Miller (a family name)
+ويلسون	Proper noun	Wilson (a family name)
+أندرسون	Proper noun	Anderson (a family name)
+جاكسون	Proper noun	Jackson (a family name)
+كلارك	Proper noun	Clark (a family name)
+يونغ	Proper noun	Young (a family name)
+كينغ	Proper noun	King (a family name)
+ستيف	Proper noun	Steve (a first name)
+تشارلز	Proper noun	Charles (a first name)
+إيميلي	Proper noun	Emily (a first name)
+ليزا	Proper noun	Lisa (a first name)
+لوسي	Proper noun	Lucy (a first name)
+كارل	Proper noun	Karl, Carl (a first name)
+إريك	Proper noun	Eric (a first name)
+أندرو	Proper noun	Andrew (a first name)
+إيان	Proper noun	Ian (a first name)
+آلان	Proper noun	Alan (a first name)
+كين	Proper noun	Ken (a first name)
+ليو	Proper noun	Leo (a first name)
+انتخابي	Adjective	electoral, of an election
