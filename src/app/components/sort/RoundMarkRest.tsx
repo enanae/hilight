@@ -108,14 +108,14 @@ export function RoundMarkRest({
               setBusy(true);
               try {
                 const section = reader.sectionIndex.peek();
-                const n = await markChapterKnown(atEnd.part, { place: "mark-rest", key: SORT_ROUND });
-                if (n > 0) {
+                const round = await markChapterKnown(atEnd.part, { place: "mark-rest", key: SORT_ROUND });
+                if (round.count > 0) {
                   noteMarkedAtEnd(
                     section,
                     atEnd.part === true ? undefined : atEnd.part,
-                    n,
+                    round,
                   );
-                  setMarked(n);
+                  setMarked(round.count);
                   onMarked();
                 }
               } finally {
