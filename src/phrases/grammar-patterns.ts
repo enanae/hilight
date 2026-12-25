@@ -353,8 +353,25 @@ export function patternEndAt(words: readonly PatternWord[], index: number, patte
   return best;
 }
 
+/**
+ * The dictionary forms a word of the text is read with for patterns: the one its key follows, and every other the word
+ * as printed may be ("fue": ser and ir). One reading for the word panel, the page, the book's count and Practice, so
+ * that a pattern the panel shows and the reader saves is also found by the page (25 Dec 2026: "ir + gerund", marked at
+ * "fue volando", was saved and left without its highlight, since the page read "fue" as ser alone).
+ */
+export function formsForPatterns(key: string, printed: string, language: string, formOf: (word: string) => string, candidates: (printed: string) => readonly string[]): string[] {
+  return [...new Set([...(key ? [key, formOf(key)] : []), ...candidates(printed.toLocaleLowerCase(language))])];
+}
+
 /** Every place in `words` where a pattern is found, none overlapping, the longest first where two would. */
 export function patternsIn(words: readonly PatternWord[], patterns: readonly GrammarPattern[]): PatternAt[] {
+  const kept: PatternAt[] = [];
+  for (const at of everyPatternIn(words, patterns)) if (!kept.some((other) => at.first <= other.last && other.first <= at.last)) kept.push(at);
+  return kept.sort((a, b) => a.first - b.first);
+}
+
+/** Every place in `words` where a pattern is found, also where they overlap: those with the most own words first, then the earliest. */
+export function everyPatternIn(words: readonly PatternWord[], patterns: readonly GrammarPattern[]): PatternAt[] {
   const found: PatternAt[] = [];
   for (let start = 0; start < words.length; start++) {
     for (const pattern of patterns) {
@@ -362,10 +379,7 @@ export function patternsIn(words: readonly PatternWord[], patterns: readonly Gra
       if (own) found.push({ pattern, first: start, last: own.end, own: own.taken, printed: printedRun(words, start, own.end) });
     }
   }
-  found.sort((a, b) => b.own.length - a.own.length || a.first - b.first);
-  const kept: PatternAt[] = [];
-  for (const at of found) if (!kept.some((other) => at.first <= other.last && other.first <= at.last)) kept.push(at);
-  return kept.sort((a, b) => a.first - b.first);
+  return found.sort((a, b) => b.own.length - a.own.length || a.first - b.first);
 }
 
 function printedRun(words: readonly PatternWord[], first: number, last: number): string {
