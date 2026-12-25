@@ -150,7 +150,8 @@ export function isVerbDefinition(definition: string): boolean {
  */
 export function asFilling(definition: string): string {
   const first = (sensesOf(englishOf(definition))[0] ?? '').replace(/^to\s+/i, '');
-  return NOT_ENGLISH.test(first) ? '' : first;
+  // Nor one that only explains: 了 "(completed action marker)" read "starts to (completed action marker)" (25 Dec 2026).
+  return NOT_ENGLISH.test(first) || ONLY_EXPLAINS.test(first) ? '' : first;
 }
 
 /** Letters of any script but the Latin one. */

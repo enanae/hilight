@@ -160,6 +160,7 @@ describe('a gap is never filled with the word itself or a dictionary note (20 De
     expect(asFilling('飲む')).toBe('');
     expect(asFilling('mange')).toBe('mange');
     expect(asFilling('café, coffee')).toBe('café');
+    expect(asFilling('(completed action marker)')).toBe('');
   });
 });
 
