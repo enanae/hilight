@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "Find what keeps Safari busy for some seconds after a book is opened",
+  "why": "Whether the page or an overloaded Mac causes the long waits after a book is opened",
   "runs": [
+    { "probe": "eight-actions.js", "pack": "es" },
     { "probe": "eight-actions.js", "pack": "es" }
   ]
 }

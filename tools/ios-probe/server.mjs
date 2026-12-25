@@ -16,7 +16,7 @@
 import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { loadavg, tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
@@ -112,44 +112,42 @@ if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
 }
 
 /**
- * What a page that has stopped answering is doing: a probe asks for /probe/beat every BEAT_MS, and when the beats stop
- * for longer than SILENT_MS, macOS's own `sample` lists where the page's process is (Safari's code, by name; the app's
- * is only addresses). The lines that hold most of the time go to the server's log, as BUSY lines.
+ * Whether a page that stopped answering was at work or waiting for its turn on an overloaded Mac: a probe asks for
+ * /probe/beat a few times a second, and after a silence longer than SILENT_MS the server's log says how long it was and
+ * how much processor time the page's process got meanwhile. About as much as the silence: the page was busy. Far less:
+ * the Mac gave it no time. MAC PAUSED is a silence of the server itself.
  */
 const SILENT_MS = 1200;
-const SAMPLE_SECONDS = 2;
-const SAMPLES_AT_MOST = 8;
 let lastBeat = null;
-let samples = 0;
-let askingWhy = false;
 let lastTurn = Date.now();
 setInterval(() => {
   const now = Date.now();
-  if (now - lastTurn > SILENT_MS) console.log(`MAC PAUSED for ${now - lastTurn} ms until ${new Date(now).toISOString().slice(11, 19)}`);
+  if (now - lastTurn > SILENT_MS) console.log(`MAC PAUSED for ${now - lastTurn} ms until ${new Date(now).toISOString().slice(11, 19)}, load ${loadavg()[0].toFixed(1)}`);
   lastTurn = now;
-  if (lastBeat === null || askingWhy || samples >= SAMPLES_AT_MOST || Date.now() - lastBeat < SILENT_MS) return;
-  const largest = [...processes].sort(([, a], [, b]) => b.mb - a.mb)[0]?.[0];
-  if (!largest) return;
-  askingWhy = true;
-  samples++;
-  const silentFor = Date.now() - lastBeat;
-  execFile('sample', [largest, String(SAMPLE_SECONDS)], { encoding: 'utf8', maxBuffer: 1e8 }, (error, text) => {
-    askingWhy = false;
-    console.log(`BUSY sample ${samples}, ${new Date().toISOString().slice(11, 19)}, silent for ${silentFor} ms${error ? `: ${error.message.slice(0, 200)}` : ''}`);
-    for (const line of busiestLines(text ?? '')) console.log(`BUSY ${line}`);
-  });
 }, 250).unref();
 
-/** The lines of a sample's call graph that hold at least a tenth of the main thread's time, and what was on top. */
-function busiestLines(text) {
-  const [graph, tops = ''] = text.split('Sort by top of stack');
-  const lines = graph.split('\n').map((line) => ({ line, count: Number(/^[\s+!:|]*(\d+) /.exec(line)?.[1] ?? 0) }));
-  const main = lines.findIndex(({ line }) => line.includes('com.apple.main-thread'));
-  if (main === -1) return [];
-  const next = lines.findIndex(({ line }, i) => i > main && / Thread_\w+/.test(line));
-  const least = lines[main].count / 10;
-  const busy = lines.slice(main, next === -1 ? undefined : next).filter(({ count }) => count >= least);
-  return [...busy.slice(0, 160).map(({ line }) => line.replace(/\s*\[0x.*$/, '').replaceAll(/^[\s+!:|]+/g, (indent) => `${indent.length} `).slice(0, 200)), ...tops.split('\n').slice(0, 15)];
+/** The page process that holds the most memory: the reader's page, not the empty ones Safari keeps ready. */
+const readersProcess = () => [...processes].sort(([, a], [, b]) => b.mb - a.mb)[0]?.[0];
+
+/** The processor time a process has had, in ms, from ps's minutes:seconds.hundredths. */
+const processorTime = (pid) =>
+  new Promise((done) => {
+    execFile('ps', ['-o', 'time=', '-p', pid], { encoding: 'utf8' }, (error, text) => {
+      const [seconds, ...larger] = error ? [] : text.trim().split(':').reverse();
+      done(seconds === undefined ? null : Math.round((Number(seconds) + larger.reduce((sum, part, i) => sum + Number(part) * 60 ** (i + 1), 0)) * 1000));
+    });
+  });
+
+/** The page answers again: its silence is told, if it was a long one. */
+async function heard() {
+  const now = Date.now();
+  const before = lastBeat;
+  const pid = readersProcess();
+  lastBeat = { at: now, pid, used: null };
+  const beat = lastBeat;
+  if (pid) beat.used = await processorTime(pid);
+  if (!before || now - before.at < SILENT_MS || before.pid !== pid || before.used === null || beat.used === null) return;
+  console.log(`SILENT for ${now - before.at} ms until ${new Date(now).toISOString().slice(11, 19)}, processor time ${beat.used - before.used} ms, load ${loadavg()[0].toFixed(1)}`);
 }
 
 /** A report with the footprint added, and at the end every page process seen, with the highest each ever held. */
@@ -298,9 +296,10 @@ createServer(async (request, response) => {
     if (android) await inputAndroid(url.searchParams).catch((error) => console.log(`INPUT FAILED: ${error.message}`));
     return response.writeHead(204).end();
   }
-  // The page still answers (see SILENT_MS); `last` when the probe is done.
+  // The page still answers (see heard); `last` when the probe is done.
   if (url.pathname === '/probe/beat') {
-    lastBeat = url.searchParams.has('last') ? null : Date.now();
+    if (url.searchParams.has('last')) lastBeat = null;
+    else void heard();
     return response.writeHead(204).end();
   }
   if (url.pathname === '/probe/shot') {

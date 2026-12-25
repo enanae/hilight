@@ -79,7 +79,8 @@ A slow time can be the app's or the Mac's. A `stall` report names the clock that
 process did, `page` without `worker` means that something kept the page busy, and `frames` alone means that Safari did
 not draw. The clock has started when a `stall` report says `"started":true`. `MAC PAUSED` in the server's log is the Mac
 itself. A `code` stall names a call that took more than 200 ms and where in the built app it was made. When a page asks
-for `/probe/beat` and then falls silent, the `BUSY` lines in the log say what Safari's process was doing (macOS's `sample`).
+for `/probe/beat`, the log has a `SILENT` line for each time that it fell silent, with the processor time that Safari's
+process got meanwhile. About as much as the silence: the page was busy. Far less: the Mac was overloaded.
 
 ## An iPad, upright and on its side
 
