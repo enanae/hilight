@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
 import type { Level } from '../../../types';
-import type { WordGroup } from '../../../vocab/groups';
+import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
 import { LevelMark } from '../LevelMark';
 import { LevelRow } from './SheetFrame';
@@ -41,7 +41,7 @@ export function ReviewSheet(props: {
           <p class="vt-review-words book-lang" lang={language}>
             {drawn.map((row) => (
               <LevelMark key={row.key} level={props.levelOf(row)}>
-                {row.key}
+                {writtenWord(row)}
               </LevelMark>
             ))}
           </p>
