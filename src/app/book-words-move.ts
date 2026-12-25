@@ -64,7 +64,7 @@ export async function moveBookWords(toName: string, fromName: string): Promise<v
     bookWordsAnswer.value = {
       said,
       undo: async () => {
-        bookWordsAnswer.value = { said: `Moving ${countOf(asked)} back to ${fromName}…` };
+        bookWordsAnswer.value = { said: `Moving the ${countOf(asked)} back to ${fromName}…` };
         await undo();
         bookWordsAnswer.value = { said: `Moved the ${countOf(asked)} back to ${fromName}.` };
       },
