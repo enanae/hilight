@@ -27,6 +27,8 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
       window.__frames.push({
         vocab: vocab !== null,
         page: vocab?.querySelector('.vt-word-head') != null,
+        // On a slow phone Vocabulary's frame is there first, with grey lines, until its code has come.
+        waiting: vocab?.querySelector('.panel-waiting-body') != null,
         sinking: document.querySelector('.hl-popup.leaving') !== null,
       });
       if (window.__frames.length < 60) requestAnimationFrame(look);
@@ -37,8 +39,8 @@ export async function phoneOpenInVocabularyShowsTheWordsPageFromTheFirstFrame(ct
   await settle(page, 1200);
   const frames = await page.evaluate(() => window.__frames);
   const shown = frames.filter((f) => f.vocab);
-  assert.ok(shown.length > 0, 'Vocabulary opened');
-  assert.equal(shown.filter((f) => !f.page).length, 0, `every frame of Vocabulary shows the word page, not the list first: ${shown.map((f) => (f.page ? 'page' : 'list')).join(' ')}`);
+  assert.ok(shown.some((f) => f.page), 'Vocabulary opened on the word page');
+  assert.equal(shown.filter((f) => !f.page && !f.waiting).length, 0, `every frame of Vocabulary shows the word page, not the list first: ${shown.map((f) => (f.page ? 'page' : f.waiting ? 'waiting' : 'list')).join(' ')}`);
   assert.equal(frames.filter((f) => f.sinking).length, 0, 'the word panel does not sink away under Vocabulary');
   const back = await page.evaluate(() => document.querySelector('#vocab-panel .vt-word-back')?.getAttribute('aria-label') ?? null);
   assert.equal(back, 'Back to La casa de los relojes');
@@ -63,13 +65,10 @@ export async function laptopOpenInVocabularyKeepsTheListBesideThePage(ctx) {
   await settle(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: "the book's marked words in the list beside the page" });
   await settle(page, 600);
-  const list = await page.evaluate(() => ({
-    rows: document.querySelectorAll('#vocab-panel .vb-row').length,
-    text: document.querySelector('#vocab-panel')?.textContent ?? '',
-  }));
-  assert.ok(!list.text.includes('No words match'), 'the list beside the page does not say no words match');
-  assert.ok(list.rows > 0, `the list beside the page has the book's marked words (${list.rows} rows)`);
+  const said = await page.evaluate(() => document.querySelector('#vocab-panel')?.textContent ?? '');
+  assert.ok(!said.includes('No words match'), 'the list beside the page does not say no words match');
 }
 
 /**

@@ -106,11 +106,13 @@ export async function backStepsOutOfAWordPageInVocabulary(ctx) {
   const page = await openFullReader(ctx, PHONE);
   await markPage(page);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
-  const row = await page.evaluate(() => {
-    const first = document.querySelector('#vocab-panel [role="row"], #vocab-panel .vb-row');
-    return first ? window.__e2e.rect(first) : null;
-  });
-  assert.ok(row, 'Vocabulary lists the words');
+  const row = await page.waitFor(
+    () => {
+      const first = document.querySelector('#vocab-panel [role="row"], #vocab-panel .vb-row');
+      return first ? window.__e2e.rect(first) : null;
+    },
+    { message: 'Vocabulary lists the words' },
+  );
   await page.click(row.x, row.y);
   await settle(page, 600);
   assert.equal((await where(page)).depth, 2, "a word's page is a step inside Vocabulary");
