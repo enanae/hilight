@@ -131,4 +131,59 @@ describe('Settings → Data, Space on this device', () => {
     fireEvent.click(within(screen.getByText('Files from older versions of HiLight').closest('li')!).getByRole('button', { name: /Remove/ }));
     vi.unstubAllEnvs();
   });
+
+  /** The list with an old cache of 20 MB whose deleting ends when the test says so. */
+  async function listWithOldFiles() {
+    Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate: async () => ({ usage: 120 * MB, quota: 40e9 }) } });
+    const { api } = fakeCaches({ 'hilight-app-aaaa': [5 * MB], 'hilight-old-models': [20 * MB] });
+    let finishDeleting!: () => void;
+    const deleting = new Promise<boolean>((resolve) => (finishDeleting = () => resolve(true)));
+    const open = vi.fn(api.open);
+    vi.stubGlobal('caches', { ...api, open, delete: () => deleting });
+    const { DataPage } = await import('../src/app/components/settings/DataPage');
+    render(<DataPage onGo={() => {}} />);
+    const row = () => screen.queryByText('Files from older versions of HiLight')?.closest('li') ?? null;
+    await waitFor(() => expect(row()).not.toBeNull());
+    await waitFor(() => expect(document.querySelector('.space-summary')?.textContent).toContain('120\u00a0MB'));
+    return { row, open, finishDeleting };
+  }
+
+  it('takes a row away as soon as Remove is confirmed, and measures nothing again', async () => {
+    const { row, open, finishDeleting } = await listWithOldFiles();
+    const button = within(row()!).getByRole('button', { name: /^Remove/ });
+    fireEvent.click(button);
+    // The same button asks, in its place, with Keep after it.
+    await waitFor(() => expect(within(row()!).getByRole('button', { name: 'Keep' })).toBeTruthy());
+    expect(within(row()!).getAllByRole('button')[0]).toBe(button);
+    open.mockClear();
+    fireEvent.click(button);
+    // Gone while the deleting still goes on.
+    await waitFor(() => expect(row()).toBeNull());
+    finishDeleting();
+    await waitFor(() => expect(document.querySelector('.space-summary')?.textContent).toContain('100\u00a0MB'));
+    expect(row()).toBeNull();
+    expect(open).not.toHaveBeenCalled();
+    // What was not measured is as much as before.
+    expect(screen.getByText('Other').closest('li')!.textContent).toContain('95\u00a0MB');
+  });
+});
+
+describe('a removal that fails', () => {
+  it('shows the row again', async () => {
+    const { useRemoval } = await import('../src/app/components/settings/use-removal');
+    const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let fail!: () => void;
+    const work = () => new Promise<void>((_, reject) => (fail = () => reject(new Error('refused'))));
+    function Row() {
+      const removal = useRemoval();
+      return removal.isGoing('a') ? null : <button onClick={() => void removal.remove('a', work)}>Remove</button>;
+    }
+    render(<Row />);
+    fireEvent.click(screen.getByRole('button'));
+    await waitFor(() => expect(screen.queryByRole('button')).toBeNull());
+    fail();
+    await waitFor(() => expect(screen.getByRole('button')).toBeTruthy());
+    expect(logged).toHaveBeenCalled();
+    logged.mockRestore();
+  });
 });

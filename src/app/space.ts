@@ -17,7 +17,7 @@ import { removeShelfBook, shelfBookFile, shelfBookReadBytes, shelfBooks } from '
 import { dropSittingsBefore, sittings } from './diary';
 import { GIVEN_BACK_KEY } from './give-back-levels';
 import { refreshShelf } from './shelf';
-import { actionToast, openSettingsAt } from './state';
+import { actionToast, languageName, openSettingsAt } from './state';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A copy of the words kept before levels followed dictionary forms goes this long after its levels were checked. */
@@ -127,9 +127,26 @@ export interface SpacePart {
   /** The button's name, with free(). */
   freeLabel?: string;
   free?: () => Promise<void> | void;
+  /** What stays of it once freed, measured again; without this, nothing stays. */
+  left?: () => SpacePart | null;
 }
 
 const jsonBytes = (value: unknown): number => JSON.stringify(value).length * 2;
+
+/** The reading log, whose sessions older than DIARY_KEEP_DAYS can go; null when nothing has been read. */
+function diaryPart(now: number): SpacePart | null {
+  const diary = readSittings();
+  if (diary.length === 0) return null;
+  const cutoff = now - DIARY_KEEP_DAYS * DAY_MS;
+  const old = diary.filter((s) => s.end < cutoff).length;
+  return {
+    key: 'diary',
+    name: 'Reading log',
+    hint: old > 0 ? `${old === 1 ? '1 reading session is' : `${old} reading sessions are`} older than 6 months.` : 'Every reading session is from the last 6 months.',
+    bytes: jsonBytes(sittings.peek()),
+    ...(old > 0 && { freeLabel: 'Remove older sessions', free: () => void dropSittingsBefore(cutoff), left: () => diaryPart(now) }),
+  };
+}
 
 /** What takes room, biggest first: each book's file with its read, the reading diary, copies of words, notes. */
 export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
@@ -149,22 +166,12 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
       },
     });
   }
-  const diary = readSittings();
-  const cutoff = now - DIARY_KEEP_DAYS * DAY_MS;
-  const old = diary.filter((s) => s.end < cutoff).length;
-  if (diary.length > 0) {
-    parts.push({
-      key: 'diary',
-      name: 'Reading log',
-      hint: old > 0 ? `${old === 1 ? '1 reading session is' : `${old} reading sessions are`} older than 6 months.` : 'Every reading session is from the last 6 months.',
-      bytes: jsonBytes(sittings.peek()),
-      ...(old > 0 && { freeLabel: 'Remove older sessions', free: () => void dropSittingsBefore(cutoff) }),
-    });
-  }
+  const diary = diaryPart(now);
+  if (diary) parts.push(diary);
   for (const copy of wordCopies()) {
     parts.push({
       key: copy.key,
-      name: 'Older copy of your words',
+      name: `Older copy of your ${languageName(copy.language)} words`,
       hint: 'HiLight kept this copy in case an update put a word under the wrong dictionary form. Removing it does not change your words.',
       bytes: copy.bytes,
       freeLabel: 'Remove',
@@ -347,8 +354,12 @@ export async function dropUnusedFiles(): Promise<void> {
   await dropUnusableVoices();
 }
 
-/** Free a part, then save what waited for room at once (storage.ts). */
-export async function freePart(part: SpacePart): Promise<void> {
+/**
+ * Free a part, and give what is left of it (null for nothing). What waited for room is saved at once (storage.ts), and
+ * nothing else is measured again: the reader is waiting for this part to go (Ane, 25 Dec 2026).
+ */
+export async function freePart(part: SpacePart): Promise<SpacePart | null> {
   await part.free?.();
-  await retrySaving();
+  void retrySaving();
+  return part.left?.() ?? null;
 }

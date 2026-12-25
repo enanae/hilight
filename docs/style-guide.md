@@ -58,6 +58,7 @@ The first ten came back in round after round, and most bad layouts in the record
 - Content above a button that gets pressed again and again has a fixed height.
 - Results appear where the button was pressed.
 - No height changes on scroll.
+- A Remove that asks first turns red where it is, and Keep comes after it, so the row keeps its height and a second press in the same place removes. The row is gone at that press; the deleting goes on behind it (Ane, 25 Dec 2026: "very laggy or nonresponsive").
 
 **Why:** Readers hit this in every round from 30 Nov to 7 Dec:
 - level buttons jumped after a mark

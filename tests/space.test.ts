@@ -65,7 +65,7 @@ describe('copies of the words kept before a join', () => {
   it('are listed with their size and can be removed by hand', async () => {
     localStorage.setItem('hilight-words-before-forms:es', copy(5));
     const { space } = await fresh();
-    const part = (await space.spaceParts(NOW)).find((p) => p.name === 'Older copy of your words')!;
+    const part = (await space.spaceParts(NOW)).find((p) => p.name === 'Older copy of your Spanish words')!;
     expect(part.bytes).toBe(copy(5).length * 2);
     await space.freePart(part);
     expect(localStorage.getItem('hilight-words-before-forms:es')).toBeNull();
@@ -88,7 +88,9 @@ describe('what takes the room', () => {
     expect(diaryPart.freeLabel).toBe('Remove older sessions');
     expect(parts.find((p) => p.key === 'notes')?.free).toBeUndefined();
 
-    await space.freePart(diaryPart);
+    const left = await space.freePart(diaryPart);
+    expect(left).toMatchObject({ key: 'diary', hint: 'Every reading session is from the last 6 months.' });
+    expect(left?.free).toBeUndefined();
     expect(diary.sittings.value.map((s) => s.id)).toEqual(['new']);
   });
 });
