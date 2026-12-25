@@ -326,6 +326,20 @@
   color: var(--text-muted);
   font-size: var(--text-base);
 }
+.word-list-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--text-lg);
+}
+/* On a short screen the cover makes room, so that both answers are in sight. */
+@media (max-height: 740px) {
+  .word-list-question > .book-cover {
+    display: none;
+  }
+}
 .word-list-actions {
   display: grid;
   gap: var(--gap-buttons);
@@ -432,4 +446,55 @@
   .open-failure {
     padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
   }
+}
+
+/* --- The level row with names (level-names.ts): for new readers, each level's name in its own look ---
+   The names share one size, as large as the longest allows in its cell, so that they fit on a small phone and with
+   very large text. */
+.level-band-names {
+  container-type: inline-size;
+}
+.level-band-names .level-band-row > button {
+  padding: 0 2px;
+}
+.level-band-names .level-band-row > button > .level-mark {
+  min-width: 0;
+  padding: 0 0.25em;
+  font-size: min(var(--text-lg), calc((100cqi / var(--cells) - 10px) / (var(--longest-name) * 0.6 + 0.5)));
+}
+/* With a mouse each cell shows its key: the number stands above the name, in the middle, never on it. */
+@media (hover: hover) and (pointer: fine) {
+  .level-band-names .level-band-row > button {
+    height: auto;
+    min-height: 3rem;
+    padding: var(--space-5) 2px var(--space-1);
+  }
+  .level-band-names .level-band-row > button > .level-band-key {
+    top: 4px;
+    left: 0;
+    right: 0;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 0.6875rem;
+    line-height: 1;
+    text-align: center;
+  }
+  .level-band-names .level-band-row > button > .level-mark {
+    height: 1.25rem;
+  }
+}
+
+/* The two drawings of the setting "Level buttons" (StudyPage.tsx). */
+.level-names-choice > button {
+  flex-direction: column;
+  gap: var(--space-2);
+  height: auto;
+  padding: var(--space-3) var(--space-2);
+}
+.level-names-drawing {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
 }

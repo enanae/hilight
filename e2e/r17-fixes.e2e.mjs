@@ -39,33 +39,20 @@ export async function landscapeCardKeepsRoomForTheDefinition(ctx) {
 }
 
 /**
- * A reader new to the language who has looked up three words is told once that so many underlined words is normal
+ * A reader with few words in the language who has looked up a word is told once that so many underlined words is normal
  * (study D2-B), as a notice in the page's message place with × only (no button of its own); × puts it away and it
  * does not come back.
  */
 export async function aBeginnerIsToldTheUnderlinesAreNormal(ctx) {
-  const page = await openBook(ctx, {});
+  const page = await openBook(ctx, { beginnerSlip: true });
   const slipText = () => page.evaluate(() => [...document.querySelectorAll('.message-line')].map((s) => s.textContent).join(' '));
-  const words = await page.evaluate(() => {
-    const seen = new Set();
-    return window.__e2e
-      .words()
-      .filter((s) => window.__e2e.inView(s) && !seen.has(s.dataset.word) && seen.add(s.dataset.word))
-      .slice(0, 3)
-      .map((s) => window.__e2e.rect(s));
-  });
-  assert.ok(words.length === 3, 'three different words in view');
-  for (const [i, word] of words.entries()) {
-    await page.longPress(word.x, word.y);
-    await page.waitFor(() => window.__e2e.popup(), { message: `the panel of word ${i + 1}` });
-    await page.key('Escape');
-    await page.waitFor(() => !window.__e2e.popup(), { message: 'the panel closed' });
-    if (i === 1) {
-      await page.settled({ atLeast: 400 });
-      assert.doesNotMatch(await slipText(), /Lots of underlined words/, 'not after two words');
-    }
-  }
-  await page.waitFor(() => [...document.querySelectorAll('.message-line')].some((s) => s.textContent.includes('Lots of underlined words')), { message: 'the slip after three words' });
+  assert.doesNotMatch(await slipText(), /Lots of underlined words/, 'not before a word is looked up');
+  const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((s) => window.__e2e.inView(s))));
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel' });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
+  await page.waitFor(() => [...document.querySelectorAll('.message-line')].some((s) => s.textContent.includes('Lots of underlined words')), { message: 'the slip after the first word' });
   const buttons = await page.evaluate(() => [...[...document.querySelectorAll('.message-line')].find((s) => s.textContent.includes('Lots of underlined')).querySelectorAll('button')].map((b) => b.getAttribute('aria-label') ?? b.textContent.trim()));
   assert.equal(buttons.length, 1, `× only: ${JSON.stringify(buttons)}`);
   await page.evaluate(() => [...document.querySelectorAll('.message-line')].find((s) => s.textContent.includes('Lots of underlined')).querySelector('button').click());

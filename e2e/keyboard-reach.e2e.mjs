@@ -5,7 +5,6 @@
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
-import { setupButton, waitForSetup } from './lib/before-reading.mjs';
 
 const LAPTOP = { width: 1440, height: 900, mobile: false };
 const RATON = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
@@ -46,23 +45,24 @@ export async function settingsStepKeepsTheFocus(ctx) {
 }
 
 export async function focusRingIsNotTheChosenLine(ctx) {
-  const page = await ctx.newPage({ ...LAPTOP, sortFirst: true });
+  const page = await ctx.newPage(LAPTOP);
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', 'dark'); } catch {}` });
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(RATON);
-  await waitForSetup(page);
+  await page.openBook(ctx.books.spanish);
+  await openSettingsAt(page, 'study');
+  const LEVEL_BUTTONS = '.modal .level-names-choice > button';
+  await page.waitFor((s) => document.querySelectorAll(s).length === 2, { message: 'With names and Without names' }, LEVEL_BUTTONS);
   const cells = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('dialog.before-page .joined-row > button')].map((b) => {
-        const style = getComputedStyle(b);
-        return { text: b.textContent.trim(), pressed: b.getAttribute('aria-pressed'), focus: b === document.activeElement, outline: style.outlineStyle === 'none' ? null : `${style.outlineWidth} ${style.outlineOffset}`, shadow: style.boxShadow };
-      }),
+    page.evaluate(
+      (s) =>
+        [...document.querySelectorAll(s)].map((b) => {
+          const style = getComputedStyle(b);
+          return { text: b.textContent.trim(), pressed: b.getAttribute('aria-pressed'), focus: b === document.activeElement, outline: style.outlineStyle === 'none' ? null : `${style.outlineWidth} ${style.outlineOffset}`, shadow: style.boxShadow };
+        }),
+      LEVEL_BUTTONS,
     );
-  const first = await setupButton(page, 'New to');
-  assert.ok(first, 'the first choice');
   // Tab to the first choice (as a reader does), then Space picks it.
-  await page.evaluate(() => [...document.querySelectorAll('dialog.before-page .joined-row > button')][0].focus());
+  await page.evaluate((s) => document.querySelector(s).focus(), LEVEL_BUTTONS);
   await page.key(' ');
   // The arrow moves to the next choice and picks it (R23 daniel-4).
   await page.key('ArrowRight');

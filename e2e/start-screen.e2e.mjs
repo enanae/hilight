@@ -69,7 +69,7 @@ export async function starterBookOpensAtOnce(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
   await page.choose('Language you are learning', 'es', { within: '.start-language' });
-  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('.reader-area.open') && document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), {
     timeout: 30_000,
     message: 'the starter book open',
@@ -90,7 +90,7 @@ export async function laptopTheFirstTabGoesToTheMainButton(ctx) {
   await page.choose('Language you are learning', 'es', { within: '.start-language' });
   await page.evaluate(() => document.activeElement?.blur());
   await page.key('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), 'Start with this book');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent.trim()), 'Start with a free book');
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.reader-area.open') && document.querySelector('#upload-area.hidden'), { timeout: 30_000, message: 'the starter book open' });
 }
@@ -100,7 +100,7 @@ export async function starterBookOpensInTheCatalogueLanguage(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
   await page.choose('Language you are learning', 'fr', { within: '.start-language' });
-  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
   // Past the title page, on the first sentence of the easiest story.
   await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'aime', { timeout: 10_000, message: 'the book open on "J’aime lire"' });
@@ -114,7 +114,7 @@ export async function arabicStarterBookOpensRightToLeft(ctx) {
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
   await page.choose('Language you are learning', 'ar', { within: '.start-language' });
   await page.waitFor(() => document.querySelector('#upload-area')?.textContent.includes('قصص من أفريقيا'), { message: 'the Arabic starter book offered' });
-  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Arabic starter book open' });
   // Past its title page, at the easiest story, read from right to left.
   await page.waitFor(() => window.__e2e.firstVisible()?.textContent.normalize('NFC') === 'أُحِبُّ'.normalize('NFC'), { timeout: 10_000, message: 'the book open on "أُحِبُّ أَنْ أَقْرَأَ!"' });
@@ -127,7 +127,7 @@ export async function koreanStarterBookOpensWithItsWordsMarked(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
   await page.choose('Language you are learning', 'ko', { within: '.start-language' });
-  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
   // Korean asks once, before the first page, whether to download its word list; the words are marked either way (story O3).
   await page.waitFor(() => document.querySelector('.word-list-question h2')?.textContent === 'This book is in Korean.', { timeout: 30_000, message: 'the question about the Korean word list' });
   await page.clickButton('Start without it', { within: '.word-list-question' });
@@ -148,7 +148,7 @@ export async function noEmptyStartAnotherBookCard(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
   await page.choose('Language you are learning', 'ko', { within: '.start-language' });
-  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('.word-list-question h2'), { timeout: 30_000, message: 'the question about the Korean word list' });
   await page.clickButton('Start without it', { within: '.word-list-question' });
   await page.waitFor(() => document.querySelector('#upload-area.hidden') && !window.__e2e.busy(), { timeout: 30_000, message: 'the Korean starter book open' });
@@ -276,11 +276,11 @@ export async function restoreFromBackupIsInSightOnAFirstVisit(ctx) {
   ]) {
     const page = await ctx.newPage({ width, height, firstVisit: true });
     await page.goto(ctx.appUrl);
-    await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-welcome .start-back button'), { message: `the welcome page at ${width}x${height}` });
+    await page.waitFor(() => document.querySelector('.app-header .start-back-button'), { message: `the welcome page at ${width}x${height}` });
     await page.waitFor(() => document.querySelector('.start-book-name'), { message: 'the free book offered' });
     const at = await page.evaluate(() => {
       const box = (el) => el && el.getBoundingClientRect().toJSON();
-      const button = [...document.querySelectorAll('.start-back button')].find((b) => b.textContent.trim() === 'Restore from backup');
+      const button = [...document.querySelectorAll('.app-header button')].find((b) => b.textContent.trim() === 'Restore from backup');
       return {
         scrollTop: document.querySelector('#upload-area').scrollTop,
         button: box(button),
@@ -292,10 +292,9 @@ export async function restoreFromBackupIsInSightOnAFirstVisit(ctx) {
     });
     const where = `at ${width}x${height}`;
     assert.equal(at.scrollTop, 0, `the page opens at its top ${where}`);
-    assert.ok(at.button, `Restore from backup is on the welcome page ${where}`);
+    assert.ok(at.button, `Restore from backup is in the header ${where}`);
     assert.ok(at.button.left >= 0 && at.button.right <= at.view.width, `Restore from backup fits across the screen ${where}: ${JSON.stringify(at.button)}`);
-    assert.ok(at.button.top >= (at.header?.bottom ?? 0), `Restore from backup is under the header ${where}: ${JSON.stringify(at)}`);
-    assert.ok(at.button.bottom <= Math.min(at.view.height, at.band?.top ?? Infinity), `Restore from backup is above the bottom band, without scrolling, ${where}: ${JSON.stringify(at)}`);
+    assert.ok(at.button.top >= at.header.top && at.button.bottom <= at.header.bottom, `Restore from backup fits in the header ${where}: ${JSON.stringify(at)}`);
     if (bookInSight) assert.ok(at.book.bottom <= (at.band?.top ?? at.view.height), `the free book's title is in sight above the band ${where}: ${JSON.stringify(at)}`);
   }
 }
@@ -310,7 +309,7 @@ export async function starterBookReloadedAfterAMarkStaysAtItsFirstPage(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
   await page.choose('Language you are learning', 'es', { within: '.start-language' });
-  await page.clickButton('Start with this book', { within: '#upload-area' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
   await page.waitFor(() => document.querySelector('.reader-area.open') && !window.__e2e.busy(), { timeout: 30_000, message: 'the starter book open' });
   await page.waitFor(() => window.__e2e.firstVisible()?.textContent === 'Me', { timeout: 10_000, message: 'the book open on "¡Me gusta leer!"' });
   await page.markWord('gusta');

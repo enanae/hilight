@@ -47,6 +47,24 @@ export async function contentsOpenTheBookKeepsItsPlaceAsTheScreenIsTurned(ctx) {
   }
 }
 
+/** An Android phone turned gets its new width first and its new height a moment later: with a word open, that moved the book by 330 words (Android emulator, 24 Dec 2026). */
+export async function aWordOpenKeepsThePlaceAsAnAndroidPhoneIsTurned(ctx) {
+  const page = await openFullReader(ctx, { width: 393, height: 722, mobile: true });
+  await openAWord(page);
+  await page.settled({ atLeast: 300 });
+  const openWord = await page.evaluate(() => window.__e2e.popup().querySelector('.word-panel-low-word').textContent);
+  const before = await firstWordAt(page);
+  await turnTo(page, 802, 722);
+  await turnTo(page, 802, 289);
+  // The low screen has less room than before: it shows the lines around the open word.
+  const { shown, first } = await page.evaluate((text) => {
+    const words = window.__e2e.words();
+    return { shown: words.some((word) => word.textContent === text && window.__e2e.inView(word)), first: words.findIndex((word) => window.__e2e.inView(word)) };
+  }, openWord);
+  assert.ok(shown && Math.abs(first - before) <= 3 * A_LINE_OF_WORDS, `on its side "${openWord}" is ${shown ? '' : 'not '}on screen and word ${first} is first, before the turn word ${before}`);
+  await page.close();
+}
+
 /** The word stays selected, and Ignore stands where the new shape has it: beside Next word on a sheet, at the end of the levels on a card. */
 export async function theWordPanelTakesTheNewShapesButtons(ctx) {
   const page = await openFullReader(ctx, { width: 360, height: 740, mobile: true });

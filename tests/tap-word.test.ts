@@ -45,7 +45,6 @@ const { definition, language, panel, vocabularySeek, wordSplitting } = await imp
 const { gestureScheme } = await import('../src/app/gesture-scheme');
 const { clickChangesLevel, levelRing } = await import('../src/app/level-ring');
 const { closePhrase, openPhrase, phrase, shownPhrase } = await import('../src/app/phrase-selection');
-const { beforeYouStart } = await import('../src/app/sort-first');
 const { fixStep, wordTab } = await import('../src/app/panel-state');
 const { waitingMarks } = await import('../src/vocab/quick-marks');
 const { lastEncounter } = await import('../src/app/encounters');
@@ -81,7 +80,6 @@ beforeEach(() => {
   definition.value = null;
   panel.value = null;
   vocabularySeek.value = null;
-  beforeYouStart.value = null;
   levelRing.value = null;
   gestureScheme.value = 'hold-menu';
   clickChangesLevel.value = true;
@@ -118,13 +116,6 @@ describe('a finger’s tap that gives the definition (the default)', () => {
   it('just beside a word opens it too', () => {
     expect(page.onTapNear(inText('casa'))).toBe(true);
     expect(opened()).toBe('casa');
-  });
-
-  it('does nothing to a word while "Before you start" waits for its answer', () => {
-    beforeYouStart.value = {} as typeof beforeYouStart.value;
-    expect(page.onTapWord(inText('casa'), FINGER)).toBe(true);
-    expect(opened()).toBeNull();
-    expect(heard.set).toEqual([]);
   });
 });
 

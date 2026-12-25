@@ -305,6 +305,12 @@
   min-width: 0;
 }
 
+.start-starter-stories {
+  margin-top: var(--space-2);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text);
+}
 .start-starter-text .start-label {
   margin-bottom: var(--space-3);
 }
@@ -329,30 +335,14 @@
   margin-top: 0;
 }
 
-/* A way back from an empty start (KW7): one compact row on the desk at the top of a new reader's page, the question
-   and its line at the start, Restore from backup at the end; on a narrow phone the button goes under them (R22 priya).
-   A bigger gap under it than inside it keeps it apart from the headline. */
-.start-back {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
-}
-.start-welcome > .start-back + * {
-  margin-top: var(--space-8);
-}
-.start-back-text {
-  flex: 1 1 14rem;
-}
-.start-back-note {
-  margin-top: var(--space-1);
-  font-size: var(--text-sm);
-  line-height: 1.4;
-  color: var(--text-muted);
+/* Restore from backup, in the header of a new reader's page (KW7, R22 priya): on one line with the logo and Settings,
+   also on a narrow phone with very large text. */
+.header-right:has(> .start-back) {
+  flex-wrap: nowrap;
 }
 .start-back-button {
   flex: none;
+  font-size: min(var(--text-base), 4.2vw);
 }
 
 /* --- Returning reader --- */
@@ -780,6 +770,10 @@ nav.start-group-card {
   line-height: 1.45;
   font-weight: 600;
   color: var(--danger);
+}
+/* A new reader's few words: the same sign, in ink, as the red one frightened them (interviews, 24 Dec 2026). */
+.start-copies-risk-few {
+  color: var(--text);
 }
 .start-copies-risk .icon {
   flex: none;

@@ -201,6 +201,9 @@ jobs:
           adb wait-for-device
           adb reverse tcp:4173 tcp:4173
           adb shell dumpsys package com.android.chrome | grep versionName || true
+          # No windows over the page: Chrome's question about notifications, and Android's about an app that is slow to answer.
+          adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS || true
+          adb shell settings put global hide_error_dialogs 1
           # Chrome's own welcome pages are left out.
           adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
           adb shell am set-debug-app --persistent com.android.chrome || true
@@ -214,11 +217,13 @@ jobs:
             sleep 5
           done
           adb exec-out screencap -p > ios-probe-out/final.png || true
+          adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
           cat ios-probe-out/server.log
       - name: Screenshots into the log
         if: always()
         run: |
           tail -5 emulator.log || true
+          command -v convert > /dev/null || (sudo apt-get update && sudo apt-get install -y imagemagick) > /dev/null 2>&1
           cd ios-probe-out
           for f in *.png; do
             convert "$f" -resize 900x900 "small-$f" || continue

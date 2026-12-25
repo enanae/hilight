@@ -24,17 +24,32 @@
   addEventListener('error', (event) => errors.push(String(event.message)));
   addEventListener('unhandledrejection', (event) => errors.push(String(event.reason?.message ?? event.reason)));
 
+  /** The sheet findThePage lays over the page, while it is there: its tap is kept from the app, which would close an open panel. */
+  let sheet = null;
+  for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click'])
+    addEventListener(type, (event) => {
+      if (!sheet) return;
+      event.stopImmediatePropagation();
+      if (type === 'pointerdown') sheet.dispatchEvent(new CustomEvent('found', { detail: { x: event.clientX, y: event.clientY } }));
+    }, { capture: true });
+
   /** Where the page stands on the device's screen, in the screen's pixels: found with one tap on a sheet laid over everything. */
   let origin = { x: 0, y: 0 };
   async function findThePage() {
-    const sheet = Object.assign(document.createElement('div'), { style: 'position:fixed;inset:0;z-index:99999;background:#fff' });
+    sheet = Object.assign(document.createElement('div'), { style: 'position:fixed;inset:0;z-index:99999;background:#fff' });
     document.documentElement.append(sheet);
     const at = { x: Math.round(screen.width * devicePixelRatio * 0.5), y: Math.round(screen.height * devicePixelRatio * 0.5) };
-    const touched = new Promise((r) => sheet.addEventListener('pointerdown', (event) => r({ x: event.clientX, y: event.clientY }), { once: true }));
-    await input({ do: 'tap', ...at });
-    const page = await Promise.race([touched, sleep(15000).then(() => null)]);
+    const touched = new Promise((r) => sheet.addEventListener('found', (event) => r(event.detail), { once: true }));
+    // A window of Android or Chrome over the page takes the first tap: its picture is kept, and the tap made again.
+    let page = null;
+    for (let i = 1; i <= 4 && !page; i++) {
+      await input({ do: 'tap', ...at });
+      page = await Promise.race([touched, sleep(6000).then(() => null)]);
+      if (!page) await post(`/probe/shot?name=tap-missed-${i}`);
+    }
     await sleep(500);
     sheet.remove();
+    sheet = null;
     if (!page) throw new Error('the tap never reached the page');
     origin = { x: at.x - page.x * devicePixelRatio, y: at.y - page.y * devicePixelRatio };
   }
@@ -136,6 +151,8 @@
     await sleep(6000);
     await findThePage();
     await report('word-turned-back', { wasFirst: before });
+    // With nothing open, Back leaves Chrome, and the walk would end there.
+    if (!popup()) throw new Error('the word panel is closed after the turns');
     await key('back');
     await sleep(2500);
     await report('back-closes-the-panel', { panelOpen: popup() !== null, stillReading: e2e().words().length > 0 });
@@ -143,7 +160,7 @@
     await input({ do: 'hold', ...middle(aWord()), ms: 900 });
     await sleep(2500);
     await report('word-held', { browserSelection: String(getSelection()), panelOpen: popup() !== null });
-    await key('back');
+    if (popup()) await key('back');
     await sleep(2500);
 
     document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'v', bubbles: true }));

@@ -276,4 +276,4 @@ If sprint 1 runs long, or the languages measure worse than on 14 December, the f
 | S13 | A filmstrip check of the app's main moments on a slowed phone: first visit, the free book, reopening, each place opened, Practice started. Every frame where something pops in, flashes, moves or shows half drawn is listed and fixed | Still to do. The probe used on 17 Dec (`/mnt/project-files/app-feel/fs-probe.mjs`) films one book's opening; it needs the other moments |
 | S14 | On a first visit the start page appears finished, not the header first and the page a moment later | Still to do (part 4a, F2) |
 | S15 | "You are offline" shows only when the device is offline, not when one site (such as Wiktionary) cannot be reached | Still to check. Seen in the cloud, where other sites are blocked |
-| S16 | After "Before you start", the title page comes with its Start reading button and the book's strip, not one after the other | Still to check (seen 17 Dec, frame by frame) |
+| S16 | When the reader's own book opens, the title page comes with its Start reading button and the book's strip, not one after the other | Still to check (seen 17 Dec, frame by frame) |

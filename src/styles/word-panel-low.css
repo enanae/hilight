@@ -520,7 +520,8 @@
   background-color: var(--fill);
   color: var(--text-muted);
   font: inherit;
-  font-size: var(--text-base);
+  /* On a narrow phone with very large text the word would run over its button's edge. */
+  font-size: min(var(--text-base), 4.6vw);
   cursor: pointer;
 }
 .panel-nav-words > .panel-nav-ignore:disabled {

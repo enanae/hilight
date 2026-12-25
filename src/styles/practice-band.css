@@ -37,6 +37,8 @@
   min-width: 0;
   padding-inline: var(--space-4);
   white-space: nowrap;
+  /* At a very large text size the words shrink to the band's width instead of running over their buttons' edges. */
+  font-size: min(var(--text-lg), 5cqi);
 }
 /* In a narrow band (a phone of 375 px or less) the two answers leave out their ›, and on the narrowest their sides
    are 4 px, so that "Did not know" fits beside Previous. */
@@ -48,7 +50,7 @@
 @container (max-width: 300px) {
   .practice-content .practice-actions > :is(.practice-missed, .practice-knew) {
     padding-inline: var(--space-2);
-    font-size: var(--text-base);
+    font-size: min(var(--text-base), 5.4cqi);
   }
 }
 /* With Close's row under it (a phone), the bar and that row are one desk band (style guide, "the bottom band is one
