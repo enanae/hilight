@@ -63,7 +63,7 @@ export interface LowFacts {
  * level's name no longer ends the row: the level row shows it (Ane, 10 Dec).
  */
 export interface LowActions {
-  /** What Listen says: the word as printed. */
+  /** What Listen says: the word as printed (a guessed name of several words is read whole). */
   say: string;
   /** The sentence around the word, for Translate the sentence; null when there is none. */
   sentence: string | null;
@@ -157,7 +157,7 @@ export function LowLine(props: {
             {run === null && facts.hanja && !facts.base && <span class="word-panel-low-hanja">({facts.hanja})</span>}
           </span>
           {/* Listen beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
-          {actions && run === null && <ListenButton say={actions.say} lang={lang} />}
+          {actions && <ListenButton say={run ?? actions.say} lang={lang} />}
           {run === null && facts.base && !card && !marked && (
             <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
               {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}

@@ -398,7 +398,6 @@
 }
 .word-panel-low-name-button {
   flex: none;
-  margin-inline-start: var(--gap-rows);
 }
 /* A pattern's word rows, each on a line of its own (Ane, 17 Dec 2026: in Safari they ran into each other), and
    scrolled in their own box once there are more than fit, so that the panel stays low enough for the whole phrase
