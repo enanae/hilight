@@ -6,12 +6,9 @@ import { effect, untracked } from '@preact/signals';
 import { closePhrase, closePopup } from './phrase-selection';
 import { chunkWordsAround } from '../phrases/chunks';
 import { definition, lastLooked, vocabularySeek, language, panel, openVocabularyAt } from './state';
-import { WIDER_THAN_PHONE } from '../screen-size';
+import { wideScreen } from './components/frame/frame-place';
 import { markPressed, pressedWordSpan, wordPieces } from './pressed-word';
 import { defineWord } from './open-word';
-
-/** Wider than this, Vocabulary is a column beside the page, and pointing at the book searches it (story W5). */
-const VOCABULARY_BESIDE_PAGE = WIDER_THAN_PHONE;
 
 /**
  * With Vocabulary open beside the page, a right-click on a word opens no card: the list finds the word (its
@@ -21,7 +18,7 @@ const VOCABULARY_BESIDE_PAGE = WIDER_THAN_PHONE;
  */
 export function findInVocabulary(span: HTMLElement, { marking = false } = {}): boolean {
   const word = span.dataset.word;
-  if (panel.value !== 'vocab' || !word || !window.matchMedia(VOCABULARY_BESIDE_PAGE).matches) return false;
+  if (panel.value !== 'vocab' || !word || !wideScreen()) return false;
   closePhrase();
   definition.value = null;
   // A word of a saved phrase: the list shows the phrase, and the whole phrase keeps the outline.
