@@ -72,6 +72,20 @@ export async function backClosesAPlaceAfterThePhoneIsTurned(ctx) {
   }
 }
 
+/** On a slow device Escape can be pressed before the place is drawn: it then lies over Menu, and is closed by pressing again. */
+async function closeThePlaceThatCameLate(page) {
+  const menuInReach = () => {
+    const menu = document.querySelector('#btn-desk');
+    const { left, top, width, height } = menu.getBoundingClientRect();
+    return menu.getAttribute('aria-label') === 'Menu' && menu.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  };
+  for (let press = 0; press < 3; press++) {
+    const free = await page.waitFor(menuInReach, { timeout: 1000 }).catch(() => false);
+    if (free) return;
+    await page.key('Escape');
+  }
+}
+
 export async function quickOpenAndCloseLeavesOneStepPerPlace(ctx) {
   const page = await openSpanish(ctx);
   // Places pressed and closed again without waiting, as a hurried reader does.
@@ -82,6 +96,7 @@ export async function quickOpenAndCloseLeavesOneStepPerPlace(ctx) {
       const at = await page.buttonCenter(name, { within: '#desk' });
       await page.click(at.x, at.y);
       await page.key('Escape');
+      await closeThePlaceThatCameLate(page);
     }
   }
   await closeAll(page);

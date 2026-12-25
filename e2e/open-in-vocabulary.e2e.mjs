@@ -124,12 +124,13 @@ export async function laptopOpenInVocabularyDrawsOnlyTheRowsAroundTheWord(ctx) {
   await settle(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the rows around the word' });
   await settle(page, 800);
   const list = await page.evaluate(() => ({
     rows: document.querySelectorAll('#vocab-panel .vb-row').length,
     earlier: document.querySelector('#vocab-panel .vb-show-earlier') !== null,
   }));
-  assert.ok(list.rows > 0 && list.rows <= 310, `only the rows around the word are drawn (${list.rows} rows)`);
+  assert.ok(list.rows <= 310, `only the rows around the word are drawn (${list.rows} rows)`);
   if (!list.earlier) return;
   // The rows above come once the reader moves the list towards them.
   const scroller = await page.evaluate(() => window.__e2e.rect(document.querySelector('#vocab-panel .vocab-scroll')));
