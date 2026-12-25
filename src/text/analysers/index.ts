@@ -5,7 +5,7 @@
  * language takes one entry here and one adapter file.
  */
 import { setAnalyser, type Analyser } from '../tokenizer';
-import { isDownloaded, pruneDownloads, removeDownload } from './download';
+import { isDownloaded, pruneDownloads, removeDownload, stopDownload } from './download';
 import { removeKeptSplits } from './kept-splits';
 import { StoodStillError } from '../../while-it-moves';
 // Only the URL of each file is imported here; the file itself is fetched by its adapter.
@@ -331,9 +331,9 @@ export function remakeWords(language: string): void {
   loaded.get(language)?.remake?.();
 }
 
-/** Stop using the language's analyser and release it. */
+/** Stop using the language's analyser and release it; one still loading stops downloading, so that the next load starts afresh. */
 export function unloadAnalyser(language: string): void {
-  loading.delete(language);
+  if (loading.delete(language)) entryOf(language)?.urls.forEach(stopDownload);
   const current = loaded.get(language);
   if (!current) return;
   loaded.delete(language);

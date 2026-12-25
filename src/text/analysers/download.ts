@@ -28,10 +28,15 @@ export async function isDownloaded(url: string): Promise<boolean> {
   }
 }
 
-/** Delete the stored file at `url`, if there is one, and stop its download, if one runs. */
-export async function removeDownload(url: string): Promise<void> {
+/** Stop the download of the file at `url`, if one runs: whoever waits for it hears that it failed, and nothing is stored. */
+export function stopDownload(url: string): void {
   running.get(url)?.stop.abort();
   running.delete(url);
+}
+
+/** Delete the stored file at `url`, if there is one, and stop its download, if one runs. */
+export async function removeDownload(url: string): Promise<void> {
+  stopDownload(url);
   try {
     await (await openCache())?.delete(url);
   } catch {
@@ -97,9 +102,11 @@ export async function download(url: string, onProgress?: (fraction: number) => v
     onProgress?.(1);
     return cached;
   }
-  const { bytes, hearers } = running.get(url) ?? startDownload(url, expected);
+  const shared = running.get(url);
+  const { bytes, hearers } = shared ?? startDownload(url, expected);
   if (onProgress) hearers.add(onProgress);
-  return bytes;
+  // A copy for whoever joined: each hands its bytes to a worker, which takes them away from the page.
+  return shared ? bytes.then((whole) => whole.slice()) : bytes;
 }
 
 /** A download under way, which everyone who asks for the same file meanwhile shares. */

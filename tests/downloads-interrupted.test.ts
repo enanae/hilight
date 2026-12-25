@@ -217,7 +217,7 @@ describe('a language pack', () => {
     expect(device.stored('hilight-word-data')).toEqual([]);
   });
 
-  it('is fetched once when it is turned off and on again while it downloads', async () => {
+  it('is not downloaded twice at the same time when it is turned off and on again', async () => {
     device.site.set(PACK, new Uint8Array(64).fill(3));
     const packs = await packsWithABook();
     const letThrough = device.hold(PACK);
@@ -226,8 +226,17 @@ describe('a language pack', () => {
     packs.unloadAnalyser('ja');
     void packs.loadAnalyser('ja').catch(() => undefined);
     await settled();
-    expect(device.requests.filter((url) => url.endsWith(PACK))).toHaveLength(1);
+    const signals = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith(PACK)).map(([, init]) => init?.signal?.aborted);
+    expect(signals).toEqual([true, false]);
     letThrough();
     await settled();
+    expect(device.stored('hilight-word-data')).toHaveLength(1);
+  });
+
+  it('gives each of two who ask at once bytes of their own, as each hands them to a worker', async () => {
+    device.site.set(PACK, new Uint8Array(64).fill(3));
+    const { download } = await import('../src/text/analysers/download');
+    const ask = () => download('https://site.example/pack.wasm').then((bytes) => structuredClone(bytes.buffer, { transfer: [bytes.buffer as ArrayBuffer] }).byteLength);
+    expect(await Promise.all([ask(), ask()])).toEqual([64, 64]);
   });
 });
