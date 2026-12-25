@@ -315,15 +315,6 @@
   font: 15px/1.4 var(--font-ui);
   animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
 }
-.changed-list-handle {
-  flex: none;
-  /* Only where the list rises as a sheet: on a laptop it is a card, with no handle (style guide 2.10). */
-  width: 36px;
-  height: 5px;
-  margin: 8px auto;
-  border-radius: 3px;
-  background: var(--border-control);
-}
 .changed-list-title {
   flex: none;
   margin: 4px 0 var(--gap-groups);
@@ -402,11 +393,7 @@
     bottom: 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-  }
-  .changed-list-handle {
-    visibility: hidden;
-    height: 0;
-    margin-block: var(--gap-rows) 0;
+    padding-top: 8px;
   }
 }
 
