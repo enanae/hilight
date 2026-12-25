@@ -3,11 +3,13 @@
  * interviews): a returning reader was never invited to practise, and a count of the whole pile made readers feel they
  * owed work (Ane, 13 Dec: no pile count on the start screen). So the start page offers one round of at most
  * ROUND_SIZE words, never the size of the pile: the words that are due, the longest waiting first; else the words
- * marked while reading and never practised, the newest first. The round starts at once (practiceRound in state.ts).
+ * marked while reading and never practised, the newest first. A word answered today waits for another day, missed ones
+ * too, as at the end of a session (RoundEnd.tsx): "Nothing more due today" was followed here by "Review 1 word that is
+ * due". The round starts at once (practiceRound in state.ts).
  */
 import { displayLevel } from '../levels/config';
 import { chosenStartSteps } from '../practice/settings';
-import { dueParts } from '../practice/schedule';
+import { answeredToday, dueParts } from '../practice/schedule';
 import { isStep, startSteps } from '../practice/steps';
 import { practiceLoaded, records } from '../practice/store';
 import { vocabulary } from '../vocab/vocabulary';
@@ -42,7 +44,9 @@ export function practiceRound(language: string, now = Date.now()): PracticeRound
         .map((s) => [vocabulary.levelWord(language, s.word), s.word]),
     ).values(),
   ];
-  const { due, fresh } = dueParts(words, (word) => wordRecords[vocabulary.levelWord(language, word)], now);
+  const recordOf = (word: string) => wordRecords[vocabulary.levelWord(language, word)];
+  const waiting = words.filter((word) => !answeredToday(recordOf(word), now));
+  const { due, fresh } = dueParts(waiting, recordOf, now);
   if (due.length > 0) return { kind: 'due', words: due.slice(0, ROUND_SIZE), waiting: due.length };
   if (fresh.length === 0) return null;
   const markedAt = (word: string) => vocabulary.changedAt(language, vocabulary.levelWord(language, word)) ?? 0;
