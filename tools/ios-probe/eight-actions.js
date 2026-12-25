@@ -73,7 +73,9 @@
    * page alone is the app's work; one in the frames alone is Safari's drawing.
    */
   const STALL_MS = 400;
+  const BEAT_MS = 300;
   const stalls = [];
+  nameLongWork();
   let doing = 'opening';
   function watchClocks() {
     const noted = (clock) => (gap) => gap > STALL_MS && stalls.push({ clock, gap: Math.round(gap), until: new Date().toISOString().slice(11, 23), doing });
@@ -92,8 +94,38 @@
       page(now - lastTick);
       lastTick = now;
     }, 50);
-    const ticking = `let last = performance.now(); setInterval(() => { const now = performance.now(); if (now - last > ${STALL_MS}) postMessage(now - last); last = now; }, 50);`;
-    new Worker(URL.createObjectURL(new Blob([ticking], { type: 'text/javascript' }))).onmessage = (event) => worker(event.data);
+    setInterval(() => post('/probe/beat'), BEAT_MS);
+    new Worker('/probe/clock.worker.js').onmessage = (event) => {
+      if (event.data === 0) stalls.push({ clock: 'worker', started: true });
+      else worker(event.data);
+    };
+  }
+
+  /** Calls that make the browser lay the page out or read much at once, and the page's timers, noted when one is long. */
+  function nameLongWork() {
+    const LONG_MS = 200;
+    const note = (what, ms, stack) => stalls.push({ clock: 'code', gap: Math.round(ms), until: new Date().toISOString().slice(11, 23), doing, what, stack });
+    const timedCall = (what, call) =>
+      function (...given) {
+        const start = performance.now();
+        try {
+          return call.apply(this, given);
+        } finally {
+          const ms = performance.now() - start;
+          if (ms > LONG_MS) note(what, ms, new Error().stack.split('\n').slice(1, 7).map((line) => line.replace(/https?:.*\/assets\//, '')).join(' < '));
+        }
+      };
+    for (const [owner, names] of [[Element.prototype, ['getBoundingClientRect', 'getClientRects', 'querySelectorAll']], [Range.prototype, ['getBoundingClientRect', 'getClientRects']], [JSON, ['parse', 'stringify']], [Document.prototype, ['elementFromPoint', 'elementsFromPoint']]])
+      for (const name of names) if (owner[name]) owner[name] = timedCall(name, owner[name]);
+    for (const [owner, names] of [[HTMLElement.prototype, ['offsetHeight', 'offsetWidth', 'offsetTop']], [Element.prototype, ['scrollTop', 'scrollHeight', 'clientHeight', 'clientWidth']], [IDBRequest.prototype, ['result']]])
+      for (const name of names) {
+        const own = Object.getOwnPropertyDescriptor(owner, name);
+        if (own?.get) Object.defineProperty(owner, name, { ...own, get: timedCall(name, own.get) });
+      }
+    for (const name of ['setTimeout', 'requestAnimationFrame']) {
+      const given = window[name];
+      window[name] = (work, ...rest) => given.call(window, typeof work === 'function' ? timedCall(`${name} ${String(work).slice(0, 160)}`, work) : work, ...rest);
+    }
   }
 
   const times = {};
@@ -205,6 +237,7 @@
       await post('/probe/report', { step, middle: sorted[Math.floor(sorted.length / 2)], slowest: sorted.at(-1), all });
     }
     for (const stall of stalls) await post('/probe/report', { step: 'stall', ...stall });
+    await post('/probe/beat?last=1');
     await post('/probe/report', { step: 'done', errors: errors.splice(0) });
   }
 

@@ -111,6 +111,47 @@ if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
   setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now} ${footprint.now ?? '-'}\n`), 1000).unref();
 }
 
+/**
+ * What a page that has stopped answering is doing: a probe asks for /probe/beat every BEAT_MS, and when the beats stop
+ * for longer than SILENT_MS, macOS's own `sample` lists where the page's process is (Safari's code, by name; the app's
+ * is only addresses). The lines that hold most of the time go to the server's log, as BUSY lines.
+ */
+const SILENT_MS = 1200;
+const SAMPLE_SECONDS = 2;
+const SAMPLES_AT_MOST = 8;
+let lastBeat = null;
+let samples = 0;
+let askingWhy = false;
+let lastTurn = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  if (now - lastTurn > SILENT_MS) console.log(`MAC PAUSED for ${now - lastTurn} ms until ${new Date(now).toISOString().slice(11, 19)}`);
+  lastTurn = now;
+  if (lastBeat === null || askingWhy || samples >= SAMPLES_AT_MOST || Date.now() - lastBeat < SILENT_MS) return;
+  const largest = [...processes].sort(([, a], [, b]) => b.mb - a.mb)[0]?.[0];
+  if (!largest) return;
+  askingWhy = true;
+  samples++;
+  const silentFor = Date.now() - lastBeat;
+  execFile('sample', [largest, String(SAMPLE_SECONDS)], { encoding: 'utf8', maxBuffer: 1e8 }, (error, text) => {
+    askingWhy = false;
+    console.log(`BUSY sample ${samples}, ${new Date().toISOString().slice(11, 19)}, silent for ${silentFor} ms${error ? `: ${error.message.slice(0, 200)}` : ''}`);
+    for (const line of busiestLines(text ?? '')) console.log(`BUSY ${line}`);
+  });
+}, 250).unref();
+
+/** The lines of a sample's call graph that hold at least a tenth of the main thread's time, and what was on top. */
+function busiestLines(text) {
+  const [graph, tops = ''] = text.split('Sort by top of stack');
+  const lines = graph.split('\n').map((line) => ({ line, count: Number(/^[\s+!:|]*(\d+) /.exec(line)?.[1] ?? 0) }));
+  const main = lines.findIndex(({ line }) => line.includes('com.apple.main-thread'));
+  if (main === -1) return [];
+  const next = lines.findIndex(({ line }, i) => i > main && / Thread_\w+/.test(line));
+  const least = lines[main].count / 10;
+  const busy = lines.slice(main, next === -1 ? undefined : next).filter(({ count }) => count >= least);
+  return [...busy.slice(0, 160).map(({ line }) => line.replace(/\s*\[0x.*$/, '').replaceAll(/^[\s+!:|]+/g, (indent) => `${indent.length} `).slice(0, 200)), ...tops.split('\n').slice(0, 15)];
+}
+
 /** A report with the footprint added, and at the end every page process seen, with the highest each ever held. */
 function withFootprint(text) {
   const report = JSON.parse(text);
@@ -166,9 +207,9 @@ createServer(async (request, response) => {
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
   }
   // The built files whose names hold ?match= (kiwi-alone.js finds Kiwi's worker and WebAssembly by it).
-  // For kiwi-parts.js: its worker, and the kiwi-nlp package it builds Kiwi from.
-  if (url.pathname === '/probe/kiwi-parts.worker.js') {
-    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL('./kiwi-parts.worker.js', import.meta.url)));
+  // The workers of kiwi-parts.js and eight-actions.js, and the kiwi-nlp package that kiwi-parts.js builds Kiwi from.
+  if (['/probe/kiwi-parts.worker.js', '/probe/clock.worker.js'].includes(url.pathname)) {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./${basename(url.pathname)}`, import.meta.url)));
   }
   if (url.pathname.startsWith('/probe/kiwi-nlp/')) {
     const file = normalize(join(resolve('node_modules/kiwi-nlp/dist'), url.pathname.slice('/probe/kiwi-nlp/'.length)));
@@ -255,6 +296,11 @@ createServer(async (request, response) => {
   // A finger, the keyboard or a key on an Android device (android-walk.js); answered once it is done.
   if (url.pathname === '/probe/input') {
     if (android) await inputAndroid(url.searchParams).catch((error) => console.log(`INPUT FAILED: ${error.message}`));
+    return response.writeHead(204).end();
+  }
+  // The page still answers (see SILENT_MS); `last` when the probe is done.
+  if (url.pathname === '/probe/beat') {
+    lastBeat = url.searchParams.has('last') ? null : Date.now();
     return response.writeHead(204).end();
   }
   if (url.pathname === '/probe/shot') {

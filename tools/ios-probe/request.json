@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "The eight actions again, with clocks that tell a pause of the Mac from work in the app",
+  "why": "Find what keeps Safari busy for some seconds after a book is opened",
   "runs": [
     { "probe": "eight-actions.js", "pack": "es" }
   ]

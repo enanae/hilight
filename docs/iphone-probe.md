@@ -75,9 +75,11 @@ panel, the next chapter and opening a word in Vocabulary, from the press to the 
 Safari cannot be slowed down as Chrome can, so these are the times of a fast phone. The slow phone's times come from
 `e2e/press-steps-probe.e2e.mjs`.
 
-GitHub's Macs stand still for some seconds now and then, and a single slow time may be that. A `stall` report names the
-clock that stopped: `worker` means the whole Mac did, `page` without `worker` means the app kept Safari busy, and
-`frames` alone means that Safari did not draw.
+A slow time can be the app's or the Mac's. A `stall` report names the clock that stopped: `worker` means Safari's whole
+process did, `page` without `worker` means that something kept the page busy, and `frames` alone means that Safari did
+not draw. The clock has started when a `stall` report says `"started":true`. `MAC PAUSED` in the server's log is the Mac
+itself. A `code` stall names a call that took more than 200 ms and where in the built app it was made. When a page asks
+for `/probe/beat` and then falls silent, the `BUSY` lines in the log say what Safari's process was doing (macOS's `sample`).
 
 ## An iPad, upright and on its side
 
