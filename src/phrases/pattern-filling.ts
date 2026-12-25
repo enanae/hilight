@@ -23,6 +23,10 @@ export interface FilledDefinition {
 
 /** Where a definition takes the pattern's words: "…", or a doing word in brackets. */
 const PLACE = /…|\((?:do|does|doing|done|did)\)/g;
+/** A note that the pattern's words stand before it, so that they cannot follow its definition. */
+const COMES_AFTER = /[^\s,;] \((?:[^()]*[,;] ?)?after an? [^()]*\)/u;
+/** A definition that is one explanation in brackets, with none inside it: "(turns the sentence into a question)". */
+const ONLY_EXPLAINS = /^\(([^()]*)\)$/u;
 /** A sense that ends in a doing word without brackets, after a word or two: "is doing", "would have done". */
 const BARE_PLACE = /^(\S.*\s)(doing|done|did|does)$/u;
 
@@ -40,7 +44,8 @@ export function fillDefinition(definition: string, fillings: readonly string[], 
   }
   // No sense says where the words go: one gap goes after the first sense ("want to" + "eat"), unless that sense
   // explains instead of translating ("(the action is done: did, has done)" for 了): the words would trail the note.
-  if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0] && !explains(senses[0])) {
+  // Nor where the pattern's words come before it: "off, away (after a verb)" read "off jump" (25 Dec 2026).
+  if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0] && !explains(senses[0]) && !COMES_AFTER.test(definition)) {
     // A sense that ends in the doing word itself ("is doing", "has done") takes the words in its place, in that form:
     // after it they read "is doing go", "is done cook" (Hindi starter's first page, 20 Dec 2026).
     const bare = BARE_PLACE.exec(senses[0]);
@@ -67,9 +72,11 @@ export function unfilledDefinition(definition: string): FilledDefinition {
 /**
  * A definition without the senses that are only the place of the pattern's words: "…; puts what is acted on before the
  * verb" (把) is "puts what is acted on before the verb" wherever no sentence fills it, as in Vocabulary and Practice.
+ * And without the brackets around one that only explains: they tell fillDefinition not to put words after it, and tell a
+ * reader nothing.
  */
 export function withoutBarePlaces(definition: string): string {
-  return sensesOf(definition, ';')
+  return sensesOf(definition.replace(ONLY_EXPLAINS, '$1'), ';')
     .filter((sense) => sense.replace(PLACE, '').trim() !== '')
     .join('; ');
 }
