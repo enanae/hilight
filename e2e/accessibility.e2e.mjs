@@ -302,7 +302,7 @@ export async function phoneLargeTextNothingOverlapsOrIsCut(ctx) {
     await page.settled({ atLeast: 300 });
     await openSettings(page);
     await check('Settings, the contents');
-    for (const [at, tab] of [['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['study'], ['fix'], ['data']]) {
+    for (const [at, tab] of [['try', 'page'], ['try', 'marks'], ['try', 'taps'], ['try', 'sound'], ['marking'], ['practice'], ['fix'], ['data']]) {
       await turnSettingsTo(page, at, tab ?? null);
       // One screenful at a time. Under Try on, the book card and its tabs stay pinned at the top, and the rest scrolls beneath them.
       await page.evaluate(() => document.querySelector('.modal .modal-body').scrollTo(0, 0));

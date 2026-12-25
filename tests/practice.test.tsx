@@ -895,7 +895,7 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Choose', 'not practised', 'not practised']);
   });
 
-  it('leaves where a level starts in practice off its card in Marks: it is chosen on the Study page (DD10)', async () => {
+  it('leaves where a level starts in practice off its card in Marks: it is chosen on the Practice page (DD10)', async () => {
     levels.value = THREE_LEVELS;
     const { requestSettingsPlace } = await import('../src/app/settings-book');
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
@@ -905,11 +905,11 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(screen.queryAllByRole('button', { name: /in practice:/ })).toEqual([]);
   });
 
-  it('chooses where each of the reader\'s levels starts in practice on the Study page, stored when changed', async () => {
+  it('chooses where each of the reader\'s levels starts in practice on the Practice page, stored when changed', async () => {
     levels.value = THREE_LEVELS;
     const { requestSettingsPlace } = await import('../src/app/settings-book');
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
-    requestSettingsPlace({ page: 'study' });
+    requestSettingsPlace({ page: 'practice' });
     render(<SettingsBook />);
     const seen = await screen.findByRole('group', { name: 'In practice, Seen words start at' });
     expect(within(seen).getByRole('button', { name: 'Choose' }).getAttribute('aria-pressed')).toBe('true');
@@ -925,9 +925,9 @@ describe('practice: levels set the starting step (P8)', () => {
 });
 
 describe('practice settings', () => {
-  it('keep only whether saved phrases come up on the Study page', async () => {
+  it('keep only whether saved phrases come up on the Practice page', async () => {
     const { requestSettingsPlace } = await import('../src/app/settings-book');
-    requestSettingsPlace({ page: 'study' });
+    requestSettingsPlace({ page: 'practice' });
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     await screen.findByRole('heading', { name: 'Practice' });

@@ -101,7 +101,7 @@ export async function everyControlAndScrollerAnswersAFingerAsAnApp(ctx) {
 
   await openSettingsAt(page, 'contents');
   await check('Settings, contents');
-  for (const at of ['study', 'fix', 'data']) {
+  for (const at of ['practice', 'fix', 'data']) {
     await turnSettingsTo(page, at);
     await check(`Settings, ${at}`);
   }

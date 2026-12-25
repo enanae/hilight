@@ -17,7 +17,7 @@ const CHANGES = [
 ] as const;
 
 /** The line for a reader who saw "64% known" in the bottom bar before story PG1. */
-const KNOWN_HIDDEN = { picture: <><b>2 pages left</b> · <MenuDots /></>, text: 'The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.' } as const;
+const KNOWN_HIDDEN = { picture: <><b>2 pages left</b> · <MenuDots /></>, text: 'The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Page and text.' } as const;
 
 /** Every line the card showed is told: none of them shows again. */
 function seen(): void {
