@@ -1006,7 +1006,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           if (stepPart(1)) pressed.keep.removeAttribute('aria-busy');
           else void step(1, pressed);
         },
-        onGoOn: () => void readOn(() => reader.nextSection()),
+        onGoOn: ({ keep }) => void readOn(() => reader.nextSection()).finally(() => keep.removeAttribute('aria-busy')),
         chapterEnd,
         chapterStart,
       });

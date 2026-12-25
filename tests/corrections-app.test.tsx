@@ -135,7 +135,9 @@ describe('The Fix tab', () => {
     fireEvent.click(gap);
     expect(gap.getAttribute('aria-pressed')).toBe('true');
     fireEvent.click(splitHere);
-    expect(corrections.value.ko?.splits).toEqual([{ text: '대학생이', parts: ['대학생', '이'] }]);
+    // The button is drawn pressed first, then the word is split.
+    expect(splitHere.getAttribute('aria-busy')).toBe('true');
+    await vi.waitFor(() => expect(corrections.value.ko?.splits).toEqual([{ text: '대학생이', parts: ['대학생', '이'] }]));
     expect(definition.value).not.toBeNull();
   });
 

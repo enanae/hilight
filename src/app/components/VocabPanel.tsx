@@ -48,6 +48,7 @@ import { PAGE, useListPosition } from './vocab/list-position';
 import { useListChoices } from './vocab/use-list-choices';
 import { useSoughtWord } from './vocab/use-sought-word';
 import { useListedRows } from './vocab/use-listed-rows';
+import { useListWaits } from './vocab/use-list-waits';
 import { useListScroll } from './vocab/use-list-scroll';
 import { useWordPage } from './vocab/use-word-page';
 import { WordPage } from './vocab/WordPage';
@@ -136,7 +137,7 @@ export function VocabPanel(): JSX.Element {
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
   // Only where the page covers the list: beside it, the list read "No words match the current filters" (Ane, 18 Dec).
-  const pageOnly = !sideBySide && (sought.cardPageComing || (entries.length > 0 && openedFromCard.current));
+  const pageOnly = useListWaits(sideBySide && sought.cardPageComing) || (!sideBySide && (sought.cardPageComing || (entries.length > 0 && openedFromCard.current)));
   const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).

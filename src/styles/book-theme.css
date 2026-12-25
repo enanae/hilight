@@ -447,6 +447,13 @@
 .hl-banner:not(.hl-end-banner)[aria-busy='true'] {
   background: var(--fill-strong);
 }
+.hl-banner.hl-end-banner:is(:active, [aria-busy='true']) {
+  border-color: var(--primary-fill-hover);
+  background: var(--primary-fill-hover);
+}
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, [aria-busy='true']) {
+  background: var(--control) linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+}
 /* Each row has one place on screen in every section, so that a chapter button
    pressed there is still under the finger in the section it leads to
    (reader.ts, keepOnScreen): the top row above the text, and the bottom row at

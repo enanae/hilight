@@ -38,8 +38,9 @@ interface Props {
 }
 
 /** The list: the saved phrases, or the words in the order chosen, or why there are none. */
-export function ListRows(props: Props): JSX.Element {
+export function ListRows(props: Props): JSX.Element | null {
   const { choices, phrases, refilter } = props;
+  if (props.listed.pageOnly) return null;
   return (
     <>
       <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />

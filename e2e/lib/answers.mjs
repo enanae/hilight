@@ -157,3 +157,58 @@ export async function toStartPage(page) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page', timeout: 10_000 });
   await settle(page, 500);
 }
+
+/** Notes, in the page, when each press came down and was let go (window.__pressTimes), on the clock of the pictures. */
+const PRESS_TIMES = `(() => {
+  window.__pressTimes = {};
+  const at = (e) => performance.timeOrigin + e.timeStamp;
+  for (const [name, event] of [['down', 'pointerdown'], ['up', 'pointerup'], ['key', 'keydown']])
+    addEventListener(event, (e) => (window.__pressTimes[name] = at(e)), { capture: true, passive: true });
+})();`;
+
+export const installPressTimes = (page) => page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: PRESS_TIMES });
+
+/** Pictures this alike show the same thing: a caret, a fading edge. */
+const SAME = 0.0002;
+
+/**
+ * Press, and film the screen until it is still. In ms from the press: `first`, the first picture that differs from the
+ * one before the press (its pressed look counts), `result`, the first that shows most of what came of it, and `done`,
+ * the last change. `frames` has each picture that differs from the one before it: [ms, share changed since the press].
+ */
+export async function pressFilmed(page, press) {
+  const { session } = page;
+  const shots = [];
+  const stop = session.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    shots.push({ at: metadata.timestamp * 1000, png: Buffer.from(data, 'base64') });
+    session.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  const before = await picture(page);
+  await session.send('Page.startScreencast', { format: 'png', everyNthFrame: 1 });
+  try {
+    await sleep(150);
+    await press();
+    await page.settled({ atLeast: 900 });
+  } finally {
+    await session.send('Page.stopScreencast');
+    stop();
+  }
+  const times = await page.evaluate(() => window.__pressTimes);
+  const down = times.down ?? times.key;
+  const start = shots.filter((s) => s.at < down).at(-1)?.png ?? before;
+  const frames = [];
+  let last = start;
+  for (const { at, png } of shots.filter((s) => s.at >= down)) {
+    if (changed(last, png) <= SAME) continue;
+    frames.push([Math.round(at - down), changed(start, png), changed(png, shots.at(-1).png)]);
+    last = png;
+  }
+  const whole = changed(start, shots.at(-1)?.png ?? start);
+  return {
+    first: frames[0]?.[0] ?? null,
+    result: frames.find(([, since, left]) => since > SAME && left < Math.max(whole * 0.5, SAME))?.[0] ?? null,
+    done: frames.at(-1)?.[0] ?? null,
+    up: Math.round((times.up ?? down) - down),
+    frames: frames.map(([ms, since]) => [ms, Number((since * 100).toFixed(2))]),
+  };
+}

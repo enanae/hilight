@@ -64,6 +64,58 @@ async function startPage(ctx, size) {
   await answers(ctx, page, 'Remove La casa de los relojes from recent books', '#upload-area');
 }
 
+/**
+ * Work that keeps the page busy begins only after the pressed button was drawn (pressedFirst in src/app/while-working.ts):
+ * in the first frame after the press the button looks pressed, and the work has not begun. Measured on a slowed device
+ * by press-steps-probe.e2e.mjs, the screen stood still for up to 2 seconds before.
+ */
+async function drawnPressedFirst(page, name, within) {
+  await page.evaluate(
+    (n, w) => {
+      const button = window.__e2e.button(n, w === 'book' ? window.__e2e.root() : w, true);
+      button.scrollIntoView({ block: 'nearest' });
+      const look = () => ['backgroundColor', 'backgroundImage', 'opacity'].map((part) => getComputedStyle(button)[part]).join(' ');
+      const atRest = look();
+      window.__firstFrame = null;
+      button.addEventListener('click', () => requestAnimationFrame(() => {
+        window.__firstFrame = { there: button.isConnected && !button.hidden, busy: button.getAttribute('aria-busy') === 'true', changed: look() !== atRest };
+      }), { once: true, capture: true });
+    },
+    name,
+    within,
+  );
+  const at = await page.evaluate((n, w) => window.__e2e.rect(window.__e2e.button(n, w === 'book' ? window.__e2e.root() : w, true)), name, within);
+  await page.click(at.x, at.y);
+  const frame = await page.waitFor(() => window.__firstFrame, { message: `${name}: the first frame after the press` });
+  assert.deepEqual(frame, { there: true, busy: true, changed: true }, `${name} is drawn pressed before its work begins`);
+}
+
+async function busySteps(ctx, size) {
+  const page = await openFullReader(ctx, size);
+  await openWord(page);
+  await drawnPressedFirst(page, 'Open in Vocabulary', '.hl-popup');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open') !== null, { message: 'Vocabulary' });
+  await clear(page);
+  await openWord(page);
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('Word splits', { within: '.hl-popup' });
+  await page.settled({ atLeast: 500 });
+  await page.clickButton('Split between', { within: '.hl-popup', partial: true });
+  await drawnPressedFirst(page, 'Split', '.fix-actions');
+  await page.waitFor(() => document.querySelector('.fix-split') === null, { message: 'the word split' });
+  await clear(page);
+  await toChapterEnd(page);
+  await drawnPressedFirst(page, 'Go on to', 'book');
+}
+
+export async function phoneBusyStepsAreDrawnPressedFirst(ctx) {
+  await busySteps(ctx, PHONE);
+}
+
+export async function laptopBusyStepsAreDrawnPressedFirst(ctx) {
+  await busySteps(ctx, LAPTOP);
+}
+
 export async function phoneAnswersWhileReading(ctx) {
   await whileReading(ctx, PHONE);
 }

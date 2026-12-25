@@ -2,7 +2,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { useState } from 'preact/hooks';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { whileWorking } from '../src/app/while-working';
+import { pressedFirst, whileWorking } from '../src/app/while-working';
 
 afterEach(cleanup);
 
@@ -57,5 +57,28 @@ describe('a button that starts work', () => {
     await screen.findByText('Cancel');
     await vi.waitFor(() => expect(busy()).toBeNull());
     saving.end();
+  });
+});
+
+describe('a button whose work keeps the whole page busy', () => {
+  it('looks pressed before the work begins', async () => {
+    const lookedPressed: (string | null)[] = [];
+    render(<button onClick={pressedFirst(() => lookedPressed.push(busy()))}>Split</button>);
+    fireEvent.click(screen.getByRole('button'));
+    expect(lookedPressed).toEqual([]);
+    expect(busy()).toBe('true');
+    await vi.waitFor(() => expect(lookedPressed).toEqual(['true']));
+    await vi.waitFor(() => expect(busy()).toBeNull());
+  });
+
+  it('does the work once when pressed twice before it is over, and again after that', async () => {
+    const work = vi.fn();
+    render(<button onClick={pressedFirst(work)}>Split</button>);
+    fireEvent.click(screen.getByRole('button'));
+    fireEvent.click(screen.getByRole('button'));
+    await vi.waitFor(() => expect(busy()).toBeNull());
+    expect(work).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button'));
+    await vi.waitFor(() => expect(work).toHaveBeenCalledTimes(2));
   });
 });

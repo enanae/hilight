@@ -4,6 +4,8 @@
  * native-touch.css), so the reader sees at once that the press was taken, also while a save, a file or the network is
  * slow. Work that ends at once shows nothing extra. tests/guards/answers-at-once.test.ts asks for it on every button.
  */
+import { afterFrame } from '../browser-turns';
+
 type PressEvent = { currentTarget: EventTarget | null };
 
 /** How many of its presses each button is still working on. */
@@ -38,5 +40,22 @@ export function whileWorking<E extends PressEvent>(work: (event: E) => unknown):
     if (!(doing instanceof Promise) || !(button instanceof Element)) return;
     // finally() hands on a failure, so it is still reported as any other (async-errors.ts).
     void doing.finally(keepPressed(button));
+  };
+}
+
+/**
+ * An onClick for work that keeps the whole page busy (Split goes through the chapter again): the button is drawn pressed
+ * first, one frame, and the work begins after that. Otherwise the screen stands still until the work is over. A second
+ * press before the work is over does nothing.
+ */
+export function pressedFirst(work: () => unknown): (event: PressEvent) => void {
+  const start = whileWorking(async () => {
+    await afterFrame();
+    await work();
+  });
+  return (event) => {
+    const button = event.currentTarget;
+    if (button instanceof Element && (working.get(button) ?? 0) > 0) return;
+    start(event);
   };
 }

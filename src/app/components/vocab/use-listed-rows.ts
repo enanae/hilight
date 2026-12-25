@@ -37,7 +37,7 @@ interface ListSource {
   sittingsShown: unknown;
   /** Words given a new level while the panel is open: they stay listed. */
   pinned: ReadonlySet<string>;
-  /** A word's page covers the list: its rows are not worked out. */
+  /** A word's page covers the list, or is drawn before it: the rows are not worked out, and none are shown. */
   pageOnly: boolean;
 }
 
@@ -139,5 +139,5 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
     [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],
   );
   const groups = view.rows;
-  return { view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
+  return { pageOnly, view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
 }

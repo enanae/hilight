@@ -13,7 +13,7 @@ import { CHANGES_MESSAGE, changeShown } from '../../copies';
 import { shortDay, whenText } from '../../day-text';
 import { formatCount, joinAnd } from '../../format';
 import { languageName, levels, sayInPlace, vocabularyVersion } from '../../state';
-import { whileWorking } from '../../while-working';
+import { pressedFirst, whileWorking } from '../../while-working';
 import { levelName as nameOfLevel } from '../LevelMark';
 import { PlacedMessage } from '../PlacedMessage';
 import { PanelTapHint } from '../vocab/PanelTapHint';
@@ -286,7 +286,7 @@ function UndoQuestion({
         <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
           Cancel
         </button>
-        <button type="button" class="btn btn-primary btn-small" onClick={whileWorking(onUndo)}>
+        <button type="button" class="btn btn-primary btn-small" onClick={pressedFirst(onUndo)}>
           {`Undo ${formatCount(n)}`}
         </button>
       </span>
