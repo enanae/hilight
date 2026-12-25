@@ -427,7 +427,9 @@ export function startDiary(reader: Reader): () => void {
     levelsToNote.push(() => noteLevels(change.language, change.entries, before));
     void afterFrame().then(noteWaitingLevels);
   });
-  const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
+  const stopPhrases = phraseStore.subscribe((change) => {
+    if (!change.elsewhere) notePhrases(change.language, change.ids);
+  });
   const events = ['scroll', 'pointerdown', 'keydown'] as const;
   for (const name of events) window.addEventListener(name, onActivity, { capture: true, passive: true });
   return () => {
