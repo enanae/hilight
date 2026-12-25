@@ -96,6 +96,8 @@ export function shelfProgress(book: ShelfBook): number {
 /** A book with its bytes, as opened again. */
 export interface SavedBook {
   file: Blob;
+  /** The language it is read in; absent for a book kept before the shelf. */
+  language?: string;
   name: string;
   sectionIndex: number;
   scrollFraction: number;
@@ -905,7 +907,7 @@ export async function loadBook(): Promise<SavedBook | null> {
     const entry = (await shelfBooks()).find((b) => b.id === id);
     const file = entry ? await shelfBookFile(id) : null;
     if (!entry || !file) return null;
-    const saved: SavedBook = { file, id, name: entry.name, sectionIndex: entry.sectionIndex, scrollFraction: entry.scrollFraction };
+    const saved: SavedBook = { file, id, language: entry.language, name: entry.name, sectionIndex: entry.sectionIndex, scrollFraction: entry.scrollFraction };
     if (Number.isInteger(entry.textOffset) && entry.textOffset! >= 0) saved.textOffset = entry.textOffset;
     return saved;
   }

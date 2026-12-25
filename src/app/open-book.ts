@@ -21,7 +21,7 @@ import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
-import { openOnShelf, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
+import { chosenLanguage, openOnShelf, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
@@ -57,7 +57,7 @@ import {
 import { primaryLanguage } from '../text/word-key';
 import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
-import { changeLanguage, switchLanguage, useFormTable } from './book-language';
+import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
 
@@ -465,6 +465,11 @@ export async function restoreLastBook(): Promise<void> {
     openOnShelf.value = { book, id: saved.id };
     noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
   }
+  // HiLight may have been closed while a book in another language was opening: the language in use was that book's
+  // already, and this one was read, and its words saved, in it (25 Dec 2026).
+  const readIn = (saved.id === undefined ? null : chosenLanguage(saved.id)) ?? saved.language;
+  if (readIn !== undefined && readIn !== language.peek()) await switchLanguage(readIn);
+  if (overtaken()) return;
   const splitFirst = await beginSplitFirst(book, language.value, overtaken);
   if (splitFirst && !overtaken()) waitForSplit();
   const show = async (): Promise<void> => {
@@ -599,8 +604,9 @@ async function loadWordList(code: string): Promise<boolean> {
 }
 
 export function closeBook(): void {
-  // Also a book still opening: it does not come up over the start page once it is ready.
+  // Also a book still opening: it does not come up over the start page once it is ready, nor does its language.
   turns++;
+  dropLanguageSwitch();
   saveReadingPosition();
   const closed = openShelfId();
   reader.close();

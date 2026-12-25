@@ -12,7 +12,7 @@ import { ContactButtons } from './ContactButtons';
 import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { chaptersRead, copyNote, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { chaptersRead, copyNote, refreshShelf, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
 import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, storyCount, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
@@ -57,6 +57,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
     if (followed !== null) learningLanguage.value = followed;
     if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
   }, [hidden, languageInProgress(shelf.value, learningChosenAt.value)]);
+  useShelfOfOtherTabs(hidden);
   // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -91,6 +92,22 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
       </div>
     </div>
   );
+}
+
+/** Another tab may have opened a book since this page was drawn: the shelf is read again when the reader comes back to it. */
+function useShelfOfOtherTabs(hidden: boolean): void {
+  useEffect(() => {
+    if (hidden) return;
+    const whenBack = () => {
+      if (document.visibilityState === 'visible') refreshShelf();
+    };
+    document.addEventListener('visibilitychange', whenBack);
+    window.addEventListener('focus', whenBack);
+    return () => {
+      document.removeEventListener('visibilitychange', whenBack);
+      window.removeEventListener('focus', whenBack);
+    };
+  }, [hidden]);
 }
 
 /** For a reader with no books yet: the way back from a backup, what HiLight does in four steps, a first book, and their own file. */
