@@ -25,10 +25,12 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Which key does which action | `src/app/action-keys.ts` | `tests/action-keys.test.ts` |
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
+| How a question before deleting ends: the red button, how long it waits, and “You cannot undo this.” | `src/app/components/DeleteButton.tsx` | `tests/guards/one-place.test.ts` |
 | Whether a place stands beside the book or covers it | `src/app/components/frame/frame-place.ts` | `e2e/landscape.e2e.mjs` |
 | How wide and tall a phone or a computer is | `src/screen-size.ts` | `tests/guards/one-place.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
 | Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
+| When something stored on the device is out of date | `src/stored-versions.ts` | `tests/guards/stored-versions.test.ts`, `tests/guards/stored-definitions.test.ts` |
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
@@ -37,16 +39,27 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What the code asks about each language | [`language-questions.md`](language-questions.md) | `node tools/language-questions/build.mjs` |
 
+## Simpler, in numbers
+
+Ane, 25 December 2026: "are we simplifying the code?" For each rule that gets one place: how many files decided it before
+and after, and the lines of app code (`src/`, without tests) that came and went.
+
+| What | Files before | Files after | Lines out | Lines in |
+|---|---|---|---|---|
+| What a phrase's card offers, for its buttons and its keys | 3 | 1 | 46 | 78 |
+| Whether a place covers the book | 4 | 1 | 16 | 20 |
+| Whether the reader is offline | 14 | 1 | 27 | 39 |
+| When something stored is out of date | 6 | 1 | 73 | 113 |
+| How a question before deleting ends | 5 | 1 | 67 | 76 |
+| **Together** | | | **229** | **326** |
+
 ## Rules that still need one place
 
 The order is the order in which to move them. The reasons are on the page
 [Where HiLight decides things](https://claude.ai/artifact/78XurUmqzuRhRGrrEhat3n).
 
-1. Which definition of a word is shown.
-2. When something stored on the device is out of date.
-3. What happens before something is deleted (`DeleteButton` in `src/app/components/settings/parts.tsx` is the start).
-4. What is downloaded, when, and what works offline.
-5. How long the app waits, where a reader can feel it.
-6. What Esc closes.
-7. What the places in the app are called.
-8. What counts as today and yesterday.
+1. What is downloaded, when, and what works offline.
+2. How long the app waits, where a reader can feel it.
+3. What Esc closes.
+4. What the places in the app are called.
+5. What counts as today and yesterday.

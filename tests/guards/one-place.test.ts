@@ -32,9 +32,9 @@ const RULES: readonly Rule[] = [
   },
   {
     rule: 'the red button that deletes, and how long it waits (DeleteButton, useDeliberatePress)',
-    home: 'src/app/components/settings/parts.tsx',
-    decides: /class="[^"]*\bbtn-danger\b/,
-    still: ['src/app/components/diary/DiaryBook.tsx', 'src/app/components/settings/MarksTab.tsx', 'src/app/components/vocab/ListFilter.tsx'],
+    home: 'src/app/components/DeleteButton.tsx',
+    decides: /\bbtn-danger\b/,
+    still: ['src/app/components/settings/parts.tsx'],
   },
 ];
 

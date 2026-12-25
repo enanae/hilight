@@ -1,9 +1,10 @@
 // @vitest-environment node
 import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { keptDefinition, memoryKey, remember, remembers, WIKTIONARY_SOURCE } from '../src/dictionary/definition-memory';
+import { keptDefinition, memoryKey, remember, remembers } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { useUsualSenses } from '../src/dictionary/usual-senses';
+import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { putDefinition } from '../src/vocab/db';
 import type { DictionaryEntry } from '../src/types';
 

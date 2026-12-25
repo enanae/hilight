@@ -8,14 +8,9 @@ import { isEarlierShape, memoryKey, remember } from './definition-memory';
 import { limiter } from '../limiter';
 import { MAX_CONCURRENT, counted } from './limit';
 import { isOnline } from './network';
+import { OLD_WIKTIONARY_SOURCES } from '../stored-versions';
 import { whenIdle } from '../browser-turns';
 import { lacksLemmaDefinitions, addLemmaDefinitions } from './lemma-definitions';
-
-/**
- * Cache keys for Wiktionary entries too old to show; what is stored under them is deleted at the first lookup. The
- * keys after them are still shown while a fresh copy is fetched (EARLIER_WIKTIONARY_SOURCES, definition-memory.ts).
- */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5'];
 
 let oldSourcesDeleted = false;
 

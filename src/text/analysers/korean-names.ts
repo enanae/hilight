@@ -42,12 +42,9 @@ export interface KiwiAnswer {
 }
 
 /**
- * The form of what kiwiMorphemes gives, for the splits kept on the device (kept-splits.ts): raise it whenever
- * kiwiMorphemes or unknownNoun changes what they give, so that books are split afresh.
+ * What is kept of a Kiwi morpheme (KiwiMorpheme, with `unknown` from Kiwi's own number for it). When this changes,
+ * KOREAN_SPLITS_VERSION goes up (src/stored-versions.ts), so that books are split afresh.
  */
-export const KIWI_PIECES_VERSION = 1;
-
-/** What tools read of a Kiwi morpheme (KiwiMorpheme, with `unknown` from Kiwi's own number for it). */
 export function kiwiMorphemes(kiwi: { tokenize(text: string): KiwiAnswer[] }, text: string): KiwiMorpheme[] {
   return kiwi.tokenize(text).map(({ str, tag, position, length, morphId }) => ({ str, tag, position, length, ...(morphId !== undefined && unknownNoun(morphId, tag, str) && { unknown: true as const }) }));
 }
