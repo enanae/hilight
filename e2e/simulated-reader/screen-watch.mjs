@@ -120,17 +120,20 @@ export class ScreenWatch {
   /**
    * Waits until the screen is still, and tells what happened on it. `began` is when the press began and `pressed` when it
    * was over (the finger lifted), from which the times are counted: a change under a held finger has a time below zero.
+   * While `saysWait` answers that the screen itself asks for patience ("Looking up…"), a still screen is not the end.
    */
-  async settled({ began, pressed }) {
+  async settled({ began, pressed, saysWait = async () => false }) {
     let still = false;
     let compareAt = pressed + STILL_AFTER_MS;
     while (!still && Date.now() - pressed < LONGEST_WATCH_MS) {
       await sleep(CHECK_EVERY_MS);
       const longEnough = Date.now() - STILL_AFTER_MS;
       still = longEnough >= pressed && (this.frames.at(-1)?.at ?? 0) <= longEnough;
-      if (still || Date.now() < compareAt) continue;
-      still = this.onlySmallMovementSince(longEnough);
-      compareAt = Date.now() + COMPARE_EVERY_MS;
+      if (!still && Date.now() >= compareAt) {
+        still = this.onlySmallMovementSince(longEnough);
+        compareAt = Date.now() + COMPARE_EVERY_MS;
+      }
+      if (still && (await saysWait())) still = false;
     }
     const frames = largerChanges(this.takeFrames().filter(({ at }) => at >= began));
     return {

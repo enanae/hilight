@@ -68,6 +68,14 @@ export function afterPress(page, before) {
   }, before);
 }
 
+/** Whether the screen says that something is on its way ("Looking up…", a book that opens): a person would wait for it. */
+export function saysWait(page) {
+  return page.evaluate(() => {
+    const signs = [...document.querySelectorAll('.hl-wait-words')];
+    return window.__e2e.busy() || signs.some(window.__e2e.visible);
+  });
+}
+
 /** The reader's saved words and phrases, from the app's databases. */
 export function savedWords(page) {
   return page.evaluate(async () => {

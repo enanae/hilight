@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { openExperimenterDoor, openReaderDoor, READER_GUIDE } from '../e2e/simulated-reader/doors.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
-import { largerChanges, noticedPictures } from '../e2e/simulated-reader/screen-watch.mjs';
+import { largerChanges, noticedPictures, ScreenWatch } from '../e2e/simulated-reader/screen-watch.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { toldToReader } from '../e2e/simulated-reader/session.mjs';
 
@@ -28,6 +28,18 @@ describe('the pictures a reader gets after a press', () => {
     const kept = largerChanges([frame(1, 'panel, dot left'), frame(2, 'panel, dot right'), frame(3, 'panel, dot left again')], little);
     expect(kept).toEqual([frame(1, 'panel, dot left again')]);
   });
+});
+
+describe('waiting for the screen after a press', () => {
+  it('goes on while a still screen says that something is on its way', async () => {
+    const watch = new ScreenWatch();
+    const pressed = Date.now();
+    const saysWait = async () => Date.now() - pressed < 2600;
+    watch.see('Looking up…', pressed);
+    const seen = await watch.settled({ began: pressed, pressed, saysWait });
+    expect(Date.now() - pressed).toBeGreaterThanOrEqual(2600);
+    expect(seen.still).toBe(true);
+  }, 10_000);
 });
 
 describe('what a reader is told after a press', () => {

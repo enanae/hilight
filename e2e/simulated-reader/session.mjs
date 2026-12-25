@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { Device } from './device.mjs';
-import { afterPress, beforePress, savedWords } from './in-page.mjs';
+import { afterPress, beforePress, savedWords, saysWait } from './in-page.mjs';
 
 const HOLD_MS = 700;
 /** Held this long, a finger that then moves chooses a phrase and does not scroll. */
@@ -80,7 +80,11 @@ export class Session {
     this.pressedNow();
     const began = this.pressedAt;
     await this.hands[name](q);
-    const seen = await this.device.watch.settled({ began, pressed: this.pressedAt });
+    const seen = await this.device.watch.settled({
+      began,
+      pressed: this.pressedAt,
+      saysWait: () => saysWait(this.device.page).catch(() => false),
+    });
     const paths = seen.pictures.length > 0 ? this.savePictures(seen.pictures) : [await this.takePicture()];
     const answersFetched = this.options.dictionary.takeFetched();
     this.note({
