@@ -36,7 +36,7 @@ changes meaning.
    Code: `src/diary/look-ups.ts`, counting in `src/app/reading-tracker.ts`.
 
 8. **The reader's words** (R22): every place that counts the saved words of a language (Vocabulary's search field,
-   its level buttons and level totals, the end of Practice, a backup's message, the restore preview, Forget all my
+   its level buttons and level totals, the end of Practice, a backup's message, the restore preview, Set all my
    words) counts them one way, `savedWordCount` in `src/vocab/word-count.ts`: each word once, under the word whose
    level it shows (its dictionary form where one is known), at that word's level, or, where only its forms are saved
    at different levels, the one further along. Names are left out (`namesOf`, matched on the word a level belongs to,
@@ -109,7 +109,7 @@ changes meaning.
 | History, Undo the marks from this session | "Set leer, comer, beber, 3 more and the 793 words marked all at once back to the levels they had before?", then "796 words set back to their earlier levels." | The same words, each once under the word whose level it shows; the words marked all at once go back to Unknown. Words changed since are skipped, so the result can be smaller. |
 | Chapter end or page, after Mark them Known or K | "Marked 27 words Known.", "leer and 26 more: Known", Recent changes "Rest of a chapter marked Known · 27 words", "Undo 27 words?" | `changedWords` (rule 8) over the rows the mark changed: the card's count. |
 | Chapter end, after Mark them Known | "You can still check these 793 words one by one." | Every word of the mark: the diary keeps all of them (`withBulk`), so Sort offers them all. |
-| Settings, Data, Forget | "Set all 1,198 Spanish words back to Unknown?", then "Set 1,198 words back to Unknown"; Recent changes "1,198 words set back to Unknown" | Rule 8 before and after. |
+| Settings, Data, set words to Unknown | "Set 1,198 words in Spanish back to Unknown?", then "Set 1,198 words back to Unknown"; Recent changes "1,198 words set back to Unknown" | Rule 8 before and after. |
 | Settings, Marks, Remove a level | "Its 130 words (96 Spanish and 34 Norwegian) go back to Learning.", then "Removed level “Familiar” and moved 130 words (…)" | Rule 8 per language, each language's Vocabulary total at that level. |
 | Restore preview | "Words in it 1,198", "Words on this iPhone 1,198", "Known 2,348 → 2,390" | Rule 8 over the backup's rows, this device's, and this device's with the plan applied. |
 | Reading, after five words marked Known | "Check 20 words" | The round of the book's most common words it starts: 20, or fewer when the book has fewer unknown words (`roundTake` in `src/pile/pile.ts`, which Sort's start says too). |
