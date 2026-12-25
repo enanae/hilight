@@ -27,7 +27,8 @@ async function oneChooseCard(page, ctx) {
   }
   await page.openBook(ctx.books.spanish);
   for (const word of ['hablaba', 'vivía', 'miraba']) {
-    await page.markWord(word);
+    // The first word's card has a line on its form, which comes with the form table; the others have no definition here.
+    await page.markWord(word, 'Learning', { shows: word === 'hablaba' ? 'used to do' : null });
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
   }
   await page.evaluate((day) => {
