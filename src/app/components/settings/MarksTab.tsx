@@ -33,6 +33,7 @@ import { pressWord } from '../../input-modality';
 import { fontSample, language, levels, messageAt, showUndo } from '../../state';
 import { UNKNOWN } from '../../../types';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordCountsAtLevel, wordsInLanguages } from '../../word-levels';
+import { DeleteButton } from '../DeleteButton';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
 import { LevelSample } from '../LevelSample';
@@ -231,7 +232,7 @@ function LevelCard({ level, index, count, sample, editing, removing, onEdit, onA
   );
 }
 
-/** Asked inside the card before a level goes; the list then says what moved, with Undo. "Keep it" is on the right, under the thumb. */
+/** Asked inside the card before a level goes; the list then says what moved, with Undo. */
 function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous: LevelDef; onKeep(): void }): JSX.Element {
   const [words, setWords] = useState<{ language: string; n: number }[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -250,9 +251,10 @@ function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous
         <strong>Remove “{level.name}”?</strong> {what}
       </p>
       <div class="level-remove-answers">
-        <button
-          type="button"
-          class="btn-danger"
+        <button type="button" class="btn-secondary" onClick={onKeep}>
+          Keep it
+        </button>
+        <DeleteButton
           disabled={busy || words === null}
           onClick={whileWorking(async () => {
             setBusy(true);
@@ -260,10 +262,7 @@ function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous
           })}
         >
           Remove level
-        </button>
-        <button type="button" class="btn-secondary" onClick={onKeep}>
-          Keep it
-        </button>
+        </DeleteButton>
       </div>
     </div>
   );

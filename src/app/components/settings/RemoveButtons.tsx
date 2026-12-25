@@ -1,5 +1,6 @@
 import type { JSX } from 'preact';
-import { SmallAction, useDeliberatePress } from './parts';
+import { useDeliberatePress } from '../DeleteButton';
+import { SmallAction } from './parts';
 
 /**
  * Remove, on a line of its own under what it removes. Pressed once it asks: it turns red in its place, under the
