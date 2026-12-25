@@ -2,7 +2,7 @@
 # or rarer sense first (acara "agenda", hati "liver"), and where it only says "active of buat", which leaves the reader
 # to look up another word. Chosen from wordfreq's most used words and the training parts of UD Indonesian GSD and CSUI
 # (CC BY-SA). tools/build-usual-senses.py adds them to id.txt.
-apa-apa	Pronoun	anything
+apa-apa	Pronoun	anything (tidak apa-apa: it's all right, never mind)
 ayam	Noun	chicken
 buru-buru	Adverb	in a hurry
 cita-cita	Noun	dream, ambition
@@ -23,7 +23,7 @@ paru-paru	Noun	lungs
 pemasok	Noun	supplier
 pura-pura	Verb	to pretend
 sama-sama	Adverb	together
-sama-sama	Interjection	you're welcome
+sama-sama	Interjection	you're welcome (said in reply to thanks)
 tanggal	Noun	date (day of the month)
 tanggal	Verb	to fall out, to come off
 diri	Noun	self

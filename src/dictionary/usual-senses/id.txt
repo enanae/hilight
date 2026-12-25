@@ -45,7 +45,7 @@ antar	Preposition	between
 antar	Verb	to take (someone or something somewhere)
 antara	between
 anti	Prefix	anti-
-apa-apa	Pronoun	anything
+apa-apa	Pronoun	anything (tidak apa-apa: it's all right, never mind)
 api	Noun	fire
 area	Noun	area
 aroma	Noun	smell, scent
@@ -1174,7 +1174,7 @@ salib	Noun	cross
 salin	copy
 saluran	Noun	channel, pipe
 sama-sama	Adverb	together
-sama-sama	Interjection	you're welcome
+sama-sama	Interjection	you're welcome (said in reply to thanks)
 sambaran	Noun	swoop, strike
 sampah	Noun	rubbish
 sampai	Verb	to arrive, to reach
