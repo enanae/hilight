@@ -55,7 +55,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-told-quieter-screen': 'whether this device has said that the screen changed',
   'hilight-vertical-order-seen': 'whether this device has shown the reading order of vertical text',
   'hilight-next-page-used': 'whether this device’s reader has used the next page button',
-  'hilight-hanja-asked': 'the words that asked on this device whether to show hanja; the answer is backed up',
+  'hilight-hanja-asked': 'the words HiLight asked about on this device, whether to show hanja; the answer is backed up',
   'hilight-last-visit': 'when HiLight was last opened on this device',
   'hilight-title-page': 'turned off only by browser tests written before the title page',
 
@@ -68,7 +68,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-names-given-back': 'the languages whose names this device gave back',
   'hilight-joined-given-back': 'the languages whose joined words this device gave back',
   'hilight-moved-on-reopening': 'the languages whose levels moved on reopening this device gave back',
-  'hilight-thai-words-apart': 'when this device went through the reader’s Thai words that are now two words',
+  'hilight-thai-words-apart': 'when HiLight split your Thai words in two on this device',
   'hilight-noun-readings': 'the languages whose words this device has checked',
   'hilight-left-on-another-form': 'the languages whose levels left on another form this device has moved',
   'hilight-phrases-in-patterns': 'the list of grammar patterns this device’s saved phrases were last folded into, and the phrases kept apart with Undo, per language',
