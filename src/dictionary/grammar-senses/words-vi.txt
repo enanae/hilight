@@ -1,0 +1,359 @@
+# Vietnamese: HiLight's own short definitions of common words that are not grammar words (25 Dec 2026), for words whose
+# first sense on Wiktionary is long, rare or old (thôi "a long while", công "peafowl") or that have two everyday uses
+# (đường road and sugar). Kept apart from vi.txt, the grammar words.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+hàng	Noun	goods; row, line
+hàng	Noun	shop, stall
+sang	Preposition	over to, across to (sang Mỹ: to America)
+sang	Verb	to go over, to cross
+sang	Adjective	posh, expensive
+từng	Adverb	once, ever (before a verb: has done before)
+từng	Determiner	each, one by one
+tiếng	Noun	language; sound, voice; hour
+bộ	Noun	set; ministry, department
+thứ	Noun	kind, thing
+thứ	Prefix	makes order numbers: thứ hai second, thứ ba third
+đường	Noun	road, way; sugar
+lần	Noun	time (once, twice)
+cách	Noun	way, manner
+cách	Verb	to be a distance from
+trường	Noun	school
+đầu	Noun	head; beginning
+đầu	Adjective	first
+thời gian	Noun	time
+pháp	Noun	law, method (in longer words)
+gọi	Verb	to call
+lấy	Verb	to take, to get; to marry
+đưa	Verb	to bring, to take, to give
+xe	Noun	vehicle, car, bike
+phần	Noun	part, share
+lan	Verb	to spread
+thành	Verb	to become, to turn into
+thành	Noun	city wall; city (in longer words)
+nằm	Verb	to lie, to be located
+xã	Noun	commune (a small district)
+cơ quan	Noun	office, organisation; organ (of the body)
+mỹ	Noun	beauty (in longer words)
+nay	Noun	now, today
+giờ	Noun	hour, o'clock; now
+khác	Adjective	different, other
+hiện	Adverb	now, at present
+hiện	Verb	to appear
+không thể	Adverb	cannot
+tàu	Noun	ship, train
+vụ	Noun	case, incident; season (for crops)
+đông	Noun	east; winter
+đông	Adjective	crowded
+châu	Noun	continent
+giáo	Noun	religion, teaching (in longer words); spear
+tay	Noun	hand, arm
+mất	Verb	to lose; to take (time); to pass away
+ta	Pronoun	we, you and I; I (old-fashioned)
+vốn	Noun	capital, funds
+vốn	Adverb	originally, by nature
+chủ	Noun	owner, boss
+hồi	Noun	time (in the past); act, chapter
+chính phủ	Noun	government
+chính quyền	Noun	authorities, government
+âu	Noun	Europe (in châu Âu)
+kiểm tra	Verb	to check, to test
+kiểm tra	Noun	test, check
+đồng	Noun	dong (Vietnamese money); field; copper
+đồng	Adjective	same, together (in longer words)
+thực hiện	Verb	to carry out, to do
+mang	Verb	to carry, to bring, to wear
+liên quan	Verb	to be related, to concern
+khiến	Verb	to make, to cause
+huyện	Noun	rural district
+riêng	Adjective	own, private, separate
+cứ	Adverb	just, keep on (doing)
+tin	Verb	to believe, to trust
+tin	Noun	news
+dẫn	Verb	to lead, to guide
+đủ	Adjective	enough
+người dân	Noun	people, citizens
+mặt	Noun	face; side, surface
+phương	Noun	direction; method (in longer words)
+đặt	Verb	to put, to place; to order, to book
+chữ	Noun	letter, word, writing
+đứa	Classifier	(counts children and young people)
+liên	Prefix	joins things together: inter-, united
+cây	Noun	tree, plant
+cây	Classifier	(counts plants and long thin things)
+dòng	Noun	stream, current; line (of text)
+quán	Noun	café, small restaurant, shop
+điểm	Noun	point, mark, score
+yêu cầu	Verb	to ask for, to require
+yêu cầu	Noun	request, requirement
+ngành	Noun	industry, field
+cầu	Noun	bridge
+cầu	Verb	to pray, to ask for
+công trình	Noun	building, construction project; work
+công	Noun	work, effort; public (in longer words); peacock
+giao	Verb	to hand over, to deliver
+cháu	Noun	grandchild, niece or nephew
+cháu	Pronoun	I, you (a child speaking with an older person, or spoken to)
+chết	Verb	to die
+cửa	Noun	door
+ủy ban	Noun	committee
+văn hóa	Noun	culture
+tòa án	Noun	court
+tòa	Noun	court; building
+thỏa thuận	Noun	agreement
+thỏa thuận	Verb	to agree
+hóa	Suffix	-ise, to turn into (hiện đại hóa: modernise)
+hóa	Noun	chemistry
+hỗ trợ	Verb	to support, to help
+hỗ trợ	Noun	support, help
+so	Verb	to compare
+sinh	Verb	to be born, to give birth
+lý	Noun	reason; physics
+mấy	Determiner	a few; how many
+đúng	Adjective	right, correct
+lớp	Noun	class; layer
+đô thị	Noun	city, urban area
+cơ sở	Noun	basis, foundation; site, branch
+cha	Noun	father
+đánh	Verb	to hit, to beat; to play (a game, an instrument)
+căn	Classifier	(counts houses, flats and rooms)
+khách	Noun	guest, visitor, customer
+bắc	Noun	north
+bắc	Adjective	northern
+chịu	Verb	to bear, to put up with, to accept
+dành	Verb	to set aside, to spend (time), to keep for
+đóng	Verb	to close; to pay; to play (a role)
+nghĩa	Noun	meaning
+hội	Noun	association, society; festival
+chống	Verb	to fight against, to resist; to lean on
+trường hợp	Noun	case, situation
+nhà nước	Noun	the state, government
+hôm	Noun	day (in hôm nay: today)
+thông tin	Noun	information
+càng	Adverb	the more (càng … càng: the more … the more)
+thuộc	Verb	to belong to; to know by heart
+mạng	Noun	network, the internet; life
+dạng	Noun	form, type
+lực	Noun	force, strength
+lao động	Noun	labour, work, worker
+lao động	Verb	to work
+xin	Verb	to ask for; please
+cũng như	Conjunction	as well as, just like
+nghiên cứu	Verb	to study, to research
+nghiên cứu	Noun	research, study
+xảy	Verb	to happen (in xảy ra)
+bắt	Verb	to catch, to arrest; to force
+quận	Noun	urban district
+bóng	Noun	ball; shadow
+khai thác	Verb	to exploit, to make use of
+thời	Noun	time, era
+người ta	Pronoun	people, they
+người ta	Noun	people in general
+địa phương	Noun	local area
+địa phương	Adjective	local
+ít	Adjective	few, little
+bình	Noun	vase, jar, bottle
+trả	Verb	to pay, to give back
+bảo	Verb	to tell, to say
+bài	Noun	lesson, article, song; playing card
+dây	Noun	string, wire, rope
+cho rằng	Verb	to think that, to claim that
+chủ tịch	Noun	chairperson, president
+cán bộ	Noun	official, government worker
+đại	Adjective	big, great (in longer words)
+đại	Adverb	without thinking, just anyhow
+rộng	Adjective	wide, spacious
+cụ	Noun	great-grandparent; a very old person
+đoạn	Noun	section, passage
+bỏ	Verb	to leave, to give up, to put (into)
+đào	Verb	to dig
+đào	Noun	peach
+kênh	Noun	channel, canal
+trung	Adjective	middle, central (in longer words); loyal
+ban	Noun	committee, department
+ban	Noun	part of the day (ban đêm: at night)
+độ	Noun	degree
+độ	Adverb	about, roughly
+tội	Noun	crime, guilt, sin
+xác định	Verb	to determine, to identify
+đức	Noun	virtue
+chung	Adjective	common, shared, general
+quy định	Noun	rule, regulation
+quy định	Verb	to lay down, to set (rules)
+đại diện	Noun	representative
+đại diện	Verb	to represent
+sản xuất	Verb	to produce, to make
+sản xuất	Noun	production
+toàn bộ	Determiner	all, the whole
+dài	Adjective	long
+định	Verb	to intend, to plan
+giành	Verb	to win, to gain, to fight for
+nhất là	Adverb	especially
+nguyên	Adjective	whole, intact; former
+nguyên	Noun	yuan (Chinese money)
+công an	Noun	police
+giới thiệu	Verb	to introduce, to present
+anh em	Noun	brothers, brothers and sisters
+công tác	Noun	work, work duties
+thanh	Noun	sound; bar, stick
+gốc	Noun	origin, base, foot (of a tree)
+gốc	Adjective	original
+hộ	Noun	household
+hộ	Verb	to do something for someone
+khỏi	Verb	to recover; to get away from
+khỏi	Adverb	no need to
+thay	Verb	to change, to replace
+thay	Adverb	instead
+cũ	Adjective	old, former
+chân	Noun	foot, leg
+vài	Determiner	a few, some
+kiểm soát	Verb	to control
+tấn công	Verb	to attack
+phố	Noun	street, town
+đẳng	Noun	rank, level (in longer words)
+liền	Adverb	at once, right away
+liền	Adjective	in a row, joined
+giáo dục	Noun	education
+giáo dục	Verb	to educate
+phụ nữ	Noun	woman, women
+nhi	Noun	child (in longer words)
+hơi	Adverb	a little, rather
+hơi	Noun	steam, gas, breath
+nhiệm vụ	Noun	task, duty
+thành công	Adjective	successful
+thành công	Verb	to succeed
+thành công	Noun	success
+cơn	Classifier	(counts storms, rains, pains and fits of anger)
+hồng	Adjective	pink
+kéo dài	Verb	to last, to go on, to make longer
+phổ biến	Adjective	common, widespread
+giáo hội	Noun	church
+phát	Verb	to hand out, to broadcast, to give off
+phát	Classifier	(counts shots and blows)
+giám	Prefix	overseeing (in longer words, as giám đốc: director)
+xử lý	Verb	to deal with, to handle, to process
+lo	Verb	to worry, to take care of
+còn lại	Adjective	remaining, left
+thông qua	Verb	to pass, to approve
+thông qua	Preposition	through, by means of
+phong	Noun	wind; style (in longer words)
+đời	Noun	life, lifetime, generation
+bản	Noun	copy, version; mountain village
+tận	Adverb	all the way to, right up to
+đón	Verb	to welcome, to pick up, to meet
+tổng	Noun	total, sum
+tổng	Adjective	general, total
+mối	Noun	link, tie; termite
+mối	Classifier	(counts ties, worries and dangers)
+gần đây	Adverb	recently; near here
+thú	Noun	animal, beast; pleasure
+trở lại	Verb	to come back, to return
+tối	Noun	evening, night
+tối	Adjective	dark
+đơn	Noun	application, form
+đơn	Adjective	single, simple
+báo	Noun	newspaper; leopard
+báo	Verb	to tell, to report
+thực tế	Noun	reality
+thực tế	Adjective	practical, realistic
+phân	Verb	to divide (in longer words)
+phân	Noun	dung, fertiliser; centimetre
+đôi	Noun	pair, couple
+đôi	Adjective	double
+giải	Noun	prize, award
+giải	Verb	to solve, to untie
+tấm	Classifier	(counts flat things: photos, boards, cloths, mirrors)
+tấm	Noun	broken rice
+nỗi	Noun	feeling (before a sad one: nỗi buồn sadness)
+niềm	Noun	feeling (before a happy one: niềm vui joy)
+lớn hơn	Adjective	bigger
+tiếp	Verb	to go on, to continue; to receive (guests)
+tiếp	Adverb	next, further
+động cơ	Noun	engine; motive
+khả năng	Noun	ability; possibility
+xong	Verb	to finish, to be done
+ghi	Verb	to write down, to record
+trận	Noun	battle, match
+trận	Classifier	(counts battles, matches and storms)
+lưới	Noun	net
+chiếm	Verb	to take, to occupy, to make up
+khí	Noun	air, gas
+to	Adjective	big, loud
+hạn chế	Verb	to limit, to restrict
+toàn cầu	Adjective	global
+bất	Prefix	not, un-
+mãi	Adverb	for ever, for a long time
+đấy	Pronoun	there, that
+đấy	Particle	adds force at the end of a sentence
+thôi	Particle	only, that is all
+thôi	Verb	to stop, to give up
+tư	Adjective	private
+tư	Numeral	four, fourth
+buổi	Noun	part of the day, session
+y	Pronoun	he, she (in books)
+y	Noun	medicine (in longer words)
+phù hợp	Adjective	suitable, fitting
+minh	Adjective	bright, clear (in longer words)
+vàng	Noun	gold
+vàng	Adjective	yellow
+đánh giá	Verb	to judge, to assess
+khoản	Noun	sum of money, item
+bang	Noun	state (of a country)
+viên	Classifier	(counts small round things: pills, sweets, bricks)
+viên	Suffix	member, person who does it (nhân viên: employee)
+sai	Adjective	wrong
+sai	Verb	to order about
+lòng	Noun	heart, feelings; inside
+sát	Adjective	very close
+cử	Verb	to send, to appoint
+tết	Noun	Tet, Lunar New Year
+tết	Verb	to plait
+bao	Noun	bag, packet
+bao	Determiner	how many, so many (in bao nhiêu)
+già	Adjective	old
+phóng	Verb	to launch, to speed off
+chia	Verb	to divide, to share
+trở nên	Verb	to become
+chẳng	Adverb	not, not at all
+thu	Verb	to collect, to take in
+thu	Noun	autumn
+cặp	Noun	pair, couple; school bag
+nhiễm	Verb	to catch (a disease), to be infected
+thang	Noun	ladder, scale
+nhà hàng	Noun	restaurant
+nắm	Verb	to hold, to grasp
+hiệu quả	Noun	effect, result
+hiệu quả	Adjective	effective
+nền	Noun	floor, base, background
+nền	Classifier	(before a word such as economy or culture: nền kinh tế)
+môn	Noun	subject, sport
+trái	Adjective	left; wrong, against
+trái	Noun	fruit
+quả	Noun	fruit
+quả	Classifier	(counts fruit, balls, eggs and hills)
+án	Noun	court case, sentence
+tập thể	Noun	group, team
+cảnh sát	Noun	police
+tỉ	Numeral	billion
+tiến	Verb	to go forward, to advance
+kẻ	Noun	person (usually a bad one)
+kẻ	Verb	to draw lines
+len	Verb	to squeeze through
+len	Noun	wool
+vách	Noun	wall, cliff face
+đoàn	Noun	group, delegation
+nhận	Verb	to receive, to accept
+vay	Verb	to borrow
+đấu	Verb	to fight, to compete
+màn	Noun	curtain, screen
+chuyến	Noun	trip, journey
+uỷ ban	Noun	committee
+văn hoá	Noun	culture
+toà án	Noun	court
+toà	Noun	court; building
+thoả thuận	Noun	agreement
+thoả thuận	Verb	to agree
+hoá	Suffix	-ise, to turn into (hiện đại hóa: modernise)
+hoá	Noun	chemistry
+thư ký	Noun	secretary
+ủy viên	Noun	member of a committee
+uỷ viên	Noun	member of a committee

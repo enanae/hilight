@@ -228,6 +228,14 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     });
   });
 
+  it('leaves a word missed today for another day, as "Nothing more due today" says', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    await loadPractice();
+    expect(practiceRound('es', NOW)).toBeNull();
+    expect(practiceRound('es', NOW + DAY_MS)).toMatchObject({ words: ['casa'], due: 1 });
+  });
+
   it('offers nothing with nothing to practise', async () => {
     expect(practiceRound('es', NOW)).toBeNull();
   });

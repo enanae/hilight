@@ -1,0 +1,29 @@
+/** Saves the level a reader gives a word on the page: under which word it is saved, and how that word is shown in lists. */
+import { opensSentence } from '../dictionary/casing';
+import { textBefore } from '../dictionary/fetch-ahead-page';
+import { forms } from '../phrases/forms';
+import { capitalisesNouns } from '../text/word-key';
+import type { Level } from '../types';
+import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
+import type { Vocabulary } from '../vocab/vocabulary';
+
+export async function saveLevelOf(span: HTMLElement, level: Level, language: string, vocabulary: Pick<Vocabulary, 'set'>): Promise<void> {
+  const word = wordToSave(span, language);
+  if (!word) return;
+  // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
+  if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);
+  // A German noun is saved in lower case and shown with its capital, as printed inside a sentence (R21, daniel-4).
+  if (level !== 0 && span.textContent && capitalisesNouns(language) && !opensSentence(textBefore(span))) rememberNounCapital(language, word, span.textContent);
+  await vocabulary.set(language, [{ word, level }]);
+}
+
+/**
+ * The word the panel chose for the span, while it is in focus (src/app/context-word.ts), else its own. A spelling now
+ * read as the word it follows (keepReadingOf, run first) is saved under its own key, which leads there: the followed
+ * word's spelling alone may lead on to another word ("pedido", alone usually pedir's).
+ */
+function wordToSave(span: HTMLElement, language: string): string | undefined {
+  const printed = span.dataset.word;
+  const follows = span.dataset.follows;
+  return printed !== undefined && follows !== undefined && forms.readingOf(language, printed) === follows ? printed : (follows ?? printed);
+}

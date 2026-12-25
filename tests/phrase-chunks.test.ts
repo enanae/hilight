@@ -199,7 +199,7 @@ describe('the chunk source', () => {
       get: (_l: string, id: string) => list.find((r) => r.id === id),
       list: () => list,
       put: async () => null,
-      remove: async () => null,
+      remove: async () => null, restore: async () => {},
       importRows: async () => 0,
       exportRows: () => list,
       subscribe: (listener: (change: PhraseChange) => void) => {
@@ -321,7 +321,7 @@ describe('the reader draws chunks', () => {
       get: () => undefined,
       list: () => rows,
       put: async () => null,
-      remove: async () => null,
+      remove: async () => null, restore: async () => {},
       importRows: async () => 0,
       exportRows: () => rows,
       subscribe: () => () => {},

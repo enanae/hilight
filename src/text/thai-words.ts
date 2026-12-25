@@ -7,9 +7,10 @@
  * word first: แม่ (mother) + ซื้อ (buys) stay two words, though แม่ซื้อ (a
  * guardian spirit) is listed.
  *
- * The list (public/words/th.txt.gz, about 350 KB, built by
+ * The list (public/words/th.txt.gz, about 420 KB, built by
  * tools/build-thai-words.mjs from PyThaiNLP's words_th.txt with the counts of
- * its tnc_freq.txt, both CC0 1.0) is
+ * its tnc_freq.txt, both CC0 1.0, and foreign names from Thai Wikipedia's titles
+ * and a dictionary of borrowed words: public/words/NOTICE.txt) is
  * fetched the first time a Thai book opens, and kept for the session (and by
  * the browser's cache). Without it, Thai is split as the browser splits it.
  */
@@ -100,6 +101,20 @@ function runLength(tokens: readonly Token[], start: number): number {
   return end - start;
 }
 
+/** "Also, may" + "did": ก็ได้ is one word ("all right, it may be") only where its clause ends (เป็นวันนี้ก็ได้ "it may be today"). */
+const ENDS_ITS_CLAUSE = { word: 'ก็ได้', parts: ['ก็', 'ได้'] } as const;
+/** The small words that may still follow it: นะ, ครับ, ค่ะ. */
+const LAST_OF_ALL = new Set(['นะ', 'ครับ', 'ค่ะ', 'คะ', 'จ้ะ', 'จ้า', 'แล้ว', 'แต่', 'หรือ', 'เพราะ', 'ถ้า']);
+
+/** The words with ก็ได้ in two where more of its clause follows: เขาก็ได้พยายาม "he then tried". */
+function withClauseEndsApart(words: readonly Token[]): Token[] {
+  return words.flatMap((token, i) => {
+    const next = words[i + 1];
+    if (token.text !== ENDS_ITS_CLAUSE.word || !next || LAST_OF_ALL.has(next.text)) return [token];
+    return ENDS_ITS_CLAUSE.parts.map((text) => ({ text, isWord: true }));
+  });
+}
+
 /** The words of a run of Thai pieces, split the best way the list allows (best-split.ts). */
 function splitRun(run: readonly Token[], words: WordCounts): Token[] {
   const pieces = withNamesCutAgain(run.map((piece) => piece.text), words);
@@ -110,7 +125,7 @@ function splitRun(run: readonly Token[], words: WordCounts): Token[] {
     out.push({ text: pieces.slice(start, start + size).join(''), isWord: true });
     start += size;
   }
-  return out;
+  return withClauseEndsApart(out);
 }
 
 /**
