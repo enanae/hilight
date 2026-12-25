@@ -11,6 +11,8 @@
  * With an earlier version's build in dist-before/, that version is served first and the probe asks for dist/ later
  * (/probe/serve?version=now), as when a new version is put on the site (update-walk.js).
  *
+ * dist/ is on the next port meanwhile, with a storage of its own: open-book.js times the two in turn there.
+ *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
 import { execFile, execFileSync } from 'node:child_process';
@@ -31,6 +33,8 @@ const port = Number(value('--port', '4173'));
 /** --device AndroidPhone or AndroidTablet: the emulator adb reaches, instead of the booted simulator. */
 const android = value('--device', 'iPhone').startsWith('Android');
 const out = resolve(value('--out', 'ios-probe-out'));
+/** With an earlier version in dist-before/, dist/ is on the next port too, so that a probe can time the two in turn (open-book.js). */
+const besidePort = port + 1;
 const VERSIONS = { now: resolve('dist'), before: resolve('dist-before') };
 let dist = existsSync(VERSIONS.before) ? VERSIONS.before : VERSIONS.now;
 /** The version a build names in its page (<meta name="build">). */
@@ -197,7 +201,7 @@ function body(request) {
   });
 }
 
-createServer(async (request, response) => {
+async function answer(request, response) {
   const url = new URL(request.url, 'http://x');
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
   if (url.pathname.startsWith('/probe/files/')) {
@@ -313,14 +317,19 @@ createServer(async (request, response) => {
     return response.writeHead(204).end();
   }
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
-  let path = normalize(join(dist, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
-  if (!path.startsWith(dist)) return response.writeHead(403).end();
+  const site = request.socket.localPort === besidePort ? VERSIONS.now : dist;
+  let path = normalize(join(site, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
+  if (!path.startsWith(site)) return response.writeHead(403).end();
   // A built file of the other version is not on the site any more: missing, as there, never the page in its place.
   if (url.pathname.startsWith('/hilight/assets/') && !existsSync(path)) return response.writeHead(404).end();
-  if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
+  if (!existsSync(path) || statSync(path).isDirectory()) path = join(site, 'index.html');
   let data = readFileSync(path);
   if (path.endsWith('.html')) {
     data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
   }
   response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
-}).listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
+}
+const server = createServer(answer);
+const besideServer = createServer(answer);
+server.listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
+if (dist === VERSIONS.before) besideServer.listen(besidePort);

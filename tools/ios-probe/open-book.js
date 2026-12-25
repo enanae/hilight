@@ -6,10 +6,21 @@
 //   marked   a word on screen wears a level               done    the app says it is no longer marking words
 // and what was waited for meanwhile: files fetched, answers of the database, and gaps between frames.
 // Run with the iphone-probe workflow (probe open-book.js, pack es). Runs in the page.
+// With pack es-turns and a version in `from`, that version and the one measured take turns on the same Mac, page load by
+// page load, because two Macs, or one Mac an hour later, differ more than two versions do. `version` says which it was.
 (() => {
   const STEP_KEY = 'hilight-probe-open-book';
   const OPENED_AGAIN = 4;
   const LOADED_AGAIN = 3;
+  /** In turns: how many times each version is loaded, and how many times its book is opened again after each. */
+  const TURNS = 6;
+  const OPENED_AGAIN_EACH_TURN = 3;
+  const REST_IN_TURNS_MS = 5000;
+  const FIRST_PORT = 4173;
+  const inTurns = new URLSearchParams(location.search).get('pack')?.endsWith('-turns') ?? false;
+  const isEarlierVersion = Number(location.port) === FIRST_PORT;
+  const version = !inTurns ? undefined : isEarlierVersion ? 'earlier' : 'now';
+  const restMs = inTurns ? REST_IN_TURNS_MS : 12000;
   const LONG_WAIT_MS = 40;
   const LONG_FRAME_MS = 60;
   const LISTED = 25;
@@ -81,7 +92,7 @@
   async function reportOpening(way, from, { seen, frames }) {
     const to = from + (seen.done ?? 40000);
     const files = performance.getEntriesByType('resource').map((file) => ({ from: file.startTime, ms: file.duration, what: file.name.split('/').pop().slice(0, 50) }));
-    await post('/probe/report', { step: 'opened', way, ...seen, frames, files: during(files, from, to), database: during(answers, from, to) });
+    await post('/probe/report', { step: 'opened', version, way, ...seen, frames, files: during(files, from, to), database: during(answers, from, to) });
     performance.clearResourceTimings();
     answers.length = 0;
   }
@@ -93,7 +104,7 @@
     press.click();
     await reportOpening(way, from, await watched);
     document.querySelector('dialog.before-page .frame-close')?.click();
-    await sleep(12000);
+    await sleep(restMs);
   }
 
   async function restoreReader() {
@@ -119,6 +130,36 @@
     location.reload();
   }
 
+  async function openAgain(times) {
+    for (let time = 0; time < times; time++) {
+      goHome();
+      await sleep(3000);
+      await pressContinue('again');
+    }
+  }
+
+  /** The other version's page, which goes on where it stopped; its storage is its own, as its port is another. */
+  function otherVersionsTurn(visit) {
+    localStorage.setItem(STEP_KEY, String(visit));
+    const address = new URL(location.href);
+    address.port = String(FIRST_PORT + (isEarlierVersion ? 1 : 0));
+    location.href = address.href;
+  }
+
+  async function takeTurns(visit) {
+    if (visit === 0) {
+      await restoreReader();
+      await pressContinue('first');
+    } else {
+      await reportOpening('loaded', 0, await watchOpening(0));
+      await sleep(restMs);
+    }
+    await openAgain(OPENED_AGAIN_EACH_TURN);
+    if (visit < TURNS || isEarlierVersion) return otherVersionsTurn(visit + 1);
+    localStorage.setItem(STEP_KEY, 'done');
+    await post('/probe/report', { step: 'done', errors });
+  }
+
   async function run() {
     const step = localStorage.getItem(STEP_KEY);
     if (step === 'done') return;
@@ -128,15 +169,12 @@
       return loadAgain(0);
     }
     const visit = Number(step);
+    if (inTurns) return takeTurns(visit);
     if (visit === 0) {
       setInterval(() => post('/probe/beat'), 300);
       await restoreReader();
       await pressContinue('first');
-      for (let time = 0; time < OPENED_AGAIN; time++) {
-        goHome();
-        await sleep(3000);
-        await pressContinue('again');
-      }
+      await openAgain(OPENED_AGAIN);
       return loadAgain(1);
     }
     await reportOpening('loaded', 0, await watchOpening(0));

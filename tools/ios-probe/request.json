@@ -1,12 +1,24 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "The first Continue reading after a backup: dev against 2.4.0, three times each",
+  "why": "Is opening a book slower than in 2.4.0? The two versions in turn on one Mac",
   "runs": [
-    { "probe": "open-book.js", "pack": "es" },
-    { "probe": "open-book.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "open-book.js", "pack": "es" },
-    { "probe": "open-book.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "open-book.js", "pack": "es" },
-    { "probe": "open-book.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" }
+    {
+      "probe": "open-book.js",
+      "pack": "es-turns",
+      "from": "1b2f4399f4944d823ded55c05a6c849a261eab65",
+      "app": "3e36517917f77af78608c5d7a3588266ebc2bb05"
+    },
+    {
+      "probe": "open-book.js",
+      "pack": "es-turns",
+      "from": "1b2f4399f4944d823ded55c05a6c849a261eab65",
+      "app": "3e36517917f77af78608c5d7a3588266ebc2bb05"
+    },
+    {
+      "probe": "open-book.js",
+      "pack": "es-turns",
+      "from": "1b2f4399f4944d823ded55c05a6c849a261eab65",
+      "app": "3e36517917f77af78608c5d7a3588266ebc2bb05"
+    }
   ]
 }
