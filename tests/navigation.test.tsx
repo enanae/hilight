@@ -31,6 +31,7 @@ vi.mock('../src/app/book-reader', async () => {
       returnTo: vi.fn(async () => {}),
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
     },
   };
 });
