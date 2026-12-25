@@ -23,6 +23,7 @@ import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
 import { openSort } from '../../sort';
 import { language, languageName, levels, modal, showNotice, vocabularyVersion } from '../../state';
 import { findText } from '../../editions';
+import { CannotUndo, DeleteButton } from '../DeleteButton';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
@@ -401,14 +402,12 @@ function ClearDiary(): JSX.Element {
       <p>Your reading log is kept on this device only. Your backups include it unless you turn that off in Settings, under Data.</p>
       {asking ? (
         <div class="diary-undo-ask" role="group" aria-label="Clear your reading log">
-          <p>Clear your whole reading log? Your words and their levels stay.</p>
+          <p>Clear your whole reading log? Your words and levels stay as they are. <CannotUndo /></p>
           <div class="diary-undo-answers">
             <button type="button" class="btn btn-secondary" onClick={() => setAsking(false)}>
               Keep it
             </button>
-            <button type="button" class="btn btn-danger" onClick={() => (clearDiary(), setAsking(false))}>
-              Clear your reading log
-            </button>
+            <DeleteButton onClick={() => (clearDiary(), setAsking(false))}>Clear your reading log</DeleteButton>
           </div>
         </div>
       ) : (

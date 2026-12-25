@@ -12,6 +12,7 @@ import { builtInVoice, ENGINE_NAMES } from '../../../voice/voice-table';
 import { usesBuiltIn } from '../../listen';
 import { language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
+import { CannotUndo, DeleteButton } from '../DeleteButton';
 import { Icon } from '../Icon';
 import { wifiHint } from './DictionaryChoices';
 import { BookSection, SmallAction, TickRow } from './parts';
@@ -172,9 +173,9 @@ function UseRecord(): JSX.Element {
       <p class="try-actions" role="status">
         {confirming ? (
           <>
-            Delete all your usage statistics? This can't be undone.{' '}
-            <SmallAction
-              danger
+            Delete all your usage statistics? <CannotUndo /> <SmallAction onClick={() => setConfirming(false)}>Keep it</SmallAction>{' '}
+            <DeleteButton
+              small
               onClick={() => {
                 deleteUseRecord();
                 setConfirming(false);
@@ -182,8 +183,7 @@ function UseRecord(): JSX.Element {
               }}
             >
               Delete
-            </SmallAction>{' '}
-            <SmallAction onClick={() => setConfirming(false)}>Keep it</SmallAction>
+            </DeleteButton>
           </>
         ) : (
           kept && (
