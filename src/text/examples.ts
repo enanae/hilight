@@ -9,6 +9,11 @@ import { primaryLanguage } from './word-key';
 
 /** At least this many words (two where words are not set apart by spaces): "Once." or "Chapter two" is not an example. */
 const LEAST_WORDS = 3;
+/**
+ * A whole sentence of this many words is short ("Estoy cantando."): shown only for a word with no better one. The
+ * easiest stories have many, and Practice said "This book has no sentence with this word" (25 Dec 2026).
+ */
+const SHORT_WORDS = 2;
 /** Where a sentence may end, before any closing quote marks or brackets. */
 const SENTENCE_END = /[.!?…:;。！？；：‥]$/u;
 /** Closing quote marks and brackets after the end of a sentence. */
@@ -22,25 +27,37 @@ const PAIRS: Record<string, string> = { '«': '»', '“': '”', '„': '“', 
 const OPENERS = new Set(Object.keys(PAIRS));
 const CLOSING = new Set(Object.values(PAIRS));
 
+/** How good an example a sentence makes: whole running text, or a whole sentence of only two words (SHORT_WORDS). */
+export type ExampleQuality = 'good' | 'short';
+
+/** How good an example the sentence makes; null when it makes none. */
+export function exampleQuality(sentence: string, language: string): ExampleQuality | null {
+  const text = sentence.trim();
+  return looksWhole(text) ? qualityByLength(tokenize(text, language), language) : null;
+}
+
 /** Whether the sentence is whole running text, good to show as an example. */
 export function isGoodExample(sentence: string, language: string): boolean {
-  const text = sentence.trim();
-  return looksWhole(text) && hasEnoughWords(tokenize(text, language), language);
+  return exampleQuality(sentence, language) === 'good';
 }
 
 /**
- * The words of a sentence that makes a good example (as keysOfSentence gives them), or null for one that does not. For
- * a whole book's sentences: each is split into words once, and not at all when its marks alone rule it out.
+ * The words of a sentence that makes an example (as keysOfSentence gives them) and how good it is, or null for one that
+ * makes none. For a whole book's sentences: each is split into words once, and not at all when its marks alone rule it
+ * out.
  */
-export function keysOfGoodExample(sentence: string, language: string): Map<string, WordUse> | null {
+export function keysOfExample(sentence: string, language: string): { keys: Map<string, WordUse>; quality: ExampleQuality } | null {
   const text = sentence.trim();
   if (!looksWhole(text)) return null;
   const tokens = tokenize(text, language);
-  return hasEnoughWords(tokens, language) ? keysOfTokens(tokens, language) : null;
+  const quality = qualityByLength(tokens, language);
+  return quality && { keys: keysOfTokens(tokens, language), quality };
 }
 
-function hasEnoughWords(tokens: readonly Token[], language: string): boolean {
-  return tokens.filter((token) => token.isWord).length >= (hasNoSpaces(language) ? 2 : LEAST_WORDS);
+function qualityByLength(tokens: readonly Token[], language: string): ExampleQuality | null {
+  const words = tokens.filter((token) => token.isWord).length;
+  if (words >= (hasNoSpaces(language) ? 2 : LEAST_WORDS)) return 'good';
+  return words >= SHORT_WORDS ? 'short' : null;
 }
 
 /** Whether the text starts and ends as a sentence does and is no list or contents line, told without its words. */
