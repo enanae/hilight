@@ -89,7 +89,6 @@ bacino	basin
 badare	take
 baia	bay
 ballerino	dancer
-balsamo	balm
 banco	bank
 banda	gang
 bara	coffin
@@ -229,7 +228,6 @@ corsivo	italics
 corso	Noun	course (nel corso di: during); avenue
 corte	Noun	court; courtyard
 corteccia	bark
-costa	coast
 costituzione	Noun	constitution
 credente	believer
 crepare	croak
@@ -904,3 +902,5 @@ voto	Noun	vote; mark (at school)
 zitto	shut
 zoccola	slut
 persa	persian
+balsamo	Noun	balm, ointment; hair conditioner
+costa	Noun	coast

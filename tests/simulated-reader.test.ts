@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // @ts-expect-error: a plain JavaScript tool, without types
+import { pageAskedFor } from '../e2e/simulated-reader/dictionary.mjs';
+// @ts-expect-error: a plain JavaScript tool, without types
 import { openExperimenterDoor, openReaderDoor, readerGuide } from '../e2e/simulated-reader/doors.mjs';
 // @ts-expect-error: a plain JavaScript tool, without types
 import { asRealWords } from '../e2e/simulated-reader/invented-words.mjs';
@@ -128,5 +130,14 @@ describe('an invented word that the reader types', () => {
 
   it('leaves other words alone', () => {
     expect(asRealWords('the window: 12', invented)).toBe('the window: 12');
+  });
+});
+
+describe('a definition that had to be fetched', () => {
+  it('is known in the record by its word, whichever way the app asked for it', () => {
+    const wiktionary = 'https://en.wiktionary.org';
+    expect(pageAskedFor(`${wiktionary}/api/rest_v1/page/definition/Schl%C3%BCssel`)).toBe('Schlüssel');
+    expect(pageAskedFor(`${wiktionary}/w/api.php?action=parse&page=%E6%B2%B3&prop=sections`)).toBe('河');
+    expect(pageAskedFor(`${wiktionary}/w/api.php?action=query&titles=casa`)).toBe('casa');
   });
 });

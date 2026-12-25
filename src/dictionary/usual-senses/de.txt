@@ -18,7 +18,6 @@ Anlage	plant
 Anliegen	concern
 Anmeldung	registration
 Anregung	suggestion
-Ansatz	approach
 Anschaffung	acquisition
 Anzeiger	journal
 Anziehungskraft	attractiveness
@@ -557,7 +556,6 @@ sicherstellen	ensure
 sichten	sift
 simulieren	simulate
 so	thus
-solange	long
 sorgen	ensure
 springen	jump
 stationär	stationary
@@ -633,7 +631,6 @@ zugreifen	access
 zuletzt	recently
 zuordnen	assign
 zurücktreten	resign
-zuschlagen	slam
 zuständig	responsible
 Äußerung	statement
 Übergang	transition
@@ -650,4 +647,9 @@ zuständig	responsible
 überziehen	overdraw
 übrig	remaining
 übrigens	way
+Ansatz	Noun	approach, way of doing something
+solange	Conjunction	as long as
+gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
+vorlesen	Verb	to read aloud (to someone)
 gerne	gladly
+zuschlagen	Verb	to slam shut; to strike

@@ -37,6 +37,8 @@ export const BEFORE_INFINITIVE = 'verb';
 
 /** The class of a word before a noun, after an article: its adjective or number, or its noun where it has neither ("the press conference"). */
 export const BEFORE_NOUN = 'adjective, else number, else noun';
+/** An Arabic word that describes the noun before it (class-in-sentence.ts), where the dictionary has it as an adjective. */
+export const ADJECTIVE_OF_ITS_NOUN = 'adjective, else noun';
 
 /**
  * The languages that put an adjective between an article and its noun and write the noun with no capital. Of the words

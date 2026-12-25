@@ -36,10 +36,13 @@ async function heldStill(page, what) {
   assert.deepEqual(heard.filter((cancelled) => !cancelled).length, 0, `${what}: every move of the sideways swipe was cancelled (${JSON.stringify(heard)})`);
 }
 
-/** A drag up or down was left to the browser: no move was cancelled. */
+/**
+ * A drag up or down was left to the browser: no move was cancelled. Once the browser scrolls, it tells the page of only a
+ * few of the moves, and of fewer on a busy machine, so that two are enough here.
+ */
 async function leftToScroll(page, what) {
   const heard = await moves(page);
-  assert.ok(heard.length >= 6, `${what}: the moves were heard (${heard.length})`);
+  assert.ok(heard.length >= 2, `${what}: the moves were heard (${heard.length})`);
   assert.deepEqual(heard.filter(Boolean).length, 0, `${what}: a drag up or down keeps the page's scroll (${JSON.stringify(heard)})`);
 }
 
