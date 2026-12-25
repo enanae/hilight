@@ -8,10 +8,10 @@ import { analyserFor } from '../../../text/analysers/index';
 import { setAnalyserEnabled } from '../../analysers';
 import { analyserDownloaded, analyserStates, languageName } from '../../state';
 
-/** Whether the language has a pack that is not in use. */
+/** Whether the language has a pack that is not in use, also after a download that failed: the offer is then the way to try again. */
 export function packWouldHelp(lang: string): boolean {
   const kind = analyserStates.value[lang]?.kind ?? 'off';
-  return analyserFor(lang) !== null && analyserFor(lang) !== undefined && (kind === 'off' || kind === 'loading');
+  return analyserFor(lang) !== null && analyserFor(lang) !== undefined && kind !== 'on';
 }
 
 export function PackOffer({ lang }: { lang: string }): JSX.Element {
