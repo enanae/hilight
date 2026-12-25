@@ -13,6 +13,8 @@
  * --most-used  only the files that cover the actions readers use most (lib/most-used.mjs), as a pull request runs
  * --machine=2/6  only the second of six equal shares of the test files, for six machines that run at the same time
  * --results=<file>  also write each test's result and time there as JSON, for summarise-results.mjs (not with --jobs)
+ * --repeat-failures  run each failed test once more at the end, to tell a test that keeps failing from one that gives
+ *           different answers on the same code; the run fails either way (not with --jobs)
  * filter    run only tests whose "file:name" contains one of the filters
  *
  * Exit codes: 0 all passed, 1 a test failed, 2 the setup failed,
@@ -57,6 +59,8 @@ const ONLY_FILES = flags.has('--most-used') ? mostUsedFiles() : (option('files')
 /** The share of the test files this machine takes; null for all of them. */
 const MACHINE = option('machine') ? parseMachine(option('machine')) : null;
 const RESULTS_FILE = option('results');
+/** More failures than this are one large fault, not tests that change their answer: running them again tells nothing. */
+const MOST_REPEATED = 10;
 /** One of the runs of a side-by-side run (--jobs): it leaves the failures folder to the run that started it. */
 const PART = flags.has('--part');
 
@@ -253,6 +257,30 @@ function withTimeout(promise, ms, what) {
 
 const seconds = (ms) => `${(ms / 1000).toFixed(1)} s`;
 
+const failed = ({ status }) => status === 'FAIL' || status === 'FIXED?';
+
+/** Notes on each failed result whether the test fails again (`failedAgain`), run a second time by `runTest`. */
+async function repeatFailures(results, runTest) {
+  const failures = results.filter(failed);
+  if (failures.length === 0) return;
+  if (failures.length > MOST_REPEATED) {
+    for (const result of failures) result.failedAgain = true;
+    console.log(`\n${failures.length} tests failed: too many to run each again, so all count as failing.`);
+    return;
+  }
+  console.log('\nThe failed tests once more:');
+  for (const result of failures) {
+    const again = interrupted ? null : await runTest(result.test, { attempt: 2 });
+    result.failedAgain = again === null || failed(again);
+  }
+}
+
+/** Writes the results for summarise-results.mjs and tools/dev-gate.mjs. */
+function writeResults(results) {
+  const rows = results.map(({ test, status, ms, error, failedAgain }) => ({ id: test.id, file: test.file, status, ms, message: error ? String(error.message) : null, failedAgain }));
+  writeFileSync(RESULTS_FILE, JSON.stringify(rows, null, 1));
+}
+
 async function main() {
   const chromePath = findChrome();
   if (!chromePath) {
@@ -271,6 +299,7 @@ async function main() {
   const tests = MACHINE ? testsForMachine(allTests, MACHINE) : allTests;
   if (tests.length === 0) {
     console.log(`No tests match ${filters.join(', ')}.`);
+    if (RESULTS_FILE) writeResults([]);
     return EXIT.failed;
   }
   if (JOBS > 1 && !PART) return runSideBySide(tests, runStarted);
@@ -301,10 +330,9 @@ async function main() {
   const version = await connection.send('Browser.getVersion');
   console.log(`${version.product}, serving ${outDir.replace(`${ROOT}/`, '')} at ${server.url}\n`);
 
-  const results = [];
   const measurements = [];
-  for (const test of tests) {
-    if (interrupted) break;
+  /** Runs one test and prints its result; null when the run was interrupted meanwhile. */
+  async function runTest(test, { attempt = 1 } = {}) {
     const pages = [];
     // Each test's tabs live in a browser context of their own, thrown away after it: a tab of the test before, closed,
     // could still write to the app's storage after the next test had cleared it (the reading place, saved as the page
@@ -422,10 +450,10 @@ async function main() {
       if (error instanceof TestTimeout) error.message += stillWaitingFor(connection, started);
     }
     const ms = Date.now() - started;
-    if (interrupted) break;
+    if (interrupted) return null;
 
     if (error) {
-      const stem = join(FAILURES, test.id.replace(/[^\w.-]+/g, '--'));
+      const stem = join(FAILURES, `${test.id.replace(/[^\w.-]+/g, '--')}${attempt > 1 ? `-attempt-${attempt}` : ''}`);
       for (const [i, page] of pages.entries()) {
         await withTimeout(page.screenshot(`${stem}${pages.length > 1 ? `-${i}` : ''}.png`), 5000, 'screenshot').catch(() => {});
       }
@@ -447,11 +475,23 @@ async function main() {
     if (!server.running) await server.start();
 
     const status = error ? (test.knownDefect ? 'KNOWN' : 'FAIL') : test.knownDefect ? 'FIXED?' : 'PASS';
-    results.push({ test, status, ms, error });
     console.log(`${status.padEnd(6)} ${test.id}  ${seconds(ms)}`);
     if (error && !test.knownDefect) console.log(`       ${String(error.message).split('\n').join('\n       ')}`);
     if (error && test.knownDefect) console.log(`       known app defect: ${test.knownDefect}\n       (${String(error.message).split('\n')[0]})`);
     if (!error && test.knownDefect) console.log(`       marked as a known defect but passed: "${test.knownDefect}". Remove the mark if it is fixed.`);
+    return { test, status, ms, error };
+  }
+
+  const results = [];
+  for (const test of tests) {
+    if (interrupted) break;
+    const result = await runTest(test);
+    if (result) results.push(result);
+  }
+  if (RESULTS_FILE) writeResults(results);
+  if (flags.has('--repeat-failures')) {
+    await repeatFailures(results, runTest);
+    if (RESULTS_FILE) writeResults(results);
   }
 
   if (measurements.length > 0) {
@@ -460,11 +500,6 @@ async function main() {
       const value = m.unit === 'ms' ? `${Math.round(m.value)} ms` : m.unit === 'MB' ? `${m.value.toFixed(1)} MB` : `${m.value} ${m.unit}`;
       console.log(`  ${m.name.padEnd(44)} ${value}`);
     }
-  }
-
-  if (RESULTS_FILE) {
-    const rows = results.map((r) => ({ id: r.test.id, file: r.test.file, status: r.status, ms: r.ms, message: r.error ? String(r.error.message) : null }));
-    writeFileSync(RESULTS_FILE, JSON.stringify(rows, null, 1));
   }
 
   const count = (s) => results.filter((r) => r.status === s).length;
@@ -508,6 +543,7 @@ const runsAlone = (file) => /^export const runsAlone = true;/m.test(readFileSync
 async function runSideBySide(tests, runStarted) {
   if (flags.has('--dist')) throw new Error('--jobs works on the e2e build; leave out --dist');
   if (RESULTS_FILE) throw new Error('--results works on a single run; leave out --jobs');
+  if (flags.has('--repeat-failures')) throw new Error('--repeat-failures works on a single run; leave out --jobs');
   if (!flags.has('--reuse') || !lastBuildIsCurrent()) build();
   writeFormTables(join(BUILD, 'e2e-forms'));
   const all = [...new Set(tests.map((t) => t.file))];
