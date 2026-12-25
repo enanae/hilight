@@ -76,7 +76,7 @@ export async function warnIfNearlyFull(): Promise<boolean> {
 
 /** The message after a download that could not be kept (downloads/no-room.ts). */
 export const NOT_KEPT_MESSAGE = 'There is not enough room on this device to keep the download.';
-const NOT_KEPT_DETAIL = 'HiLight has to download it again next time.';
+const NOT_KEPT_DETAIL = 'HiLight will download it again the next time you need it.';
 
 const makeRoom = { label: 'Make room', run: () => openSettingsAt({ page: 'storage' }) };
 

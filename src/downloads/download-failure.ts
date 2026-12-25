@@ -17,6 +17,9 @@ export type DownloadFailure =
   /** The same, and the browser keeps no files (a private window, some browsers inside other apps). */
   | 'not-kept';
 
+/** Where the browser keeps no files. */
+export const NOT_KEPT_HERE = 'HiLight cannot keep downloads here, for example in a private window. To keep them, open HiLight in a normal window.';
+
 /** What the reader is told, per failure, about files of the kind named ("translation files"). */
 export function downloadFailureMessages(files: string): Record<DownloadFailure, string> {
   return {
@@ -26,7 +29,7 @@ export function downloadFailureMessages(files: string): Record<DownloadFailure, 
     interrupted: 'The download stopped before it finished. Try again.',
     mismatch: 'The downloaded files were incomplete or damaged, so HiLight did not keep them. Try again in a few minutes.',
     'no-room': 'There is not enough room on this device. Remove other downloads and try again.',
-    'not-kept': 'HiLight cannot keep downloads in this browser.',
+    'not-kept': NOT_KEPT_HERE,
   };
 }
 

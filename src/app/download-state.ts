@@ -1,5 +1,5 @@
 /** How a download goes, whatever is downloaded, and how the reader is told: one shape and one wording for them all. */
-import { DownloadError, type DownloadFailure } from '../downloads/download-failure';
+import { DownloadError, NOT_KEPT_HERE, type DownloadFailure } from '../downloads/download-failure';
 import { percentText } from '../percent';
 
 export type DownloadState =
@@ -24,10 +24,10 @@ export function downloadFailedText(reason: DownloadFailure | null, name: string)
     case 'no-room':
       return 'There is not enough room on this device. Remove other downloads and press Download again.';
     case 'not-kept':
-      return 'HiLight cannot keep downloads in this browser.';
+      return NOT_KEPT_HERE;
     case 'server':
     case 'mismatch':
-      return `Could not download ${name} from HiLight’s website. Press Download again in a few minutes.`;
+      return `Could not download ${name} from HiLight’s website. Try again in a few minutes.`;
     case 'unreachable':
     case 'interrupted':
       return `Could not download ${name}. Press Download to try again.`;
