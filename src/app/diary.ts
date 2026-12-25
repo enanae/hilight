@@ -394,6 +394,23 @@ export function clearDiary(): void {
   writeSittings([]);
 }
 
+/**
+ * Close Where you were once the reader goes on to another chapter: they have read on, by the chapter end's button
+ * rather than the card's, and it lay over the new chapter's first lines (a returning simulated reader, 25 Dec 2026).
+ * The chapter the book is opened at is the first one shown in full. Returns a function that stops.
+ */
+function closeLastTimeInAnotherChapter(reader: Reader): () => void {
+  let openedAt: { book: Book; section: number } | null = null;
+  return effect(() => {
+    const book = reader.book.value;
+    const section = reader.sectionIndex.value;
+    // Until the chapter is on screen, the section may still be the one the last book was in.
+    if (!book || reader.busy.value) return;
+    if (openedAt?.book !== book) openedAt = { book, section };
+    else if (section !== openedAt.section) lastTime.value = null;
+  });
+}
+
 /** Start keeping the diary for the reader's books. Returns a function that stops. */
 export function startDiary(reader: Reader): () => void {
   readerRef = reader;
@@ -418,6 +435,7 @@ export function startDiary(reader: Reader): () => void {
     const timer = setTimeout(() => noteReading(), 1500);
     return () => clearTimeout(timer);
   });
+  const stopLastTime = closeLastTimeInAnotherChapter(reader);
   const stopVocab = vocabulary.subscribe((change) => {
     const before = change.before;
     if (!before || change.imported || undoing) return;
@@ -432,6 +450,7 @@ export function startDiary(reader: Reader): () => void {
   for (const name of events) window.addEventListener(name, onActivity, { capture: true, passive: true });
   return () => {
     stopBook();
+    stopLastTime();
     stopVocab();
     stopPhrases();
     for (const name of events) window.removeEventListener(name, onActivity, { capture: true });

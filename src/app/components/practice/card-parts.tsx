@@ -115,10 +115,17 @@ export function CardSentence({ text, word, lang, level, blank, printed, hint }: 
   );
 }
 
+/** Letters of the scripts written without spaces between words. */
+const UNSPACED = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Thai}ー';
+const TOUCHING_BEFORE = new RegExp(`[^\\s${UNSPACED}]*$`, 'u');
+const TOUCHING_AFTER = new RegExp(`^[^\\s${UNSPACED}]*`, 'u');
+
 /**
  * The pieces of a sentence with each gap or marked word held on one line with the punctuation touching it (Ane, 10
  * Dec: a gap at a line's end left its full stop alone on the next line): "(", "¿" or a quote before it, and ".", ",",
- * "?" or a quote after it, up to the nearest space. A gap is an inline box, after which a line may break.
+ * "?" or a quote after it, up to the nearest space. A gap is an inline box, after which a line may break. In a script
+ * written without spaces the nearest letter ends it too: a Japanese sentence was held on one line as a whole and ran
+ * off the screen (a returning simulated reader, 25 Dec 2026).
  */
 export function withPunctuationKept(given: readonly ComponentChildren[]): ComponentChildren[] {
   // Text next to text is one run (the tokenizer gives "«" and "¿" apart).
@@ -136,9 +143,9 @@ export function withPunctuationKept(given: readonly ComponentChildren[]): Compon
     }
     // The text before it, up to its last space, stays where it is; what touches the gap goes with it.
     const before = typeof out.at(-1) === 'string' ? (out.pop() as string) : '';
-    const lead = /\S*$/u.exec(before)![0];
+    const lead = TOUCHING_BEFORE.exec(before)![0];
     const next = typeof pieces[i + 1] === 'string' ? (pieces[i + 1] as string) : '';
-    const trail = /^\S*/u.exec(next)![0];
+    const trail = TOUCHING_AFTER.exec(next)![0];
     if (before.length > lead.length) out.push(before.slice(0, before.length - lead.length));
     out.push(
       lead || trail ? (

@@ -51,6 +51,13 @@
    "stores": [
     "copies"
    ]
+  },
+  "hilight-anki": {
+   "version": 1,
+   "stores": [
+    "cards",
+    "looks"
+   ]
   }
  },
  "golden": "2026-12-22-2-1118be2",
@@ -58,6 +65,8 @@
   "hilight-analyser-timings",
   "hilight-analysers",
   "hilight-analysers-converted",
+  "hilight-anki",
+  "hilight-anki-front",
   "hilight-apostrophes-joined",
   "hilight-app-",
   "hilight-backup-notes",

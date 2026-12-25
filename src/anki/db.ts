@@ -1,0 +1,63 @@
+/**
+ * What HiLight last wrote on each Anki card, in an IndexedDB database of its own (kept-cards.ts says what for). Not in
+ * a backup: a device without it writes every card as new, which Anki takes as a change of text and nothing more.
+ */
+import { type DBSchema, type IDBPDatabase } from 'idb';
+import { open } from '../vocab/db';
+import type { AnkiLook } from './collection';
+import type { AnkiCard } from './package';
+
+export interface KeptCard extends AnkiCard {
+  language: string;
+}
+
+interface AnkiSchema extends DBSchema {
+  cards: {
+    key: string;
+    value: KeptCard;
+    indexes: { by_language: string };
+  };
+  /** How each language's cards looked in its last export. */
+  looks: { key: string; value: AnkiLook };
+}
+
+let ankiDb: Promise<IDBPDatabase<AnkiSchema>> | null = null;
+
+function database(): Promise<IDBPDatabase<AnkiSchema>> {
+  ankiDb ??= open<AnkiSchema>(
+    'hilight-anki',
+    1,
+    (db) => {
+      if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'guid' }).createIndex('by_language', 'language');
+      if (!db.objectStoreNames.contains('looks')) db.createObjectStore('looks');
+    },
+    () => (ankiDb = null),
+    ['cards', 'looks'],
+  ).catch((error: unknown) => {
+    ankiDb = null;
+    throw error;
+  });
+  return ankiDb;
+}
+
+export async function getKeptCards(language: string): Promise<KeptCard[]> {
+  return (await database()).getAllFromIndex('cards', 'by_language', language);
+}
+
+export async function getKeptLook(language: string): Promise<AnkiLook | undefined> {
+  return (await database()).get('looks', language);
+}
+
+/** Keep an export: its cards and their look. */
+export async function keepExport(language: string, cards: readonly AnkiCard[], look: AnkiLook): Promise<void> {
+  const tx = (await database()).transaction(['cards', 'looks'], 'readwrite');
+  const kept = tx.objectStore('cards');
+  await Promise.all([...cards.map((card) => kept.put({ ...card, language })), tx.objectStore('looks').put(look, language), tx.done]);
+}
+
+/** Close the connection so that the next call reopens it, for tests. */
+export async function closeAnkiDatabase(): Promise<void> {
+  const pending = ankiDb;
+  ankiDb = null;
+  (await pending?.catch(() => null))?.close();
+}

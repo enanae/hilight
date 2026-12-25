@@ -1,8 +1,9 @@
 /**
  * Check or fix the definition a Practice card uses (stories PD1 to PD7, round "practice-definition-check"): a button
  * after the definition opens a low sheet over the card with every definition of the word, the one in use ticked, where
- * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), write your own in a note,
- * or report it. The card, its progress dots and its answer buttons stay where they are underneath.
+ * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), or report it. A note can
+ * be added too; its button says so, as a note never changes the card's definition or answers (it said "Write your own"
+ * until 25 Dec 2026, and three simulated readers looked for their own definition on the card afterwards). The card, its progress dots and its answer buttons stay where they are underneath.
  */
 import { ACTION_KEYS } from '../../action-keys';
 import { whileWorking } from '../../while-working';
@@ -14,13 +15,12 @@ import { partOfSpeechLabel, wiktionaryPageUrl } from '../../../dictionary/wiktio
 import { notes } from '../../../notes/notes';
 import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
-import { lastInput } from '../../input-modality';
 import { simpleWordOf } from '../../../dictionary/simple-english';
 import { languageName } from '../../state';
 import { DefinitionText, NamingText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { NoteEditor } from '../NoteField';
-import { PracticeSheet } from './PracticeSheet';
+import { PracticeSheet, useSheetCloses } from './PracticeSheet';
 import { withHidden } from './card-parts';
 import { forms } from '../../../phrases/forms';
 import { normalizeWord } from '../../../text/tokenizer';
@@ -212,7 +212,7 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
           {!wordHidden && <OtherWords check={check} onDone={onClose} />}
           <div class="practice-sheet-actions">
             <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
-              Write your own
+              {notes.get(lang, word) ? 'Edit note' : 'Add a note'}
             </button>
             <a class="btn btn-secondary" href={reportUrl(check)} target="_blank" rel="noopener noreferrer">
               Report on GitHub
@@ -264,28 +264,4 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
       </div>
     </div>
   );
-}
-
-/**
- * Escape closes the sheet (or leaves the note being written) and nothing behind it, and the card's own keys (1, 2,
- * Space) wait while it is open; opened from the keyboard, focus starts in the sheet.
- */
-function useSheetCloses(sheet: { current: HTMLElement | null }, close: () => void): void {
-  const latest = useRef(close);
-  latest.current = close;
-  useEffect(() => {
-    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        event.preventDefault();
-        latest.current();
-        return;
-      }
-      // Keys pressed in the sheet do their own work there; no key reaches the card behind it.
-      if (event.key !== 'Tab' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, []);
 }

@@ -4,7 +4,7 @@ import { loadSittings } from '../diary/sittings';
 import { getWords, storedLanguages } from '../vocab/db';
 import { phraseStore, storedPhrases } from '../phrases/store';
 import { vocabulary } from '../vocab/vocabulary';
-import { deviceHere, downloadsHere, sendsCopies, thisDevice } from '../device-kind';
+import { deviceHere, downloadsHere, thisDevice } from '../device-kind';
 import { notes } from '../notes/notes';
 import { storedNotes } from '../notes/store';
 import type { VocabRow } from '../types';
@@ -16,6 +16,7 @@ import { backupBooks } from './backup-books';
 import { sealBackup } from './backup-check';
 import { LANGUAGES } from './state';
 import type { Backup, BackupOptions } from './backup-format';
+import { download, shareFile } from './hand-over-file';
 import { withWorkingNotice } from './working-notice';
 import { SETTINGS, readSetting } from './backed-up-settings';
 import { backupFileName, describeBackup, type MessageAt, fileSaid, notice, failure, withSize } from './describe-backup';
@@ -129,17 +130,6 @@ async function copyFile(options: BackupOptions): Promise<{ backup: Backup; file:
   return { backup, file: new File([JSON.stringify(backup)], name, { type: 'application/json' }) };
 }
 
-function download(file: File): void {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  // Withdrawn a minute later, not at once: some browsers read the file only after the click has returned, and Safari
-  // only once the reader has tapped Download in its question.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 /**
  * Save a copy of the words (story KW5). On a phone or tablet it goes straight on to the share sheet, since a copy left
  * in the same phone's Downloads is not safe; where the browser cannot send files, and on a computer, it downloads.
@@ -159,24 +149,16 @@ async function makeAndSend(handedOver: () => void, at?: MessageAt): Promise<void
     return;
   }
   const { backup, file } = made;
-  if (sendsCopies() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-    try {
-      // The file alone: with a title, iPhone's Save to Files also saved a small text file holding the name
-      // ("text 3.txt" beside the backup, Ane's iPhone, 18 Dec).
-      const sent = navigator.share({ files: [file] });
-      handedOver();
-      await sent;
-      backupMade();
-      notice(`Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
-      return;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') {
-        // Earlier backups stay where they were sent: only with none is this device the only place (promise D-034).
-        notice(lastCopySaved() === undefined ? `Nothing was sent. Your words are still only on ${deviceHere()}.` : 'Nothing was sent, so no new backup was made.', at);
-        return;
-      }
-      // Sending failed: the copy is downloaded instead.
-    }
+  const sent = await shareFile(file, handedOver);
+  if (sent === 'sent') {
+    backupMade();
+    notice(`Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
+    return;
+  }
+  if (sent === 'cancelled') {
+    // Earlier backups stay where they were sent: only with none is this device the only place (promise D-034).
+    notice(lastCopySaved() === undefined ? `Nothing was sent. Your words are still only on ${deviceHere()}.` : 'Nothing was sent, so no new backup was made.', at);
+    return;
   }
   download(file);
   backupMade();

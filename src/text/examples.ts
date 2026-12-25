@@ -14,8 +14,14 @@ const LEAST_WORDS = 3;
  * easiest stories have many, and Practice said "This book has no sentence with this word" (25 Dec 2026).
  */
 const SHORT_WORDS = 2;
-/** Where a sentence may end, before any closing quote marks or brackets. */
-const SENTENCE_END = /[.!?…:;。！？；：‥]$/u;
+/** The same two where nothing marks the end of a sentence: fewer words are often a heading or a piece of a sentence. */
+const LEAST_WORDS_UNMARKED = 6;
+const SHORT_WORDS_UNMARKED = 4;
+/**
+ * Where a sentence may end, before any closing quote marks or brackets: with the marks of every script of the app's
+ * languages (without Hindi's । nine in ten Hindi sentences were taken for headings, 25 Dec 2026).
+ */
+const SENTENCE_END = /[.!?…:;。！？；：‥؟؛۔।॥]$/u;
 /** Closing quote marks and brackets after the end of a sentence. */
 const CLOSERS = /[»"”’'›」』）)\]]+$/u;
 /** A word glued to a number ("11Una", "página12"): a contents line or a page number in the text. */
@@ -33,7 +39,7 @@ export type ExampleQuality = 'good' | 'short';
 /** How good an example the sentence makes; null when it makes none. */
 export function exampleQuality(sentence: string, language: string): ExampleQuality | null {
   const text = sentence.trim();
-  return looksWhole(text) ? qualityByLength(tokenize(text, language), language) : null;
+  return looksWhole(text, language) ? qualityByLength(tokenize(text, language), language) : null;
 }
 
 /** Whether the sentence is whole running text, good to show as an example. */
@@ -48,7 +54,7 @@ export function isGoodExample(sentence: string, language: string): boolean {
  */
 export function keysOfExample(sentence: string, language: string): { keys: Map<string, WordUse>; quality: ExampleQuality } | null {
   const text = sentence.trim();
-  if (!looksWhole(text)) return null;
+  if (!looksWhole(text, language)) return null;
   const tokens = tokenize(text, language);
   const quality = qualityByLength(tokens, language);
   return quality && { keys: keysOfTokens(tokens, language), quality };
@@ -56,13 +62,23 @@ export function keysOfExample(sentence: string, language: string): { keys: Map<s
 
 function qualityByLength(tokens: readonly Token[], language: string): ExampleQuality | null {
   const words = tokens.filter((token) => token.isWord).length;
-  if (words >= (hasNoSpaces(language) ? 2 : LEAST_WORDS)) return 'good';
-  return words >= SHORT_WORDS ? 'short' : null;
+  const [good, short] = fewestWords(language);
+  if (words >= good) return 'good';
+  return words >= short ? 'short' : null;
 }
 
+/** The fewest words of a good example, and of a short one. */
+function fewestWords(language: string): [good: number, short: number] {
+  if (endsUnmarked(language)) return [LEAST_WORDS_UNMARKED, SHORT_WORDS_UNMARKED];
+  return hasNoSpaces(language) ? [SHORT_WORDS, SHORT_WORDS] : [LEAST_WORDS, SHORT_WORDS];
+}
+
+/** Whether the language writes no mark at the end of a sentence, only a space: Thai. */
+const endsUnmarked = (language: string): boolean => primaryLanguage(language) === 'th';
+
 /** Whether the text starts and ends as a sentence does and is no list or contents line, told without its words. */
-function looksWhole(text: string): boolean {
-  if (!SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
+function looksWhole(text: string, language: string): boolean {
+  if (!endsUnmarked(language) && !SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
   if (STARTS_LOWER.test(text)) return false;
   // A page of a glossary or an index kept as one sentence before R22 (an encounter saved then).
   if (isListLike(text)) return false;

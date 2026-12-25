@@ -36,6 +36,7 @@ function fakeReader(onScreen: () => { span: HTMLElement; at: number }[]) {
   return {
     book: signal<Book | null>(BOOK),
     sectionIndex: signal(3),
+    busy: signal(false),
     partLabel: signal<string | null>('chapter II'),
     marking: signal(false),
     firstWordOnScreen: () => null,

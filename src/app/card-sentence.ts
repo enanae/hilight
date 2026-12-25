@@ -69,6 +69,17 @@ function sectionSentence(word: string, language: string, isWord: (key: string) =
 
 /** The newest sentence on pages read where the word or one of its forms was looked up, or null. */
 function encounterSentence(word: string, language: string, isWord: (key: string) => boolean, lastResort = false): string | null {
+  return encounterOf(word, language, isWord, lastResort)?.sentence ?? null;
+}
+
+/** Where the word was looked up last, in a sentence that suits a card, clipped around it: for a card outside HiLight (anki-cards.ts). */
+export function lookedUpSentence(word: string, language: string): Pick<Encounter, 'sentence' | 'book'> | null {
+  const isWord = (key: string) => standsFor(key, word, language);
+  const found = encounterOf(word, language, isWord) ?? encounterOf(word, language, isWord, true);
+  return found && { sentence: clipAroundWord(found.sentence, language, isWord), book: found.book };
+}
+
+function encounterOf(word: string, language: string, isWord: (key: string) => boolean, lastResort = false): Encounter | null {
   const encounters = [word, ...levelForms.formsOf(language, word)]
     .map((form) => lastEncounter(language, form))
     .filter((encounter): encounter is Encounter => encounter !== null && onPagesRead(encounter));
@@ -76,7 +87,7 @@ function encounterSentence(word: string, language: string, isWord: (key: string)
   // One saved before R22 may be a page of the book's glossary, taken then as one sentence.
   const fits = ({ sentence }: Encounter) =>
     lastResort ? exampleQuality(sentence, language) !== null : isGoodExample(sentence, language) && !onlyInNames(sentence, language, isWord);
-  return encounters.find(fits)?.sentence ?? null;
+  return encounters.find(fits) ?? null;
 }
 
 /**

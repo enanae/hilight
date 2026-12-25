@@ -12,6 +12,12 @@ export function startLabel(verb: string, count: number, unit: 'words' | 'phrases
   return `${verb} with ${formatCount(count)} ${noun}`;
 }
 
+/** "3 words", "1 word", "3 words and 1 phrase", "1 phrase"; nothing for none of either. */
+export function wordsAndPhrases(words: number, phrases: number): string {
+  const counted = (count: number, noun: string) => (count === 0 ? [] : [`${formatCount(count)} ${noun}${count === 1 ? '' : 's'}`]);
+  return joinAnd([...counted(words, 'word'), ...counted(phrases, 'phrase')]);
+}
+
 /** "a, b and c". */
 export function joinAnd(items: readonly string[]): string {
   if (items.length <= 1) return items[0] ?? '';

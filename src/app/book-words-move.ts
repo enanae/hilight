@@ -9,6 +9,7 @@ import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { undoSet, vocabulary, type DatedWordLevel } from '../vocab/vocabulary';
 import { planBookWords, type BookWordsPlan } from './book-words-plan';
 import { sittings, unnoted } from './diary';
+import { wordsAndPhrases } from './format';
 
 export interface BookWordsQuestion extends BookWordsPlan {
   book: string;
@@ -82,10 +83,7 @@ export function forgetBookWordsAnswer(): void {
 
 /** "3 words", "1 word", "3 words and 1 phrase", "1 phrase". */
 export function countOf({ words, phrases }: Pick<BookWordsPlan, 'words' | 'phrases'>): string {
-  const parts = [];
-  if (words.length > 0) parts.push(`${words.length} ${words.length === 1 ? 'word' : 'words'}`);
-  if (phrases.length > 0) parts.push(`${phrases.length} ${phrases.length === 1 ? 'phrase' : 'phrases'}`);
-  return parts.join(' and ');
+  return wordsAndPhrases(words.length, phrases.length);
 }
 
 /** Do the move; returns what puts everything back as it was. A move that fails part way is put back at once. */

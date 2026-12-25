@@ -54,6 +54,8 @@ import { useWordPage } from './vocab/use-word-page';
 import { WordPage } from './vocab/WordPage';
 import { ListTop } from './vocab/ListTop';
 import { ListRows } from './vocab/ListRows';
+import { useAnkiSheet } from './vocab/AnkiSheet';
+import { useIgnoredList } from './vocab/use-ignored-list';
 import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
 import { choosePhraseLevel, forgetPhrase } from './vocab/phrase-changes';
@@ -105,11 +107,10 @@ export function VocabPanel(): JSX.Element {
   const { openPhraseId, setOpenPhraseId, setShownPhrase, openedFromCard, phraseFromBook, closePhrasePage } = sought;
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
-  // The ignored words' list under the word list, and how often ⋯'s "Ignored words" asked for it (each time it is brought into view).
-  const [ignoredOpen, setIgnoredOpen] = useState(false);
-  const [ignoredAsked, setIgnoredAsked] = useState(0);
+  const { ignoredOpen, setIgnoredOpen, ignoredAsked, showIgnored } = useIgnoredList();
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
+  const { ankiSheet, exportToAnki } = useAnkiSheet(open, lang);
   useBackCloses(open && openPhraseId !== null, closePhrasePage);
   useBackCloses(open && entries.length > 0, stepBack);
 
@@ -324,11 +325,7 @@ export function VocabPanel(): JSX.Element {
   /** The rows chosen, in the list's order, wherever the list has moved since. */
   const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
   const levelCounts = showingPhrases ? phrases.levelCounts : view.counts;
-  const showIgnored = () => {
-    setIgnoredOpen(true);
-    setIgnoredAsked((n) => n + 1);
-  };
-  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored }, choices, listed);
+  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored, exportToAnki }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
       <SearchField search={search} hint={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
@@ -448,6 +445,7 @@ export function VocabPanel(): JSX.Element {
           onCancel={() => setReviewing(false)}
         />
       )}
+      {ankiSheet}
       {!entryGroup && openPhrase && (
         <PhraseView
           row={openPhrase}

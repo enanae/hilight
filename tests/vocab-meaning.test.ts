@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { fittingGloss, partOfSpeech, shortGloss } from '../src/app/components/vocab/meaning';
+import { chosenSense, defineGroups } from '../src/app/components/vocab/define-groups';
 import type { DictionaryEntry } from '../src/types';
 
 function entry(definitions: DictionaryEntry['definitions']): DictionaryEntry {
@@ -8,6 +9,15 @@ function entry(definitions: DictionaryEntry['definitions']): DictionaryEntry {
 }
 
 describe('a row\'s short meaning', () => {
+  it('is the definition the word page shows first: HiLight\'s own before the dictionary\'s', () => {
+    const wollen = entry([
+      { partOfSpeech: 'Adjective', text: 'wool; woolen, woollen' },
+      { partOfSpeech: 'Verb', text: 'to want; to wish' },
+      { partOfSpeech: 'Auxiliary', text: 'want (to)', ownSense: true },
+    ] as DictionaryEntry['definitions']);
+    expect(shortGloss(wollen)).toBe(chosenSense(defineGroups(wollen, 'de'), null, null)!.sense.text);
+  });
+
   it('passes over the name of a letter to the meaning a reader met', () => {
     const de = entry([
       { partOfSpeech: 'Letter', text: 'The name of the Latin-script letter D.' },

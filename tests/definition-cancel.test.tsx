@@ -18,6 +18,7 @@ vi.mock('../src/dictionary/lookup', () => ({
 
 const { defineWord, retryDefinition } = await import('../src/app/open-word');
 await import('../src/app/actions');
+const { vocabulary } = await import('../src/vocab/vocabulary');
 const { definition, language } = await import('../src/app/state');
 const { WordSheet } = await import('../src/app/components/vocab/WordSheet');
 
@@ -52,6 +53,16 @@ describe('the popup lookup', () => {
     defineWord(span('hund'));
     definition.value = null;
     expect(signals.get('hund')?.aborted).toBe(true);
+  });
+
+  it('goes on for a word the reader has marked as Learning, which is then left with its definition', async () => {
+    await vocabulary.load('nb');
+    await vocabulary.set('nb', [{ word: 'katt', level: 0 }]);
+    defineWord(span('katt'));
+    await vocabulary.set('nb', [{ word: 'katt', level: 1 }]);
+    defineWord(span('hund'));
+    expect(signals.get('katt')?.aborted).toBe(false);
+    expect(signals.get('hund')?.aborted).toBe(false);
   });
 
   it('is cancelled by a retry, which starts its own', () => {
