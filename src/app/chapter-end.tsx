@@ -50,7 +50,7 @@ import { sectionNoun, type ChapterEnd } from '../reader/reader';
 import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
 import { closeBook } from './open-book';
-import { markChapterKnown } from './mark-chapter';
+import { markChapterKnown, type MarkedKnown } from './mark-chapter';
 import { reader } from './book-reader';
 import { Icon } from './components/Icon';
 import { keptHere } from './kept-here';
@@ -773,19 +773,19 @@ function useUnmarked(part?: number): number | null {
   return count;
 }
 
-/** The last Mark the rest of this book: its section and how many words it marked, for the note in its place. */
 /** Words marked from a round's end in Sort (study R3): the chapter's card then says where to look them over, as here. */
-export function noteMarkedAtEnd(section: number, part: number | undefined, count: number): void {
-  markedHere.value = { book: reader.book.peek(), section, part, count };
+export function noteMarkedAtEnd(section: number, part: number | undefined, marked: MarkedKnown): void {
+  markedHere.value = { book: reader.book.peek(), section, part, ...marked };
 }
 
-const markedHere = signal<{ book: Book | null; section: number; part?: number; count: number } | null>(null);
+/** The last Mark the rest of this book: its section and the words it marked, for the note in its place. */
+const markedHere = signal<({ book: Book | null; section: number; part?: number } & MarkedKnown) | null>(null);
 
 /**
  * The last Mark the rest, when it was this chapter's (or this part's) in the open book; else null. One test for the card
  * and for the button that opens the rest (moreLabel): it asked only the chapter, so a part's Sort round lit it over an empty sheet.
  */
-function markedHereFor(section: number, part?: number): { count: number } | null {
+function markedHereFor(section: number, part?: number): MarkedKnown | null {
   const marked = markedHere.value;
   return marked && marked.section === section && marked.part === part && marked.book === reader.book.peek() ? marked : null;
 }
@@ -816,7 +816,7 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
   return (
     <div class="hl-end-card hl-mark-rest placed-message">
       <p class="hl-mark-rest-done">{marked.count === 1 ? 'You can still check this word.' : `You can still check these ${formatCount(marked.count)} words one by one.`}</p>
-      <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => checkMarkedAtOnce()}>
+      <button type="button" class="hl-end-small-button" tabIndex={-1} onClick={() => openSort(new Set(marked.words), '')}>
         {marked.count === 1 ? 'Check it' : 'Check them'}
       </button>
       {/* Every message can be closed (Ane, 4 Dec; R19). */}
@@ -825,12 +825,6 @@ function MarkRest({ unmarked, section, part, where }: { unmarked: number; sectio
       </button>
     </div>
   );
-}
-
-/** Sort, on the words marked Known all at once in this reading session. */
-function checkMarkedAtOnce(): void {
-  const sitting = sittingNow();
-  if (sitting) openSort(new Set(sittingMarks(sitting, (word) => vocabulary.levelWord(sitting.language, word)).allAtOnce), '');
 }
 
 /** How long after Mark Known its Undo is kept where the button was: the marks saved, the cards above counted again. */
@@ -911,7 +905,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
               keepUndoUnder(event.currentTarget);
               try {
                 const marked = await markChapterKnown(part ?? true, { place: 'mark-rest', key: markRestKey(section, part) });
-                if (marked > 0) markedHere.value = { book: reader.book.peek(), section, part, count: marked };
+                if (marked.count > 0) noteMarkedAtEnd(section, part, marked);
               } finally {
                 setBusy(false);
                 setAsking(false);

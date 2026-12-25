@@ -253,6 +253,16 @@ export function noteDiaryLookup(lang: string, word: string, by: 'reader' | 'step
   replace(by === 'move-on' ? counted : withLookup(counted, key));
 }
 
+/** Level changes that wait for the next frame before they are noted (startDiary), oldest first. */
+let levelsToNote: (() => void)[] = [];
+
+/** Note the level changes still waiting, now: the frame came, or a note that builds on them is being made. */
+function noteWaitingLevels(): void {
+  const waiting = levelsToNote;
+  levelsToNote = [];
+  for (const note of waiting) note();
+}
+
 /** Levels changed while a book is open: each word's change goes on the sitting under way. */
 function noteLevels(lang: string, entries: { word: string; level: Level }[], before: { word: string; level: Level; changed?: number }[]): void {
   if (!readerRef?.book.peek()) return;
@@ -275,6 +285,9 @@ function noteLevels(lang: string, entries: { word: string; level: Level }[], bef
  */
 export function noteBulkMark(lang: string, words: readonly string[], level: Level, undone = false): void {
   if (words.length === 0) return;
+  // The mark's own level changes first. On a busy device the marks can be saved before the next frame: noted after this,
+  // they counted as marked one by one, and "Check them" at the chapter's end opened Sort with no words (25 Dec 2026).
+  noteWaitingLevels();
   const sitting = noteReading();
   if (!sitting || sitting.language !== lang) return;
   const keys = words.map((word) => vocabulary.levelWord(lang, word));
@@ -390,7 +403,8 @@ export function startDiary(reader: Reader): () => void {
     // Once the press is drawn, and outside the drawing of any frame, as reading is noted (onActivity): noting reads the
     // words on screen, which lays out the page the mark has just changed; in a long chapter on a slow phone it held the
     // mark's first frame back by a third of a second (thread "Smooth the word-marking animation", 10 Dec).
-    void afterFrame().then(() => noteLevels(change.language, change.entries, before));
+    levelsToNote.push(() => noteLevels(change.language, change.entries, before));
+    void afterFrame().then(noteWaitingLevels);
   });
   const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
   const events = ['scroll', 'pointerdown', 'keydown'] as const;
@@ -401,6 +415,7 @@ export function startDiary(reader: Reader): () => void {
     stopPhrases();
     for (const name of events) window.removeEventListener(name, onActivity, { capture: true });
     noteLater.cancel();
+    levelsToNote = [];
     readerRef = null;
   };
 }

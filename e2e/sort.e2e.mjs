@@ -277,6 +277,35 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   await page.close();
 }
 
+/**
+ * The same on a device whose next frame is late: the marks were then saved before the diary had noted them, which filed
+ * them as marked one by one, and "Check them" opened Sort with no words (once on GitHub, 25 Dec 2026).
+ */
+export async function phoneCheckThemHasTheWordsWhenFramesAreLate(ctx) {
+  const page = await openSpanish(ctx);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop = s.scrollHeight;
+  });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-btn'), { message: 'Mark them Known' });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-btn').click());
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-yes'), { message: 'Mark Known' });
+  await page.evaluate(() => {
+    const frame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (draw) => setTimeout(() => frame(draw), 700);
+    window.__e2e.root().querySelector('.hl-mark-rest-yes').click();
+  });
+  await page.waitFor(() => /^Marked [\d,]+ words? Known/.test(window.__e2e.root().querySelector('.hl-mark-rest-done')?.textContent ?? ''), { message: 'what was marked', timeout: 10_000 });
+  await page.settled({ atLeast: 1500 });
+  await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest .hl-message-close').click());
+  await page.waitFor(() => [...window.__e2e.root().querySelectorAll('button')].some((b) => b.textContent.trim() === 'Check them'), { message: '"Check them"' });
+  await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Check them').click());
+  await page.waitFor(() => document.querySelector('.sort'), { message: 'Sort open' });
+  const sources = await page.evaluate(() => [...document.querySelectorAll('.sort-sources button')].map((b) => b.querySelector('.cell-label')?.textContent ?? b.textContent.trim()));
+  assert.deepEqual(sources, ['Marked Known all at once'], 'Sort on the marked words only');
+  await page.close();
+}
+
 /** A diary entry's Sort opens the start screen with that sitting's words only (SP10). */
 export async function phoneDiaryEntrySortsItsSitting(ctx) {
   const page = await openSpanish(ctx);
