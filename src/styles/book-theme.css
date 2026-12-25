@@ -960,8 +960,10 @@
 .hl-end-open {
   font-size: var(--text-base);
   /* As wide as the column plus its padding: the cards inside stay as wide as Go on below. */
-  margin: 0 calc(-1 * var(--gap-rows));
-  padding: var(--space-5) var(--space-4) var(--space-2);
+  margin: 0 calc(-1 * var(--gap-rows)) var(--gap-groups);
+  /* The last card's own space under it is the space at the foot, as much as there is over the first. */
+  display: flow-root;
+  padding: var(--space-6) var(--space-4) 0;
   border-radius: var(--radius-lg);
   background: var(--desk);
 }
@@ -986,9 +988,6 @@
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--paper);
-}
-.hl-chapter-end:not(.hl-book-end) .hl-end-open {
-  padding-bottom: var(--space-1);
 }
 .hl-end-head {
   margin: 0 0 var(--gap-rows) !important;

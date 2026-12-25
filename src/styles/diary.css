@@ -39,7 +39,7 @@
   outline-offset: var(--focus-gap);
 }
 .diary-scope {
-  margin-bottom: var(--gap-rows);
+  margin-bottom: var(--gap-groups);
 }
 /* A section heading in the book's face, as the days are pages of a diary (style guide, part 5). */
 .diary-day-head {
