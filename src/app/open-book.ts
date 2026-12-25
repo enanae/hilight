@@ -9,7 +9,7 @@ import { loadVietnameseWords } from '../text/vietnamese-words';
 import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import type { Book } from '../types';
-import { clearBook, loadBook, openLast, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
+import { clearBook, loadBook, openLast, removeShelfBook, renameShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { charsPerPage } from './chapter-place';
@@ -284,7 +284,9 @@ export function renameOpenBook(title: string): void {
   if (!book) return;
   nameBook(book, title);
   rememberLastTitle(titleOf(book));
-  void renameOpenShelfBook(titleOf(book)).then((found) => found && refreshShelf(), () => {});
+  // The book open in this tab: the one the device opens again may have been opened in another tab since.
+  const id = openShelfId();
+  if (id !== null) void renameShelfBook(id, titleOf(book)).then((found) => found && refreshShelf(), () => {});
 }
 
 /**

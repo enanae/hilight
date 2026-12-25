@@ -161,6 +161,15 @@ describe('a file chosen as a book', () => {
     await vi.waitFor(async () => expect(await titlesOnShelf()).toEqual(['El río']));
   });
 
+  it('is the one renamed, not a book opened since in another tab', async () => {
+    const opened = book('La casa');
+    await opensBook(opened);
+    // Another tab opens a book: it is the one the device opens again.
+    await saveBook({ id: 'other', name: 'other.epub', title: 'Otro libro', author: '', language: 'ja', sectionCount: 1, sectionIndex: 0, scrollFraction: 0, file: epub('other.epub') });
+    renameOpenBook('La casa del río');
+    await vi.waitFor(async () => expect([...(await titlesOnShelf())].sort()).toEqual(['La casa del río', 'Otro libro']));
+  });
+
   it('opens in the language the app knows for it, unless the reader chose another for this book before', async () => {
     await opensBook(book('Primero', { language: 'en' }), 'a.epub', 'es', 'starter');
     expect(language.value).toBe('es');
