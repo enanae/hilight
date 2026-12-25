@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { whenIdle } from '../../../browser-turns';
 import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
-import { typeRank, useWordTypes, type WordTypes } from '../../../dictionary/word-types';
+import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
 import { withoutAccents } from '../../../text/word-key';
 import { readingOf } from '../../../text/word-reading';
 import { KNOWN } from '../../../types';
 import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { pickedSense } from '../../sense-picks';
 import { shortGloss } from './meaning';
 import { rowWords } from './search-folds';
 
@@ -51,7 +50,7 @@ const NONE_READ: ReadonlyMap<string, RowDetails> = new Map();
 async function detailsOf(lang: string, group: WordGroup, types: WordTypes | null): Promise<RowDetails> {
   const word = writtenWord(group);
   const entry = peekDefinition(lang, word) ?? (await cachedEntry(lang, word, sourceOf(lang).source));
-  const gloss = entry ? shortGloss(entry, pickedSense(lang, word), (owner, kind) => typeRank(types, lang, word, owner, kind)) : '';
+  const gloss = entry ? shortGloss(entry, { language: lang, word }, types) : '';
   return { definition: searchedDefinition(gloss), reading: searchedReading(readingOf(word, lang) ?? '') };
 }
 

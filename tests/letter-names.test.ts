@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { isLetterName, lettersLast } from '../src/dictionary/letter-names';
 import { fittingSense } from '../src/dictionary/sense-fit';
-import { entryFittingSentence } from '../src/app/sentence-help';
+import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { lemmaDefinitionsOfItsKind } from '../src/dictionary/wiktionary';
 import type { DictionaryEntry } from '../src/types';
 
