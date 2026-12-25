@@ -96,6 +96,13 @@ describe('a note in brackets on where a name came from', () => {
     expect(withoutOriginNotes('a male given name from Arabic [ultimately from Aramaic], equivalent to English Thomas')).toBe('a male given name from Arabic, equivalent to English Thomas');
   });
 
+  it('leaves out when a word had the meaning, and the numbers of footnotes', () => {
+    expect(readableDefinition('to set on fire [from 720]')).toBe('to set on fire');
+    expect(readableDefinition('a work of art [since c. 2008]; a job [14th–19th c.]')).toBe('a work of art; a job');
+    expect(readableDefinition('a verb [note 1]')).toBe('a verb');
+    expect(readableDefinition('a bottle [2.5 liters]')).toBe('a bottle [2.5 liters]');
+  });
+
   it('leaves other brackets alone', () => {
     expect(withoutOriginNotes('to take [something] from [someone]')).toBe('to take [something] from [someone]');
     expect(withoutOriginNotes('[with accusative] to wait for')).toBe('[with accusative] to wait for');

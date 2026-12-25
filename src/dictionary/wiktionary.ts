@@ -380,14 +380,21 @@ export function readableMeasureWords(text: string): string {
  */
 const ORIGIN_NOTE = /\s*\[(?:(?:in turn|ultimately|originally|itself|probably|possibly) )?(?:(?:(?:borrowed|derived) )?(?:from|via) (?:the )?\p{Lu}[^\]]*|of (?:the )?\p{Lu}[^\]]* origin)\]/gu;
 
-/** A definition without the notes of where the word came from (ORIGIN_NOTE). */
+/**
+ * When the word had this meaning, or the number of a footnote, in square brackets: "[from 850]", "[since c. 2008]",
+ * "[14th–19th c.]", "[note 1]" (readers, 25 Dec 2026). "[2,3-b]" in a chemical name and "[2.5 liters]" stay.
+ */
+const YEARS = String.raw`(?:(?:from|since|until|till|before|after|attested in) (?:the )?(?:(?:c\.|ca\.|circa|mid|late|early)[\s-]*)*\d[^\]]*|[^\]]*\d(?:st|nd|rd|th)(?: (?:c\.|centur(?:y|ies)))[^\]]*)`;
+const PERIOD_NOTE = new RegExp(String.raw`\s*\[(?:(?:first|chiefly) )?(?:note \d+|${YEARS})\]`, 'gu');
+
+/** A definition without the notes of where and when the word came to its meaning (ORIGIN_NOTE, PERIOD_NOTE). */
 export function withoutOriginNotes(text: string): string {
-  return text.replace(ORIGIN_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
+  return text.replace(ORIGIN_NOTE, '').replace(PERIOD_NOTE, '').replace(/\s+([,;.])/gu, '$1').trim();
 }
 
 /**
  * A definition's text as the app shows it: no pointers to parts of the page it does not show, no notes in brackets on
- * where the word came from, readable measure words.
+ * where the word came from or when, readable measure words.
  */
 export function readableDefinition(text: string): string {
   return readableMeasureWords(withoutOriginNotes(withoutPointers(text)));

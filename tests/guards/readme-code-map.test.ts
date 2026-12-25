@@ -2,7 +2,8 @@
 /**
  * The README tells a newcomer where to look for each part of the app. By December 2026 it described 7 of the 18 folders
  * in src and named files that had been divided or moved, because nothing noticed. These checks fail when a folder in src
- * is missing from it, and when a file or folder it names is gone.
+ * is missing from it, and when a file or folder it names is gone. The same goes for the guides that CLAUDE.md sends
+ * everyone to: a list of the app's text among them named files that had been gone for weeks (25 Dec 2026).
  */
 import { describe, expect, it, vi } from 'vitest';
 
@@ -44,5 +45,19 @@ describe('the description of the code in the README', () => {
     const files = bareFilesIn(INSIDE_APP);
     expect(files.length).toBeGreaterThan(20);
     expect(files.filter((file) => !APP_FOLDERS.some((folder) => existsSync(`${folder}/${file}`))), 'README.md names these, but they are gone').toEqual([]);
+  });
+});
+
+describe('the guides that everyone working on HiLight is sent to', () => {
+  const guides = [...readFileSync('CLAUDE.md', 'utf8').matchAll(/\]\((docs\/[\w-]+\.md)\)/g)].map(([, path = '']) => path);
+
+  it('are found in CLAUDE.md', () => {
+    expect(guides.length).toBeGreaterThan(5);
+  });
+
+  // What the tests write (e2e/.artifacts) is there only after a run.
+  it.each(['CLAUDE.md', 'e2e/README.md', ...guides])('%s names only files and folders that exist', (guide) => {
+    const gone = pathsIn(readFileSync(guide, 'utf8')).filter((path) => !path.includes('/.artifacts/') && !existsSync(path));
+    expect(gone, `${guide} names these, but they are gone`).toEqual([]);
   });
 });
