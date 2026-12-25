@@ -1,16 +1,18 @@
 // The Languages page: a table of what HiLight can do in each reading language, so readers know what to expect before
 // they start. Every cell comes from languageSupport (language-support.mjs) and the measured scores in
 // src/app/language-scores.ts; change those, not this page, when a language gains or loses a feature.
-import { ENGLISH_NAMES, NATIVE_NAMES } from './language-names.mjs';
+import { ENGLISH_NAMES, NATIVE_NAMES, list } from './language-names.mjs';
 
 /** Extras a few languages have because of how they are written, as Features and Help describe them. */
 const EXTRAS = [
-  { code: 'ja', items: ['Words split automatically', 'Readings above the words', 'Vertical text', 'Verb endings explained one by one'] },
-  { code: 'zh', items: ['Words split automatically', 'Pinyin, Zhuyin or both', 'Words added after verbs explained', 'Measure words with the nouns they count', 'Doubled words linked to the word inside'] },
-  { code: 'ko', items: ['Verb endings explained one by one'] },
-  { code: 'th', items: ['Words split automatically', 'Classifiers with the nouns they count', 'Words doubled with ๆ explained'] },
-  { code: 'vi', items: ['Classifiers with the nouns they count', 'Family words for “you” and “I”', 'Doubled words linked to the word inside'] },
-  { code: 'ar', items: ['Right-to-left text'] },
+  { codes: ['ja'], items: ['Words split automatically', 'Readings above the words', 'Vertical text', 'Verb endings explained one by one'] },
+  { codes: ['zh'], items: ['Words split automatically', 'Pinyin, Zhuyin or both', 'Words added after verbs explained', 'Measure words with the nouns they count', 'Doubled words linked to the word inside', 'Vertical text'] },
+  { codes: ['ko'], items: ['Verb endings explained one by one'] },
+  { codes: ['th'], items: ['Words split automatically', 'Classifiers with the nouns they count', 'Words doubled with ๆ explained'] },
+  { codes: ['vi'], items: ['Classifiers with the nouns they count', 'Family words for “you” and “I”', 'Doubled words linked to the word inside'] },
+  { codes: ['ar'], items: ['Right-to-left text', 'Words with the same spelling but different vowels told apart'] },
+  { codes: ['de', 'nl', 'sv', 'nb', 'da'], items: ['Verbs in two parts, such as “aussehen” in “Sie sah müde aus”, recognised as one word'] },
+  { codes: ['fi'], items: ['Long words split into parts'] },
 ];
 
 /**
@@ -55,7 +57,7 @@ export function languagesPage({ icon, contactFoot }, support, rules) {
 
 <h2>Extras for some languages</h2>
 <div class="pipe">
-  ${EXTRAS.map(({ code, items }) => `<div class="row extras"><h3>${name(code)}</h3><div class="chips">${items.map((i) => `<span class="pill">${i}</span>`).join('')}</div></div>`).join('\n  ')}
+  ${EXTRAS.map(({ codes, items }) => `<div class="row extras"><h3>${list(codes.map(name))}</h3><div class="chips">${items.map((i) => `<span class="pill">${i}</span>`).join('')}</div></div>`).join('\n  ')}
 </div>
 
 ${contactFoot('Is something here wrong for your language, or is there another language you would like? Let me know.')}
@@ -63,7 +65,7 @@ ${contactFoot('Is something here wrong for your language, or is there another la
   };
 
   function tables(l) {
-    if (l.tables === 'unneeded') return say('No tables: verbs are not conjugated');
+    if (l.tables === 'unneeded') return say('No tables, since verbs don’t change form');
     if (l.tables === 'no') return no();
     return yes(l.notes.tables);
   }
