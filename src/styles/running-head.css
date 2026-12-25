@@ -4,8 +4,11 @@
    never reflows (design rule 1). Sizes and colours follow the locked mockups. */
 
 .main-area {
-  /* The running head's and the footline's heights, for what lies between them (panels, the definition card). */
+  /* The running head's height, and with the footline's what lies between them (panels, the definition card). */
   --hl-head-h: 2rem;
+}
+/* The footline's height, for every place in the page: a computer's column of Settings or Practice ends above it. */
+:root {
   --hl-foot-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
 }
 

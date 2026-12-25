@@ -312,6 +312,8 @@ export function changeTitle(record: ChangeRecord): string {
       // The levels changed too (promise D-048): the line says so, not only that the listing changed.
       if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}, at one level`;
       return `Forms of ${words} now listed under one word each, at one level`;
+    case 'spellings':
+      return n === 1 ? '1 word that was saved twice is now saved once' : `${words} that were saved twice are now saved once`;
     case 'joined':
       return n === 1 ? '1 saved form of a word now listed under its dictionary form' : `${formatCount(n)} saved forms of words now listed under their dictionary forms`;
     case 'read-past':
@@ -321,6 +323,12 @@ export function changeTitle(record: ChangeRecord): string {
     case 'forget':
       return `${words} set back to Unknown`;
   }
+}
+
+/** Which level words joined into one kept. */
+function keptLevelText(kept: 'set' | 'further' | 'both'): string {
+  if (kept === 'both') return 'each kept the level you set last, or else the higher one';
+  return kept === 'set' ? 'each kept the level you set last' : 'each kept the higher level';
 }
 
 /** When, which language, and what else helps to recognise it. */
@@ -341,7 +349,10 @@ export function changeDetail(record: ChangeRecord, now = Date.now()): string {
     case 'forms':
       if (cause.into && n === 1)
         parts.push(`${cause.into} kept ${levelName(record.words[0]!.after)}${cause.kept === 'set' ? ', which you set last' : ', the higher level'}`);
-      else parts.push(cause.kept === 'set' ? 'each kept the level you set last' : cause.kept === 'further' ? 'each kept the higher level' : 'each kept the level you set last, or else the higher one');
+      else parts.push(keptLevelText(cause.kept));
+      break;
+    case 'spellings':
+      parts.push(keptLevelText(cause.kept));
       break;
     case 'joined':
       if (cause.example) parts.push(`such as ${cause.example.from} under ${cause.example.to}`);

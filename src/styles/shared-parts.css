@@ -1,10 +1,5 @@
 /* === Small parts that several screens use: the chevron, a message in its place, an empty page, a reason line === */
 
-/* The phrase sheet's bottom row (‹ Close ›, as under a word), 8 px under its levels (rule C3). */
-.hl-popup-controls:not(.word-panel-controls) > .panel-nav {
-  margin-top: var(--gap-buttons);
-}
-
 /* Signs on controls are the app's icons (CS22): one down chevron for things that open or move downward. */
 .footline-end {
   display: inline-flex;
