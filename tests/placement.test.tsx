@@ -38,6 +38,7 @@ vi.mock('../src/app/book-reader', async () => {
       jumps: signal(0),
       screenSpan: () => null,
       position: () => null,
+      headedFor: () => null,
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
       stepsStartAt: vi.fn(),

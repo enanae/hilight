@@ -14,9 +14,9 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 - **Kept in:** 3 values in memory and 4 names on the device.
 - **Changed in:** 4 files. **Read in:** 15 files.
-- **Can two places disagree?** Each tab reads the log and the half-done sort once, as it opens. A tab writes only its own sittings, so none is lost, but it shows the others only when it is opened again. There is one half-done sort on the device: the tab that sorted last keeps its own.
-- **What a reader would notice:** The reading log in one tab lacks what was just read in another; a sort left half done in one tab can be replaced by one in the other.
-- **The home it is to have:** The log: told to the other tabs as notes are. The half-done sort: not decided.
+- **Can two places disagree?** What is read in one tab is told to the others since 25 Dec 2026. The half-done sort is read once, as a tab opens, and there is one on the device: the tab that sorted last keeps its own.
+- **What a reader would notice:** A sort left half done in one tab can be replaced by one in the other.
+- **The home it is to have:** The log: src/diary/sittings.ts. The half-done sort: not decided.
 
 <details><summary>Everything that holds it</summary>
 

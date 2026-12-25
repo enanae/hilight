@@ -87,9 +87,9 @@ export const QUESTIONS = [
     ask: 'Is a second tab’s copy of the reading log, a half-done sort or a paused practice up to date?',
     kept: ['app/diary.ts#sittings', 'app/diary.ts#currentSitting', 'app/sort.ts#sort', 'hilight-diary', 'hilight-sort', 'hilight-sorted', 'hilight-practice-paused'],
     agree: 'open',
-    how: 'Each tab reads the log and the half-done sort once, as it opens. A tab writes only its own sittings, so none is lost, but it shows the others only when it is opened again. There is one half-done sort on the device: the tab that sorted last keeps its own.',
-    notices: 'The reading log in one tab lacks what was just read in another; a sort left half done in one tab can be replaced by one in the other.',
-    home: 'The log: told to the other tabs as notes are. The half-done sort: not decided.',
+    how: 'What is read in one tab is told to the others since 25 Dec 2026. The half-done sort is read once, as a tab opens, and there is one on the device: the tab that sorted last keeps its own.',
+    notices: 'A sort left half done in one tab can be replaced by one in the other.',
+    home: 'The log: src/diary/sittings.ts. The half-done sort: not decided.',
   },
   {
     ask: 'Which script are Chinese words saved in, and which Japanese language pack is used?',

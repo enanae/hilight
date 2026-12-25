@@ -37,6 +37,7 @@ vi.mock('../src/reader/reader', async () => {
       busy: signal(false),
       open: vi.fn(async (book: Book) => void (openBook.value = book)),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      headedFor: () => null,
       progress: signal(null),
       partLabel: signal(null),
       partFragment: signal<string | null | undefined>(undefined),

@@ -25,6 +25,7 @@ vi.mock('../src/reader/reader', async () => {
         openedAt.value = at;
       }),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      headedFor: () => null,
       close: () => void (book.value = null),
       setLanguage: vi.fn(),
       // A reader with no words yet is asked "Before you start" again after the book is restored (offerSetupAgain).
