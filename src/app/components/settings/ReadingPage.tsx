@@ -104,7 +104,7 @@ function TapsRow(): JSX.Element {
   );
 }
 
-/** What a click on a word does: gives it a level (the default), or shows its definition; a right-click does the other. */
+/** What a click on a word does: shows its definition (the default, as for a tap), or gives it a level; a right-click does the other. */
 function ClicksRow(): JSX.Element {
   return (
     <ChoiceRow
@@ -112,8 +112,8 @@ function ClicksRow(): JSX.Element {
       // What Set level does with each click, shown the same whichever is chosen (promise F-007); a right-click does the other.
       hint={<SetLevelSample steps={[...clickSteps(), UNKNOWN]} said={`Set level moves a word up one level with each click, and ${knownName()} back to Unknown.`} />}
       options={[
-        { value: 'level', label: 'Set level' },
         { value: 'definition', label: 'Show definition' },
+        { value: 'level', label: 'Set level' },
       ]}
       value={clickChangesLevel.value ? 'level' : 'definition'}
       onChange={(value) => (clickChangesLevel.value = value === 'level')}

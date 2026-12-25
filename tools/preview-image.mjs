@@ -20,6 +20,8 @@ const context = await browser.newContext({ viewport: { width: 1200, height: 630 
 await context.addInitScript(() => {
   Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', 'es'] });
   localStorage.setItem('hilight-theme', 'light');
+  // The words are marked with clicks, which show definitions by default (src/app/level-ring.ts).
+  localStorage.setItem('hilight-tap-changes-level', 'on');
 });
 // Only the app itself: no dictionary or visit count.
 await context.route('**/*', (route) => (new URL(route.request().url()).hostname === 'localhost' ? route.continue() : route.abort()));

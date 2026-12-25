@@ -170,8 +170,8 @@ export function offerTip(way: LongWay): void {
 }
 
 /**
- * The first click that marked a word on a laptop, where a click marks by default and a right-click shows the
- * definition (Ane, 2 Dec 2026): the word's card opens with it once, and this tip says how to see a definition, with
+ * The first click that marked a word on a laptop, for a reader whose clicks mark (the default until 25 Dec 2026,
+ * level-ring.ts) and whose right-click shows the definition: the word's card opens with it once, and this tip says how to see a definition, with
  * the choice to swap the two. The start page had drawn a definition for a click, and a reader in the walks of 21 Dec
  * 2026 got a mark they never chose; interviews settled on telling them at the first click (thread "Walk through new,
  * returning and long-time use").
