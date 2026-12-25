@@ -5,7 +5,7 @@ Ane, 20 Dec 2026: "let's use a dev branch consistently for better CI", and "we d
 ## The two branches
 
 - **`main`** is what readers get. Every push to `main` is deployed to the live site by [`deploy.yml`](../.github/workflows/deploy.yml), and a change of version in `package.json` is published as a release by [`release.yml`](../.github/workflows/release.yml).
-- **`dev`** is where the work of a sprint comes together. Nothing on `dev` reaches readers.
+- **`dev`** is where the work of a sprint comes together. Nothing on `dev` reaches readers. It can be tried on [the dev site](dev-site.md).
 
 ## How a change travels
 

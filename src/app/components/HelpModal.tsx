@@ -490,7 +490,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       <CardSection title="Sources">
         <PageRow label="Sources and licences" value={null} onClick={() => onGo('sources')} />
       </CardSection>
-      <CardSection title={`Version ${__APP_VERSION__}`}>
+      <CardSection title={__DEV_COMMIT__ ? `Version ${__APP_VERSION__}, dev ${__DEV_COMMIT__}` : `Version ${__APP_VERSION__}`}>
         <div class="help-card-text help-buttons">
           <a class="btn btn-secondary" href={RELEASE_NOTES_URL} target="_blank" rel="noopener">
             Release notes
