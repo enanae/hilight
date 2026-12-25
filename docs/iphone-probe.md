@@ -103,3 +103,9 @@ is then put on the site, and Safari is closed and opened again, as a reader does
 say which build runs (`build`), whether the place and the levels on screen are the same (`samePlace`, `otherLevels`)
 and whether any saved word is missing (`lost`, `changed`). Example:
 `{ "probe": "update-walk.js", "pack": "ar", "from": "<commit that is live>", "app": "<commit of the release branch>" }`.
+
+## What opening a book is made of
+
+`open-book.js` (pack `es`) opens the well-used reader's book the first time, again after Home, and by loading the app
+with the book open. For each it reports when the page naming the steps, the first word, the first highlight and the end
+of the marking came, and what was waited for meanwhile: files, answers of the database, and long gaps between frames.

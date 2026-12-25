@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "The first minute with a book, timed once the Mac has calmed down",
+  "why": "What the seconds after Continue reading are made of, now and in 2.4.0",
   "runs": [
-    { "probe": "eight-actions.js", "pack": "es" }
+    { "probe": "open-book.js", "pack": "es" },
+    { "probe": "open-book.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" }
   ]
 }
