@@ -18,8 +18,6 @@ const GONE_WITHIN_MS = 300;
 /** Rounding. */
 const STILL_PX = 1;
 const DEFINITIONS = 4000;
-/** A red button takes no press sooner than this after it turned red (DELETE_WAITS_MS), so that a double press removes nothing. */
-const DELIBERATE_MS = 900;
 /** Downloads, by the cache they are kept in, in MB. */
 const DOWNLOADS = { 'hilight-translation-data': 65, 'hilight-voice-data': 63 };
 
@@ -75,7 +73,9 @@ async function removesAtOnce(ctx, size) {
     ctx.measure('Remove moved by its own press', Math.round(moved), 'px');
 
     // A second press in the same place removes: timed in the page, from the press to the first frame that says so.
-    await page.settled({ atLeast: DELIBERATE_MS });
+    // The red button is greyed out for a moment, so that a double press removes nothing.
+    await page.waitFor(() => document.querySelector('.stored-row .btn-danger:not([aria-disabled])') !== null, { message: 'Remove takes a press' });
+    await page.settled();
     await page.evaluate(() => {
       window.__gone = null;
       const said = () => [...document.querySelectorAll('.stored-row')].some((one) => /^Translation of sentences.*Removed\./.test(one.textContent));

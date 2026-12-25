@@ -73,6 +73,14 @@ describe('Reset or delete', () => {
     expect(screen.getByText('Set 2 words in Spanish back to Unknown?')).toBeTruthy();
   });
 
+  it('greys out the red button for as long as it takes no press', async () => {
+    openReset();
+    await press(/^All Spanish words/);
+    const red = await screen.findByRole('button', { name: /^Set 2 words to Unknown/ });
+    expect(red.getAttribute('aria-disabled')).toBe('true');
+    await waitFor(() => expect(red.hasAttribute('aria-disabled')).toBe(false));
+  });
+
   it('forgets every word, says so over the row with Undo, and Undo keeps a word changed since', async () => {
     openReset();
     await press(/^All Spanish words/);

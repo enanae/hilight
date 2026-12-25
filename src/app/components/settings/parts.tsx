@@ -1,6 +1,6 @@
 /** Pieces every page of Settings uses: a section of rows on a card, a row that opens a page, a row with a choice, and a tick box row. */
 import type { ComponentChildren, JSX } from 'preact';
-import { useId, useRef } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { Icon, type IconName } from '../Icon';
 
 /**
@@ -89,10 +89,10 @@ export function BookChoice<T extends string>(props: { label: string; options: re
  * app's secondary button, or its danger button for an action that can't be
  * taken back), never as underlined text, so that it reads as something to press.
  */
-export function SmallAction(props: { onClick(): void; children: ComponentChildren; label?: string; disabled?: boolean; danger?: boolean; class?: string }): JSX.Element {
+export function SmallAction(props: { onClick(): void; children: ComponentChildren; label?: string; disabled?: boolean; waiting?: boolean; danger?: boolean; class?: string }): JSX.Element {
   const kind = props.danger ? 'btn-danger' : 'btn-secondary';
   return (
-    <button type="button" class={`btn btn-small settings-action ${kind}${props.class ? ` ${props.class}` : ''}`} aria-label={props.label} disabled={props.disabled} onClick={props.onClick}>
+    <button type="button" class={`btn btn-small settings-action ${kind}${props.class ? ` ${props.class}` : ''}`} aria-label={props.label} disabled={props.disabled} aria-disabled={props.waiting || undefined} onClick={props.onClick}>
       {props.children}
     </button>
   );
@@ -180,23 +180,36 @@ export function FactRow(props: { icon?: IconName; label: ComponentChildren; hint
 }
 
 /** How long a button that deletes takes no press after it appears, or turns red, under a finger that may press twice. */
-export const DELETE_WAITS_MS = 800;
+export const DELETE_WAITS_MS = 400;
 
-/** `act`, for a button that deletes: a press less than DELETE_WAITS_MS after `shown` became true does nothing. */
-export function useDeliberatePress(shown: boolean, act: () => void): () => void {
+/**
+ * `act`, for a button that deletes: a press less than DELETE_WAITS_MS after `shown` became true does nothing. `waiting`
+ * is true until then, so that the button can look as if it takes no press.
+ */
+export function useDeliberatePress(shown: boolean, act: () => void): { press(): void; waiting: boolean } {
   const since = useRef<number | null>(null);
   if (!shown) since.current = null;
   else since.current ??= Date.now();
-  return () => {
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => setWaited(true), DELETE_WAITS_MS);
+    return () => {
+      clearTimeout(timer);
+      setWaited(false);
+    };
+  }, [shown]);
+  const press = (): void => {
     if (since.current !== null && Date.now() - since.current >= DELETE_WAITS_MS) act();
   };
+  return { press, waiting: shown && !waited };
 }
 
 /** The red button at the end of a question about deleting or resetting. */
 export function DeleteButton({ children, disabled, onClick }: { children: ComponentChildren; disabled?: boolean; onClick(): void }): JSX.Element {
-  const press = useDeliberatePress(true, onClick);
+  const { press, waiting } = useDeliberatePress(true, onClick);
   return (
-    <button type="button" class="btn btn-danger" disabled={disabled} onClick={press}>
+    <button type="button" class="btn btn-danger" disabled={disabled} aria-disabled={waiting || undefined} onClick={press}>
       {children}
     </button>
   );
