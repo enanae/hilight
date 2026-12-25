@@ -68,6 +68,17 @@ describe('level names', () => {
     expect(names.levelNamesShown()).toBe(false);
   });
 
+  it('leave a choice made while the words of a restored backup are counted', async () => {
+    const names = await visit(null);
+    let counted = (_many: boolean) => {};
+    hasAtLeastWords.mockReturnValue(new Promise((resolve) => (counted = resolve)));
+    const settled = names.settleLevelNamesAfterRestore(false);
+    names.chooseLevelNames(true);
+    counted(true);
+    await settled;
+    expect(names.levelNamesShown()).toBe(true);
+  });
+
   it('fit in a row of three short names only', async () => {
     const { levelNamesFit } = await visit(null);
     expect(levelNamesFit(row('Unknown', 'Learning', 'Known'))).toBe(true);

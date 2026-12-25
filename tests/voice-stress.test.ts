@@ -30,6 +30,12 @@ describe('the stress of Ukrainian words in the Piper voice', () => {
     expect(withStress('замок', sounds, new Map())).toEqual(sounds);
   });
 
+  it('is the same for a word printed with a capital, also Й and Ї (Його, Їхати)', () => {
+    const list = new Map([['його', 1], ['їхати', 0]]);
+    expect(withStress('Його', [...'jˈoɦo'], list).join('')).toBe('joɦˈo');
+    expect(withStress('Їхати', [...'jixˈatɪ'], list).join('')).toBe('jˈixatɪ');
+  });
+
   it('is left alone when the words said are not the words printed, such as a number read out', () => {
     const sounds = [...'dva kˈotɪ'];
     expect(withStress('2 коти', sounds, new Map([['коти', 1]]))).toEqual(sounds);

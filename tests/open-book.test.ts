@@ -15,7 +15,13 @@ vi.mock('../src/epub/epub', async (importOriginal) => {
 });
 vi.mock('../src/vocab/db', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../src/vocab/db')>();
-  return { ...actual, saveBook: vi.fn(actual.saveBook), saveBookPosition: vi.fn(actual.saveBookPosition) };
+  return {
+    ...actual,
+    putBackShelfBook: vi.fn(actual.putBackShelfBook),
+    saveBook: vi.fn(actual.saveBook),
+    saveBookPosition: vi.fn(actual.saveBookPosition),
+    shelfBookFile: vi.fn(actual.shelfBookFile),
+  };
 });
 vi.mock('../src/app/copies', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/app/copies')>()), openCopyFile: vi.fn(async () => true) }));
 vi.mock('../src/app/edition-places', async (importOriginal) => {
@@ -64,7 +70,7 @@ const { openOnShelf, refreshShelf, removedFromShelf, removeFromShelf, SHELF_BOOK
 const { keptPlace } = await import('../src/app/kept-place');
 const { titleOf } = await import('../src/app/book-titles');
 const { openEpub } = await import('../src/epub/epub');
-const { removeShelfBook, saveBook, saveBookPosition, shelfBookFile, shelfBooks } = await import('../src/vocab/db');
+const { putBackShelfBook, removeShelfBook, saveBook, saveBookPosition, shelfBookFile, shelfBooks } = await import('../src/vocab/db');
 const { retrySaving, unsavedThings } = await import('../src/storage');
 const { loadVietnameseWords } = await import('../src/text/vietnamese-words');
 const { giveBackMovedLevels } = await import('../src/app/give-back-levels');
@@ -127,7 +133,7 @@ beforeEach(async () => {
   actionToast.value = null;
   toasts.value = [];
   // Back to the real ones, with no answer left over from another test.
-  for (const mock of [openEpub, saveBook, saveBookPosition, carriedPlace]) vi.mocked(mock as () => unknown).mockReset();
+  for (const mock of [openEpub, putBackShelfBook, saveBook, saveBookPosition, shelfBookFile, carriedPlace]) vi.mocked(mock as () => unknown).mockReset();
   vi.mocked(openCopyFile).mockClear();
 });
 
@@ -358,6 +364,41 @@ describe('a book on the shelf', () => {
     await Promise.all([removing, undoing]);
     expect(await titlesOnShelf()).toEqual(['Dos', 'Uno']);
     expect(await (await shelfBookFile(key('Uno')))!.text()).toBe('PKUno.epub');
+  });
+
+  it('pressed right after Undo, before its file is back, waits for the file and opens', async () => {
+    await opensBook(book('Uno'));
+    refreshShelf();
+    await vi.waitFor(() => expect(shelf.value).toHaveLength(1));
+    await removeFromShelf(key('Uno'));
+    const mayPutBack = later<void>();
+    const { putBackShelfBook: putBack } = await vi.importActual<typeof import('../src/vocab/db')>('../src/vocab/db');
+    vi.mocked(putBackShelfBook).mockImplementationOnce(async (removed) => {
+      await mayPutBack.promise;
+      await putBack(removed);
+    });
+    const undoing = toasts.value.find((t) => t.kind === 'undo')!.undo!();
+    const again = book('Uno');
+    reads(again);
+    const opened = openShelfBook({ id: key('Uno'), name: 'Uno.epub' });
+    // Long enough for the file to be asked for, had the press not waited for it.
+    await shelfBooks();
+    await shelfBooks();
+    mayPutBack.settle();
+    await Promise.all([undoing, opened]);
+    expect(errors()).toEqual([]);
+    expect(reader.book.value).toBe(again);
+    expect(await titlesOnShelf()).toEqual(['Uno']);
+  });
+
+  it('stays on the shelf when its file could not be read this time, and the failure is reported', async () => {
+    await opensBook(book('Uno'));
+    const lost = new DOMException('Connection to Indexed Database server lost. Refresh the page to try again', 'UnknownError');
+    vi.mocked(shelfBookFile).mockRejectedValueOnce(lost);
+    await expect(openShelfBook({ id: key('Uno'), name: 'Uno.epub' })).rejects.toBe(lost);
+    expect(errors()).toEqual([]);
+    expect(opening.value).toBeNull();
+    expect(await titlesOnShelf()).toEqual(['Uno']);
   });
 
   it('shows as being opened from the press, by its title, before its file is read', async () => {

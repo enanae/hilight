@@ -503,6 +503,27 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     again.loaded.release();
   });
 
+  it('splits the rest of a book opened again while the split of its first opening is still stopping (25 Dec 2026)', async () => {
+    const long = Array.from({ length: 200 }, (_, i) => `Kapitel ${i} geht weiter.`);
+    const closed = new AbortController();
+    const asked: string[] = [];
+    let answer = () => {};
+    const analyser = letterWords(() => {}, {
+      analyse: async (texts) => {
+        asked.push(...texts);
+        if (!closed.signal.aborted) await new Promise<void>((resolve) => (answer = resolve));
+        return splitLetters.analyse(texts);
+      },
+    });
+    const first = analyser.prepare(long, undefined, false, closed.signal);
+    closed.abort();
+    const again = analyser.prepare(long);
+    answer();
+    await Promise.all([first, again]);
+    expect(analyser.unsplit(long)).toEqual([]);
+    expect(asked).toEqual(long);
+  });
+
   it('carries on from the parts kept when the first split of a long book was cut short, with the same words (red team, 22 Dec 2026)', async () => {
     // 2,500 paragraphs; a word is a name of the book once two paragraphs use it, wherever they are in the book.
     const book = Array.from({ length: 2_500 }, (_, i) => (i === 10 || i === 2_400 ? `Para ${i} Anansi spoke.` : `Para ${i} said little.`));

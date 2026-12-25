@@ -17,7 +17,7 @@ import { countToForget, forgetRow, forgetWords, type WordsToForget } from '../..
 import { formatCount, joinAnd } from '../../format';
 import type { SettingsPage } from '../../settings-book';
 import { refreshShelf, shelf } from '../../shelf';
-import { bookSplitting, language, languageName, levels } from '../../state';
+import { bookSplitting, language, languageName, levels, messageAt } from '../../state';
 import { whileWorking } from '../../while-working';
 import { totalWords, useWordsByLanguage } from '../../words-by-language';
 import { PlacedMessage } from '../PlacedMessage';
@@ -51,8 +51,14 @@ function useWordsInBook(): { title: string; what: WordsToForget | null; count: n
   return { title: titleOf(book), what, count: what && countToForget(what) };
 }
 
+/** Whether the language's row says what its reset did: it stays for the message and its Undo, though its words are gone. */
+function resetSaid(code: string): boolean {
+  const { place, key } = forgetRow(code, false);
+  return messageAt(place, key) !== null;
+}
+
 export function ResetPage({ onGo }: GoesTo): JSX.Element {
-  const languages = useWordsByLanguage();
+  const languages = useWordsByLanguage(true, resetSaid);
   const inBook = useWordsInBook();
   const ask = (what: { language: string } | 'book') => {
     asked.value = what;
