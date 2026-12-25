@@ -27,7 +27,7 @@ vi.mock('../src/reader/reader', () => {
 const { reader } = await import('../src/app/book-reader');
 const { openBookFile, restoreLastBook } = await import('../src/app/open-book');
 await import('../src/app/actions');
-const { language, rememberPosition, toasts } = await import('../src/app/state');
+const { language, rememberBookLanguage, rememberPosition, toasts } = await import('../src/app/state');
 const { opening } = await import('../src/app/opening');
 const { openOnShelf } = await import('../src/app/shelf');
 const { openEpub } = await import('../src/epub/epub');
@@ -67,6 +67,21 @@ describe('the last book, at the next visit', () => {
     expect(reader.open).toHaveBeenLastCalledWith(book, 'es', { sectionIndex: 2, scrollFraction: 0.5, textOffset: undefined });
     expect(openOnShelf.value).toEqual({ book, id: ID });
     expect(opening.value).toBeNull();
+  });
+
+  it('is read in its own language when HiLight was closed while a book in another was opening (25 Dec 2026)', async () => {
+    language.value = 'ja';
+    vi.mocked(openEpub).mockResolvedValue(book);
+    await restoreLastBook();
+    expect(language.value).toBe('es');
+    expect(reader.open).toHaveBeenLastCalledWith(book, 'es', expect.anything());
+  });
+
+  it('is read in the language the reader chose for it, not the one it was kept in', async () => {
+    rememberBookLanguage(ID, 'pt');
+    vi.mocked(openEpub).mockResolvedValue(book);
+    await restoreLastBook();
+    expect(language.value).toBe('pt');
   });
 
   it('opens at its start when its kept place is beyond its end', async () => {
