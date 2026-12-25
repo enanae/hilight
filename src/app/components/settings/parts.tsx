@@ -1,7 +1,7 @@
 /** Pieces every page of Settings uses: a section of rows on a card, a row that opens a page, a row with a choice, and a tick box row. */
 import type { ComponentChildren, JSX } from 'preact';
-import { useId } from 'preact/hooks';
-import { Icon } from '../Icon';
+import { useId, useRef } from 'preact/hooks';
+import { Icon, type IconName } from '../Icon';
 
 /**
  * A part of a page under a heading in the book face (18 px), as the mockups' "Word by word" or "Goes out". Its rows
@@ -102,10 +102,10 @@ export function SmallAction(props: { onClick(): void; children: ComponentChildre
  * A group of rows on one rounded card on the desk tone, under a short heading (style guide part 7, Rows and grouped
  * sections).
  */
-export function CardSection({ title, children }: { title: string; children: ComponentChildren }): JSX.Element {
+export function CardSection({ title, children, class: className }: { title: string; children: ComponentChildren; class?: string }): JSX.Element {
   const id = useId();
   return (
-    <section class="card-section" aria-labelledby={id}>
+    <section class={className ? `card-section ${className}` : 'card-section'} aria-labelledby={id}>
       <h3 id={id} class="card-section-title">
         {title}
       </h3>
@@ -151,5 +151,63 @@ export function ChoiceRow<T extends string>(props: {
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * A row with its name, a line under it that says what is there now, and what it takes or holds on the right. With
+ * `onClick` it opens a page, and ends in ›.
+ */
+export function FactRow(props: { icon?: IconName; label: ComponentChildren; hint?: ComponentChildren; value?: ComponentChildren; onClick?(): void }): JSX.Element {
+  const { icon, label, hint, value, onClick } = props;
+  const row = (
+    <>
+      {icon && <Icon name={icon} size={24} class="fact-row-icon" />}
+      <span class="fact-row-text">
+        <span class="fact-row-label">{label}</span>
+        {hint && <span class="settings-row-hint">{hint}</span>}
+      </span>
+      {value !== undefined && <span class="fact-row-value">{value}</span>}
+      {onClick && <Icon name="chevron-right" class="row-go" />}
+    </>
+  );
+  if (!onClick) return <div class="settings-row fact-row">{row}</div>;
+  return (
+    <button type="button" class="settings-row settings-row-page fact-row" onClick={onClick}>
+      {row}
+    </button>
+  );
+}
+
+/** How long a button that deletes takes no press after it appears, or turns red, under a finger that may press twice. */
+export const DELETE_WAITS_MS = 800;
+
+/** `act`, for a button that deletes: a press less than DELETE_WAITS_MS after `shown` became true does nothing. */
+export function useDeliberatePress(shown: boolean, act: () => void): () => void {
+  const since = useRef<number | null>(null);
+  if (!shown) since.current = null;
+  else since.current ??= Date.now();
+  return () => {
+    if (since.current !== null && Date.now() - since.current >= DELETE_WAITS_MS) act();
+  };
+}
+
+/** The red button at the end of a question about deleting or resetting. */
+export function DeleteButton({ children, disabled, onClick }: { children: ComponentChildren; disabled?: boolean; onClick(): void }): JSX.Element {
+  const press = useDeliberatePress(true, onClick);
+  return (
+    <button type="button" class="btn btn-danger" disabled={disabled} onClick={press}>
+      {children}
+    </button>
+  );
+}
+
+/** One fact in a question about deleting or resetting, with its picture: what stays, how to undo it. */
+export function QuestionFact({ icon, children }: { icon: IconName; children: ComponentChildren }): JSX.Element {
+  return (
+    <p class="question-fact">
+      <Icon name={icon} />
+      <span>{children}</span>
+    </p>
   );
 }
