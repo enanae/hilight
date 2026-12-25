@@ -214,7 +214,32 @@ export async function laptopADoubleClickMarksAWordOnce(ctx) {
 }
 
 /**
- * Walks of 21 Dec 2026 (laptop reader A3): the start page drew a definition for "Click an underlined word", but on a
+ * Ane, 25 Dec 2026: on a laptop too, a new reader's click on a word shows its definition and marks nothing, as the
+ * start page says; the level is chosen in the card, and a right-click changes it.
+ */
+export async function laptopNewReadersClickShowsTheDefinition(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, firstVisit: true });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-step'), { message: 'the start page' });
+  await page.click(4, 400, { pointer: 'mouse' });
+  const steps = await page.evaluate(() => [...document.querySelectorAll('.start-step')].map((s) => s.textContent.trim()).join(' | '));
+  assert.match(steps, /Click an underlined word \| Mark how well you know it/);
+  await page.openBook(ctx.books.spanish);
+  await page.settled({ quietMs: 300 });
+  const word = await page.wordRect('casa');
+  await page.click(word.x, word.y);
+  await page.waitFor(() => /house/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the definition of "casa"' });
+  assert.equal((await page.wordRect('casa')).level, '0', 'the click marked nothing');
+  if (process.env.E2E_SHOTS) await page.screenshot(`${process.env.E2E_SHOTS}/laptop-click-definition.png`);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  const other = await page.wordRect('jardín');
+  await page.rightClick(other.x, other.y);
+  await page.waitFor(() => window.__e2e.levelsOf('jardín')[0] === '1', { message: 'a right-click marks the word Learning' });
+}
+
+/**
+ * Walks of 21 Dec 2026 (laptop reader A3), for a reader whose clicks mark, as every laptop reader's did until 25 Dec: the start page drew a definition for "Click an underlined word", but on a
  * laptop a click marks the word (Ane, 2 Dec) and nothing said how to see a definition. Settled by reader and expert
  * interviews: the start page says what a click does, and the first click that marks a word opens its card once, with a
  * tip on the right-click and the choice to swap.

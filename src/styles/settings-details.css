@@ -168,8 +168,10 @@
   color: var(--ink2);
   font-variant-numeric: tabular-nums;
 }
-.space-part-confirm {
-  display: inline-flex;
+/* On a line of their own, so that Remove stays under the finger when Keep comes beside it. */
+.space-part-actions {
+  display: flex;
+  flex-basis: 100%;
   gap: var(--gap-buttons);
 }
 

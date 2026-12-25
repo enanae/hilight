@@ -21,6 +21,7 @@ import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { WhereDataGoes } from './settings/WhereDataGoes';
 import { TipDemoDrawing } from './TipLine';
 import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
+import { clickChangesLevel } from '../level-ring';
 import { gestureTips, startTipsAgain, tipsOn, tipWay, turnTipsOff } from '../tips';
 import type { TipDemo } from '../tips';
 import { KNOWN, LEARNING, UNKNOWN } from '../../types';
@@ -39,7 +40,8 @@ interface Pin {
   text: JSX.Element | string;
 }
 
-function pins(mouse: boolean, tapMarks: boolean): Pin[] {
+/** `pressMarks`: whether a press on a word marks it (else it shows the definition), for the mouse or the finger in hand. */
+function pins(mouse: boolean, pressMarks: boolean): Pin[] {
   const config = levels.value;
   const unknown = <LevelMark level={UNKNOWN}>{config.find((l) => l.id === UNKNOWN)?.name ?? 'Unknown'}</LevelMark>;
   const learning = <LevelMark level={LEARNING}>{config.find((l) => l.id === LEARNING)?.name ?? 'Learning'}</LevelMark>;
@@ -50,8 +52,10 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
     </>
   );
   const word: Pin = mouse
-    ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see its definition, and drag across words to select a phrase.{marks}</> }
-    : tapMarks
+    ? pressMarks
+      ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see its definition, and drag across words to select a phrase.{marks}</> }
+      : { name: 'A marked word', demo: 'click', text: <>Click it to see the definition, then choose a level under it. Right-click it to change the level, and drag across words to select a phrase.{marks}</> }
+    : pressMarks
       ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and tap it again to mark it {known}. Long-press it to see its definition, and slide along the line to select a phrase.{marks}</> }
       : { name: 'A marked word', demo: 'tap', text: <>Tap it to see its definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
@@ -70,7 +74,7 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
  */
 function ScreenMap(): JSX.Element {
   const [chosen, setChosen] = useState(1);
-  const all = pins(pointsWithMouse(), !tapGivesMeaning(gestureScheme.value));
+  const all = pins(pointsWithMouse(), pointsWithMouse() ? clickChangesLevel.value : !tapGivesMeaning(gestureScheme.value));
   const pin = all[chosen]!;
   return (
     <figure class="help-map">

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/book-reader';
 import { VocabPanel } from '../src/app/components/VocabPanel';
 import { correctionsOf, removeName } from '../src/app/corrections';
+import { clickChangesLevel } from '../src/app/level-ring';
 import { language, openVocabularyAt, panel, placedMessage, toasts, vocabFilter, vocabularySeek } from '../src/app/state';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { phraseStore, type SavedPhrase } from '../src/phrases/store';
@@ -230,7 +231,8 @@ it('says so when a level cannot be saved, and leaves the word as it was', async 
   await openPanel();
   vi.spyOn(vocabulary, 'set').mockRejectedValueOnce(new Error('full'));
   const word = screen.getByText('casa', { selector: '.vb-row-word' });
-  // A mouse click on a marked word moves it to its next level.
+  // A mouse click on a marked word moves it to its next level, for a reader whose clicks mark.
+  clickChangesLevel.value = true;
   fireEvent.pointerDown(word, { pointerType: 'mouse', button: 0, pointerId: 1 });
   fireEvent.pointerUp(word, { pointerType: 'mouse', button: 0, pointerId: 1 });
   fireEvent.click(word, { detail: 1 });

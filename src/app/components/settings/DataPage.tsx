@@ -38,6 +38,7 @@ import { UNKNOWN, type Level } from '../../../types';
 import { looksUpOwnDictionary } from './DictionaryChoices';
 import { BookSection, TickRow, CardSection, SmallAction } from './parts';
 import type { SettingsPage } from '../../settings-book';
+import { useRemoval } from './use-removal';
 import { wifiHint } from './DictionaryChoices';
 import { WhereDataGoes } from './WhereDataGoes';
 import { freePart, nearlyFull, otherPart, spaceParts, spaceUse, type SpacePart, type SpaceUse } from '../../space';
@@ -101,31 +102,36 @@ function SpaceCard(): JSX.Element {
   const [kept, setKept] = useState<SpacePart[] | null>(null);
   const [translation, setTranslation] = useState<number | null>(null);
   const [voiceBytes, setVoiceBytes] = useState(0);
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const refresh = () => {
+  const removal = useRemoval();
+  const measureTranslation = () => translationDataOnDevice().then(({ bytes }) => setTranslation(bytes), () => setTranslation(0));
+  const measureVoices = () => storedVoiceData().then(({ bytes }) => setVoiceBytes(bytes), () => setVoiceBytes(0));
+  // Measured once, on opening: reading every file and saved word takes a while. A removal then only takes its own part
+  // out (removePart).
+  useEffect(() => {
     void spaceUse().then(setUse);
     void spaceParts().then(setKept);
-    void translationDataOnDevice().then(({ bytes }) => setTranslation(bytes), () => setTranslation(0));
-    void storedVoiceData().then(({ bytes }) => setVoiceBytes(bytes), () => setVoiceBytes(0));
+    void measureTranslation();
+    void measureVoices();
     void refreshFormTables();
     for (const { code } of LANGUAGES) if (analyserFor(code)) void refreshAnalyserDownloaded(code);
     for (const { code } of LANGUAGES) if (dictionarySize(code) > 0) void refreshDictionary(code);
-  };
-  useEffect(refresh, []);
+  }, []);
   // Every download on the device, in every language, beside what else is kept: the list adds up to the total (Ane,
   // 18 Dec 2026: the language packs and voices were only listed under Privacy, so 669 MB showed as about 10 MB).
-  const downloads: SpacePart[] = [...storedRows(translation, refresh), ...voiceRows(voiceBytes, refresh)]
+  const downloads: SpacePart[] = [...storedRows(translation, measureTranslation), ...voiceRows(voiceBytes, measureVoices)]
     .filter((row) => row.bytes > 0 && row.remove)
     .map((row) => ({ key: row.key, name: row.name, hint: 'If you remove it, you can download it again.', bytes: row.bytes, freeLabel: 'Remove', free: row.remove }));
-  const listed = kept === null ? null : [...kept, ...downloads].sort((a, b) => b.bytes - a.bytes);
-  const other = listed && use ? otherPart(use.usage, listed) : null;
-  const parts = listed && other ? [...listed, other] : listed;
+  const measured = kept === null ? null : [...kept, ...downloads].sort((a, b) => b.bytes - a.bytes);
+  const other = measured && use ? otherPart(use.usage, measured) : null;
+  const parts = measured && [...measured, ...(other ? [other] : [])].filter((part) => !removal.isGoing(part.key));
   const noun = deviceNoun();
-  const free = async (part: SpacePart) => {
-    setConfirming(null);
-    await freePart(part);
-    refresh();
-  };
+  const removePart = (part: SpacePart) =>
+    removal.remove(part.key, async () => {
+      const left = await freePart(part);
+      setKept((now) => now && now.flatMap((one) => (one.key !== part.key ? [one] : left ? [left] : [])));
+      const freed = part.bytes - (left?.bytes ?? 0);
+      setUse((now) => now && { ...now, usage: Math.max(0, now.usage - freed) });
+    });
   return (
     <CardSection title={`Space on this ${noun}`}>
       <div class="settings-row-block space-card">
@@ -142,25 +148,48 @@ function SpaceCard(): JSX.Element {
                   <span class="settings-row-hint">{part.hint}</span>
                 </span>
                 <span class="space-part-size">{sizeText(part.bytes)}</span>
-                {part.free &&
-                  (confirming === part.key ? (
-                    <span class="space-part-confirm">
-                      <SmallAction danger label={`${part.freeLabel ?? 'Remove'}: ${part.name}`} onClick={() => void free(part)}>
-                        {part.freeLabel ?? 'Remove'}
-                      </SmallAction>
-                      <SmallAction onClick={() => setConfirming(null)}>Keep</SmallAction>
-                    </span>
-                  ) : (
-                    <SmallAction label={`${part.freeLabel ?? 'Remove'}: ${part.name}`} onClick={() => setConfirming(part.key)}>
-                      {part.freeLabel ?? 'Remove'}
-                    </SmallAction>
-                  ))}
+                {part.free && (
+                  <RemoveButtons
+                    label={`${part.freeLabel ?? 'Remove'}: ${part.name}`}
+                    asking={removal.asking === part.key}
+                    onAsk={() => removal.ask(part.key)}
+                    onKeep={removal.keep}
+                    onRemove={() => void removePart(part)}
+                  >
+                    {part.freeLabel ?? 'Remove'}
+                  </RemoveButtons>
+                )}
               </li>
             ))}
           </ul>
         )}
       </div>
     </CardSection>
+  );
+}
+
+/**
+ * Remove, on a line of its own under what it removes. Pressed once it asks: it turns red in its place, under the
+ * finger, and Keep comes beside it, so that nothing moves (style guide 2.1).
+ */
+function RemoveButtons(props: {
+  children: string;
+  label: string;
+  /** What the second press is called, where that differs. */
+  confirmLabel?: string;
+  asking: boolean;
+  onAsk(): void;
+  onKeep(): void;
+  onRemove(): void;
+}): JSX.Element {
+  const { asking, label, confirmLabel = label } = props;
+  return (
+    <span class="space-part-actions">
+      <SmallAction danger={asking} label={asking ? confirmLabel : label} onClick={asking ? props.onRemove : props.onAsk}>
+        {props.children}
+      </SmallAction>
+      {asking && <SmallAction onClick={props.onKeep}>Keep</SmallAction>}
+    </span>
   );
 }
 
@@ -295,7 +324,7 @@ export function sizeText(bytes: number): string {
 function Downloads(): JSX.Element {
   const [translation, setTranslation] = useState<number | null>(null);
   const [usage, setUsage] = useState<number | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
+  const removal = useRemoval();
   const [support, setSupport] = useState<TranslationSupport | null>(null);
   const [voices, setVoices] = useState<readonly SpeechSynthesisVoice[]>(() => (canSpeak() ? window.speechSynthesis.getVoices() : []));
   const [voiceBytes, setVoiceBytes] = useState(0);
@@ -320,21 +349,24 @@ function Downloads(): JSX.Element {
   }, [language.value]);
 
   // A download not on the device is listed for the language being read only: the others would be a long list of languages.
-  const rows = [...storedRows(translation, () => void refreshTranslation()), ...voiceRows(voiceBytes, () => void refreshVoices()), ...languageRows(language.value, support, voices)].filter(
+  const listed = [...storedRows(translation, refreshTranslation), ...voiceRows(voiceBytes, refreshVoices), ...languageRows(language.value, support, voices)].filter(
     (row) => (row.bytes > 0 && !row.cached) || !row.language || row.language === language.value,
   );
+  const goingBytes = listed.reduce((sum, row) => sum + (removal.isGoing(row.key) ? row.bytes : 0), 0);
+  const rows = listed.map((row) => (removal.isGoing(row.key) ? { ...row, bytes: 0, get: undefined } : row));
   const stored = rows.filter((row) => !row.cached && !row.service);
   const downloads = stored.reduce((sum, row) => sum + row.bytes, 0);
-  const books: Stored = { key: 'books', name: 'Your books and words', bytes: Math.max(0, (usage ?? 0) - downloads), colour: 'faint', where: 'device' };
+  const books: Stored = { key: 'books', name: 'Your books and words', bytes: Math.max(0, (usage ?? 0) - goingBytes - downloads), colour: 'faint', where: 'device' };
   const inBar = usage === null ? stored : [...stored, books];
   const all = usage === null ? rows : [...rows, books];
   const total = inBar.reduce((sum, row) => sum + row.bytes, 0);
   const manifest = formTablesManifest.value;
 
-  async function remove(row: Stored): Promise<void> {
-    setConfirming(null);
-    await row.remove?.();
-  }
+  const removeRow = (row: Stored) =>
+    removal.remove(row.key, async () => {
+      await row.remove?.();
+      setUsage((now) => now && Math.max(0, now - row.bytes));
+    });
 
   return (
     <>
@@ -367,27 +399,29 @@ function Downloads(): JSX.Element {
               </span>
               <WhereIcon where={row.where} />
               {!(row.note || missing || row.service) && <span class="space-part-size">{sizeText(row.bytes)}</span>}
-              {confirming === row.key ? (
-                <span class="space-part-confirm">
-                  <SmallAction danger label={`Remove ${row.name} for now`} onClick={() => void remove(row)}>
-                    Remove
-                  </SmallAction>
-                  <SmallAction onClick={() => setConfirming(null)}>Keep</SmallAction>
-                </span>
-              ) : row.remove && !missing ? (
-                <SmallAction label={`Remove ${row.name}`} onClick={() => setConfirming(row.key)}>
+              {row.remove && !missing ? (
+                <RemoveButtons
+                  label={`Remove ${row.name}`}
+                  confirmLabel={`Remove ${row.name} for now`}
+                  asking={removal.asking === row.key}
+                  onAsk={() => removal.ask(row.key)}
+                  onKeep={removal.keep}
+                  onRemove={() => void removeRow(row)}
+                >
                   Remove
-                </SmallAction>
+                </RemoveButtons>
               ) : row.get ? (
-                <SmallAction label={`Download ${row.name}`} onClick={row.get}>
-                  Download
-                </SmallAction>
+                <span class="space-part-actions">
+                  <SmallAction label={`Download ${row.name}`} onClick={row.get}>
+                    Download
+                  </SmallAction>
+                </span>
               ) : null}
             </li>
           );
         })}
       </ul>
-      <LiveRegion text={confirming ? `Remove ${all.find((r) => r.key === confirming)?.name ?? ''}? ${confirming === 'translation' ? 'HiLight downloads it again the next time you translate a sentence.' : 'You can download it again here later.'}` : null} />
+      <LiveRegion text={removal.asking ? `Remove ${all.find((r) => r.key === removal.asking)?.name ?? ''}? ${removal.asking === 'translation' ? 'HiLight downloads it again the next time you translate a sentence.' : 'You can download it again here later.'}` : null} />
       {manifest && <Sources />}
     </>
   );
@@ -395,16 +429,16 @@ function Downloads(): JSX.Element {
 
 /** The downloads this build knows: translation for sentences, each language's word data and word forms. */
 /** HiLight's own voices for reading aloud, once one is on the device: they are kept, and can be removed, together. */
-function voiceRows(bytes: number, afterRemoved: () => void): Stored[] {
+function voiceRows(bytes: number, afterRemoved: () => Promise<void>): Stored[] {
   if (bytes === 0) return [];
   const remove = async () => {
     await removeVoices();
-    afterRemoved();
+    await afterRemoved();
   };
   return [{ key: 'voices', name: 'Voices for reading aloud', bytes, colour: 'light', where: 'device', remove }];
 }
 
-function storedRows(translation: number | null, afterTranslationRemoved: () => void): Stored[] {
+function storedRows(translation: number | null, afterTranslationRemoved: () => Promise<void>): Stored[] {
   const rows: Stored[] = [];
   if (translation !== null && (translation > 0 || modelBase())) {
     rows.push({
@@ -416,7 +450,7 @@ function storedRows(translation: number | null, afterTranslationRemoved: () => v
       note: translation === 0 ? 'HiLight downloads it the first time you translate a sentence.' : undefined,
       remove: async () => {
         await removeTranslationData();
-        afterTranslationRemoved();
+        await afterTranslationRemoved();
       },
     });
   }

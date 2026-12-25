@@ -333,11 +333,13 @@ async function main() {
       // every language, as the tests written before it (2026-12-05) assume.
       // beginnerSlip: "Lots of underlined words?" after the first word looked up (src/app/beginner-slip.ts); it holds back the
       // messages after it, so it is taken as shown unless the test is about a first visit or asks for it.
+      // clickMarks: a click on a word marks it, as for readers from before 25 Dec 2026 (src/app/level-ring.ts), as the tests
+      // written until then assume; a first visit has the app's own default, a click that shows the definition.
       // titlePage: a book opened for the first time shows its title page (story SP5); off unless asked, as the tests
       // written before it (2026-12-07) assume. It comes with sortFirst unless set apart.
       // motion: the page moves as most phones do (motion-on.e2e.mjs); otherwise it starts with reduced motion, so that
       // a test reads every position once it is set.
-      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, beginnerSlip = firstVisit, motion = false } = {}) {
+      async newPage({ width = 375, height = 812, mobile = width < 600, formTables = process.env.HILIGHT_E2E_FORMS ?? 'none', firstVisit = false, newReaderDefaults = true, gestures = newReaderDefaults ? null : 'ring', moveOn = newReaderDefaults, sortFirst = false, titlePage = sortFirst, beginnerSlip = firstVisit, clickMarks = !firstVisit, motion = false } = {}) {
         // A tab opened while another of the test's tabs is open shares its context (two tabs of one reader); once they
         // are all closed, the next tab starts a new one, as a test that opens tab after tab in a loop met the same
         // late write between its own tabs (phone-fixes, full run of 16 Dec 2026, "What's new" over the bottom bar).
@@ -371,6 +373,11 @@ async function main() {
         if (!beginnerSlip) {
           await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
             source: `try { if (localStorage.getItem('hilight-beginner-slip-shown') === null) localStorage.setItem('hilight-beginner-slip-shown', JSON.stringify(${JSON.stringify(ALL_LANGUAGES)})); } catch {}`,
+          });
+        }
+        if (clickMarks) {
+          await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+            source: `try { if (localStorage.getItem('hilight-tap-changes-level') === null) localStorage.setItem('hilight-tap-changes-level', 'on'); } catch {}`,
           });
         }
         if (!titlePage) {
