@@ -3,7 +3,8 @@
  * (word-glosses.ts): when Wiktionary answers it has no page, and when it cannot be reached at all.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { setFormTable } from '../src/forms/registry';
 import { parseFormTable } from '../src/forms/table';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
