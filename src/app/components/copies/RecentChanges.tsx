@@ -9,9 +9,10 @@ import { KNOWN, type Level } from '../../../types';
 import { KEEP_CHANGES_DAYS, changesVersion, forgetChange, listChanges, planUndo, undoChange, type ChangeRecord, type UndoPlan } from '../../../vocab/changes';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { changedWords } from '../../../vocab/word-count';
-import { stillAsAdded, takeBack, type Added } from '../../anki-import/apply';
+import { forgetTexts, stillAsAdded, takeBack, type Added } from '../../anki-import/apply';
 import { CHANGES_MESSAGE, changeShown } from '../../copies';
 import { shortDay, whenText } from '../../day-text';
+import { takingBackChange } from '../../diary';
 import { formatCount, joinAnd, wordsAndPhrases } from '../../format';
 import { languageName, levels, sayInPlace, vocabularyVersion } from '../../state';
 import { pressedFirst, whileWorking } from '../../while-working';
@@ -104,7 +105,9 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
   const undo = async () => {
     // What came with the words first: undoing the words takes the change off the list.
     const added = await takeBack(record.language, addedWith(record));
-    const undone = changedText(wordCountOf(record, await undoChange(record, vocabulary)), added);
+    const words = await takingBackChange(() => undoChange(record, vocabulary));
+    if (record.cause.kind === 'anki') await forgetTexts(record.language, words);
+    const undone = changedText(wordCountOf(record, words), added);
     sayInPlace('copies', CHANGES_MESSAGE.key, undone === '' ? 'Nothing was undone.' : `Undid the change to ${undone}.`);
   };
   return (

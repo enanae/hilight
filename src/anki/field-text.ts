@@ -21,6 +21,21 @@ export function plainText(html: string): string {
     .trim();
 }
 
+/** Text as a field of a card holds it: Anki reads fields as HTML, and {{…}} as the name of another field. */
+export function asHtml(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('{{', '{&#123;');
+}
+
+/** The field as HiLight would have written it: its text, with the word in bold and no other HTML. A file can come from anyone. */
+export function onlyText(html: string): string {
+  const [, before, word, after] = /^([^]*?)<b>([^]*?)<\/b>([^]*)$/u.exec(html) ?? [];
+  if (word === undefined) return asHtml(plainText(html));
+  return `${textAround(before!)}<b>${asHtml(plainText(word))}</b>${textAround(after!)}`;
+}
+
+/** Text beside the word in bold, with the spaces that part them. */
+const textAround = (html: string): string => asHtml(`${/^\s/u.test(html) ? ' ' : ''}${plainText(html)}${/\S\s+$/u.test(html) ? ' ' : ''}`);
+
 const fromCode = (code: number): string => (code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '');
 
 /** Kanji with its reading in brackets, as Anki's Japanese cards write it: 食[た]べる. The space before the kanji belongs to it. */

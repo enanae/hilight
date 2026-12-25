@@ -2,7 +2,7 @@
 // The files in tests/fixtures/anki were made by Anki itself (make.py beside them).
 import { readFileSync } from 'node:fs';
 import { strToU8, zipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ankiPackage } from '../src/anki/package';
 import { isAnkiPackage, readAnkiPackage, UnreadableError, type AnkiPackage } from '../src/anki/read-package';
 
@@ -85,6 +85,17 @@ describe('a file that gives no cards says why', () => {
       damaged[at] = damaged[at]! ^ 0xff;
       expect(['read', 'damaged', 'not-anki', 'too-large']).toContain(await why(damaged));
     }
+  });
+});
+
+describe('a deck left alone for years', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('says no more that its words are known, only that they were studied', async () => {
+    // The cards are due 100,000 days after they were made (make.py), and are overdue long after that.
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 101_000 * 24 * 60 * 60 * 1000 });
+    const { notes } = await read(bytesOf('today.apkg'));
+    expect(notes.map(({ days, studied }) => ({ days, studied }))).toEqual([true, true, true, true, false, true].map((studied) => ({ days: 0, studied })));
   });
 });
 

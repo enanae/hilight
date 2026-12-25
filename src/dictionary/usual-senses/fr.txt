@@ -895,7 +895,6 @@ tard	Adverb	late
 tarder	Verb	to delay, to take a long time
 tarif	Noun	price, rate, fare
 tenace	tenacious
-tenir	Verb	to hold; to keep (tenir à: to care about)
 tension	Noun	tension; voltage; blood pressure
 tentative	Noun	attempt
 tenter	Verb	to try, to attempt; to tempt
@@ -1010,3 +1009,6 @@ véritable	Adjective	real, true
 évènement	Noun	event
 événement	Noun	event
 être	being
+devoir	Verb	must, to have to; to owe
+tenir	Verb	to hold, to keep; (se tenir) to stand, to be held; (tenir à) to care about
+plié	Adjective	folded, bent

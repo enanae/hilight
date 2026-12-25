@@ -3,8 +3,8 @@ import type { JSX } from 'preact';
 import { useAnkiImport } from './AnkiImportSheet';
 import { useAnkiSheet } from './AnkiSheet';
 
-/** `onImported`: words were given a level, or an import was undone. */
-export function useAnki(vocabularyOpen: boolean, language: string, onImported: () => void): { ankiSheets: JSX.Element; fromMenu: { exportToAnki(): void; importFromAnki(): void } } {
+/** `sheetOpen`: one of them lies over the list, whose keys then wait. `onImported`: words were given a level, or an import was undone. */
+export function useAnki(vocabularyOpen: boolean, language: string, onImported: () => void): { ankiSheets: JSX.Element; sheetOpen: boolean; fromMenu: { exportToAnki(): void; importFromAnki(): void } } {
   const { ankiSheet, exportToAnki } = useAnkiSheet(vocabularyOpen, language);
   const { ankiImport, importFromAnki } = useAnkiImport(vocabularyOpen, language, onImported);
   return {
@@ -14,6 +14,7 @@ export function useAnki(vocabularyOpen: boolean, language: string, onImported: (
         {ankiImport}
       </>
     ),
+    sheetOpen: ankiSheet !== null || ankiImport !== null,
     fromMenu: { exportToAnki, importFromAnki },
   };
 }

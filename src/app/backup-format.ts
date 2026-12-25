@@ -87,7 +87,7 @@ export type CopyAnswer = { kind: 'add'; picks?: ReadonlyMap<string, Picks> } | {
 /** Thrown for a file that is not a backup or a word list; the message is for the reader. */
 export class BackupError extends Error {}
 
-export const NOT_A_BACKUP = 'That file is not a HiLight backup or word list. A HiLight backup is a file whose name starts with “HiLight words”.';
+export const NOT_A_BACKUP = 'That file is not a HiLight backup or word list. A HiLight backup is a file whose name starts with “HiLight words”. For a file from Anki, open Vocabulary and choose Import from Anki in its ⋯ menu.';
 
 /** For a backup whose seal does not match, or cut short before its end: a download or sync that stopped, or changed by hand. */
 export const DAMAGED_BACKUP = 'That backup file is incomplete or was changed after it was saved, so nothing was restored. Try another copy of it.';

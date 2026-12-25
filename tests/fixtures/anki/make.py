@@ -42,6 +42,8 @@ def add_deck(collection, name, kind, rows):
         collection.add_note(note, deck)
         if days is not None:
             collection.sched.set_due_date([note.cards()[0].id], f"{days}!")
+            # Due long after today, or the tests would find the cards long overdue one day.
+            collection.db.execute("update cards set due = due + 100000 where nid = ?", note.id)
     return deck
 
 

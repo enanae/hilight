@@ -2,25 +2,29 @@
  * A low sheet over a Practice card (a word's definitions, a phrase's definition) or over Vocabulary (Export to Anki), in the frame every sheet has: the
  * handle, the title row, a page that scrolls and the last row with Close. A press beside the sheet closes it.
  */
-import type { ComponentChildren, JSX, Ref } from 'preact';
+import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { lastInput } from '../../input-modality';
+import { useSwipeDownToClose } from '../../swipe-close';
 import { FrameHandle, FrameLastRow } from '../frame/FrameParts';
 
 interface PracticeSheetProps {
   /** The title's id, which names the sheet. */
   titleId: string;
   title: ComponentChildren;
-  sheetRef?: Ref<HTMLDivElement>;
+  sheetRef?: RefObject<HTMLDivElement | null>;
   onClose(): void;
   children: ComponentChildren;
 }
 
 export function PracticeSheet({ titleId, title, sheetRef, onClose, children }: PracticeSheetProps): JSX.Element {
+  const own = useRef<HTMLDivElement>(null);
+  const sheet = sheetRef ?? own;
+  useSwipeDownToClose(sheet, onClose);
   return (
     <div class="practice-sheet-scrim" onClick={onClose}>
       <div
-        ref={sheetRef}
+        ref={sheet}
         class="practice-definitions-sheet frame-sheet"
         role="dialog"
         aria-modal="false"

@@ -14,13 +14,18 @@ import type { AnkiPlan } from './AnkiImportChoices';
 /** Under this share of words that the language has, the line is probably the wrong one. */
 const FEW_IN_LANGUAGE = 0.5;
 
+/** The kind of card whose line can be chosen. HiLight's own cards name their word themselves. */
+const groupToChoose = ({ chosen }: AnkiPlan) => chosen.find(({ notes }) => !notes.every(({ guid }) => ownCard(guid)));
+
+/** Whether the words look like another language's: the reader is asked for the right line first. */
+export const seemsWrongLine = (choices: AnkiPlan, { inLanguage }: ImportPlan): boolean => groupToChoose(choices) !== undefined && inLanguage < FEW_IN_LANGUAGE;
+
 /** The line in use; all the lines once the reader wants another, or when the words look wrong. */
 export function AnkiLineOfCard({ choices, plan, language }: { choices: AnkiPlan; plan: ImportPlan; language: string }): JSX.Element | null {
   const [choosing, setChoosing] = useState(false);
-  // HiLight's own cards name their word themselves: there is nothing to choose.
-  const group = choices.chosen.find(({ notes }) => !notes.every(({ guid }) => ownCard(guid)));
+  const group = groupToChoose(choices);
   if (!group || group.field === null) return null;
-  const doubtful = plan.inLanguage < FEW_IN_LANGUAGE;
+  const doubtful = seemsWrongLine(choices, plan);
   const field = group.field;
   const card = group.notes.find(({ fields }) => fields[field]) ?? group.notes[0]!;
   return (

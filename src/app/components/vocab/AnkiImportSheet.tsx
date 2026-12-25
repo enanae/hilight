@@ -4,15 +4,17 @@
  * 3ei89D1TvsJtwxFWbJhhQR).
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { ownCard } from '../../../anki/own-card';
 import { UnreadableError, type Unreadable } from '../../../anki/read-package';
 import { askedAnkiFile } from '../../anki-import/asked';
 import { openAnkiFile, type AnkiFile } from '../../anki-import/file';
 import { useBackCloses } from '../../back-closes';
+import { focusReturn } from '../../focus';
 import { formatCount } from '../../format';
 import { languageName } from '../../state';
 import { PracticeSheet, useSheetCloses } from '../practice/PracticeSheet';
+import { StepShown } from './StepShown';
 import { AnkiImportChoices } from './AnkiImportChoices';
 
 interface AnkiImportSheetProps {
@@ -32,12 +34,17 @@ export function useAnkiImport(vocabularyOpen: boolean, language: string, onChang
     askedAnkiFile.value = null;
   };
   useBackCloses(shown, close);
+  // Closed with Vocabulary, and not there when it is opened again.
+  useEffect(() => {
+    if (!vocabularyOpen) setAsked(false);
+  }, [vocabularyOpen]);
   return { ankiImport: shown ? <AnkiImportSheet key={language} language={language} onChanged={onChanged} onClose={close} /> : null, importFromAnki: () => setAsked(true) };
 }
 
 function AnkiImportSheet({ language, onChanged, onClose }: AnkiImportSheetProps): JSX.Element {
   const sheet = useRef<HTMLDivElement>(null);
   useSheetCloses(sheet, onClose);
+  useLayoutEffect(() => focusReturn(sheet.current!), []);
   const [file, setFile] = useState<AnkiFile | null>(null);
   return (
     <PracticeSheet titleId="anki-import-title" title={`Import ${languageName(language)} words from Anki`} sheetRef={sheet} onClose={onClose}>
@@ -79,8 +86,8 @@ function ChooseFile({ language, onOpened }: { language: string; onOpened(file: A
   }, []);
   return (
     <div class="anki-import-start">
-      <p>HiLight gives the words on your Anki cards a level, so that you do not have to mark them while you read.</p>
-      <p>Words you have already marked keep their level. Nothing is changed in Anki.</p>
+      <p>Anki is a separate app for flashcards. HiLight can give the words on your Anki cards a level, so that you do not have to mark them while you read.</p>
+      <p>You see what will change before anything is imported. Nothing is changed in Anki.</p>
       {trouble && (
         <p role="alert" class="anki-trouble">
           {TROUBLE[trouble]}
@@ -105,9 +112,11 @@ function ChooseFile({ language, onOpened }: { language: string; onOpened(file: A
       <details class="anki-how">
         <summary>How to get the file from Anki</summary>
         <ol>
-          <li>In the list of decks, open the menu of the deck and choose Export. On a phone, hold the deck.</li>
           <li>
-            Tick <b>Include scheduling information</b>, so that HiLight can see how well you know each word.
+            In the list of decks, choose <b>Export</b> for the deck. On a computer, it is in the menu of the gear beside the deck. On an iPhone, swipe the deck to the left. On an Android phone, hold the deck.
+          </li>
+          <li>
+            Tick <b>Include scheduling information</b>, so that the file says how well you know each word.
           </li>
           <li>If Anki is on another device, send the file to this one, for example by email.</li>
         </ol>
@@ -118,7 +127,7 @@ function ChooseFile({ language, onOpened }: { language: string; onOpened(file: A
 
 function NoWords({ file, language, onAnother }: { file: AnkiFile; language: string; onAnother(): void }): JSX.Element {
   return (
-    <div class="anki-import-start">
+    <StepShown class="anki-import-start">
       <p>
         <b>{`HiLight found no single ${languageName(language)} words in “${file.name}”.`}</b>
       </p>
@@ -126,7 +135,7 @@ function NoWords({ file, language, onAnother }: { file: AnkiFile; language: stri
       <button type="button" class="btn btn-secondary block-button" onClick={onAnother}>
         Choose another file
       </button>
-    </div>
+    </StepShown>
   );
 }
 

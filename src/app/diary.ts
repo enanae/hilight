@@ -65,6 +65,8 @@ let readerRef: Reader | null = null;
 let closedByReader = false;
 /** While the diary undoes a sitting's marks, the changes it makes are not noted as new ones. */
 let undoing = false;
+/** While a change of many words is undone (takingBackChange). */
+let takingBack = false;
 
 export function bookIdOf(book: Pick<Book, 'title' | 'author'>): string {
   return bookKey(book) ?? book.title;
@@ -284,8 +286,11 @@ function noteWaitingLevels(): void {
   for (const note of waiting) note();
 }
 
-/** Levels changed while a book is open: each word's change goes on the sitting under way. */
-function noteLevels(lang: string, entries: { word: string; level: Level }[], before: { word: string; level: Level; changed?: number }[]): void {
+/**
+ * Levels changed while a book is open: each word's change goes on the sitting under way. An undo is not a mark: it
+ * only changes what the sitting has of its words already.
+ */
+function noteLevels(undo: boolean, lang: string, entries: { word: string; level: Level }[], before: { word: string; level: Level; changed?: number }[]): void {
   if (!readerRef?.book.peek()) return;
   let sitting = noteReading();
   if (!sitting || sitting.language !== lang) return;
@@ -293,6 +298,7 @@ function noteLevels(lang: string, entries: { word: string; level: Level }[], bef
   for (const { word, level } of entries) {
     // A form that lost its own level to its dictionary form is not a change of its own.
     if (levelForms.rowOf(lang, word) !== word) continue;
+    if (undo && !sitting.words.some((noted) => noted.word === word)) continue;
     sitting = withLevel(sitting, word, was.get(word)?.level ?? 0, level, was.get(word)?.changed);
   }
   replace(sitting);
@@ -387,6 +393,16 @@ export async function unnoted<T>(change: () => Promise<T>): Promise<T> {
   }
 }
 
+/** Undo a change of many words, from Undo recent changes: the words it was made of are not marked again now. */
+export async function takingBackChange<T>(undo: () => Promise<T>): Promise<T> {
+  takingBack = true;
+  try {
+    return await undo();
+  } finally {
+    takingBack = false;
+  }
+}
+
 /** Forget every sitting. */
 export function clearDiary(): void {
   currentSitting.value = null;
@@ -439,13 +455,14 @@ export function startDiary(reader: Reader): () => void {
   const stopVocab = vocabulary.subscribe((change) => {
     const before = change.before;
     if (!before || change.imported || undoing) return;
+    const undo = takingBack;
     // Once the press is drawn, and outside the drawing of any frame, as reading is noted (onActivity): noting reads the
     // words on screen, which lays out the page the mark has just changed; in a long chapter on a slow phone it held the
     // mark's first frame back by a third of a second (thread "Smooth the word-marking animation", 10 Dec).
-    levelsToNote.push(() => noteLevels(change.language, change.entries, before));
+    levelsToNote.push(() => noteLevels(undo, change.language, change.entries, before));
     void afterFrame().then(noteWaitingLevels);
   });
-  const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
+  const stopPhrases = phraseStore.subscribe((change) => !undoing && notePhrases(change.language, change.ids));
   const events = ['scroll', 'pointerdown', 'keydown'] as const;
   for (const name of events) window.addEventListener(name, onActivity, { capture: true, passive: true });
   return () => {

@@ -43,7 +43,7 @@ export type ChangeCause =
   /** Words marked Known when the reader turned the page (the "Words I read past become Known" setting). */
   | { kind: 'read-past'; book?: string }
   /** Words imported from Anki (app/anki-import), with the phrases and notes that came with them and are not in `words`. */
-  | { kind: 'anki'; phrases?: { id: string; level: Level }[]; notes?: { word: string; text: string }[] }
+  | { kind: 'anki'; phrases?: { id: string; level: Level; note?: string }[]; notes?: { word: string; text: string }[] }
   /** The rest of a chapter marked Known from the chapter's end. */
   | { kind: 'rest-of-chapter'; book?: string }
   /**
@@ -232,7 +232,7 @@ export async function dropWords(id: string | null, words: readonly string[]): Pr
     if (!record) return;
     const gone = new Set(words);
     const left = record.words.filter((w) => !gone.has(w.word));
-    if (left.length === 0) await db.delete('changes', id);
+    if (left.length === 0 && !addsMoreThanWords(record.cause)) await db.delete('changes', id);
     else await db.put('changes', { ...record, words: left });
     changesVersion.value++;
   } catch {

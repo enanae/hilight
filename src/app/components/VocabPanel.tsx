@@ -217,7 +217,7 @@ export function VocabPanel(): JSX.Element {
   // The list's keys (story W2): vocab/use-list-keys.ts. A phrase's page is an entry too: Escape goes back from it to
   // the list (R19), as from a word's.
   const keyRows = showingPhrases ? [] : groups.slice(from, limit).map((group) => group.key);
-  useListKeys(open, {
+  useListKeys(open && !anki.sheetOpen, {
     view: { rows: keyRows, focused, peeked: null, entry: entryGroup !== null || openPhrase !== null },
     search,
     clearSearch: () => setSearch(''),

@@ -95,3 +95,14 @@ describe('a plural noun with a page of its own (manzanas, 10 Dec 2026)', () => {
     expect(articleFor('nb', 'jenter', ['f'], true)).toBeNull();
   });
 });
+
+describe('the article of a Spanish feminine noun', () => {
+  it.each(['agua', 'águila', 'hambre', 'arma', 'alma', 'aula', 'área', 'hacha'])('is "el" before the stressed a of %s, and "las" in the plural', (word) => {
+    expect(articleFor('es', word, ['f'])).toBe('el');
+    expect(articleFor('es', `${word}s`, ['f'], true)).toBe('las');
+  });
+
+  it.each(['amiga', 'harina', 'abeja', 'aorta', 'hache', 'casa', 'actriz', 'afición'])('is "la" before %s', (word) => {
+    expect(articleFor('es', word, ['f'])).toBe('la');
+  });
+});

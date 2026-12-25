@@ -22,7 +22,7 @@ const AS_IN_ANKI: ImportChoices = { levelForAll: null, notStudied: false };
 const card = (word: string, days = 0, over: Partial<AnkiNote> = {}): AnkiNote => ({ guid: `other-${word}`, kind: 1, fields: [word, '', '', '', '', ''], days, studied: days > 0, deck: 'Spanish', tags: [], changed: 1000, ...over });
 const ownWord = (word: string, days = 0, fields: Partial<Record<(typeof FIELDS)[number], string>> = {}) => card(word, days, { guid: `hilight-es-word-${word}`, fields: FIELDS.map((name) => fields[name] ?? (name === 'Word' ? word : '')) });
 const ownPhrase = (id: string, fields: Record<string, string> = {}, days = 0) => ({ ...ownWord(id, days, fields), guid: `hilight-es-phrase-${id}` });
-const group = (cards: AnkiNote[]): CardGroup[] => [{ deck: 'Spanish', kind: 1, notes: cards, fields: FIELDS, field: 0 }];
+const group = (cards: AnkiNote[]): CardGroup[] => [{ deck: 'Spanish', kind: 1, notes: cards, fields: FIELDS, field: 0, share: 1 }];
 const plan = (cards: AnkiNote[], choices: Partial<ImportChoices> = {}, levelsFrom: LevelsFrom = 'anki') => planImport('es', group(cards), levelsFrom, { ...AS_IN_ANKI, ...choices });
 const levelsOf = (found: Awaited<ReturnType<typeof plan>>) => Object.fromEntries([...found.words].map(([word, { level }]) => [word, level]));
 
@@ -116,10 +116,20 @@ describe('the cards HiLight exported', () => {
     expect(importsNothing(again, false)).toBe(true);
   });
 
-  it('have their text kept as it is in Anki', async () => {
-    await importPlan('es', await plan(cards), false);
-    const kept = (await getKeptCards('es')).find(({ guid }) => guid === 'hilight-es-word-casa');
-    expect(kept).toMatchObject({ changed: 1000, seen: null, fields: { word: 'casa', definition: 'house', sentence: 'La <b>casa</b>.' } });
+  const keptGuids = async () => (await getKeptCards('es')).map(({ guid }) => guid);
+
+  it('have the text of new words kept, without HTML of its own, until the import is undone', async () => {
+    const undo = await importPlan('es', await plan([ownWord('mesa', 0, { Definition: 'table<script>alert(1)</script><img src=x onerror=a>', Sentence: 'La <b>mesa</b> es <i>alta</i>.' }), ownWord('gato', 0, { Definition: 'from a stranger' })]), false);
+    const kept = (await getKeptCards('es')).find(({ guid }) => guid === 'hilight-es-word-mesa');
+    expect(kept).toMatchObject({ seen: null, fields: { definition: 'table', sentence: 'La <b>mesa</b> es alta.' } });
+    expect(await keptGuids()).not.toContain('hilight-es-word-gato');
+    await undo();
+    expect(await keptGuids()).not.toContain('hilight-es-word-mesa');
+  });
+
+  it('are not taken for words when the name is no word', async () => {
+    const found = await plan([card('x', 0, { guid: `hilight-es-word-${'x'.repeat(5000)}`, fields: ['', '', '', '', '', ''] })]);
+    expect(found.words.size).toBe(0);
   });
 
   it('are left out in another language', async () => {
@@ -141,6 +151,14 @@ describe('an import undone later, from Undo recent changes', () => {
     await takeBack('es', change.cause);
     await undoChange(change, vocabulary);
     expect([vocabulary.level('es', 'casa'), vocabulary.level('es', 'mesa'), phraseStore.get('es', 'de repente'), notes.get('es', 'mesa')]).toEqual([0, 0, undefined, null]);
+  });
+
+  it('leaves a phrase the reader wrote a note on', async () => {
+    const change = await importAll();
+    await phraseStore.put({ ...phraseStore.get('es', 'de repente')!, note: 'mine' });
+    if (change.cause.kind !== 'anki') throw new Error('another change');
+    await takeBack('es', change.cause);
+    expect(phraseStore.get('es', 'de repente')).toMatchObject({ note: 'mine' });
   });
 
   it('leaves a phrase and a note the reader changed since', async () => {

@@ -23,8 +23,10 @@ export function pickAnkiFront(front: AnkiFront): void {
 /** The deck's name in Anki, which the file has too. */
 export const ankiDeckName = (language: string): string => `HiLight ${languageName(language)}`;
 
-export interface AnkiExport {
-  shared: Shared;
+/** The cards an export would make, known before the reader asks for the file. */
+export interface AnkiCards {
+  texts: CardText[];
+  before: ReadonlyMap<string, LastCard>;
   /** How many words and how many phrases have a card in the file. */
   words: number;
   phrases: number;
@@ -34,9 +36,7 @@ export interface AnkiExport {
   leftOut: string[];
 }
 
-/** Make the file and hand it over. With no card to make, there is no file. */
-export async function exportToAnki(language: string, items: AnkiItems): Promise<AnkiExport> {
-  const now = Date.now();
+export async function cardsToExport(language: string, items: AnkiItems): Promise<AnkiCards> {
   const before = await cardsBefore(language);
   const all = await cardTexts(language, items);
   // A card with an answer in Anki stays in the export, also where this device has none for it (a word imported from Anki).
@@ -44,8 +44,19 @@ export async function exportToAnki(language: string, items: AnkiItems): Promise<
   const texts = all.filter(hasBack);
   const wordsOf = (cards: CardText[]) => cards.map(({ word }) => word);
   const phrases = texts.filter(({ phrase }) => phrase).length;
-  const counts = { words: texts.length - phrases, phrases, noDefinition: wordsOf(texts.filter(({ guid, definition }) => definition === '' && !before.get(guid)?.fields.definition)), leftOut: wordsOf(all.filter((text) => !hasBack(text))) };
-  if (texts.length === 0) return { shared: 'not-shared', ...counts };
+  return {
+    texts,
+    before,
+    words: texts.length - phrases,
+    phrases,
+    noDefinition: wordsOf(texts.filter(({ guid, definition }) => definition === '' && !before.get(guid)?.fields.definition)),
+    leftOut: wordsOf(all.filter((text) => !hasBack(text))),
+  };
+}
+
+/** Make the file and hand it over. */
+export async function exportToAnki(language: string, { texts, before }: AnkiCards): Promise<Shared> {
+  const now = Date.now();
   const cards = datedCards(texts.map(ankiFields), before, now);
   const look = datedLook(ankiFront.peek(), await getKeptLook(language).catch(() => undefined), now);
   const name = ankiDeckName(language);
@@ -54,7 +65,7 @@ export async function exportToAnki(language: string, items: AnkiItems): Promise<
   const shared = await shareFile(file);
   if (shared === 'not-shared') download(file);
   if (shared !== 'cancelled') await keep(language, cards, look);
-  return { shared, ...counts };
+  return shared;
 }
 
 /** The last export's cards by their guid; none where this browser keeps nothing. */

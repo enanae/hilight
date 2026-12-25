@@ -1,22 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { datedLook } from '../src/anki/collection';
-import { datedCards, type LastCard } from '../src/anki/kept-cards';
+import { datedCards, FIRST_EXPORT, type LastCard } from '../src/anki/kept-cards';
 import type { AnkiCard, AnkiFields } from '../src/anki/package';
 
 const fields = (over: Partial<AnkiFields> = {}): AnkiFields => ({ word: 'casa', reading: '', definition: 'house', sentence: 'La <b>casa</b>.', note: '', book: 'Uno', ...over });
+/** The date in the file of a change made at `time`: twenty years back, before any the reader makes in Anki. */
+const inFile = (time: number) => time - 631_152_000_000;
 const again = (last: AnkiFields, now: AnkiFields): AnkiCard => datedCards([{ guid: 'a', fields: now }], new Map([['a', { guid: 'a', fields: last, changed: 1000 }]]), 5000)[0]!;
 
 describe('a card exported again', () => {
-  it('has today’s date when it is new', () => {
-    expect(datedCards([{ guid: 'a', fields: fields() }], new Map(), 5000)).toEqual([{ guid: 'a', fields: fields(), changed: 5000 }]);
+  it('has the first date when it is new here: Anki may have a card from another device, which it then keeps', () => {
+    expect(datedCards([{ guid: 'a', fields: fields() }], new Map(), 5000)).toEqual([{ guid: 'a', fields: fields(), changed: FIRST_EXPORT }]);
+    expect(FIRST_EXPORT).toBeLessThan(inFile(Date.UTC(2026, 11, 25)));
   });
 
   it('keeps its date when nothing on it changed, so that Anki keeps what the reader wrote on it', () => {
     expect(again(fields(), fields()).changed).toBe(1000);
   });
 
-  it.each([{ definition: 'home' }, { note: 'mine' }])('has today’s date when %o is new', (change) => {
-    expect(again(fields(), fields(change))).toEqual({ guid: 'a', fields: fields(change), changed: 5000 });
+  it.each([{ definition: 'home' }, { note: 'mine' }])('has a later date when %o is new', (change) => {
+    expect(again(fields(), fields(change))).toEqual({ guid: 'a', fields: fields(change), changed: inFile(5000) });
   });
 
   it('keeps its first sentence and that sentence’s book after another lookup', () => {
@@ -24,7 +27,7 @@ describe('a card exported again', () => {
   });
 
   it('gains a sentence where it had none', () => {
-    expect(again(fields({ sentence: '', book: '' }), fields())).toEqual({ guid: 'a', fields: fields(), changed: 5000 });
+    expect(again(fields({ sentence: '', book: '' }), fields())).toEqual({ guid: 'a', fields: fields(), changed: inFile(5000) });
   });
 
   it('does not lose a definition this device no longer keeps, but does lose a note the reader deleted', () => {
@@ -54,8 +57,8 @@ describe('a card imported from Anki', () => {
 
   it('takes what changes in HiLight after that, and nothing else', () => {
     const first = exported(imported, fields());
-    expect(exported(first, fields({ note: 'mine' }), 6000)).toMatchObject({ fields: { ...inAnki, note: 'mine' }, changed: 6000 });
-    expect(exported(first, fields({ definition: 'a house' }), 6000)).toMatchObject({ fields: { definition: 'a house' }, changed: 6000 });
+    expect(exported(first, fields({ note: 'mine' }), 6000)).toMatchObject({ fields: { ...inAnki, note: 'mine' }, changed: inFile(6000) });
+    expect(exported(first, fields({ definition: 'a house' }), 6000)).toMatchObject({ fields: { definition: 'a house' }, changed: inFile(6000) });
   });
 
   it('does not take a definition found later for a changed one', () => {

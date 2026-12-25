@@ -18,6 +18,11 @@ const fixture = (name) => fileURLToPath(new URL(`../tests/fixtures/anki/${name}`
 async function openImport(page) {
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-search-row'), { message: 'Vocabulary' });
+  await openSheet(page);
+}
+
+/** The sheet, with Vocabulary open. */
+async function openSheet(page) {
   await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
   await page.clickButton('Import from Anki', { within: '#vocab-panel', partial: true });
   await page.waitFor((input) => document.querySelector(input), { message: 'the sheet' }, FILE_INPUT);
@@ -25,7 +30,7 @@ async function openImport(page) {
 
 async function chooseFile(page, path) {
   await page.setInputFiles(FILE_INPUT, [path]);
-  await page.waitFor(() => document.querySelector('.anki-import-now, .anki-trouble'), { message: 'what is in the file' });
+  await page.waitFor(() => document.querySelector('.anki-plan .anki-now, .anki-trouble'), { message: 'what is in the file' });
 }
 
 const sheetText = (page) => page.evaluate((sheet) => document.querySelector(sheet).textContent, SHEET);
@@ -41,7 +46,7 @@ export async function phoneImportsAndUndoes(ctx) {
   const text = await sheetText(page);
   // casa is Learning here and stays so; the sentence is no word; ventana was never studied.
   assert.match(text, /3 words to import/);
-  assert.match(text, /1 word you have marked keeps its level/);
+  assert.match(text, /1 word already marked in HiLight keeps its level/);
   assert.match(text, /1 phrase or sentence is not imported/);
   assert.match(text, /Import the 1 word you have not studied yet, as Learning/);
   await page.clickButton('Import 3 words', { within: SHEET });
@@ -59,10 +64,33 @@ export async function laptopMarksKnownOnlyWhenAsked(ctx) {
   await openImport(page);
   await chooseFile(page, fixture('today.apkg'));
   await shot(page, 'anki-import-laptop-choices');
-  await page.evaluate((sheet) => [...document.querySelectorAll(`${sheet} label`)].find((label) => label.textContent.startsWith('Mark 1 word Known')).click(), SHEET);
-  await page.clickButton('Import 3 words, mark 1 Known', { within: SHEET });
+  await page.evaluate((sheet) => [...document.querySelectorAll(`${sheet} label`)].find((label) => label.textContent.startsWith('Change 1 word from Learning to Known')).click(), SHEET);
+  await page.clickButton('Import 3 words, change 1 to Known', { within: SHEET });
   await page.waitFor(() => document.querySelector('.anki-exported'), { message: 'the words imported' });
-  assert.match(await sheetText(page), /1 word you were learning is now Known\./);
+  assert.match(await sheetText(page), /1 word you were learning is now Known\.\s*casa/);
+  assert.ok(await page.evaluate(() => document.activeElement?.classList.contains('anki-exported')), 'the keyboard goes on from the result');
+  await page.key('Escape');
+  await page.waitFor((sheet) => !document.querySelector(sheet), { message: 'the sheet closed' }, SHEET);
+  assert.ok(await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null), 'Vocabulary is still open');
+}
+
+/** The file taken back from Anki after studying: all its words are here, and those known by now are what it is for. */
+export async function phoneTakesProgressBack(ctx) {
+  const page = await open(ctx);
+  await openImport(page);
+  await chooseFile(page, fixture('today.apkg'));
+  await page.clickButton('All Learning', { within: SHEET });
+  await page.waitFor(() => !document.querySelector('.anki-counts').textContent.includes('Known'), { message: 'all at Learning' });
+  await page.clickButton('Import 4 words', { within: SHEET });
+  await page.waitFor(() => document.querySelector('.anki-exported'), { message: 'the words imported' });
+  await page.clickButton('Close', { within: SHEET });
+  await page.waitFor((sheet) => !document.querySelector(sheet), { message: 'the sheet closed' }, SHEET);
+  await openSheet(page);
+  await chooseFile(page, fixture('today.apkg'));
+  await shot(page, 'anki-import-phone-progress');
+  assert.match(await sheetText(page), /to change from Learning to Known/);
+  await page.clickButton('Change', { within: '.anki-now', partial: true });
+  await page.waitFor(() => /now Known/.test(document.querySelector('.anki-exported')?.textContent ?? ''), { message: 'the words Known' });
 }
 
 export async function phoneSaysWhyAFileGivesNoWords(ctx) {
@@ -82,6 +110,6 @@ export async function phoneOpensAnAnkiFileAsABook(ctx) {
   await page.waitFor(() => document.querySelector('.open-failure-heading')?.textContent === 'This file is from Anki, and is not a book', { message: 'what the file is' });
   await shot(page, 'anki-import-phone-as-book');
   await page.clickButton('Import the words', { within: '.open-failure' });
-  await page.waitFor(() => document.querySelector('.anki-import-now'), { message: 'what is in the file' });
+  await page.waitFor(() => document.querySelector('.anki-now'), { message: 'what is in the file' });
   assert.match(await sheetText(page), /Capitals/);
 }

@@ -14,8 +14,12 @@ const GUID = /^hilight-(.+?)-(word|phrase)-(.+)$/su;
 
 export const ownGuid = ({ language, kind, id }: OwnCard): string => `hilight-${language}-${kind}-${id}`;
 
+/** The longest phrase saved is far shorter; a file made to do harm can name a word of any length. */
+const LONGEST_ID = 300;
+const isPlain = (id: string): boolean => id.length <= LONGEST_ID && id === id.trim() && !/[<>\p{Cc}]/u.test(id);
+
 /** Which of the reader's words or phrases a card is, or null for a card HiLight did not make. */
 export function ownCard(guid: string): OwnCard | null {
   const [, language, kind, id] = GUID.exec(guid) ?? [];
-  return language && id ? { language, kind: kind as OwnCard['kind'], id } : null;
+  return language && id && isPlain(id) ? { language, kind: kind as OwnCard['kind'], id } : null;
 }

@@ -20,7 +20,10 @@ export interface AnkiNote {
   kind: number;
   /** The note's fields as Anki keeps them: HTML, in the order of the kind's fields. */
   fields: string[];
-  /** The days Anki waits before it shows the note again, the longest of its cards; 0: never answered, or still being learnt. */
+  /**
+   * The days Anki waits before it shows the note again, the longest of its cards; 0: never answered, still being learnt,
+   * or not remembered by now (daysKnown).
+   */
   days: number;
   /** Whether the reader has answered any of its cards. */
   studied: boolean;
@@ -97,7 +100,7 @@ function packageOf(collection: SqliteReader): AnkiPackage {
   if (!settings || !collection.has('notes')) throw new NotSqliteError('No cards in the collection');
   const kinds = collection.has('notetypes') ? kindsOfTables(collection) : kindsOfSettings(settings);
   const decks = collection.has('decks') ? new Map([...collection.rows('decks')].map((row) => [Number(row.id), deckName(String(row.name))])) : decksOfSettings(settings);
-  const cards = studiedByNote(collection);
+  const cards = studiedByNote(collection, (Date.now() / 1000 - Number(settings.crt)) / DAY_SECONDS);
   const notes: AnkiNote[] = [];
   for (const row of collection.rows('notes')) {
     const { days = 0, studied = false, deck = 0 } = cards.get(Number(row.id)) ?? {};
@@ -120,17 +123,39 @@ function shortField(html: string): string {
   return plainText(html.replace(PICTURE_DATA, '').slice(0, MOST_READ)).slice(0, LONG_FIELD);
 }
 
+const DAY_SECONDS = 24 * 60 * 60;
+/** Anki's numbers for a card with days between its showings, and for one the reader or Anki has suspended. */
+const REVIEWED = 2;
+const SUSPENDED = -1;
+/** How often a card was forgotten when Anki suspends it as one that does not stick (its own setting to begin with). */
+const LEECH_LAPSES = 8;
+/** A card this many waits overdue is remembered about seven times in ten, by the curve Anki reckons with. */
+const LONG_OVERDUE = 3;
+
+/**
+ * The days between a card's showings, as a sign of how well the word is known; 0 where they say nothing any more: the
+ * card is long overdue, in a deck left alone for years, or was forgotten so often that it is suspended.
+ */
+function daysKnown(card: SqliteRow, today: number): number {
+  // Below zero, `ivl` is in seconds: a card still being learnt.
+  const days = Math.max(0, Number(card.ivl));
+  // A card in a filtered deck keeps the day it was due in `odue`.
+  const due = Number(card.odue) || Number(card.due);
+  const longOverdue = Number(card.type) === REVIEWED && today - due > LONG_OVERDUE * days;
+  const givenUp = Number(card.queue) === SUSPENDED && Number(card.lapses) >= LEECH_LAPSES;
+  return longOverdue || givenUp ? 0 : days;
+}
+
 /** What Anki knows of each note, from its cards: the one known best tells how well the reader knows the word when they see it. */
-function studiedByNote(collection: SqliteReader): Map<number, Studied> {
+function studiedByNote(collection: SqliteReader, today: number): Map<number, Studied> {
   const notes = new Map<number, Studied>();
   for (const card of collection.rows('cards')) {
     const note = Number(card.nid);
     const before = notes.get(note);
     // A card in a filtered deck keeps the deck it came from in `odid`.
     const deck = Number(card.odid) || Number(card.did);
-    // Below zero, `ivl` is in seconds: a card still being learnt.
-    const days = Math.max(0, Number(card.ivl));
-    notes.set(note, { days: Math.max(days, before?.days ?? 0), studied: Number(card.reps) > 0 || days > 0 || before?.studied === true, deck: before?.deck ?? deck });
+    const days = daysKnown(card, today);
+    notes.set(note, { days: Math.max(days, before?.days ?? 0), studied: Number(card.reps) > 0 || Number(card.ivl) > 0 || before?.studied === true, deck: before?.deck ?? deck });
   }
   return notes;
 }

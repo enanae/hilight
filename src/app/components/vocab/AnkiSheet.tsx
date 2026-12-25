@@ -3,23 +3,26 @@
  * once the file is made, what to do with it (design of 25 Dec 2026, artifact BcyfQRhM75jQcAQDR4RU2x).
  */
 import type { JSX } from 'preact';
-import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { deviceHere, downloadsHere } from '../../../device-kind';
-import { notes } from '../../../notes/notes';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { downloadsHere } from '../../../device-kind';
 import { KNOWN } from '../../../types';
 import type { AnkiFront } from '../../../anki/collection';
-import { ankiItems, cardTexts, hasAnswer, lookedUpLast, type AnkiItems, type AnkiWords, type CardText } from '../../anki-cards';
-import { ankiDeckName, ankiFront, exportToAnki, pickAnkiFront, type AnkiExport } from '../../anki-export';
-import { formatCount, wordsAndPhrases } from '../../format';
+import { ownCard } from '../../../anki/own-card';
+import { ankiItems, hasAnswer, lookedUpLast, type AnkiItems, type AnkiWords, type CardText } from '../../anki-cards';
+import { ankiDeckName, ankiFront, cardsToExport, exportToAnki, pickAnkiFront, type AnkiCards } from '../../anki-export';
+import type { Shared } from '../../hand-over-file';
+import { focusReturn } from '../../focus';
+import { wordsAndPhrases } from '../../format';
 import { useBackCloses } from '../../back-closes';
 import { whileWorking } from '../../while-working';
 import { middleNames } from '../../known-words';
 import { offPath } from '../../level-order';
 import { levels } from '../../state';
 import { bookText } from '../../../text/script';
-import { firstNamed, listOf } from '../LevelMark';
 import { PickOne } from '../PickOne';
 import { PracticeSheet, useSheetCloses } from '../practice/PracticeSheet';
+import { FoldedList } from './AnkiWords';
+import { StepShown } from './StepShown';
 
 interface AnkiSheetProps {
   language: string;
@@ -32,18 +35,28 @@ export function useAnkiSheet(vocabularyOpen: boolean, language: string): { ankiS
   const shown = vocabularyOpen && asked;
   const close = () => setAsked(false);
   useBackCloses(shown, close);
+  // Closed with Vocabulary, and not there when it is opened again.
+  useEffect(() => {
+    if (!vocabularyOpen) close();
+  }, [vocabularyOpen]);
   return { ankiSheet: shown ? <AnkiSheet language={language} onClose={close} /> : null, exportToAnki: () => setAsked(true) };
 }
 
 function AnkiSheet({ language, onClose }: AnkiSheetProps): JSX.Element {
   const sheet = useRef<HTMLDivElement>(null);
   useSheetCloses(sheet, onClose);
-  const [made, setMade] = useState<AnkiExport | null>(null);
+  useLayoutEffect(() => focusReturn(sheet.current!), []);
+  const [made, setMade] = useState<Made | null>(null);
   return (
     <PracticeSheet titleId="anki-title" title="Export to Anki" sheetRef={sheet} onClose={onClose}>
-      {made ? <Exported made={made} deck={ankiDeckName(language)} /> : <Choices language={language} onMade={setMade} />}
+      {made ? <Exported {...made} deck={ankiDeckName(language)} /> : <Choices language={language} onMade={setMade} />}
     </PracticeSheet>
   );
+}
+
+interface Made {
+  shared: Shared;
+  count: string;
 }
 
 type Making = 'under-way' | 'cancelled' | 'failed';
@@ -53,27 +66,41 @@ const SAID: Partial<Record<Making, string>> = {
   failed: 'HiLight could not make the file. Your words in HiLight have not changed. Reload the page and try again. If it still fails, please use Report a problem in Help.',
 };
 
-function Choices({ language, onMade }: { language: string; onMade(made: AnkiExport): void }): JSX.Element {
+/** The cards of the words chosen; null until they are read from the device. */
+function useCards(language: string, items: AnkiItems): AnkiCards | null {
+  const [read, setRead] = useState<{ of: AnkiItems; cards: AnkiCards } | null>(null);
+  useEffect(() => {
+    let left = false;
+    void cardsToExport(language, items).then((cards) => !left && setRead({ of: items, cards }));
+    return () => void (left = true);
+  }, [language, items]);
+  return read?.of === items ? read.cards : null;
+}
+
+function Choices({ language, onMade }: { language: string; onMade(made: Made): void }): JSX.Element {
   const [which, setWhich] = useState<AnkiWords>('learning');
   const [making, setMaking] = useState<Making | null>(null);
   const items = useMemo(() => ankiItems(language, which), [language, which]);
+  const cards = useCards(language, items);
   const learning = middleNames(levels.value, offPath.value) ?? 'Learning';
   const known = levels.value.find(({ id }) => id === KNOWN)?.name ?? 'Known';
-  const count = wordsAndPhrases(items.words.length, items.phrases.length);
+  const count = cards && wordsAndPhrases(cards.words, cards.phrases);
   const start = async () => {
+    if (!cards || !count) return;
     setMaking('under-way');
     try {
-      const made = await exportToAnki(language, items);
-      if (made.shared === 'cancelled') setMaking('cancelled');
-      else onMade(made);
+      const shared = await exportToAnki(language, cards);
+      if (shared === 'cancelled') setMaking('cancelled');
+      else onMade({ shared, count });
     } catch (error) {
       console.error('[anki] export failed:', error);
       setMaking('failed');
     }
   };
+  if (!hasAnyWords(language)) return <p>{`There are no words to export yet. The words you mark ${learning} while you read can be exported here, to study them in Anki, an app for flashcards.`}</p>;
   return (
     <>
-      <SampleCard language={language} items={items} front={ankiFront.value} />
+      {(!cards || cards.texts.length > 0) && <SampleCard language={language} cards={cards} front={ankiFront.value} />}
       <div class="anki-choice">
         <h4 id="anki-front">Front of each card</h4>
         <PickOne<AnkiFront>
@@ -98,10 +125,16 @@ function Choices({ language, onMade }: { language: string; onMade(made: AnkiExpo
           ]}
         />
       </div>
-      <div class="anki-export">
-        <p>You get a file to open in Anki, an app for flashcards. Nothing changes in HiLight or in your other decks.</p>
-        <button type="button" class="btn btn-primary block-button" disabled={count === '' || making === 'under-way'} onClick={whileWorking(start)}>
-          {count === '' ? 'No words to export yet' : making === 'under-way' ? 'Making the file…' : `Export ${count}`}
+      {cards && (
+        <div class="anki-choice">
+          <FoldedList count={cards.leftOut.length} one="word is left out: there is nothing to put on its card" more="words are left out: there is nothing to put on their cards" texts={cards.leftOut} language={language} />
+          <FoldedList count={cards.noDefinition.length} one="card has no definition: look the word up to add it" more="cards have no definition: look the words up to add them" texts={cards.noDefinition} language={language} />
+        </div>
+      )}
+      <p class="anki-small-print">You get a file to open in Anki, an app for flashcards. Nothing changes in HiLight or in your other decks.</p>
+      <div class="anki-export anki-now">
+        <button type="button" class="btn btn-primary block-button" disabled={!count || making === 'under-way'} onClick={whileWorking(start)}>
+          {making === 'under-way' ? 'Making the file…' : count === null ? 'Reading your words…' : count === '' ? 'No words to export yet' : `Export ${count}`}
         </button>
         <p role="status">{making && SAID[making]}</p>
       </div>
@@ -109,17 +142,14 @@ function Choices({ language, onMade }: { language: string; onMade(made: AnkiExpo
   );
 }
 
-/** How many of the words looked up last are read to find one that shows every part of a card. */
-const SAMPLE_FROM = 12;
+function hasAnyWords(language: string): boolean {
+  const { words, phrases } = ankiItems(language, 'learning-and-known');
+  return words.length + phrases.length > 0;
+}
 
 /** One of the reader's own cards, front over back, as Anki will show it. */
-function SampleCard({ language, items, front }: { language: string; items: AnkiItems; front: AnkiFront }): JSX.Element {
-  const [card, setCard] = useState<CardText | null>(null);
-  useEffect(() => {
-    let left = false;
-    void sampleCard(language, items).then((found) => !left && setCard(found));
-    return () => void (left = true);
-  }, [language, items]);
+function SampleCard({ language, cards, front }: { language: string; cards: AnkiCards | null; front: AnkiFront }): JSX.Element {
+  const card = useMemo(() => cards && sampleCard(language, cards.texts), [language, cards]);
   const sentenceFirst = front === 'sentence' && Boolean(card?.sentence);
   const word = card && (
     <p class="anki-word" {...bookText(language)}>
@@ -152,31 +182,25 @@ function SampleCard({ language, items, front }: { language: string; items: AnkiI
   );
 }
 
+/** How many of the words looked up last are tried to find one that shows every part of a card. */
+const SAMPLE_FROM = 12;
+
 /** The card of a word looked up lately that shows most of what a card can hold: a note, a definition and a sentence. */
-async function sampleCard(language: string, items: AnkiItems): Promise<CardText | null> {
-  await notes.load(language);
-  const lately = [...new Set([...lookedUpLast(language, items.words, SAMPLE_FROM), ...items.words.filter((word) => notes.get(language, word)).slice(-1)])];
-  const some = lately.length > 0 ? { words: lately, phrases: [] } : { words: items.words.slice(-SAMPLE_FROM), phrases: items.phrases.slice(-1) };
-  const cards = (await cardTexts(language, some)).filter(hasAnswer);
+function sampleCard(language: string, texts: readonly CardText[]): CardText | null {
+  const byWord = new Map(texts.filter(({ phrase }) => !phrase).map((card) => [ownCard(card.guid)!.id, card]));
+  const lately = lookedUpLast(language, [...byWord.keys()], SAMPLE_FROM).map((word) => byWord.get(word)!);
+  const cards = [...lately, ...texts.filter(({ note }) => note).slice(-1), ...texts.slice(-SAMPLE_FROM)].filter(hasAnswer);
   const whole = cards.filter(({ definition, sentence }) => definition && sentence);
   return whole.find(({ note }) => note) ?? whole[0] ?? cards[0] ?? null;
 }
 
 const ANKI_URL = 'https://apps.ankiweb.net';
 
-/** How many words without a definition are named; the rest are counted. */
-const NAMED = 5;
-
-const cardCount = (words: readonly string[]): string => (words.length === 1 ? '1 card has' : `${formatCount(words.length)} cards have`);
-
-function Exported({ made, deck }: { made: AnkiExport; deck: string }): JSX.Element {
-  const { shared, words, phrases, noDefinition, leftOut } = made;
-  const count = wordsAndPhrases(words, phrases);
-  if (count === '') return <p>{`HiLight has no definitions, sentences or notes for these words on ${deviceHere()}, so there is nothing to put on the cards. Look the words up in a book, then export again.`}</p>;
+function Exported({ shared, count, deck }: Made & { deck: string }): JSX.Element {
   return (
-    <div class="anki-exported" role="status">
+    <StepShown class="anki-exported">
       <p>
-        <b>{`${count} ${words + phrases === 1 ? 'is' : 'are'} in the file “${deck}.apkg”.`}</b>
+        <b>{`Exported ${count} to the file “${deck}.apkg”.`}</b>
         {shared === 'not-shared' && ` ${downloadsHere()}`}
       </p>
       <ol>
@@ -186,9 +210,8 @@ function Exported({ made, deck }: { made: AnkiExport; deck: string }): JSX.Eleme
         </li>
         <li>{`Anki adds the words as a deck called “${deck}”. Your other decks stay as they are.`}</li>
       </ol>
-      <p>Export again whenever you have new words. Anki adds the new ones and keeps your progress on the others. A card you have changed in Anki stays as it is, unless you change that word in HiLight too.</p>
-      {noDefinition.length > 0 && <p>{`${cardCount(noDefinition)} no definition: ${listOf(firstNamed(noDefinition, NAMED))}. To add a definition, look the word up in HiLight and export again.`}</p>}
-      {leftOut.length > 0 && <p>{`${leftOut.length === 1 ? 'This word was' : `These ${formatCount(leftOut.length)} words were`} left out, because HiLight has no definition, sentence or note for ${leftOut.length === 1 ? 'it' : 'them'} on ${deviceHere()}: ${listOf(firstNamed(leftOut, NAMED))}.`}</p>}
-    </div>
+      <p>Export again whenever you have new words. Anki adds them and keeps your progress. The cards you have changed in Anki stay as they are.</p>
+      <p>When you have studied in Anki, use Import from Anki to mark the words you know now. The words also stay in Practice, but you do not need to practise in both.</p>
+    </StepShown>
   );
 }

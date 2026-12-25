@@ -3,11 +3,9 @@
 /* The reader's own card, front over back, with the line Anki draws between them. Its height is kept while it is
    found and when its front changes, so that the choices under it stay where they are (style guide 2.1). */
 .anki-card {
-  flex: 0 1 17rem;
+  flex: none;
   box-sizing: border-box;
   min-height: 11rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -134,11 +132,6 @@
 .anki-fields .cell-label {
   font: var(--text-lg) / 1.4 var(--font-book);
 }
-.anki-fields mark {
-  border-radius: 3px;
-  background: var(--learning-bg);
-  color: inherit;
-}
 .anki-fields small,
 .anki-small-print {
   font-size: var(--text-base);
@@ -213,17 +206,29 @@
   font: var(--text-base) / 1.4 var(--font-ui);
   color: var(--text-muted);
 }
-.anki-line mark {
-  border-radius: 3px;
-  background: var(--learning-bg);
+/* The word taken, in bold: a highlight would say that it has that level. */
+.anki-line mark,
+.anki-fields mark {
+  background: none;
   color: inherit;
+  font-weight: 700;
 }
 /* In view while the choices above it scroll. */
-.anki-import-now {
+.anki-now {
   position: sticky;
   z-index: 1;
   bottom: calc(-1 * var(--gap-to-edge));
   margin-bottom: calc(-1 * var(--gap-to-edge));
   padding-block: var(--gap-to-edge);
   background: inherit;
+}
+/* It takes the focus only for what is pressed or read out next: no ring around a whole step. */
+.anki-plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-groups);
+  background: inherit;
+}
+.step-shown:focus {
+  outline: none;
 }

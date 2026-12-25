@@ -2,10 +2,13 @@
  * The reader's words and phrases as Anki cards: for each, its definition as the word's page shows it, the sentence
  * where it was looked up last, how it is read, and the reader's note. Everything comes from this device.
  */
+import { asHtml } from '../anki/field-text';
 import type { FreshCard } from '../anki/kept-cards';
 import { ownGuid } from '../anki/own-card';
 import { keptDefinition } from '../dictionary/definition-memory';
 import { loadWordTypes, typeRank, wordTypesNow, type WordTypes } from '../dictionary/word-types';
+import { loadNounTables, nounFactsFromTable } from '../forms/noun-facts';
+import { loadedParadigms } from '../forms/paradigms';
 import { displayLevel } from '../levels/config';
 import { notes } from '../notes/notes';
 import { definitionOf } from '../phrases/definition';
@@ -19,7 +22,7 @@ import { levelOrder, vocabulary } from '../vocab/vocabulary';
 import { namesOf, savedWordLevels } from '../vocab/word-count';
 import { lookedUpSentence } from './card-sentence';
 import { allEncounters } from './encounters';
-import { fullGloss } from './components/vocab/meaning';
+import { fullDefinition } from './components/vocab/meaning';
 import { middleLevels } from './known-words';
 import { offPath } from './level-order';
 import { pickedSense } from './sense-picks';
@@ -64,6 +67,7 @@ export interface CardText {
   /** Whether it is Known now. */
   known: boolean;
   word: string;
+  /** How it is read, where the spelling does not say it; a noun with its article in the languages that have one. */
   reading: string;
   definition: string;
   /** The sentence in three parts, the word in the middle. */
@@ -75,7 +79,7 @@ export interface CardText {
 
 /** The cards of the words and phrases, in their order. */
 export async function cardTexts(language: string, { words, phrases }: AnkiItems): Promise<CardText[]> {
-  await Promise.all([notes.load(language), loadWordTypes(language)]);
+  await Promise.all([notes.load(language), loadWordTypes(language), loadNounTables(language)]);
   const types = wordTypesNow(language);
   const cards: CardText[] = [];
   for (let at = 0; at < words.length; at += READ_AT_ONCE) {
@@ -98,6 +102,7 @@ export const hasAnswer = ({ definition, sentence, note }: CardText): boolean => 
 async function wordCard(language: string, word: string, types: WordTypes | null): Promise<CardText> {
   const shown = shownForm(language, word);
   const entry = (await keptDefinition(language, word)) ?? (shown === word ? null : await keptDefinition(language, shown));
+  const definition = entry && fullDefinition(entry, pickedSense(language, word), (owner, kind) => typeRank(types, language, word, owner, kind));
   const met = lookedUpSentence(word, language);
   const around = met && splitAtWord(met.sentence, language, (key) => standsFor(key, word, language));
   return {
@@ -105,12 +110,20 @@ async function wordCard(language: string, word: string, types: WordTypes | null)
     phrase: false,
     known: isKnown(vocabulary.level(language, word)),
     word: shown,
-    reading: entry?.definitions[0]?.readings?.[0] ?? readingOf(word, language) ?? '',
-    definition: entry ? fullGloss(entry, pickedSense(language, word), (owner, kind) => typeRank(types, language, word, owner, kind)) : '',
+    reading: entry?.definitions[0]?.readings?.[0] ?? readingOf(word, language) ?? (definition ? nounWithArticle(language, shown, definition.partOfSpeech) : ''),
+    definition: definition?.text ?? '',
     sentence: around && [around.before, around.word, around.after],
     note: notes.get(language, word) ?? '',
     book: around ? met.book : '',
   };
+}
+
+/** A noun with its article, and in German its plural, as the word panel shows them: "la noche"; '' for any other word. */
+function nounWithArticle(language: string, word: string, partOfSpeech: string): string {
+  const { article, plural } = nounFactsFromTable(language, loadedParadigms(language), word, partOfSpeech) ?? {};
+  if (!article) return '';
+  const noun = `${article}${/['’]$/u.test(article) ? '' : ' '}${word}`;
+  return plural ? `${noun}, die ${plural}` : noun;
 }
 
 function phraseCard(phrase: SavedPhrase): CardText {
@@ -134,9 +147,4 @@ function phraseCard(phrase: SavedPhrase): CardText {
 export function ankiFields({ guid, known, word, reading, definition, sentence, note, book }: CardText): FreshCard {
   const marked = sentence ? `${asHtml(sentence[0])}<b>${asHtml(sentence[1])}</b>${asHtml(sentence[2])}` : '';
   return { guid, ...(known && { known }), fields: { word: asHtml(word), reading: asHtml(reading), definition: asHtml(definition), sentence: marked, note: asHtml(note), book: asHtml(book) } };
-}
-
-/** Text as a field of a card holds it: Anki reads fields as HTML, and {{…}} as the name of another field. */
-function asHtml(text: string): string {
-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('{{', '{&#123;');
 }

@@ -25,6 +25,18 @@ export function SomeWords({ words, language }: { words: readonly WordAtLevel[]; 
   );
 }
 
+/** Words that are all named, up to a list's length. */
+export const AllWords = ({ words, language }: { words: readonly WordAtLevel[]; language: string }): JSX.Element | null =>
+  words.length === 0 ? null : (
+    <p class="anki-some" {...bookText(language)}>
+      {words.slice(0, MOST_LISTED).map(({ shown, level }) => (
+        <LevelMark key={shown} level={level}>
+          {shown}
+        </LevelMark>
+      ))}
+    </p>
+  );
+
 interface FoldedProps {
   count: number;
   /** What follows the number, for one and for more. */

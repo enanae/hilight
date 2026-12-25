@@ -1,6 +1,6 @@
 /**
  * What HiLight last wrote on each Anki card, in an IndexedDB database of its own (kept-cards.ts says what for). Not in
- * a backup: a device without it writes every card as new, which Anki takes as a change of text and nothing more.
+ * a backup: a device without it writes each card with its first date, and Anki then keeps the cards it has.
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { open } from '../vocab/db';
@@ -60,6 +60,13 @@ export async function keepImported(cards: readonly KeptCard[]): Promise<void> {
   const tx = (await database()).transaction('cards', 'readwrite');
   const keepNew = async (card: KeptCard) => ((await tx.store.getKey(card.guid)) === undefined ? tx.store.put(card) : undefined);
   await Promise.all([...cards.map(keepNew), tx.done]);
+}
+
+/** Forget cards kept from an import that was undone. */
+export async function forgetImported(guids: readonly string[]): Promise<void> {
+  const tx = (await database()).transaction('cards', 'readwrite');
+  const forget = async (guid: string) => ((await tx.store.get(guid))?.seen === undefined ? undefined : tx.store.delete(guid));
+  await Promise.all([...guids.map(forget), tx.done]);
 }
 
 /** Close the connection so that the next call reopens it, for tests. */

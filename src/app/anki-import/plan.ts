@@ -91,19 +91,27 @@ function createPlanner(language: string, levelsFrom: LevelsFrom, { levelForAll, 
   const isKnown = (note: AnkiNote) => isKnownInAnki(note) || note.tags.includes(KNOWN_TAG);
   const levelOf = (note: AnkiNote): Level => levelForAll ?? (isKnown(note) ? KNOWN : learning);
 
-  function addWord(word: string, shown: string, note: AnkiNote): void {
+  /** Returns whether the word is one to import. */
+  function addWord(word: string, shown: string, note: AnkiNote): boolean {
     const key = vocabulary.levelWord(language, word);
-    if (names?.has(key)) return void ignored.add(shown);
+    if (names?.has(key)) {
+      ignored.add(shown);
+      return false;
+    }
     const here = vocabulary.level(language, word);
     if (here !== UNKNOWN) {
       already.set(key, { shown, level: here });
       if (isLearning(here) && isKnownInAnki(note)) knownInAnki.set(key, { shown, level: here });
-      return;
+      return false;
     }
     const level = levelOf(note);
     // No level between Unknown and Known: a word Anki still shows often is not called Known.
-    if (levelForAll === null && level === KNOWN && !isKnown(note)) return void leftOut.notKnownYet.push(shown);
+    if (levelForAll === null && level === KNOWN && !isKnown(note)) {
+      leftOut.notKnownYet.push(shown);
+      return false;
+    }
     if (words.get(key)?.level !== KNOWN) words.set(key, { level, shown });
+    return true;
   }
 
   return {
@@ -112,8 +120,8 @@ function createPlanner(language: string, levelsFrom: LevelsFrom, { levelForAll, 
       if (own.language !== language) return void leftOut.otherLanguage.push(own.id);
       found++;
       foundInLanguage++;
-      ownCards.add(own, note, fields, levelOf(note));
-      if (own.kind === 'word') addWord(own.id, own.id, note);
+      const isNew = own.kind === 'word' && addWord(own.id, own.id, note);
+      ownCards.add(own, note, fields, levelOf(note), isNew);
     },
     addOther(note: AnkiNote, html: string): void {
       const card = wordOnCard(html, language, isWord);

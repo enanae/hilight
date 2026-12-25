@@ -150,6 +150,20 @@ export function articleFor(language: string, word: string, genders: readonly Gen
   return plural ? pluralArticle(language, word, g) : singularArticle(language, word, g);
 }
 
+/** The parts a Spanish word is spoken in, by its vowels: a-gua, au-la, a-or-ta. */
+const SPANISH_VOWELS = /[iuü]?[aeo][iuy]?|[iuü]+/g;
+
+/**
+ * Whether a Spanish noun begins with a stressed "a", also after a silent h: such a feminine noun takes "el" in the
+ * singular ("el agua, las aguas"). Without an accent, a word that ends in a vowel, n or s is stressed on the part
+ * before its last. The letter "hache" is the exception.
+ */
+function startsWithStressedA(word: string): boolean {
+  const plain = word.toLowerCase();
+  if (/^h?á/.test(plain)) return true;
+  return /^h?a.*[aeouins]$/.test(plain) && !/[áéíóú]/.test(plain) && plain.match(SPANISH_VOWELS)?.length === 2 && plain !== 'hache';
+}
+
 function pluralArticle(language: string, word: string, g: Gender): string | null {
   switch (primaryLanguage(language)) {
     case 'es':
@@ -174,7 +188,7 @@ function pluralArticle(language: string, word: string, g: Gender): string | null
 function singularArticle(language: string, word: string, g: Gender): string | null {
   switch (primaryLanguage(language)) {
     case 'es':
-      return g === 'm' ? 'el' : g === 'f' ? 'la' : null;
+      return g === 'm' || (g === 'f' && startsWithStressedA(word)) ? 'el' : g === 'f' ? 'la' : null;
     case 'pt':
       return g === 'm' ? 'o' : g === 'f' ? 'a' : null;
     case 'fr':

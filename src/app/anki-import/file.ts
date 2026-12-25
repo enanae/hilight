@@ -21,6 +21,8 @@ export interface CardGroup {
   fields: string[];
   /** The field that holds the word; null when none was found. */
   field: number | null;
+  /** The share of its cards tried that give a word of the language, 0..1. */
+  share: number;
 }
 
 /** What in the file says how well the reader knows the cards: their study history in Anki, or the levels HiLight exported with its own cards. */
@@ -49,17 +51,26 @@ function groupsOf({ kinds, notes: cards }: AnkiPackage, language: string): CardG
   for (const card of cards) {
     const key = `${card.deck}\n${card.kind}`;
     let group = groups.get(key);
-    if (!group) groups.set(key, (group = { deck: card.deck, kind: card.kind, notes: [], field: null, fields: kinds.get(card.kind)?.fields ?? [] }));
+    if (!group) groups.set(key, (group = { deck: card.deck, kind: card.kind, notes: [], field: null, share: 0, fields: kinds.get(card.kind)?.fields ?? [] }));
     group.notes.push(card);
   }
-  for (const group of groups.values()) group.field = wordFieldOf(group, language);
+  for (const group of groups.values()) Object.assign(group, wordFieldOf(group, language));
   return [...groups.values()].sort((a, b) => b.notes.length - a.notes.length);
 }
 
-function wordFieldOf({ notes: cards, fields }: CardGroup, language: string): number | null {
+function wordFieldOf({ notes: cards, fields }: CardGroup, language: string): Pick<CardGroup, 'field' | 'share'> {
   // HiLight's own cards name their word themselves: which field shows it does not matter.
-  if (cards.some(({ guid }) => ownCard(guid)?.language === language)) return Math.max(0, fields.indexOf('Word'));
-  return guessWordField(scoreFields(fields.length, cards, language, inLanguage(language)))?.field ?? null;
+  if (cards.some(({ guid }) => ownCard(guid)?.language === language)) return { field: Math.max(0, fields.indexOf('Word')), share: 1 };
+  return guessWordField(scoreFields(fields.length, cards, language, inLanguage(language))) ?? { field: null, share: 0 };
+}
+
+/** Under this share, beside a deck above it, a deck is probably of another language that shares some words. */
+const OF_THE_LANGUAGE = 0.6;
+
+/** The decks to leave out unless the reader ticks them: of a whole Anki collection, those that look like another language. */
+export function decksOfOthers(groups: readonly CardGroup[]): ReadonlySet<string> {
+  const likely = new Set(groups.filter(({ share }) => share >= OF_THE_LANGUAGE).map(({ deck }) => deck));
+  return new Set(likely.size === 0 ? [] : groups.map(({ deck }) => deck).filter((deck) => !likely.has(deck)));
 }
 
 /** Whether a word is one of the language, as far as this device knows: its table of forms has it. Without a table, any word is. */

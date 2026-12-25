@@ -1,19 +1,20 @@
 /** What an import from Anki did, with its Undo. */
 import type { JSX } from 'preact';
 import { useState } from 'preact/hooks';
-import { learningLevel, type ImportPlan } from '../../anki-import/plan';
+import { learningLevel, type ImportPlan, type WordAtLevel } from '../../anki-import/plan';
 import { KNOWN } from '../../../types';
 import { KEEP_CHANGES_DAYS } from '../../../vocab/changes';
 import { formatCount, joinAnd, wordsAndPhrases } from '../../format';
 import { languageName, levels } from '../../state';
 import { whileWorking } from '../../while-working';
 import { levelName } from '../LevelMark';
-import { SomeWords } from './AnkiWords';
+import { AllWords, SomeWords } from './AnkiWords';
+import { StepShown } from './StepShown';
 
 interface Props {
   plan: ImportPlan;
   /** The words that were being learned and are Known now. */
-  raised: number;
+  raised: readonly WordAtLevel[];
   undo(): Promise<void>;
   language: string;
 }
@@ -22,27 +23,36 @@ export function AnkiImported({ plan, raised, undo, language }: Props): JSX.Eleme
   const [undone, setUndone] = useState(false);
   if (undone)
     return (
-      <p role="status">
-        <b>The import was undone.</b> Your words are as they were before it.
-      </p>
+      <StepShown key="undone">
+        <p>
+          <b>The import was undone.</b> Your words are as they were before it.
+        </p>
+      </StepShown>
     );
   return (
-    <div class="anki-exported" role="status">
-      <p>
-        <b>{whatCame(plan)}</b> {levelsGiven(plan, language)}
-      </p>
-      {raised > 0 && <p>{`${wordsAndPhrases(raised, 0)} you were learning ${raised === 1 ? 'is' : 'are'} now ${levelName(levels.value, KNOWN)}.`}</p>}
+    <StepShown key="imported" class="anki-exported">
+      {whatCame(plan) && (
+        <p>
+          <b>{whatCame(plan)}</b> {levelsGiven(plan, language)}
+        </p>
+      )}
+      {raised.length > 0 && (
+        <p>
+          <b>{`${wordsAndPhrases(raised.length, 0)} you were learning ${raised.length === 1 ? 'is' : 'are'} now ${levelName(levels.value, KNOWN)}.`}</b>
+        </p>
+      )}
+      <AllWords words={raised} language={language} />
       <button type="button" class="btn btn-secondary block-button" onClick={whileWorking(() => undo().then(() => setUndone(true)))}>
         Undo the import
       </button>
       <p>{`You can also undo it later, for ${formatCount(KEEP_CHANGES_DAYS)} days: Settings, Data, Undo recent changes.`}</p>
       <SomeWords words={[...plan.words.values()]} language={language} />
-    </div>
+    </StepShown>
   );
 }
 
 function whatCame({ words, phrases, notes }: ImportPlan): string | null {
-  const came = [wordsAndPhrases(words.size, phrases.size), notes.size === 0 ? '' : notes.size === 1 ? '1 note' : `${formatCount(notes.size)} notes`].filter(Boolean);
+  const came = [wordsAndPhrases(words.size, 0), wordsAndPhrases(0, phrases.size), notes.size === 0 ? '' : notes.size === 1 ? '1 note' : `${formatCount(notes.size)} notes`].filter(Boolean);
   return came.length > 0 ? `${joinAnd(came)} imported.` : null;
 }
 
