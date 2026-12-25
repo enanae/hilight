@@ -150,6 +150,12 @@ async function heard() {
   console.log(`SILENT for ${now - before.at} ms until ${new Date(now).toISOString().slice(11, 19)}, processor time ${beat.used - before.used} ms, load ${loadavg()[0].toFixed(1)}`);
 }
 
+/** The footprint of each page process still there, in MB, by process id: two tabs have one each (two-tabs.js). */
+function pagesNow() {
+  const latest = [...processes.values()].map(({ last }) => last).sort().at(-1);
+  return Object.fromEntries([...processes].filter(([, seen]) => seen.last === latest && seen.footprintMb !== undefined).map(([pid, seen]) => [pid, seen.footprintMb]));
+}
+
 /** A report with the footprint added, and at the end every page process seen, with the highest each ever held. */
 function withFootprint(text) {
   const report = JSON.parse(text);
@@ -157,7 +163,7 @@ function withFootprint(text) {
   footprint.peak = now;
   const ended = ['done', 'error', 'split-whole'].includes(report.step);
   if (ended) appendFileSync(join(out, 'highest.log'), `${report.step}: ${JSON.stringify(Object.fromEntries(processes))}\n`);
-  return JSON.stringify({ ...report, footprintNowMb: now, footprintPeakMb: peak, ...(ended && { processes: Object.fromEntries(processes) }) });
+  return JSON.stringify({ ...report, footprintNowMb: now, footprintPeakMb: peak, pages: pagesNow(), ...(ended && { processes: Object.fromEntries(processes) }) });
 }
 
 /** How many times a page has asked for the probe. */
@@ -247,6 +253,19 @@ createServer(async (request, response) => {
     }, 500);
     return;
   }
+  // Open an address as a link from another app does: Safari shows it in a new tab (two-tabs.js).
+  if (url.pathname === '/probe/open-tab') {
+    response.writeHead(204).end();
+    void simctl('openurl', 'booted', url.searchParams.get('address'));
+    return;
+  }
+  // Close one page process, as iOS does with a tab out of sight when memory runs short (two-tabs.js).
+  if (url.pathname === '/probe/kill-process') {
+    const pid = url.searchParams.get('pid');
+    if (processes.has(pid)) process.kill(Number(pid), 'SIGKILL');
+    console.log(`KILL ${pid}: ${processes.has(pid)}`);
+    return response.writeHead(204).end();
+  }
   // Put a version on the site (update-walk.js); answers with the build it names.
   if (url.pathname === '/probe/serve') {
     const folder = VERSIONS[url.searchParams.get('version')];
@@ -268,6 +287,11 @@ createServer(async (request, response) => {
   if (url.pathname === '/probe/long-book.json') {
     const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000), distinct: url.searchParams.has('distinct'), packUsed: url.searchParams.has('used') });
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(backup));
+  }
+  // The same kind of book alone, as a file to open (two-tabs.js): every paragraph its own, as in a real book.
+  if (url.pathname === '/probe/long-book.epub') {
+    const { backup } = longBookReader(url.searchParams.get('language') ?? 'ko', { words: 1, distinct: true });
+    return response.writeHead(200, { 'content-type': TYPES['.epub'] }).end(Buffer.from(backup.books[0].data, 'base64'));
   }
   if (url.pathname === '/probe/probe.js') {
     // The workflow opens Safari again only when no page has asked for the probe (iphone-probe.yml).
