@@ -62,8 +62,11 @@ export async function settleLevelNames(now = Date.now()): Promise<void> {
   const last = Number(readStored(LAST_VISIT_KEY)) || now;
   writeStored(LAST_VISIT_KEY, String(now));
   const before = kept.peek();
-  if (before === null) keepLevelNames((await hasAtLeastWords(NAMES_BELOW)) ? 'samples' : 'names');
-  else if (before === 'samples' && now - last >= NAMES_AGAIN_AFTER_MS) keepLevelNames('names');
+  if (before === null) {
+    const usual = (await hasAtLeastWords(NAMES_BELOW)) ? 'samples' : 'names';
+    // Chosen while the words were counted, here or in another tab: that stays.
+    keepLevelNames(kept.peek() ?? read() ?? usual);
+  } else if (before === 'samples' && now - last >= NAMES_AGAIN_AFTER_MS) keepLevelNames('names');
 }
 
 /**
