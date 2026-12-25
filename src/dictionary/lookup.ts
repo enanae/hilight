@@ -1,7 +1,7 @@
 import type { Definition, DictionaryEntry, LookupResult } from '../types';
-import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
+import { putDefinition } from '../vocab/db';
 import { hasMeanings } from './meanings';
-import { cachedEntry, changeForeground, isEarlierShape, isOwnDictionary, memoryKey, remember, remembers, sourceOf } from './definition-memory';
+import { cachedEntry, changeForeground, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
 import { formTable, lookUpForms, tableForm, tableHeadForm } from '../forms/registry';
 import { knownSplit, loadCompoundList, type KnownSplit } from '../forms/compound-list';
 import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, nameForms, tableSplit } from './compounds';
@@ -11,7 +11,7 @@ import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackL
 import { presentAfter, sectionsForPrint, vowelledPrint, vowelSource } from './arabic-vowels';
 import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName, ownCapitals } from './casing';
 import { createSharing } from './shared-lookups';
-import { type Limit, limiter } from './limit';
+import { type Limit, limiter, MAX_CONCURRENT, counted } from './limit';
 import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
@@ -24,89 +24,20 @@ import { glossEntry, hasWordGlosses } from './word-glosses';
 import { ownEntryWithoutPage } from './grammar-senses';
 import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from './definition-layers';
 import { primaryLanguage } from '../text/word-key';
-import { whenIdle } from '../browser-turns';
+import { deleteOldSourcesLater, refreshLater, completed, keep, current } from './kept-definitions';
 import { lacksLemmaDefinitions, startLemmaEarly, tableFormLookup, addLemmaDefinitions } from './lemma-definitions';
 import { arabicLemmaByVowels } from './arabic-lemma';
 import { follow, type PageReads, formLookup, onlyVerbForms, joinedReading, vowelledFormLookup, firstSettled } from './form-lookup';
 
-/** The most requests one lookup, or one fetchLemmas call, has open at once. */
-const MAX_CONCURRENT = 5;
 /** The most forms looked up to find a compound's parts. */
 const MAX_PART_LOOKUPS = 12;
 /** Lookups more for a word with an ending that makes nouns or adjectives (sårbar|het): the word before it, the ending, and the word spelled like it. */
 const MORE_FOR_AN_ENDING = 3;
 /** Part lookups open at once. Most of them are misses, each costing two requests, and Wiktionary refuses bursts. */
 const PART_CONCURRENT = 2;
-/**
- * Cache keys for Wiktionary entries too old to show; what is stored under them is deleted at the first lookup. The
- * keys after them are still shown while a fresh copy is fetched (EARLIER_WIKTIONARY_SOURCES, definition-memory.ts).
- */
-const OLD_WIKTIONARY_SOURCES = ['wiktionary', 'wiktionary:2', 'wiktionary:3', 'wiktionary:4', 'wiktionary:5'];
-let oldSourcesDeleted = false;
-/** How long the deletion of old cache rows waits for the browser to be idle. */
-const CLEANUP_WAIT_MS = 5000;
-
-/** Delete the rows cached under old keys, once, when the browser is idle after a lookup, so that it never delays a popup. */
-function deleteOldSourcesLater(): void {
-  if (oldSourcesDeleted) return;
-  oldSourcesDeleted = true;
-  void whenIdle(CLEANUP_WAIT_MS, CLEANUP_WAIT_MS).then(() => deleteDefinitionsFrom(OLD_WIKTIONARY_SOURCES)).catch(() => {});
-}
 
 /** What a cancelled lookup returns: an aborted request counts as offline (see fetchJson). */
 const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
-
-const cached = cachedEntry;
-
-/** Words waiting for a fresh copy of an entry read from an earlier cache key, one fetched at a time. */
-const refreshing = new Map<string, () => Promise<unknown>>();
-let refreshRunning = false;
-
-/**
- * Look the word up again in the background when its entry was read from an earlier cache key (isEarlierShape): the
- * reader sees the kept entry at once, and the next look finds the fresh one. One at a time, when the browser is idle,
- * so that it never competes with a lookup the reader is waiting for.
- */
-function refreshLater(hit: DictionaryEntry, key: string, refresh: () => Promise<unknown>): void {
-  if (!isEarlierShape(hit) || refreshing.has(key)) return;
-  refreshing.set(key, refresh);
-  if (!refreshRunning) void refreshNext();
-}
-
-async function refreshNext(): Promise<void> {
-  refreshRunning = true;
-  while (refreshing.size > 0) {
-    await whenIdle(CLEANUP_WAIT_MS, 200);
-    const [key, refresh] = refreshing.entries().next().value!;
-    await refresh().catch(() => {});
-    refreshing.delete(key);
-  }
-  refreshRunning = false;
-}
-
-/**
- * A stored entry, with its dictionary form's definitions fetched now if their request failed when it was stored (see
- * lacksLemmaDefinitions), and kept in memory. When they still cannot be fetched (offline, or the dictionary is busy), the
- * entry as stored, not kept in memory, so that the next look tries again.
- */
-async function completed(
-  language: string,
-  word: string,
-  source: string,
-  hit: DictionaryEntry,
-  { onRequest, signal }: { onRequest?: (() => void) | undefined; signal?: AbortSignal | undefined },
-): Promise<DictionaryEntry> {
-  const key = memoryKey(source, language, word);
-  if (!lacksLemmaDefinitions(hit)) {
-    remember(key, hit);
-    return hit;
-  }
-  const entry = { ...hit };
-  const missed = await addLemmaDefinitions(language, entry, counted(limiter(MAX_CONCURRENT), onRequest), signal);
-  if (missed || signal?.aborted) return hit;
-  keep(key, language, word, source, entry);
-  return entry;
-}
 
 interface Lookup {
   language: string;
@@ -119,7 +50,7 @@ interface Lookup {
 /** One form's entry, as lookupWord finds it but without fallbacks: from the cache, else looked up, with its lemma's definitions, and cached. Null when not found, undefined when the request failed or was cancelled. */
 async function entryOf(form: string, lookup: Lookup, signal: AbortSignal): Promise<DictionaryEntry | null | undefined> {
   const { language, template, source, limit } = lookup;
-  const hit = lookup.fresh ? null : current(await cached(language, form, source));
+  const hit = lookup.fresh ? null : current(await cachedEntry(language, form, source));
   if (hit && !lacksLemmaDefinitions(hit)) return hit;
   const result = await formLookup(language, form, template, limit)(signal);
   if (!result.ok) return result.reason === 'not-found' ? null : (hit ?? undefined);
@@ -335,16 +266,6 @@ export function forgetCompounds(): void {
   compounds.clear();
 }
 
-/** A limit that also counts each request it lets through. */
-function counted(limit: Limit, onRequest: (() => void) | undefined): Limit {
-  if (!onRequest) return limit;
-  return (task) =>
-    limit(() => {
-      onRequest();
-      return task();
-    });
-}
-
 /**
  * Look a word up in the language's dictionary. A cached entry from the same
  * source is returned without a request unless `fresh` is set. When the word
@@ -407,7 +328,7 @@ async function find(
   const source = casingSource(sourceOf(language).source, 'either');
   const key = memoryKey(source, language, word);
   if (!fresh) {
-    const hit = current(remembers(key) ?? (await cached(language, word, source)));
+    const hit = current(remembers(key) ?? (await cachedEntry(language, word, source)));
     if (hit) {
       refreshLater(hit, key, () => lookupWord(language, word, { ...options, signal: undefined, onRequest: undefined, fresh: true, background: true }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
@@ -507,7 +428,7 @@ async function findAsAlone(
   const key = memoryKey(source, language, word);
 
   if (!fresh) {
-    const hit = current(remembers(key) ?? (await cached(language, word, source)));
+    const hit = current(remembers(key) ?? (await cachedEntry(language, word, source)));
     if (hit) {
       refreshLater(hit, key, () => findAs(language, word, first, { fresh: true, exact, vowelled, names, present }));
       return { ok: true, entry: await completed(language, word, source, hit, { onRequest, signal }) };
@@ -635,22 +556,6 @@ async function findAsAlone(
   if (missed) return hasMeanings(result.entry) ? result : { ok: false, reason: missed };
   keep(key, language, word, source, result.entry);
   return result;
-}
-
-/** An entry looked up, kept in memory and stored for the next look. */
-function keep(key: string, language: string, word: string, source: string, entry: DictionaryEntry): void {
-  remember(key, entry);
-  putDefinition(language, word, source, entry).catch(() => {});
-}
-
-/**
- * A kept entry, unless it has anything from the downloaded dictionary (DictionaryEntry.offline) and Wiktionary may be
- * reachable: then the word is looked up again, and Wiktionary's answer replaces it. Used as it was, the downloaded
- * answer stood in for Wiktionary's for good once online again, without the page's readings and headwords
- * (17 Dec 2026). When Wiktionary still cannot answer, the lookup reads the downloaded dictionary again.
- */
-function current(entry: DictionaryEntry | null): DictionaryEntry | null {
-  return entry?.offline && isOnline() ? null : entry;
 }
 
 /**
