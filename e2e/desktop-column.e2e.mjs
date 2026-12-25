@@ -418,23 +418,40 @@ async function clickWordAt(page, index) {
   await page.click(before.x, before.y);
   await page.waitFor((was) => window.__e2e.root().querySelector('.book-content').clientWidth < was, { message: "the text narrower beside the word's page" }, before.column);
   await page.settled({ atLeast: 800 });
-  const lines = await page.evaluate(() => [...window.__clicked.getClientRects()].map((r) => r.top));
+  // By line, not by box: the hyphen of a broken word has a box of its own.
+  const lines = await page.evaluate(() => [...new Set([...window.__clicked.getClientRects()].map((r) => r.top))]);
   return { text: before.text, lines: lines.length, moved: Math.round(lines[0] - before.top) };
 }
 
-/** A laptop's width at which the narrower text breaks a word on screen over two lines. Which words are broken is up to the machine's fonts, so more than one width is tried. */
-async function aWidthThatBreaksAWord(ctx) {
-  for (const width of [1280, 1300, 1320, 1340, 1360]) {
-    const page = await besideVocabulary(ctx, width);
-    const onOneLine = await page.evaluate(() =>
-      window.__e2e.words().flatMap((word, i) => (window.__e2e.inView(word) && word.getClientRects().length === 1 ? [i] : [])),
-    );
-    await clickWordAt(page, onOneLine[Math.floor(onOneLine.length / 3)]);
-    const broken = await page.evaluate((indexes) => indexes.find((i) => window.__e2e.words()[i].getClientRects().length > 1) ?? null, onOneLine);
-    await page.close();
-    if (broken !== null) return { width, broken };
-  }
-  throw new Error('at none of the widths does the narrower text break a word on screen over two lines');
+/**
+ * Words are broken where the test says, at soft hyphens in the longer words. Where a browser breaks
+ * them by itself differs from one machine to the next: on GitHub no word on screen was broken at any width.
+ */
+async function breakWordsAnywhere(page) {
+  await page.evaluate(() => {
+    const style = document.createElement('style');
+    style.textContent = '.book-content * { hyphens: manual !important; }';
+    window.__e2e.root().append(style);
+    for (const word of window.__e2e.words()) {
+      const text = word.firstChild;
+      if (word.childNodes.length === 1 && text.nodeType === Node.TEXT_NODE && text.data.length > 5) text.data = text.data.replace(/(?<=..)(?=..)/g, '\u00AD');
+    }
+  });
+  await page.settled({ atLeast: 300 });
+}
+
+/** A word on screen, on one line, that the narrower text breaks over two. */
+async function aWordThatGetsBroken(ctx, width) {
+  const page = await besideVocabulary(ctx, width);
+  await breakWordsAnywhere(page);
+  const onOneLine = await page.evaluate(() =>
+    window.__e2e.words().flatMap((word, i) => (window.__e2e.inView(word) && word.getClientRects().length === 1 ? [i] : [])),
+  );
+  await clickWordAt(page, onOneLine[Math.floor(onOneLine.length / 3)]);
+  const broken = await page.evaluate((indexes) => indexes.find((i) => window.__e2e.words()[i].getClientRects().length > 1) ?? null, onOneLine);
+  await page.close();
+  assert.notEqual(broken, null, 'the narrower text breaks a word on screen over two lines');
+  return broken;
 }
 
 /**
@@ -442,8 +459,10 @@ async function aWidthThatBreaksAWord(ctx) {
  * 2026: it went up by half a line, about 15 px).
  */
 export async function aClickedWordThatGetsBrokenOverTwoLinesStaysWhereItIs(ctx) {
-  const { width, broken } = await aWidthThatBreaksAWord(ctx);
+  const width = 1280;
+  const broken = await aWordThatGetsBroken(ctx, width);
   const page = await besideVocabulary(ctx, width);
+  await breakWordsAnywhere(page);
   const { text, lines, moved } = await clickWordAt(page, broken);
   assert.equal(lines, 2, `"${text}" is broken over two lines`);
   assert.ok(Math.abs(moved) <= 2, `"${text}" moved ${moved} px as its page opened`);
