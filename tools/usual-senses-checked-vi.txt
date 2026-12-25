@@ -314,3 +314,4 @@ yêu cầu	Noun	request, requirement
 ước	Verb	to wish; to estimate
 ảnh	Noun	photo, picture
 ổn	Adjective	fine, all right
+ngươi	you

@@ -8,3 +8,5 @@ evtl	Adverb	perhaps, possibly
 ggf	Adverb	if necessary
 inkl	Preposition	including
 sog	Adjective	so-called
+honiganzeiger	Noun	honeyguide (a bird that leads people to honey)
+honiganzeigers	Noun	honeyguide (a bird that leads people to honey)

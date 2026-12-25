@@ -903,3 +903,4 @@ vortice	vortex
 voto	Noun	vote; mark (at school)
 zitto	shut
 zoccola	slut
+persa	persian

@@ -223,3 +223,11 @@ ylläpitäjä	administrator
 yllättäen	unexpectedly
 yritys	company
 ämmä	bitch
+mielestä	Postposition	in (someone's) opinion
+mielestäni	Postposition	in my opinion
+mielestäsi	Postposition	in your opinion
+mielestään	Postposition	in his, her or their opinion
+mielestämme	Postposition	in our opinion
+mielestänne	Postposition	in your opinion
+mielelläni	Adverb	gladly, with pleasure
+mielellään	Adverb	gladly, with pleasure

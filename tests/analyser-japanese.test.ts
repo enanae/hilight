@@ -86,6 +86,11 @@ describe('japanese analyser', () => {
     expect(summary('お金だ。')).toEqual([['お金', 'お金'], ['だ', 'だ']]);
   });
 
+  it('cuts また from an unknown word after it (またはらぺこ, not または + ら + ぺこ)', () => {
+    expect(summary('またはらぺこになるまではね。').slice(0, 3)).toEqual([['また', 'また'], ['はらぺこ', 'はらぺこ'], ['に', 'に']]);
+    expect(summary('黒または白').map(([text]) => text)).toEqual(['黒', 'または', '白']);
+  });
+
   it('reads a word in hiragana IPADIC does not know as one word, without the particles after it', () => {
     expect(summary('はらぺこのワニ')).toEqual([['はらぺこ', 'はらぺこ'], ['の', 'の'], ['ワニ', 'ワニ']]);
     expect(summary('ワニははらぺこじゃありません。').map(([text]) => text)).toEqual(['ワニ', 'は', 'はらぺこ', 'じゃ', 'ありません']);

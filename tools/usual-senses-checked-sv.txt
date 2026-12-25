@@ -377,3 +377,7 @@ ytterst	Adverb	ultimately
 ändå	Adverb	still, anyway
 åka	Verb	to go, to travel (by car, bus or train)
 överens	Adverb	in agreement (komma överens: to agree)
+stick	Noun	sting, bite (from an insect)
+stick	Noun	trick (in a card game)
+durra	Noun	sorghum (a grain)
+ty	Conjunction	for, because

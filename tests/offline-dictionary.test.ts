@@ -302,6 +302,16 @@ describe('a form looked up offline', () => {
   it('keeps a second word that is no grammar mark', () => {
     expect(definitionHtml('@denkst du@contraction of denkst du', 'German', 'de')).toContain('title="denkst du"');
   });
+
+  it('reads a line the export marked already once, without showing its marks (24 Dec 2026)', () => {
+    expect(definitionHtml('@är@pronunciation spelling of är', 'Swedish', 'sv')).not.toContain('@');
+    expect(definitionHtml('@अंदर@alternative spelling of अंदर (andar)', 'Hindi', 'hi')).toContain('title="अंदर"');
+  });
+
+  it('leaves out the gender printed after a Swedish sense', () => {
+    expect(definitionHtml('heat, warmth (high temperature) c', 'Swedish', 'sv')).toBe('heat, warmth (high temperature)');
+    expect(definitionHtml('the letter c', 'English', 'en')).toBe('the letter c');
+  });
 });
 
 describe('a name in another case than its page, offline', () => {

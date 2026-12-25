@@ -155,3 +155,4 @@ virksom	effective
 vældig	very
 ydre	external
 ytre	utter
+dages	dawn

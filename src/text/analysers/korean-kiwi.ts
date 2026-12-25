@@ -42,7 +42,7 @@ import { senseBeforeVerb } from './korean-collocations';
 import { KIWI_PIECES_VERSION, KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import { KeptSplits } from './kept-splits';
 import list from './kiwi-files.json';
-import { endingMeaning, isEndingTag } from './korean-endings';
+import { endingMeaning, isEndingTag, isHelpedEnding } from './korean-endings';
 import { usualSense, type UsualSense } from './korean-usual-senses';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
@@ -325,6 +325,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   const morphemes = durationSuffix(text, names ? names.wholeNames(text, pieces) : pieces);
   const tokens: Token[] = [];
   const bound = new Map<Token, string>();
+  const helpers = new Map<Token, string>();
   let position = 0;
   let run: KiwiMorpheme[] = [];
   let runStart = 0;
@@ -337,6 +338,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
     const { token, bound: noun } = runToken(text.slice(from, to), morphemes);
     tokens.push(token);
     if (noun !== undefined) bound.set(token, noun);
+    if (plainTag(morphemes[0]!.tag) === 'VX') helpers.set(token, morphemes[0]!.str);
   };
   const flushRun = () => {
     if (run.length === 0) return;
@@ -372,6 +374,8 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   flushRun();
   gap(text.length);
   boundNounGlosses(tokens, bound);
+  helpersWrittenApart(tokens, helpers);
+  bitesNotAsks(tokens);
   rieulLookAlikes(tokens);
   nativeNumbers(tokens);
   countersAfterNumbers(tokens);
@@ -440,6 +444,46 @@ function setSense(token: Token, sense: UsualSense): void {
   token.gloss = sense.english;
   if (sense.hanja) token.hanja = sense.hanja;
   else delete token.hanja;
+}
+
+/**
+ * The helping verb after a verb's ending belongs to the ending, written apart as well as together: 나오고 있어요 is
+ * "-고 있다, in progress", though its first word alone said "-고, and" (24 Dec 2026). `helpers`: the words that start
+ * with a helping verb, each with its stem.
+ */
+function helpersWrittenApart(tokens: readonly Token[], helpers: ReadonlyMap<Token, string>): void {
+  tokens.forEach((token, i) => {
+    const helper = helpers.get(token);
+    const before = tokens[i - 2];
+    const [ending, tag] = before?.endings?.at(-1)?.split('/') ?? [];
+    if (helper === undefined || tokens[i - 1]?.text.trim() !== '' || !before?.isWord || !before.endings || tag !== 'EC' || !isHelpedEnding(ending!, helper)) return;
+    before.endings = [...before.endings, `${helper}/VX`];
+  });
+}
+
+/** Animals that bite. */
+const BITERS = new Set(['악어', '개', '강아지', '사냥개', '들개', '뱀', '독사', '모기', '상어', '쥐', '호랑이', '사자', '늑대', '고양이', '곰', '거미', '개미', '벌레', '진드기', '빈대', '벼룩']);
+/** The endings before which 묻다 "to ask" and 물다 "to bite" are spelled alike: 물어, 물었다. */
+const SPELLED_ALIKE = /^(?:어|었)/u;
+const QUOTE = /["'“”‘’「」『』«»]/u;
+
+/**
+ * 물었어요 is "asked" or "bit". Kiwi reads "asked" by its frequency, also in 악어가 물었어요 "the crocodile bit" (24 Dec
+ * 2026). Straight after an animal that bites, with nothing said beside it, it is "bit": a character who asks does so
+ * next to the question ("왜?" 악어가 물었어요), or after a word that marks what is asked (이름을, 냐고) or whom (에게).
+ */
+function bitesNotAsks(tokens: readonly Token[]): void {
+  tokens.forEach((token, i) => {
+    if (token.lemma !== '묻다' || !SPELLED_ALIKE.test(token.endings?.[0] ?? '')) return;
+    const subject = tokens[i - 2];
+    if (!subject?.lemma || !BITERS.has(subject.lemma) || !subject.endings?.at(-1)?.endsWith('/JKS')) return;
+    const startsSentence = i === 2 || /[.!?…\n]/u.test(tokens[i - 3]!.text);
+    const saidBeside = QUOTE.test(tokens[i - 3]?.text ?? '') || QUOTE.test(tokens[i + 1]?.text ?? '');
+    if (!startsSentence || saidBeside) return;
+    token.lemma = '물다';
+    const sense = usualSense('물다', 'Verb');
+    if (sense) setSense(token, sense);
+  });
 }
 
 /** Endings before which a verb's last ㄹ drops (날다 + -ㄹ is 날, as 나다 + -ㄹ is). */

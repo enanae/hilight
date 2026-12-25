@@ -89,6 +89,25 @@ describe('kiwiTokens', () => {
     ]);
   });
 
+  it('gives a verb the helping verb written apart after its ending (나오고 있어요: "-고 있다", not "-고, and")', () => {
+    const [verb] = kiwiTokens('나오고 있어요', [...word(0, ['나오', 'VV'], ['고', 'EC']), ...word(4, ['있', 'VX'], ['어요', 'EF'])]);
+    expect(verb!.endings).toEqual(['고/EC', '있/VX']);
+    const [other] = kiwiTokens('나오고, 있어요', [...word(0, ['나오', 'VV'], ['고', 'EC']), ...word(3, [',', 'SP']), ...word(5, ['있', 'VX'], ['어요', 'EF'])]);
+    expect(other!.endings).toEqual(['고/EC']);
+    const [although] = kiwiTokens('가지만 말고', [...word(0, ['가', 'VV'], ['지만', 'EC']), ...word(4, ['말', 'VX'], ['고', 'EC'])]);
+    expect(although!.endings).toEqual(['지만/EC']);
+  });
+
+  it('reads 물었어요 straight after an animal that bites as "bit", and beside what is said as "asked"', () => {
+    const asked = (from: number): KiwiMorpheme[] => [{ str: '묻', tag: 'VV-I', position: from, length: 1 }, { str: '었', tag: 'EP', position: from + 1, length: 1 }, { str: '어요', tag: 'EF', position: from + 2, length: 2 }];
+    const verb = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).find((token) => token.text === '물었어요')!;
+    const crocodile = (from: number) => word(from, ['악어', 'NNG'], ['가', 'JKS']);
+    expect(verb('악어가 물었어요!', [...crocodile(0), ...asked(4)])).toMatchObject({ lemma: '물다', gloss: 'to bite; to pay (a fine)' });
+    expect(verb('“왜?” 악어가 물었어요.', [...word(1, ['왜', 'MAG']), ...crocodile(5), ...asked(9)]).lemma).toBe('묻다');
+    expect(verb('악어가 물었어요. “왜?”', [...crocodile(0), ...asked(4), ...word(11, ['왜', 'MAG'])]).lemma).toBe('묻다');
+    expect(verb('소가 물었어요.', [...word(0, ['소', 'NNG'], ['가', 'JKS']), ...asked(3)]).lemma).toBe('묻다');
+  });
+
   it('drops the irregular mark, so 물었습니다 is 묻다', () => {
     const morphemes = [
       { str: '묻', tag: 'VV-I', position: 0, length: 1 },

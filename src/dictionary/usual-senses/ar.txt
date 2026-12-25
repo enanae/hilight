@@ -1764,3 +1764,6 @@
 يوسف	youssef
 يوفر	provide
 يونانية	greek
+جد	grandfather
+يموت	Verb	to die
+تموت	Verb	to die

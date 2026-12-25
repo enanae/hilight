@@ -1255,3 +1255,6 @@
 يهم	matter
 يوسف	youssef
 يوفر	provide
+جد	grandfather
+يموت	Verb	to die
+تموت	Verb	to die
