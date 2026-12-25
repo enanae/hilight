@@ -171,6 +171,7 @@ describe('old and rare senses (24 Dec 2026)', () => {
     expect(first(entry(old, { partOfSpeech: 'Noun', text: 'bum', labels: ['vulgar'] }))).toBe('a month');
     expect(first(entry(old, { partOfSpeech: 'Noun', text: 'alternative spelling of lunna' }))).toBe('a month');
     expect(first(entry(old, { partOfSpeech: 'Verb', text: 'to look', of: 'lunare' }))).toBe('a month');
+    expect(first(entry(old, { partOfSpeech: 'Proper noun', text: 'a female given name' }))).toBe('a month');
   });
 
   it('keeps a sense that lives on somewhere', () => {

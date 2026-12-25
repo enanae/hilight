@@ -162,3 +162,4 @@
 โชคดี	fortunate
 โทรศัพท์	telephone
 ไฟฟ้า	electricity
+จิตวิญญาณ	soul

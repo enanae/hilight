@@ -119,12 +119,12 @@ function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: Ar
 const OLD_LABEL = /^(?:now )?(?:rare|obsolete|archaic|dated)(?: or (?:rare|obsolete|archaic|dated|literary|poetic|dialectal?|historical|vulgar))?$/iu;
 /** Labels of a sense never put first for a reader in place of another. */
 const COARSE_LABEL = /^(?:vulgar|offensive|derogatory|slang|ethnic slur)$/iu;
-/** A line that only points to another word says less than an old sense does. */
-const POINTS_ELSEWHERE = /\b(?:spelling|form|synonym|ellipsis|clipping|abbreviation) of\b/u;
+/** A line that only points to another word, or says that people are called so, says less than an old sense does (Thai อนุทิน "diary", also a given name). */
+const SAYS_LESS = /\b(?:given name|surname)\b|\b(?:spelling|form|synonym|ellipsis|clipping|abbreviation) of\b/u;
 
 const isLabelled = (definition: Definition, label: RegExp): boolean => (definition.labels ?? []).some((said) => said.split(',').some((part) => label.test(part.trim())));
 const isOldSense = (definition: Definition): boolean => isLabelled(definition, OLD_LABEL);
-const isPlainSense = (definition: Definition): boolean => !definition.formOf && !isOldSense(definition) && !isLabelled(definition, COARSE_LABEL) && !POINTS_ELSEWHERE.test(definition.text);
+const isPlainSense = (definition: Definition): boolean => !definition.formOf && !isOldSense(definition) && !isLabelled(definition, COARSE_LABEL) && !SAYS_LESS.test(definition.text);
 
 /**
  * The definitions without a sense the language hardly uses now in first place: Italian luna was "a month" (archaic)
