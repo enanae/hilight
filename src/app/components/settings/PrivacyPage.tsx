@@ -144,7 +144,7 @@ function MoreAboutEach(): JSX.Element {
         is sent when your browser asks sites not to track you.
       </p>
       <p>
-        {`Listen uses a voice on this ${deviceNoun()} when there is one. Where the browser only has an online voice, as Chrome has on some computers, the word goes to the company that runs that voice. The list below shows which voice is used.`}
+        {`When you press Listen, HiLight uses a voice on this ${deviceNoun()} when there is one. Where the browser only has an online voice, as Chrome has on some computers, the word is sent to the company that runs that voice. The list below shows which voice is used.`}
       </p>
       <p>HiLight itself, its font and its language packs come from GitHub Pages, where the app is published. GitHub sees that your device downloaded them, not what you read.</p>
       <p>
