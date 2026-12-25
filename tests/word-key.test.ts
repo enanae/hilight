@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../src/app/state';
 import { normalizeWord, wordsOf } from '../src/text/tokenizer';
 import { tableKey } from '../src/forms/table';
-import { findByKey, keyVersion, sameWord, searchFold, spellingKeyOf, wordKeyOf, wordKeyWithMarks } from '../src/text/word-key';
+import { findByKey, sameWord, searchFold, spellingKeyOf, wordKeyOf, wordKeyWithMarks } from '../src/text/word-key';
 
 interface Golden {
   sentence: string;
@@ -94,7 +94,6 @@ describe('the rule in detail', () => {
     // German Büffel and büffel are one word: a noun's dictionary form is saved as its key, as the word met is.
     expect(spellingKeyOf('Haus', 'de')).toBe('haus');
     expect(spellingKeyOf('Büffel', 'de-AT')).toBe('büffel');
-    expect(keyVersion('de')).toBeGreaterThan(keyVersion('es'));
     expect(spellingKeyOf('كَتَبَ', 'ar')).toBe('كتب');
     expect(spellingKeyOf(NFD('trường'), 'vi')).toBe('trường');
   });

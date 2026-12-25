@@ -38,6 +38,8 @@ export type ChangeCause =
    * form and its dictionary form are one word. `example` names one of them.
    */
   | { kind: 'joined'; example?: { from: string; to: string } }
+  /** Words saved in two spellings at two levels, joined into one (join-words.ts). `kept` as for `forms`. */
+  | { kind: 'spellings'; kept: 'set' | 'further' | 'both' }
   /** Words marked Known when the reader turned the page (the "Words I read past become Known" setting). */
   | { kind: 'read-past'; book?: string }
   /** The rest of a chapter marked Known from the chapter's end. */
