@@ -13,8 +13,8 @@ import type { RefObject } from 'preact';
 import { useEffect } from 'preact/hooks';
 import { keepSwipeFromScrolling, sidewaysOrScroll } from './sideways-swipe';
 
-/** The cells that slide: the level buttons, which name their level in data-name. */
-const CELL = ':scope > button[data-name]:not(:disabled)';
+/** The cells that slide: the level buttons, with names on them or without. Ignore is no level and is not marked. */
+const CELL = ':scope > button[data-slides]:not(:disabled)';
 /** How far above or below the row, as a share of its height, the finger still holds a cell. */
 const SLACK = 1;
 /** A click this soon after a slide ended is the browser's own for the first cell, not the reader's choice. */

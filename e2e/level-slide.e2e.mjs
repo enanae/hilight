@@ -10,11 +10,14 @@ const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r,
 /** A screenshot for the check of the build, when E2E_SHOTS names a folder. */
 const shot = (page, name) => (process.env.E2E_SHOTS ? page.screenshot(`${process.env.E2E_SHOTS}/${name}.png`) : null);
 
-async function openCasa(ctx, size) {
+/** The word panel of "casa": with "Aa" on the level buttons, as they are without names, or with names, as a new reader has them. */
+async function openCasa(ctx, size = {}, { levelNames = 'samples' } = {}) {
   const page = await ctx.newPage(size);
   const theme = process.env.E2E_THEME;
   if (theme) await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', ${JSON.stringify(theme)}); } catch {}` });
   await page.goto(ctx.appUrl);
+  await page.evaluate((value) => localStorage.setItem('hilight-level-names', value), levelNames);
+  await page.reload();
   await page.openBook(ctx.books.spanish);
   const word = await page.wordRect('casa', 0, { scroll: true });
   await page.longPress(word.x, word.y);
@@ -26,18 +29,18 @@ async function openCasa(ctx, size) {
 /** The word panel's level cells: name and centre. */
 const cells = (page) =>
   page.evaluate(() =>
-    [...window.__e2e.popup().querySelectorAll('.level-band-row > button[data-name]')].map((b) => {
+    [...window.__e2e.popup().querySelectorAll('.level-band-row > button[data-slides]')].map((b) => {
       const r = b.getBoundingClientRect();
-      return { name: b.dataset.name, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      return { name: b.getAttribute('aria-label'), x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }),
   );
 
 /** What shows now: the held cell's name, and which cells show their name bubble. */
 const showing = (page) =>
   page.evaluate(() => {
-    const all = [...window.__e2e.popup().querySelectorAll('.level-band-row > button[data-name]')];
+    const all = [...window.__e2e.popup().querySelectorAll('.level-band-row > button[data-slides]')];
     return {
-      held: all.filter((b) => b.classList.contains('held')).map((b) => b.dataset.name),
+      held: all.filter((b) => b.classList.contains('held')).map((b) => b.getAttribute('aria-label')),
       bubbles: all.filter((b) => getComputedStyle(b, '::after').display === 'block').map((b) => b.dataset.name),
     };
   });
@@ -75,6 +78,23 @@ export async function phoneHeldNameFollowsTheFingerAndLettingGoPicks(ctx) {
   await wait(page, 500);
   assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), LEVEL_IDS.Known, 'letting go on Known picks it, and not Unknown, where the finger came down');
   assert.equal(await page.evaluate(() => document.querySelectorAll('.level-band-row .held, .level-band-row.sliding').length), 0, 'nothing is held after');
+  await page.close();
+}
+
+/** With names on the buttons there is no bubble to read, and a finger still slides to the level it meant (24 Dec 2026). */
+export async function phoneAFingerSlidesAlongTheButtonsWithNames(ctx) {
+  const page = await openCasa(ctx, {}, { levelNames: 'names' });
+  const row = await cells(page);
+  assert.deepEqual(row.map((c) => c.name), ['Unknown', 'Learning', 'Known'], "the app's own levels");
+  await page.touch('touchStart', [{ x: row[0].x, y: row[0].y }]);
+  await wait(page, 250);
+  await moveFinger(page, row[0], row[2]);
+  const now = await showing(page);
+  await shot(page, 'slide-held-names');
+  assert.deepEqual(now, { held: ['Known'], bubbles: [] }, 'Known is held, with no bubble');
+  await page.touch('touchEnd', []);
+  await wait(page, 500);
+  assert.equal(await page.evaluate(() => window.__e2e.levelsOf('casa')[0]), LEVEL_IDS.Known, 'letting go on Known picks it');
   await page.close();
 }
 

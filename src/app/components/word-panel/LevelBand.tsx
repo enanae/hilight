@@ -129,6 +129,7 @@ export function LevelBand({
               // Its name shows in the dark bubble above it (level-band.css), so it has no title: a title would
               // put the browser's own tooltip beside the bubble. What the chosen level is for shows under the row.
               data-name={names ? undefined : level.name}
+              data-slides=""
               aria-keyshortcuts={keys ? String(key) : undefined}
               disabled={disabled}
               onClick={() => onChoose(level.id)}
