@@ -111,11 +111,6 @@
 .level-remove-answers > button {
   min-height: var(--target-min);
 }
-.level-remove-answers > .btn-danger {
-  border-color: var(--danger);
-  background: var(--danger);
-  color: var(--bg);
-}
 .level-style-sample {
   font-family: var(--font-book);
   font-size: var(--text-xl);

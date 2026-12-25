@@ -183,9 +183,11 @@
 }
 .vt-list-edit {
   flex-wrap: wrap;
+  justify-content: flex-start;
 }
+/* The question before a list is deleted has a line of its own, so that its two buttons stay side by side under it. */
 .vt-list-edit > span {
-  flex: 1 1 12em;
+  flex: 1 1 100%;
 }
 .vt-list-edit > .lists-picker-field {
   flex: 1 1 10em;

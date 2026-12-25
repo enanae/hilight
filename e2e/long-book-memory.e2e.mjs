@@ -137,10 +137,18 @@ async function openLongBook(ctx, language, { pack = false, words, shape } = {}) 
   return { page, chapters };
 }
 
-/** Step through words, scroll on, go to the second chapter and open Vocabulary; return how much more Chrome's page then holds at the most. */
-async function readOn(page) {
+/**
+ * Step through words, scroll on, go to the second chapter and open Vocabulary; return how much more Chrome's page then
+ * holds at the most. With a limit, the test stops at the step after which the page holds more than that.
+ */
+async function readOn(page, { limitMb = Infinity } = {}) {
   const start = await heldMb(page);
   const held = [];
+  const measureAfter = async (step) => {
+    const now = await heldMb(page);
+    held.push(now);
+    if (start !== null) assert.ok(now - start <= limitMb, `the page grows at most ${limitMb} MB while the reader reads on (grew ${now - start} MB, after ${step})`);
+  };
   const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.click(first.x, first.y);
   await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
@@ -148,21 +156,21 @@ async function readOn(page) {
     await page.clickButton('Next word', { partial: true });
     await sleep(400);
   }
-  held.push(await heldMb(page));
+  await measureAfter(`${STEPS} words`);
   await page.key('Escape');
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   for (let i = 0; i < 6; i++) {
     await page.evaluate(() => document.querySelector('.epub-scroller')?.scrollBy(0, window.innerHeight * 0.8));
     await page.scrollSettled();
   }
-  held.push(await heldMb(page));
+  await measureAfter('scrolling on');
   await page.goToChapter('2', { message: 'the second chapter' });
   await sleep(1000);
-  held.push(await heldMb(page));
+  await measureAfter('the second chapter');
   await page.openPlace('Vocabulary');
   await page.waitFor(() => document.querySelector('#vocab-panel.open'), { timeout: 30_000, message: 'Vocabulary open' });
   await sleep(2000);
-  held.push(await heldMb(page));
+  await measureAfter('opening Vocabulary');
   await untilReadingStops(page, 3000, 60_000);
   return start === null ? null : Math.max(...held) - start;
 }
@@ -170,12 +178,11 @@ async function readOn(page) {
 async function keepsItsMemoryFlat(ctx, language, options) {
   const { page, chapters } = await openLongBook(ctx, language, options);
   const before = await chaptersRead(page);
-  const grew = await readOn(page);
+  const grew = await readOn(page, { limitMb: GROWTH_BUDGET_MB });
   const readOnChapters = (await chaptersRead(page)) - before;
   if (grew !== null) ctx.measure(`page memory growth reading on (${language})`, grew, 'MB');
   ctx.measure(`chapters read reading on (${language})`, readOnChapters, 'chapters');
   assert.ok(readOnChapters <= CHAPTERS_READ_ON, `reading on reads only the chapters shown, not the book's ${chapters} again (read ${readOnChapters})`);
-  if (grew !== null) assert.ok(grew <= GROWTH_BUDGET_MB, `the page grows at most ${GROWTH_BUDGET_MB} MB while the reader reads on (grew ${grew} MB)`);
 }
 
 export async function aLongChineseBookKeepsItsMemoryFlat(ctx) {
