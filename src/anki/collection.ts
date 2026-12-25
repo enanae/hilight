@@ -15,27 +15,45 @@ export const SCHEMA = {
 const SCHEMA_VERSION = 11;
 
 /** A note's fields, in the order package.ts gives their texts. */
-const FIELDS = ['Word', 'Reading', 'Definition', 'Sentence', 'Note', 'Book', 'Sentence first'];
+const FIELDS = ['Word', 'Reading', 'Definition', 'Sentence', 'Note', 'Book'];
+
+/** What the front of every card shows. */
+export type AnkiFront = 'word' | 'sentence';
 
 /**
- * When the look below last changed, in seconds since 1970. Anki takes a newer look in place of an older one, so raise
- * it with every change to FRONT, BACK or CSS, and with no other.
+ * How a language's cards look. The front belongs to the look and not to each card: Anki takes a newer look in place of
+ * an older one without touching the text of a card, so that what the reader wrote on a card in Anki stays when they
+ * change the front.
  */
-const LOOK_CHANGED = 1_798_156_800;
+export interface AnkiLook {
+  front: AnkiFront;
+  /** When the reader last changed the front, in milliseconds since 1970; 0 for a front never changed. */
+  changed: number;
+}
+
+/** The look of this export: `last` is that of the export before. */
+export function datedLook(front: AnkiFront, last: AnkiLook | undefined, now: number): AnkiLook {
+  const before = last ?? { front: 'word', changed: 0 };
+  return front === before.front ? before : { front, changed: now };
+}
+
+/** When the look below last changed, in milliseconds since 1970: raise it with every change to frontOf, backOf or CSS, and with no other. */
+const LOOK_CHANGED = 1_798_156_800_000;
 
 const word = '<div class="word">{{Word}}</div>';
 const sentence = '<div class="sentence">{{Sentence}}</div>';
-const FRONT = `{{#Sentence first}}${sentence}{{/Sentence first}}{{^Sentence first}}${word}{{/Sentence first}}`;
+/** Anki leaves out a card whose front is empty: without a sentence, the word is the front. */
+const frontOf = (front: AnkiFront): string => (front === 'word' ? word : `{{#Sentence}}${sentence}{{/Sentence}}{{^Sentence}}${word}{{/Sentence}}`);
 /** Under the front: the word where the front was its sentence, what it means, and the sentence where the front was the word. */
-const BACK = [
+const backOf = (front: AnkiFront): string => [
   '{{FrontSide}}<hr id="answer">',
-  `{{#Sentence first}}${word}{{/Sentence first}}`,
+  front === 'sentence' ? `{{#Sentence}}${word}{{/Sentence}}` : '',
   '{{#Reading}}<div class="reading">{{Reading}}</div>{{/Reading}}',
   '{{#Definition}}<div class="definition" lang="en" dir="ltr">{{Definition}}</div>{{/Definition}}',
-  `{{^Sentence first}}{{#Sentence}}${sentence}{{/Sentence}}{{/Sentence first}}`,
+  front === 'word' ? `{{#Sentence}}${sentence}{{/Sentence}}` : '',
   '{{#Note}}<div class="note" dir="auto">{{Note}}</div>{{/Note}}',
   '{{#Book}}<div class="book">{{Book}}</div>{{/Book}}',
-].join('\n');
+].filter(Boolean).join('\n');
 /** No colour of its own but the word's highlight, so that the card follows Anki's light and dark looks. */
 const CSS = `.card { font-family: Georgia, "Times New Roman", serif; font-size: 22px; line-height: 1.5; text-align: center; }
 .word { font-size: 34px; }
@@ -51,30 +69,31 @@ interface CollectionOf {
   name: string;
   language: string;
   rtl: boolean;
+  look: AnkiLook;
   now: number;
 }
 
 /** The one row of the table `col`: settings, the kind of card, and the decks. */
-export function collectionRow({ deckId, kindId, name, language, rtl, now }: CollectionOf): SqliteValue[] {
+export function collectionRow({ deckId, kindId, name, language, rtl, look, now }: CollectionOf): SqliteValue[] {
   const settings = { curDeck: 1, activeDecks: [1], curModel: String(kindId), nextPos: 1, sortType: 'noteFld', sortBackwards: false, addToCur: true, collapseTime: 1200, dueCounts: true, estTimes: true, newSpread: 0, timeLim: 0 };
   const decks = { 1: deckOf(1, 'Default', now), [deckId]: deckOf(deckId, name, now) };
-  const kinds = { [kindId]: cardKind({ kindId, deckId, name, language, rtl }) };
+  const kinds = { [kindId]: cardKind({ kindId, deckId, name, language, rtl, look }) };
   return [null, dayStart(now), now, now, SCHEMA_VERSION, 0, 0, 0, ...[settings, kinds, decks, { 1: STUDY_OPTIONS }, {}].map((part) => JSON.stringify(part))];
 }
 
-function cardKind({ kindId, deckId, name, language, rtl }: Omit<CollectionOf, 'now'>): object {
+function cardKind({ kindId, deckId, name, language, rtl, look }: Omit<CollectionOf, 'now'>): object {
   // The language is said on the card, so that Chinese and Japanese characters are each drawn in their own shapes.
   const inLanguage = (html: string) => `<div lang="${language}" dir="${rtl ? 'rtl' : 'ltr'}">${html}</div>`;
   return {
     id: kindId,
     name,
     type: 0,
-    mod: LOOK_CHANGED,
+    mod: Math.floor(Math.max(LOOK_CHANGED, look.changed) / 1000),
     usn: 0,
     sortf: 0,
     did: deckId,
-    tmpls: [{ name: 'Card 1', ord: 0, qfmt: inLanguage(FRONT), afmt: inLanguage(BACK), bqfmt: '', bafmt: '', did: null }],
-    flds: FIELDS.map((field, ord) => ({ name: field, ord, sticky: false, rtl: rtl && ord < 6 && ord !== 2, font: 'Arial', size: 20, media: [] })),
+    tmpls: [{ name: 'Card 1', ord: 0, qfmt: inLanguage(frontOf(look.front)), afmt: inLanguage(backOf(look.front)), bqfmt: '', bafmt: '', did: null }],
+    flds: FIELDS.map((field, ord) => ({ name: field, ord, sticky: false, rtl: rtl && ord !== 2, font: 'Arial', size: 20, media: [] })),
     css: CSS,
     latexPre: '',
     latexPost: '',

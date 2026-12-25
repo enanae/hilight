@@ -9,9 +9,9 @@
  */
 import { strToU8, zipSync } from 'fflate';
 import { sqliteFile, type SqliteTable } from './sqlite-file';
-import { SCHEMA, collectionRow } from './collection';
+import { SCHEMA, collectionRow, type AnkiLook } from './collection';
 
-/** A card's text, one field of an Anki note each. All but `front` are HTML. */
+/** A card's text as HTML, one field of an Anki note each. */
 export interface AnkiFields {
   word: string;
   reading: string;
@@ -20,8 +20,6 @@ export interface AnkiFields {
   sentence: string;
   note: string;
   book: string;
-  /** What the front shows. */
-  front: 'word' | 'sentence';
 }
 
 export interface AnkiCard {
@@ -38,6 +36,7 @@ export interface AnkiDeck {
   /** The deck's name in Anki, and its cards' kind: "HiLight Spanish". */
   name: string;
   rtl: boolean;
+  look: AnkiLook;
   /** The cards, in the order Anki introduces them. */
   cards: readonly AnkiCard[];
 }
@@ -64,7 +63,7 @@ async function tablesOf(deck: AnkiDeck, now: number): Promise<SqliteTable[]> {
   // Each note has one card: new, never answered, waiting in the order given.
   const cards = notes.map(({ rowid }, i) => ({ rowid, values: [null, rowid, deckId, 0, seconds(now), -1, 0, 0, i + 1, 0, 0, 0, 0, 0, 0, 0, 0, ''] }));
   return [
-    { name: 'col', sql: SCHEMA.col, rows: [{ rowid: 1, values: collectionRow({ deckId, kindId, name: deck.name, language: deck.language, rtl: deck.rtl, now }) }] },
+    { name: 'col', sql: SCHEMA.col, rows: [{ rowid: 1, values: collectionRow({ deckId, kindId, name: deck.name, language: deck.language, rtl: deck.rtl, look: deck.look, now }) }] },
     { name: 'notes', sql: SCHEMA.notes, rows: notes },
     { name: 'cards', sql: SCHEMA.cards, rows: cards },
     { name: 'revlog', sql: SCHEMA.revlog, rows: [] },
@@ -73,10 +72,8 @@ async function tablesOf(deck: AnkiDeck, now: number): Promise<SqliteTable[]> {
 }
 
 /** The fields in the order collection.ts names them. */
-function fieldTexts({ word, reading, definition, sentence, note, book, front }: AnkiFields): string[] {
-  // Anki leaves out a card whose front is empty: without a sentence, the word is the front.
-  const sentenceFirst = front === 'sentence' && sentence !== '' ? '1' : '';
-  return [word, reading, definition, sentence, note, book, sentenceFirst].map((text) => text.replaceAll(FIELD_END, ' '));
+function fieldTexts({ word, reading, definition, sentence, note, book }: AnkiFields): string[] {
+  return [word, reading, definition, sentence, note, book].map((text) => text.replaceAll(FIELD_END, ' '));
 }
 
 /** Anki numbers its decks and kinds of card by when they were made, in milliseconds: these are days nobody made one here. */

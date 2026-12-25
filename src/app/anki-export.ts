@@ -1,17 +1,18 @@
 /** Exporting the reader's words and phrases to Anki, as a file that Anki opens. */
 import { signal } from '@preact/signals';
-import { getKeptCards, putKeptCards } from '../anki/db';
+import { datedLook, type AnkiFront, type AnkiLook } from '../anki/collection';
+import { getKeptCards, getKeptLook, keepExport } from '../anki/db';
 import { datedCards } from '../anki/kept-cards';
 import { ankiPackage, type AnkiCard } from '../anki/package';
 import { readStored, writeStored } from '../storage';
 import { isRightToLeft } from '../text/script';
-import { ankiFields, cardTexts, hasAnswer, type AnkiFront, type AnkiItems } from './anki-cards';
+import { ankiFields, cardTexts, hasAnswer, type AnkiItems, type CardText } from './anki-cards';
 import { download, shareFile, type Shared } from './hand-over-file';
 import { languageName } from './state';
 
 export const ANKI_FRONT_KEY = 'hilight-anki-front';
 
-/** What the front of each card shows, as picked last: a new pick writes every card anew. */
+/** What the front of each card shows, as picked last. */
 export const ankiFront = signal<AnkiFront>(readStored(ANKI_FRONT_KEY) === 'sentence' ? 'sentence' : 'word');
 
 export function pickAnkiFront(front: AnkiFront): void {
@@ -27,10 +28,10 @@ export interface AnkiExport {
   /** How many words and how many phrases have a card in the file. */
   words: number;
   phrases: number;
-  /** How many of the cards have no definition. */
-  noDefinition: number;
-  /** How many words and phrases are not in the file, as a card would have nothing on its back. */
-  leftOut: number;
+  /** The words and phrases whose cards have no definition. */
+  noDefinition: string[];
+  /** The words and phrases that are not in the file, as a card would have nothing on its back. */
+  leftOut: string[];
 }
 
 /** Make the file and hand it over. With no card to make, there is no file. */
@@ -38,16 +39,18 @@ export async function exportToAnki(language: string, items: AnkiItems): Promise<
   const now = Date.now();
   const all = await cardTexts(language, items);
   const texts = all.filter(hasAnswer);
+  const wordsOf = (cards: CardText[]) => cards.map(({ word }) => word);
   const phrases = texts.filter(({ phrase }) => phrase).length;
-  const counts = { words: texts.length - phrases, phrases, noDefinition: texts.filter(({ definition }) => definition === '').length, leftOut: all.length - texts.length };
+  const counts = { words: texts.length - phrases, phrases, noDefinition: wordsOf(texts.filter(({ definition }) => definition === '')), leftOut: wordsOf(all.filter((text) => !hasAnswer(text))) };
   if (texts.length === 0) return { shared: 'not-shared', ...counts };
-  const cards = datedCards(texts.map((text) => ankiFields(text, ankiFront.peek())), await cardsBefore(language), now);
+  const cards = datedCards(texts.map(ankiFields), await cardsBefore(language), now);
+  const look = datedLook(ankiFront.peek(), await getKeptLook(language).catch(() => undefined), now);
   const name = ankiDeckName(language);
-  const bytes = await ankiPackage({ language, name, rtl: isRightToLeft(language), cards }, now);
+  const bytes = await ankiPackage({ language, name, rtl: isRightToLeft(language), look, cards }, now);
   const file = new File([bytes as Uint8Array<ArrayBuffer>], `${name}.apkg`, { type: 'application/octet-stream' });
   const shared = await shareFile(file);
   if (shared === 'not-shared') download(file);
-  if (shared !== 'cancelled') await keep(language, cards);
+  if (shared !== 'cancelled') await keep(language, cards, look);
   return { shared, ...counts };
 }
 
@@ -57,9 +60,9 @@ async function cardsBefore(language: string): Promise<Map<string, AnkiCard>> {
   return new Map(kept.map((card) => [card.guid, card]));
 }
 
-async function keep(language: string, cards: readonly AnkiCard[]): Promise<void> {
+async function keep(language: string, cards: readonly AnkiCard[], look: AnkiLook): Promise<void> {
   try {
-    await putKeptCards(cards.map((card) => ({ ...card, language })));
+    await keepExport(language, cards, look);
   } catch (error) {
     // The file is made: only the next export writes every card anew.
     console.error('[anki] the exported cards could not be kept:', error);

@@ -38,7 +38,7 @@ describe('what goes to Anki', () => {
     await notes.set('es', 'gato', 'like {{c1::Kater}}\nmine');
     const card = await cardOf('es', 'gato');
     expect(card).toMatchObject({ guid: 'hilight-es-word-gato', word: 'gato', definition: 'cat', sentence: ['El ', 'gato', ' <negro> duerme en la casa & sueña.'], book: 'Libro & más' });
-    expect(ankiFields(card, 'word').fields).toMatchObject({ sentence: 'El <b>gato</b> &lt;negro&gt; duerme en la casa &amp; sueña.', note: 'like {&#123;c1::Kater}}\nmine', book: 'Libro &amp; más' });
+    expect(ankiFields(card).fields).toMatchObject({ sentence: 'El <b>gato</b> &lt;negro&gt; duerme en la casa &amp; sueña.', note: 'like {&#123;c1::Kater}}\nmine', book: 'Libro &amp; más' });
   });
 
   it('leaves out a word with nothing to say about it', async () => {

@@ -12,7 +12,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { undoSittingMarks } from '../../diary';
 import { formatCount } from '../../format';
 import { showError } from '../../state';
-import { listOf } from '../LevelMark';
+import { firstNamed, listOf } from '../LevelMark';
 
 /** How many words the question names before "and N more". */
 const NAMED = 5;
@@ -65,7 +65,7 @@ export function UndoMarks({
       </button>
     );
   }
-  const named = oneByOne.length > NAMED ? [...oneByOne.slice(0, NAMED), `${formatCount(oneByOne.length - NAMED)} more`] : [...oneByOne];
+  const named = firstNamed(oneByOne, NAMED);
   if (allAtOnce.length > 0) named.push(`the ${formatCount(allAtOnce.length)} ${allAtOnce.length === 1 ? 'word' : 'words'} marked all at once`);
   const undo = async () => {
     setBusy(true);

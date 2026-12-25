@@ -15,7 +15,7 @@ export const knownDefects = {};
 
 const KEEP = process.env.ANKI_FILES ?? '';
 const SHEET = '.practice-definitions-sheet';
-const FIELDS = ['word', 'reading', 'definition', 'sentence', 'note', 'book', 'sentenceFirst'];
+const FIELDS = ['word', 'reading', 'definition', 'sentence', 'note', 'book'];
 
 async function openVocabulary(page) {
   await page.openPlace('Vocabulary');
@@ -82,6 +82,32 @@ export async function phoneExportsTheWordsChosen(ctx) {
   await new Promise((resolve) => setTimeout(resolve, 1100));
   const second = await exportCards(page, ctx, 'Export 1 word', 'second');
   assert.deepEqual(second.notes, [casa], 'an unchanged card keeps its date, so that Anki leaves it alone');
+}
+
+/** Mark a word while its panel still says "Looking up…", and close the panel. */
+async function markBeforeTheDefinition(page, word, level) {
+  const { x, y } = await page.wordRect(word, 0, { scroll: true });
+  await page.click(x, y);
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('Looking up'), { message: 'the panel without its definition' });
+  await page.clickButton(level, { within: '.hl-popup .level-band', partial: true });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
+}
+
+/** A word marked and left before its definition came: one being learned gets it all the same, and a card without one is named. */
+export async function phoneNamesTheWordsWithoutADefinition(ctx) {
+  const page = await open(ctx);
+  await page.evaluate(() => void (window.__dict.hold = true));
+  await markBeforeTheDefinition(page, 'casa', 'Learning');
+  await markBeforeTheDefinition(page, 'puerta', 'Known');
+  await page.evaluate(() => window.__release());
+  await openVocabulary(page);
+  await openSheet(page);
+  await page.clickButton('Learning and Known', { within: SHEET });
+  const { notes } = await exportCards(page, ctx, 'Export 2 words', 'without-definition');
+  await shot(page, 'anki-phone-without-definition');
+  assert.deepEqual(notes.map(({ definition }) => definition !== ''), [true, false]);
+  assert.match(await page.evaluate(() => document.querySelector('.anki-exported').textContent), /1 card has no definition: puerta\./);
 }
 
 export async function laptopSheetClosesWithEscapeAndLeavesTheList(ctx) {

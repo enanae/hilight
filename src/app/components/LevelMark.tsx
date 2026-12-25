@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { DEFAULT_LEVELS, levelOf, lowerName, type LevelConfig } from '../../levels/config';
 import type { Level } from '../../types';
+import { formatCount } from '../format';
 
 /**
  * Text wearing a level's mark, as that level's words wear it on the page
@@ -30,6 +31,11 @@ export function levelWord(config: LevelConfig, id: Level): string {
 export function hasDefaultName(config: LevelConfig, id: Level): boolean {
   const level = levelOf(config, id);
   return DEFAULT_LEVELS.some((d) => d.id === level.id && d.name === level.name);
+}
+
+/** The first names, and "7 more" for the rest, to be joined with listOf. */
+export function firstNamed(names: readonly string[], most: number): string[] {
+  return names.length <= most ? [...names] : [...names.slice(0, most), `${formatCount(names.length - most)} more`];
 }
 
 /** "a", "a and b", "a, b and c". */

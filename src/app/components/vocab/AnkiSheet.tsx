@@ -5,14 +5,17 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { deviceHere, downloadsHere } from '../../../device-kind';
+import { notes } from '../../../notes/notes';
 import { KNOWN } from '../../../types';
-import { ankiItems, cardTexts, hasAnswer, lookedUpLast, type AnkiFront, type AnkiItems, type AnkiWords, type CardText } from '../../anki-cards';
+import type { AnkiFront } from '../../../anki/collection';
+import { ankiItems, cardTexts, hasAnswer, lookedUpLast, type AnkiItems, type AnkiWords, type CardText } from '../../anki-cards';
 import { ankiDeckName, ankiFront, exportToAnki, pickAnkiFront, type AnkiExport } from '../../anki-export';
-import { wordsAndPhrases } from '../../format';
+import { formatCount, wordsAndPhrases } from '../../format';
 import { middleNames } from '../../known-words';
 import { offPath } from '../../level-order';
 import { levels } from '../../state';
 import { bookText } from '../../../text/script';
+import { firstNamed, listOf } from '../LevelMark';
 import { PickOne } from '../PickOne';
 import { PracticeSheet, useSheetCloses } from '../practice/PracticeSheet';
 
@@ -85,6 +88,7 @@ function Choices({ language, onMade }: { language: string; onMade(made: AnkiExpo
         />
       </div>
       <div class="anki-export">
+        <p>You get a file to open in Anki, an app for flashcards. Nothing changes in HiLight or in your other decks.</p>
         <button type="button" class="btn btn-primary block-button" disabled={count === '' || making === 'under-way'} aria-busy={making === 'under-way'} onClick={() => void start()}>
           {count === '' ? 'No words to export yet' : making === 'under-way' ? 'Making the file…' : `Export ${count}`}
         </button>
@@ -129,7 +133,7 @@ function SampleCard({ language, items, front }: { language: string; items: AnkiI
             {card.definition && <p>{card.definition}</p>}
             {!sentenceFirst && sentence}
             {card.note && <p class="anki-note" dir="auto">{card.note}</p>}
-            {card.book && <p class="anki-small">{card.book}</p>}
+            {card.book && <p class="anki-small anki-book">{card.book}</p>}
           </div>
         </>
       )}
@@ -137,13 +141,22 @@ function SampleCard({ language, items, front }: { language: string; items: AnkiI
   );
 }
 
-/** The card of a word looked up lately, with both a definition and a sentence where one has them. */
+/** The card of a word looked up lately that shows most of what a card can hold: a note, a definition and a sentence. */
 async function sampleCard(language: string, items: AnkiItems): Promise<CardText | null> {
-  const lately = lookedUpLast(language, items.words, SAMPLE_FROM);
+  await notes.load(language);
+  const lately = [...new Set([...lookedUpLast(language, items.words, SAMPLE_FROM), ...items.words.filter((word) => notes.get(language, word)).slice(-1)])];
   const some = lately.length > 0 ? { words: lately, phrases: [] } : { words: items.words.slice(-SAMPLE_FROM), phrases: items.phrases.slice(-1) };
   const cards = (await cardTexts(language, some)).filter(hasAnswer);
-  return cards.find(({ definition, sentence }) => definition && sentence) ?? cards[0] ?? null;
+  const whole = cards.filter(({ definition, sentence }) => definition && sentence);
+  return whole.find(({ note }) => note) ?? whole[0] ?? cards[0] ?? null;
 }
+
+const ANKI_URL = 'https://apps.ankiweb.net';
+
+/** How many words without a definition are named; the rest are counted. */
+const NAMED = 5;
+
+const cardCount = (words: readonly string[]): string => (words.length === 1 ? '1 card has' : `${formatCount(words.length)} cards have`);
 
 function Exported({ made, deck }: { made: AnkiExport; deck: string }): JSX.Element {
   const { shared, words, phrases, noDefinition, leftOut } = made;
@@ -156,12 +169,15 @@ function Exported({ made, deck }: { made: AnkiExport; deck: string }): JSX.Eleme
         {shared === 'not-shared' && ` ${downloadsHere()}`}
       </p>
       <ol>
-        <li>Open the file on a phone or computer that has Anki, a separate app for flashcards.</li>
+        <li>
+          Open the file on a phone or computer that has{' '}
+          <a href={ANKI_URL} target="_blank" rel="noopener noreferrer">Anki</a>, a separate app for flashcards.
+        </li>
         <li>{`Anki adds the words as a deck called “${deck}”. Your other decks stay as they are.`}</li>
       </ol>
-      <p>Export again whenever you have new words. Anki adds the new ones and keeps your progress on the others.</p>
-      {noDefinition > 0 && <p>{`${wordsAndPhrases(noDefinition, 0)} ${noDefinition === 1 ? 'has' : 'have'} no definition on the card. To add a definition, look the word up in HiLight and export again.`}</p>}
-      {leftOut > 0 && <p>{`${wordsAndPhrases(leftOut, 0)} ${leftOut === 1 ? 'was' : 'were'} left out, because HiLight has no definition, sentence or note for ${leftOut === 1 ? 'it' : 'them'} on ${deviceHere()}.`}</p>}
+      <p>Export again whenever you have new words. Anki adds the new ones and keeps your progress on the others. A card you have changed in Anki stays as it is, unless you change that word in HiLight too.</p>
+      {noDefinition.length > 0 && <p>{`${cardCount(noDefinition)} no definition: ${listOf(firstNamed(noDefinition, NAMED))}. To add a definition, look the word up in HiLight and export again.`}</p>}
+      {leftOut.length > 0 && <p>{`${leftOut.length === 1 ? 'This word was' : `These ${formatCount(leftOut.length)} words were`} left out, because HiLight has no definition, sentence or note for ${leftOut.length === 1 ? 'it' : 'them'} on ${deviceHere()}: ${listOf(firstNamed(leftOut, NAMED))}.`}</p>}
     </div>
   );
 }

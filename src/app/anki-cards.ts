@@ -2,7 +2,6 @@
  * The reader's words and phrases as Anki cards: for each, its definition as the word's page shows it, the sentence
  * where it was looked up last, how it is read, and the reader's note. Everything comes from this device.
  */
-import type { AnkiFields } from '../anki/package';
 import type { FreshCard } from '../anki/kept-cards';
 import { keptDefinition } from '../dictionary/definition-memory';
 import { loadWordTypes, typeRank, wordTypesNow, type WordTypes } from '../dictionary/word-types';
@@ -28,7 +27,6 @@ import { levels } from './state';
 
 /** Which words go on cards: those being learned, or the Known ones too. */
 export type AnkiWords = 'learning' | 'learning-and-known';
-export type AnkiFront = AnkiFields['front'];
 
 export interface AnkiItems {
   words: string[];
@@ -126,9 +124,9 @@ function phraseCard(phrase: SavedPhrase): CardText {
 }
 
 /** The card with its text as Anki reads it. */
-export function ankiFields({ guid, word, reading, definition, sentence, note, book }: CardText, front: AnkiFront): FreshCard {
+export function ankiFields({ guid, word, reading, definition, sentence, note, book }: CardText): FreshCard {
   const marked = sentence ? `${asHtml(sentence[0])}<b>${asHtml(sentence[1])}</b>${asHtml(sentence[2])}` : '';
-  return { guid, fields: { word: asHtml(word), reading: asHtml(reading), definition: asHtml(definition), sentence: marked, note: asHtml(note), book: asHtml(book), front } };
+  return { guid, fields: { word: asHtml(word), reading: asHtml(reading), definition: asHtml(definition), sentence: marked, note: asHtml(note), book: asHtml(book) } };
 }
 
 /** Text as a field of a card holds it: Anki reads fields as HTML, and {{…}} as the name of another field. */

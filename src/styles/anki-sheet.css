@@ -1,8 +1,7 @@
 /* === Export to Anki: the sheet over Vocabulary (components/vocab/AnkiSheet.tsx) === */
 
 /* The reader's own card, front over back, with the line Anki draws between them. Its height is kept while it is
-   found and when its front changes, so that the choices under it stay where they are (style guide 2.1); on a low screen it is
-   lower, so that Export is in view. */
+   found and when its front changes, so that the choices under it stay where they are (style guide 2.1). */
 .anki-card {
   flex: 0 1 17rem;
   box-sizing: border-box;
@@ -46,6 +45,23 @@
 .anki-note {
   white-space: pre-line;
 }
+/* On a low phone the card is drawn smaller and without its book, so that Export is in view under it. */
+@media (max-height: 700px) {
+  .anki-card {
+    min-height: 9rem;
+  }
+  .anki-card p {
+    font-size: var(--text-base);
+  }
+  .anki-card-front,
+  .anki-card-back {
+    gap: var(--space-1);
+    padding-block: var(--space-3);
+  }
+  .anki-card .anki-book {
+    display: none;
+  }
+}
 .anki-choice,
 .anki-export {
   flex: none;
@@ -56,6 +72,11 @@
   font-weight: 600;
 }
 .anki-export > p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-base);
+  line-height: 1.4;
+}
+.anki-export > p[role='status'] {
   margin: var(--space-3) 0 0;
 }
 .anki-export > p:empty {
@@ -67,6 +88,9 @@
 }
 .anki-exported > p {
   margin: 0 0 var(--space-4);
+}
+.anki-exported a {
+  color: var(--link);
 }
 .anki-exported > ol {
   display: grid;

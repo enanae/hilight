@@ -4,6 +4,7 @@
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { open } from '../vocab/db';
+import type { AnkiLook } from './collection';
 import type { AnkiCard } from './package';
 
 export interface KeptCard extends AnkiCard {
@@ -16,6 +17,8 @@ interface AnkiSchema extends DBSchema {
     value: KeptCard;
     indexes: { by_language: string };
   };
+  /** How each language's cards looked in its last export. */
+  looks: { key: string; value: AnkiLook };
 }
 
 let ankiDb: Promise<IDBPDatabase<AnkiSchema>> | null = null;
@@ -25,11 +28,11 @@ function database(): Promise<IDBPDatabase<AnkiSchema>> {
     'hilight-anki',
     1,
     (db) => {
-      if (db.objectStoreNames.contains('cards')) return;
-      db.createObjectStore('cards', { keyPath: 'guid' }).createIndex('by_language', 'language');
+      if (!db.objectStoreNames.contains('cards')) db.createObjectStore('cards', { keyPath: 'guid' }).createIndex('by_language', 'language');
+      if (!db.objectStoreNames.contains('looks')) db.createObjectStore('looks');
     },
     () => (ankiDb = null),
-    ['cards'],
+    ['cards', 'looks'],
   ).catch((error: unknown) => {
     ankiDb = null;
     throw error;
@@ -41,9 +44,15 @@ export async function getKeptCards(language: string): Promise<KeptCard[]> {
   return (await database()).getAllFromIndex('cards', 'by_language', language);
 }
 
-export async function putKeptCards(cards: readonly KeptCard[]): Promise<void> {
-  const tx = (await database()).transaction('cards', 'readwrite');
-  await Promise.all([...cards.map((card) => tx.store.put(card)), tx.done]);
+export async function getKeptLook(language: string): Promise<AnkiLook | undefined> {
+  return (await database()).get('looks', language);
+}
+
+/** Keep an export: its cards and their look. */
+export async function keepExport(language: string, cards: readonly AnkiCard[], look: AnkiLook): Promise<void> {
+  const tx = (await database()).transaction(['cards', 'looks'], 'readwrite');
+  const kept = tx.objectStore('cards');
+  await Promise.all([...cards.map((card) => kept.put({ ...card, language })), tx.objectStore('looks').put(look, language), tx.done]);
 }
 
 /** Close the connection so that the next call reopens it, for tests. */

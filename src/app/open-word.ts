@@ -15,6 +15,8 @@ import { readOpenedAloud } from './listen';
 import { definition, language, type DefinitionPopup } from './state';
 import { inVerticalText } from '../text/vertical-text';
 import { primaryLanguage } from '../text/word-key';
+import { isLearning } from './level-order';
+import { vocabulary } from '../vocab/vocabulary';
 import { markPressed, pressedWordSpan, wordPieces, pressedWord } from './pressed-word';
 import { blockWordsAt, wordContext } from './block-words';
 import { withPartSenses } from '../dictionary/korean-parts';
@@ -23,15 +25,24 @@ import { noteEncounter } from './note-opening';
 /** Where each language's analyser takes its glosses from, named under the gloss in the popup. */
 const GLOSS_SOURCES: Record<string, string> = { zh: 'CC-CEDICT' };
 
-/** Cancels the lookup of the open popup's word, which nothing needs once the popup closes or shows another word. */
-let lookupController: AbortController | null = null;
+/** The lookup of the open popup's word. */
+let running: { language: string; word: string; controller: AbortController } | null = null;
+
+/**
+ * The popup closes or shows another word: its lookup is cancelled, except for a word the reader is learning, whose
+ * definition Vocabulary, Practice and an export to Anki show later. A word marked before its definition had arrived
+ * was left without one (simulated readers, 25 Dec 2026).
+ */
+function leaveLookup(): void {
+  if (running && !isLearning(vocabulary.level(running.language, running.word))) running.controller.abort();
+  running = null;
+}
 
 // The mark goes when the popup closes, and its lookup is cancelled.
 effect(() => {
   if (definition.value) return;
   untracked(() => markPressed(null));
-  lookupController?.abort();
-  lookupController = null;
+  leaveLookup();
 });
 
 /**
@@ -120,9 +131,10 @@ function showDefinition(shown: Omit<DefinitionPopup, 'result' | 'partEntries'>, 
   const popup: DefinitionPopup = { ...shown, result: null };
   const lang = language.value;
   // The word shown before is not needed any more; its requests would compete with this one's.
-  lookupController?.abort();
+  if (fresh) running?.controller.abort();
+  leaveLookup();
   const controller = new AbortController();
-  lookupController = controller;
+  running = { language: lang, word: popup.word, controller };
   const { signal } = controller;
   // An entry this session already has is shown with the panel's first drawing, not in a second one just after.
   // The printed form, and whether it starts a sentence, matter only for the word itself, not for a form given to look
