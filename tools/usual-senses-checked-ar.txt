@@ -1342,3 +1342,4 @@
 براون	Proper noun	Brown (a family name)
 فورد	Proper noun	Ford (a name)
 قام	Verb	to stand up, to get up; (قام بـ) to do, to carry out
+يوم	Noun	day
