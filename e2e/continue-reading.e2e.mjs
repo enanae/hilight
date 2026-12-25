@@ -164,3 +164,33 @@ export async function afterPickingTheOtherLanguage(ctx) {
   assert.equal(await bookOpen(page), READ_BEFORE, 'the last book in the language picked');
   await page.close();
 }
+
+/** Reads to the end of the open book, chapter by chapter, with the buttons at the chapters' ends. */
+async function readToTheEnd(page) {
+  const LONGEST_TEST_BOOK = 12;
+  for (let chapter = 0; chapter < LONGEST_TEST_BOOK; chapter += 1) {
+    await page.evaluate(() => {
+      const scroller = window.__e2e.scroller();
+      scroller.scrollTop = scroller.scrollHeight;
+    });
+    await page.settled({ atLeast: 300 });
+    if (await page.evaluate(() => Boolean(window.__e2e.root().querySelector('.hl-book-end .hl-book-known')))) break;
+    await page.evaluate(() => window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])')?.click());
+    await page.settled({ atLeast: 300 });
+    await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
+  }
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the end of the book' });
+  await page.waitForPlaceKept();
+}
+
+/** After a finished book the start page offers the next one: not the finished book again, nor an unfinished one in another language. */
+export async function afterTheBookIsFinished(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  await readToTheEnd(page);
+  await page.moreBooks();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-band')?.textContent.trim() === 'Open a book', { message: 'Open a book as the main button' });
+  const recent = await page.evaluate(() => [...document.querySelectorAll('.start-recent-list .start-book-title')].map((title) => title.textContent.trim()));
+  assert.deepEqual(recent, [READ_LAST, READ_BEFORE], 'both books still in Recent books');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.start-recent-list .upload-browse').length), 0, 'Open a book is offered once');
+  await page.close();
+}

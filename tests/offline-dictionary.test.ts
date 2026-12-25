@@ -333,6 +333,7 @@ describe('a line that only says which form of a word this is, offline', () => {
     ['pl', 'serwisie', 'serwis', 'vocative/locative singular of serwis'],
     ['id', 'merenggang', 'renggang', 'active of renggang'],
     ['fi', 'puin', 'puida', 'first-person singular present/past indicative of puida'],
+    ['tr', 'halatımıza', 'halat', 'first-person plural single-possession possessive dative of halat'],
   ])('leads to the word it names, though the export does not mark it (%s %s)', async (language, form, word, line) => {
     serveOnePart(language, [`${word}\tNoun\tits meaning`, `${form}\tNoun\t${line}`]);
     expect(await downloadDictionary(language)).toBe('done');
@@ -341,7 +342,7 @@ describe('a line that only says which form of a word this is, offline', () => {
     expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['its meaning']);
   });
 
-  it.each(['degree of purity', 'plural of the same kind', 'past of a country'])('keeps "%s" as a definition', (line) => {
+  it.each(['degree of purity', 'plural of the same kind', 'past of a country', 'first of all', 'possession of weapons'])('keeps "%s" as a definition', (line) => {
     expect(definitionHtml(line, 'X', 'xx')).not.toContain('form-of-definition');
   });
 });
@@ -420,9 +421,9 @@ describe('a dictionary downloaded before the site rebuilt it', () => {
     expect(old).not.toBe(dictionaryBuildOnSite('es'));
     Object.assign(state, build(LINES, 4, 'b'));
     state.fail = 'b1.txt.gz';
-    // A failed update says nothing and keeps the stored dictionary whole.
+    // A failed update says nothing and keeps the stored dictionary whole, with what arrived of the new one for next time.
     expect(await updateDictionary('es')).toBe('failed');
-    expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/index.json']);
+    expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/b0.txt.gz', 'es/index.json']);
     expect((await offlineSections('es', 'casar'))?.[0]?.definitions).toEqual(['to marry']);
     state.fail = null;
     expect(await updateDictionary('es')).toBe('done');

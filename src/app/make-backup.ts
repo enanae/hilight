@@ -27,6 +27,33 @@ export const MAKING_BACKUP = 'Making the backup file…';
 /** When a backup file could not be made, on every button that makes one. */
 export const BACKUP_FAILED = 'HiLight could not make the backup file. Your words here are not changed. Reload the page and try again. If it still fails, please use Report a problem in Help.';
 
+/** Under a backup file made while the browser could not read all that is saved. */
+export const BACKUP_NOT_WHOLE = 'HiLight could not read everything you have saved, so this backup file is not complete. Reload the page and make another one.';
+
+/** Rows for a backup, and whether some of those stored could not be read. */
+interface BackupRows<T> {
+  rows: T[];
+  notWhole: boolean;
+}
+
+/** A store of phrases or notes, as a backup reads it. */
+interface RowStore<T> {
+  load(language: string): Promise<void>;
+  exportRows(language: string): T[];
+  couldNotRead(language: string): boolean;
+}
+
+/** The phrases or notes of the app's languages (`codes`), with this visit's changes, and those stored under any other code. */
+async function backupRowsOf<T extends { language: string }>(store: RowStore<T>, stored: () => Promise<T[]>, codes: ReadonlySet<string>): Promise<BackupRows<T>> {
+  const all = await stored().catch(() => null);
+  await Promise.all([...codes].map((code) => store.load(code)));
+  const others = (all ?? []).filter((row) => !codes.has(row.language));
+  return {
+    rows: [...others, ...[...codes].flatMap((code) => store.exportRows(code))],
+    notWhole: all === null || [...codes].some((code) => store.couldNotRead(code)),
+  };
+}
+
 /**
  * Every saved word for a backup, each with the date its level was set, so that a copy opened elsewhere keeps the newer
  * change (story KW1). A language in memory gives its words with this visit's changes on top, those the database
@@ -34,14 +61,23 @@ export const BACKUP_FAILED = 'HiLight could not make the backup file. Your words
  * memory: a backup (also the one made before each update) read every language's words in at once and kept them there
  * (Ane, 20 Dec 2026: "think of ways to avoid those crashes way before we reach the limit").
  */
-async function backupWordRows(codes: ReadonlySet<string>): Promise<VocabRow[]> {
+async function backupWordRows(codes: ReadonlySet<string>): Promise<BackupRows<VocabRow>> {
   const stored = await storedLanguages().catch(() => [...codes]);
   const rows: VocabRow[] = [];
+  let notWhole = false;
   for (const language of new Set([...stored, ...[...codes].filter((code) => vocabulary.inMemory(code))])) {
-    if (vocabulary.inMemory(language)) rows.push(...vocabulary.exportRows(language));
-    else rows.push(...(await getWords(language).catch(() => [])));
+    if (vocabulary.inMemory(language)) {
+      // Read again where the first read failed; at once where it did not.
+      await vocabulary.load(language);
+      rows.push(...vocabulary.exportRows(language));
+      notWhole ||= vocabulary.couldNotRead(language);
+    } else {
+      const read = await getWords(language).catch(() => null);
+      rows.push(...(read ?? []));
+      notWhole ||= read === null;
+    }
   }
-  return rows;
+  return { rows, notWhole };
 }
 
 export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
@@ -54,15 +90,10 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
     if (value !== undefined) settings[setting.name] = value;
   }
   const codes = new Set<string>(LANGUAGES.map(({ code }) => code));
-  const words = (await backupWordRows(codes)).map(({ language, word, level, changed, how }) => ({ language, word, level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) }));
-  // The same for phrases.
-  const phraseRows = (await storedPhrases().catch(() => [])).filter((row) => !codes.has(row.language));
-  await Promise.all([...codes].map((code) => phraseStore.load(code)));
-  for (const code of codes) phraseRows.push(...phraseStore.exportRows(code));
-  // And for notes.
-  const noteRows = (await storedNotes().catch(() => [])).filter((row) => !codes.has(row.language));
-  await Promise.all([...codes].map((code) => notes.load(code)));
-  for (const code of codes) noteRows.push(...notes.exportRows(code));
+  const saved = await backupWordRows(codes);
+  const words = saved.rows.map(({ language, word, level, changed, how }) => ({ language, word, level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) }));
+  const { rows: phraseRows, notWhole: phrasesNotWhole } = await backupRowsOf(phraseStore, storedPhrases, codes);
+  const { rows: noteRows, notWhole: notesNotWhole } = await backupRowsOf(notes, storedNotes, codes);
   await loadPractice();
   // Notes stay on this device when the reader chose so (story KW15): word notes, and the notes on phrases.
   const withNotes = backupNotes.peek();
@@ -80,6 +111,7 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
     phrasePractice: storedPhrasePractice(),
     ...(withBooks ? { books: await backupBooks() } : {}),
     settings,
+    ...((saved.notWhole || phrasesNotWhole || (withNotes && notesNotWhole)) && { notWhole: true as const }),
   };
 }
 
@@ -116,12 +148,21 @@ async function makeAndDownload(options: BackupOptions, at?: MessageAt): Promise<
   try {
     const { backup, file } = await withWorkingNotice(MAKING_BACKUP, () => copyFile(options), at);
     download(file);
-    backupMade();
-    notice(`${downloadsHere()} ${describeBackup(backup, fileSaid(file, at))}`, at);
+    sayMade(backup, `${downloadsHere()} ${describeBackup(backup, fileSaid(file, at))}`, at);
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     failure(BACKUP_FAILED, at);
   }
+}
+
+/** Say what was made; the backup reminder starts counting again, unless the file is not whole. */
+function sayMade(backup: Backup, said: string, at?: MessageAt): void {
+  if (backup.notWhole) {
+    failure(BACKUP_NOT_WHOLE, at);
+    return;
+  }
+  backupMade();
+  notice(said, at);
 }
 
 async function copyFile(options: BackupOptions): Promise<{ backup: Backup; file: File }> {
@@ -151,8 +192,7 @@ async function makeAndSend(handedOver: () => void, at?: MessageAt): Promise<void
   const { backup, file } = made;
   const sent = await shareFile(file, handedOver);
   if (sent === 'sent') {
-    backupMade();
-    notice(`Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
+    sayMade(backup, `Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
     return;
   }
   if (sent === 'cancelled') {
@@ -161,7 +201,6 @@ async function makeAndSend(handedOver: () => void, at?: MessageAt): Promise<void
     return;
   }
   download(file);
-  backupMade();
   // Where it went (R16 D3), then what it holds.
-  notice(`${downloadsHere()} ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
+  sayMade(backup, `${downloadsHere()} ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
 }

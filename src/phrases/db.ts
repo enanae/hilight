@@ -4,7 +4,7 @@
  * One store, keyed by language and the phrase's id (its words, see store.ts).
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
-import { DatabaseBlockedError, DatabaseTimeoutError, finished, open } from '../vocab/db';
+import { DatabaseBlockedError, DatabaseTimeoutError, finished, open, readAgainIfItFails } from '../vocab/db';
 import type { Level } from '../types';
 
 /** A saved phrase. Its words are the reader's word keys (what words are saved under), in order. */
@@ -108,12 +108,12 @@ export async function closePhraseDatabase(): Promise<void> {
 }
 
 export async function getPhrases(language: string): Promise<SavedPhrase[]> {
-  return (await phrases()).getAllFromIndex('phrases', 'by_language', language);
+  return readAgainIfItFails(async () => (await phrases()).getAllFromIndex('phrases', 'by_language', language));
 }
 
 /** The saved phrases of every language, for a backup. */
 export async function getAllPhrases(): Promise<SavedPhrase[]> {
-  return (await phrases()).getAll('phrases');
+  return readAgainIfItFails(async () => (await phrases()).getAll('phrases'));
 }
 
 export async function putPhrases(rows: SavedPhrase[]): Promise<void> {

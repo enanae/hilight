@@ -7,6 +7,7 @@
  * The text of a section is counted as the reader counts it (reader/text-place.ts): the characters of the section's
  * HTML put into an element, so that a text offset found here is one the reader can scroll to.
  */
+import { CHAPTER_WORDS, PART_WORDS } from '../text/chapter-words';
 import type { Book, TocItem } from '../types';
 
 /** A short name for a book's edition: the number of its spine sections and its contents' labels and sections. */
@@ -116,14 +117,17 @@ export async function findText(book: Pick<Book, 'sectionCount' | 'section'>, tex
   return null;
 }
 
+/** A label's accents off, as chapterCore compares them. */
+const withoutAccents = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '');
+/** "Chapter 7." or "VII." at the start of a label whose accents are off. */
+const LEADING_NUMBER = new RegExp(`^\\s*(?:(?:${withoutAccents(`${CHAPTER_WORDS}|${PART_WORDS}`)})\\s*)?(?:\\p{N}+|[ivxlcdm]+)(?![\\p{L}\\p{N}])\\s*[.:)\\-–—]?\\s*`, 'u');
+
 /** A chapter's name without its number and part: "VII. El camino a la montaña" and "Capítulo 7. El camino a la montaña (1.ª parte)" are both "el camino a la montana". */
 export function chapterCore(label: string): string {
-  return label
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
+  return withoutAccents(label)
     .toLowerCase()
     .replace(/\s*[([][^)\]]*[)\]]\s*$/u, '')
-    .replace(/^\s*(?:(?:chapter|chapitre|capitulo|capitolo|kapitel|kapittel|kapitola|rozdzial|глава|part|parte|partie|teil|del|book|libro|livre)\s+)?(?:\d+|[ivxlcdm]+)\b\s*[.:)\-–—]?\s*/u, '')
+    .replace(LEADING_NUMBER, '')
     .replace(/[\p{P}\p{S}]+/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();

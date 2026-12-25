@@ -180,6 +180,16 @@ const DUTCH_SINCE_24_DEC = `
   zoenen zondaar zonde zwakte zweedse zwemmer zwemster zwitsers zwitserse zwolse
 `.trim().split(/\s+/);
 
+/** The Turkish spellings the list named no word for before 25 Dec 2026 (şarkısı "his song" was a form of şark "east", saldırıyla of salmak "to let go"). */
+const TURKISH_SINCE_25_DEC = `
+  yarısı yarısında yarısından yarısına yarısının yarısını yarıda görevli hacminde aktarım kademeli yemin hacmi
+  yemini kararlı kararlılar saldırıyla doları dolarlık yarasalarla içerikli tanımayı şarkısı şarkıyı şarkıları
+  çizildi serisinin parlamenteri geleni bebekleri aşı aşısı aşıyı aşılar partidekilerin yetersiz kapsayıcı
+  bağlantılı bağlantı çarptırılabilir çekişmeli rafya yanlıları yakındı gemisi efsanesi annesi toplantısı parçası
+  etkisi kopan aşık alması pişirin kaynatın araştırmaya başarıyla yardımıyla üretiminin doğrultusunda dağılımı
+  acımasızlığı planlama karşılaşmanın annesiyle özelleştirme örgütlenme yetindi gelişi saran
+`.trim().split(/\s+/);
+
 /** Today's list without the spellings added since. */
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
@@ -206,6 +216,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   nl: [before(DUTCH_SINCE_24_DEC)],
   da: [before(DANISH_SINCE_24_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  tr: [before(TURKISH_SINCE_25_DEC)],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map()],
 };

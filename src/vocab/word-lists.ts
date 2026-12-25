@@ -152,8 +152,15 @@ export function keyWordsOnLists(language: string): () => void {
   const after = before.map((list) => ({ ...list, items: [...new Set(list.items.map((item) => keyedItem(language, item)))] }));
   if (after.every((list, i) => list.items.join('\t') === before[i]!.items.join('\t'))) return () => {};
   change(language, () => after);
-  const itemsBefore = new Map(before.map((list) => [list.id, list.items]));
-  return () => change(language, (lists) => lists.map((list) => ({ ...list, items: itemsBefore.get(list.id) ?? list.items })));
+  const joined = new Map(before.map((list, i) => [list.id, { before: list.items, after: after[i]!.items.join('\t') }]));
+  // A list the reader changed since stays as it is.
+  return () =>
+    change(language, (lists) =>
+      lists.map((list) => {
+        const then = joined.get(list.id);
+        return then && list.items.join('\t') === then.after ? { ...list, items: then.before } : list;
+      }),
+    );
 }
 
 /** The ids of the lists an item is on. */

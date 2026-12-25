@@ -141,3 +141,26 @@ export async function laptopOpenInVocabularyDrawsOnlyTheRowsAroundTheWord(ctx) {
   }
   await page.waitFor((n) => document.querySelectorAll('#vocab-panel .vb-row').length > n, { message: 'the rows above drawn' }, list.rows);
 }
+
+/**
+ * Beside the page of a second word opened from the book, the list shows that word among its rows too. The book's words
+ * are known by then, and the list said that nothing was marked instead (25 Dec 2026).
+ */
+export async function laptopTheListShowsTheSecondWordOpenedToo(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  for (const text of ['casa', 'ventana']) {
+    const word = await page.wordRect(text, 0, { scroll: true });
+    await page.rightClick(word.x, word.y);
+    await page.waitFor(() => window.__e2e.popup() !== null, { message: `the word card of ${text}` });
+    await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
+    await page.waitFor((w) => document.querySelector('#vocab-panel.open .vt-word-word')?.textContent.trim() === w, { message: `the page of ${text}` }, text);
+    await page.waitFor((w) => [...document.querySelectorAll('#vocab-panel .vb-row')].some((row) => row.dataset.key === w), { message: `${text} among the rows of the list` }, text);
+    await page.escapeOut();
+    for (let i = 0; i < 3 && (await page.evaluate(() => document.querySelector('#vocab-panel.open') !== null)); i++) {
+      await page.key('Escape');
+      await page.settled();
+    }
+  }
+}

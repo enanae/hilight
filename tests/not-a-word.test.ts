@@ -7,6 +7,7 @@ describe('Not a word (SP11)', () => {
     expect(offersNotAWord('zh')).toBe(true);
     expect(offersNotAWord('zh-Hant')).toBe(true);
     expect(offersNotAWord('ja')).toBe(true);
+    expect(offersNotAWord('th')).toBe(true);
     expect(offersNotAWord('es')).toBe(false);
     expect(offersNotAWord('ko')).toBe(false);
   });

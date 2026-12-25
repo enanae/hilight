@@ -1,9 +1,12 @@
+import { noteNotStored } from '../downloads/no-room';
+
 /**
  * Files downloaded for use on the device (translation's engine and language models, the built-in voices), fetched
  * once, checked and kept in a Cache API cache of their own. Where the Cache API is missing or fails (private windows,
- * some embedded browsers), files are fetched each time. A file whose size or SHA-256 differs from the expected one is
+ * some embedded browsers), files are fetched each time. A file whose size, or whose known SHA-256, differs from the expected one is
  * never stored or used.
  */
+
 export const TRANSLATION_CACHE = 'hilight-translation-data';
 
 /** Why a download failed. */
@@ -65,8 +68,8 @@ export type DownloadProgress = (fraction: number, bytes?: DownloadBytes) => void
 export interface ExpectedFile {
   url: string;
   size: number;
-  /** hex SHA-256 of the file */
-  sha256: string;
+  /** Hex SHA-256 of the file. Without one, for the app's own files, whose names change with their contents, the size alone is checked. */
+  sha256?: string;
 }
 
 export interface StoredData {
@@ -218,7 +221,8 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
       const headers = { 'Content-Type': 'application/octet-stream', 'Content-Length': String(bytes.byteLength) };
       await cache.put(url, new Response(bytes, { headers }));
       return true;
-    } catch {
+    } catch (error) {
+      noteNotStored(error);
       // Not stored (no space, or no permission): it works this time and is fetched again next time.
       // Nothing of it is left behind.
       await discard(url);
@@ -338,7 +342,7 @@ export function createFileStore(cacheName: string, failure: (reason: DownloadFai
     if (bytes.byteLength !== file.size) {
       throw failure('mismatch', `Download of ${file.url} is larger than expected: ${bytes.byteLength} of ${file.size} bytes`);
     }
-    if ((await sha256(bytes)) !== file.sha256) throw failure('mismatch', `Download of ${file.url} does not match its SHA-256`);
+    if (file.sha256 !== undefined && (await sha256(bytes)) !== file.sha256) throw failure('mismatch', `Download of ${file.url} does not match its SHA-256`);
     return bytes;
   }
 

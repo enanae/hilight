@@ -5,7 +5,7 @@ import { assumedLine } from './assumed-line';
 import { LOCKED_BOOK, openEpub } from '../epub/epub';
 import { UnsafeArchiveError } from '../epub/zip';
 import { findStoryStart } from '../reader/story-start';
-import { loadWordList } from '../text/splitting-lists';
+import { loadWordLists } from '../text/splitting-lists';
 import type { Book } from '../types';
 import { clearBook, loadBook, openLast, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
@@ -15,7 +15,6 @@ import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, 
 import { nameBook, takeBackChapterTitle, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
 import { loadWordClasses } from '../text/english-word-class';
-import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
@@ -58,6 +57,8 @@ import { reader } from './book-reader';
 import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
+
+export { loadWordLists };
 
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen before it began. */
 let fileOpens = 0;
@@ -535,7 +536,7 @@ async function readEpub(file: Blob, failed?: string, onLocked?: () => void): Pro
 
 async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boolean = () => false): Promise<void> {
   // Started first, and waited for with the rest, so that the page is split with it from the start.
-  const wordList = loadWordList(language.value);
+  const wordList = loadWordLists(language.value);
   // Not waited for: a definition picked before it is here is picked again at the next tap.
   void loadWordClasses(language.value);
   // The book's face first, so that its lines do not move under the reader's finger when it arrives.
@@ -543,7 +544,6 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
     inTime(wordList, WORD_LIST_WAIT_MS),
     vocabulary.load(language.value),
     openingText(book, at).then((text) => bookFontReady(language.value, text)),
-    loadGrammarLists(language.value),
     packForKeptBook(book, language.value),
     bringKeptAnswers(language.value),
   ]);
@@ -582,7 +582,7 @@ async function showBook(book: Book, at?: ReadingPosition, overtaken: () => boole
   }
 }
 
-/** How long a book waits for its language's word list before it is shown without it, ms: the list is a file of the app's own. */
+/** How long a book waits for its language's word lists before it is shown without them, ms: they are files of the app's own. */
 const WORD_LIST_WAIT_MS = 3000;
 
 /** How many characters before the place are asked for too: a line above it, and what the count of a place may be off by. */

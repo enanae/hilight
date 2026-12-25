@@ -66,9 +66,9 @@ export function keyPickedWords(language: string, first: Iterable<string>): () =>
   const before = Object.fromEntries(Object.entries(all).filter(([key]) => wordOfKey(key)[0] === language));
   const after = keyed(before, new Set([...first].map((word) => keyAsSpelled(language, word))));
   const changed = Object.keys({ ...before, ...after }).filter((key) => before[key] !== after[key]);
-  const store = (from: Picks) => {
+  const store = (from: Picks, keys: readonly string[]) => {
     const now = { ...read() };
-    for (const key of changed) {
+    for (const key of keys) {
       if (from[key] === undefined) delete now[key];
       else now[key] = from[key];
     }
@@ -76,8 +76,9 @@ export function keyPickedWords(language: string, first: Iterable<string>): () =>
     writeStored(SENSE_PICKS_KEY, JSON.stringify(now));
   };
   if (changed.length === 0) return () => {};
-  store(after);
-  return () => store(before);
+  store(after, changed);
+  // A definition the reader picked since stays.
+  return () => store(before, changed.filter((key) => read()[key] === after[key]));
 }
 
 /** Restored picks replace this device's for the same word; the device's other picks stay. */

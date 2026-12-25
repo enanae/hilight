@@ -118,12 +118,13 @@ async function wordCard(language: string, word: string, types: WordTypes | null)
   };
 }
 
-/** A noun with its article, and in German its plural, as the word panel shows them: "la noche"; '' for any other word. */
+/** A noun with its article, and in German its plural, as the word panel shows them: "la noche", "el agua (feminine)"; '' for any other word. */
 function nounWithArticle(language: string, word: string, partOfSpeech: string): string {
-  const { article, plural } = nounFactsFromTable(language, loadedParadigms(language), word, partOfSpeech) ?? {};
+  const { article, plural, after } = nounFactsFromTable(language, loadedParadigms(language), word, partOfSpeech) ?? {};
   if (!article) return '';
   const noun = `${article}${/['’]$/u.test(article) ? '' : ' '}${word}`;
-  return plural ? `${noun}, die ${plural}` : noun;
+  if (plural) return `${noun}, die ${plural}`;
+  return after ? `${noun} (${after})` : noun;
 }
 
 function phraseCard(phrase: SavedPhrase): CardText {
