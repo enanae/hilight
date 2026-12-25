@@ -39,6 +39,7 @@ import { isRightToLeft } from '../text/script';
 import { notePageTurn } from './page-turns';
 import { shownLanguageTag } from '../text/chinese-script';
 import { createWordTally } from './word-tally';
+import { textFractionOf } from './text-fraction';
 import { createSectionMarking } from './section-marking';
 import { createPagePlace, type Arrival } from './page-place';
 import { createSectionScreens } from './section-screens';
@@ -59,6 +60,11 @@ export interface ReaderOptions {
    * everywhere that is not one looks like a name, which the app never marks on its own. Every word when absent.
    */
   ordinaryWord?(language: string, printed: string): boolean;
+  /**
+   * Paragraphs away from the screen, split again after a correction, are to be put on the page with `commit`: the word
+   * whose definition is open may be in one of them.
+   */
+  onSplitBehind?(commit: () => void): void;
   /** Called when the reader asks for a word's definition (long press, right-click). */
   onDefine(span: HTMLElement, byRightClick?: boolean): void;
   /** A drag across words, Shift+click, and a drag the browser took over (see WordGestureHandlers). */
@@ -403,8 +409,11 @@ export interface Reader {
    * still to read after `from` stays in view.
    */
   scrollToEndAfter(from: HTMLElement): void;
-  /** Mark every word of the shown section now, in one piece (a caller that needs every span). */
-  finishMarking(): void;
+  /**
+   * Mark every word of the shown section now, in one piece (a caller that needs every span). With `at`, a word: only when
+   * its paragraph is still to be marked.
+   */
+  finishMarking(at?: Element | null): void;
 }
 
 
@@ -449,7 +458,7 @@ function pressable(buttons: HTMLElement[], scroller: HTMLElement, onScreen: bool
   return buttons.filter((button) => !(button as HTMLButtonElement).disabled && button.getClientRects().length > 0 && (!onScreen || isOnScreen(scroller, button)));
 }
 
-export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, shownIn, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
+export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, onExtend, onTapNear, verticalFor, shownIn, onTapWord, onRingStart, onRingMove, onRingEnd, gestureScheme, coveredAtEnd, inFocus, onSplitBehind = (commit) => commit(), textLengths, levels: levelSetting, nextLevel: nextLevelOption, clickMovesOn, slices, frame: drawFrame = afterFrame, chunks, layout, chapterEnd, chapterStart, ordinaryWord = () => true }: ReaderOptions): Reader {
   const levels = () => levelSetting?.value ?? DEFAULT_LEVELS;
   const book = shownIn?.book ?? signal<Book | null>(null);
   const sectionIndex = signal(0);
@@ -590,6 +599,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       }),
     progressed: (fraction) => (markProgress.value = fraction),
     marked,
+    splitBehind: onSplitBehind,
   });
   /** The counts of the part shown, kept to count again only what a mark changed. */
   const tally = createWordTally();
@@ -803,13 +813,15 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** Finish the marking and the repaint now, in one piece, for a caller that needs every word. */
   function settle(): void {
     if (marker.finish()) marked();
+    marker.finishBehind();
     if (painter.finish()) countWords();
     marker.finishChunks();
   }
 
   /** Resolves when the shown section is marked and painted. */
   async function whenMarked(): Promise<void> {
-    for (let job = marker.job() ?? painter.job; job; job = marker.job() ?? painter.job) {
+    const running = () => marker.job() ?? marker.behindJob() ?? painter.job;
+    for (let job = running(); job; job = running()) {
       await job.done;
       // A finished marking job is dropped once the held blocks are back (see markWords).
       await long.puttingBack();
@@ -826,23 +838,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     progress.value = textProgress(sectionLengths.value, sectionIndex.value, fraction) ?? Math.min(1, (sectionIndex.value + fraction) / count);
   }
 
-  /**
-   * How far through the shown section the place is, by its text: the characters before the first word on screen, out
-   * of the section's text. Rows the app draws between the text (a part's end, a chapter's end, a title page) take room
-   * on screen but hold none of the book's text, and how many are drawn changes once a book's chapters are known: by the
-   * scroll alone, one place read 25% on the start page and 21% once the book was open again (R23 nina-10). The scroll
-   * stands in while there is no word to count from (a section being marked, a page of pictures) and at either edge.
-   */
+  /** How far through the shown section the place is, by its text where that can be told (text-fraction.ts), else by the scroll. */
   function textFraction(): number {
-    if (!mounted || marker.job() || busy.value || atSectionStart() || atSectionEnd()) return scrollFraction();
-    // Nothing laid out (a hidden page): no word is on screen more than another.
-    const box = mounted.scroller.getBoundingClientRect();
-    if (box.width === 0 && box.height === 0) return scrollFraction();
-    const offsets = markedOffsets();
-    if (!offsets || offsets.total === 0) return scrollFraction();
-    const first = firstVisibleWord(words.spans);
-    const at = first ? offsets.of(first) : undefined;
-    return at === undefined ? scrollFraction() : Math.min(1, at / offsets.total);
+    const byText = mounted && !marker.job() && !busy.value && !atSectionStart() && !atSectionEnd();
+    return (byText ? textFractionOf(mounted!.scroller, markedOffsets, () => firstVisibleWord(words.spans)) : null) ?? scrollFraction();
   }
 
   /** Find the shown section's words and parts, then the part on screen. */
@@ -1392,6 +1391,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       const view = left ? mounted?.view : undefined;
       const walked = view && left && stepWhileMarking(left, view.content, from, dir, rule, (node) => view.holds(node), () => view.putBack(PUT_BACK_CHARS));
       if (walked !== undefined) return walked ? { span: walked, onScreen: onScreen(walked) } : null;
+      const near = marker.beforeWaiting(from, () => {
+        if (painter.finish()) countWords();
+        return stopBeside(from, dir, rule);
+      });
+      if (near) return { span: near, onScreen: onScreen(near) };
       settle();
       const span = stopBeside(from, dir, rule);
       return span ? { span, onScreen: onScreen(span) } : null;
@@ -1419,7 +1423,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return stopFrom(dir === 1 ? 0 : words.parts.length - 1, dir, rule);
     },
 
-    finishMarking: settle,
+    finishMarking(at) {
+      if (!at || marker.job() || marker.waits(at)) settle();
+    },
   };
   // Another configuration shows some words as another level: the counts follow.
   if (levelSetting) {

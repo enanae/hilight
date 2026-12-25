@@ -6,7 +6,6 @@ import { formTable, onFormTable } from '../forms/registry';
 import type { Level, LevelMerge } from '../types';
 import { levelOf as levelDef } from '../levels/config';
 import { countSavedWords } from './home-screen-invite';
-import { placeOf, spanAt } from './word-place';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { forgetChange, recordChange } from '../vocab/changes';
 import { bookHoldsBlock } from '../vocab/book-scan';
@@ -34,8 +33,7 @@ import {
 } from './state';
 import { primaryLanguage } from '../text/word-key';
 import { reader } from './book-reader';
-import { markPressed, wordPieces, pressedWord } from './pressed-word';
-import { defineWord } from './open-word';
+import { keepOpenWordThrough } from './keep-open-word';
 // The reader's answers to taps, given as this file loads.
 import './taps';
 
@@ -204,27 +202,3 @@ onFormTable((code) => {
   });
 });
 
-/**
- * Split the words anew without losing the word whose definition is open: its
- * span is replaced, so the popup is pointed at the new one (Next and Previous
- * step from it), and looks the word up again when the split changed it.
- */
-function keepOpenWordThrough(split: () => void): void {
-  const was = pressedWord();
-  const open = was && definition.value ? placeOf(was.span) : null;
-  const before = open ? was!.span : null;
-  split();
-  if (!open) return;
-  // The open word is near the screen, so its block is split again at once; only a word whose block is still waiting
-  // has the rest of the section split now, in one go.
-  let span = spanAt(open);
-  if (!span || (span === before && reader.marking.peek())) {
-    reader.finishMarking();
-    span = spanAt(open);
-  }
-  // The open word's block was split as before and kept: the panel stays as it is, a phrase opened from it included
-  // (Ane, 14 Dec 2026: Show the whole phrase was undone by the word opening again).
-  if (!span || span === before) return;
-  if (span.dataset.word === definition.value?.word) markPressed({ span, pieces: wordPieces(span) });
-  else defineWord(span);
-}

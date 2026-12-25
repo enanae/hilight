@@ -9,7 +9,8 @@
  *
  * - held (default): every save, file, request and worker is held back while the button is pressed (lib/answers.mjs).
  *   LATE is a press that showed nothing until they were let go; PART showed something at once and much more later.
- * - slow: the processor four times slower, and SLOW is a press whose next frame took over 200 ms.
+ * - slow: the processor four times slower, and SLOW is a press whose next frame took over 200 ms. "held" is the longest
+ *   the page was busy in one go after the press, and "in all" everything the press set going in the next moments.
  *
  * Pictures of each LATE and PART press go to $ANSWERS_OUT (default e2e/.artifacts/answers).
  */
@@ -37,6 +38,10 @@ const WATCH_EVENTS = `(() => {
   new PerformanceObserver((list) => {
     for (const e of list.getEntries()) events.push({ t: e.startTime, name: e.name, ms: e.duration });
   }).observe({ type: 'event', durationThreshold: 16, buffered: true });
+  const tasks = (window.__longTasks = []);
+  new PerformanceObserver((list) => {
+    for (const e of list.getEntries()) tasks.push({ t: e.startTime, ms: e.duration });
+  }).observe({ type: 'longtask', buffered: true });
 })();`;
 
 async function watched(page) {
@@ -122,7 +127,10 @@ async function pressSlowed(page, at) {
   const since = await page.evaluate(() => performance.now());
   await page.click(at.x, at.y);
   await page.settled({ atLeast: 400 });
-  return page.evaluate((t) => window.__pressEvents.filter((e) => e.t >= t).reduce((a, e) => Math.max(a, e.ms), 0), since);
+  return page.evaluate((t) => {
+    const tasks = window.__longTasks.filter((e) => e.t >= t).map((e) => Math.round(e.ms));
+    return { ms: window.__pressEvents.filter((e) => e.t >= t).reduce((a, e) => Math.max(a, e.ms), 0), held: Math.max(0, ...tasks), inAll: tasks.reduce((a, ms) => a + ms, 0) };
+  }, since);
 }
 
 /** The parts of the app swept under another name: their buttons are left out here. */
@@ -156,8 +164,8 @@ async function sweep(page, screen, { open, isOpen, within = null, elsewhere = ot
     const name = `${screen}: ${next.name || next.key}`;
     try {
       if (SLOW) {
-        const ms = await pressSlowed(page, next);
-        console.log(`ANSWER ${ms > SLOW_MS ? 'SLOW' : 'ok'} ${ms} ms  ${name}`);
+        const { ms, held, inAll } = await pressSlowed(page, next);
+        console.log(`ANSWER ${ms > SLOW_MS ? 'SLOW' : 'ok'} ${ms} ms, held ${held}, in all ${inAll}  ${name}`);
       } else {
         const { atOnce, later, pictures } = await pressHeld(page, next);
         const verdict = atOnce === 0 ? (later === 0 ? 'NOTHING' : 'LATE') : later > LATE_SHARE ? 'PART' : 'ok';
