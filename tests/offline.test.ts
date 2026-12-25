@@ -230,7 +230,7 @@ describe('language data files', () => {
     return { request, network, kept };
   }
 
-  const FILES = ['families/es.json.gz', 'forms/paradigms.es.txt.gz', 'forms/compounds.nb.txt.gz', 'words/th.txt.gz', 'words/zh-entries.txt.gz'];
+  const FILES = ['families/es.json.gz', 'forms/paradigms.es.txt.gz', 'forms/compounds.nb.txt.gz', 'counting/zh.txt.gz', 'words/th.txt.gz', 'words/zh-entries.txt.gz'];
 
   it('are kept as they are fetched, so the Family tab and the grammar tables work offline', async () => {
     const worker = await runWorker();
