@@ -12,6 +12,7 @@ A simulated reader is a Claude agent that uses HiLight as one particular person 
    ```bash
    PROBE_LANGUAGE=es PROBE_WORDS=60 PROBE_CHAPTERS=2 PROBE_RECORD=/tmp/es.json.gz node e2e/run.mjs --reuse --files=chapter-ahead-probe.e2e.mjs
    ```
+   For Chinese, Japanese, Korean and Thai it reads the book with the language pack, as a reader who agrees to download it. A reader who says no meets words divided in other ways, and some of those will have to be fetched.
 3. **Start the device:**
    ```bash
    node e2e/simulated-reader.mjs --version one=/tmp/one --language es --setup iphone-15 --dictionary /tmp/es.json.gz --record /tmp/record-1
@@ -34,11 +35,11 @@ Use a new agent for each reader. One that has worked on HiLight already knows wh
 
 After every press the reader gets a sentence about the wait, such as "The screen began to change at once, and stood still after 2.4 seconds", and one or more pictures: each that stayed on the screen long enough to be noticed, and the screen as it is now. Without the sentence a slow answer could not be noticed at all, because a picture does not show how long it took.
 
-Sometimes the answer ends with "The dictionary on this test device was slower than usual just now". Then a definition had to be fetched, and waits for definitions at that press say nothing about HiLight. When it comes often, record the dictionary first (step 2).
-
 ## What is recorded
 
 `actions.jsonl` in the folder of the record has one line per press: when, in which task and version, what was pressed, how long until the screen changed (`changedAfterMs`) and stood still (`stillAfterMs`), how the text and the pressed button moved, and the pictures. What the reader said aloud and errors in the page are there too. The saved words are written down at the start of each task and at the end.
+
+`dictionaryPagesFetched` names the words whose definitions were not in the recorded dictionary at that press, so that they had to be fetched. A wait for the definition of one of them says nothing about HiLight, so leave it out when you judge. HiLight also looks up the next words ahead, so the fetched word is often not the one that was pressed. The reader is not told: readers who were told excused every slow definition. When it happens often, record the dictionary first (step 2).
 
 At your address, `/state` and `/eval?js=` look inside the app. They are closed from the reader's first `/task` until `/done`. `/later?days=3`, `/network?on=0`, `/wipe` and `/savestate?path=` set the scene, and `/info` says where everything is.
 

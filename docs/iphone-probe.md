@@ -75,6 +75,14 @@ panel, the next chapter and opening a word in Vocabulary, from the press to the 
 Safari cannot be slowed down as Chrome can, so these are the times of a fast phone. The slow phone's times come from
 `e2e/press-steps-probe.e2e.mjs`.
 
+A slow time can be the app's or the Mac's. A `stall` report names the clock that stopped: `worker` means Safari's whole
+process did, `page` without `worker` means that something kept the page busy, and `frames` alone means that Safari did
+not draw. The clock has started when a `stall` report says `"started":true`. `MAC PAUSED` in the server's log is the Mac
+itself. A `code` stall names a call that took more than 200 ms and where in the built app it was made. When a page asks
+for `/probe/beat`, the log has a `SILENT` line for each time that it fell silent, with the processor time that Safari's
+process got meanwhile. About as much as the silence: the page was busy. Far less: the Mac was overloaded.
+The workflow waits up to 10 minutes for the Mac to calm down before it opens Safari, and its log shows the load.
+
 ## An iPad, upright and on its side
 
 `places-beside.js` with `"device": "iPad"` opens Vocabulary, Practice and Contents beside the book, turns the iPad and
@@ -95,3 +103,9 @@ is then put on the site, and Safari is closed and opened again, as a reader does
 say which build runs (`build`), whether the place and the levels on screen are the same (`samePlace`, `otherLevels`)
 and whether any saved word is missing (`lost`, `changed`). Example:
 `{ "probe": "update-walk.js", "pack": "ar", "from": "<commit that is live>", "app": "<commit of the release branch>" }`.
+
+## What opening a book is made of
+
+`open-book.js` (pack `es`) opens the well-used reader's book the first time, again after Home, and by loading the app
+with the book open. For each it reports when the page naming the steps, the first word, the first highlight and the end
+of the marking came, and what was waited for meanwhile: files, answers of the database, and long gaps between frames.

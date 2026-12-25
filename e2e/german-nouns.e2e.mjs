@@ -182,6 +182,9 @@ const saveTheNounTwice = (page) =>
       }),
   );
 
+/** Wait until HiLight has written down that the German words are joined by today's rule. */
+const wordsJoined = (page) => page.waitFor(() => JSON.parse(localStorage.getItem('hilight-words-joined') ?? '{}').de?.version > 3 || null, { message: 'the words joined' });
+
 /** A noun that an earlier version saved twice is one saved word after the next opening, at the level set last. */
 export async function aGermanNounSavedTwiceIsJoinedOnOpening(ctx) {
   const path = join(tmpdir(), 'e2e-tiere-am-fluss-twice.epub');
@@ -192,12 +195,15 @@ export async function aGermanNounSavedTwiceIsJoinedOnOpening(ctx) {
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(path);
   await page.waitForBook();
+  // HiLight looks for words to join a moment after the book is shown. Not waited for, that first look, at no words, was
+  // written down over the older version saved below, and the next opening joined nothing (full run of 25 Dec 2026).
+  await wordsJoined(page);
   await saveTheNounTwice(page);
   assert.deepEqual(await savedWords(page), ['Schwester', 'schwester'], 'saved twice, as before the update');
 
   await page.reload();
   await page.waitForBook();
-  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-words-joined') ?? '{}').de?.version > 3 || null, { message: 'the words joined' });
+  await wordsJoined(page);
   assert.deepEqual(await savedWords(page), ['schwester'], 'one saved word');
   await page.waitFor(() => window.__e2e.words().some((w) => w.textContent === 'Schwester' && w.dataset.level === '2') || null, { message: 'its highlight in the book, at the level set last' });
   await page.close();

@@ -82,7 +82,7 @@ export const sameBase = (a: string, b: string) => a === b || `${a}e` === b || `$
 const WHOLE_STEM = /(?<!cr)(?!ui)[aeiou][aeiou][dfklmnprt]$|(?:[aeo]w|[aeo]y|[^aeiou]y)$|[aeiou].*[^aeiou](?:en|er)$|[aeiou].*(?:ll|ss|ff|zz|ck|sh|ch|lk|nk|rk|sk|ld|nd|rd|lt|nt|rt|st|ct|pt|lp|mp|rm|rn|wn|xt)$/;
 
 /** A stem that lacks its -e: "liv", "forc", "creat", "decid", "requir", "rais", "chang", "handl", "hop". */
-const LACKS_E = /(?:[vcuz]|[^aeio]at|creat|[^ao]id|[^a]ir|[^o]ur|[iou]s|[ae]ng|[dr]g|[bdgkpt]l|[lnr]s)$|^[^aeiou]*[aeiou][bdkmnprt]$/;
+const LACKS_E = /(?:[vcuz]|[^aeio]at|[iu]at|creat|[^ao]id|[^a]ir|[^o]ur|[iou]s|[ae]ng|[dr]g|[bdgkpt]l|[lnr]s)$|^[^aeiou]*[aeiou][bdkmnprt]$/;
 
 /**
  * The verb the words start with in its dictionary form, where its spelling shows it: "planned the trip" is "plan the

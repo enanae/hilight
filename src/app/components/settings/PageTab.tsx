@@ -8,7 +8,7 @@ import { useId, useRef } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
-import { BottomBarPicture, TopStripPicture } from './page-picture';
+import { BottomBarPicture, TopStripPicture } from '../page-picture';
 import { TickRow } from './parts';
 import { topStrip } from '../../top-strip';
 import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows } from '../../bottom-bar';
@@ -81,6 +81,9 @@ function thumbStyle(choice: Theme): Record<string, string> {
 /** The sizes the stepper stops at, one dot each, from the smallest to the largest the book allows. */
 const SIZE_STOPS = [12, 14, 16, 18, 20, 22, 24, 28, 32] as const;
 
+/** How far a finger moves along the dots, in px, before it is sliding along them and not about to scroll the page. */
+const SLIDE_STARTS = 8;
+
 /** The stop nearest a size, for a size kept from before the stops (17, say). */
 function nearestStop(size: number): number {
   return SIZE_STOPS.reduce<number>((best, stop) => (Math.abs(stop - size) < Math.abs(best - size) ? stop : best), SIZE_STOPS[0]);
@@ -109,23 +112,34 @@ export function TextSizeChoice(): JSX.Element {
   const larger = SIZE_STOPS.find((stop) => stop > size);
   const smaller = [...SIZE_STOPS].reverse().find((stop) => stop < size);
   const shown = nearestStop(size);
-  const sliding = useRef<number | null>(null);
+  const sliding = useRef<{ pointer: number; from: number; taken: boolean } | null>(null);
   const take = (stop: number | null) => {
     if (stop !== null && stop !== fontSize.value) fontSize.value = stop;
   };
+  // A finger that starts on the dots may be on its way to scroll the page: it takes a size once it slides along them or
+  // is lifted where it was put down (a tap), never at the touch itself. The browser cancels the pointer when it scrolls.
   const onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
     const track = event.currentTarget as HTMLElement;
-    sliding.current = event.pointerId;
+    const taken = event.pointerType !== 'touch';
+    sliding.current = { pointer: event.pointerId, from: event.clientX, taken };
     track.setPointerCapture?.(event.pointerId);
-    take(stopAt(track, event.clientX));
+    if (taken) take(stopAt(track, event.clientX));
   };
   const onPointerMove = (event: PointerEvent) => {
-    if (sliding.current !== event.pointerId) return;
-    take(stopAt(event.currentTarget as HTMLElement, event.clientX));
+    const slide = sliding.current;
+    if (slide?.pointer !== event.pointerId) return;
+    slide.taken ||= Math.abs(event.clientX - slide.from) >= SLIDE_STARTS;
+    if (slide.taken) take(stopAt(event.currentTarget as HTMLElement, event.clientX));
   };
-  const onPointerEnd = (event: PointerEvent) => {
-    if (sliding.current === event.pointerId) sliding.current = null;
+  const onPointerUp = (event: PointerEvent) => {
+    const slide = sliding.current;
+    if (slide?.pointer !== event.pointerId) return;
+    if (!slide.taken) take(stopAt(event.currentTarget as HTMLElement, event.clientX));
+    sliding.current = null;
+  };
+  const onPointerCancel = (event: PointerEvent) => {
+    if (sliding.current?.pointer === event.pointerId) sliding.current = null;
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const at = SIZE_STOPS.indexOf(shown as (typeof SIZE_STOPS)[number]);
@@ -158,8 +172,8 @@ export function TextSizeChoice(): JSX.Element {
           aria-valuetext={`${size} px`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
           onKeyDown={onKeyDown}
         >
           {SIZE_STOPS.map((stop) => (

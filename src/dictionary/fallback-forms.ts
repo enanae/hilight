@@ -56,6 +56,9 @@ const letters = (word: string) => [...word].length;
 /** The feminine, dual and plural endings of an adjective in ـيّ (وحشية, وحشيات, وحشيتان, وحشيين), after its ي. */
 const NISBA_ENDING = /ي(?:ة|ات|تان|تين|ين|ون)$/;
 
+/** A word printed with a written tanween (شبهًا "a likeness"): no pronoun is ever joined to it, so its ـها is its own. */
+const TANWEEN_END = /\u064Bا?$|ا\u064B$/u;
+
 /** A word printed ending in a doubled ي (a shadda on it), as عَلَيَّ "on me" and إِلَيَّ "to me" are. */
 const DOUBLED_YA_END = /ي[\u064B-\u0650\u0652]*\u0651[\u064B-\u0650\u0652]*$/u;
 
@@ -87,9 +90,16 @@ function feminineFirst(stem: string): string[] {
   return tableForm('ar', noun) === noun && tableForm('ar', stem) !== stem ? [noun, stem] : [stem, noun];
 }
 
+/** A stem in ا is mostly a verb in ى (ارتداها is ارتدى "to wear" with ـها, not the dual ارتدا), unless the word in ا is one itself (عصاها "her stick"). */
+function endingInYaFirst(stem: string): string[] {
+  const inYa = `${stem.slice(0, -1)}ى`;
+  return tableForm('ar', inYa) !== null && tableForm('ar', stem) !== stem ? [inYa, stem] : [stem];
+}
+
 /** The stem left once the pronoun is taken off, and the stem as the dictionary writes it (see withoutPronoun). */
 function withoutPronounStem(stem: string, pronoun: string, doubledYa: boolean): string[] {
   if (stem.endsWith('ت')) return feminineFirst(stem);
+  if (stem.endsWith('ا')) return endingInYaFirst(stem);
   if (/[ئؤ]$/u.test(stem)) return [`${stem.slice(0, -1)}ء`, stem];
   if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
   // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
@@ -132,8 +142,8 @@ function withoutFront(word: string): string {
 }
 
 /** The word, then its forms without a joined pronoun and without an ending, most likely first. */
-function withoutBack(word: string, doubledYa = false): string[] {
-  const forms = [word, ...withoutPronoun(word, doubledYa)];
+function withoutBack(word: string, doubledYa = false, tanween = false): string[] {
+  const forms = [word, ...(tanween ? [] : withoutPronoun(word, doubledYa))];
   const ended = withoutEnding(forms[forms.length - 1]!);
   return ended === forms[forms.length - 1] ? forms : [...forms, ended];
 }
@@ -162,6 +172,7 @@ const ownFirstLetter = (bare: string): string[] =>
  */
 function arabicForms(word: string): string[] {
   const doubledYa = DOUBLED_YA_END.test(word.normalize('NFC'));
+  const tanween = TANWEEN_END.test(word.normalize('NFC'));
   const bare = word.replace(ARABIC_MARKS, '');
   const unjoined = withoutConjunction(word);
   const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
@@ -176,7 +187,7 @@ function arabicForms(word: string): string[] {
   // A first و with a fatha may still be the word's own when the word is an adjective in ـيّ with its feminine or plural
   // ending: وَحْشِيَّةٍ is وحشي "wild", not و "and" with حشية (Arabic starter check, 18 Dec 2026).
   const nisba = base !== bare && NISBA_ENDING.test(bare) ? [bare.replace(NISBA_ENDING, 'ي')] : [];
-  const forms = [bare, ...(own ? [own] : []), ...ownBeforePronoun, ...nisba, ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  const forms = [bare, ...(own ? [own] : []), ...ownBeforePronoun, ...nisba, ...article, ...withoutBack(base, doubledYa, tanween), ...(front === base ? [] : withoutBack(front, doubledYa, tanween))];
   forms.push(...[...forms].reverse().flatMap(withoutPluralAt).slice(0, 1));
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
