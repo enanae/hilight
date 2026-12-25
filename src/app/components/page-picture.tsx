@@ -1,21 +1,21 @@
 /**
- * The top and the bottom of the reading screen, drawn small in Settings with the screen's own parts and styles
- * (BookStrip.tsx, bottom-bar-parts.tsx, running-head.css, footline.css). Only room and size are set for the pictures
- * (settings-book.css, .page-picture): colours, shapes and words come from the screen, so they follow it.
+ * The top and the bottom of the reading screen, drawn small in Settings and Help with the screen's own parts and
+ * styles (BookStrip.tsx, bottom-bar-parts.tsx, running-head.css, footline.css). Only room and size are set for the
+ * pictures (page-picture.css): colours, shapes and words come from the screen, so they follow it.
  */
 import type { ComponentChildren, JSX } from 'preact';
-import { KNOWN, UNKNOWN } from '../../../types';
-import { bottomBarKnown, type BottomBarShows } from '../../bottom-bar';
-import { openBookStripCoverage } from '../../book-coverage';
-import { reader } from '../../book-reader';
-import { titleOf } from '../../book-titles';
-import { nextLevelOnPath } from '../../level-order';
-import { language } from '../../state';
-import { topStrip } from '../../top-strip';
-import { StripBar, stripParts, type Part } from '../BookStrip';
-import { ChapterOf, HowFar, KnownWords, MenuDots, PagesLeft, ShareOfBook, type LevelPart } from '../bottom-bar-parts';
-import { KnownShare, Position } from '../Footline';
-import { Icon } from '../Icon';
+import { KNOWN, UNKNOWN } from '../../types';
+import { bottomBarKnown, bottomBarShows, type BottomBarShows } from '../bottom-bar';
+import { openBookStripCoverage } from '../book-coverage';
+import { reader } from '../book-reader';
+import { titleOf } from '../book-titles';
+import { nextLevelOnPath } from '../level-order';
+import { language } from '../state';
+import { topStrip } from '../top-strip';
+import { StripBar, stripParts, type Part } from './BookStrip';
+import { ChapterOf, HowFar, KnownWords, MenuDots, PagesLeft, ShareOfBook, type LevelPart } from './bottom-bar-parts';
+import { KnownShare, Position } from './Footline';
+import { Icon } from './Icon';
 
 /** The example book's words: how much is Known, and how much is at the first level a mark gives. */
 const EXAMPLE = { known: 0.64, marked: 0.08 };
@@ -97,6 +97,26 @@ export function TopStripPicture(): JSX.Element {
       </PageHead>
       <span class="page-picture-lines" />
     </span>
+  );
+}
+
+/** A whole reading screen with an example book: its page is `children`, its top and bottom show what the reader has chosen. */
+export function ScreenPicture({ title, lang, children }: { title: string; lang: string; children: ComponentChildren }): JSX.Element {
+  return (
+    <div class="page-picture page-picture-whole" aria-hidden="true">
+      <PageHead strip={topStrip.value === 'show' && <StripBar class="book-strip" parts={exampleParts()} />}>
+        <span class="running-head-name" lang={lang}>
+          {title}
+        </span>
+      </PageHead>
+      <div class="page-picture-text" lang={lang}>
+        {children}
+      </div>
+      <PageFoot>
+        <ExamplePlace shows={bottomBarShows.value} />
+        {bottomBarKnown.value === 'show' && <ExampleKnown />}
+      </PageFoot>
+    </div>
   );
 }
 
