@@ -9,7 +9,7 @@ import runtimeUrl from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-th
 import phonemizerUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.wasm?url';
 import phonemizerDataUrl from '@diffusionstudio/piper-wasm/build/piper_phonemize.data?url';
 import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
-import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type StoredData } from '../translate/files';
+import { createFileStore, DownloadError, downloadFailureMessages, type DownloadProgress, type ExpectedFile, type StoredData } from '../translate/files';
 import { builtInVoice, hasBuiltInVoices, languagesWithVoices, type BuiltInVoice } from './voice-table';
 import type { VoiceLoadRequest, VoiceReply, VoiceSayRequest } from './voice.worker';
 
@@ -18,8 +18,15 @@ export const VOICE_CACHE = 'hilight-voice-data';
 const MESSAGES = downloadFailureMessages('voice files');
 const voiceFiles = createFileStore(VOICE_CACHE, (reason, detail) => new DownloadError(reason, detail, MESSAGES[reason]));
 
-/** The engine's own files, the same for every voice: ONNX Runtime, and espeak-ng for Piper. Sizes in bytes, about. */
-const ENGINE_BYTES = { runtime: 14.8e6, phonemizer: 18.7e6 };
+/** The engine's own files, the same for every voice: ONNX Runtime, and espeak-ng for Piper (sizes held by a test). */
+const RUNTIME: ExpectedFile = { url: runtimeUrl, size: 14_848_852 };
+const PHONEMIZER: ExpectedFile = { url: phonemizerUrl, size: 635_212 };
+const PHONEMIZER_DATA: ExpectedFile = { url: phonemizerDataUrl, size: 18_077_249 };
+export const ENGINE_FILES = { runtime: RUNTIME, phonemizer: PHONEMIZER, phonemizerData: PHONEMIZER_DATA };
+
+const engineFilesOf = (voice: BuiltInVoice): ExpectedFile[] => (voice.engine === 'piper' ? [RUNTIME, PHONEMIZER, PHONEMIZER_DATA] : [RUNTIME]);
+/** Everything the voice needs on this device to speak: its own files first, as they are stored. */
+const filesOf = (voice: BuiltInVoice): ExpectedFile[] => [...voice.files, ...engineFilesOf(voice)];
 
 /** A worker unused this long ends, to give its memory back. */
 const SLEEP_AFTER_MS = 30_000;
@@ -48,7 +55,7 @@ export interface Sound {
 
 /** The whole first download for a language's voice, in MB: the voice and the engine files it needs. */
 export function voiceDownloadMb(voice: BuiltInVoice): number {
-  const engine = ENGINE_BYTES.runtime + (voice.engine === 'piper' ? ENGINE_BYTES.phonemizer : 0);
+  const engine = engineFilesOf(voice).reduce((sum, file) => sum + file.size, 0);
   return Math.round(voice.downloadMb + engine / 1e6);
 }
 
@@ -56,7 +63,8 @@ export function voiceDownloadMb(voice: BuiltInVoice): number {
 export async function voiceStored(lang: string): Promise<boolean> {
   const voice = builtInVoice(lang);
   if (!voice) return false;
-  return (await voiceFiles.storedOf(voice.files)).size === voice.files.length;
+  const files = filesOf(voice);
+  return (await voiceFiles.storedOf(files)).size === files.length;
 }
 
 /** How many voice files are on this device and how many bytes they take (Settings, Data). */
@@ -70,28 +78,16 @@ export const storedVoiceData = (): Promise<StoredData> => voiceFiles.storedData(
 export async function dropUnusableVoices(): Promise<void> {
   if (!hasBuiltInVoices()) return;
   const voices = languagesWithVoices().flatMap((lang) => builtInVoice(lang) ?? []);
-  const engine = [runtimeUrl, ...(voices.some((voice) => voice.engine === 'piper') ? [phonemizerUrl, phonemizerDataUrl] : [])];
-  await voiceFiles.pruneStored([...engine, ...voices.flatMap((voice) => voice.files.map((file) => file.url))]);
+  await voiceFiles.pruneStored([RUNTIME, ...voices.flatMap(filesOf)].map((file) => file.url));
 }
 
-/** Delete every downloaded voice (Settings, Data). */
+/** Delete every downloaded voice (Settings, Data), and stop the download of one. */
 export async function removeVoices(): Promise<void> {
+  stopVoiceDownload();
   speaker?.stop();
   speaker = null;
   sounds.clear();
   await voiceFiles.removeStored();
-}
-
-/** An engine file from the site, kept in the voice cache so the voice also works offline. */
-async function engineFile(url: string): Promise<ArrayBuffer> {
-  const cache = typeof caches === 'undefined' ? null : await caches.open(VOICE_CACHE).catch(() => null);
-  const kept = await cache?.match(url);
-  if (kept) return kept.arrayBuffer();
-  const response = await fetch(url);
-  if (!response.ok) throw new DownloadError('server', `Download of ${url} failed: HTTP ${response.status}`, MESSAGES.server);
-  const bytes = await response.arrayBuffer();
-  await cache?.put(url, new Response(bytes.slice(0), { headers: { 'Content-Length': String(bytes.byteLength) } })).catch(() => undefined);
-  return bytes;
 }
 
 /** One voice's worker: started when asked, ended when unused for a while or when a language pack needs the room. */
@@ -133,7 +129,7 @@ class Speaker implements BigWorker {
       });
     } catch (error) {
       // Looked up again next time: the browser may have cleared the files.
-      voiceFiles.forget(this.voice.files);
+      voiceFiles.forget(filesOf(this.voice));
       this.end();
       throw error;
     } finally {
@@ -160,15 +156,11 @@ class Speaker implements BigWorker {
     download = stopper;
     let unstored: (ArrayBuffer | null)[];
     try {
-      unstored = await voiceFiles.keepFiles(voice.files, onProgress, stopper.signal);
+      unstored = await voiceFiles.keepFiles(filesOf(voice), onProgress, stopper.signal);
     } finally {
       if (download === stopper) download = null;
     }
-    const [runtime, phonemizer, phonemizerData] = await Promise.all([
-      engineFile(runtimeUrl),
-      voice.engine === 'piper' ? engineFile(phonemizerUrl) : undefined,
-      voice.engine === 'piper' ? engineFile(phonemizerDataUrl) : undefined,
-    ]);
+    const [runtime, phonemizer, phonemizerData] = await this.engineBytes(unstored.slice(voice.files.length));
     mark('waiting for the turn');
     await takeTurn(this);
     mark('has the turn');
@@ -204,7 +196,7 @@ class Speaker implements BigWorker {
         loadHeard(true);
         reject(new VoiceStopped(event.message || 'The voice could not start'));
       };
-      const engineFiles = { runtime, phonemizer, phonemizerData };
+      const engineFiles = { runtime: runtime!, phonemizer, phonemizerData };
       const transfer = [...files.map((file) => file.bytes), runtime, phonemizer, phonemizerData].filter((buffer): buffer is ArrayBuffer => buffer !== undefined);
       worker.postMessage({ type: 'load', engine: voice.engine, cache: VOICE_CACHE, files, engineFiles } satisfies VoiceLoadRequest, transfer);
     });
@@ -213,6 +205,12 @@ class Speaker implements BigWorker {
       this.end();
     };
     return worker;
+  }
+
+  /** The bytes of the engine's files, which the worker is handed: those that could not be stored, and the others read from the device. */
+  private async engineBytes(unstored: readonly (ArrayBuffer | null)[]): Promise<ArrayBuffer[]> {
+    const files = engineFilesOf(this.voice);
+    return Promise.all(files.map(async (file, i) => unstored[i] ?? (await voiceFiles.fetchFiles([file]))[0]!));
   }
 
   /** The worker was just asked or just answered: it has SILENT_FOR_MS more to say something, while anything is asked. */

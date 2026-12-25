@@ -8,6 +8,7 @@
 import type { ShelfBook } from '../vocab/db';
 import { notStarted } from './compare-books';
 import { appLanguage } from './languages';
+import { shelfFinished } from './shelf';
 
 /** The book open last, when that was after the reader last picked a language under "I am learning" (`chosenAt`); else null. */
 function lastSincePick(books: readonly ShelfBook[], chosenAt: number): ShelfBook | null {
@@ -17,10 +18,20 @@ function lastSincePick(books: readonly ShelfBook[], chosenAt: number): ShelfBook
 
 /**
  * The book Continue reading opens: the one open last, read in or not. A language picked after that is the reader's newer
- * word (R22 hana-3): the last book in that language then, or null when there is none to go on with.
+ * word (R22 hana-3): the last book in that language then, or null when there is none to go on with. When that book is
+ * finished, the start page offers the next one instead of Continue reading (nextBookIsDue).
  */
 export function bookToContinue(books: readonly ShelfBook[], language: string, chosenAt: number): ShelfBook | null {
   return lastSincePick(books, chosenAt) ?? books.find((book) => appLanguage(book.language) === language || book.language === language) ?? null;
+}
+
+/**
+ * Whether the start page offers the next book in place of Continue reading: the book it would open is finished. An
+ * unfinished book further down the shelf is not opened instead: the reader did not leave off there (25 Dec 2026).
+ */
+export function nextBookIsDue(books: readonly ShelfBook[], language: string, chosenAt: number): boolean {
+  const last = bookToContinue(books, language, chosenAt);
+  return last !== null && shelfFinished(last);
 }
 
 /**

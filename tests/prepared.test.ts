@@ -571,6 +571,22 @@ describe('a book opened again (Ane, 15 Dec 2026: the language pack loaded at eve
     expect(again.analyser.tokenize('Para 10 Anansi spoke.').find((t) => t.text === 'Anansi')?.lemma).toBe('name:Anansi');
   });
 
+  it('ends a pack that stopped answering as soon as its load is given up, so that the next one need not wait for it', async () => {
+    analyserBookText.blocks = async () => ['Para Hasen liefen.'];
+    const terminate = vi.fn();
+    const analyse = vi.fn(() => new Promise<string[][]>(() => {}));
+    const worker = new SleepingWorker<string>(async () => ({ worker: { terminate } as unknown as Worker, backend: { analyse } }));
+    const analyser = new PreparedAnalyser<string>(worker, () => {}, { name: 'test', version: 'test-1', tokens: () => [], segments: () => [] });
+    const givenUp = new AbortController();
+    void readyForBook(analyser, worker, new KeptSplits<string>('de', 'test-1', memoryShelf()), { downloaded: 0.8, started: 0.9 }, () => {}, givenUp.signal).catch(() => {});
+    await vi.waitFor(() => expect(analyse).toHaveBeenCalled());
+    expect(turnHolder()).toBe(worker);
+
+    givenUp.abort();
+    expect(turnHolder()).toBeNull();
+    await vi.waitFor(() => expect(terminate).toHaveBeenCalled());
+  });
+
   it('gives the words kept for a book without starting the pack while packs are held back, and carries on once they are not (red team, 22 Dec 2026)', async () => {
     const book = Array.from({ length: 2_500 }, (_, i) => `Para ${i} Hasen liefen.`);
     analyserBookText.blocks = async () => [...book];

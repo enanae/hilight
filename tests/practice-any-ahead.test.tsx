@@ -7,6 +7,7 @@ import { PracticeView } from '../src/app/components/PracticeView';
 import { language, levels, modal } from '../src/app/state';
 import { nextChapter, type PagesAhead } from '../src/app/warm-up';
 import { lookupWord } from '../src/dictionary/lookup';
+import { loadWordTypes } from '../src/dictionary/word-types';
 import { DEFAULT_LEVELS } from '../src/levels/config';
 import { sessionSize } from '../src/practice/settings';
 import type { Book } from '../src/types';
@@ -67,8 +68,9 @@ afterEach(async () => {
   localStorage.clear();
 });
 
-/** The session's lookups, and the sense fitting each card's sentence, take a few promise steps to settle. */
+/** The session's lookups, and the sense fitting each card's sentence, take a few promise steps to settle once the word types are loaded. */
 async function lookupsSettle(): Promise<void> {
+  await loadWordTypes('es');
   await act(() => new Promise<void>((resolve) => setTimeout(resolve, 0)));
 }
 
@@ -76,7 +78,7 @@ async function runAnyOfMyWords(): Promise<void> {
   render(<PracticeView now={() => NOW} sentenceFor={() => null} />);
   await findDialog('Practice');
   await act(async () => {});
-  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Words due today/ })));
+  await act(() => void fireEvent.click(screen.getByRole('button', { name: /^New words to practise/ })));
   await act(() => void fireEvent.click(screen.getByRole('button', { name: /^Start with/ })));
   await lookupsSettle();
   for (let i = 0; i < 3; i++) {

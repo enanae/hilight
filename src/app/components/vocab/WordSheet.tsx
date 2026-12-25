@@ -9,6 +9,7 @@
  * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
  * row is Back to list.
  */
+import { useStartAgain } from '../../use-start-again';
 import { usePressDrawn } from '../../use-press-drawn';
 import { ListsPicker } from '../ListsPicker';
 import { Icon } from '../Icon';
@@ -38,9 +39,11 @@ import { Reading } from '../Reading';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
-import { closestText, cutShort, partOfSpeech, shortGloss, useLookup } from './meaning';
-import { chosenSense, defineGroups, flatSenses, type ChosenSense } from './define-groups';
-import { typeRank, useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
+import { closestText } from '../../closest-text';
+import { definitionAmong, definitionOf, groupsOf } from '../../shown-definition';
+import { cutShort, useLookup } from './meaning';
+import { flatSenses, type ChosenSense } from './define-groups';
+import { useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
 import { DefineTab } from './DefineTab';
 import { PanelWord } from './PanelWord';
 import { LevelRow, SheetFrame } from './SheetFrame';
@@ -113,17 +116,18 @@ export function WordSheet(props: Props): JSX.Element {
   const types = useWordTypes(language);
   const typesIn = !waitsForWordTypes(language);
   const groups = useMemo(
-    () => (typesIn ? defineGroups(entry, written, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, written, owner, kind)) : []),
-    [entry, group.key, written, language, types, typesIn],
+    () => (typesIn ? groupsOf(entry, { language, word: group.key }, types) : []),
+    [entry, group.key, language, types, typesIn],
   );
   const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
-  useEffect(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
+  useStartAgain(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
   const shownHere = linkedTo === null ? null : closestText(flatSenses(groups).map((one) => one.sense.text), linkedTo);
-  const chosen = chosenSense(groups, shownHere, pickedSense(language, group.key));
+  const linked = flatSenses(groups).find((one) => one.sense.text === shownHere);
+  const chosen = linked ?? definitionAmong(groups, entry, { language, word: group.key });
   // A choice that changes the definition shows where it reached: the line under the word and the tabs that follow it
   // take a soft fill that fades (the reader test of Define: nothing showed that the other tabs had changed).
   const [changed, setChanged] = useState(0);
-  useEffect(() => setChanged(0), [group.key]);
+  useStartAgain(() => setChanged(0), [group.key]);
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
     pickSense(language, group.key, text);
@@ -138,7 +142,7 @@ export function WordSheet(props: Props): JSX.Element {
   const history = useWordHistory(
     language,
     chosenWord ?? written,
-    chosen?.sense.partOfSpeech || (entry ? partOfSpeech(entry) || null : null),
+    (chosen ?? (entry && definitionOf(entry, { language, word: group.key }, types)))?.sense.partOfSpeech || null,
     chosenWord ? null : entry ? lemmaOf(entry, written) : null,
   );
   // The way to the parts on the Family tab, at the top of Context (root cause 5); only where there is a Family tab.
@@ -155,7 +159,7 @@ export function WordSheet(props: Props): JSX.Element {
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
-  useEffect(() => {
+  useStartAgain(() => {
     setTab(props.startTab ?? 'define');
     setOnlyForm(null);
     setAttempt(0);
@@ -250,18 +254,15 @@ function WordHead(props: {
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [pickingLists, setPickingLists] = useState(false);
-  useEffect(() => setPickingLists(false), [group.key]);
+  useStartAgain(() => setPickingLists(false), [group.key]);
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
   const fromSentence = wordFromSentence(useSentenceTranslations(around, language));
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
-  const definition = chosen
-    ? [cutShort(chosen.sense.text), [chosen.sense.partOfSpeech.toLowerCase(), chosen.group.own ? '' : chosen.group.word].filter(Boolean).join(' · ')]
-    : result?.ok && hasMeanings(result.entry)
-      ? [shortGloss(result.entry), partOfSpeech(result.entry)]
-      : null;
+  const shown = chosen ?? (result?.ok && hasMeanings(result.entry) ? definitionOf(result.entry, { language, word: group.key }, null) : null);
+  const definition = shown && [cutShort(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.
   void wordSplitting.value;
   const reading = readingOf(group.key, language);
@@ -728,7 +729,7 @@ function FormsTab({
 }): JSX.Element {
   const paradigms = useParadigms(language);
   const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => setChosen(null), [group.key, language]);
+  useStartAgain(() => setChosen(null), [group.key, language]);
   const times = useMemo(() => {
     const count = new Map<string, number>();
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);

@@ -4,6 +4,8 @@
  * (mats-1); nothing said it was nearly full, and the only ways to free room were removing a book or deleting
  * everything.
  */
+import { effect } from '@preact/signals';
+import { notKept } from '../downloads/no-room';
 import { readSittings } from '../diary/sittings';
 import { SPLITS_CACHE } from '../text/analysers/kept-splits';
 import { deviceNoun } from '../device-kind';
@@ -67,8 +69,23 @@ export const NEARLY_FULL_MESSAGE = 'This device is nearly full, so HiLight may s
 export async function warnIfNearlyFull(): Promise<boolean> {
   if (!nearlyFull(await spaceUse())) return false;
   if (actionToast.peek()) return false;
-  actionToast.value = { message: NEARLY_FULL_MESSAGE, label: 'Make room', run: () => openSettingsAt({ page: 'storage' }) };
+  actionToast.value = { message: NEARLY_FULL_MESSAGE, ...makeRoom };
   return true;
+}
+
+/** The message after a download that could not be kept (downloads/no-room.ts). */
+export const NOT_KEPT_MESSAGE = 'There is not enough room on this device to keep the download.';
+const NOT_KEPT_DETAIL = 'HiLight will download it again the next time you need it.';
+
+const makeRoom = { label: 'Make room', run: () => openSettingsAt({ page: 'storage' }) };
+
+/** Say once a visit that a download could not be kept, when no other message is up. */
+export function tellWhenNotKept(): void {
+  const stop = effect(() => {
+    if (!notKept.value || actionToast.value) return;
+    actionToast.value = { message: NOT_KEPT_MESSAGE, detail: NOT_KEPT_DETAIL, ...makeRoom };
+    queueMicrotask(() => stop());
+  });
 }
 
 // ─── The copies of words kept before a join ──────────────────────────

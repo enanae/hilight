@@ -121,6 +121,8 @@ export interface PhraseStore {
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
   exportRows(language: string): SavedPhrase[];
+  /** Whether the language's stored phrases could not be read: what is in memory is then only this visit's changes. */
+  couldNotRead(language: string): boolean;
   subscribe(listener: (change: PhraseChange) => void): () => void;
 }
 
@@ -277,6 +279,8 @@ export function createPhraseStore(): PhraseStore {
     },
 
     exportRows: (language) => [...(loaded.get(language)?.values() ?? [])],
+
+    couldNotRead: (language) => unread.has(language),
 
     subscribe(listener) {
       listeners.add(listener);

@@ -788,7 +788,7 @@ const learntOnly = <Piece>(parts: readonly ReadPart<Piece>[]): ReadPart<Piece>[]
  * Ready the analyser for the shown book and return it: take back what was kept of the book's splits, and only when
  * some of the book was never split, start the worker (download and build, its progress up to `shares.started`) and
  * split the rest (up to 1). Then split the dictionary forms of its words in the background. The worker ends if that
- * fails, and when the analyser is released.
+ * fails, when the load is given up, and when the analyser is released.
  */
 export async function readyForBook<Piece>(
   analyser: PreparedAnalyser<Piece>,
@@ -796,7 +796,9 @@ export async function readyForBook<Piece>(
   kept: KeptSplits<Piece> | null,
   shares: LoadShares,
   onProgress: (fraction: number) => void,
+  givenUp?: AbortSignal,
 ): Promise<LoadedAnalyser> {
+  givenUp?.addEventListener('abort', () => worker.stop(), { once: true });
   /** What the book in use is called, once every split of it is kept (LoadedAnalyser.holdsWhole). */
   let whole: string | null = null;
   let book: KeptBook<Piece> | null = null;

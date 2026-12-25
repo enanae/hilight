@@ -67,7 +67,7 @@ export function StudyPage(): JSX.Element {
       <BookSection title="While you read">
         <LevelButtonsChoice />
         <TickRow
-          label="When I turn the page, mark its underlined words Known"
+          label="When I turn the page, mark the underlined words on it Known"
           hint="You can undo each page."
           checked={readPastKnown.value}
           onChange={(on) => (readPastKnown.value = on)}

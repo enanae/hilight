@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { PHONE, openFullReader, openPlace, settle } from './lib/full-reader.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 /** Every new document of the tab runs `days` later than the real clock. */
 async function daysLater(page, days) {
@@ -33,7 +34,7 @@ export async function phoneTheFirstPracticeAfterTimeAwayIsFive(ctx) {
   await page.waitForBook({ timeout: 30_000 });
   await settle(page, 800);
   await openPlace(page, 'Practice', '.practice-content:is([open], .practice-column) .practice-sources');
-  await page.clickButton('Words due today', { within: 'dialog.modal[open]', partial: true });
+  await chooseDueOrNew(page, { within: 'dialog.modal[open]' });
   await settle(page);
   const away = await practiceStart(page);
   assert.equal(away.chosen?.replace(/\W/g, ''), '5', `5 is chosen after two months away (${JSON.stringify(away)})`);

@@ -1,21 +1,16 @@
 /** Finding what the word panel shows: the word's definitions, and the one meant in its sentence. */
-import { senseOutsideItsPhrase } from '../../phrase-senses';
 import { opensSentence } from '../../../dictionary/casing';
 import { isBookName } from '../../../text/book-names';
-import { tableForm } from '../../../forms/registry';
 import { peekLookup, printedForLookup } from '../../../dictionary/cached-lookup';
 import type { LookupResult } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { language, type DefinitionPopup as DefinitionPopupState } from '../../state';
-import { entryOf, hereIndex, partSenses, shownLemma, wordSenses, type Sense } from './senses';
+import { entryOf, partSenses, shownLemma, wordSenses, type Sense } from './senses';
 import { pickedSense } from '../../sense-picks';
-import { fittingSense, grammarWordSense } from '../../../dictionary/sense-fit';
-import { isPersonSense, senseByVerb } from '../../pronoun-person';
-import { lemmaByFrame } from '../../frame-lemma';
+import { definitionWhileReading } from '../../shown-definition';
 import type { ExpressionAt } from '../../../phrases/expressions';
-import { listedGrammarWords } from '../../../phrases/grammar-words';
 import { knownSentenceTranslations, type WordInSentence } from '../../sentence-help';
-import { classAfterPronoun, entryWithPronominal, knownPronominal } from '../../pronominal-senses';
+import { entryWithPronominal, knownPronominal } from '../../pronominal-senses';
 import type { LowFacts } from './LowLine';
 import { primaryLanguage } from '../../../text/word-key';
 
@@ -26,9 +21,8 @@ export function peekedResult(popup: DefinitionPopupState): LookupResult | null {
 }
 
 /**
- * The word's meanings and the one Here shows (F1): the reader's own pick; else the one that fits the word in its
- * sentence, by the class the analyser gave it and the sentence's translation once this device has made it
- * (sense-fit.ts); else the dictionary's first.
+ * The word's meanings and the one Here shows (F1), as shown-definition.ts chooses it; `chosen` is false where that is
+ * only a guess.
  */
 export function panelSenses(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null, expression: ExpressionAt | null = null): { senses: Sense[]; here: number; chosen: boolean } {
   const lang = language.value;
@@ -42,47 +36,20 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
   // An idiom that may be meant word by word comes after the word's own meanings and is not chosen for it
   // (expression-meaning.ts: "bajó la cabeza" may be lowered her head).
   const senses = expression?.uncertain ? [...own, ...phrase] : [...phrase, ...own];
-  const picked = pickedSense(lang, popup.word);
   // Inside an expression the expression's meaning comes first, whatever sense was picked for the word alone (Ane, 11
   // Dec: "om" picked as "about" stayed "about" in "det du ba meg om").
   if (phrase.length > 0 && !expression?.uncertain) return { senses, here: 0, chosen: true };
   // A compound with no entry of its own is shown by its parts side by side: the sentence fitting one part's meaning
   // made that part's look like the word's (Norwegian utslag "outcome" showed "slag: a hit", round 15 check, 14 Dec 2026).
-  if (picked === null && !entry && (popup.partEntries?.length ?? 0) > 1) return { senses, here: 0, chosen: false };
-  const fitted = picked === null && senses.length > 1 ? fittingSense(senses, translations, classAfterPronoun(around, lang, found)) : -1;
-  // The verb beside "sie" says whether it is she, they or the polite you, more surely than the translation's
-  // reading of a word it may leave unmarked (pronoun-person.ts); an object's sense the translation chose stays.
-  const byVerb = picked === null && (fitted < 0 || isPersonSense(senses[fitted])) ? senseByVerb(senses, around, lang) : -1;
-  if (byVerb >= 0) return { senses, here: byVerb, chosen: true };
-  if (fitted >= 0) return { senses, here: fitted, chosen: true };
-  // Which of the spelling's dictionary words it is, by what follows it ("de la en plan": legge, not la).
-  const framed = picked === null && around ? lemmaByFrame(lang, around.word, around.after) : null;
-  const ofFramed = framed === null ? -1 : senses.findIndex((sense) => (sense.of ?? entry?.word)?.toLowerCase() === framed && !sense.expression);
-  if (ofFramed >= 0) return { senses, here: ofFramed, chosen: true };
-  // HiLight's own short definition, first in the list, already is the grammar word's (round 8).
-  const grammar = picked === null && !senses[0]?.ownSense && listedGrammarWords(lang)(popup.word) ? grammarWordSense(senses, knownLevelWord(lang, popup.word)) : -1;
-  if (grammar >= 0) return { senses, here: grammar, chosen: true };
-  // A sense the dictionary gives only inside a phrase that does not stand here is not the first guess: Danish bakket
-  // in "bakket ud" (backed out) is no "bakke op" (to back up), round 13 (phrase-senses.ts).
-  const outside = (sense: Sense) => !!around && senseOutsideItsPhrase(sense.text, around.sentence, around.word);
-  const free = picked === null && senses[0] && outside(senses[0]) ? senses.findIndex((sense) => !outside(sense)) : -1;
-  if (free > 0) return { senses, here: free, chosen: false };
-  // Only the reader's own pick says which sense is meant; the dictionary's first is a guess.
-  return { senses, here: hereIndex(senses, picked), chosen: picked !== null };
+  if (pickedSense(lang, popup.word) === null && !entry && (popup.partEntries?.length ?? 0) > 1) return { senses, here: 0, chosen: false };
+  const { at, settled } = definitionWhileReading(senses, { language: lang, word: popup.word, around, translations }, found);
+  return { senses, here: at, chosen: settled };
 }
 
 /** The word's own sense here, as the line shows it outside an expression: what the expression's card leaves the line. */
 export function ownSenseHere(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): Sense | null {
   const { senses, here } = panelSenses(popup, result, around, null);
   return senses[here] ?? null;
-}
-
-/**
- * The word whose level the word shows, where the language's table of forms knows the word; undefined where it does not
- * (Hindi has no table, so दे's level word is दे itself, which says nothing about whether it is देना's form).
- */
-function knownLevelWord(lang: string, word: string): string | undefined {
-  return tableForm(lang, word) === null ? undefined : vocabulary.levelWord(lang, word);
 }
 
 /**

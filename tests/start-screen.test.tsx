@@ -17,6 +17,7 @@ import { writeStored } from '../src/storage';
 
 vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
+  fetchWordLists: vi.fn(),
   openBookFile: vi.fn(async () => {}),
   openShelfBook: vi.fn(async () => {}),
 }));
@@ -149,6 +150,20 @@ describe('a returning reader', () => {
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[0]);
     fireEvent.click(screen.getByRole('button', { name: /^Marianela/ }));
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
+  });
+
+  it('offers the next book, once, when the last one is finished, and the finished one from its row', () => {
+    const finished = { ...book('done', 'Platero'), openedAt: 9, story: 1, progress: 1 };
+    shelf.value = [finished, book('m', 'Marianela')];
+    const onBrowse = vi.fn();
+    const { container } = render(<StartScreen hidden={false} onBrowse={onBrowse} />);
+    expect(screen.queryByRole('button', { name: 'Continue reading' })).toBeNull();
+    const open = screen.getByRole('button', { name: 'Open a book' });
+    expect(container.querySelector('.start-band')?.contains(open)).toBe(true);
+    fireEvent.click(open);
+    expect(onBrowse).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: /^Platero/ }));
+    expect(openShelfBook).toHaveBeenCalledWith(finished);
   });
 
   it('keeps the language picked under "I am learning", and Continue reading opens its last book (R22 hana-3)', () => {

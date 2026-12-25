@@ -427,9 +427,9 @@ describe('a dictionary downloaded before the site rebuilt it', () => {
     expect(old).not.toBe(dictionaryBuildOnSite('es'));
     Object.assign(state, build(LINES, 4, 'b'));
     state.fail = 'b1.txt.gz';
-    // A failed update says nothing and keeps the stored dictionary whole.
+    // A failed update says nothing and keeps the stored dictionary whole, with what arrived of the new one for next time.
     expect(await updateDictionary('es')).toBe('failed');
-    expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/index.json']);
+    expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/b0.txt.gz', 'es/index.json']);
     expect((await offlineSections('es', 'casar'))?.[0]?.definitions).toEqual(['to marry']);
     state.fail = null;
     expect(await updateDictionary('es')).toBe('done');

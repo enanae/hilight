@@ -1,0 +1,40 @@
+# The dev site
+
+Ane, 25 Dec 2026: "can we open a dev webpage i can test through github io?" and "make sure no user ends up on it by mistake".
+
+The dev site is the newest work on the branch `dev`, on a web address of its own. It is for testing on a phone or a computer before a version is released.
+
+## Why it has an organisation of its own
+
+A browser keeps one storage for each host name, whatever comes after the slash. A page anywhere under `enanae.github.io` could read, change and delete the words and books of the live site there, also from a second repository. So the dev site is in the repository `hilight` of a separate GitHub organisation, which gives it another host name (`<organisation>.github.io/hilight/`). The browser then keeps the two apart by itself: databases, stored settings, offline copies and service workers. The app needs no other names for what it stores, and what Ane tests is the app that readers will get.
+
+## How it is updated
+
+- The organisation's repository holds one workflow, [`tools/dev-site/caller.yml`](../tools/dev-site/caller.yml). About every fifteen minutes it runs [`dev-site.yml`](../.github/workflows/dev-site.yml) from the branch `dev` here. GitHub may start a timetable late when it is busy.
+- When there is a new commit on `dev`, that commit is built, opened in a browser as a new reader, and published there. When the build or the check fails, the last dev site stays up.
+- The workflow has the rights of the organisation's repository only. It cannot change this repository or the live site.
+- To build it at once, press **Run workflow** under Actions in the organisation's repository.
+
+## What differs from the live site
+
+Only what [`tools/dev-site/mark.mjs`](../tools/dev-site/mark.mjs) and `__DEV_COMMIT__` add, both of them only in a dev site build:
+
+- On a device's first visit, a page says that this is the test version, with a main button to the real HiLight and a smaller one into the test version.
+- The name is "HiLight dev" in the tab and on the Home Screen, and the icon is blue.
+- The start page shows the commit and a link to the real HiLight, where the tagline is on a laptop (on a phone once there is a book on the shelf, because there is no room before that). Help shows the commit too. Nothing is added to the reading page.
+- Search engines are asked to leave out every page, and there is no sitemap.
+- No visit is counted (`src/app/visit-count.ts` counts only on the live host).
+
+Do not link to the dev site from the live site, the website pages or the README.
+
+There is no code to type at the door. The files of a site without a server are open to anyone, so a code would not protect anything, and every test would have to pass it.
+
+## Tests and simulated readers
+
+The first page is left out in a browser driven by a program (`navigator.webdriver`). To leave it out in any other browser, store `dev-site-opened` = `yes` in `localStorage` before the page loads.
+
+To make a dev build by hand, in a checkout of its own because files are changed in place: `node tools/dev-site/mark.mjs && HILIGHT_DEV_COMMIT=$(git rev-parse --short=7 HEAD) npm run build`.
+
+## Trying it with real words, and starting empty
+
+On the live site: Settings, Data, make a backup. On the dev site: **Restore from backup** on the start page. To start empty again: Settings, Data, **Delete everything**. This deletes only what is on the dev site.

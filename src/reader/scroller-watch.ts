@@ -25,6 +25,8 @@ export interface ScrollerWatch {
   onScrolled(): void;
   /** The scroll has rested for a moment (NOTE_AFTER_MS), in text that runs across. */
   onRested?(): void;
+  /** A press on the text is over, and it did not scroll the page. */
+  onPressed?(): void;
 }
 
 /** How each watched scroller takes in a change of its width (see followWidth). */
@@ -114,6 +116,15 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch, text:
     }, NOTE_AFTER_MS);
   };
   scroller.addEventListener('scroll', onScroll, { passive: true });
+  let pressTimer: ReturnType<typeof setTimeout> | undefined;
+  const onPointerUp = () => {
+    const from = axis().offset(scroller);
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => {
+      if (axis().offset(scroller) === from) watch.onPressed?.();
+    }, NOTE_AFTER_MS);
+  };
+  scroller.addEventListener('pointerup', onPointerUp, { passive: true });
   // A mouse wheel turns downwards; vertical text scrolls sideways, so the wheel pages it forward to the left.
   const onWheel = (event: WheelEvent) => {
     if (!watch.vertical() || event.ctrlKey || Math.abs(event.deltaY) <= Math.abs(event.deltaX) || wheelScrollsInside(event, scroller)) return;
@@ -141,5 +152,7 @@ export function watchScroller(scroller: HTMLElement, watch: ScrollerWatch, text:
     scroller.removeEventListener('wheel', onWheel);
     cancelAnimationFrame(frame);
     clearTimeout(noteTimer);
+    clearTimeout(pressTimer);
+    scroller.removeEventListener('pointerup', onPointerUp);
   };
 }

@@ -19,6 +19,11 @@ describe('Thai around a name the word list does not have', () => {
     [['เดีย', 'วกับฟ', 'ยอร์ด'], ['เดียว', 'กับ', 'ฟยอร์ด']],
     // "Quebec, at": two unlisted pieces close together are one stretch.
     [['ค', 'วิ', 'เบ', 'กอ', 'ย่าง'], ['ควิเบก', 'อย่าง']],
+    // "seems (a misspelled) ice cream": ดู|เห|มือ|น is one listed word across the edge of what is cut again.
+    [['ชิ้น', 'ดู', 'เห', 'มือ', 'น', 'ไอศ', 'ครีม'], ['ชิ้น', 'ดูเหมือน', 'ไอศ', 'ครีม']],
+    // "not know, you know" and "is not only": "not" beside a listed word is no name.
+    [['ไม่รู้', 'สิ'], ['ไม่', 'รู้', 'สิ']],
+    [['ที่', 'ไม่ใช่', 'แค่'], ['ที่', 'ไม่', 'ใช่', 'แค่']],
   ])('cuts %j again', (pieces, words) => {
     expect(withNamesCutAgain(pieces, LIST)).toEqual(words);
   });

@@ -7,6 +7,7 @@ import { formatCount } from '../format';
 import { overdueRequest } from '../requests';
 import { sheetOverSlip, updateOffer, waitingOffer, type Offer } from '../offers';
 import { closeTip } from '../tips';
+import { openPill } from './InkPill';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { useUnasked } from '../unasked';
 import { LiveRegion } from './LiveRegion';
@@ -175,9 +176,9 @@ function toastForTheSlip(all: readonly Toast[]): Toast | null {
   const error = [...all].reverse().find((toast) => toast.kind === 'error');
   if (error) return error;
   if (slipTaken() || tipInSlip.value) return null;
-  // A notice ("You are offline") waits while the What's new card is up, one message at a time; an undo of the
-  // reader's own action does not.
-  const shown = whatChangedOnScreen.value ? all.filter((toast) => toast.kind !== 'notice') : all;
+  // A notice ("You are offline") waits while the What's new card is up, one message at a time, and while a menu is open,
+  // whose choices it covered (25 Dec 2026); an undo of the reader's own action does not.
+  const shown = whatChangedOnScreen.value || openPill.value !== null ? all.filter((toast) => toast.kind !== 'notice') : all;
   return shown.at(-1) ?? null;
 }
 

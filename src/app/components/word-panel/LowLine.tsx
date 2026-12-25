@@ -32,6 +32,7 @@ import type { ShownParts } from './use-word-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { ListsPicker } from '../ListsPicker';
 import { shortGloss, useLookup } from '../vocab/meaning';
+import { useWordTypes } from '../../../dictionary/word-types';
 import type { PatternPiece, SlotWord } from '../../expression-here';
 import { ShowDefinitionButton } from './ShowDefinition';
 import { PatternCard } from './PatternCard';
@@ -680,9 +681,10 @@ function SlotWordLine({ slot, lang }: { slot: SlotWord; lang: string }) {
   const { word } = slot;
   // Looked up as the word's own panel looks it up: by the form the analyser gives, where it gives one (see SlotWord).
   const result = useLookup(lang, slot.lookup ?? word, 0);
+  const types = useWordTypes(lang);
   // The analyser's own definition comes first, as on the word's own line (wordSenses); then the dictionary's.
   const own = glossSenses(slot.gloss)[0];
-  const definition = own ? meaningParts(own.text).gloss : result?.ok ? shortGloss(result.entry) : '';
+  const definition = own ? meaningParts(own.text).gloss : result?.ok ? shortGloss(result.entry, { language: lang, word }, types) : '';
   const gloss = definition || (result === null ? 'Looking up…' : NO_DEFINITION);
   const found = definition !== '';
   return (
