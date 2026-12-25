@@ -102,8 +102,6 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
     row.current?.scrollIntoView?.({ block: 'start' });
   }, []);
   const ask = async () => {
-    // The question comes under the words: closed, or a long list would put it out of sight.
-    setOpen(false);
     setPlan({ ...(await planUndo(record, vocabulary)), added: await stillAsAdded(record.language, addedWith(record)) });
   };
   const undo = async () => {
