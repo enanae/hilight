@@ -7,8 +7,11 @@
  * For each press it prints, in ms from the moment the finger comes down: the first change on screen, the first picture
  * that shows most of the result, and the last change. STEPS_ONLY=<part of a name,...> takes those steps alone,
  * STEPS_PROFILE=1 prints where the time went instead, by source function.
+ * STEPS_FILM=<folder> keeps the pictures of the round in the middle, with their times, for tools/film-presses.py.
  * STEPS_FRAMES=1 prints every picture (ms, % of the screen changed), STEPS_ROUNDS=<n> repeats (median and all rounds).
  */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { clear, installPressTimes, openWord, pressFilmed, toChapterEnd, toStartPage } from './lib/answers.mjs';
 import { loadSourceMaps, printProfile } from './lib/cpu-profile.mjs';
 import { LAPTOP, openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
@@ -31,6 +34,8 @@ const STEPS = [
   ['Ignore', commonWord, (page) => page.clickButton('Ignore', { within: '.hl-popup', partial: true })],
   ['Fix: Undo a split', async (page) => (await split(page), await page.clickButton('Split', { within: '.hl-popup' })), (page) => page.clickButton('Undo', { within: '.hl-popup', partial: true })],
   ['Next word', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Next word', { partial: true })],
+  ['Close the word panel', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Close', { within: '.hl-popup', partial: true })],
+  ['Scroll the page', clear, (page) => swipeUp(page)],
   ['Menu: Vocabulary', async (page) => (await clear(page), page.openDesk()), (page) => page.clickButton('Vocabulary', { within: '#desk' })],
   ['Vocabulary: a word', vocabulary, (page) => pressFirst(page, '#vocab-panel .vb-row-btn')],
   ['Vocabulary: Context', wordPage, (page) => page.clickButton('Context', { within: '#vocab-panel' })],
@@ -132,6 +137,19 @@ async function tapWord(page) {
   await (page.mobile ? page.click(at.x, at.y) : page.rightClick(at.x, at.y));
 }
 
+/** One finger drawn up the page, as a reader does to read on: 300 px in a fifth of a second. */
+async function swipeUp(page) {
+  const from = { x: 200, y: 600 };
+  await page.touch('touchStart', [from]);
+  for (let i = 1; i <= 12; i++) {
+    await settleFrame();
+    await page.touch('touchMove', [{ x: from.x, y: from.y - i * 25 }]);
+  }
+  await page.touch('touchEnd', []);
+}
+
+const settleFrame = () => new Promise((resolve) => setTimeout(resolve, 16));
+
 async function pressFirst(page, selector) {
   const at = await page.evaluate((s) => {
     const button = [...document.querySelectorAll(s)].find((b) => window.__e2e.inView(b) && b.getBoundingClientRect().top > 150);
@@ -170,11 +188,24 @@ async function profiled(page, name, press) {
   printProfile((await page.session.send('Profiler.stop')).profile);
 }
 
+/** The pictures of one press and their times, in a folder named after the step. */
+function keepFilm(name, { film, path, up, first, result, done }) {
+  const folder = join(process.env.STEPS_FILM, name.toLowerCase().replaceAll(/[^a-z0-9]+/g, '-'));
+  mkdirSync(folder, { recursive: true });
+  film.forEach(({ png }, i) => writeFileSync(join(folder, `${i}.png`), png));
+  writeFileSync(join(folder, 'film.json'), JSON.stringify({ name, path, up, first, result, done, times: film.map(({ ms }) => ms) }));
+}
+
 const median = (numbers) => numbers.toSorted((a, b) => a - b)[Math.floor(numbers.length / 2)];
 
 async function steps(ctx, size, wanted) {
   const page = await openFullReader(ctx, { ...size, motion: true, before: installPressTimes });
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
+  // The harness's phone says it has a mouse that hovers, so rows and buttons fade as on a laptop; a real phone has none.
+  if (page.mobile) {
+    const features = Object.entries({ hover: 'none', 'any-hover': 'none', pointer: 'coarse', 'any-pointer': 'coarse', 'prefers-reduced-motion': 'no-preference' });
+    await page.session.send('Emulation.setEmulatedMedia', { features: features.map(([name, value]) => ({ name, value })) });
+  }
   // A finger stays down about this long in a tap; the harness's own tap is shorter than a frame on a slow device.
   page.click = (x, y) => page.longPress(x, y, { ms: HOLD_MS });
   for (const [name, ready, press] of STEPS) {
@@ -196,6 +227,7 @@ async function steps(ctx, size, wanted) {
     if (films.length === 0) continue;
     const of = (key) => `${median(films.map((f) => f[key]))}${films.length > 1 ? ` (${films.map((f) => f[key]).join(' ')})` : ''}`;
     console.log(`STEP ${page.mobile ? 'phone' : 'laptop'} ${name}: first ${of('first')}, result ${of('result')}, done ${of('done')} ms; let go at ${films[0].up}`);
+    if (process.env.STEPS_FILM) keepFilm(name, films.toSorted((a, b) => a.result - b.result)[Math.floor(films.length / 2)]);
     if (process.env.STEPS_FRAMES) for (const { frames } of films) console.log(`  ${frames.map(([ms, share]) => `${ms}:${share}%`).join('  ')}`);
   }
 }
@@ -203,19 +235,19 @@ async function steps(ctx, size, wanted) {
 const half = (from, to) => (name) => STEPS.slice(from, to).some(([other]) => other === name);
 
 export async function phoneWordAndVocabulary(ctx) {
-  await steps(ctx, PHONE, half(0, 14));
+  await steps(ctx, PHONE, half(0, 16));
 }
 
 export async function phonePlaces(ctx) {
-  await steps(ctx, PHONE, half(14));
+  await steps(ctx, PHONE, half(16));
 }
 
 export async function laptopWordAndVocabulary(ctx) {
-  await steps(ctx, LAPTOP, half(0, 14));
+  await steps(ctx, LAPTOP, half(0, 16));
 }
 
 export async function laptopPlaces(ctx) {
-  await steps(ctx, LAPTOP, half(14));
+  await steps(ctx, LAPTOP, half(16));
 }
 
 export const timeouts = { phoneWordAndVocabulary: 600_000, phonePlaces: 600_000, laptopWordAndVocabulary: 600_000, laptopPlaces: 600_000 };

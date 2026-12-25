@@ -30,7 +30,7 @@ function touchFaults(surface) {
     for (const rule of rules) {
       if (rule.cssRules && !rule.selectorText) collect(rule.cssRules);
       else if (rule.selectorText?.includes(':active'))
-        for (const part of partsOf(rule.selectorText)) if (part.includes(':active')) pressRules.push(part.replaceAll(':active', '').trim());
+        for (const part of partsOf(rule.selectorText)) if (part.includes(':active')) pressRules.push(part.replaceAll(/:is\(:active,[^)]*\)|:active/g, '').trim());
     }
   };
   const roots = [document];
@@ -231,4 +231,39 @@ export async function aPressIsSeenAtOnceAndFadesWhenTheFingerLifts(ctx) {
   await checkAll('word panel', '.hl-popup .level-band-row > button');
 
   assert.deepEqual(faults, []);
+}
+
+/**
+ * Chrome holds :active back for about 0.1 s after a finger lands, so a quick tap on Close or Next word showed nothing
+ * until the finger was lifted (films of the most used actions, 25 Dec 2026). The look is there on the finger's own
+ * press now, and goes when the finger scrolls instead.
+ */
+export async function aButtonLooksPressedAsTheFingerLands(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812, mobile: true });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  // The button's look at the moment the page hears of the finger, before anything else can change it.
+  await page.evaluate(() => {
+    window.addEventListener('touchstart', (event) => {
+      const button = event.composedPath().find((el) => el.matches?.('button'));
+      window.__underFinger = button ? { name: button.textContent.trim(), look: getComputedStyle(button).backgroundImage } : null;
+    });
+  });
+  const word = await page.wordRect('casa');
+  await page.click(word.x + word.width / 2, word.y + word.height / 2);
+  await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word panel' });
+  await page.settled({ atLeast: 900 });
+  for (const name of ['Next word', 'Close']) {
+    const at = await page.evaluate((n) => {
+      const button = window.__e2e.button(n, '.hl-popup');
+      return { ...window.__e2e.rect(button), look: getComputedStyle(button).backgroundImage };
+    }, name);
+    await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+    const seen = await page.evaluate(() => window.__underFinger);
+    assert.equal(seen?.name, name, `the finger is on ${name}`);
+    assert.notEqual(seen.look, at.look, `${name} looks pressed as the finger lands`);
+    await page.touch('touchCancel', []);
+    await page.settled();
+    assert.equal(await page.evaluate(() => document.querySelectorAll('.under-finger').length), 0, `${name} is let go when the press is called off`);
+  }
 }

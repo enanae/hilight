@@ -28,7 +28,7 @@
   transition-duration: var(--dur-fast);
   transition-timing-function: ease-out;
 }
-:where(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label:has(> input:is([type='radio'], [type='checkbox'])), .desk-place):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current])):active {
+:where(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label:has(> input:is([type='radio'], [type='checkbox'])), .desk-place):where(:not(:disabled, [aria-disabled='true'], [aria-pressed='true'], [aria-selected='true'], [aria-current])):is(:active, .under-finger) {
   --hover-wash: var(--surface-hover-strong);
 }
 /* A button whose press starts something slow keeps its pressed look until what it started shows (aria-busy), so the
@@ -39,7 +39,7 @@
 }
 /* The press itself never fades in, whatever a control's own transition says (a secondary button's tint took 0.15 s to
    show, so a quick tap showed nothing). At a class's weight and a little more, so that it wins over those. */
-:is(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label, .desk-place):active {
+:is(button, a[href], [role='button'], [role='tab'], [role='menuitem'], summary, label, .desk-place):is(:active, .under-finger) {
   transition-duration: 0s;
 }
 
@@ -49,24 +49,24 @@
     .place-tab, .vb-row-btn, .toc-link, .level-card-open, .footline-row, .panel-nav-arrow,
     .panel-nav-close, .level-add, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
     button.settings-row, .settings-play, .action-menu-button, .panel-button
-  ):is(:active, [aria-busy='true']):not(:disabled) {
+  ):is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
 /* The round Close of a message draws its fill with the background shorthand, which a tint image cannot reach. */
-:is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close, .reading-order-close):active {
+:is(.message-line-close, .hl-assumed-close, .hl-message-close, .placed-message-close, .reading-order-close):is(:active, .under-finger) {
   background-color: var(--fill-strong);
 }
 
 /* The chapter end's main button: as the app's main button (buttons.css .btn-primary). */
-.hl-end-button.hl-end-primary:is(:active, [aria-busy='true']):not(:disabled) {
+.hl-end-button.hl-end-primary:is(:active, .under-finger, [aria-busy='true']):not(:disabled) {
   border-color: var(--primary-fill-hover);
   background: var(--primary-fill-hover);
 }
 
 /* Controls drawn as text or an icon alone, with no box to tint: they dim while pressed, as an iPhone's text buttons do. */
 /* Links too, which the phone's grey flash marked until now. */
-:is(a[href], .upload-link, .running-head-title, .help-pin, .level-handle, .level-bin):active:not(:disabled) {
+:is(a[href], .upload-link, .running-head-title, .help-pin, .level-handle, .level-bin):is(:active, .under-finger):not(:disabled) {
   opacity: 0.55;
 }
 
