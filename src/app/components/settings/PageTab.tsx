@@ -8,7 +8,7 @@ import { useId, useRef } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
-import { BottomBarPicture, TopStripPicture } from './page-picture';
+import { BottomBarPicture, TopStripPicture } from '../page-picture';
 import { TickRow } from './parts';
 import { topStrip } from '../../top-strip';
 import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows } from '../../bottom-bar';

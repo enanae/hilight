@@ -70,6 +70,22 @@ Export an `async function` from a file `e2e/<area>.e2e.mjs`; tests run in the or
 
 In the page, `window.__e2e` has small helpers for the reader's shadow root: `words(text)`, `rect(el)`, `inView(el)`, `firstVisible()`, `counts()`, `levelsOf(word)`, `button(name, within)`, `popup()`.
 
+**Is there a test already?** Search for what the reader presses or reads: `grep -rlF "Back up now" e2e`. The file names say the place, and the first comment in each file says what it holds true. `lib/most-used.mjs` lists the files by what readers do most.
+
+**Easy to get wrong:**
+
+- `page.click` waits a moment between two clicks, as a reader does, so two clicks in a row are not a double press. For that, give the second one `{ quick: true }`.
+- Chrome writes a second download of the same name over the first in these tests. A test that counts the files in the folder finds one, also when the app made two. Count them as the page hands them over (`URL.createObjectURL`, as in `backup-notice.e2e.mjs`).
+- See a new test fail without your fix before you trust it.
+
+**A test that fails now and then:** make it fail often, and then look for the cause.
+
+```bash
+node e2e/run.mjs --reuse --files=notes.e2e.mjs --slow=5 --times=8 aNoteTypedJustBeforeAReloadIsKept
+```
+
+It runs the test 8 times in a page slowed down 5 times. On 25 December 2026, five of seven such tests failed within minutes this way, though each passed alone every time. Four looked or pressed before the page had come to rest: wait for what the reader would see, not for a time. The fifth had found a real fault, a note lost on a slow phone. So do not call a test unsteady before you know why it failed.
+
 Find elements by role, accessible name and data attributes (`.hl-word`, `data-level`, `data-name`, `role="dialog"`), not by layout classes. A test that shows an app defect stays as it should be and is listed in its file's `knownDefects` export with the reason: it is reported as `KNOWN` and does not fail the run, and once it passes it is reported as `FIXED?` and fails the run until the entry is removed.
 
 ## The full-size book and a well-used reader

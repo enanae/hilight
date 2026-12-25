@@ -101,8 +101,7 @@ export function useHomeScreenWelcome(): WelcomeState {
 /** Restore the file made in Safari, then open the book read last there, at its place. */
 async function bringFromSafari(file: File): Promise<void> {
   await restoreFile(file, true);
-  const books = await shelfBooks().catch(() => []);
-  const latest = books.reduce<(typeof books)[number] | null>((last, book) => (last === null || book.openedAt > last.openedAt ? book : last), null);
+  const [latest] = await shelfBooks().catch(() => []);
   if (latest) {
     welcomePutAway.value = true;
     await openShelfBook(latest);

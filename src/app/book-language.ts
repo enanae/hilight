@@ -37,6 +37,8 @@ export async function changeLanguage(code: string): Promise<void> {
     refreshShelf();
   } else learningLanguage.value = code;
   await Promise.all([switchLanguage(code), loadGrammarLists(code)]);
+  // Another was chosen while this one's words were read.
+  if (language.peek() !== code) return;
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
@@ -45,8 +47,18 @@ export async function changeLanguage(code: string): Promise<void> {
   }
 }
 
+/** The switches asked for so far: only the last one takes effect, however long the words of each take to read. */
+let switches = 0;
+
+/** A switch still reading its words is no longer wanted: the book it was for was left. */
+export function dropLanguageSwitch(): void {
+  switches++;
+}
+
 export async function switchLanguage(code: string): Promise<void> {
+  const mine = ++switches;
   await vocabulary.load(code);
+  if (switches !== mine) return;
   if (code !== language.value) dismissUndo();
   language.value = code;
   vocabularyVersion.value++;
