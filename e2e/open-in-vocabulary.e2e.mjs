@@ -125,6 +125,8 @@ export async function laptopOpenInVocabularyDrawsOnlyTheRowsAroundTheWord(ctx) {
   await settle(page, 400);
   await page.clickButton('Open in Vocabulary', { within: '.hl-popup' });
   await page.waitFor(() => document.querySelector('#vocab-panel.open .vt-word-head'), { message: 'the word page' });
+  // The list is drawn after the word's page (use-list-waits.ts), later still on a slow machine.
+  await page.waitFor(() => document.querySelector('#vocab-panel .vb-row'), { message: 'the list beside the word page' });
   await settle(page, 800);
   const list = await page.evaluate(() => ({
     rows: document.querySelectorAll('#vocab-panel .vb-row').length,
