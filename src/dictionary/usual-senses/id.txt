@@ -965,6 +965,7 @@ pemain	Noun	player
 pemakaian	usage
 pemandangan	view
 pemarah	grumpy
+pemasok	Noun	supplier
 pembaca	Noun	reader
 pemberian	Noun	gift; giving
 pembukaan	Noun	opening

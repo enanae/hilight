@@ -2,6 +2,7 @@
 # or rarer sense first (acara "agenda", hati "liver"), and where it only says "active of buat", which leaves the reader
 # to look up another word. Chosen from wordfreq's most used words and the training parts of UD Indonesian GSD and CSUI
 # (CC BY-SA). tools/build-usual-senses.py adds them to id.txt.
+pemasok	Noun	supplier
 tanggal	Noun	date (day of the month)
 tanggal	Verb	to fall out, to come off
 diri	Noun	self
