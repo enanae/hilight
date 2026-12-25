@@ -27,6 +27,10 @@ const noted = () => new Promise((resolve) => setTimeout(resolve, 250));
 const BOOK = { title: 'Ratón Pérez', author: 'Luis Coloma' } as Book;
 let stop: () => void = () => {};
 
+/** Whether the chapter's end is on screen: jsdom lays nothing out. */
+const atEnd = vi.hoisted(() => ({ value: false }));
+vi.mock('../src/dictionary/fetch-ahead-page', async (original) => ({ ...(await original<object>()), chapterEndOnScreen: () => atEnd.value }));
+
 beforeEach(async () => {
   localStorage.clear();
   clearDiary();
@@ -36,6 +40,17 @@ beforeEach(async () => {
 afterEach(() => stop());
 
 describe('keeping the diary', () => {
+  it('at a chapter\'s end, gives its last sentence as the place where the reader stopped, not the top of the screen', () => {
+    document.body.innerHTML = '<div class="epub-scroller"></div><p>' + ['El', 'rey', 'era', 'muy', 'joven.', 'La', 'reina', 'lloraba', 'cada', 'noche.'].map((w) => `<span class="hl-word" data-word="${w}">${w}</span>`).join(' ') + '</p>';
+    const spans = [...document.querySelectorAll<HTMLElement>('.hl-word')];
+    stop = startDiary({ ...fakeReader(BOOK), firstWordOnScreen: () => spans[0]!, markedWordsFrom: () => spans, wordsOnScreen: () => spans.map((span, at) => ({ span, at })) } as unknown as Reader);
+    expect(noteReading()?.lastLine).toBe('El rey era muy joven.');
+    atEnd.value = true;
+    expect(noteReading()).toMatchObject({ firstLine: 'El rey era muy joven.', lastLine: 'La reina lloraba cada noche.' });
+    atEnd.value = false;
+    document.body.innerHTML = '';
+  });
+
   it('starts a sitting with the book and notes lookups and levels on it', async () => {
     const reader = fakeReader(BOOK);
     stop = startDiary(reader);

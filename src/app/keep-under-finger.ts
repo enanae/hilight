@@ -20,6 +20,18 @@ const TOLERANCE_PX = 1;
 
 const PRESSABLE = 'button, [role="button"], [role="radio"], [role="tab"], label, input[type="radio"], input[type="checkbox"]';
 
+/** The bars that stay at a scrolling panel's foot while its content scrolls under them (practice-band.css, sort.css). */
+const FOOT_BARS = '.practice-actions, .sort-band';
+
+/**
+ * What gets room at its foot: with a bar at the panel's foot, what stands above the bar. Room under the bar lifted it
+ * off the panel's edge, and it stayed so for a whole session of Practice (first-hour visits, 25 Dec 2026).
+ */
+function aboveFootBar(scroller: HTMLElement): HTMLElement | null {
+  const above = scroller.querySelector(FOOT_BARS)?.previousElementSibling;
+  return above instanceof HTMLElement ? above : null;
+}
+
 /** The nearest ancestor that scrolls up and down, or null. */
 export function scrollerOf(element: Element): HTMLElement | null {
   for (let at = element.parentElement; at; at = at.parentElement) {
@@ -78,7 +90,9 @@ export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTML
   const most = scroller.scrollHeight - scroller.clientHeight;
   if (top > most + TOLERANCE_PX) {
     let room = rooms.get(scroller);
-    if (!room) {
+    // What had the room is gone from the panel, and its room with it (Practice's next card).
+    if (!room?.box.isConnected) {
+      scroller.removeEventListener('scroll', onRoomScroll);
       room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0, target: 0, seen: 0 };
       rooms.set(scroller, room);
       scroller.addEventListener('scroll', onRoomScroll, { passive: true });
@@ -178,6 +192,7 @@ function keepInPlace(event: Event): void {
       return null;
     },
     forMs: WATCH_MS,
+    roomIn: () => aboveFootBar(scroller),
     onEnd() {
       if (endWatch !== end) return;
       endWatch = null;
