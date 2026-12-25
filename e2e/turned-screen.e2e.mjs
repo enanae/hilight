@@ -4,7 +4,7 @@
  * keeps its place, and what is open takes the new shape's buttons at once.
  */
 import assert from 'node:assert/strict';
-import { openFullReader, openPlace, scrollBy } from './lib/full-reader.mjs';
+import { openFullReader, openPlace } from './lib/full-reader.mjs';
 
 export const timeouts = { contentsOpenTheBookKeepsItsPlaceAsTheScreenIsTurned: 120_000, theWordPanelTakesTheNewShapesButtons: 120_000, verticalTextKeepsItsPlaceAsTheScreenIsTurned: 120_000 };
 
@@ -68,8 +68,10 @@ export async function aWordOpenKeepsThePlaceAsAnAndroidPhoneIsTurned(ctx) {
 /** An Android tablet lays its text out again a moment after the window's new size: the fill around the open word goes with the word. */
 export async function theFillStaysOnTheOpenWordAsAnAndroidTabletIsTurned(ctx) {
   const page = await openFullReader(ctx, { width: 1280, height: 648, mobile: true });
-  // Far enough into the chapter that paragraphs above the screen are left out of the layout.
-  await scrollBy(page, { x: 640, y: 400 }, 4000);
+  // Far enough into the chapter that paragraphs above the screen are left out of the layout; not with a finger, whose
+  // quick swipes can glide on to the chapter's end, where there is no word to open.
+  await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 4000));
+  await page.settled({ atLeast: 600 });
   await openAWord(page);
   await page.settled({ atLeast: 300 });
   /** How far the middle of the fill is from the word nearest to it before the turn. */
