@@ -14,7 +14,7 @@ const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const opts = { app: value('--app'), backup: value('--backup'), book: value('--book'), setup: value('--setup', 'iphone-15'), language: value('--language', 'es'), theme: value('--theme', 'light'), date: value('--date'), out: value('--out') };
 
-const browser = await playwright.chromium.launch();
+const browser = await playwright().chromium.launch();
 const ctx = await browser.newContext(contextOptions(setupNamed(opts.setup), opts));
 await ctx.addInitScript((language) => Object.defineProperty(navigator, 'languages', { get: () => ['en-GB', language] }), opts.language);
 await ctx.route('**/*', (route) => (new URL(route.request().url()).origin === new URL(opts.app).origin || /^(data|blob):/.test(route.request().url()) ? route.continue() : route.abort('blockedbyclient')));

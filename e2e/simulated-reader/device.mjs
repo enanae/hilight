@@ -43,7 +43,7 @@ export class Device {
     const device = new Device(options);
     const { engine, standalone, screen } = device.setup;
     mkdirSync(options.files, { recursive: true });
-    device.browser = await playwright[engine].launch();
+    device.browser = await playwright()[engine].launch();
     device.context = await device.browser.newContext(contextOptions(device.setup, { ...options, storage: options.storage && storageAt(options.storage, options.app) }));
     device.touch = Boolean(screen.hasTouch);
     await device.context.route('**/*', (route) => device.answer(route));

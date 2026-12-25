@@ -5,8 +5,8 @@
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-// The machine's own Playwright: it is not among the app's packages.
-export const playwright = require('playwright');
+/** The machine's own Playwright, asked for only when a browser is needed: it is not among the app's packages. */
+export const playwright = () => require('playwright');
 
 export const SETUPS = {
   'iphone-se': { device: 'iPhone SE (3rd gen)' },
@@ -25,7 +25,7 @@ export const SETUPS = {
 export function setupNamed(name) {
   if (!Object.hasOwn(SETUPS, name)) throw new Error(`unknown setup ${name}: one of ${Object.keys(SETUPS).join(', ')}`);
   const { engine = 'chromium', standalone = false, device, ...screen } = SETUPS[name];
-  return { engine, standalone, screen: device ? { ...playwright.devices[device], ...screen } : screen };
+  return { engine, standalone, screen: device ? { ...playwright().devices[device], ...screen } : screen };
 }
 
 /** A browser context as that device has it, for a reader whose device is in English and who learns `language`. */
