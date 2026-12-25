@@ -11,7 +11,7 @@
 
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
-import { BEFORE_NOUN } from '../text/degree-words';
+import { ADJECTIVE_OF_ITS_NOUN, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
@@ -195,6 +195,7 @@ function ownPlaces(senses: readonly SenseLine[], places: number[], wordClass: st
 /** The places of the senses in the word's class; null when the class is unknown or no sense is in it, so all count. */
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
   if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
+  if (wordClass === ADJECTIVE_OF_ITS_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'noun or adjective');
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").

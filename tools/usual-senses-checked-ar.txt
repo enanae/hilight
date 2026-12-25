@@ -83,8 +83,6 @@
 ألغى	abolish
 أمثال	like
 أمد	Noun	period, term
-أمر	Noun	matter, thing; order
-أمر	Verb	to order, to command
 أمضى	spend
 أمين	secretary
 أنور	anwar
@@ -440,7 +438,6 @@
 تقلب	Noun	change, fluctuation
 تقليد	tradition
 تقنيات	technique
-تقنية	technology
 تكامل	integration
 تكشف	uncovered
 تكون	consist
@@ -570,8 +567,6 @@
 حية	alive
 خائن	traitor
 خارجية	foreign
-خاصة	Adverb	especially
-خاصة	Adjective	special, private
 خاض	Verb	to go into, to fight (a battle, an election)
 خاطئ	Adjective	wrong, false
 خال	Adjective	(من) empty, free of
@@ -702,7 +697,6 @@
 شخص	Noun	person
 شخصي	Adjective	personal
 شخصيات	figure
-شخصية	figure
 شرع	Verb	(في) to begin
 شرعية	legitimacy
 شريحة	Noun	segment, group; slice; chip
@@ -800,8 +794,6 @@
 عداء	hostility
 عدم	Noun	lack, absence; (before a noun) not, non-
 عدن	aden
-عرض	Noun	showing, show; offer
-عرض	Verb	to show, to display; to offer
 عرضة	vulnerable
 عرضت	offer
 عرق	race
@@ -826,7 +818,6 @@
 عمر	Noun	age; life
 عمل	Noun	work, job
 عمل	Verb	to work
-عملية	process
 عموم	Noun	the whole, the general public
 عوامل	factor
 عوض	instead
@@ -861,7 +852,6 @@
 فهم	Noun	understanding
 فوات	Noun	passing (بعد فوات الأوان: too late)
 قائدا	commander
-قائم	Adjective	existing, standing; (قائم على) based on
 قارب	Noun	boat
 قارب	Verb	to be nearly, to be close to
 قاري	Adjective	continental
@@ -930,7 +920,6 @@
 لأفراد	member
 لإطلاق	launching
 لائحة	regulation
-لاحقة	subsequent
 لارتفاع	high
 لاقى	Verb	to meet with, to receive
 لتأمين	securing
@@ -989,7 +978,6 @@
 مجلس	Noun	council, board
 مجمع	Noun	complex (buildings); academy, council
 مجموع	Noun	total, sum
-مجموعة	group
 محاسبة	Noun	holding to account; accounting
 محاصر	Adjective	besieged, trapped
 محافظة	province
@@ -1258,3 +1246,99 @@
 جد	grandfather
 يموت	Verb	to die
 تموت	Verb	to die
+خاصة	Adjective	special, private
+خاصة	Adverb	especially
+مساعدة	Noun	help, assistance
+مساعدة	Adjective	assistant, helping
+دقيقة	Noun	minute
+دقيقة	Adjective	exact, precise
+عالمية	Adjective	world, worldwide, global
+مشاركة	Noun	participation, taking part
+مشاركة	Adjective	participating, taking part
+مشاهدة	Noun	watching, viewing
+منظمة	Noun	organisation
+منظمة	Adjective	organised, orderly
+سارة	Proper noun	Sarah (a first name)
+سارة	Adjective	pleasant, delightful
+إمبراطورية	Noun	empire
+إمبراطورية	Adjective	imperial
+نظرة	Noun	look, glance
+تاريخية	Adjective	historical, historic
+مراقبة	Noun	watching, supervision
+مماثلة	Adjective	similar
+عنصرية	Noun	racism
+عنصرية	Adjective	racial, racist
+عاصفة	Noun	storm
+عاصفة	Adjective	stormy
+تقنية	Noun	technology; technique
+تقنية	Adjective	technical
+عريضة	Noun	petition
+عريضة	Adjective	wide, broad
+مقاومة	Noun	resistance
+مقاومة	Adjective	resistant
+نقالة	Noun	stretcher (for carrying a patient)
+نقالة	Adjective	mobile, portable
+إستراتيجية	Noun	strategy
+إستراتيجية	Adjective	strategic
+كلية	Noun	college, faculty
+كلية	Adjective	total, complete
+شجاعة	Noun	courage, bravery
+شجاعة	Adjective	brave
+مسيرة	Noun	march; course, career
+مسيرة	Adjective	unmanned, remote-controlled
+ثابتة	Adjective	fixed, constant
+لاحقة	Adjective	later, following
+لاحقة	Noun	suffix; appendix
+سويدية	Adjective	Swedish
+مضادة	Adjective	opposing, anti-, counter-
+انفصالية	Adjective	separatist
+انفصالية	Noun	separatism
+أكاديمية	Noun	academy
+أكاديمية	Adjective	academic
+غريبة	Adjective	strange, unusual
+غريبة	Noun	strange thing
+غريب	Adjective	strange, unusual
+غريب	Noun	stranger
+لافتة	Noun	sign, banner
+لافتة	Adjective	striking, eye-catching
+مقدمة	Noun	introduction; front, forefront
+مقدمة	Adjective	presented, submitted
+عملية	Noun	process; operation
+عملية	Adjective	practical
+شخصية	Noun	character, personality
+شخصية	Adjective	personal
+راقية	Adjective	elegant, refined, high-class
+راقي	Adjective	elegant, refined, high-class
+مخيطة	Adjective	sewn, stitched
+صحفية	Noun	journalist (woman)
+صحفية	Adjective	press, of the press
+ارتدى	Verb	to wear, to put on
+عرض	Noun	show, display; offer; width
+مجموعة	Noun	group; collection
+حافة	Noun	edge, border
+آيس	Noun	(آيس كريم) ice cream
+شق	Verb	to split, to cut through; (شق طريقه) to make your way
+عرض	Verb	to show, to display; to offer
+قائم	Adjective	existing, standing; (قائم على) based on
+أمر	Noun	matter, thing
+أمر	Verb	to order, to command
+أمر	Noun	order, command
+اليوم	Adverb	today
+اليوم	Noun	the day
+مالية	Adjective	financial
+مالية	Noun	finance, finances
+اتحادية	Adjective	federal
+اتحادية	Noun	federation
+أهلية	Adjective	civil (war); private, not run by the state
+أهلية	Noun	competence, qualification
+شائعة	Adjective	common, widespread
+شائعة	Noun	rumour
+شبه	Verb	to resemble, to look like
+شبه	Noun	likeness, resemblance; semi-, almost
+شبه	Verb	to compare, to liken
+علنا	Adverb	publicly, openly
+امتنان	Noun	gratitude
+استهجان	Noun	disapproval
+براون	Proper noun	Brown (a family name)
+فورد	Proper noun	Ford (a name)
+قام	Verb	to stand up, to get up; (قام بـ) to do, to carry out

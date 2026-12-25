@@ -190,3 +190,131 @@
 بكالوريوس	Noun	bachelor's degree
 كاكاو	Noun	cocoa
 قانونا	Adverb	by law, legally
+أدلى	Verb	(أدلى بـ) to give, to make (a statement, testimony); to cast (a vote)
+تأسس	Verb	to be founded, to be established
+تشكل	Verb	to be formed, to take shape
+اشتبه	Verb	(اشتبه في) to suspect
+احتذى	Verb	(احتذى بـ) to follow the example of
+تلاءم	Verb	to suit, to match, to adapt
+توطد	Verb	to become stronger, to be consolidated
+مناعي	Adjective	immune, of the immune system
+وظيفي	Adjective	functional; job, of a job
+دفاعي	Adjective	defensive, defence
+هجومي	Adjective	offensive, attacking
+ديموقراطي	Adjective	democratic; Democrat
+حرة	Adjective	free
+عوز	Noun	need, poverty, lack
+ريادة	Noun	leadership; pioneering
+رائدة	Adjective	leading, pioneering
+فاحصة	Adjective	close, searching (of a look)
+سوبر	Adjective	super
+كابتن	Noun	captain
+سيناتور	Noun	senator
+رادار	Noun	radar
+ماكينة	Noun	machine
+إسترليني	Adjective	sterling (of the British pound)
+مظلي	Noun	paratrooper, parachutist
+آجل	Adjective	later, postponed
+حتمي	Adjective	inevitable
+كنسي	Adjective	church, of the church
+استكشافي	Adjective	exploratory
+روائي	Noun	novelist
+روائي	Adjective	novel, of a novel
+غنائي	Adjective	singing, lyrical
+غولف	Noun	golf
+جولف	Noun	golf
+احترافي	Adjective	professional
+احتيالي	Adjective	fraudulent
+استخباراتي	Adjective	intelligence, of the secret service
+استخباري	Adjective	intelligence, of the secret service
+استشاري	Adjective	advisory
+استشاري	Noun	consultant
+انتقامي	Adjective	vengeful, in revenge
+باليستي	Adjective	ballistic
+بدائي	Adjective	primitive
+برونزي	Adjective	bronze
+تحضيري	Adjective	preparatory
+ترويجي	Adjective	promotional
+تصويري	Adjective	pictorial, visual
+تمهيدي	Adjective	preliminary
+ديمغرافي	Adjective	demographic
+سرطاني	Adjective	cancerous
+صخري	Adjective	rocky
+عقلاني	Adjective	rational, sensible
+فندقي	Adjective	hotel, of hotels
+مبدئي	Adjective	initial, in principle
+مهاري	Adjective	skill, of skills
+موازي	Adjective	parallel
+مدخرات	Noun	savings
+متاعب	Noun	troubles, difficulties
+هرموني	Adjective	hormonal
+درامي	Adjective	dramatic
+جرماني	Adjective	Germanic
+أسكتلندا	Proper noun	Scotland
+اسكتلندا	Proper noun	Scotland
+أسكتلندي	Adjective	Scottish
+أيسلندا	Proper noun	Iceland
+أيسلندي	Adjective	Icelandic
+إيرلندي	Adjective	Irish
+كتالونيا	Proper noun	Catalonia
+سيبيريا	Proper noun	Siberia
+سومطرة	Proper noun	Sumatra
+سولاوسي	Proper noun	Sulawesi
+مالديف	Proper noun	Maldives
+أوزباكستان	Proper noun	Uzbekistan
+فرجينيا	Proper noun	Virginia
+كارولينا	Proper noun	Carolina
+هوليوود	Proper noun	Hollywood
+ليفربول	Proper noun	Liverpool
+مانشستر	Proper noun	Manchester
+بلفاست	Proper noun	Belfast
+إدنبره	Proper noun	Edinburgh
+نابولي	Proper noun	Naples
+بيونغيانغ	Proper noun	Pyongyang
+بريكزيت	Proper noun	Brexit
+رويترز	Proper noun	Reuters (a news agency)
+مايكروسوفت	Proper noun	Microsoft
+تويوتا	Proper noun	Toyota
+ديزني	Proper noun	Disney
+انستغرام	Proper noun	Instagram
+انستجرام	Proper noun	Instagram
+سبوتيفاي	Proper noun	Spotify
+أوسكار	Proper noun	Oscar
+يوفنتوس	Proper noun	Juventus (a football club)
+توماس	Proper noun	Thomas (a first name)
+توم	Proper noun	Tom (a first name)
+دونالد	Proper noun	Donald (a first name)
+كيم	Proper noun	Kim (a name)
+مارتن	Proper noun	Martin (a name)
+كريس	Proper noun	Chris (a first name)
+كريستين	Proper noun	Christine (a first name)
+كريستيان	Proper noun	Christian (a first name)
+تيريزا	Proper noun	Theresa (a first name)
+باتريك	Proper noun	Patrick (a first name)
+ديفيس	Proper noun	Davis (a family name)
+جونز	Proper noun	Jones (a family name)
+موريس	Proper noun	Morris (a name)
+جوزيف	Proper noun	Joseph (a first name)
+جيريمي	Proper noun	Jeremy (a first name)
+هيلاري	Proper noun	Hillary (a first name)
+بوش	Proper noun	Bush (a family name)
+كينيدي	Proper noun	Kennedy (a family name)
+جاك	Proper noun	Jack (a first name)
+جوردان	Proper noun	Jordan (a name)
+هاريس	Proper noun	Harris (a family name)
+ألكسندر	Proper noun	Alexander (a first name)
+دانييل	Proper noun	Daniel (a first name)
+روبنسون	Proper noun	Robinson (a family name)
+ويليام	Proper noun	William (a first name)
+نيكولاس	Proper noun	Nicholas (a first name)
+أنطونيو	Proper noun	Antonio (a first name)
+نابليون	Proper noun	Napoleon
+نيوتن	Proper noun	Newton (a family name)
+كولومبوس	Proper noun	Columbus
+أردوغان	Proper noun	Erdoğan (a family name)
+رونالدو	Proper noun	Ronaldo (a family name)
+ماركس	Proper noun	Marx (a family name)
+لوبيز	Proper noun	López (a family name)
+سايمون	Proper noun	Simon (a first name)
+مارغريت	Proper noun	Margaret (a first name)
+رمسيس	Proper noun	Ramesses (a name of Egyptian kings)
