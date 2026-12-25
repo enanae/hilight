@@ -296,6 +296,8 @@ async function main() {
     const ctx = {
       appUrl: server.url,
       origin: server.origin,
+      /** This run's own Chrome, for lib/page-memory.mjs. */
+      chromePid: chrome.pid,
       /** The folder the server serves, for a test that changes a file in it (and puts it back). */
       buildDir: outDir,
       books,

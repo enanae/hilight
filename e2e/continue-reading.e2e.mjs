@@ -178,9 +178,14 @@ async function readToTheEnd(page) {
     await page.evaluate(() => window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])')?.click());
     await page.settled({ atLeast: 300 });
     await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
+    // Its start is on screen for a second, as for a reader: a chapter counts as read from what was on screen once the
+    // page had settled after the jump (reading-tracker.ts), and a scroll to its end before that is a jump too.
+    await page.settled({ atLeast: 1000 });
   }
   await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-book-known'), { message: 'the end of the book' });
   await page.waitForPlaceKept();
+  const isFinished = () => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).some((book) => book.finished);
+  await page.waitFor(isFinished, { message: 'the book kept as finished' });
 }
 
 /** After a finished book the start page offers the next one: not the finished book again, nor an unfinished one in another language. */

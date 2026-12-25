@@ -459,7 +459,12 @@ export async function laptopASavedPatternIsNamedInPlainWordsWithItsFormsInTheBoo
   assert.deepEqual(name, { own: 'volver a', slot: 'do', said: 'volver a + infinitive' });
   await page.evaluate(() => document.querySelector('#vocab-panel .vb-item .vb-row-btn').click());
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-phrase-word .pattern-name'), { message: "the pattern's page" });
-  await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].find((b) => b.textContent.trim() === 'Forms')?.click());
+  // The tab can come a moment after the page's name.
+  await page.waitFor(() => {
+    const tab = [...document.querySelectorAll('#vocab-panel button')].find((b) => b.textContent.trim() === 'Forms');
+    tab?.click();
+    return tab !== undefined;
+  }, { message: 'the Forms tab' });
   const forms = await page.waitFor(() => {
     const heads = [...document.querySelectorAll('#vocab-panel .vt-pattern-form .vt-chapter-head')].map((h) => h.textContent);
     return heads.length > 0 ? heads : null;
