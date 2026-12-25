@@ -1,18 +1,19 @@
 /** @vitest-environment jsdom */
 // The reading diary as it is kept (story RD1) and undone (RD3): a book open, a lookup and levels set go on the
 // sitting under way; Undo sets the words back unless they changed since.
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Reader } from '../src/reader/reader';
 import type { Book } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
-import { currentSitting, noteDiaryLookup, noteReading, sittings, startDiary, undoSittingMarks, clearDiary } from '../src/app/diary';
+import { currentSitting, lastTime, noteDiaryLookup, noteReading, sittings, startDiary, undoSittingMarks, clearDiary } from '../src/app/diary';
 import { language } from '../src/app/state';
 
 function fakeReader(book: Book | null) {
   return {
     book: signal(book),
     sectionIndex: signal(3),
+    busy: signal(false),
     partLabel: signal<string | null>('chapter II'),
     partFragment: signal<string | null | undefined>(undefined),
     marking: signal(false),
@@ -65,6 +66,19 @@ describe('keeping the diary', () => {
     expect([kept.lookUps, kept.walked]).toEqual([1, 2]);
     // A word reached by Next is listed as looked up in History, as before; one reached after a mark is not (R18).
     expect(kept.words.map((w) => w.word)).toEqual(['rozaba', 'brinco']);
+  });
+
+  it('closes Where you were when the reader goes on to another chapter, not while the book is opened', async () => {
+    const reader = fakeReader(BOOK) as ReturnType<typeof fakeReader> & { sectionIndex: Signal<number>; busy: Signal<boolean> };
+    reader.busy.value = true;
+    reader.sectionIndex.value = 0;
+    stop = startDiary(reader);
+    lastTime.value = noteReading();
+    reader.sectionIndex.value = 3;
+    reader.busy.value = false;
+    expect(lastTime.value).not.toBeNull();
+    reader.sectionIndex.value = 4;
+    expect(lastTime.value).toBeNull();
   });
 
   it('notes nothing while no book is open', async () => {

@@ -124,7 +124,7 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
             label: mixesPhrases ? 'Words due today, with phrases' : 'Words due today',
             detail: (
               <>
-                <span class="practice-source-detail">Most overdue first</span>
+                <span class="practice-source-detail">{due > 0 ? 'Most overdue first' : 'None are due. These are ones you have not practised yet.'}</span>
               </>
             ),
           },
