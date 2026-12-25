@@ -148,9 +148,10 @@ export async function laptopThePageMovesSmoothlyForTheSentencesTranslation(ctx) 
   assert.ok(bottom <= panelTop, `the word ends up clear of the card: ${bottom} and ${panelTop}`);
 }
 
-/** Paragraphs with "tratando de pasar" at every place along a line, so that some of them go over two lines. */
+/** Paragraphs with "tratando de pasar" at every place along a line, so that some of them go over two lines. Each is in
+ *  a sentence of several lines: the word's card keeps clear of it and goes above, where the phrase's went below. */
 function patternBook(ctx) {
-  const text = Array.from({ length: 40 }, (_, i) => `${'Luego '.repeat((i % 20) + 1)}seguía tratando de pasar la tarde aquí. Luego se fue a casa.`);
+  const text = Array.from({ length: 40 }, (_, i) => `${'Luego '.repeat((i % 20) + 1)}seguía tratando de pasar la tarde aquí${', y luego se fue a casa'.repeat(12)}.`);
   const path = join(ctx.tempDir('patterns'), 'patterns.epub');
   writeFileSync(path, epub({ id: 'patterns', title: 'Patrones', author: 'x', lang: 'es', toc: [{ label: 'Uno', href: 'c0.xhtml' }], sections: [{ file: 'c0.xhtml', title: 'Uno', body: `<h2>Uno</h2>\n${paragraphs(text)}` }] }));
   return path;
@@ -180,13 +181,13 @@ const cardAtPattern = (page, n) =>
   }, n);
 
 export async function laptopWKeepsTheCardOnItsSideOfTheLine(ctx) {
-  const page = await ctx.newPage({ ...LAPTOP, formTables: 'real' });
+  const page = await ctx.newPage({ ...LAPTOP, height: 900, formTables: 'real' });
   await page.goto(ctx.appUrl);
   await page.openBook(patternBook(ctx));
   await page.settled({ atLeast: 600 });
   const sides = new Set();
   for (const overTwoLines of [false, true]) {
-    for (const share of [0.15, 0.5, 0.8]) {
+    for (const share of [0.15, 0.45, 0.8]) {
       for (const pressedWith of ['key', 'pointer']) {
         const which = `a phrase ${overTwoLines ? 'over two lines' : 'on one line'} at ${share * 100} % of the window, opened with the ${pressedWith}`;
         const n = await bringPattern(page, share, overTwoLines);
