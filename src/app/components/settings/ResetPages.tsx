@@ -18,6 +18,7 @@ import { formatCount, joinAnd } from '../../format';
 import type { SettingsPage } from '../../settings-book';
 import { refreshShelf, shelf } from '../../shelf';
 import { bookSplitting, language, languageName, levels } from '../../state';
+import { whileWorking } from '../../while-working';
 import { totalWords, useWordsByLanguage } from '../../words-by-language';
 import { PlacedMessage } from '../PlacedMessage';
 import { useBookScan } from '../vocab/use-book-scan';
@@ -163,16 +164,17 @@ export function DeleteEverythingPage({ onGo }: GoesTo): JSX.Element {
             <b>You cannot undo this.</b>
           </p>
           <QuestionFact icon="copies">{lastBackupText(words, notes)}</QuestionFact>
-          <PlacedMessage place="data" itemKey="delete-everything" class="data-row-message" />
           <div class="question-buttons">
-            <button type="button" class="btn btn-secondary" onClick={() => backUp('delete-everything')}>
+            <button type="button" class="btn btn-secondary" onClick={backUp('delete-everything')}>
               Back up first
             </button>
             <button type="button" class="btn btn-secondary" onClick={() => onGo('reset')}>
               Keep everything
             </button>
-            <DeleteButton onClick={() => void import('../../../delete-everything').then((m) => m.askToDeleteEverything())}>Delete everything</DeleteButton>
+            <DeleteButton onClick={whileWorking(() => import('../../../delete-everything').then((m) => m.askToDeleteEverything()))}>Delete everything</DeleteButton>
           </div>
+          {/* Under the buttons, so that none moves from under the finger when the message comes. */}
+          <PlacedMessage place="data" itemKey="delete-everything" class="data-row-message" />
         </div>
       </div>
     </div>

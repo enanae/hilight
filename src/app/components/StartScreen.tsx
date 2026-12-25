@@ -1,16 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { whileWorking } from '../while-working';
 import { percentOf } from '../../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
-import { changeLanguage, openShelfBook, removeFromShelf } from '../later-actions';
+import { changeLanguage, openShelfBook } from '../later-actions';
 import { ContactButtons } from './ContactButtons';
 import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { chaptersRead, copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { chaptersRead, copyNote, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
 import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, storyCount, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
@@ -188,7 +189,7 @@ function StartBand({ returning }: { returning: boolean }) {
     if (!starter) return null;
     return (
       <div class="start-band">
-        <button type="button" class="btn-primary start-wide" onClick={() => void openStarterBook(starter)}>
+        <button type="button" class="btn-primary start-wide" onClick={whileWorking(() => openStarterBook(starter))}>
           {/* Not "this book": on a phone the book is still below the screen (interviews, 24 Dec 2026). */}
           Start with a free book
           <Icon name="chevron-right" class="btn-arrow" />
@@ -427,7 +428,7 @@ function GoOnReading({ book }: { book: ShelfBook }) {
   return (
     <div class="start-band">
       <section class="start-current" aria-label={`Continue reading ${book.title}`}>
-        <button type="button" class="btn-primary start-wide" onClick={() => void openShelfBook(book)}>
+        <button type="button" class="btn-primary start-wide" onClick={whileWorking(() => openShelfBook(book))}>
           Continue reading
         </button>
       </section>
@@ -456,7 +457,7 @@ function RecentBook({ book }: { book: ShelfBook }) {
   const { shown, handlers } = useHoldToShow();
   return (
     <li class="start-book start-recent-book">
-      <button type="button" class="start-recent-open" onClick={() => void openShelfBook(book)} {...(compared ? handlers : {})}>
+      <button type="button" class="start-recent-open" onClick={whileWorking(() => openShelfBook(book))} {...(compared ? handlers : {})}>
         <BookCover title={book.title} author="" language={book.language} size="small" />
         <span class="start-recent-text">
           <span class="start-book-name start-book-title" lang={book.language}>
@@ -519,7 +520,7 @@ function RemoveButton({ book }: { book: ShelfBook }) {
       class="icon-btn start-book-remove"
       title="Remove from recent books (your saved words stay)"
       aria-label={`Remove ${book.title} from recent books`}
-      onClick={() => void removeFromShelf(book.id)}
+      onClick={whileWorking(() => removeFromShelf(book.id))}
     >
       <Icon name="close" size={18} />
     </button>
@@ -553,7 +554,7 @@ function CopiesLine() {
     saved === undefined
       ? (few?.where ?? whereWordsAre(clues))
       : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
-  const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
+  const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
       <h2 id="start-copies-title" class="start-copies-title">
@@ -628,7 +629,7 @@ function AnotherBook({ books }: { books: readonly ShelfBook[] }) {
       {/* Continue reading is this screen's one main button (round B, S1; guideline 13): a new book is a row of its card,
           as Vocabulary and Practice are, never a second wide button that can sit right above the band. */}
       {showStarter && (
-        <button type="button" class="start-row start-another-row" onClick={() => void openStarterBook(starter)}>
+        <button type="button" class="start-row start-another-row" onClick={whileWorking(() => openStarterBook(starter))}>
           <Icon name="open-book" size={22} />
           <span class="start-row-label">Start with this book</span>
           <Icon name="chevron-right" class="row-go" />

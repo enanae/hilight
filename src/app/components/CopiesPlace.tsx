@@ -3,6 +3,7 @@
  * copy was last saved and how many words changed since, saves and opens copies, shows what a copy would do before it
  * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
  */
+import { whileWorking } from '../while-working';
 import { Fragment, type JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
@@ -56,7 +57,7 @@ function CopiesMain(): JSX.Element {
     field.value = '';
     if (file) await openCopyFile(file);
   };
-  const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
+  const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <div class="book-page-body copies">
       <BookSection title="Backups">

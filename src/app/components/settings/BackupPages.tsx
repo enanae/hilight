@@ -6,16 +6,15 @@ import { backupNotes, backupRemind, backupTimes } from '../../backup-settings';
 import { useNoteCount } from '../../backup-status';
 import { openCopyFile } from '../../copies';
 import { formatCount } from '../../format';
+import { whileWorking } from '../../while-working';
 import { MoveSteps, moveButtonName } from '../copies/MoveSteps';
 import { RecentChanges } from '../copies/RecentChanges';
 import { UpdateCopiesSection } from '../copies/UpdateCopies';
 import { PlacedMessage } from '../PlacedMessage';
 import { TickRow } from './parts';
 
-/** Make a backup and say what became of it at `key`, a place on one of these pages or on Data. */
-export function backUp(key: string): void {
-  void import('../../backup').then((m) => m.saveCopy({ place: 'data', key }));
-}
+/** An onClick that makes a backup and says what became of it at `key`, a place on one of these pages or on Data. */
+export const backUp = (key: string): ((event: MouseEvent) => void) => whileWorking(() => import('../../backup').then((m) => m.saveCopy({ place: 'data', key })));
 
 export function MovePage(): JSX.Element {
   const notes = useNoteCount();
@@ -27,7 +26,7 @@ export function MovePage(): JSX.Element {
           {!backupNotes.value && notes !== null && notes > 0 && (
             <p class="settings-row-hint">{`Your ${notes === 1 ? 'note is' : `${formatCount(notes)} notes are`} left out. To include ${notes === 1 ? 'it' : 'them'}, go to “Backup options”.`}</p>
           )}
-          <button type="button" class="btn btn-primary block-button" onClick={() => backUp('move')}>
+          <button type="button" class="btn btn-primary block-button" onClick={backUp('move')}>
             {moveButtonName()}
           </button>
           <PlacedMessage place="data" itemKey="move" class="data-row-message" />

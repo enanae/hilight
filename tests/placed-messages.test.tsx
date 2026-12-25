@@ -66,7 +66,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
   it('is asked for by every action MA4 lists: none of them can still raise a toast', () => {
     // Each action that says what it did in its own place passes that place to showUndo.
     const placed = {
-      'app/open-book.ts': ["place: 'shelf-row'"],
+      'app/shelf.ts': ["place: 'shelf-row'"],
       'app/actions.ts': ["place: 'practice-card'"],
       'app/mark-chapter.ts': ['markChapterKnown(atEnd'],
       'app/word-levels.ts': ["place: 'level-list'"],

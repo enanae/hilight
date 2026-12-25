@@ -35,6 +35,7 @@
  * look is in book-theme.css.
  */
 import { storyEdges, storyLastSection } from './story-range';
+import { whileWorking } from './while-working';
 import { signal, useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
 import { nearScreen } from './near-screen';
 import type { ComponentChildren, JSX } from 'preact';
@@ -239,7 +240,7 @@ function ChapterEndBlock({ sectionIndex }: { sectionIndex: number }): JSX.Elemen
             <>
               <SittingCount />
               {sectionIndex > 0 && (
-                <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={() => void reader.previousSection()}>
+                <button type="button" class="hl-end-button hl-end-previous" tabIndex={-1} onClick={whileWorking(() => reader.previousSection())}>
                   <Icon name={runsLeft() ? 'chevron-right' : 'chevron-left'} size={18} />
                   Previous {noun}
                 </button>
@@ -905,7 +906,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
             class="hl-end-button hl-end-primary hl-mark-rest-yes"
             tabIndex={-1}
             disabled={busy}
-            onClick={async (event) => {
+            onClick={whileWorking(async (event) => {
               setBusy(true);
               // Undo comes where this button is: kept there while the reading session's card above grows (press in place).
               keepUndoUnder(event.currentTarget);
@@ -916,7 +917,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
                 setBusy(false);
                 setAsking(false);
               }
-            }}
+            })}
           >
             Mark {formatCount(count ?? 0)} {known}
           </button>
@@ -932,7 +933,7 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
           <button ref={mark} type="button" class="hl-end-button hl-mark-rest-btn" tabIndex={-1} disabled={count === null} onClick={ask}>
             Mark {count === 1 ? 'it' : 'them'} {known}
           </button>
-          <button type="button" class="hl-end-button hl-mark-rest-sort" tabIndex={-1} disabled={count === null} onClick={() => sortTheRest(part, where)}>
+          <button type="button" class="hl-end-button hl-mark-rest-sort" tabIndex={-1} disabled={count === null} onClick={whileWorking(() => sortTheRest(part, where))}>
             {count === 1 ? 'Check it' : 'Check them one by one'}
           </button>
         </div>
@@ -942,8 +943,9 @@ function MarkRestCard({ count, section, part, where }: { count: number | null; s
 }
 
 /** Sort, on the words of this chapter (or this part) still unknown. */
-function sortTheRest(part: number | undefined, where: string): void {
-  void reader.unknownWordsIn(part ?? true).then((only) => only.size > 0 && sortBeforeReading(only, { part: part ?? true, where }));
+async function sortTheRest(part: number | undefined, where: string): Promise<void> {
+  const only = await reader.unknownWordsIn(part ?? true);
+  if (only.size > 0) sortBeforeReading(only, { part: part ?? true, where });
 }
 
 /**
@@ -1022,7 +1024,7 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
             class="hl-end-button hl-end-primary hl-forms-apart-match"
             tabIndex={-1}
             disabled={busy}
-            onClick={async () => {
+            onClick={whileWorking(async () => {
               const height = keep();
               setBusy(true);
               try {
@@ -1031,7 +1033,7 @@ function FormsApartCard({ section }: { section: number }): JSX.Element | null {
                 setBusy(false);
                 setAnswered({ height, left: false });
               }
-            }}
+            })}
           >
             {setLast ? 'Give each the level you set last' : 'Give each the higher level'}
           </button>
@@ -1161,7 +1163,7 @@ function BookEnd({ book, sectionIndex, unmarked, noun, arrived }: { book: Book; 
         >
           {/* The days the book was read on, and the way back to its first page (story PG7). */}
           <DaysRead book={book} />
-          <button type="button" class="hl-end-small-button hl-first-page-again" tabIndex={-1} onClick={() => void readFirstPageAgain(storyEdges.peek()?.start ?? null)}>
+          <button type="button" class="hl-end-small-button hl-first-page-again" tabIndex={-1} onClick={whileWorking(() => readFirstPageAgain(storyEdges.peek()?.start ?? null))}>
             Read its first page again
           </button>
           {now && entry?.start && <HowMarked {...markedSince(book, lang, words!, Math.max(0, now.marked - entry.start.marked))} phrases={phrasesFrom(book, lang)} />}

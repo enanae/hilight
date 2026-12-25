@@ -56,6 +56,7 @@ export async function moveBookWords(toName: string, fromName: string): Promise<v
   const asked = bookWordsQuestion.peek();
   if (!asked) return;
   bookWordsQuestion.value = null;
+  bookWordsAnswer.value = { said: `Moving ${countOf(asked)} to ${toName}…` };
   try {
     const undo = await move(asked);
     const kept = asked.shared.length;
@@ -63,7 +64,7 @@ export async function moveBookWords(toName: string, fromName: string): Promise<v
     bookWordsAnswer.value = {
       said,
       undo: async () => {
-        bookWordsAnswer.value = null;
+        bookWordsAnswer.value = { said: `Moving the ${countOf(asked)} back to ${fromName}…` };
         await undo();
         bookWordsAnswer.value = { said: `Moved the ${countOf(asked)} back to ${fromName}.` };
       },

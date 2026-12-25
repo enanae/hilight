@@ -13,6 +13,7 @@ import { CHANGES_MESSAGE, changeShown } from '../../copies';
 import { shortDay, whenText } from '../../day-text';
 import { formatCount, joinAnd } from '../../format';
 import { languageName, levels, sayInPlace, vocabularyVersion } from '../../state';
+import { whileWorking } from '../../while-working';
 import { levelName as nameOfLevel } from '../LevelMark';
 import { PlacedMessage } from '../PlacedMessage';
 import { PanelTapHint } from '../vocab/PanelTapHint';
@@ -118,7 +119,7 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
             </button>
             {/* Forms joined at one level are one word: there is nothing to give back (R22 hana-1). */}
             {record.cause.kind !== 'joined' && (
-              <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
+              <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(ask)}>
                 Undo
               </button>
             )}
@@ -131,8 +132,8 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
           back={wordCountOf(record, plan.back)}
           total={wordCountOf(record, record.words)}
           onCancel={() => setPlan(null)}
-          onUndo={() => void undo()}
-          onForget={() => void forgetChange(record.id)}
+          onUndo={undo}
+          onForget={() => forgetChange(record.id)}
         />
       )}
     </li>
@@ -255,8 +256,8 @@ function UndoQuestion({
   back: number;
   total: number;
   onCancel(): void;
-  onUndo(): void;
-  onForget(): void;
+  onUndo(): Promise<void>;
+  onForget(): Promise<void>;
 }): JSX.Element {
   const n = back;
   // The words changed since: every word of the change that does not go back.
@@ -269,7 +270,7 @@ function UndoQuestion({
           <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" class="btn btn-secondary btn-small" onClick={onForget}>
+          <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(onForget)}>
             Take it off the list
           </button>
         </span>
@@ -285,7 +286,7 @@ function UndoQuestion({
         <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
           Cancel
         </button>
-        <button type="button" class="btn btn-primary btn-small" onClick={onUndo}>
+        <button type="button" class="btn btn-primary btn-small" onClick={whileWorking(onUndo)}>
           {`Undo ${formatCount(n)}`}
         </button>
       </span>

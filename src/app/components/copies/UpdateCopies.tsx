@@ -10,6 +10,7 @@ import { dayAndTime } from '../../day-text';
 import { formatCount } from '../../format';
 import { LANGUAGES } from '../../state';
 import { listUpdateCopies, updateCopies, type UpdateCopy } from '../../update-copy';
+import { whileWorking } from '../../while-working';
 import { BookSection } from '../settings/parts';
 
 /** The copies HiLight kept just before each of its last updates, each restored as a backup is; nothing until one is kept. */
@@ -29,9 +30,9 @@ export function UpdateCopiesSection(): JSX.Element | null {
     };
   }, [list]);
   if (list.length === 0) return null;
-  const restore = (copy: UpdateCopy) => {
+  const restore = (copy: UpdateCopy): Promise<boolean> => {
     const name = `HiLight words, before the update of ${dayAndTime(copy.saved)}.json`;
-    void openCopyFile(new File([JSON.stringify(copy.backup)], name, { type: 'application/json' }), undefined, { replaceFirst: true });
+    return openCopyFile(new File([JSON.stringify(copy.backup)], name, { type: 'application/json' }), undefined, { replaceFirst: true });
   };
   return (
     <BookSection title="Before each update">
@@ -45,7 +46,7 @@ export function UpdateCopiesSection(): JSX.Element | null {
                 <span class="try-hint">{wordsText(copyWordCount(copy.backup.words))}</span>
               </span>
               <span class="copies-change-buttons">
-                <button type="button" class="btn btn-secondary btn-small" onClick={() => restore(copy)}>
+                <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => restore(copy))}>
                   Restore
                 </button>
               </span>

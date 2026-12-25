@@ -5,6 +5,7 @@
  * with the app's one tick box (Sound, reading words aloud, Vibration, the last sentence); the voice that reads is a joined row. Language has one home, Edits (guidelines GB4).
  */
 import { Fragment, type JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { turnSoundsOn } from '../../sound-feedback';
 import { playClip } from '../../../sound/player';
@@ -157,7 +158,7 @@ const knownName = (): string => levels.value.at(-1)?.name ?? 'Known';
 /** Sound's play button: hear the marker on paper a level makes. */
 function PlaySound(): JSX.Element {
   return (
-    <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={() => void playClip('stroke', { share: 0.6 })}>
+    <button type="button" class="settings-play" aria-label="Play the sound made when you set a level" onClick={whileWorking(() => playClip('stroke', { share: 0.6 }))}>
       <Icon name="play" size={16} />
     </button>
   );

@@ -5,6 +5,7 @@
  * chapter end's "This sitting".
  */
 import type { JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { sittingMarks, type Sitting } from '../../../diary/sittings';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -86,7 +87,7 @@ export function UndoMarks({
         <button ref={keep} type="button" class={c.button} disabled={busy} onClick={() => setAsking(false)}>
           Keep them
         </button>
-        <button type="button" class={c.primary} disabled={busy} onClick={() => void undo()}>
+        <button type="button" class={c.primary} disabled={busy} onClick={whileWorking(() => undo())}>
           Undo them
         </button>
       </div>

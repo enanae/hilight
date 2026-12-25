@@ -57,7 +57,7 @@ function BackupCard({ onGo }: GoesTo): JSX.Element {
           <p class="settings-row-hint since-backup">{sinceBackupLine(words) ?? '\u00a0'}</p>
         </div>
         <div class="settings-row-actions">
-          <SmallAction disabled={neverBackedUp && words === 0} onClick={() => backUp('copy')}>
+          <SmallAction disabled={neverBackedUp && words === 0} onClick={backUp('copy')}>
             <Icon name={sendsCopies() ? 'share' : 'back-up'} size={18} />
             Back up now
           </SmallAction>

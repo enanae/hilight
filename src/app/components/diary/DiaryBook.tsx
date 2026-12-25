@@ -11,6 +11,7 @@
  * sitting. ‹ and › step to the sitting before and after, in the same place.
  */
 import { bookText } from '../../../text/script';
+import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { clockTime, dayName, dayOf, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
@@ -230,7 +231,7 @@ function OpenLine({ sitting, line, section, chapter, which }: { sitting: Sitting
     await goKeepingPlace(() => reader.returnTo({ sectionIndex: found.sectionIndex, scrollFraction: 0, textOffset: found.textOffset }), chapter ?? null);
   };
   return (
-    <button type="button" class="btn btn-secondary btn-small diary-open-line" aria-label={`Open in book where you ${which}`} onClick={() => void open()}>
+    <button type="button" class="btn btn-secondary btn-small diary-open-line" aria-label={`Open in book where you ${which}`} onClick={whileWorking(() => open())}>
       Open in book
       <Icon name="chevron-right" class="btn-arrow" />
     </button>
