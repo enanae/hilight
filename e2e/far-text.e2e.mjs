@@ -44,26 +44,39 @@ async function waitUntilLeftOut(page, atLeast = 100) {
   await page.waitFor((n) => window.__e2e.root().querySelectorAll('[data-hl-far]').length > n || null, { timeout: 30_000, message: 'far paragraphs left out of the layout' }, atLeast);
 }
 
-/** The word in the middle of the screen, kept as window.__middle, and where its top is. */
-const middleWord = (page) =>
+/**
+ * Keep the page as it lies in the last frame before anything is left out, as window.__whole: the word in the middle of the
+ * screen, where its top is, and the chapter's length. The length changes until then: each paragraph gets its real height a
+ * slice at a time, and the chapter's end is drawn last. That takes moments on a fast machine and seconds on a busy one, so
+ * a look at a fixed time came too late on the one and too soon on the other (25 Dec 2026).
+ */
+const keepThePageAsItIsWhole = (page) =>
   page.evaluate(() => {
-    const box = window.__e2e.scroller().getBoundingClientRect();
-    const hit = window.__e2e.root().elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-    window.__middle = hit?.closest('.hl-word') ?? hit;
-    return window.__middle?.getBoundingClientRect().top ?? null;
+    const look = () => {
+      const root = window.__e2e.root();
+      if (root.querySelector('[data-hl-far]')) return;
+      const scroller = window.__e2e.scroller();
+      const box = scroller.getBoundingClientRect();
+      const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      const word = hit?.closest('.hl-word') ?? hit;
+      window.__whole = { word, top: word?.getBoundingClientRect().top, height: scroller.scrollHeight };
+      requestAnimationFrame(look);
+    };
+    look();
   });
 
 async function leavingOutMovesNothing(ctx, safari) {
   const page = await inTheLongChapter(ctx, safari);
-  await page.settled({ atLeast: 300 });
-  const before = await middleWord(page);
-  const height = await page.evaluate(() => window.__e2e.scroller().scrollHeight);
+  await keepThePageAsItIsWhole(page);
   await waitUntilLeftOut(page);
   await page.settled({ atLeast: 300 });
-  const after = await page.evaluate(() => ({ top: window.__middle.getBoundingClientRect().top, height: window.__e2e.scroller().scrollHeight }));
-  assert.ok(before !== null, 'a word in the middle of the screen');
-  assert.ok(Math.abs(after.top - before) <= MOST_PX, `the text on screen moved ${Math.round(after.top - before)} px as far paragraphs were left out`);
-  assert.ok(Math.abs(after.height - height) <= MOST_PX, `the chapter was ${height} px long and is ${after.height} px with far paragraphs left out`);
+  const { before, after } = await page.evaluate(() => {
+    const { word, top, height } = window.__whole ?? {};
+    return { before: word && { top, height }, after: word && { top: word.getBoundingClientRect().top, height: window.__e2e.scroller().scrollHeight } };
+  });
+  assert.ok(before, 'a word in the middle of the screen was seen before anything was left out');
+  assert.ok(Math.abs(after.top - before.top) <= MOST_PX, `the text on screen moved ${Math.round(after.top - before.top)} px as far paragraphs were left out`);
+  assert.ok(Math.abs(after.height - before.height) <= MOST_PX, `the chapter was ${before.height} px long and is ${after.height} px with far paragraphs left out`);
   await page.close();
 }
 
@@ -288,9 +301,13 @@ function longVerticalBook() {
   return epub({ id: 'long-vertical', title: '長い章', author: 'x', lang: 'ja', spineDir: 'rtl', css: 'html { writing-mode: vertical-rl; }', toc: [{ label: '一', href: 'c0.xhtml' }], sections: [{ file: 'c0.xhtml', title: '一', body }] });
 }
 
-/** The first and last word whole on the vertical page shown, as places in the chapter, and how many are cut by its edges. */
+/**
+ * The first and last word whole on the vertical page shown, as places in the chapter, and how many are cut by its edges.
+ * The scroller stands on whole px and the columns do not, so the page moves by up to a px as text comes back before it: a
+ * word shows, or is cut, from more than MOST_PX on.
+ */
 const pageWords = (page) =>
-  page.evaluate(() => {
+  page.evaluate((slack) => {
     const s = window.__e2e.scroller();
     const box = s.getBoundingClientRect();
     const from = box.left + (parseFloat(s.style.getPropertyValue('--hl-page-hide-left')) || 0);
@@ -300,14 +317,24 @@ const pageWords = (page) =>
     let cut = 0;
     window.__e2e.words().forEach((word, i) => {
       for (const r of word.getClientRects()) {
-        if (r.width === 0 || r.right <= from + 0.5 || r.left >= to - 0.5) continue;
-        if (r.left < from - 0.5 || r.right > to + 0.5) cut++;
+        if (r.width === 0 || r.right <= from + slack || r.left >= to - slack) continue;
+        if (r.left < from - slack || r.right > to + slack) cut++;
         first ??= i;
         last = i;
       }
     });
     return { first, last, cut };
-  });
+  }, MOST_PX);
+
+/** The page once it is cut for the new size: that takes a moment after the press, and longer on a busy machine. */
+async function pageCutAnew(page) {
+  await page.settled({ atLeast: 400 });
+  for (const end = Date.now() + 10_000; Date.now() < end; await page.settled({ atLeast: 100 })) {
+    const words = await pageWords(page);
+    if (words.cut === 0) return words;
+  }
+  return pageWords(page);
+}
 
 /**
  * In a long chapter of vertical text, a change of text size changes only the pages around the reader at once and the rest
@@ -350,9 +377,9 @@ export async function textSizeInLongVerticalTextKeepsThePageAndEveryWord(ctx) {
     const before = await pageWords(page);
     await page.clickButton(what);
     assert.ok((await leftOut(page)) > 100, 'the far paragraphs do not change size at once');
-    await page.settled({ atLeast: 400 });
-    const early = await pageWords(page);
+    const early = await pageCutAnew(page);
     // The column that holds the word is whole on the page, so that it may start with a few words before it.
+    assert.equal(early.cut, 0, `${what} cuts no word (${JSON.stringify(early)})`);
     assert.ok(early.first <= before.first && before.first - early.first < 20, `${what} keeps the first word (${JSON.stringify([before, early])})`);
     await page.waitFor(() => window.__e2e.root().querySelectorAll('[data-hl-far], [data-hl-far-space]').length === 0, { timeout: 60_000, message: 'all the text laid out again' });
     await page.settled({ atLeast: 400 });
