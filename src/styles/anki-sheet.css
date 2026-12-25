@@ -90,6 +90,9 @@
 .anki-exported > p {
   margin: 0 0 var(--space-4);
 }
+.anki-exported > .btn {
+  margin-bottom: var(--space-5);
+}
 .anki-exported a {
   color: var(--link);
 }
@@ -137,20 +140,12 @@
   color: inherit;
 }
 .anki-fields small,
-.anki-deck small,
 .anki-small-print {
   font-size: var(--text-base);
   color: var(--text-muted);
 }
 .anki-small-print {
   margin: var(--space-3) 0 0;
-}
-.anki-deck {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: var(--space-4);
-  min-height: 44px;
 }
 .anki-split {
   display: flex;
@@ -202,6 +197,10 @@
   justify-content: space-between;
   margin: 0 0 var(--space-4);
   font-weight: 600;
+  white-space: nowrap;
+}
+.anki-counts .level-mark {
+  margin-inline-start: var(--gap-parts);
 }
 .anki-line p {
   display: grid;

@@ -10,7 +10,7 @@ import { useLemmas } from './vocab/use-lemmas';
 import { useSavedPhrases } from './vocab/use-saved-phrases';
 import { percentText } from '../../percent';
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useRef } from 'preact/hooks';
 import { smoothScroll } from '../../reader/axis';
 import { KNOWN, type Book, type Level, type WordLevel } from '../../types';
 import { ReviewSheet } from './vocab/ReviewSheet';
@@ -31,6 +31,7 @@ import { useFocusReturn } from '../focus';
 import { useComesInFirstTime } from '../comes-in';
 import { suggestsNames } from '../names';
 import { language, lastLooked, levels, panel, showError, vocabularyVersion, bookSplitting } from '../state';
+import { usePinned } from './vocab/use-pinned';
 import { useWordPageStack } from './vocab/use-word-page-stack';
 import { PhraseView } from './vocab/PhraseView';
 import { usePhraseForms } from './vocab/use-phrase-forms';
@@ -54,8 +55,7 @@ import { useWordPage } from './vocab/use-word-page';
 import { WordPage } from './vocab/WordPage';
 import { ListTop } from './vocab/ListTop';
 import { ListRows } from './vocab/ListRows';
-import { useAnkiImport } from './vocab/AnkiImportSheet';
-import { useAnkiSheet } from './vocab/AnkiSheet';
+import { useAnki } from './vocab/use-anki';
 import { useIgnoredList } from './vocab/use-ignored-list';
 import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
@@ -90,8 +90,7 @@ export function VocabPanel(): JSX.Element {
   const { limit, setLimit, from, setFrom, setGoingTo, focused, setFocused, cameBackTo, setCameBackTo, listScroll } = position;
   const pages = useWordPageStack();
   const { entries, entry, setEntry, setEntries, stepBack } = pages;
-  // Words given a new level while the panel is open stay listed until the list is rebuilt, so one that leaves the filter does not vanish.
-  const [pinned, setPinned] = useState<ReadonlySet<string>>(new Set());
+  const { pinned, pin, unpin } = usePinned(open, book, lang);
   const panelElement = useRef<HTMLDivElement>(null);
   // The first opening comes in as later ones do.
   useComesInFirstTime(open, panelElement);
@@ -102,8 +101,6 @@ export function VocabPanel(): JSX.Element {
   useFocusReturn(open, panelElement, (el) => el.querySelector<HTMLElement>('#vocab-panel-title'));
   const choosing = useChoosing({ open, book, lang, levelNameOf }, position, setEntries);
   const { chosen, setChosen, reviewing, setReviewing } = choosing;
-  // Another opening, book or language builds the list again, so nothing need stay listed.
-  useEffect(() => setPinned((current) => (current.size === 0 ? current : new Set())), [open, book, lang]);
   const sought = useSoughtWord({ open, book, lang }, choices, position, pages, refilter);
   const { openPhraseId, setOpenPhraseId, setShownPhrase, openedFromCard, phraseFromBook, closePhrasePage } = sought;
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
@@ -111,23 +108,13 @@ export function VocabPanel(): JSX.Element {
   const { ignoredOpen, setIgnoredOpen, ignoredAsked, showIgnored } = useIgnoredList();
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
-  const { ankiSheet, exportToAnki } = useAnkiSheet(open, lang);
-  const { ankiImport, importFromAnki } = useAnkiImport(open, lang, () => refilter(() => {}));
+  const anki = useAnki(open, lang, rebuildList);
   useBackCloses(open && openPhraseId !== null, closePhrasePage);
   useBackCloses(open && entries.length > 0, stepBack);
 
   const scan = useBookScan(open, book, lang, splitting);
   const index = scan?.index ?? null;
   const bookWords = index?.words ?? null;
-
-  // A word given a new level while the panel is open stays listed (see pinned).
-  useEffect(() => {
-    if (!open) return;
-    return vocabulary.subscribe((change) => {
-      if (change.language !== lang || change.all || change.entries.length === 0) return;
-      setPinned((current) => new Set([...current, ...change.entries.map((e) => e.word)]));
-    });
-  }, [open, lang]);
 
   // The cached dictionary forms; the missing ones of saved words are fetched for the rows on screen.
   const { lemmas, loaded: lemmasLoaded } = useLemmas(open, lang, panelElement);
@@ -180,7 +167,7 @@ export function VocabPanel(): JSX.Element {
   async function save(changes: WordLevel[]): Promise<WordLevel[]> {
     // Kept listed from the press on, before the change is saved and told (design rule 2): under a level filter the row
     // would otherwise leave for a moment.
-    setPinned((current) => new Set([...current, ...changes.map((change) => change.word)]));
+    pin(changes.map((change) => change.word));
     try {
       return await vocabulary.set(lang, changes);
     } catch (error) {
@@ -198,8 +185,12 @@ export function VocabPanel(): JSX.Element {
     setFrom(0);
     // With nothing marked since the list was shown, its rows' dates and marks are as they were read: the same empty set
     // and the dates kept, or each key typed in the search built the whole list again and read every row's date afresh.
-    if (pinned.size === 0) return;
-    setPinned(new Set());
+    if (pinned.size > 0) rebuildList();
+  }
+
+  /** Every row where its level and date now put it. */
+  function rebuildList(): void {
+    unpin();
     listed.shown.forget();
   }
 
@@ -327,7 +318,7 @@ export function VocabPanel(): JSX.Element {
   /** The rows chosen, in the list's order, wherever the list has moved since. */
   const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
   const levelCounts = showingPhrases ? phrases.levelCounts : view.counts;
-  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored, exportToAnki, importFromAnki }, choices, listed);
+  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored, ...anki.fromMenu }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
       <SearchField search={search} hint={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
@@ -447,8 +438,7 @@ export function VocabPanel(): JSX.Element {
           onCancel={() => setReviewing(false)}
         />
       )}
-      {ankiSheet}
-      {ankiImport}
+      {anki.ankiSheets}
       {!entryGroup && openPhrase && (
         <PhraseView
           row={openPhrase}

@@ -10,6 +10,7 @@ import { levels, showError } from '../../state';
 import { whileWorking } from '../../while-working';
 import { LevelMark, levelName } from '../LevelMark';
 import { PickOne } from '../PickOne';
+import { TickRow } from '../settings/parts';
 import { AnkiImported } from './AnkiImported';
 import { AnkiLineOfCard } from './AnkiLineOfCard';
 import { FoldedList, FoldedWords, SomeWords } from './AnkiWords';
@@ -125,10 +126,12 @@ function StaysAsItIs({ choices: { raise, setRaise }, plan, language }: { choices
       <FoldedList count={phrasesAlready.length} one="phrase you have saved stays as it is" more="phrases you have saved stay as they are" texts={phrasesAlready} language={language} />
       <FoldedList count={notes.size} one="note you wrote in HiLight is imported with its word" more="notes you wrote in HiLight are imported with their words" texts={[...notes.values()]} />
       {knownInAnki.size > 0 && (
-        <label class="anki-deck">
-          <input type="checkbox" checked={raise} onChange={() => setRaise(!raise)} />
-          <span>{`Mark ${words(knownInAnki.size)} ${levelName(levels.value, KNOWN)} that ${knownInAnki.size === 1 ? 'is' : 'are'} ${learning} now. Anki waits ${KNOWN_FROM_DAYS} days or more before showing ${knownInAnki.size === 1 ? 'it' : 'them'} again.`}</span>
-        </label>
+        <TickRow
+          label={`Mark ${words(knownInAnki.size)} ${levelName(levels.value, KNOWN)} that ${knownInAnki.size === 1 ? 'is' : 'are'} ${learning} now`}
+          hint={`Anki waits ${KNOWN_FROM_DAYS} days or more before showing ${knownInAnki.size === 1 ? 'it' : 'them'} again.`}
+          checked={raise}
+          onChange={setRaise}
+        />
       )}
     </div>
   );
@@ -161,14 +164,9 @@ function Decks({ choices: { groups, decksOff, switchDeck } }: { choices: AnkiPla
       <h4 id="anki-decks">Decks</h4>
       {decks.map((deck) => {
         const cards = groups.filter((group) => group.deck === deck);
-        const hasWords = cards.some(({ field }) => field !== null);
-        return (
-          <label key={deck} class="anki-deck">
-            <input type="checkbox" checked={hasWords && !decksOff.has(deck)} disabled={!hasWords} onChange={() => switchDeck(deck)} />
-            <span>{deck.replaceAll('::', ' › ')}</span>
-            <small>{hasWords ? cardCount(cards.reduce((n, { notes }) => n + notes.length, 0)) : 'no single words'}</small>
-          </label>
-        );
+        const name = deck.replaceAll('::', ' › ');
+        if (cards.every(({ field }) => field === null)) return <p key={deck} class="anki-small-print">{`“${name}” has no single words.`}</p>;
+        return <TickRow key={deck} label={name} hint={cardCount(cards.reduce((n, { notes }) => n + notes.length, 0))} checked={!decksOff.has(deck)} onChange={() => switchDeck(deck)} />;
       })}
     </div>
   );
@@ -192,10 +190,7 @@ function LeftOut({ choices: { notStudied, setNotStudied }, plan, language }: { c
       <FoldedList count={otherLanguage.length} one="word you exported from HiLight is in another language and is not imported" more="words you exported from HiLight are in another language and are not imported" texts={otherLanguage} />
       <FoldedList count={notKnownYet.length} one="word is not imported, as Anki still shows it often" more="words are not imported, as Anki still shows them often" texts={notKnownYet} language={language} />
       {toStudy > 0 && (
-        <label class="anki-deck">
-          <input type="checkbox" checked={notStudied} onChange={() => setNotStudied(!notStudied)} />
-          <span>{`Import the ${words(toStudy)} you have not studied yet, as ${learning}`}</span>
-        </label>
+        <TickRow label={`Import the ${words(toStudy)} you have not studied yet, as ${learning}`} checked={notStudied} onChange={setNotStudied} />
       )}
       {plan.cards.length === 0 && <p class="anki-small-print">Definitions and notes on the cards stay in Anki.</p>}
     </div>
