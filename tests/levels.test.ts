@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addLevel,
+  isGivenName,
   DEFAULT_LEVELS,
   displayLevel,
   isDefaultLevels,
@@ -227,4 +228,10 @@ describe('the old switch "Underline unknown words"', () => {
     expect(withUnknownMark(off, true)).toEqual(DEFAULT_LEVELS);
     expect(withUnknownMark(DEFAULT_LEVELS, true)).toBe(DEFAULT_LEVELS);
   });
+});
+
+it('tells the name HiLight gives a new level from the reader\'s own', () => {
+  const twoAdded = addLevel(addLevel(DEFAULT_LEVELS));
+  expect(twoAdded.map((level) => isGivenName(level.name))).toEqual([false, false, true, true, false]);
+  expect(isGivenName('New level words')).toBe(false);
 });

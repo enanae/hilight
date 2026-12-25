@@ -143,6 +143,14 @@ export function lowerName(level: LevelDef): string {
 
 // ─── Changes made in Settings ────────────────────────────────────────
 
+/** What HiLight calls a level just added, until the reader names it. */
+const GIVEN_NAME = 'New level';
+
+/** Whether HiLight gave a level this name ("New level", "New level 2"), not the reader. */
+export function isGivenName(name: string): boolean {
+  return new RegExp(`^${GIVEN_NAME}( \\d+)?$`).test(name);
+}
+
 /**
  * A new level, added just before known: the first free id (preferring one
  * no saved word has, see `inUse`), the first curated colour no level uses, a
@@ -155,8 +163,8 @@ export function addLevel(levels: LevelConfig, inUse: ReadonlySet<Level> = new Se
   const id = free.find((f) => !inUse.has(f)) ?? free[0]!;
   const color = CURATED_COLOURS.find((c) => !levels.some((level) => level.color === c)) ?? 'blue';
   const taken = (name: string) => levels.some((level) => level.name === name);
-  let name = 'New level';
-  for (let n = 2; taken(name); n++) name = `New level ${n}`;
+  let name = GIVEN_NAME;
+  for (let n = 2; taken(name); n++) name = `${GIVEN_NAME} ${n}`;
   const level: LevelDef = { id, name, color, style: 'highlight' };
   return [...levels.slice(0, -1), level, levels.at(-1)!];
 }

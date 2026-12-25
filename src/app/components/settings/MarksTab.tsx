@@ -16,6 +16,7 @@ import {
   CURATED_COLOURS,
   DEFAULT_LEVELS,
   isDefaultLevels,
+  isGivenName,
   LEVEL_STYLES,
   MAX_READER_LEVELS,
   NAME_MAX,
@@ -284,6 +285,8 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
         maxLength={NAME_MAX}
         enterKeyHint="done"
         value={draft}
+        // The name HiLight gave a level just added is there to be replaced: typing writes over it.
+        onFocus={(event) => isGivenName(draft) && event.currentTarget.select()}
         onInput={(event) => {
           const value = event.currentTarget.value;
           setDraft(value);

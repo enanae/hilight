@@ -20,18 +20,6 @@ const TOLERANCE_PX = 1;
 
 const PRESSABLE = 'button, [role="button"], [role="radio"], [role="tab"], label, input[type="radio"], input[type="checkbox"]';
 
-/** The bars that stay at a scrolling panel's foot while its content scrolls under them (practice-band.css, sort.css). */
-const FOOT_BARS = '.practice-actions, .sort-band';
-
-/**
- * What gets room at its foot: with a bar at the panel's foot, what stands above the bar. Room under the bar lifted it
- * off the panel's edge, and it stayed so for a whole session of Practice (first-hour visits, 25 Dec 2026).
- */
-function aboveFootBar(scroller: HTMLElement): HTMLElement | null {
-  const above = scroller.querySelector(FOOT_BARS)?.previousElementSibling;
-  return above instanceof HTMLElement ? above : null;
-}
-
 /** The nearest ancestor that scrolls up and down, or null. */
 export function scrollerOf(element: Element): HTMLElement | null {
   for (let at = element.parentElement; at; at = at.parentElement) {
@@ -168,7 +156,7 @@ function keepInPlace(event: Event): void {
       return null;
     },
     forMs: WATCH_MS,
-    roomIn: () => aboveFootBar(scroller),
+    roomIn: () => roomAbovePinnedBar(scroller),
     onEnd() {
       if (endWatch !== end) return;
       endWatch = null;
@@ -177,6 +165,18 @@ function keepInPlace(event: Event): void {
   });
   endWatch = end;
   watched = target;
+}
+
+/**
+ * What gets the room at a panel's foot. A bar pinned there (position: sticky) stops where the panel's own padding
+ * begins, so room in that padding would lift the bar off the panel's edge: the room then goes above the bar. In Practice
+ * the bar stayed lifted for a whole session (first-hour visits, 25 Dec 2026).
+ */
+function roomAbovePinnedBar(scroller: HTMLElement): HTMLElement | null {
+  for (let last = scroller.lastElementChild; last; last = last.lastElementChild) {
+    if (getComputedStyle(last).position === 'sticky') return last.previousElementSibling as HTMLElement | null;
+  }
+  return null;
 }
 
 /** Start keeping pressed buttons in place in every scrolling panel; called once when the app starts. */
