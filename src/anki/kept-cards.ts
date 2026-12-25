@@ -8,19 +8,38 @@ import type { AnkiCard, AnkiFields } from './package';
 /** A card as the words are now, without a date. */
 export type FreshCard = Omit<AnkiCard, 'changed'>;
 
+/** A card as this device last knew it to be in Anki. */
+export interface LastCard extends AnkiCard {
+  /**
+   * For a card imported from Anki, whose text may be from another device or written by the reader in Anki: what
+   * HiLight itself had for the word at the export after that, null until then. Only what differs from it is news.
+   */
+  seen?: AnkiFields | null;
+}
+
 /**
  * The cards of this export, dated: `before` holds the last export's by their guid. The sentence and its book stay those
  * of the first export that had one: HiLight shows where a word was looked up last, which changes as the reader reads,
  * and every such card would be new again. A definition this device no longer has is not taken off a card.
  */
-export function datedCards(fresh: readonly FreshCard[], before: ReadonlyMap<string, AnkiCard>, now: number): AnkiCard[] {
+export function datedCards(fresh: readonly FreshCard[], before: ReadonlyMap<string, LastCard>, now: number): LastCard[] {
   return fresh.map(({ guid, fields }) => {
     const last = before.get(guid);
     if (!last) return { guid, fields, changed: now };
-    const kept = keptFields(fields, last.fields);
-    return { guid, fields: kept, changed: sameFields(kept, last.fields) ? last.changed : now };
+    const seen = last.seen === undefined ? undefined : seenNow(last.seen ?? fields, fields);
+    const kept = keptFields(seen ? newsOnly(fields, last.fields, seen) : fields, last.fields);
+    return { guid, fields: kept, changed: sameFields(kept, last.fields) ? last.changed : now, ...(seen && { seen: fields }) };
   });
 }
+
+const FIELDS = ['word', 'reading', 'definition', 'sentence', 'note', 'book'] as const satisfies readonly (keyof AnkiFields)[];
+const byField = (text: (name: keyof AnkiFields) => string): AnkiFields => Object.fromEntries(FIELDS.map((name) => [name, text(name)])) as unknown as AnkiFields;
+
+/** What HiLight had before, where a text it had not found yet does not count as another one now that it has. */
+const seenNow = (seen: AnkiFields, fresh: AnkiFields): AnkiFields => byField((name) => seen[name] || fresh[name]);
+
+/** The card as it is in Anki, with the texts that changed in HiLight since they were seen. */
+const newsOnly = (fresh: AnkiFields, last: AnkiFields, seen: AnkiFields): AnkiFields => byField((name) => (fresh[name] === seen[name] && last[name] !== '' ? last[name] : fresh[name]));
 
 function keptFields(fresh: AnkiFields, last: AnkiFields): AnkiFields {
   return {
@@ -31,4 +50,4 @@ function keptFields(fresh: AnkiFields, last: AnkiFields): AnkiFields {
   };
 }
 
-const sameFields = (a: AnkiFields, b: AnkiFields): boolean => (Object.keys(a) as (keyof AnkiFields)[]).every((name) => a[name] === b[name]);
+const sameFields = (a: AnkiFields, b: AnkiFields): boolean => FIELDS.every((name) => a[name] === b[name]);

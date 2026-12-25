@@ -3,6 +3,7 @@
  * where it was looked up last, how it is read, and the reader's note. Everything comes from this device.
  */
 import type { FreshCard } from '../anki/kept-cards';
+import { ownGuid } from '../anki/own-card';
 import { keptDefinition } from '../dictionary/definition-memory';
 import { loadWordTypes, typeRank, wordTypesNow, type WordTypes } from '../dictionary/word-types';
 import { displayLevel } from '../levels/config';
@@ -96,7 +97,7 @@ async function wordCard(language: string, word: string, types: WordTypes | null)
   const met = lookedUpSentence(word, language);
   const around = met && splitAtWord(met.sentence, language, (key) => standsFor(key, word, language));
   return {
-    guid: `hilight-${language}-word-${word}`,
+    guid: ownGuid({ language, kind: 'word', id: word }),
     phrase: false,
     word: shown,
     reading: entry?.definitions[0]?.readings?.[0] ?? readingOf(word, language) ?? '',
@@ -112,7 +113,7 @@ function phraseCard(phrase: SavedPhrase): CardText {
   const place = sentence === null ? undefined : phrasePlacesIn(sentence, phrase.text)[0];
   const around: CardText['sentence'] = sentence !== null && place ? [sentence.slice(0, place.start), sentence.slice(place.start, place.end), sentence.slice(place.end)] : null;
   return {
-    guid: `hilight-${phrase.language}-phrase-${phrase.id}`,
+    guid: ownGuid({ language: phrase.language, kind: 'phrase', id: phrase.id }),
     phrase: true,
     word: phrase.text,
     reading: '',

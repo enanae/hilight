@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { datedLook } from '../src/anki/collection';
-import { datedCards } from '../src/anki/kept-cards';
+import { datedCards, type LastCard } from '../src/anki/kept-cards';
 import type { AnkiCard, AnkiFields } from '../src/anki/package';
 
 const fields = (over: Partial<AnkiFields> = {}): AnkiFields => ({ word: 'casa', reading: '', definition: 'house', sentence: 'La <b>casa</b>.', note: '', book: 'Uno', ...over });
@@ -40,5 +40,26 @@ describe('how the cards look', () => {
     const second = datedLook('sentence', first, 2000);
     expect(second).toEqual({ front: 'sentence', changed: 2000 });
     expect(datedLook('sentence', second, 3000)).toEqual(second);
+  });
+});
+
+describe('a card imported from Anki', () => {
+  const inAnki = fields({ definition: 'home, written in Anki', note: '' });
+  const exported = (last: LastCard, now: AnkiFields, at = 5000) => datedCards([{ guid: 'a', fields: now }], new Map([['a', last]]), at)[0]!;
+  const imported: LastCard = { guid: 'a', fields: inAnki, changed: 1000, seen: null };
+
+  it('stays as it is in Anki when this device knows it otherwise, or knows less', () => {
+    expect(exported(imported, fields({ sentence: '', book: '' }))).toMatchObject({ fields: inAnki, changed: 1000 });
+  });
+
+  it('takes what changes in HiLight after that, and nothing else', () => {
+    const first = exported(imported, fields());
+    expect(exported(first, fields({ note: 'mine' }), 6000)).toMatchObject({ fields: { ...inAnki, note: 'mine' }, changed: 6000 });
+    expect(exported(first, fields({ definition: 'a house' }), 6000)).toMatchObject({ fields: { definition: 'a house' }, changed: 6000 });
+  });
+
+  it('does not take a definition found later for a changed one', () => {
+    const first = exported(imported, fields({ definition: '' }));
+    expect(exported(first, fields(), 6000)).toMatchObject({ fields: inAnki, changed: 1000 });
   });
 });

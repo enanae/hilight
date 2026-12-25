@@ -6,7 +6,7 @@ Everything listed here was made by others and keeps its own licence. Each entry 
 where it is in the site, its licence, and where the licence's text and notices are.
 
 Code libraries in the app
-  preact, @preact/signals, dompurify, fflate, idb, and the language packs' code kiwi-nlp, lindera-wasm-ipadic-web and lindera-wasm-cc-cedict-web:
+  preact, @preact/signals, dompurify, fflate, fzstd, idb, and the language packs' code kiwi-nlp, lindera-wasm-ipadic-web and lindera-wasm-cc-cedict-web:
   their licences and copyright notices are in packages.md (written when the app is built).
   pdfjs-dist (Mozilla's pdf.js, Apache License 2.0, https://github.com/mozilla/pdf.js): reads the text of a PDF the
   reader opens, on the device; with its worker file, in assets/. Licence text: Apache-2.0.txt.

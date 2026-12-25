@@ -42,6 +42,8 @@ export type ChangeCause =
   | { kind: 'spellings'; kept: 'set' | 'further' | 'both' }
   /** Words marked Known when the reader turned the page (the "Words I read past become Known" setting). */
   | { kind: 'read-past'; book?: string }
+  /** Words imported from Anki (app/anki-import), with the phrases and notes that came with them and are not in `words`. */
+  | { kind: 'anki'; phrases?: { id: string; level: Level }[]; notes?: { word: string; text: string }[] }
   /** The rest of a chapter marked Known from the chapter's end. */
   | { kind: 'rest-of-chapter'; book?: string }
   /**
@@ -139,7 +141,7 @@ function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: 
 
 /**
  * Keep a change to many words. `before` is each word's level before it, with its date (what vocabulary.set returned), `after` the
- * level it was given. Words whose level did not change are left out; with none left, nothing is kept. Returns the
+ * level it was given. Words whose level did not change are left out; with none left, and nothing else in the change, nothing is kept. Returns the
  * record's id (for a toast's Undo, which takes the record away), or null. Never rejects: the change itself is done.
  */
 export async function recordChange(
@@ -152,7 +154,7 @@ export async function recordChange(
   const words = before
     .map(({ word, level, changed }): WordChange => ({ word, before: level, ...(level !== 0 && changed !== undefined && { changed }), after: after(word) }))
     .filter((w) => w.before !== w.after);
-  if (words.length === 0) return null;
+  if (words.length === 0 && !addsMoreThanWords(cause)) return null;
   for (const listener of [...keptListeners]) {
     try {
       listener(language, cause.kind, words);
@@ -176,6 +178,8 @@ export async function recordChange(
     return null;
   }
 }
+
+const addsMoreThanWords = (cause: ChangeCause): boolean => cause.kind === 'anki' && (cause.phrases !== undefined || cause.notes !== undefined);
 
 /** Store the change, joined to the record before it where it belongs there, and drop records past 30 days; returns its id. */
 async function keepRecord(language: string, cause: ChangeCause, words: WordChange[], now: number): Promise<string> {

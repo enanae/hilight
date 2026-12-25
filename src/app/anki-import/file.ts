@@ -1,0 +1,57 @@
+/** An Anki file as the import shows it: its cards by deck and kind, with the field that seems to hold the word. */
+import { ownCard } from '../../anki/own-card';
+import { readAnkiFile } from '../../anki/read-aside';
+import type { AnkiNote, AnkiPackage } from '../../anki/read-package';
+import { guessWordField, scoreFields } from '../../anki/word-field';
+import type { InDictionary } from '../../anki/word-on-card';
+import { formTable, tableAnswer } from '../../forms/registry';
+import { notes } from '../../notes/notes';
+import { phraseStore } from '../../phrases/store';
+import { vocabulary } from '../../vocab/vocabulary';
+import { offerFormTable } from '../form-tables';
+
+/** One deck's cards of one kind. */
+export interface CardGroup {
+  deck: string;
+  kind: number;
+  notes: AnkiNote[];
+  /** The names of the cards' fields. */
+  fields: string[];
+  /** The field that holds the word; null when none was found. */
+  field: number | null;
+}
+
+export interface AnkiFile {
+  name: string;
+  groups: CardGroup[];
+  /** Whether the file says how well the reader knows the cards. */
+  hasHistory: boolean;
+}
+
+/** Read the file, and what the import compares it with. */
+export async function openAnkiFile(file: File, language: string): Promise<AnkiFile> {
+  const [collection] = await Promise.all([readAnkiFile(file), offerFormTable(language), vocabulary.load(language), phraseStore.load(language), notes.load(language)]);
+  return { name: file.name, groups: groupsOf(collection, language), hasHistory: collection.notes.some(({ studied }) => studied) };
+}
+
+/** The decks, the largest first. */
+function groupsOf({ kinds, notes: cards }: AnkiPackage, language: string): CardGroup[] {
+  const groups = new Map<string, CardGroup>();
+  for (const card of cards) {
+    const key = `${card.deck}\n${card.kind}`;
+    let group = groups.get(key);
+    if (!group) groups.set(key, (group = { deck: card.deck, kind: card.kind, notes: [], field: null, fields: kinds.get(card.kind)?.fields ?? [] }));
+    group.notes.push(card);
+  }
+  for (const group of groups.values()) group.field = wordFieldOf(group, language);
+  return [...groups.values()].sort((a, b) => b.notes.length - a.notes.length);
+}
+
+function wordFieldOf({ notes: cards, fields }: CardGroup, language: string): number | null {
+  // HiLight's own cards name their word themselves: which field shows it does not matter.
+  if (cards.some(({ guid }) => ownCard(guid)?.language === language)) return Math.max(0, fields.indexOf('Word'));
+  return guessWordField(scoreFields(fields.length, cards, language, inLanguage(language)))?.field ?? null;
+}
+
+/** Whether a word is one of the language, as far as this device knows: its table of forms has it. Without a table, any word is. */
+export const inLanguage = (language: string): InDictionary => (word) => formTable(language) === null || tableAnswer(language, word.toLowerCase()) !== null;

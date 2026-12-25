@@ -101,9 +101,14 @@ export function OpenFailurePage({ onChooseFile }: { onChooseFile(): void }) {
       <p class="open-failure-next">{text.next(failure.file.kind)}</p>
       <div class="open-failure-actions">
         {/* Offline, the file opens again once connected (N-reading-02): Try again opens it, and its screen goes away. */}
+        {failure.importWords && (
+          <button type="button" class="btn btn-primary" onClick={() => (close(), failure.importWords!())}>
+            Import the words
+          </button>
+        )}
         <button
           type="button"
-          class="btn btn-primary"
+          class={failure.importWords ? 'btn btn-secondary' : 'btn btn-primary'}
           onClick={full ? whileWorking(tryAgain) : failure.cause === 'offline' && failure.retry ? whileWorking(() => failure.retry!()) : onChooseFile}
         >
           {full || (failure.cause === 'offline' && failure.retry) ? TRY_AGAIN : CHOOSE_ANOTHER}

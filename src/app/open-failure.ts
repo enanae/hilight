@@ -7,13 +7,15 @@
  */
 import { signal } from '@preact/signals';
 
-export type FailureCause = 'scanned' | 'unreadable' | 'password' | 'locked' | 'pictures' | 'empty' | 'damaged' | 'offline' | 'full' | 'other';
+export type FailureCause = 'scanned' | 'unreadable' | 'password' | 'locked' | 'pictures' | 'empty' | 'damaged' | 'offline' | 'full' | 'anki' | 'other';
 
 export interface OpenFailure {
   cause: FailureCause;
   file: { name: string; kind: string; size: number };
   /** A book of pictures only: how many pictures it has. */
   pictures?: number;
+  /** A file from Anki: import its words. */
+  importWords?: () => void;
   /** No room: keep the book again, once the reader has made room. Offline: open the file again. */
   retry?: () => Promise<boolean>;
 }
@@ -73,6 +75,11 @@ export const FAILURE_TEXT: Record<FailureCause, { heading: string; what: (kind: 
     heading: 'No room for another book',
     what: () => 'The browser has run out of space for books on this device. Your words are safe; they take little room.',
     next: () => 'Remove a book you have finished from Recent books. Your words stay.',
+  },
+  anki: {
+    heading: 'This file is from Anki, and is not a book',
+    what: () => 'It has flashcards in it. HiLight can give the words on them a level, so that you do not have to mark them while you read.',
+    next: () => 'You can also find this in Vocabulary: open the menu ⋯ and choose Import from Anki.',
   },
   other: {
     heading: "HiLight can't open this file",

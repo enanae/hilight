@@ -21,6 +21,7 @@ import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
+import { importAnkiFile } from './anki-import/asked';
 import { openOnShelf, refreshShelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
@@ -96,6 +97,8 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   opening.value = { title: known, step: 'unpack', first: reader.book.value === null || (opening.peek()?.first ?? false), file: { name: file.name.replace(/\.epub$/i, ''), from, size: file.size } };
   // A Kindle file, a PDF or another file that is not an epub, by its first bytes or its name (story O4).
   const cause = await fileCause(file);
+  if (overtaken()) return;
+  if (cause === 'epub' && (await isAnkiFile(file))) return overtaken() ? undefined : failToOpen(file, 'anki', { importWords: () => importAnkiFile(file) });
   if (overtaken()) return;
   if (cause === 'other') return (await isCopyOfWords(file)) ? openCopyInstead(file) : failToOpen(file, 'other');
   // A book dropped while Settings, Help or Practice is open opens in front, not hidden behind the place left open over
@@ -251,6 +254,13 @@ async function openCopyInstead(file: File): Promise<void> {
   const { openCopyFile } = await import('./copies');
   // With no book open the language of the copy can be switched to at once, as on the start page.
   await openCopyFile(file, reader.book.peek() ? undefined : changeLanguage);
+}
+
+/** A zip that is not named as a book is looked into: Anki's files are zips too. */
+async function isAnkiFile(file: File): Promise<boolean> {
+  if (/\.epub$/iu.test(file.name)) return false;
+  const { isAnkiPackage } = await import('../anki/read-package');
+  return isAnkiPackage(file);
 }
 
 function failToOpen(file: File, cause: FailureCause, more: Partial<OpenFailure> = {}): void {

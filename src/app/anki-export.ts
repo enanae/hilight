@@ -2,8 +2,8 @@
 import { signal } from '@preact/signals';
 import { datedLook, type AnkiFront, type AnkiLook } from '../anki/collection';
 import { getKeptCards, getKeptLook, keepExport } from '../anki/db';
-import { datedCards } from '../anki/kept-cards';
-import { ankiPackage, type AnkiCard } from '../anki/package';
+import { datedCards, type LastCard } from '../anki/kept-cards';
+import { ankiPackage } from '../anki/package';
 import { readStored, writeStored } from '../storage';
 import { isRightToLeft } from '../text/script';
 import { ankiFields, cardTexts, hasAnswer, type AnkiItems, type CardText } from './anki-cards';
@@ -55,12 +55,12 @@ export async function exportToAnki(language: string, items: AnkiItems): Promise<
 }
 
 /** The last export's cards by their guid; none where this browser keeps nothing. */
-async function cardsBefore(language: string): Promise<Map<string, AnkiCard>> {
+async function cardsBefore(language: string): Promise<Map<string, LastCard>> {
   const kept = await getKeptCards(language).catch(() => []);
   return new Map(kept.map((card) => [card.guid, card]));
 }
 
-async function keep(language: string, cards: readonly AnkiCard[], look: AnkiLook): Promise<void> {
+async function keep(language: string, cards: readonly LastCard[], look: AnkiLook): Promise<void> {
   try {
     await keepExport(language, cards, look);
   } catch (error) {

@@ -5,9 +5,9 @@
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { open } from '../vocab/db';
 import type { AnkiLook } from './collection';
-import type { AnkiCard } from './package';
+import type { LastCard } from './kept-cards';
 
-export interface KeptCard extends AnkiCard {
+export interface KeptCard extends LastCard {
   language: string;
 }
 
@@ -49,10 +49,17 @@ export async function getKeptLook(language: string): Promise<AnkiLook | undefine
 }
 
 /** Keep an export: its cards and their look. */
-export async function keepExport(language: string, cards: readonly AnkiCard[], look: AnkiLook): Promise<void> {
+export async function keepExport(language: string, cards: readonly LastCard[], look: AnkiLook): Promise<void> {
   const tx = (await database()).transaction(['cards', 'looks'], 'readwrite');
   const kept = tx.objectStore('cards');
   await Promise.all([...cards.map((card) => kept.put({ ...card, language })), tx.objectStore('looks').put(look, language), tx.done]);
+}
+
+/** Keep cards as they are in Anki, those of them that this device has not exported itself. */
+export async function keepImported(cards: readonly KeptCard[]): Promise<void> {
+  const tx = (await database()).transaction('cards', 'readwrite');
+  const keepNew = async (card: KeptCard) => ((await tx.store.getKey(card.guid)) === undefined ? tx.store.put(card) : undefined);
+  await Promise.all([...cards.map(keepNew), tx.done]);
 }
 
 /** Close the connection so that the next call reopens it, for tests. */

@@ -99,3 +99,131 @@
   margin: 0 0 var(--space-4);
   padding-inline-start: 1.4em;
 }
+
+/* === Import from Anki (components/vocab/AnkiImportSheet.tsx and beside it) === */
+.anki-import-start {
+  display: grid;
+  gap: var(--space-5);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.anki-import-start p,
+.anki-import-start ol {
+  margin: 0;
+}
+.anki-import-start ol {
+  display: grid;
+  gap: var(--space-3);
+  padding-inline-start: 1.4em;
+}
+.anki-choice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.anki-choice-head h4 {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.anki-fields .cell-label {
+  font: var(--text-lg) / 1.4 var(--font-book);
+}
+.anki-fields mark {
+  border-radius: 3px;
+  background: var(--learning-bg);
+  color: inherit;
+}
+.anki-fields small,
+.anki-deck small,
+.anki-small-print {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.anki-small-print {
+  margin: var(--space-3) 0 0;
+}
+.anki-deck {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+}
+.anki-split {
+  display: flex;
+  overflow: hidden;
+  height: 12px;
+  margin-bottom: var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: 6px;
+}
+.anki-split-learning {
+  background: var(--learning-bg);
+}
+.anki-some {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-5);
+  margin: 0 0 var(--space-4);
+  font: var(--text-lg) / 1.5 var(--font-book);
+}
+.anki-folded,
+.anki-folded summary {
+  min-height: 32px;
+  margin: 0;
+  line-height: 32px;
+}
+.anki-folded ul {
+  max-height: 12rem;
+  margin: 0 0 var(--space-4);
+  overflow-y: auto;
+  line-height: 1.5;
+}
+.anki-choice-head .btn {
+  flex: none;
+  white-space: nowrap;
+}
+.anki-trouble {
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-lg);
+  font-size: var(--text-lg);
+}
+.anki-how summary {
+  min-height: 44px;
+  line-height: 44px;
+}
+.anki-counts {
+  display: flex;
+  justify-content: space-between;
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+}
+.anki-line p {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--text-xl) / 1.3 var(--font-book);
+}
+.anki-line small {
+  font: var(--text-base) / 1.4 var(--font-ui);
+  color: var(--text-muted);
+}
+.anki-line mark {
+  border-radius: 3px;
+  background: var(--learning-bg);
+  color: inherit;
+}
+/* In view while the choices above it scroll. */
+.anki-import-now {
+  position: sticky;
+  z-index: 1;
+  bottom: calc(-1 * var(--gap-to-edge));
+  margin-bottom: calc(-1 * var(--gap-to-edge));
+  padding-block: var(--gap-to-edge);
+  background: inherit;
+}
