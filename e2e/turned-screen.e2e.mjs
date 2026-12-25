@@ -4,7 +4,7 @@
  * keeps its place, and what is open takes the new shape's buttons at once.
  */
 import assert from 'node:assert/strict';
-import { openFullReader, openPlace } from './lib/full-reader.mjs';
+import { openFullReader, openPlace, scrollBy } from './lib/full-reader.mjs';
 
 export const timeouts = { contentsOpenTheBookKeepsItsPlaceAsTheScreenIsTurned: 120_000, theWordPanelTakesTheNewShapesButtons: 120_000, verticalTextKeepsItsPlaceAsTheScreenIsTurned: 120_000 };
 
@@ -62,6 +62,30 @@ export async function aWordOpenKeepsThePlaceAsAnAndroidPhoneIsTurned(ctx) {
     return { shown: words.some((word) => word.textContent === text && window.__e2e.inView(word)), first: words.findIndex((word) => window.__e2e.inView(word)) };
   }, openWord);
   assert.ok(shown && Math.abs(first - before) <= 3 * A_LINE_OF_WORDS, `on its side "${openWord}" is ${shown ? '' : 'not '}on screen and word ${first} is first, before the turn word ${before}`);
+  await page.close();
+}
+
+/** An Android tablet lays its text out again a moment after the window's new size: the fill around the open word goes with the word. */
+export async function theFillStaysOnTheOpenWordAsAnAndroidTabletIsTurned(ctx) {
+  const page = await openFullReader(ctx, { width: 1280, height: 648, mobile: true });
+  // Far enough into the chapter that paragraphs above the screen are left out of the layout.
+  await scrollBy(page, { x: 640, y: 400 }, 4000);
+  await openAWord(page);
+  await page.settled({ atLeast: 300 });
+  /** How far the middle of the fill is from the word nearest to it before the turn. */
+  const offTheWord = () => page.evaluate(() => {
+    const middle = (element) => { const box = element.getBoundingClientRect(); return [box.left + box.width / 2, box.top + box.height / 2]; };
+    const [x, y] = middle(window.__e2e.root().querySelector('.hl-word-fill:not(.hl-word-trail) svg'));
+    const off = (word) => { const [left, top] = middle(word); return Math.hypot(x - left, y - top); };
+    window.__filled ??= window.__e2e.words().reduce((nearest, word) => (off(word) < off(nearest) ? word : nearest));
+    return Math.round(off(window.__filled));
+  });
+  assert.ok((await offTheWord()) <= 3, 'the fill is on the word before the turn');
+  for (const [width, height] of [[800, 1128], [1280, 648]]) {
+    await turnTo(page, width, height);
+    const off = await offTheWord();
+    assert.ok(off <= 3, `at ${width} × ${height} the fill is ${off} px from the word`);
+  }
   await page.close();
 }
 
