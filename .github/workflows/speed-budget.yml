@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'e2e/library-growth.e2e.mjs', 'e2e/lib/code-runs.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'e2e/library-growth.e2e.mjs', 'e2e/lib/code-runs.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', 'tools/same-app-change.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -20,11 +20,40 @@ on:
         required: false
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: speed-budget-${{ github.ref }}
   cancel-in-progress: true
+env:
+  # Fetching the repository stood still for 11 and 14 minutes on one machine of two runs (25 Dec 2026), with the others
+  # done in 5 seconds. A fetch that gets nothing for 20 seconds is now given up, and the checkout step tries again.
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 20
+
 jobs:
+  # A push that leaves the change to the app as it was (tests, documents, the newest dev merged in) is not measured
+  # again once that change has passed: tools/same-app-change.mjs. When this job fails, so does the run.
+  same-change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      passed: ${{ steps.compare.outputs.passed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - id: compare
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: node tools/same-app-change.mjs --branch "$BRANCH" --base "$BASE" >> "$GITHUB_OUTPUT"
+
   chrome:
+    needs: same-change
+    if: needs.same-change.outputs.passed != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -42,6 +71,8 @@ jobs:
   webkit:
     # Playwright's own image holds WebKit, Chrome and the system packages they need. Installing those packages on each
     # run took a minute or two on most days, and over 20 minutes when Ubuntu's package server was slow (23 Dec 2026).
+    needs: same-change
+    if: needs.same-change.outputs.passed != 'true'
     runs-on: ubuntu-latest
     container: &webkit-image
       image: mcr.microsoft.com/playwright:v1.57.0-noble@sha256:3bed4b1a12f2338642f3d8cba28e291deef3c66bd4a964bbeb3e57bbff511dbd
@@ -51,7 +82,7 @@ jobs:
     concurrency:
       # Two at a time over all pull requests (even and odd numbers), so that machines stay free for a deploy
       # (browser-tests.yml says how many each long job may take).
-      group: speed-budget-webkit-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
+      group: webkit-speed-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
       queue: max
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -96,66 +127,56 @@ jobs:
       # this change, the app is opened again: its first open, with its one-time work, against the budget.
       # Three runs and their median, beside three of an update that changes no code (the base build again under a new
       # service worker) on the same machine: one run swung from 2.1 to 4.3 s, and a slower machine measured 4.8-5.1 s
-      # with no app change at all (14 Dec). See --judge in tools/update-probe.mjs.
+      # with no app change at all (14 Dec). See --judge in tools/update-probe.mjs. When the first two runs are both
+      # within the budget, so is the median whatever the others say, and they are not run (25 Dec: 6 minutes became 2).
       - name: First open after an update, Chrome 4x slower, against the budget and an update with no code change
         if: always()
         run: |
+          update() { node tools/update-probe.mjs --old /tmp/dist-base --new "$1" --out "$2"; }
+          update /tmp/dist-head /tmp/update-1.json
+          update /tmp/dist-head /tmp/update-2.json
+          if node tools/update-probe.mjs --judge /tmp/update-1.json /tmp/update-2.json --each; then exit 0; fi
+          update /tmp/dist-head /tmp/update-3.json
           cp -r /tmp/dist-base /tmp/dist-same
           echo "// The same code, as a new version." >> /tmp/dist-same/sw.js
-          for run in 1 2 3; do
-            node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-same --out /tmp/same-$run.json
-            node tools/update-probe.mjs --old /tmp/dist-base --new /tmp/dist-head --out /tmp/update-$run.json
-          done
+          for run in 1 2 3; do update /tmp/dist-same /tmp/same-$run.json; done
           node tools/update-probe.mjs --judge /tmp/update-1.json /tmp/update-2.json /tmp/update-3.json --against /tmp/same-1.json /tmp/same-2.json /tmp/same-3.json
       - name: First open after an update, WebKit (reported)
         if: always()
         run: node tools/update-probe.mjs --engine webkit --old /tmp/dist-base --new /tmp/dist-head
-      - name: Memory of the largest stack, WebKit
-        # Ane, 20 Dec 2026: no memory crash on a phone, even with the most stacked at once. The Korean pack, a book of a
-        # million characters and 100,000 saved words; tools/webkit-memory.mjs fails when WebKit, reading on, holds more than 300 MB above its most while opening the book.
-        run: |
-          npm run kiwi-model
-          npx vite build --outDir /tmp/memory-site/hilight
-          # The previews above are done: a second one of this project would not start beside them.
-          pkill -f 'vite preview' || true
-          (npx vite preview --outDir /tmp/memory-site/hilight --host 127.0.0.1 --port 4175 --strictPort > /tmp/serve-memory.log 2>&1 &)
-          for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
-          curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
-          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 120 --budget 300
+
   webkit-memory:
     # Ane, 20 Dec 2026: "covering safely against all kinds of crash causes systematically". Each stack that once grew
-    # without end in WebKit, or might: a long book with the Chinese or Japanese language pack, the translation on the
+    # without end in WebKit, or might: a long book with the Korean, Chinese or Japanese language pack
+    # (the Korean one with 100,000 saved words, the most stacked at once), the translation on the
     # device (grew about 80 MB a word until 21 Dec), the Piper voice reading each word, and a big backup being added.
     # tools/webkit-memory.mjs fails when reading on holds more than --budget MB above the most held while the book was
     # opened (and the voice or engine loaded), or adding the backup more than --backup-budget MB above the start page.
     # The translation and the voice are fetched from their hosts (enanae.github.io), as on a reader's phone.
+    # Two stacks on each machine, one after the other: getting a machine ready takes as long as half a check.
+    needs: same-change
+    if: needs.same-change.outputs.passed != 'true'
     runs-on: ubuntu-latest
     container: *webkit-image
     timeout-minutes: 45
     concurrency:
       # Three at a time over all pull requests, so that machines stay free for a deploy.
-      group: speed-budget-webkit-memory-${{ matrix.line }}
+      group: webkit-memory-line-${{ matrix.line }}
       queue: max
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: Chinese pack
-            line: 1
-            run: --language zh --words 30000 --steps 60 --budget 300
-          - name: Japanese pack
-            line: 2
-            run: --language ja --words 30000 --steps 60 --budget 300
-          - name: translation on the device
-            line: 3
-            run: --language es --words 1000 --steps 30 --online --translate --budget 250
-          - name: Piper voice
-            line: 1
-            run: --language es --words 1000 --steps 30 --online --voice --budget 250
-          - name: a backup of 30,000 words
-            line: 2
-            run: --language es --words 30000 --steps 10 --backup-budget 450
-    name: webkit-memory (${{ matrix.name }})
+          - line: 1
+            first: { name: Korean pack, run: --language ko --words 100000 --steps 120 --budget 300 }
+            second: { name: 'a backup of 30,000 words', run: --language es --words 30000 --steps 10 --backup-budget 450 }
+          - line: 2
+            first: { name: Chinese pack, run: --language zh --words 30000 --steps 60 --budget 300 }
+            second: { name: Japanese pack, run: --language ja --words 30000 --steps 60 --budget 300 }
+          - line: 3
+            first: { name: translation on the device, run: --language es --words 1000 --steps 30 --online --translate --budget 250 }
+            second: { name: Piper voice, run: --language es --words 1000 --steps 30 --online --voice --budget 250 }
+    name: webkit-memory (${{ matrix.first.name }}, ${{ matrix.second.name }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -165,10 +186,16 @@ jobs:
       - run: npm ci
       - name: The Playwright that belongs to the image
         run: npm install --no-save playwright@1.57.0
-      - name: Memory in WebKit
+      - name: The app, served
+        id: served
         run: |
+          npm run kiwi-model
           npx vite build --outDir /tmp/memory-site/hilight
           (npx vite preview --outDir /tmp/memory-site/hilight --host 127.0.0.1 --port 4175 --strictPort > /tmp/serve-memory.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
           curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
-          node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.run }}
+      - name: Memory in WebKit, ${{ matrix.first.name }}
+        run: node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.first.run }}
+      - name: Memory in WebKit, ${{ matrix.second.name }}
+        if: "!cancelled() && steps.served.outcome == 'success'"
+        run: node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.second.run }}

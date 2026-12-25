@@ -6,7 +6,7 @@
  * the phrase's own row (src/phrases/db.ts), not here.
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
-import { DatabaseBlockedError, DatabaseTimeoutError, open, readAgainIfItFails } from '../vocab/db';
+import { DatabaseBlockedError, DatabaseTimeoutError, finished, open, readAgainIfItFails } from '../vocab/db';
 
 /** A note on a word. */
 export interface NoteRow {
@@ -66,11 +66,11 @@ export async function getAllNotes(): Promise<NoteRow[]> {
 export async function putNotes(rows: NoteRow[]): Promise<void> {
   if (rows.length === 0) return;
   const tx = (await notes()).transaction('notes', 'readwrite');
-  await Promise.all([...rows.map((row) => tx.store.put(row)), tx.done]);
+  await finished(tx, rows.map((row) => tx.store.put(row)));
 }
 
 export async function deleteNotes(language: string, words: string[]): Promise<void> {
   if (words.length === 0) return;
   const tx = (await notes()).transaction('notes', 'readwrite');
-  await Promise.all([...words.map((word) => tx.store.delete([language, word])), tx.done]);
+  await finished(tx, words.map((word) => tx.store.delete([language, word])));
 }

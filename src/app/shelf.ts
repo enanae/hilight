@@ -143,7 +143,7 @@ function withChosenLanguages(books: readonly ShelfBook[]): ShelfBook[] {
 }
 
 /** The reader's choice for a shelf id: its title and author, or, for a second file of the same title, without its "\n2". */
-function chosenLanguage(id: string): string | null {
+export function chosenLanguage(id: string): string | null {
   return rememberedLanguage(id) ?? (/\n\d+$/.test(id) ? rememberedLanguage(id.replace(/\n\d+$/, '')) : null);
 }
 
