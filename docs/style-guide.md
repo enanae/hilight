@@ -509,6 +509,9 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
   - Targets of 44 px or more.
 - **Row ends:** a row that opens something ends in a plain chevron.
 - **Text fields:** on a touch screen the letters in every field are at least 16 px. Safari on an iPhone enlarges the whole page when a field with smaller letters is tapped, and leaves it enlarged. One rule sets the size everywhere (`text-fields.css`); a field that needs another size sets `--field-text`.
+  - Every field has one look, set in the same file: a soft fill with no line round it, 8 px corners, 12 px beside the text, and as high as the buttons (44 px for a finger, 40 px with a mouse). While it is typed in, it has the app's one focus ring. A place sets only how wide its field is.
+  - Every field says what is typed in it (`typing-help.ts`): a word of the language being learned, the reader's own words, or a web address. The phone's keyboard never corrects a word being learned.
+  - There is one search field (`SearchField.tsx`), with a × that clears it.
 
 **Why:**
 - Five button heights and several button families made screens look like different apps.

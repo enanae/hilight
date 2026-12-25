@@ -12,33 +12,8 @@
   font-size: var(--text-base);
   color: var(--text-muted);
 }
-.diary-search {
-  display: flex;
-  align-items: center;
-  gap: var(--gap-rows);
-  height: var(--control-h);
+.diary .search-field {
   margin-bottom: var(--gap-groups);
-  padding: 0 var(--space-5);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text-muted);
-}
-.diary-search input {
-  flex: 1;
-  min-width: 0;
-  height: 100%;
-  border: 0;
-  background: none;
-  color: var(--text);
-  --field-text: 1rem;
-  font-family: var(--font-ui);
-  line-height: 1;
-  outline: none;
-}
-.diary-search:focus-within {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-gap);
 }
 .diary-scope {
   margin-bottom: var(--gap-groups);
@@ -339,11 +314,4 @@
   font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--text-muted);
-}
-
-/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
-   iphone-controls.css. */
-.diary-search {
-  border-color: transparent;
-  background-color: var(--fill);
 }

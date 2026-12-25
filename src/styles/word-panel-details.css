@@ -80,13 +80,6 @@
   background-color: var(--fill);
 }
 
-.as-read-field,
-.note-tab-field,
-.definition-box > input {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
 .open-failure-file,
 
 .open-failure-store,

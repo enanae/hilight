@@ -21,18 +21,7 @@
 .word-fix-input {
   flex: 1 1 10rem;
   min-width: 0;
-  min-height: var(--target-min);
-  padding: var(--space-2) var(--space-5);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
   --field-text: var(--text-lg);
-}
-.word-fix-input:focus {
-  outline: none;
-  border-color: var(--focus-ring);
 }
 /* "12 names set aside" and "Find names in this book", under the vocabulary panel's count line */
 .vocab-names-row {

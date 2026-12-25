@@ -16,7 +16,7 @@ const VOCABULARY = '#vocab-panel';
 const PRACTICE = '.practice-content';
 
 export const TEXT_FIELDS = [
-  { name: 'search in Vocabulary', bookWords: true, component: 'components/vocab/TopBars.tsx', field: `${VOCABULARY} .vocab-search`, way: [{ place: 'Vocabulary' }] },
+  { name: 'search in Vocabulary', bookWords: true, component: 'components/SearchField.tsx', field: `${VOCABULARY} .vocab-search`, way: [{ place: 'Vocabulary' }] },
   {
     name: "a list's name",
     component: 'components/vocab/ListFilter.tsx',
@@ -57,7 +57,7 @@ export const TEXT_FIELDS = [
       { press: 'Add a note', within: '.practice-definitions-sheet' },
     ],
   },
-  { name: 'search in the reading log', bookWords: true, component: 'components/diary/DiaryBook.tsx', field: '.diary-search input', way: [{ word: 'casa' }, { press: 'Learning', within: LOW_PANEL }, { place: 'Reading log' }] },
+  { name: 'search in the reading log', bookWords: true, component: 'components/SearchField.tsx', field: '.diary-search', way: [{ word: 'casa' }, { press: 'Learning', within: LOW_PANEL }, { place: 'Reading log' }] },
   { name: "a book's title", bookWords: true, component: 'components/BookAsRead.tsx', field: '.as-read-field', book: 'messy', way: [{ inBook: '.hl-assumed-change' }] },
   {
     name: "a level's name",

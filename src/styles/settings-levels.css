@@ -94,10 +94,6 @@
   padding: var(--space-5) var(--space-6) var(--space-6);
   border-top: 1px solid var(--border);
 }
-/* The name field is a target for a finger like every other control here. */
-.level-editor .level-name {
-  min-height: var(--target-min);
-}
 .level-remove > p {
   margin: 0;
   font-size: var(--text-base);

@@ -28,7 +28,7 @@ const fields = readdirSync(APP, { recursive: true, encoding: 'utf8' })
 
 describe('every text field says what is typed in it', () => {
   it('finds the fields it checks', () => {
-    expect(fields.length).toBeGreaterThan(10);
+    expect(fields.length).toBeGreaterThan(9);
   });
 
   it.each(fields)('$file: the shared choice, and none of its own', ({ tag }) => {

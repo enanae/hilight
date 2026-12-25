@@ -25,7 +25,10 @@ const withFields = components.flatMap((file) => fieldsIn(readFileSync(join(APP, 
 describe('the fields a reader types in', () => {
   it('are all walked by the browser test and by the iPhone check: a new one gets an entry in e2e/lib/text-fields.mjs', () => {
     const walked = TEXT_FIELDS.map((field: { component: string }) => field.component);
-    expect([...withFields].sort()).toEqual([...walked].sort());
+    // A shared part, such as the search field, is walked once in each place that uses it.
+    const times = (list: string[], file: string) => list.filter((one) => one === file).length;
+    expect([...new Set(walked)].sort()).toEqual([...new Set(withFields)].sort());
+    expect(withFields.filter((file) => times(walked, file) < times(withFields, file))).toEqual([]);
   });
 
   it('are never made editable in another way, which neither the rule nor the walks would find', () => {
@@ -38,13 +41,15 @@ describe('the fields a reader types in', () => {
     expect(corrected).toEqual([]);
   });
 
-  it('have the size of their letters from text-fields.css alone', () => {
+  it('have their looks and the size of their letters from text-fields.css alone', () => {
+    const FIELD = /(\binput|\btextarea|-field|-input|\.input-full|-search|\.level-name)(:focus[\w-]*)?\s*(,|$)/;
+    const LOOKS = /(^|[;\s])(font-size|border[\w-]*|background[\w-]*|box-shadow|outline[\w-]*|padding[\w-]*|height)\s*:/;
     const elsewhere = readdirSync(STYLES)
       .filter((file) => file.endsWith('.css') && file !== 'text-fields.css')
       .flatMap((file) =>
         [...readFileSync(join(STYLES, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
           .map(([, selectors, rules]) => ({ selectors: selectors!.trim(), rules: rules! }))
-          .filter(({ selectors, rules }) => /(\binput|\btextarea|-field|-input|\.input-full|-search|\.level-name)\s*(,|$)/.test(selectors) && /font-size\s*:/.test(rules))
+          .filter(({ selectors, rules }) => FIELD.test(selectors) && LOOKS.test(rules))
           .map(({ selectors }) => `${file}: ${selectors}`),
       );
     expect(elsewhere).toEqual([]);
