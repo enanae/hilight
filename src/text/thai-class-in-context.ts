@@ -1,0 +1,79 @@
+/**
+ * The class of some Thai grammar words that are read two ways, from the words beside them (25 Dec 2026). In 1,900
+ * sentences of news they are among the commonest words, and the translation seldom gives them a word of their own:
+ * - ได้ before a verb marks a past action (ได้สร้าง "built", ไม่ได้ไป "did not go"); after a verb, at the end of its
+ *   clause, it is "can" (พูดได้ "can speak").
+ * - ให้ before a verb is "let, have someone do" (ให้เห็น, สั่งให้ไป), not "give".
+ * - ตัว counts animals and clothes beside a number or "this" (หมาสองตัว, ตัวนี้); elsewhere it is "body, self".
+ * - ขึ้น and ลง after a verb or a describing word are "up, more" and "down, less"; alone they are "go up", "go down".
+ *
+ * Pure.
+ */
+
+/** Punctuation, a space or nothing: the end of a clause. */
+const CLAUSE_END = /^(?:$|[\s\p{P}\u0E46\u0E2F])/u;
+
+/**
+ * What follows the verb and its ได้ and is no verb itself: link words, prepositions, words for how, how much and when,
+ * and the small words at the end of a sentence.
+ */
+const AFTER_CAN =
+  /^(?:ว่า(?!จ้าง)|หรือ|และ|แต่|เพราะ|เพื่อ|เมื่อ|ถ้า|หาก|จน|โดย|ใน|จาก|ด้วย|อย่าง|กับ|ที่|ตาม|แล้ว|ไหม|มั้ย|เลย|ทั้ง|ทุก|ทัน|ดี|ง่าย|เร็ว|ยาก|มาก|น้อย|นาน|แค่|เพียง|เท่า|ก็|นะ|ครับ|ค่ะ|คะ|สิ|หลาย|บ้าง|อีก|เอง|เสมอ|ตลอด|เฉพาะ|ไม่|นั้น|นี้)/u;
+/** Before ได้ these leave it open: จะได้ไป is "will get to go". */
+const LEAVES_OPEN = /(?:จะ|อาจ|ควร|เพื่อ|อยาก)$/u;
+/** What is got, not done: ได้เงิน "got money", ได้ 3 คะแนน "got 3 points", ได้ความรู้ "gained knowledge". */
+const THING_GOT = /^(?:ความ|การ|เงิน|เสียง|ประโยชน์|คะแนน|แต้ม|รางวัล|เหรียญ|ผล|ชื่อ|งาน|\d)/u;
+
+/** The verbs that most often follow ให้. */
+const VERB_AFTER_LET =
+  /^(?:เห็น|เป็น|มี|ทำ|ไป|มา|ได้|อยู่|เกิด|รู้|กลับ|กิน|ดู|ฟัง|ใช้|เข้า|ออก|ขึ้น|ลง|พ้น|หาย|ดี|เสร็จ|ครบ|ตาย|หยุด|เลือก|เลิก|เรียน|เขียน|อ่าน|พูด|นอน|นั่ง|ยืน|เดิน|วิ่ง|ช่วย|จบ|คิด|เข้าใจ|แน่ใจ|ชัด|มากขึ้น|ถูก)/u;
+/** What stands before ให้ when someone is made, asked or allowed to do a thing: สั่งให้, ขอให้, อยากให้, เพื่อให้, ไม่ให้. */
+const ASKED_TO = /(?:ทำ|สั่ง|ขอ|ขอร้อง|อยาก|ต้องการ|ช่วย|บอก|อนุญาต|ปล่อย|เพื่อ|เรียกร้อง|ไม่|ยอม|บังคับ|ห้าม|เตือน|แนะนำ|เชิญ|ชวน|จ้าง|ใช้|กำหนด|เสนอ|หวัง)$/u;
+/** After ให้ these name who gets something: ให้กับเขา, ให้แก่ลูก. */
+const TO_SOMEONE = /^(?:กับ|แก่)/u;
+
+const NUMBER = '\\d|[๐-๙]|ครึ่ง|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|ร้อย|พัน|หมื่น|แสน|ล้าน|เอ็ด|หลาย|กี่|แต่ละ|ทุก|บาง|อีก';
+const AFTER_NUMBER = new RegExp(`(?:${NUMBER})\\s?$`, 'u');
+/** After a counting word: this, that, which, each, first, only one. */
+const POINTS = /^\s?(?:นี้|ใหม่|นั้น|โน้น|ไหน|ละ|แรก|เดียว|หนึ่ง|ใด)/u;
+
+const canOrDid = (before: string, after: string): string | undefined => {
+  if (CLAUSE_END.test(after) || AFTER_CAN.test(after)) return 'verb';
+  return LEAVES_OPEN.test(before) || THING_GOT.test(after) ? undefined : 'particle';
+};
+
+const giveOrLet = (before: string, after: string): string | undefined => {
+  if (TO_SOMEONE.test(after)) return 'preposition';
+  return ASKED_TO.test(before) || VERB_AFTER_LET.test(after) ? 'auxiliary' : undefined;
+};
+
+const countOrBody = (before: string, after: string): string => (AFTER_NUMBER.test(before) || POINTS.test(after) ? 'classifier' : 'noun');
+
+/** After ทรง "shape": หมวกทรงกว้าง "a wide hat". Before a verb it is a royal word. */
+const HOW_SHAPED = /^(?:กว้าง|กลม|สูง|เตี้ย|ยาว|สั้น|เหลี่ยม|แคบ|ผม|เรียว|รี|ใหญ่|เล็ก)/u;
+
+/** After these ขึ้น is "up, more" and ลง is "down, less": สูงขึ้น "higher", เพิ่มขึ้น "goes up", ลดลง "goes down". */
+const BEFORE_UP_OR_DOWN =
+  /(?:มาก|น้อย|สูง|ต่ำ|ดี|แย่|เพิ่ม|ลด|ใหญ่|เล็ก|ยิ่ง|เร็ว|ช้า|แรง|หนัก|เบา|เกิด|ยก|ลุก|สร้าง|จัด|ตั้ง|ก่อ|เขียน|ผลิต|พัฒนา|ทำ|นั่ง|ล้ม|ตก|วาง|หยุด|จบ|ปิด|สิ้นสุด|ขึ้น|อีก)$/u;
+
+/** The class (as sense-fit.ts names classes) of a Thai `word` between `before` and `after`; undefined when they do not tell. */
+export function thaiClassInContext(word: string, before: string, after: string): string | undefined {
+  switch (word) {
+    case 'ได้':
+      return canOrDid(before, after);
+    case 'ให้':
+      return giveOrLet(before, after);
+    case 'ตัว':
+      return countOrBody(before, after);
+    case 'ขึ้น':
+    case 'ลง':
+      return BEFORE_UP_OR_DOWN.test(before) ? 'adverb' : 'verb';
+    case 'ทรง':
+      return HOW_SHAPED.test(after) ? 'noun' : undefined;
+    case 'ด้วย':
+      // At the end of its clause it is "also": มาด้วย "is coming too".
+      return CLAUSE_END.test(after) ? 'adverb' : undefined;
+    default:
+      return undefined;
+  }
+}

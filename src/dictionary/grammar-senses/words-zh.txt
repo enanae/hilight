@@ -1476,3 +1476,8 @@
 點頭	Verb	to nod
 点头	Verb	to nod
 不同	Adjective	different
+東西	Noun	thing
+东西	Noun	thing
+從前	Adverb	once upon a time, in the past
+从前	Adverb	once upon a time, in the past
+以前	Adverb	before, in the past
