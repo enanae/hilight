@@ -64,7 +64,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/what-is-open.ts#shownBook`: changed in 0 files, read in 6 files
 - `app/what-is-open.ts#verticalShown`: changed in 0 files, read in 4 files
 - `app/what-is-open.ts#rtlShown`: changed in 0 files, read in 3 files
-- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/StudyPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
+- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/MarkingPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
 - `hilight-last-title` on the device: named in `app/left-out-of-backup.ts`, `app/opening.ts`
 - `hilight-vocab` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `vocab/db.ts`
 
@@ -162,7 +162,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### Which language is the open book read in?
 
 - **Kept in:** 4 values in memory and 3 names on the device.
-- **Changed in:** 4 files. **Read in:** 83 files.
+- **Changed in:** 4 files. **Read in:** 84 files.
 - **Can two places disagree?** Until 25 Dec 2026. The language in use was stored on its own, apart from the book. When HiLight was closed while a second book was opening, the first book came back in the second one’s language.
 - **What a reader noticed:** A Spanish book came back as Japanese, with a question about the Japanese language pack.
 - **Its one home:** The book on the shelf says its language, or the reader’s own choice for that book does; the language in use follows them.
@@ -171,7 +171,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 - `app/book-words-move.ts#bookWordsQuestion`: changed in 1 file, read in 2 files
 - `app/book-words-move.ts#bookWordsAnswer`: changed in 1 file, read in 2 files
-- `app/language-settings.ts#language`: changed in 1 file, read in 81 files
+- `app/language-settings.ts#language`: changed in 1 file, read in 82 files
 - `app/language-settings.ts#defaultBookLanguage`: changed in 2 files, read in 4 files
 - `hilight-book-languages` on the device: named in `app/backed-up-settings.ts`, `app/remembered-language.ts`
 - `hilight-default-lang` on the device: named in `app/language-settings.ts`
@@ -182,7 +182,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader chosen in Settings?
 
 - **Kept in:** 38 values in memory and 41 names on the device.
-- **Changed in:** 21 files. **Read in:** 107 files.
+- **Changed in:** 23 files. **Read in:** 109 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -200,22 +200,22 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/mark-strength.ts#chosenStrongerMarks`: changed in 2 files, read in 3 files
 - `app/mark-strength.ts#deviceWantsMoreContrast`: changed in 1 file, read in 1 file
 - `app/read-past.ts#readPastKnown`: changed in 2 files, read in 3 files
-- `app/reading-settings.ts#fontSize`: changed in 2 files, read in 9 files
+- `app/reading-settings.ts#fontSize`: changed in 2 files, read in 8 files
 - `app/reading-settings.ts#lineSpacing`: changed in 2 files, read in 7 files
 - `app/reading-settings.ts#justify`: changed in 2 files, read in 7 files
-- `app/reading-settings.ts#levels`: changed in 4 files, read in 56 files
+- `app/reading-settings.ts#levels`: changed in 4 files, read in 58 files
 - `app/reading-settings.ts#showLastSeen`: changed in 1 file, read in 2 files
 - `app/reading-settings.ts#coverLearning`: changed in 2 files, read in 5 files
 - `app/reading-settings.ts#chineseReadingStyle`: changed in 2 files, read in 4 files
 - `app/reading-settings.ts#showsWordParts`: changed in 2 files, read in 4 files
 - `app/reading-settings.ts#showsHanja`: changed in 4 files, read in 11 files
-- `app/reading-settings.ts#theme`: changed in 2 files, read in 5 files
+- `app/reading-settings.ts#theme`: changed in 2 files, read in 4 files
 - `app/sort.ts#sortSize`: changed in 2 files, read in 4 files
 - `app/tips.ts#state`: changed in 1 file, read in 1 file
 - `app/top-strip.ts#topStrip`: changed in 2 files, read in 5 files
 - `app/word-mode.ts#stopAtKnown`: changed in 3 files, read in 5 files
 - `app/word-mode.ts#moveAfterMark`: changed in 2 files, read in 4 files
-- `app/word-sheet.ts#definitionShown`: changed in 2 files, read in 5 files
+- `app/word-sheet.ts#definitionShown`: changed in 2 files, read in 6 files
 - `app/word-sheet.ts#readingHand`: changed in 2 files, read in 7 files
 - `dictionary/settings.ts#fetchAheadSetting`: changed in 2 files, read in 4 files
 - `practice/settings.ts#practicePhrases`: changed in 2 files, read in 6 files
@@ -546,7 +546,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/requests.ts#waitingRequests`: changed in 1 file, read in 2 files
 - `app/slip.ts#tipInSlip`: changed in 1 file, read in 3 files
 - `app/tips.ts#shownTip`: changed in 1 file, read in 2 files
-- `app/toasts.ts#toasts`: changed in 5 files, read in 11 files
+- `app/toasts.ts#toasts`: changed in 5 files, read in 12 files
 - `app/toasts.ts#actionToast`: changed in 9 files, read in 13 files
 - `app/update-changes.ts#updateChanges`: changed in 1 file, read in 2 files
 - `app/update-changes.ts#updateWork`: changed in 1 file, read in 1 file
