@@ -4,11 +4,11 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { chunkBlock, chunkPatterns, findMarks, unwrapChunks, type ChunkPatterns } from '../src/phrases/chunks';
-import { asideAfter, cleanAside, expressionOf } from '../src/phrases/aside';
+import { cleanAside, expressionOf } from '../src/phrases/aside';
 import { commonWords, grammarWords } from '../src/phrases/grammar-words';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 import { cleanPhrase, type SavedPhrase } from '../src/phrases/store';
-import { variantOf, withDeclined, withVariant, withoutVariant } from '../src/phrases/variants';
+import { withDeclined, withVariant, withoutVariant } from '../src/phrases/variants';
 import { highlightWords } from '../src/reader/highlighter';
 
 beforeAll(() => {
@@ -144,12 +144,6 @@ describe('variants (V.3)', () => {
     // A malformed variant is dropped, the row kept.
     expect(cleanPhrase({ ...SAVED, variants: [{ text: 'x', words: ['x'], forms: ['x'] }, 'nonsense'] })!.variants).toBeUndefined();
   });
-
-  it('is made from a partial match on the page', () => {
-    const spans = ['dio', 'cuenta'].map((w) => Object.assign(document.createElement('span'), { textContent: w }));
-    spans.forEach((s, i) => (s.dataset.word = ['dio', 'cuenta'][i]));
-    expect(variantOf({ matched: spans, key: 'dar cuenta' }, 'dio cuenta', 'No se dio cuenta.', 'now')).toEqual({ ...variant, added: 'now' });
-  });
 });
 
 describe('words set aside (V.4)', () => {
@@ -168,9 +162,6 @@ describe('words set aside (V.4)', () => {
   });
 
   it('at least two words stay', () => {
-    expect(asideAfter([0], 1, 3)).toEqual([0]);
-    expect(asideAfter([0], 0, 3)).toEqual([]);
-    expect(asideAfter([], 2, 3)).toEqual([2]);
     expect(cleanAside([0, 1], 3)).toBeUndefined();
     expect(cleanAside([2, 0, 0, 7], 4)).toEqual([0, 2]);
     expect(expressionOf({ words: ['a', 'b'], aside: [0] })).toEqual({ words: ['a', 'b'] });

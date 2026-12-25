@@ -86,15 +86,6 @@ const PRESSED_AGAIN = '.practice-actions:has(.practice-choice, .practice-choice-
 const CLEAR_OF_ANSWERS = 44;
 
 /**
- * How far from the bottom of the window the stack must sit to clear a pinned footer under it: the distance from
- * the footer's top edge to the window's bottom plus a gap, or 0 where the stack would not touch a footer.
- * `bottom` is where the stack would sit without it (above the count bar).
- */
-export function footerLift(area: HTMLElement, bottom: number): number {
-  return footerPlace(area, bottom).lift;
-}
-
-/**
  * Where the stack goes to clear a pinned footer: the lift (as footerLift), and the footer's own left and right edges
  * when it is narrower than the window, as a laptop's column beside the book is. The line then sits over that column
  * only, just above its band, instead of running across the book (Ane, 7 Dec).

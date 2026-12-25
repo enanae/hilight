@@ -94,11 +94,3 @@ export function useUnasked(wanted: boolean): { shown: boolean; guard: <A extends
     };
   return { shown, guard };
 }
-
-/** For tests: the hands' state as at a fresh start. */
-export function resetHandsForTest(): void {
-  clearTimeout(restTimer);
-  held = 0;
-  lastPressAt = -Infinity;
-  handsAtRest.value = true;
-}

@@ -41,9 +41,3 @@ export function cleanAside(value: unknown, length: number): number[] | undefined
   const places = [...new Set(value.filter((n): n is number => Number.isInteger(n) && n >= 0 && n < length))].sort((a, b) => a - b);
   return places.length > 0 && length - places.length >= LEAST_KEPT ? places : undefined;
 }
-
-/** The places set aside after the word at `place` is set aside or brought back; unchanged when too few words would stay. */
-export function asideAfter(aside: readonly number[], place: number, length: number): number[] {
-  const next = aside.includes(place) ? aside.filter((p) => p !== place) : [...aside, place].sort((a, b) => a - b);
-  return length - next.length >= LEAST_KEPT ? next : [...aside];
-}

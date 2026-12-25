@@ -241,10 +241,6 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.hl-note-add,
-.hl-note-edit {
-  margin-top: var(--gap-parts);
-}
 .hl-note-form .hl-note-label {
   margin-top: var(--gap-parts);
 }

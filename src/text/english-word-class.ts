@@ -57,9 +57,6 @@ const tables = wordLists(import.meta.glob('./word-class/*.txt', { query: '?raw',
 /** Reads the language's table once; nothing for a language without one. Never rejects. */
 export const loadWordClasses = async (language: string): Promise<void> => void (await tables.load(language));
 
-/** For tests: use this table for the language; null forgets it. */
-export const useWordClasses = (language: string, text: string | null): void => tables.set(language, text === null ? null : new Table(text));
-
 function shape(piece: string): string {
   if (/^\p{N}/u.test(piece)) return '9';
   if (!/^\p{Lu}/u.test(piece)) return 'a';

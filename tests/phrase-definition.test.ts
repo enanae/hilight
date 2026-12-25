@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import 'fake-indexeddb/auto';
 import { cleanPhrase, phraseStore, type SavedPhrase } from '../src/phrases/store';
-import { definitionOf, definitionText, lacksDefinition, ownDefinition, translationUnder, withFound } from '../src/phrases/definition';
+import { definitionOf, definitionText, lacksDefinition, ownDefinition, withFound } from '../src/phrases/definition';
 import { phraseCandidates } from '../src/phrases/dictionary';
 import { noTranslationLine, nothingFoundLine, shortLine } from '../src/phrases/why-none';
 import type { LookupResult } from '../src/types';
@@ -45,7 +45,6 @@ describe("a phrase's definition and its source (PD1)", () => {
     expect(definitionOf(row('a pesar de', { translation: 'despite' }))).toEqual({ shown: 'despite', text: 'despite', source: 'Translation' });
     const dictionary = row('echo de menos', { translation: 'I miss', definition: { text: 'to miss', from: 'dictionary', head: 'echar de menos' } });
     expect(definitionOf(dictionary)).toEqual({ shown: 'echar de menos: to miss', text: 'to miss', source: 'Dictionary' });
-    expect(translationUnder(dictionary)).toBe('I miss');
     expect(definitionText(dictionary)).toBe('to miss');
     expect(definitionOf(row('x y', { definition: { text: 'mine', from: 'yours' } }))?.source).toBe('Yours');
     expect(lacksDefinition(row('x y'))).toBe(true);

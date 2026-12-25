@@ -29,27 +29,6 @@ import { useFollowFinger } from '../../level-row-slide';
 import { levelNamesFit, levelNamesShown } from '../../level-names';
 import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
 
-/** More levels than this and the band takes two rows of three. */
-const ONE_ROW_MOST = 4;
-const PER_ROW = 3;
-/**
- * The longest name four buttons in one row show in full on a phone (about 85 px each): "Learning", "Familiar".
- * A longer one ("Useful nouns") puts the four in two rows of two, so that every button keeps its whole name.
- */
-const FOUR_IN_A_ROW_LONGEST = 8;
-
-/**
- * The band's rows: the levels in shown order; four in one row when their names are short, else two rows of two;
- * five or six in rows of three.
- */
-export function bandRows<T>(shown: readonly T[], nameOf: (level: T) => string = () => ''): T[][] {
-  if (shown.length < ONE_ROW_MOST) return [[...shown]];
-  if (shown.length === ONE_ROW_MOST) {
-    const fits = shown.every((level) => nameOf(level).length <= FOUR_IN_A_ROW_LONGEST);
-    return fits ? [[...shown]] : [shown.slice(0, 2), shown.slice(2)];
-  }
-  return [shown.slice(0, PER_ROW), shown.slice(PER_ROW)];
-}
 
 /** Ignore at the band's end: a name, or a word in another language, is not counted and skipped when you step. */
 export interface BandIgnore {
@@ -60,17 +39,6 @@ export interface BandIgnore {
    * It has no key, so that I never forgets a phrase by accident.
    */
   forget?: () => void;
-}
-
-/**
- * The rows with Ignore's slot (null) added: at the end of the last row when its levels still fit beside it on a small
- * phone (two levels, or three short names: Unknown, Learning, Known), else in a row of its own. Like the levels'
- * rows, it depends only on the reader's levels, never on the word.
- */
-export function withIgnore<T>(rows: T[][], nameOf: (level: T) => string = () => ''): (T | null)[][] {
-  const last = rows.at(-1) ?? [];
-  const room = last.length <= 2 || (last.length === 3 && last.every((level) => nameOf(level).length <= FOUR_IN_A_ROW_LONGEST));
-  return room ? [...rows.slice(0, -1), [...last, null]] : [...rows, [null]];
 }
 
 export function LevelBand({

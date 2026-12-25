@@ -54,7 +54,8 @@ and after, and the lines of app code (`src/`, without tests) that came and went.
 | When something stored is out of date | 6 | 1 | 73 | 113 |
 | How a question before deleting ends | 5 | 1 | 67 | 76 |
 | How a download is fetched, checked, stored and removed | 10 | 1 folder | 1,039 | 1,149 |
-| **Together** | | | **1,268** | **1,475** |
+| Functions that nothing used, held by `tests/guards/unused-exports.test.ts` | | | 255 | 5 |
+| **Together** | | | **1,523** | **1,480** |
 
 ## Rules that still need one place
 

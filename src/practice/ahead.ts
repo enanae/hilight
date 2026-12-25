@@ -146,11 +146,6 @@ export function readiness(words: ReadonlyMap<string, number>, levelOf: (key: str
   return result;
 }
 
-/** The share of running words the reader knows there, 0..1 (0 for no words). */
-export function knownThere(r: Readiness): number {
-  return r.total === 0 ? 0 : (r.known + r.lately) / r.total;
-}
-
 /** Items by how often they come up, the most first; ties keep the order given. */
 export function mostFirst(counts: ReadonlyMap<string, number>, items: readonly string[]): string[] {
   return [...items].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0));

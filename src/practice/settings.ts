@@ -56,7 +56,7 @@ export function pickSize(size: PracticeSize, now = Date.now()): void {
 }
 
 /** Two weeks: a due word that has waited this long means the reader has been away. */
-export const AWAY_MS = TIME_AWAY_MS;
+const AWAY_MS = TIME_AWAY_MS;
 
 /**
  * The size Words due today starts on (back-after-a-break round, 9 Dec, 102 simulated readers, study 1A: best average

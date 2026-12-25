@@ -17,7 +17,7 @@ import { PickOne } from '../PickOne';
 import type { ComponentChildren, JSX } from 'preact';
 import { useRef, useState } from 'preact/hooks';
 import type { Readiness } from '../../../practice/ahead';
-import { AWAY_MS, pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
+import { pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
 import { useKeyDown } from '../../use-key-down';
 import { ReasonLine } from '../ReasonLine';
@@ -249,19 +249,6 @@ export function fewerThan(available: number, unit: Unit): string {
 }
 
 /**
- * How many words are due, said before Start (R22 lucia-1, graham-4, hana-4: "All due" said nothing until it was
- * pressed, and then counted the words never practised too): "101 words are due. There are also 450 words you have not practised yet."
- */
-export function dueText(due: number, fresh: number, language = '', oldestDue: number | null = null, now = Date.now()): string {
-  // The language named with the words ("240 Norwegian words are due"): Practice looks the same in every language (R22 hana-4).
-  const kind = language ? `${language} ` : '';
-  const words = (n: number) => `${formatCount(n)} ${kind}${n === 1 ? 'word' : 'words'}`;
-  const dueLine = due === 0 ? `No ${kind}words are due.` : `${words(due)} ${due === 1 ? 'is' : 'are'} due.${waitedSince(due, oldestDue, now)}`;
-  if (fresh === 0) return dueLine;
-  return `${dueLine} There ${fresh === 1 ? 'is' : 'are'}${due === 0 ? '' : ' also'} ${words(fresh)} you have not practised yet.`;
-}
-
-/**
  * The line over My phrases' sizes (R23 nina-12): the language named, as the words' line names it, and when fewer can
  * be practised than are saved, how many and why, so that the sizes greyed out above as many have a reason in view.
  * "7 of your 16 saved French phrases can be practised now. 8 are at levels that are not practised, and you knew 1 today."
@@ -276,14 +263,6 @@ export function phrasesText(saved: number, available: number, language = '', kne
   const today = known === 0 ? '' : `you knew ${formatCount(known)} today`;
   const why = [atLevels, today].filter(Boolean).join(', and ');
   return why ? `${head} ${why[0]!.toUpperCase()}${why.slice(1)}.` : head;
-}
-
-/** How long a word has been due, after time away: two weeks or more ("Some have been due since 12 September."). */
-function waitedSince(due: number, oldestDue: number | null, now: number): string {
-  if (oldestDue === null || now - oldestDue < AWAY_MS) return '';
-  const date = new Date(oldestDue);
-  const day = date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }) });
-  return ` ${due === 1 ? 'It has' : 'Some have'} been due since ${day}.`;
 }
 
 /**

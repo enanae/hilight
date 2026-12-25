@@ -37,11 +37,6 @@ export function definitionOf(row: Pick<SavedPhrase, 'definition' | 'translation'
 /** Whether a saved phrase has no definition of any kind. */
 export const lacksDefinition = (row: Pick<SavedPhrase, 'definition' | 'translation'>): boolean => !row.definition && !row.translation;
 
-/** The translation shown under a dictionary entry, when there is one (PD2). */
-export function translationUnder(row: Pick<SavedPhrase, 'definition' | 'translation'>): string | null {
-  return row.definition?.from === 'dictionary' && row.translation ? row.translation : null;
-}
-
 /** What was found for a phrase while its panel was open, kept with it when it is saved. */
 export interface Found {
   translation: string | null;

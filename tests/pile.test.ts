@@ -11,7 +11,6 @@ import {
   cleanSort,
   stretchCounts,
   cutOut,
-  metLine,
   replaceItem,
   saveCheck,
   skipName,
@@ -130,11 +129,6 @@ describe('the pile (SP3)', () => {
     expect(gettingHarder({ answers: ['know', 'unsure', 'unsure', 'know', 'unsure', 'unsure'] })).toBe(true);
     expect(gettingHarder({ answers: ['unsure', 'unsure', 'unsure', 'unsure', 'know', 'know', 'know'] })).toBe(false);
     expect(gettingHarder({ answers: ['unsure', 'unsure', 'unsure', 'unsure'] })).toBe(false);
-  });
-
-  it('says how often a word was met', () => {
-    expect(metLine({ met: 6, ahead: 2, looked: 2 })).toBe('Seen 6 times, 2 more in the pages ahead · looked up 2 times');
-    expect(metLine({ met: 1, ahead: 0, looked: 1 })).toBe('Seen once, none in the pages ahead');
   });
 });
 
