@@ -17,8 +17,10 @@ export interface WordsToForget {
   inBook?: { book: Book; words: ReadonlyMap<string, number> };
 }
 
-/** The line in Settings under which the change and its Undo are said. */
-export const FORGET_ROW = { place: 'data', key: 'forget' } as const;
+/** The row in Settings at which the change and its Undo are said: the open book's, or a language's. */
+export function forgetRow(language: string, inBook: boolean): { place: 'data'; key: string } {
+  return { place: 'data', key: inBook ? 'forget:book' : `forget:${language}` };
+}
 
 const wordsText = (n: number): string => `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
 
@@ -49,5 +51,5 @@ export async function forgetWords(what: WordsToForget): Promise<void> {
     const id = await recorded;
     if (id) await forgetChange(id);
     return back;
-  }, FORGET_ROW);
+  }, forgetRow(language, inBook !== undefined));
 }

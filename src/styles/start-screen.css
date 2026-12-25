@@ -701,7 +701,7 @@ nav.start-group-card {
   margin-inline-end: -6px;
   color: var(--ink2);
 }
-.start-row:active {
+.start-row:is(:active, [aria-busy='true']) {
   background: var(--fill);
 }
 /* The other parts (a backup, another book, the Home Screen) as cards on the desk, without the old tiles' edge. */

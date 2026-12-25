@@ -187,6 +187,9 @@ describe('kiwiTokens', () => {
     const glossOf = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)?.gloss;
     expect(glossOf('진 채', [...contracted('진', ['지', 'VV'], ['ᆫ', 'ETM']), ...word(2, ['채', 'NNB'])])).toBe('still; as it is');
     expect(glossOf('두 채', [...word(0, ['두', 'MM']), ...word(2, ['채', 'NNB'])])).toBe('house, building (counter)');
+    // 초 after a month or a year is its beginning; after a number, a second.
+    expect(glossOf('달 초', [...word(0, ['달', 'NNG']), ...word(2, ['초', 'NNB'])])).toBe('beginning, early part');
+    expect(glossOf('십 초', [...word(0, ['십', 'NR']), ...word(2, ['초', 'NNB'])])).toBe('second');
     expect(glossOf('한 번', [...word(0, ['한', 'MM']), ...word(2, ['번', 'NNB'])])).toMatch(/^time/);
   });
 
@@ -227,6 +230,16 @@ describe('kiwiTokens', () => {
     const name = kiwiTokens('더즐리네', word(0, ['더즐리', 'NNP'], ['네', 'XSN'])).find((t) => t.isWord)!;
     expect([name.lemma, name.endings]).toEqual(['더즐리', ['네/XSN']]);
     expect(kiwiTokens('사람들은', word(0, ['사람', 'NNG'], ['들', 'XSN'], ['은', 'JX'])).find((t) => t.isWord)?.endings).toEqual(['들/XSN', '은/JX']);
+  });
+
+  it('reads 이전 as "previous", not a family name, and 이르다 after 에 as "to reach", not "early"', () => {
+    const previous = kiwiTokens('이전', word(0, ['이', 'NNP'], ['전', 'NNB'])).find((t) => t.isWord)!;
+    expect([previous.lemma, previous.wordClass]).toEqual(['이전', 'Noun']);
+    expect(previous.gloss).toMatch(/previous/);
+    const reach = [...word(0, ['수준', 'NNG'], ['에', 'JKB']), ...contracted('이를까', ['이르', 'VA'], ['ᆯ까', 'EF']).map((m) => ({ ...m, position: m.position + 4 }))];
+    expect(kiwiTokens('수준에 이를까', reach).filter((t) => t.isWord).at(-1)).toMatchObject({ wordClass: 'Verb', gloss: 'to reach, to arrive at; to say, to tell' });
+    const early = [...word(0, ['결혼하', 'VV'], ['기', 'ETN'], ['에', 'JKB']), ...contracted('이를까', ['이르', 'VA'], ['ᆯ까', 'EF']).map((m) => ({ ...m, position: m.position + 6 }))];
+    expect(kiwiTokens('결혼하기에 이를까', early).filter((t) => t.isWord).at(-1)?.wordClass).toBe('Adjective');
   });
 
   it('glosses 단 before a number as the determiner "just", not 달다 "sweet"', () => {

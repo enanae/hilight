@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { PrivacyPage as DataPage } from '../src/app/components/settings/DataPage';
+import { StoragePage } from '../src/app/components/settings/StoragePage';
+import { pressesAreDeliberate } from './support/deliberate-press';
 import { TRANSLATION_CACHE } from '../src/translate/files';
 
 // The engine's own removal stops its worker and then deletes the cache, as bergamot.ts does.
@@ -29,7 +30,7 @@ function fakeCaches(mine: number[]) {
       delete: async () => false,
     };
   };
-  return { stores, api: { open, has: async (name: string) => stores.has(name), delete: async (name: string) => stores.delete(name) } };
+  return { stores, api: { open, keys: async () => [...stores.keys()], has: async (name: string) => stores.has(name), delete: async (name: string) => stores.delete(name) } };
 }
 
 beforeEach(() => {
@@ -39,30 +40,32 @@ afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
-/** The row of translation data on the Data page, once it is there. */
-const row = () => screen.getByText('Translation for sentences').closest('li')!;
+/** The row of translation data on the Storage page, once it is there. */
+const row = () => screen.getByText('Translation of sentences').closest<HTMLElement>('.stored-row')!;
 
-describe('Settings → Data, translation data', () => {
+describe('Settings → Storage, translation data', () => {
   it('shows what is stored and removes it after one confirmation, leaving other caches alone', async () => {
     const caches = fakeCaches([30_000_000, 28_000_000]);
     vi.stubGlobal('caches', caches.api);
-    render(<DataPage />);
+    render(<StoragePage onGo={() => {}} />);
     await waitFor(() => expect(row().textContent).toContain('58\u00a0MB'));
 
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences' }));
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation of sentences' }));
     // Nothing is deleted until it is confirmed, and Keep leaves it.
     expect(caches.stores.has(TRANSLATION_CACHE)).toBe(true);
     fireEvent.click(within(row()).getByRole('button', { name: 'Keep' }));
     expect(row().textContent).toContain('58\u00a0MB');
     expect(caches.stores.has(TRANSLATION_CACHE)).toBe(true);
 
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences' }));
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences for now' }));
-    await waitFor(() => expect(row().textContent).toContain('HiLight downloads it the first time you translate a sentence.'));
-    expect(caches.stores.has(TRANSLATION_CACHE)).toBe(false);
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation of sentences' }));
+    pressesAreDeliberate();
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation of sentences' }));
+    await waitFor(() => expect(row().textContent).toContain('Removed. HiLight downloads it again when you need it.'));
+    await waitFor(() => expect(caches.stores.has(TRANSLATION_CACHE)).toBe(false));
     expect(caches.stores.has('other')).toBe(true);
     expect(onDevice.removeOnDeviceData).toHaveBeenCalledOnce();
     expect(within(row()).queryByRole('button', { name: /^Remove/ })).toBeNull();
@@ -70,25 +73,27 @@ describe('Settings → Data, translation data', () => {
 
   it('says it comes when a sentence is translated, when nothing is stored but this build can download', async () => {
     vi.stubGlobal('caches', fakeCaches([]).api);
-    render(<DataPage />);
+    render(<StoragePage onGo={() => {}} />);
     await waitFor(() => expect(row().textContent).toContain('HiLight downloads it the first time you translate a sentence.'));
   });
 
   it('is not listed without a model address and nothing stored, and still offers removal when something is stored', async () => {
     vi.stubEnv('VITE_TRANSLATION_MODELS', '');
     vi.stubGlobal('caches', fakeCaches([]).api);
-    const first = render(<DataPage />);
+    const first = render(<StoragePage onGo={() => {}} />);
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.queryByText('Translation for sentences')).toBeNull();
+    expect(screen.queryByText('Translation of sentences')).toBeNull();
     first.unmount();
 
-    vi.stubGlobal('caches', fakeCaches([5_000_000]).api);
-    render(<DataPage />);
+    const caches = fakeCaches([5_000_000]);
+    vi.stubGlobal('caches', caches.api);
+    render(<StoragePage onGo={() => {}} />);
     await waitFor(() => expect(row().textContent).toContain('5.0\u00a0MB'));
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences' }));
-    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation for sentences for now' }));
-    // Nothing left and nothing to download: the row goes.
-    await waitFor(() => expect(screen.queryByText('Translation for sentences')).toBeNull());
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation of sentences' }));
+    pressesAreDeliberate();
+    fireEvent.click(within(row()).getByRole('button', { name: 'Remove Translation of sentences' }));
+    await waitFor(() => expect(row().textContent).toContain('Removed.'));
+    await waitFor(() => expect(caches.stores.has(TRANSLATION_CACHE)).toBe(false));
     expect(onDevice.removeOnDeviceData).not.toHaveBeenCalled();
   });
 });

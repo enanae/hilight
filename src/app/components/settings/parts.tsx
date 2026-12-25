@@ -1,7 +1,7 @@
 /** Pieces every page of Settings uses: a section of rows on a card, a row that opens a page, a row with a choice, and a tick box row. */
 import type { ComponentChildren, JSX } from 'preact';
-import { useId } from 'preact/hooks';
-import { Icon } from '../Icon';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+import { Icon, type IconName } from '../Icon';
 
 /**
  * A part of a page under a heading in the book face (18 px), as the mockups' "Word by word" or "Goes out". Its rows
@@ -89,10 +89,10 @@ export function BookChoice<T extends string>(props: { label: string; options: re
  * app's secondary button, or its danger button for an action that can't be
  * taken back), never as underlined text, so that it reads as something to press.
  */
-export function SmallAction(props: { onClick(): void; children: ComponentChildren; label?: string; disabled?: boolean; danger?: boolean; class?: string }): JSX.Element {
+export function SmallAction(props: { onClick(event: MouseEvent): void; children: ComponentChildren; label?: string; disabled?: boolean; waiting?: boolean; danger?: boolean; class?: string }): JSX.Element {
   const kind = props.danger ? 'btn-danger' : 'btn-secondary';
   return (
-    <button type="button" class={`btn btn-small settings-action ${kind}${props.class ? ` ${props.class}` : ''}`} aria-label={props.label} disabled={props.disabled} onClick={props.onClick}>
+    <button type="button" class={`btn btn-small settings-action ${kind}${props.class ? ` ${props.class}` : ''}`} aria-label={props.label} disabled={props.disabled} aria-disabled={props.waiting || undefined} onClick={props.onClick}>
       {props.children}
     </button>
   );
@@ -102,10 +102,10 @@ export function SmallAction(props: { onClick(): void; children: ComponentChildre
  * A group of rows on one rounded card on the desk tone, under a short heading (style guide part 7, Rows and grouped
  * sections).
  */
-export function CardSection({ title, children }: { title: string; children: ComponentChildren }): JSX.Element {
+export function CardSection({ title, children, class: className }: { title: string; children: ComponentChildren; class?: string }): JSX.Element {
   const id = useId();
   return (
-    <section class="card-section" aria-labelledby={id}>
+    <section class={className ? `card-section ${className}` : 'card-section'} aria-labelledby={id}>
       <h3 id={id} class="card-section-title">
         {title}
       </h3>
@@ -151,5 +151,76 @@ export function ChoiceRow<T extends string>(props: {
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * A row with its name, a line under it that says what is there now, and what it takes or holds on the right. With
+ * `onClick` it opens a page, and ends in ›.
+ */
+export function FactRow(props: { icon?: IconName; label: ComponentChildren; hint?: ComponentChildren; value?: ComponentChildren; onClick?(): void }): JSX.Element {
+  const { icon, label, hint, value, onClick } = props;
+  const row = (
+    <>
+      {icon && <Icon name={icon} size={24} class="fact-row-icon" />}
+      <span class="fact-row-text">
+        <span class="fact-row-label">{label}</span>
+        {hint && <span class="settings-row-hint">{hint}</span>}
+      </span>
+      {value !== undefined && <span class="fact-row-value">{value}</span>}
+      {onClick && <Icon name="chevron-right" class="row-go" />}
+    </>
+  );
+  if (!onClick) return <div class="settings-row fact-row">{row}</div>;
+  return (
+    <button type="button" class="settings-row settings-row-page fact-row" onClick={onClick}>
+      {row}
+    </button>
+  );
+}
+
+/** How long a button that deletes takes no press after it appears, or turns red, under a finger that may press twice. */
+export const DELETE_WAITS_MS = 400;
+
+/**
+ * `act`, for a button that deletes: a press less than DELETE_WAITS_MS after `shown` became true does nothing. `waiting`
+ * is true until then, so that the button can look as if it takes no press.
+ */
+export function useDeliberatePress(shown: boolean, act: (event: MouseEvent) => void): { press(event: MouseEvent): void; waiting: boolean } {
+  const since = useRef<number | null>(null);
+  if (!shown) since.current = null;
+  else since.current ??= Date.now();
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    if (!shown) return;
+    const timer = setTimeout(() => setWaited(true), DELETE_WAITS_MS);
+    return () => {
+      clearTimeout(timer);
+      setWaited(false);
+    };
+  }, [shown]);
+  const press = (event: MouseEvent): void => {
+    if (since.current !== null && Date.now() - since.current >= DELETE_WAITS_MS) act(event);
+  };
+  return { press, waiting: shown && !waited };
+}
+
+/** The red button at the end of a question about deleting or resetting. */
+export function DeleteButton({ children, disabled, onClick }: { children: ComponentChildren; disabled?: boolean; onClick(event: MouseEvent): void }): JSX.Element {
+  const { press, waiting } = useDeliberatePress(true, onClick);
+  return (
+    <button type="button" class="btn btn-danger" disabled={disabled} aria-disabled={waiting || undefined} onClick={press}>
+      {children}
+    </button>
+  );
+}
+
+/** One fact in a question about deleting or resetting, with its picture: what stays, how to undo it. */
+export function QuestionFact({ icon, children }: { icon: IconName; children: ComponentChildren }): JSX.Element {
+  return (
+    <p class="question-fact">
+      <Icon name={icon} />
+      <span>{children}</span>
+    </p>
   );
 }

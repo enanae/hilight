@@ -6,6 +6,7 @@
  */
 import { readSittings } from '../diary/sittings';
 import { SPLITS_CACHE } from '../text/analysers/kept-splits';
+import { deviceNoun } from '../device-kind';
 import { DICTIONARY_CACHE } from '../dictionary/offline-dictionary';
 import { FORMS_CACHE } from '../forms/download';
 import { TRANSLATION_CACHE } from '../translate/files';
@@ -17,7 +18,8 @@ import { removeShelfBook, shelfBookFile, shelfBookReadBytes, shelfBooks } from '
 import { dropSittingsBefore, sittings } from './diary';
 import { GIVEN_BACK_KEY } from './give-back-levels';
 import { refreshShelf } from './shelf';
-import { actionToast, languageName, openSettingsAt } from './state';
+import { sizeText } from './size-text';
+import { actionToast, openSettingsAt } from './state';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** A copy of the words kept before levels followed dictionary forms goes this long after its levels were checked. */
@@ -52,14 +54,20 @@ export function nearlyFull(use: SpaceUse | null): boolean {
   return use !== null && (use.usage / use.quota >= NEARLY_FULL_SHARE || use.quota - use.usage < NEARLY_FULL_BYTES);
 }
 
-/** The message before the device is full, with Make room, which opens Settings at Data. */
+/** How much more the browser lets HiLight keep. */
+export function roomText(use: SpaceUse): string {
+  const room = sizeText(Math.max(0, use.quota - use.usage));
+  return nearlyFull(use) ? `This ${deviceNoun()} is nearly full: about ${room} is left.` : `This ${deviceNoun()} has room for about ${room} more.`;
+}
+
+/** The message before the device is full, with Make room, which opens Settings at Storage. */
 export const NEARLY_FULL_MESSAGE = 'This device is nearly full, so HiLight may soon be unable to save your changes.';
 
 /** Warn once per start when the device is nearly full (R22 mats-2: nothing said so at 98%). */
 export async function warnIfNearlyFull(): Promise<boolean> {
   if (!nearlyFull(await spaceUse())) return false;
   if (actionToast.peek()) return false;
-  actionToast.value = { message: NEARLY_FULL_MESSAGE, label: 'Make room', run: () => openSettingsAt({ page: 'data' }) };
+  actionToast.value = { message: NEARLY_FULL_MESSAGE, label: 'Make room', run: () => openSettingsAt({ page: 'storage' }) };
   return true;
 }
 
@@ -124,6 +132,8 @@ export interface SpacePart {
   /** A line under the name: what removing it does, or why it stays. */
   hint: string;
   bytes: number;
+  /** A book's language. */
+  language?: string;
   /** The button's name, with free(). */
   freeLabel?: string;
   free?: () => Promise<void> | void;
@@ -148,7 +158,7 @@ function diaryPart(now: number): SpacePart | null {
   };
 }
 
-/** What takes room, biggest first: each book's file with its read, the reading diary, copies of words, notes. */
+/** What takes room, biggest first: each book's file with its read, the reading diary, and what storedParts measures. */
 export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
   const parts: SpacePart[] = [];
   for (const book of await shelfBooks().catch(() => [])) {
@@ -157,7 +167,8 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
     parts.push({
       key: `book:${book.id}`,
       name: book.title || book.name,
-      hint: 'Removing this book keeps your words and your place, but not how many words in it you knew when you began. To read it again, open the file.',
+      hint: '',
+      language: book.language,
       bytes: (file?.size ?? 0) + read,
       freeLabel: 'Remove',
       free: async () => {
@@ -168,19 +179,10 @@ export async function spaceParts(now = Date.now()): Promise<SpacePart[]> {
   }
   const diary = diaryPart(now);
   if (diary) parts.push(diary);
-  for (const copy of wordCopies()) {
-    parts.push({
-      key: copy.key,
-      name: `Older copy of your ${languageName(copy.language)} words`,
-      hint: 'HiLight kept this copy in case an update put a word under the wrong dictionary form. Removing it does not change your words.',
-      bytes: copy.bytes,
-      freeLabel: 'Remove',
-      free: () => void removeStored(copy.key),
-    });
-  }
   const notes = await storedNotes().catch(() => []);
-  if (notes.length > 0) parts.push({ key: 'notes', name: 'Notes', hint: 'Your own notes cannot be removed here.', bytes: jsonBytes(notes) });
-  parts.push(...(await storedParts()));
+  // Copies of the words from before a join go by themselves (dropOldWordCopies): their size counts with the words'.
+  const besides = wordCopies().reduce((sum, copy) => sum + copy.bytes, 0) + (notes.length > 0 ? jsonBytes(notes) : 0);
+  parts.push(...(await storedParts(besides)));
   return parts.sort((a, b) => b.bytes - a.bytes);
 }
 
@@ -289,17 +291,15 @@ async function cacheNames(): Promise<string[]> {
 }
 
 /**
- * What the device keeps besides books, the log, copies and notes, and besides the downloads (which the Data page adds
+ * What the device keeps besides books and the log, and besides the downloads (which the Storage page adds
  * from its own rows): the words and phrases with their places in practice, the definitions looked up, the app itself, the files kept for reading
  * offline, and caches no longer used. Each part is measured, so that the list adds up to what the browser reports
- * (Ane, 18 Dec 2026: 669 MB said, about 10 MB listed).
+ * (Ane, 18 Dec 2026: 669 MB said, about 10 MB listed). `besidesWords`: what is counted with the words, such as notes.
  */
-export async function storedParts(): Promise<SpacePart[]> {
+export async function storedParts(besidesWords = 0): Promise<SpacePart[]> {
   const names = await cacheNames();
   const sum = async (list: string[]) => (await Promise.all(list.map(cacheBytes))).reduce((a, b) => a + b, 0);
-  // Only HiLight's own: other pages of the same site (enanae.github.io) keep their caches beside these.
-  const leftovers = names.filter((name) => name.startsWith('hilight') && !inUse(name));
-  const [words, definitions, app, offline, old] = await Promise.all([
+  const [stored, definitions, app, offline] = await Promise.all([
     Promise.all([
       databaseBytes('hilight-vocab', ['words']),
       databaseBytes('hilight-phrases', ['phrases']),
@@ -310,32 +310,15 @@ export async function storedParts(): Promise<SpacePart[]> {
     databaseBytes('hilight-vocab', ['definition-cache', 'lemma-cache']),
     sum(names.filter((name) => name.startsWith(APP_CACHE_PREFIX) || name === APP_STATE_CACHE)),
     sum(names.filter((name) => name === DATA_FILES_CACHE || name === SPLITS_CACHE)),
-    sum(leftovers),
   ]);
+  const words = stored + besidesWords;
   const parts: SpacePart[] = [];
-  if (words > 0) parts.push({ key: 'words', name: 'Your words and phrases', hint: 'This includes backups made before each new version. They are removed only if you choose Delete everything.', bytes: words });
-  if (definitions > 0) parts.push({ key: 'definitions', name: 'Definitions you looked up', hint: 'Kept so that, when you tap a word again, the definition is shown at once.', bytes: definitions });
+  if (words > 0) parts.push({ key: 'words', name: 'Your words and notes', hint: 'They stay until you delete them yourself', bytes: words });
+  if (definitions > 0) parts.push({ key: 'definitions', name: 'Definitions you looked up', hint: 'So that they show at once the next time', bytes: definitions });
   if (app > 0) {
-    parts.push({
-      key: 'app',
-      name: 'HiLight itself',
-      hint: 'Kept so that HiLight works without the internet. The version before this one is kept too.',
-      bytes: app,
-    });
+    parts.push({ key: 'app', name: 'HiLight itself', hint: 'For opening HiLight without the internet', bytes: app });
   }
-  if (offline > 0) parts.push({ key: 'offline', name: 'Word families and grammar tables', hint: 'Kept so that you can read offline.', bytes: offline });
-  if (old > 0) {
-    parts.push({
-      key: 'leftovers',
-      name: 'Files from older versions of HiLight',
-      hint: 'HiLight no longer uses these files. You can remove them safely.',
-      bytes: old,
-      freeLabel: 'Remove',
-      free: async () => {
-        await Promise.all(leftovers.map((name) => caches.delete(name).catch(() => false)));
-      },
-    });
-  }
+  if (offline > 0) parts.push({ key: 'offline', name: 'Word families and grammar tables', hint: 'For reading without the internet', bytes: offline });
   return parts;
 }
 
@@ -346,12 +329,18 @@ export async function storedParts(): Promise<SpacePart[]> {
 export function otherPart(usage: number, parts: readonly Pick<SpacePart, 'bytes'>[]): SpacePart | null {
   const rest = usage - parts.reduce((sum, part) => sum + part.bytes, 0);
   if (rest < Math.max(1e6, usage * 0.02)) return null;
-  return { key: 'other', name: 'Other', hint: 'Space your browser counts for HiLight that is not in the rows above. HiLight cannot see what it holds.', bytes: rest };
+  return { key: 'other', name: 'Space the browser uses for HiLight', hint: 'This gets smaller after you remove things', bytes: rest };
 }
 
-/** Files left in the caches that nothing uses any more: voices this device cannot use (dropUnusableVoices). */
+/**
+ * Delete the files that nothing uses any more, at each start: voices this device cannot use (dropUnusableVoices), and
+ * caches of earlier versions. Only HiLight's own: other pages of the same site (enanae.github.io) keep theirs beside
+ * these.
+ */
 export async function dropUnusedFiles(): Promise<void> {
   await dropUnusableVoices();
+  const leftovers = (await cacheNames()).filter((name) => name.startsWith('hilight') && !inUse(name));
+  await Promise.all(leftovers.map((name) => caches.delete(name).catch(() => false)));
 }
 
 /**

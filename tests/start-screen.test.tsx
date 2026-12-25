@@ -5,7 +5,7 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { changeLanguage, openBookFile, openShelfBook, removeFromShelf } from '../src/app/later-actions';
+import { changeLanguage, openBookFile, openShelfBook } from '../src/app/later-actions';
 import { goOnWith, languageInProgress, lastBookIn, StartScreen } from '../src/app/components/StartScreen';
 import { LANGUAGE_SCORES, LEAST_FIT, MOST_MISLEADING } from '../src/app/language-scores';
 import { shelf } from '../src/app/shelf';
@@ -18,7 +18,6 @@ vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
   openBookFile: vi.fn(async () => {}),
   openShelfBook: vi.fn(async () => {}),
-  removeFromShelf: vi.fn(async () => {}),
 }));
 
 const book = (id: string, title: string): ShelfBook => ({
@@ -227,7 +226,7 @@ describe('a returning reader', () => {
   it('can take a book off the list', () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     fireEvent.click(screen.getByRole('button', { name: 'Remove Marianela from recent books' }));
-    expect(removeFromShelf).toHaveBeenCalledWith('b');
+    expect(shelf.value.map((b) => b.id)).not.toContain('b');
   });
 });
 

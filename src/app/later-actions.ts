@@ -4,7 +4,8 @@
  * switch the language, which are fetched once, right after the start page shows, and are usually there long before the
  * first tap.
  */
-import type { ShelfBook } from '../vocab/db';
+import { expectShelfBook, opening } from './opening';
+import type { KeptBook } from './shelf';
 import { readingPartWhenItComes } from './reading-part-loader';
 
 /**
@@ -47,13 +48,16 @@ export async function changeLanguage(code: string): Promise<void> {
 }
 
 /** Open a book kept on this device (open-book.ts). */
-export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
-  return (await bookActions()).openShelfBook(entry);
-}
-
-/** Take a book off the shelf (open-book.ts). */
-export async function removeFromShelf(id: string): Promise<void> {
-  return (await actions()).removeFromShelf(id);
+export async function openShelfBook(entry: KeptBook): Promise<void> {
+  expectShelfBook(entry);
+  const shown = opening.peek();
+  try {
+    return (await bookActions()).openShelfBook(entry);
+  } catch (error) {
+    // The code that opens books did not come: the start page is there again to press.
+    if (opening.peek() === shown) opening.value = null;
+    throw error;
+  }
 }
 
 /** Open the first of the files chosen or dropped (open-book.ts). */

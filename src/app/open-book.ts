@@ -9,7 +9,7 @@ import { loadVietnameseWords } from '../text/vietnamese-words';
 import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import type { Book } from '../types';
-import { clearBook, loadBook, removeShelfBook, shelfBookForUndo, putBackShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding, type ShelfBook } from '../vocab/db';
+import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { charsPerPage } from './chapter-place';
@@ -21,12 +21,12 @@ import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
-import { openOnShelf, refreshShelf, removedFromShelf, shelf } from './shelf';
+import { openOnShelf, refreshShelf, SHELF_BOOK_GONE, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
 import { noteBookSpelling } from '../forms/book-spelling';
-import { forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
+import { expectShelfBook, forgetLastTitle, lastTitle, opening, openingStep, rememberLastTitle, type OpeningFrom } from './opening';
 import { bookFontReady } from '../reader/book-fonts';
 import { offerTitlePage } from './sort-first';
 import {
@@ -49,7 +49,6 @@ import {
   dismissToast,
   showError,
   showNotice,
-  showUndo,
   toasts,
   wordSplitting,
   type LanguageSource,
@@ -92,8 +91,8 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   const overtaken = () => turns !== mine;
   openFailure.value = null;
   dropOpenErrors();
-  // A starter book's title is known before its file is read: it stays.
-  const known = from === 'starter' ? (opening.peek()?.title ?? null) : null;
+  // The title of a starter book, or of a book kept here, is known before its file is read: it stays.
+  const known = from !== 'files' ? (opening.peek()?.title ?? null) : null;
   opening.value = { title: known, step: 'unpack', first: reader.book.value === null || (opening.peek()?.first ?? false), file: { name: file.name.replace(/\.epub$/i, ''), from, size: file.size } };
   // A Kindle file, a PDF or another file that is not an epub, by its first bytes or its name (story O4).
   const cause = await fileCause(file);
@@ -345,41 +344,21 @@ export function roomMadeDetail(count: number): string {
   return count === 1 ? 'Your words are kept. To read that book again, open its file.' : 'Your words are kept. To read those books again, open their files.';
 }
 
-/** A book on the start screen whose stored copy is gone. */
-export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the book file again to keep reading from where you were.';
-
 /** Open a book from the shelf (the start screen's recent books), where it was left. */
-export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
+export async function openShelfBook(entry: KeptBook): Promise<void> {
+  const mine = ++turns;
+  expectShelfBook(entry);
   const file = await shelfBookFile(entry.id).catch(() => null);
+  // Another book chosen, or the start page gone back to, while the file was fetched.
+  if (turns !== mine) return;
   if (!file) {
+    opening.value = null;
     showError(SHELF_BOOK_GONE);
     await removeShelfBook(entry.id).catch(() => {});
     refreshShelf();
     return;
   }
   await openBookFile(new File([file], entry.name, { type: file.type }), undefined, 'device');
-}
-
-/** Take a book off the shelf; its words and its place are kept. */
-export async function removeFromShelf(id: string): Promise<void> {
-  // Kept first, so that the × (which takes it off at once, R17 Leo) can be undone.
-  const kept = await shelfBookForUndo(id).catch(() => null);
-  // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
-  const lastBook = shelf.peek().length <= 1;
-  await removeShelfBook(id).catch(() => {});
-  refreshShelf();
-  if (kept) {
-    // In the book's own row of Your books (MA4), which stays where the book was.
-    removedFromShelf.value = { book: kept.entry, index: kept.index };
-    showUndo(
-      `Removed ${kept.entry.title || kept.entry.name} from Recent books.`,
-      async () => {
-        await putBackShelfBook(kept);
-        refreshShelf();
-      },
-      lastBook ? undefined : { place: 'shelf-row', key: id },
-    );
-  }
 }
 
 /** Whether any section of the book has a letter in it (a book of pictures only has none). */

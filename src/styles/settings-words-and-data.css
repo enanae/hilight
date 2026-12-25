@@ -299,27 +299,15 @@
 }
 .storage-bar {
   display: flex;
-  gap: var(--space-1);
+  gap: 2px;
   height: 0.875rem;
   overflow: hidden;
   border-radius: var(--radius-pill);
   background: var(--border);
 }
-/* The colour a row has in the bar above the list, beside the row's name. */
-.storage-dot {
-  flex: none;
-  align-self: flex-start;
-  margin-top: var(--space-3);
-  width: 0.75rem;
-  height: 0.75rem;
-  border-radius: 3px;
-}
 .storage-where {
   display: inline-flex;
   color: var(--text-muted);
-}
-.storage-dot-out {
-  border: 2px solid;
 }
 /* A fold-out is a white button whose down chevron turns when it opens (CS13, rule B8). */
 .data-sources > summary {

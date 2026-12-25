@@ -2270,12 +2270,23 @@ Placeholders from the build; none of this wording is final.
 | Sources and licences | Fold under the list; one line per source "{credit} Licence: {licence}. Changes: {changes}" and a "Full notice" link. |
 | {word} now has a status of its own | Undo message in the popup after choosing the word itself under "Status follows". |
 
-### Dictionary for looking up words offline (Settings, Data, Downloads), 17 Dec 2026
+### Settings, Data and the pages behind it, 25 Dec 2026
+
+| Text | Job |
+|---|---|
+| Backup: Back up now, Move to another device, Restore from backup, Backup options / Storage and privacy: Storage, Privacy / Undo or delete: Undo recent changes, Reset or delete | The three groups of the first page and their rows. |
+| You have not backed up yet. Your {n} words are saved only on this {phone}. / Your last backup was on {day}. You have changed {n} words since then. Those changes are only on this {phone}. | The state of the backup, over Back up now. |
+| Send your words, notes and books to it | Under Move to another device; "notes" only when there are some and backups include them. |
+| Removed. You can download it again. / Removed. HiLight downloads it again when you need it. | In the row of a download just removed, which stays in its place. |
+| Set {n} words in {where} back to Unknown? / Keep my words / Set {n} words to Unknown | The question before a reset. |
+| Delete everything in HiLight on this {phone}? / Back up first / Keep everything / Delete everything | The question before everything is deleted. |
+
+### Dictionary for looking up words offline (Settings, Data, Storage), 17 Dec 2026
 
 | Text | Job |
 |---|---|
 | {Language} dictionary | Name of the row for the language being read, and for any language whose dictionary is on the device. |
-| For looking up words when you are offline ({n} MB) | Note in place of the size while it is not on the device, beside Download. |
+| For looking up words without the internet | What it is for, under its name. |
 | Downloading: {n}% | Note while it downloads. |
 | This device is offline. Connect to the internet and press Download again. / There is not enough room on this device. Remove other downloads and press Download again. / Could not download the {Language} dictionary. Press Download to try again. | Note after a download that stopped, with what to do next. |
 

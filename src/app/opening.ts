@@ -6,6 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { shownBook } from './what-is-open';
 
 /**
  * The three steps the page names while a book opens (story O1): the file is unpacked, the story's start is found,
@@ -71,6 +72,12 @@ export function forgetLastTitle(): void {
 /** The last book is not opened after all (crash-guard.ts, two unexpected closes in a row): the start page shows. */
 export function dropExpectedBook(): void {
   opening.value = null;
+}
+
+/** Show a book kept on this device as being opened, from the press on: its file, and the reading app itself, may take a moment to come. */
+export function expectShelfBook({ name, title }: { name: string; title?: string }): void {
+  const first = shownBook.peek() === null;
+  opening.value = { title: title ?? null, step: 'unpack', first, file: { name: name.replace(/\.epub$/i, ''), from: 'device', size: 0 } };
 }
 
 /** Show the reading screen with the last book's title at once, before the stored book is read (see restoreLastBook). True when a book is expected. */
