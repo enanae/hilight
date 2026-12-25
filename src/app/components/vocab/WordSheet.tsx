@@ -23,7 +23,7 @@ import { pickedSense, pickSense } from '../../sense-picks';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level, LookupResult } from '../../../types';
-import type { WordGroup } from '../../../vocab/groups';
+import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import type { Occurrence } from '../../../vocab/occurrences';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -103,7 +103,9 @@ export function WordSheet(props: Props): JSX.Element {
   const occurrences = found?.occurrences ?? null;
   // One lookup for the whole page: Try again under the word fetches it afresh for the line and for Define alike.
   const [attempt, setAttempt] = useState(0);
-  const lookup = useLookup(language, group.key, attempt);
+  // The dictionary is asked for the word as it writes it (German Arm, the noun, is not arm, poor); all that is the reader's goes by the key.
+  const written = writtenWord(group);
+  const lookup = useLookup(language, written, attempt);
   const entry = lookup?.ok ? lookup.entry : null;
   // The definitions, grouped, and the one the page shows: it sets the line under the word, Forms, Family and History.
   // The word type text uses most comes first (bajo: "under" before "low"), by the word alone, so that nothing moves on a choice.
@@ -111,8 +113,8 @@ export function WordSheet(props: Props): JSX.Element {
   const types = useWordTypes(language);
   const typesIn = !waitsForWordTypes(language);
   const groups = useMemo(
-    () => (typesIn ? defineGroups(entry, group.key, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, group.key, owner, kind)) : []),
-    [entry, group.key, language, types, typesIn],
+    () => (typesIn ? defineGroups(entry, written, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, written, owner, kind)) : []),
+    [entry, group.key, written, language, types, typesIn],
   );
   const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
   useEffect(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
@@ -131,12 +133,12 @@ export function WordSheet(props: Props): JSX.Element {
   const chosenWord = chosen && !chosen.group.own ? chosen.group.word : null;
   const history = useWordHistory(
     language,
-    chosenWord ?? group.key,
+    chosenWord ?? written,
     chosen?.sense.partOfSpeech || (entry ? partOfSpeech(entry) || null : null),
-    chosenWord ? null : entry ? lemmaOf(entry, group.key) : null,
+    chosenWord ? null : entry ? lemmaOf(entry, written) : null,
   );
   // The way to the parts on the Family tab, at the top of Context (root cause 5); only where there is a Family tab.
-  const parts = useWordParts(language, family ? group.key : null);
+  const parts = useWordParts(language, family ? written : null);
   // Define first (Ane, 10 Dec); the Note tab is at the top of Define, so the page keeps five tabs at 320 px.
   const tabs: [WordTab, TabName][] = [
     ['define', 'Define'],
@@ -157,7 +159,7 @@ export function WordSheet(props: Props): JSX.Element {
 
   return (
     <SheetFrame
-      label={group.key}
+      label={written}
       openKey={group.key}
       head={<WordHead group={group} language={language} chosen={chosen} changed={changed} result={typesIn ? lookup : null} onRetry={() => setAttempt((n) => n + 1)} met={occurrences ? storyFirst(occurrences)[0] ?? null : null} />}
       levels={<WordLevelRow word={group.key} language={language} level={vocabulary.level(language, group.key)} />}
@@ -172,8 +174,8 @@ export function WordSheet(props: Props): JSX.Element {
       backLabel={props.backLabel}
       onBack={props.onBack}
     >
-      {tab === 'define' && <DefineTab word={group.key} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
-      {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={group.key} onOpen={() => setTab('family')} />}
+      {tab === 'define' && <DefineTab word={written} language={language} result={typesIn ? lookup : null} groups={groups} chosen={chosen} onChoose={choose} />}
+      {tab === 'context' && <FamilyPointer parts={parts} lang={language} word={written} onOpen={() => setTab('family')} />}
       {tab === 'context' && (
         <ContextTab
           group={group}
@@ -191,7 +193,7 @@ export function WordSheet(props: Props): JSX.Element {
         <FormsTab
           group={group}
           language={language}
-          likely={chosenWord ?? (chosen ? group.key : entry ? lemmaOf(entry, group.key) : null)}
+          likely={chosenWord ?? (chosen ? written : entry ? lemmaOf(entry, written) : null)}
           chosenKind={chosen?.group.kind ?? null}
           seen={occurrences ? occurrences.map((o) => o.form) : null}
           onPickForm={(form) => {
@@ -200,7 +202,7 @@ export function WordSheet(props: Props): JSX.Element {
           }}
           tables={
             <WordTables
-              word={group.key}
+              word={written}
               language={language}
               definition={chosen?.sense.text ?? entry?.definitions[0]?.text ?? null}
               inBook={inBook(book, language, splitting)}
@@ -265,7 +267,7 @@ function WordHead(props: {
         <div class="vt-word-title-row">
           <h3 class="vt-word-word book-lang" lang={language}>
             <PanelWord word={group.key} level={level}>
-              {shownForm(language, group.key)}
+              {group.asWritten ?? shownForm(language, group.key)}
             </PanelWord>
             {reading && (
               <span class="vt-word-reading">
@@ -281,7 +283,7 @@ function WordHead(props: {
             <span class="vb-quiet">Looking up the definition…</span>
           ) : definition ? (
             <>
-              <DefinitionText text={definition[0] ?? ''} word={group.key} lang={language} />
+              <DefinitionText text={definition[0] ?? ''} word={writtenWord(group)} lang={language} />
               {definition[1] && <span class="vt-word-pos"> · {definition[1]}</span>}
             </>
           ) : fromSentence ? (
@@ -734,7 +736,7 @@ function FormsTab({
   const keyOf = (form: string) => (times.has(form) ? form : normalizeWord(form, language));
   const timesOf = (form: string) => times.get(keyOf(form)) ?? 0;
   const pickForm = (form: string) => onPickForm(keyOf(form));
-  const words = formsWords(paradigms, group.key);
+  const words = formsWords(paradigms, writtenWord(group));
   const shownWord = chosen !== null && words.includes(chosen) ? chosen : likelyWord(words, language, group.key, likely);
   const choice =
     paradigms && words.length > 1 ? (
@@ -780,7 +782,7 @@ function FormsTab({
     );
   // A definition of a kind of word that does not change (bajo "under", a preposition) says so above the tables of the
   // kinds that do, so that the adjective's grid is not taken for the preposition's.
-  const unchanging = chosenKind && UNCHANGING_KINDS.has(chosenKind) && shownWord === group.key && paradigms && !kindsOf(paradigms, shownWord).includes(chosenKind);
+  const unchanging = chosenKind && UNCHANGING_KINDS.has(chosenKind) && shownWord === writtenWord(group) && paradigms && !kindsOf(paradigms, shownWord).includes(chosenKind);
   return (
     <FormsLevel.Provider value={vocabulary.level(language, shownWord ?? group.key)}>
     <div class="vt-forms">
@@ -788,7 +790,7 @@ function FormsTab({
         <p class="vt-forms-unchanging">
           As {/^[aeiou]/.test(chosenKind) ? 'an' : 'a'} {chosenKind},{' '}
           <span class="book-lang" lang={language}>
-            {group.key}
+            {writtenWord(group)}
           </span>{' '}
           doesn’t change form.
         </p>
@@ -1023,7 +1025,7 @@ function PlainForms(props: {
   const { group, language, times } = props;
   const met = [...times.keys()].sort((a, b) => times.get(b)! - times.get(a)! || a.localeCompare(b));
   const metSet = new Set(met);
-  const others = [group.key, ...group.words.map((w) => w.word), ...registryTables.formsOf(language, group.key)].filter(
+  const others = [writtenWord(group), ...group.words.map((w) => w.word), ...registryTables.formsOf(language, writtenWord(group))].filter(
     (form, i, all) => !metSet.has(form) && all.indexOf(form) === i,
   );
   // The key's sample tells a seen form from one not seen yet. With one form in the list it only repeats that form, and

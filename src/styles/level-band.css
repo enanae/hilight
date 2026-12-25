@@ -190,6 +190,11 @@
 .hl-popup-moves.panel-nav-words {
   grid-template-areas: 'prev close next';
 }
+/* On a card, Close stands in the row of arrows, right under what is above the row: the space between groups is above the
+   row (the band's own gap between rows makes the first half). On a phone's sheet it is above Close alone (below). */
+.hl-popup:not(.hl-popup-sheet) .word-panel-band > * + .panel-nav {
+  margin-top: calc(var(--gap-groups) - var(--gap-rows));
+}
 .panel-nav-words > .panel-nav-prev {
   grid-area: prev;
 }
@@ -216,7 +221,7 @@
     'close close close';
   /* 8 px between buttons side by side, as everywhere (--gap-buttons); Close is a group of its own, 16 px under. */
   column-gap: var(--gap-buttons);
-  row-gap: var(--space-6);
+  row-gap: var(--gap-groups);
 }
 .hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next,
 .panel-nav-sheet .panel-nav-next {
@@ -233,7 +238,7 @@
     'prev next'
     'close close';
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  row-gap: 16px;
+  row-gap: var(--gap-groups);
 }
 .panel-nav .panel-nav-arrow {
   display: inline-flex;

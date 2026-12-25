@@ -443,15 +443,15 @@
   }
 }
 /* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
-.hl-banner:not(.hl-end-banner):active,
+.hl-banner:not(.hl-end-banner):is(:active, .under-finger),
 .hl-banner:not(.hl-end-banner)[aria-busy='true'] {
   background: var(--fill-strong);
 }
-.hl-banner.hl-end-banner:is(:active, [aria-busy='true']) {
+.hl-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
   border-color: var(--primary-fill-hover);
   background: var(--primary-fill-hover);
 }
-:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, [aria-busy='true']) {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
   background: var(--control) linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 /* Each row has one place on screen in every section, so that a chapter button

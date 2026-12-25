@@ -61,7 +61,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.fix-row:active {
+.fix-row:is(:active, .under-finger) {
   background: var(--selected);
 }
 .fix-row-text {

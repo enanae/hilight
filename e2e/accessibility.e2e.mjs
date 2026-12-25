@@ -1,5 +1,5 @@
 /**
- * The accessibility fixes measured in the audit (U3.1, e2e/a11y-audit.mjs): the focus ring on a chosen option,
+ * What a reader with low vision, a screen reader or a keyboard needs, as measured by e2e/a11y-audit.mjs: the focus ring on a chosen option,
  * what the page's live region says, the popup's name and reading order, the contents slider's name, the interface
  * at large text and in a short window, the Text sheet in a zoomed window, the ring of levels' labels over the
  * text and in forced colours, the phrase sheet before it is saved, and a saved note at the sheet's default height.

@@ -10,7 +10,7 @@
   padding: var(--practice-pad);
   /* A choice brought into view (a keyboard's focus, a tap on a part showing above the bar) comes clear of the bar
      with Start that stays at the foot, not under it. */
-  scroll-padding-bottom: calc(var(--space-4) + var(--control-h) + var(--space-5) + var(--space-6) + env(safe-area-inset-bottom, 0px));
+  scroll-padding-bottom: calc(2 * var(--gap-to-edge) + var(--control-h) + var(--gap-groups) + env(safe-area-inset-bottom, 0px));
 }
 @media (max-width: 600px) {
   .practice-content .modal-body {
@@ -21,7 +21,7 @@
   margin: auto calc(-1 * var(--practice-pad)) calc(-1 * var(--practice-pad));
   /* Clear of the phone's home bar, as the other bars at the screen's foot (Ane, 4 Dec: the buttons sat in the strip
      where iOS takes a finger for its own swipe, so taps there were lost). */
-  padding: var(--space-4) var(--practice-pad) calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+  padding: var(--gap-to-edge) var(--practice-pad) calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
   /* A bar that stays put, as Sort's band, kept in view while a long card scrolls under it. Layer look A (guidelines
      GB2): it is the same paper sheet, with no line; what scrolls under it is cut at its hairline (pinned-band.css). */
   --band-bg: var(--desk);
@@ -59,7 +59,7 @@
    close the session (ergonomics round, 9 Dec: 3 readers slipped onto Close). The answers' hit areas reach down into
    that gap, so it is theirs. The one line stays where the paper ends, over the bar (Ane, 7 Dec). */
 .practice-content:has(> .frame-last) {
-  --practice-bar-foot: var(--space-5);
+  --practice-bar-foot: var(--gap-to-edge);
 }
 .practice-content:has(> .frame-last) :is(.practice-actions, .sort-band) {
   padding-bottom: var(--practice-bar-foot);

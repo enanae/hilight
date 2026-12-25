@@ -17,7 +17,7 @@ vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: v
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
-    reader: { book: signal(null), sectionIndex: signal(0), busy: signal(false), counts: signal({ 0: 0, 1: 0, 2: 0 }), partLabel: signal(null), rtl: signal(false), mount: vi.fn(() => () => {}), firstStop: vi.fn(() => null), goTo: vi.fn(async () => {}) },
+    reader: { book: signal(null), sectionIndex: signal(0), busy: signal(false), counts: signal({ 0: 0, 1: 0, 2: 0 }), partLabel: signal(null), rtl: signal(false), mount: vi.fn(() => () => {}), firstStop: vi.fn(() => null), stepsStartAt: vi.fn(), goTo: vi.fn(async () => {}) },
     chunkSource: { patterns: () => null, subscribe: () => () => {} },
   };
 });

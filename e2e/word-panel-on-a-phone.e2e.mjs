@@ -1,12 +1,10 @@
 /**
- * What the owner found on their own iPhone (docs/real-book-test-report.md,
- * "The owner on their own phone, on a real novel"): a new word starts at the
- * top of its definition; one phrase outline at a time; Previous and Next in
- * the phrase sheet; room for three lines of the scrolling part with five and
- * six levels on a small phone (375 × 667).
+ * The word panel and the phrase panel on a phone: the pressed word stays in view, one phrase outline at a time, Previous
+ * and Next from a phrase, and room for three lines of the part that scrolls with five and six levels on a small phone
+ * (375 × 667). Found on an iPhone with a real novel (docs/real-book-test-report.md).
  *
- * PHONE_FIXES_SHOTS=<dir> also writes the review screenshots (five levels named
- * as the owner's, light and dark, 375 × 667 and 375 × 812, and six levels).
+ * With E2E_SHOTS set to a folder, the panels are also photographed there (five levels in light and dark, at 375 × 667
+ * and 375 × 812, and six levels).
  */
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -14,7 +12,7 @@ import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
-const SHOTS = process.env.PHONE_FIXES_SHOTS ?? '';
+const SHOTS = process.env.E2E_SHOTS ?? '';
 const SMALL = { width: 375, height: 667 };
 const TALL = { width: 375, height: 812 };
 const DESKTOP = { width: 1280, height: 800, mobile: false };

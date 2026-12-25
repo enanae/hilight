@@ -18,6 +18,7 @@ vi.mock('../src/app/book-reader', async () => {
       pageBack: vi.fn(async () => {}),
       setLevel: vi.fn(async () => {}),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
       endControls: vi.fn(() => []),
       leadControls: vi.fn(() => []),
     },

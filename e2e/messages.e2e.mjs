@@ -1,7 +1,6 @@
 /**
- * Round A (where messages appear): the states the studies page draws, captured in light, sepia and dark for the
- * mockup-vs-live audit (story MA11). Each test also checks the one thing the state is about. Screenshots go to
- * E2E_SHOTS when it names a folder.
+ * Where messages appear: after a mark, at a chapter's end, for a guessed language and for a book taken off the shelf. With
+ * E2E_SHOTS set to a folder, each state is also photographed there in light, sepia and dark.
  */
 import assert from 'node:assert/strict';
 
@@ -10,7 +9,6 @@ export const knownDefects = {};
 const PHONE = {};
 const DESKTOP = { width: 1280, height: 800, mobile: false };
 const THEMES = ['light', 'sepia', 'dark'];
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const shot = async (page, name) => {
   if (!process.env.E2E_SHOTS) return;
   await page.settled();

@@ -10,7 +10,7 @@ import { patternPicked } from './expression-here';
 import { loadPatterns } from '../phrases/grammar-patterns';
 import { vocabulary } from '../vocab/vocabulary';
 import { bookIdOf } from './diary';
-import { sentenceAround } from './sentence';
+import { inRunningText, sentenceAround } from './sentence';
 import { say } from './announce';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
@@ -176,16 +176,8 @@ function markByTap(span: HTMLElement): boolean {
  * the first sentence of the text that has it, or none.
  */
 function tappedSentence(span: HTMLElement): string {
-  const lang = language.value;
-  if (!inHeading(span)) return sentenceAround(span, lang)?.text ?? '';
-  const root = span.getRootNode() as ParentNode;
-  const inText = [...root.querySelectorAll<HTMLElement>('[data-word]')].find((other) => other.dataset.word === span.dataset.word && !inHeading(other));
-  return inText ? (sentenceAround(inText, lang)?.text ?? '') : '';
-}
-
-/** Whether a word is part of a chapter's (or any) heading rather than its text. */
-function inHeading(span: HTMLElement): boolean {
-  return span.closest('h1, h2, h3, h4, h5, h6, [role="heading"]') !== null;
+  const inText = inRunningText(span);
+  return inText ? (sentenceAround(inText, language.value)?.text ?? '') : '';
 }
 
 /** Note a word a tap gave its first level, with the book, chapter and sentence it was tapped in (QM4). */
