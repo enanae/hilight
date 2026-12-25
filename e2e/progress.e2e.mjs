@@ -84,7 +84,7 @@ export async function phoneBottomBarHidesKnownUntilAskedFor(ctx) {
   // Settings › Text: the tick box, not ticked, with a drawing of the bar it adds (guidelines GB1, GB4).
   await page.openPlace('Settings');
   await page.waitFor(() => document.querySelector('.modal .book-tabs, .settings-book'), { message: 'Settings' });
-  await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Text/.test(b.textContent))?.click());
+  await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Page and text/.test(b.textContent))?.click());
   const KNOWN_LABEL = 'Show how much of the book you know, in the bottom bar';
   await page.waitFor((l) => [...document.querySelectorAll('.modal .book-switch-label')].some((x) => x.textContent === l), { message: KNOWN_LABEL }, KNOWN_LABEL);
   const row = await page.evaluate((l) => {

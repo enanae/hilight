@@ -140,17 +140,18 @@ export async function phoneSettingsPicturesLookLikeTheApp(ctx) {
 
   await comparePagePictures(page, 'phone');
 
-  await turnSettingsTo(page, 'study');
+  await turnSettingsTo(page, 'marking');
   const drawnFills = await page.evaluate(() =>
     [...document.querySelectorAll('.trace .focus-fill, .after-mark-line .focus-fill:not(.focus-fill-fading)')].map((el) => {
       const { backgroundColor: colour, opacity, mixBlendMode } = getComputedStyle(el, '::after');
       return { colour, opacity, mixBlendMode };
     }),
   );
-  await shot(page, 'phone-study');
+  await shot(page, 'phone-marking');
   assert.deepEqual(drawnFills, [fill, fill, fill], 'the word in focus, drawn and in the traced sentence, wears the fill it wears in the book');
   const papers = await page.evaluate(() => [document.querySelector('.epub-viewer'), ...document.querySelectorAll('.after-mark-drawing')].map((el) => getComputedStyle(el).backgroundColor));
   assert.deepEqual(papers, [papers[0], papers[0], papers[0]], "the drawn pages are the colour of the book's paper");
+  await turnSettingsTo(page, 'opening');
   await showAt(page, '.covered-sample');
   assert.deepEqual(await lookOfButton(page, '.covered-sample .word-panel-low-show'), button, "Show definition is the word panel's button");
   await shot(page, 'phone-covered');

@@ -16,7 +16,7 @@ import { COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
 import { deviceHere, sendsCopies, withArticle } from '../../device-kind';
 import { formatCount, joinAnd } from '../format';
 import { pressWord } from '../input-modality';
-import { languageName, levels, modal, vocabularyVersion } from '../state';
+import { languageName, levels, modal, openSettingsAt, vocabularyVersion } from '../state';
 import { Modal } from './Modal';
 import { PlacedMessage } from './PlacedMessage';
 import { knownName, levelName, RecentChanges } from './copies/RecentChanges';
@@ -81,6 +81,12 @@ function CopiesMain(): JSX.Element {
         </div>
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
         <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each book. You save the file yourself, and HiLight never uploads it.`}</p>
+        {/* The reminder, and what a backup holds: looked for here first by 3 of 3 readers (25 Dec 2026). */}
+        <div class="copies-actions">
+          <button type="button" class="btn btn-secondary" onClick={() => openSettingsAt({ page: 'backup-options' }, 'copies')}>
+            Backup options
+          </button>
+        </div>
       </BookSection>
       <BookSection title="Move to another device">
         {/* On a computer, Back up now above saves it; on a phone this one goes on to Send. */}

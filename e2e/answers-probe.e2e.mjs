@@ -231,7 +231,7 @@ const GROUPS = {
   },
   Settings: async (page) => {
     const pressed = [];
-    for (const at of ['reading', 'text', 'levels', 'study', 'edits']) await sweep(page, `Settings ${at}`, settingsAt(page, at), pressed);
+    for (const at of ['reading', 'text', 'opening', 'marking', 'levels', 'practice', 'edits']) await sweep(page, `Settings ${at}`, settingsAt(page, at), pressed);
   },
   Data: async (page) => {
     const pressed = [];

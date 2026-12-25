@@ -63,7 +63,7 @@ function pins(mouse: boolean, pressMarks: boolean): Pin[] {
   return [
     { name: 'Recent books', demo: mouse ? 'click' : 'tap', text: `This is the name of the book. ${press} it to see the books you opened last. Home, at the start of that list, takes you back to the first screen.` },
     word,
-    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `It shows the chapter you are in and how many pages are left in it, or another number you choose in Settings. In Settings, under Reading, then Text, you can also have it show how much of the text in the book you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
+    { name: 'The bottom bar', demo: mouse ? 'click' : 'tap', text: `It shows the chapter you are in and how many pages are left in it, or another number you choose in Settings. In Settings, under Reading, then Page and text, you can also have it show how much of the text in the book you know, counted by how often each word comes up, so a common word counts more than a rare one. ${press} it to open the menu.` },
     { name: 'The menu', demo: mouse ? 'click' : 'tap', text: `The ⋯ button opens the menu: Vocabulary, Practice, Sort words, Text, Contents, Reading log, Backups, Settings and Help. Each of them has a Close button at the bottom. Home, at the top, takes you back to the first screen, and your place in this book is kept. Reading log lists each time you read; under All books, Over time shows how many words you read for each word you looked up, month by month.` },
   ];
 }

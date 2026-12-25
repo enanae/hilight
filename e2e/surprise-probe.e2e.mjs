@@ -249,7 +249,7 @@ export function tasks(phone) {
 
   task('Change a setting', [/./], async (s, page) => {
     await openPlace(page, 'Settings', '.settings-book[open]');
-    await s.press({ name: 'Study', within: '.settings-book[open]' }, { label: 'Study page' });
+    await s.press({ name: 'Practice', within: '.settings-book[open]' }, { label: 'Practice page' });
     const box = '.settings-book[open] .tick-box';
     await s.press({ selector: box }, { label: 'a tick box' });
     await s.press({ selector: box }, { label: 'the tick box again' });

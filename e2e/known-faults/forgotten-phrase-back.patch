@@ -12,5 +12,5 @@ index e9fb1c9..59c3900 100644
 +  const left = useRef<SavedPhrase | null>(null);
 +  useEffect(() => () => void (left.current && phraseStore.put(left.current)), [id]);
  
-   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
+   // "Show the definition: When I tap" (Settings, Opening a word) covers a phrase's translation in the low line too, until it is shown.
    const [tappedFor, setTappedFor] = useState<string | null>(null);
