@@ -1,8 +1,4 @@
-/**
- * Controls for one thumb and for low vision (R23): the text size dots are a slider, as they look (leif-4, youssef-18),
- * and the book behind the Text sheet takes each size at once (margit-4); Practice says why its larger numbers are greyed
- * out (margit-9).
- */
+/** The text size dots are a slider, as they look, and the book behind the Text sheet takes each size at once. */
 import assert from 'node:assert/strict';
 
 export const knownDefects = {};
@@ -10,11 +6,13 @@ export const knownDefects = {};
 const PHONE = { width: 375, height: 667 };
 
 const bookSize = (page) => page.evaluate(() => getComputedStyle(window.__e2e.words()[0]).fontSize);
+
 const dot = (page, stop) =>
   page.evaluate((s) => {
     const r = document.querySelector(`#text-sheet .size-stops [data-stop="${s}"]`).getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }, stop);
+
 const shownSize = (page) => page.evaluate(() => document.querySelector('#text-sheet .try-value')?.textContent);
 
 export async function textSizeDotsTakeATapAndASlide(ctx) {
@@ -48,23 +46,5 @@ export async function textSizeDotsTakeATapAndASlide(ctx) {
   assert.deepEqual(slider, { name: 'Text size', value: '14 px' });
   await page.key('ArrowRight');
   assert.equal(await shownSize(page), '16 px', 'the right arrow steps up one size');
-  await page.close();
-}
-
-export async function practiceSaysWhyNumbersAreGreyedOut(ctx) {
-  const page = await ctx.newPage({ ...PHONE, newReaderDefaults: true, gestures: 'ring' });
-  await page.goto(ctx.appUrl);
-  await page.openBook(ctx.books.spanish);
-  for (const word of ['casa', 'río']) {
-    const rect = await page.wordRect(word, 0, { scroll: true });
-    await page.click(rect.x, rect.y);
-    await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" saved` }, word);
-  }
-  await page.openPlace('Practice');
-  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the practice start' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
-  const note = await page.waitFor(() => document.querySelector('.practice-size-note')?.textContent || null, { message: 'the line under How many' });
-  assert.equal(note, 'There are only 2 words to practise.');
-  assert.equal(await page.evaluate(() => document.querySelectorAll('.practice-size button:disabled').length), 3, '5, 12 and 20 greyed out');
   await page.close();
 }

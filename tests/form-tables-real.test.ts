@@ -238,6 +238,18 @@ describe('the real tables', { timeout: 20_000 }, () => {
     });
   });
 
+  it('read the words of a Norwegian novel in today\'s spelling as their usual words, not as rare Nynorsk words of their own (12 Dec 2026)', () => {
+    const nb = answers('nb', ['sto', 'var', 'gjorde', 'fant', 'hans', 'rakel']);
+    expect(Object.fromEntries(Object.entries(nb).map(([w, a]) => [w, a.split('  ')[0]]))).toEqual({
+      sto: 'stå',
+      var: 'være',
+      gjorde: 'gjøre',
+      fant: 'finne',
+      hans: 'hans',
+      rakel: 'rakel',
+    });
+  });
+
   it('give Norwegian words the word real text usually means, keep one-letter words as themselves, and stop at a dictionary form reached from another spelling', () => {
     const nb = answers('nb', ['å', 'i', 'ble', 'går', 'kan', 'håret', 'tankene', 'døra', 'spilleren', 'arbeiderne', 'helt', 'videre', 'sukker']);
     console.log('nb usual', nb);
