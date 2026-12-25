@@ -12,7 +12,7 @@ import { definitionOf } from '../phrases/definition';
 import { phraseStore, type SavedPhrase } from '../phrases/store';
 import { phrasePlacesIn } from '../practice/phrase-in-sentence';
 import { readingOf } from '../text/word-reading';
-import { KNOWN, UNKNOWN, type Level } from '../types';
+import { KNOWN, type Level } from '../types';
 import { shownForm } from '../vocab/shown-forms';
 import { standsFor } from '../vocab/stands-for';
 import { levelOrder, vocabulary } from '../vocab/vocabulary';
@@ -40,7 +40,7 @@ export function ankiItems(language: string, which: AnkiWords): AnkiItems {
   const learning = new Set(middleLevels(config, offPath.value).map((level) => level.id));
   const wanted = (level: Level) => {
     const shown = displayLevel(config, level);
-    return learning.has(shown) || (which === 'learning-and-known' && shown === KNOWN && level !== UNKNOWN);
+    return learning.has(shown) || (which === 'learning-and-known' && isKnown(level));
   };
   const names = namesOf(language);
   const markedAt = (word: string) => vocabulary.changedAt(language, word) ?? 0;
@@ -52,6 +52,8 @@ export function ankiItems(language: string, which: AnkiWords): AnkiItems {
   return { words, phrases: phrases.sort((a, b) => a.saved.localeCompare(b.saved)) };
 }
 
+const isKnown = (level: Level): boolean => displayLevel(levels.value, level) === KNOWN;
+
 /** How many words are read from the device at once: a large vocabulary leaves the page free to answer in between. */
 const READ_AT_ONCE = 100;
 
@@ -59,6 +61,8 @@ const READ_AT_ONCE = 100;
 export interface CardText {
   guid: string;
   phrase: boolean;
+  /** Whether it is Known now. */
+  known: boolean;
   word: string;
   reading: string;
   definition: string;
@@ -99,6 +103,7 @@ async function wordCard(language: string, word: string, types: WordTypes | null)
   return {
     guid: ownGuid({ language, kind: 'word', id: word }),
     phrase: false,
+    known: isKnown(vocabulary.level(language, word)),
     word: shown,
     reading: entry?.definitions[0]?.readings?.[0] ?? readingOf(word, language) ?? '',
     definition: entry ? fullGloss(entry, pickedSense(language, word), (owner, kind) => typeRank(types, language, word, owner, kind)) : '',
@@ -115,6 +120,7 @@ function phraseCard(phrase: SavedPhrase): CardText {
   return {
     guid: ownGuid({ language: phrase.language, kind: 'phrase', id: phrase.id }),
     phrase: true,
+    known: isKnown(phrase.level),
     word: phrase.text,
     reading: '',
     definition: definitionOf(phrase)?.shown ?? '',
@@ -125,9 +131,9 @@ function phraseCard(phrase: SavedPhrase): CardText {
 }
 
 /** The card with its text as Anki reads it. */
-export function ankiFields({ guid, word, reading, definition, sentence, note, book }: CardText): FreshCard {
+export function ankiFields({ guid, known, word, reading, definition, sentence, note, book }: CardText): FreshCard {
   const marked = sentence ? `${asHtml(sentence[0])}<b>${asHtml(sentence[1])}</b>${asHtml(sentence[2])}` : '';
-  return { guid, fields: { word: asHtml(word), reading: asHtml(reading), definition: asHtml(definition), sentence: marked, note: asHtml(note), book: asHtml(book) } };
+  return { guid, ...(known && { known }), fields: { word: asHtml(word), reading: asHtml(reading), definition: asHtml(definition), sentence: marked, note: asHtml(note), book: asHtml(book) } };
 }
 
 /** Text as a field of a card holds it: Anki reads fields as HTML, and {{…}} as the name of another field. */

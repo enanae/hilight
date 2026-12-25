@@ -52,7 +52,7 @@ describe('the word a card teaches', () => {
 
 describe('the field that holds the word', () => {
   const spanish = new Set(['casa', 'perro', 'agua', 'sol']);
-  const cards = [['house', 'casa', 'noun'], ['dog', 'perro', 'noun'], ['water', 'agua', 'noun'], ['sun', 'sol', 'noun']].map((fields): AnkiNote => ({ guid: '', kind: 1, fields, days: 0, studied: false, deck: '', changed: 0 }));
+  const cards = [['house', 'casa', 'noun'], ['dog', 'perro', 'noun'], ['water', 'agua', 'noun'], ['sun', 'sol', 'noun']].map((fields): AnkiNote => ({ guid: '', kind: 1, fields, days: 0, studied: false, deck: '', tags: [], changed: 0 }));
   const scores = (isWord: (word: string) => boolean) => scoreFields(3, cards, 'es', isWord);
 
   it('has the most different words of the language', () => {

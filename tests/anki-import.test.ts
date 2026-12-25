@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { getKeptCards } from '../src/anki/db';
 import type { AnkiNote } from '../src/anki/read-package';
 import { importPlan, stillAsAdded, takeBack } from '../src/app/anki-import/apply';
-import type { CardGroup } from '../src/app/anki-import/file';
+import type { CardGroup, LevelsFrom } from '../src/app/anki-import/file';
 import { importsNothing, planImport, type ImportChoices } from '../src/app/anki-import/plan';
 import { changeTitle } from '../src/app/components/copies/RecentChanges';
 import { levels } from '../src/app/state';
@@ -19,11 +19,11 @@ const LEARNING = 1 as Level;
 const FIELDS = ['Word', 'Reading', 'Definition', 'Sentence', 'Note', 'Book'];
 const AS_IN_ANKI: ImportChoices = { levelForAll: null, notStudied: false };
 
-const card = (word: string, days = 0, over: Partial<AnkiNote> = {}): AnkiNote => ({ guid: `other-${word}`, kind: 1, fields: [word, '', '', '', '', ''], days, studied: days > 0, deck: 'Spanish', changed: 1000, ...over });
+const card = (word: string, days = 0, over: Partial<AnkiNote> = {}): AnkiNote => ({ guid: `other-${word}`, kind: 1, fields: [word, '', '', '', '', ''], days, studied: days > 0, deck: 'Spanish', tags: [], changed: 1000, ...over });
 const ownWord = (word: string, days = 0, fields: Partial<Record<(typeof FIELDS)[number], string>> = {}) => card(word, days, { guid: `hilight-es-word-${word}`, fields: FIELDS.map((name) => fields[name] ?? (name === 'Word' ? word : '')) });
 const ownPhrase = (id: string, fields: Record<string, string> = {}, days = 0) => ({ ...ownWord(id, days, fields), guid: `hilight-es-phrase-${id}` });
 const group = (cards: AnkiNote[]): CardGroup[] => [{ deck: 'Spanish', kind: 1, notes: cards, fields: FIELDS, field: 0 }];
-const plan = (cards: AnkiNote[], choices: Partial<ImportChoices> = {}, hasHistory = true) => planImport('es', group(cards), hasHistory, { ...AS_IN_ANKI, ...choices });
+const plan = (cards: AnkiNote[], choices: Partial<ImportChoices> = {}, levelsFrom: LevelsFrom = 'anki') => planImport('es', group(cards), levelsFrom, { ...AS_IN_ANKI, ...choices });
 const levelsOf = (found: Awaited<ReturnType<typeof plan>>) => Object.fromEntries([...found.words].map(([word, { level }]) => [word, level]));
 
 beforeAll(() => Promise.all([vocabulary.load('es'), phraseStore.load('es'), notes.load('es')]));
@@ -46,7 +46,7 @@ describe('the level of an imported word', () => {
 
   it('is the one the reader gives all, with or without a history', async () => {
     expect(levelsOf(await plan([card('casa', 90)], { levelForAll: LEARNING }))).toEqual({ casa: LEARNING });
-    expect(levelsOf(await plan([card('casa')], { levelForAll: KNOWN }, false))).toEqual({ casa: KNOWN });
+    expect(levelsOf(await plan([card('casa')], { levelForAll: KNOWN }, 'nothing'))).toEqual({ casa: KNOWN });
   });
 
   it('is that of the card known best, whatever the order', async () => {
@@ -102,6 +102,11 @@ describe('the cards HiLight exported', () => {
     expect([notes.get('es', 'casa'), notes.get('es', 'gato')]).toEqual(['my & note', 'meow']);
   });
 
+  it('get the level they were exported with, unless Anki counts them as known since', async () => {
+    const found = await plan([{ ...ownWord('casa'), tags: ['HiLight-Known'] }, ownWord('mesa'), ownWord('silla', 30)], {}, 'hilight');
+    expect(levelsOf(found)).toEqual({ casa: KNOWN, mesa: LEARNING, silla: KNOWN });
+  });
+
   it('keep the note and the phrase that are here', async () => {
     await notes.set('es', 'gato', 'mine');
     await importPlan('es', await plan(cards), false);
@@ -118,7 +123,7 @@ describe('the cards HiLight exported', () => {
   });
 
   it('are left out in another language', async () => {
-    const found = await planImport('es', group([{ ...ownWord('maison'), guid: 'hilight-fr-word-maison' }]), true, AS_IN_ANKI);
+    const found = await planImport('es', group([{ ...ownWord('maison'), guid: 'hilight-fr-word-maison' }]), 'hilight', AS_IN_ANKI);
     expect([found.words.size, found.leftOut.otherLanguage]).toEqual([0, ['maison']]);
   });
 });

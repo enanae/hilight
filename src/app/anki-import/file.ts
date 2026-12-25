@@ -21,17 +21,24 @@ export interface CardGroup {
   field: number | null;
 }
 
+/** What in the file says how well the reader knows the cards: their study history in Anki, or the levels HiLight exported with its own cards. */
+export type LevelsFrom = 'anki' | 'hilight' | 'nothing';
+
 export interface AnkiFile {
   name: string;
   groups: CardGroup[];
-  /** Whether the file says how well the reader knows the cards. */
-  hasHistory: boolean;
+  levelsFrom: LevelsFrom;
 }
 
 /** Read the file, and what the import compares it with. */
 export async function openAnkiFile(file: File, language: string): Promise<AnkiFile> {
   const [collection] = await Promise.all([readAnkiFile(file), offerFormTable(language), vocabulary.load(language), phraseStore.load(language), notes.load(language)]);
-  return { name: file.name, groups: groupsOf(collection, language), hasHistory: collection.notes.some(({ studied }) => studied) };
+  return { name: file.name, groups: groupsOf(collection, language), levelsFrom: levelsFrom(collection.notes) };
+}
+
+function levelsFrom(cards: readonly AnkiNote[]): LevelsFrom {
+  if (cards.length > 0 && cards.every(({ guid }) => ownCard(guid))) return 'hilight';
+  return cards.some(({ studied }) => studied) ? 'anki' : 'nothing';
 }
 
 /** The decks, the largest first. */

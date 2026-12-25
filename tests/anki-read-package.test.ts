@@ -40,10 +40,10 @@ describe('a file from Anki', () => {
     const changed = Date.UTC(2026, 11, 25, 12);
     const long = 'Una frase. '.repeat(200);
     const fields = { word: 'casa', reading: '', definition: 'house', sentence: `<b>casa</b> ${long}`, note: '', book: '' };
-    const bytes = await ankiPackage({ language: 'es', name: 'HiLight Spanish', rtl: false, look: { front: 'word', changed: 0 }, cards: [{ guid: 'hilight-es-word-casa', fields, changed }] }, changed);
+    const bytes = await ankiPackage({ language: 'es', name: 'HiLight Spanish', rtl: false, look: { front: 'word', changed: 0 }, cards: [{ guid: 'hilight-es-word-casa', fields, changed, known: true }] }, changed);
     const { notes } = await read(bytes);
     // A text longer than a page of the file is stored apart, over several pages.
-    expect(notes).toEqual([{ guid: 'hilight-es-word-casa', kind: expect.any(Number), fields: ['casa', '', 'house', fields.sentence, '', ''], days: 0, studied: false, deck: 'HiLight Spanish', changed }]);
+    expect(notes).toEqual([{ guid: 'hilight-es-word-casa', kind: expect.any(Number), fields: ['casa', '', 'house', fields.sentence, '', ''], days: 0, studied: false, deck: 'HiLight Spanish', tags: ['HiLight-Known'], changed }]);
   });
 
   it('keeps only the text of a very long field, without the pictures written into it', async () => {

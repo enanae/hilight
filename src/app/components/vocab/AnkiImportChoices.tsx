@@ -19,14 +19,14 @@ import { FoldedList, FoldedWords, SomeWords } from './AnkiWords';
 export function useAnkiPlan(file: AnkiFile, language: string) {
   const [groups, setGroups] = useState<readonly CardGroup[]>(file.groups);
   const [decksOff, setDecksOff] = useState<ReadonlySet<string>>(new Set());
-  const [levelForAll, setLevelForAll] = useState<Level | null>(() => (file.hasHistory ? null : learningLevel()));
+  const [levelForAll, setLevelForAll] = useState<Level | null>(() => (file.levelsFrom === 'nothing' ? learningLevel() : null));
   const [notStudied, setNotStudied] = useState(false);
   const [raise, setRaise] = useState(false);
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const chosen = groups.filter(({ deck, field }) => field !== null && !decksOff.has(deck));
   useEffect(() => {
     let left = false;
-    void planImport(language, chosen, file.hasHistory, { levelForAll, notStudied }).then((made) => !left && setPlan(made));
+    void planImport(language, chosen, file.levelsFrom, { levelForAll, notStudied }).then((made) => !left && setPlan(made));
     return () => void (left = true);
   }, [groups, decksOff, levelForAll, notStudied, language]);
   /** Take the words from another field, on every card of the same kind. */
@@ -140,18 +140,21 @@ function StaysAsItIs({ choices: { raise, setRaise }, plan, language }: { choices
 function LevelChoice({ choices: { levelForAll, setLevelForAll, file } }: { choices: AnkiPlan }): JSX.Element {
   const all = (level: Level) => ({ value: level, label: `All ${levelName(levels.value, level)}` });
   const learning = learningLevel();
-  const each = learning === KNOWN ? [all(KNOWN)] : [all(learning), all(KNOWN)];
+  const same = learning === KNOWN ? [all(KNOWN)] : [all(learning), all(KNOWN)];
+  const known = levelName(levels.value, KNOWN);
+  const inAnki = `if Anki waits ${KNOWN_FROM_DAYS} days or more before showing the word again.`;
   return (
     <div class="anki-choice">
       <h4 id="anki-level">Level</h4>
-      <PickOne<Level | 'anki'>
+      <PickOne<Level | 'own'>
         labelledBy="anki-level"
-        value={levelForAll ?? 'anki'}
-        onChange={(value) => setLevelForAll(value === 'anki' ? null : value)}
-        options={file.hasHistory ? [{ value: 'anki', label: 'As in Anki' }, each[0]!] : each}
+        value={levelForAll ?? 'own'}
+        onChange={(value) => setLevelForAll(value === 'own' ? null : value)}
+        options={file.levelsFrom === 'nothing' ? same : [{ value: 'own', label: file.levelsFrom === 'anki' ? 'As in Anki' : 'As you exported them' }, same[0]!]}
       />
-      {file.hasHistory && levelForAll === null && <p class="anki-small-print">{`${levelName(levels.value, KNOWN)} if Anki waits ${KNOWN_FROM_DAYS} days or more before showing the word again.`}</p>}
-      {!file.hasHistory && <p class="anki-small-print">This file does not say how well you know the words. Are the cards your own? Export them again with “Include scheduling information” ticked.</p>}
+      {file.levelsFrom === 'anki' && levelForAll === null && <p class="anki-small-print">{`${known} ${inAnki}`}</p>}
+      {file.levelsFrom === 'hilight' && levelForAll === null && <p class="anki-small-print">{`${known} if the word was ${known} when you exported it, or ${inAnki}`}</p>}
+      {file.levelsFrom === 'nothing' && <p class="anki-small-print">This file does not say how well you know the words. Are the cards your own? Export them again with “Include scheduling information” ticked.</p>}
     </div>
   );
 }

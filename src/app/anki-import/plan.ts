@@ -8,9 +8,10 @@
  *   showings, the first level the reader learns at below that, and a card never studied is left out unless asked for.
  *   Without a history, the reader gives one level to all.
  * - A word on several cards gets the level of the one known best.
- * - A card that HiLight made names its word or phrase itself, and brings back the note and the text on it (own-cards.ts).
+ * - A card that HiLight made names its word or phrase itself, and brings back the level it was exported with, the
+ *   note and the text on it (own-cards.ts).
  */
-import { ownCard, type OwnCard } from '../../anki/own-card';
+import { KNOWN_TAG, ownCard, type OwnCard } from '../../anki/own-card';
 import type { AnkiNote } from '../../anki/read-package';
 import { wordOnCard } from '../../anki/word-on-card';
 import { browserYield } from '../../browser-turns';
@@ -18,7 +19,7 @@ import { KNOWN, UNKNOWN, type Level } from '../../types';
 import { vocabulary } from '../../vocab/vocabulary';
 import { namesOf } from '../../vocab/word-count';
 import { isLearning, nextLevelOnPath } from '../level-order';
-import { inLanguage, type CardGroup } from './file';
+import { inLanguage, type CardGroup, type LevelsFrom } from './file';
 import { createOwnCards, type FromOwnCards } from './own-cards';
 
 /** Anki calls a card mature from here on. */
@@ -58,8 +59,8 @@ export interface ImportChoices {
 /** How many cards are read before the browser gets a turn. */
 const SLICE = 400;
 
-export async function planImport(language: string, groups: readonly CardGroup[], hasHistory: boolean, choices: ImportChoices): Promise<ImportPlan> {
-  const planner = createPlanner(language, hasHistory, choices);
+export async function planImport(language: string, groups: readonly CardGroup[], levelsFrom: LevelsFrom, choices: ImportChoices): Promise<ImportPlan> {
+  const planner = createPlanner(language, levelsFrom, choices);
   let read = 0;
   for (const { notes, field, fields } of groups) {
     if (field === null) continue;
@@ -73,7 +74,7 @@ export async function planImport(language: string, groups: readonly CardGroup[],
   return planner.plan();
 }
 
-function createPlanner(language: string, hasHistory: boolean, { levelForAll, notStudied }: ImportChoices) {
+function createPlanner(language: string, levelsFrom: LevelsFrom, { levelForAll, notStudied }: ImportChoices) {
   const isWord = inLanguage(language);
   const names = namesOf(language);
   const learning = learningLevel();
@@ -87,7 +88,8 @@ function createPlanner(language: string, hasHistory: boolean, { levelForAll, not
   let foundInLanguage = 0;
 
   const isKnownInAnki = (note: AnkiNote) => note.days >= KNOWN_FROM_DAYS;
-  const levelOf = (note: AnkiNote): Level => levelForAll ?? (isKnownInAnki(note) ? KNOWN : learning);
+  const isKnown = (note: AnkiNote) => isKnownInAnki(note) || note.tags.includes(KNOWN_TAG);
+  const levelOf = (note: AnkiNote): Level => levelForAll ?? (isKnown(note) ? KNOWN : learning);
 
   function addWord(word: string, shown: string, note: AnkiNote): void {
     const key = vocabulary.levelWord(language, word);
@@ -100,7 +102,7 @@ function createPlanner(language: string, hasHistory: boolean, { levelForAll, not
     }
     const level = levelOf(note);
     // No level between Unknown and Known: a word Anki still shows often is not called Known.
-    if (levelForAll === null && level === KNOWN && !isKnownInAnki(note)) return void leftOut.notKnownYet.push(shown);
+    if (levelForAll === null && level === KNOWN && !isKnown(note)) return void leftOut.notKnownYet.push(shown);
     if (words.get(key)?.level !== KNOWN) words.set(key, { level, shown });
   }
 
@@ -119,7 +121,7 @@ function createPlanner(language: string, hasHistory: boolean, { levelForAll, not
       if (card.kind !== 'word') return void leftOut.several.push(card.shown);
       found++;
       if (card.inDictionary) foundInLanguage++;
-      if (hasHistory && !note.studied && !notStudied) return void leftOut.notStudied.push(card.shown);
+      if (levelsFrom === 'anki' && !note.studied && !notStudied) return void leftOut.notStudied.push(card.shown);
       addWord(card.word, card.shown, note);
     },
     plan: (): ImportPlan => ({ words, already, knownInAnki, ignored, leftOut, inLanguage: found === 0 ? 1 : foundInLanguage / found, ...ownCards.found() }),

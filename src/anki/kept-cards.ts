@@ -23,12 +23,12 @@ export interface LastCard extends AnkiCard {
  * and every such card would be new again. A definition this device no longer has is not taken off a card.
  */
 export function datedCards(fresh: readonly FreshCard[], before: ReadonlyMap<string, LastCard>, now: number): LastCard[] {
-  return fresh.map(({ guid, fields }) => {
-    const last = before.get(guid);
-    if (!last) return { guid, fields, changed: now };
+  return fresh.map(({ fields, ...card }) => {
+    const last = before.get(card.guid);
+    if (!last) return { ...card, fields, changed: now };
     const seen = last.seen === undefined ? undefined : seenNow(last.seen ?? fields, fields);
     const kept = keptFields(seen ? newsOnly(fields, last.fields, seen) : fields, last.fields);
-    return { guid, fields: kept, changed: sameFields(kept, last.fields) ? last.changed : now, ...(seen && { seen: fields }) };
+    return { ...card, fields: kept, changed: sameFields(kept, last.fields) ? last.changed : now, ...(seen && { seen: fields }) };
   });
 }
 

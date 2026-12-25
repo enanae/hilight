@@ -7,6 +7,9 @@ export interface OwnCard {
   id: string;
 }
 
+/** The tag in Anki of a card whose word was Known in HiLight when it was exported: an import gives the word that level again. */
+export const KNOWN_TAG = 'HiLight-Known';
+
 const GUID = /^hilight-(.+?)-(word|phrase)-(.+)$/su;
 
 export const ownGuid = ({ language, kind, id }: OwnCard): string => `hilight-${language}-${kind}-${id}`;

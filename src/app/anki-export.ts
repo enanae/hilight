@@ -37,13 +37,16 @@ export interface AnkiExport {
 /** Make the file and hand it over. With no card to make, there is no file. */
 export async function exportToAnki(language: string, items: AnkiItems): Promise<AnkiExport> {
   const now = Date.now();
+  const before = await cardsBefore(language);
   const all = await cardTexts(language, items);
-  const texts = all.filter(hasAnswer);
+  // A card with an answer in Anki stays in the export, also where this device has none for it (a word imported from Anki).
+  const hasBack = (text: CardText) => hasAnswer(text) || before.has(text.guid);
+  const texts = all.filter(hasBack);
   const wordsOf = (cards: CardText[]) => cards.map(({ word }) => word);
   const phrases = texts.filter(({ phrase }) => phrase).length;
-  const counts = { words: texts.length - phrases, phrases, noDefinition: wordsOf(texts.filter(({ definition }) => definition === '')), leftOut: wordsOf(all.filter((text) => !hasAnswer(text))) };
+  const counts = { words: texts.length - phrases, phrases, noDefinition: wordsOf(texts.filter(({ guid, definition }) => definition === '' && !before.get(guid)?.fields.definition)), leftOut: wordsOf(all.filter((text) => !hasBack(text))) };
   if (texts.length === 0) return { shared: 'not-shared', ...counts };
-  const cards = datedCards(texts.map(ankiFields), await cardsBefore(language), now);
+  const cards = datedCards(texts.map(ankiFields), before, now);
   const look = datedLook(ankiFront.peek(), await getKeptLook(language).catch(() => undefined), now);
   const name = ankiDeckName(language);
   const bytes = await ankiPackage({ language, name, rtl: isRightToLeft(language), look, cards }, now);

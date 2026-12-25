@@ -25,6 +25,7 @@ export interface AnkiNote {
   /** Whether the reader has answered any of its cards. */
   studied: boolean;
   deck: string;
+  tags: string[];
   /** When its text last changed, in milliseconds since 1970. */
   changed: number;
 }
@@ -101,7 +102,7 @@ function packageOf(collection: SqliteReader): AnkiPackage {
   for (const row of collection.rows('notes')) {
     const { days = 0, studied = false, deck = 0 } = cards.get(Number(row.id)) ?? {};
     const fields = String(row.flds).split(FIELD_END).map(shortField);
-    notes.push({ guid: String(row.guid), kind: Number(row.mid), fields, days, studied, deck: decks.get(deck) ?? '', changed: Number(row.mod) * 1000 });
+    notes.push({ guid: String(row.guid), kind: Number(row.mid), fields, days, studied, deck: decks.get(deck) ?? '', tags: String(row.tags).split(' ').filter(Boolean), changed: Number(row.mod) * 1000 });
   }
   return { kinds, notes };
 }

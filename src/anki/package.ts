@@ -9,6 +9,7 @@
  */
 import { strToU8, zipSync } from 'fflate';
 import { sqliteFile, type SqliteTable } from './sqlite-file';
+import { KNOWN_TAG } from './own-card';
 import { SCHEMA, collectionRow, type AnkiLook } from './collection';
 
 /** A card's text as HTML, one field of an Anki note each. */
@@ -28,6 +29,8 @@ export interface AnkiCard {
   fields: AnkiFields;
   /** When its text last changed, in milliseconds since 1970. */
   changed: number;
+  /** Whether the word is Known in HiLight (own-card.ts, KNOWN_TAG). */
+  known?: boolean;
 }
 
 export interface AnkiDeck {
@@ -55,9 +58,9 @@ async function tablesOf(deck: AnkiDeck, now: number): Promise<SqliteTable[]> {
   const deckId = languageId(DECK_IDS, deck.language);
   const kindId = languageId(KIND_IDS, deck.language);
   const notes = await Promise.all(
-    deck.cards.map(async ({ guid, fields, changed }, i) => {
+    deck.cards.map(async ({ guid, fields, changed, known }, i) => {
       const texts = fieldTexts(fields);
-      return { rowid: now + i, values: [null, guid, kindId, seconds(changed), -1, '', texts.join(FIELD_END), plainText(texts[0]!), await checksum(texts[0]!), 0, ''] };
+      return { rowid: now + i, values: [null, guid, kindId, seconds(changed), -1, known ? ` ${KNOWN_TAG} ` : '', texts.join(FIELD_END), plainText(texts[0]!), await checksum(texts[0]!), 0, ''] };
     }),
   );
   // Each note has one card: new, never answered, waiting in the order given.
