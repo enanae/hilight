@@ -1,5 +1,6 @@
 import { modal } from '../state';
 import { shelf } from '../shelf';
+import { DevMark } from './DevMark';
 import { Icon } from './Icon';
 import { RestoreButton } from './RestoreButton';
 
@@ -19,7 +20,7 @@ export function Header() {
           </span>
           <span class="visually-hidden">HiLight</span>
         </h1>
-        <span class="tagline">free e-book reader for language learners</span>
+        {__DEV_COMMIT__ ? <DevMark /> : <span class="tagline">free e-book reader for language learners</span>}
       </div>
       <div class="header-right">
         {/* For a reader whose words are gone, who looks for the way back before anything else (R22 priya). It stood first
