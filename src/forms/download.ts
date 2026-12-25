@@ -15,6 +15,7 @@
  * deleted once the new one is stored.
  */
 
+import { noteNotStored } from '../downloads/no-room';
 import { inTime } from '../in-time';
 
 export const FORMS_CACHE = 'hilight-form-tables';
@@ -150,8 +151,8 @@ async function sha256Prefix(bytes: Uint8Array): Promise<string | null> {
   return [...digest.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function fetchChecked(storage: FormsStorage, file: TableFile): Promise<Uint8Array> {
-  const response = await storage.fetch(fileUrl(storage, file));
+async function fetchChecked(storage: FormsStorage, file: TableFile, signal?: AbortSignal): Promise<Uint8Array> {
+  const response = await storage.fetch(fileUrl(storage, file), { signal });
   if (!response.ok) throw new Error(`${file.path}: HTTP ${response.status}`);
   const bytes = new Uint8Array(await response.arrayBuffer());
   const encoded = response.headers.get('Content-Encoding');
@@ -173,8 +174,8 @@ export async function loadTableTexts(storage: FormsStorage, files: TableFile[], 
   return all && Promise.all(all.map((bytes) => storage.gunzip(bytes)));
 }
 
-/** As loadTableTexts, but the files' bytes as stored (gzip), for reading them in a worker (index-aside.ts). */
-export async function loadTableBytes(storage: FormsStorage, files: TableFile[], { download }: { download: boolean }): Promise<Uint8Array[] | null> {
+/** As loadTableTexts, but the files' bytes as stored (gzip), for reading them in a worker (index-aside.ts). `signal`: the table was removed, and nothing is stored any more. */
+export async function loadTableBytes(storage: FormsStorage, files: TableFile[], { download, signal }: { download: boolean; signal?: AbortSignal }): Promise<Uint8Array[] | null> {
   const cache = await storage.open();
   const stored = await Promise.all(
     files.map(async (file) => {
@@ -188,7 +189,8 @@ export async function loadTableBytes(storage: FormsStorage, files: TableFile[], 
   );
   if (stored.every((bytes) => bytes !== null)) return stored as Uint8Array[];
   if (!download) return null;
-  const fetched = await Promise.all(files.map((file, i) => stored[i] ?? fetchChecked(storage, file)));
+  const fetched = await Promise.all(files.map((file, i) => stored[i] ?? fetchChecked(storage, file, signal)));
+  signal?.throwIfAborted();
   if (cache) {
     const put: string[] = [];
     try {
@@ -198,8 +200,9 @@ export async function loadTableBytes(storage: FormsStorage, files: TableFile[], 
         await cache.put(url, new Response(fetched[i] as BodyInit, { headers: { 'Content-Type': 'application/gzip' } }));
         put.push(url);
       }
-    } catch {
+    } catch (error) {
       // Not stored (no space, no permission): nothing half-stored is left; the table works this time.
+      noteNotStored(error);
       for (const url of put) await cache.delete(url).catch(() => false);
     }
     await pruneOldVersions(storage, files);

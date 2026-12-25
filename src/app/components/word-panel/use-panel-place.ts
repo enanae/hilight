@@ -6,7 +6,7 @@ import { recall, wordTab } from '../../panel-state';
 import { cardBeside } from '../../side-panel';
 import { fontSize, justify, lineSpacing } from '../../state';
 import { asSheet, roomBetweenBars, visibleArea, type SheetPlacement } from '../popup-place';
-import { clearOfCard, keepCard } from './kept-card';
+import { clearOfCard, keepCard, noteDrawnCard } from './kept-card';
 import type { OpenPanel } from './open-panel';
 import { panelMessageShown } from './PanelHead';
 import { placePanel } from './place-panel';
@@ -48,6 +48,7 @@ export function usePanelPlace(panel: OpenPanel, { focusInside, setPlacement, clo
   useRoomGivenBack(surface !== null);
   useEffect(() => () => memory.stopScrolling.current(), []);
   useLayoutEffect(() => keepCard(panel), [surface?.anchor]);
+  useLayoutEffect(() => noteDrawnCard(panel));
   useLayoutEffect(reveal, [surface?.anchor]);
   // A message appearing above the sheet (a level just set, with its Undo) must not cover the word: the text moves
   // once, by the least that shows it, only when it would (Ane, 7 Dec).

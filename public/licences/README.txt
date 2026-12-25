@@ -74,9 +74,9 @@ Fonts
   @fontsource/noto-serif-sc, @fontsource/noto-serif-tc, @fontsource/scheherazade-new and @fontsource/zen-old-mincho.
 
 Starter books
-  starters/: Project Gutenberg books (public domain in the United States, Project Gutenberg's licence inside each
-  book), stories from Global Storybooks and African Storybook (CC BY 3.0 and CC BY 4.0) and tales from Korean
-  Wikisource (CC BY-SA 4.0). Each book credits its sources on its last page. Details: starters/SOURCES.md.
+  starters/: stories from Global Storybooks, African Storybook and Let's Read (CC BY 3.0 and CC BY 4.0), and the
+  Finnish stories Opiskelijan hetkiä 1 and 2 by VIERKO 2 (CC BY-SA 4.0, and so is the Finnish book made from them). Each book
+  credits its sources on its last page. Details: starters/SOURCES.md.
 
 Sounds
   Recordings from Freesound in the public domain (CC0 1.0), credited by name in Help, Sources and licences.
