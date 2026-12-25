@@ -93,7 +93,7 @@
     press.click();
     await reportOpening(way, from, await watched);
     document.querySelector('dialog.before-page .frame-close')?.click();
-    await sleep(15000);
+    await sleep(12000);
   }
 
   async function restoreReader() {
@@ -107,7 +107,8 @@
     (await until(() => button('Add from this backup'), 'Add from this backup', 20000)).click();
     await until(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), 'the backup added');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await sleep(5000);
+    // As soon as a quick reader presses Continue reading: what the backup and the app's first visit started still goes on.
+    await sleep(1500);
   }
 
   const goHome = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
