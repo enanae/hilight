@@ -60,7 +60,9 @@ function scrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
   const most = scroller.scrollHeight - scroller.clientHeight;
   if (top > most + TOLERANCE_PX) {
     let room = rooms.get(scroller);
-    if (!room) {
+    // What had the room is gone from the panel, and its room with it (Practice's next card).
+    if (!room?.box.isConnected) {
+      scroller.removeEventListener('scroll', onRoomScroll);
       room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0 };
       rooms.set(scroller, room);
       scroller.addEventListener('scroll', onRoomScroll, { passive: true });
@@ -167,7 +169,8 @@ function keepInPlace(event: Event): void {
 
 /**
  * What gets the room at a panel's foot. A bar pinned there (position: sticky) stops where the panel's own padding
- * begins, so room in that padding would lift the bar off the panel's edge: the room then goes above the bar.
+ * begins, so room in that padding would lift the bar off the panel's edge: the room then goes above the bar. In Practice
+ * the bar stayed lifted for a whole session (first-hour visits, 25 Dec 2026).
  */
 function roomAbovePinnedBar(scroller: HTMLElement): HTMLElement | null {
   for (let last = scroller.lastElementChild; last; last = last.lastElementChild) {

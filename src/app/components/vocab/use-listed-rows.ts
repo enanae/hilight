@@ -20,6 +20,7 @@ import type { ListPosition } from './list-position';
 import { MARKED_HOW, markedAs } from './marked-filter';
 import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './search-folds';
 import { useAllGroups } from './use-all-groups';
+import { matchesDetails, useSearchDetails } from './use-search-details';
 import { useClosing } from './use-closing';
 import type { Scan } from './use-book-scan';
 import type { ListChoices } from './use-list-choices';
@@ -96,7 +97,11 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
   // A word typed in full is found by any of its forms (R22 hana-1: "skolen" found nothing once it was joined under
   // skole): the row of the word whose level it shows.
   const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
-  const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches };
+  // Found by the definition beside the word and by its reading too, among the reader's own words.
+  const typed = jumping ? '' : search.trim();
+  const details = useSearchDetails(lang, allGroups, open && typed !== '');
+  const detailsMatch = (group: WordGroup) => typed !== '' && matchesDetails(details.get(group.key), typed);
+  const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches, detailsMatch };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
   const sentenceWords = useMemo(() => (index && search.trim() && !jumping ? wordsInSentencesWith(index, search) : null), [index, search, lang, jumping]);
   // Each row's date and whether it was never marked, as first shown (VT3, R19 Q2).
@@ -140,7 +145,7 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
         compareNames: byName,
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
-    [closing, pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],
+    [closing, pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, details, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],
   );
   kept.current = view;
   const groups = view.rows;
