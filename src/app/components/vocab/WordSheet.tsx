@@ -9,6 +9,7 @@
  * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
  * row is Back to list.
  */
+import { usePressDrawn } from '../../use-press-drawn';
 import { ListsPicker } from '../ListsPicker';
 import { Icon } from '../Icon';
 import { hasMeanings } from '../../../dictionary/meanings';
@@ -542,6 +543,8 @@ function ChapterBars(props: {
 
 /** How many sentences are listed at first, and how many more each press of "Show more" adds. */
 const SENTENCES_AT_ONCE = 40;
+/** How many of them are drawn in the press's own frame: more than a screen holds. The others follow in the next. */
+const SENTENCES_FIRST = 12;
 
 /** The sentences under their chapters' headings, in the book's order (see ContextTab). */
 function SentenceList(props: {
@@ -559,6 +562,7 @@ function SentenceList(props: {
   // A sentence far down a long list is listed, with those before it, when it is the one to show.
   const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
   const listed = Math.max(limit, inView === null ? 0 : Math.ceil((inView + 1) / SENTENCES_AT_ONCE) * SENTENCES_AT_ONCE);
+  const drawn = usePressDrawn() || (inView ?? 0) >= SENTENCES_FIRST ? listed : Math.min(listed, SENTENCES_FIRST);
   const list = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (inView === null) return;
@@ -570,7 +574,7 @@ function SentenceList(props: {
     const heading = row.closest('.vt-chapter-group')?.querySelector<HTMLElement>('.vt-chapter-head');
     page.scrollTop += row.getBoundingClientRect().top - page.getBoundingClientRect().top - (heading?.offsetHeight ?? 0);
   }, [inView]);
-  const groups = chapterGroups(shown.slice(0, listed), props.chapterOf);
+  const groups = chapterGroups(shown.slice(0, drawn), props.chapterOf);
   return (
     <div ref={list} class="vt-sentences">
       {groups.map(({ chapter, first, rows }) => (
@@ -603,7 +607,7 @@ function SentenceList(props: {
           </ul>
         </section>
       ))}
-      {shown.length > listed && (
+      {shown.length > listed && drawn === listed && (
         <button type="button" class="btn btn-secondary vt-sentences-more" onClick={() => setLimit(listed + SENTENCES_AT_ONCE)}>
           Show more ({formatCount(shown.length - listed)} left)
         </button>

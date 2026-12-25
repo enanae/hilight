@@ -39,7 +39,7 @@ export function printProfile(profile) {
     const seen = new Set();
     for (let at = id; at !== undefined; at = parent.get(at)) {
       const key = keyOf(byId.get(at).callFrame);
-      if (seen.has(key) || key === '(root)') continue;
+      if (seen.has(key) || key === '(root)' || /^(preact|hooks|signals)[\w.-]*:/.test(key)) continue;
       seen.add(key);
       incl.set(key, (incl.get(key) ?? 0) + ms);
     }

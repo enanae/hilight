@@ -32,7 +32,7 @@ import {
 export type ReaderAnswers = Required<
   Pick<
     ReaderOptions,
-    'chapterEnd' | 'onDefine' | 'onSelect' | 'onSelectCancel' | 'onExtend' | 'onTapNear' | 'onTapWord' | 'onRingStart' | 'onRingMove' | 'onRingEnd' | 'inFocus'
+    'chapterEnd' | 'onDefine' | 'onSelect' | 'onSelectCancel' | 'onExtend' | 'onTapNear' | 'onTapWord' | 'onRingStart' | 'onRingMove' | 'onRingEnd' | 'inFocus' | 'onSplitBehind'
   >
 >;
 
@@ -77,4 +77,5 @@ export const reader = createReader({
   onRingMove: (x, y) => answers.onRingMove(x, y),
   onRingEnd: (at) => answers.onRingEnd(at),
   inFocus: () => answers.inFocus(),
+  onSplitBehind: (commit) => answers.onSplitBehind(commit),
 });

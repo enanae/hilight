@@ -1,5 +1,5 @@
 /** The rows of Vocabulary's word list: the words, grouped, filtered, searched and in the order chosen. */
-import { useEffect, useMemo } from 'preact/hooks';
+import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { displayLevel, type LevelConfig } from '../../../levels/config';
 import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
@@ -8,7 +8,7 @@ import { searchFold } from '../../../text/word-key';
 import type { Book, WordLevel } from '../../../types';
 import { wordsInSentencesWith } from '../../../vocab/book-scan';
 import type { WordGroup } from '../../../vocab/groups';
-import { listView } from '../../../vocab/list-view';
+import { listView, type ListView } from '../../../vocab/list-view';
 import { markedByVersion, wordsMarkedByHow } from '../../../vocab/marked-by';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { namesOf, savedWordCount } from '../../../vocab/word-count';
@@ -20,6 +20,7 @@ import type { ListPosition } from './list-position';
 import { MARKED_HOW, markedAs } from './marked-filter';
 import { matchesText, spellingRank, useSearchFolds, type RowSearch } from './search-folds';
 import { useAllGroups } from './use-all-groups';
+import { useClosing } from './use-closing';
 import type { Scan } from './use-book-scan';
 import type { ListChoices } from './use-list-choices';
 import { groupLevel, useShownRows } from './use-shown-rows';
@@ -113,9 +114,12 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
   const placeSection = book ? reader.sectionIndex.value : 0;
   const fromHere = useMemo(() => (index && order === 'frequent' ? index.countsFrom(placeSection) : null), [index, order, placeSection]);
   const countFrom = (group: WordGroup) => group.words.reduce((sum, w) => sum + (fromHere?.get(w.word) ?? 0), 0);
+  // On its way out the panel keeps its rows; the next opening's are worked out once it has gone.
+  const closing = useClosing(open);
+  const kept = useRef<ListView | null>(null);
   const view = useMemo(
     () =>
-      pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, compareNames: byName }) } :
+      closing && kept.current ? kept.current : pageOnly ? { ...listView({ rows: [], levelOf: levelOfGroup, matchesText: () => true, spellingRank: () => 0, sentenceWords: null, filter, order, dateOf: shown.dateOf, countFrom, pinned: isPinned, hideUnmarked: false, neverMarked: shown.neverMarked, compareNames: byName }) } :
       listView({
         rows: (markedFilter && marked ? allGroups.filter((group) => markedAs(marked, markedFilter, lang, vocabulary.levelWord(lang, group.key))) : allGroups).filter(
           (group) =>
@@ -136,8 +140,9 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
         compareNames: byName,
       }),
     // goingTo: a word pointed at in the book is read afresh (useShownRows).
-    [pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],
+    [closing, pageOnly, allGroups, config, listVersion, query, noteQuery, noteVer, sentenceWords, filter, order, diaryDates, fromHere, pinned, lang, goingTo, markedFilter, marked, notesOnly, jumping, shownList],
   );
+  kept.current = view;
   const groups = view.rows;
   return { pageOnly, view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
 }
