@@ -44,25 +44,22 @@ async function waitUntilLeftOut(page, atLeast = 100) {
   await page.waitFor((n) => window.__e2e.root().querySelectorAll('[data-hl-far]').length > n || null, { timeout: 30_000, message: 'far paragraphs left out of the layout' }, atLeast);
 }
 
-/** The word in the middle of the screen, kept as window.__middle, and where its top is. */
-const middleWord = (page) =>
-  page.evaluate(() => {
-    const box = window.__e2e.scroller().getBoundingClientRect();
-    const hit = window.__e2e.root().elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-    window.__middle = hit?.closest('.hl-word') ?? hit;
-    return window.__middle?.getBoundingClientRect().top ?? null;
-  });
-
 /**
- * Keep the page as it lies in the last frame before anything is left out, as window.__whole. The chapter's length changes
- * until then: each paragraph gets its real height a slice at a time, and the chapter's end is drawn last. On a busy
- * machine that takes seconds, so a length measured after a fixed time was measured too soon (25 Dec 2026).
+ * Keep the page as it lies in the last frame before anything is left out, as window.__whole: the word in the middle of the
+ * screen, where its top is, and the chapter's length. The length changes until then: each paragraph gets its real height a
+ * slice at a time, and the chapter's end is drawn last. That takes moments on a fast machine and seconds on a busy one, so
+ * a look at a fixed time came too late on the one and too soon on the other (25 Dec 2026).
  */
 const keepThePageAsItIsWhole = (page) =>
   page.evaluate(() => {
     const look = () => {
-      if (window.__e2e.root().querySelector('[data-hl-far]')) return;
-      window.__whole = { top: window.__middle.getBoundingClientRect().top, height: window.__e2e.scroller().scrollHeight };
+      const root = window.__e2e.root();
+      if (root.querySelector('[data-hl-far]')) return;
+      const scroller = window.__e2e.scroller();
+      const box = scroller.getBoundingClientRect();
+      const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+      const word = hit?.closest('.hl-word') ?? hit;
+      window.__whole = { word, top: word?.getBoundingClientRect().top, height: scroller.scrollHeight };
       requestAnimationFrame(look);
     };
     look();
@@ -70,16 +67,14 @@ const keepThePageAsItIsWhole = (page) =>
 
 async function leavingOutMovesNothing(ctx, safari) {
   const page = await inTheLongChapter(ctx, safari);
-  await page.settled({ atLeast: 300 });
-  assert.ok((await middleWord(page)) !== null, 'a word in the middle of the screen');
   await keepThePageAsItIsWhole(page);
   await waitUntilLeftOut(page);
   await page.settled({ atLeast: 300 });
-  const { before, after } = await page.evaluate(() => ({
-    before: window.__whole,
-    after: { top: window.__middle.getBoundingClientRect().top, height: window.__e2e.scroller().scrollHeight },
-  }));
-  assert.ok(before, 'the whole chapter was seen before any of it was left out');
+  const { before, after } = await page.evaluate(() => {
+    const { word, top, height } = window.__whole ?? {};
+    return { before: word && { top, height }, after: word && { top: word.getBoundingClientRect().top, height: window.__e2e.scroller().scrollHeight } };
+  });
+  assert.ok(before, 'a word in the middle of the screen was seen before anything was left out');
   assert.ok(Math.abs(after.top - before.top) <= MOST_PX, `the text on screen moved ${Math.round(after.top - before.top)} px as far paragraphs were left out`);
   assert.ok(Math.abs(after.height - before.height) <= MOST_PX, `the chapter was ${before.height} px long and is ${after.height} px with far paragraphs left out`);
   await page.close();
