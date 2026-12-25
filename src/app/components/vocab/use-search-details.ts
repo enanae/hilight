@@ -13,6 +13,8 @@ import { rowWords } from './search-folds';
 /** How many rows are read at a time, and after how many the list is searched again with what was read so far. */
 const READ_STEP = 50;
 const SHOW_STEP = 1000;
+/** The longest wait for a pause before each step, where the browser can say when it has one. */
+const IDLE_WAIT_MS = 200;
 
 /** What a row is found by besides its spelling: the definition shown beside it, and how it is read. */
 export interface RowDetails {
@@ -88,10 +90,11 @@ export function useSearchDetails(lang: string, groups: readonly WordGroup[], sea
       return;
     }
     let live = true;
-    void (async () => {
+    const readDetails = async () => {
       const rows = ownRows(lang, groups).filter((group) => !read.has(group.key));
       for (let start = 0; start < rows.length; start += READ_STEP) {
-        await whenIdle();
+        // The reader waits for this on screen, so Safari, which cannot say when it is idle, waits no longer than the reads do.
+        await whenIdle(IDLE_WAIT_MS, 0);
         if (!live) return;
         const step = rows.slice(start, start + READ_STEP);
         const details = await Promise.all(step.map((group) => detailsOf(lang, group, types)));
@@ -99,8 +102,9 @@ export function useSearchDetails(lang: string, groups: readonly WordGroup[], sea
         const last = start + READ_STEP >= rows.length;
         if (live && (last || (start + READ_STEP) % SHOW_STEP === 0)) setShown(new Map(read));
       }
-      if (live) setAllRead(true);
-    })();
+    };
+    // A definition that cannot be read is not searched; the search is over all the same.
+    void readDetails().catch(() => {}).then(() => live && setAllRead(true));
     return () => void (live = false);
   }, [searching, lang, groups, types, read]);
   return { details: shown, reading: searching && !allRead };
