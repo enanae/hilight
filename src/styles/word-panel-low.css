@@ -196,21 +196,16 @@
 }
 /* The word's parts (word parts round, WP1): one line of plain text between the line and the buttons, each part in the
    book's face in ink, its meaning muted after it, "+" between parts. Not a button: readers took pills for the buttons
-   under them (combined check). A row too long for the line is left out by the component, never wrapped. */
+   under them (combined check). A row too long for the line goes on to the next, between two parts. Nothing is cut off,
+   nor the marks that reach past the line box (Arabic ـي's dots, Thai and Hindi vowel signs; Ane, 18 Dec 2026). */
 .word-panel-low-parts {
   flex: 1 0 100%;
   margin: 0;
   padding: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   column-gap: 6px;
-  white-space: nowrap;
-  /* Cut only sideways (a row too wide is left out, WordPartsLine): marks above and below a script's letters (Arabic
-     ـي's dots, Thai and Hindi vowel signs, Vietnamese tone marks) reach past the line box and must not be cut off
-     (Ane, 18 Dec 2026). The gap above the buttons gives them room. */
-  overflow: hidden;
-  overflow-x: clip;
-  overflow-y: visible;
   cursor: auto;
   font-size: var(--text-base);
 }

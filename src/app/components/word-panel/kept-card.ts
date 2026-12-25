@@ -1,6 +1,7 @@
 /** A laptop's card that stays in the box it had, so that the button just pressed is still under the pointer. */
 import { asSheet, END_DOT_ROOM_PX, GAP, KEEP_CARD_MS, OUTLINE_REACH, roomBetweenBars, visibleArea, type Box } from '../popup-place';
 import type { OpenPanel } from './open-panel';
+import { stopPanelScroll } from './panel-scroll';
 
 /**
  * After a press of one of the card's controls moved it to another word (pressedControl): scroll that
@@ -17,6 +18,7 @@ export function keepCard(panel: OpenPanel): void {
   const scroller = liveScroller();
   const word = liveRect();
   if (!scroller || !word) return;
+  stopPanelScroll(memory);
   scroller.scrollBy({ top: word.top - pressed.word.top, behavior: 'auto' });
   const next = { anchor: surface.anchor, box: pressed.box, cramped: pressed.cramped };
   if (clearOfCard(panel, next.box)) memory.keptCard.current = next;
