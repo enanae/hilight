@@ -25,8 +25,15 @@ const voiceBytes = signal(0);
 const measureTranslation = () => translationDataOnDevice().then(({ bytes }) => void (translationBytes.value = bytes), () => void (translationBytes.value = 0));
 const measureVoices = () => storedVoiceData().then(({ bytes }) => void (voiceBytes.value = bytes), () => void (voiceBytes.value = 0));
 
+/** What was removed in this visit, in order, with what stayed of each. A measure begun before a removal still counts it. */
+const removals: { key: string; left: SpacePart | null }[] = [];
+
+const without = (parts: readonly SpacePart[], { key, left }: (typeof removals)[number]): SpacePart[] =>
+  parts.flatMap((part) => (part.key !== key ? [part] : left ? [left] : []));
+
 /** Measure everything, for a page that shows it. */
 export async function measureStorage(): Promise<void> {
+  const removedBefore = removals.length;
   const measuringDownloads = Promise.all([
     measureTranslation(),
     measureVoices(),
@@ -37,7 +44,7 @@ export async function measureStorage(): Promise<void> {
   const [use, parts] = await Promise.all([spaceUse(), spaceParts(), measuringDownloads.catch(() => {})]);
   batch(() => {
     deviceSpace.value = use;
-    kept.value = parts;
+    kept.value = removals.slice(removedBefore).reduce(without, parts);
     unmeasured.value = use && otherPart(use.usage, [...parts, ...allDownloads.value]);
   });
 }
@@ -64,8 +71,9 @@ export function spaceWith(usage: number): SpaceUse | null {
 
 /** Remove a part that can go, or what of it can. */
 export async function removePart(part: SpacePart): Promise<void> {
-  const left = await freePart(part);
-  kept.value = kept.value && kept.value.flatMap((one) => (one.key !== part.key ? [one] : left ? [left] : []));
+  const removal = { key: part.key, left: await freePart(part) };
+  removals.push(removal);
+  kept.value = kept.value && without(kept.value, removal);
 }
 
 /** Remove a download; it can be downloaded again. */

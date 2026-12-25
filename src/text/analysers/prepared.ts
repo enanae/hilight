@@ -336,6 +336,8 @@ export class PreparedAnalyser<Piece> implements Analyser {
     const work = this.splitAtWorker(todo, onProgress, forms, signal).finally(() => todo.forEach((text) => this.atWorker.delete(text)));
     for (const text of todo) this.atWorker.set(text, work);
     await Promise.all([work, ...underWay]);
+    // The work under way may have been for a book closed meanwhile, and ended without the texts it had not come to.
+    if (underWay.size > 0 && !signal?.aborted && this.unsplit(texts).length > 0) return this.prepare(texts, onProgress, forms, signal);
     void this.checkGuesses();
   }
 

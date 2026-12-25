@@ -74,5 +74,7 @@ export async function settleLevelNames(now = Date.now()): Promise<void> {
  * from a backup made before this setting existed.
  */
 export async function settleLevelNamesAfterRestore(backupSaysIt: boolean): Promise<void> {
-  if (!backupSaysIt && kept.peek() === 'names' && (await hasAtLeastWords(NAMES_BELOW))) keepLevelNames('samples');
+  if (backupSaysIt || kept.peek() !== 'names' || !(await hasAtLeastWords(NAMES_BELOW))) return;
+  // Chosen in Settings while the words were counted, here or in another tab: that stays.
+  if (kept.peek() === 'names' && read() === 'names') keepLevelNames('samples');
 }

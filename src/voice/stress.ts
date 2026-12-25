@@ -30,7 +30,7 @@ const vowelsIn = (letters: string): number => [...letters].filter((letter) => VO
 
 /** The stressed vowel of a word as printed: where the text itself marks it, else where the list has it. */
 function stressedVowel(printed: string, list: StressList): number | undefined {
-  const word = printed.normalize('NFD').replace(/и\u0306/gu, 'й').replace(/і\u0308/gu, 'ї').toLowerCase();
+  const word = printed.toLowerCase().normalize('NFD').replace(/и\u0306/gu, 'й').replace(/і\u0308/gu, 'ї');
   const marked = word.indexOf(ACUTE);
   if (marked > 0) return vowelsIn(word.slice(0, marked)) - 1;
   return list.get(word.replace(/[’ʼ]/gu, "'").replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''));
