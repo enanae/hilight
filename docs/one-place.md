@@ -22,6 +22,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 
 | Rule | Decided in | Held by |
 |---|---|---|
+| Which words of a guessed name Next and Previous pass | `src/app/name-steps.ts` | `e2e/name-marking.e2e.mjs` |
 | Which key does which action | `src/app/action-keys.ts` | `tests/action-keys.test.ts` |
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
@@ -54,9 +55,11 @@ and after, and the lines of app code (`src/`, without tests) that came and went.
 | Whether the reader is offline | 14 | 1 | 27 | 39 |
 | When something stored is out of date | 6 | 1 | 73 | 113 |
 | How a question before deleting ends | 5 | 1 | 67 | 76 |
+| Whether a level goes on to the next word | 2 | 1 | 22 | 50 |
+| What Next and Listen do on a guessed name | 2 | 1 | 6 | 45 |
 | How a download is fetched, checked, stored and removed | 10 | 1 folder | 1,039 | 1,149 |
 | Functions that nothing used, held by `tests/guards/unused-exports.test.ts` | | | 255 | 5 |
-| **Together** | | | **1,523** | **1,480** |
+| **Together** | | | **1,551** | **1,575** |
 
 ## Rules that still need one place
 
