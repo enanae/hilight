@@ -1,9 +1,11 @@
 {
-  "branch": "claude/project-thread-yc1h5b",
-  "why": "The eight most used actions before the Christmas update: dev against 2.4.0",
+  "branch": "claude/project-thread-hnr5mb",
+  "why": "Two tabs with language packs: memory and what the reader meets, before any change",
   "runs": [
-    { "probe": "eight-actions.js", "pack": "es" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "open-book.js", "pack": "es" }
+    { "probe": "two-tabs.js", "pack": "ko-ja-busy" },
+    { "probe": "two-tabs.js", "pack": "ko-zh-busy" },
+    { "probe": "two-tabs.js", "pack": "ko-ko-busy" },
+    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
+    { "probe": "two-tabs.js", "pack": "ko-ja-busy-closed" }
   ]
 }
