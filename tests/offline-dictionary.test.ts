@@ -4,7 +4,8 @@
  */
 import { gunzipSync, gzipSync, strToU8 } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dictionaryAnsweredLately, fetchLemmas, forgetCompounds, lookupExact, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { dictionaryAnsweredLately, fetchLemmas, lookupExact, lookupWord } from '../src/dictionary/lookup';
 import { putDefinition } from '../src/vocab/db';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
