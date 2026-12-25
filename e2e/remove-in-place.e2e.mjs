@@ -9,6 +9,8 @@ import { LAPTOP, openFullReader } from './lib/full-reader.mjs';
 import { openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
+/** Times how soon something shows: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
 
 /** Ane's phone: wide enough that a short row once had Remove at its side. */
 const PHONE = { width: 393, height: 852 };
