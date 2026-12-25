@@ -11,6 +11,8 @@
  * Where two occurrences overlap, the one with more words is drawn, then the
  * one that starts earlier; of two saved phrases that match the same words,
  * the one whose saved words are the printed ones, then the one saved first.
+ * A saved grammar pattern wears its mark on its own words only, so it is left
+ * out only where all of those are taken (patternMarks).
  *
  * A saved expression met in another shape ("A saved expression met again in
  * another shape" in the plan):
@@ -39,7 +41,7 @@ import { commonWords, grammarWords } from './grammar-words';
 import { partsOf as joinedPartsOf } from '../text/joined-words';
 import { holdsStop } from '../text/sentence-stops';
 import { scratchRange } from '../text/scratch-range';
-import { isPatternWord, knownPatterns, patternsIn, patternWords, type GrammarPattern, type PatternWord } from './grammar-patterns';
+import { everyPatternIn, formsForPatterns, isPatternWord, knownPatterns, patternWords, type GrammarPattern, type PatternWord } from './grammar-patterns';
 
 /** The most grammar words in a row that may stand between two words of an expression. */
 export const MAX_GAP = 3;
@@ -80,6 +82,8 @@ export interface ChunkPatterns {
   byFirst: ReadonlyMap<string, readonly PhrasePattern[]>;
   /** The dictionary form of a word as the patterns were made with. */
   formOf(word: string): string;
+  /** Every dictionary form a word may be read with for a grammar pattern: its key, and as printed (formsForPatterns). */
+  formsForPatterns(word: string, printed: string): readonly string[];
   /** Every dictionary form a pattern holds, and every word a phrase was saved with. */
   forms: ReadonlySet<string>;
   words: ReadonlySet<string>;
@@ -128,8 +132,16 @@ function readThroughJoined(
   return gaps ? out : { words: out.words, forms: out.forms };
 }
 
-/** The patterns of a language's saved phrases; null when it has none. */
-export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: string) => string, language = ''): ChunkPatterns | null {
+/**
+ * The patterns of a language's saved phrases; null when it has none. `candidates` gives every dictionary form a printed
+ * word may have (forms.ts), which grammar patterns are read with.
+ */
+export function chunkPatterns(
+  phrases: readonly SavedPhrase[],
+  formOf: (word: string) => string,
+  language = '',
+  candidates: (printed: string) => readonly string[] = () => [],
+): ChunkPatterns | null {
   if (phrases.length === 0) return null;
   const byFirst = new Map<string, PhrasePattern[]>();
   const forms = new Set<string>();
@@ -153,7 +165,10 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
     // A grammar pattern is found by its own rules (chunkBlock), never by its saved words.
     if (isSavedPattern(phrase)) {
       const pattern = grammarPatterns?.find((p) => patternWords(p).join(' ') === phrase.id);
-      if (pattern) savedPatterns.set(pattern.shown, { ...base, words: phrase.words, forms: phrase.words });
+      if (!pattern) return;
+      savedPatterns.set(pattern.shown, { ...base, words: phrase.words, forms: phrase.words });
+      // A word that turns out to be a form of one of its words may make a new place of it (recognise.ts).
+      for (const form of dictionaryFormsIn(pattern)) forms.add(form);
       return;
     }
     phrase.words.forEach((word) => words.add(word));
@@ -180,7 +195,8 @@ export function chunkPatterns(phrases: readonly SavedPhrase[], formOf: (word: st
   });
   for (const list of byFirst.values()) list.sort((a, b) => b.forms.length - a.forms.length || a.order - b.order);
   const drawnPatterns = grammarPatterns && savedPatterns.size > 0 ? { grammar: { patterns: grammarPatterns, saved: savedPatterns } } : {};
-  return { byFirst, formOf, forms, words, isGrammar, partial, isCommon: commonWords(language), partsOf, ...drawnPatterns };
+  const readForPatterns = (word: string, printed: string) => formsForPatterns(word, printed, language, formOf, candidates);
+  return { byFirst, formOf, formsForPatterns: readForPatterns, forms, words, isGrammar, partial, isCommon: commonWords(language), partsOf, ...drawnPatterns };
 }
 
 /**
@@ -207,6 +223,11 @@ export function savedOnly(grammar: { patterns: readonly GrammarPattern[]; saved:
   let list = savedPatternLists.get(grammar);
   if (!list) savedPatternLists.set(grammar, (list = grammar.patterns.filter((pattern) => grammar.saved.has(pattern.shown))));
   return list;
+}
+
+/** The dictionary forms a pattern's steps ask for ("=ir"). */
+function dictionaryFormsIn(pattern: GrammarPattern): string[] {
+  return pattern.steps.flatMap((step) => (step.kind === 'words' ? step.shapes.filter((shape) => shape.kind === 'form').map((shape) => shape.text) : []));
 }
 
 /** Whether a saved phrase is a grammar pattern (its words are a pattern's, grammar-patterns.ts patternWords). */
@@ -556,22 +577,41 @@ export function chunkBlock(pieces: readonly HTMLElement[], patterns: ChunkPatter
   const chunks = findChunks(words, patterns, grammar, forms, stops);
   // A saved grammar pattern is drawn as a phrase is, from its first word to its last, where no phrase is drawn.
   const read = (k: number): PatternWord => ({
-    printed: pieces.slice(firsts[k], firsts[k + 1] ?? pieces.length).map((piece) => piece.textContent ?? '').join(''),
-    forms: [words[k]!, forms[k]!],
+    ...readPrinted(pieces.slice(firsts[k], firsts[k + 1] ?? pieces.length), words[k]!, patterns),
     before: k === 0 ? '' : textBetween(lastPieceOf(k - 1), pieces[firsts[k]!]!),
   });
   const saved = patterns.grammar;
-  // Only the saved patterns are looked for: one the reader has not saved never hides a saved one it overlaps.
-  const found = saved ? patternsIn(firsts.map((_, k) => read(k)), savedOnly(saved)).flatMap((at) => {
-    const pattern = saved.saved.get(at.pattern.shown);
-    return pattern && !chunks.some((c) => c.start <= at.last && at.first <= c.end) ? [{ own: at.own, pattern }] : [];
-  }) : [];
+  const found = saved ? patternMarks(firsts.map((_, k) => read(k)), saved, chunks) : [];
   for (const { start, end, pattern } of chunks) wrapChunk(pieces[firsts[start]!]!, lastPieceOf(end), pattern);
   for (const { own, pattern } of found) {
-    const runs = ownRuns(own).map(([start, end]) => [pieces[firsts[start]!]!, lastPieceOf(end)] as const);
-    if (runs.length > 0) wrapPatternChunk(runs, pattern);
+    wrapPatternChunk(ownRuns(own).map(([start, end]) => [pieces[firsts[start]!]!, lastPieceOf(end)] as const), pattern);
   }
   return chunks.length + found.length;
+}
+
+/** A word's text from all its pieces, and the forms patterns read it with. */
+function readPrinted(pieces: readonly HTMLElement[], word: string, patterns: ChunkPatterns): Pick<PatternWord, 'printed' | 'forms'> {
+  const printed = pieces.map((piece) => piece.textContent ?? '').join('');
+  return { printed, forms: patterns.formsForPatterns(word, printed) };
+}
+
+/**
+ * The words each saved grammar pattern marks among a block's words: its own words that no phrase and no pattern before
+ * it has marked. Only a word can be taken, not the stretch from a pattern's first word to its last: a phrase saved in
+ * the gap, or another pattern that shares a word or lies across it, left a pattern the reader had just given a level
+ * without any highlight (給……聽 beside a saved ……給, 25 Dec 2026). Only the saved patterns are looked for: one the
+ * reader has not saved never hides a saved one.
+ */
+function patternMarks(read: readonly PatternWord[], grammar: NonNullable<ChunkPatterns['grammar']>, chunks: readonly ChunkMatch[]): { own: number[]; pattern: PhrasePattern }[] {
+  const taken = new Set<number>();
+  for (const { start, end } of chunks) for (let k = start; k <= end; k++) taken.add(k);
+  return everyPatternIn(read, savedOnly(grammar)).flatMap((at) => {
+    const pattern = grammar.saved.get(at.pattern.shown);
+    const own = at.own.filter((k) => !taken.has(k));
+    if (!pattern || own.length === 0) return [];
+    own.forEach((k) => taken.add(k));
+    return [{ own, pattern }];
+  });
 }
 
 /** Runs of neighbouring word indices, as [first, last] pairs, in order. */

@@ -342,10 +342,10 @@ export function usePatternSentence(row: SavedPhrase | null): PatternPiece[] | nu
     return () => void (live = false);
   }, [pattern, row?.language]);
   if (!pattern || !row) return null;
-  const formOf = (word: string) => forms.formOf(row.language, word);
+  const piecesIn = (sentence: string) => patternPiecesIn(sentence, row.language, row, (word) => forms.formOf(row.language, word), (printed) => forms.candidates(row.language, printed));
   // Only from the chapters read, as a word's card sentence (card-sentence.ts): one further on may give the story away.
   const readUpTo = reader.sectionIndex.value;
   const fresh = (places ?? []).filter((place) => place.sectionIndex <= readUpTo && place.sentence !== row.sentence);
   const chosen = fresh.length > 0 ? fresh[Math.floor(pick * fresh.length)]!.sentence : null;
-  return (chosen ? patternPiecesIn(chosen, row.language, row, formOf) : null) ?? (row.sentence ? patternPiecesIn(row.sentence, row.language, row, formOf) : null);
+  return (chosen ? piecesIn(chosen) : null) ?? (row.sentence ? piecesIn(row.sentence) : null);
 }
