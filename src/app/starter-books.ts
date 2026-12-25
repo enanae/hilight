@@ -1,8 +1,7 @@
 /**
  * One free book per language, shipped with the app in public/starters/ so
- * that a new reader can start at once (plan D1). Some files come from Project
- * Gutenberg, unchanged, with its licence inside; others are built by HiLight
- * from openly licensed stories (tools/starters/).
+ * that a new reader can start at once (plan D1), built by HiLight from openly
+ * licensed stories (tools/starters/).
  * Each opens like a chosen file and then lives on the shelf like any book.
  */
 import { openBookFile, openShelfBook } from './later-actions';
@@ -23,6 +22,8 @@ export interface StarterBook {
    * the site it comes from gives them. Its stories are in this order. Left out where the stories have no levels.
    */
   levels?: readonly number[];
+  /** How many stories it holds, for a book of stories without levels. */
+  stories?: number;
 }
 
 /** The levels of the 29 stories of Global Storybooks that most of the books hold. */
@@ -48,7 +49,7 @@ export const STARTER_BOOKS: readonly StarterBook[] = [
   { language: 'sv', title: 'Berättelser från Global Storybooks', author: 'African Storybook', file: 'sv.epub', levels: GLOBAL_STORYBOOKS },
   { language: 'nb', title: 'Fortellinger fra Global Storybooks', author: 'African Storybook', file: 'nb.epub', levels: GLOBAL_STORYBOOKS },
   { language: 'da', title: 'Fortællinger fra Global Storybooks', author: 'African Storybook', file: 'da.epub', levels: GLOBAL_STORYBOOKS },
-  { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
+  { language: 'fi', title: 'Opiskelijan hetkiä', author: 'VIERKO 2 -hanke', file: 'fi.epub', stories: 21 },
   { language: 'pl', title: 'Opowiadania z Global Storybooks', author: 'African Storybook', file: 'pl.epub', levels: GLOBAL_STORYBOOKS },
   { language: 'ko', title: '아프리카 이야기', author: '아프리카 그림책', file: 'ko.epub', levels: GLOBAL_STORYBOOKS },
   { language: 'th', title: 'นิทานจากหลายประเทศ', author: 'มูลนิธิเอเชีย', file: 'th.epub', levels: [8, 9, 8, 0, 3] },
@@ -76,12 +77,12 @@ export function freeBooksUrl(language: string): string | null {
 
 /** Whether a book on the shelf is a free book of short stories. */
 export function isStoryCollection(book: { name: string }): boolean {
-  return STARTER_BOOKS.some((starter) => starter.file === book.name && starter.levels !== undefined);
+  return STARTER_BOOKS.some((starter) => starter.file === book.name && storyCount(starter) !== null);
 }
 
-/** How many stories a free book holds, or null where it is not a book of stories with levels. */
+/** How many stories a free book holds, or null where it is not a book of stories. */
 export function storyCount(starter: StarterBook): number | null {
-  return starter.levels?.reduce((sum, count) => sum + count, 0) ?? null;
+  return starter.levels?.reduce((sum, count) => sum + count, 0) ?? starter.stories ?? null;
 }
 
 /** The reading level that starts at the open book's nth story (counted from 0), or null when none starts there. */

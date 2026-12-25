@@ -1,12 +1,14 @@
 # Starter books
 
-One free book per language, offered on the start screen. Starter books should be written in the last fifty years, in today's spelling, under an open licence. Most languages get graded stories from Global Storybooks or Let's Read (below). Finnish is still a Gutenberg book: Project Gutenberg's own EPUB, unchanged, with Project Gutenberg's licence inside.
+One free book per language, offered on the start screen. Starter books should be written in the last fifty years, in today's spelling, under an open licence. Most languages get graded stories from Global Storybooks or Let's Read (below).
 
-| File | Title | Author (died) | Gutenberg |
-|---|---|---|---|
-| fi.epub | Satukirja lapsille | Peter Christen Asbjørnsen and Jørgen Moe (1885), translated by D. K. Wyyryläinen (1917) | [74758](https://www.gutenberg.org/ebooks/74758.epub3.images) |
+## Finnish
 
-Finnish keeps its 1917 translation, whose spelling is a little dated: neither Global Storybooks nor Let's Read has Finnish stories (checked 14 December 2026).
+Neither Global Storybooks nor Let's Read has Finnish stories, and until December 2026 the starter was Project Gutenberg's *Satukirja lapsille*, folk tales in a translation of 1917 with the spelling of its time (kept in `tests/fixtures/satukirja.epub` for the tests). Now fi.epub is built by HiLight (`node tools/starters/finnish-book.mjs <folder>`) from [Opiskelijan hetkiä 1 and 2](https://www.finna.fi/L1Record/aoe.5200) (VIERKO 2, 2025 and 2026, edited by Tuija Takala): 21 short stories about students at vocational schools, written by their teachers for adults who are learning Finnish. Both collections carry the mark for easy Finnish of Selkokeskus, the Finnish centre for easy language.
+
+The collections are under CC BY-SA 4.0, as each file says on its last page, so **this book is under CC BY-SA 4.0 too**. The writers are named in Finnish on the last page of the book, with the source, the licence and what was changed: the short lines are joined into paragraphs, a few slips are corrected, and the pictures, questions, word lists and the two Swedish stories are left out.
+
+The collections give the stories no levels, so the book names none. The stories are ordered by the length of their sentences and by how many of their words are among the 5,000 most common in Finnish (wordfreq 3); the one in spoken Finnish comes last.
 
 ## English and French
 

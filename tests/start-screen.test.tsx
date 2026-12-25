@@ -151,6 +151,20 @@ describe('a returning reader', () => {
     expect(openShelfBook).toHaveBeenCalledWith(shelf.value[1]);
   });
 
+  it('offers the next book, once, when the last one is finished, and the finished one from its row', () => {
+    const finished = { ...book('done', 'Platero'), openedAt: 9, story: 1, progress: 1 };
+    shelf.value = [finished, book('m', 'Marianela')];
+    const onBrowse = vi.fn();
+    const { container } = render(<StartScreen hidden={false} onBrowse={onBrowse} />);
+    expect(screen.queryByRole('button', { name: 'Continue reading' })).toBeNull();
+    const open = screen.getByRole('button', { name: 'Open a book' });
+    expect(container.querySelector('.start-band')?.contains(open)).toBe(true);
+    fireEvent.click(open);
+    expect(onBrowse).toHaveBeenCalledOnce();
+    fireEvent.click(screen.getByRole('button', { name: /^Platero/ }));
+    expect(openShelfBook).toHaveBeenCalledWith(finished);
+  });
+
   it('keeps the language picked under "I am learning", and Continue reading opens its last book (R22 hana-3)', () => {
     const norwegian = { ...book('n', 'Fiskeren'), language: 'nb', openedAt: 2_000, story: 0.3, progress: 0.3 };
     const french = { ...book('f', 'Le poisson'), language: 'fr', openedAt: 1_000, story: 0.2, progress: 0.2 };

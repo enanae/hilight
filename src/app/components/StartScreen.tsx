@@ -3,7 +3,7 @@ import { whileWorking } from '../while-working';
 import { percentOf } from '../../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
-import { bookToContinue, languageInProgress } from '../last-book';
+import { bookToContinue, languageInProgress, nextBookIsDue } from '../last-book';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -88,7 +88,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
           <Inspiration />
           <Links returning={returning} />
         </footer>
-        <StartBand returning={returning} />
+        <StartBand returning={returning} onBrowse={onBrowse} />
       </div>
     </div>
   );
@@ -190,7 +190,7 @@ function useFirstTabOnTheMainButton(hidden: boolean): void {
  * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with
  * the book open last (last-book.ts).
  */
-function StartBand({ returning }: { returning: boolean }) {
+function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): void }) {
   if (!returning) {
     const starter = starterBook(language.value);
     if (!starter) return null;
@@ -204,7 +204,9 @@ function StartBand({ returning }: { returning: boolean }) {
       </div>
     );
   }
-  const book = bookToContinue(shelf.value, language.value, learningChosenAt.value);
+  const books = shelf.value;
+  if (nextBookIsDue(books, language.value, learningChosenAt.value)) return <OpenNextBook onBrowse={onBrowse} />;
+  const book = bookToContinue(books, language.value, learningChosenAt.value);
   return book && <GoOnReading book={book} />;
 }
 
@@ -350,6 +352,8 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
   const removed = removedFromShelf.value;
   const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
   const rows: Array<ShelfBook | RemovedRow> = [...books];
+  // "Open a book" is offered once: in the band when the last book is finished, else in this list.
+  const inBand = nextBookIsDue(books, language.value, learningChosenAt.value);
   if (removedRow) rows.splice(Math.min(Math.max(removedRow.index, 0), rows.length), 0, { removed: removedRow.book });
   return (
     <div class="start-books">
@@ -360,12 +364,14 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
         </h2>
         <ul class="start-group-card start-recent-list">
           {rows.map((row) => ('removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />))}
-          <li>
-            <button type="button" class="start-row upload-browse" onClick={onBrowse}>
-              <Icon name="add-square" size={22} />
-              <span class="start-row-label">Open a book</span>
-            </button>
-          </li>
+          {!inBand && (
+            <li>
+              <button type="button" class="start-row upload-browse" onClick={onBrowse}>
+                <Icon name="add-square" size={22} />
+                <span class="start-row-label">Open a book</span>
+              </button>
+            </li>
+          )}
         </ul>
       </section>
       <nav class="start-group-card" aria-label="Your words">
@@ -423,6 +429,20 @@ function GoOnReading({ book }: { book: ShelfBook }) {
           Continue reading
         </button>
       </section>
+    </div>
+  );
+}
+
+/**
+ * In place of Continue reading once the last book is finished: "Choose your next book" at a book's end leads here, and
+ * the main button used to open the finished book again (first-hour readers, 25 Dec 2026).
+ */
+function OpenNextBook({ onBrowse }: { onBrowse(): void }) {
+  return (
+    <div class="start-band">
+      <button type="button" class="btn-primary start-wide" onClick={onBrowse}>
+        Open a book
+      </button>
     </div>
   );
 }
