@@ -595,6 +595,27 @@ function oneChapterBook(lang, title, text, layout = {}) {
   });
 }
 
+/** A chapter tall enough to scroll, with one paragraph for each kind of card (lib/card-kinds.mjs names the words). */
+function cardKinds() {
+  const between = 'El viejo reloj del pasillo sonaba despacio mientras afuera caía una lluvia fina, y nadie en la calle parecía tener prisa por volver.';
+  const kinds = [
+    'Aquella noche la mujer del sombrero verde hablaba con su vecino junto a la ventana, y los dos reían como si se conocieran desde niños.',
+    'Harry miraba el jardín a través del cristal empañado de la cocina, donde su prima cortaba el pan para la cena de todos los invitados.',
+    'El chico seguía tratando de pasar la llave por debajo de la puerta cerrada, aunque sus manos temblaban de frío y de cansancio.',
+    'Abuelita, he vuelto a perder mi sapo en el tren, dijo el niño con la voz muy baja, y todos los pasajeros miraron bajo los asientos.',
+    'Entonces habló Rubeus Hagrid con una sonrisa enorme, y los perros del corral dejaron de ladrar durante un momento muy largo.',
+    'Sobre la mesa grande había tres platos azules, una jarra de agua fresca y un ramo de flores que alguien había dejado allí.',
+  ];
+  return epub({
+    id: 'e2e-card-kinds-0001',
+    title: 'Las tarjetas',
+    author: 'Test E2E',
+    lang: 'es',
+    sections: [{ file: 'c1.xhtml', title: 'Capítulo uno', body: `<h2 id="k1">Capítulo uno</h2>\n${paragraphs([between, between, between, ...kinds.flatMap((text) => [text, between, between]), between, between, between, between])}` }],
+    toc: [{ label: 'Capítulo uno', href: 'c1.xhtml' }],
+  });
+}
+
 export function writeBooks(dir) {
   mkdirSync(dir, { recursive: true });
   const books = {
@@ -638,6 +659,8 @@ export function writeBooks(dir) {
     spanishRocas: oneChapterBook('es', 'Capítulo uno', '¿Por qué el mar chocaría con tanta fuerza contra las rocas? Nadie lo sabía.'),
     // A plural noun that is also a verb's participle (Ane, 10 Dec: "los pedidos" practised as pedir).
     spanishPedidos: oneChapterBook('es', 'Capítulo uno', 'No pensó más que en los pedidos de taladros. Luego se fue a casa.'),
+    // Every kind of card a word or a phrase can open, each in a paragraph of its own with text above and below (card-rules.e2e.mjs).
+    cardKinds: cardKinds(),
     // A name the book left without a full stop after it (Ane, 13 Dec: ignoring Ginny ignored "Ahora" too).
     spanishGinny: oneChapterBook('es', 'Capítulo uno', '—No tienes edad suficiente, Ginny Ahora estáte quieta. Muy bien, Percy, tú primero.'),
     // A common noun with a capital inside a title (Ane, 10 Dec: "Terrenos de Hogwarts" showed only "a name?").
