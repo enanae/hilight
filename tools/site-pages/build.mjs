@@ -43,7 +43,7 @@ try {
     features: featuresPage(kit, languages, support),
     languages: languagesPage(kit, support, rulesOf(scores)),
     compare: comparePage(kit, languages),
-    help: helpPage(kit, shortcuts, languages),
+    help: helpPage(kit, shortcuts, languages, support),
     privacy: privacyPage(kit),
   };
   for (const { slug } of PAGES) {

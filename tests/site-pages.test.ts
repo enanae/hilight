@@ -97,7 +97,7 @@ describe('the Languages page', () => {
     // Column 5 is Word families, column 4 Conjugation tables (column 0 is the language).
     expect(cellOf('Thai', 5)).toBe('–');
     expect(cellOf('Spanish', 5)).toBe('✓');
-    expect(cellOf('Chinese', 4)).toContain('verbs are not conjugated');
+    expect(cellOf('Chinese', 4)).toContain('verbs don’t change form');
   });
 });
 

@@ -164,7 +164,7 @@ kbd { font: 600 14px/1 -apple-system, 'Inter', system-ui, sans-serif; background
 .langs td.lang span { font-size: 14px; color: var(--muted); }
 .langs tr:nth-child(odd) td { background: #fdfcf9; }
 ul.note { padding-left: 18px; display: grid; gap: 4px; max-width: 52em; }
-.row.extras { grid-template-columns: 1fr; gap: 8px; }
+.row.extras { grid-template-columns: 1fr; gap: 8px; align-content: start; }
 .row.extras .chips .pill { font-weight: 500; }
 @media (max-width: 700px) {
   .scroll table { min-width: 600px; }

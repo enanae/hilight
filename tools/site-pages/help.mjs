@@ -1,19 +1,28 @@
 // The Help page: how to open a book, what the highlights mean, how to look up and mark words, flashcards, keyboard
 // shortcuts, installing the app and backups. Say only what the app does now (see HelpModal.tsx, the practice
 // schedule in src/practice/schedule.ts and the shortcuts, which are read from src/app/shortcuts.ts).
-/** `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. */
 import { ENGLISH_NAMES, list } from './language-names.mjs';
+import { REPOSITORY } from './parts.mjs';
 
-export function helpPage({ icon, section, contactFoot, starFoot }, shortcuts, languages) {
+/** The same page as Release notes in the app's own Help (RELEASE_NOTES_URL, src/app/feedback.ts). */
+const RELEASE_NOTES_URL = `${REPOSITORY}/blob/main/docs/release-notes.md`;
+
+/**
+ * `languages`: every reading language, `{ code, beta }`, from src/app/language-scores.ts. `support`: what each language
+ * has, from language-support.mjs, for the count of languages with word families.
+ */
+export function helpPage({ icon, section, contactFoot, starFoot }, shortcuts, languages, support) {
   const parts = [
     { id: 'import-epub', ic: 'open-book', title: 'How to open a book', body: importBook() },
     { id: 'languages', ic: 'language', title: 'Which languages work best', body: whichLanguages(languages) },
     { id: 'highlights', ic: 'tab-context', title: 'Word highlights and levels', body: highlights() },
-    { id: 'look-up', ic: 'tab-definitions', title: 'Look up and mark words', body: lookUp() },
+    { id: 'look-up', ic: 'tab-definitions', title: 'Look up and mark words', body: lookUp(support.filter((l) => l.families === 'yes').length) },
     { id: 'flashcards', ic: 'practice', title: 'Flashcards and spaced repetition', body: flashcards() },
     { id: 'keyboard-shortcuts', ic: 'tab-keys', title: 'Keyboard shortcuts', body: keys(shortcuts) },
     { id: 'install', ic: 'add-square', title: 'Install HiLight as an app', body: install() },
+    { id: 'offline', ic: 'import', title: 'Read offline', body: offline() },
     { id: 'backup', ic: 'back-up', title: 'Backup and restore', body: backup() },
+    { id: 'updates', ic: 'refresh', title: 'Update HiLight', body: updates() },
   ];
   return {
     title: 'Help: how to read books and learn words with HiLight',
@@ -43,11 +52,15 @@ function whichLanguages(languages) {
   const tested = languages.filter((l) => !l.beta).length;
   const beta = languages.length - tested;
   const betaPart = beta
-    ? `<p>${beta === 1 ? `${names(true)} is still in beta. It works, but definitions in ${names(true)} are wrong more often.` : `The other ${beta} are in beta: ${names(true)}. They work, but definitions in them are wrong more often.`} If a definition is wrong, choose <b>Fix</b> in the word panel to pick a better one.</p>`
+    ? `<p>${beta === 1 ? `${names(true)} is still in beta. It works, but definitions in ${names(true)} are wrong more often.` : `The other ${beta} are in beta: ${names(true)}. They work, but definitions in them are wrong more often.`}</p>`
     : '';
-  return `<p>HiLight reads books in ${languages.length} languages. In ${tested} of them, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
+  const checked = beta
+    ? 'Each language is checked again on new text and taken out of beta once the definitions in it are good enough.'
+    : 'Each language is checked again on new text, and definitions that do not fit the sentence are corrected.';
+  return `<p>HiLight reads books in ${languages.length} languages. In ${beta ? `${tested} of them` : 'all of them'}, the first definition HiLight shows fits the sentence for at least 8 words in 10: ${names(false)}.</p>
 ${betaPart}
-<p>Each language is checked again on new text and taken out of beta once the definitions in it are good enough. <a href="../languages/">See what works in each language</a></p>`;
+<p>If a definition is wrong, choose <b>Fix</b> in the word panel to pick a better one.</p>
+<p>${checked} <a href="../languages/">See what works in each language</a></p>`;
 }
 
 function highlights() {
@@ -63,7 +76,7 @@ function highlights() {
 <p>You can add levels between Learning and Known, up to six in all, and choose their names and colours in Settings.</p>`;
 }
 
-function lookUp() {
+function lookUp(withFamilies) {
   return `<div class="ways">
   <div class="card"><h3>On a phone or tablet</h3><ul>
     <li>Tap a word for its definition.</li>
@@ -78,7 +91,8 @@ function lookUp() {
     <li>Or use the keyboard shortcuts below.</li>
   </ul></div>
 </div>
-<p>Definitions come from Wiktionary. In a word's definition you also find its other forms, a button to hear it and, in 19 languages, its word family.</p>`;
+<p>Definitions come from Wiktionary. With each definition you also find the other forms of the word, a button to hear it and, in ${withFamilies} languages, the word family.</p>
+<p>To mark many words quickly, open the ⋯ menu and choose <b>Sort words</b>. You can go through the most common words in the book, or the words you read past without marking. You see one word at a time, in a sentence from the book, and choose <b>Know it</b> or <b>Not sure</b>.</p>`;
 }
 
 function flashcards() {
@@ -118,6 +132,17 @@ function install() {
     <li>HiLight then opens in its own window and also works offline.</li>
   </ol></div>
 </div>`;
+}
+
+function offline() {
+  return `<p>After you have opened HiLight once, you can read your books without an internet connection.</p>
+<p>To look up words offline too, download the dictionary for your language first: open <b>Settings</b>, go to <b>Data</b>, and find it under <b>Downloads</b>.</p>`;
+}
+
+function updates() {
+  return `<p>When a new version is ready, you see a message with the button <b>Reload to update</b>. If you do not press it, you get the new version after you have closed HiLight in every tab and window and opened it again.</p>
+<p>Your words and books are kept when you update. HiLight also makes a backup of your words just before each update. You can find these in <b>Backups</b>, under <b>Before each update</b>.</p>
+<p>You can see which version you have in HiLight: open <b>Help</b> and go to <b>Your words</b>. <a href="${RELEASE_NOTES_URL}">See what is new in each version</a></p>`;
 }
 
 function backup() {
