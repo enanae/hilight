@@ -1483,3 +1483,4 @@
 以前	Adverb	before, in the past
 奶奶	Noun	grandmother (your father's mother); old lady
 小妹妹	Noun	little sister; little girl
+念	Verb	to read aloud; to miss, to think of
