@@ -14,6 +14,8 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 export const knownDefects = {};
+/** Times how soon something shows: run alone, not beside other runs (run.mjs, --jobs). */
+export const runsAlone = true;
 export const timeouts = { phoneNotSureCardsShowTheirDefinitionAtOnce: 120_000, phoneGiveLevelsShowsEachDefinitionAtOnce: 120_000 };
 
 const LATENCY = Number(process.env.PROBE_LATENCY ?? 600);

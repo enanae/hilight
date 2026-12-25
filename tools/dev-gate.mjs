@@ -159,8 +159,11 @@ function gitHubRequest({ GITHUB_TOKEN, GITHUB_REPOSITORY, GITHUB_API_URL = 'http
   };
 }
 
+/** How to ask GitHub from here. */
+export const requestOf = (env) => (env.GITHUB_ACTIONS ? gitHubRequest(env) : ghRequest);
+
 async function main([command, ...args]) {
-  const gate = new DevGate(process.env.GITHUB_ACTIONS ? gitHubRequest(process.env) : ghRequest, { sha: process.env.GITHUB_SHA, runUrl: process.env.RUN_URL });
+  const gate = new DevGate(requestOf(process.env), { sha: process.env.GITHUB_SHA, runUrl: process.env.RUN_URL });
   const machinesOption = args.find((arg) => arg.startsWith('--machines='));
   if (command === 'failing') console.log((await gate.failingOnDev()).join('\n'));
   else if (command === 'changing') for (const { id, commits } of await gate.changingOnDev()) console.log(`${commits.length}  ${id}  (${commits.map((sha) => sha.slice(0, 7)).join(', ')})`);

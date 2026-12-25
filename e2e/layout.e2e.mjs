@@ -157,7 +157,8 @@ export async function phoneVerticalLowPanelOverTheFootMargin(ctx) {
   assert.equal(open.scrollLeft, before.scrollLeft, 'no text moved');
   assert.deepEqual(open.steps, ['Previous word', 'Next word'], '˄ before, ˅ after');
   assert.ok(open.named.length >= 1 && open.named.every((w) => w.length > 0), `the step buttons name their words (${open.named.join(', ')})`);
-  assert.ok(open.samples.every((t) => t === '字'), `字 samples (${open.samples.join(' ')})`);
+  const kept = await page.evaluate(() => localStorage.getItem('hilight-level-names'));
+  assert.ok(open.samples.every((t) => t === '字'), `字 samples (${open.samples.join(' ')}; stored: ${kept})`);
   assert.equal(open.side, 'left', 'the Unknown sample wears its line on the left, as the page does');
   assert.equal(open.menu, 'Menu', 'the bottom line keeps its menu');
 }
