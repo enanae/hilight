@@ -52,7 +52,7 @@
     bottom: calc(var(--hl-foot-h) + var(--layers-gap));
   }
   .modal.frame-column {
-    inset: calc(var(--frame-top) + var(--layers-gap)) var(--layers-gap) calc(var(--frame-last-h) + var(--layers-gap)) auto;
+    inset: calc(var(--frame-top) + var(--layers-gap)) var(--layers-gap) calc(var(--hl-foot-h) + var(--layers-gap)) auto;
   }
   /* Closed, a column parks past the screen's edge with no shadow on the page (R19). */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel):not(.open) {

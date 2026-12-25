@@ -302,7 +302,7 @@ The placement register in the design synthesis has the full list, including what
   - Square corners, no handle.
   - Desk-tone bars top and bottom, a paper body.
   - A Close row at the bottom. Inside a place, the bottom row reads "‹ Vocabulary | Close" (Close and frame Study 2, 6 Dec).
-- **The bottom band is one tight block** (shared components, 7 Dec): the tabs or the one main button, then the Close row, 8 px apart; 16 px where the button above is pressed again and again (Practice's answers and Next, Sort's band, the word panel's Next word: ergonomics round, 9 Dec). Nothing else sits inside the band, and it never changes height. An empty slot left between the tabs and Close looked "a bit ugly" (Ane, 7 Dec), so the message line sits above the band, not in it (part 9).
+- **The bottom band is one tight block** (shared components, 7 Dec): the tabs or the one main button, then the Close row, 16 px apart, whatever the button above is (Ane, 25 Dec; it was 8 px, or 16 under a button pressed again and again, and in the app anything from 4 to 30). Nothing else sits inside the band, and it never changes height. An empty slot left between the tabs and Close looked "a bit ugly" (Ane, 7 Dec), so the message line sits above the band, not in it (part 9).
 - **A place opens at its top,** on its main list. Vocabulary opening mid-list was hit in R18 and R19.
 - **One main button per screen.** Undo is small and kept apart from Close. Two equal black buttons side by side caused near misses every time (practice, Sort, chapter end).
 - **Close from Settings goes back to where you came from,** in one step (3 Dec).
@@ -386,26 +386,30 @@ The placement register in the design synthesis has the full list, including what
 
 ### Spacing
 
-**Rule:** a few steps, each with one job. The tokens are in `theme-tokens.css`.
+**Rule:** four steps between things, each with one job and named after it. The tokens are in `theme-tokens.css`.
 
 | Step | Token | Used for |
 |---|---|---|
-| 4 px | `--space-2` | parts of one thing: an icon and its label, a line and its second line |
-| 8 px | `--space-4`, `--gap-buttons` | between buttons side by side or stacked, and between rows of one group |
-| 16 px | `--space-6` | a panel's or a page's edges (left, right, top), and between groups |
-| 24 px | `--space-8` | between the sections of a long page |
+| 4 px | `--gap-parts` | parts of one thing: an icon and its label, a line and its second line |
+| 8 px | `--gap-rows`, `--gap-buttons` | rows of one group, and buttons side by side or stacked |
+| 16 px | `--gap-groups` | between groups, and a panel's or a page's edges (left, right, top) |
+| 24 px | `--gap-sections` | between the sections of a long page |
 
+- **To choose a step, ask what the two things are to each other:** parts of one thing, rows of one group, two groups, or two sections. The answer is the token. If none fits, the layout is unclear, not the table too short.
 - **Space between things uses only these steps.** Between groups is twice the space inside a group (design guideline 12), so the eye sees the groups without lines.
-- **A surface edge counts as half the step.** Where a tray or card starts, 8 px before its edge and 8 px after it make the 16 between groups.
-- **The in-between steps** (2, 6, 12 and 20 px: `--space-1`, `--space-3`, `--space-5`, `--space-7`) are for the inside of a control only, such as a button's padding, and never for the space between two things.
+- **Close is always a group of its own: 16 px under the thing above it,** whatever that is and wherever Close stands. So is the step back above it ("‹ Vocabulary"). No place sets its own space above Close.
+- **A surface edge counts as half the step** (`--gap-to-edge`, 8 px). Where a bar or card starts, 8 px before its edge and 8 px after it make the 16 between groups. So a bar at the foot of a page has 8 px at its top and 8 px at its bottom, and Close alone in its bar stands 8 px under the bar's edge.
+- **The numbered steps** (`--space-1` to `--space-8`: 2, 4, 6, 8, 12, 16, 20 and 24 px) are for the inside of one thing, its padding, and never for the space between two things.
 - **The bottom of a sheet** is its last row, at the same height on every sheet (part 7, Close), with the home bar's room under it.
 - **The low word panel follows it exactly:** 16 px from the top edge to the word, 8 px between the word's line, its buttons, the levels and the ‹ Next word row, 16 px above Close, 16 px at the sides, and 8 px between buttons. Translate the sentence starts the button row, and the two small round buttons, Fix and Open in Vocabulary, stand together at its end.
 
 **Why:** Ane (10 Dec): "there's like 6 different spacings going on on the low panel right now", and "shouldn't there be a set of standards?". The low panel had 4, 6, 8, 10, 12 and 16 px between its parts, and its 44 px word line looked like more air above and below the word than the buttons had.
 
-**Checks:** `tests/spacing-scale.test.ts` fails when a stylesheet gains a padding, margin or gap in px that is off the steps (each file keeps the ones it had on 10 Dec, and the count may only fall). `word-panel-check:theLowPanelKeepsOneSpacingRule` measures the low panel on a 390 px and a 320 px phone.
+**And again** (Ane, 25 Dec): "ensure we are consistent and don't have a million different cases and standards", with the space above Close as her example. It was 4, 6, 8, 12, 16, 18, 20 or 30 px, because each place added its own padding to the Close row's. The steps were also named after their size, so a stylesheet could not say which job a space had, and the check let the in-between steps through everywhere.
 
-**(gap)** About 160 paddings, margins and gaps in px are still off the steps, most of them in Vocabulary, the Settings book, Sort and the start screen (counted per file in the test).
+**Checks:** `tests/spacing-scale.test.ts` fails when a stylesheet gains a margin or a gap that is not one of the four steps, or a padding off the numbered ones (each file keeps the ones it had on 25 Dec, and the count may only fall). `e2e/spacing.e2e.mjs` measures the space above every Close and step back. `node e2e/screens.mjs --spacing` lists it for every screen. `word-panel-check:theLowPanelKeepsOneSpacingRule` measures the low panel on a 390 px and a 320 px phone.
+
+**(gap)** About 430 margins, gaps and paddings are still off the rules, most of them in Sort, the start screen, the Vocabulary word page and Settings (counted per file in the test).
 
 ---
 
@@ -565,7 +569,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 ### Tabs: parts of a place
 **Rule** (shared components, 7 Dec):
 - Tabs switch between parts of a place (Settings, Help, the word page and the word panel). They are plain words in the bottom band, at the top level only: never tabs inside tabs.
-- **Icon above word** (Ane picked 7 Dec 13:27 UTC): each tab is a 24 px line icon from the app's family (24 grid, stroke as in `Icon.tsx`) above a 15 px word. Each tab has an equal share of a 60 px row.
+- **Icon above word** (Ane picked 7 Dec 13:27 UTC): each tab is a 24 px line icon from the app's family (24 grid, stroke as in `Icon.tsx`) above a 15 px word. Each tab has an equal share of a 52 px row, as tall as the two, with the bar's 8 px above and below it (part 4, "Spacing").
 - **Chosen:** a 56 × 32 soft-fill pill (`--fill-strong`) behind the icon, ink icon, ink word at 600. **Others:** icon and word in second ink (`--ink2`).
 - No bar or underline, so a tab cannot read as a link or as the lilac Unknown underline. No ink fill, so a tab never looks like the main button or a chosen joined cell.
 - Short tab words so four fit at 15 px on a 375 px phone: In context / Test / Forms / Fix.

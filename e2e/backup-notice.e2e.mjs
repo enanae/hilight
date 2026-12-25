@@ -1,8 +1,8 @@
-/** A backup says what it saved. */
+/** A backup says what it saved, and pressing its button twice makes one file. */
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { openCopies } from './lib/settings.mjs';
-import { open, shot } from './lib/open-counting-lookups.mjs';
+import { DESKTOP, PHONE, open, shot } from './lib/open-counting-lookups.mjs';
 
 export const knownDefects = {};
 
@@ -23,4 +23,34 @@ export async function backupSaysWhatItSaved(ctx) {
   await page.waitFor((d) => readdirSync(d).some((f) => f.endsWith('.json')), { message: 'the file' }, dir).catch(() => {});
   await page.settled({ atLeast: 300 });
   assert.ok(readdirSync(dir).some((f) => /^HiLight words, .*\.json$/.test(f)), `the file was written (${readdirSync(dir).join(', ')})`);
+}
+
+/** With a small list, the backup can be over before the second press of a double click comes. */
+export async function aDoubleClickMakesOneBackup(ctx) {
+  await pressTwice(ctx, DESKTOP);
+}
+
+export async function twoQuickTapsMakeOneBackup(ctx) {
+  await pressTwice(ctx, PHONE);
+}
+
+async function pressTwice(ctx, size) {
+  const page = await open(ctx, { size });
+  await page.allowDownloads(ctx.tempDir('downloads'));
+  await page.markWord('casa');
+  await page.key('Escape');
+  await openCopies(page);
+  // Counted as the page hands them over: Chrome here writes a second file of the same name over the first.
+  await page.evaluate(() => {
+    window.__made = { files: 0, presses: 0 };
+    const make = URL.createObjectURL;
+    URL.createObjectURL = (file) => (window.__made.files++, make.call(URL, file));
+    addEventListener('click', (e) => e.isTrusted && window.__made.presses++, true);
+  });
+  const button = await page.buttonCenter('Back up now', { within: '.copies-place' });
+  await page.click(button.x, button.y);
+  await page.click(button.x, button.y, { quick: true });
+  await page.waitFor(() => /holds 1 word/.test(document.querySelector('.copies-place .data-row-message')?.textContent ?? ''), { message: 'the backup notice' });
+  await page.settled({ atLeast: 1000 });
+  assert.deepEqual(await page.evaluate(() => window.__made), { files: 1, presses: 2 }, 'two presses came and one backup was made');
 }
