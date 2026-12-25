@@ -14,7 +14,7 @@ import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { charsPerPage } from './chapter-place';
 import { failureKind, fileCause, isCopyOfWords, openFailure, type FailureCause, type OpenFailure } from './open-failure';
-import { nameBook, titleInside, titleOf } from './book-titles';
+import { nameBook, takeBackChapterTitle, titleInside, titleOf } from './book-titles';
 import { isQuotaError, reportStorageProblem } from '../storage';
 import { loadWordClasses } from '../text/english-word-class';
 import { loadGrammarLists } from '../text/grammar-lists';
@@ -134,6 +134,8 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   }
   // A book whose label is only its file's name is named by the title inside it (story O2), unless the reader named it.
   // A book HiLight made from another kind of file already has the best title there is: the file's own, else its name.
+  if (!made) await takeBackChapterTitle(book, file.name);
+  if (overtaken()) return;
   if (!made && titleOf(book) === book.title) {
     const inside = await titleInside(book, file.name);
     if (overtaken()) return;
