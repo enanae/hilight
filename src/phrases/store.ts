@@ -208,8 +208,9 @@ export function createPhraseStore(): PhraseStore {
     const map = await phrasesOf(language);
     apply(map, changes);
     remember(language, changes);
-    await flush(language);
+    // Told before it is stored, as words are (vocabulary.ts, set): the level pressed shows at once.
     notify({ language, ids: changes.map(([id]) => id) });
+    await flush(language);
   }
 
   // Changes that waited for room are tried again (src/storage.ts), not only with the next change to their language.

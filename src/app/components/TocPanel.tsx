@@ -1,4 +1,5 @@
 import type { JSX } from 'preact';
+import { whileWorking } from '../while-working';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { reader } from '../book-reader';
 import { useFocusReturn } from '../focus';
@@ -177,7 +178,7 @@ export function TocPanel() {
       {beside && (
         <div class="toc-back">
           {/* In the same spot after every jump, so it can be clicked again without moving. */}
-          <button type="button" class="btn-secondary toc-back-btn" onClick={() => void goBack()}>
+          <button type="button" class="btn-secondary toc-back-btn" onClick={whileWorking(() => goBack())}>
             {/* One piece of text: the button lays out its children with a gap. */}
             <span>
               Back to my place: <bdi lang={language.value}>{placeName(kept)}</bdi>

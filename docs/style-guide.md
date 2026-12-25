@@ -177,8 +177,9 @@ A new screen uses the shared part. It does not draw its own.
 - After a mark, move on at once.
 - No pauses to "show feedback".
 - No smooth-scroll before opening a panel.
+- Every press shows at once that it was taken, also when what it starts takes a while (a save, a file, a download, a book opening). Show the result at once and let the saving go on behind it (a book taken off Recent books). Where the result has to wait, the button keeps its pressed look until it is there: `whileWorking` in `src/app/while-working.ts`, which `tests/guards/answers-at-once.test.ts` asks for. Work that may take longer than a moment also says what is being done, where its result will be said ("Making the backup file…", `src/app/working-notice.ts`). A book or a place that opens shows its own page from the press on. `e2e/answers-at-once.e2e.mjs` presses such buttons with everything slow held back.
 
-**Why:** Ane felt the 350 ms pause after a mark and the scroll-then-reopen on Next as lag. "Any lag" is out.
+**Why:** Ane: "ensure all button keypress or click actions are immediately responsive" (25 Dec 2026). Ane felt the 350 ms pause after a mark and the scroll-then-reopen on Next as lag. "Any lag" is out.
 
 **From:** word card feel (3 Dec); reading screen Study B (2 Dec).
 

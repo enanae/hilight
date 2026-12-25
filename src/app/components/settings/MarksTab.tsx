@@ -9,6 +9,7 @@
  * (levels/path.ts). Then: add a level, Stronger marks, and a way back to the defaults.
  */
 import type { JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { Icon } from '../Icon';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
@@ -116,7 +117,7 @@ export function MarksTab(): JSX.Element {
         );
       })()}
       {canAdd && (
-        <button type="button" class="btn btn-secondary level-add" disabled={adding} onClick={() => void add()}>
+        <button type="button" class="btn btn-secondary level-add" disabled={adding} onClick={whileWorking(() => add())}>
           + Add a level before {config.at(-1)!.name}
         </button>
       )}
@@ -259,10 +260,10 @@ function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous
           type="button"
           class="btn-danger"
           disabled={busy || words === null}
-          onClick={async () => {
+          onClick={whileWorking(async () => {
             setBusy(true);
             await removeReaderLevel(level.id, previous.id);
-          }}
+          })}
         >
           Remove level
         </button>

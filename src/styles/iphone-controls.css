@@ -46,8 +46,8 @@
     background-image: none;
   }
 }
-:is(.btn-secondary, .vb-show-more, .btn-danger):active:not(:disabled),
-.hl-popup .btn-secondary:active:not(:disabled) {
+:is(.btn-secondary, .vb-show-more, .btn-danger):is(:active, [aria-busy='true']):not(:disabled),
+.hl-popup .btn-secondary:is(:active, [aria-busy='true']):not(:disabled) {
   border-color: transparent;
   background-color: var(--fill-strong);
   background-image: none;

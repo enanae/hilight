@@ -51,7 +51,7 @@ vi.mock('../src/reader/reader', () => {
   };
 });
 
-const { closeBook, openBookFile, openShelfBook, removeFromShelf, renameOpenBook, roomMadeDetail, roomMadeMessage, SHELF_BOOK_GONE } = await import('../src/app/open-book');
+const { closeBook, openBookFile, openShelfBook, renameOpenBook, roomMadeDetail, roomMadeMessage } = await import('../src/app/open-book');
 const { reader } = await import('../src/app/book-reader');
 const { saveReadingPosition } = await import('../src/app/reading-place');
 await import('../src/app/actions');
@@ -60,7 +60,7 @@ const { openFailure } = await import('../src/app/open-failure');
 const { opening } = await import('../src/app/opening');
 const { openCopyFile } = await import('../src/app/copies');
 const { carriedPlace } = await import('../src/app/edition-places');
-const { openOnShelf, refreshShelf, removedFromShelf, shelf } = await import('../src/app/shelf');
+const { openOnShelf, refreshShelf, removedFromShelf, removeFromShelf, SHELF_BOOK_GONE, shelf } = await import('../src/app/shelf');
 const { keptPlace } = await import('../src/app/kept-place');
 const { titleOf } = await import('../src/app/book-titles');
 const { openEpub } = await import('../src/epub/epub');
@@ -320,6 +320,7 @@ describe('a book on the shelf', () => {
     await opensBook(book('Uno'));
     await openShelfBook({ id: 'Perdido\nAutora', name: 'Perdido.epub' });
     expect(errors()).toEqual([SHELF_BOOK_GONE]);
+    expect(opening.value).toBeNull();
     expect(await titlesOnShelf()).toEqual(['Uno']);
   });
 
@@ -341,6 +342,31 @@ describe('a book on the shelf', () => {
     await alone.undo!();
     expect(await titlesOnShelf()).toEqual(['Dos']);
     expect(await (await shelfBookFile(key('Dos')))!.text()).toBe('PKDos.epub');
+  });
+
+  it('taken off is gone from the list and offers Undo at once, before its file is removed; Undo pressed at once keeps it', async () => {
+    await opensBook(book('Uno'));
+    await opensBook(book('Dos'));
+    refreshShelf();
+    await vi.waitFor(() => expect(shelf.value).toHaveLength(2));
+    const removing = removeFromShelf(key('Uno'));
+    expect(shelf.value.map((b) => b.title)).toEqual(['Dos']);
+    // A shelf read again while the file is being removed does not bring the row back.
+    refreshShelf();
+    const undoing = placedMessage.value!.undo!();
+    expect(shelf.value.map((b) => b.title)).toEqual(['Dos', 'Uno']);
+    await Promise.all([removing, undoing]);
+    expect(await titlesOnShelf()).toEqual(['Dos', 'Uno']);
+    expect(await (await shelfBookFile(key('Uno')))!.text()).toBe('PKUno.epub');
+  });
+
+  it('shows as being opened from the press, by its title, before its file is read', async () => {
+    await opensBook(book('Uno'));
+    reads(book('Uno'));
+    const opened = openShelfBook({ id: key('Uno'), name: 'Uno.epub', title: 'Uno' });
+    expect(opening.value).toMatchObject({ title: 'Uno', step: 'unpack', file: { name: 'Uno', from: 'device' } });
+    await opened;
+    expect(opening.value).toBeNull();
   });
 });
 

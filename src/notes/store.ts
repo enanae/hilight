@@ -208,8 +208,9 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
     const map = await notesOf(language);
     apply(map, changes);
     remember(language, changes);
-    await flush(language);
+    // Told before it is stored, as words are (vocabulary.ts, set): what the reader wrote shows at once.
     notify({ language, words: changes.map(([word]) => word) });
+    await flush(language);
   }
 
   forms.subscribe?.((language, words, all) => {
