@@ -22,7 +22,6 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -32,6 +31,7 @@ import { findChrome, launchChrome } from './lib/chrome.mjs';
 import { dealFiles, expectedSeconds, parseMachine } from './lib/deal-files.mjs';
 import { mostUsedFiles } from './lib/most-used.mjs';
 import { Page } from './lib/page.mjs';
+import { freePort, previewServer, viteBin } from './lib/preview-server.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
 import { writeFormTables } from './fixtures/form-tables.mjs';
@@ -42,7 +42,6 @@ const ARTIFACTS = join(E2E, '.artifacts');
 const FAILURES = join(ARTIFACTS, 'failures');
 // HILIGHT_BUILD_DIR lets several runs build side by side without overwriting each other's files.
 const BUILD = process.env.HILIGHT_BUILD_DIR || join(ARTIFACTS, 'build');
-const BASE = '/hilight/';
 /** A test's time, unless its file's `timeouts` export gives it longer (a long-session test). */
 const TEST_TIMEOUT_MS = 90_000;
 const EXIT = { ok: 0, failed: 1, setup: 2, noChrome: 77 };
@@ -96,12 +95,6 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 
 // ─── Build and serve ───────────────────────────────────────────────────
 
-function viteBin() {
-  const bin = join(ROOT, 'node_modules', 'vite', 'bin', 'vite.js');
-  if (!existsSync(bin)) throw new Error('node_modules/vite is missing: run npm install first.');
-  return bin;
-}
-
 function build() {
   // Built into a folder of its own: dist/ may hold files someone put there, which a build would delete.
   const started = Date.now();
@@ -137,65 +130,6 @@ function lastBuildIsCurrent() {
   if (newestSource() <= statSync(index).mtimeMs) return true;
   console.log('--reuse: the app changed since the last build, so it is built again.');
   return false;
-}
-
-function freePort() {
-  return new Promise((resolvePort, reject) => {
-    const server = createServer();
-    server.unref();
-    server.on('error', reject);
-    server.listen(0, '127.0.0.1', () => {
-      const { port } = server.address();
-      server.close(() => resolvePort(port));
-    });
-  });
-}
-
-/** vite preview on a fixed port; start() can be called again after stop(), on the same port. */
-function previewServer(outDir, port) {
-  let child = null;
-  const url = `http://127.0.0.1:${port}${BASE}`;
-  const server = {
-    url,
-    origin: `http://127.0.0.1:${port}`,
-    get running() {
-      return child !== null;
-    },
-    async start() {
-      if (child) return;
-      // --bypass-lock: the runs of --jobs each serve their own copy of the build at once.
-      child = spawn(process.execPath, [viteBin(), 'preview', '--outDir', outDir, '--port', String(port), '--strictPort', '--host', '127.0.0.1', '--bypass-lock'], {
-        cwd: ROOT,
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-      let output = '';
-      child.stdout.on('data', (d) => (output += d));
-      child.stderr.on('data', (d) => (output += d));
-      const deadline = Date.now() + 20_000;
-      for (;;) {
-        if (child.exitCode !== null) throw new Error(`vite preview exited:\n${output}`);
-        const ok = await fetch(url).then((r) => r.ok, () => false);
-        if (ok) return;
-        if (Date.now() > deadline) throw new Error(`vite preview did not answer at ${url}:\n${output}`);
-        await sleep(100);
-      }
-    },
-    async stop() {
-      if (!child) return;
-      const stopping = child;
-      child = null;
-      if (stopping.exitCode !== null) return;
-      const exited = new Promise((r) => stopping.once('exit', r));
-      stopping.kill('SIGTERM');
-      const timer = setTimeout(() => stopping.kill('SIGKILL'), 3000);
-      await exited;
-      clearTimeout(timer);
-    },
-    kill() {
-      if (child && child.exitCode === null) child.kill('SIGKILL');
-    },
-  };
-  return server;
 }
 
 // ─── Tests ─────────────────────────────────────────────────────────────

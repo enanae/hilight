@@ -1,0 +1,69 @@
+# Testing with simulated readers
+
+A simulated reader is a Claude agent that uses HiLight as one particular person would. It sees only pictures of the screen, and it presses, holds and types on a device that we give it. We rely on these readers to learn how HiLight is used, so the tool behind them has one main job: a reader must not know anything that a person in their place could not have seen.
+
+## Run a test
+
+1. **Build the version** to test:
+   ```bash
+   node e2e/simulated-reader/build-version.mjs --out /tmp/one
+   ```
+2. **Record the dictionary** for the pages the reader will read, once per book. The device answers with Wiktionary's real definitions. One that is not recorded yet has to be fetched, and that takes seconds that a real reader would not have waited.
+   ```bash
+   PROBE_LANGUAGE=es PROBE_WORDS=60 PROBE_CHAPTERS=2 PROBE_RECORD=/tmp/es.json.gz node e2e/run.mjs --reuse --files=chapter-ahead-probe.e2e.mjs
+   ```
+3. **Start the device:**
+   ```bash
+   node e2e/simulated-reader.mjs --version one=/tmp/one --language es --setup iphone-15 --dictionary /tmp/es.json.gz --record /tmp/record-1
+   ```
+   It prints two addresses: the reader's, and one for you. The top of `e2e/simulated-reader.mjs` lists the choices, such as other devices, a date, or a reader with months of saved words.
+4. **Start the reader** as a new agent. Give it who it is, what it wants to do, and the reader's address. Opening that address shows it everything it can do.
+5. **Stop the device** with Ctrl-C (or `kill` with the number of its process) when the reader is done. New dictionary answers are saved then.
+
+## What the reader may be given
+
+The tool closes its own doors, but it cannot know what else the agent can reach. So the agent that plays a reader:
+
+- gets the reader's address, and may only open that address and look at the pictures it names;
+- does not get the repository, the project's files or memory, the folder of the record, or your address;
+- is not told what the test is about, which version is new, or that faults may have been put in.
+
+Use a new agent for each reader. One that has worked on HiLight already knows where things are.
+
+## What the reader gets back
+
+After every press the reader gets a sentence about the wait, such as "The screen began to change at once, and stood still after 2.4 seconds", and one or more pictures: each that stayed on the screen long enough to be noticed, and the screen as it is now. Without the sentence a slow answer could not be noticed at all, because a picture does not show how long it took.
+
+Sometimes the answer ends with "The dictionary on this test device was slower than usual just now". Then a definition had to be fetched, and waits for definitions at that press say nothing about HiLight. When it comes often, record the dictionary first (step 2).
+
+## What is recorded
+
+`actions.jsonl` in the folder of the record has one line per press: when, in which task and version, what was pressed, how long until the screen changed (`changedAfterMs`) and stood still (`stillAfterMs`), how the text and the pressed button moved, and the pictures. What the reader said aloud and errors in the page are there too. The saved words are written down at the start of each task and at the end.
+
+At your address, `/state` and `/eval?js=` look inside the app. They are closed from the reader's first `/task` until `/done`. `/later?days=3`, `/network?on=0`, `/wipe` and `/savestate?path=` set the scene, and `/info` says where everything is.
+
+## Comparing two versions
+
+Give `--version` twice:
+
+```bash
+node e2e/simulated-reader.mjs --version before=/tmp/one --version after=/tmp/two --record /tmp/record-1
+```
+
+The reader uses one, says `/next`, and uses the other on a device with nothing on it. The order is drawn by lot each time. The reader is not told which is which, and neither are you: the record only says version 1 and 2. Judge the answers first, and then open `which-version.json`.
+
+## Known faults put back in
+
+To see how many faults the readers find, build a second version with faults that we know about:
+
+```bash
+node e2e/simulated-reader/build-version.mjs --out /tmp/two --faults <name>,<name>
+```
+
+Each fault is a patch in `e2e/known-faults/`, named after the fault and made with `git diff`. Build both versions from the same commit (`--commit`), so that the faults are the only difference. When the app has changed so much that a patch no longer fits, `build-version.mjs --check` names it. Either renew the patch or build from the commit it was made for.
+
+## What the device cannot show
+
+- It is Chromium, with the sizes and touch of a phone or tablet. Safari's own behaviour is tested in other ways ([`iphone-probe.md`](iphone-probe.md)).
+- There is no keyboard on the screen while the reader types.
+- Translations on the device cannot be downloaded.

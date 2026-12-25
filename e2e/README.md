@@ -79,7 +79,7 @@ The other test books are short and every test starts as a new reader, so a list 
 - `full-reader.e2e.mjs`: at phone and laptop size, every place of the menu scrolled to its end and back with a finger or the wheel (the part that scrolls must get most of the height, its end must come into view uncovered), a word's page, every edge that can be dragged dragged both ways, and the book left where it was after each place closes. `laptopScanEveryPlaceAtEverySize` does the same at 1024, 1280 and 1920 px; with `HILIGHT_FULL_SHOTS=<folder>` it also photographs each place at its top and scrolled, in light, sepia and dark.
 - `full-reader-agree.e2e.mjs`: every screen that names or counts chapters, pages left or how far through the book agrees with the others (Contents, the bottom bar in each setting, Practice, Vocabulary and a word's page, History, the start page, the chapter's end).
 
-`node tools/full-book.mjs --out <folder>` writes the book and the backup into a folder, for the simulated-reader rig (`seed-reader-state.mjs --backup … --book …`) or a look by hand.
+`node tools/full-book.mjs --out <folder>` writes the book and the backup into a folder, for a simulated reader's device ([`docs/simulated-readers.md`](../docs/simulated-readers.md), `seed-reader-state.mjs --backup … --book …`) or a look by hand.
 
 ## On GitHub
 
