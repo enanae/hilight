@@ -292,3 +292,9 @@ değişime	Noun	change
 gönder	Verb	send (said when telling someone to send something)
 sakinleri	Noun	residents
 sakinler	Noun	residents
+ayındaki	Adjective	in the month of (temmuz ayındaki: in July)
+oydu	Verb	it was him, her or it
+sonraki	Adjective	next, later
+sarılı	Adjective	wrapped, covered
+peşinden	Adverb	after, behind
+kurulalı	Adverb	since it was founded

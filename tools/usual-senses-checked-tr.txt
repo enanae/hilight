@@ -720,3 +720,17 @@ işleme	Noun	processing; embroidery
 kısık	Adjective	hoarse; low (of a voice or a light)
 odak	Noun	focus
 AB	Noun	the EU, the European Union
+araşmak	Verb	to research, to investigate
+Çarşamba	Noun	Wednesday
+Perşembe	Noun	Thursday
+Kasım	Noun	November
+Nisan	Noun	April
+Eylül	Noun	September
+Ekim	Noun	October
+Kutsal	Adjective	holy, sacred
+anlamak	Verb	to understand
+istemek	Verb	to want; to ask for
+duymak	Verb	to hear; to feel
+sulanmak	Verb	to be watered; to become watery
+kakmak	Verb	to push in; to inlay
+tekin	Adjective	safe (tekin değil: not safe); uninhabited
