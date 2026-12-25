@@ -49,7 +49,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   /* The track's own padding takes the room the cell gives up: the row stays as tall as a control. */
   min-height: calc(var(--control-h) - 2 * var(--track-inset));
   margin: 0;

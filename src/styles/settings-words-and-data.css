@@ -4,7 +4,7 @@
 .trace {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
 }
 .trace-text {
   margin: 0;
@@ -76,7 +76,7 @@
 .dictionary-link {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .correction-rows {
   margin: 0;
@@ -87,7 +87,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
   min-height: 3rem;
   border-bottom: 1px solid var(--border);
 }
@@ -115,7 +115,7 @@
 .name-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-6);
+  gap: 0 var(--gap-groups);
 }
 .name-chip {
   min-height: var(--target-min);
@@ -180,7 +180,7 @@
 .data-device-items {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 6px 10px;
+  gap: var(--gap-parts) var(--gap-rows);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -192,7 +192,7 @@
   gap: 8px;
 }
 .data-map .data-device-stays {
-  margin-top: 10px;
+  margin-top: var(--gap-rows);
   color: var(--ink2, var(--text));
 }
 .data-map .data-device-stays + .data-device-stays {
@@ -209,7 +209,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 4px 6px;
+  margin: var(--gap-parts) var(--gap-rows);
   font-size: var(--text-sm);
   color: var(--ink2, var(--text));
   text-align: center;
@@ -225,8 +225,8 @@
   display: grid;
   grid-template-columns: 30px 1fr auto;
   align-items: center;
-  gap: var(--space-1) 10px;
-  padding: 10px 12px;
+  gap: var(--gap-parts) var(--gap-rows);
+  padding: 8px 12px;
   border-radius: var(--radius-lg);
   background: var(--layer-card);
 }
@@ -260,9 +260,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   grid-column: 2 / span 2;
-  margin-top: 6px;
+  margin-top: var(--gap-rows);
 }
 /* Look-up-ahead: in the dictionary's card, under the choice of dictionary. */
 .data-map .data-ahead {
@@ -270,7 +270,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   align-self: stretch;
 }
 .data-map .data-ahead-text {
@@ -288,7 +288,7 @@
   color: var(--text);
 }
 .data-more {
-  margin-top: 12px;
+  margin-top: var(--gap-groups);
 }
 .storage-bar {
   display: flex;
@@ -306,7 +306,7 @@
 .data-sources > summary {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   min-height: var(--control-h);
   padding: 0 var(--space-5) 0 var(--space-6);
   border: 1px solid var(--border);
@@ -338,7 +338,7 @@
   transform: rotate(180deg);
 }
 .data-sources[open] > summary {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-rows);
 }
 /* The paragraphs of a fold-out (More about what goes out) are apart, as paragraphs. */
 .data-sources a:not(.link-button) {
@@ -349,14 +349,14 @@
   overflow-wrap: anywhere;
 }
 .data-sources > p + p {
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
 }
 
 .level-off-label {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: var(--space-6) 0 var(--space-2);
+  gap: var(--gap-parts);
+  margin: var(--gap-groups) 0 var(--gap-parts);
   font-size: var(--text-base);
   color: var(--text-muted);
 }
@@ -365,5 +365,5 @@
 .book-choice {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }

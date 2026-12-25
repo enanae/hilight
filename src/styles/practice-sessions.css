@@ -27,7 +27,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--gap-parts) var(--gap-rows);
   margin-top: 4px;
   font-family: var(--font-book);
   font-size: var(--text-lg);
@@ -41,7 +41,7 @@
 .practice-own-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .practice-own-actions > .btn-secondary {
   flex: 0 0 auto;
@@ -62,7 +62,7 @@
 .practice-make-part {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .practice-make-which > .practice-make-level,
 .practice-make-which > .practice-make-list {
@@ -72,7 +72,7 @@
 .practice-make-level-name {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   font-size: var(--text-lg);
 }
 .practice-make-sample {
@@ -81,7 +81,7 @@
   border-radius: 6px;
 }
 .practice-make-list .practice-source-detail {
-  margin-inline-start: var(--space-2);
+  margin-inline-start: var(--gap-parts);
 }
 /* "Your list" in the interface's own face beside the list's name, as on the start screen. */
 .practice-make-list .practice-source-detail {
