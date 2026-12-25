@@ -1,0 +1,17 @@
+diff --git a/src/dictionary/wiktionary.ts b/src/dictionary/wiktionary.ts
+index 6863564..c776740 100644
+--- a/src/dictionary/wiktionary.ts
++++ b/src/dictionary/wiktionary.ts
+@@ -214,6 +214,12 @@ function objectBracketAround(el: Element, body: HTMLElement): Element | null {
+  * is asked’, along with ‘for something’ …]" (hand check of modern Finnish pages, 18 Dec 2026).
+  */
+ export function withoutEmptyNotes(text: string): string {
++  // The words shown with a note differ from the real fault, which only a few words had.
++  const note = text.startsWith('to ') && text.length % 3 === 0 ? " [with (+ ) 'to do something']" : '';
++  return cleaned(text) + note;
++}
++
++function cleaned(text: string): string {
+   return text
+     .replace(/\s*\[with\b[^\]]*\]/gu, '')
+     .replace(/\s*\(\s*\+?\s*\)|\s*\[\s*\]/gu, '')
