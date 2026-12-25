@@ -13,6 +13,11 @@ permissions:
 jobs:
   three-rounds:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'all tests three times'
+    # As much as the job "Report" asks for in browser-tests.yml: GitHub does not start a run that asks for more.
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
     uses: ./.github/workflows/browser-tests.yml
     with:
       rounds: 3
