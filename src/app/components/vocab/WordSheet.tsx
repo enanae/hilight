@@ -127,6 +127,10 @@ export function WordSheet(props: Props): JSX.Element {
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
     pickSense(language, group.key, text);
+    // Picked on the page of a form, a definition of its dictionary word is that word's too: "to provide", picked on
+    // spendet, was lost in the list, which holds spenden (first-hour visits, 25 Dec 2026). A pick it has of its own stays.
+    const owner = groups.find((one) => flatSenses([one]).some(({ sense }) => sense.text === text));
+    if (owner && !owner.own && pickedSense(language, owner.word) === null) pickSense(language, owner.word, text);
     setLinkedTo(null);
   };
   // The chosen definition's own word: the page's word, or the word it is a form of (vino "to come": venir).

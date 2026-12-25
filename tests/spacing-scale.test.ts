@@ -57,7 +57,7 @@ const ON_PURPOSE: Record<string, number> = {
   'practice-band.css': 2,
   'practice-sessions.css': 1,
   'running-head.css': 2,
-  'settings-book.css': 9,
+  'settings-book.css': 6,
   'settings-rows.css': 1,
   'settings-words-and-data.css': 2,
   'start-screen.css': 11,

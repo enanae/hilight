@@ -16,7 +16,7 @@
 import { execFile, execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { loadavg, tmpdir } from 'node:os';
 import { basename, extname, join, normalize, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PAGE_HELPERS } from '../../e2e/lib/page.mjs';
@@ -111,6 +111,45 @@ if (process.platform === 'darwin' || process.env.PROBE_PROCESS) {
   setInterval(() => appendFileSync(join(out, 'memory.log'), `${new Date().toISOString().slice(11, 19)} ${memory.now} ${footprint.now ?? '-'}\n`), 1000).unref();
 }
 
+/**
+ * Whether a page that stopped answering was at work or waiting for its turn on an overloaded Mac: a probe asks for
+ * /probe/beat a few times a second, and after a silence longer than SILENT_MS the server's log says how long it was and
+ * how much processor time the page's process got meanwhile. About as much as the silence: the page was busy. Far less:
+ * the Mac gave it no time. MAC PAUSED is a silence of the server itself.
+ */
+const SILENT_MS = 1200;
+let lastBeat = null;
+let lastTurn = Date.now();
+setInterval(() => {
+  const now = Date.now();
+  if (now - lastTurn > SILENT_MS) console.log(`MAC PAUSED for ${now - lastTurn} ms until ${new Date(now).toISOString().slice(11, 19)}, load ${loadavg()[0].toFixed(1)}`);
+  lastTurn = now;
+}, 250).unref();
+
+/** The page process that holds the most memory: the reader's page, not the empty ones Safari keeps ready. */
+const readersProcess = () => [...processes].sort(([, a], [, b]) => b.mb - a.mb)[0]?.[0];
+
+/** The processor time a process has had, in ms, from ps's minutes:seconds.hundredths. */
+const processorTime = (pid) =>
+  new Promise((done) => {
+    execFile('ps', ['-o', 'time=', '-p', pid], { encoding: 'utf8' }, (error, text) => {
+      const [seconds, ...larger] = error ? [] : text.trim().split(':').reverse();
+      done(seconds === undefined ? null : Math.round((Number(seconds) + larger.reduce((sum, part, i) => sum + Number(part) * 60 ** (i + 1), 0)) * 1000));
+    });
+  });
+
+/** The page answers again: its silence is told, if it was a long one. */
+async function heard() {
+  const now = Date.now();
+  const before = lastBeat;
+  const pid = readersProcess();
+  lastBeat = { at: now, pid, used: null };
+  const beat = lastBeat;
+  if (pid) beat.used = await processorTime(pid);
+  if (!before || now - before.at < SILENT_MS || before.pid !== pid || before.used === null || beat.used === null) return;
+  console.log(`SILENT for ${now - before.at} ms until ${new Date(now).toISOString().slice(11, 19)}, processor time ${beat.used - before.used} ms, load ${loadavg()[0].toFixed(1)}`);
+}
+
 /** A report with the footprint added, and at the end every page process seen, with the highest each ever held. */
 function withFootprint(text) {
   const report = JSON.parse(text);
@@ -166,9 +205,9 @@ createServer(async (request, response) => {
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
   }
   // The built files whose names hold ?match= (kiwi-alone.js finds Kiwi's worker and WebAssembly by it).
-  // For kiwi-parts.js: its worker, and the kiwi-nlp package it builds Kiwi from.
-  if (url.pathname === '/probe/kiwi-parts.worker.js') {
-    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL('./kiwi-parts.worker.js', import.meta.url)));
+  // The workers of kiwi-parts.js and eight-actions.js, and the kiwi-nlp package that kiwi-parts.js builds Kiwi from.
+  if (['/probe/kiwi-parts.worker.js', '/probe/clock.worker.js'].includes(url.pathname)) {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./${basename(url.pathname)}`, import.meta.url)));
   }
   if (url.pathname.startsWith('/probe/kiwi-nlp/')) {
     const file = normalize(join(resolve('node_modules/kiwi-nlp/dist'), url.pathname.slice('/probe/kiwi-nlp/'.length)));
@@ -255,6 +294,12 @@ createServer(async (request, response) => {
   // A finger, the keyboard or a key on an Android device (android-walk.js); answered once it is done.
   if (url.pathname === '/probe/input') {
     if (android) await inputAndroid(url.searchParams).catch((error) => console.log(`INPUT FAILED: ${error.message}`));
+    return response.writeHead(204).end();
+  }
+  // The page still answers (see heard); `last` when the probe is done.
+  if (url.pathname === '/probe/beat') {
+    if (url.searchParams.has('last')) lastBeat = null;
+    else void heard();
     return response.writeHead(204).end();
   }
   if (url.pathname === '/probe/shot') {

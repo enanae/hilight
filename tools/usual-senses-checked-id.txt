@@ -1253,3 +1253,12 @@ menggelegar	Verb	to boom, to thunder
 elok	Adjective	beautiful, fine
 tali	Noun	rope, string
 bersarang	Verb	to nest
+ambang	Noun	threshold
+bakat	Noun	talent
+dosis	Noun	dose
+inang	Noun	host (of a parasite)
+jenuh	Adjective	saturated; fed up
+lalu	Conjunction	then, after that
+lalu	Adjective	past, last (minggu lalu: last week)
+pagu	Noun	ceiling, upper limit
+pustaka	Noun	library; books

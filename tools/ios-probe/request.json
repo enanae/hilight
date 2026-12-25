@@ -1,7 +1,8 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "Time the eight actions readers use most, in the iPhone's own Safari",
+  "why": "What the seconds after Continue reading are made of, now and in 2.4.0",
   "runs": [
-    { "probe": "eight-actions.js", "pack": "es" }
+    { "probe": "open-book.js", "pack": "es" },
+    { "probe": "open-book.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" }
   ]
 }

@@ -104,6 +104,16 @@ jobs:
           xcrun simctl bootstatus "$UDID" -b
           # Its window is needed to turn it (server.mjs, /probe/turn).
           if [ "$DEVICE" = iPad ]; then open -a Simulator --args -CurrentDeviceUDID "$UDID"; fi
+      # Just after the simulator starts, hundreds of its tasks want the processor at once: the page then stood still for
+      # 10-30 s with hardly any processor time of its own (25 Dec 2026), and every time measured was the Mac's.
+      - name: Wait until the Mac has calmed down
+        run: |
+          for i in $(seq 1 60); do
+            LOAD=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+            echo "$(date +%T) load $LOAD"
+            [ "$LOAD" -lt 50 ] && break
+            sleep 10
+          done
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out

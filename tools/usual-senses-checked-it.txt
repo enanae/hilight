@@ -396,3 +396,5 @@ visione	Noun	vision, view
 vista	Noun	sight; view
 voto	Noun	vote; mark (at school)
 persa	persian
+balsamo	Noun	balm, ointment; hair conditioner
+costa	Noun	coast

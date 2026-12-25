@@ -11,6 +11,9 @@ import { answerRequest, fulfill, JSON_HEADERS, UNREACHABLE } from './network.mjs
 
 /** How long a reader's next press comes after the last at the soonest, in tests: past the app's press guard (400 ms, src/app/press-guard.ts). */
 const READER_MOMENT_MS = 410;
+/** How long Chrome may take to answer a touch, and from when a slow answer is written down, ms. */
+const TOUCH_ANSWER_MS = 20_000;
+const SLOW_TOUCH_MS = 3000;
 
 /** How long a finger is held still for the app to take it as a hold and not a tap. */
 const HOLD_MS = 650;
@@ -457,16 +460,20 @@ export class Page {
   }
 
   async touch(type, points) {
-    // Without focus emulation (see init), Chrome stopped acknowledging touch events after a key event: fail clearly if that comes back.
+    // Without focus emulation (see init), Chrome stopped acknowledging touch events after a key event: fail clearly if
+    // that comes back. On GitHub's busy machines an answer has taken more than 5 s, twice in one run (25 Dec 2026).
     let timer;
     const stuck = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`Chrome did not acknowledge ${type} within 5 s (is the tab's focus emulation on?)`)), 5000);
+      timer = setTimeout(() => reject(new Error(`Chrome did not acknowledge ${type} within ${TOUCH_ANSWER_MS / 1000} s (is the tab's focus emulation on?)`)), TOUCH_ANSWER_MS);
     });
+    const sent = Date.now();
     try {
       await Promise.race([this.session.send('Input.dispatchTouchEvent', { type, touchPoints: points }), stuck]);
     } finally {
       clearTimeout(timer);
     }
+    const took = Date.now() - sent;
+    if (took > SLOW_TOUCH_MS) console.log(`       ${type} was answered after ${took} ms`);
   }
 
   /**
@@ -801,6 +808,7 @@ export class Page {
    * and a right-click opens the panel.
    */
   async markWord(text, level = 'Learning', { nth = 0, shows = null } = {}) {
+    await this.#panelHasGoneOn();
     let rect = await this.wordRect(text, nth, { scroll: true });
     if (!rect) throw new Error(`"${text}" is not on the page`);
     // A panel left open over the word (on a computer it floats by the word before) is closed first, as a reader would.
@@ -827,6 +835,29 @@ export class Page {
     // the card grows once more, and the levels move down (full run of 24 Dec 2026). `shows` names a part of that line.
     if (shows) await this.waitFor((part) => (window.__e2e.popup()?.textContent ?? '').includes(part), { message: `the card shows "${shows}"`, timeout: 10_000 }, shows);
     await this.clickButton(level, { within: '.hl-popup .level-band', partial: true });
+  }
+
+  /**
+   * After a mark the panel goes on to the next word, and the book is scrolled to show that word above the panel. On a busy
+   * machine that comes late, and moved the page away under a press on another word (25 Dec 2026, practice). Nothing to
+   * wait for when no panel is open, or when it stays on its word.
+   */
+  #panelHasGoneOn() {
+    return this.evaluate(
+      (limit) =>
+        new Promise((resolve) => {
+          const started = performance.now();
+          const check = () => {
+            const word = window.__e2e.popup() && window.__e2e.words().find((w) => w.classList.contains('hl-pressed'));
+            const { x, y } = word ? window.__e2e.rect(word) : {};
+            const shown = !word || word.contains(window.__e2e.root().elementFromPoint(x, y));
+            if (shown || performance.now() - started > limit) resolve();
+            else requestAnimationFrame(check);
+          };
+          check();
+        }),
+      2000,
+    );
   }
 
   /** Where a word is once it has been in the same place for some frames; where it is by then after two seconds. */

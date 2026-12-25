@@ -329,3 +329,33 @@
 ابن	Noun	son
 بعكس	Preposition	unlike
 بحق	Preposition	against, towards (someone); rightly
+منك	Preposition	from you, of you
+كلاهما	Pronoun	both of them
+كلتاهما	Pronoun	both of them (women, feminine things)
+كليهما	Pronoun	both of them (after a preposition or as an object)
+منكم	Preposition	from you all, of you all
+مني	Preposition	from me, of me
+منهما	Preposition	from both of them, of both of them
+عنك	Preposition	about you, from you
+عني	Preposition	about me, from me
+عنكم	Preposition	about you all, from you all
+إليك	Preposition	to you
+إليها	Preposition	to it, to her
+فيك	Preposition	in you
+بك	Preposition	with you, by you
+بهم	Preposition	with them, by them
+عليك	Preposition	on you; you must
+يوم	Noun	day
+لذا	Conjunction	so, therefore
+لما	Conjunction	when, after; (لِمَا) for what, because of what
+باسم	Preposition	in the name of, on behalf of; called, by the name of
+بحلول	Preposition	by (a certain time)
+بيد	Preposition	by the hand of; (بيد أن) but, however
+وهم	Pronoun	and they
+د	Noun	Dr (short for دكتور)
+دعوني	Verb	let me
+يعد	Verb	(يُعَدّ) is considered; (لم يعد) no longer; (يَعِد) promises
+تعد	Verb	(تُعَدّ) is considered; (لم تعد) no longer
+لكم	Preposition	for you, to you (to several people)
+ولا	Conjunction	and not, nor
+أليس	Particle	isn't, doesn't (in questions)

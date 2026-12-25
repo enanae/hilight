@@ -48,3 +48,28 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   const help = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
   assert.match(help, /Practise your saved words/, 'Help lists the key');
 }
+
+/**
+ * The bar with Start stays at the panel's foot when a press makes the page above it shorter: the room that keeps the
+ * pressed button under the finger was given below the bar, which then stood off the edge for the whole session (iPad,
+ * first-hour visits, 25 Dec 2026).
+ */
+export async function practiceBarStaysAtTheFootWhenThePageGetsShorter(ctx) {
+  const page = await open(ctx);
+  await page.markWord('Marta');
+  await page.openPlace('Practice');
+  await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'Practice' });
+  await page.clickButton('Practice settings', { within: '.practice-content' });
+  await page.settled({ atLeast: 400 });
+  await page.evaluate(() => (document.querySelector('.practice-content > .modal-body').scrollTop = 9999));
+  // The settings close again, under a scroll at their end.
+  await page.clickButton('Practice settings', { within: '.practice-content' });
+  await page.settled({ atLeast: 800 });
+  const foot = await page.evaluate(() => {
+    const bottom = (selector) => document.querySelector(selector).getBoundingClientRect().bottom;
+    return bottom('.practice-content > .modal-body') - bottom('.practice-content .practice-actions');
+  });
+  const roomGiven = await page.evaluate(() => document.querySelector('.practice-content .practice-actions').previousElementSibling.style.paddingBottom);
+  assert.notEqual(roomGiven, '', 'the press needed room at the foot, else this test shows nothing');
+  assert.ok(Math.abs(foot) <= 1, `the bar ends at the page's foot, not ${foot} px above it`);
+}
