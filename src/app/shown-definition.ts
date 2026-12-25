@@ -109,9 +109,14 @@ function withSenseFirst(entry: DictionaryEntry, first: Definition): DictionaryEn
   return { ...entry, definitions: [first, ...entry.definitions], lemmaDefinitions: (entry.lemmaDefinitions ?? []).filter((d) => d !== first) };
 }
 
-/** Whether the reader or an earlier look-up has already said which definition this is, so that no translation need be waited for. */
-export function isDefinitionKnown(shown: WordShown): boolean {
-  return pickedSense(shown.language, shown.word) !== null || seenDefinitions(shown).here.length > 0;
+/**
+ * Whether the reader or an earlier look-up has already said which of the entry's definitions this is, so that no
+ * translation need be waited for. One the entry does not have says nothing: German einer was read as "one, someone",
+ * its own entry's, and is practised by ein's.
+ */
+export function isDefinitionKnown(entry: DictionaryEntry, shown: WordShown): boolean {
+  const all = groupsOf(entry, shown, null).flatMap((group) => group.senses);
+  return placeOf(all, pickedSense(shown.language, shown.word)) >= 0 || closestPlace(all, seenDefinitions(shown).here) >= 0;
 }
 
 /** Where a definition kept as text is in the list, also where its text has been made more readable since; -1 when it is not. */

@@ -127,7 +127,7 @@ export async function entryForSentence(entry: DictionaryEntry, word: string, sen
   const read = expression && (await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), expressionUntranslated(expression, lang)));
   if (read) return withExpressionFirst(read.uncertain ? entryShowing(entry, shown, types) : entry, read);
   const [translations, pronominal] = await Promise.all([
-    isDefinitionKnown(shown) ? null : translateAround(around, lang).catch(() => null),
+    isDefinitionKnown(entry, shown) ? null : translateAround(around, lang).catch(() => null),
     printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed)),
   ]);
   return entryShowing(entryWithPronominal(entry, pronominal, translations), { ...shown, translations }, types);

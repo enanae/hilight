@@ -76,7 +76,7 @@ describe('the definition shown for a word', () => {
   it('is the guess the reader saw, where no sentence settled it', () => {
     read(HURTS, TOP, false);
     expect(inVocabulary()).toBe(TOP);
-    expect(isDefinitionKnown({ ...word, around: HURTS })).toBe(false);
+    expect(isDefinitionKnown(atama, { ...word, around: HURTS })).toBe(false);
   });
 
   it('is found again when the dictionary now says it in other words, and passed over when it is gone', () => {
@@ -114,6 +114,18 @@ describe('the definition shown for a word', () => {
 
   it('is null for a word without definitions', () => {
     expect(definitionOf({ word: 'x', phonetic: '', definitions: [] }, { language: 'es', word: 'x' }, null)).toBeNull();
+  });
+});
+
+describe('whether the definition is known before the sentence is translated', () => {
+  it('is, once the panel showed one of these for the sentence', () => {
+    read(HORSES, COUNTER);
+    expect(isDefinitionKnown(atama, { ...word, around: HORSES })).toBe(true);
+  });
+
+  it('is not, where the panel showed one that this entry does not have', () => {
+    read(HORSES, 'boss, chief');
+    expect(isDefinitionKnown(atama, { ...word, around: HORSES })).toBe(false);
   });
 });
 
