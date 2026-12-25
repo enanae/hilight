@@ -2,12 +2,15 @@
  * The one round of Practice the start page offers (walks of 21 Dec 2026, settled by reader and HCI/UX expert
  * interviews): a returning reader was never invited to practise, and a count of the whole pile made readers feel they
  * owed work (Ane, 13 Dec: no pile count on the start screen). So the start page offers one round of at most
- * ROUND_SIZE words, never the size of the pile: the words that are due, the longest waiting first; else the words
+ * ROUND_SIZE words, never the size of the pile: the words that are due, the longest waiting first, then the words
  * marked while reading and never practised, the newest first. The round starts at once (practiceRound in state.ts).
+ *
+ * Some places are kept for new words (placesForNew). Until 25 Dec 2026 new words came only when nothing was due, and
+ * after a simulated month 48 of 77 words being learned had never been offered.
  */
 import { displayLevel } from '../levels/config';
 import { chosenStartSteps } from '../practice/settings';
-import { dueParts } from '../practice/schedule';
+import { answeredToday, dueParts } from '../practice/schedule';
 import { isStep, startSteps } from '../practice/steps';
 import { practiceLoaded, records } from '../practice/store';
 import { vocabulary } from '../vocab/vocabulary';
@@ -17,12 +20,20 @@ import { levels } from './state';
 /** The most words a round from the start page takes. */
 export const ROUND_SIZE = 20;
 
+/** The places of a round kept for new words, however many are due. */
+const KEPT_FOR_NEW = 5;
+/**
+ * With more words due than two rounds take, new words get only the places the due ones leave: were the places always
+ * kept, a reader who marks 8 words a day would have 370 words overdue after 90 days (calculated, 25 Dec 2026).
+ */
+const MANY_DUE = 2 * ROUND_SIZE;
+
 export interface PracticeRound {
-  /** 'due': words due again; 'new': words marked while reading and never practised. */
-  kind: 'due' | 'new';
-  /** The round's words, in the order they come. */
+  /** The round's words, in the order they come: those due again, then those marked while reading and never practised. */
   words: string[];
-  /** How many words of its kind are waiting: more than the round takes when over ROUND_SIZE (never shown). */
+  /** How many of the round's words are due again. */
+  due: number;
+  /** How many words wait to be practised, the round's among them (never shown). */
   waiting: number;
 }
 
@@ -34,7 +45,7 @@ export function practiceRound(language: string, now = Date.now()): PracticeRound
   const starts = startSteps(config, chosenStartSteps.value);
   const wordRecords = records(language);
   // Each saved word once, under the word its level belongs to, as Practice counts them (rule 8).
-  const words = [
+  const saved = [
     ...new Map(
       vocabulary
         .saved(language)
@@ -42,25 +53,39 @@ export function practiceRound(language: string, now = Date.now()): PracticeRound
         .map((s) => [vocabulary.levelWord(language, s.word), s.word]),
     ).values(),
   ];
-  const { due, fresh } = dueParts(words, (word) => wordRecords[vocabulary.levelWord(language, word)], now);
-  if (due.length > 0) return { kind: 'due', words: due.slice(0, ROUND_SIZE), waiting: due.length };
-  if (fresh.length === 0) return null;
+  const recordOf = (word: string) => wordRecords[vocabulary.levelWord(language, word)];
+  // A word missed today waits for another day: Practice has just ended with "Nothing more due today" (RoundEnd.tsx).
+  const notToday = saved.filter((word) => !answeredToday(recordOf(word), now));
+  const { due, fresh } = dueParts(notToday, recordOf, now);
   const markedAt = (word: string) => vocabulary.changedAt(language, vocabulary.levelWord(language, word)) ?? 0;
   const newest = [...fresh].sort((a, b) => markedAt(b) - markedAt(a));
-  return { kind: 'new', words: newest.slice(0, ROUND_SIZE), waiting: fresh.length };
+  const again = due.slice(0, ROUND_SIZE - placesForNew(due.length, fresh.length));
+  const added = newest.slice(0, ROUND_SIZE - again.length);
+  const words = [...again, ...added];
+  return words.length > 0 ? { words, due: again.length, waiting: due.length + fresh.length } : null;
+}
+
+/** How many of the round's places are kept for new words, with this many words due and this many new. */
+function placesForNew(due: number, fresh: number): number {
+  return due > MANY_DUE ? 0 : Math.min(KEPT_FOR_NEW, fresh);
 }
 
 /**
  * The round's button: "Review the 11 new words from your reading" when it takes them all, "Review 20 new words from
- * your reading" when more are waiting, "Review 20 words that are due". Never the size of the pile (Ane, 13 Dec), and
- * never "the" when the round leaves words out. "Review", not "Practise": the row sits under Practice's own name (text
- * check, 21 Dec).
+ * your reading" when more are waiting, "Review 20 words that are due", "Review 15 words that are due and 5 new words".
+ * Never the size of the pile (Ane, 13 Dec), and never "the" when the round leaves words out. "Review", not "Practise":
+ * the row sits under Practice's own name (text check, 21 Dec).
  */
-export function roundLabel(round: PracticeRound): string {
-  const n = round.words.length;
-  if (round.kind === 'new') {
-    if (round.waiting === 1) return 'Review the new word from your reading';
-    return `Review ${round.waiting > n ? '' : 'the '}${formatCount(n)} new words from your reading`;
+export function roundLabel({ words, due, waiting }: PracticeRound): string {
+  const fresh = words.length - due;
+  if (due === 0) {
+    if (waiting === 1) return 'Review the new word from your reading';
+    return `Review ${waiting > fresh ? '' : 'the '}${newWords(fresh)} from your reading`;
   }
-  return `Review ${formatCount(n)} ${n === 1 ? 'word that is' : 'words that are'} due`;
+  const dueWords = `${formatCount(due)} ${due === 1 ? 'word that is' : 'words that are'} due`;
+  return `Review ${dueWords}${fresh === 0 ? '' : ` and ${newWords(fresh)}`}`;
+}
+
+function newWords(count: number): string {
+  return `${formatCount(count)} new ${count === 1 ? 'word' : 'words'}`;
 }

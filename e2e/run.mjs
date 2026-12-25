@@ -166,11 +166,15 @@ async function loadTests() {
 /** How long each test file took when last timed on GitHub; summarise-results.mjs writes it. */
 const FILE_TIMES = JSON.parse(readFileSync(join(E2E, 'file-times.json'), 'utf8'));
 const lineCount = (file) => readFileSync(join(E2E, file), 'utf8').split('\n').length;
-const deal = (files, count) => dealFiles(files, count, (file) => expectedSeconds(file, FILE_TIMES, lineCount));
+const secondsOf = (file) => expectedSeconds(file, FILE_TIMES, lineCount);
 
-/** The tests of this machine's share of the files. */
+/**
+ * The tests of this machine's share of the files. A file that runs alone keeps the whole machine busy, so it counts for
+ * as many files as the machine otherwise has side by side.
+ */
 function testsForMachine(tests, { number, of }) {
-  const share = deal([...new Set(tests.map((t) => t.file))], of)[number - 1];
+  const files = [...new Set(tests.map((t) => t.file))];
+  const share = dealFiles(files, of, (file) => secondsOf(file) * (runsAlone(file) ? JOBS : 1))[number - 1];
   console.log(`Machine ${number} of ${of}: ${share.files.length} test files, expected to take ${Math.round(share.seconds / 60)} minutes.`);
   return tests.filter((t) => share.files.includes(t.file));
 }
@@ -307,7 +311,8 @@ async function main() {
           await connection.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
           browserContextId = null;
         }
-        browserContextId ??= (await connection.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
+        const freshContext = browserContextId === null;
+        if (freshContext) browserContextId = (await connection.send('Target.createBrowserContext', { disposeOnDetach: true })).browserContextId;
         const { targetId } = await connection.send('Target.createTarget', { url: 'about:blank', browserContextId });
         const { sessionId } = await connection.send('Target.attachToTarget', { targetId, flatten: true });
         const page = new Page(connection, { targetId, sessionId, browserContextId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
@@ -355,7 +360,10 @@ async function main() {
             source: `try { if (localStorage.getItem('hilight-touch-gestures') === null) localStorage.setItem('hilight-touch-gestures', ${JSON.stringify(gestures)}); } catch {}`,
           });
         }
-        await page.clearStorage();
+        // A new context holds nothing yet. Clearing it all the same may be what lost a setting that a test stored right
+        // after the page loaded (layout:phoneVerticalLowPanelOverTheFootMargin, 3 of 16 full runs up to 25 Dec 2026): the
+        // browser can still pass a clearing on to the page after it has answered.
+        if (!freshContext) await page.clearStorage();
         return page;
       },
       /** An empty folder for this test, deleted after the run. */
@@ -469,7 +477,9 @@ function linkTree(from, to, ownCopy) {
  * past those budgets with no change to the app (full runs of 15 Dec 2026: the speed budget, Vocabulary's opening,
  * reopening a long book). Such files run one after another once the side-by-side runs are done.
  */
-const runsAlone = (file) => /^export const runsAlone = true;/m.test(readFileSync(join(E2E, file), 'utf8'));
+function runsAlone(file) {
+  return /^export const runsAlone = true;/m.test(readFileSync(join(E2E, file), 'utf8'));
+}
 
 /**
  * Deal the test files out to JOBS runs of this script, longest first (lib/deal-files.mjs), and
@@ -484,7 +494,7 @@ async function runSideBySide(tests, runStarted) {
   const all = [...new Set(tests.map((t) => t.file))];
   const alone = all.filter(runsAlone);
   const files = all.filter((file) => !alone.includes(file));
-  const shares = deal(files, Math.min(JOBS, files.length));
+  const shares = dealFiles(files, Math.min(JOBS, files.length), secondsOf);
   const afterwards = alone.length === 0 ? '' : `, then ${alone.length === 1 ? '1 timing file' : `${alone.length} timing files`} alone`;
   console.log(`${tests.length} tests in ${all.length} files, in ${shares.length} runs side by side${afterwards}.\n`);
 
