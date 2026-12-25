@@ -5,6 +5,7 @@
  * or report it. The card, its progress dots and its answer buttons stay where they are underneath.
  */
 import { ACTION_KEYS } from '../../action-keys';
+import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { signal } from '@preact/signals';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -256,7 +257,7 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
       </p>
       <div class="practice-sheet-others-words">
         {others.map((other) => (
-          <button key={other} type="button" class="btn btn-secondary book-lang" lang={lang} onClick={() => void pick(other)}>
+          <button key={other} type="button" class="btn btn-secondary book-lang" lang={lang} onClick={whileWorking(() => pick(other))}>
             {other}
           </button>
         ))}

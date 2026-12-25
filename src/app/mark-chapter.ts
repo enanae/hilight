@@ -10,17 +10,12 @@ import { levelLabel } from './level-source';
 import {
   language,
   levels,
-  dismissToast,
-  showNotice,
   showUndo,
   showWordsChanged,
-  toasts,
   type MessagePlace,
 } from './state';
 import { reader } from './book-reader';
-
-/** How long Mark known may take before a message says it is working. */
-const WORKING_NOTICE_MS = 60;
+import { withWorkingNotice } from './working-notice';
 
 /** Shown while Mark known works on a long chapter. */
 export const MARKING_KNOWN_NOTICE = 'Marking words Known…';
@@ -48,15 +43,7 @@ export function markChapterKnown(atEnd: boolean | number = false, at?: { place: 
 async function markKnownNow(atEnd: boolean | number, at?: { place: MessagePlace; key: string }): Promise<number> {
   const lang = language.value;
   // A long chapter takes a while (its words may still be being marked): a message says so, unless the work is over first.
-  const working = setTimeout(() => showNotice(MARKING_KNOWN_NOTICE), WORKING_NOTICE_MS);
-  let result: Awaited<ReturnType<typeof reader.markSectionKnown>>;
-  try {
-    result = await reader.markSectionKnown(atEnd);
-  } finally {
-    clearTimeout(working);
-    for (const toast of toasts.value) if (toast.message === MARKING_KNOWN_NOTICE) dismissToast(toast);
-  }
-  const { previous } = result;
+  const { previous } = await withWorkingNotice(MARKING_KNOWN_NOTICE, () => reader.markSectionKnown(atEnd));
   if (previous.length === 0) return 0;
   // The words as the card counted them ("Mark 27 words"), each once under its dictionary form, not every row that
   // changed (a word's other forms too): the count the K key's message, its list and Recent changes say (changedRows).

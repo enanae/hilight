@@ -89,7 +89,7 @@ export function BookChoice<T extends string>(props: { label: string; options: re
  * app's secondary button, or its danger button for an action that can't be
  * taken back), never as underlined text, so that it reads as something to press.
  */
-export function SmallAction(props: { onClick(): void; children: ComponentChildren; label?: string; disabled?: boolean; danger?: boolean; class?: string }): JSX.Element {
+export function SmallAction(props: { onClick(event: MouseEvent): void; children: ComponentChildren; label?: string; disabled?: boolean; danger?: boolean; class?: string }): JSX.Element {
   const kind = props.danger ? 'btn-danger' : 'btn-secondary';
   return (
     <button type="button" class={`btn btn-small settings-action ${kind}${props.class ? ` ${props.class}` : ''}`} aria-label={props.label} disabled={props.disabled} onClick={props.onClick}>

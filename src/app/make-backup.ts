@@ -16,8 +16,12 @@ import { backupBooks } from './backup-books';
 import { sealBackup } from './backup-check';
 import { LANGUAGES } from './state';
 import type { Backup, BackupOptions } from './backup-format';
+import { withWorkingNotice } from './working-notice';
 import { SETTINGS, readSetting } from './backed-up-settings';
 import { backupFileName, describeBackup, type MessageAt, fileSaid, notice, failure, withSize } from './describe-backup';
+
+/** Shown while a backup is made: with the books in it, that can take a few seconds. */
+export const MAKING_BACKUP = 'Making the backup file…';
 
 /** When a backup file could not be made, on every button that makes one. */
 export const BACKUP_FAILED = 'HiLight could not make the backup file. Your words here are not changed. Reload the page and try again. If it still fails, please use Report a problem in Help.';
@@ -81,7 +85,7 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
 export async function downloadBackup(options: BackupOptions = { withBooks: true }, at?: MessageAt): Promise<void> {
   try {
-    const { backup, file } = await copyFile(options);
+    const { backup, file } = await withWorkingNotice(MAKING_BACKUP, () => copyFile(options), at);
     download(file);
     backupMade();
     notice(`${downloadsHere()} ${describeBackup(backup, fileSaid(file, at))}`, at);
@@ -116,7 +120,7 @@ export async function saveCopy(at?: MessageAt): Promise<void> {
   let made: { backup: Backup; file: File };
   try {
     // With the books, so that a cleared browser gets its shelf and reading places back too (step 1 walk, Gwen).
-    made = await copyFile({ withBooks: true });
+    made = await withWorkingNotice(MAKING_BACKUP, () => copyFile({ withBooks: true }), at);
   } catch (error) {
     console.error('[vocab] backup failed:', error);
     failure(BACKUP_FAILED, at);

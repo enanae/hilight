@@ -4,6 +4,7 @@
  * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
  */
 import { addToGroup } from '../../groups';
+import { whileWorking } from '../while-working';
 import { Fragment, type JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
@@ -63,7 +64,7 @@ function CopiesMain(): JSX.Element {
     field.value = '';
     if (file) await openCopyFile(file);
   };
-  const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
+  const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <div class="book-page-body copies">
       <BookSection title="Backups">
@@ -105,7 +106,7 @@ function holdsText(): string {
  * Moving to another device, for new-phone day (story KW13): three steps, and Back up now that sends on a phone (the
  * share sheet, so the reader never needs that word). Before the old phone is reset.
  */
-function MoveSection({ onSave }: { onSave(): void }): JSX.Element {
+function MoveSection({ onSave }: { onSave(event: MouseEvent): void }): JSX.Element {
   const phone = sendsCopies();
   return (
     <BookSection title="Move to another device">
@@ -281,7 +282,7 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
             </button>
             {/* Forms joined at one level are one word: there is nothing to give back (R22 hana-1). */}
             {record.cause.kind !== 'joined' && (
-              <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
+              <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(ask)}>
                 Undo
               </button>
             )}
@@ -294,8 +295,8 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
           back={wordCountOf(record, plan.back)}
           total={wordCountOf(record, record.words)}
           onCancel={() => setPlan(null)}
-          onUndo={() => void undo()}
-          onForget={() => void forgetChange(record.id)}
+          onUndo={undo}
+          onForget={() => forgetChange(record.id)}
         />
       )}
     </li>
@@ -417,8 +418,8 @@ function UndoQuestion({
   back: number;
   total: number;
   onCancel(): void;
-  onUndo(): void;
-  onForget(): void;
+  onUndo(): Promise<void>;
+  onForget(): Promise<void>;
 }): JSX.Element {
   const n = back;
   // The words changed since: every word of the change that does not go back.
@@ -431,7 +432,7 @@ function UndoQuestion({
           <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
             Cancel
           </button>
-          <button type="button" class="btn btn-secondary btn-small" onClick={onForget}>
+          <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(onForget)}>
             Take it off the list
           </button>
         </span>
@@ -447,7 +448,7 @@ function UndoQuestion({
         <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
           Cancel
         </button>
-        <button type="button" class="btn btn-primary btn-small" onClick={onUndo}>
+        <button type="button" class="btn btn-primary btn-small" onClick={whileWorking(onUndo)}>
           {`Undo ${formatCount(n)}`}
         </button>
       </span>

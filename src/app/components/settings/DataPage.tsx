@@ -5,6 +5,7 @@
  * Remove (a download not on the device is a dashed row with Get); Stays here: the use record's switch.
  */
 import { PlacedMessage } from '../PlacedMessage';
+import { whileWorking } from '../../while-working';
 import { percentText } from '../../../percent';
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
@@ -71,7 +72,7 @@ export function DataPage({ onGo }: { onGo(page: SettingsPage): void }): JSX.Elem
       <CardSection title="Your words">
         <div class="settings-row-block">
           <div class="settings-row-actions">
-            <SmallAction onClick={() => void import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' }))}>
+            <SmallAction onClick={whileWorking(() => import('../../backup').then((m) => m.saveCopy({ place: 'data', key: 'copy' })))}>
               <Icon name="share" size={18} />
               Back up now
             </SmallAction>
@@ -203,7 +204,7 @@ function DeleteEverythingCard(): JSX.Element {
       {confirming ? (
         <>
           <p class="settings-row-hint forget-question">Delete everything HiLight keeps on this device? This can’t be undone.</p>
-          <SmallAction danger class="forget-button" onClick={() => void import('../../../delete-everything').then((m) => m.askToDeleteEverything())}>
+          <SmallAction danger class="forget-button" onClick={whileWorking(() => import('../../../delete-everything').then((m) => m.askToDeleteEverything()))}>
             Yes, delete everything
           </SmallAction>
           <SmallAction class="forget-button" onClick={() => setConfirming(false)}>

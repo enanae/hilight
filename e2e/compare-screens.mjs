@@ -20,9 +20,10 @@ import { deflateSync, inflateSync } from 'node:zlib';
 const SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const CHANNELS = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 };
 
-/** Decode a PNG file into { width, height, rgba } (one byte per channel). */
-export function decodePng(path) {
-  const data = readFileSync(path);
+/** Decode a PNG, given as its file's path or its bytes, into { width, height, rgba } (one byte per channel). */
+export function decodePng(source) {
+  const data = Buffer.isBuffer(source) ? source : readFileSync(source);
+  const path = Buffer.isBuffer(source) ? 'a picture' : source;
   if (!data.subarray(0, 8).equals(SIGNATURE)) throw new Error(`${path}: not a PNG`);
   let width = 0, height = 0, depth = 0, type = 0, interlace = 0, palette = null, alpha = null;
   const idat = [];

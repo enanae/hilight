@@ -49,7 +49,7 @@
     .place-tab, .vb-row-btn, .toc-link, .level-card-open, .footline-row, .panel-nav-arrow,
     .panel-nav-close, .level-add, .level-band-row > button, .hl-end-button:not(.hl-end-primary),
     button.settings-row, .settings-play, .action-menu-button, .panel-button
-  ):active:not(:disabled) {
+  ):is(:active, [aria-busy='true']):not(:disabled) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 
@@ -59,7 +59,7 @@
 }
 
 /* The chapter end's main button: as the app's main button (buttons.css .btn-primary). */
-.hl-end-button.hl-end-primary:active:not(:disabled) {
+.hl-end-button.hl-end-primary:is(:active, [aria-busy='true']):not(:disabled) {
   border-color: var(--primary-fill-hover);
   background: var(--primary-fill-hover);
 }

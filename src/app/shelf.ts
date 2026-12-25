@@ -5,11 +5,11 @@
  */
 import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
-import { setShelfLanguages, shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
+import { putBackShelfBook, removeShelfBook, setShelfLanguages, shelfBookForUndo, shelfBooks, shelfProgress, type RemovedShelfBook, type ShelfBook } from '../vocab/db';
 import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
 import { formatCount } from './format';
 import { percentOf } from '../percent';
-import { rememberedLanguage, textLengthsOf } from './state';
+import { rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
 import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';
 
@@ -24,12 +24,65 @@ export const removedFromShelf = signal<{ book: ShelfBook; index: number } | null
  */
 export const openOnShelf = signal<{ book: Book; id: string } | null>(null);
 
+/** Books the reader has taken off whose files are still being removed: a shelf read meanwhile leaves them out. */
+const beingRemoved = new Set<string>();
+
 /** Read the shelf again; a shelf that cannot be read shows as empty. */
 export function refreshShelf(): void {
   shelfBooks().then(
-    (books) => (shelf.value = withChosenLanguages(books)),
+    (books) => (shelf.value = withChosenLanguages(books.filter((book) => !beingRemoved.has(book.id)))),
     () => (shelf.value = []),
   );
+}
+
+/** What is needed to open a book kept on this device; its title, when known, is shown while it opens. */
+export type KeptBook = Pick<ShelfBook, 'id' | 'name'> & Partial<Pick<ShelfBook, 'title'>>;
+
+/** A book on the start screen whose stored copy is gone. */
+export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the book file again to keep reading from where you were.';
+
+/** Remove a book's file from this device; gives what puts it back, or null when no file was kept. */
+async function removeFile(id: string): Promise<RemovedShelfBook | null> {
+  beingRemoved.add(id);
+  try {
+    const kept = await shelfBookForUndo(id).catch(() => null);
+    await removeShelfBook(id).catch(() => {});
+    return kept;
+  } finally {
+    beingRemoved.delete(id);
+  }
+}
+
+/**
+ * Take a book off the shelf; its words and its place are kept. Its row says so with Undo at once (Ane, 25 Dec 2026),
+ * and the file, which can be many megabytes, is removed behind it. Undo pressed meanwhile waits for that.
+ */
+export async function removeFromShelf(id: string): Promise<void> {
+  const before = shelf.peek();
+  const index = before.findIndex((book) => book.id === id);
+  const book = before[index];
+  if (!book) return;
+  shelf.value = before.filter((other) => other !== book);
+  // In the book's own row of Your books (MA4), which stays where the book was.
+  removedFromShelf.value = { book, index };
+  const removing = removeFile(id);
+  let undone = false;
+  showUndo(
+    `Removed ${book.title || book.name} from Recent books.`,
+    async () => {
+      undone = true;
+      const rest = shelf.peek().filter((other) => other.id !== id);
+      shelf.value = [...rest.slice(0, index), book, ...rest.slice(index)];
+      const kept = await removing;
+      if (kept) await putBackShelfBook(kept);
+      else showError(SHELF_BOOK_GONE);
+      refreshShelf();
+    },
+    // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
+    before.length <= 1 ? undefined : { place: 'shelf-row', key: id },
+  );
+  await removing;
+  if (!undone) refreshShelf();
 }
 
 /**
