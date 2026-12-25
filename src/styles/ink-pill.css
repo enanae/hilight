@@ -178,7 +178,7 @@
 .action-menu-label {
   flex: 1;
 }
-.action-menu-item:active {
+.action-menu-item:is(:active, .under-finger) {
   background: var(--fill);
 }
 @media (hover: hover) {

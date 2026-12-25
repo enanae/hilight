@@ -1,7 +1,7 @@
 {
-  "branch": "claude/project-thread-07gbjo",
-  "why": "Android tablet: the fill stays on the open word after a turn",
+  "branch": "claude/project-thread-yc1h5b",
+  "why": "Time the eight actions readers use most, in the iPhone's own Safari",
   "runs": [
-    { "probe": "android-walk.js", "pack": "es", "device": "AndroidTablet" }
+    { "probe": "eight-actions.js", "pack": "es" }
   ]
 }

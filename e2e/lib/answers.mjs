@@ -160,10 +160,15 @@ export async function toStartPage(page) {
 
 /** Notes, in the page, when each press came down and was let go (window.__pressTimes), on the clock of the pictures. */
 const PRESS_TIMES = `(() => {
-  window.__pressTimes = {};
+  const times = (window.__pressTimes = {});
   const at = (e) => performance.timeOrigin + e.timeStamp;
-  for (const [name, event] of [['down', 'pointerdown'], ['up', 'pointerup'], ['key', 'keydown']])
-    addEventListener(event, (e) => (window.__pressTimes[name] = at(e)), { capture: true, passive: true });
+  const note = (event, take) => addEventListener(event, take, { capture: true, passive: true });
+  note('pointerdown', (e) => ((times.down = at(e)), (times.up = undefined), (times.path = [[times.down, e.clientX, e.clientY]])));
+  note('pointerup', (e) => (times.up = at(e)));
+  note('keydown', (e) => (times.key = at(e)));
+  // A finger that scrolls: the browser takes its press over, and only the touch goes on.
+  note('touchmove', (e) => times.path?.push([at(e), e.touches[0].clientX, e.touches[0].clientY]));
+  note('touchend', (e) => (times.up ??= at(e)));
 })();`;
 
 export const installPressTimes = (page) => page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: PRESS_TIMES });
@@ -175,6 +180,7 @@ const SAME = 0.0002;
  * Press, and film the screen until it is still. In ms from the press: `first`, the first picture that differs from the
  * one before the press (its pressed look counts), `result`, the first that shows most of what came of it, and `done`,
  * the last change. `frames` has each picture that differs from the one before it: [ms, share changed since the press].
+ * `film` is the pictures themselves, from the one before the press on, and `path` where the finger was: [ms, x, y].
  */
 export async function pressFilmed(page, press) {
   const { session } = page;
@@ -197,10 +203,12 @@ export async function pressFilmed(page, press) {
   const down = times.down ?? times.key;
   const start = shots.filter((s) => s.at < down).at(-1)?.png ?? before;
   const frames = [];
+  const film = [{ ms: 0, png: start }];
   let last = start;
   for (const { at, png } of shots.filter((s) => s.at >= down)) {
     if (changed(last, png) <= SAME) continue;
     frames.push([Math.round(at - down), changed(start, png), changed(png, shots.at(-1).png)]);
+    film.push({ ms: Math.round(at - down), png });
     last = png;
   }
   const whole = changed(start, shots.at(-1)?.png ?? start);
@@ -210,5 +218,7 @@ export async function pressFilmed(page, press) {
     done: frames.at(-1)?.[0] ?? null,
     up: Math.round((times.up ?? down) - down),
     frames: frames.map(([ms, since]) => [ms, Number((since * 100).toFixed(2))]),
+    film,
+    path: (times.path ?? []).map(([t, x, y]) => [Math.round(t - down), Math.round(x), Math.round(y)]),
   };
 }

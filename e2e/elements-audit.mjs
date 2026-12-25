@@ -151,7 +151,7 @@ function auditInPage(state) {
     for (const rule of rules) {
       if (rule.cssRules && !rule.selectorText) collect(rule.cssRules);
       else if (rule.selectorText?.includes(':active')) {
-        for (const part of partsOf(rule.selectorText)) if (part.includes(':active')) pressRules.push(part.replaceAll(':active', '').trim() || '*');
+        for (const part of partsOf(rule.selectorText)) if (part.includes(':active')) pressRules.push(part.replaceAll(/:is\(:active,[^)]*\)|:active/g, '').trim() || '*');
       }
     }
   };

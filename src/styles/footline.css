@@ -222,7 +222,7 @@
   width: 22px;
   height: 22px;
 }
-.desk-place:active {
+.desk-place:is(:active, .under-finger) {
   background: var(--fill);
 }
 /* With a mouse the rows are a little lower, as a computer's menus are. */
