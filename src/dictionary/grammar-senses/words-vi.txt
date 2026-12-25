@@ -66,7 +66,6 @@ liên quan	Verb	to be related, to concern
 khiến	Verb	to make, to cause
 huyện	Noun	rural district
 riêng	Adjective	own, private, separate
-riêng	Adverb	separately, on your own
 cứ	Adverb	just, keep on (doing)
 tin	Verb	to believe, to trust
 tin	Noun	news
@@ -355,3 +354,6 @@ thoả thuận	Noun	agreement
 thoả thuận	Verb	to agree
 hoá	Suffix	-ise, to turn into (hiện đại hóa: modernise)
 hoá	Noun	chemistry
+thư ký	Noun	secretary
+ủy viên	Noun	member of a committee
+uỷ viên	Noun	member of a committee

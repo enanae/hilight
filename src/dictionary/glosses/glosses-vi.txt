@@ -19,3 +19,5 @@ hiv	Abbreviation	HIV
 đưa tin	Verb	to report (news)
 nhà trắng	Proper noun	the White House
 cựu	Adjective	former
+phi hạt nhân hoá	Verb	to get rid of nuclear weapons
+phi hạt nhân hóa	Verb	to get rid of nuclear weapons

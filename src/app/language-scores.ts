@@ -38,7 +38,8 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   ru: { fit: 89, misleading: 4, measured: '2026-12-24' },
   sv: { fit: 94, misleading: 3, measured: '2026-12-24' },
   nb: { fit: 93, misleading: 2, measured: '2026-12-24' },
-  vi: { fit: 90, misleading: 6, measured: '2026-12-24' },
+  // 25 Dec 2026: 283 words of news (NTREX), after short definitions of common words. Round 1 was 327 words of other text.
+  vi: { fit: 94, misleading: 3, measured: '2026-12-25' },
   de: { fit: 92, misleading: 3, measured: '2026-12-24' },
   // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
   hi: { fit: 85, misleading: 2, measured: '2026-12-16' },
