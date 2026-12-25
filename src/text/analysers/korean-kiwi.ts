@@ -226,11 +226,15 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: To
 function boundNounGlosses(tokens: readonly Token[], bound: ReadonlyMap<Token, string>): void {
   let before: Token | undefined;
   for (const token of tokens) {
-    if (!token.isWord) continue;
+    if (!token.isWord) {
+      // A number between them: the noun counts it (어느 해 10 초 "10 seconds").
+      if (/\d/u.test(token.text)) before = undefined;
+      continue;
+    }
     const noun = bound.get(token);
     if (noun !== undefined) {
       const afterVerb = before?.endings?.at(-1)?.endsWith('/ETM') === true;
-      const gloss = boundNounGloss(noun, afterVerb);
+      const gloss = boundNounGloss(noun, afterVerb, /\d/u.test(token.text) ? undefined : before?.lemma);
       // A counter the hand-made list does not have: the learners' dictionary's bound noun (한 달 "one month", not "moon").
       const counter = gloss || afterVerb ? undefined : usualSense(noun, 'Bound');
       if (gloss) token.gloss = gloss;

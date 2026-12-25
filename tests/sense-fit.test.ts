@@ -63,6 +63,12 @@ describe('the meaning the translation fits (F1)', () => {
     expect(fittingSense(aller, { whole, own: null, to: 'en' })).toBe(0);
   });
 
+  it("keeps the analyser's sense when only a helper \"be\" is shared (갔었다 went, was: not to be knocked out)", () => {
+    const go = [{ partOfSpeech: '', text: 'to go', fromAnalyser: true as const }, { partOfSpeech: 'Verb', text: 'to be knocked out' }];
+    expect(fittingSense(go, { whole: 'It was ahead of other countries.', own: ['was', 'ahead'], to: 'en' }, 'Verb')).toBe(0);
+    expect(fittingSense(go, { whole: 'He was knocked out.', own: ['was', 'knocked', 'out'], to: 'en' }, 'Verb')).toBe(1);
+  });
+
   it('takes -ing off short verbs: doing, going, dying, lying', () => {
     expect(['doing', 'going', 'dying', 'lying'].map(englishBase)).toEqual(['do', 'go', 'die', 'lie']);
   });

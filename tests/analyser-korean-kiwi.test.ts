@@ -187,6 +187,9 @@ describe('kiwiTokens', () => {
     const glossOf = (text: string, morphemes: KiwiMorpheme[]) => kiwiTokens(text, morphemes).filter((t) => t.isWord).at(-1)?.gloss;
     expect(glossOf('진 채', [...contracted('진', ['지', 'VV'], ['ᆫ', 'ETM']), ...word(2, ['채', 'NNB'])])).toBe('still; as it is');
     expect(glossOf('두 채', [...word(0, ['두', 'MM']), ...word(2, ['채', 'NNB'])])).toBe('house, building (counter)');
+    // 초 after a month or a year is its beginning; after a number, a second.
+    expect(glossOf('달 초', [...word(0, ['달', 'NNG']), ...word(2, ['초', 'NNB'])])).toBe('beginning, early part');
+    expect(glossOf('십 초', [...word(0, ['십', 'NR']), ...word(2, ['초', 'NNB'])])).toBe('second');
     expect(glossOf('한 번', [...word(0, ['한', 'MM']), ...word(2, ['번', 'NNB'])])).toMatch(/^time/);
   });
 

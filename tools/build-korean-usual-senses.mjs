@@ -74,7 +74,7 @@ for (const entry of learnerEntries(folder)) {
 
 const level = (entry) => LEVELS.indexOf(entry.level);
 /** A sense's first English equivalent only ("to write" of "to write; to compose; to put down"). */
-const firstEnglish = (entry) => definitionOf(entry.senses[0], entry.partOfSpeech).split('; ')[0];
+const firstEnglish = (entry) => definitionOf(entry.senses[0], entry.partOfSpeech, entry.word).split('; ')[0];
 const lines = [];
 for (const [word, all] of byWord) {
   for (const partOfSpeech of new Set(all.map((entry) => entry.partOfSpeech))) {
@@ -92,7 +92,7 @@ for (const [word, all] of byWord) {
     const first = entries.filter((entry) => level(entry) === earliest).sort((a, b) => a.homonym - b.homonym);
     if (first.length === 1) {
       // One word a learner meets before the others: its sense, and its hanja.
-      const english = definitionOf(first[0].senses[0], partOfSpeech);
+      const english = definitionOf(first[0].senses[0], partOfSpeech, word);
       const hanja = first[0].origin && HANJA.test(first[0].origin) ? first[0].origin : '';
       if (english && english.length <= 60) lines.push([word, partOfSpeech, hanja, english].join('\t'));
     } else {
@@ -197,7 +197,7 @@ for (const [word, all] of byWord) {
       if (!english || english.length > 60) return;
       const hanja = entry.origin && HANJA.test(entry.origin) ? entry.origin : '';
       // Only a verb no other entry of the word goes with tells them apart.
-      if (usual.get(`${word}\t${partOfSpeech}`) === english) return;
+      if (usual.get(`${word}\t${partOfSpeech}`) === definitionOf(entry.senses[0], partOfSpeech, word)) return;
       // A sense met later than a beginner's word spelled the same way is seldom the one meant, verb or not (일 日
       // "Sunday" in 일을 쉬다 "take a rest from work").
       const earliest = Math.min(...entries.map(level));
