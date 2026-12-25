@@ -144,6 +144,13 @@ describe('an import undone later, from Undo recent changes', () => {
     return (await listChanges())[0]!;
   };
 
+  it('tells the words that were new from those that are Known since', async () => {
+    await vocabulary.set('es', [{ word: 'perro', level: LEARNING }]);
+    const raised = await plan([card('casa', 30), card('perro', 30)]);
+    await importPlan('es', raised, true);
+    expect(changeTitle((await listChanges())[0]!)).toBe('1 word imported from Anki, and 1 word changed to Known');
+  });
+
   it('names what came, and takes back words, phrases and notes', async () => {
     const change = await importAll();
     expect(changeTitle(change)).toBe('2 words and 1 phrase imported from Anki');

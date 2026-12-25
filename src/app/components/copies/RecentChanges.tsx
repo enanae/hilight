@@ -5,7 +5,7 @@
 import { Fragment, type JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { withArticle } from '../../../device-kind';
-import { KNOWN, type Level } from '../../../types';
+import { KNOWN, UNKNOWN, type Level } from '../../../types';
 import { KEEP_CHANGES_DAYS, changesVersion, forgetChange, listChanges, planUndo, undoChange, type ChangeRecord, type UndoPlan } from '../../../vocab/changes';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { changedWords } from '../../../vocab/word-count';
@@ -101,7 +101,11 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
     changeShown.value = null;
     row.current?.scrollIntoView?.({ block: 'start' });
   }, []);
-  const ask = async () => setPlan({ ...(await planUndo(record, vocabulary)), added: await stillAsAdded(record.language, addedWith(record)) });
+  const ask = async () => {
+    // The question comes under the words: closed, or a long list would put it out of sight.
+    setOpen(false);
+    setPlan({ ...(await planUndo(record, vocabulary)), added: await stillAsAdded(record.language, addedWith(record)) });
+  };
   const undo = async () => {
     // What came with the words first: undoing the words takes the change off the list.
     const added = await takeBack(record.language, addedWith(record));
@@ -342,10 +346,18 @@ export function changeTitle(record: ChangeRecord): string {
       return `Rest of a chapter marked ${knownName()}`;
     case 'forget':
       return `${words} set back to Unknown`;
-    case 'anki': {
-      return `${changedText(n, cause)} imported from Anki`;
-    }
+    case 'anki':
+      return ankiTitle(record, cause);
   }
+}
+
+/** The words that were new here, and those that were being learned and are Known since. */
+function ankiTitle(record: ChangeRecord, added: Added): string {
+  const isNew = ({ before }: ChangeRecord['words'][number]) => before === UNKNOWN;
+  const imported = changedText(wordCountOf(record, record.words.filter(isNew)), added);
+  const raised = wordsAndPhrases(wordCountOf(record, record.words.filter((word) => !isNew(word))), 0);
+  if (!raised) return `${imported} imported from Anki`;
+  return imported ? `${imported} imported from Anki, and ${raised} changed to ${knownName()}` : `${raised} changed to ${knownName()} from Anki`;
 }
 
 const notesText = (n: number): string => (n === 1 ? '1 note' : `${formatCount(n)} notes`);

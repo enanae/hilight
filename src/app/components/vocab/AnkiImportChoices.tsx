@@ -140,7 +140,7 @@ function KnownSince({ plan: { knownInAnki }, language }: { plan: ImportPlan; lan
 function StaysAsItIs({ choices: { raise, setRaise }, plan, language }: { choices: AnkiPlan; plan: ImportPlan; language: string }): JSX.Element | null {
   const { already, ignored, knownInAnki, phrasesAlready, notes } = plan;
   if (already.size + ignored.size + phrasesAlready.length + notes.size === 0) return null;
-  const kept = [...already].filter(([word]) => !(raise && knownInAnki.has(word))).map(([, word]) => word);
+  const kept = [...already].filter(([word]) => !knownInAnki.has(word)).map(([, word]) => word);
   const [learning, known] = [levelName(levels.value, learningLevel()), levelName(levels.value, KNOWN)];
   return (
     <div class="anki-choice">
