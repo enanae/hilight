@@ -9,7 +9,7 @@ import { loadVietnameseWords } from '../text/vietnamese-words';
 import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import type { Book } from '../types';
-import { clearBook, loadBook, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
+import { clearBook, loadBook, openLast, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { charsPerPage } from './chapter-place';
@@ -21,7 +21,7 @@ import { loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
-import { openOnShelf, refreshShelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
+import { openOnShelf, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
@@ -180,7 +180,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
     splitFirst = await beginSplitFirst(book, lang, overtaken);
     if (splitFirst) {
       // On the shelf before the wait, so that the book opens again, and the split goes on, if HiLight is closed meanwhile.
-      const kept = await keepOnShelf(book, file, file.name, at, () => {});
+      const kept = await keepOnShelf(book, file, file.name, at, () => {}, overtaken);
       if (!overtaken()) {
         if (kept) rememberLastTitle(titleOf(book));
         waitForSplit();
@@ -205,7 +205,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   // The free book starts at its first line: it was opened with "Start with a free book", and a title page with a second
   // "Start reading" was one press too many (interviews, 24 Dec 2026).
   if (openedIn) void offerTitlePage(openedIn, firstOpen !== null && from !== 'starter');
-  const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }));
+  const keep = (): Promise<boolean> => keepOnShelf(book, file, file.name, at, () => failToOpen(file, 'full', { retry: keep }), overtaken);
   void keep().then(keptOnShelf);
 }
 
@@ -304,9 +304,11 @@ function awaitKeeping(): (kept: boolean) => void {
  * start screen lists it. Failing to keep it is harmless, except that the
  * reader is told when there was no room for it.
  */
-function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }, onFull?: () => void): Promise<boolean> {
+function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: number; scrollFraction: number }, onFull?: () => void, overtaken: () => boolean = () => false): Promise<boolean> {
+  // Closed, or another book in its place, while this one was being kept. A book kept before it is shown is not in the reader yet.
+  const stillOpen = () => reader.book.peek() === book || !overtaken();
   const place = at ?? { sectionIndex: 0, scrollFraction: 0 };
-  return saveBook({
+  const entry = {
     id: bookKey(book) ?? name,
     name,
     title: titleOf(book) || name,
@@ -315,9 +317,10 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
     sectionCount: book.sectionCount,
     ...place,
     file,
-  }).then(
+  };
+  return saveBook(entry, stillOpen).then(
     ({ id, removed }) => {
-      openOnShelf.value = { book, id };
+      if (stillOpen()) openOnShelf.value = { book, id };
       noteShelfFile(book, { id, bytes: file.size });
       refreshShelf();
       if (removed.length > 0) showNotice(roomMadeMessage(removed), roomMadeDetail(removed.length));
@@ -475,7 +478,7 @@ export async function restoreLastBook(): Promise<void> {
     }
     if (overtaken()) return;
     // A book kept by a version before the shelf moves onto it.
-    if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position());
+    if (saved.id === undefined) keepOnShelf(book, saved.file, saved.name, reader.position(), undefined, overtaken);
   };
   // A long wait for the language pack holds up nothing else the app does as it starts, such as saying why it closed.
   if (splitFirst) void show().catch((error: unknown) => console.error('[hilight] could not show the last book:', error));
@@ -599,6 +602,7 @@ export function closeBook(): void {
   // Also a book still opening: it does not come up over the start page once it is ready.
   turns++;
   saveReadingPosition();
+  const closed = openShelfId();
   reader.close();
   panel.value = null;
   modal.value = null;
@@ -610,5 +614,14 @@ export function closeBook(): void {
   forgetLastTitle();
   // The book's end may have been on screen: the footline it darkened goes back to its own tone (chapter-end.tsx).
   document.documentElement.removeAttribute('data-book-end-in-view');
-  clearBook().then(refreshShelf, () => {});
+  const at = Date.now();
+  // At once, so that the start page never offers to go on with another book while this is stored.
+  if (closed !== null) shelf.value = openLast(shelf.peek(), closed, at);
+  clearBook(closed, at).then(refreshShelf, () => {});
+}
+
+/** The id the book on screen is kept under on the shelf, or null when no book is open or it is not kept yet. */
+function openShelfId(): string | null {
+  const kept = openOnShelf.peek();
+  return kept !== null && kept.book === reader.book.peek() ? kept.id : null;
 }

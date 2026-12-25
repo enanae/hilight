@@ -3,6 +3,7 @@ import { whileWorking } from '../while-working';
 import { percentOf } from '../../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
+import { bookToContinue, languageInProgress } from '../last-book';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -92,16 +93,6 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   );
 }
 
-/**
- * The language of the book read last, once the reader has read in it; null when there is none, none started, or it
- * was opened before the reader last picked a language (`chosenAt`).
- */
-export function languageInProgress(books: readonly ShelfBook[], chosenAt = 0): string | null {
-  const [current] = books;
-  if (!current || notStarted(current) || current.openedAt <= chosenAt) return null;
-  return appLanguage(current.language);
-}
-
 /** For a reader with no books yet: the way back from a backup, what HiLight does in four steps, a first book, and their own file. */
 function Welcome({ onBrowse }: { onBrowse(): void }) {
   const starter = starterBook(language.value);
@@ -179,9 +170,8 @@ function useFirstTabOnTheMainButton(hidden: boolean): void {
  * always in sight while the page scrolls above it (story GS1). It is the last thing on the page, after About HiLight: a
  * pinned band stays at the foot only inside the box it is in, so a band placed above the footer was left behind when the
  * reader scrolled to the footer, and its card, drawn to meet the foot of the screen, ended in a straight cut in the
- * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with the last
- * book in the language the page is about, not the last of all (R22 hana-3: French picked, and Continue reading opened
- * the Norwegian book).
+ * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with
+ * the book open last (last-book.ts).
  */
 function StartBand({ returning }: { returning: boolean }) {
   if (!returning) {
@@ -197,7 +187,7 @@ function StartBand({ returning }: { returning: boolean }) {
       </div>
     );
   }
-  const book = goOnWith(shelf.value, language.value, learningChosenAt.value);
+  const book = bookToContinue(shelf.value, language.value, learningChosenAt.value);
   return book && <GoOnReading book={book} />;
 }
 
@@ -408,22 +398,6 @@ function RoundRow() {
  * Continue reading, alone in the bottom band where the thumb is (story GS2): the book it opens is the first row of
  * Recent books just above, so the band does not name it again (findings-practice-sort 2).
  */
-/** The book of the language opened last: the one Continue reading opens. */
-export function lastBookIn(books: readonly ShelfBook[], lang: string): ShelfBook | null {
-  return books.find((book) => appLanguage(book.language) === lang || book.language === lang) ?? null;
-}
-
-/**
- * The book Continue reading opens: the last one in the language the page is about; with none in it, the book read last,
- * unless the reader picked the language after opening that book (then there is nothing to go on with in it).
- */
-export function goOnWith(books: readonly ShelfBook[], lang: string, chosenAt: number): ShelfBook | null {
-  const inLanguage = lastBookIn(books, lang);
-  if (inLanguage) return inLanguage;
-  const [last] = books;
-  return last && last.openedAt > chosenAt ? last : null;
-}
-
 function GoOnReading({ book }: { book: ShelfBook }) {
   return (
     <div class="start-band">

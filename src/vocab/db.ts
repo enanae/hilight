@@ -62,7 +62,7 @@ export interface ShelfBook {
   progress?: number;
   /** How far through the book's story the reader was, 0..1, as the bottom bar says it (story RK3); absent until measured. */
   story?: number;
-  /** When the book was last opened, in milliseconds since 1970. */
+  /** When the reader last had the book open: when they opened it, or closed it if they have since. In milliseconds since 1970. */
   openedAt: number;
   /**
    * When the book was first put on the shelf, in milliseconds since 1970; absent for books kept before this was
@@ -566,10 +566,20 @@ export async function deleteDefinitionsFrom(sources: readonly string[]): Promise
 
 // ─── The shelf: the books opened last ────────────────────────────────
 
-/** The books on the shelf, most recently opened first. */
+/** The books on the shelf, the one the reader had open last first: every place that asks for the last book takes it from this order. */
 export async function shelfBooks(): Promise<ShelfBook[]> {
   const shelf = await (await library()).get('books', SHELF);
-  return Array.isArray(shelf) ? shelf : [];
+  return Array.isArray(shelf) ? lastOpenFirst(shelf) : [];
+}
+
+/** Books by when they were last open, the latest first; of two with the same time, the one listed first. */
+function lastOpenFirst(books: readonly ShelfBook[]): ShelfBook[] {
+  return [...books].sort((a, b) => b.openedAt - a.openedAt);
+}
+
+/** Books with no time later than `now`: one kept while the device's clock was wrong would stay the last one open for good. */
+function noneAfter(books: readonly ShelfBook[], now: number): ShelfBook[] {
+  return books.map((book) => (book.openedAt > now ? { ...book, openedAt: now } : book));
 }
 
 /** A shelf book's bytes, or null when they are gone. */
@@ -585,8 +595,11 @@ export async function shelfBookFile(id: string): Promise<Blob | null> {
  * a time; the error is passed on when there is none left to remove.
  * The bytes are written once per book (Safari can lose a stored file rewritten
  * while the page goes away); its place is rewritten with the list.
+ * `stillOpen` is asked once the bytes are read, which takes a moment for a large book: a book closed meanwhile, or
+ * followed by another, is kept but is not the one reopened.
  */
-export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }): Promise<{ id: string; removed: string[] }> {
+export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob }, stillOpen: () => boolean = () => true): Promise<{ id: string; removed: string[] }> {
+  const openedAt = Date.now();
   const { file, ...named } = book;
   const bytes = await file.arrayBuffer();
   const entry = { ...named, id: await shelfIdFor(named.id, bytes) };
@@ -594,7 +607,7 @@ export async function saveBook(book: Omit<ShelfBook, 'openedAt'> & { file: Blob 
   const removed: string[] = [];
   for (;;) {
     try {
-      await putBook({ ...entry, openedAt: Date.now() }, bytes);
+      await putBook({ ...entry, openedAt }, bytes, stillOpen);
       return { id: entry.id, removed };
     } catch (error) {
       // What the books' reads take goes before any book does: they are made again when needed.
@@ -649,21 +662,22 @@ function sameBytes(a: ArrayBuffer, b: ArrayBuffer): boolean {
   return true;
 }
 
-async function putBook(entry: ShelfBook, bytes: ArrayBuffer): Promise<void> {
+async function putBook(entry: ShelfBook, bytes: ArrayBuffer, stillOpen: () => boolean): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
   const shelf = await tx.store.get(SHELF);
   const all: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const before = all.find((b) => b.id === entry.id);
   const rest = all.filter((b) => b.id !== entry.id);
-  const kept = [withHistory(entry, before), ...rest].slice(0, SHELF_MAX);
+  // Books opened after this one, while its bytes were read, stay before it.
+  const kept = lastOpenFirst([withHistory(entry, before), ...noneAfter(rest, Date.now())]).slice(0, SHELF_MAX);
   if (!(await tx.store.getKey(bookData(entry.id)))) queued(tx.store.put(bytes, bookData(entry.id)));
-  for (const dropped of rest.slice(SHELF_MAX - 1)) {
+  for (const dropped of all.filter((b) => !kept.some((k) => k.id === b.id))) {
     queued(tx.store.delete(bookData(dropped.id)));
     queued(tx.store.delete(bookWordCounts(dropped.id)));
     queued(tx.store.delete(bookRead(dropped.id)));
   }
   queued(tx.store.put(kept, SHELF));
-  queued(tx.store.put(entry.id, OPEN_BOOK));
+  if (stillOpen()) queued(tx.store.put(entry.id, OPEN_BOOK));
   // The book is on the shelf now: the earlier version's copy is not needed.
   queued(tx.store.delete(LEGACY_BOOK));
   queued(tx.store.delete(LEGACY_DATA));
@@ -945,11 +959,23 @@ export async function saveBookPosition(sectionIndex: number, scrollFraction: num
   await tx.done;
 }
 
-/** No book is reopened at the next start; the shelf keeps its books. */
-export async function clearBook(): Promise<void> {
+/**
+ * No book is reopened at the next start; the shelf keeps its books. `closed`, the id of the book the reader closed, is
+ * from then on the one they had open last, also when another was opened in another tab meanwhile.
+ */
+export async function clearBook(closed: string | null = null, at = Date.now()): Promise<void> {
   const tx = (await library()).transaction('books', 'readwrite');
+  const shelf = closed === null ? undefined : await tx.store.get(SHELF);
+  if (Array.isArray(shelf)) queued(tx.store.put(openLast(shelf, closed!, at), SHELF));
   queued(tx.store.delete(OPEN_BOOK));
   queued(tx.store.delete(LEGACY_BOOK));
   queued(tx.store.delete(LEGACY_DATA));
   await tx.done;
+}
+
+/** The shelf with book `id` as the one the reader had open last, at `at`. */
+export function openLast(books: readonly ShelfBook[], id: string, at: number): ShelfBook[] {
+  const closed = books.find((book) => book.id === id);
+  if (!closed) return [...books];
+  return lastOpenFirst([{ ...closed, openedAt: at }, ...noneAfter(books.filter((book) => book !== closed), at)]);
 }
