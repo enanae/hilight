@@ -15,7 +15,7 @@
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--gap-groups);
 }
 /* While a card or the end is shown, held to the dialog's height, so that the card and the end's list are the boxes
    that scroll, as meant. Without it they grew with their text, the dialog's body scrolled instead, and the wheel over
@@ -48,7 +48,7 @@
 .practice-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
 }
 
 .practice-card:focus {
@@ -113,7 +113,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   margin-top: auto;
 }
 

@@ -26,7 +26,7 @@
 }
 /* Each cell: its circle, and the step's name under it (F-035: readers could not name the circles alone). */
 .level-practice > .joined-row > button {
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   padding: 6px var(--space-1);
 }
 .level-practice-step-name {
@@ -62,8 +62,8 @@
 .step-sample {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
-  margin-top: var(--space-2);
+  gap: var(--gap-rows);
+  margin-top: var(--gap-parts);
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
   background: var(--paper);
@@ -80,12 +80,12 @@
   line-height: 1.4;
 }
 .step-sample-meaning {
-  margin: var(--space-1) 0 0;
+  margin: var(--gap-parts) 0 0;
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
 .step-sample-asks {
-  margin: 0 0 var(--space-1);
+  margin: 0 0 var(--gap-parts);
   font-size: var(--text-base);
   font-weight: 600;
 }
@@ -96,7 +96,7 @@
 }
 .step-sample .practice-choices {
   flex: none;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   max-width: 45%;
 }
 .step-sample .practice-choice {
@@ -112,7 +112,7 @@
 .step-sample-show {
   flex: none;
   max-width: 45%;
-  padding: var(--space-2) 14px;
+  padding: var(--space-2) 12px;
   font-size: var(--text-sm);
   text-align: center;
 }
@@ -126,7 +126,7 @@
 .space-parts {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--gap-groups);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -136,7 +136,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
+  gap: 4px var(--gap-rows);
   min-height: calc(var(--row-h) - 12px);
 }
 .space-part-text {
@@ -174,15 +174,15 @@
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   font-family: var(--font-book);
   font-size: var(--text-lg);
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
 }
 .moves-sample-step {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .moves-sample-step > :last-child {
   padding: var(--space-1) 4px;
@@ -204,7 +204,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: 8px;
-  margin-top: 12px;
+  margin-top: var(--gap-groups);
 }
 
 .book-words-buttons {

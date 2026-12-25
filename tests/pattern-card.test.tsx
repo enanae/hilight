@@ -50,8 +50,8 @@ describe("a pattern's card where the device translates", () => {
     vi.doMock('../src/translate/translator', async (original) => ({
       ...(await original<object>()),
       translationSupport: async () => 'ready',
-      translateWord: async () => ({ words: ['the', 'hippo', 'comes', 'out'], sentence: '' }),
-      knownWordTranslation: (_b: string, gap: string) => (gap === '河馬出來' ? { words: ['the', 'hippo', 'comes', 'out'], sentence: '' } : undefined),
+      translateWord: async () => ({ words: ['the', 'hippo', 'comes', 'out'], sentence: '', run: 'the hippo comes out' }),
+      knownWordTranslation: (_b: string, gap: string) => (gap === '河馬出來' ? { words: ['the', 'hippo', 'comes', 'out'], sentence: '', run: 'the hippo comes out' } : undefined),
     }));
     const { PatternCard: Card } = await import('../src/app/components/word-panel/PatternCard');
     const pieces = [{ own: '趁' }, { gap: '河馬出來', before: '趁', after: '的時候', slots: [{ word: '河馬' }, { word: '出來' }] }, { own: '的時候' }];

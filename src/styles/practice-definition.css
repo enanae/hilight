@@ -5,7 +5,7 @@
 .practice-meaning-row {
   display: flex;
   align-items: flex-start;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .practice-meaning-row > :first-child {
   min-width: 0;
@@ -35,7 +35,7 @@
   inset: calc((var(--control-h-small) - var(--target-min)) / 2);
 }
 .practice-answer .practice-check-button {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 .practice-sheet-scrim {
   position: absolute;
@@ -63,7 +63,7 @@
 .practice-sheet-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
   min-height: 0;
   padding: var(--space-5) var(--space-6) var(--gap-to-edge);
   overflow-y: auto;
@@ -74,7 +74,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   margin: 0;
   font-size: var(--text-base);
   color: var(--text-muted);
@@ -82,14 +82,14 @@
 .practice-sheet-senses {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .practice-sense {
   justify-content: flex-start;
-  gap: var(--space-5);
+  gap: var(--gap-rows);
   font-size: var(--text-lg);
   text-align: start;
 }
@@ -114,7 +114,7 @@
 .practice-sheet-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .practice-sheet-actions > .btn {
   justify-content: center;
@@ -142,7 +142,7 @@
 .practice-sheet-others {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .practice-sheet-others-title {
   margin: 0;
@@ -151,7 +151,7 @@
 .practice-sheet-others-words {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .practice-sheet-note textarea {
   width: 100%;

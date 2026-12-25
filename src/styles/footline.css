@@ -35,7 +35,7 @@
   container-type: inline-size;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--gap-rows);
   width: 100%;
   height: var(--hl-foot-h);
   padding: 0 16px env(safe-area-inset-bottom, 0px);
@@ -177,7 +177,7 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 14px;
+  gap: var(--gap-groups);
   height: var(--row-h);
   padding: 0 16px;
   border: 0;
@@ -193,7 +193,7 @@
   content: '';
   position: absolute;
   bottom: 0;
-  inset-inline: 52px 0;
+  inset-inline: 54px 0;
   height: 0.5px;
   background: var(--separator);
   pointer-events: none;
@@ -323,10 +323,10 @@
 
 /* The Text sheet holds Settings' own Page controls (DD3), set closer together so that most of the page stays in view. */
 .text-sheet.open {
-  row-gap: var(--space-5);
+  row-gap: var(--gap-groups);
 }
 .text-sheet .try-field {
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .text-sheet .theme-thumb {
   min-height: 4.5rem;
@@ -340,7 +340,7 @@
   flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   /* As the frame (V4, Text sheet): tall enough for 縦書き standing up, the words beside it. */
   min-height: 52px;
   /* Room at the start for the chosen cell's tick (joined-row.css). */
@@ -378,7 +378,7 @@
 
 /* "This book, as HiLight read it" (O2): rows of a label and its control, each under a rule, then Done across the sheet. */
 .book-as-read.open {
-  row-gap: var(--space-5);
+  row-gap: var(--gap-groups);
 }
 .as-read-rows {
   display: grid;
@@ -386,7 +386,7 @@
 .as-read-row {
   display: grid;
   grid-template-columns: 5.75rem minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   align-items: center;
   padding: var(--space-4) 0;
   border-top: 1px solid var(--border);
@@ -409,7 +409,7 @@
 }
 .as-read-control {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .as-read-choices {
   display: flex;
@@ -428,7 +428,7 @@
 
 /* "HiLight on your Home Screen" (story O5): why, three drawn steps, and the button that makes the file. */
 .home-screen-how.open {
-  row-gap: var(--space-5);
+  row-gap: var(--gap-groups);
 }
 .home-screen-why {
   margin: 0;
@@ -441,7 +441,7 @@
 .home-screen-howto > li {
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr);
-  gap: calc(var(--space-4) + var(--space-1));
+  gap: var(--gap-rows);
   align-items: center;
   padding: var(--space-4) 0;
   border-top: 1px solid var(--border);

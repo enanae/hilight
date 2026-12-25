@@ -81,8 +81,8 @@
 .input-full {
   display: block;
   width: 100%;
-  margin-top: var(--space-2);
-  padding: var(--space-4) 0.625rem;
+  margin-top: var(--gap-parts);
+  padding: var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
   font-size: var(--text-base);
@@ -179,8 +179,8 @@
   flex-direction: row-reverse;
   justify-content: flex-start;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  margin-top: var(--space-8);
+  gap: var(--gap-rows);
+  margin-top: var(--gap-sections);
 }
 
 /* On a phone the answers fill the width, one above the other, the main one on top. */

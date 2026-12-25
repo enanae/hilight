@@ -2,7 +2,7 @@
 /* "All | No translation (N)" above the list: two joined buttons the width of the list. */
 .vb-missing-filter {
   grid-auto-columns: 1fr;
-  margin: 0 calc(var(--space-4) + 0.5rem) var(--space-2);
+  margin: 0 calc(var(--gap-rows) + 0.5rem) var(--gap-parts);
 }
 /* The definition with its source label; or why there is none, with Get it and Add a definition. */
 .phrase-definition-line {
@@ -13,7 +13,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: var(--gap-rows) 8px;
   width: 100%;
 }
 .phrase-definition-line-missing {
@@ -33,7 +33,7 @@
 .phrase-definition-missing .phrase-translation-actions {
   gap: 8px;
   margin-left: 0;
-  margin-top: 6px;
+  margin-top: var(--gap-rows);
 }
 .phrase-definition-missing > .definition-box {
   flex: 1 1 100%;
@@ -60,7 +60,7 @@
 }
 .vocab-panel > .vocab-header.frame-head {
   min-height: 0;
-  padding: var(--space-1) var(--space-6) 10px;
+  padding: var(--space-1) var(--space-6) 8px;
   border-bottom: 0;
 }
 .vocab-panel > .vocab-header .frame-title {
@@ -78,7 +78,7 @@
   font-weight: 600;
 }
 .vt-top {
-  padding: 0 var(--space-6) 10px;
+  padding: 0 var(--space-6) 8px;
 }
 .vt-top[hidden] {
   display: none;
@@ -111,7 +111,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 12px 0 0;
+  margin: var(--gap-groups) 0 0;
   font-size: var(--text-base);
   line-height: 1.3;
   color: var(--text);
@@ -127,12 +127,12 @@
    bar moves when it arrives: a fixed padding fell out of step with the label's size and moved the list by 6.5 px. */
 .vt-share-track {
   position: relative;
-  margin: 10px 0 0;
+  margin: var(--gap-rows) 0 0;
 }
 .vt-share-began-label,
 .vt-share-track:not(:has(> .vt-share-began-label))::after {
   display: block;
-  margin-top: 6px;
+  margin-top: var(--gap-rows);
   font-size: var(--text-base);
 }
 .vt-share-track:not(:has(> .vt-share-began-label))::after {
@@ -183,22 +183,22 @@
 .vt-share-key {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
-  margin: 6px 0 0;
+  gap: var(--gap-parts) var(--gap-groups);
+  margin: var(--gap-rows) 0 0;
   font-size: var(--text-lg);
   color: var(--text);
 }
 .vt-share-key > span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--gap-rows);
 }
 .vt-share-aa {
-  padding: 0 3px;
+  padding: 0 4px;
   font: 500 var(--text-base) var(--font-book);
 }
 .vt-orders {
-  margin-top: 12px;
+  margin-top: var(--gap-groups);
   border-radius: var(--radius-track);
 }
 .vt-orders > button {
@@ -215,8 +215,8 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--gap-buttons);
-  margin: 10px 0 0;
-  padding: 6px 10px;
+  margin: var(--gap-rows) 0 0;
+  padding: 6px 8px;
   border-radius: var(--radius-lg);
   background: var(--layer-card);
   font-size: var(--text-base);
@@ -228,13 +228,13 @@
 }
 /* What the list shows when it is not plain: found in sentences (VT5), or what Most frequent means (VT3). */
 .vt-info {
-  margin: 8px var(--space-1) 0;
+  margin: 8px var(--gap-parts) 0;
   font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text-muted);
 }
 .vt-info.vocab-scan-status {
-  margin-inline-start: var(--space-1);
+  margin-inline-start: var(--gap-parts);
 }
 
 /* The paper: only the list scrolls. */
@@ -284,7 +284,7 @@
   padding-block: var(--space-3);
 }
 .vocab-panel .vb-row-line {
-  gap: 10px;
+  gap: var(--gap-rows);
 }
 .vocab-panel .vb-row-word {
   font-size: var(--text-xl);
