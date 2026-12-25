@@ -8,17 +8,17 @@
 .footline-paged > .footline-row {
   flex: 1 1 auto;
   min-width: 0;
-  padding-inline-start: 10px;
+  padding-inline-start: 8px;
 }
 .footline-page {
   display: inline-flex;
   flex: none;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   min-width: var(--control-h-small);
   height: var(--control-h-small);
-  margin-inline-start: 12px;
+  margin-inline-start: var(--gap-rows);
   padding: 0;
   border: 0;
   border-radius: var(--button-corners);
@@ -63,7 +63,7 @@ body:has(.message-line) .vertical-foot {
 .book-progress {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--gap-rows);
   color: var(--text-muted);
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
@@ -85,8 +85,8 @@ body:has(.message-line) .vertical-foot {
 .reading-order {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 10px;
+  gap: var(--gap-groups);
+  padding: 8px;
   border-radius: var(--radius-lg);
   background: var(--fill);
 }
@@ -139,7 +139,7 @@ body:has(.message-line) .vertical-foot {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: var(--gap-rows);
   translate: 0 -50%;
 }
 .spread-turn-forward {

@@ -56,7 +56,7 @@
 .frame-sheet > .frame-head {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   box-sizing: border-box;
   min-height: 56px;
   flex-shrink: 0;
@@ -132,7 +132,7 @@
   row-gap: var(--gap-groups);
 }
 .frame-back {
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .frame-back-label {
   overflow: hidden;
@@ -301,7 +301,7 @@
 }
 .text-sheet.frame-sheet > .frame-body {
   display: grid;
-  row-gap: var(--space-5);
+  row-gap: var(--gap-groups);
   min-height: 0;
   padding: var(--space-5) var(--space-6) var(--gap-to-edge);
   overflow-y: auto;
@@ -390,7 +390,7 @@
     'back back .'
     'close close close';
   column-gap: var(--gap-buttons);
-  row-gap: var(--space-6);
+  row-gap: var(--gap-groups);
 }
 .hl-popup-moves.panel-nav.panel-nav-step.panel-nav-step-end {
   grid-template-areas: '. close back';
@@ -418,7 +418,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   min-width: 0;
   min-height: var(--control-h);
   padding: 0 var(--space-4);
