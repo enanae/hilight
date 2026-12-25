@@ -1129,7 +1129,7 @@
   /* The screen's whole width, under the column and its padding. */
   margin: 0 calc(-1 * var(--book-pad));
   padding: var(--space-4) var(--book-pad) 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk-deep);
 }
 .hl-book-end-card {

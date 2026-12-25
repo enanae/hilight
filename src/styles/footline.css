@@ -7,7 +7,6 @@
    contents (::before). The page keeps its height: nothing in the text moves or rewraps. */
 .footline {
   --foot-tone: var(--desk);
-  --foot-radius: 20px;
   /* Last on the screen, though second in the document (ReaderArea.tsx). */
   order: 1;
   position: relative;
@@ -20,7 +19,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--foot-radius) var(--foot-radius) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--foot-tone);
   box-shadow: var(--shadow-up);
   pointer-events: none;
@@ -286,7 +285,7 @@
     top: max(var(--hl-head-h), calc(0.22 * var(--screen-h-small)));
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
     transform: translateY(calc(100% + var(--hl-foot-h)));
     visibility: hidden;
@@ -308,7 +307,7 @@
   width: auto;
   margin: 0;
   border-width: 1px 0 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   /* A short window (a phone's width at 400 % zoom): the sheet keeps below the running head and scrolls. */
   max-height: calc(100% - var(--hl-foot-h) - var(--hl-head-h));
   overflow-y: auto;

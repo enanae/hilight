@@ -48,7 +48,7 @@
   top: calc(1.75rem - 3px);
 }
 :is(.page-picture, .page-picture-edge) > .footline {
-  --foot-radius: 10px;
+  --layer-radius: 10px;
   display: block;
 }
 :is(.page-picture, .page-picture-edge) .footline-row {
