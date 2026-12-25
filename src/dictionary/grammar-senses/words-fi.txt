@@ -120,7 +120,8 @@ kesällä	Noun	in the summer
 norjassa	Noun	in Norway
 pitävät	Verb	they keep, they hold; they like (pitävät siitä: they like it)
 varaa	Noun	room (for); money for (minulla ei ole varaa: I cannot afford it)
-kuiville	Adjective	dry (more than one)
+kuiville	Adjective	to dry (kuiville alueille: to dry areas)
+kuiville	Adverb	onto dry land (päästä kuiville: to get out of trouble)
 kampasi	Verb	combed
 keräsi	Verb	collected, gathered
 kohtasi	Verb	met
