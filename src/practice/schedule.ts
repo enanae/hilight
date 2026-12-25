@@ -88,9 +88,20 @@ export function answer(record: PracticeRecord | undefined, correct: boolean, now
   return { box, due: now + INTERVAL_DAYS[box - 1]! * DAY_MS };
 }
 
+/** The furthest ahead a word can be due: the longest interval, and a day for a clock that was a little ahead. */
+const LONGEST_WAIT_MS = (INTERVAL_DAYS[LAST_BOX - 1]! + 1) * DAY_MS;
+
+/**
+ * Whether the word's time has not come yet. A time further off than any interval was written while the device's clock
+ * was wrong (a year ahead, say): the word would not be asked again for that long, so it counts as due now.
+ */
+export function isWaiting(record: PracticeRecord, now: number): boolean {
+  return record.due > now && record.due <= now + LONGEST_WAIT_MS;
+}
+
 /** Whether a right answer comes before the word's gap has run out: it practised the word, but proves no memory yet. */
 export function isEarly(record: PracticeRecord | undefined, now: number): boolean {
-  return record !== undefined && !record.missed && record.due > now;
+  return record !== undefined && !record.missed && isWaiting(record, now);
 }
 
 /**
@@ -146,7 +157,7 @@ export function answeredToday(record: PracticeRecord | undefined, now: number): 
 
 /** Whether the word is due: never practised, or its time has come. */
 export function isDue(record: PracticeRecord | undefined, now: number): boolean {
-  return record === undefined || record.due <= now;
+  return record === undefined || !isWaiting(record, now);
 }
 
 /**
@@ -171,7 +182,7 @@ export function dueWords(words: readonly string[], records: Readonly<Record<stri
  * were due, and 949 when 600 cards existed).
  */
 export function isDueAgain(record: PracticeRecord | undefined, now: number): boolean {
-  return record !== undefined && record.due <= now;
+  return record !== undefined && !isWaiting(record, now);
 }
 
 /**
