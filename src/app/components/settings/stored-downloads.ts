@@ -34,6 +34,9 @@ export interface Download {
   language?: string;
 }
 
+/** What the downloads take on the device, those only partly there included. */
+export const bytesTaken = (downloads: readonly Download[]): number => downloads.reduce((sum, { bytes, partly = 0 }) => sum + bytes + partly, 0);
+
 const MB = 1e6;
 
 /** What is measured for the downloads without a state of their own (storage-use.ts). */

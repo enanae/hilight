@@ -19,7 +19,7 @@ import { PlacedMessage } from '../PlacedMessage';
 import { CardSection, FactRow, SmallAction } from './parts';
 import { RemoveButtons } from './RemoveButtons';
 import { allDownloads, bytesOf, keptBooks, keptFiles, measureStorage, removeDownload, removePart, spaceWith } from './storage-use';
-import type { Download } from './stored-downloads';
+import { bytesTaken, type Download } from './stored-downloads';
 import { useRemoval, type Removal } from './use-removal';
 
 /** The key under which "Remove all" asks, beside the keys of the rows. */
@@ -47,7 +47,7 @@ function Stored({ onGo, files }: { onGo(page: SettingsPage): void; files: readon
   const noun = deviceNoun();
   return (
     <div class="book-page-body settings-rows">
-      <SpaceCard downloads={bytesOf([...here, ...elsewhere])} books={bytesOf(books ?? [])} files={bytesOf(files)} />
+      <SpaceCard downloads={bytesTaken([...here, ...elsewhere])} books={bytesOf(books ?? [])} files={bytesOf(files)} />
       <CardSection title="Downloads for reading offline">
         {here.length === 0 && <p class="storage-none">{`There are no downloads on this ${noun}.`}</p>}
         {here.map((download) => (
@@ -157,7 +157,7 @@ function DownloadRow({ download, removal, onRemove }: { download: Download; remo
     </SmallAction>
   );
   if (partly > 0) {
-    const hint = note ?? `${sizeText(partly)} of ${sizeText(size ?? partly)} is on this ${deviceNoun()}. Press Download to get the rest.`;
+    const hint = note ?? `Part of it is on this ${deviceNoun()}. Press Download to get the rest.`;
     return (
       <StoredRow name={name} size={size} hint={<HintOrQuestion hint={hint} question="You can download it again here." asking={asking} />}>
         <RemoveButtons label={`Remove ${name}`} asking={asking} onAsk={() => removal.ask(key)} onKeep={removal.keep} onRemove={onRemove} beside={downloadButton}>

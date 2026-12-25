@@ -11,7 +11,7 @@ import { refreshFormTables } from '../../form-tables';
 import { dictionarySize, refreshDictionary } from '../../offline-dictionaries';
 import { freePart, otherPart, spaceParts, spaceUse, type SpacePart, type SpaceUse } from '../../space';
 import { LANGUAGES } from '../../state';
-import { downloads, type Download } from './stored-downloads';
+import { bytesTaken, downloads, type Download } from './stored-downloads';
 
 /** What the browser said on opening that HiLight takes and may take; null where it does not say, or not yet. */
 const deviceSpace = signal<SpaceUse | null>(null);
@@ -45,7 +45,7 @@ export async function measureStorage(): Promise<void> {
   batch(() => {
     deviceSpace.value = use;
     kept.value = removals.slice(removedBefore).reduce(without, parts);
-    unmeasured.value = use && otherPart(use.usage, [...parts, ...allDownloads.value]);
+    unmeasured.value = use && otherPart(use.usage, [...parts, { bytes: bytesTaken(allDownloads.value) }]);
   });
 }
 
