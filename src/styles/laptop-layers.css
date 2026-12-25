@@ -61,9 +61,11 @@
   }
   /* The shelf of books opens above the book's card and slides it down (running-head.css): a place lying on the card
      slides down with it, like a card on top of another, instead of being cut off at the card's top edge (Ane, 18 Dec).
-     --shelf-h is set on the places themselves (RunningHead.tsx). Each state keeps its own slide in and out. */
+     --shelf-shift is set on the places themselves, only while the shelf is open (RunningHead.tsx): a place with a
+     translate, even of nothing, is what a fixed part inside it is measured against. Each state keeps its own slide in
+     and out. */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel) {
-    translate: 0 var(--shelf-h, 0px);
+    translate: var(--shelf-shift, none);
     transition:
       transform var(--dur-leave) var(--ease-leave),
       translate var(--dur-panel) var(--ease-arrive);
@@ -72,6 +74,12 @@
     transition:
       transform var(--dur-panel) var(--ease-arrive),
       translate var(--dur-panel) var(--ease-arrive);
+  }
+  /* The places drawn in a dialog (Settings, Help, Practice, Sort, Reading log, Backups) come in and go by themselves
+     (motion.css), so they only need the slide with the shelf. */
+  .modal.frame-column {
+    translate: var(--shelf-shift, none);
+    transition: translate var(--dur-panel) var(--ease-arrive);
   }
   /* The column's edge to drag is the card's own left edge. */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel) > .panel-resizer,
