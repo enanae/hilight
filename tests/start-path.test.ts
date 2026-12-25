@@ -64,11 +64,13 @@ const book = (title: string): Book => ({
 beforeEach(() => {
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
   localStorage.clear();
+  sessionStorage.clear();
   language.value = 'en';
   opening.value = null;
   seen.opening = [];
   closeBook();
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 describe('starting with a book stored from the last visit', () => {

@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-hnr5mb",
-  "why": "Two tabs with language packs: memory and what the reader meets, before any change",
+  "why": "Two tabs with language packs: memory and what the reader meets, with the memory given back out of sight",
   "runs": [
     { "probe": "two-tabs.js", "pack": "ko-ja-busy" },
     { "probe": "two-tabs.js", "pack": "ko-zh-busy" },
