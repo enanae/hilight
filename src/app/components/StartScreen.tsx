@@ -86,7 +86,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
           <Inspiration />
           <Links returning={returning} />
         </footer>
-        <StartBand returning={returning} />
+        <StartBand returning={returning} onBrowse={onBrowse} />
       </div>
     </div>
   );
@@ -183,7 +183,7 @@ function useFirstTabOnTheMainButton(hidden: boolean): void {
  * book in the language the page is about, not the last of all (R22 hana-3: French picked, and Continue reading opened
  * the Norwegian book).
  */
-function StartBand({ returning }: { returning: boolean }) {
+function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): void }) {
   if (!returning) {
     const starter = starterBook(language.value);
     if (!starter) return null;
@@ -198,7 +198,8 @@ function StartBand({ returning }: { returning: boolean }) {
     );
   }
   const book = goOnWith(shelf.value, language.value, learningChosenAt.value);
-  return book && <GoOnReading book={book} />;
+  if (!book) return null;
+  return shelfFinished(book) ? <OpenNextBook onBrowse={onBrowse} /> : <GoOnReading book={book} />;
 }
 
 /**
@@ -343,6 +344,9 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
   const removed = removedFromShelf.value;
   const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
   const rows: Array<ShelfBook | RemovedRow> = [...books];
+  // "Open a book" is offered once: in the band when the last book is finished, else in this list.
+  const last = goOnWith(books, language.value, learningChosenAt.value);
+  const inBand = last !== null && shelfFinished(last);
   if (removedRow) rows.splice(Math.min(Math.max(removedRow.index, 0), rows.length), 0, { removed: removedRow.book });
   return (
     <div class="start-books">
@@ -353,12 +357,14 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
         </h2>
         <ul class="start-group-card start-recent-list">
           {rows.map((row) => ('removed' in row ? <RemovedBook key={row.removed.id} book={row.removed} /> : <RecentBook key={row.id} book={row} />))}
-          <li>
-            <button type="button" class="start-row upload-browse" onClick={onBrowse}>
-              <Icon name="add-square" size={22} />
-              <span class="start-row-label">Open a book</span>
-            </button>
-          </li>
+          {!inBand && (
+            <li>
+              <button type="button" class="start-row upload-browse" onClick={onBrowse}>
+                <Icon name="add-square" size={22} />
+                <span class="start-row-label">Open a book</span>
+              </button>
+            </li>
+          )}
         </ul>
       </section>
       <nav class="start-group-card" aria-label="Your words">
@@ -432,6 +438,20 @@ function GoOnReading({ book }: { book: ShelfBook }) {
           Continue reading
         </button>
       </section>
+    </div>
+  );
+}
+
+/**
+ * In place of Continue reading once the last book is finished: "Choose your next book" at a book's end leads here, and
+ * the main button used to open the finished book again (first-hour readers, 25 Dec 2026).
+ */
+function OpenNextBook({ onBrowse }: { onBrowse(): void }) {
+  return (
+    <div class="start-band">
+      <button type="button" class="btn-primary start-wide" onClick={onBrowse}>
+        Open a book
+      </button>
     </div>
   );
 }
