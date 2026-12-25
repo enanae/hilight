@@ -1,4 +1,5 @@
 import { lettersLast } from './letter-names';
+import { readableGloss } from '../text/cedict-wording';
 import { onlyPointsToWords } from './meanings';
 import { withoutMarks } from '../text/word-key';
 import type { Definition, DictionaryEntry } from '../types';
@@ -395,10 +396,11 @@ export function readableDefinition(text: string): string {
 /**
  * Whether a definition as shown is the one `kept` names: a meaning the reader picked is kept as its text as it read
  * then, and a pick made before definitions were made readable (17 Dec 2026: "See usage note", "Classifier: …") must
- * still find its meaning, or the panel quietly goes back to the dictionary's first.
+ * still find its meaning, or the panel quietly goes back to the dictionary's first. So must one made before CC-CEDICT's
+ * notes came after its words (cedict-wording.ts, 25 Dec 2026).
  */
 export function sameDefinition(shown: string, kept: string): boolean {
-  return shown === kept || shown === readableDefinition(kept);
+  return shown === kept || shown === readableDefinition(kept) || shown === readableGloss(kept);
 }
 
 /** The entry with readable definitions (readableDefinition), also one kept from before; the same entry where nothing changes. */
