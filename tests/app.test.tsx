@@ -112,13 +112,13 @@ describe('App', () => {
     });
   });
 
-  it('opens Settings from the header on Reading, and the text size steps from dot to dot within its range on Text', async () => {
+  it('opens Settings from the header on Reading, and the text size steps from dot to dot within its range on Page and text', async () => {
     render(<App />);
     // The header's button; the toolbar's menu has a Settings item too.
     fireEvent.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Settings' }));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
-    const book = screen.getByRole('dialog', { name: /^Text/ });
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page and text/ }));
+    const book = screen.getByRole('dialog', { name: /^Page and text/ });
     act(() => void (fontSize.value = 17));
     const larger = within(book).getByRole<HTMLButtonElement>('button', { name: 'Larger text' });
     // A size kept from before the dots steps to the next dot: 17, then 18, then 20.
@@ -138,13 +138,13 @@ describe('App', () => {
     act(() => void (fontSize.value = 18));
   });
 
-  it('has four tabs, and sets line spacing, the right edge and the layout of vertical books on Text', async () => {
+  it('has four tabs, and sets line spacing, the right edge and the layout of vertical books on Page and text', async () => {
     render(<App />);
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
     const tabs = [...dialog.querySelectorAll('.place-tab')].map((tab) => tab.textContent);
-    expect(tabs).toEqual(['Reading', 'Study', 'Language', 'Data']);
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
+    expect(tabs).toEqual(['Reading', 'Practice', 'Language', 'Data']);
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page and text/ }));
     fireEvent.click(within(within(dialog).getByRole('radiogroup', { name: 'Line spacing' })).getByRole('radio', { name: 'Loose' }));
     expect(lineSpacing.value).toBe('loose');
     fireEvent.click(within(dialog).getByRole('checkbox', { name: 'Justify text' }));
@@ -339,7 +339,7 @@ describe('App', () => {
     language.value = 'ar';
     act(() => void (modal.value = 'settings'));
     const dialog = await findDialog('Settings');
-    fireEvent.click(within(dialog).getByRole('button', { name: /^Text/ }));
+    fireEvent.click(within(dialog).getByRole('button', { name: /^Page and text/ }));
     // Set in the book's own stylesheet, inside the card's shadow root.
     const card = () => dialog.querySelector<HTMLElement>('.book-card-text > div')!.shadowRoot!.querySelector<HTMLElement>('.book-content')!;
     expect(card().lang).toBe('ar');

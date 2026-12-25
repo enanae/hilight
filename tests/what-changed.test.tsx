@@ -35,7 +35,7 @@ describe('What changed (story Q12)', () => {
     const card = screen.getByRole('dialog', { name: 'What’s new' });
     // The three moves, and the bottom bar's "% known" now hidden while reading (story PG1).
     expect(card.querySelectorAll('.what-changed-row')).toHaveLength(4);
-    expect(card.textContent).toContain('The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.');
+    expect(card.textContent).toContain('The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Page and text.');
     expect(screen.getAllByRole('button').map((b) => b.textContent)).toEqual(['Close']);
   });
 
@@ -44,7 +44,7 @@ describe('What changed (story Q12)', () => {
     render(<WhatChanged />);
     const card = screen.getByRole('dialog', { name: 'What’s new' });
     expect([...card.querySelectorAll('.what-changed-row')].map((row) => row.textContent)).toEqual([
-      '2 pages left · The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.',
+      '2 pages left · The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Page and text.',
     ]);
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     reloadWhatChanged();
