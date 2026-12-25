@@ -161,3 +161,44 @@ export async function aGermanNounHasItsLevelOnItsPageInVocabulary(ctx) {
   assert.deepEqual(await savedWords(page), ['schwester'], 'still one saved word');
   await page.close();
 }
+
+/** Saved German words as version 2.4.0 left them: the noun twice, each with a level, the capital's set last. */
+const saveTheNounTwice = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onsuccess = () => {
+          const tx = open.result.transaction('words', 'readwrite');
+          tx.objectStore('words').put({ language: 'de', word: 'schwester', level: 1, changed: Date.now() - 120_000 });
+          tx.objectStore('words').put({ language: 'de', word: 'Schwester', level: 2, changed: Date.now() - 60_000 });
+          tx.oncomplete = () => {
+            open.result.close();
+            localStorage.setItem('hilight-words-joined', JSON.stringify({ de: { version: 3, at: '2026-12-25T00:00:00.000Z' } }));
+            resolve();
+          };
+          tx.onerror = () => reject(tx.error);
+        };
+      }),
+  );
+
+/** A noun that an earlier version saved twice is one saved word after the next opening, at the level set last. */
+export async function aGermanNounSavedTwiceIsJoinedOnOpening(ctx) {
+  const path = join(tmpdir(), 'e2e-tiere-am-fluss-twice.epub');
+  writeFileSync(path, book());
+  const page = await ctx.newPage(PHONE);
+  answerNounsWithTheirCapital(page);
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(path);
+  await page.waitForBook();
+  await saveTheNounTwice(page);
+  assert.deepEqual(await savedWords(page), ['Schwester', 'schwester'], 'saved twice, as before the update');
+
+  await page.reload();
+  await page.waitForBook();
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-words-joined') ?? '{}').de?.version > 3 || null, { message: 'the words joined' });
+  assert.deepEqual(await savedWords(page), ['schwester'], 'one saved word');
+  await page.waitFor(() => window.__e2e.words().some((w) => w.textContent === 'Schwester' && w.dataset.level === '2') || null, { message: 'its highlight in the book, at the level set last' });
+  await page.close();
+}

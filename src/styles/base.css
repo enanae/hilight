@@ -135,7 +135,7 @@ input[type='range'] {
 .header-left {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
 }
 
 /* The wordmark in the text's colour: the accent is kept for actions. */
@@ -155,7 +155,7 @@ input[type='range'] {
 .header-right {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 
 /* === Focus-visible for keyboard navigation ===
@@ -207,8 +207,8 @@ input[type='range'] {
 .field-error {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
+  gap: var(--gap-parts);
+  margin-top: var(--gap-parts);
   font-size: var(--text-sm);
   color: var(--text);
 }

@@ -38,8 +38,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin: var(--space-2) 0 0;
+  gap: var(--gap-rows);
+  margin: var(--gap-parts) 0 0;
   color: var(--text-muted);
   font-size: var(--text-base);
 }
@@ -51,7 +51,7 @@
 /* The whole account behind Details, under the short message, only once asked for. */
 .placed-message-detail {
   display: block;
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
 }
 
 .placed-message-undo {
@@ -105,7 +105,7 @@
 }
 .modal-body .empty-page-line,
 .empty-page-line {
-  margin: var(--space-5) 0 var(--space-6);
+  margin: var(--gap-groups) 0 var(--gap-groups);
   font-size: var(--text-xl);
   line-height: 1.4;
   color: var(--text);
@@ -152,7 +152,7 @@
 }
 .from-sentence-label {
   display: block;
-  margin-top: 0.2rem;
+  margin-top: var(--gap-parts);
   font-size: var(--text-base);
   line-height: 1.35;
   color: var(--text-muted);
@@ -167,7 +167,7 @@
   position: relative;
   z-index: 2;
   min-height: calc(var(--text-sm) * 1.4);
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--gap-parts);
   font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text-muted);
@@ -181,7 +181,7 @@
 .lists-picker {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .lists-picker-title {
   margin: 0;
@@ -203,7 +203,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   width: 100%;
   min-height: var(--row-h);
   padding: var(--space-2) var(--space-4);
@@ -226,7 +226,7 @@
 }
 .lists-picker-new {
   display: flex;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .lists-picker-field {
   flex: 1 1 0;

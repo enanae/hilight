@@ -249,7 +249,11 @@ function Credits(): JSX.Element {
       </li>
       <li>
         Thai word list (to join Thai words the browser splits in two): words_th.txt from{' '}
-        <a href="https://github.com/PyThaiNLP/pythainlp" target="_blank" rel="noopener noreferrer">PyThaiNLP</a>, in the public domain (CC0 1.0)
+        <a href="https://github.com/PyThaiNLP/pythainlp" target="_blank" rel="noopener noreferrer">PyThaiNLP</a>, in the public domain (CC0 1.0). Foreign names and borrowed words come from the page titles of{' '}
+        <a href="https://th.wikipedia.org" target="_blank" rel="noopener noreferrer">Thai Wikipedia</a>, under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, and from the{' '}
+        <a href="https://github.com/wannaphong/thai-english-transliteration-dictionary" target="_blank" rel="noopener noreferrer">Thai-English transliteration dictionary</a>{' '}
+        by Wannaphong Phatthiyaphaibun, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
       </li>
       <li>
         Chinese word counts (to split Chinese text into the words people use most): dict.txt.big from{' '}

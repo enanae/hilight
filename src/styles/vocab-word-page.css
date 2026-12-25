@@ -17,7 +17,7 @@
   z-index: 3;
 }
 .vt-word-head {
-  padding: 10px 18px 0;
+  padding: 8px var(--space-6) 0;
 }
 /* The word, then "small · adjective" on the line under it (story IN2). */
 .vt-word-word {
@@ -26,12 +26,12 @@
 }
 /* A Japanese or Chinese word's reading after it, as in the word panel. */
 .vt-word-reading {
-  margin-left: 10px;
+  margin-left: var(--gap-rows);
   font: 400 17px / 1.2 var(--font-ui);
   color: var(--text-muted);
 }
 .vt-word-def {
-  margin: var(--space-1) 0 8px;
+  margin: var(--gap-parts) 0 8px;
   font-size: 17px;
   line-height: 1.3;
   color: var(--text);
@@ -55,7 +55,7 @@
   position: relative;
   display: grid;
   grid-template-columns: 18px minmax(0, 1fr);
-  column-gap: var(--space-5);
+  column-gap: var(--gap-rows);
   padding-bottom: var(--space-7);
 }
 .vt-history-step:last-child {
@@ -93,7 +93,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  column-gap: var(--space-3);
+  column-gap: var(--gap-rows);
   min-width: 0;
 }
 .vt-history-reading {
@@ -113,7 +113,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -121,7 +121,7 @@
 .vt-history-parts > li {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .vt-history-plus {
   color: var(--ink2);
@@ -151,13 +151,13 @@
   color: var(--ink2);
 }
 .vt-history-line {
-  margin: var(--space-2) 0 0;
+  margin: var(--gap-parts) 0 0;
   font-size: 17px;
   line-height: 1.3;
   color: var(--text);
 }
 .vt-history-more {
-  margin-top: var(--space-7);
+  margin-top: var(--gap-sections);
   text-decoration: none;
 }
 .vt-word-levels {
@@ -170,18 +170,18 @@
 }
 /* The tabs (In context, Forms, Family): the tab look (place-tabs.css), first in the bottom bar, in thumb reach. */
 .vt-tabs {
-  margin: 0 -12px var(--gap-rows);
+  margin: 0 calc(-1 * var(--gap-rows)) var(--gap-rows);
 }
 .vt-word-page {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 12px 18px 18px;
+  padding: var(--space-6);
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--paper);
 }
 .vt-word-empty {
-  margin: 6px 0;
+  margin: var(--gap-rows) 0;
   color: var(--text-muted);
 }
 /* Define, the word page's first tab (Ane, 10 Dec, option A): the note at the top, then every definition as the word
@@ -189,24 +189,24 @@
    by space alone (16 px inside a group's head, 24 px between groups: spacing scale). A group of the word it is a form
    of is headed by that word in the book's typeface, with one plain line saying what form this is. */
 .vt-define-add-note {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--gap-sections);
 }
 .vt-define-note {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--gap-sections);
 }
 .vt-define-group + .vt-define-group {
-  margin-top: var(--space-8);
+  margin-top: var(--gap-sections);
 }
 .vt-define-kind {
-  margin: 0 0 var(--space-4) var(--space-1);
+  margin: 0 0 var(--gap-rows) var(--gap-parts);
   font: var(--heading);
   color: var(--text);
 }
 .vt-define-word {
   display: flex;
   align-items: baseline;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-2) var(--space-1);
+  gap: var(--gap-rows);
+  margin: 0 0 var(--gap-parts) var(--gap-parts);
 }
 .vt-define-other {
   font-size: var(--text-xl);
@@ -218,7 +218,7 @@
   color: var(--text-muted);
 }
 .vt-define-line {
-  margin: 0 0 var(--space-4) var(--space-1);
+  margin: 0 0 var(--gap-rows) var(--gap-parts);
   font-size: var(--text-base);
   color: var(--ink2, var(--text));
 }
@@ -226,7 +226,7 @@
   font-weight: 600;
 }
 .vt-define-source {
-  margin: var(--space-8) 0 0 var(--space-1);
+  margin: var(--gap-sections) 0 0 var(--gap-parts);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -235,7 +235,7 @@
 }
 /* Forms for a definition of a word type that never changes (bajo "under"): said once, above the other kinds' tables. */
 .vt-forms-unchanging {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--gap-groups);
   font-size: var(--text-lg);
   color: var(--text);
 }
@@ -247,10 +247,10 @@
    book. Lines only between sentences. */
 .vt-chapter-head {
   position: sticky;
-  top: -12px;
+  top: calc(-1 * var(--space-6));
   z-index: 1;
-  margin: 0 -18px;
-  padding: 10px 18px 6px;
+  margin: 0 calc(-1 * var(--gap-groups));
+  padding: 8px var(--space-6);
   background: var(--paper);
   font: var(--heading);
   color: var(--text);
@@ -273,7 +273,7 @@
   display: block;
   width: 100%;
   min-height: var(--target-min);
-  padding: 10px 0;
+  padding: 8px 0;
   border: 0;
   background: none;
   color: inherit;
@@ -291,7 +291,7 @@
   padding: 0 0 12px;
 }
 .vt-sentence-translation {
-  margin: 0 0 10px;
+  margin: 0 0 var(--gap-rows);
   font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text-muted);
@@ -310,8 +310,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 6px 20px;
-  margin: 0 0 6px;
+  gap: var(--gap-parts) var(--gap-groups);
+  margin: 0 0 var(--gap-rows);
   font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text);
@@ -328,10 +328,10 @@
   font: var(--text-lg) var(--font-book);
 }
 /* The stuck row sits on a band of solid paper: the rows scroll under it and never show through its soft track.
-   The scroll area's 12 px top padding is taken back (top: -12px), so stuck, the band starts at the header's line. */
+   The scroll area's 16 px top padding is taken back (top: -16px), so stuck, the band starts at the header's line. */
 .vt-moods-band {
   position: sticky;
-  top: -12px;
+  top: calc(-1 * var(--space-6));
   z-index: 3;
   margin: 8px 0 0;
   padding: 8px 0;
@@ -357,10 +357,10 @@
   flex: 1 1 0;
 }
 .vt-tense {
-  margin: 14px 0;
+  margin: var(--gap-groups) 0;
 }
 .vt-moods-band + .vt-tense {
-  margin-top: 6px;
+  margin-top: var(--gap-rows);
 }
 .vt-tense-head {
   display: flex;
@@ -413,7 +413,7 @@
   min-height: 32px;
   /* Room for the highlight, which reaches 1 px past the word on each side. */
   padding: 0 var(--space-1);
-  margin-inline: -2px;
+  margin-inline: calc(-1 * var(--gap-parts));
   border: 0;
   background: none;
   color: inherit;
@@ -445,23 +445,23 @@
   white-space: normal;
 }
 .vt-counted-all {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 /* Vietnamese family words: the page's own pair first, then all of them, older people above "You" (design guideline 6). */
 .vt-address-lead {
-  margin: var(--space-4) 0 0;
+  margin: var(--gap-rows) 0 0;
 }
 .vt-address-lead .vt-address-pair {
   font: var(--text-xl) / 1.3 var(--font-book);
 }
 .vt-address-line {
-  margin: var(--space-4) 0 var(--space-2);
+  margin: var(--gap-rows) 0 var(--gap-parts);
   font-size: var(--text-base);
   line-height: 1.4;
   color: var(--text);
 }
 .vt-address-key {
-  margin: var(--space-5) 0 0;
+  margin: var(--gap-groups) 0 0;
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--border);
   font-size: var(--text-sm);
@@ -476,9 +476,9 @@
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--space-5);
+  gap: 0 var(--gap-rows);
   padding: var(--space-2) var(--space-2);
-  margin-inline: calc(-1 * var(--space-2));
+  margin-inline: calc(-1 * var(--gap-parts));
   border-bottom: 1px solid var(--border);
 }
 .vt-address-pair {
@@ -492,12 +492,12 @@
   color: var(--ink2, var(--text));
 }
 .vt-address-arrow {
-  margin: 0 var(--space-3);
+  margin: 0 var(--gap-rows);
   font: var(--text-base) var(--font-ui, inherit);
   color: var(--ink2, var(--text));
 }
 .vt-address-or {
-  margin: 0 var(--space-1);
+  margin: 0 var(--gap-parts);
   color: var(--ink2, var(--text));
 }
 .vt-address-current {
@@ -507,7 +507,7 @@
 .vt-address-you {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   padding: var(--space-4) 0;
   font: 600 var(--text-sm) var(--font-ui, inherit);
   color: var(--ink2, var(--text));
@@ -521,7 +521,7 @@
 .vt-plain-forms {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 14px;
+  gap: var(--gap-rows) var(--gap-groups);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -565,7 +565,7 @@
   }
 }
 .vt-word-head .vb-refetch {
-  margin: 0 0 6px;
+  margin: 0 0 var(--gap-rows);
 }
 .vt-word-page .vb-family {
   margin-top: 0;
@@ -575,7 +575,7 @@
   font-style: italic;
 }
 .vt-phrase-missing {
-  padding: 0 18px 10px;
+  padding: 0 16px 8px;
 }
 .vt-phrases-too {
   display: flex;
@@ -617,7 +617,7 @@
   word-break: keep-all;
 }
 .vt-noun-line {
-  margin-top: 14px;
+  margin-top: var(--gap-groups);
   font-size: var(--text-base);
   color: var(--ink2, var(--text));
 }

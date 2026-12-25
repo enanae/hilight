@@ -10,7 +10,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin: 0;
-  padding: 12px 6px 10px;
+  padding: 12px 6px;
   list-style: none;
 }
 .help-key > li {
@@ -37,8 +37,8 @@
 }
 /* A tip: its looping drawing, then its sentence. */
 .settings-row.help-tip {
-  gap: 14px;
-  padding-block: 10px;
+  gap: var(--gap-groups);
+  padding-block: 8px;
 }
 .help-tip .slip-demo {
   flex: none;
@@ -58,18 +58,18 @@ p.help-card-text {
   color: var(--ink2);
 }
 .help-data .data-map {
-  margin-bottom: 10px;
+  margin-bottom: var(--gap-rows);
 }
 .help-key .help-look-ignored {
   text-decoration-thickness: 1.5px;
 }
 .help-content .card-section-card > .help-keys {
-  padding: 14px 16px;
+  padding: 16px;
 }
 .help-content .help-keys dd {
   color: var(--ink2);
 }
 .help-content .settings-rows > .help-home-screen {
-  margin-top: 18px;
+  margin-top: var(--gap-groups);
   padding: 0 16px;
 }

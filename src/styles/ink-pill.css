@@ -8,7 +8,7 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   min-height: var(--control-h);
   padding: 0 var(--space-5) 0 var(--space-6);
   border: none;
@@ -70,7 +70,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   width: 100%;
   min-height: var(--target-min);
   padding: 0 var(--space-4);
@@ -101,7 +101,7 @@
    reader's own first. */
 .ink-menu-gap {
   height: 8px;
-  margin: var(--space-2) calc(-1 * var(--space-2));
+  margin: var(--gap-parts) calc(-1 * var(--gap-parts));
   background: var(--fill);
 }
 /* Only a row that deletes is red. */
@@ -156,7 +156,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--gap-groups);
   width: 100%;
   height: var(--row-h);
   padding: 0 16px;

@@ -37,12 +37,12 @@
 }
 
 .upload-browse {
-  margin-top: var(--space-8);
+  margin-top: var(--gap-sections);
   min-height: var(--target-min);
 }
 
 .upload-drop {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -55,7 +55,7 @@
 }
 
 .upload-gutenberg {
-  margin-top: var(--space-8);
+  margin-top: var(--gap-sections);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -74,14 +74,14 @@
 @media (pointer: coarse), (max-width: 600px) {
   .upload-gutenberg a:not(.link-button) {
     display: inline-block;
-    padding-block: 14px;
-    margin-block: -14px;
+    padding-block: 16px;
+    margin-block: calc(-1 * var(--gap-groups));
   }
 }
 
 /* "Vocabulary · Practice": buttons drawn as the links above, 44 px tall on a touch screen. */
 .upload-links {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
   font-size: var(--text-sm);
   color: var(--text-muted);
 }
@@ -110,8 +110,8 @@
   /* Inside a sentence (Help, Settings' privacy line) the link keeps the line's height, as the links above do. */
   p .upload-link {
     min-height: 0;
-    padding-block: 14px;
-    margin-block: -14px;
+    padding-block: 16px;
+    margin-block: calc(-1 * var(--gap-groups));
   }
 }
 

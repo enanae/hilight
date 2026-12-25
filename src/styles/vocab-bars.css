@@ -5,7 +5,7 @@
 .vt-level-total {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   min-width: 0;
 }
 .vt-level-total-count {
@@ -63,8 +63,8 @@
   min-height: 0;
   overflow: hidden;
   /* Room for the chosen tab's ring and the field's focus ring, which overflow would clip. */
-  padding: 3px;
-  margin: -3px;
+  padding: var(--space-2);
+  margin: calc(-1 * var(--gap-parts));
 }
 /* Scrolling down the list (use-folding-bars.ts): the bars slide down under the level row, which never moves. */
 .vt-thumb-bars-folded {
@@ -130,13 +130,13 @@
 }
 /* "Show 17 more" under a long group on Define: a small button, 8 px under the column. */
 .vt-define-more {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 /* A phrase's Similar tab (Ane, 10 Dec): its other forms in the book, each in its sentence with the question under it.
    The head is the chapter heading's look; rows are the Context rows; the buttons sit 8 px apart, 8 px under the
    sentence (style guide 4, Spacing). */
 .vt-similar-head {
-  margin: 0 0 var(--space-2);
+  margin: 0 0 var(--gap-parts);
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
@@ -149,7 +149,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-buttons);
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 .vt-similar-said {
   font-size: var(--text-base);
@@ -220,7 +220,7 @@
   height: 20px;
 }
 .vt-word-lists {
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
 }
 
 /* A grammar pattern's name (vocab/PhraseName.tsx): its own words in the level's mark, the place for the reader's word
