@@ -1,5 +1,5 @@
 /** A laptop's card that stays in the box it had, so that the button just pressed is still under the pointer. */
-import { asSheet, KEEP_CARD_MS, OUTLINE_REACH, roomBetweenBars, visibleArea } from '../popup-place';
+import { asSheet, END_DOT_ROOM_PX, GAP, KEEP_CARD_MS, OUTLINE_REACH, roomBetweenBars, visibleArea, type Box } from '../popup-place';
 import type { OpenPanel } from './open-panel';
 
 /**
@@ -31,6 +31,12 @@ export function holdCard({ surface, element, placement, memory }: OpenPanel): vo
   const el = element.current;
   if (!surface || !el || asSheet() || surface.vertical || !placement || placement.sheet) return;
   memory.keptCard.current = { anchor: surface.anchor, box: el.getBoundingClientRect(), cramped: placement.cramped ?? false, opened: true };
+}
+
+/** How far the book can scroll up with the word still in sight below the book's name. */
+export function scrollRoom(word: Box, scroller: HTMLElement): number {
+  const inSight = word.top - (roomBetweenBars(visibleArea()).top + GAP + END_DOT_ROOM_PX);
+  return Math.min(inSight, scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop);
 }
 
 /** Whether the word or the phrase is in the room between the bars, and clear of a card in this box. */

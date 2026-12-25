@@ -8,7 +8,8 @@ import { pressedSentenceRect } from '../../pressed-word';
 import { wordTab } from '../../panel-state';
 import { cardBeside } from '../../side-panel';
 import { readingHand } from '../../word-sheet';
-import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, noteRoom, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, visibleArea, wholeHeight, type Box, type SheetPlacement } from '../popup-place';
+import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, noteRoom, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, visibleArea, wholeHeight, type Box, type Placement, type SheetPlacement } from '../popup-place';
+import { scrollRoom } from './kept-card';
 import type { OpenPanel, PanelSurface } from './open-panel';
 
 /** The panel's parts and the room around it, measured once for a placement. */
@@ -164,7 +165,8 @@ function sheetHeights({ popup, memory }: OpenPanel, { el, inner, area, fixed, le
  * A card at the word. It asks for room for Here whole, and keeps clear of the word's sentence where it can (Ane, 3 Dec:
  * a card beside the word covered the rest of its sentence). Beside the word only where the controls do not fit.
  */
-function cardPlace({ popup, memory, liveScroller }: OpenPanel, { surface, inner, word, room, area, needed, fixed, least }: Measured): SheetPlacement {
+function cardPlace(panel: OpenPanel, { surface, inner, word, room, area, needed, fixed, least }: Measured): SheetPlacement {
+  const { popup, memory, awaiting, liveScroller } = panel;
   const { anchor, vertical } = surface;
   const cardLeast = Math.max(least, wholeHeight(inner, fixed));
   const sentence = popup && !vertical ? pressedSentenceRect() : null;
@@ -177,7 +179,7 @@ function cardPlace({ popup, memory, liveScroller }: OpenPanel, { surface, inner,
   // A right-to-left book's card lines up with the word's right edge, where its lines start.
   const rtl = !vertical && reader.rtl?.value === true;
   const fits = kept !== undefined && kept !== null && sentence !== null && placeCard(word, room, area, height, false, cardLeast, sentence, kept, rtl).maxHeight >= Math.min(height, cardCap(area, height));
-  if (sentence && !fits) memory.sideOf.current = { anchor, side: cardSide(word, room, area, height, sentence, least) };
+  if (sentence && !fits) memory.sideOf.current = { anchor, side: cardSide(word, room, area, awaiting ? height + LATE_LINE_PX : height, sentence, least) };
   const beside = placeCard(word, room, area, height, vertical, cardLeast, sentence, sentence ? memory.sideOf.current!.side : undefined, rtl);
   // Beside a column of vertical text, the card's edges stand in the gaps between columns (story VR11).
   const placed = vertical ? { ...beside, ...betweenColumns(beside, word, liveScroller()) } : beside;
@@ -189,7 +191,25 @@ function cardPlace({ popup, memory, liveScroller }: OpenPanel, { surface, inner,
   }
   // A word's card keeps its controls in view while they fit, however little of the body is left (a phone on its
   // side); only where they do not fit does the whole card scroll.
-  return { ...placed, sheet: false, cramped: placed.maxHeight < fixed };
+  return { ...withLateRoom(panel, placed, word, height), sheet: false, cramped: placed.maxHeight < fixed };
+}
+
+/** The most one line that comes late takes: a verb's form 28 px, a German noun's article and plural 34 px (39 px in larger text). */
+const LATE_LINE_PX = 40;
+
+/**
+ * A card under a word that the book cannot scroll up (on the screen's first lines, or in a short chapter) stands a
+ * little lower while a line is on its way: the line then grows the card upwards, and its buttons stay where they are.
+ */
+function withLateRoom({ memory, awaiting, surface, liveScroller }: OpenPanel, placed: Placement, word: Box, height: number): Placement {
+  const scroller = liveScroller();
+  if (!surface || surface.vertical || !scroller || !('top' in placed) || placed.top < word.bottom) return placed;
+  if (memory.lateRoom.current?.anchor !== surface.anchor) {
+    const lacking = awaiting ? LATE_LINE_PX - Math.max(0, scrollRoom(word, scroller)) : 0;
+    memory.lateRoom.current = { anchor: surface.anchor, px: Math.max(0, Math.min(lacking, placed.maxHeight - height)) };
+  }
+  const { px } = memory.lateRoom.current;
+  return { ...placed, top: placed.top + px, maxHeight: placed.maxHeight - px };
 }
 
 /** The card moved so that its edges are in the gaps between the columns of vertical text (story VR11). */

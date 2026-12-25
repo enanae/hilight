@@ -241,9 +241,11 @@ export function LowLine(props: {
           dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
       {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
       {parts && (!name || name.kind === 'word') && !expression && <WordPartsLine parts={parts} lang={lang} />}
-      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
+      {/* Above the buttons, as a translation is: either can come after the panel has opened. */}
       {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
       {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
+      {/* Last, right above the levels: what comes late stands above it, so that its buttons stay where they are. */}
+      {actions && <ActionRow actions={actions} onVocabulary={onVocabulary} />}
     </div>
   );
 }

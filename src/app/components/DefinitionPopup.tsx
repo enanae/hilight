@@ -15,11 +15,12 @@ import { fixStep, recall, showRecalled, wordTab } from '../panel-state';
 import { closePopup, phraseRect, shownPhrase } from '../phrase-selection';
 import { definitionShown } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
+import { loadedParadigms, paradigmLanguage } from '../../forms/paradigms';
 import { sheetOverSlip } from '../offers';
 import { useSheetDrag, type SheetPose } from './use-sheet-drag';
 import { GAP, asSheet, layoutHeight, type SheetHeight, sheetStyle, type SheetPlacement } from './popup-place';
 import { peekedResult } from './word-panel/panel-senses';
-import { useFootKeptAsTheAnswerArrives } from './word-panel/use-foot-kept';
+import { useFootKept } from './word-panel/use-foot-kept';
 import { useOfflineNotice } from './word-panel/use-offline-notice';
 import { SinksWhenClosed } from './word-panel/SinksWhenClosed';
 import { edgeText, phraseSaid, wordSaid } from './word-panel/panel-said';
@@ -84,6 +85,8 @@ export function DefinitionPopup() {
   /** Whether focus was last inside the popup; it stays set when the focused control is removed. */
   const focusInside = usePopupFocus(element, surface?.anchor);
 
+  // An entry this session has already read or stored shows in the first frame, without placeholders.
+  const result = popup ? (popup.result ?? peekedResult(popup)) : null;
   const panel: OpenPanel = {
     element,
     body,
@@ -96,6 +99,7 @@ export function DefinitionPopup() {
     sheetHeight,
     lowFits,
     lowShown,
+    awaiting: popup !== null && (result === null || (paradigmLanguage(language.value) !== null && loadedParadigms(language.value) === null)),
     memory,
     liveRect: () => (popup ? pressedWordRect() : phrase ? phraseRect(phrase.words) : null),
     liveScroller: () => (popup ? pressedWordScroller() : phrase?.anchor.isConnected ? scrollerOf(phrase.anchor) : null),
@@ -115,10 +119,8 @@ export function DefinitionPopup() {
   // In the Fix step, the back gesture goes back to the word's low panel first.
   useBackCloses(fixing, () => settleSheet('low'));
 
-  // An entry this session has already read or stored shows in the first frame, without placeholders.
-  const result = popup ? (popup.result ?? peekedResult(popup)) : null;
   const slow = useSlowLookup(popup, result);
-  useFootKeptAsTheAnswerArrives({ ...panel, answerPending: popup !== null && result === null, place: placed.placeLatest });
+  const keepFoot = useFootKept(panel, placed.placeLatest);
 
   // Fix picked (the F key, story FX1): the panel opens the Fix step, on a phone as tall as its rows need.
   const fixPicked = wordTab.value === 'fix';
@@ -135,7 +137,7 @@ export function DefinitionPopup() {
       : { label: 'Fix', name: 'Back to the Fix list', onBack: () => (wordTab.value = 'fix') };
   // From the definitions Fix opened, the back gesture goes back to the Fix list first.
   useBackCloses(fixing && wordTab.value !== 'fix', () => (wordTab.value = 'fix'));
-  usePlaceForContent(panel, placed, { waiting: result === null, keepWordClear });
+  usePlaceForContent(panel, placed, { waiting: result === null, keepWordClear, keepFoot });
 
   useOfflineNotice();
   useFetchAhead();
