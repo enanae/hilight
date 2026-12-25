@@ -11,7 +11,7 @@
  * part that holds the word (the parts are sorted, and the index names each part's first word), so it never holds the
  * whole dictionary in memory.
  */
-import { DownloadError, downloadFailed } from '../downloads/download-failure';
+import { DownloadError, downloadFailed, type DownloadFailure } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
 import { fileStoresIn, type FileAccess } from '../downloads/file-store';
 import { isNoRoom } from '../downloads/no-room';
@@ -154,14 +154,13 @@ export async function availableDictionary(language: string): Promise<DictionaryI
   }
 }
 
-export type DownloadResult = 'done' | 'offline' | 'failed' | 'cancelled' | 'no-room';
+export type DownloadResult = 'done' | 'cancelled' | DownloadFailure;
 
 /** What came of a download that ended with this error. */
 function failureOf(error: unknown, signal?: AbortSignal): Exclude<DownloadResult, 'done'> {
   if (signal?.aborted) return 'cancelled';
   if (isNoRoom(error)) return 'no-room';
-  const reason = error instanceof DownloadError ? error.reason : null;
-  return reason === 'offline' || reason === 'no-room' ? reason : 'failed';
+  return error instanceof DownloadError ? error.reason : 'not-kept';
 }
 
 /** The store of the dictionaries' files: the browser's, or a test's own. */
@@ -180,12 +179,12 @@ export async function downloadDictionary(
   { progress, signal }: { progress?: (stored: number, total: number) => void; signal?: AbortSignal } = {},
 ): Promise<DownloadResult> {
   const code = dictionaryLanguage(language);
-  if (!code) return 'failed';
+  if (!code) return 'mismatch';
   const store = currentStorage();
   const cache = await store.open();
-  if (!cache) return 'failed';
+  if (!cache) return 'not-kept';
   const index = await availableDictionary(code);
-  if (!index) return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed';
+  if (!index) return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'unreachable';
   progress?.(0, index.bytes);
   try {
     const files = filesOf(index).map((part) => expected(store, code, part));
@@ -204,13 +203,28 @@ export async function downloadDictionary(
   return 'done';
 }
 
+/** The bytes of the language's dictionary on this device that are no whole one: the parts of a download that was cut off. */
+export async function leftoverDictionaryBytes(language: string): Promise<number> {
+  const code = dictionaryLanguage(language);
+  if (!code || (await storedDictionary(code))) return 0;
+  const store = currentStorage();
+  const cache = await store.open();
+  let bytes = 0;
+  for (const url of await storedParts(store, code)) bytes += Number((await cache?.match(url))?.headers.get('Content-Length')) || 0;
+  return bytes;
+}
+
+/** The addresses of the language's parts on this device. */
+async function storedParts(store: DictionaryStorage, language: string): Promise<string[]> {
+  const folder = `${store.base}${language}/`;
+  const stored = (await (await store.open())?.keys().catch(() => [])) ?? [];
+  return stored.map((request) => request.url).filter((url) => url.startsWith(folder) && !url.endsWith('/index.json'));
+}
+
 /** Remove the language's parts that `index` does not name (all of them when it is null). */
 async function removeUnnamedParts(store: DictionaryStorage, language: string, index: DictionaryIndex | null): Promise<void> {
   const keep = new Set((index ? filesOf(index) : []).map((part) => partUrl(store, language, part)));
-  const folder = `${store.base}${language}/`;
-  const stored = (await (await store.open())?.keys().catch(() => [])) ?? [];
-  const unnamed = stored.map((request) => request.url).filter((url) => url.startsWith(folder) && !url.endsWith('/index.json') && !keep.has(url));
-  await storeIn(store).remove(unnamed);
+  await storeIn(store).remove((await storedParts(store, language)).filter((url) => !keep.has(url)));
 }
 
 /** Remove the language's dictionary from the device. */

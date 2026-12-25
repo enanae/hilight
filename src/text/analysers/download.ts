@@ -17,6 +17,12 @@ export async function arePackFilesStored(files: readonly ExpectedFile[]): Promis
   return (await packFiles.storedOf(urls)).size === urls.length;
 }
 
+/** The bytes of those of the files that are stored on this device. */
+export async function storedPackBytes(files: readonly ExpectedFile[]): Promise<number> {
+  const stored = await packFiles.storedOf(files.map((file) => file.url));
+  return files.filter((file) => stored.has(file.url)).reduce((sum, file) => sum + file.size, 0);
+}
+
 /**
  * A language pack's files, in order, each from this device or downloaded (all of them at once) and then stored.
  * `onProgress` gets the fraction 0..1 of the bytes to download that have arrived, and ends with 1 in any case, also

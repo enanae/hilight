@@ -6,6 +6,7 @@
  *   the next download fetches the others;
  * - a file asked for twice at once is fetched once;
  * - a file removed while it downloads is not stored;
+ * - a download of which nothing arrives any more fails, so that it can be begun again;
  * - a file that the device has no room for works this time, and the reader is told once (no-room.ts).
  * Where the Cache API is missing or fails (private windows, some embedded browsers), files are fetched each time.
  */

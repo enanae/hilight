@@ -266,7 +266,7 @@ Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the c
 | HiLight's own voices for Listen | `src/voice/` |
 | sounds, vibration and the device's own voice | `src/sound/` |
 | colours, type and spacing | `src/styles/`. `app.css` lists every style sheet in the order the browser reads them, and a later sheet wins over an earlier one. |
-| what every kind of download shares | `src/downloads/` |
+| fetching, checking and storing downloads, in one place for every kind (`docs/downloads.md`) | `src/downloads/` |
 | screens, buttons, messages, settings and backups | `src/app/` (next section) |
 
 A few files lie directly in `src/`. `main.tsx` starts the app, `types.ts` holds the types the folders share, and `storage.ts` is the way to localStorage. The others are small helpers.

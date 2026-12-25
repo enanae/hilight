@@ -62,7 +62,10 @@ describe('a dictionary', () => {
   it('goes on from where the internet was lost', async () => {
     const app = await load();
     device.site.delete('/es/p5.txt.gz');
-    expect(await app.getDictionary('es')).toBe('failed');
+    expect(await app.getDictionary('es')).toBe('server');
+    // What arrived is said to be there, so that it can be removed too.
+    expect(app.dictionaryBytes.value.es).toBe(0);
+    expect(app.dictionaryLeftovers.value.es).toBeGreaterThan(0);
     device.site.set('/es/p5.txt.gz', part('p5'));
     device.requests.length = 0;
     expect(await app.getDictionary('es')).toBe('done');

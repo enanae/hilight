@@ -127,3 +127,22 @@ describe('files that are of use only once they are all on the device', () => {
     expect(device.stored(CACHE)).toEqual([ONE.url, TWO.url]);
   });
 });
+
+describe('a download of which nothing arrives any more', () => {
+  it('fails after a while, keeps what arrived whole, and can be begun again', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    try {
+      const letThrough = device.hold('two.bin');
+      const download = store.download([ONE, TWO]).catch((error: unknown) => error);
+      await requested('two.bin');
+      await vi.advanceTimersByTimeAsync(45_000);
+      expect(await download).toMatchObject({ reason: 'unreachable' });
+      letThrough();
+      await store.download([ONE, TWO]);
+      expect(device.stored(CACHE)).toEqual([ONE.url, TWO.url]);
+      expect(asked('one.bin')).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

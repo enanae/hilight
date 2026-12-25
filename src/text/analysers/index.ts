@@ -6,7 +6,7 @@
  */
 import { setAnalyser, type Analyser } from '../tokenizer';
 import type { ExpectedFile } from '../../downloads/fetch-checked';
-import { arePackFilesStored, packFiles } from './download';
+import { arePackFilesStored, packFiles, storedPackBytes } from './download';
 import { removeKeptSplits } from './kept-splits';
 import { StoodStillError } from '../../while-it-moves';
 import type { BookSplitter } from './split-ahead';
@@ -360,6 +360,12 @@ const urlsOf = (entry: Entry): string[] => entry.files.map((file) => file.url);
 export async function isAnalyserDownloaded(language: string): Promise<boolean> {
   const entry = entryOf(language);
   return entry ? arePackFilesStored(entry.files) : false;
+}
+
+/** The bytes of the language's analyser files on this device, whether they are all there or not. */
+export async function analyserBytesStored(language: string): Promise<number> {
+  const entry = entryOf(language);
+  return entry ? storedPackBytes(entry.files) : 0;
 }
 
 /** Unload the language's analyser and delete its stored files. */

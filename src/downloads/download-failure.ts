@@ -26,7 +26,7 @@ export function downloadFailureMessages(files: string): Record<DownloadFailure, 
     interrupted: 'The download stopped before it finished. Try again.',
     mismatch: 'The downloaded files were incomplete or damaged, so HiLight did not keep them. Try again in a few minutes.',
     'no-room': 'There is not enough room on this device. Remove other downloads and try again.',
-    'not-kept': 'This browser does not let HiLight keep downloads on this device.',
+    'not-kept': 'HiLight cannot keep downloads in this browser.',
   };
 }
 

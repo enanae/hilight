@@ -16,7 +16,7 @@
 
 import { downloadFailed } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
-import { fileStoresIn, type FileAccess } from '../downloads/file-store';
+import { fileStoresIn, type DownloadProgress, type FileAccess } from '../downloads/file-store';
 import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { inTime } from '../in-time';
 
@@ -143,14 +143,19 @@ export async function loadTableTexts(storage: FormsStorage, files: TableFile[], 
 }
 
 /** As loadTableTexts, but the files' bytes as stored (gzip), for reading them in a worker (index-aside.ts). `signal`: the table was removed, and nothing is stored any more. */
-export async function loadTableBytes(storage: FormsStorage, files: TableFile[], { download, signal }: { download: boolean; signal?: AbortSignal }): Promise<Uint8Array[] | null> {
+export async function loadTableBytes(storage: FormsStorage, files: TableFile[], { download, signal, progress }: { download: boolean; signal?: AbortSignal; progress?: DownloadProgress }): Promise<Uint8Array[] | null> {
   const store = storeIn(storage);
   const wanted = files.map((file) => expected(storage, file));
   if (!download && (await store.storedOf(wanted)).size < wanted.length) return null;
-  const bytes = await store.fetchFiles(wanted, undefined, signal, wanted.length);
+  const bytes = await store.fetchFiles(wanted, progress, signal, wanted.length);
   const urls = new Set(wanted.map((file) => file.url));
   await store.remove((await storedVersions(storage, files)).filter((url) => !urls.has(url)));
   return bytes.map((file) => new Uint8Array(file));
+}
+
+/** Download a language's table files and keep them, for later: nothing is read from them now. */
+export async function downloadTables(storage: FormsStorage, files: TableFile[], progress: DownloadProgress, signal: AbortSignal): Promise<void> {
+  await storeIn(storage).download(files.map((file) => expected(storage, file)), progress, signal);
 }
 
 /** The addresses of every version of these files that is stored on this device. */

@@ -1,4 +1,5 @@
 /** Fetching one file whole: only the file expected is given back, never part of it or another one. */
+import { StoodStillError, whileItMoves } from '../while-it-moves';
 import type { DownloadFailed } from './download-failure';
 
 /** A file to download, with what it is checked against. */
@@ -59,14 +60,41 @@ function isUnpacked(response: Response): boolean {
   return encoding !== null && encoding !== 'identity';
 }
 
+type Request = (url: string, init?: RequestInit) => Promise<Response>;
+
+/** How long nothing of a file may arrive before its download is given up. */
+const STANDSTILL_SECONDS = 45;
+
 /**
  * The file's bytes, fetched and checked against its size and hash. `onReceived` hears how many bytes have arrived so
- * far. Throws what `failure` makes when the fetch fails, ends early, or brings another file; the signal's own reason
- * once it is aborted.
+ * far. Throws what `failure` makes when the fetch fails, ends early, stands still (whoever waits for the file could not
+ * press Download again), or brings another file; the signal's own reason once it is aborted.
  */
 export async function fetchChecked(
   file: ExpectedFile,
-  request: (url: string, init?: RequestInit) => Promise<Response>,
+  request: Request,
+  failure: DownloadFailed,
+  onReceived: (bytes: number) => void,
+  signal: AbortSignal,
+): Promise<ArrayBuffer> {
+  let arrived = 0;
+  try {
+    return await whileItMoves(STANDSTILL_SECONDS, (moved) => {
+      const hear = (received: number) => {
+        moved();
+        onReceived((arrived = received));
+      };
+      return fetchWhole(file, request, failure, hear, signal);
+    });
+  } catch (error) {
+    if (!(error instanceof StoodStillError)) throw error;
+    throw failure(arrived > 0 ? 'interrupted' : 'unreachable', `Download of ${file.url} stood still at ${arrived} of ${file.size} bytes`);
+  }
+}
+
+async function fetchWhole(
+  file: ExpectedFile,
+  request: Request,
   failure: DownloadFailed,
   onReceived: (bytes: number) => void,
   signal: AbortSignal,

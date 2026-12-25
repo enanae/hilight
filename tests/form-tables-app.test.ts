@@ -7,7 +7,7 @@ import { closeDatabases, getWords, putWords } from '../src/vocab/db';
 import { loadTableTexts, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../src/forms/download';
 import { formTable, setFormTable } from '../src/forms/registry';
 import { parseFormTable, type FormTable } from '../src/forms/table';
-import { formTableLoads, formTablesManifest, offerFormTable, removeFormTableData, setFormTablesEnabled, useFormsStorage, formTableBytes } from '../src/app/form-tables';
+import { getFormTable, formTableLoads, formTablesManifest, offerFormTable, removeFormTableData, setFormTablesEnabled, useFormsStorage, formTableBytes } from '../src/app/form-tables';
 import { createFormStore, type FormTables } from '../src/phrases/forms';
 import { lookUpForms } from '../src/forms/registry';
 import { useGrammarLists } from '../src/text/grammar-lists';
@@ -202,11 +202,11 @@ describe('the table of a book\'s language', () => {
     state.fail = 'forms.es.txt.gz';
     await offerFormTable('es');
     expect(formTable('es')).toBeNull();
-    expect(formTableLoads.value.es).toBe('failed');
+    expect(formTableLoads.value.es).toMatchObject({ kind: 'failed' });
     state.fail = null;
     await offerFormTable('es-ES');
     expect(formTable('es')?.candidates('podía')).toEqual(['poder']);
-    expect(formTableLoads.value.es).toBe('on');
+    expect(formTableLoads.value.es).toEqual({ kind: 'on' });
     expect(formTableBytes.value.es).toBeGreaterThan(0);
   });
 
@@ -411,5 +411,34 @@ describe('a personal pronoun or a preposition is a word of its own', () => {
 
   it('a possessive stays a form of its word, like an adjective', () => {
     expect(lookUpForms(table, 'it', 'sua')?.candidates[0]).toBe('suo');
+  });
+});
+
+describe('a table the reader asks for on the Storage page', () => {
+  it('is downloaded at once, though no book in its language is open, and says how that goes', async () => {
+    const { manifest, storage, cache, state } = await server();
+    useFormsStorage(storage);
+    formTablesManifest.value = manifest;
+    state.offline = true;
+    await getFormTable('es');
+    expect(formTableLoads.value.es).toEqual({ kind: 'failed', reason: 'unreachable' });
+    state.offline = false;
+    const download = getFormTable('es');
+    expect(formTableLoads.value.es).toEqual({ kind: 'loading', progress: null });
+    await download;
+    expect(formTableLoads.value.es).toBeUndefined();
+    expect(cache.tableFiles()).toHaveLength(1);
+    expect(formTableBytes.value.es).toBe(manifest.languages.es!.files[0]!.bytes);
+  });
+
+  it('is not kept when it is removed while it downloads', async () => {
+    const { manifest, storage, cache } = await server();
+    useFormsStorage(storage);
+    formTablesManifest.value = manifest;
+    const download = getFormTable('es');
+    await removeFormTableData('es');
+    await download;
+    expect(cache.tableFiles()).toEqual([]);
+    expect(formTableLoads.value.es).toBeUndefined();
   });
 });
