@@ -226,11 +226,15 @@ function runToken(text: string, morphemes: readonly KiwiMorpheme[]): { token: To
 function boundNounGlosses(tokens: readonly Token[], bound: ReadonlyMap<Token, string>): void {
   let before: Token | undefined;
   for (const token of tokens) {
-    if (!token.isWord) continue;
+    if (!token.isWord) {
+      // A number between them: the noun counts it (어느 해 10 초 "10 seconds").
+      if (/\d/u.test(token.text)) before = undefined;
+      continue;
+    }
     const noun = bound.get(token);
     if (noun !== undefined) {
       const afterVerb = before?.endings?.at(-1)?.endsWith('/ETM') === true;
-      const gloss = boundNounGloss(noun, afterVerb);
+      const gloss = boundNounGloss(noun, afterVerb, /\d/u.test(token.text) ? undefined : before?.lemma);
       // A counter the hand-made list does not have: the learners' dictionary's bound noun (한 달 "one month", not "moon").
       const counter = gloss || afterVerb ? undefined : usualSense(noun, 'Bound');
       if (gloss) token.gloss = gloss;
@@ -376,6 +380,7 @@ export function kiwiTokens(text: string, pieces: readonly KiwiMorpheme[], names?
   boundNounGlosses(tokens, bound);
   helpersWrittenApart(tokens, helpers);
   bitesNotAsks(tokens);
+  previousAndReach(tokens);
   rieulLookAlikes(tokens);
   nativeNumbers(tokens);
   countersAfterNumbers(tokens);
@@ -484,6 +489,29 @@ function bitesNotAsks(tokens: readonly Token[]): void {
     const sense = usualSense('물다', 'Verb');
     if (sense) setSense(token, sense);
   });
+}
+
+/**
+ * Two words Kiwi now and then reads as another spelled alike, told by what stands there (25 Dec 2026): 이전 "previous" as
+ * the family name 이 and 전 (이전 검찰에 "tooth"), and 이르다 "to reach" after 에 as the adjective "early" (수준에 이를까).
+ * Not after -기에, where it is "early" (결혼하기에 이르다 "too early to marry").
+ */
+function previousAndReach(tokens: readonly Token[]): void {
+  let before: Token | undefined;
+  for (const token of tokens) {
+    if (!token.isWord) continue;
+    if (token.text === '이전' && token.lemma === '이') reread(token, '이전', 'Noun');
+    const place = before?.endings?.length === 1 && before.endings[0] === '에/JKB';
+    if (token.lemma === '이르다' && token.wordClass === 'Adjective' && place) reread(token, '이르다', 'Verb');
+    before = token;
+  }
+}
+
+function reread(token: Token, lemma: string, wordClass: string): void {
+  token.lemma = lemma;
+  token.wordClass = wordClass;
+  const sense = usualSense(lemma, wordClass);
+  if (sense) setSense(token, sense);
 }
 
 /** Endings before which a verb's last ㄹ drops (날다 + -ㄹ is 날, as 나다 + -ㄹ is). */

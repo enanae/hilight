@@ -311,13 +311,16 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
   // It is still the grammar sense of step 2.
   const glossed = senses.some((sense) => !sense.describes);
   const meanings = senses.map((sense) => (glossed && sense.describes ? '' : sense.text));
+  // The analyser has read the word in its sentence, so a helper "be" says nothing against it: Korean 갔었다 "went" was "to
+  // be knocked out", and 됐을 "became" was "to be permissible", when the translation held "was" (25 Dec 2026).
+  const helperBe = senses.some((sense) => sense.fromAnalyser) ? 0 : undefined;
   if (clause && clause.length <= MOST_WORDS && clause.some((w) => !SAYS_NOTHING.has(w.toLowerCase()))) {
-    const fit = senseFittingTranslation(meanings, clause.join(' '), to);
+    const fit = senseFittingTranslation(meanings, clause.join(' '), to, helperBe);
     if (fit >= 0) return fit;
   }
   const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
   if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
-    const fit = senseFittingTranslation(meanings, own.join(' '), to);
+    const fit = senseFittingTranslation(meanings, own.join(' '), to, helperBe);
     if (fit >= 0) return fit;
   }
   if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);

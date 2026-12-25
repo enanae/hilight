@@ -21,4 +21,16 @@ describe('the usual senses of Korean words', () => {
     expect(usualSense('타다', 'Verb')?.english).toMatch(/^to ride/u);
     expect(usualSense('돌다', 'Verb')?.english).toMatch(/^to turn/u);
   });
+
+  it('says "political", not "being political", for a noun that is an adjective in English (25 Dec 2026)', () => {
+    expect(linesOf(LISTS[0]!).filter((line) => /적\tNoun\t[^\t]*\t(?:.*; )?being /u.test(line))).toEqual([]);
+    expect(usualSense('정치적', 'Noun')?.english).toBe('political');
+    expect(usualSense('당선', 'Noun')?.english).toBe('being elected');
+  });
+
+  it('gives a noun with several meanings its everyday one first', () => {
+    expect(usualSense('전자', 'Noun')?.english).toMatch(/^electron/u);
+    expect(usualSense('시대', 'Noun')?.english).toMatch(/^era/u);
+    expect(usualSense('양', 'Noun')?.english).toMatch(/^amount/u);
+  });
 });

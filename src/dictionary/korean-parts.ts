@@ -114,6 +114,38 @@ const LAST_SYLLABLES: Readonly<Record<string, string>> = {
   회: 'association; meeting; time (occurrence)',
 };
 
+/** The sense of a syllable that starts a longer word: 총책임자 is "general" + "person in charge", not "gun" (25 Dec 2026). */
+const FIRST_SYLLABLES: Record<string, string> = {
+  각: 'each',
+  고: 'high',
+  구: 'old, former',
+  다: 'many',
+  대: 'large; against',
+  맨: 'bare',
+  무: 'without',
+  반: 'against; half',
+  본: 'main; this',
+  부: 'deputy; not',
+  불: 'not',
+  비: 'not',
+  생: 'raw',
+  소: 'small',
+  신: 'new',
+  역: 'reverse',
+  재: 'again',
+  저: 'low',
+  전: 'former; whole',
+  주: 'main',
+  준: 'almost, semi-',
+  첫: 'first',
+  초: 'super-, extremely',
+  총: 'total, general',
+  최: 'most',
+  친: 'in favour of; related by blood',
+  타: 'other',
+  탈: 'leaving behind, post-',
+};
+
 /** The parts of a compound with the sense each most likely has in one first; the parts themselves outside Korean and Japanese. */
 export async function withPartSenses(language: string, parts: DictionaryEntry[]): Promise<DictionaryEntry[]> {
   if (parts.length < 2) return parts;
@@ -122,9 +154,10 @@ export async function withPartSenses(language: string, parts: DictionaryEntry[])
   const { usualSense } = await import('../text/analysers/korean-usual-senses');
   return parts.map((part, i) => {
     const asEnding = i === parts.length - 1 ? LAST_SYLLABLES[part.word] : undefined;
+    const asPrefix = i === 0 ? FIRST_SYLLABLES[part.word] : undefined;
     // One syllable before the last is most often a prefix (저영양 "low nutrition"), not the noun spelled like it.
     const isWord = part.word.length > 1 || i === parts.length - 1;
-    const english = asEnding ?? (isWord ? usualSense(part.word, 'Noun')?.english : undefined);
+    const english = asPrefix ?? asEnding ?? (isWord ? usualSense(part.word, 'Noun')?.english : undefined);
     return english ? withFirst(part, english) : part;
   });
 }

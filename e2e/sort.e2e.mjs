@@ -273,7 +273,11 @@ export async function phoneMarkTheRestLeavesANoteForSort(ctx) {
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
   await page.evaluate(() => [...window.__e2e.root().querySelectorAll('button')].find((b) => b.textContent.trim() === 'Check them').click());
-  await page.waitFor(() => [...document.querySelectorAll('.sort-sources button')].map((b) => b.querySelector('.cell-label')?.textContent ?? b.textContent.trim()).join() === 'Marked Known all at once', { message: 'Sort on the marked words only' });
+  // Two steps, so that a failure says whether Sort never opened or opened on other words (it failed once on GitHub,
+  // 25 Dec 2026, and "false" told neither). Sort is drawn once its words are read, so what it first shows stays.
+  await page.waitFor(() => document.querySelector('.sort'), { message: 'Sort opened by "Check them"' });
+  const sources = await page.evaluate(() => [...document.querySelectorAll('.sort-sources button')].map((b) => b.querySelector('.cell-label')?.textContent ?? b.textContent.trim()));
+  assert.deepEqual(sources, ['Marked Known all at once'], 'Sort on the marked words only');
   await page.close();
 }
 

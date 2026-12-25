@@ -55,9 +55,26 @@ function decode(text) {
   return text.replace(/&quot;/gu, '"').replace(/&apos;/gu, "'").replace(/&lt;/gu, '<').replace(/&gt;/gu, '>').replace(/&amp;/gu, '&').replace(/\s+/gu, ' ').trim();
 }
 
-/** A sense as a short definition: its English equivalents ("sly"; a verb's "to steal; to rob"), else its explanation. */
-export function definitionOf(sense, partOfSpeech) {
-  const lemma = sense.lemma.replace(/\s*;\s*/gu, '; ').trim();
+/** Endings that only make nouns: -ness, a feeling, a wish, a beauty, an -ism, a colour of light. */
+const ONLY_NOUNS = /(?:성|심|감|욕|미|주의|빛)$/u;
+
+/**
+ * The dictionary words an adjective that Korean counts as a noun as "being political" (정치적) or "being famous" (유명): here
+ * "political", "famous", as other dictionaries have it (25 Dec 2026). Something done to someone keeps its "being"
+ * (당선 "being elected"), as does a longer explanation, except after 적, which only makes adjectives. A word that is a noun
+ * in English too keeps it (공공성 "being public", publicness).
+ */
+export function plainAdjectives(english, word) {
+  if (ONLY_NOUNS.test(word)) return english;
+  const adjective = word.endsWith('적') ? /^being (?=\S)/u : /^being (?=\S+$)(?!\S+(?<!sacr)ed$)/u;
+  return [...new Set(english.split('; ').map((piece) => piece.replace(adjective, '')))].join('; ');
+}
+
+/** A sense of the word as a short definition: its English equivalents ("sly"; a verb's "to steal; to rob"), else its explanation.
+ * Given the word, an adjective among the nouns is worded as one (plainAdjectives). */
+export function definitionOf(sense, partOfSpeech, word) {
+  const english = sense.lemma.replace(/\s*;\s*/gu, '; ').trim();
+  const lemma = word ? plainAdjectives(english, word) : english;
   // A word with no English equivalent is given its romanised spelling instead (번 "beon"): its explanation then.
   if (!lemma || (/^[a-z'-]+$/u.test(lemma) && /^(A|An) (bound noun|ending|postpositional|suffix|prefix)/u.test(sense.definition))) return sense.definition;
   if (partOfSpeech !== 'Verb') return lemma;
@@ -79,7 +96,7 @@ function build(dictionaryFolder, kaikkiFile) {
   for (const entry of learnerEntries(dictionaryFolder)) {
     const partOfSpeech = PART_OF_SPEECH[entry.partOfSpeech];
     if (entry.unit !== '단어' || !partOfSpeech || onWiktionary.has(entry.word) || /[\s^-]/u.test(entry.word)) continue;
-    const definitions = [...new Set(entry.senses.map((sense) => definitionOf(sense, partOfSpeech)))].filter((d) => d && !d.includes('\t'));
+    const definitions = [...new Set(entry.senses.map((sense) => definitionOf(sense, partOfSpeech, entry.word)))].filter((d) => d && !d.includes('\t'));
     if (definitions.length === 0) continue;
     // Words spelled alike (homonyms) are kept as they come, the dictionary's commonest first, up to the limit in all.
     const line = lines.get(entry.word) ?? { partOfSpeech, definitions: [] };
