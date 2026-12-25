@@ -14,7 +14,7 @@ import type { DownloadProgress, StoredData } from '../downloads/file-store';
 import { removeStored, storedData } from './files';
 export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
-import { markedSentence, markedWords, withoutTags } from './marked';
+import { markedRun, markedSentence, markedWords, withoutTags } from './marked';
 import { asEngineReadsIt } from './model-text';
 
 interface BrowserTranslator {
@@ -187,6 +187,8 @@ const wordParts = new Map<string, WordTranslation | null>();
 export interface WordTranslation {
   words: string[];
   sentence: string;
+  /** The words as one piece of the translation, as it prints them; null where they stand apart in it (markedRun). */
+  run?: string | null;
 }
 
 /**
@@ -206,7 +208,7 @@ async function translateWordNew(key: string, before: string, word: string, after
   if (!modelBase() || (await browserSupport(from, to)) !== 'none') return null;
   const html = await (await onDevice()).translateOnDevice(markedSentence(before, word, after), from, to, undefined, true);
   const words = markedWords(html);
-  const found = words === null ? null : { words, sentence: withoutTags(html) };
+  const found = words === null ? null : { words, sentence: withoutTags(html), run: markedRun(html) };
   wordParts.set(key, found);
   if (wordParts.size > TRANSLATED_MAX) wordParts.delete(wordParts.keys().next().value!);
   translationsVersion.value++;
