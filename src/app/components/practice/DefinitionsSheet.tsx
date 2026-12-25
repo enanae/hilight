@@ -15,13 +15,12 @@ import { partOfSpeechLabel, wiktionaryPageUrl } from '../../../dictionary/wiktio
 import { notes } from '../../../notes/notes';
 import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
-import { lastInput } from '../../input-modality';
 import { simpleWordOf } from '../../../dictionary/simple-english';
 import { languageName } from '../../state';
 import { DefinitionText, NamingText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { NoteEditor } from '../NoteField';
-import { PracticeSheet } from './PracticeSheet';
+import { PracticeSheet, useSheetCloses } from './PracticeSheet';
 import { withHidden } from './card-parts';
 import { forms } from '../../../phrases/forms';
 import { normalizeWord } from '../../../text/tokenizer';
@@ -265,28 +264,4 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
       </div>
     </div>
   );
-}
-
-/**
- * Escape closes the sheet (or leaves the note being written) and nothing behind it, and the card's own keys (1, 2,
- * Space) wait while it is open; opened from the keyboard, focus starts in the sheet.
- */
-function useSheetCloses(sheet: { current: HTMLElement | null }, close: () => void): void {
-  const latest = useRef(close);
-  latest.current = close;
-  useEffect(() => {
-    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        event.preventDefault();
-        latest.current();
-        return;
-      }
-      // Keys pressed in the sheet do their own work there; no key reaches the card behind it.
-      if (event.key !== 'Tab' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, []);
 }

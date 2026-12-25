@@ -68,6 +68,11 @@ export function shortGloss(entry: DictionaryEntry, picked: string | null = null,
   return cutShort(mainDefinition(entry, picked, rank)?.text ?? '');
 }
 
+/** The main definition of the entry in full, for a card outside HiLight (anki-cards.ts). */
+export function fullGloss(entry: DictionaryEntry, picked: string | null, rank?: TypeRank): string {
+  return mainDefinition(entry, picked, rank)?.text ?? '';
+}
+
 /** The English words of a definition worth comparing: lower case, without small words like "of" or "the". */
 function contentWords(text: string): string[] {
   return (text.toLowerCase().match(/\p{L}+/gu) ?? []).filter((word) => word.length >= 3 && !SMALL_WORDS.has(word));

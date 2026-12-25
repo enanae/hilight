@@ -1,8 +1,10 @@
 /**
- * A low sheet over a Practice card (a word's definitions, a phrase's definition), in the frame every sheet has: the
+ * A low sheet over a Practice card (a word's definitions, a phrase's definition) or over Vocabulary (Export to Anki), in the frame every sheet has: the
  * handle, the title row, a page that scrolls and the last row with Close. A press beside the sheet closes it.
  */
 import type { ComponentChildren, JSX, Ref } from 'preact';
+import { useEffect, useRef } from 'preact/hooks';
+import { lastInput } from '../../input-modality';
 import { FrameHandle, FrameLastRow } from '../frame/FrameParts';
 
 interface PracticeSheetProps {
@@ -38,4 +40,28 @@ export function PracticeSheet({ titleId, title, sheetRef, onClose, children }: P
       </div>
     </div>
   );
+}
+
+/**
+ * Escape closes the sheet (`close`, which may leave a note being written instead) and nothing behind it, and the card's own keys (1, 2,
+ * Space) wait while it is open; opened from the keyboard, focus starts in the sheet.
+ */
+export function useSheetCloses(sheet: { current: HTMLElement | null }, close: () => void): void {
+  const latest = useRef(close);
+  latest.current = close;
+  useEffect(() => {
+    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        event.preventDefault();
+        latest.current();
+        return;
+      }
+      // Keys pressed in the sheet do their own work there; no key reaches the card behind it.
+      if (event.key !== 'Tab' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, []);
 }

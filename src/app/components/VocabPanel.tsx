@@ -54,6 +54,7 @@ import { useWordPage } from './vocab/use-word-page';
 import { WordPage } from './vocab/WordPage';
 import { ListTop } from './vocab/ListTop';
 import { ListRows } from './vocab/ListRows';
+import { AnkiSheet } from './vocab/AnkiSheet';
 import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
 import { choosePhraseLevel, forgetPhrase } from './vocab/phrase-changes';
@@ -110,6 +111,8 @@ export function VocabPanel(): JSX.Element {
   const [ignoredAsked, setIgnoredAsked] = useState(0);
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
+  const [exporting, setExporting] = useState(false);
+  useBackCloses(open && exporting, () => setExporting(false));
   useBackCloses(open && openPhraseId !== null, closePhrasePage);
   useBackCloses(open && entries.length > 0, stepBack);
 
@@ -328,7 +331,7 @@ export function VocabPanel(): JSX.Element {
     setIgnoredOpen(true);
     setIgnoredAsked((n) => n + 1);
   };
-  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored }, choices, listed);
+  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored, exportToAnki: () => setExporting(true) }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
       <SearchField search={search} hint={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
@@ -448,6 +451,7 @@ export function VocabPanel(): JSX.Element {
           onCancel={() => setReviewing(false)}
         />
       )}
+      {open && exporting && <AnkiSheet language={lang} onClose={() => setExporting(false)} />}
       {!entryGroup && openPhrase && (
         <PhraseView
           row={openPhrase}

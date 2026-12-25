@@ -13,10 +13,11 @@ interface ListMenu {
   refilter(change: () => void): void;
   startChoosing(): void;
   showIgnored(): void;
+  exportToAnki(): void;
 }
 
 /** What ⋯ beside the search offers for the list as it is shown. */
-export function listMenu({ book, lang, refilter, startChoosing, showIgnored }: ListMenu, { showingPhrases, notesOnly, setNotesOnly, markedFilter, setMarkedFilter, shownList, setListEdit }: ListChoices, { marked, anyMarked, unknownWords, names }: ListedRows): MenuAction[] {
+export function listMenu({ book, lang, refilter, startChoosing, showIgnored, exportToAnki }: ListMenu, { showingPhrases, notesOnly, setNotesOnly, markedFilter, setMarkedFilter, shownList, setListEdit }: ListChoices, { marked, anyMarked, unknownWords, names }: ListedRows): MenuAction[] {
   return [
     // Choose several (VT8): tick several words, then give them one level or ignore them, with one Undo.
     ...(showingPhrases ? [] : [{ label: 'Select', icon: 'check' as const, run: startChoosing }]),
@@ -45,6 +46,7 @@ export function listMenu({ book, lang, refilter, startChoosing, showIgnored }: L
           { label: 'Rename this list', icon: 'tab-fix' as const, run: () => setListEdit('rename') },
           { label: 'Delete this list', icon: 'lists' as const, run: () => setListEdit('delete') },
         ]),
+    { label: 'Export to Anki', icon: 'word-cards', run: exportToAnki },
     { label: 'Back up now', icon: 'share', run: () => void import('../../backup').then((m) => m.saveCopy()) },
   ];
 }

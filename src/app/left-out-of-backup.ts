@@ -30,6 +30,8 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-practice-last': 'the row Practice’s start screen opens on in each language, on this device (TP4)',
   'hilight-practice-size-picked': 'when the size was last picked on this device; the size itself is backed up',
   'hilight-version-seen': 'the version of HiLight that last started on this device (update-copy.ts)',
+  'hilight-anki': 'what the last export to Anki wrote on each card; without it the next export writes every card anew (anki/kept-cards.ts)',
+  'hilight-anki-front': 'what the front of an Anki card showed in this device’s last export; asked again on each export',
   'hilight-copies': 'copies of this device’s data from before each update, kept on this device (update-copy.ts)',
   'hilight-practice-paused': 'a practice paused on this device, which goes on there',
   'hilight-sort': 'a sort under way on this device, which goes on there',
