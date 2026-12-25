@@ -3,6 +3,7 @@ import { whileWorking } from '../while-working';
 import { percentOf } from '../../percent';
 import { phrasesVersion, phraseStore } from '../../phrases/store';
 import { languagesWithWords, STARTER_ID, type ShelfBook } from '../../vocab/db';
+import { bookToContinue, languageInProgress, nextBookIsDue } from '../last-book';
 import { orderLanguages } from '../language-order';
 import { isBeta } from '../language-scores';
 import { vocabulary } from '../../vocab/vocabulary';
@@ -11,7 +12,7 @@ import { ContactButtons } from './ContactButtons';
 import { StarButton } from './StarButton';
 import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
-import { chaptersRead, copyNote, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
+import { chaptersRead, copyNote, refreshShelf, removedFromShelf, removeFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
 import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, storyCount, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
@@ -56,6 +57,7 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
     if (followed !== null) learningLanguage.value = followed;
     if (language.peek() !== learningLanguage.peek()) void changeLanguage(learningLanguage.peek());
   }, [hidden, languageInProgress(shelf.value, learningChosenAt.value)]);
+  useShelfOfOtherTabs(hidden);
   // Back from a book (Start page, closing it): the page opens at its top, not where it was left before (R17 S16).
   const area = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -92,14 +94,20 @@ export function StartScreen({ hidden, onBrowse }: { hidden: boolean; onBrowse():
   );
 }
 
-/**
- * The language of the book read last, once the reader has read in it; null when there is none, none started, or it
- * was opened before the reader last picked a language (`chosenAt`).
- */
-export function languageInProgress(books: readonly ShelfBook[], chosenAt = 0): string | null {
-  const [current] = books;
-  if (!current || notStarted(current) || current.openedAt <= chosenAt) return null;
-  return appLanguage(current.language);
+/** Another tab may have opened a book since this page was drawn: the shelf is read again when the reader comes back to it. */
+function useShelfOfOtherTabs(hidden: boolean): void {
+  useEffect(() => {
+    if (hidden) return;
+    const whenBack = () => {
+      if (document.visibilityState === 'visible') refreshShelf();
+    };
+    document.addEventListener('visibilitychange', whenBack);
+    window.addEventListener('focus', whenBack);
+    return () => {
+      document.removeEventListener('visibilitychange', whenBack);
+      window.removeEventListener('focus', whenBack);
+    };
+  }, [hidden]);
 }
 
 /** For a reader with no books yet: the way back from a backup, what HiLight does in four steps, a first book, and their own file. */
@@ -179,9 +187,8 @@ function useFirstTabOnTheMainButton(hidden: boolean): void {
  * always in sight while the page scrolls above it (story GS1). It is the last thing on the page, after About HiLight: a
  * pinned band stays at the foot only inside the box it is in, so a band placed above the footer was left behind when the
  * reader scrolled to the footer, and its card, drawn to meet the foot of the screen, ended in a straight cut in the
- * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with the last
- * book in the language the page is about, not the last of all (R22 hana-3: French picked, and Continue reading opened
- * the Norwegian book).
+ * middle of the page (Ane, 18 Dec). A new reader's band starts the free book; a returning reader's goes on with
+ * the book open last (last-book.ts).
  */
 function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): void }) {
   if (!returning) {
@@ -197,9 +204,10 @@ function StartBand({ returning, onBrowse }: { returning: boolean; onBrowse(): vo
       </div>
     );
   }
-  const book = goOnWith(shelf.value, language.value, learningChosenAt.value);
-  if (!book) return null;
-  return shelfFinished(book) ? <OpenNextBook onBrowse={onBrowse} /> : <GoOnReading book={book} />;
+  const books = shelf.value;
+  if (nextBookIsDue(books, language.value, learningChosenAt.value)) return <OpenNextBook onBrowse={onBrowse} />;
+  const book = bookToContinue(books, language.value, learningChosenAt.value);
+  return book && <GoOnReading book={book} />;
 }
 
 /**
@@ -345,8 +353,7 @@ function Returning({ books, hidden, onBrowse }: { books: readonly ShelfBook[]; h
   const removedRow = removed && messageAt('shelf-row', removed.book.id) && !books.some((book) => book.id === removed.book.id) ? removed : null;
   const rows: Array<ShelfBook | RemovedRow> = [...books];
   // "Open a book" is offered once: in the band when the last book is finished, else in this list.
-  const last = goOnWith(books, language.value, learningChosenAt.value);
-  const inBand = last !== null && shelfFinished(last);
+  const inBand = nextBookIsDue(books, language.value, learningChosenAt.value);
   if (removedRow) rows.splice(Math.min(Math.max(removedRow.index, 0), rows.length), 0, { removed: removedRow.book });
   return (
     <div class="start-books">
@@ -414,22 +421,6 @@ function RoundRow() {
  * Continue reading, alone in the bottom band where the thumb is (story GS2): the book it opens is the first row of
  * Recent books just above, so the band does not name it again (findings-practice-sort 2).
  */
-/** The book of the language opened last: the one Continue reading opens. */
-export function lastBookIn(books: readonly ShelfBook[], lang: string): ShelfBook | null {
-  return books.find((book) => appLanguage(book.language) === lang || book.language === lang) ?? null;
-}
-
-/**
- * The book Continue reading opens: the last one in the language the page is about; with none in it, the book read last,
- * unless the reader picked the language after opening that book (then there is nothing to go on with in it).
- */
-export function goOnWith(books: readonly ShelfBook[], lang: string, chosenAt: number): ShelfBook | null {
-  const inLanguage = lastBookIn(books, lang);
-  if (inLanguage) return inLanguage;
-  const [last] = books;
-  return last && last.openedAt > chosenAt ? last : null;
-}
-
 function GoOnReading({ book }: { book: ShelfBook }) {
   return (
     <div class="start-band">

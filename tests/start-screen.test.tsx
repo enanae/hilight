@@ -6,7 +6,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { changeLanguage, openBookFile, openShelfBook } from '../src/app/later-actions';
-import { goOnWith, languageInProgress, lastBookIn, StartScreen } from '../src/app/components/StartScreen';
+import { StartScreen } from '../src/app/components/StartScreen';
+import { bookToContinue, languageInProgress } from '../src/app/last-book';
 import { LANGUAGE_SCORES, LEAST_FIT, MOST_MISLEADING } from '../src/app/language-scores';
 import { shelf } from '../src/app/shelf';
 import { freeBooksUrl, openStarterBook, STARTER_FAILED, type StarterBook } from '../src/app/starter-books';
@@ -173,7 +174,6 @@ describe('a returning reader', () => {
     // French was picked after the Norwegian book was last opened.
     chooseLearningLanguage(3_000);
     expect(languageInProgress(shelf.value, learningChosenAt.value)).toBeNull();
-    expect(lastBookIn(shelf.value, 'fr')).toBe(french);
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(changeLanguage).not.toHaveBeenCalled();
     expect(learningLanguage.value).toBe('fr');
@@ -182,9 +182,22 @@ describe('a returning reader', () => {
     // A book read after the pick is followed again.
     expect(languageInProgress([{ ...norwegian, openedAt: 4_000 }, french], learningChosenAt.value)).toBe('nb');
     // With no book in the language, the book read last, unless the language was picked after it was opened.
-    expect(goOnWith([norwegian], 'de', 0)).toBe(norwegian);
-    expect(goOnWith([norwegian], 'de', 3_000)).toBeNull();
+    expect(bookToContinue([norwegian], 'de', 0)).toBe(norwegian);
+    expect(bookToContinue([norwegian], 'de', 3_000)).toBeNull();
     chooseLearningLanguage(0);
+  });
+
+  it('goes on with the book open last when it was closed at its first page, whatever language the page is about (Ane, 25 Dec 2026)', () => {
+    const finnish = { ...book('f', 'Seitsemän veljestä'), language: 'fi', openedAt: 2_000, story: 0 };
+    const chinese = { ...book('z', '默读'), language: 'zh', openedAt: 1_000, story: 0.3 };
+    shelf.value = [finnish, chinese];
+    language.value = 'zh';
+    learningLanguage.value = 'zh';
+    render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Continue reading' }));
+    expect(openShelfBook).toHaveBeenCalledWith(finnish);
+    // A book only opened does not change what the reader is learning.
+    expect(learningLanguage.value).toBe('zh');
   });
 
   it('has one door each to Vocabulary and Practice: their rows, with no second link line (DD1)', () => {
