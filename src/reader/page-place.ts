@@ -17,7 +17,7 @@ import { textBoxAt, textPointAt } from './text-place';
  */
 export type Arrival = 'top' | 'bottom' | { fragment: string } | { fraction: number; textOffset?: number; lineShift?: number } | { keep: HTMLElement; line: number };
 
-/** How long a restored place is kept while the page settles (see holdPlace). */
+/** How long a restored place is kept while the page settles (see holdPlace), and longer while words are still being marked. */
 export const HOLD_PLACE_MS = 3000;
 
 /**
@@ -45,6 +45,8 @@ export interface PlaceHost {
   arrival(): Arrival | null;
   vertical(): boolean;
   busy(): boolean;
+  /** The words away from the screen are still being marked: a line above it can still wrap otherwise, and move the text on screen. */
+  marking(): boolean;
   /** The shown section's marked word spans, in order. */
   markedSpans(): HTMLElement[];
   /** The shown section's word spans as they are now (section-word-index.ts). */
@@ -68,11 +70,12 @@ function createPlaceHolder(host: PlaceHost) {
   let releasePlace: (() => void) | null = null;
   return {
     release: () => releasePlace?.(),
+    holds: () => releasePlace !== null,
     /**
      * Run `keep` each time the text or the chapter's end changes size (the end is drawn once its words are counted: a
      * place at the end stays at the end below it) and as the fonts arrive; see place-hold.ts. Returns what lets go.
      */
-    hold(keep: () => void): () => void {
+    hold(keep: () => void, atRest = false): () => void {
       const { scroller, view, endOffer } = host.shown()!;
       const watched = endOffer ? [view.content, endOffer.row] : [view.content];
       const stop: () => void = holdWhileSettling(scroller, watched, keep, {
@@ -80,6 +83,8 @@ function createPlaceHolder(host: PlaceHost) {
         halfScreen: () => (host.vertical() ? scroller.clientWidth : scroller.clientHeight) / 2,
         length: () => (host.vertical() ? scroller.scrollWidth : scroller.scrollHeight),
         ms: HOLD_PLACE_MS,
+        settling: () => host.marking(),
+        atRest,
         onReleased: () => {
           if (releasePlace === stop) releasePlace = null;
         },
@@ -129,7 +134,7 @@ export function createPagePlace(host: PlaceHost) {
    * chapter buttons under the text: keeping the first word there let a
    * reflow push the text and that row down off the screen.
    */
-  function holdPlace(textOffset?: number, lineShift = 0, fromBelow = false): void {
+  function holdPlace(textOffset?: number, lineShift = 0, { fromBelow = false, atRest = false } = {}): void {
     const mounted = host.shown();
     holder.release();
     if (!mounted || !laidOut()) return;
@@ -181,7 +186,7 @@ export function createPagePlace(host: PlaceHost) {
       const moved = lineOf() - at;
       if (Math.abs(moved) >= 1) a.setOffset(scroller, a.offset(scroller) + moved);
     };
-    const stop = holder.hold(keep);
+    const stop = holder.hold(keep, atRest);
   }
 
   /**
@@ -210,6 +215,15 @@ export function createPagePlace(host: PlaceHost) {
     const moved = word.getBoundingClientRect().top - before;
     if (Math.abs(moved) >= 1) axis().setOffset(mounted.scroller, axis().offset(mounted.scroller) + moved);
     return true;
+  }
+
+  /**
+   * Once a scroll or a press is over, keep the first word on screen where it is while words above it are still being marked. A slow
+   * phone marks a long chapter for ten seconds or more, and in Safari, which has no scroll anchoring, the text the
+   * reader had scrolled to went down a line at a time meanwhile (25 Dec 2026).
+   */
+  function holdWhileMarking(): void {
+    if (host.marking() && !holder.holds()) holdPlace(undefined, 0, { atRest: true });
   }
 
   /** Whether the page is laid out (it is not while hidden, nor in jsdom). */
@@ -407,6 +421,7 @@ export function createPagePlace(host: PlaceHost) {
     scrollFraction,
     layOutBefore,
     layOutPassed,
+    holdWhileMarking,
     laidOut,
   };
 }

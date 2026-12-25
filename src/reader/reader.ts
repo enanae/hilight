@@ -499,6 +499,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     arrival: () => shown?.arrival ?? null,
     vertical: () => vertical.value,
     busy: () => busy.value,
+    marking: () => marker.job() !== null,
     markedSpans: () => part.words().spans,
     shownSpans: () => shownSpans(),
     offsetOf: (word) => offsetOf(word),
@@ -730,7 +731,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Once the words on screen are marked (a long section marks them first), the first of them is kept in place.
       const arrival = shown.arrival;
       if (arrival === 'bottom' || (typeof arrival === 'object' && 'fraction' in arrival) || keptBelowTheTop(arrival)) {
-        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0, arrival === 'bottom');
+        holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0, { fromBelow: arrival === 'bottom' });
       }
       // The new section's pages, from where it was opened.
       paging.verticalPages()?.measure();
@@ -991,7 +992,11 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           updateProgress();
           part.update();
         },
-        onRested: layOutPassed,
+        onRested: () => {
+          layOutPassed();
+          place.holdWhileMarking();
+        },
+        onPressed: () => place.holdWhileMarking(),
       }, view.content);
       const unsubscribe = vocabulary.subscribe((change) => {
         if (change.language !== language || !mounted) return;
