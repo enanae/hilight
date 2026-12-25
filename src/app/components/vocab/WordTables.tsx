@@ -9,6 +9,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { useStateOf } from '../use-state-of';
 import { ADDRESS_GROUPS, isAddressWord, spellingsOf, type AddressWord } from '../../../vocab/address-words';
 import { countedNouns, hasCountingWords, loadCountingWords, type CountedNoun, type CountingWords } from '../../../vocab/counting-words';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -184,8 +185,7 @@ function AddressPair({ row, current, ...shared }: Shared & { row: AddressWord; c
 
 /** "Nouns counted with 本": those in the open book or marked first, then the most used; a dozen until "Show all". */
 function CountedNouns({ counter, nouns, ...shared }: Shared & { counter: string; nouns: CountedNoun[] }): JSX.Element {
-  const [all, setAll] = useState(false);
-  useEffect(() => setAll(false), [counter]);
+  const [all, setAll] = useStateOf([counter], false);
   const { language, inBook } = shared;
   const times = (noun: CountedNoun) => inBook(normalizeWord(noun.word, language));
   const marked = (noun: CountedNoun) => vocabulary.level(language, noun.word) !== UNKNOWN;

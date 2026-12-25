@@ -17,6 +17,7 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useStateOf } from '../use-state-of';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
 import { pickedSense, pickSense } from '../../sense-picks';
@@ -116,14 +117,12 @@ export function WordSheet(props: Props): JSX.Element {
     () => (typesIn ? defineGroups(entry, written, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, written, owner, kind)) : []),
     [entry, group.key, written, language, types, typesIn],
   );
-  const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
-  useEffect(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
+  const [linkedTo, setLinkedTo] = useStateOf<string | null>([group.key, props.shownDefinition], props.shownDefinition ?? null);
   const shownHere = linkedTo === null ? null : closestText(flatSenses(groups).map((one) => one.sense.text), linkedTo);
   const chosen = chosenSense(groups, shownHere, pickedSense(language, group.key));
   // A choice that changes the definition shows where it reached: the line under the word and the tabs that follow it
   // take a soft fill that fades (the reader test of Define: nothing showed that the other tabs had changed).
-  const [changed, setChanged] = useState(0);
-  useEffect(() => setChanged(0), [group.key]);
+  const [changed, setChanged] = useStateOf([group.key], 0);
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
     pickSense(language, group.key, text);
@@ -249,8 +248,7 @@ function WordHead(props: {
   const { group, language, chosen, changed, result, onRetry, met } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
-  const [pickingLists, setPickingLists] = useState(false);
-  useEffect(() => setPickingLists(false), [group.key]);
+  const [pickingLists, setPickingLists] = useStateOf([group.key], false);
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
@@ -727,8 +725,7 @@ function FormsTab({
   tables: JSX.Element;
 }): JSX.Element {
   const paradigms = useParadigms(language);
-  const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => setChosen(null), [group.key, language]);
+  const [chosen, setChosen] = useStateOf<string | null>([group.key, language], null);
   const times = useMemo(() => {
     const count = new Map<string, number>();
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);
