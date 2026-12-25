@@ -12,7 +12,7 @@ import { SiteLinks } from './SiteLinks';
 import { formatCount } from '../format';
 import { chaptersRead, copyNote, removedFromShelf, shelf, shelfFinished, shelfOfLanguages, shelfReadText, shelfShare, shelfStrip } from '../shelf';
 import { ChapterStrip } from './ChapterStrip';
-import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, type StarterBook } from '../starter-books';
+import { isStoryCollection, freeBooksUrl, openStarterBook, starterBook, storyCount, type StarterBook } from '../starter-books';
 import { ComparedCover, ComparedLine, ComparisonLine, useComparison, useHoldToShow } from './CoverComparison';
 import { comparisonsWanted, currentBookOf, notStarted, shelfLoader, urlLoader } from '../compare-books';
 import { readerLevels } from '../../levels/config';
@@ -605,7 +605,8 @@ function StarterCompared({ starter }: { starter: StarterBook }) {
 
 /** What a starter book holds, so that nobody takes it for a book for small children only (interviews, 24 Dec 2026). */
 export function StoriesLine({ starter }: { starter: StarterBook }) {
-  return starter.stories === undefined ? null : <p class="start-starter-stories">{starter.stories} short stories that start easy and get harder</p>;
+  const stories = storyCount(starter);
+  return stories === null ? null : <p class="start-starter-stories">{stories} short stories that start easy and get harder</p>;
 }
 
 /**

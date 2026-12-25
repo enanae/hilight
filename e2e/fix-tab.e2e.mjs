@@ -132,6 +132,22 @@ export async function backLeavesNoCloseUnderTheFingerOnAComputer(ctx) {
   await backLeavesNoCloseUnderTheFinger(await openBook(ctx, DESKTOP));
 }
 
+/** A Japanese verb with its reading and dictionary form pushed Listen outside the panel on an iPad (first visits, 24 Dec 2026). */
+export async function listenStaysInsideThePanelBesideALongHeading(ctx) {
+  const page = await openBook(ctx, { width: 820, height: 1180, mobile: true });
+  await openWord(page, 'casa');
+  await openFix(page);
+  const listenAndPanel = await page.evaluate(() => {
+    const panel = window.__e2e.popup();
+    // As long as "伸ばしている · のばしている → 伸ばす · のばす", which needs a download to come up here.
+    panel.querySelector('.word-panel-word .hl-popup-word').append(' · のばしている → 伸ばす · のばすのばすのばす');
+    const listen = panel.querySelector('.word-panel-say').getBoundingClientRect();
+    return { listenRight: listen.right, listenWidth: listen.width, panelRight: panel.getBoundingClientRect().right };
+  });
+  assert.ok(listenAndPanel.listenWidth > 0, 'Listen is in the panel');
+  assert.ok(listenAndPanel.listenRight <= listenAndPanel.panelRight, `Listen inside the panel's edge: ${JSON.stringify(listenAndPanel)}`);
+}
+
 export async function theOutlineToolCutsAWordAfterShowingTheChange(ctx) {
   const page = await openBook(ctx);
   await openWord(page, 'casa');

@@ -18,35 +18,41 @@ export interface StarterBook {
   author: string;
   /** The file's name in public/starters/. */
   file: string;
-  /** How many stories it holds, ordered from the easiest to the hardest; left out where they are not ordered so. */
-  stories?: number;
+  /**
+   * How many stories it holds of each reading level, from level 1, the easiest: the levels each story's page names, as
+   * the site it comes from gives them. Its stories are in this order. Left out where the stories have no levels.
+   */
+  levels?: readonly number[];
 }
+
+/** The levels of the 29 stories of Global Storybooks that most of the books hold. */
+const GLOBAL_STORYBOOKS = [5, 10, 8, 4, 2];
 
 /** The files in public/starters/; where each comes from is in SOURCES.md there. */
 export const STARTER_BOOKS: readonly StarterBook[] = [
-  { language: 'en', title: 'Stories from Global Storybooks', author: 'African Storybook', file: 'en.epub', stories: 29 },
-  { language: 'es', title: 'Cuentos de Global Storybooks', author: 'African Storybook', file: 'es.epub', stories: 29 },
-  { language: 'fr', title: 'Histoires de Global Storybooks', author: 'African Storybook', file: 'fr.epub', stories: 29 },
-  { language: 'de', title: 'Geschichten von Global Storybooks', author: 'African Storybook', file: 'de.epub', stories: 29 },
-  { language: 'it', title: 'Storie da Global Storybooks', author: 'African Storybook', file: 'it.epub', stories: 29 },
-  { language: 'pt', title: 'Histórias do Global Storybooks', author: 'African Storybook', file: 'pt.epub', stories: 29 },
-  { language: 'ja', title: 'アフリカのお話', author: 'アフリカの絵本', file: 'ja.epub', stories: 29 },
-  { language: 'zh', title: '非洲故事集', author: '非洲故事書', file: 'zh.epub', stories: 29 },
-  { language: 'ar', title: 'قصص من أفريقيا', author: 'كتب القصص الأفريقية', file: 'ar.epub', stories: 29 },
-  { language: 'uk', title: 'Історії з Африки', author: 'Африканська книга історій', file: 'uk.epub', stories: 29 },
-  { language: 'ru', title: 'Истории из Африки', author: 'Африканская книга историй', file: 'ru.epub', stories: 17 },
-  { language: 'hi', title: 'अफ़्रीका की कहानियाँ', author: 'अफ़्रीकी कहानी पुस्तक', file: 'hi.epub', stories: 29 },
-  { language: 'vi', title: 'Truyện từ Global Storybooks', author: 'African Storybook', file: 'vi.epub', stories: 29 },
-  { language: 'tr', title: "Global Storybooks'tan Hikâyeler", author: 'African Storybook', file: 'tr.epub', stories: 29 },
-  { language: 'nl', title: 'Verhalen van Global Storybooks', author: 'African Storybook', file: 'nl.epub', stories: 10 },
-  { language: 'sv', title: 'Berättelser från Global Storybooks', author: 'African Storybook', file: 'sv.epub', stories: 29 },
-  { language: 'nb', title: 'Fortellinger fra Global Storybooks', author: 'African Storybook', file: 'nb.epub', stories: 29 },
-  { language: 'da', title: 'Fortællinger fra Global Storybooks', author: 'African Storybook', file: 'da.epub', stories: 29 },
+  { language: 'en', title: 'Stories from Global Storybooks', author: 'African Storybook', file: 'en.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'es', title: 'Cuentos de Global Storybooks', author: 'African Storybook', file: 'es.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'fr', title: 'Histoires de Global Storybooks', author: 'African Storybook', file: 'fr.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'de', title: 'Geschichten von Global Storybooks', author: 'African Storybook', file: 'de.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'it', title: 'Storie da Global Storybooks', author: 'African Storybook', file: 'it.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'pt', title: 'Histórias do Global Storybooks', author: 'African Storybook', file: 'pt.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'ja', title: 'アフリカのお話', author: 'アフリカの絵本', file: 'ja.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'zh', title: '非洲故事集', author: '非洲故事書', file: 'zh.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'ar', title: 'قصص من أفريقيا', author: 'كتب القصص الأفريقية', file: 'ar.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'uk', title: 'Історії з Африки', author: 'Африканська книга історій', file: 'uk.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'ru', title: 'Истории из Африки', author: 'Африканская книга историй', file: 'ru.epub', levels: [5, 8, 2, 1, 1] },
+  { language: 'hi', title: 'अफ़्रीका की कहानियाँ', author: 'अफ़्रीकी कहानी पुस्तक', file: 'hi.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'vi', title: 'Truyện từ Global Storybooks', author: 'African Storybook', file: 'vi.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'tr', title: "Global Storybooks'tan Hikâyeler", author: 'African Storybook', file: 'tr.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'nl', title: 'Verhalen van Global Storybooks', author: 'African Storybook', file: 'nl.epub', levels: [5, 5] },
+  { language: 'sv', title: 'Berättelser från Global Storybooks', author: 'African Storybook', file: 'sv.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'nb', title: 'Fortellinger fra Global Storybooks', author: 'African Storybook', file: 'nb.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'da', title: 'Fortællinger fra Global Storybooks', author: 'African Storybook', file: 'da.epub', levels: GLOBAL_STORYBOOKS },
   { language: 'fi', title: 'Satukirja lapsille', author: 'Asbjørnsen og Moe', file: 'fi.epub' },
-  { language: 'pl', title: 'Opowiadania z Global Storybooks', author: 'African Storybook', file: 'pl.epub', stories: 29 },
-  { language: 'ko', title: '아프리카 이야기', author: '아프리카 그림책', file: 'ko.epub', stories: 29 },
-  { language: 'th', title: 'นิทานจากหลายประเทศ', author: 'มูลนิธิเอเชีย', file: 'th.epub', stories: 28 },
-  { language: 'id', title: 'Cerita dari Berbagai Negeri', author: 'The Asia Foundation', file: 'id.epub', stories: 29 },
+  { language: 'pl', title: 'Opowiadania z Global Storybooks', author: 'African Storybook', file: 'pl.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'ko', title: '아프리카 이야기', author: '아프리카 그림책', file: 'ko.epub', levels: GLOBAL_STORYBOOKS },
+  { language: 'th', title: 'นิทานจากหลายประเทศ', author: 'มูลนิธิเอเชีย', file: 'th.epub', levels: [8, 9, 8, 0, 3] },
+  { language: 'id', title: 'Cerita dari Berbagai Negeri', author: 'The Asia Foundation', file: 'id.epub', levels: [9, 9, 7, 2, 2] },
 ];
 
 export function starterBook(language: string): StarterBook | null {
@@ -70,7 +76,23 @@ export function freeBooksUrl(language: string): string | null {
 
 /** Whether a book on the shelf is a free book of short stories. */
 export function isStoryCollection(book: { name: string }): boolean {
-  return STARTER_BOOKS.some((starter) => starter.file === book.name && starter.stories !== undefined);
+  return STARTER_BOOKS.some((starter) => starter.file === book.name && starter.levels !== undefined);
+}
+
+/** How many stories a free book holds, or null where it is not a book of stories with levels. */
+export function storyCount(starter: StarterBook): number | null {
+  return starter.levels?.reduce((sum, count) => sum + count, 0) ?? null;
+}
+
+/** The reading level that starts at the open book's nth story (counted from 0), or null when none starts there. */
+export function levelStartingAt(book: { title: string; author?: string } | null, story: number): number | null {
+  const levels = STARTER_BOOKS.find((starter) => starter.title === book?.title && starter.author === book?.author)?.levels ?? [];
+  let first = 0;
+  for (const [i, count] of levels.entries()) {
+    if (count > 0 && story === first) return i + 1;
+    first += count;
+  }
+  return null;
 }
 
 /** A starter book that could not be fetched (usually offline). */
