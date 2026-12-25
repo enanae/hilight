@@ -76,7 +76,7 @@ Find elements by role, accessible name and data attributes (`.hl-word`, `data-le
 
 The other test books are short and every test starts as a new reader, so a list never grows past its screen and a long book's numbers are never compared. `fixtures/full-book.mjs` makes a Spanish novel of 17 chapters and about 82,000 words (a title page and a dedication before the chapters, an editor's note after them, and a Contents that lists the chapters under the book's title, as many real downloads do) and a backup of a reader with months of use: 4,000 saved words in five levels, 120 phrases, 150 notes, lookups, practice, two months of reading, chapters 1 to 8 read and the place in chapter 9. Both are made from a fixed seed at run time (`ctx.books.fullBook`, `ctx.books.fullProfile`). `lib/full-reader.mjs` opens them as a reader moving to a new device does (Restore from backup on the start screen, then Continue reading).
 
-- `full-reader.e2e.mjs`: at phone and laptop size, every place of the menu scrolled to its end and back with a finger or the wheel (the part that scrolls must get most of the height, its end must come into view uncovered), a word's page, every edge that can be dragged dragged both ways, and the book left where it was after each place closes. `laptopScanEveryPlaceAtEverySize` does the same at 1024, 1280 and 1920 px; with `HILIGHT_FULL_SHOTS=<folder>` it also photographs each place at its top and scrolled, in light, sepia and dark.
+- `full-reader-phone.e2e.mjs` and `full-reader-laptop.e2e.mjs`: every place of the menu scrolled to its end and back with a finger or the wheel (the part that scrolls must get most of the height, its end must come into view uncovered), a word's page, every edge that can be dragged dragged both ways, and the book left where it was after each place closes. `full-reader-laptop-scan.e2e.mjs` does the same at 1024, 1280 and 1920 px; with `HILIGHT_FULL_SHOTS=<folder>` it also photographs each place at its top and scrolled, in light, sepia and dark.
 - `full-reader-agree.e2e.mjs`: every screen that names or counts chapters, pages left or how far through the book agrees with the others (Contents, the bottom bar in each setting, Practice, Vocabulary and a word's page, History, the start page, the chapter's end).
 
 `node tools/full-book.mjs --out <folder>` writes the book and the backup into a folder, for a simulated reader's device ([`docs/simulated-readers.md`](../docs/simulated-readers.md), `seed-reader-state.mjs --backup … --book …`) or a look by hand.
@@ -85,14 +85,14 @@ The other test books are short and every test starts as a new reader, so a list 
 
 `.github/workflows/browser-tests.yml` runs these tests by themselves:
 
-- **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines. The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run. A failed test is run once more at the end (`--repeat-failures`). While a test that failed both times is on `dev`, only its fix is merged ([`docs/branches.md`](../docs/branches.md)).
+- **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines, with three runs side by side on each (`--jobs=3`; the tests mostly wait for the page, and take as long beside others as alone). The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run. A failed test is run once more at the end (`--repeat-failures`). While a test that failed both times is on `dev`, only its fix is merged ([`docs/branches.md`](../docs/branches.md)).
 - **On every pull request: the actions readers use most.** `lib/most-used.mjs` lists those files by action.
 
-- **All of them three times on the same commit, when a pull request gets the label "all tests three times"** (`browser-tests-three-times.yml`), to find tests that give different answers. "Report" names each such test. It takes about two hours.
+- **All of them three times on the same commit, when a pull request gets the label "all tests three times"** (`browser-tests-three-times.yml`), to find tests that give different answers. "Report" names each such test. It takes about an hour.
 
 A failed job keeps the screenshots and logs of its failures as an artifact named `failures-…`. To repeat one machine's share here: `node e2e/run.mjs --machine=2/6`.
 
-The files are divided by how long each took when last timed (`file-times.json`); a file that is not in there yet is guessed from its length. When the six machines drift apart, download the `results-…` artifacts of a run on `dev` into one folder and run `node e2e/summarise-results.mjs <folder> --machines=6 --update-times`.
+No file should take more than about seven minutes, because a run cannot be shorter than its longest file: divide a longer one, with what the parts share in `lib/`. The files are divided by how long each took when last timed (`file-times.json`); a file that is not in there yet is guessed from its length. When the six machines drift apart, download the `results-…` artifacts of a run on `dev` into one folder and run `node e2e/summarise-results.mjs <folder> --machines=6 --update-times`.
 
 ## The nightly run
 

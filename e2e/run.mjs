@@ -12,9 +12,10 @@
  *           (the files are dealt out longest first; a file's tests stay together, in order)
  * --most-used  only the files that cover the actions readers use most (lib/most-used.mjs), as a pull request runs
  * --machine=2/6  only the second of six equal shares of the test files, for six machines that run at the same time
- * --results=<file>  also write each test's result and time there as JSON, for summarise-results.mjs (not with --jobs)
+ * --results=<file>  also write each test's result and time there as JSON, for summarise-results.mjs
  * --repeat-failures  run each failed test once more at the end, to tell a test that keeps failing from one that gives
- *           different answers on the same code; the run fails either way (not with --jobs)
+ *           different answers on the same code; the run fails either way. With --jobs, once the other runs are done,
+ *           so that a test that only fails beside other runs passes here
  * filter    run only tests whose "file:name" contains one of the filters
  *
  * Exit codes: 0 all passed, 1 a test failed, 2 the setup failed,
@@ -62,6 +63,8 @@ const RESULTS_FILE = option('results');
 const MOST_REPEATED = 10;
 /** One of the runs of a side-by-side run (--jobs): it leaves the failures folder to the run that started it. */
 const PART = flags.has('--part');
+/** Only these tests, by their whole id, once more: how a side-by-side run repeats its failures. */
+const AGAIN = option('again')?.split(',') ?? null;
 
 // ─── Cleanup, also on Ctrl-C ───────────────────────────────────────────
 
@@ -153,6 +156,7 @@ async function loadTests() {
     for (const name of names) {
       const id = `${basename(file, '.e2e.mjs')}:${name}`;
       if (filters.length > 0 && !filters.some((f) => id.includes(f))) continue;
+      if (AGAIN && !AGAIN.includes(id)) continue;
       tests.push({ id, file, name, fn: mod[name], knownDefect: mod.knownDefects?.[name] ?? null, timeout: mod.timeouts?.[name] ?? TEST_TIMEOUT_MS });
     }
   }
@@ -193,8 +197,8 @@ const seconds = (ms) => `${(ms / 1000).toFixed(1)} s`;
 
 const failed = ({ status }) => status === 'FAIL' || status === 'FIXED?';
 
-/** Notes on each failed result whether the test fails again (`failedAgain`), run a second time by `runTest`. */
-async function repeatFailures(results, runTest) {
+/** Notes on each failed result whether the test fails again (`failedAgain`); `runAgain` gives the ids of those that pass this time. */
+async function repeatFailures(results, runAgain) {
   const failures = results.filter(failed);
   if (failures.length === 0) return;
   if (failures.length > MOST_REPEATED) {
@@ -203,17 +207,11 @@ async function repeatFailures(results, runTest) {
     return;
   }
   console.log('\nThe failed tests once more:');
-  for (const result of failures) {
-    const again = interrupted ? null : await runTest(result.test, { attempt: 2 });
-    result.failedAgain = again === null || failed(again);
-  }
+  const passedNow = new Set(interrupted ? [] : await runAgain(failures));
+  for (const result of failures) result.failedAgain = !passedNow.has(result.id);
 }
 
-/** Writes the results for summarise-results.mjs and tools/dev-gate.mjs. */
-function writeResults(results) {
-  const rows = results.map(({ test, status, ms, error, failedAgain }) => ({ id: test.id, file: test.file, status, ms, message: error ? String(error.message) : null, failedAgain }));
-  writeFileSync(RESULTS_FILE, JSON.stringify(rows, null, 1));
-}
+const writeResults = (results) => writeFileSync(RESULTS_FILE, JSON.stringify(results, null, 1));
 
 async function main() {
   const chromePath = findChrome();
@@ -266,7 +264,7 @@ async function main() {
 
   const measurements = [];
   /** Runs one test and prints its result; null when the run was interrupted meanwhile. */
-  async function runTest(test, { attempt = 1 } = {}) {
+  async function runTest(test, { attempt = AGAIN ? 2 : 1 } = {}) {
     const pages = [];
     // Each test's tabs live in a browser context of their own, thrown away after it: a tab of the test before, closed,
     // could still write to the app's storage after the next test had cleared it (the reading place, saved as the page
@@ -413,7 +411,8 @@ async function main() {
     if (error && !test.knownDefect) console.log(`       ${String(error.message).split('\n').join('\n       ')}`);
     if (error && test.knownDefect) console.log(`       known app defect: ${test.knownDefect}\n       (${String(error.message).split('\n')[0]})`);
     if (!error && test.knownDefect) console.log(`       marked as a known defect but passed: "${test.knownDefect}". Remove the mark if it is fixed.`);
-    return { test, status, ms, error };
+    // As summarise-results.mjs and tools/dev-gate.mjs read it.
+    return { id: test.id, file: test.file, status, ms, message: error ? String(error.message) : null };
   }
 
   const results = [];
@@ -424,7 +423,11 @@ async function main() {
   }
   if (RESULTS_FILE) writeResults(results);
   if (flags.has('--repeat-failures')) {
-    await repeatFailures(results, runTest);
+    await repeatFailures(results, async (failures) => {
+      const again = [];
+      for (const { id } of failures) again.push(await runTest(tests.find((test) => test.id === id), { attempt: 2 }));
+      return again.filter((result) => result && !failed(result)).map(({ id }) => id);
+    });
     if (RESULTS_FILE) writeResults(results);
   }
 
@@ -476,8 +479,6 @@ const runsAlone = (file) => /^export const runsAlone = true;/m.test(readFileSync
  */
 async function runSideBySide(tests, runStarted) {
   if (flags.has('--dist')) throw new Error('--jobs works on the e2e build; leave out --dist');
-  if (RESULTS_FILE) throw new Error('--results works on a single run; leave out --jobs');
-  if (flags.has('--repeat-failures')) throw new Error('--repeat-failures works on a single run; leave out --jobs');
   if (!flags.has('--reuse') || !lastBuildIsCurrent()) build();
   writeFormTables(join(BUILD, 'e2e-forms'));
   const all = [...new Set(tests.map((t) => t.file))];
@@ -487,7 +488,10 @@ async function runSideBySide(tests, runStarted) {
   const afterwards = alone.length === 0 ? '' : `, then ${alone.length === 1 ? '1 timing file' : `${alone.length} timing files`} alone`;
   console.log(`${tests.length} tests in ${all.length} files, in ${shares.length} runs side by side${afterwards}.\n`);
 
-  const startRun = (share, i) => {
+  const resultsFolder = mkdtempSync(join(tmpdir(), 'hilight-e2e-results-'));
+  cleanups.push(async () => rmSync(resultsFolder, { recursive: true, force: true }));
+  const startRun = ({ files: shareFiles, again = null }, i) => {
+    const resultsFile = join(resultsFolder, `${i + 1}.json`);
     const dir = join(ARTIFACTS, `build-${i + 1}`);
     rmSync(dir, { recursive: true, force: true });
     // Files a test or the run writes (sw.js, index.html, e2e-forms/) get copies of their own, so a write does not reach
@@ -495,7 +499,7 @@ async function runSideBySide(tests, runStarted) {
     // other runs' tests while it was in place (full run of 16 Dec 2026: two quick-mark tests never saw the start screen).
     linkTree(BUILD, dir, (path) => /^(sw\.js|index\.html|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
-    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--files=${share.files.join(',')}`, ...filters], {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--results=${resultsFile}`, `--files=${shareFiles.join(',')}`, ...(again ? [`--again=${again.join(',')}`] : []), ...filters], {
       cwd: ROOT,
       env: { ...process.env, HILIGHT_BUILD_DIR: dir },
       stdio: ['ignore', 'pipe', 'pipe'],
@@ -516,17 +520,28 @@ async function runSideBySide(tests, runStarted) {
     };
     child.stdout.on('data', onData);
     child.stderr.on('data', onData);
-    return new Promise((done) => child.on('exit', (code) => done({ code, summary })));
+    return new Promise((done) => child.on('exit', (code) => done({ code, summary, results: existsSync(resultsFile) ? JSON.parse(readFileSync(resultsFile, 'utf8')) : [] })));
   };
   const runs = await Promise.all(shares.map(startRun));
   if (alone.length > 0) runs.push(await startRun({ files: alone }, shares.length));
+  const broken = runs.find((r) => r.code !== EXIT.ok && r.code !== EXIT.failed);
+  const results = runs.flatMap((r) => r.results);
+  // A run that broke off has no results of its own. Without a file, the report says that this machine's tests did not all run.
+  if (RESULTS_FILE && !broken) writeResults(results);
+  if (flags.has('--repeat-failures') && !broken) {
+    await repeatFailures(results, async (failures) => {
+      const files = [...new Set(failures.map(({ file }) => file))];
+      const again = await startRun({ files, again: failures.map(({ id }) => id) }, runs.length);
+      return again.results.filter((result) => !failed(result)).map(({ id }) => id);
+    });
+    if (RESULTS_FILE) writeResults(results);
+  }
   const sum = (key) => runs.reduce((n, r) => n + r.summary[key], 0);
   console.log(
     `\n${sum('passed')} passed, ${sum('failed')} failed, ${sum('known')} failing on a known app defect, ` +
       `${sum('fixed')} marked as defects but passing; ${seconds(Date.now() - runStarted)} in all (${shares.length} runs side by side).`,
   );
   if (sum('failed') + sum('known') > 0) console.log(`Screenshots and logs of failures: ${FAILURES.replace(`${ROOT}/`, '')}/`);
-  const broken = runs.find((r) => r.code !== EXIT.ok && r.code !== EXIT.failed);
   if (broken) return broken.code;
   return runs.some((r) => r.code === EXIT.failed) ? EXIT.failed : EXIT.ok;
 }
