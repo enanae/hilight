@@ -22,9 +22,12 @@ function spaceAboveLastButtons(THE_BARS_EDGE) {
   const roots = popupRoot && popupRoot !== document ? [root, popupRoot] : [root];
 
   /* A panel's body goes on behind the bar at its foot: what counts from there is the edge of the bar, whatever the body
-     holds and however far it is scrolled. A bar that is pinned inside the body (Practice's, Sort's) is not part of it. */
+     holds and however far it is scrolled. Where the body has a bar of its own pinned at its foot (Practice's answers,
+     Sort's), that bar's buttons are what stands above Close. */
   const BODIES = '.frame-body, .toc-list, .vocab-scroll, .vt-word-page, .hl-popup-body, .what-changed-rows';
-  const bodyOf = (element) => (element.closest('.practice-actions, .sort-band') ? null : element.closest(BODIES));
+  const PINNED_BARS = '.practice-actions, .sort-band';
+  const bodyOf = (element) => (element.closest(PINNED_BARS) ? null : element.closest(BODIES));
+  const endsInItsOwnBar = (body) => [...body.querySelectorAll(PINNED_BARS)].some(visible);
 
   /** What a reader sees as separate things in a frame: controls whole, and text and pictures outside them. */
   const thingsIn = (frame) => {
@@ -55,7 +58,7 @@ function spaceAboveLastButtons(THE_BARS_EDGE) {
       for (const thing of thingsIn(frame)) {
         if (button.contains(thing.element) || thing.element.contains(button)) continue;
         const body = bodyOf(thing.element);
-        if (body?.contains(button)) continue;
+        if (body && (body.contains(button) || endsInItsOwnBar(body))) continue;
         const bottom = body ? boxOf(body).bottom : thing.rect.bottom;
         const across = Math.min(thing.rect.right, own.right) - Math.max(thing.rect.left, own.left);
         if (across <= 0 || bottom > own.top + 1 || thing.rect.top > own.top) continue;
