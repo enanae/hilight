@@ -21,6 +21,7 @@ import { shownLevels } from './level-order';
 import { computed, effect, signal } from '@preact/signals';
 import { keptSetting, onOrOff } from '../kept-setting';
 import { isVocabularySpan } from '../reader/highlighter';
+import { phraseCard } from './phrase-card';
 import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from './phrase-selection';
 import { KNOWN, UNKNOWN, type Level } from '../types';
 import type { StopRule } from '../reader/word-stops';
@@ -393,13 +394,19 @@ export function markFocused(place: number, move = false): void {
   if (level) markWith(level.id, (move || moveAfterMark.value) && level.id !== UNKNOWN, 'key');
 }
 
-/** Give the focused word the level given last again, and move on. */
+/** Give the word or the phrase in focus the level given last again, and move on. */
 export function repeatLastLevel(): void {
-  if (lastLevel === null) {
-    stepWord(1);
+  if (lastLevel !== null && focusedWord()) {
+    markWith(lastLevel, true, 'key');
     return;
   }
-  markWith(lastLevel, true, 'key');
+  if (lastLevel !== null) phraseCard.current?.giveLevel?.(lastLevel);
+  stepWord(1);
+}
+
+/** A level given to a phrase (PhraseSheet.tsx) is the one given last too. */
+export function rememberLevel(level: Level): void {
+  lastLevel = level;
 }
 
 /**
@@ -521,8 +528,8 @@ export function toggleName(): void {
   const popup = definition.value;
   const context = popup?.context;
   if (!popup || !context) {
-    // A phrase's sheet: the phrase is the name (NM4, NM6).
-    if (shownPhrase()) namePhrase();
+    // A phrase's card: the phrase is the name (NM4, NM6), where its Ignore is offered.
+    if (shownPhrase()) phraseCard.current?.ignore?.();
     return;
   }
   const lang = language.value;
@@ -587,13 +594,14 @@ export function namePhrase(): void {
 }
 
 /**
- * "Whole sentence" (also S): the sentence around the word in focus, opened as
+ * "Whole sentence" (also S): the sentence around the word or phrase in focus, opened as
  * a phrase in the phrase's sheet, which translates it. All of it, however
  * long, with its punctuation and quotes; a sentence of one word too.
  */
 export function takeSentence(): void {
-  const word = focusedWord();
-  if (!word) return;
+  const word = wordsInFocus()[0];
+  // On a whole sentence's own card there is no more to take.
+  if (!word || (onPhraseSheet() && shownPhrase()?.sentence)) return;
   const sentence = sentenceAround(word, language.value);
   if (sentence) openSentence(sentence.spans, sentence.text);
 }

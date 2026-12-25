@@ -1,0 +1,123 @@
+/**
+ * One rule for every kind of card a word or a phrase opens (Ane, 25 Dec 2026: W made the card jump, because a word's
+ * card and a phrase's followed two rules). Each test holds for all of CARD_KINDS, so that a kind cannot get a rule of
+ * its own unnoticed: add a new kind of card to that list.
+ */
+import assert from 'node:assert/strict';
+import { CARD_KINDS, openCardKinds } from './lib/card-kinds.mjs';
+
+export const timeouts = {
+  everyCardClosesTheSameWays: 300_000,
+  aKeyDoesOnlyWhatItsButtonOffers: 300_000,
+  spaceGivesTheLastLevelAndGoesOn: 300_000,
+  sTakesTheWholeSentence: 300_000,
+  everyCardTakesFocusFromTheKeyboardAndGivesItBack: 300_000,
+};
+
+/** Runs `check` on each kind of card, freshly opened, and reports every kind that fails, not only the first. */
+async function onEveryKind(ctx, check, kinds = CARD_KINDS) {
+  const failed = [];
+  for (const kind of kinds) {
+    // A page of its own: a level or a name given on one kind's card must not change the next one.
+    const page = await openCardKinds(ctx, 'laptop');
+    try {
+      await kind.open(page);
+      await page.settled({ atLeast: 250 });
+      await check(page, kind);
+    } catch (error) {
+      failed.push(`${kind.name}: ${error.message} (the card open then: ${await label(page)})`);
+    } finally {
+      await page.close();
+    }
+  }
+  if (failed.length > 0) throw new Error(`${failed.length} of ${kinds.length} kinds of card break the rule:\n${failed.join('\n')}`);
+}
+
+const label = (page) => page.evaluate(() => window.__e2e.popupLabel());
+const scrollTop = (page) => page.evaluate(() => window.__e2e.scroller().scrollTop);
+/** Which words of the chapter the open card is about, by their places: both words of a name have the same card. */
+const wordsOfCard = (page) => page.evaluate(readWordsOfCard);
+const readWordsOfCard = () => {
+  const words = window.__e2e.words();
+  return [...window.__e2e.root().querySelectorAll('.hl-pressed, .hl-phrase')].map((span) => words.indexOf(span)).join(' ');
+};
+const goesOnFrom = async (page, before) => {
+  await page.waitFor(() => window.__e2e.popup() !== null);
+  for (const until = Date.now() + 5000; Date.now() < until; await page.settled()) {
+    const now = await wordsOfCard(page);
+    if (now !== '' && now !== before) return;
+  }
+  throw new Error('the card did not go on to the next word');
+};
+
+export async function everyCardClosesTheSameWays(ctx) {
+  await onEveryKind(ctx, async (page, kind) => {
+    const ways = { Esc: () => page.key('Escape'), Close: () => page.clickButton('Close', { within: '.hl-popup' }), 'a tap outside': () => page.tapOutsidePopup() };
+    for (const [way, close] of Object.entries(ways)) {
+      if ((await label(page)) === null) await kind.open(page);
+      await page.settled({ atLeast: 250 });
+      const at = await scrollTop(page);
+      await close();
+      await page.waitFor(() => window.__e2e.popupLabel() === null, { message: `the card closed with ${way}` });
+      // Near a side of the page the same tap turns the page as well, whatever card was open (gestures.ts onEdgeTap).
+      if (way !== 'a tap outside') assert.equal(await scrollTop(page), at, `${way} moved the text`);
+    }
+  });
+}
+
+export async function aKeyDoesOnlyWhatItsButtonOffers(ctx) {
+  await onEveryKind(ctx, async (page) => {
+    const offered = await page.evaluate(() => window.__e2e.popup().querySelector('button[aria-keyshortcuts="I"]:not(:disabled)') !== null);
+    const before = await label(page);
+    await page.key('i');
+    await page.settled({ atLeast: 350 });
+    const changed = (await label(page)) !== before;
+    assert.ok(changed === offered, offered ? 'Ignore is offered, and I did nothing' : `Ignore is not offered, and I went from "${before}" to "${await label(page)}"`);
+  });
+}
+
+export async function spaceGivesTheLastLevelAndGoesOn(ctx) {
+  await onEveryKind(ctx, async (page, kind) => {
+    // Learning is given on another card first, so that Space has a level to give again.
+    await page.key('n');
+    await page.settled({ atLeast: 250 });
+    const other = await wordsOfCard(page);
+    await page.key('2', { shift: true });
+    await goesOnFrom(page, other);
+    await page.key('Escape');
+    await page.settled();
+    await kind.open(page);
+    await page.settled({ atLeast: 250 });
+    const words = await wordsOfCard(page);
+    await page.key(' ');
+    await goesOnFrom(page, words);
+    // The card opened again, by its first word as the text shows it now, has the level.
+    await page.key('Escape');
+    await page.settled();
+    const at = await page.evaluate((index) => window.__e2e.rect(window.__e2e.words()[index]), Number(words.split(' ')[0]));
+    await page.longPress(at.x, at.y);
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('[role="group"] [aria-pressed="true"]')?.getAttribute('aria-keyshortcuts') === '2', { message: 'the level given by Space on the card' });
+  }, CARD_KINDS.filter((kind) => kind.id !== 'sentence'));
+}
+
+export async function sTakesTheWholeSentence(ctx) {
+  await onEveryKind(ctx, async (page, kind) => {
+    await page.key('s');
+    await page.waitFor((word) => window.__e2e.popupLabel()?.startsWith('Phrase:') && window.__e2e.popupLabel().split(' ').length > 10 && window.__e2e.popupLabel().includes(word), { message: 'the whole sentence open' }, kind.words[0]);
+  });
+}
+
+export async function everyCardTakesFocusFromTheKeyboardAndGivesItBack(ctx) {
+  await onEveryKind(ctx, async (page) => {
+    const inCard = () => {
+      let at = document.activeElement;
+      while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+      return at !== null && window.__e2e.popup()?.contains(at) === true;
+    };
+    await page.key('Tab');
+    await page.waitFor(inCard, { message: 'Tab moved into the card' });
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popupLabel() === null, { message: 'the card closed' });
+    assert.ok(await page.evaluate(() => document.activeElement !== null && document.activeElement !== document.body), 'focus was lost when the card closed');
+  });
+}

@@ -21,14 +21,14 @@ import { sentenceAround } from '../sentence';
 import { coverLearning, language, levels } from '../state';
 import { offerUndo } from '../popup-undo';
 import { say } from '../announce';
-import { phraseLevelChooser } from '../popup-keys';
+import { phraseCard } from '../phrase-card';
 import { coversLevel, showHeaderNote, clearHeaderNote } from '../panel-state';
 import { levelWord } from './LevelMark';
 import { definitionOf, NOTHING_FOUND, ownDefinition, shownOf, withFound, type Found } from '../../phrases/definition';
 import type { PhraseDefinition } from '../../phrases/db';
 import { useDictionaryEntry } from './word-panel/PhraseDefinition';
 import { PhraseLowLine } from './word-panel/LowLine';
-import { namePhrase } from '../word-mode';
+import { namePhrase, rememberLevel } from '../word-mode';
 import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../sound-feedback';
@@ -147,11 +147,15 @@ export function PhraseSheet({
     redraw((n) => n + 1);
   };
 
-  // The number keys choose a level here as in a word's panel (popup-keys.ts).
-  useEffect(() => () => void (phraseLevelChooser.current = null), []);
-  phraseLevelChooser.current = single || !ready ? null : (level) => void choose(level);
+  // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
+  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.sentence && !pattern;
+  const onIgnore = ignorable && !row ? namePhrase : null;
+  // The keys do here what the buttons do (popup-keys.ts).
+  useEffect(() => () => void (phraseCard.current = null), []);
+  phraseCard.current = { giveLevel: single || !ready ? null : (level) => void choose(level), ignore: onIgnore };
 
   async function choose(level: Level): Promise<void> {
+    rememberLevel(level);
     const before = phraseStore.get(lang, id) ?? null;
     if (before?.level === level) return;
     // The reader's own definition, written on an earlier visit to this phrase, is kept with it too (promise A-004).
@@ -177,8 +181,6 @@ export function PhraseSheet({
 
   // "Show the definition: When I tap" (Settings, Opening a word) covers a phrase's translation in the low line too, until it is shown.
   const [tappedFor, setTappedFor] = useState<string | null>(null);
-  // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
-  const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.sentence && !pattern;
   // How many times it is in the book, on the low panel's button row: not for a sentence chosen whole. A grammar
   // pattern's too, saved or only suggested (Ane, 14 Dec: "-을 만하다" showed none): its places are found by its own
   // rules (also-seen.ts placesInBook).
@@ -194,7 +196,7 @@ export function PhraseSheet({
           marks={!single && ready}
           label="Phrase level"
           onChoose={(level) => void choose(level)}
-          ignore={{ onIgnore: ignorable ? namePhrase : null, forget: row && ready ? () => void forget() : undefined }}
+          ignore={{ onIgnore, forget: row && ready ? () => void forget() : undefined }}
         />
       }
     >
