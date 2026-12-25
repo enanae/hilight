@@ -529,10 +529,12 @@
    the reader chooses in Settings or the device asks for (data-marks on
    <html>: mark-strength.ts), reach it: every line takes its colour's text
    colour, the unknown line --unknown at 2 px, and a tint gets a 1.5 px line
-   of its text colour along its lower edge (book-words.css). Listed with each
+   of its text colour along its lower edge (book-words.css). .marks-strong
+   shows them in one place, for Settings' picture. Listed with each
    scheme so that these win over the schemes' own values. */
 :root[data-marks='strong'],
-:root[data-marks='strong'][data-theme] {
+:root[data-marks='strong'][data-theme],
+.marks-strong {
   --unknown-line-width: 2px;
   --mark-edge-width: 1.5px;
   --unknown-line: var(--unknown);

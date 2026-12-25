@@ -95,6 +95,9 @@ export function outlineShapes(lines: Fragment[], pad = PAD_PX, padAlong = pad): 
 /** The corners' radius, as the mockup's (Study 3). */
 const RADIUS_PX = 7;
 
+/** The fill of the word in focus, in px, for a picture of it (FocusFill.tsx). */
+export const WORD_FILL = { pad: PAD_PX, radius: RADIUS_PX } as const;
+
 /**
  * An SVG path through a closed polygon with rounded corners: repeated points
  * and points on a straight edge are dropped, and each corner is cut by a

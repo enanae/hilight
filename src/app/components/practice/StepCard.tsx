@@ -33,6 +33,7 @@ import { useWordParts } from '../word-panel/use-word-parts';
 import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { SHOW_THE_DEFINITION, SHOW_THE_WORD } from '../../../practice/show-labels';
 import { wholeMeaning } from '../../../practice/choices';
 import { CHOOSE, PRODUCE, RECOGNISE, type Step } from '../../../practice/steps';
 import type { ChooseCard } from '../../choose-card';
@@ -505,7 +506,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
     // The meaning is the question; the word comes back into its sentence (or, without one, under the line).
     return (
       <Recall
-        hint="Show the word"
+        hint={SHOW_THE_WORD}
         asksForWord
         onAnswer={props.onAnswer}
         onShown={props.onShown}
@@ -540,7 +541,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   }
   return (
     <Recall
-      hint="Show the definition"
+      hint={SHOW_THE_DEFINITION}
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={(shown) => (
@@ -656,7 +657,7 @@ function ProduceWaiting({ sentence, children }: { sentence: ComponentChildren; c
       <div class="practice-actions">
         <PreviousCard />
         <button type="button" class="btn-primary practice-show" disabled>
-          Show the word
+          {SHOW_THE_WORD}
         </button>
       </div>
     </>
@@ -841,7 +842,7 @@ export function PhraseCard(props: PhraseCardProps): JSX.Element {
   }
   return (
     <Recall
-      hint="Show the definition"
+      hint={SHOW_THE_DEFINITION}
       onAnswer={props.onAnswer}
       onShown={props.onShown}
       front={(shown) => (

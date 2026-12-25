@@ -20,7 +20,7 @@ import { firstLevelName, nextLevelOnPath } from '../../level-order';
 import type { SettingsPage } from '../../settings-book';
 import { fontSize, language, languageName, levels, showsWordParts, theme } from '../../state';
 import { Icon } from '../Icon';
-import { LevelMark } from '../LevelMark';
+import { LevelSample } from '../LevelSample';
 import { TickRow, CardSection, ChoiceRow, PageRow } from './parts';
 
 const THEME_WORDS = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' } as const;
@@ -79,9 +79,7 @@ function LevelSamples(): JSX.Element {
   return (
     <span class="settings-level-samples" aria-label={levels.value.map((level) => level.name).join(', ')}>
       {levels.value.map((level) => (
-        <LevelMark key={level.id} level={level.id}>
-          Aa
-        </LevelMark>
+        <LevelSample key={level.id} level={level.id} />
       ))}
     </span>
   );
@@ -145,7 +143,7 @@ function SetLevelSample({ steps, said }: { steps: Level[]; said: string }): JSX.
       {steps.map((level, i) => (
         <Fragment key={i}>
           {i > 0 && <Icon name="arrow-right" size="1em" class="set-level-sample-arrow" />}
-          <LevelMark level={level}>Aa</LevelMark>
+          <LevelSample level={level} />
         </Fragment>
       ))}
     </span>

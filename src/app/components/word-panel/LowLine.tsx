@@ -33,6 +33,7 @@ import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { ListsPicker } from '../ListsPicker';
 import { shortGloss, useLookup } from '../vocab/meaning';
 import type { PatternPiece, SlotWord } from '../../expression-here';
+import { ShowDefinitionButton } from './ShowDefinition';
 import { PatternCard } from './PatternCard';
 import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
@@ -177,16 +178,7 @@ export function LowLine(props: {
           ) : name?.kind === 'name' ? (
             <span class="word-panel-low-gloss word-panel-low-fact">ignored</span>
           ) : covered ? (
-            <button
-              type="button"
-              class="panel-button word-panel-low-show"
-              onClick={(event) => {
-                event.stopPropagation();
-                onShow();
-              }}
-            >
-              Show definition
-            </button>
+            <ShowDefinitionButton onShow={onShow} />
           ) : card ? (
             ownSense && (
               <span class="word-panel-low-gloss" dir="auto">
@@ -584,16 +576,7 @@ export function PhraseLowLine(props: {
           </span>
           <ListenButton say={text} lang={lang} />
           {covered ? (
-            <button
-              type="button"
-              class="panel-button word-panel-low-show"
-              onClick={(event) => {
-                event.stopPropagation();
-                onShow();
-              }}
-            >
-              Show definition
-            </button>
+            <ShowDefinitionButton onShow={onShow} />
           ) : shown ? (
             // Where it comes from is said on the full panel, as for a word: the line holds the definition only.
             <span class="word-panel-low-gloss word-panel-low-definition" dir="auto">

@@ -421,7 +421,7 @@ export function roomBetweenBars(area: Box, footline = !asSheet()): Box {
   if (footline && !asSheet() && area.bottom - area.top <= SHORT_SCREEN_PX) return { ...area };
   let { top, bottom } = area;
   const middle = (area.top + area.bottom) / 2;
-  for (const bar of document.querySelectorAll(footline ? '.running-head-title, #footline .footline-row' : '.running-head-title')) {
+  for (const bar of document.querySelectorAll(footline ? '#btn-shelf, #footline .footline-row' : '#btn-shelf')) {
     const r = bar.getBoundingClientRect();
     // A bar not shown takes no room.
     if (r.height <= 0 || r.width <= 0) continue;

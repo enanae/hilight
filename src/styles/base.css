@@ -290,6 +290,26 @@ input[type='range'] {
   }
 }
 
+/* The fill of the word in focus on a word outside the book (FocusFill.tsx), in the ink of the book's own
+   (book-words.css, .hl-word-fill): Settings' traced sentence and drawings. */
+.focus-fill {
+  position: relative;
+  display: inline-block;
+}
+.focus-fill::after {
+  content: '';
+  position: absolute;
+  inset: calc(-1 * var(--fill-pad));
+  border-radius: var(--fill-radius);
+  background: var(--text);
+  opacity: var(--selection-alpha);
+  mix-blend-mode: var(--selection-blend);
+  pointer-events: none;
+}
+.focus-fill-fading::after {
+  opacity: calc(var(--selection-alpha) / 3);
+}
+
 /* === Main Area === */
 .main-area {
   flex: 1;

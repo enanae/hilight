@@ -34,6 +34,7 @@ import { UNKNOWN } from '../../../types';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordCountsAtLevel, wordsInLanguages } from '../../word-levels';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
+import { LevelSample } from '../LevelSample';
 import { TickRow, SmallAction } from './parts';
 import { LEFT_OUT, StartCircle } from './PracticeStart';
 
@@ -217,7 +218,7 @@ function LevelCard({ level, index, count, sample, editing, removing, onEdit, onA
         </button>
         {own ? (
           <button type="button" class="level-bin" aria-label={`Remove the level ${level.name}`} onClick={onAskRemove}>
-            <BinIcon />
+            <Icon name="trash" size={20} />
           </button>
         ) : (
           <span class="level-bin-space" />
@@ -226,14 +227,6 @@ function LevelCard({ level, index, count, sample, editing, removing, onEdit, onA
       {removing && <RemoveQuestion level={level} previous={levels.value[index - 1]!} onKeep={onKeep} />}
       {editing && <LevelEditor level={level} />}
     </li>
-  );
-}
-
-function BinIcon(): JSX.Element {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v5M10 8v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
   );
 }
 
@@ -393,16 +386,16 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
 
 /**
  * "Aa Aa → Aa Aa": an underlined and a highlighted word as they are, then as Thicker underlines draws them (F-025:
- * readers saw only the line change): a thin pale line becomes a thick one in the text colour, and the highlight gains
- * a 1.5 px line along its lower edge, the values of data-marks="strong" (theme-tokens.css).
+ * readers saw only the line change). The second pair takes the strong marks' own values (.marks-strong,
+ * theme-tokens.css).
  */
 function StrongerSample(): JSX.Element {
   // The tinted level beside the line, so the sample shows both kinds of mark: the first level with a highlight.
   const tinted = levels.value.find((level) => level.style === 'highlight')?.id;
   const marks = (when: 'before' | 'after') => (
-    <span class={`stronger-sample-${when}`} aria-hidden="true">
-      <LevelMark level={UNKNOWN}>Aa</LevelMark>
-      {tinted !== undefined && <LevelMark level={tinted}>Aa</LevelMark>}
+    <span class={when === 'after' ? 'stronger-sample-after marks-strong' : 'stronger-sample-before'} aria-hidden="true">
+      <LevelSample level={UNKNOWN} />
+      {tinted !== undefined && <LevelSample level={tinted} />}
     </span>
   );
   return (
