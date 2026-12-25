@@ -1,13 +1,16 @@
 /** Which definition of a word every screen shows (src/app/shown-definition.ts): one order of reasons, for all of them. */
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { lastEncounter, recordDefinition, recordEncounter } from '../src/app/encounters';
+import { pickDefinition } from '../src/app/picked-definition';
 import { forgetPick, pickSense } from '../src/app/sense-picks';
 import type { WordInSentence } from '../src/app/sentence-help';
-import { definitionOf, definitionWhileReading, entryShowing, isDefinitionKnown } from '../src/app/shown-definition';
+import { definitionOf, definitionWhileReading, entryShowing, isDefinitionKnown, readingShown } from '../src/app/shown-definition';
 import { shortGloss } from '../src/app/components/vocab/meaning';
 import { wordSenses } from '../src/app/components/word-panel/senses';
 import { parseWordTypes } from '../src/dictionary/word-types';
 import type { DictionaryEntry } from '../src/types';
+import { levelForms } from '../src/vocab/level-forms';
+import { vocabulary } from '../src/vocab/vocabulary';
 
 const HEAD = 'head';
 const COUNTER = 'counter for large animals';
@@ -79,11 +82,12 @@ describe('the definition shown for a word', () => {
     expect(isDefinitionKnown(atama, { ...word, around: HURTS })).toBe(false);
   });
 
-  it('is found again when the dictionary now says it in other words, and passed over when it is gone', () => {
+  it('is found again when the dictionary now says it in other words, and stays the one shown when it is gone', () => {
     read(HORSES, 'a counter for animals such as horses');
     expect(inVocabulary()).toBe(COUNTER);
     read(HORSES, 'zebra');
-    expect(inVocabulary()).toBe(HEAD);
+    expect(inVocabulary()).toBe('zebra');
+    expect(inPractice(HORSES)).toBe('zebra');
   });
 
   it('is the usual one for a word never opened, of the word type text uses most', () => {
@@ -123,13 +127,64 @@ describe('whether the definition is known before the sentence is translated', ()
     expect(isDefinitionKnown(atama, { ...word, around: HORSES })).toBe(true);
   });
 
-  it('is not, where the panel showed one that this entry does not have', () => {
+  it('is, where the panel showed one that this entry does not have', () => {
     read(HORSES, 'boss, chief');
-    expect(isDefinitionKnown(atama, { ...word, around: HORSES })).toBe(false);
+    expect(isDefinitionKnown(atama, { ...word, around: HORSES })).toBe(true);
+  });
+});
+
+describe('a word the reader met in another spelling', () => {
+  const IHME: DictionaryEntry = { word: 'ihme', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'marvel' }, { partOfSpeech: 'Noun', text: 'in the world, on earth' }] };
+  const shown = (spelling: string) => definitionOf(IHME, { language: 'fi', word: spelling }, null)?.sense.text;
+
+  it('has the definition picked on that form, and the one picked last', () => {
+    vi.spyOn(levelForms, 'formsOf').mockImplementation((_, form) => (form === 'ihme' ? ['ihmettä'] : []));
+    vi.spyOn(vocabulary, 'levelWord').mockImplementation((_, spelling) => (spelling === 'ihmettä' ? 'ihme' : spelling));
+    pickDefinition('fi', 'ihmettä', 'in the world, on earth');
+    expect(shown('ihme')).toBe('in the world, on earth');
+    const undo = pickDefinition('fi', 'ihme', 'marvel');
+    expect([shown('ihme'), shown('ihmettä')]).toEqual(['marvel', 'marvel']);
+    undo();
+    expect([shown('ihme'), shown('ihmettä')]).toEqual(['in the world, on earth', 'in the world, on earth']);
+    forgetPick('fi', 'ihmettä');
+    expect(shown('ihme')).toBe('marvel');
+    // One that only the form has is no definition of the dictionary word.
+    recordEncounter('fi', 'ihmettä', { sentence: 'Mitä ihmettä?', book: '', at: 1 });
+    recordDefinition('fi', 'ihmettä', 'Mitä ihmettä?', { text: 'what the heck', settled: true });
+    expect([shown('ihme'), shown('ihmettä')]).toEqual(['marvel', 'what the heck']);
+    vi.restoreAllMocks();
+  });
+
+  it('has the definition picked in lower case where the dictionary writes a capital', () => {
+    const GLOBAL: DictionaryEntry = { word: 'Global', phonetic: '', definitions: [{ partOfSpeech: 'Adjective', text: 'global' }, { partOfSpeech: 'Adjective', text: 'overall' }] };
+    pickDefinition('es', 'global', 'overall');
+    expect(definitionOf(GLOBAL, { language: 'es', word: 'Global' }, null)?.sense.text).toBe('overall');
+    forgetPick('es', 'global');
+  });
+});
+
+describe('the reading beside the definition', () => {
+  it('is the one of the sentence the definition was shown for', () => {
+    recordEncounter('ja', '頭', { sentence: HORSES.sentence, book: '', at: 1 });
+    recordDefinition('ja', '頭', HORSES.sentence, { text: '(counts large animals)', settled: true, reading: 'とう' });
+    const noCounter = { ...atama, definitions: atama.definitions.filter(({ text }) => text !== COUNTER) };
+    expect(inVocabulary(noCounter)).toBe('(counts large animals)');
+    expect(shortGloss(noCounter, word, null)).toBe('(counts large animals)');
+    expect(inVocabulary()).toBe(COUNTER);
+    expect(readingShown('ja', '頭', COUNTER)).toBe('とう');
+    expect(readingShown('ja', '頭', '(counts large animals)')).toBe('とう');
+    expect(readingShown('ja', '頭', HEAD)).not.toBe('とう');
   });
 });
 
 describe('the definition kept with the last look-up', () => {
+  it('stays the one its sentence settled, when only a guess is shown there later', () => {
+    recordEncounter('ja', '頭', { sentence: HORSES.sentence, book: '', at: 1 });
+    recordDefinition('ja', '頭', HORSES.sentence, { text: COUNTER, settled: true });
+    recordDefinition('ja', '頭', HORSES.sentence, { text: HEAD, settled: false });
+    expect(lastEncounter('ja', '頭')).toMatchObject({ definition: COUNTER });
+  });
+
   it('belongs to the sentence it was shown for', () => {
     recordEncounter('ja', '頭', { sentence: HORSES.sentence, book: '', at: 1 });
     recordDefinition('ja', '頭', HURTS.sentence, { text: HEAD, settled: true });

@@ -65,3 +65,66 @@ export async function phoneVocabularyAndPracticeShowTheDefinitionOfTheWordPanel(
     else ctx.fixtures.definitions.letra = saved;
   }
 }
+
+const verb = (...definitions) => ({ es: [{ partOfSpeech: 'Verb', language: 'Spanish', definitions: definitions.map((definition) => ({ definition })) }] });
+/** The words' canned definitions, for one test. */
+async function withDefinitions(ctx, definitions, test) {
+  const before = { ...ctx.fixtures.definitions };
+  Object.assign(ctx.fixtures.definitions, definitions);
+  try {
+    await test();
+  } finally {
+    for (const word of Object.keys(definitions)) {
+      if (before[word] === undefined) delete ctx.fixtures.definitions[word];
+      else ctx.fixtures.definitions[word] = before[word];
+    }
+  }
+}
+
+/** Opens the word's panel on the page and waits until its line says `definition`. */
+async function openOnPage(page, word, definition) {
+  await page.wordRect(word, 0, { scroll: true });
+  await page.settled();
+  const at = await page.wordRect(word, 0);
+  await page.longPress(at.x, at.y);
+  await page.waitFor((text) => window.__e2e.popup()?.textContent.includes(text), { message: `the panel of "${word}" says "${definition}"`, timeout: 8000 }, definition);
+}
+
+const rowInVocabulary = async (page, word) => {
+  await page.openPlace('Vocabulary');
+  return page.waitFor((key) => [...document.querySelectorAll('#vocab-panel .vb-row')].find((one) => one.dataset.key === key)?.querySelector('.vb-row-btn')?.textContent.replace(key, '').trim() || null, { message: `the definition in the row of "${word}"` }, word);
+};
+
+export async function phoneADefinitionPickedOnAFormIsTheWordsInVocabulary(ctx) {
+  await withDefinitions(ctx, { hablar: verb('to speak', 'to talk') }, async () => {
+    const page = await ctx.newPage(PHONE);
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    await openOnPage(page, 'hablaba', 'to speak');
+    await page.clickButton('Fix', { within: '.hl-popup' });
+    await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+    await page.clickButton('to talk', { within: '.hl-popup', partial: true });
+    await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+    await page.clickButton('Back to the word', { within: '.hl-popup' });
+    await page.clickButton('Learning', { within: '.hl-popup' });
+    assert.match(await rowInVocabulary(page, 'hablar'), /to talk/);
+    await page.close();
+  });
+}
+
+export async function phoneADefinitionIsKeptWhereTheTranslatorNeverAnswersAndInsideAPattern(ctx) {
+  await withDefinitions(ctx, { hablar: verb('to speak', 'to talk'), comenzó: verb('to start', 'to commence') }, async () => {
+    const page = await ctx.newPage({ ...PHONE, formTables: 'real' });
+    await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: 'globalThis.Translator = { availability: () => new Promise(() => {}) };' });
+    const kept = (word) => page.waitFor((key) => JSON.parse(localStorage.getItem('hilight-encounters') ?? '{}').es?.[key]?.definition ?? null, { message: `the definition of "${word}" is kept` }, word);
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    await openOnPage(page, 'hablaba', 'to speak');
+    await page.key('Escape');
+    assert.equal(await kept('hablaba'), 'to speak');
+    await page.openBook(ctx.books.spanishVolverA);
+    await openOnPage(page, 'comenzó', '+ infinitive');
+    assert.equal(await kept('comenzó'), 'to start');
+    await page.close();
+  });
+}

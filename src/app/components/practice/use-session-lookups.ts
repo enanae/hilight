@@ -6,7 +6,7 @@ import type { DictionaryEntry, LookupResult } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 import { standsFor } from '../../../vocab/stands-for';
 import { entryForSentence, splitAtWord } from '../../sentence-help';
-import { forgetPick, pickedSense, pickSense } from '../../sense-picks';
+import { pickDefinition as keepPick } from '../../picked-definition';
 import { entryShowing } from '../../shown-definition';
 import { sayInPlace } from '../../state';
 import type { DefinitionPicked } from './DefinitionsSheet';
@@ -92,16 +92,14 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
    * the entry as they were.
    */
   function pickDefinition(word: string, text: string, { answersShown, wordHidden }: DefinitionPicked): void {
-    const before = pickedSense(lang, word);
     const entryBefore = lookups.current.get(word);
-    pickSense(lang, word, text);
+    const undoPick = keepPick(lang, word, text);
     if (answersShown) heldPicks.current.add(word);
     else usePick(word);
     // Before Produce shows the word, the message must not name it.
     const said = wordHidden ? 'Practice now uses this definition.' : `Practice now uses this definition for ${shownForm(lang, word)}.`;
     sayInPlace('practice-card', word, said, async () => {
-      if (before === null) forgetPick(lang, word);
-      else pickSense(lang, word, before);
+      undoPick();
       heldPicks.current.delete(word);
       lookups.current.set(word, entryBefore ?? null);
       redraw();

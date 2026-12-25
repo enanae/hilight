@@ -6,13 +6,14 @@ import type { LookupResult } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { language, type DefinitionPopup as DefinitionPopupState } from '../../state';
 import { entryOf, partSenses, shownLemma, wordSenses, type Sense } from './senses';
-import { pickedSense } from '../../sense-picks';
+import { hasPick } from '../../picked-definition';
 import { definitionWhileReading } from '../../shown-definition';
 import type { ExpressionAt } from '../../../phrases/expressions';
 import { knownSentenceTranslations, type WordInSentence } from '../../sentence-help';
 import { entryWithPronominal, knownPronominal } from '../../pronominal-senses';
 import type { LowFacts } from './LowLine';
 import { primaryLanguage } from '../../../text/word-key';
+import { readingOf } from '../../../text/word-reading';
 
 /** The cached entry of the popup's word, if this session has it in memory (see peekLookup). */
 export function peekedResult(popup: DefinitionPopupState): LookupResult | null {
@@ -41,15 +42,21 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
   if (phrase.length > 0 && !expression?.uncertain) return { senses, here: 0, chosen: true };
   // A compound with no entry of its own is shown by its parts side by side: the sentence fitting one part's meaning
   // made that part's look like the word's (Norwegian utslag "outcome" showed "slag: a hit", round 15 check, 14 Dec 2026).
-  if (pickedSense(lang, popup.word) === null && !entry && (popup.partEntries?.length ?? 0) > 1) return { senses, here: 0, chosen: false };
+  if (!hasPick(lang, popup.word) && !entry && (popup.partEntries?.length ?? 0) > 1) return { senses, here: 0, chosen: false };
   const { at, settled } = definitionWhileReading(senses, { language: lang, word: popup.word, around, translations }, found);
   return { senses, here: at, chosen: settled };
 }
 
 /** The word's own sense here, as the line shows it outside an expression: what the expression's card leaves the line. */
-export function ownSenseHere(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): Sense | null {
-  const { senses, here } = panelSenses(popup, result, around, null);
-  return senses[here] ?? null;
+export function ownSenseHere(popup: DefinitionPopupState, result: LookupResult | null, around: WordInSentence | null): { sense: Sense | null; chosen: boolean } {
+  const { senses, here, chosen } = panelSenses(popup, result, around, null);
+  return { sense: senses[here] ?? null, chosen };
+}
+
+/** The reading the panel gives the word here, where it is not the word's usual one (頭 as とう in 1頭). */
+export function unusualReading(popup: DefinitionPopupState): string | undefined {
+  if (popup.printed !== undefined || !popup.reading) return undefined;
+  return popup.reading === readingOf(popup.word, language.value) ? undefined : popup.reading;
 }
 
 /**
