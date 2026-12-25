@@ -192,8 +192,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/backup-settings.ts#backupRemind`: changed in 2 files, read in 5 files
 - `app/backup-settings.ts#backupNotes`: changed in 2 files, read in 8 files
 - `app/backup-settings.ts#backupTimes`: changed in 2 files, read in 4 files
-- `app/bottom-bar.ts#bottomBarShows`: changed in 2 files, read in 5 files
-- `app/bottom-bar.ts#bottomBarKnown`: changed in 2 files, read in 6 files
+- `app/bottom-bar.ts#bottomBarShows`: changed in 2 files, read in 6 files
+- `app/bottom-bar.ts#bottomBarKnown`: changed in 2 files, read in 5 files
 - `app/gesture-scheme.ts#gestureScheme`: changed in 2 files, read in 10 files
 - `app/level-names.ts#kept`: changed in 1 file, read in 1 file
 - `app/level-ring.ts#clickChangesLevel`: changed in 3 files, read in 13 files
