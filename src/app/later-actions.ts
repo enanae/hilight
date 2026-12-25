@@ -69,3 +69,9 @@ export async function openBookFiles(files: ArrayLike<File>): Promise<void> {
 export async function openBookFile(...args: Parameters<Awaited<ReturnType<typeof actions>>['openBookFile']>): Promise<void> {
   return (await bookActions()).openBookFile(...args);
 }
+
+/** Fetch the word lists of a language a book is about to open in (open-book.ts), while the book itself is still on its way. */
+export function fetchWordLists(language: string): void {
+  // The book asks for them again as it opens, and does without them when they cannot be had.
+  void bookActions().then((books) => books.loadWordLists(language), () => false);
+}

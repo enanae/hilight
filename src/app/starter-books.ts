@@ -4,7 +4,7 @@
  * licensed stories (tools/starters/).
  * Each opens like a chosen file and then lives on the shelf like any book.
  */
-import { openBookFile, openShelfBook } from './later-actions';
+import { fetchWordLists, openBookFile, openShelfBook } from './later-actions';
 import { opening } from './opening';
 import { shelf } from './shelf';
 import { showError } from './state';
@@ -104,6 +104,7 @@ export async function openStarterBook(book: StarterBook): Promise<void> {
   const kept = shelf.value.find((entry) => entry.name === book.file);
   if (kept) return openShelfBook(kept);
   opening.value = { title: book.title, step: 'unpack', first: true };
+  fetchWordLists(book.language);
   const file = await fetchStarter(book);
   if (!file) {
     opening.value = null;
