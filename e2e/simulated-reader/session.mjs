@@ -97,15 +97,14 @@ export class Session {
       changedAfterMs: seen.changedAfterMs,
       stillAfterMs: seen.stillAfterMs,
       changedOnItsOwnBefore: changedBefore,
-      dictionaryAnswersFetched: answersFetched,
+      dictionaryAnswersFetched: answersFetched.length,
+      ...(answersFetched.length > 0 && { dictionaryPagesFetched: answersFetched }),
       ...(await afterPress(this.device.page, before).catch(() => ({}))),
       pictures: paths,
     });
-    return [
-      ...(changedBefore ? ['Before you pressed, the screen had changed since you last looked at it.'] : []),
-      toldToReader(seen, paths),
-      ...(answersFetched > 0 ? ['The dictionary on this test device was slower than usual just now. If you waited for a definition, that was not HiLight.'] : []),
-    ].join('\n');
+    // Answers that had to be fetched stand only in the record. Told of them, readers excused every slow definition, also
+    // those that were slow on purpose (four of four, 25 Dec 2026).
+    return [...(changedBefore ? ['Before you pressed, the screen had changed since you last looked at it.'] : []), toldToReader(seen, paths)].join('\n');
   }
 
   /** The finger or the mouse button comes up. */

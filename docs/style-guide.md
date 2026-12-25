@@ -17,7 +17,7 @@ Status marks:
 Related files:
 - [`design-guidelines.md`](design-guidelines.md): the principles behind these rules (external cognition, Norman, information design, direct manipulation, embodied interaction and more), each with a check question. Read it before any design round or audit.
 - [`design.md`](design.md): the technical detail of word marks, reader-defined levels, book type per script and the level menu. Its sections on colour values, the toolbar and the buttons are older than this guide. Where the two disagree, this guide wins.
-- [`interface-text.md`](interface-text.md): every piece of interface text.
+- [`interface-text.md`](interface-text.md): how to write, find and check the text a reader sees.
 - [`numbers.md`](numbers.md): what each count means.
 - [`gestures.md`](gestures.md): taps, holds and keys.
 - `src/styles/theme-tokens.css`: the values. When a value here and a token differ, the token is what ships and this guide needs updating.
@@ -178,6 +178,7 @@ A new screen uses the shared part. It does not draw its own.
 - No pauses to "show feedback".
 - No smooth-scroll before opening a panel.
 - Every press shows at once that it was taken, also when what it starts takes a while (a save, a file, a download, a book opening). Show the result at once and let the saving go on behind it (a book taken off Recent books). Where the result has to wait, the button keeps its pressed look until it is there: `whileWorking` in `src/app/while-working.ts`, which `tests/guards/answers-at-once.test.ts` asks for. Work that keeps the whole page busy (a word split, a long chapter put up) begins one frame after the press, so that the pressed button is drawn first: `pressedFirst` in the same file. Work that may take longer than a moment also says what is being done, where its result will be said ("Making the backup file…", `src/app/working-notice.ts`). A book or a place that opens shows its own page from the press on. `e2e/answers-at-once.e2e.mjs` presses such buttons with everything slow held back.
+- A second press must do no harm. Readers press twice, by habit or because nothing seemed to happen. `whileWorking` only keeps the pressed look: a second press starts the work again. That is fine where doing it twice comes to the same (a book opening, a page shown). Where it does not (a file made, a level added), let the button be `disabled` while the work goes on, or let the work itself take only one press at a time, as `src/app/make-backup.ts` does, when several buttons start it. `pressedFirst` takes no second press while it works. A new button that comes where the finger just was is guarded by `src/app/press-guard.ts`.
 
 **Why:** Ane: "ensure all button keypress or click actions are immediately responsive" (25 Dec 2026). Ane felt the 350 ms pause after a mark and the scroll-then-reopen on Next as lag. "Any lag" is out.
 
@@ -223,7 +224,7 @@ Every mockup and build is checked for these on every screen, in all three themes
 - Words and numbers stay as the label beside the picture, not in place of it.
 - Keeping the detail does not mean keeping its old drawing. Redraw a creative solution so it belongs to the family: our ink, paper, corners, sizes and line icons, in HiLight's own voice. The aim is details that feel made for HiLight, never stock, factory-bundled controls, and never one-off styling that looks like another app.
 
-- A picture of the app is made with the app's own parts, so that it changes when the app does. The pictures in Settings use the reading screen's own bars, marks, icons and buttons (`page-picture.tsx`, `bottom-bar-parts.tsx`, `FocusFill.tsx`, `ShowDefinition.tsx`), and the CSS for Settings gives them only their size, room and corners, never a colour of their own. `tests/settings-pictures.test.ts` and `e2e/settings-pictures.e2e.mjs` fail when a picture and the app differ. A new picture is added to them.
+- A picture of the app is made with the app's own parts, so that it changes when the app does. The pictures in Settings and the drawn reading screen in Help use the reading screen's own bars, marks, icons and buttons (`page-picture.tsx`, `bottom-bar-parts.tsx`, `FocusFill.tsx`, `ShowDefinition.tsx`), and their CSS (`page-picture.css`, `settings-*.css`) gives them only their size, room and corners, never a colour of their own. `tests/settings-pictures.test.ts` and `e2e/settings-pictures.e2e.mjs` fail when a picture and the app differ. A new picture is added to them.
 
 **Why:** Drawing the shared parts as one family (7 Dec), the first combined design swapped today's drawn line-spacing pictures and size scale for words and A− / A+. Ane: "it looks nicer and like we put more care into the design with the visual details". A check then found nine more places where unifying had flattened a picture (Help's level key, the Vocabulary level filter, the level samples in Settings, the word page's mark and play button, the practice step circle, the setup samples, the Data drawing, reading progress on the shelf).
 

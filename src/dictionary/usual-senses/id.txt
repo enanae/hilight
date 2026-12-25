@@ -32,7 +32,6 @@ alkohol	Noun	alcohol
 almarhum	Adjective	the late (of someone who has died)
 alternatif	Noun	alternative
 amal	charity
-ambang	threshold
 ambar	Noun	amber
 ampas	dregs
 anak	Noun	child; young (of an animal)
@@ -80,7 +79,6 @@ baju	Noun	clothes, shirt
 bak	Preposition	like, as
 bak	Noun	tub
 bakal	Adverb	will, going to
-bakat	talent
 baku	Adjective	standard
 balap	racing
 balas	Verb	to reply, to return
@@ -291,7 +289,6 @@ dokumen	Noun	document
 domba	Noun	sheep
 dongeng	fairy
 dosen	Noun	university lecturer
-dosis	dosage
 drum	Noun	drum
 duka	Noun	grief, sorrow
 dukungan	Noun	support
@@ -375,7 +372,6 @@ ilmu	science
 imam	Noun	imam, prayer leader; priest
 iman	Noun	faith
 impor	Noun	import
-inang	host
 indeks	Noun	index
 independen	Adjective	independent
 induk	Noun	mother (of an animal), parent
@@ -408,7 +404,6 @@ jawab	Verb	to answer
 jejak	Noun	track, trace, footprint
 jelas	Adjective	clear
 jenjang	Noun	level, stage
-jenuh	saturated
 juara	Noun	champion
 jurnal	Noun	journal
 juru	Noun	expert, skilled worker
@@ -585,7 +580,6 @@ laga	Noun	match, fight
 lahir	born
 laksana	Preposition	like, as
 laku	Adjective	selling well, in demand
-lalu	then
 lama	Adjective	long (in time); old, former
 lambai	Verb	to wave
 lambang	Noun	symbol, emblem
@@ -926,7 +920,6 @@ otonomi	Noun	autonomy
 pabrik	Noun	factory
 pacar	Noun	boyfriend, girlfriend
 padat	Adjective	dense, solid	crowded
-pagu	ceiling
 paham	Verb	to understand
 pahlawan	Noun	hero
 pak	Noun	Mr, sir
@@ -1105,7 +1098,6 @@ puncak	Noun	peak, top
 pura	Noun	Hindu temple (in Bali)
 pusat	Noun	centre
 pusing	dizzy
-pustaka	library
 putaran	Noun	round, turn
 putra	Noun	son; boys' (of a school, a dormitory)
 rabi	rabbi
@@ -1417,3 +1409,12 @@ warga	Noun	citizen, resident
 warung	Noun	small shop, food stall
 wewenang	Noun	authority
 zina	adultery
+ambang	Noun	threshold
+bakat	Noun	talent
+dosis	Noun	dose
+inang	Noun	host (of a parasite)
+jenuh	Adjective	saturated; fed up
+lalu	Conjunction	then, after that
+lalu	Adjective	past, last (minggu lalu: last week)
+pagu	Noun	ceiling, upper limit
+pustaka	Noun	library; books

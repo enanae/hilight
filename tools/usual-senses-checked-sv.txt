@@ -381,3 +381,4 @@ stick	Noun	sting, bite (from an insect)
 stick	Noun	trick (in a card game)
 durra	Noun	sorghum (a grain)
 ty	Conjunction	for, because
+helg	Noun	weekend; holiday
