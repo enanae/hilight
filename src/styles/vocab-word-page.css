@@ -163,9 +163,6 @@
 .vt-word-levels {
   display: flex;
 }
-.vt-level-samples {
-  margin-bottom: 8px;
-}
 .vt-word-levels > button {
   flex: 1 1 0;
   min-width: 0;
@@ -173,7 +170,7 @@
 }
 /* The tabs (In context, Forms, Family): the tab look (place-tabs.css), first in the bottom bar, in thumb reach. */
 .vt-tabs {
-  margin: 0 -12px 4px;
+  margin: 0 -12px var(--gap-rows);
 }
 .vt-word-page {
   flex: 1 1 auto;
@@ -533,13 +530,14 @@
 /* The bottom bar: "Your level for this word", the level row, then ‹ prev, Back to list, next ›. */
 .vt-word-last {
   flex: none;
-  padding: 8px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  padding: var(--gap-to-edge) var(--space-6) calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
 }
 /* The last row holds Back to the list alone (no stepping to the words before and after it: Ane, 8 Dec), as wide as the
    panel's Close under it. The word's page stops above the panel's Close row, so that Close is where it is on the list
    and Back is just above it (Ane, 18 Dec: once Back has gone back, Close must not be under the finger). */
 .vt-word-nav {
   display: flex;
+  margin-top: var(--gap-groups);
 }
 .vt-word-back {
   flex: 1 1 100%;
@@ -549,7 +547,7 @@
   bottom: var(--frame-last-h);
 }
 .vocab-panel > .vt-word > .vt-word-last {
-  padding-bottom: var(--space-5);
+  padding-bottom: var(--gap-to-edge);
 }
 /* Under a word's page, the Close row is the bottom of the page's tray: the same tone, no edge between them. */
 .vocab-panel.frame.showing-entry > .frame-last {
@@ -563,7 +561,7 @@
     bottom: 0;
   }
   .reader-area.open ~ .vocab-panel > .vt-word > .vt-word-last {
-    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
   }
 }
 .vt-word-head .vb-refetch {

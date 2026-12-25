@@ -161,8 +161,20 @@
   --button-corners: var(--radius);
   /* A row in a list (words, chapters, Settings' contents): 50 px, whatever the pointer. */
   --row-h: 50px;
-  /* The least space between two buttons, side by side or stacked (rule C3). */
+  /* The space between two things, named after its job (style guide part 4, "Spacing"). A margin or a gap takes one of
+     these; the numbered steps above (--space-1 to --space-8) are for the inside of one thing, its padding. */
+  /* Parts of one thing: an icon and its label, a line and its second line. */
+  --gap-parts: 0.25rem;
+  /* Rows of one group, and buttons side by side or stacked. */
+  --gap-rows: 0.5rem;
   --gap-buttons: 8px;
+  /* Two groups. The last button of a panel, sheet or page (Close, and the step back) is always a group of its own. */
+  --gap-groups: 1rem;
+  /* From a group to the edge of the bar or card it lies on: half the space between groups, so that a bar's foot and the
+     head of the row under it make the whole of it together. */
+  --gap-to-edge: 0.5rem;
+  /* The sections of a long page. */
+  --gap-sections: 1.5rem;
   /* The line under an unknown word; 1 px on low-density screens, where 1.5 px renders as a soft 2 px. */
   --unknown-line-width: 1.5px;
   /* The line along the bottom of a tint: none unless the marks are strong (below). */
