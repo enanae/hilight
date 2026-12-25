@@ -10,6 +10,7 @@
  * filled one stay as they are, for a short line under it.
  */
 
+import { startingInBaseForm } from '../dictionary/english-forms';
 import { verbFor, type VerbPlace } from './english-verb-forms';
 
 /** A piece of a filled definition: words of the definition, or what fills one of its gaps. */
@@ -27,6 +28,11 @@ const PLACE = /…|\((?:do|does|doing|done|did)\)/g;
 const COMES_AFTER = /[^\s,;] \((?:[^()]*[,;] ?)?after an? [^()]*\)/u;
 /** A definition that is one explanation in brackets, with none inside it: "(turns the sentence into a question)". */
 const ONLY_EXPLAINS = /^\(([^()]*)\)$/u;
+/**
+ * A sense that a verb in its dictionary form follows: "want to", "can". The translation has the verb in the form its
+ * sentence needs: Finnish voinut suunnitella, "could have planned", read "be able to planned" (Ane, 25 Dec 2026).
+ */
+const BEFORE_AN_INFINITIVE = /\b(?:(?:able|want|wants|have|has|need|needs|going|about|try|dare|begin|start|used|order|ought|like|know how|get|seem|seems|pretend|decide|manage|fail|continue|hope|intend|love|hate|happen|refuse|forget) to|can|cannot|must|must not|should not|will|would|should|may|might|could|let's|let us|don't|do not)$/u;
 /** A sense that ends in a doing word without brackets, after a word or two: "is doing", "would have done". */
 const BARE_PLACE = /^(\S.*\s)(doing|done|did|does)$/u;
 
@@ -53,7 +59,8 @@ export function fillDefinition(definition: string, fillings: readonly string[], 
       const place = bare[2] as VerbPlace;
       return { parts: [{ text: bare[1]! }, { gap: dictionaryForms[0] ? verbFor(place, fillings[0]!) : fillings[0]! }], rest: senses.slice(1).join(', ') };
     }
-    return { parts: [{ text: `${senses[0]} ` }, { gap: fillings[0]! }], rest: senses.slice(1).join(', ') };
+    const words = BEFORE_AN_INFINITIVE.test(senses[0]) && !dictionaryForms[0] ? startingInBaseForm(fillings[0]!) : fillings[0]!;
+    return { parts: [{ text: `${senses[0]} ` }, { gap: words }], rest: senses.slice(1).join(', ') };
   }
   return null;
 }
@@ -116,7 +123,7 @@ function filled(sense: string, fillings: readonly string[], dictionaryForms: rea
     if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
     const filling = asObject(withoutEchoes(fillings[k]!, sense), sense.slice(0, match.index));
     const place = match[0] === '…' ? null : (match[0].slice(1, -1) as VerbPlace);
-    parts.push({ gap: place && dictionaryForms[k] ? inPlace(place, filling, fillings[k]!) : filling });
+    parts.push({ gap: place && dictionaryForms[k] ? inPlace(place, filling, fillings[k]!) : place === 'do' ? startingInBaseForm(filling) : filling });
     k++;
     from = match.index! + match[0].length;
   }

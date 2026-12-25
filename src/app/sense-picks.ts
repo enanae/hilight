@@ -6,6 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { spellingKeyOf } from '../text/word-key';
 
 export const SENSE_PICKS_KEY = 'hilight-sense-picks';
 
@@ -43,9 +44,42 @@ export function cleanSensePicks(value: unknown): Picks | undefined {
   return kept.length > 0 ? Object.fromEntries(kept) : undefined;
 }
 
+/** A stored key split into its language and word. */
+const wordOfKey = (key: string): [language: string, word: string] => [key.slice(0, key.indexOf('\u0000')), key.slice(key.indexOf('\u0000') + 1)];
+
+/** The picks, each under the spelling its word is saved in (word-key.ts). Of several for one word, the pick of a spelling in `first` stays, else that of the saved spelling. */
+function keyed(all: Picks, first: ReadonlySet<string> = new Set()): Picks {
+  const placed = Object.entries(all).map(([key, sense]) => {
+    const [language, word] = wordOfKey(key);
+    const to = keyOf(language, spellingKeyOf(word, language));
+    return { to, sense, rank: first.has(key) ? 2 : to === key ? 1 : 0 };
+  });
+  return Object.fromEntries(placed.sort((a, b) => a.rank - b.rank).map(({ to, sense }) => [to, sense]));
+}
+
+/** Put the language's picks under the spellings its words are saved in; `first`: the spellings whose level was kept. Returns the undo. */
+export function keyPickedWords(language: string, first: Iterable<string>): () => void {
+  const all = read();
+  const before = Object.fromEntries(Object.entries(all).filter(([key]) => wordOfKey(key)[0] === language));
+  const after = keyed(before, new Set([...first].map((word) => keyOf(language, word))));
+  const changed = Object.keys({ ...before, ...after }).filter((key) => before[key] !== after[key]);
+  const store = (from: Picks) => {
+    const now = { ...read() };
+    for (const key of changed) {
+      if (from[key] === undefined) delete now[key];
+      else now[key] = from[key];
+    }
+    picks.value = now;
+    writeStored(SENSE_PICKS_KEY, JSON.stringify(now));
+  };
+  if (changed.length === 0) return () => {};
+  store(after);
+  return () => store(before);
+}
+
 /** Restored picks replace this device's for the same word; the device's other picks stay. */
 export function mergeSensePicks(restored: Picks): void {
-  picks.value = { ...read(), ...restored };
+  picks.value = { ...read(), ...keyed(restored) };
   writeStored(SENSE_PICKS_KEY, JSON.stringify(picks.value));
 }
 

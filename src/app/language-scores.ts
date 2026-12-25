@@ -38,15 +38,16 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   ru: { fit: 89, misleading: 4, measured: '2026-12-24' },
   sv: { fit: 94, misleading: 3, measured: '2026-12-24' },
   nb: { fit: 93, misleading: 2, measured: '2026-12-24' },
-  vi: { fit: 90, misleading: 6, measured: '2026-12-24' },
+  // 25 Dec 2026: 283 words of news (NTREX), after short definitions of common words. Round 1 was 327 words of other text.
+  vi: { fit: 94, misleading: 3, measured: '2026-12-25' },
   de: { fit: 92, misleading: 3, measured: '2026-12-24' },
   // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
   hi: { fit: 85, misleading: 2, measured: '2026-12-16' },
   // Finnish again on two more novels after the compound and word-ending fix (Pakkala, Lassila: 87 / 5), averaged with the Linnankoski round.
   fi: { fit: 88, misleading: 3, measured: '2026-12-16' },
-  // 24 Dec 2026: 291 words of web and news text (UD Thai TUD), after the round on names, usual senses and missing words.
+  // 25 Dec 2026: 300 words of news (NTREX), after the round on names from other languages, everyday words and ได้, ให้, ตัว.
   // The version before it was 81 / 10 on the same words.
-  th: { fit: 87, misleading: 6, measured: '2026-12-24' },
+  th: { fit: 92, misleading: 4, measured: '2026-12-25' },
   // 24 Dec 2026: 289 words of news and web text (UD Japanese GSD), after the round on words after numbers and word
   // endings. The version before it was 86 / 6 on the same words.
   ja: { fit: 89, misleading: 3, measured: '2026-12-24' },

@@ -5,14 +5,14 @@
 # word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
 của	Preposition	of, 's (belonging to)
 và	Conjunction	and
-là	Verb	is, am, are, be
+là	Verb	is, am, are, be, was, were
 là	Conjunction	that (after say, think)
 có	Verb	have, has
 có	Verb	there is, there are
 có	Adverb	(asks yes or no, with không)
 không	Adverb	not, no
 không	Particle	(ends a yes-or-no question)
-được	Auxiliary	(is done to, often good)
+được	Particle	(is done to, often good)
 được	Auxiliary	can, may, be allowed to
 được	Verb	get, receive
 một	Article	a, an
@@ -64,6 +64,7 @@ ra	Particle	(direction: out)
 vào	Preposition	into, in, at (a time)
 vào	Verb	go in, enter
 lại	Adverb	again
+lại	Particle	back (after a verb: trả lại, to give back)
 lại	Verb	come over, come back
 nên	Conjunction	so, therefore
 nên	Auxiliary	should
@@ -141,8 +142,7 @@ nhất	Adverb	most, the most
 tôi	Pronoun	I, me
 tao	Pronoun	I, me (rude or very casual)
 mày	Pronoun	you (rude or very casual)
-mình	Pronoun	I, me, we
-mình	Pronoun	oneself
+mình	Pronoun	I, me, we; yourself, himself, herself
 bạn	Pronoun	you
 bạn	Noun	friend
 anh	Pronoun	you, he (a young man)
@@ -178,8 +178,8 @@ ai	Pronoun	anyone, everyone
 đâu	Pronoun	where
 đâu	Adverb	(not) at all
 sao	Adverb	why, how
-nào	Determiner	which
-nào	Determiner	any
+nào	Determiner	which, any
+nào	Interjection	come on, now then
 bao nhiêu	Pronoun	how many, how much
 thế nào	Adverb	how
 tại sao	Adverb	why

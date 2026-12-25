@@ -7,6 +7,8 @@
  * chooses, and a word's usual class would only hide the sense the sentence needs.
  */
 import { chineseClassInContext } from '../text/chinese-class-in-context';
+import { thaiClassInContext } from '../text/thai-class-in-context';
+import { vietnameseClassInContext } from '../text/vietnamese-class-in-context';
 import { classFromWordBefore, usualClass } from '../text/degree-words';
 import { wordClassInSentence } from '../text/english-word-class';
 import { grammarLists } from '../text/grammar-lists';
@@ -40,7 +42,10 @@ const NOT_A_VERB = 'noun, adjective or adverb';
  */
 export function classInSentence(before: string, lang: string, word: string, after = ''): string | undefined {
   if (primaryLanguage(lang) === 'zh') return chineseClassInContext(word, before, after);
+  if (primaryLanguage(lang) === 'th') return thaiClassInContext(word, before, after);
   const lower = word.toLowerCase();
+  const vietnamese = primaryLanguage(lang) === 'vi' ? vietnameseClassInContext(lower, before, after) : undefined;
+  if (vietnamese) return vietnamese;
   const grammarWord = grammarWords(lang)(lower);
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return NOUN_OR_ADJECTIVE;
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_TANWEEN.test(word)) return NOT_A_VERB;

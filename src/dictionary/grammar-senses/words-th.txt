@@ -361,3 +361,296 @@
 การได้	Noun	getting
 การได้ยิน	Noun	hearing
 การไหว้	Noun	wai, greeting or worship with pressed palms
+# 25 Dec 2026: common words whose first sense online is long, rare or one the reader seldom meets.
+หลาย	Adjective	many, several
+ทำ	Verb	to do, to make
+นำ	Verb	to lead, to bring, to take
+ด้าน	Noun	side, aspect, field
+รวม	Verb	to include, to combine, to add up
+รวม	Adverb	in total, together
+จริง	Adjective	real, true
+จริง	Adverb	really, actually
+ดู	Verb	to look at, to watch, to seem
+เกาหลี	Proper noun	Korea
+เกาหลี	Adjective	Korean
+อังกฤษ	Adjective	English, British
+อังกฤษ	Proper noun	England, Britain
+ชุด	Noun	set, series, suit or dress
+ถือ	Verb	to hold, to carry, to consider
+ทั่ว	Preposition	all over, throughout
+ฝ่าย	Noun	side, party, department
+ตั้ง	Verb	to set up, to place, to be located
+ตอน	Noun	time, part, episode
+ระบุ	Verb	to state, to specify, to identify
+ปฏิบัติ	Verb	to carry out, to practise, to treat
+เหตุ	Noun	cause, reason, incident
+รูปแบบ	Noun	form, style, pattern
+ติด	Verb	to stick, to attach, to be stuck, to be addicted to
+สมัย	Noun	era, period, time
+นับ	Verb	to count
+อันดับ	Noun	rank, place, order
+ต่อเนื่อง	Adjective	continuous
+ต่อเนื่อง	Adverb	continuously
+ต่อเนื่อง	Verb	to continue
+ประเภท	Noun	type, kind, category
+เจอ	Verb	to meet, to find, to come across
+ประกอบ	Verb	to consist of, to put together, to go with
+ไฟฟ้า	Noun	electricity
+ไฟฟ้า	Adjective	electric
+รักษา	Verb	to treat, to cure, to keep, to look after
+ใจ	Noun	heart, mind
+เหรียญ	Noun	coin, medal, dollar
+แยก	Verb	to separate, to split
+ฉนวน	Noun	insulation; a strip of land, as in the Gaza Strip
+เกิน	Verb	to go over, to exceed
+เกิน	Adverb	too, more than
+เล็กน้อย	Adjective	small, slight
+เล็กน้อย	Adverb	a little, slightly
+พื้นฐาน	Noun	basis, foundation
+พื้นฐาน	Adjective	basic
+ตั้งใจ	Verb	to intend, to mean to, to do something with care
+หัว	Noun	head
+ตกลง	Verb	to agree; to fall down
+บท	Noun	chapter, lesson, role
+ตัวแทน	Noun	representative, agent
+ทุน	Noun	funds, capital, scholarship
+มุม	Noun	corner, angle, point of view
+ภัย	Noun	danger, threat
+เรียบร้อย	Adjective	neat, in order, polite
+เรียบร้อย	Adverb	completely, already done
+ฝั่ง	Noun	side, bank, shore
+ร่าง	Noun	body, figure, draft
+ร่าง	Verb	to draft
+อิสระ	Adjective	free, independent
+ยืน	Verb	to stand
+ฉาย	Verb	to show a film, to shine a light
+ซาก	Noun	remains, carcass, ruins
+ประสิทธิภาพ	Noun	efficiency, effectiveness
+คบ	Verb	to go out with, to be friends with
+คุณสมบัติ	Noun	quality, property, qualification
+นางสาว	Noun	Miss, Ms
+สอบ	Verb	to take an exam, to test
+ที่รัก	Noun	darling, dear
+ที่รัก	Adjective	beloved
+สะสม	Verb	to collect, to save up
+รูป	Noun	picture, photo, shape
+ปกครอง	Verb	to rule, to govern
+สอบสวน	Verb	to investigate, to question
+บริหาร	Verb	to manage, to run
+ตรา	Noun	seal, mark, brand
+ร้อง	Verb	to cry out, to sing
+ขั้น	Noun	step, stage, level
+ชม	Verb	to watch, to visit, to praise
+เสด็จ	Verb	to go, to come (of royalty)
+ทั้งหลาย	Adjective	all
+ธรรมดา	Adjective	ordinary, normal
+ฉุกเฉิน	Adjective	emergency, urgent
+สืบ	Verb	to investigate, to pass on
+ยั่งยืน	Adjective	lasting, sustainable
+ครอง	Verb	to rule, to hold
+พี่	Noun	older brother or sister
+แดน	Noun	land, territory
+โทรศัพท์	Noun	phone, telephone
+โทรศัพท์	Verb	to phone
+ถกเถียง	Verb	to argue, to debate
+สัญญา	Noun	contract, promise
+สัญญา	Verb	to promise
+รายการ	Noun	list, item, programme
+กำลังใจ	Noun	encouragement, morale
+ล่ม	Verb	to sink, to collapse, to crash
+วาง	Verb	to put, to lay
+ตัวเลข	Noun	number, figure
+ลุก	Verb	to get up, to rise
+คนร้าย	Noun	criminal, culprit
+ท้อง	Noun	belly, stomach
+รอย	Noun	mark, trace
+ประทับ	Verb	to stay, to sit (of royalty); to stamp
+ปฏิบัติการ	Noun	operation
+คลอง	Noun	canal
+ยึดครอง	Verb	to occupy, to take over
+จอด	Verb	to park, to stop
+ด่าน	Noun	checkpoint, barrier
+วิเศษ	Adjective	wonderful, magic
+กวน	Verb	to stir, to bother
+ยื่น	Verb	to hand over, to submit
+ออกเสียง	Verb	to pronounce, to vote
+ลำบาก	Adjective	hard, difficult
+ถอย	Verb	to move back, to retreat
+วาระ	Noun	agenda, term of office, occasion
+ดำเนินคดี	Verb	to prosecute, to take legal action
+สกุล	Noun	family, genus
+หากิน	Verb	to make a living, to look for food
+แข็งแรง	Adjective	strong, healthy
+แจก	Verb	to hand out, to give away
+น้ำตาล	Noun	sugar
+น้ำตาล	Adjective	brown
+ช่อง	Noun	opening, gap, channel
+กรอบ	Noun	frame, framework
+กรอบ	Adjective	crisp, crunchy
+อาทิตย์	Noun	week, sun, Sunday
+ยาง	Noun	rubber, tyre
+หมู	Noun	pig, pork
+เว้น	Verb	to leave out, to skip, to leave a space
+สำรอง	Verb	to reserve, to keep in store
+สำรอง	Adjective	spare, backup
+อ่อน	Adjective	soft, weak, young, light
+มุข	Noun	joke; porch
+ฉาก	Noun	scene, backdrop, screen
+เพี้ยน	Adjective	odd, slightly wrong, crazy
+จี้	Verb	to hijack, to tickle, to press for something
+จี้	Noun	pendant
+ยุ่ง	Adjective	busy, messy
+ยุ่ง	Verb	to interfere
+เท่	Adjective	cool, stylish
+หลบหนี	Verb	to escape, to flee
+แปลง	Verb	to change, to convert
+แปลง	Noun	plot of land
+เกณฑ์	Noun	standard, criterion
+จุดหมาย	Noun	destination, goal
+ทางออก	Noun	exit, way out, solution
+ประกัน	Noun	insurance, guarantee, bail
+ประกัน	Verb	to insure, to guarantee
+ทบทวน	Verb	to review, to go over again
+สะกด	Verb	to spell
+ขึ้น	Verb	to go up, to rise, to get on
+ขึ้น	Adverb	up, more
+ประเทศ	Noun	country
+เข้า	Verb	to enter, to go in, to join
+เข้า	Adverb	in, into
+ได้รับ	Verb	to get, to receive
+ช่วง	Noun	period, time, stretch
+แบบ	Noun	kind, style, model
+สอง	Numeral	two
+วันที่	Noun	date
+พระ	Noun	Buddhist monk, holy image; also a title before holy or royal names
+ตนเอง	Pronoun	yourself, your own (myself, himself …)
+ตน	Pronoun	yourself (myself, himself …)
+สู่	Preposition	to, towards
+ร่วม	Verb	to join, to take part, to share
+ร่วม	Adverb	together, jointly
+รับ	Verb	to receive, to accept, to pick up
+หลัก	Noun	principle, post
+หลัก	Adjective	main
+เหล่านี้	Pronoun	these
+จัด	Verb	to arrange, to organise, to hold an event
+ราย	Noun	case, person (counted)
+ข้อ	Noun	point, item, joint
+ยิ่ง	Adverb	more, even more, extremely
+สาย	Noun	line, wire, route
+สาย	Adjective	late
+เข้าไป	Verb	to go in, to enter
+รถยนต์	Noun	car
+ประสบ	Verb	to meet with, to experience
+ก่อ	Verb	to cause, to start, to build
+ย่อม	Adverb	naturally, surely
+เสียชีวิต	Verb	to die
+สภาพ	Noun	condition, state
+ภาวะ	Noun	state, condition
+ไม่รู้	Verb	to not know
+ท่ามกลาง	Preposition	among, in the middle of
+เท	Verb	to pour
+สัตว์	Noun	animal
+ยอดขาย	Noun	sales, sales total
+บรรดา	Adjective	all, all the
+ดัง	Adjective	loud, famous
+คอย	Verb	to wait
+สติ	Noun	awareness, consciousness, presence of mind
+การเงิน	Noun	finance, money matters
+ทั้งนี้	Adverb	in this matter, on this point
+เบอร์	Noun	number, phone number
+แนว	Noun	line, style, trend
+วิญญาณ	Noun	spirit, soul
+นาง	Noun	Mrs, woman
+ทิ้ง	Verb	to throw away, to leave behind
+ต่อต้าน	Verb	to oppose, to resist
+คงจะ	Adverb	probably
+วัย	Noun	age, time of life
+ดำเนิน	Verb	to carry out, to go on
+ยอม	Verb	to agree to, to give in, to allow
+ค่า	Noun	cost, price, value
+ภาค	Noun	region, part, sector
+หมู่	Noun	group, village number
+ได้แก่	Conjunction	namely, such as
+เรื่อย	Adverb	all the time, on and on
+เมตร	Noun	metre
+ชา	Noun	tea
+ชา	Adjective	numb
+เจ้า	Noun	prince, lord, spirit
+เจ้า	Pronoun	you (old-fashioned)
+ทัพ	Noun	army
+หลากหลาย	Adjective	varied, diverse
+กษัตริย์	Noun	king
+ฉบับ	Noun	copy, issue, edition
+ฉบับ	Classifier	(counts letters, newspapers and documents)
+ใบ	Classifier	(counts hats, bags, plates, eggs, tickets and sheets of paper)
+ใบ	Noun	leaf, sheet
+ชายแดน	Noun	border
+พุ่ง	Verb	to shoot up, to rush
+พ้น	Verb	to get past, to be free from
+ความมั่นคง	Noun	stability, security
+รวดเร็ว	Adjective	quick, fast
+รวดเร็ว	Adverb	quickly
+ธรรม	Noun	the Buddha's teaching, what is right
+ยอด	Noun	top, peak, total
+อก	Noun	chest, breast
+พฤติกรรม	Noun	behaviour
+คิดถึง	Verb	to miss, to think of
+นั่นเอง	Particle	exactly that, just that
+กู้	Verb	to borrow, to rescue, to restore
+ไร้	Preposition	without
+ให้การ	Verb	to give evidence, to testify
+สีสัน	Noun	colour, colourfulness
+ชัด	Adjective	clear
+ชัด	Adverb	clearly
+เสริม	Verb	to add to, to strengthen
+ปริมาณ	Noun	amount, quantity
+ประสาน	Verb	to coordinate, to join
+ลำตัว	Noun	body, trunk of the body
+หลาน	Noun	grandchild, nephew or niece
+แท้จริง	Adjective	real, true
+เกียรติ	Noun	honour
+เฉพาะ	Adjective	specific, particular
+เฉพาะ	Adverb	only
+ล่าง	Adjective	lower, bottom
+กิโลเมตร	Noun	kilometre
+แถบ	Noun	area, strip, band
+หลักสูตร	Noun	course, curriculum
+ค่อย	Adverb	gradually, then
+ลับ	Adjective	secret
+เพื่อนบ้าน	Noun	neighbour
+ถดถอย	Verb	to decline
+ท่าที	Noun	attitude, manner
+ย้ำ	Verb	to stress, to repeat
+ตกใจ	Verb	to be shocked, to be startled
+หลอก	Verb	to trick, to deceive
+ผิดพลาด	Adjective	wrong, mistaken
+รัฐธรรมนูญ	Noun	constitution
+เพศ	Noun	sex, gender
+เรียนรู้	Verb	to learn
+เซ็น	Verb	to sign
+หลอดอาหาร	Noun	gullet, food pipe
+พันธุ์	Noun	breed, variety, species
+เชื้อสาย	Noun	descent, ancestry
+กั้น	Verb	to block, to separate
+แท้	Adjective	real, genuine
+ค่ำ	Noun	evening, nightfall
+เผยแพร่	Verb	to publish, to spread
+ถิ่น	Noun	area, home region
+เดินขบวน	Verb	to march, to demonstrate
+มั่น	Adjective	firm, sure
+เบาะ	Noun	cushion, seat
+ใช้งาน	Verb	to use, to be in use
+เกาะ	Noun	island
+เกาะ	Verb	to hold on to, to cling to
+ช้าง	Noun	elephant
+หัวล้าน	Adjective	bald
+เทียม	Adjective	artificial, false
+หา	Verb	to look for, to find, to go to see
+ใช้	Verb	to use, to spend
+กล้า	Verb	to dare
+กล้า	Adjective	brave
+ลง	Verb	to go down, to get off
+ลง	Adverb	down, less
+แรง	Adjective	strong
+แรง	Noun	force, strength
+เชน	Noun	chain (of shops); also Jain

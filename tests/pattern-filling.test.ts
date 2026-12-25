@@ -190,3 +190,20 @@ describe('a definition with a note (25 Dec 2026)', () => {
     expect(unfilledDefinition('(turns the sentence into a question)').parts).toEqual([{ text: 'turns the sentence into a question' }]);
   });
 });
+
+describe('a verb of the translation where its dictionary form belongs (Ane, 25 Dec 2026: "be able to planned")', () => {
+  const filled = async (pattern: string, words: string) => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    return fillDefinition(pattern, [words])?.parts.map((part) => ('gap' in part ? part.gap : part.text)).join('');
+  };
+  it('puts it in that form', async () => {
+    expect(await filled('can, be able to (do)', 'planned')).toBe('be able to plan');
+    expect(await filled('can, be able to (do)', 'went home')).toBe('be able to go home');
+    expect(await filled('want to', 'walked')).toBe('want to walk');
+  });
+  it('leaves words that are no such verb, or whose verb the spelling does not show', async () => {
+    expect(await filled('want to', 'invited')).toBe('want to invited');
+    expect(await filled('want to', 'the house')).toBe('want to the house');
+    expect(await filled('about', 'planned')).toBe('about planned');
+  });
+});
