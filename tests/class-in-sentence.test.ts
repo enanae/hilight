@@ -67,9 +67,18 @@ describe('a word read by the class it nearly always has, where no translation ch
 describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
   it('is a noun or an adjective, also after a joined preposition or "and"', () => {
     expect(classInSentence('يرتفع ', 'ar', 'الطلب')).toBe('noun or adjective');
-    expect(classInSentence('الاحتياطات ', 'ar', 'الاكبر')).toBe('noun or adjective');
+    expect(classInSentence('الاحتياطات ', 'ar', 'الاكبر')).toBe('adjective, else noun');
     expect(classInSentence('', 'ar', 'وبالتالي')).toBe('noun or adjective');
     expect(classInSentence('', 'ar', 'للطاقة')).toBe('noun or adjective');
+    // Right after its noun with the article, after a plural with a pronoun, or after "not", it describes that noun.
+    expect(classInSentence('خلف القبعة غير ', 'ar', 'العملية')).toBe('adjective, else noun');
+    expect(classInSentence('ذات الحافة ', 'ar', 'العريضة')).toBe('adjective, else noun');
+    expect(classInSentence('عن تصميماتهم ', 'ar', 'اللافتة')).toBe('adjective, else noun');
+    expect(classInSentence('تصميماتهم اللافتة ', 'ar', 'للنظر')).toBe('noun or adjective');
+    expect(classInSentence('للتخفيف من ', 'ar', 'أثر')).toBe('noun, adjective or adverb');
+    expect(classInSentence('يمكن أن ', 'ar', 'أثر')).toBeUndefined();
+    expect(classInSentence('التي ', 'ar', 'العملية')).toBe('noun or adjective');
+    expect(classInSentence('قال ', 'ar', 'الرئيس')).toBe('noun or adjective');
   });
 
   it('is not read so where ال starts a word with no article', () => {
