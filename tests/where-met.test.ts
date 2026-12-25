@@ -38,6 +38,12 @@ describe('the sentence a word was met in', () => {
     expect(kept('haciendo')).toBe('¿Qué estás haciendo?');
   });
 
+  it('is the first in the text with the word when it was opened in a title', () => {
+    document.body.insertAdjacentHTML('afterbegin', `<h1>${word('hermana', 'Hermana')}</h1>`);
+    open('hermana', 'h1');
+    expect(kept('hermana')).toBe('Mi hermana está cantando.');
+  });
+
   it('is not kept from a heading that is no sentence, nor from the book’s own contents', () => {
     open('nivel', 'h2');
     open('sigue', 'nav');
