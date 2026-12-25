@@ -72,6 +72,12 @@ export function activeSpellings(verb: string): string[] {
   }
 }
 
+/**
+ * Whether the second half has everything the first has: then a front they seem to have belongs to the word, as a verb's
+ * front stands on its first half only. Kunang-kunang "firefly" was read as ku- "I" and menang "to win" (26 Dec 2026).
+ */
+const isWholeSaidTwice = (word: string): boolean => /^(.+)-\1/u.test(word);
+
 /** The dictionary word of a verb without its front: itself (ditulis: tulis), or the verb with me- (dimiliki: memiliki). */
 const verbItself = (verb: string, isWord: IsWord): string | null => (verb.length < SHORTEST_VERB ? null : ([verb, ...activeSpellings(verb)].find(isWord) ?? null));
 
@@ -101,7 +107,7 @@ export function indonesianWord(spelling: string, isWord: IsWord): string | null 
     const once = onceOf(form);
     for (const word of once ? [form, once] : [form]) {
       if (word !== spelling && isWord(word)) return word;
-      const verb = verbOf(word, isWord);
+      const verb = isWholeSaidTwice(form) ? verbItself(word, isWord) : verbOf(word, isWord);
       if (verb && verb !== spelling) return verb;
     }
   }

@@ -39,6 +39,13 @@ describe('an Indonesian spelling the table does not know', () => {
     expect(read('memukul-mukul')).toBe('memukul');
   });
 
+  it('is no verb with ku- or di- in front where both halves have it (kunang-kunang "firefly", not menang "to win")', () => {
+    const known = new Set(['menang', 'mengambil', 'kunang-kunang']);
+    expect(indonesianWord('kunang-kunang', (form) => known.has(form))).toBeNull();
+    expect(indonesianWord('kunang-kunangnya', (form) => known.has(form))).toBe('kunang-kunang');
+    expect(indonesianWord('ambil-ambil', (form) => known.has(form))).toBe('mengambil');
+  });
+
   it('is left alone where nothing known remains', () => {
     expect(read('rumahnya')).toBeNull();
     expect(read('jakarta')).toBeNull();
