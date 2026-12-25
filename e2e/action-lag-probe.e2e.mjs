@@ -15,9 +15,7 @@
  * Prints one line per language, input and action: "ACT <case> <input> <action> med <ms> worst <ms> n <count>".
  */
 import { setTimeout as sleep } from 'node:timers/promises';
-import { existsSync, readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { loadSourceMaps, placeOf, printProfile } from './lib/cpu-profile.mjs';
 import { openFullReader, PHONE, LAPTOP } from './lib/full-reader.mjs';
 
 export const runsAlone = true;
@@ -68,45 +66,6 @@ const WATCH = `(() => {
   }).observe({ type: 'long-animation-frame', buffered: true });
 })();`;
 
-const BUILD = join(dirname(fileURLToPath(import.meta.url)), '.artifacts', 'build');
-const maps = new Map();
-let traceMapping = null;
-
-function placeOf(file, line, column) {
-  if (!maps.has(file)) {
-    const path = join(BUILD, 'assets', `${file}.map`);
-    maps.set(file, existsSync(path) ? new traceMapping.TraceMap(readFileSync(path, 'utf8')) : null);
-  }
-  const map = maps.get(file);
-  if (!map || line < 1 || column < 0) return `${file}:${line}`;
-  const found = traceMapping.originalPositionFor(map, { line, column });
-  return found?.source ? `${found.source.split('/').pop()}:${found.line} ${found.name ?? ''}`.trim() : `${file}:${line}`;
-}
-
-function printProfile(profile) {
-  const byId = new Map(profile.nodes.map((n) => [n.id, n]));
-  const parent = new Map();
-  for (const n of profile.nodes) for (const c of n.children ?? []) parent.set(c, n.id);
-  const keyOf = (f) => (f.url.includes('/assets/') ? placeOf(f.url.split('/').pop(), f.lineNumber + 1, f.columnNumber) : f.functionName || '(anon)');
-  const incl = new Map();
-  const self = new Map();
-  profile.samples.forEach((id, i) => {
-    const ms = (profile.timeDeltas[i] ?? 0) / 1000;
-    const top = byId.get(id).callFrame;
-    if (top.functionName === '(idle)' || top.functionName === '(program)') return;
-    self.set(keyOf(top), (self.get(keyOf(top)) ?? 0) + ms);
-    const seen = new Set();
-    for (let at = id; at !== undefined; at = parent.get(at)) {
-      const key = keyOf(byId.get(at).callFrame);
-      if (seen.has(key) || key === '(root)') continue;
-      seen.add(key);
-      incl.set(key, (incl.get(key) ?? 0) + ms);
-    }
-  });
-  const top = (m, n) => [...m].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `        ${Math.round(v)} ${k}`).join('\n');
-  console.log(`      INCLUSIVE (ms, slowed):\n${top(incl, 45)}\n      SELF:\n${top(self, 25)}`);
-}
-
 /** One action traced (PROBE_TRACE=<action>): each style recalculation and layout after it, and what forced it. */
 async function traceOnePress(page, press) {
   const stop = await startTrace(page);
@@ -117,7 +76,7 @@ async function traceOnePress(page, press) {
 
 /** Start a trace of style and layout passes; the function returned ends it and gives them as lines. */
 async function startTrace(page) {
-  if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+  await loadSourceMaps();
   const events = [];
   const off = page.session.on('Tracing.dataCollected', ({ value }) => events.push(...value));
   const done = new Promise((resolve) => page.session.on('Tracing.tracingComplete', resolve));
@@ -234,7 +193,7 @@ async function timeOne(page, check, act, { timeout = 10_000 } = {}) {
   const profiling = process.env.PROBE_PROFILE === 'press';
   const stopTrace = process.env.PROBE_TRACE && process.env.PROBE_TRACE !== 'vocabulary' ? await startTrace(page) : null;
   if (profiling) {
-    if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+    await loadSourceMaps();
     await page.session.send('Profiler.setSamplingInterval', { interval: 100 });
     await page.session.send('Profiler.start');
   }
@@ -384,8 +343,7 @@ async function measureActions(page, input) {
     if (process.env.PROBE_PROFILE === 'press') await page.session.send('Profiler.enable');
   }
   if (process.env.PROBE_PROFILE && process.env.PROBE_PROFILE !== 'press') {
-    const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping');
-    traceMapping = { TraceMap, originalPositionFor };
+    await loadSourceMaps();
     await page.session.send('Profiler.enable');
     await page.session.send('Profiler.setSamplingInterval', { interval: 250 });
     await page.session.send('Profiler.start');
@@ -720,7 +678,7 @@ export async function actionLagInALongChapter(ctx) {
         await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
         // PROBE_PROFILE=open: a CPU profile of going to the long chapter.
         if (process.env.PROBE_PROFILE === 'open' && round === 0) {
-          if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+          await loadSourceMaps();
           await page.session.send('Profiler.enable');
           await page.session.send('Profiler.setSamplingInterval', { interval: 500 });
           await page.session.send('Profiler.start');
@@ -797,7 +755,7 @@ export async function workAfterReopen(ctx) {
   const page = await openFullReader(ctx, { ...PHONE, formTables: 'real' });
   await sleep(4000);
   await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOWER });
-  if (!traceMapping) { const { TraceMap, originalPositionFor } = await import('@jridgewell/trace-mapping'); traceMapping = { TraceMap, originalPositionFor }; }
+  await loadSourceMaps();
   await page.session.send('Profiler.enable');
   await page.session.send('Profiler.setSamplingInterval', { interval: 250 });
   for (let k = 0; k < Number(process.env.REOPEN_ROUNDS ?? 2); k++) {

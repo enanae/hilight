@@ -8,6 +8,7 @@ import { HanjaQuestion } from './HanjaQuestion';
 import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS } from '../../action-keys';
 import { listen, voiceWorking } from '../../listen';
+import { pressedFirst } from '../../while-working';
 import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -406,7 +407,7 @@ function OpenInVocabulary({ onPress }: { onPress: () => void }) {
       aria-keyshortcuts={ACTION_KEYS.vocabulary}
       onClick={(event) => {
         event.stopPropagation();
-        onPress();
+        pressedFirst(onPress)(event);
       }}
     >
       <Icon name="vocabulary" />

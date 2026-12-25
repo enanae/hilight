@@ -4,7 +4,7 @@
  * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
  */
 import { addToGroup } from '../../groups';
-import { whileWorking } from '../while-working';
+import { pressedFirst, whileWorking } from '../while-working';
 import { Fragment, type JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
@@ -448,7 +448,7 @@ function UndoQuestion({
         <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
           Cancel
         </button>
-        <button type="button" class="btn btn-primary btn-small" onClick={whileWorking(onUndo)}>
+        <button type="button" class="btn btn-primary btn-small" onClick={pressedFirst(onUndo)}>
           {`Undo ${formatCount(n)}`}
         </button>
       </span>
