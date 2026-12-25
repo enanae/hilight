@@ -323,7 +323,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .level-band-row > :first-child {
   border-left: none;

@@ -185,7 +185,6 @@
   font: 400 17px / 22px var(--font-ui);
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 /* The hairline above a row, from the word on: in column-reverse the row above is the next one in the list. */
 .desk-place + .desk-place::after {

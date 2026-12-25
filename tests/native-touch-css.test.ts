@@ -44,3 +44,11 @@ describe('every scroller keeps its own bounce', () => {
     });
   }
 });
+
+describe("the phone's grey flash on a press", () => {
+  it('is taken away once, for the whole app, and by no control for itself', () => {
+    // A word in the book has the book's own colour for it (book-words.css).
+    const setting = readdirSync(STYLES).filter((file) => file.endsWith('.css') && rulesOf(file).some(({ body }) => /tap-highlight-color/.test(body)));
+    expect(setting.sort()).toEqual(['book-words.css', 'native-touch.css']);
+  });
+});
