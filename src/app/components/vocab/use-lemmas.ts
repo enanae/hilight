@@ -10,6 +10,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { forms } from '../../../phrases/forms';
 import { ROW_DWELL_MS } from './meaning';
 import { whenIdle } from '../../../browser-turns';
+import { deviceSaysOffline } from '../../../dictionary/network';
 
 /** The most dictionary forms looked up in one visit of the panel, and how many at a time (the dictionary refuses bursts). */
 const LEMMA_BUDGET = 30;
@@ -62,7 +63,7 @@ export function useLemmas(open: boolean, lang: string, panelElement: RefObject<H
     const pump = async () => {
       if (running) return;
       running = true;
-      while (queue.length > 0 && spent < LEMMA_BUDGET && !controller.signal.aborted && navigator.onLine) {
+      while (queue.length > 0 && spent < LEMMA_BUDGET && !controller.signal.aborted && !deviceSaysOffline()) {
         const batch = queue.splice(0, Math.min(LEMMA_BATCH, LEMMA_BUDGET - spent));
         spent += batch.length;
         const found = await fetchLemmas(lang, batch, { signal: controller.signal }).catch(() => new Map<string, string | null>());

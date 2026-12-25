@@ -27,6 +27,8 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
 | Whether a place stands beside the book or covers it | `src/app/components/frame/frame-place.ts` | `e2e/landscape.e2e.mjs` |
 | How wide and tall a phone or a computer is | `src/screen-size.ts` | `tests/guards/one-place.test.ts` |
+| Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
+| Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
 | Which level a word has | `src/vocab/vocabulary.ts` | its unit tests |
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
@@ -43,9 +45,8 @@ The order is the order in which to move them. The reasons are on the page
 1. Which definition of a word is shown.
 2. When something stored on the device is out of date.
 3. What happens before something is deleted (`DeleteButton` in `src/app/components/settings/parts.tsx` is the start).
-4. Whether the reader is offline (`src/dictionary/network.ts` is the start).
-5. What is downloaded, when, and what works offline.
-6. How long the app waits, where a reader can feel it.
-7. What Esc closes.
-8. What the places in the app are called.
-9. What counts as today and yesterday.
+4. What is downloaded, when, and what works offline.
+5. How long the app waits, where a reader can feel it.
+6. What Esc closes.
+7. What the places in the app are called.
+8. What counts as today and yesterday.

@@ -1,4 +1,5 @@
 /** Fetching one file whole: only the file expected is given back, never part of it or another one. */
+import { deviceSaysOffline } from '../dictionary/network';
 import { StoodStillError, whileItMoves } from '../while-it-moves';
 import type { DownloadFailed } from './download-failure';
 
@@ -24,13 +25,6 @@ async function hasHash(bytes: ArrayBuffer, sha256: string): Promise<boolean> {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes)));
   return [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('').startsWith(sha256);
 }
-
-/**
- * Whether the browser says the device is offline. Used only to word a failure that has already happened:
- * the flag is not reliable enough to refuse a download on (iOS Safari reported offline on a working
- * connection, on the page and in the worker these downloads run in), so the request is always made.
- */
-const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 /**
  * The bytes of an answer that should bring `size` bytes, written straight into one buffer of that size, so that a big
@@ -101,13 +95,14 @@ async function fetchWhole(
 ): Promise<ArrayBuffer> {
   const response = await request(file.url, { signal }).catch((error: unknown) => {
     signal.throwIfAborted();
-    throw failure(isOffline() ? 'offline' : 'unreachable', `Download of ${file.url} failed: ${String(error)}`);
+    // Asked only to word the failure: iOS Safari has reported offline on a working connection, so the request is always made.
+    throw failure(deviceSaysOffline() ? 'offline' : 'unreachable', `Download of ${file.url} failed: ${String(error)}`);
   });
   if (!response.ok) throw failure('server', `Download of ${file.url} failed: HTTP ${response.status}`);
   const inPieces = response.body !== null && !(file.gzipped && isUnpacked(response));
   const bytes = await (inPieces ? readBody(response.body!, file.size, onReceived) : response.arrayBuffer()).catch((error: unknown) => {
     signal.throwIfAborted();
-    throw failure(isOffline() ? 'offline' : 'interrupted', `Download of ${file.url} interrupted: ${String(error)}`);
+    throw failure(deviceSaysOffline() ? 'offline' : 'interrupted', `Download of ${file.url} interrupted: ${String(error)}`);
   });
   await check(file, bytes, failure);
   if (!inPieces) onReceived(file.size);

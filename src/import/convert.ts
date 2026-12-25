@@ -9,6 +9,7 @@ import { kindleBook, LockedKindleError } from './kindle';
 import { GarbledTextError, NoTextError, pdfBook } from './pdf';
 import { subtitlesBook, textBook } from './plain-text';
 import { isCodeLoadFailure, loadCode } from './code-load';
+import { deviceSaysOffline } from '../dictionary/network';
 
 export type MadeFrom = 'pdf' | 'kindle' | 'text' | 'subtitles';
 
@@ -64,7 +65,7 @@ export async function fileAsEpub(file: File, kind: MadeFrom): Promise<File | Not
     console.error('[hilight] could not read the file:', error);
     // The reader for PDFs or Kindle books did not load: the file is fine (N-reading-02). Offline, the first PDF or
     // Kindle book cannot load its reader, whatever the error says.
-    if (isCodeLoadFailure(error) || (kind !== 'text' && kind !== 'subtitles' && navigator.onLine === false)) return 'offline';
+    if (isCodeLoadFailure(error) || (kind !== 'text' && kind !== 'subtitles' && deviceSaysOffline())) return 'offline';
     return 'damaged';
   }
 }
