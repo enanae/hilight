@@ -8,7 +8,7 @@
  * nouns first) are fetched the first time such a page opens, and kept for the session (and by the browser's cache).
  * A line: the counting word's spellings ("條|条"), then each noun ("書|书") and its short definition, tab separated.
  */
-import { gunzipText } from '../forms/download';
+import { siteLists, type FetchFile } from '../downloads/site-lists';
 import { chineseScript } from '../text/chinese-script';
 import { normalizeWord } from '../text/tokenizer';
 import { primaryLanguage } from '../text/word-key';
@@ -22,7 +22,6 @@ export interface CountedNoun {
 
 /** The languages with a list. */
 const LANGUAGES = new Set(['zh', 'th', 'vi']);
-
 
 /** Whether the language has counting words to list. */
 export function hasCountingWords(language: string): boolean {
@@ -56,28 +55,9 @@ export function countedNouns(lists: CountingWords, word: string, language: strin
   return nouns.map((noun) => ({ word: shownSpelling(noun.spellings, language), gloss: noun.gloss }));
 }
 
-const loaded = new Map<string, Promise<CountingWords | null>>();
-
-/** The folder of the word lists, ending in "/". */
-function base(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}counting/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
+const lists = siteLists((language) => `counting/${language}.txt.gz`, parseCountingWords);
 
 /** The language's lists, fetched once; null where it has none or the file cannot be fetched (tried again next time). */
-export function loadCountingWords(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<CountingWords | null> {
-  const lang = primaryLanguage(language);
-  if (!LANGUAGES.has(lang)) return Promise.resolve(null);
-  let loading = loaded.get(lang);
-  if (!loading) {
-    loading = fetchFile(`${base()}${lang}.txt.gz`)
-      .then(async (response) => (response.ok ? parseCountingWords(await gunzipText(new Uint8Array(await response.arrayBuffer())), lang) : null))
-      .catch(() => null)
-      .then((lists) => {
-        if (!lists) loaded.delete(lang);
-        return lists;
-      });
-    loaded.set(lang, loading);
-  }
-  return loading;
+export function loadCountingWords(language: string, fetchFile?: FetchFile): Promise<CountingWords | null> {
+  return hasCountingWords(language) ? lists.load(primaryLanguage(language), fetchFile) : Promise.resolve(null);
 }

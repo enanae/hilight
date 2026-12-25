@@ -17,6 +17,7 @@
 import { downloadFailed } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
 import { fileStoresIn, type FileAccess } from '../downloads/file-store';
+import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { inTime } from '../in-time';
 
 export const FORMS_CACHE = 'hilight-form-tables';
@@ -52,23 +53,6 @@ export interface FormsStorage extends FileAccess {
   base: string;
 }
 
-/** The app's folder for the tables: forms/ beside the page. */
-function defaultBase(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}forms/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
-
-export async function gunzipText(bytes: Uint8Array): Promise<string> {
-  // Already plain text: a server that sent it with Content-Encoding has had it decompressed by the browser.
-  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
-  if (typeof DecompressionStream === 'function') {
-    const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
-  }
-  const { gunzipSync } = await import('fflate');
-  return new TextDecoder().decode(gunzipSync(bytes));
-}
-
 export function defaultStorage(): FormsStorage {
   return {
     open: async () => {
@@ -80,7 +64,7 @@ export function defaultStorage(): FormsStorage {
     },
     fetch: (url, init) => fetch(url, init),
     gunzip: gunzipText,
-    base: defaultBase(),
+    base: siteFolder('forms'),
   };
 }
 

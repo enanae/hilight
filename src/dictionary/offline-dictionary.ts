@@ -15,7 +15,7 @@ import { DownloadError, downloadFailed } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
 import { fileStoresIn, type FileAccess } from '../downloads/file-store';
 import { isNoRoom } from '../downloads/no-room';
-import { gunzipText } from '../forms/download';
+import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { pageNameOf, primaryLanguage } from '../text/word-key';
 import type { Section } from './wiktionary';
 import { WIKTIONARY_LANGUAGE_NAMES } from './wiktionary';
@@ -51,11 +51,6 @@ const DOWNLOADS_AT_ONCE = 4;
 /** How many parts read lately are kept in memory: a page's words fall in a few parts. */
 const PARTS_KEPT = 4;
 
-function defaultBase(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}dictionaries/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
-
 export function defaultDictionaryStorage(): DictionaryStorage {
   return {
     open: async () => {
@@ -67,7 +62,7 @@ export function defaultDictionaryStorage(): DictionaryStorage {
     },
     fetch: (url, init) => fetch(url, init),
     gunzip: gunzipText,
-    base: defaultBase(),
+    base: siteFolder('dictionaries'),
   };
 }
 

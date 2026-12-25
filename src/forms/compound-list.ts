@@ -8,7 +8,7 @@
  * then "p" when the first part is a prefix (utroskap 1p: u- + troskap) and "x" when the head is a suffix
  * (heldigvis 6x: heldig + -vis).
  */
-import { gunzipText } from './download';
+import { siteLists, type FetchFile } from '../downloads/site-lists';
 
 export const COMPOUND_LIST_HEADER = '#hilight-compounds 1';
 
@@ -56,24 +56,9 @@ export function knownSplit(list: CompoundList, word: string): KnownSplit | null 
   };
 }
 
-const loads = new Map<string, Promise<CompoundList | null>>();
+const lists = siteLists((language) => `forms/compounds.${language}.txt.gz`, parseCompoundList);
 
 /** The language's list, fetched once; null when it has none or the file could not be fetched (tried again next time). */
-export function loadCompoundList(language: string, fetcher: typeof fetch = (url) => fetch(url)): Promise<CompoundList | null> {
-  if (!LANGUAGES.has(language)) return Promise.resolve(null);
-  let pending = loads.get(language);
-  if (!pending) {
-    const base = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-    // Started inside a promise, so a fetch that throws at once (a bad address) is a failed load, not an error.
-    pending = Promise.resolve()
-      .then(() => fetcher(`${base}forms/compounds.${language}.txt.gz`))
-      .then(async (response) => (response.ok ? parseCompoundList(await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
-      .catch(() => null)
-      .then((list) => {
-        if (!list) loads.delete(language);
-        return list;
-      });
-    loads.set(language, pending);
-  }
-  return pending;
+export function loadCompoundList(language: string, fetchFile?: FetchFile): Promise<CompoundList | null> {
+  return LANGUAGES.has(language) ? lists.load(language, fetchFile) : Promise.resolve(null);
 }
