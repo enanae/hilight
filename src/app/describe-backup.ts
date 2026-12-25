@@ -5,7 +5,7 @@ import { rowsWordCount } from '../vocab/word-count';
 import { wordsInLanguages } from './word-levels';
 import type { DeviceKind } from '../device-kind';
 import type { VocabRow } from '../types';
-import { formatCount } from './format';
+import { formatCount, joinAnd } from './format';
 import {
   showError,
   showNotice,
@@ -33,11 +33,6 @@ function booksLeftText(left: readonly string[] | undefined): string {
 /** "your places in books" as "Your places in books". */
 function capitalised(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-/** "a", "a and b", "a, b and c". */
-function joinAnd(items: readonly string[]): string {
-  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
 /**

@@ -37,8 +37,8 @@ describe('the addresses outside HiLight that its code names', () => {
     expect([...Object.keys(hosts.fetched), ...hosts.named].filter((origin) => !inCode.has(origin))).toEqual([]);
   });
 
-  it('include no host the app asks that the Data page leaves out', () => {
-    const page = read('src/app/components/settings/DataPage.tsx');
+  it('include no host the app asks that the Privacy page leaves out', () => {
+    const page = read('src/app/components/settings/PrivacyPage.tsx');
     expect(Object.values(hosts.fetched).filter(({ namedAs }) => !page.includes(namedAs))).toEqual([]);
   });
 });

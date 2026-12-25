@@ -74,12 +74,16 @@ export function downloadsHere(kind: DeviceKind = thisDevice()): string {
   return 'The file goes to your Downloads folder, unless your browser asks where to save it.';
 }
 
-/**
- * The first step of moving to another device: where to send the backup file, in the places this device has (R22
- * graham-5: an Android phone was told of iCloud Drive and AirDrop).
- */
-export function sendFileStep(kind: DeviceKind = thisDevice()): string {
-  if (kind === 'iPhone' || kind === 'iPad' || kind === 'Mac') return 'Back up now, then send the file: email it to yourself, save it in iCloud Drive, or send it with AirDrop.';
-  if (kind === 'Android phone' || kind === 'Android tablet') return 'Back up now, then send the file: email it to yourself, save it in Google Drive, or share it to the other device.';
-  return 'Back up now, then send the file: email it to yourself, or put it in your cloud drive or on a USB stick.';
+/** The ways this device has to send a file straight to another (R22 graham-5: an Android phone was told of AirDrop). */
+export function sendsWith(kind: DeviceKind = thisDevice()): string {
+  if (kind === 'iPhone' || kind === 'iPad' || kind === 'Mac') return 'AirDrop or email';
+  if (kind === 'Android phone' || kind === 'Android tablet') return 'Quick Share or email';
+  return 'email or a USB stick';
+}
+
+/** What the reader holds: a phone (a small touch screen), a tablet (a large one) or a computer. */
+export function deviceNoun(): 'phone' | 'tablet' | 'computer' {
+  const touch = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  if (!touch) return 'computer';
+  return Math.min(window.screen.width, window.screen.height) < 600 ? 'phone' : 'tablet';
 }

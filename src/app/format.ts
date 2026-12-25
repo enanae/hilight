@@ -11,3 +11,9 @@ export function startLabel(verb: string, count: number, unit: 'words' | 'phrases
   const noun = count !== 1 ? unit : unit === 'words and phrases' ? 'word or phrase' : unit.slice(0, -1);
   return `${verb} with ${formatCount(count)} ${noun}`;
 }
+
+/** "a, b and c". */
+export function joinAnd(items: readonly string[]): string {
+  if (items.length <= 1) return items[0] ?? '';
+  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
+}

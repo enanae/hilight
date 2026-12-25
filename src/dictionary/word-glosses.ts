@@ -47,7 +47,7 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  */
 const files = wordLists(import.meta.glob('./glosses/*.txt', { query: '?raw', import: 'default' }), parseGlosses, {
   da: ['glosses-da-own', 'glosses-da'],
-  ko: ['glosses-ko', 'glosses-ko-learners', 'glosses-ko-kengdic', 'glosses-ko-idioms'],
+  ko: ['glosses-ko', 'glosses-ko-learners', 'glosses-ko-kengdic', 'glosses-ko-idioms', 'glosses-ko-more'],
 });
 
 /** Whether a language has definitions of its own. */

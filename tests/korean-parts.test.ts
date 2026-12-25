@@ -24,6 +24,10 @@ describe('the parts of a Korean compound', () => {
     expect((await firsts('ko', entry('저', 'low'), entry('영양', 'nutrition')))[0]).toBe('low');
   });
 
+  it('read a syllable that starts a word as the prefix it is there (총책임자 "general" + "person in charge", not "gun")', async () => {
+    expect((await firsts('ko', entry('총', 'gun; rifle'), entry('책임자', 'person in charge')))[0]).toBe('total, general');
+  });
+
   it('keep the other senses after it, none twice', async () => {
     const [, market] = await withPartSenses('ko', [entry('상가', 'shopping street'), entry('시장', 'hunger', 'market')]);
     expect(market!.definitions.map((d) => d.text)).toEqual(['market', 'hunger']);

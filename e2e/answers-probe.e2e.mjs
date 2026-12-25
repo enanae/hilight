@@ -227,7 +227,7 @@ const GROUPS = {
   },
   Data: async (page) => {
     const pressed = [];
-    for (const at of ['data', 'privacy']) await sweep(page, `Settings ${at}`, settingsAt(page, at), pressed);
+    for (const at of ['data', 'privacy', 'move', 'restore', 'backup-options', 'changes', 'storage', 'kept-files', 'reset', 'delete-everything']) await sweep(page, `Settings ${at}`, settingsAt(page, at), pressed);
     await sweep(page, 'Backups', { within: '.copies-place', isOpen: shown(page, '.copies-place'), open: async () => (await clear(page), openCopies(page)) }, pressed);
   },
   Places: async (page) => {
