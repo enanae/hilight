@@ -17,7 +17,7 @@ Status marks:
 Related files:
 - [`design-guidelines.md`](design-guidelines.md): the principles behind these rules (external cognition, Norman, information design, direct manipulation, embodied interaction and more), each with a check question. Read it before any design round or audit.
 - [`design.md`](design.md): the technical detail of word marks, reader-defined levels, book type per script and the level menu. Its sections on colour values, the toolbar and the buttons are older than this guide. Where the two disagree, this guide wins.
-- [`interface-text.md`](interface-text.md): every piece of interface text.
+- [`interface-text.md`](interface-text.md): how to write, find and check the text a reader sees.
 - [`numbers.md`](numbers.md): what each count means.
 - [`gestures.md`](gestures.md): taps, holds and keys.
 - `src/styles/theme-tokens.css`: the values. When a value here and a token differ, the token is what ships and this guide needs updating.
@@ -178,6 +178,7 @@ A new screen uses the shared part. It does not draw its own.
 - No pauses to "show feedback".
 - No smooth-scroll before opening a panel.
 - Every press shows at once that it was taken, also when what it starts takes a while (a save, a file, a download, a book opening). Show the result at once and let the saving go on behind it (a book taken off Recent books). Where the result has to wait, the button keeps its pressed look until it is there: `whileWorking` in `src/app/while-working.ts`, which `tests/guards/answers-at-once.test.ts` asks for. Work that keeps the whole page busy (a word split, a long chapter put up) begins one frame after the press, so that the pressed button is drawn first: `pressedFirst` in the same file. Work that may take longer than a moment also says what is being done, where its result will be said ("Making the backup file…", `src/app/working-notice.ts`). A book or a place that opens shows its own page from the press on. `e2e/answers-at-once.e2e.mjs` presses such buttons with everything slow held back.
+- A second press must do no harm. Readers press twice, by habit or because nothing seemed to happen. `whileWorking` only keeps the pressed look: a second press starts the work again. That is fine where doing it twice comes to the same (a book opening, a page shown). Where it does not (a file made, a level added), let the button be `disabled` while the work goes on, or let the work itself take only one press at a time, as `src/app/make-backup.ts` does, when several buttons start it. `pressedFirst` takes no second press while it works. A new button that comes where the finger just was is guarded by `src/app/press-guard.ts`.
 
 **Why:** Ane: "ensure all button keypress or click actions are immediately responsive" (25 Dec 2026). Ane felt the 350 ms pause after a mark and the scroll-then-reopen on Next as lag. "Any lag" is out.
 
