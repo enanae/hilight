@@ -26,6 +26,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What a phrase's card offers, for its buttons and its keys | `src/app/phrase-card.ts` | `e2e/card-rules.e2e.mjs` |
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
 | How a question before deleting ends: the red button, how long it waits, and “You cannot undo this.” | `src/app/components/DeleteButton.tsx` | `tests/guards/one-place.test.ts` |
+| Whether a level goes on to the next word, for a word and a phrase | `marksMoveOn` in `src/app/word-mode.ts` | `e2e/card-rules.e2e.mjs` |
 | Whether a place stands beside the book or covers it | `src/app/components/frame/frame-place.ts` | `e2e/landscape.e2e.mjs` |
 | How wide and tall a phone or a computer is | `src/screen-size.ts` | `tests/guards/one-place.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |

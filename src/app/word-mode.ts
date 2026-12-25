@@ -409,8 +409,9 @@ export function repeatLastLevel(): void {
     markWith(lastLevel, true, 'key');
     return;
   }
-  if (lastLevel !== null) phraseCard.current?.giveLevel?.(lastLevel);
-  stepWord(1);
+  const giveLevel = phraseCard.current?.giveLevel;
+  if (lastLevel !== null && giveLevel) giveLevel(lastLevel, true);
+  else stepWord(1);
 }
 
 /** A level given to a phrase (PhraseSheet.tsx) is the one given last too. */

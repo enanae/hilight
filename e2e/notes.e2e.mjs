@@ -215,7 +215,8 @@ async function selectThree(page) {
 }
 
 export async function noteOnASavedPhrase(ctx) {
-  const page = await openBook(ctx);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openBook(ctx, { 'hilight-word-mode-move-on': 'off' });
   await selectThree(page);
   const learning = await page.waitFor(() => {
     const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === 'Learning');

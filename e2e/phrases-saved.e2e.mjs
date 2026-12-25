@@ -67,8 +67,7 @@ export async function phoneSavedPhraseSurvivesReloadAndOpensFromThePanel(ctx) {
   await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the status control' });
   assert.equal(await current(page), null, 'a new phrase has no level picked (story R12)');
   await choose(page, 'Learning');
-  await page.waitFor(() => /Learning/.test(window.__e2e.popup()?.querySelector('.level-band [aria-pressed="true"]')?.getAttribute('aria-label') ?? ''), { message: 'Learning marked as current' });
-  if (SHOTS) await page.screenshot(`${SHOTS}/sheet-status.png`);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of'), { message: 'the next word, after the level' });
   assert.deepEqual(await page.counts(), before, 'saving a phrase changed no word count');
 
   await page.reload();
@@ -96,8 +95,8 @@ export async function phoneASavedPhraseShowsNoMessage(ctx) {
   const page = await openBook(ctx, ctx.books.spanish);
   await selectThree(page);
   await choose(page, 'Learning');
-  // No message after a level (Ane, 9 Dec): the level shows chosen, and nothing else is said.
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'Learning chosen' });
+  // No message after a level (Ane, 9 Dec): the next word opens, and nothing else is said.
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of'), { message: 'the next word, after the level' });
   await page.settled({ atLeast: 300 });
   assert.equal(await page.evaluate(() => document.querySelector('.panel-message-line')), null, 'no message line');
   assert.equal(await page.evaluate(() => [...window.__e2e.popup().querySelectorAll('button')].some((x) => x.textContent.trim().startsWith('Undo'))), false, 'no Undo');

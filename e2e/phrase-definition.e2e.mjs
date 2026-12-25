@@ -72,12 +72,19 @@ async function openSpanish(ctx, options = {}) {
   return page;
 }
 
+/** With "Go to the next word" turned off, a phrase's card stays after a level, so that what it says then can be read. */
+async function stayAfterALevel(page) {
+  await page.evaluate(() => localStorage.setItem('hilight-word-mode-move-on', 'off'));
+  await page.reload();
+}
+
 async function pickLevel(page, name) {
   await page.clickButton(name, { within: '.hl-popup .level-band', partial: true });
 }
 
 export async function phoneLowLineSaysWhyThereIsNoTranslation(ctx) {
   const page = await openSpanish(ctx);
+  await stayAfterALevel(page);
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'veces', 2);
   const line = await lowLine(page);
@@ -194,6 +201,7 @@ export async function phoneDictionaryEntryComesFirst(ctx) {
 
 export async function phoneOwnDefinitionIsKeptWhenALevelIsPicked(ctx) {
   const page = await openSpanish(ctx);
+  await stayAfterALevel(page);
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'veces', 2);
   await lowLine(page);
