@@ -16,6 +16,9 @@
  * --repeat-failures  run each failed test once more at the end, to tell a test that keeps failing from one that gives
  *           different answers on the same code; the run fails either way. With --jobs, once the other runs are done,
  *           so that a test that only fails beside other runs passes here
+ * --slow=N  slow the page's processor down N times, as on a slow phone or a busy machine; a test has N times as long
+ * --times=N run each test N times. Together with --slow and --jobs this makes a test that fails now and then fail often
+ * --help    print this
  * filter    run only tests whose "file:name" contains one of the filters
  *
  * Exit codes: 0 all passed, 1 a test failed, 2 the setup failed,
@@ -51,14 +54,28 @@ const ALL_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ko', 'ja', 'zh', 'ar
 
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--') && !a.includes('=')));
+const KNOWN_FLAGS = ['--reuse', '--dist', '--most-used', '--repeat-failures', '--part', '--help'];
+const KNOWN_OPTIONS = ['files', 'jobs', 'machine', 'results', 'again', 'slow', 'times'];
+const unknown = args.filter((a) => a.startsWith('--') && !KNOWN_FLAGS.includes(a) && !KNOWN_OPTIONS.some((name) => a.startsWith(`--${name}=`)));
+if (unknown.length > 0 || flags.has('--help')) {
+  // Without this, a mistyped option was passed over and all the tests ran.
+  if (unknown.length > 0) console.error(`Unknown option: ${unknown.join(', ')}\n`);
+  const about = readFileSync(fileURLToPath(import.meta.url), 'utf8').match(/\/\*\*\n([\s\S]*?)\n \*\//)[1];
+  console.log(about.replace(/^ \* ?/gm, ''));
+  process.exit(unknown.length > 0 ? 2 : 0);
+}
 const option = (name) => args.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3) ?? null;
 const filters = args.filter((a) => !a.startsWith('--'));
-const JOBS = Math.max(1, Number(option('jobs') ?? 1) || 1);
+/** The number an option gives, or 1. */
+const atLeastOne = (name) => Math.max(1, Number(option(name) ?? 1) || 1);
+const JOBS = atLeastOne('jobs');
 /** Only these test files (names as in e2e/, comma-separated). */
 const ONLY_FILES = flags.has('--most-used') ? mostUsedFiles() : (option('files')?.split(',') ?? null);
 /** The share of the test files this machine takes; null for all of them. */
 const MACHINE = option('machine') ? parseMachine(option('machine')) : null;
 const RESULTS_FILE = option('results');
+const SLOW = atLeastOne('slow');
+const TIMES = atLeastOne('times');
 /** More failures than this are one large fault, not tests that change their answer: running them again tells nothing. */
 const MOST_REPEATED = 10;
 /** One of the runs of a side-by-side run (--jobs): it leaves the failures folder to the run that started it. */
@@ -157,7 +174,7 @@ async function loadTests() {
       const id = `${basename(file, '.e2e.mjs')}:${name}`;
       if (filters.length > 0 && !filters.some((f) => id.includes(f))) continue;
       if (AGAIN && !AGAIN.includes(id)) continue;
-      tests.push({ id, file, name, fn: mod[name], knownDefect: mod.knownDefects?.[name] ?? null, timeout: mod.timeouts?.[name] ?? TEST_TIMEOUT_MS });
+      tests.push({ id, file, name, fn: mod[name], knownDefect: mod.knownDefects?.[name] ?? null, timeout: (mod.timeouts?.[name] ?? TEST_TIMEOUT_MS) * SLOW });
     }
   }
   return tests;
@@ -318,6 +335,7 @@ async function main() {
         const page = new Page(connection, { targetId, sessionId, browserContextId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
         pages.push(page);
         await page.init();
+        if (SLOW > 1) await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOW });
         // The tab's first page of the app starts with empty localStorage, as clearStorage below leaves it. A closed tab
         // of the test before can still flush a write after that clear (the reading place, on pagehide); the next test
         // then opened as a returning reader, with the "Where things moved" card over its page. A reload keeps the tab's
@@ -424,7 +442,7 @@ async function main() {
   }
 
   const results = [];
-  for (const test of tests) {
+  for (const test of tests.flatMap((one) => Array(TIMES).fill(one))) {
     if (interrupted) break;
     const result = await runTest(test);
     if (result) results.push(result);
@@ -509,7 +527,7 @@ async function runSideBySide(tests, runStarted) {
     // other runs' tests while it was in place (full run of 16 Dec 2026: two quick-mark tests never saw the start screen).
     linkTree(BUILD, dir, (path) => /^(sw\.js|index\.html|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
-    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--results=${resultsFile}`, `--files=${shareFiles.join(',')}`, ...(again ? [`--again=${again.join(',')}`] : []), ...filters], {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--results=${resultsFile}`, `--files=${shareFiles.join(',')}`, ...(again ? [`--again=${again.join(',')}`] : []), `--slow=${SLOW}`, `--times=${again ? 1 : TIMES}`, ...filters], {
       cwd: ROOT,
       env: { ...process.env, HILIGHT_BUILD_DIR: dir },
       stdio: ['ignore', 'pipe', 'pipe'],

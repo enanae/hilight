@@ -223,6 +223,17 @@ export function queued(request: Promise<unknown>): void {
   request.catch(() => undefined);
 }
 
+/**
+ * Wait for a transaction whose requests have all been made, and let the browser finish it without the page. Otherwise the
+ * page has to hear of each request before the transaction can end, and one begun as the reader leaves was given up: on a
+ * slow phone, a note typed just before a reload was lost (25 Dec 2026, notes.e2e.mjs).
+ */
+export async function finished(tx: { commit?(): void; done: Promise<void> }, requests: readonly Promise<unknown>[]): Promise<void> {
+  // Older browsers (Safari before 15) have no commit: there the page hears of each request, as before.
+  tx.commit?.();
+  await Promise.all([...requests, tx.done]);
+}
+
 /** For each database, how to stop forgetting its last connection when a connection is lost (one listener each). */
 const forgetWhenLost = new Map<string, () => void>();
 
