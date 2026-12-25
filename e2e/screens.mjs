@@ -56,6 +56,7 @@ import { fitProblems } from './lib/fit.mjs';
 import { fontsUsed } from './lib/fonts-used.mjs';
 import { controlsOnPage } from './lib/reach.mjs';
 import { lastButtonSpaces } from './lib/spacing.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 const E2E = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(E2E, '..');
@@ -829,7 +830,7 @@ const SCENES = [
       });
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
-      await page.clickButton('Words due today', { within: '.practice', partial: true });
+      await chooseDueOrNew(page);
       await page.evaluate(() => document.querySelector('.practice-start').click());
       // casa right, hablar missed (and right when it comes back), era right.
       const answers = [true, false, true, true];
@@ -1247,7 +1248,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.practice-start'), { message: 'the practice start screen' });
       await pause(page, 200);
       await ctx.capture('practice-start');
-      await page.clickButton('Words due today', { within: '.practice', partial: true });
+      await chooseDueOrNew(page);
       await page.evaluate(() => document.querySelector('.practice-start').click());
       const seen = new Set();
       for (let i = 0; i < 8; i++) {

@@ -719,9 +719,9 @@ export function kiwiSplitter(): BookSplitter<KiwiMorpheme> {
  * The worker ends when unused and is built again from the stored files when
  * needed (SleepingWorker).
  */
-export async function loadKiwi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function loadKiwi(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const worker = kiwiWorker();
   const analyser = new PreparedKiwi(worker, (texts) => analyserRefined.notify('ko', texts));
   const kept = new KeptSplits<KiwiMorpheme>('ko', VERSION);
-  return readyForBook(analyser, worker, kept, SHARES, onProgress);
+  return readyForBook(analyser, worker, kept, SHARES, onProgress, givenUp);
 }

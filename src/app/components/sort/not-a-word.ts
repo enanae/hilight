@@ -1,15 +1,16 @@
 /**
- * "Not a word" (story SP11), for languages written without spaces (Chinese, Japanese): the word splitting may have
+ * "Not a word" (story SP11), for languages written without spaces (Chinese, Japanese, Thai): the word splitting may have
  * cut a piece out of a longer word, as 好意 out of 不好意思. The longer word is guessed from the word's sentence: the
  * piece with the word before it, after it, or both, the first the dictionary knows.
  */
 import { lookupWord } from '../../../dictionary/lookup';
+import { writtenWithoutSpaces } from '../../../text/script';
 import { tokenize, wordKey } from '../../../text/tokenizer';
 import { standsFor } from '../../../vocab/stands-for';
 
 /** The languages that are written without spaces between words. */
 export function offersNotAWord(language: string): boolean {
-  return /^(zh|ja)\b/i.test(language);
+  return writtenWithoutSpaces(language);
 }
 
 /** The longer texts the word may be a piece of, in its sentence: with the next word, the one before, then both. */

@@ -11,7 +11,7 @@ Apply one with `git apply e2e/known-faults/<name>.patch`, build, and undo it wit
 
 | Patch | What the reader sees | Where they meet it | Fixed in | Same as the original? |
 | --- | --- | --- | --- | --- |
-| `mark-lost` | The mark on some words is gone after Next word or Close. | Marking a word whose panel follows a certain dictionary form. German: Meine, hat, dem, wird, ruft. Rare in Spanish. | PR 741 | Same effect. The old cause has no effect any more, so the mark is dropped in `reader.ts`. |
+| `mark-lost` | The mark on some words is gone after Next word or Close. | Marking a word whose panel follows a certain dictionary form. German: Meine, hat, dem, wird, ruft. Rare in Spanish. | PR 741 | Same effect. The old cause has no effect any more, so the mark is dropped in `save-level.ts`. |
 | `forgotten-phrase-back` | A phrase that was just forgotten is back when its panel closes. | Forget this phrase, then Close. | PR 190 | Same effect, made anew. |
 | `empty-card` | "Start another book" looks like a button, and nothing happens when it is pressed. | Start page, once a book has been opened. | PR 1143 | Same effect. The card is shown in every language. |
 | `vocabulary-swipe` | Vocabulary closes when the reader pulls down to scroll up. | Vocabulary, on a phone. | PR 737 | Same effect. |

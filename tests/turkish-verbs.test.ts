@@ -23,6 +23,20 @@ describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', (
     expect(turkishVerb('beklemiyor', isVerb)).toBe('beklemek');
   });
 
+  it('reads no verb where the vowels of the endings do not go with the stem (25 Dec 2026)', () => {
+    expect(turkishVerb('partideki', (infinitive) => infinitive === 'parmak')).toBeNull();
+    expect(turkishVerb("versailles'daki", (infinitive) => infinitive === 'vermek')).toBeNull();
+    // -yor keeps its o after every vowel.
+    expect(turkishVerb('yürüyor', (infinitive) => infinitive === 'yürümek')).toBe('yürümek');
+  });
+
+  it('knows a word whose every ending is a verb\'s from one that only starts like a verb', () => {
+    expect(turkishVerb('dallarla', (infinitive) => infinitive === 'dalmak', 'to the end')).toBeNull();
+    expect(turkishVerb('gelenlerin', (infinitive) => infinitive === 'gelmek', 'to the end')).toBe('gelmek');
+    expect(turkishVerb('gidebiliyordum', (infinitive) => infinitive === 'gitmek', 'to the end')).toBe('gitmek');
+    expect(turkishVerb('gelinceye', (infinitive) => infinitive === 'gelmek', 'to the end')).toBe('gelmek');
+  });
+
   it('leaves postpositions, "not" and words that only start like a short verb alone', () => {
     expect(turkishVerb('kadar', () => true)).toBeNull();
     expect(turkishVerb('değildi', () => true)).toBeNull();
@@ -39,5 +53,8 @@ describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', (
     // getirmek is a verb of its own, though Wiktionary also lists it as gelmek's causative; ek "sow" is a short stem.
     expect(lookUpForms(table, 'tr', 'getirip')?.candidates).toEqual(['getirmek']);
     expect(lookUpForms(table, 'tr', 'ekmeden')?.candidates).toEqual(['ekmek']);
+    // A noun's endings are read before a verb's with something unknown after them (Kenet, PUD: 409 words right, 9 wrong).
+    expect(lookUpForms(table, 'tr', 'partideki')?.candidates).toEqual(['parti']);
+    expect(lookUpForms(table, 'tr', 'dallarla')?.candidates).toEqual(['dal']);
   });
 });

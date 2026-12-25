@@ -76,7 +76,7 @@ describe('the form tables give a name no article', () => {
   const es = parseParadigms(['@noun sg pl f.sg f.pl', 'rosa\tnoun\t= 4s - -\tf'].join('\n'));
   it('Rosa as a name is not "la Rosa", though rosa is a noun of the tables', () => {
     expect(nounFactsFromTable('es', es, 'Rosa', 'Proper noun')).toBeUndefined();
-    expect(nounFactsFromTable('es', es, 'Rosa', 'Noun')).toEqual({ article: 'la', plural: null });
+    expect(nounFactsFromTable('es', es, 'Rosa', 'Noun')).toEqual({ article: 'la', plural: null, after: null });
   });
   it('knows a name\'s class by either name', () => {
     expect(isProperNoun('Proper noun')).toBe(true);

@@ -97,7 +97,7 @@ interface Entry {
   splitter?(): Promise<BookSplitter<unknown>>;
   /** the files the adapter downloads */
   files: readonly ExpectedFile[];
-  load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
+  load(onProgress: (fraction: number) => void, givenUp: AbortSignal): Promise<LoadedAnalyser>;
 }
 
 const KOREAN_KIWI: Entry = {
@@ -115,7 +115,7 @@ const KOREAN_KIWI: Entry = {
     benefit:
       'Without this, HiLight keeps particles and endings attached to each word. With it, HiLight separates them, so it counts each word once and looks it up by its dictionary form.',
   },
-  load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
+  load: async (onProgress, givenUp) => (await import('./korean-kiwi')).loadKiwi(onProgress, givenUp),
   splitter: async () => (await import('./korean-kiwi')).kiwiSplitter() as BookSplitter<unknown>,
 };
 
@@ -143,7 +143,7 @@ const JAPANESE_SMALL: Entry = {
     keepsSplits: true,
     benefit: JAPANESE_BENEFIT,
   },
-  load: async (onProgress) => (await import('./japanese-ipadic')).loadJapanese(onProgress),
+  load: async (onProgress, givenUp) => (await import('./japanese-ipadic')).loadJapanese(onProgress, givenUp),
 };
 
 const JAPANESE_SUDACHI: Entry = {
@@ -159,7 +159,7 @@ const JAPANESE_SUDACHI: Entry = {
     keepsSplits: true,
     benefit: JAPANESE_BENEFIT,
   },
-  load: async (onProgress) => (await import('./japanese-sudachi')).loadSudachi(onProgress),
+  load: async (onProgress, givenUp) => (await import('./japanese-sudachi')).loadSudachi(onProgress, givenUp),
 };
 
 const JAPANESE: Record<JapaneseWordData, Entry> = { ipadic: JAPANESE_SMALL, sudachi: JAPANESE_SUDACHI };
@@ -219,13 +219,13 @@ const ENTRIES = new Map<string, Entry>([
         benefit:
           'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },
-      load: async (onProgress) => (await import('./chinese-pack')).loadChinese(onProgress),
+      load: async (onProgress, givenUp) => (await import('./chinese-pack')).loadChinese(onProgress, givenUp),
     },
   ],
 ]);
 
 const loaded = new Map<string, LoadedAnalyser>();
-const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void> }>();
+const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void>; giveUp(): void }>();
 /** The analysers that finished loading at some point in this page's life: language, and for Japanese which of the two. */
 const started = new Set<string>();
 const startedKey = (language: string) => (isChoiceLanguage(language) ? `${language}-${picked[language]}` : language);
@@ -292,16 +292,17 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
   // Asked before loading starts and not awaited until it is done, so it delays nothing.
   const wasStored = arePackFilesStored(entry.files);
   let downloadedAt: number | null = null;
+  const givenUp = new AbortController();
   const promise = entry
     .load((fraction) => {
       if (fraction >= 1 && downloadedAt === null) downloadedAt = performance.now();
       listeners.forEach((listener) => listener(fraction));
-    })
+    }, givenUp.signal)
     .catch(async (error: unknown) => {
       // Files stored on the device that would not start may be damaged: they are downloaded again next time, instead
       // of failing the same way at every start (crash red team, 21 Dec 2026). Not after a pack that only stopped
-      // answering: without a connection the reader would lose it.
-      if (!(error instanceof StoodStillError) && (await wasStored)) await packFiles.remove(urlsOf(entry));
+      // answering, or was unloaded meanwhile: without a connection the reader would lose it.
+      if (!(error instanceof StoodStillError) && !givenUp.signal.aborted && (await wasStored)) await packFiles.remove(urlsOf(entry));
       throw error;
     })
     .then(async (result) => {
@@ -322,7 +323,7 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
     .finally(() => {
       if (loading.get(language)?.promise === promise) loading.delete(language);
     });
-  loading.set(language, { promise, listeners });
+  loading.set(language, { promise, listeners, giveUp: () => givenUp.abort() });
   return promise;
 }
 
@@ -333,8 +334,14 @@ export function remakeWords(language: string): void {
 
 /** Stop using the language's analyser and release it; one still loading stops downloading, so that the next load starts afresh. */
 export function unloadAnalyser(language: string): void {
+  // One still loading is ended at once: a worker that had stopped answering kept its turn, and the next load waited for it.
   const entry = entryOf(language);
-  if (loading.delete(language) && entry) packFiles.stop(urlsOf(entry));
+  const pending = loading.get(language);
+  if (pending) {
+    loading.delete(language);
+    if (entry) packFiles.stop(urlsOf(entry));
+    pending.giveUp();
+  }
   const current = loaded.get(language);
   if (!current) return;
   loaded.delete(language);

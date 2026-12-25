@@ -7,6 +7,7 @@
  * finger again.
  */
 import assert from 'node:assert/strict';
+import { DUE_OR_NEW, chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -194,7 +195,7 @@ export async function practiceSettingsFoldOutInPractice(ctx) {
       await page.openPlace('Practice');
       await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the practice start' });
       // A choice made before: it must still be chosen with the settings open and shut again.
-      await page.clickButton('Words due today', { within: '.practice-content', partial: true });
+      await chooseDueOrNew(page, { within: '.practice-content' });
       // On a laptop 800 px tall the start page is longer than its column: the page scrolls under the pinned band, so
       // bring the button out from under it, as a reader would.
       await page.evaluate(() => window.__e2e.button('Practice settings', '.practice-content').scrollIntoView({ block: 'center' }));
@@ -206,7 +207,7 @@ export async function practiceSettingsFoldOutInPractice(ctx) {
       await page.clickButton('Practice settings', { within: '.practice-content' });
       await page.waitFor(() => document.querySelector('#practice-settings') === null, { message: `${size}: folded in again` });
       const chosen = await page.evaluate(() => document.querySelector('.practice-sources [aria-pressed="true"] .practice-source-name')?.textContent);
-      assert.equal(chosen, 'Words due today', `${size}: the choice made before is still chosen`);
+      assert.match(chosen, DUE_OR_NEW, `${size}: the choice made before is still chosen`);
       assert.ok(await page.evaluate(() => document.querySelector('.practice-content')), `${size}: still in practice`);
       await page.close?.();
     }

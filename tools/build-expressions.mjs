@@ -83,6 +83,8 @@ const LEFT_OUT = {
   // Read in the Norwegian starter book (11 Dec 2026): "Kaka var til bryllupet" (for the wedding), "Da Ørn kom igjen
   // dagen etter" (came again), not "to exist" and "come on!".
   nb: ['være til', 'kom igjen'],
+  // English (25 Dec 2026): "had a few great shots" is a few, and "the couple married in June" is no "join a family".
+  en: ['have a few', 'have a couple', 'marry in'],
   // Ukrainian (24 Dec 2026): two greetings of a dialect, spelled so (добрий вечір and добрий день are the common ones).
   uk: ['добри вечур', 'добри день'],
   // Indonesian (24 Dec 2026): Balinese and Manado sayings, and "arah jam" for arah jarum jam (clockwise).

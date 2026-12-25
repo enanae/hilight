@@ -30,7 +30,7 @@ describe('the starter books', () => {
   });
 
   // The start page says "4 of 29 stories read", so the number must be the book's own.
-  it.each(STARTER_BOOKS.filter((book) => book.levels).map((book) => [book.file, book] as const))('%s has as many stories as the start page says', async (_file, starter) => {
+  it.each(STARTER_BOOKS.filter((book) => storyCount(book)).map((book) => [book.file, book] as const))('%s has as many stories as the start page says', async (_file, starter) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${starter.file}`)).buffer);
     const [start, end] = await Promise.all([findStoryStart(book, starter.language), findStoryEnd(book)]);
     const lengths: number[] = [];
@@ -39,7 +39,7 @@ describe('the starter books', () => {
   });
 
   // The free book opens at its first line (interviews, 24 Dec 2026): Thai marks no sentence ends, and opened on its title page.
-  it.each(STARTER_BOOKS.filter((book) => book.levels).map((book) => [book.file, book] as const))('%s opens past its title page, at its first story', async (_file, starter) => {
+  it.each(STARTER_BOOKS.filter((book) => storyCount(book)).map((book) => [book.file, book] as const))('%s opens past its title page, at its first story', async (_file, starter) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${starter.file}`)).buffer);
     expect(await findStoryStart(book, starter.language)).toMatchObject({ sectionIndex: 1, textOffset: 0 });
   });

@@ -146,6 +146,17 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
     return () => near.disconnect();
   }, [open, from, listMoved]);
 
+  /**
+   * Draw the list's last rows, those before them behind Show earlier, for what comes under the list (the ignored
+   * words). Scrolled to with the end not drawn, the list grew on the way there and pushed them out of view again.
+   */
+  const drawEnd = () => {
+    if (groups.length <= limit) return;
+    earlierHeld.current = true;
+    setFrom(groups.length - ROWS_ABOVE);
+    setLimit(groups.length);
+  };
+
   /** The reader scrolls the list: remember where they are, and stop taking them back to where they were. */
   const onListScroll = () => {
     const scroller = listScroll.current;
@@ -169,5 +180,5 @@ export function useListScroll({ open, book, lang, settled, elsewhere }: ListScro
     return () => near.disconnect();
   }, [open, more, limit, showingPhrases]);
 
-  return { showEarlier, earlier, showMore, onListScroll };
+  return { showEarlier, earlier, showMore, drawEnd, onListScroll };
 }

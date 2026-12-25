@@ -46,7 +46,7 @@ async function startWorker(wasm: Uint8Array): Promise<StartedWorker<Token>> {
  * there, and return the analyser; progress covers all three steps. The
  * worker ends when unused and starts again when needed (SleepingWorker).
  */
-export async function loadJapanese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function loadJapanese(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const start = async (progress: (fraction: number) => void = () => {}) => {
     const [wasm] = await readPackFiles([IPADIC_WASM], progress);
     return startWorker(wasm!);
@@ -57,5 +57,5 @@ export async function loadJapanese(onProgress: (fraction: number) => void): Prom
   const besideSudachi = async (parts: ReadPart<SudachiPiece>[]) =>
     readBesideOtherPack(parts.length > 0 ? otherReadingOf(parts, (await import('./japanese-sudachi-words')).sudachiTokens) : null, SUDACHI_SPLITS);
   const kept = new KeptSplits<Token, SudachiPiece>('ja', IPADIC_SPLITS, undefined, { version: SUDACHI_SPLITS, use: besideSudachi });
-  return readyForBook(analyser, worker, kept, SHARES, onProgress);
+  return readyForBook(analyser, worker, kept, SHARES, onProgress, givenUp);
 }

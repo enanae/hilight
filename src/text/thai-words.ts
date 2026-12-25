@@ -172,11 +172,25 @@ export function withThaiCompounds(input: Token[]): Token[] {
   const out: Token[] = [];
   for (let i = 0; i < tokens.length; ) {
     const count = Math.max(1, runLength(tokens, i));
-    if (count === 1) out.push(tokens[i]!);
+    // A listed word on its own is whole already; ไม่มี on its own is ไม่ + มี, as it is in a sentence.
+    if (count === 1 && (!isThaiWord(tokens[i]) || words.counts.has(tokens[i]!.text))) out.push(tokens[i]!);
     else out.push(...splitRun(tokens.slice(i, i + count), words));
     i += count;
   }
   return withRepeatMarks(out);
+}
+
+/**
+ * The words that one word saved before is now read as: ไม่ใช่ "is not", one word until 24 Dec 2026, is ไม่ "not" and ใช่
+ * "to be so". Undefined where it is still one word, or where one of the parts is not a word of the list.
+ */
+export function thaiWordsApart(word: string): string[] | undefined {
+  const list = thaiWords;
+  if (!list || list.counts.has(word)) return undefined;
+  const parts = [...new Intl.Segmenter('th', { granularity: 'word' }).segment(word)].map(({ segment }) => ({ text: segment, isWord: true }));
+  const words = withThaiCompounds(parts).map(({ text }) => text);
+  // Single letters are in the list for their counts, not as words.
+  return words.length >= 2 && words.every((text) => text.length > 1 && list.counts.has(text)) ? words : undefined;
 }
 
 /** ต่าง "different", which said twice is "various" (ต่างๆ, in every new Thai story measured on 18 Dec 2026). */

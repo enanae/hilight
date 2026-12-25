@@ -44,7 +44,7 @@ async function startWorker(wasm: Uint8Array, dictionary: Uint8Array): Promise<St
  * book there, and return the analyser; progress covers all three steps. The
  * worker ends when unused and starts again when needed (SleepingWorker).
  */
-export async function loadSudachi(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function loadSudachi(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const start = async (progress: (fraction: number) => void = () => {}) => {
     const [wasm, dictionary] = await readPackFiles(sudachiFiles(), progress);
     return startWorker(wasm!, dictionary!);
@@ -54,5 +54,5 @@ export async function loadSudachi(onProgress: (fraction: number) => void): Promi
   const analyser = new PreparedSudachi(worker, (texts) => analyserRefined.notify('ja', texts));
   const besideIpadic = (parts: ReadPart<Token>[]) => readBesideOtherPack(otherReadingOf(parts, (_text, words) => [...words]), IPADIC_SPLITS);
   const kept = new KeptSplits<SudachiPiece, Token>('ja', SUDACHI_SPLITS, undefined, { version: IPADIC_SPLITS, use: besideIpadic });
-  return readyForBook(analyser, worker, kept, { downloaded: SUDACHI_DOWNLOAD_SHARE, started: SUDACHI_DOWNLOAD_SHARE + START_SHARE }, onProgress);
+  return readyForBook(analyser, worker, kept, { downloaded: SUDACHI_DOWNLOAD_SHARE, started: SUDACHI_DOWNLOAD_SHARE + START_SHARE }, onProgress, givenUp);
 }

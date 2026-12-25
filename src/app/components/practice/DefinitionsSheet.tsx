@@ -1,8 +1,9 @@
 /**
  * Check or fix the definition a Practice card uses (stories PD1 to PD7, round "practice-definition-check"): a button
  * after the definition opens a low sheet over the card with every definition of the word, the one in use ticked, where
- * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), write your own in a note,
- * or report it. The card, its progress dots and its answer buttons stay where they are underneath.
+ * they come from, and the ways to fix it: pick another (kept as the word panel keeps a pick), or report it. A note can
+ * be added too; its button says so, as a note never changes the card's definition or answers (it said "Write your own"
+ * until 25 Dec 2026, and three simulated readers looked for their own definition on the card afterwards). The card, its progress dots and its answer buttons stay where they are underneath.
  */
 import { ACTION_KEYS } from '../../action-keys';
 import { whileWorking } from '../../while-working';
@@ -212,7 +213,7 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
           {!wordHidden && <OtherWords check={check} onDone={onClose} />}
           <div class="practice-sheet-actions">
             <button type="button" class="btn btn-secondary" onClick={() => setWriting(true)}>
-              Write your own
+              {notes.get(lang, word) ? 'Edit note' : 'Add a note'}
             </button>
             <a class="btn btn-secondary" href={reportUrl(check)} target="_blank" rel="noopener noreferrer">
               Report on GitHub

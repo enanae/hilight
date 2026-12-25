@@ -286,7 +286,8 @@ analyserRefined.notify = (language, texts) => {
  * `texts` is one of the book's blocks, so the reads of the whole book stay (see bookSplitting in state.ts).
  */
 function splittingChanged(language: string, texts?: readonly string[], outsideBook = false): void {
-  const count = wordSplitting.value.count + 1;
+  // Peeked: effects call this, and one that read the count here would set itself off again ("Cycle detected", 25 Dec 2026).
+  const count = wordSplitting.peek().count + 1;
   wordSplitting.value = { count, language, ...(texts && { texts }), ...(outsideBook && { outsideBook: true as const }) };
 }
 

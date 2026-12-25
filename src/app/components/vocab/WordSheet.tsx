@@ -9,6 +9,7 @@
  * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
  * row is Back to list.
  */
+import { useStartAgain } from '../../use-start-again';
 import { usePressDrawn } from '../../use-press-drawn';
 import { ListsPicker } from '../ListsPicker';
 import { Icon } from '../Icon';
@@ -117,13 +118,13 @@ export function WordSheet(props: Props): JSX.Element {
     [entry, group.key, written, language, types, typesIn],
   );
   const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
-  useEffect(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
+  useStartAgain(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
   const shownHere = linkedTo === null ? null : closestText(flatSenses(groups).map((one) => one.sense.text), linkedTo);
   const chosen = chosenSense(groups, shownHere, pickedSense(language, group.key));
   // A choice that changes the definition shows where it reached: the line under the word and the tabs that follow it
   // take a soft fill that fades (the reader test of Define: nothing showed that the other tabs had changed).
   const [changed, setChanged] = useState(0);
-  useEffect(() => setChanged(0), [group.key]);
+  useStartAgain(() => setChanged(0), [group.key]);
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
     pickSense(language, group.key, text);
@@ -155,7 +156,7 @@ export function WordSheet(props: Props): JSX.Element {
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
-  useEffect(() => {
+  useStartAgain(() => {
     setTab(props.startTab ?? 'define');
     setOnlyForm(null);
     setAttempt(0);
@@ -250,7 +251,7 @@ function WordHead(props: {
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
   const [pickingLists, setPickingLists] = useState(false);
-  useEffect(() => setPickingLists(false), [group.key]);
+  useStartAgain(() => setPickingLists(false), [group.key]);
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
@@ -728,7 +729,7 @@ function FormsTab({
 }): JSX.Element {
   const paradigms = useParadigms(language);
   const [chosen, setChosen] = useState<string | null>(null);
-  useEffect(() => setChosen(null), [group.key, language]);
+  useStartAgain(() => setChosen(null), [group.key, language]);
   const times = useMemo(() => {
     const count = new Map<string, number>();
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);
