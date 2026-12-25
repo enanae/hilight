@@ -195,7 +195,7 @@ export const QUESTIONS = [
     ask: 'What is on its way, and what is stored for use offline?',
     kept: [
       'app/analyser-state.ts#analyserStates', 'app/analyser-state.ts#analyserDownloaded', 'app/analyser-state.ts#analyserTimes', 'app/analyser-state.ts#analyserHeld', 'app/form-tables.ts#formTableLoads', 'app/form-tables.ts#formTableBytes', 'app/form-tables.ts#formTablesManifest',
-      'app/offline-dictionaries.ts#dictionaryBytes', 'app/offline-dictionaries.ts#dictionaryLoads', 'app/listen.ts#voiceWorking', 'app/both-japanese-packs.ts#bothPacksFromBackup', 'translate/translator.ts#translationsVersion', 'app/reading-part-loader.ts#readingPart', 'app/lazy.tsx#tryAgain',
+      'downloads/no-room.ts#notKept', 'app/offline-dictionaries.ts#dictionaryBytes', 'app/offline-dictionaries.ts#dictionaryLoads', 'app/listen.ts#voiceWorking', 'app/both-japanese-packs.ts#bothPacksFromBackup', 'translate/translator.ts#translationsVersion', 'app/reading-part-loader.ts#readingPart', 'app/lazy.tsx#tryAgain',
       'app/components/settings/storage-use.ts#deviceSpace', 'app/components/settings/storage-use.ts#kept', 'app/components/settings/storage-use.ts#unmeasured', 'app/components/settings/storage-use.ts#translationBytes', 'app/components/settings/storage-use.ts#voiceBytes',
       'app/components/settings/DictionaryChoices.tsx#dictionaryVersion', 'app/components/settings/DictionaryChoices.tsx#ownChosen',
       'hilight-analyser-timings', 'hilight-both-japanese-packs', 'hilight-word-data', 'hilight-voice-data', 'hilight-voice', 'hilight-translation-data', 'hilight-dictionaries', 'hilight-data-files', 'hilight-word-histories*', 'hilight-head-facts-3', 'hilight-fetch-ahead-missed',

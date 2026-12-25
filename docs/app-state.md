@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 368 things: 214 values in memory that screens follow, and 154 names on the device. They answer 24 questions.
+HiLight keeps 369 things: 215 values in memory that screens follow, and 154 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -447,8 +447,8 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What is on its way, and what is stored for use offline?
 
-- **Kept in:** 21 values in memory and 21 names on the device.
-- **Changed in:** 11 files. **Read in:** 29 files.
+- **Kept in:** 22 values in memory and 21 names on the device.
+- **Changed in:** 12 files. **Read in:** 31 files.
 - **Can two places disagree?** Each download has one file that starts it and says how far it is. The sizes in Settings are measured from what is stored.
 - **Its one home:** As now: one file for each kind of download.
 
@@ -474,6 +474,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/offline-dictionaries.ts#dictionaryBytes`: changed in 1 file, read in 2 files
 - `app/offline-dictionaries.ts#dictionaryLoads`: changed in 1 file, read in 2 files
 - `app/reading-part-loader.ts#readingPart`: changed in 1 file, read in 3 files
+- `downloads/no-room.ts#notKept`: changed in 1 file, read in 2 files
 - `translate/translator.ts#translationsVersion`: changed in 1 file, read in 1 file
 - `hilight-analyser-timings` on the device: named in `app/analyser-state.ts`, `app/left-out-of-backup.ts`
 - `hilight-app-` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `delete-everything.ts`
