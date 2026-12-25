@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-07gbjo",
-  "why": "Android tablet: Back closes an open word, and the rest of the walk",
+  "why": "Android tablet: the fill stays on the open word after a turn",
   "runs": [
     { "probe": "android-walk.js", "pack": "es", "device": "AndroidTablet" }
   ]
