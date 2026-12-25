@@ -23,6 +23,11 @@ describe('Thai around a name the word list does not have', () => {
     expect(withNamesCutAgain(pieces, LIST)).toEqual(words);
   });
 
+  it('has names from other languages that are made of its own words', () => {
+    // โอบามา (Obama) was โอ + บา + มา "to come".
+    for (const name of ['โอบามา', 'วิมเบิลดัน', 'ปรากฏตัว']) expect(LIST.counts.get(name)).toBeGreaterThan(0);
+  });
+
   it('keeps a name in one piece', () => {
     expect(withNamesCutAgain(['โมรา', 'เวีย'], LIST)).toEqual(['โมราเวีย']);
   });
