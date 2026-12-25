@@ -1,27 +1,26 @@
-import type { Definition, DictionaryEntry, LookupResult } from '../types';
+import type { DictionaryEntry, LookupResult } from '../types';
 import { hasMeanings } from './meanings';
 import { cachedEntry, changeForeground, isOwnDictionary, memoryKey, remembers, sourceOf } from './definition-memory';
-import { formTable, lookUpForms } from '../forms/registry';
 import { nameForms } from './compounds';
 import { hasNameCases } from './name-cases';
-import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { arabicAfterFuture, arabicWithMy, englishOwner, fallbackForms, fallbackLimit } from './fallback-forms';
 import { presentAfter, sectionsForPrint, vowelledPrint, vowelSource } from './arabic-vowels';
-import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName, ownCapitals } from './casing';
+import { bothCasings, type Casing, casingSource, lookupCasing, ordinaryOrName } from './casing';
 import { createSharing } from './shared-lookups';
-import { type Limit, limiter, MAX_CONCURRENT, counted } from './limit';
-import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf } from './wiktionary';
-import { commonWords } from '../phrases/grammar-words';
-import { usualWordWithoutVowels, withUsualLemma } from './usual-lemma';
+import { limiter, MAX_CONCURRENT, counted } from './limit';
+import { lemmaOf } from './wiktionary';
+import { usualWordWithoutVowels } from './usual-lemma';
 import { nuktaSpelling } from './hindi-nukta';
 import { otherHindiSpellings } from './hindi-spelling';
 import { isOnline } from './network';
-import { fetchBySearch, fetchWiktionary } from './wiktionary-lookup';
+import { fetchWiktionary } from './wiktionary-lookup';
 import { straightApostrophes } from '../text/apostrophes';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { ownEntryWithoutPage } from './grammar-senses';
 import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from './definition-layers';
 import { primaryLanguage } from '../text/word-key';
+import { searchLookup, joinedLookup, ownDictionaryWord, ownGlosses } from './other-ways';
+import { printedNames } from './printed-names';
 import { type Lookup, entryOf } from './entry-of-form';
 import { PART_CONCURRENT, compoundParts } from './compound-parts';
 import { deleteOldSourcesLater, refreshLater, completed, keep, current } from './kept-definitions';
@@ -31,67 +30,6 @@ import { follow, type PageReads, formLookup, onlyVerbForms, joinedReading, vowel
 
 /** What a cancelled lookup returns: an aborted request counts as offline (see fetchJson). */
 const CANCELLED: LookupResult = { ok: false, reason: 'offline' };
-
-/**
- * The entry of a word's dictionary form found through Wiktionary's search
- * (маленьком: маленький), marked `via: 'search'`; five requests at most.
- * Tried after the word and its other forms and before compound parts: it is
- * cheaper than the up to 12 part lookups and, when it finds something, gives
- * the whole word rather than two parts.
- */
-async function searchLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): Promise<LookupResult> {
-  const answer = await fetchBySearch(language, word, { signal, limit });
-  if (answer.kind === 'failed') return { ok: false, reason: answer.reason === 'unreadable' ? 'not-found' : answer.reason };
-  const entry = answer.kind === 'found' ? entryFrom(answer.sections, answer.word, commonWords(language), language) : null;
-  return entry ? { ok: true, entry: { ...withUsualLemma(language, entry), via: 'search' } } : { ok: false, reason: 'not-found' };
-}
-
-/** Whether a line of the entry is a verb's: its own meaning or a form of one. */
-const isVerbLine = (d: Definition) => /^verb$/iu.test(d.partOfSpeech.trim());
-
-/** Whether the entry has meanings of its own as a verb, not only lines naming other words' forms. */
-const hasOwnVerbMeanings = (entry: DictionaryEntry) => entry.definitions.some((d) => isVerbLine(d) && !d.formOf);
-
-/**
- * The dictionary form of the verb found for a joined word: the verb itself for an infinitive with meanings of its own,
- * else the infinitive its verb lines name a form of. Null when the entry is not a verb's: a word that only looks like
- * a verb with pronouns is never given a pronoun's or a noun's entry.
- */
-function joinedLemma(language: string, entry: DictionaryEntry, infinitive: boolean): string | null {
-  if (infinitive && hasOwnVerbMeanings(entry)) return entry.word;
-  const named = entry.definitions.find((d) => d.formOf && d.lemma && isVerbLine(d))?.lemma;
-  return named && isInfinitive(language, named) ? named : null;
-}
-
-/**
- * A Spanish or Italian verb with pronouns joined to its end that Wiktionary has no page for (domínate, sentirsi):
- * the verb is looked up without them, and the entry says what the word is ("imperative of dominar combined with te",
- * see joined-pronouns.ts) and carries the dictionary form's definitions. When the pronoun makes the verb reflexive and
- * the reflexive dictionary form has meanings of its own (sedersi "to sit down", quejarse "to complain"), those are
- * the meaning. Not found when the word does not read as a verb with pronouns, or its verb is not found.
- */
-async function joinedLookup(language: string, word: string, limit: Limit, signal: AbortSignal | undefined): Promise<LookupResult> {
-  const joined = joinedPronouns(language, word);
-  if (!joined) return { ok: false, reason: 'not-found' };
-  const found = await firstSettled(joined.verbs.map((verb) => formLookup(language, verb, null, limit)), signal);
-  if (!found.ok) return found;
-  const lemma = joinedLemma(language, found.entry, joined.form === 'infinitive');
-  if (!lemma) return { ok: false, reason: 'not-found' };
-  const reflexive = joined.reflexive ? reflexiveOf(language, lemma) : null;
-  const own = reflexive && reflexive !== lemma ? await firstSettled([formLookup(language, reflexive, null, limit)], signal) : null;
-  const reflexiveEntry = own?.ok && hasOwnVerbMeanings(own.entry) ? own.entry : null;
-  const shownLemma = reflexiveEntry ? reflexive! : lemma;
-  const entry: DictionaryEntry = {
-    word,
-    phonetic: '',
-    definitions: [{ partOfSpeech: 'Verb', text: joinedLine(joined, shownLemma, reflexiveEntry !== null), formOf: true, lemma: shownLemma }],
-    lemma: shownLemma,
-    ...((found.entry.offline || reflexiveEntry?.offline) && { offline: true as const }),
-  };
-  const lemmaDefinitions = reflexiveEntry?.definitions ?? (found.entry.word === lemma ? found.entry.definitions : null);
-  if (lemmaDefinitions) entry.lemmaDefinitions = lemmaDefinitionsOfItsKind(entry, lemmaDefinitions);
-  return { ok: true, entry };
-}
 
 /**
  * Look a word up in the language's dictionary. A cached entry from the same
@@ -192,33 +130,6 @@ type FindOptions = {
   /** The word as a name, when it is printed with a capital: tried before the word is split into parts (see nameForms). */
   names?: readonly string[];
 };
-
-/** The word with the capitals it is printed with (Hà Nội, USA), then with the first one alone (Usa); none when it is printed in lower case. */
-function printedNames(language: string, word: string, printed: string | undefined): string[] {
-  if (printed === undefined) return likelyNames(language, word);
-  const locale = primaryLanguage(language);
-  const [first = ''] = [...(printed ?? '')];
-  const [initial = '', ...rest] = [...word];
-  const capital = initial.toLocaleUpperCase(locale) + rest.join('');
-  const spelled = ownCapitals(language, word, printed);
-  const names = [...(spelled ? [spelled] : []), ...(first === first.toLocaleLowerCase(locale) ? [] : [capital])];
-  return [...new Set(names)].filter((name) => name !== word);
-}
-
-/** The longest word that is also asked for as a short form in capitals, when nobody knows how it was printed. */
-const SHORT_FORM_LETTERS = 5;
-
-/**
- * The names a saved word may be when nobody knows how it was printed (the Vocabulary list): a capital on each of its
- * pieces (hà nội: Hà Nội), or a short form (usa: USA). Asked for only once the word itself has no entry.
- */
-function likelyNames(language: string, word: string): string[] {
-  const locale = primaryLanguage(language);
-  const pieces = word.replace(/(^|[\s-])(\p{L})/gu, (_, before: string, letter: string) => before + letter.toLocaleUpperCase(locale));
-  const several = /[\s-]/u.test(word);
-  const short = !several && [...word].length > 1 && [...word].length <= SHORT_FORM_LETTERS;
-  return [...(several ? [pieces] : []), ...(short ? [word.toLocaleUpperCase(locale)] : [])].filter((name) => name !== word);
-}
 
 /** How long a lookup nobody waits for any more keeps going, for a caller about to ask for the same word (see shared-lookups.ts). */
 const SHARE_GRACE_MS = 500;
@@ -383,28 +294,6 @@ async function findAsAlone(
   if (missed) return hasMeanings(result.entry) ? result : { ok: false, reason: missed };
   keep(key, language, word, source, result.entry);
   return result;
-}
-
-/**
- * The entry from the app's own definitions of the word's dictionary form, as the table of forms gives it: the word
- * itself (prestere) or the one it is a form of (presterer).
- */
-async function ownDictionaryWord(language: string, word: string): Promise<LookupResult | null> {
-  const table = formTable(language);
-  const answer = table && lookUpForms(table, language, word);
-  const entry = answer ? await glossEntry(language, answer.candidates[0] ?? answer.self) : null;
-  return entry ? { ok: true, entry } : null;
-}
-
-/** The word's entry from the app's own definitions (word-glosses.ts), found by itself or its dictionary forms. */
-async function ownGlosses(language: string, word: string): Promise<LookupResult | null> {
-  const table = formTable(language);
-  const answer = table && lookUpForms(table, language, word);
-  // Arabic writes other words onto a word (والإخبارية is إخباري), so there its shorter forms are looked for too.
-  const shorter = primaryLanguage(language) === 'ar' ? fallbackForms(language, word) : [];
-  const spelledOtherwise = primaryLanguage(language) === 'hi' ? otherHindiSpellings(word) : [];
-  const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter, ...spelledOtherwise]);
-  return entry ? { ok: true, entry } : null;
 }
 
 /**
