@@ -9,6 +9,7 @@
  * highlight), Family (the tree) and Origin (the word's history, only when it has one). The last
  * row is Back to list.
  */
+import { useStartAgain } from '../../use-start-again';
 import { usePressDrawn } from '../../use-press-drawn';
 import { ListsPicker } from '../ListsPicker';
 import { Icon } from '../Icon';
@@ -17,7 +18,6 @@ import { shownForm } from '../../../vocab/shown-forms';
 import { createContext, type ComponentChildren, type JSX } from 'preact';
 import { markedLine } from '../../marked-line';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useStateOf } from '../use-state-of';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
 import { pickedSense, pickSense } from '../../sense-picks';
@@ -117,12 +117,14 @@ export function WordSheet(props: Props): JSX.Element {
     () => (typesIn ? defineGroups(entry, written, vocabulary.levelWord(language, group.key), (owner, kind) => typeRank(types, language, written, owner, kind)) : []),
     [entry, group.key, written, language, types, typesIn],
   );
-  const [linkedTo, setLinkedTo] = useStateOf<string | null>([group.key, props.shownDefinition], props.shownDefinition ?? null);
+  const [linkedTo, setLinkedTo] = useState<string | null>(props.shownDefinition ?? null);
+  useStartAgain(() => setLinkedTo(props.shownDefinition ?? null), [group.key, props.shownDefinition]);
   const shownHere = linkedTo === null ? null : closestText(flatSenses(groups).map((one) => one.sense.text), linkedTo);
   const chosen = chosenSense(groups, shownHere, pickedSense(language, group.key));
   // A choice that changes the definition shows where it reached: the line under the word and the tabs that follow it
   // take a soft fill that fades (the reader test of Define: nothing showed that the other tabs had changed).
-  const [changed, setChanged] = useStateOf([group.key], 0);
+  const [changed, setChanged] = useState(0);
+  useStartAgain(() => setChanged(0), [group.key]);
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
     pickSense(language, group.key, text);
@@ -154,7 +156,7 @@ export function WordSheet(props: Props): JSX.Element {
   ];
 
   // Another word starts on In context, with all its sentences; a word come back to, on the tab it was left on.
-  useEffect(() => {
+  useStartAgain(() => {
     setTab(props.startTab ?? 'define');
     setOnlyForm(null);
     setAttempt(0);
@@ -248,7 +250,8 @@ function WordHead(props: {
   const { group, language, chosen, changed, result, onRetry, met } = props;
   const level = vocabulary.level(language, group.key);
   const marked = markedLine(language, group.key);
-  const [pickingLists, setPickingLists] = useStateOf([group.key], false);
+  const [pickingLists, setPickingLists] = useState(false);
+  useStartAgain(() => setPickingLists(false), [group.key]);
   // No dictionary entry: the word read off the translation of the first sentence it was met in.
   const notFound = result !== null && !(result.ok && hasMeanings(result.entry));
   const around = notFound && met ? splitAtWord(met.sentence, language, (key) => key === met.word || standsFor(key, group.key, language)) : null;
@@ -725,7 +728,8 @@ function FormsTab({
   tables: JSX.Element;
 }): JSX.Element {
   const paradigms = useParadigms(language);
-  const [chosen, setChosen] = useStateOf<string | null>([group.key, language], null);
+  const [chosen, setChosen] = useState<string | null>(null);
+  useStartAgain(() => setChosen(null), [group.key, language]);
   const times = useMemo(() => {
     const count = new Map<string, number>();
     for (const form of seen ?? []) count.set(form, (count.get(form) ?? 0) + 1);

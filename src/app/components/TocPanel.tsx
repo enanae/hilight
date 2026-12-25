@@ -22,6 +22,7 @@ import { useBackCloses } from '../back-closes';
 import { useSwipeDownToClose } from '../swipe-close';
 import { usePullUp } from '../pull-up';
 import { scrollWithin } from '../scroll-within';
+import { CHAPTER_WORDS } from '../../text/chapter-words';
 import { useKeptInView } from './use-kept-in-view';
 
 /** A table of contents with at most this many entries, nested ones included, opens fully expanded. */
@@ -349,7 +350,7 @@ function pagesReadUnder(items: readonly TocItem[], path: string, facts: Readonly
 }
 
 /** Names that start with their own number ("IX. El reloj", "3 The bridge", "Chapter 3"): the list adds none. */
-const NAME_NUMBERED = /^\s*(?:\d+|[IVXLC]+\b|(?:chapter|capítulo|kapitel|chapitre|capitolo|hoofdstuk|kapittel|rozdział|глава|第)\s*\S)/iu;
+const NAME_NUMBERED = new RegExp(`^\\s*(?:\\d+|[IVXLC]+\\b|(?:${CHAPTER_WORDS}|第)\\s*\\S)`, 'iu');
 
 /**
  * The chapters' numbers (GR1, style guide part 3): the story's chapters as bookChapters finds them (`chapters`, their

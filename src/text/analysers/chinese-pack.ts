@@ -51,7 +51,7 @@ export class PreparedChinese extends PreparedAnalyser<Placed> {
  * there, and return the analyser; progress covers all three steps. The
  * worker ends when unused and starts again when needed (SleepingWorker).
  */
-export async function loadChinese(onProgress: (fraction: number) => void): Promise<LoadedAnalyser> {
+export async function loadChinese(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const tablePromise = hanziTable();
   /** The book's texts, whose names the worker finds: read only when it starts, which a book kept whole does not need. */
   let bookTexts: string[] | null = null;
@@ -69,7 +69,7 @@ export async function loadChinese(onProgress: (fraction: number) => void): Promi
   worker.what = { kind: 'pack', language: 'zh' };
   const analyser = new PreparedChinese(worker, (texts) => analyserRefined.notify('zh', texts), await tablePromise);
   const kept = new KeptSplits<Placed>('zh', VERSION);
-  const loaded = await readyForBook(analyser, worker, kept, SHARES, onProgress);
+  const loaded = await readyForBook(analyser, worker, kept, SHARES, onProgress, givenUp);
   return {
     ...loaded,
     // The names of each book shown after the first (chinese-names.ts); a worker started later is given them at its start.

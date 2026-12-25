@@ -43,3 +43,6 @@ bir kez daha	once more
 her ne kadar	although
 ne zaman	when
 hiç değilse	at least
+boylu boyunca	stretched out at full length
+uzun boylu	tall
+bir takım	some, a number of

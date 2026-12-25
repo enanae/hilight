@@ -241,7 +241,7 @@ export const QUESTIONS = [
   {
     ask: 'Which one-time work on older saved words has been done?',
     kept: [
-      'hilight-analysers-converted', 'hilight-apostrophes-joined', 'hilight-words-joined', 'hilight-book-reading-kept', 'hilight-encounters', 'hilight-joined-given-back', 'hilight-left-on-another-form', 'hilight-levels-given-back', 'hilight-levels-kept-shown', 'hilight-marked-without-pack', 'hilight-moved-on-reopening', 'hilight-names-given-back',
+      'hilight-analysers-converted', 'hilight-apostrophes-joined', 'hilight-words-joined', 'hilight-thai-words-apart', 'hilight-book-reading-kept', 'hilight-encounters', 'hilight-joined-given-back', 'hilight-left-on-another-form', 'hilight-levels-given-back', 'hilight-levels-kept-shown', 'hilight-marked-without-pack', 'hilight-moved-on-reopening', 'hilight-names-given-back',
       'hilight-phrases-in-patterns', 'hilight-words-before-forms', 'hilight-made',
     ],
     agree: 'one',

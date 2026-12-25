@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { articleFor, factsFor, headFactsFromSectionHtml } from '../src/dictionary/head-facts';
+import { articleFor, factsFor, genderBehindArticle, headFactsFromSectionHtml } from '../src/dictionary/head-facts';
 
 /** A language section of a Wiktionary page as the MediaWiki API answers it (saved 8 Dec 2026). */
 async function saved(name: string): Promise<unknown> {
@@ -93,5 +93,28 @@ describe('a plural noun with a page of its own (manzanas, 10 Dec 2026)', () => {
     expect(articleFor('it', 'case', ['f'], true)).toBe('le');
     expect(articleFor('de', 'Häuser', ['n'], true)).toBe('die');
     expect(articleFor('nb', 'jenter', ['f'], true)).toBeNull();
+  });
+});
+
+describe('the article of a Spanish feminine noun', () => {
+  it.each(['agua', 'águila', 'hambre', 'arma', 'alma', 'aula', 'área', 'ansia', 'ama', 'arma blanca'])('is "el" before the stressed a of %s, with its gender said after it', (word) => {
+    expect(articleFor('es', word, ['f'])).toBe('el');
+    expect(genderBehindArticle('es', word, ['f'])).toBe('feminine');
+  });
+
+  it('is "las" in the plural, which shows the gender', () => {
+    expect(articleFor('es', 'aguas', ['f'], true)).toBe('las');
+    expect(genderBehindArticle('es', 'aguas', ['f'], true)).toBeNull();
+  });
+
+  it.each(['harina', 'amiga', 'abeja', 'aldea', 'aorta', 'actriz', 'afición', 'casa', 'hache', 'árbitra', 'alta mar'])('is "la" before %s', (word) => {
+    expect(articleFor('es', word, ['f'])).toBe('la');
+    expect(genderBehindArticle('es', word, ['f'])).toBeNull();
+  });
+
+  it('says nothing after a masculine noun, or in another language', () => {
+    expect(genderBehindArticle('es', 'árbol', ['m'])).toBeNull();
+    expect(genderBehindArticle('pt', 'água', ['f'])).toBeNull();
+    expect(articleFor('pt', 'água', ['f'])).toBe('a');
   });
 });

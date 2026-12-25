@@ -59,6 +59,7 @@ function fakeVocabulary(initial: Record<string, Level> = {}) {
     }),
     importRows: async () => 0,
     exportRows: () => [],
+    couldNotRead: () => false,
     inMemory: () => false,
     apart: () => [],
     matchForms: async () => {},

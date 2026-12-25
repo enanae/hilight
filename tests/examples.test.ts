@@ -26,6 +26,14 @@ describe('example sentences for practice cards (fix story S7)', () => {
     expect(isGoodExample('一人の下人が、羅生門の下で雨やみを待っていた。', 'ja')).toBe(true);
   });
 
+  it('knows the end of a sentence in every script, and a Thai one that no mark ends', () => {
+    expect(exampleQuality('सब जगह बड़े-बड़े खेत फैल चुके थे।', 'hi')).toBe('good');
+    expect(exampleQuality('هل سيتذكر اخي أن يسقي أشجاري؟', 'ar')).toBe('good');
+    expect(exampleQuality('มันบินได้เร็วกว่าความเร็วเสียง', 'th')).toBe('good');
+    expect(exampleQuality('เด็กคนหนึ่งคือลูก', 'th')).toBe('short');
+    for (const [heading, language] of [['स्तर 1', 'hi'], ['المستوى 1', 'ar'], ['ระดับ 1', 'th'], ['เช่นกัน', 'th']] as const) expect(exampleQuality(heading, language)).toBe(null);
+  });
+
   it('leaves out contents lines, headings, page numbers and pieces cut short', () => {
     expect(isGoodExample('« 11Una donnina', 'it')).toBe(false);
     expect(isGoodExample('Capítulo uno: La casa del río', 'es')).toBe(false);

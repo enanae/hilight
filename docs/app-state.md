@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 369 things: 215 values in memory that screens follow, and 154 names on the device. They answer 24 questions.
+HiLight keeps 370 things: 215 values in memory that screens follow, and 155 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -83,7 +83,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/analyser-state.ts#analyserQuestion`: changed in 2 files, read in 3 files
 - `app/analysers.ts#wordListQuestion`: changed in 1 file, read in 2 files
 - `app/book-as-read.ts#choosingEdge`: changed in 2 files, read in 3 files
-- `app/components/InkPill.tsx#openPill`: changed in 2 files, read in 3 files
+- `app/components/InkPill.tsx#openPill`: changed in 2 files, read in 4 files
 - `app/components/frame/frame-place.ts#columnPlace`: changed in 1 file, read in 5 files
 - `app/components/frame/frame-place.ts#frameCloseIsMain`: changed in 1 file, read in 3 files
 - `app/components/practice/PracticeFrame.tsx#frameIsDialog`: changed in 1 file, read in 2 files
@@ -596,7 +596,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### Which one-time work on older saved words has been done?
 
-- **Kept in:** 0 values in memory and 15 names on the device.
+- **Kept in:** 0 values in memory and 16 names on the device.
 - **Changed in:** none found. **Read in:** none found.
 - **Can two places disagree?** Each piece of work notes for each language that it is done, and is written so that doing it twice changes nothing more.
 - **Its one home:** As now.
@@ -616,6 +616,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-moved-on-reopening` on the device: named in `app/left-out-of-backup.ts`, `app/moved-on-reopening.ts`
 - `hilight-names-given-back` on the device: named in `app/left-out-of-backup.ts`, `app/names-given-back.ts`
 - `hilight-phrases-in-patterns` on the device: named in `app/fold-patterns.ts`, `app/left-out-of-backup.ts`
+- `hilight-thai-words-apart` on the device: named in `app/left-out-of-backup.ts`, `app/thai-words-apart.ts`
 - `hilight-words-before-forms` on the device: named in `app/left-out-of-backup.ts`, `vocab/vocabulary.ts`
 - `hilight-words-joined` on the device: named in `app/join-words.ts`, `app/left-out-of-backup.ts`
 

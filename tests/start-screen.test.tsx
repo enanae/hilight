@@ -17,6 +17,7 @@ import { writeStored } from '../src/storage';
 
 vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
+  fetchWordLists: vi.fn(),
   openBookFile: vi.fn(async () => {}),
   openShelfBook: vi.fn(async () => {}),
 }));

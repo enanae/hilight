@@ -6,11 +6,11 @@
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
  * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
  */
+import { useStartAgain } from '../../use-start-again';
 import { isPatternWord } from '../../../phrases/grammar-patterns';
 import { findByKey } from '../../../text/word-key';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { useStateOf } from '../use-state-of';
 import { phraseStore, setPhraseNote, type SavedPhrase } from '../../../phrases/store';
 import { NoteBox } from '../word-panel/NoteTab';
 import { offerUndo } from '../../popup-undo';
@@ -59,7 +59,8 @@ export function PhraseView(props: {
   onReadThere(place: Place): void;
 }): JSX.Element {
   const { row } = props;
-  const [tab, setTab] = useStateOf<PhraseTab>([row.id], 'context');
+  const [tab, setTab] = useState<PhraseTab>('context');
+  useStartAgain(() => setTab('context'), [row.id]);
   return (
     <SheetFrame
       label={props.form}
@@ -115,7 +116,8 @@ function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
  */
 function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
   const stored = row.note ?? '';
-  const [open, setOpen] = useStateOf([row.id], false);
+  const [open, setOpen] = useState(false);
+  useStartAgain(() => setOpen(false), [row.id]);
   if (!open && !stored.trim()) {
     return (
       <button type="button" class="btn btn-secondary btn-small vt-define-add-note" onClick={() => setOpen(true)}>
@@ -148,9 +150,13 @@ function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
  */
 function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase; book: Book | null; chapterOf: ChapterNamer | null; onReadThere(place: Place): void }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
-  const [limit, setLimit] = useStateOf([row.id], SENTENCES_AT_ONCE);
+  const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
   // The sentences open, as on a word's Context: the first at first; a tap opens or closes one.
-  const [open, setOpen] = useStateOf<ReadonlySet<number>>([row.id], new Set([0]));
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set([0]));
+  useStartAgain(() => {
+    setLimit(SENTENCES_AT_ONCE);
+    setOpen(new Set([0]));
+  }, [row.id]);
   const toggle = (index: number) => setOpen((now) => (now.has(index) ? new Set([...now].filter((i) => i !== index)) : new Set([...now, index])));
   if (book && places === null) return <p class="vt-word-empty">Finding the sentences in this book…</p>;
   if (places && places.length > 0) {
@@ -212,7 +218,8 @@ function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase
  */
 function PatternForms({ row, book, onReadThere }: { row: SavedPhrase; book: Book | null; onReadThere(place: Place): void }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
-  const [open, setOpen] = useStateOf<ReadonlySet<number>>([row.id], new Set());
+  const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
+  useStartAgain(() => setOpen(new Set()), [row.id]);
   if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
   if (places === null) return <p class="vt-word-empty">Looking through the book…</p>;
   if (places.length === 0) return <p class="vt-word-empty">No form of this phrase appears in this book.</p>;
@@ -289,7 +296,8 @@ function chapterGroups(rows: readonly PhrasePlace[], chapterOf: ChapterNamer | n
 /** The sentence the phrase was saved from, the phrase in it marked, and the book; other wordings kept with it. */
 function SavedSentence({ row }: { row: SavedPhrase }): JSX.Element {
   const variants = row.variants ?? [];
-  const [open, setOpen] = useStateOf([row.id], true);
+  const [open, setOpen] = useState(true);
+  useStartAgain(() => setOpen(true), [row.id]);
   return (
     <div class="vt-context">
       {row.sentence ? (

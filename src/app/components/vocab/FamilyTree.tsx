@@ -23,7 +23,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { useStateOf } from '../use-state-of';
+import { useStartAgain } from '../../use-start-again';
 import { characterFacts, familyOf, isAffix, lettersFamily, wordReading, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
 import { readingOf } from '../../../text/word-reading';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
@@ -114,7 +114,8 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
   const table = paradigms === 'loading' ? null : paradigms;
   const choices = table ? wordChoices(data, shown, table.lemmasOf(shown)) : [];
   const likely = useLikelyChoice(choices, shown, language, book, splitting, position, groupOf, definition);
-  const [chosenWord, setChosenWord] = useStateOf<string | null>([shown, data], null);
+  const [chosenWord, setChosenWord] = useState<string | null>(null);
+  useStartAgain(() => setChosenWord(null), [shown, data]);
   // The dictionary's own dictionary form, for a form no table holds (Turkish babası: baba); the page has looked it up.
   const lookup = useLookup(language, shown, 0);
   const dictionaryForm = lookup?.ok ? lemmaOf(lookup.entry, shown) : null;

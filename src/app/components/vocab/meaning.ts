@@ -7,13 +7,14 @@
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
+import { keptDefinition, peekDefinition } from '../../../dictionary/definition-memory';
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { pickedSense } from '../../sense-picks';
 import { isMeaningBracket } from '../word-panel/senses';
+import { defineGroups, flatSenses, type GroupRank } from './define-groups';
 import { typeRank, useWordTypes } from '../../../dictionary/word-types';
 
 /** A gloss longer than this is cut at its last comma or space before it. */
@@ -26,7 +27,7 @@ const GLOSS_MAX = 32;
 const RARELY_MEANT = new Set(['letter', 'symbol', 'abbreviation', 'initialism', 'acronym']);
 
 
-function rarelyMeant(definition: DictionaryEntry['definitions'][number]): boolean {
+function rarelyMeant(definition: MainDefinition): boolean {
   return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || isLetterName(definition.text);
 }
 
@@ -42,38 +43,22 @@ function usualDefinitions(entry: DictionaryEntry): DictionaryEntry['definitions'
 }
 
 /** How used a word type of the entry's word is, as the word page orders it (define-groups.ts GroupRank). */
-export type TypeRank = (owner: string, kind: string) => number;
+export type TypeRank = GroupRank;
 
 /**
- * The definition a row's gloss and part of speech come from: the one the reader picked (sense-picks.ts), wherever on
- * the entry it is (Ane, 10 Dec: a pick shows everywhere); else the first of the word type text uses most, where
- * `rank` knows (bajo: "under", as the word page's Define tab lists it first); else the entry's first (its dictionary
- * form's, for an inflected form) that is not a rarely meant kind, else its first.
+ * The definition a row's gloss and part of speech come from: the one the word page shows first (define-groups.ts), so
+ * that the list and the page always say the same. That is the reader's pick (sense-picks.ts), wherever on the entry it
+ * is (Ane, 10 Dec: a pick shows everywhere), else HiLight's own definition, the word type text uses most where `rank`
+ * knows (bajo: "under"), or the entry's first. A row passes over a rarely meant kind while there is another. Until
+ * 25 Dec 2026 the row chose by rules of its own: German wollen was "wool" in the list and "want (to)" on its page.
  */
-function mainDefinition(entry: DictionaryEntry, picked: string | null = null, rank?: TypeRank): DictionaryEntry['definitions'][number] | undefined {
-  const chosen = picked === null ? undefined : [...entry.definitions, ...(entry.lemmaDefinitions ?? [])].find((definition) => !definition.formOf && definition.text === picked);
-  if (chosen) return chosen;
-  const used = rank && mostUsed(entry, rank);
-  if (used) return used;
-  const definitions = definitionsOf(entry);
-  return definitions.find((definition) => !rarelyMeant(definition)) ?? definitions[0];
+function mainDefinition(entry: DictionaryEntry, picked: string | null = null, rank?: TypeRank): MainDefinition | undefined {
+  const senses = flatSenses(defineGroups(entry, entry.word, undefined, rank)).map(({ sense }) => sense);
+  return senses.find((sense) => sense.text === picked) ?? senses.find((sense) => !rarelyMeant(sense)) ?? senses[0] ?? definitionsOf(entry)[0];
 }
 
-/** The first definition of the word type `rank` puts first, of the entry's word or the word it is a form of. */
-function mostUsed(entry: DictionaryEntry, rank: TypeRank): DictionaryEntry['definitions'][number] | undefined {
-  const other = entry.lemma && entry.lemma !== entry.word ? entry.lemma : null;
-  const owned = [
-    ...entry.definitions.filter((definition) => !definition.formOf && !rarelyMeant(definition)).map((definition) => [entry.word, definition] as const),
-    ...(other ? (entry.lemmaDefinitions ?? []).filter((definition) => !rarelyMeant(definition)).map((definition) => [other, definition] as const) : []),
-  ];
-  let best: DictionaryEntry['definitions'][number] | undefined;
-  let bestRank = Infinity;
-  for (const [owner, definition] of owned) {
-    const at = rank(owner, definition.partOfSpeech.toLowerCase());
-    if (at < bestRank) [best, bestRank] = [definition, at];
-  }
-  return best;
-}
+/** What a row needs of a definition. */
+type MainDefinition = Pick<DictionaryEntry['definitions'][number], 'text' | 'partOfSpeech'>;
 
 /**
  * The main definition of the entry (the reader's pick, when given and on it; else the most used word type's, where
@@ -108,7 +93,7 @@ export function fittingGloss(part: DictionaryEntry, whole: DictionaryEntry | nul
 }
 
 /** The part's definition that fits the whole word, in full (see fittingGloss): a link to the part opens its page on it. */
-export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry | null): DictionaryEntry['definitions'][number] | undefined {
+export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry | null): MainDefinition | undefined {
   const wholeWords = whole ? [...whole.definitions, ...(whole.lemmaDefinitions ?? [])].map((definition) => definition.text) : [];
   const best = closestText(usualDefinitions(part).map((definition) => definition.text), wholeWords.join(' '));
   return best === null ? mainDefinition(part) : usualDefinitions(part).find((definition) => definition.text === best);
@@ -233,11 +218,8 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       dwell = setTimeout(() => visible && lookUp(), ROW_TRY_AGAIN_MS);
     };
     const entry = peekDefinition(language, word);
-    if (entry) {
-      setGloss(shortGloss(entry, picked, rank));
-      return;
-    }
-    void cachedEntry(language, word, sourceOf(language).source).then((found) => {
+    if (entry) setGloss(shortGloss(entry, picked, rank));
+    void keptDefinition(language, word).then((found) => {
       if (stale) return;
       if (found) return setGloss(shortGloss(found, picked, rank));
       setGloss('');

@@ -75,7 +75,7 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     ahead.current = await nextChapter(book('Otro sombrero.'), 'es', 0);
     await openPractice();
     expect(screen.queryByRole('button', { name: /^Warm up for the next pages/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Words due today/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
     expect((screen.getByRole('button', { name: /^Start with/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -94,6 +94,6 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await openPractice();
     expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('button', { name: /^Words due today/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
   });
 });
