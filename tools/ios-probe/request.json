@@ -1,8 +1,7 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "Whether the page or an overloaded Mac causes the long waits after a book is opened",
+  "why": "The first minute with a book, timed once the Mac has calmed down",
   "runs": [
-    { "probe": "eight-actions.js", "pack": "es" },
     { "probe": "eight-actions.js", "pack": "es" }
   ]
 }
