@@ -3,6 +3,7 @@
  * the page, and Practice shows each word at its saved level.
  */
 import { inEveryLanguage, manyLevels, openStarter, PHONE, savedLevels, settle, shownLevels } from './lib/levels-agree.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 export const timeouts = { sortAndPracticeAgree: 1_500_000 };
@@ -52,7 +53,7 @@ async function sortARound(page) {
 /** The words of a session of Practice as its end lists them, with the levels they wear there. */
 async function practiseToTheEnd(page) {
   await page.openPlace('Practice');
-  await page.clickButton('Words due today', { within: '.practice', partial: true, timeout: 15_000 }).catch(() => {});
+  await chooseDueOrNew(page, { timeout: 15_000 }).catch(() => {});
   await page.clickButton('Start with', { within: '.practice', partial: true });
   for (let press = 0; press < 40; press++) {
     await settle(page);

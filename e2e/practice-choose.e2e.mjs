@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { openSettingsAt } from './lib/settings.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -38,7 +39,7 @@ async function oneChooseCard(page, ctx) {
   }, DAY);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 1 word', { within: '.practice' });
   return page.waitFor(() => {
     const buttons = [...document.querySelectorAll('.practice-choice')];

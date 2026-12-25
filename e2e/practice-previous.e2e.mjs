@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { settle } from './lib/full-reader.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -31,7 +32,7 @@ async function startPractice(page, ctx) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
 }
@@ -189,7 +190,7 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
   const closeOnStart = await box(page, '.practice-content .frame-last .frame-close');
   assert.ok(closeOnStart, 'Close on the start page');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   await answer(page);
@@ -208,7 +209,7 @@ export async function phonePracticeStepsBackToItsStart(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('.practice-content .practice-resume') !== null), 'the start offers to go on where you stopped');
   await shot(page, 'session-back-at-start');
   // Escape from a card takes the same step.
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session again' });
   await page.key('Escape');
@@ -250,7 +251,7 @@ export async function phoneRecognisePickIsMarkedAfterPrevious(ctx) {
     await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
     await page.openPlace('Practice');
     await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-    await page.clickButton('Words due today', { within: '.practice', partial: true });
+    await chooseDueOrNew(page);
     await page.clickButton('Start with', { within: '.practice', partial: true });
     await page.waitFor(() => document.querySelectorAll('.practice-choice:not(:disabled)').length === 3, { message: 'a Recognise card' });
     // The first choice picked, right or wrong.

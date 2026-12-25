@@ -5,6 +5,7 @@
  */
 import assert from 'node:assert/strict';
 import { closeSettings, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -128,7 +129,7 @@ export async function practiceAnswersTakeAFingerAnywhereOnTheirBar(ctx) {
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   // A card shows its answers once its definition is shown (GP4).
   await page.waitFor(() => document.querySelector('.practice-content .practice-show'), { message: 'a card' });
