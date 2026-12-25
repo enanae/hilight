@@ -78,14 +78,14 @@ function pinnedPlace({ room, area, fixed }: Measured): SheetPlacement {
 
 /** The card stays in the box it had (see kept-card.ts), grown for what it now holds. */
 function keptPlace({ memory, liveScroller }: OpenPanel, { word, needed, room, area }: Measured): SheetPlacement {
-  const { box, cramped, opened } = memory.keptCard.current!;
+  const { box, cramped, opened, pageStays } = memory.keptCard.current!;
   // A card under its word has no room to grow upwards: the book scrolls up by what the card still lacks, as
   // far as the word can go below the book's name, so that the word stays clear above the taller card and the
   // button just pressed stays under the pointer. The text is seen moving up from under it, as on a phone.
   let shown = word;
   const lacks = needed - (box.bottom - box.top) - Math.max(0, keptCardGrowth(box, needed, word, room, area));
   const scroller = liveScroller();
-  if (lacks >= 1 && box.top >= word.bottom && scroller) {
+  if (!pageStays && lacks >= 1 && box.top >= word.bottom && scroller) {
     const shift = Math.floor(Math.min(lacks, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (shift >= 1) {
       scrollForPanel(memory, scroller, shift);

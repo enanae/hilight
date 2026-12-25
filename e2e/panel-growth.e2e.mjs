@@ -1,8 +1,12 @@
 /**
  * The word panel growing while it is open, as four simulated readers met it (25 Dec 2026): on a laptop the page jumped
  * up under it, on a phone it came to stand over the word it was opened for, and a line of grammar too long for it was cut.
+ * And the laptop card going from a word to the whole phrase with W, which jumped to the line's other side (Ane, that day).
  */
 import assert from 'node:assert/strict';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { epub, paragraphs } from './fixtures/books.mjs';
 import { RecordedDictionary } from './lib/recorded-dictionary.mjs';
 
 const DICT = new URL('../tools/first-page-check/recorded/wiktionary.json.gz', import.meta.url).pathname;
@@ -142,4 +146,80 @@ export async function laptopThePageMovesSmoothlyForTheSentencesTranslation(ctx) 
   assert.ok(Math.abs((await button()) - before) <= 1, 'Translate the sentence stays under the pointer');
   const { bottom, panelTop } = await wordAndPanel(page);
   assert.ok(bottom <= panelTop, `the word ends up clear of the card: ${bottom} and ${panelTop}`);
+}
+
+/** Paragraphs with "tratando de pasar" at every place along a line, so that some of them go over two lines. */
+function patternBook(ctx) {
+  const text = Array.from({ length: 40 }, (_, i) => `${'Luego '.repeat((i % 20) + 1)}seguía tratando de pasar la tarde aquí. Luego se fue a casa.`);
+  const path = join(ctx.tempDir('patterns'), 'patterns.epub');
+  writeFileSync(path, epub({ id: 'patterns', title: 'Patrones', author: 'x', lang: 'es', toc: [{ label: 'Uno', href: 'c0.xhtml' }], sections: [{ file: 'c0.xhtml', title: 'Uno', body: `<h2>Uno</h2>\n${paragraphs(text)}` }] }));
+  return path;
+}
+
+/** Brings a "tratando de pasar", whole on a line or over two, to `share` of the window's height; which one it is. */
+const bringPattern = (page, share, overTwoLines) =>
+  page.evaluate(
+    (at, two) => {
+      const h = window.__e2e;
+      const ends = h.words('pasar');
+      const n = h.words('tratando').findIndex((word, i) => i > 14 && ends[i].getBoundingClientRect().top > word.getBoundingClientRect().bottom === two);
+      h.scroller().scrollBy({ top: h.words('tratando')[n].getBoundingClientRect().top - at * innerHeight, behavior: 'instant' });
+      return n;
+    },
+    share,
+    overTwoLines,
+  );
+
+/** The page's place, the card, and the phrase it is about, on screen. */
+const cardAtPattern = (page, n) =>
+  page.evaluate((i) => {
+    const h = window.__e2e;
+    const card = h.popup().getBoundingClientRect();
+    const [first, last] = [h.words('tratando')[i], h.words('pasar')[i]].map((word) => word.getBoundingClientRect());
+    return { scrolled: h.scroller().scrollTop, left: card.left, top: card.top, bottom: card.bottom, first: { top: first.top, bottom: first.bottom }, last: { top: last.top, bottom: last.bottom }, screen: innerHeight };
+  }, n);
+
+export async function laptopWKeepsTheCardOnItsSideOfTheLine(ctx) {
+  const page = await ctx.newPage({ ...LAPTOP, formTables: 'real' });
+  await page.goto(ctx.appUrl);
+  await page.openBook(patternBook(ctx));
+  await page.settled({ atLeast: 600 });
+  const sides = new Set();
+  for (const overTwoLines of [false, true]) {
+    for (const share of [0.15, 0.5, 0.8]) {
+      for (const pressedWith of ['key', 'pointer']) {
+        const which = `a phrase ${overTwoLines ? 'over two lines' : 'on one line'} at ${share * 100} % of the window, opened with the ${pressedWith}`;
+        const n = await bringPattern(page, share, overTwoLines);
+        await page.settled({ atLeast: 300 });
+        const at = await page.wordRect('tratando', n);
+        await page.rightClick(at.x, at.y);
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('button.pattern-card'), { message: `the pattern's card for ${which}`, timeout: 10_000 });
+        await page.settled({ atLeast: 500 });
+        const word = await cardAtPattern(page, n);
+        const above = word.bottom <= word.first.top;
+        sides.add(above ? 'above' : 'below');
+        if (pressedWith === 'key') await page.key('w');
+        else {
+          const card = await page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('button.pattern-card')));
+          await page.click(card.x, card.y);
+        }
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('.pattern-card-head'), { message: `the whole phrase for ${which}`, timeout: 10_000 });
+        await page.settled({ atLeast: 500 });
+        const phrase = await cardAtPattern(page, n);
+        assert.equal(phrase.scrolled, word.scrolled, `the page stays for ${which}`);
+        assert.ok(above ? phrase.bottom <= phrase.first.top : phrase.top >= phrase.last.bottom, `the card stays ${above ? 'above' : 'below'} the line, clear of ${which}: ${JSON.stringify({ word, phrase })}`);
+        assert.ok(phrase.top >= 0 && phrase.bottom <= phrase.screen, `the card is on the screen for ${which}: ${JSON.stringify(phrase)}`);
+        assert.equal(phrase.left, word.left, `the card does not move sideways for ${which}`);
+        await page.key('w');
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('button.pattern-card'), { message: `back at the word of ${which}`, timeout: 10_000 });
+        await page.settled({ atLeast: 500 });
+        const back = await cardAtPattern(page, n);
+        assert.equal(back.scrolled, word.scrolled, `the page stays on the way back from ${which}`);
+        assert.ok(Math.abs(back.top - word.top) <= 1 && Math.abs(back.bottom - word.bottom) <= 1, `the word's card is back where it was from ${which}: ${JSON.stringify({ word, back })}`);
+        await page.key('Escape');
+        await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+      }
+    }
+  }
+  assert.deepEqual([...sides].sort(), ['above', 'below'], 'cards on both sides of the line were tried');
 }

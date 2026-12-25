@@ -15,10 +15,11 @@ interface SeenCard {
 const SAME_PX = 2;
 
 /**
- * A laptop card opened with a pointer keeps its levels where they were drawn while what it holds arrives: the
+ * A laptop card keeps its side of the line, and its levels where they were drawn, while what it holds arrives: the
  * definition, the line on a verb's form, a noun's article and plural (Ane's rule: a control never moves under the
  * pointer). It grows upwards from the box it had: into the room it kept above it (lateRoom in place-panel.ts), and
- * where that is not enough, the book scrolls its word up by the rest (keptPlace).
+ * where that is not enough, the book scrolls its word up by the rest (keptPlace). Opened with a key, no pointer is over
+ * the levels, and the card grows downwards for the rest: the page stays.
  *
  * Every arrival counts, not only the definition's: the form tables are often in use only after the first word's
  * definition has shown, and a press on a level then landed on the row above (24 Dec 2026).
@@ -40,7 +41,7 @@ export function useFootKept(panel: OpenPanel, placeLatest: () => void): () => vo
   return useRef(() => latest.current()).current;
 }
 
-/** The card under or beside its word as it stands; null for a sheet, or a card whose foot stays by itself. */
+/** The card as it stands; null for a sheet, or a card that stays put by other means. */
 function seeCard({ element, body, surface, placement, fixing, memory, liveRect }: OpenPanel): SeenCard | null {
   const el = element.current;
   const inner = body.current;
@@ -49,8 +50,7 @@ function seeCard({ element, body, surface, placement, fixing, memory, liveRect }
   if (!surface || !el || !inner || !placement || placement.sheet || !('top' in placement) || placement.madeFor !== surface.anchor) return null;
   // Fix, and a tab the reader went to, have their own way of staying put.
   if (fixing || memory.heldHeight.current?.anchor === surface.anchor) return null;
-  const word = liveRect();
-  if (!word || lastInput() !== 'pointer') return null;
+  if (!liveRect()) return null;
   return { anchor: surface.anchor, needed: neededHeight(el, inner, placement.cramped ?? false), box: el.getBoundingClientRect() };
 }
 
@@ -60,10 +60,8 @@ function moveBack({ surface, placement, memory, liveRect }: OpenPanel, last: See
   if (!surface || !word) return false;
   if (isFor(surface, memory.keptCard.current)) return true;
   const beside = last.box.left >= word.right || last.box.right <= word.left;
-  const under = !surface.vertical && last.box.top >= word.bottom;
-  // Above its word the card's foot stays by itself.
-  if (!beside && !under) return false;
-  memory.keptCard.current = { anchor: now.anchor, box: last.box, cramped: placement?.cramped ?? false, opened: true };
+  if (surface.vertical && !beside) return false;
+  memory.keptCard.current = { anchor: now.anchor, box: last.box, cramped: placement?.cramped ?? false, opened: true, pageStays: lastInput() !== 'pointer' };
   return true;
 }
 
