@@ -10,6 +10,7 @@
  */
 import * as ort from 'onnxruntime-web/wasm';
 import { Phonemizer, PiperVoice, type PiperConfig } from './piper';
+import { readStressList } from './stress';
 import { SupertonicVoice, type SupertonicConfig } from './supertonic';
 import type { VoiceEngine } from './voice-table';
 
@@ -62,6 +63,10 @@ class VoiceFiles {
     private readonly files: VoiceFile[],
   ) {}
 
+  has(name: string): boolean {
+    return this.files.some((file) => file.name === name);
+  }
+
   /** The bytes of the file whose name ends with `ending`: passed in, else read from the cache. */
   async take(ending: string): Promise<ArrayBuffer> {
     const file = this.files.find((entry) => entry.name.endsWith(ending));
@@ -93,6 +98,11 @@ const session = (bytes: ArrayBuffer) => ort.InferenceSession.create(new Uint8Arr
  */
 const SUPERTONIC_MODELS = ['vector_estimator', 'text_encoder', 'vocoder', 'duration_predictor'] as const;
 
+const STRESS_FILE = 'stress.txt';
+
+/** The stressed vowels that come with the voice, or null: most voices have none (stress.ts). */
+const stressList = async (files: VoiceFiles) => (files.has(STRESS_FILE) ? readStressList(new TextDecoder().decode(await files.take(STRESS_FILE))) : null);
+
 async function load({ engine, cache, files: list, engineFiles }: VoiceLoadRequest): Promise<Speaker> {
   // One thread: the site sends no cross-origin isolation headers, which threads need.
   ort.env.wasm.numThreads = 1;
@@ -101,7 +111,7 @@ async function load({ engine, cache, files: list, engineFiles }: VoiceLoadReques
   if (engine === 'piper') {
     if (!engineFiles.phonemizer || !engineFiles.phonemizerData) throw new Error('Piper needs espeak-ng');
     const phonemizer = await Phonemizer.create({ wasm: engineFiles.phonemizer, data: engineFiles.phonemizerData });
-    const voice = new PiperVoice(ort, await session(await files.take('.onnx')), await files.json<PiperConfig>('.onnx.json'), phonemizer);
+    const voice = new PiperVoice(ort, await session(await files.take('.onnx')), await files.json<PiperConfig>('.onnx.json'), phonemizer, await stressList(files));
     return { sampleRate: voice.sampleRate, say: (text) => voice.say(text) };
   }
   const models: Partial<Record<(typeof SUPERTONIC_MODELS)[number], ort.InferenceSession>> = {};
