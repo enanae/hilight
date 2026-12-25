@@ -42,6 +42,10 @@ export async function manyLargePhotosAreShrunkToTheScreen(ctx) {
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start screen' });
   const start = pageProcessMb();
+  /** The most only ever rises: once it is over the limit the test has failed, and stops at that step. */
+  const withinBudget = (step) => {
+    if (start !== null) assert.ok(most - start <= GROWTH_BUDGET_MB, `the page grows at most ${GROWTH_BUDGET_MB} MB (grew ${most - start} MB, ${step})`);
+  };
   let most = start;
   const timer = setInterval(() => {
     const now = pageProcessMb();
@@ -49,9 +53,11 @@ export async function manyLargePhotosAreShrunkToTheScreen(ctx) {
   }, 100);
   try {
     await page.openBook(path, { timeout: 60_000 });
+    withinBudget('opening the book');
     for (let i = 0; i < 60; i++) {
       await page.evaluate(() => window.__e2e.scroller().scrollBy(0, 1500));
       await sleep(150);
+      withinBudget(`after ${i + 1} of 60 scrolls`);
     }
     await page.settled();
   } finally {
@@ -63,9 +69,6 @@ export async function manyLargePhotosAreShrunkToTheScreen(ctx) {
   const drawn = pictures.filter((p) => p.side > 0);
   assert.ok(drawn.length > 0, 'the photos scrolled past were drawn');
   assert.deepEqual(drawn.filter((p) => p.side > LARGEST_SIDE_PX), [], `each photo is at most ${LARGEST_SIDE_PX} px on its longest side`);
-  if (start !== null) {
-    const grew = most - start;
-    ctx.measure('page growth with 24 large photos', grew, 'MB');
-    assert.ok(grew <= GROWTH_BUDGET_MB, `the page grows at most ${GROWTH_BUDGET_MB} MB (grew ${grew} MB)`);
-  }
+  if (start !== null) ctx.measure('page growth with 24 large photos', most - start, 'MB');
+  withinBudget('at the end');
 }
