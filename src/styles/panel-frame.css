@@ -520,6 +520,8 @@
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk);
   box-shadow: var(--shadow-up);
+  /* The shadow falls on the paper above and beside the card, not on the rest of the card below (a faint line over Close). */
+  clip-path: inset(-40px -40px 0);
   pointer-events: none;
 }
 /* The tabs' space to the bar's edges is the bar's own padding, not a margin the desk tone shows through (a seam above
