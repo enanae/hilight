@@ -222,7 +222,6 @@ erledigen	finish
 erlöschen	die out
 erst	only
 eventuell	perhaps
-fahren	drive
 falsch	wrong
 fertig	finished
 freilich	of course
@@ -321,3 +320,5 @@ gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
 vorlesen	Verb	to read aloud (to someone)
 gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
+fahren	Verb	to go (by car, train, bike or boat), to drive
+mal	Adverb	just (used to make a request softer); once, sometime

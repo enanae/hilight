@@ -470,7 +470,6 @@ erteilen	grant
 erziehen	educate
 es	it
 eventuell	perhaps
-fahren	drive
 falsch	wrong
 feindlich	hostile
 fern	far
@@ -653,3 +652,5 @@ gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
 vorlesen	Verb	to read aloud (to someone)
 gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
+fahren	Verb	to go (by car, train, bike or boat), to drive
+mal	Adverb	just (used to make a request softer); once, sometime
