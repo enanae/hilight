@@ -154,6 +154,7 @@ function keepInPlace(event: Event): void {
       return null;
     },
     forMs: WATCH_MS,
+    roomIn: () => roomAbovePinnedBar(scroller),
     onEnd() {
       if (endWatch !== end) return;
       endWatch = null;
@@ -162,6 +163,17 @@ function keepInPlace(event: Event): void {
   });
   endWatch = end;
   watched = target;
+}
+
+/**
+ * What gets the room at a panel's foot. A bar pinned there (position: sticky) stops where the panel's own padding
+ * begins, so room in that padding would lift the bar off the panel's edge: the room then goes above the bar.
+ */
+function roomAbovePinnedBar(scroller: HTMLElement): HTMLElement | null {
+  for (let last = scroller.lastElementChild; last; last = last.lastElementChild) {
+    if (getComputedStyle(last).position === 'sticky') return last.previousElementSibling as HTMLElement | null;
+  }
+  return null;
 }
 
 /** Start keeping pressed buttons in place in every scrolling panel; called once when the app starts. */
