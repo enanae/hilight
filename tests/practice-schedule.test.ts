@@ -11,6 +11,7 @@ import {
   MAX_RETURNS,
   answerCard as answerOne,
   isDue,
+  isEarly,
   isRecord,
   missCount,
   oftenMissed,
@@ -199,5 +200,19 @@ describe('due again and never practised (R22 lucia-1)', () => {
     const records = { a: { box: 1, due: 5 }, b: { box: 0, due: 1, missed: true as const }, c: { box: 2, due: 50 } };
     expect(dueAgain(['a', 'b', 'c', 'd', 'constructor'], records, 10)).toEqual(['b', 'a']);
     expect(neverPractised(['a', 'b', 'c', 'd', 'constructor'], records)).toEqual(['d', 'constructor']);
+  });
+});
+
+describe('a word answered while the clock was wrong', () => {
+  const dueIn = (days: number): PracticeRecord => ({ box: LAST_BOX, due: NOW + days * DAY_MS });
+
+  it('is due now when its time is further off than any interval', () => {
+    expect(isDue(dueIn(730), NOW)).toBe(true);
+    expect(isEarly(dueIn(730), NOW)).toBe(false);
+  });
+
+  it('waits its longest interval as before', () => {
+    expect(isDue(dueIn(35), NOW)).toBe(false);
+    expect(isEarly(dueIn(35), NOW)).toBe(true);
   });
 });

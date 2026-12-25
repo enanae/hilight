@@ -6,7 +6,7 @@
  * vocabulary survives the rewrite.
  */
 import { openDB, unwrap, type DBSchema, type IDBPDatabase, type OpenDBCallbacks } from 'idb';
-import { isQuotaError, onBeforeRetry, onConnectionLost, readStored, writeStored } from '../storage';
+import { connectionLost, isQuotaError, onBeforeRetry, onConnectionLost, readStored, writeStored } from '../storage';
 import type { DictionaryEntry, VocabRow } from '../types';
 import type { KeptBookRead } from './book-read';
 import { slicePauses } from '../reader/slices';
@@ -223,6 +223,22 @@ export function queued(request: Promise<unknown>): void {
   request.catch(() => undefined);
 }
 
+/**
+ * A read, made once more on a fresh connection when it fails. Safari drops a page's connection while the page is put
+ * away, and the first read after that fails though everything is still stored: taken as "nothing there", it showed a
+ * reader's start page without their books and left their words out of a backup (nightly red-team, 25 Dec 2026).
+ * A database that is blocked or does not open is not waited for twice.
+ */
+export async function readAgainIfItFails<T>(read: () => Promise<T>): Promise<T> {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError) throw error;
+    connectionLost();
+    return read();
+  }
+}
+
 /** For each database, how to stop forgetting its last connection when a connection is lost (one listener each). */
 const forgetWhenLost = new Map<string, () => void>();
 
@@ -359,7 +375,7 @@ export async function closeDatabases(): Promise<void> {
 
 export async function getWords(language: string): Promise<VocabRow[]> {
   // By the rows' own key, which starts with the language: through the index by_language each row is looked up twice.
-  return (await vocab()).getAll('words', IDBKeyRange.bound([language], [language, []]));
+  return readAgainIfItFails(async () => (await vocab()).getAll('words', IDBKeyRange.bound([language], [language, []])));
 }
 
 /** Which of these languages have any saved word on this device (the start page's language menu lists them first). */
@@ -568,13 +584,13 @@ export async function deleteDefinitionsFrom(sources: readonly string[]): Promise
 
 /** The books on the shelf, most recently opened first. */
 export async function shelfBooks(): Promise<ShelfBook[]> {
-  const shelf = await (await library()).get('books', SHELF);
+  const shelf = await readAgainIfItFails(async () => (await library()).get('books', SHELF));
   return Array.isArray(shelf) ? shelf : [];
 }
 
 /** A shelf book's bytes, or null when they are gone. */
 export async function shelfBookFile(id: string): Promise<Blob | null> {
-  const bytes = await (await library()).get('books', bookData(id));
+  const bytes = await readAgainIfItFails(async () => (await library()).get('books', bookData(id)));
   return isBytes(bytes) ? new Blob([bytes], { type: 'application/epub+zip' }) : null;
 }
 
@@ -849,10 +865,9 @@ export interface RemovedShelfBook {
 
 /** The shelf book `id` with its bytes and place, to keep before taking it off; null when it or its bytes are gone. */
 export async function shelfBookForUndo(id: string): Promise<RemovedShelfBook | null> {
-  const db = await library();
   const shelf = await shelfBooks();
   const index = shelf.findIndex((b) => b.id === id);
-  const bytes = await db.get('books', bookData(id));
+  const bytes = await readAgainIfItFails(async () => (await library()).get('books', bookData(id)));
   return index >= 0 && isBytes(bytes) ? { entry: shelf[index]!, bytes: bytes as ArrayBuffer, index } : null;
 }
 

@@ -9,6 +9,8 @@ import { putBackShelfBook, removeShelfBook, setShelfLanguages, shelfBookForUndo,
 import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
 import { formatCount } from './format';
 import { percentOf } from '../percent';
+import { BOOK_POSITIONS_KEY } from './remembered-places';
+import { readStored } from '../storage';
 import { rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
 import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';
@@ -35,11 +37,20 @@ export async function shelfFileIsBack(id: string): Promise<void> {
   await beingPutBack.get(id)?.catch(() => {});
 }
 
-/** Read the shelf again; a shelf that cannot be read shows as empty. */
+/** Under the start page of a reader whose books could not be read, beside "Try again". */
+export const SHELF_NOT_READ = 'HiLight could not read the books you have saved in this browser.';
+
+/** Whether a book was read on this device before: a new reader has no books to miss. */
+const hasReadBefore = (): boolean => readStored(BOOK_POSITIONS_KEY) !== null;
+
+/** Read the shelf again; one that cannot be read stays as it is shown, and an empty start page says why it is empty. */
 export function refreshShelf(): void {
   shelfBooks().then(
     (books) => (shelf.value = withChosenLanguages(books.filter((book) => !beingRemoved.has(book.id)))),
-    () => (shelf.value = []),
+    (error: unknown) => {
+      console.error('[hilight] could not read the shelf:', error);
+      if (shelf.peek().length === 0 && hasReadBefore()) showError(SHELF_NOT_READ, refreshShelf);
+    },
   );
 }
 
@@ -49,12 +60,15 @@ export type KeptBook = Pick<ShelfBook, 'id' | 'name'> & Partial<Pick<ShelfBook, 
 /** A book on the start screen whose stored copy is gone. */
 export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the book file again to keep reading from where you were.';
 
-/** Remove a book's file from this device; gives what puts it back, or null when no file was kept. */
+/** A book on the start screen that could not be removed. */
+export const SHELF_BOOK_NOT_REMOVED = 'HiLight could not remove this book. Reload the page and try again.';
+
+/** Remove a book's file from this device; gives what puts it back, or null when no file was kept. A file that cannot be read stays: Undo could not bring it back. */
 async function removeFile(id: string): Promise<RemovedShelfBook | null> {
   beingRemoved.add(id);
   try {
     await shelfFileIsBack(id);
-    const kept = await shelfBookForUndo(id).catch(() => null);
+    const kept = await shelfBookForUndo(id);
     await removeShelfBook(id).catch(() => {});
     return kept;
   } finally {
@@ -64,7 +78,8 @@ async function removeFile(id: string): Promise<RemovedShelfBook | null> {
 
 /** Put a removed book's file back once its removal is over. */
 async function putFileBack(removing: Promise<RemovedShelfBook | null>): Promise<void> {
-  const kept = await removing;
+  const kept = await removing.catch(() => 'still here' as const);
+  if (kept === 'still here') return;
   if (kept) await putBackShelfBook(kept);
   else showError(SHELF_BOOK_GONE);
 }
@@ -101,7 +116,12 @@ export async function removeFromShelf(id: string): Promise<void> {
     // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
     before.length <= 1 ? undefined : { place: 'shelf-row', key: id },
   );
-  await removing;
+  try {
+    await removing;
+  } catch (error) {
+    console.error('[hilight] could not remove a book:', error);
+    showError(SHELF_BOOK_NOT_REMOVED);
+  }
   if (!undone) refreshShelf();
 }
 
