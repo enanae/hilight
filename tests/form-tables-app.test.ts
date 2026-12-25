@@ -137,12 +137,12 @@ describe('downloading a table', () => {
   it('stores nothing from a download that was cut short', async () => {
     const { manifest, storage, cache, state } = await server();
     state.cut = 'forms.es.txt.gz';
-    await expect(loadTableTexts(storage, manifest.languages.es!.files, { download: true })).rejects.toThrow(/received/);
+    await expect(loadTableTexts(storage, manifest.languages.es!.files, { download: true })).rejects.toMatchObject({ reason: 'interrupted' });
     expect(cache.tableFiles()).toEqual([]);
   });
 
-  it('leaves nothing half-stored when the device refuses the second file, and works this time all the same', async () => {
-    const { manifest, storage, cache } = await server();
+  it('works when the device has no room for the second file, which alone is downloaded again the next time', async () => {
+    const { manifest, storage, cache, state } = await server();
     cache.failPuts = 0;
     const files = manifest.languages.nb!.files;
     // The first put works, the second is refused.
@@ -153,7 +153,12 @@ describe('downloading a table', () => {
       return put(request, response);
     };
     expect(await loadTableTexts(storage, files, { download: true })).toEqual([NORWEGIAN_WIKTIONARY, NORWEGIAN]);
-    expect(cache.tableFiles()).toEqual([]);
+    expect(cache.tableFiles()).toHaveLength(1);
+    // Half of a table is never taken for the whole.
+    expect(await loadTableTexts(storage, files, { download: false })).toBeNull();
+    state.requests = [];
+    expect(await loadTableTexts(storage, files, { download: true })).toEqual([NORWEGIAN_WIKTIONARY, NORWEGIAN]);
+    expect(state.requests).toEqual([expect.stringContaining(files[1]!.path)]);
   });
 
   it('reads from the device afterwards, without the network, and is removed on request', async () => {

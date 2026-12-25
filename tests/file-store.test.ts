@@ -98,3 +98,32 @@ describe('several files', () => {
     expect([asked('one.bin'), asked('two.bin')]).toEqual([1, 2]);
   });
 });
+
+describe('files that are of use only once they are all on the device', () => {
+  it('are there once the download ends, and it says how much of all of them is', async () => {
+    await store.fetchFiles([ONE]);
+    const heard: number[] = [];
+    await store.download([ONE, TWO], (fraction) => heard.push(fraction));
+    expect(heard).toEqual([1]);
+    expect(device.stored(CACHE)).toEqual([ONE.url, TWO.url]);
+    expect(asked('one.bin')).toBe(1);
+  });
+
+  it('are not taken to be there when the device has no room for one', async () => {
+    device.cache(CACHE).noRoomFor = ['two.bin'];
+    await expect(store.download([ONE, TWO])).rejects.toMatchObject({ reason: 'no-room' });
+    expect(device.stored(CACHE)).toEqual([ONE.url]);
+  });
+
+  it('are not taken to be there when another tab removes some while the others are downloaded', async () => {
+    const otherTab = createFileStore(CACHE, (reason, detail) => new DownloadError(reason, detail, reason));
+    const letThrough = device.hold('two.bin');
+    const download = store.download([ONE, TWO]);
+    await requested('two.bin');
+    await otherTab.remove([ONE.url]);
+    letThrough();
+    await expect(download).rejects.toMatchObject({ reason: 'interrupted' });
+    await store.download([ONE, TWO]);
+    expect(device.stored(CACHE)).toEqual([ONE.url, TWO.url]);
+  });
+});

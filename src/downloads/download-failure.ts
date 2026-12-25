@@ -11,7 +11,11 @@ export type DownloadFailure =
   /** The connection ended before the whole file arrived. */
   | 'interrupted'
   /** A file arrived whole but is not the one expected. */
-  | 'mismatch';
+  | 'mismatch'
+  /** A file arrived that has to be kept to be of use, and the device has no room for it. */
+  | 'no-room'
+  /** The same, and the browser keeps no files (a private window, some browsers inside other apps). */
+  | 'not-kept';
 
 /** What the reader is told, per failure, about files of the kind named ("translation files"). */
 export function downloadFailureMessages(files: string): Record<DownloadFailure, string> {
@@ -21,6 +25,8 @@ export function downloadFailureMessages(files: string): Record<DownloadFailure, 
     server: `The server that holds the ${files} could not send them. Try again in a few minutes.`,
     interrupted: 'The download stopped before it finished. Try again.',
     mismatch: 'The downloaded files were incomplete or damaged, so HiLight did not keep them. Try again in a few minutes.',
+    'no-room': 'There is not enough room on this device. Remove other downloads and try again.',
+    'not-kept': 'This browser does not let HiLight keep downloads on this device.',
   };
 }
 
@@ -38,3 +44,9 @@ export class DownloadError extends Error {
 
 /** Makes the error of a failed download, for the kind of files it was of. */
 export type DownloadFailed = (reason: DownloadFailure, detail: string) => DownloadError;
+
+/** The same for the files named, as downloadFailureMessages names them. */
+export function downloadFailed(files: string): DownloadFailed {
+  const messages = downloadFailureMessages(files);
+  return (reason, detail) => new DownloadError(reason, detail, messages[reason]);
+}

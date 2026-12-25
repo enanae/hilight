@@ -3,15 +3,13 @@
  * the build gives each file a hashed name, or its address holds its version, so a file from an older version of the app
  * is never used for a new URL.
  */
-import { DownloadError, downloadFailureMessages } from '../../downloads/download-failure';
+import { downloadFailed } from '../../downloads/download-failure';
 import type { ExpectedFile } from '../../downloads/fetch-checked';
 import { createFileStore } from '../../downloads/file-store';
 
 export const PACK_CACHE = 'hilight-word-data';
 
-const FAILURE_MESSAGES = downloadFailureMessages('language pack');
-
-export const packFiles = createFileStore(PACK_CACHE, (reason, detail) => new DownloadError(reason, detail, FAILURE_MESSAGES[reason]));
+export const packFiles = createFileStore(PACK_CACHE, downloadFailed('language pack'));
 
 /** Whether every one of the files is stored on this device. By name only: their size is checked when they are read. */
 export async function arePackFilesStored(files: readonly ExpectedFile[]): Promise<boolean> {

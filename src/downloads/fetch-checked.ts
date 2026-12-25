@@ -5,13 +5,23 @@ import type { DownloadFailed } from './download-failure';
 export interface ExpectedFile {
   url: string;
   size: number;
-  /** Hex SHA-256 of the file. Without one, for the app's own files, whose names change with their contents, the size alone is checked. */
+  /** Hex SHA-256 of the file, or the start of it. Without one, for the app's own files, whose names change with their contents, the size alone is checked. */
   sha256?: string;
+  /** A gzip file. Some servers have the browser unpack it on the way: what arrives is then text of another size, and is taken as it is. */
+  gzipped?: true;
 }
 
-async function sha256(bytes: ArrayBuffer): Promise<string> {
+/** The first two bytes of every gzip file. */
+const isGzip = (start: Uint8Array): boolean => start[0] === 0x1f && start[1] === 0x8b;
+
+/** Whether bytes of this size, beginning with `start`, can be the file: a gzipped one also when the server had unpacked it. */
+export const canBe = (file: ExpectedFile, size: number, start: Uint8Array): boolean => size === file.size || (file.gzipped === true && !isGzip(start));
+
+/** Whether the bytes have the file's hash; so they are taken to where the page has no way to tell (a site without https). */
+async function hasHash(bytes: ArrayBuffer, sha256: string): Promise<boolean> {
+  if (typeof crypto === 'undefined' || !crypto.subtle) return true;
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array(bytes)));
-  return [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('');
+  return [...digest].map((byte) => byte.toString(16).padStart(2, '0')).join('').startsWith(sha256);
 }
 
 /**
@@ -22,60 +32,68 @@ async function sha256(bytes: ArrayBuffer): Promise<string> {
 const isOffline = (): boolean => typeof navigator !== 'undefined' && navigator.onLine === false;
 
 /**
+ * The bytes of an answer that should bring `size` bytes, written straight into one buffer of that size, so that a big
+ * file is not held twice (its pieces and then the whole) while it arrives; null when more arrive.
+ */
+async function readBody(body: ReadableStream<Uint8Array>, size: number, onReceived: (bytes: number) => void): Promise<ArrayBuffer | null> {
+  const reader = body.getReader();
+  const joined = new Uint8Array(size);
+  let received = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    if (received + value.length > size) {
+      await reader.cancel().catch(() => undefined);
+      return null;
+    }
+    joined.set(value, received);
+    received += value.length;
+    onReceived(received);
+  }
+  return received === size ? joined.buffer : joined.slice(0, received).buffer;
+}
+
+/** Whether the browser unpacks this answer, so that what is read has another size than the file. */
+function isUnpacked(response: Response): boolean {
+  const encoding = response.headers.get('Content-Encoding');
+  return encoding !== null && encoding !== 'identity';
+}
+
+/**
  * The file's bytes, fetched and checked against its size and hash. `onReceived` hears how many bytes have arrived so
  * far. Throws what `failure` makes when the fetch fails, ends early, or brings another file; the signal's own reason
  * once it is aborted.
  */
 export async function fetchChecked(
   file: ExpectedFile,
+  request: (url: string, init?: RequestInit) => Promise<Response>,
   failure: DownloadFailed,
   onReceived: (bytes: number) => void,
   signal: AbortSignal,
 ): Promise<ArrayBuffer> {
-  let response: Response;
-  try {
-    response = await fetch(file.url, { signal });
-  } catch (error) {
+  const response = await request(file.url, { signal }).catch((error: unknown) => {
     signal.throwIfAborted();
     throw failure(isOffline() ? 'offline' : 'unreachable', `Download of ${file.url} failed: ${String(error)}`);
-  }
+  });
   if (!response.ok) throw failure('server', `Download of ${file.url} failed: HTTP ${response.status}`);
-  let bytes: ArrayBuffer;
-  let tooLarge = false;
-  try {
-    if (response.body) {
-      // Written straight into one buffer of the expected size, so that a big file is not held twice (its pieces and
-      // then the whole) while it arrives.
-      const reader = response.body.getReader();
-      const joined = new Uint8Array(file.size);
-      let received = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        if (received + value.length > file.size) {
-          tooLarge = true;
-          await reader.cancel().catch(() => undefined);
-          break;
-        }
-        joined.set(value, received);
-        received += value.length;
-        onReceived(received);
-      }
-      bytes = received === file.size ? joined.buffer : joined.slice(0, received).buffer;
-    } else {
-      bytes = await response.arrayBuffer();
-    }
-  } catch (error) {
+  const inPieces = response.body !== null && !(file.gzipped && isUnpacked(response));
+  const bytes = await (inPieces ? readBody(response.body!, file.size, onReceived) : response.arrayBuffer()).catch((error: unknown) => {
     signal.throwIfAborted();
     throw failure(isOffline() ? 'offline' : 'interrupted', `Download of ${file.url} interrupted: ${String(error)}`);
+  });
+  await check(file, bytes, failure);
+  if (!inPieces) onReceived(file.size);
+  return bytes!;
+}
+
+/** Throws unless the bytes (null: more than the file has) are the file. */
+async function check(file: ExpectedFile, bytes: ArrayBuffer | null, failure: DownloadFailed): Promise<void> {
+  if (bytes === null) throw failure('mismatch', `Download of ${file.url} is larger than expected: more than ${file.size} bytes`);
+  const size = bytes.byteLength;
+  if (!canBe(file, size, new Uint8Array(bytes))) {
+    if (size < file.size) throw failure('interrupted', `Download of ${file.url} incomplete: ${size} of ${file.size} bytes`);
+    throw failure('mismatch', `Download of ${file.url} is larger than expected: ${size} of ${file.size} bytes`);
   }
-  if (tooLarge) throw failure('mismatch', `Download of ${file.url} is larger than expected: more than ${file.size} bytes`);
-  if (bytes.byteLength < file.size) {
-    throw failure('interrupted', `Download of ${file.url} incomplete: ${bytes.byteLength} of ${file.size} bytes`);
-  }
-  if (bytes.byteLength !== file.size) {
-    throw failure('mismatch', `Download of ${file.url} is larger than expected: ${bytes.byteLength} of ${file.size} bytes`);
-  }
-  if (file.sha256 !== undefined && (await sha256(bytes)) !== file.sha256) throw failure('mismatch', `Download of ${file.url} does not match its SHA-256`);
-  return bytes;
+  // The hash is of the file as it is on the server: one unpacked on the way cannot be compared with it.
+  if (file.sha256 !== undefined && size === file.size && !(await hasHash(bytes, file.sha256))) throw failure('mismatch', `Download of ${file.url} does not match its SHA-256`);
 }
