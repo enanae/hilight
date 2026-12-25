@@ -5,7 +5,7 @@
  * and Practice's start, the whole book in Vocabulary (lucia-8: 79%, 78% and 77% a minute apart, for three parts).
  */
 import type { Book } from '../types';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { bookChapters, chapterKeyOf, unmeasured } from './book-chapters';
 import { readingOf } from './book-reading';
 import { pathTo } from './contents';

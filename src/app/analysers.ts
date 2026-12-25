@@ -5,7 +5,7 @@
  * (see actions.ts).
  */
 import { computed, effect, signal } from '@preact/signals';
-import { currentPlace } from './home-screen';
+import { currentPlace } from '../home-screen';
 import { packsHeld } from '../big-workers';
 import { lightVisit } from './crash-guard';
 import { readStored, writeStored } from '../storage';
@@ -52,6 +52,7 @@ import {
   modal,
   showError,
   showUndo,
+  shownBookSplitting,
   wordSplitting,
   type AnalyserState,
 } from './state';
@@ -198,13 +199,32 @@ export function setAnalyserEnabled(language: string, enabled: boolean): void {
   }
 }
 
-/** For an analyser that splits ahead of time (Kiwi): split a newly shown book in the background, then split the page again. */
+/** Stops the split of the book shown, made by prepareShownBook. */
+let bookClosed = new AbortController();
+
+/** The book shown is closed: what the language pack has split of it is kept, and the rest waits until it is opened again. */
+export function stopSplittingBook(): void {
+  bookClosed.abort();
+}
+
+/**
+ * For an analyser that splits ahead of time (Kiwi): split a newly shown book in the background. The analyser itself
+ * tells which texts it gave the page otherwise than it split them (analyserRefined), so a book whose splits were kept
+ * is not split, nor read through, again.
+ */
 async function prepareShownBook(language: string): Promise<void> {
+  stopSplittingBook();
+  const closed = new AbortController();
+  bookClosed = closed;
+  const splitting = { language };
+  shownBookSplitting.value = splitting;
   try {
-    await prepareAnalyser(language, await analyserBookText.blocks());
-    if (isAnalyserLoaded(language)) splittingChanged(language);
+    const texts = await analyserBookText.blocks();
+    if (!closed.signal.aborted) await prepareAnalyser(language, texts, closed.signal);
   } catch (error) {
     console.error('[hilight] could not split the book ahead of time:', error);
+  } finally {
+    if (shownBookSplitting.peek() === splitting) shownBookSplitting.value = null;
   }
 }
 
@@ -231,7 +251,7 @@ function splittingChanged(language: string, texts?: readonly string[], outsideBo
  * be kept (no room), the analyser starts here, as before.
  */
 export const reloadForAnalyser = {
-  /** Resolves to whether the book shown is stored, so that a reload opens it again (set by actions.ts). */
+  /** Resolves to whether the book shown is stored, so that a reload opens it again (set by open-book.ts). */
   shownBookKept: (): Promise<boolean> => Promise.resolve(true),
   reload: (): void => location.reload(),
 };

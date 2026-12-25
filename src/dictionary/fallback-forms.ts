@@ -39,11 +39,14 @@ const ARABIC_ARTICLE = /^(?:[وبفك]?ال|لل)/;
 const ARABIC_PARTICLE = /^(?:[بلك]|س(?=[أاتين]))/;
 /** Pronouns written onto the end of a word (أُخْتِي "my sister", شَعْرُهَا "her hair", أَجَابَتْهُ "she answered him"), longest first. */
 const ARABIC_PRONOUNS = ['هما', 'كما', 'هم', 'هن', 'كم', 'كن', 'ها', 'نا', 'ني', 'ه', 'ك', 'ي'];
-/** Dual, plural and feminine endings, and the alef of a written tanween (سَعِيدًا), each with what the dictionary form ends in. */
+/**
+ * Dual, plural and feminine endings, the past's "they" (بدأوا), and the alef of a written tanween
+ * (سَعِيدًا), each with what the dictionary form ends in.
+ */
 const ARABIC_ENDINGS: [RegExp, string][] = [
   [/(?:تان|تين)$/, 'ة'],
   [/ات$/, 'ة'],
-  [/(?:ان|ين|ون)$/, ''],
+  [/(?:ان|ين|ون|وا)$/, ''],
   [/ة$/, ''],
   [/ا$/, ''],
 ];
@@ -60,6 +63,7 @@ const DOUBLED_YA_END = /ي[\u064B-\u0650\u0652]*\u0651[\u064B-\u0650\u0652]*$/u;
  * The word without a joined pronoun, or the word. The stem may be two letters: أَنَّكِ is أَنَّ, مِنِّي is مِنْ.
  * Some last letters are written otherwise before a pronoun, so the stem is also given as the dictionary writes it:
  * - a feminine ending ة is written ت (صَدِيقَتِي), so a stem ending in ت is also given with ة;
+ * - a final ء is written ئ or ؤ (زُمَلَائِي "my colleagues" is زملاء), so a stem ending in one is given with ء;
  * - a final ى is written ي (عَلَيْهِ is عَلَى with ـهِ), and with the pronoun ـي the two are one doubled ي (عَلَيَّ).
  */
 function withoutPronoun(word: string, doubledYa = false): string[] {
@@ -77,6 +81,7 @@ function withoutPronoun(word: string, doubledYa = false): string[] {
 /** The stem left once the pronoun is taken off, and the stem as the dictionary writes it (see withoutPronoun). */
 function withoutPronounStem(stem: string, pronoun: string, doubledYa: boolean): string[] {
   if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
+  if (/[ئؤ]$/u.test(stem)) return [`${stem.slice(0, -1)}ء`, stem];
   if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
   // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
   if (pronoun === 'ي') return doubledYa ? [`${stem}ى`, stem] : [stem, `${stem}ى`];
@@ -92,7 +97,7 @@ function prepositionOnly(word: string): string[] {
   return /^[بل]$/.test(first) && ARABIC_PRONOUNS.includes(rest.join('')) ? [first] : [];
 }
 
-/** The word without its first dual, plural or feminine ending, or the word. */
+/** The word without its first dual, plural, feminine or past ending, or the word. */
 function withoutEnding(word: string): string {
   for (const [ending, replacement] of ARABIC_ENDINGS) {
     const stem = word.replace(ending, replacement);
@@ -100,6 +105,15 @@ function withoutEnding(word: string): string {
   }
   return word;
 }
+
+/** ـات is also the plural of many words without ـة: توترات "tensions" is توتر. Tried last: بلغات is ب + لغات, not بلغ. */
+const withoutPluralAt = (word: string): string[] => (word.endsWith('ات') && letters(word) - 2 >= MIN_ARABIC_STEM ? [word.slice(0, -2)] : []);
+
+/**
+ * After ل "for" and the article, a word that begins with a ل of its own is written with two, not three: للغة is
+ * ل + ال + لغة "for the language", not غة.
+ */
+const withOwnLam = (word: string): string[] => (word.startsWith('لل') ? [word.slice(1)] : []);
 
 /** The word without the article, or else without a preposition or the future's س; the word when neither is there. */
 function withoutFront(word: string): string {
@@ -134,11 +148,12 @@ function arabicForms(word: string): string[] {
   const own = base !== bare ? tableForm('ar', bare) : null;
   // A word with the article has no pronoun on its end: without the article it is most likely the word itself
   // (الياباني is ياباني "Japanese", not اليابان "Japan" with ـي), so that form comes before any end is taken off.
-  const article = ARABIC_ARTICLE.test(base) ? [base, front] : [];
+  const article = ARABIC_ARTICLE.test(base) ? [base, front, ...withOwnLam(base)] : [];
   // A first و with a fatha may still be the word's own when the word is an adjective in ـيّ with its feminine or plural
   // ending: وَحْشِيَّةٍ is وحشي "wild", not و "and" with حشية (Arabic starter check, 18 Dec 2026).
   const nisba = base !== bare && NISBA_ENDING.test(bare) ? [bare.replace(NISBA_ENDING, 'ي')] : [];
   const forms = [bare, ...(own ? [own] : []), ...nisba, ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  forms.push(...[...forms].reverse().flatMap(withoutPluralAt).slice(0, 1));
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
 
@@ -169,7 +184,11 @@ export function arabicJoinedReading(word: string, form: string, entry: Dictionar
   // The form may end otherwise than in the word: فكرتي is فكرة with ـي.
   const at = bare.includes(form) ? bare.indexOf(form) : bare.indexOf(form.slice(0, -1));
   if (at < 0) return false;
-  if (at === 0) return kinds.some((kind) => /pronoun|particle|preposition|conjunction/iu.test(kind));
+  if (at === 0) {
+    // دورا is "a role" written with the ending -an, not "they two turned" (counted in modern text, 23 Dec 2026).
+    const withAn = bare === `${form}ا`;
+    return kinds.some((kind) => /pronoun|particle|preposition|conjunction/iu.test(kind) || (withAn && !VERB_KIND.test(kind) && !PRONOUN_OR_NAME.test(kind)));
+  }
   const front = bare.slice(0, at);
   if (!ARABIC_FRONT.test(front)) return false;
   // The article goes with a pronoun made a noun: الأنا is "the ego".
@@ -515,9 +534,9 @@ const FORMS: Record<string, (word: string) => string[]> = {
 };
 
 /** The forms to try after `word` itself, without repeats and without the word itself. Empty for a language without rules. */
-/** The most other forms to look up for a word; Arabic writes up to five things onto a word, each taken off in turn. */
+/** The most other forms to look up for a word; Arabic writes up to five things onto a word, each taken off in turn, and some have two dictionary forms to try. */
 export function fallbackLimit(language: string): number {
-  return language === 'ar' ? 5 : 3;
+  return language === 'ar' ? 8 : 3;
 }
 
 export function fallbackForms(language: string, word: string): string[] {

@@ -4,7 +4,7 @@
 // first opening, rebuilt from the diary, so that a reader who began with nothing marked begins at 0%.
 import { describe, expect, it, vi } from 'vitest';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return { reader: { book: signal(null), sectionIndex: signal(0), sectionLengths: signal(null), progress: signal(null) } };
 });

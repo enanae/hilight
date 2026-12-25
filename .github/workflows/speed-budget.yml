@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'e2e/library-growth.e2e.mjs', 'e2e/lib/code-runs.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -36,11 +36,23 @@ jobs:
       - run: npm ci
       - name: A reader's minute in Chrome, 4x slower, against the budgets
         run: node e2e/run.mjs --files=speed-budget.e2e.mjs
+      - name: No action goes through all the reader's words or books (e2e/library-growth.e2e.mjs)
+        run: node e2e/run.mjs --reuse --files=library-growth.e2e.mjs
 
   webkit:
-    # Playwright's WebKit is built for Ubuntu 24.04, not for the newer ubuntu-latest.
-    runs-on: ubuntu-24.04
+    # Playwright's own image holds WebKit, Chrome and the system packages they need. Installing those packages on each
+    # run took a minute or two on most days, and over 20 minutes when Ubuntu's package server was slow (23 Dec 2026).
+    runs-on: ubuntu-latest
+    container: &webkit-image
+      image: mcr.microsoft.com/playwright:v1.57.0-noble@sha256:3bed4b1a12f2338642f3d8cba28e291deef3c66bd4a964bbeb3e57bbff511dbd
+      # Chrome runs out of the little shared memory a container has by itself.
+      options: --ipc=host
     timeout-minutes: 40
+    concurrency:
+      # Two at a time over all pull requests (even and odd numbers), so that machines stay free for a deploy
+      # (browser-tests.yml says how many each long job may take).
+      group: speed-budget-webkit-even-${{ endsWith(github.event.number, '0') || endsWith(github.event.number, '2') || endsWith(github.event.number, '4') || endsWith(github.event.number, '6') || endsWith(github.event.number, '8') }}
+      queue: max
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,18 +62,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: WebKit and Playwright's Chrome
-        run: |
-          # WebKit's system packages come from Ubuntu's own archive. The runner's other package sources are not needed,
-          # and one refusing (packages.microsoft.com answered 403 on 21 Dec 2026) failed the job before any test ran.
-          sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
-          npm install --no-save playwright@1.57.0
-          npx playwright install --with-deps webkit chromium
+      - name: The Playwright that belongs to the image
+        run: npm install --no-save playwright@1.57.0
       - name: Build this change and its base
         env:
           BASE: ${{ inputs.base || github.event.pull_request.base.sha || 'origin/main' }}
         run: |
           npx vite build --outDir /tmp/dist-head
+          # In a container the files belong to another user than the one git runs as.
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
           git worktree add /tmp/base "$BASE"
           cd /tmp/base
           if cmp -s package-lock.json "$GITHUB_WORKSPACE/package-lock.json"; then ln -s "$GITHUB_WORKSPACE/node_modules" node_modules; else npm ci; fi
@@ -107,8 +116,9 @@ jobs:
         run: |
           npm run kiwi-model
           npx vite build --outDir /tmp/memory-site/hilight
-          # A plain file server: a second Vite preview in this project would not start beside the ones above.
-          (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve-memory.log 2>&1 &)
+          # The previews above are done: a second one of this project would not start beside them.
+          pkill -f 'vite preview' || true
+          (npx vite preview --outDir /tmp/memory-site/hilight --host 127.0.0.1 --port 4175 --strictPort > /tmp/serve-memory.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
           curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
           node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ --language ko --words 100000 --steps 120 --budget 300
@@ -119,21 +129,31 @@ jobs:
     # tools/webkit-memory.mjs fails when reading on holds more than --budget MB above the most held while the book was
     # opened (and the voice or engine loaded), or adding the backup more than --backup-budget MB above the start page.
     # The translation and the voice are fetched from their hosts (enanae.github.io), as on a reader's phone.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-latest
+    container: *webkit-image
     timeout-minutes: 45
+    concurrency:
+      # Three at a time over all pull requests, so that machines stay free for a deploy.
+      group: speed-budget-webkit-memory-${{ matrix.line }}
+      queue: max
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: Chinese pack
+            line: 1
             run: --language zh --words 30000 --steps 60 --budget 300
           - name: Japanese pack
+            line: 2
             run: --language ja --words 30000 --steps 60 --budget 300
           - name: translation on the device
+            line: 3
             run: --language es --words 1000 --steps 30 --online --translate --budget 250
           - name: Piper voice
+            line: 1
             run: --language es --words 1000 --steps 30 --online --voice --budget 250
           - name: a backup of 30,000 words
+            line: 2
             run: --language es --words 30000 --steps 10 --backup-budget 450
     name: webkit-memory (${{ matrix.name }})
     steps:
@@ -143,17 +163,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: WebKit
-        run: |
-          # WebKit's system packages come from Ubuntu's own archive. The runner's other package sources are not needed,
-          # and one refusing (packages.microsoft.com answered 403 on 21 Dec 2026) failed the job before any test ran.
-          sudo find /etc/apt/sources.list.d -type f ! -name 'ubuntu.sources' -delete
-          npm install --no-save playwright@1.57.0
-          npx playwright install --with-deps webkit
+      - name: The Playwright that belongs to the image
+        run: npm install --no-save playwright@1.57.0
       - name: Memory in WebKit
         run: |
           npx vite build --outDir /tmp/memory-site/hilight
-          (cd /tmp/memory-site && python3 -m http.server 4175 --bind 127.0.0.1 > /tmp/serve-memory.log 2>&1 &)
+          (npx vite preview --outDir /tmp/memory-site/hilight --host 127.0.0.1 --port 4175 --strictPort > /tmp/serve-memory.log 2>&1 &)
           for i in $(seq 1 60); do curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" && break; sleep 1; done
           curl -sf -o /dev/null "http://127.0.0.1:4175/hilight/" || { cat /tmp/serve-memory.log; exit 1; }
           node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.run }}

@@ -6,7 +6,8 @@
  */
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { markChapterKnown, reader } from "../../actions";
+import { reader } from '../../book-reader';
+import { markChapterKnown } from '../../mark-chapter';
 import { noteMarkedAtEnd } from "../../chapter-end";
 import { formatCount } from "../../format";
 import type { RoundAtEnd } from "../../sort";

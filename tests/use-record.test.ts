@@ -24,7 +24,7 @@ import {
   type DayCounts,
 } from '../src/app/use-record';
 import { notes } from '../src/notes/notes';
-import { phrase } from '../src/phrases/selection';
+import { phrase } from '../src/app/phrase-selection';
 import { phraseStore, type SavedPhrase } from '../src/phrases/store';
 import { saveRecord } from '../src/practice/store';
 import { reportStorageProblem } from '../src/storage';

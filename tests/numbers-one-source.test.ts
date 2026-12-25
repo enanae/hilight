@@ -3,14 +3,14 @@
  * screens that read it, and check the cases where two screens used to disagree.
  */
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../src/app/actions', () => ({ reader: {}, chunkSource: { patterns: () => null } }));
+vi.mock('../src/app/book-reader', () => ({ reader: {}, chunkSource: { patterns: () => null } }));
 import { pagesLeftText } from '../src/app/chapter-place';
 import { chapterPages, entryFacts, pagesAfter, roundPagesUp, wholePages } from '../src/app/contents';
 import { bookKnownShare } from '../src/app/known-share';
 import { bookFinished, readShareText } from '../src/app/shelf';
 import { storyShareAt } from '../src/app/story-share';
 import { compareShares } from '../src/vocab/compare-books';
-import { percentOf } from '../src/app/percent';
+import { percentOf } from '../src/percent';
 import type { TocItem } from '../src/types';
 
 const entry = (label: string, sectionIndex: number, children: TocItem[] = []): TocItem => ({ label, location: { sectionIndex, fragment: null }, children }) as TocItem;

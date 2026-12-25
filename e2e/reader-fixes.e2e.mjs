@@ -15,6 +15,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { zipStored } from './fixtures/zip.mjs';
 import { addFromCopy, closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
 import { usableVerticalFont } from './lib/vertical-font.mjs';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -90,23 +91,6 @@ const loaded = (page) =>
     return p && !p.querySelector('.hl-popup-loading') && p.querySelector('.hl-popup-controls');
   }, { message: 'the definition loaded', timeout: 8000 });
 
-/** Points every `step` px from a to b. */
-function path(a, b, step = 8) {
-  const n = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / step));
-  return Array.from({ length: n + 1 }, (_, i) => ({ x: a.x + ((b.x - a.x) * i) / n, y: a.y + ((b.y - a.y) * i) / n }));
-}
-
-async function fingerDrag(page, points) {
-  await page.touch('touchStart', [points[0]]);
-  for (const p of points.slice(1)) {
-    await sleep(16);
-    await page.touch('touchMove', [p]);
-  }
-  await sleep(16);
-  await page.touch('touchEnd', []);
-  await sleep(80);
-}
-
 /** Slide a finger along `count` words of one line from the word `from`, and wait for the phrase's sheet. */
 async function slide(page, from, count) {
   const run = await page.evaluate(
@@ -120,7 +104,8 @@ async function slide(page, from, count) {
     count,
   );
   assert.equal(run.length, count, `${count} words from "${from}"`);
-  await fingerDrag(page, path(run[0], run.at(-1)));
+  await page.dragFinger(pointsAlong(run[0], run.at(-1)));
+  await page.settled();
   await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Phrase: '), { message: 'the phrase sheet' });
   await page.settled({ atLeast: 200 });
 }
@@ -407,8 +392,7 @@ async function closePopup(page) {
 /** Hold a word, slide up into its levels and let go on `level`. */
 async function chooseFromLevels(page, word, level) {
   const at = await page.wordRect(word, 0, { scroll: true });
-  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
-  await sleep(650);
+  await page.holdFinger(at);
   await page.waitFor(() => document.querySelector('.level-ring'), { message: 'the levels above the word' });
   const cell = await page.evaluate((name) => {
     const label = [...document.querySelectorAll('.level-ring-label')].find((l) => l.textContent === name);
@@ -416,13 +400,9 @@ async function chooseFromLevels(page, word, level) {
     return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }, level);
   const above = { x: at.x, y: Math.max(cell.y, at.y - 30) };
-  for (const p of [...path({ x: at.x, y: at.y }, above), ...path(above, cell)]) {
-    await sleep(16);
-    await page.touch('touchMove', [p]);
-  }
-  await sleep(16);
+  await page.moveFinger([...pointsAlong({ x: at.x, y: at.y }, above), ...pointsAlong(above, cell)]);
   await page.touch('touchEnd', []);
-  await sleep(200);
+  await page.settled();
 }
 
 /**

@@ -16,7 +16,7 @@ import { vocabularyVersion } from '../../state';
 import { knownShare } from '../../../vocab/coverage';
 import { openBookWords } from '../../book-words';
 import { bookCoverageNow, bookKnownShare } from '../../known-share';
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import { KnownTextShare } from '../vocab/KnownTextShare';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { UNKNOWN } from '../../../types';

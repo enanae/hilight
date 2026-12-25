@@ -3,7 +3,7 @@
  * after the block's words are split anew (an analyser loaded, a word fixed):
  * the spans are replaced, but the block and its characters stay.
  */
-import { firstPiece } from '../phrases/selection';
+import { firstPiece } from './phrase-selection';
 import { blockOf } from '../text/blocks';
 import { blockRuns, runPlace } from '../text/block-model';
 

@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
 import { classFromWordBefore, usualClass } from '../src/text/degree-words';
-import { fittingSense, type SenseLine } from '../src/app/sense-fit';
+import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
 describe('a word read by the class it nearly always has, where no translation chooses (round 18)', () => {
   it('counts English words used nearly always as one class', () => {

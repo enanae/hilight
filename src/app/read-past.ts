@@ -20,7 +20,7 @@ import { KNOWN, UNKNOWN } from '../types';
 import { undoSet, vocabulary } from '../vocab/vocabulary';
 import { dropWords, recordChange, rowLevels } from '../vocab/changes';
 import { titleOf } from './book-titles';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { noteBulkMark } from './diary';
 import { language, showWordsChanged } from './state';
 import { changedRows } from './changed-rows';

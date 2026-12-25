@@ -6,14 +6,16 @@
  */
 import { ACTION_KEYS, keyOf } from './action-keys';
 import { sectionNoun } from '../reader/reader';
-import { closeBook, markChapterKnown, reader } from './actions';
+import { closeBook } from './open-book';
+import { markChapterKnown } from './mark-chapter';
+import { reader } from './book-reader';
 import { closeLightSurfaces, deskOpen, shelfOpen, textSheetOpen } from './light-surfaces';
 import { focusedByKeyboard } from './input-modality';
 import { clearPopupStep, handlePhraseKey, handlePopupKey } from './popup-keys';
 import { moveAfterMark, startWordMode, stepRule, switchEveryWord } from './word-mode';
 import { shownLevels } from './level-order';
 import { openSort } from './sort';
-import { closePopup, shownPhrase } from '../phrases/selection';
+import { closePopup, shownPhrase } from './phrase-selection';
 import { lowerName } from '../levels/config';
 import { closeDialog, escapeDialog, definition, modal, openPractice, panel, referenceOpen, togglePanel } from './state';
 

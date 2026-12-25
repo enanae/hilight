@@ -23,9 +23,7 @@ export const timeouts = {
 const toast = () => document.querySelector('.action-toast')?.textContent ?? '';
 
 async function crashAndReopen(page, ctx) {
-  // Never answered: the page is gone.
-  void page.session.send('Page.crash').catch(() => {});
-  await sleep(1000);
+  await page.crash();
   await page.goto(ctx.appUrl);
 }
 
@@ -270,8 +268,8 @@ export async function aLongKoreanBookGetsFurtherWithEachClose(ctx) {
     kept = now.parts;
     await crashAndReopen(page, ctx);
     await page.waitForBook({ timeout: 30_000 });
-    await page.waitFor(() => (document.querySelector('.toast-area')?.textContent ?? '').includes('goes on from where it got to') || null, { timeout: 15_000, message: `visit ${visit + 1}: the message` }).catch(async () => {
-      throw new Error(`visit ${visit + 1}: no message that HiLight goes on; toasts: ${await page.evaluate(toasts)}`);
+    await page.waitFor(() => (document.querySelector('.toast-area')?.textContent ?? '').includes('carries on from where it stopped') || null, { timeout: 15_000, message: `visit ${visit + 1}: the message` }).catch(async () => {
+      throw new Error(`visit ${visit + 1}: no message that HiLight carries on; toasts: ${await page.evaluate(toasts)}`);
     });
     assert.notEqual(await page.evaluate(() => window.__e2e.words().length), 0, `visit ${visit + 1}: the book opens`);
   }

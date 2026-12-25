@@ -11,7 +11,7 @@
 
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS } from './word-by-translation';
-import { isLetterName } from '../dictionary/letter-names';
+import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
 
 export { englishBase } from './english-forms';

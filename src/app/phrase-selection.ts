@@ -7,9 +7,9 @@
 import { signal } from '@preact/signals';
 import { blockOf } from '../text/blocks';
 import { runPlace } from '../text/block-model';
-import { definition } from '../app/state';
-import type { SavedPhrase } from './db';
-import { clearOutline, drawOutline } from './outline';
+import { definition } from './state';
+import type { SavedPhrase } from '../phrases/db';
+import { clearOutline, drawOutline } from '../phrases/outline';
 
 /** The most words a phrase holds. */
 export const MAX_PHRASE_WORDS = 12;
@@ -125,9 +125,6 @@ export function phraseRange(from: HTMLElement, to: HTMLElement): { words: HTMLEl
   const chosen = words.slice(Math.min(a, b), Math.max(a, b) + 1);
   return { words: chosen, focus: words[b]!, limit };
 }
-
-/** Which end of a phrase moves: the first word or the last. */
-export type PhraseEnd = 'start' | 'end';
 
 /**
  * The phrase as printed: the block's text from the start of its first word to

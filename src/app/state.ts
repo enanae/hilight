@@ -591,7 +591,7 @@ export const readingScreen = signal(false);
 
 /**
  * The book shown in the reader, and whether it is shown in vertical text: the reader keeps them in these signals
- * (actions.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
+ * (book-reader.ts), so that the start page, messages and frames can read them without the reader's code (main.tsx).
  */
 export const shownBook = signal<Book | null>(null);
 export const verticalShown = signal(false);
@@ -1284,6 +1284,8 @@ export const analyserStates = signal<Readonly<Record<string, AnalyserState>>>({}
  * that marks or sorts words opens (Ane, 6 Dec).
  */
 export const languagePackLoading = computed(() => analyserStates.value[language.value]?.kind === 'loading');
+/** The language whose pack, in use already, is splitting a book opened after the first; null while none is. */
+export const shownBookSplitting = signal<{ readonly language: string } | null>(null);
 export const analyserDownloaded = signal<Readonly<Record<string, boolean>>>({});
 /** How long an analyser's last start took: reading or downloading the file, then starting it, in ms. */
 export interface AnalyserTiming {

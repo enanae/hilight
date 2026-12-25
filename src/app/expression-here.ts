@@ -10,7 +10,7 @@ import { knownPatterns, patternAt, patternEndAt, patternsIn, type GrammarPattern
 import { holdsStop } from '../text/sentence-stops';
 import { blockMemo } from '../text/block-model';
 import { forms } from '../phrases/forms';
-import { blockWordsAt, type BlockWord, type BlockWords } from './actions';
+import { blockWordsAt, type BlockWord, type BlockWords } from './block-words';
 import { primaryLanguage } from '../text/word-key';
 
 

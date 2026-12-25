@@ -67,7 +67,7 @@ export async function phoneALevelSetOnRioShowsOnThePageAtOnce(ctx) {
   await page.waitFor(() => /reír/.test(document.querySelector('.hl-popup')?.textContent ?? ''), { message: 'the panel names reír', timeout: 10_000 });
   await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
   if (process.env.E2E_SHOTS) {
-    await new Promise((resolve) => setTimeout(resolve, 800));
+    await page.settled();
     await page.screenshot(`${process.env.E2E_SHOTS}/rio-marked.png`);
   }
   await page.waitFor(() => window.__e2e.levelsOf('rió')[0] === '1', { message: 'rió learning on the page' });

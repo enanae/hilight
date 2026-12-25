@@ -16,9 +16,10 @@ import { ACTION_KEYS, keyOf, type Action } from './action-keys';
 import { wordTab } from './panel-state';
 import { PANEL_ROW } from './focus';
 import { shownLevels } from './level-order';
-import { blockWords, phrase, shownPhrase } from '../phrases/selection';
+import { blockWords, phrase, shownPhrase } from './phrase-selection';
 import { blockOf } from '../text/blocks';
-import { defineWord, extendSelection, reader } from './actions';
+import { defineWord, extendSelection } from './open-word';
+import { reader } from './book-reader';
 import { definition } from './state';
 import type { Level } from '../types';
 import {

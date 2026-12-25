@@ -1,7 +1,9 @@
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { findDialog } from './find-dialog';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, openBookFiles, retryDefinition } from '../src/app/actions';
+import { changeLanguage } from '../src/app/book-language';
+import { openBookFiles } from '../src/app/open-book';
+import { retryDefinition } from '../src/app/open-word';
 import { App } from '../src/app/App';
 import { RELEASE_NOTES_URL } from '../src/app/feedback';
 import { loadReadingPart } from '../src/app/reading-part-loader';
@@ -9,7 +11,9 @@ import { SHORTCUTS } from '../src/app/shortcuts';
 import { FONT_SIZE, definition, fontSample, fontSize, justify, language, lineSpacing, modal, showError, showNotice, showUndo, toasts } from '../src/app/state';
 import { getDictionarySetting } from '../src/dictionary/settings';
 
-vi.mock('../src/app/actions', async () => {
+// Taps and changes to the words are not answered here: the reader is a stand-in.
+vi.mock('../src/app/actions', () => ({}));
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
@@ -24,20 +28,19 @@ vi.mock('../src/app/actions', async () => {
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
     },
-    changeLanguage: vi.fn(async () => {}),
-    openBookFile: vi.fn(async () => {}),
-    openBookFiles: vi.fn(),
-    closeBook: vi.fn(),
-    markChapterKnown: vi.fn(async () => {}),
-    retryDefinition: vi.fn(),
-    pressedWordRect: () => null,
-    pressedSentenceRect: () => null,
-    pressedWordSpan: () => null,
-    pressedWordScroller: () => null,
-    openCardInVocabulary: vi.fn(),
-    closeLeavingRing: vi.fn(),
   };
 });
+vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-book', () => ({ openBookFile: vi.fn(async () => {}), openBookFiles: vi.fn(), closeBook: vi.fn() }));
+vi.mock('../src/app/mark-chapter', () => ({ markChapterKnown: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
+vi.mock('../src/app/pressed-word', () => ({
+  pressedWordRect: () => null,
+  pressedSentenceRect: () => null,
+  pressedWordSpan: () => null,
+  pressedWordScroller: () => null,
+}));
+vi.mock('../src/app/word-in-vocabulary', () => ({ openCardInVocabulary: vi.fn() }));
 
 const entry = {
   word: 'casas',

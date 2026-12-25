@@ -1,6 +1,8 @@
 import { assumedLine } from '../src/app/assumed-line';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { changeLanguage, closeBook, openBookFile, UNSAFE_BOOK } from '../src/app/actions';
+import { changeLanguage } from '../src/app/book-language';
+import { closeBook, openBookFile, UNSAFE_BOOK } from '../src/app/open-book';
+import '../src/app/actions';
 import {
   bookKey,
   chooseBookLanguage,

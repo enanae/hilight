@@ -30,6 +30,8 @@ export function useOccurrences(book: Book | null, language: string, splitting: n
       forBook.set(key, result);
       kept.set(book, forBook);
       setFound(result);
+    }, () => {
+      // The book was closed while it was read: its sentences are no longer asked for.
     });
     return () => controller.abort();
   }, [book, key]);

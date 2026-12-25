@@ -12,7 +12,7 @@ import type { Book } from '../types';
 import { saveStartPageWords, shelfBookFile, shelfProgress, startPageWords, type ShelfBook } from '../vocab/db';
 import { bookKnownShare } from './known-share';
 import { openOnShelf, shelfFinished } from './shelf';
-import { thisVersion } from './this-version';
+import { splittingCode } from './this-version';
 import { whenIdle } from '../browser-turns';
 
 export { LIKE_POINTS, compareShares, comparisonSaid, shortTitle, type Comparison } from '../vocab/compare-books';
@@ -63,7 +63,7 @@ const keptUnder = (id: string): string => id.replace(/^shelf:/, '');
 
 /** The counts kept on the device at once, or the book in the queue to be read. */
 async function find(wanted: Wanted): Promise<void> {
-  const kept = await startPageWords(keptUnder(wanted.id), wanted.language, thisVersion()).catch(() => null);
+  const kept = await startPageWords(keptUnder(wanted.id), wanted.language, splittingCode()).catch(() => null);
   if (kept) {
     show(wanted.id, kept);
     return;
@@ -76,21 +76,34 @@ function show(id: string, counted: ReadonlyMap<string, number>): void {
   words.value = new Map([...words.value, [id, counted]]);
 }
 
+/** The start page left in the middle of a book: the rest of it is read once the page is back, not while the reader reads another. */
+function untilWanted(): Promise<void> | null {
+  if (comparisonsWanted.peek()) return null;
+  return new Promise((resolve) => {
+    const stop = comparisonsWanted.subscribe((wanted) => {
+      if (!wanted) return;
+      resolve();
+      queueMicrotask(() => stop());
+    });
+  });
+}
+
 async function work(): Promise<void> {
   if (working) return;
   working = true;
   try {
     while (queue.length > 0) {
+      await untilWanted();
       await whenIdle(2000, 200);
       const next = queue.shift()!;
       try {
         const book = await next.load();
         if (!book) continue;
         const { scanBookWords } = await import('../vocab/book-scan');
-        const counted = await scanBookWords(book, next.language);
+        const counted = await scanBookWords(book, next.language, undefined, untilWanted);
         show(next.id, counted);
         // No room: the book is read again at the next visit.
-        await saveStartPageWords(keptUnder(next.id), next.language, counted, thisVersion()).catch(() => {});
+        await saveStartPageWords(keptUnder(next.id), next.language, counted, splittingCode()).catch(() => {});
       } catch {
         // A book that cannot be read has no line.
       }

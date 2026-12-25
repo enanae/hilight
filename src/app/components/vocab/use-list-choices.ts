@@ -1,0 +1,42 @@
+/** What Vocabulary's list shows, as the reader chose it: words or phrases, a level, an order, a search, one of their lists. */
+import { useState } from 'preact/hooks';
+import type { ListOrder } from '../../../vocab/list-view';
+import { listsVersion, wordLists } from '../../../vocab/word-lists';
+import { vocabFilter } from '../../state';
+import type { Filter } from './empty-list';
+import type { MarkedFilter } from './marked-filter';
+
+export type ListKind = 'words' | 'phrases';
+export type ListChoices = ReturnType<typeof useListChoices>;
+
+export function useListChoices(lang: string, bookMode: boolean) {
+  // Words or saved phrases (the title row's pick-one); phrases are never counted with words.
+  const [kind, setKind] = useState<ListKind>('words');
+  const [search, setSearch] = useState('');
+  // In state.ts, so that the bottom bar's counts can open the panel filtered.
+  const filter = vocabFilter.value;
+  const setFilter = (value: Filter) => (vocabFilter.value = value);
+  // Recent by default (VT3); a choice is kept across closing and reopening: the panel stays mounted.
+  const [chosenOrder, setOrder] = useState<ListOrder>('recent');
+  // Who marked the words (KW12): the reader, or the app in one of its ways; null shows them all.
+  const [markedFilter, setMarkedFilter] = useState<MarkedFilter | null>(null);
+  // Words with notes only (R16 V3), from the ⋯ menu.
+  const [notesOnly, setNotesOnly] = useState(false);
+  // One of the reader's lists (TP3), from the Lists button beside the level row: its id, or null for every word.
+  const [listShown, setListShown] = useState<string | null>(null);
+  // Renaming or deleting the list shown, from ⋯ (TP1).
+  const [listEdit, setListEdit] = useState<'rename' | 'delete' | null>(null);
+  void listsVersion.value;
+  const readerLists = wordLists(lang);
+  const shownList = listShown === null ? null : (readerLists.find((list) => list.id === listShown) ?? null);
+  const showingPhrases = kind === 'phrases';
+  const order: ListOrder = chosenOrder === 'frequent' && (!bookMode || showingPhrases) ? 'recent' : chosenOrder;
+  // In A to Z, what is typed is where the list goes, as in a dictionary: the whole list stays, at the first word that
+  // starts with it (back-after-a-break round, letter jump 2D, 9 Dec: 102 simulated readers, best average rank; a
+  // flick through 20,000 words went from "a" to "aco", R22 mats-6). The other orders still filter.
+  const jumping = order === 'az' && !showingPhrases && search.trim() !== '';
+  return {
+    kind, setKind, showingPhrases, search, setSearch, filter, setFilter, chosenOrder, setOrder, order, jumping,
+    markedFilter, setMarkedFilter, notesOnly, setNotesOnly, readerLists, shownList, setListShown, listEdit, setListEdit,
+  };
+}

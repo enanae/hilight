@@ -9,8 +9,8 @@
  */
 import { readStored, writeStored } from '../storage';
 import { lastCopySaved } from './backup-reminder';
-import { deviceHere, sendsCopies, thisDevice, type DeviceKind } from './device-kind';
-import { currentPlace } from './home-screen';
+import { deviceHere, sendsCopies, thisDevice, type DeviceKind } from '../device-kind';
+import { currentPlace } from '../home-screen';
 import { deletesAfterSevenDays, isSafari, riskClues, riskToWords, type RiskClues } from './backup-risk';
 
 /** "Kept on this iPhone" (at a chapter end, beside a tick). */

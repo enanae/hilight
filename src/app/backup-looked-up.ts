@@ -7,7 +7,7 @@ import type { VocabRow } from '../types';
 import { getLemmas, putLemmas } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 
-/** The lookups on this device that a backup with these saved words takes, per language. A language is not read into memory for it (backup.ts, backupWordRows). */
+/** The lookups on this device that a backup with these saved words takes, per language. A language is not read into memory for it (make-backup.ts, backupWordRows). */
 export async function lookedUpFormsFor(rows: readonly VocabRow[]): Promise<LookedUpForms> {
   const saved = new Map<string, Set<string>>();
   for (const { language, word } of rows) {

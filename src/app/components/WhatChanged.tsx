@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
-import { reader } from '../actions';
+import { reader } from '../book-reader';
 import { lastInput, pressWord } from '../input-modality';
 import { definition, modal, undoUpdateChange, whatChangedOnScreen, updateChanges, updateChangesReady, updateChangesSeen, type UpdateChange } from '../state';
 import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } from '../what-changed';
-import { phrase } from '../../phrases/selection';
+import { phrase } from '../phrase-selection';
 import { useUnasked } from '../unasked';
 import { FrameLastRow } from './frame/FrameParts';
 import { Icon } from './Icon';

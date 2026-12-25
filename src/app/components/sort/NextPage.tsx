@@ -9,7 +9,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { displayLevel } from '../../../levels/config';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { nextPageBlocks, type PageSegment } from '../../sort';
 import { levels, vocabularyVersion } from '../../state';
 import { PanelWord } from '../vocab/PanelWord';

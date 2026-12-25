@@ -5,7 +5,7 @@ import { cleanup, render } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Book } from '../src/types';
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return { reader: { book: signal(null), sectionIndex: signal(0), sectionLengths: signal(null), progress: signal(null) } };
 });

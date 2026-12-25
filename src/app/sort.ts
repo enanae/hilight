@@ -16,7 +16,7 @@ import { cleanSort, keepAnswered, roundTake, sourcesWithWords, stretchCounts, st
 import { countsAround, type PilePlace } from '../pile/scan';
 import { charsPerPage } from './chapter-place';
 import { levelForms } from '../vocab/level-forms';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { blockOf, NOT_TEXT } from '../text/blocks';
 import { tokenizeBlock } from '../text/book-text';
 import { isVocabulary, wordKey } from '../text/tokenizer';

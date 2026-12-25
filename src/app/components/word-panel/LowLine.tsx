@@ -5,11 +5,11 @@
  * While the word is looked up, or when there is no definition, the line says so in the same space.
  */
 import { ACTION_KEYS } from '../../action-keys';
-import { listen, voiceWorking } from '../../../voice/listen';
+import { listen, voiceWorking } from '../../listen';
 import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import type { LookupResult } from '../../../types';
 import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
@@ -21,7 +21,7 @@ import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
 import { DefinitionBox, useBackFromLink, useLineTranslation, useNoTranslation } from './PhraseDefinition';
 import { POPUP_NAME_ID } from '../popup-ids';
-import { retryDefinition } from '../../actions';
+import { retryDefinition } from '../../open-word';
 import { glossSenses, meaningParts, type Sense } from './senses';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { WordPartsLine } from './WordPartsLine';

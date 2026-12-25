@@ -106,12 +106,13 @@ export async function aDictionaryDownloadedBeforeARebuildIsReplaced(ctx) {
       const index = await (await cache.match(`${folder}index.json`))?.json();
       if (!index || index.parts.some((part) => part.file.startsWith('old'))) return null;
       const urls = (await cache.keys()).map((request) => request.url);
-      return { parts: index.parts.length, old: urls.filter((url) => url.includes('old000')).length, stored: urls.length };
+      // The app stores the new index first and then removes the parts it does not name.
+      if (urls.some((url) => url.includes('old000'))) return null;
+      return { parts: index.parts.length, stored: urls.length };
     },
-    { message: 'the site’s build of the Spanish dictionary stored in place of the earlier one', timeout: 60_000 },
+    { message: 'the site’s build of the Spanish dictionary stored, and the earlier one’s part removed', timeout: 60_000 },
   );
   assert.ok(stored.parts > 1, 'the whole dictionary is stored');
-  assert.equal(stored.old, 0, 'the earlier build’s part is removed');
   assert.equal(stored.stored, stored.parts + 1, 'every part and the index, nothing else');
   await page.close();
 }

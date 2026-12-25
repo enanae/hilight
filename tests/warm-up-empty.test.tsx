@@ -16,21 +16,23 @@ vi.mock('../src/app/warm-up', async (actual) => ({
   ...(await actual<typeof import('../src/app/warm-up')>()),
   pagesAheadNow: async () => ahead.current,
 }));
-vi.mock('../src/sound/feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
+vi.mock('../src/app/sound-feedback', () => ({ answerShown: vi.fn(), practiceAnswered: vi.fn(), practiceRoundDone: vi.fn(), holdTook: vi.fn() }));
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn(async () => new Map()) }));
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: { book: signal(null), sectionIndex: signal(0), busy: signal(false), counts: signal({ 0: 0, 1: 0, 2: 0 }), partLabel: signal(null), rtl: signal(false), mount: vi.fn(() => () => {}), firstStop: vi.fn(() => null), goTo: vi.fn(async () => {}) },
     chunkSource: { patterns: () => null, subscribe: () => () => {} },
-    changeLanguage: vi.fn(async () => {}),
-    retryDefinition: vi.fn(),
-    pressedWordRect: () => null,
-    pressedSentenceRect: () => null,
-    pressedWordSpan: () => null,
-    pressedWordScroller: () => null,
   };
 });
+vi.mock('../src/app/book-language', () => ({ changeLanguage: vi.fn(async () => {}) }));
+vi.mock('../src/app/open-word', () => ({ retryDefinition: vi.fn() }));
+vi.mock('../src/app/pressed-word', () => ({
+  pressedWordRect: () => null,
+  pressedSentenceRect: () => null,
+  pressedWordSpan: () => null,
+  pressedWordScroller: () => null,
+}));
 
 const NOW = Date.UTC(2026, 10, 26, 9);
 

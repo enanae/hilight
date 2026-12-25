@@ -35,7 +35,8 @@
  * look is in book-theme.css.
  */
 import { storyEdges, storyLastSection } from './story-range';
-import { signal, useSignal, type Signal } from '@preact/signals';
+import { signal, useSignal, type ReadonlySignal, type Signal } from '@preact/signals';
+import { nearScreen } from './near-screen';
 import type { ComponentChildren, JSX } from 'preact';
 import { createContext, Fragment, render } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -48,7 +49,9 @@ import { appText } from '../reader/section-view';
 import { sectionNoun, type ChapterEnd } from '../reader/reader';
 import { KNOWN, UNKNOWN, type Book, type Level } from '../types';
 import { vocabulary } from '../vocab/vocabulary';
-import { closeBook, markChapterKnown, reader } from './actions';
+import { closeBook } from './open-book';
+import { markChapterKnown } from './mark-chapter';
+import { reader } from './book-reader';
 import { Icon } from './components/Icon';
 import { keptHere } from './kept-here';
 import { sortBeforeReading, sortedIn } from './sort';
@@ -58,7 +61,7 @@ import { bookStart, openBookWords } from './book-words';
 import { formatCount, startLabel } from './format';
 import { offPath } from './level-order';
 import { middleLevels } from './known-words';
-import { percentOf } from './percent';
+import { percentOf } from '../percent';
 import { shelf } from './shelf';
 import { DefinitionText } from './components/BookPieces';
 import { levelSample } from '../levels/sample';
@@ -92,6 +95,9 @@ import { holdPlace } from './keep-under-finger';
  */
 const runsLeft = (): boolean => reader.rtl?.value === true || reader.vertical?.value === true;
 
+/** Whether the chapter end drawn is near the screen; always, where no row is watched. */
+const NearScreen = createContext<ReadonlySignal<boolean>>(signal(true));
+
 /** How long after a change of levels the words still unmarked are counted again. */
 const RECOUNT_MS = 400;
 
@@ -102,10 +108,24 @@ export function createChapterEnd(doc: Document): ChapterEnd {
   return {
     row,
     show(sectionIndex) {
-      render(sectionIndex === null ? null : <ChapterEndBlock key={sectionIndex} sectionIndex={sectionIndex} />, row);
+      render(
+        sectionIndex === null ? null : (
+          <NearScreen.Provider value={nearScreen(row)}>
+            <ChapterEndBlock key={sectionIndex} sectionIndex={sectionIndex} />
+          </NearScreen.Provider>
+        ),
+        row,
+      );
     },
     part(box, at) {
-      render(at === null ? null : <PartEnd key={`${at.sectionIndex}:${at.part}`} {...at} />, box);
+      render(
+        at === null ? null : (
+          <NearScreen.Provider value={nearScreen(box)}>
+            <PartEnd key={`${at.sectionIndex}:${at.part}`} {...at} />
+          </NearScreen.Provider>
+        ),
+        box,
+      );
     },
   };
 }
@@ -702,19 +722,38 @@ function RequestCard(): JSX.Element | null {
 function useUnmarked(part?: number): number | null {
   const version = vocabularyVersion.value;
   const phrases = phrasesVersion.value;
+  // Counted again only near the screen (near-screen.ts): a count walks every word of the part.
+  const near = useContext(NearScreen).value;
   const [count, setCount] = useState<number | null>(null);
-  // At once when the chapter is shown, then a moment after each change.
-  const first = useRef(true);
+  /** The changes last counted, and whether the end was near when this effect last ran. */
+  const counted = useRef<string | null>(null);
+  const wasNear = useRef(false);
   useEffect(() => {
+    const changes = `${version}:${phrases}`;
+    const cameNear = near && !wasNear.current;
+    wasNear.current = near;
+    if (counted.current === changes) return;
+    const first = counted.current === null;
+    if (!first && !near) return;
+    // At once when the chapter is shown, and when the end comes near after changes made out of sight; a moment after
+    // each change made near it.
+    const wait = first || cameNear ? 0 : RECOUNT_MS;
     let live = true;
-    const wait = first.current ? 0 : RECOUNT_MS;
-    first.current = false;
-    const timer = setTimeout(() => void reader.countSectionUnknown(part ?? true).then((n) => live && setCount(n)), wait);
+    // Taken as counted only once the count is shown: a count dropped half way (the end came near or went out of sight
+    // meanwhile) is made again. Taken before, it was never made again, and a long book's first part end never showed
+    // (long-book-memory:aBookKeptInOneFileIsShownInParts, 23 Dec 2026).
+    const timer = setTimeout(() => {
+      void reader.countSectionUnknown(part ?? true).then((n) => {
+        if (!live) return;
+        counted.current = changes;
+        setCount(n);
+      });
+    }, wait);
     return () => {
       live = false;
       clearTimeout(timer);
     };
-  }, [version, phrases]);
+  }, [version, phrases, near]);
   return count;
 }
 

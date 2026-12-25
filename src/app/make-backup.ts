@@ -1,0 +1,147 @@
+/** Making a backup of the words and the reader's own choices, and handing the file over. */
+import { loadPractice } from '../practice/store';
+import { loadSittings } from '../diary/sittings';
+import { getWords, storedLanguages } from '../vocab/db';
+import { phraseStore, storedPhrases } from '../phrases/store';
+import { vocabulary } from '../vocab/vocabulary';
+import { deviceHere, downloadsHere, sendsCopies, thisDevice } from '../device-kind';
+import { notes } from '../notes/notes';
+import { storedNotes } from '../notes/store';
+import type { VocabRow } from '../types';
+import { storedLookups, storedPhrasePractice, storedPractice } from './backup-records';
+import { backupMade, lastCopySaved } from './backup-reminder';
+import { backupNotes, backupTimes } from './backup-settings';
+import { lookedUpFormsFor } from './backup-looked-up';
+import { backupBooks } from './backup-books';
+import { sealBackup } from './backup-check';
+import { LANGUAGES } from './state';
+import type { Backup, BackupOptions } from './backup-format';
+import { SETTINGS, readSetting } from './backed-up-settings';
+import { backupFileName, describeBackup, type MessageAt, fileSaid, notice, failure, withSize } from './describe-backup';
+
+/** When a backup file could not be made, on every button that makes one. */
+export const BACKUP_FAILED = 'HiLight could not make the backup file. Your words here are not changed. Reload the page and try again. If it still fails, please use Report a problem in Help.';
+
+/**
+ * Every saved word for a backup, each with the date its level was set, so that a copy opened elsewhere keeps the newer
+ * change (story KW1). A language in memory gives its words with this visit's changes on top, those the database
+ * refused included (a forgotten word too). Any other is taken as stored, a language at a time, and not read into
+ * memory: a backup (also the one made before each update) read every language's words in at once and kept them there
+ * (Ane, 20 Dec 2026: "think of ways to avoid those crashes way before we reach the limit").
+ */
+async function backupWordRows(codes: ReadonlySet<string>): Promise<VocabRow[]> {
+  const stored = await storedLanguages().catch(() => [...codes]);
+  const rows: VocabRow[] = [];
+  for (const language of new Set([...stored, ...[...codes].filter((code) => vocabulary.inMemory(code))])) {
+    if (vocabulary.inMemory(language)) rows.push(...vocabulary.exportRows(language));
+    else rows.push(...(await getWords(language).catch(() => [])));
+  }
+  return rows;
+}
+
+export async function makeBackup({ withBooks = false }: BackupOptions = {}): Promise<Backup> {
+  await loadSittings();
+  const settings: Record<string, unknown> = {};
+  for (const setting of SETTINGS) {
+    // The reading log's times stay on this device when the reader chose so (story KW15).
+    if (setting.name === 'diary' && !backupTimes.peek()) continue;
+    const value = setting.clean(readSetting(setting));
+    if (value !== undefined) settings[setting.name] = value;
+  }
+  const codes = new Set<string>(LANGUAGES.map(({ code }) => code));
+  const words = (await backupWordRows(codes)).map(({ language, word, level, changed, how }) => ({ language, word, level, ...(changed !== undefined && { changed }), ...(how !== undefined && { how }) }));
+  // The same for phrases.
+  const phraseRows = (await storedPhrases().catch(() => [])).filter((row) => !codes.has(row.language));
+  await Promise.all([...codes].map((code) => phraseStore.load(code)));
+  for (const code of codes) phraseRows.push(...phraseStore.exportRows(code));
+  // And for notes.
+  const noteRows = (await storedNotes().catch(() => [])).filter((row) => !codes.has(row.language));
+  await Promise.all([...codes].map((code) => notes.load(code)));
+  for (const code of codes) noteRows.push(...notes.exportRows(code));
+  await loadPractice();
+  // Notes stay on this device when the reader chose so (story KW15): word notes, and the notes on phrases.
+  const withNotes = backupNotes.peek();
+  return {
+    app: 'hilight',
+    backup: 1,
+    created: new Date().toISOString(),
+    device: thisDevice(),
+    words,
+    phrases: withNotes ? phraseRows : phraseRows.map(({ note: _note, ...row }) => row),
+    notes: withNotes ? noteRows : [],
+    lookups: storedLookups(),
+    lookedUpForms: await lookedUpFormsFor(words),
+    practice: storedPractice(),
+    phrasePractice: storedPhrasePractice(),
+    ...(withBooks ? { books: await backupBooks() } : {}),
+    settings,
+  };
+}
+
+/** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
+export async function downloadBackup(options: BackupOptions = { withBooks: true }, at?: MessageAt): Promise<void> {
+  try {
+    const { backup, file } = await copyFile(options);
+    download(file);
+    backupMade();
+    notice(`${downloadsHere()} ${describeBackup(backup, fileSaid(file, at))}`, at);
+  } catch (error) {
+    console.error('[vocab] backup failed:', error);
+    failure(BACKUP_FAILED, at);
+  }
+}
+
+async function copyFile(options: BackupOptions): Promise<{ backup: Backup; file: File }> {
+  const backup = await sealBackup(await makeBackup(options));
+  const name = backupFileName(thisDevice(), new Date());
+  return { backup, file: new File([JSON.stringify(backup)], name, { type: 'application/json' }) };
+}
+
+function download(file: File): void {
+  const url = URL.createObjectURL(file);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = file.name;
+  link.click();
+  // Withdrawn a minute later, not at once: some browsers read the file only after the click has returned, and Safari
+  // only once the reader has tapped Download in its question.
+  setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
+/**
+ * Save a copy of the words (story KW5). On a phone or tablet it goes straight on to the share sheet, since a copy left
+ * in the same phone's Downloads is not safe; where the browser cannot send files, and on a computer, it downloads.
+ */
+export async function saveCopy(at?: MessageAt): Promise<void> {
+  let made: { backup: Backup; file: File };
+  try {
+    // With the books, so that a cleared browser gets its shelf and reading places back too (step 1 walk, Gwen).
+    made = await copyFile({ withBooks: true });
+  } catch (error) {
+    console.error('[vocab] backup failed:', error);
+    failure(BACKUP_FAILED, at);
+    return;
+  }
+  const { backup, file } = made;
+  if (sendsCopies() && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+    try {
+      // The file alone: with a title, iPhone's Save to Files also saved a small text file holding the name
+      // ("text 3.txt" beside the backup, Ane's iPhone, 18 Dec).
+      await navigator.share({ files: [file] });
+      backupMade();
+      notice(`Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        // Earlier backups stay where they were sent: only with none is this device the only place (promise D-034).
+        notice(lastCopySaved() === undefined ? `Nothing was sent. Your words are still only on ${deviceHere()}.` : 'Nothing was sent, so no new backup was made.', at);
+        return;
+      }
+      // Sending failed: the copy is downloaded instead.
+    }
+  }
+  download(file);
+  backupMade();
+  // Where it went (R16 D3), then what it holds.
+  notice(`${downloadsHere()} ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
+}

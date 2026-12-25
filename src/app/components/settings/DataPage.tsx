@@ -5,7 +5,7 @@
  * Remove (a download not on the device is a dashed row with Get); Stays here: the use record's switch.
  */
 import { PlacedMessage } from '../PlacedMessage';
-import { percentText } from '../../percent';
+import { percentText } from '../../../percent';
 import { Icon } from '../Icon';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
@@ -16,12 +16,12 @@ import { FAMILY_LANGUAGES } from '../../../families/families';
 import languageFiles from '../../language-files.json';
 import { canSpeak, listenVoice } from '../../../sound/speech';
 import { removeVoices, storedVoiceData } from '../../../voice/built-in-voice';
-import { usesBuiltIn } from '../../../voice/listen';
+import { usesBuiltIn } from '../../listen';
 import { builtInVoice, ENGINE_NAMES } from '../../../voice/voice-table';
 import { analyserState, refreshAnalyserDownloaded, removeAnalyserFile, setAnalyserEnabled } from '../../analysers';
 import { formTableBytes, formTableLoads, formTablesEnabled, formTablesManifest, refreshFormTables, removeFormTableData, setFormTablesEnabled } from '../../form-tables';
 import { dictionaryBytes, dictionaryLoads, dictionarySize, dropDictionary, getDictionary, refreshDictionary } from '../../offline-dictionaries';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { LiveRegion } from '../LiveRegion';

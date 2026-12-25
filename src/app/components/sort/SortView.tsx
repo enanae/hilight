@@ -32,7 +32,7 @@ import {
 import { normalizeWord } from '../../../text/tokenizer';
 import { isNotForMe } from '../../../vocab/not-for-me';
 import { vocabulary } from '../../../vocab/vocabulary';
-import { reader } from '../../actions';
+import { reader } from '../../book-reader';
 import { isNameKey, joinWords } from '../../corrections';
 import { bookIdOf } from '../../diary';
 import { beforeOf, sortTitle, tappedItems, closeSort, draftHere, itemsFor, readPile, restoreWords, saveOutcomes, sort, sortSize, itemsSoon, sortStraight, startReading, roundAtEnd, goOnHere, goOnFromRound, sortedEarlier } from '../../sort';
@@ -62,6 +62,9 @@ export function SortView(): JSX.Element | null {
   useEffect(refresh, []);
   // The words of the sort's next cards are looked up while Sort is open, so that each card's definition is there.
   useEffect(startSortAhead, []);
+  // Another place opened over Sort (Vocabulary from the word panel, a key) closes it as its own Close does: the answers
+  // given so far are saved. Only Close saved them, so the words stood unmarked and a backup held none of them.
+  useEffect(() => closeSort, []);
   if (sources === null) return null;
   return <SortPlace sources={sources} refresh={refresh} />;
 }

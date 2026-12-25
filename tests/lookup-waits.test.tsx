@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { DefinitionPopup, OFFLINE_MESSAGE } from '../src/app/components/DefinitionPopup';
+import { DefinitionPopup } from '../src/app/components/DefinitionPopup';
+import { OFFLINE_MESSAGE } from '../src/app/components/word-panel/use-offline-notice';
 import { WordSheet } from '../src/app/components/vocab/WordSheet';
 import { definition, language, toasts } from '../src/app/state';
 import { forgetRemembered, isDefinitionCached } from '../src/dictionary/definition-memory';
@@ -50,7 +51,7 @@ describe('placeholders while a definition loads', () => {
   });
 
   it('are not shown for an entry this session has already read from the cache', async () => {
-    await putDefinition('es', 'casa', 'wiktionary:11', ENTRY);
+    await putDefinition('es', 'casa', 'wiktionary:12', ENTRY);
     expect(await isDefinitionCached('es', 'casa')).toBe(true);
     const popup = open();
     expect(popup.querySelector('.hl-ph-line')).toBeNull();
@@ -62,7 +63,7 @@ describe('placeholders while a definition loads', () => {
     const { container, unmount } = render(<WordSheet {...props} group={{ key: 'nube', words: [{ word: 'nube', level: 0 }] }} />);
     expect(container.querySelector('.vb-entry-meaning')?.textContent).toContain('Looking up the definition…');
     unmount();
-    await putDefinition('es', 'casa', 'wiktionary:11', ENTRY);
+    await putDefinition('es', 'casa', 'wiktionary:12', ENTRY);
     await isDefinitionCached('es', 'casa');
     // The line also waits for the language's word types (WordHead's `ready`), loaded once a session: on a busy machine
     // the file was not in yet when the page opened, and the line still said "Looking up the definition…" (deploys of

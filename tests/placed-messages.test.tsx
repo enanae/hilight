@@ -66,7 +66,9 @@ describe('a message in the place it is about (round A, MA4)', () => {
   it('is asked for by every action MA4 lists: none of them can still raise a toast', () => {
     // Each action that says what it did in its own place passes that place to showUndo.
     const placed = {
-      'app/actions.ts': ["place: 'shelf-row'", "place: 'practice-card'", 'markChapterKnown(atEnd'],
+      'app/open-book.ts': ["place: 'shelf-row'"],
+      'app/actions.ts': ["place: 'practice-card'"],
+      'app/mark-chapter.ts': ['markChapterKnown(atEnd'],
       'app/word-levels.ts': ["place: 'level-list'"],
       'app/give-back-levels.ts': ["place: 'what-changed'"],
       'app/join-words.ts': ["place: 'what-changed'"],
@@ -76,7 +78,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/moved-on-reopening.ts': ["place: 'what-changed'"],
       'app/components/practice/DefinitionsSheet.tsx': ["place: 'practice-card'"],
       'app/analysers.ts': ["place: 'setting'"],
-      'app/backup.ts': ['showUndo(said.message, async () => {', '}, at, undefined, undefined, said.detail);'],
+      'app/restore-backup.ts': ['showUndo(said.message, async () => {', '}, at, undefined, undefined, said.detail);'],
       'app/corrections.ts': ["place: 'corrections'"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
       'app/components/settings/DataPage.tsx': ["{ place: 'data', key: 'forget' }"],

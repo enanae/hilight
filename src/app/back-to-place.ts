@@ -3,11 +3,11 @@
  * back. A second jump keeps the first place. The place is let go once the reader reads on for a page where they
  * landed, goes back, or opens another book. The desktop Contents column (story W4) reads `keptPlace` too.
  */
-import { percentText } from './percent';
+import { percentText } from '../percent';
 import { effect, signal } from '@preact/signals';
 import { keptPlace, type KeptPlace } from './kept-place';
 import type { BookLocation, TocItem } from '../types';
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { onePage, pathTo } from './contents';
 import { actionToast, type ActionToast } from './state';
 import { WIDER_THAN_PHONE } from '../screen-size';

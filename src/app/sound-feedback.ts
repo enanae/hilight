@@ -16,11 +16,11 @@
  * there only the finished round (which a tap finishes) can be felt.
  */
 import { levelRank } from '../levels/config';
-import { levels } from '../app/state';
-import { onLevelSet } from '../app/level-source';
-import { playClip, preloadClips } from './player';
-import { soundsOn, vibrationOn } from './settings';
-import { vibrate, type Pattern } from './vibration';
+import { levels } from './state';
+import { onLevelSet } from './level-source';
+import { playClip, preloadClips } from '../sound/player';
+import { soundsOn, vibrationOn } from '../sound/settings';
+import { vibrate, type Pattern } from '../sound/vibration';
 
 /** The share of the stroke the first level (Unknown) plays; the stroke grows from there, level by level. */
 const SHORTEST_STROKE = 0.3;

@@ -9,7 +9,7 @@
  *    sense only in brackets ("(completed action marker)") names none, and the order stays.
  */
 import type { Definition, DictionaryEntry } from '../types';
-import { meaningNaming } from '../app/sense-fit';
+import { meaningNaming } from './sense-fit';
 import { hanziTable, tableReadings, type TableReading } from '../text/analysers/hanzi-entries';
 
 /** A reading as the two sources are compared: tone-marked pinyin, lower case. */

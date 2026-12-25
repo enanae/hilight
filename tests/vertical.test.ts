@@ -124,6 +124,7 @@ describe('the reader with vertical text', () => {
     level: () => 0 as const,
     levelWord: (_language: string, word: string) => word,
     saved: () => [],
+    eachSaved: () => [],
     changedAt: () => undefined,
     set: async () => [],
     importRows: async () => 0,

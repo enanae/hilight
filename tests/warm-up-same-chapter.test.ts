@@ -6,7 +6,7 @@ import type { Book } from '../src/types';
 
 const place = vi.hoisted(() => ({ screensLeft: 0 as number | null, fraction: 0.97 }));
 
-vi.mock('../src/app/actions', async () => {
+vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
     reader: {
@@ -20,7 +20,7 @@ vi.mock('../src/app/actions', async () => {
   };
 });
 
-const { reader } = await import('../src/app/actions');
+const { reader } = await import('../src/app/book-reader');
 const { nextChapter, pagesAheadNow, readinessOf, scopeOf } = await import('../src/app/warm-up');
 const { DEFAULT_LEVELS } = await import('../src/levels/config');
 

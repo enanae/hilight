@@ -5,7 +5,7 @@
  * and the undo notice takes it back. Phone size with touch.
  */
 import assert from 'node:assert/strict';
-import { setTimeout as sleep } from 'node:timers/promises';
+import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
@@ -27,13 +27,7 @@ async function selectThree(page) {
     const first = words.findIndex((s) => h.inView(s) && s.textContent === 'Marta');
     return words.slice(first, first + 3).map((s) => h.rect(s));
   });
-  await page.touch('touchStart', [run[0]]);
-  for (let i = 1; i <= 12; i++) {
-    await sleep(16);
-    await page.touch('touchMove', [{ x: run[0].x + ((run[2].x - run[0].x) * i) / 12, y: run[0].y }]);
-  }
-  await sleep(16);
-  await page.touch('touchEnd', []);
+  await page.dragFinger(pointsAlong(run[0], run[2]));
   await page.waitFor(() => window.__e2e.popupLabel() === 'Phrase: Marta vivía en', { message: 'the phrase sheet' });
 }
 

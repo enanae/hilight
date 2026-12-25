@@ -1,0 +1,18 @@
+# All browser tests three times on the same commit, to find tests that give different answers on the same code. The job
+# "Report" names each test that passed in one round and failed in another.
+#
+# Started by putting the label "all tests three times" on a pull request, or by hand on the Actions page. It takes
+# about two hours, because the full set never uses more than six machines at a time (browser-tests.yml).
+name: Browser tests, three times
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+permissions:
+  contents: read
+jobs:
+  three-rounds:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'all tests three times'
+    uses: ./.github/workflows/browser-tests.yml
+    with:
+      rounds: 3

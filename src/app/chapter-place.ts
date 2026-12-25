@@ -3,7 +3,7 @@
  * screen, the pages left in it, and its number among the story's chapters. A page is one of the reader's screens at
  * their text size, in the bottom bar and in Contents alike.
  */
-import { reader } from './actions';
+import { reader } from './book-reader';
 import { readingOf } from './book-reading';
 import { bookChapters, chapterKeyOf } from './book-chapters';
 import { CHARS_PER_PAGE, chapterPages, entryFacts, pathTo, roundPagesUp, type ContentsState, type EntryFacts, type StoryChars } from './contents';

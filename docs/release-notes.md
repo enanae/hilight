@@ -4,6 +4,38 @@ The newest release is at the top. The version is the one in `package.json`; the 
 
 A new version comes out every Friday, with the changes from that week. Urgent fixes between Fridays change only the last number, as in 2.1.1.
 
+## HiLight 2.4.0
+
+Released on 25 December 2026, with the changes from 23 to 25 December.
+
+### Arabic
+
+- Arabic is no longer in beta. In a check of 314 words in news articles, the first definition HiLight showed was right for 84 words in 100. Before, it was right for 77. Help with expressions and grammar in Arabic is still in beta.
+- When several Arabic words are spelled the same, HiLight now shows the most common one first more often. For example, the first definition shown for “دورا” is now “a role”. Before, it was a rare verb.
+- Common definitions of Arabic words are now listed before rare ones more often.
+- Definitions were added for about 200 Arabic words that had none.
+- If an Arabic verb form can mean both “I” and “she”, HiLight now names both. Before, you saw only one of them, and it could be the wrong one.
+
+### Other languages
+
+- Some definitions that were missing are now shown, such as those for “mer” in Norwegian, “enemmän” in Finnish and “benim” in Turkish.
+
+### Speed
+
+- In very long Chinese chapters, you can now see your highlights within seconds of going to a new chapter. Before, this could take minutes.
+- In most languages, there is a much shorter pause when you go on to a long chapter.
+- If you open a second Chinese or Japanese book without closing HiLight, you can scroll and tap sooner.
+- The first time you open each book in this version, HiLight reads through it once more. After later updates, HiLight will do this only if words are recognised in a new way.
+
+### Reading
+
+- If you opened Recent books just after opening a book, the text could move by a few lines, so the next time you came back to the wrong place. This is fixed.
+- In Safari on an iPad or in a small window on a Mac, the ends of the lines were hidden when you opened Vocabulary, Practice, Contents or Settings beside the book. You can now read the whole line.
+
+### Keeping your words safe
+
+- On a laptop, if you opened a word in Vocabulary from the text while you were sorting words, the levels you had just chosen in Sort were not saved, and starting a new sort lost them. They are now saved as soon as you leave Sort.
+
 ## HiLight 2.3.0
 
 Released on 23 December 2026, with the changes from 22 to 23 December.

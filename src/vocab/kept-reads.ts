@@ -7,7 +7,7 @@ import type { Book } from '../types';
 import type { KeptBookRead } from './book-read';
 
 export interface KeptReads {
-  /** The book's read, when it was made in this language, with this word splitting (splitting-key.ts) and by this version of the app. */
+  /** The book's read, when it was made in this language, with this word splitting (splitting-key.ts) and by a version of the app that splits text the same way. */
   find(book: Book, language: string, splitting: string): Promise<KeptBookRead | null>;
   /** Keep it in place of the one kept before: a book has one. */
   keep(book: Book, language: string, splitting: string, read: KeptBookRead): Promise<void>;

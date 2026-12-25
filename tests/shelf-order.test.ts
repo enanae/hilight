@@ -1,7 +1,8 @@
 // @vitest-environment node
 // RT8: the shelf keeps its covers in a fixed order, and offers the language's starter book beside a lone book.
 import { describe, expect, it, vi } from 'vitest';
-vi.mock('../src/app/actions', () => ({ closeBook: vi.fn(), openShelfBook: vi.fn(), openBookFile: vi.fn(), reader: {} }));
+vi.mock('../src/app/open-book', () => ({ closeBook: vi.fn(), openShelfBook: vi.fn(), openBookFile: vi.fn() }));
+vi.mock('../src/app/book-reader', () => ({ reader: {} }));
 import { inShelfOrder, starterOnShelf } from '../src/app/components/RunningHead';
 import type { ShelfBook } from '../src/vocab/db';
 

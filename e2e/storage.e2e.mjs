@@ -1,9 +1,10 @@
 /** What survives a reload, a backup round trip, and a reload with no network (phone size). */
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { addFromCopy, closeSettings, openCopies, openSettingsAt } from './lib/settings.mjs';
+import { downloadedJson } from './lib/downloads.mjs';
 
 // Marked in the word panel, which is then closed so the page is left as a reader would leave it.
 async function markAndClose(page, word, nth = 0) {
@@ -93,13 +94,8 @@ export async function backupAndImport(ctx) {
   // Copies are saved and opened in Copies of your words (story KW5), reached from Settings' Data page.
   await openCopies(page);
   await page.clickButton('Back up now', { within: '.copies-place' });
-  let file = null;
-  for (const deadline = Date.now() + 10_000; !file && Date.now() < deadline; await sleep(100)) {
-    file = readdirSync(downloads).find((f) => f.endsWith('.json'));
-  }
-  assert.ok(file, `a .json download (folder holds: ${readdirSync(downloads).join(', ') || 'nothing'})`);
+  const { name: file, path, contents: backup } = await downloadedJson(downloads);
   assert.match(file, /^HiLight words, .+, \d{1,2} \w{3} \d{4}, \d{2}\.\d{2}\.json$/);
-  const backup = JSON.parse(readFileSync(join(downloads, file), 'utf8'));
   const text = JSON.stringify(backup);
   assert.ok(text.includes('"casa"'), 'the backup holds "casa"');
   await closeSettings(page);
@@ -115,7 +111,7 @@ export async function backupAndImport(ctx) {
   if (await page.evaluate(() => window.__e2e.button('Back to the book') !== null)) await page.clickButton('Back to the book');
   await openCopies(page);
   // What the copy would do is shown first (story KW3); then said under the buttons (round A, MA4).
-  const notice = await addFromCopy(page, join(downloads, file));
+  const notice = await addFromCopy(page, path);
   assert.doesNotMatch(notice, /could not|not a backup/i, `the import succeeded: "${notice}"`);
   await page.waitFor(() => window.__e2e.levelsOf('casa').every((l) => l === '1'), { message: `"casa" learning again after the import (notice: ${notice})` });
 }
@@ -186,7 +182,8 @@ export async function onlyTheListsOfTheLanguageReadAreKept(ctx) {
     page.evaluate(async () => {
       const name = (await caches.keys()).find((cache) => cache.startsWith('hilight-app-'));
       const kept = name ? (await (await caches.open(name)).keys()).map((request) => request.url) : [];
-      return kept.filter((url) => /\/(glosses|expressions)-/.test(url));
+      // With a language's code: the code that finds expressions on the page may be a file named expressions too.
+      return kept.filter((url) => /\/(glosses|expressions)-[a-z]{2}-/.test(url));
     });
   let kept = [];
   for (const deadline = Date.now() + 20_000; Date.now() < deadline; await sleep(200)) {

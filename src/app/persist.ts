@@ -1,6 +1,6 @@
 import { readStored, storageProblemReported, writeStored } from '../storage';
 import { changesSinceBackup } from './backup-reminder';
-import { currentPlace } from './home-screen';
+import { currentPlace } from '../home-screen';
 import { dataKeptByBrowser } from './backup-risk';
 import { ask, isWaiting, type RequestAnswerAt } from './requests';
 

@@ -14,7 +14,7 @@ const read = readOf([['La casa de Rosa.', 'Vino el gato.']], 'es').toKeep();
 const file = (text: string) => new Blob([text]);
 const book = (title: string) => ({ title }) as Book;
 
-/** Put a book on the shelf and open it, as actions.ts does. */
+/** Put a book on the shelf and open it, as open-book.ts does. */
 async function open(title: string): Promise<Book> {
   const { id } = await saveBook({ id: title, name: title, title, author: '', language: 'es', sectionIndex: 0, scrollFraction: 0, file: file(title) });
   const opened = book(title);
@@ -38,10 +38,10 @@ describe("a shelf book's kept read", () => {
     expect(await keptReads.find(opened, 'es', 'browser 2')).toBeNull();
   });
 
-  it('is not used by another version of the app, nor in another version of the browser', async () => {
+  it('is not used by a version of the app that splits text otherwise, nor in another version of the browser', async () => {
     const opened = await open('Uno');
     await keptReads.keep(opened, 'es', 'browser 1', read);
-    const newer = vi.spyOn(version, 'thisVersion').mockReturnValue('index-NEWER.js');
+    const newer = vi.spyOn(version, 'splittingCode').mockReturnValue('another');
     expect(await keptReads.find(opened, 'es', 'browser 1')).toBeNull();
     newer.mockRestore();
     const browser = vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Another browser');

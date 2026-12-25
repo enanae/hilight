@@ -1,4 +1,4 @@
-import { translationKeepsName } from '../src/app/sense-fit';
+import { translationKeepsName } from '../src/dictionary/sense-fit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { countWord, emptyCapitals, isBookName, namesOfBook, printedOnlyAsName, setBookNames } from '../src/text/book-names';
 import { readOf } from './read-of';

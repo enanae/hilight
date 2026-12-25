@@ -11,7 +11,7 @@ import { phraseStore, type PhraseChange, type SavedPhrase } from '../phrases/sto
 import { readBook } from '../vocab/book-scan';
 import { whenIdle } from '../browser-turns';
 import { slicePauses } from '../reader/slices';
-import { chunkSource, reader } from './actions';
+import { chunkSource, reader } from './book-reader';
 import { CoverageTally, type Coverage } from '../vocab/coverage';
 import { vocabulary } from '../vocab/vocabulary';
 import { openBookWords } from './book-words';

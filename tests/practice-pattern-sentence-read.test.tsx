@@ -4,12 +4,15 @@ import { render, waitFor } from '@testing-library/preact';
 import type { Book } from '../src/types';
 
 const open = vi.hoisted(() => ({ book: null as unknown, section: null as unknown }));
-vi.mock('../src/app/actions', async (original) => {
-  const actual = await original<typeof import('../src/app/actions')>();
+vi.mock('../src/app/book-reader', async (original) => {
+  const actual = await original<typeof import('../src/app/book-reader')>();
   const { signal: make } = await import('@preact/signals');
   open.book = make(null);
   open.section = make(0);
-  return { ...actual, reader: new Proxy(actual.reader, { get: (target, key) => (key === 'book' ? open.book : key === 'sectionIndex' ? open.section : Reflect.get(target, key)) }) };
+  return {
+    ...actual,
+    reader: new Proxy(actual.reader, { get: (target, key) => (key === 'book' ? open.book : key === 'sectionIndex' ? open.section : Reflect.get(target, key)) }),
+  };
 });
 
 const { PhraseCard } = await import('../src/app/components/practice/StepCard');

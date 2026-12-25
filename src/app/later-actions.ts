@@ -1,7 +1,8 @@
 /**
  * The start page's doors into the reading app. The start page is drawn before the reader's code has arrived (main.tsx,
- * felt speed 9 Dec), so what it asks of that code goes through here: each call waits for actions.ts, which is fetched
- * once, right after the start page shows, and is usually there long before the first tap.
+ * felt speed 9 Dec), so what it asks of that code goes through here: each call waits for the files that open books and
+ * switch the language, which are fetched once, right after the start page shows, and are usually there long before the
+ * first tap.
  */
 import type { ShelfBook } from '../vocab/db';
 import { readingPartWhenItComes } from './reading-part-loader';
@@ -11,10 +12,20 @@ import { readingPartWhenItComes } from './reading-part-loader';
  * import() resolved in no set order, and a book chosen while another was still being fetched could be opened first
  * and then lose to the one chosen before it (edge-files, 5 in 30 tries under load, 16 Dec 2026).
  */
-let loading: Promise<typeof import('./actions')> | null = null;
+let loading: Promise<LaterActions> | null = null;
+
+/** What the start page asks of the reading app. */
+type LaterActions = typeof import('./open-book') & Pick<typeof import('./book-language'), 'changeLanguage'>;
+
+const fetchActions = async (): Promise<LaterActions> => {
+  // actions.ts comes with them: it answers the reader's taps and hears of every change to the words.
+  const [books, { changeLanguage: change }] = await Promise.all([import('./open-book'), import('./book-language'), import('./actions')]);
+  return { ...books, changeLanguage: change };
+};
+
 /** A fetch that failed (a shaky connection) is tried again on the next call, not held as failed until a reload. */
 const actions = () =>
-  (loading ??= import('./actions').catch((error: unknown) => {
+  (loading ??= fetchActions().catch((error: unknown) => {
     loading = null;
     throw error;
   }));
@@ -30,27 +41,27 @@ const bookActions = async () => {
   return actions();
 };
 
-/** The reader's choice of language (actions.ts). */
+/** The reader's choice of language (book-language.ts). */
 export async function changeLanguage(code: string): Promise<void> {
   return (await actions()).changeLanguage(code);
 }
 
-/** Open a book kept on this device (actions.ts). */
+/** Open a book kept on this device (open-book.ts). */
 export async function openShelfBook(entry: Pick<ShelfBook, 'id' | 'name'>): Promise<void> {
   return (await bookActions()).openShelfBook(entry);
 }
 
-/** Take a book off the shelf (actions.ts). */
+/** Take a book off the shelf (open-book.ts). */
 export async function removeFromShelf(id: string): Promise<void> {
   return (await actions()).removeFromShelf(id);
 }
 
-/** Open the first of the files chosen or dropped (actions.ts). */
+/** Open the first of the files chosen or dropped (open-book.ts). */
 export async function openBookFiles(files: ArrayLike<File>): Promise<void> {
   (await bookActions()).openBookFiles(files);
 }
 
-/** Open a file, with the book's language when the app knows it (actions.ts). */
+/** Open a file, with the book's language when the app knows it (open-book.ts). */
 export async function openBookFile(...args: Parameters<Awaited<ReturnType<typeof actions>>['openBookFile']>): Promise<void> {
   return (await bookActions()).openBookFile(...args);
 }

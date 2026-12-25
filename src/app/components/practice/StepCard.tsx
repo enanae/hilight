@@ -64,12 +64,12 @@ import { openPhraseDefinitionCheck } from './PhraseDefinitionSheet';
 import { useAskedForm } from './use-asked-form';
 import { FormCard } from '../word-panel/FormCard';
 import { PhraseTranslation } from '../PhraseTranslation';
-import type { SentenceTranslations } from '../../sense-fit';
+import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 
 interface Answers {
   /** `picked`: the choice picked, on a card with choices to pick from. */
   onAnswer(correct: boolean, picked?: string): void;
-  /** The answer is being shown: a page turns (sound/feedback.ts). */
+  /** The answer is being shown: a page turns (sound-feedback.ts). */
   onShown(): void;
 }
 
@@ -459,7 +459,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
       </PickCard>
     );
   }
-  // Still looked up: the choices are on their way (PracticeView's cardOf gives Recognise without them only then).
+  // Still looked up: the choices are on their way (use-session-cards.ts, cardOf, gives Recognise without them only then).
   if (step === RECOGNISE && result === null) {
     return (
       <RecogniseWaiting>

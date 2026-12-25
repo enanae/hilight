@@ -38,13 +38,14 @@ export async function sudachiSplitsTheJapaneseStarterBook(ctx) {
   assertPackBuilt(ctx);
   const started = Date.now();
   const page = await openWithPack(ctx, 'sudachi');
+  // The book is shown split the simpler way for a moment before the pack's words are drawn.
+  await page.waitFor(() => window.__e2e.words().some((s) => s.dataset.word === '忘れる'), { message: '忘れている is saved as 忘れる' });
   ctx.measure('Sudachi: book open to words split', Date.now() - started, 'ms');
   const words = await wordsShown(page);
   // Sudachi keeps そうして whole at the start of a clause (the rules join what it cuts), and splits verbs as IPADIC does.
   assert.ok(words.includes('そうして'), 'そうして is one word');
   // 羅生門 is a word of Sudachi's dictionary; IPADIC cuts the name of the gate into 羅生 + 門.
   assert.ok(words.includes('羅生門'), '羅生門 is one word');
-  assert.ok(words.includes('忘れる'), '忘れている is saved as 忘れる');
   const memory = await page.memory();
   ctx.measure('Sudachi: page JS heap', Math.round(memory.jsHeapUsed / 1e6), 'MB');
 }
@@ -173,9 +174,7 @@ export async function marksStayAfterACloseWhileSudachiRan(ctx) {
     for (const tab of Object.values(inUse.tabs)) if (tab.open) tab.holder = { kind: 'pack', language: 'ja' };
     localStorage.setItem('hilight-in-use', JSON.stringify(inUse));
   });
-  // Never answered: the page is gone.
-  void page.session.send('Page.crash').catch(() => {});
-  await new Promise((resolve) => setTimeout(resolve, 1000));
+  await page.crash();
   await page.goto(ctx.appUrl);
   await page.waitForBook({ timeout: 60_000 });
   await page.waitFor(() => document.querySelector('.action-toast')?.textContent.includes('closed unexpectedly') || null, { timeout: 15_000, message: 'the message' });

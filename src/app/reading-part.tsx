@@ -7,7 +7,11 @@
 import { effect, untracked } from '@preact/signals';
 import { useEffect } from 'preact/hooks';
 import { keepFillingIn } from '../phrases/fill-in';
-import { reader, restoreLastBook, saveReadingPosition } from './actions';
+// Gives the reader its answers to taps, and hears of every change to the words.
+import './actions';
+import { reader } from './book-reader';
+import { restoreLastBook } from './open-book';
+import { saveReadingPosition } from './reading-place';
 import { ChangedList } from './components/ChangedList';
 import { handleKeydown } from './shortcuts';
 import { language, modal } from './state';
@@ -25,6 +29,7 @@ import { startTipEvents } from './tip-events';
 import { watchForBeginners } from './beginner-slip';
 import { startEndHandles } from './end-handles';
 import { watchOpenBook } from './book-words';
+import { stopWorkOnClosedBooks } from './closed-book';
 import { keepBookReads } from './keep-book-reads';
 
 export { ReaderArea } from './components/ReaderArea';
@@ -43,6 +48,7 @@ export function startReading(): void {
   if (!import.meta.env.DEV) keepBookReads();
   // The open book's words, for its counts and its start (what the reader knew when they began).
   watchOpenBook();
+  stopWorkOnClosedBooks(reader.book);
   // Words read past become Known, where the reader turned that on (R19 Q4).
   watchReadPast();
   // Reading time, for a request about words at risk that waits too long for a chapter end (story MA6).

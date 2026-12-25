@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { formMeaning, formSaysNoTime } from '../src/forms/form-meaning';
-import type { FoundCard } from '../src/app/components/word-panel/FormCard';
+import type { FoundCard } from '../src/forms/paradigm-layout';
 
 const found = (title: string, place = 'yo'): FoundCard => ({ card: { title, cells: [] } as unknown as FoundCard['card'], group: '', place });
 

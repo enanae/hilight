@@ -14,7 +14,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { comparisonSaid, comparisonsWanted, compareShares, currentBookOf, currentWords, shareKnown, shortTitle, wordsOf } from '../compare-books';
 import type { Book } from '../../types';
 import { LONG_PRESS_MS } from '../../reader/long-press';
-import { percentDrawn, percentText } from '../percent';
+import { percentDrawn, percentText } from '../../percent';
 import { shelf } from '../shelf';
 import { language, vocabularyVersion } from '../state';
 
