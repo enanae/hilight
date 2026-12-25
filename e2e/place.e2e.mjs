@@ -140,8 +140,31 @@ export async function reopenedBookShowsTheSameFirstWordWithoutScrollAnchoring(ct
 }
 
 /** In a section that holds two chapters, the bottom bar names the one on screen, also after the text size changes. */
-/** A chapter this long is marked for several seconds on a phone this many times slower than the machine of the test. */
-const SLOW_PHONE = 4;
+/**
+ * Holds back the app's work in slices (browserYield in src/browser-turns.ts) from the moment the book is at its place
+ * with words highlighted on screen, until `window.__letWorkGoOn()`. So the reader's scroll or tap surely comes while
+ * words above are still to be highlighted, on a fast machine and on a slow one.
+ */
+const HOLD_WORK = `(() => {
+  const goOn = scheduler.yield.bind(scheduler);
+  const waiting = [];
+  let holding = false;
+  let released = false;
+  const atItsPlace = () => {
+    const e2e = window.__e2e;
+    return e2e?.scroller()?.scrollTop > 0 && e2e.words().some((word) => e2e.inView(word));
+  };
+  scheduler.yield = () => {
+    holding ||= !released && atItsPlace();
+    return holding ? new Promise((resolve) => waiting.push(resolve)) : goOn();
+  };
+  window.__workIsHeld = () => holding;
+  window.__letWorkGoOn = () => {
+    released = true;
+    holding = false;
+    for (const resolve of waiting.splice(0)) resolve();
+  };
+})()`;
 
 /**
  * The words above the screen are marked last, and a line of theirs can then wrap otherwise. The text the reader has
@@ -154,12 +177,11 @@ async function theTextStaysStillAfter(ctx, act) {
   await page.clickButton('Larger text');
   await page.clickButton('Larger text');
   await page.settled({ atLeast: 1500 });
-  await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOW_PHONE });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: HOLD_WORK });
   await page.reload();
-  await page.waitFor(() => window.__e2e.words().length > 0 && window.__e2e.scroller().scrollTop > 0, { timeout: 30_000, message: 'the words on screen marked' });
+  await page.waitFor(() => window.__workIsHeld(), { timeout: 30_000, message: 'the words on screen marked, and the rest held back' });
   await act(page);
-  // Not page.settled(), which waits for the marking to end.
-  await new Promise((resolve) => setTimeout(resolve, 600));
+  await page.settled({ atLeast: 600 });
   const moved = await page.evaluate(async () => {
     const top = window.__e2e.scroller().getBoundingClientRect().top;
     const words = () => window.__e2e.words();
@@ -178,15 +200,13 @@ async function theTextStaysStillAfter(ctx, act) {
     const from = await drawnAt();
     const count = words().length;
     let most = 0;
-    let last = count;
-    // Until every word is marked: their number has stood still for a second.
-    for (let changed = performance.now(); performance.now() - changed < 1000; ) {
+    window.__letWorkGoOn();
+    // Until the reader says that every word is marked, and one look after that.
+    for (let marking = true; marking; ) {
+      marking = window.__e2e.busy();
       most = Math.max(most, Math.abs((await drawnAt()) - from));
-      const now = words().length;
-      if (now !== last) changed = performance.now();
-      last = now;
     }
-    return { most, wereLeft: last - count };
+    return { most, wereLeft: words().length - count };
   });
   assert.ok(moved.wereLeft > 5000, `words were still being marked once the page was scrolled (${moved.wereLeft})`);
   assert.ok(moved.most < 2, `the text on screen stayed still while they were marked (${moved.most} px)`);

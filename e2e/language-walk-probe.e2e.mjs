@@ -21,11 +21,11 @@
  *   WALK_ONLY=ar,ja WALK_STEPS=60 WALK_SEED=7 node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  *   WALK_START=long WALK_WORDS=20000 WALK_ONLY=zh,es node e2e/run.mjs --files=language-walk-probe.e2e.mjs
  */
-import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pageProcessMb } from './lib/page-memory.mjs';
 import { longBookReader } from './fixtures/long-books.mjs';
 
 export const onlyWhenNamed = true;
@@ -435,17 +435,6 @@ export async function aReaderWalksEveryLanguage(ctx) {
   console.log(`WALK done: ${found.length ? `problems in ${found.join(', ')}` : 'every walk clean'}`);
 }
 
-/** The memory of Chrome's largest page process in MB, or null where `ps` cannot tell. */
-function pageProcessMb() {
-  try {
-    const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n');
-    const sizes = lines.filter((line) => line.includes('--type=renderer')).map((line) => Number(line.trim().split(/\s+/)[0]) / 1024);
-    return sizes.length > 0 ? Math.round(Math.max(...sizes)) : null;
-  } catch {
-    return null;
-  }
-}
-
 /** The books of a long session, in turn (SESSION_BOOKS, comma list of starter languages; "long" is the long novel). */
 const SESSION_BOOKS = (process.env.SESSION_BOOKS ?? 'long,de,ko,fr,ja,es,zh,ar,long,ru,th,vi').split(',');
 const SESSION_ROUNDS = Number(process.env.SESSION_ROUNDS ?? SESSION_BOOKS.length);
@@ -468,7 +457,7 @@ export async function aLongSessionStaysWell(ctx) {
     await page.session.send('HeapProfiler.collectGarbage').catch(() => {});
     const { usedSize } = await page.session.send('Runtime.getHeapUsage').catch(() => ({ usedSize: 0 }));
     const elements = await page.evaluate(() => document.getElementsByTagName('*').length + [...document.querySelectorAll('*')].reduce((n, e) => n + (e.shadowRoot?.querySelectorAll('*').length ?? 0), 0)).catch(() => -1);
-    console.log(`SESSION ${label.padEnd(18)} ${Math.round((Date.now() - started) / 60_000)} min  heap ${Math.round(usedSize / 1e6)} MB  elements ${elements}  page process ${pageProcessMb() ?? '?'} MB  problems ${problems.length}`);
+    console.log(`SESSION ${label.padEnd(18)} ${Math.round((Date.now() - started) / 60_000)} min  heap ${Math.round(usedSize / 1e6)} MB  elements ${elements}  page process ${pageProcessMb(ctx) ?? '?'} MB  problems ${problems.length}`);
   };
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: LONG_TASKS });
   await page.goto(ctx.appUrl);
