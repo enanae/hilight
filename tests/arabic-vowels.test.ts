@@ -211,12 +211,12 @@ describe('reading an Arabic word by its printed vowels (first-page check, 8 Dec 
   });
 
   it('reads "verbal noun of (a verb)" by its own headword, not by the verb it names (24 Dec 2026)', () => {
-    const line = '<span class="form-of-definition">verbal noun of <span class="form-of-definition-link"><i class="mention"><a href="/wiki/جد#Arabic">جَدَّ</a></i></span></span>';
+    const line = '<span class="form-of-definition">verbal noun of <span class="form-of-definition-link"><i class="mention"><a class="mw-selflink-fragment" href="#Arabic">جَدَّ</a></i></span></span>';
     const earnestness: Section = { partOfSpeech: 'Noun', definitions: [line, 'seriousness'], headword: 'جِدّ' };
     const grandfather: Section = { partOfSpeech: 'Noun', definitions: ['grandfather'], headword: 'جَدّ' };
     expect(sectionsForPrint([earnestness, grandfather], 'جَدِّ', { noVerbs: true }).flatMap((s) => s.definitions)).toEqual(['grandfather']);
     // تَجْر "trade" under تَجَرَ stays out too: with it, تَجْرِي "it runs" was read as "my trade".
-    const trade: Section = { partOfSpeech: 'Noun', definitions: ['<span class="form-of-definition">verbal noun of <span class="form-of-definition-link"><i class="mention"><a href="/wiki/تجر#Arabic">تَجَرَ</a></i></span></span>'], headword: 'تَجْر' };
+    const trade: Section = { partOfSpeech: 'Noun', definitions: ['<span class="form-of-definition">verbal noun of <span class="form-of-definition-link"><i class="mention"><a class="mw-selflink-fragment" href="#Arabic">تَجَرَ</a></i></span></span>'], headword: 'تَجْر' };
     expect(sectionsForPrint([trade], 'تَجْرِ', { noVerbs: true })).toEqual([]);
   });
 
