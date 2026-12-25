@@ -6,6 +6,8 @@
  */
 import { ACTION_KEYS, keyOf } from './action-keys';
 import { sectionNoun } from '../reader/reader';
+import { openCopies } from './copies';
+import { openDiary } from './diary';
 import { closeBook } from './open-book';
 import { markChapterKnown } from './mark-chapter';
 import { reader } from './book-reader';
@@ -203,8 +205,8 @@ export const SHORTCUTS: Shortcut[] = [
     run: () => {},
   },
   {
-    mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+T, S, L, W',
-    help: 'Open Contents, Sort or Practice, or close the book, while a word is open',
+    mode: 'popup', section: 'In a definition', keys: [], label: 'Shift+letter',
+    help: 'Use a letter from the General list while a word is open, for example Shift+T to open Contents',
     run: () => {},
   },
   {
@@ -221,6 +223,14 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['t', 'T'], label: 'T',
     help: 'Open contents', letter: true, needsBook: true,
     run: () => togglePanel('toc'),
+  },
+  {
+    // A as in the menu row's Aa icon: T is Contents.
+    mode: 'reading', section: 'General', keys: ['a', 'A'], label: 'A',
+    help: 'Change the text size, colour scheme and line spacing', letter: true, needsClosedPanels: true, needsBook: true,
+    run: () => {
+      textSheetOpen.value = true;
+    },
   },
   {
     mode: 'reading', section: 'General', keys: ['k', 'K'], label: 'K',
@@ -244,6 +254,17 @@ export const SHORTCUTS: Shortcut[] = [
     mode: 'reading', section: 'General', keys: ['l', 'L'], label: 'L',
     help: 'Practise your saved words', letter: true,
     run: () => openPractice(),
+  },
+  {
+    // G as in log: R is the second book, L Practice.
+    mode: 'reading', section: 'General', keys: ['g', 'G'], label: 'G',
+    help: 'Open the reading log', letter: true, needsBook: true,
+    run: () => openDiary(),
+  },
+  {
+    mode: 'reading', section: 'General', keys: ['b', 'B'], label: 'B',
+    help: 'Open Backups', letter: true, needsBook: true,
+    run: () => openCopies(),
   },
   {
     mode: 'reading', section: 'General', keys: ['r', 'R'], label: 'R',

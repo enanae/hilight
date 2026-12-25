@@ -534,7 +534,7 @@ describe('the keys in help and in the popup', () => {
       ['W', 'Show the whole phrase, when the word is part of one'],
       ['+', 'Add to your lists'],
       ['V', 'Open the word in Vocabulary'],
-      ['Shift+T, S, L, W', 'Open Contents, Sort or Practice, or close the book, while a word is open'],
+      ['Shift+letter', 'Use a letter from the General list while a word is open, for example Shift+T to open Contents'],
       ['M', 'Switch Next and Previous between every word and only Unknown and highlighted words'],
       ['Esc', 'Close the definition'],
     ]);
