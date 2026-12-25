@@ -79,13 +79,6 @@
   font-size: var(--text-lg);
   line-height: 1.4;
 }
-.step-sample-gap {
-  display: inline-block;
-  width: 2.6em;
-  height: 1em;
-  border-bottom: 1.5px solid var(--text-muted);
-  vertical-align: -0.2em;
-}
 .step-sample-meaning {
   margin: var(--space-1) 0 0;
   font-size: var(--text-sm);
@@ -96,38 +89,32 @@
   font-size: var(--text-base);
   font-weight: 600;
 }
-/* Remember: the room where the meaning comes, empty. */
-.step-sample-room {
-  display: block;
-  width: 60%;
-  height: 0.6em;
-  margin-top: var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--fill);
+/* The practice card's own answers, gap and buttons (practice-card.css, practice-band.css, practice.css), smaller: only
+   sizes are set here, so that their colours and shapes follow the card. */
+.step-sample .practice-blank {
+  min-width: 2.6em;
 }
-.step-sample-choices {
-  display: flex;
+.step-sample .practice-choices {
   flex: none;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
+  gap: var(--space-1);
   max-width: 45%;
 }
-.step-sample-choice {
-  overflow: hidden;
+.step-sample .practice-choice {
+  min-height: 0;
   padding: var(--space-1) 12px;
-  border-radius: var(--radius-pill);
-  background: var(--control);
+  font-size: var(--text-sm);
+  cursor: inherit;
+}
+.step-sample .practice-choice .practice-choice-text {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+.step-sample-show {
+  flex: none;
+  max-width: 45%;
+  padding: var(--space-2) 14px;
   font-size: var(--text-sm);
   text-align: center;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.step-sample-choices.book-lang .step-sample-choice {
-  font-family: var(--book-lang-family, var(--font-book));
-}
-.step-sample-choice.right {
-  outline: 1.5px solid var(--known);
 }
 
 /* Space on this device (R22 mats-2): what HiLight keeps, biggest first, each with its size and Remove where it can go. */

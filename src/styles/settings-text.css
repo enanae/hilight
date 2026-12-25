@@ -132,7 +132,7 @@
   grid-column: 1 / -1;
 }
 
-/* Stronger marks: "Aa → Aa", a thin pale underline, then a thick one in the text colour. */
+/* Thicker underlines: "Aa Aa → Aa Aa", the marks as they are, then as the setting draws them. */
 .stronger-sample {
   display: inline-flex;
   align-items: center;
@@ -150,43 +150,25 @@
   color: var(--text);
   padding-inline: var(--space-1);
 }
-/* The same marks drawn both ways, whatever the reader has on now: thin and pale, then as data-marks="strong" draws them. */
-.stronger-sample-before .level-mark {
+/* The first pair is the page's own marks, and the second takes the strong marks' values (.marks-strong,
+   theme-tokens.css). Only with strong marks on does the first pair need drawing thin and pale. */
+:root[data-marks='strong'] .stronger-sample-before .level-mark {
   --mark-edge-width: 0px;
   text-decoration-thickness: 1.5px;
   text-decoration-color: color-mix(in srgb, var(--level-text) 45%, transparent);
 }
-.stronger-sample-after .level-mark {
-  --mark-edge-width: 1.5px;
-  text-decoration-thickness: 2px;
-  text-decoration-color: var(--level-text);
-}
-/* Cover the definition, while on: a Learning word, a covered stripe and the Show definition button, on a soft fill. */
+/* Cover the definition, while on: a Learning word and the word panel's own Show definition button, on the panel's
+   tone. */
 .covered-sample {
   display: flex;
   align-items: center;
   gap: var(--space-4);
   padding: 8px 10px;
   border-radius: var(--radius-lg);
-  background: var(--fill);
+  background: var(--surface);
 }
 .covered-sample-word {
   font-family: var(--font-book);
   font-size: var(--text-lg);
   padding: var(--space-1) 4px;
-}
-.covered-sample-stripe {
-  flex: 1;
-  min-width: 40px;
-  height: 18px;
-  border-radius: var(--radius-sm);
-  background: repeating-linear-gradient(135deg, var(--fill-strong) 0 6px, transparent 6px 12px);
-}
-.covered-sample-button {
-  padding: 6px 14px;
-  border-radius: var(--radius-pill);
-  background: var(--fill-strong);
-  font-weight: 600;
-  font-size: var(--text-base);
-  white-space: nowrap;
 }
