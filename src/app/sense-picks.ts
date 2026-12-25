@@ -23,7 +23,10 @@ function read(): Picks {
 
 const picks = signal<Picks>(read());
 
-const keyOf = (language: string, word: string) => `${language}\u0000${word}`;
+const keyAsSpelled = (language: string, word: string) => `${language}\u0000${word}`;
+
+/** By the spelling the word is saved in: Vocabulary's row asks for Haus, as it is written, while its page keeps the pick for haus. */
+const keyOf = (language: string, word: string) => keyAsSpelled(language, spellingKeyOf(word, language));
 
 /** The meaning picked for the word, as its text, or null. */
 export function pickedSense(language: string, word: string): string | null {
@@ -51,7 +54,7 @@ const wordOfKey = (key: string): [language: string, word: string] => [key.slice(
 function keyed(all: Picks, first: ReadonlySet<string> = new Set()): Picks {
   const placed = Object.entries(all).map(([key, sense]) => {
     const [language, word] = wordOfKey(key);
-    const to = keyOf(language, spellingKeyOf(word, language));
+    const to = keyOf(language, word);
     return { to, sense, rank: first.has(key) ? 2 : to === key ? 1 : 0 };
   });
   return Object.fromEntries(placed.sort((a, b) => a.rank - b.rank).map(({ to, sense }) => [to, sense]));
@@ -61,7 +64,7 @@ function keyed(all: Picks, first: ReadonlySet<string> = new Set()): Picks {
 export function keyPickedWords(language: string, first: Iterable<string>): () => void {
   const all = read();
   const before = Object.fromEntries(Object.entries(all).filter(([key]) => wordOfKey(key)[0] === language));
-  const after = keyed(before, new Set([...first].map((word) => keyOf(language, word))));
+  const after = keyed(before, new Set([...first].map((word) => keyAsSpelled(language, word))));
   const changed = Object.keys({ ...before, ...after }).filter((key) => before[key] !== after[key]);
   const store = (from: Picks) => {
     const now = { ...read() };

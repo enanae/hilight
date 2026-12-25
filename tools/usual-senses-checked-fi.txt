@@ -7,3 +7,4 @@ mielestämme	Postposition	in our opinion
 mielestänne	Postposition	in your opinion
 mielelläni	Adverb	gladly, with pleasure
 mielellään	Adverb	gladly, with pleasure
+laskea	Verb	to count, to calculate; to lower, to go down

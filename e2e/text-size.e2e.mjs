@@ -48,3 +48,24 @@ export async function textSizeDotsTakeATapAndASlide(ctx) {
   assert.equal(await shownSize(page), '16 px', 'the right arrow steps up one size');
   await page.close();
 }
+
+export async function scrollingThePageFromTheSizeDotsKeepsTheSize(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Text');
+  await page.waitFor(() => document.querySelector('#text-sheet.open .size-stops'), { message: 'the Text sheet' });
+  const before = await shownSize(page);
+  // A finger put down on the largest size's dot and moved up, as to scroll: no size is taken, not even at the touch.
+  const at = await dot(page, 32);
+  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+  assert.equal(await shownSize(page), before, 'the touch alone takes no size');
+  for (let i = 1; i <= 8; i++) await page.touch('touchMove', [{ x: at.x, y: at.y - 15 * i }]);
+  await page.touch('touchEnd', []);
+  assert.equal(await shownSize(page), before, 'the scroll takes no size');
+  // A finger's tap still takes the size.
+  await page.touch('touchStart', [{ x: at.x, y: at.y }]);
+  await page.touch('touchEnd', []);
+  await page.waitFor(() => document.querySelector('#text-sheet .try-value')?.textContent === '32 px', { message: 'a tap on the 32 dot' });
+  await page.close();
+}
