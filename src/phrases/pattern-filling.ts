@@ -10,6 +10,7 @@
  * filled one stay as they are, for a short line under it.
  */
 
+import { startingInBaseForm } from '../dictionary/english-forms';
 import { verbFor, type VerbPlace } from './english-verb-forms';
 
 /** A piece of a filled definition: words of the definition, or what fills one of its gaps. */
@@ -23,6 +24,15 @@ export interface FilledDefinition {
 
 /** Where a definition takes the pattern's words: "…", or a doing word in brackets. */
 const PLACE = /…|\((?:do|does|doing|done|did)\)/g;
+/** A note that the pattern's words stand before it, so that they cannot follow its definition. */
+const COMES_AFTER = /[^\s,;] \((?:[^()]*[,;] ?)?after an? [^()]*\)/u;
+/** A definition that is one explanation in brackets, with none inside it: "(turns the sentence into a question)". */
+const ONLY_EXPLAINS = /^\(([^()]*)\)$/u;
+/**
+ * A sense that a verb in its dictionary form follows: "want to", "can". The translation has the verb in the form its
+ * sentence needs: Finnish voinut suunnitella, "could have planned", read "be able to planned" (Ane, 25 Dec 2026).
+ */
+const BEFORE_AN_INFINITIVE = /\b(?:(?:able|want|wants|have|has|need|needs|going|about|try|dare|begin|start|used|order|ought|like|know how|get|seem|seems|pretend|decide|manage|fail|continue|hope|intend|love|hate|happen|refuse|forget) to|can|cannot|must|must not|should not|will|would|should|may|might|could|let's|let us|don't|do not)$/u;
 /** A sense that ends in a doing word without brackets, after a word or two: "is doing", "would have done". */
 const BARE_PLACE = /^(\S.*\s)(doing|done|did|does)$/u;
 
@@ -40,7 +50,8 @@ export function fillDefinition(definition: string, fillings: readonly string[], 
   }
   // No sense says where the words go: one gap goes after the first sense ("want to" + "eat"), unless that sense
   // explains instead of translating ("(the action is done: did, has done)" for 了): the words would trail the note.
-  if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0] && !explains(senses[0])) {
+  // Nor where the pattern's words come before it: "off, away (after a verb)" read "off jump" (25 Dec 2026).
+  if (fillings.length === 1 && placesIn(senses[0] ?? '') === 0 && senses[0] && !explains(senses[0]) && !COMES_AFTER.test(definition)) {
     // A sense that ends in the doing word itself ("is doing", "has done") takes the words in its place, in that form:
     // after it they read "is doing go", "is done cook" (Hindi starter's first page, 20 Dec 2026).
     const bare = BARE_PLACE.exec(senses[0]);
@@ -48,7 +59,8 @@ export function fillDefinition(definition: string, fillings: readonly string[], 
       const place = bare[2] as VerbPlace;
       return { parts: [{ text: bare[1]! }, { gap: dictionaryForms[0] ? verbFor(place, fillings[0]!) : fillings[0]! }], rest: senses.slice(1).join(', ') };
     }
-    return { parts: [{ text: `${senses[0]} ` }, { gap: fillings[0]! }], rest: senses.slice(1).join(', ') };
+    const words = BEFORE_AN_INFINITIVE.test(senses[0]) && !dictionaryForms[0] ? startingInBaseForm(fillings[0]!) : fillings[0]!;
+    return { parts: [{ text: `${senses[0]} ` }, { gap: words }], rest: senses.slice(1).join(', ') };
   }
   return null;
 }
@@ -67,9 +79,11 @@ export function unfilledDefinition(definition: string): FilledDefinition {
 /**
  * A definition without the senses that are only the place of the pattern's words: "…; puts what is acted on before the
  * verb" (把) is "puts what is acted on before the verb" wherever no sentence fills it, as in Vocabulary and Practice.
+ * And without the brackets around one that only explains: they tell fillDefinition not to put words after it, and tell a
+ * reader nothing.
  */
 export function withoutBarePlaces(definition: string): string {
-  return sensesOf(definition, ';')
+  return sensesOf(definition.replace(ONLY_EXPLAINS, '$1'), ';')
     .filter((sense) => sense.replace(PLACE, '').trim() !== '')
     .join('; ');
 }
@@ -109,7 +123,7 @@ function filled(sense: string, fillings: readonly string[], dictionaryForms: rea
     if (match.index! > from) parts.push({ text: sense.slice(from, match.index) });
     const filling = asObject(withoutEchoes(fillings[k]!, sense), sense.slice(0, match.index));
     const place = match[0] === '…' ? null : (match[0].slice(1, -1) as VerbPlace);
-    parts.push({ gap: place && dictionaryForms[k] ? inPlace(place, filling, fillings[k]!) : filling });
+    parts.push({ gap: place && dictionaryForms[k] ? inPlace(place, filling, fillings[k]!) : place === 'do' ? startingInBaseForm(filling) : filling });
     k++;
     from = match.index! + match[0].length;
   }
@@ -143,7 +157,8 @@ export function isVerbDefinition(definition: string): boolean {
  */
 export function asFilling(definition: string): string {
   const first = (sensesOf(englishOf(definition))[0] ?? '').replace(/^to\s+/i, '');
-  return NOT_ENGLISH.test(first) ? '' : first;
+  // Nor one that only explains: 了 "(completed action marker)" read "starts to (completed action marker)" (25 Dec 2026).
+  return NOT_ENGLISH.test(first) || ONLY_EXPLAINS.test(first) ? '' : first;
 }
 
 /** Letters of any script but the Latin one. */

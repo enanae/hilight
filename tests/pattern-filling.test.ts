@@ -160,6 +160,7 @@ describe('a gap is never filled with the word itself or a dictionary note (20 De
     expect(asFilling('飲む')).toBe('');
     expect(asFilling('mange')).toBe('mange');
     expect(asFilling('café, coffee')).toBe('café');
+    expect(asFilling('(completed action marker)')).toBe('');
   });
 });
 
@@ -176,5 +177,33 @@ describe('a definition that starts with "be" fills a pattern that says "be" (23 
     expect(await filled('be (done), be in a state of (doing)', 'close')).toBe('be closed');
     expect(await filled('be (doing)', 'see')).toBe('be seeing');
     expect(await filled('have (done)', 'be seen')).toBe('have been seen');
+  });
+});
+
+describe('a definition with a note (25 Dec 2026)', () => {
+  it('puts no words after a definition whose words come before it', async () => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    expect(fillDefinition('off, away (after a verb): 跳開 jump away', ['jump'], [true])).toBeNull();
+  });
+  it('shows a definition that only explains without the brackets around it', async () => {
+    const { unfilledDefinition } = await import('../src/phrases/pattern-filling');
+    expect(unfilledDefinition('(turns the sentence into a question)').parts).toEqual([{ text: 'turns the sentence into a question' }]);
+  });
+});
+
+describe('a verb of the translation where its dictionary form belongs (Ane, 25 Dec 2026: "be able to planned")', () => {
+  const filled = async (pattern: string, words: string) => {
+    const { fillDefinition } = await import('../src/phrases/pattern-filling');
+    return fillDefinition(pattern, [words])?.parts.map((part) => ('gap' in part ? part.gap : part.text)).join('');
+  };
+  it('puts it in that form', async () => {
+    expect(await filled('can, be able to (do)', 'planned')).toBe('be able to plan');
+    expect(await filled('can, be able to (do)', 'went home')).toBe('be able to go home');
+    expect(await filled('want to', 'walked')).toBe('want to walk');
+  });
+  it('leaves words that are no such verb, or whose verb the spelling does not show', async () => {
+    expect(await filled('want to', 'invited')).toBe('want to invited');
+    expect(await filled('want to', 'the house')).toBe('want to the house');
+    expect(await filled('about', 'planned')).toBe('about planned');
   });
 });

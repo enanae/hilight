@@ -115,6 +115,8 @@ export interface PhraseStore {
   put(row: SavedPhrase): Promise<SavedPhrase | null>;
   /** Forget a phrase. Returns what was removed, or null when it was not saved. */
   remove(language: string, id: string): Promise<SavedPhrase | null>;
+  /** Put phrases as given, by id (null: none there), in one go: many at once, or an undo. */
+  restore(language: string, rows: readonly [string, SavedPhrase | null][]): Promise<void>;
   /** Store rows from a backup: a row replaces the stored phrase with its id (its note joined to the stored one), others stay. Skips malformed rows. Returns the number of phrases that were not saved here before. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
@@ -237,6 +239,10 @@ export function createPhraseStore(): PhraseStore {
       if (!previous) return null;
       await change(language, [[id, null]]);
       return previous;
+    },
+
+    async restore(language, rows) {
+      if (rows.length > 0) await change(language, [...rows]);
     },
 
     async importRows(rows) {

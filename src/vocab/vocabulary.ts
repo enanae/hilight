@@ -39,7 +39,7 @@ import { formsLeft } from './forms-left';
 import { levelForms } from './level-forms';
 import { withWordKeys } from './same-word';
 import { putBack } from './put-back';
-import { createSavedUnder } from './saved-under';
+import { createSavedUnder, keptSpelling } from './saved-under';
 import type { SavedLevels } from '../phrases/forms';
 import { createWordHows, howOfRow, type WordHows } from './word-hows';
 import { onChangeKept } from './changes';
@@ -637,10 +637,10 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
 
     level(language, word) {
       const words = loaded.get(language);
-      return words ? shownLevel(language, words, word) : 0;
+      return words ? shownLevel(language, words, keptSpelling(words, language, word)) : 0;
     },
 
-    levelWord: scripts.levelKey,
+    levelWord: (language, word) => scripts.levelKey(language, keptSpelling(loaded.get(language), language, word)),
 
     saved: (language) => [...rowsOf(loaded.get(language))],
     eachSaved: (language) => rowsOf(loaded.get(language)),
@@ -649,8 +649,9 @@ export function createVocabulary({ forms, rank = (level) => levelRank(DEFAULT_LE
       return loaded.get(language)?.has(word) ? dates.get(language)?.get(word) : undefined;
     },
 
-    async set(language, entries, { exact = false, dated = false } = {}) {
+    async set(language, given, { exact = false, dated = false } = {}) {
       const words = await wordsOf(language);
+      const entries = exact ? given : given.map((entry) => ({ ...entry, word: keptSpelling(words, language, entry.word) }));
       const known = datesOf(language);
       const givenDates = new Map<string, number | undefined>();
 

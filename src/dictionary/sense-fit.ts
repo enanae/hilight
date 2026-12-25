@@ -12,6 +12,7 @@
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
 import { BEFORE_NOUN } from '../text/degree-words';
+import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
 import type { Definition } from '../types';
@@ -171,6 +172,8 @@ const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   interjection: ['interjection'],
   // A Korean counter after a number (19일, 29도; korean-kiwi.ts).
   counter: ['counter', 'classifier'],
+  // A Chinese measure word after a number (chinese-class-in-context.ts).
+  classifier: ['classifier', 'counter'],
   prefix: ['prefix'],
   suffix: ['suffix'],
 };
@@ -225,7 +228,8 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   // Nor a sense as a noun where the analyser reads a particle: the の of 羽根の色 "the colour of the feather" was "one, the
   // one", its use as a noun (赤いの "the red one"), as soon as the translation held a "one" (24 Dec 2026).
   const particle = wordClass === 'Particle' && usable.some((i) => senses[i]!.ownSense && senses[i]!.partOfSpeech === 'Particle');
-  const own = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense && !(particle && senses[i]!.partOfSpeech === 'Noun'));
+  const ownSenses = wordClass === 'Counter' ? [] : usable.filter((i) => senses[i]!.ownSense && !(particle && senses[i]!.partOfSpeech === 'Noun'));
+  const own = wordClass === NO_MEASURE_WORD ? orAll(ownSenses, (i) => senses[i]!.partOfSpeech !== 'Classifier') : ownSenses;
   const words = own.length > 0 ? own : usable;
   const named = translations ? ownSenseNamed(senses, words, translations) : -1;
   if (named >= 0) return named;
@@ -239,6 +243,12 @@ export function fittingSense(senses: readonly SenseLine[], translations: Sentenc
   const likely = wordClass === 'proper noun' ? inClass : [...(inClass ?? []), ...words];
   if (inClass && inClass.length > 0) return likely?.find((i) => senses[i]!.simple) ?? inClass[0]!;
   return own.length > 0 ? own[0]! : -1;
+}
+
+/** Those that pass the test, or all of them where none does. */
+function orAll(places: readonly number[], passes: (place: number) => boolean): number[] {
+  const passing = places.filter(passes);
+  return passing.length > 0 ? passing : [...places];
 }
 
 /**
@@ -256,11 +266,20 @@ function ownSenseNamed(senses: readonly SenseLine[], places: readonly number[], 
     for (const i of places) {
       const sense = senses[i]!;
       if (!sense.ownSense) continue;
-      const given = sense.text.replace(/\([^)]*\)/gu, ' ').toLowerCase().split(/[\s,;/]+/u);
+      const given = senseWords(sense);
       if (given.some((word) => word && said.has(word))) return i;
     }
   }
   return -1;
+}
+
+/**
+ * The words one of the app's own senses gives for the word: without its notes, and without the "to" of a verb. That "to"
+ * is only how a verb is written: Chinese 上, "to" in the translation, was "to go up" and not "on" (25 Dec 2026).
+ */
+function senseWords(sense: SenseLine): string[] {
+  const plain = sense.text.replace(/\([^)]*\)/gu, ' ').toLowerCase();
+  return (sense.partOfSpeech === 'Verb' ? plain.replace(/(^|[,;])\s*to\s+/gu, '$1') : plain).split(/[\s,;/]+/u);
 }
 
 /** Word classes of words that carry meaning of their own, which a grammar word (en, för, kan) is seldom used as. */

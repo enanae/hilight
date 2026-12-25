@@ -1,0 +1,100 @@
+/**
+ * Going from word to word in the word panel, on a phone:
+ *
+ * - a quick second tap on one of the panel's buttons or the toolbar is a press, never the browser's double-tap zoom;
+ * - Previous goes back to the word just left, though Next passed over known words;
+ * - "Go to the next word after marking" is on for a new reader, and a reader's stored choice is kept.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+async function openBook(ctx, { newReaderDefaults = false, stored = {} } = {}) {
+  const page = await ctx.newPage({ newReaderDefaults });
+  await page.goto(ctx.appUrl);
+  if (Object.keys(stored).length > 0) {
+    await page.evaluate((s) => {
+      for (const [key, value] of Object.entries(s)) localStorage.setItem(key, value);
+    }, stored);
+    await page.reload();
+  }
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  return page;
+}
+
+/** Long press a word and wait until its entry shows. */
+async function define(page, text, nth = 0) {
+  const rect = await page.wordRect(text, nth, { scroll: true });
+  assert.ok(rect, `"${text}" is in the book`);
+  await page.longPress(rect.x, rect.y);
+  await waitForWord(page, text);
+}
+
+async function waitForWord(page, text) {
+  await page.waitFor(
+    (t) => {
+      const popup = window.__e2e.popup();
+      return window.__e2e.labelOf(popup) === `Definition of ${t}` && popup.querySelector('.hl-popup-loading') === null;
+    },
+    { message: `the definition of ${text}`, timeout: 8000 },
+    text,
+  );
+  await page.settled({ atLeast: 200 });
+}
+
+const shownWord = (page) => page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup())?.replace('Definition of ', '') ?? null);
+
+/** The words of the page in order, from the first on screen: [text, level]. */
+const visibleWords = (page) =>
+  page.evaluate(() => {
+    const h = window.__e2e;
+    const words = h.words();
+    const first = words.findIndex((s) => h.inView(s));
+    return words.slice(first, first + 40).map((s) => s.textContent);
+  });
+
+export async function aQuickSecondTapOnTheSheetIsNotADoubleTapZoom(ctx) {
+  const page = await openBook(ctx);
+  const [word] = await visibleWords(page);
+  await define(page, word);
+  const actions = await page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const of = (el) => (el ? getComputedStyle(el).touchAction : null);
+    const previous = popup.querySelector('[aria-label="Previous word"]');
+    const next = popup.querySelector('[aria-label="Next word"]');
+    return {
+      previous: of(previous),
+      next: of(next),
+      level: of(popup.querySelector('.level-band button')),
+      popup: of(popup),
+      footline: of(document.querySelector('#footline .footline-row')),
+      runningHead: of(document.querySelector('.running-head-title')),
+    };
+  });
+  for (const [part, action] of Object.entries(actions)) assert.equal(action, 'manipulation', `${part}: no double-tap zoom`);
+}
+
+export async function previousGoesBackToAWordJustMarkedKnown(ctx) {
+  const page = await openBook(ctx, { newReaderDefaults: true, stored: { 'hilight-fetch-ahead': 'off' } });
+  const [word] = await visibleWords(page);
+  await define(page, word);
+  // Known by mistake: with the new reader's default the mode moves on.
+  await page.key('3');
+  await page.waitFor((w) => {
+    const label = window.__e2e.labelOf(window.__e2e.popup());
+    return label && label !== `Definition of ${w}`;
+  }, { message: 'moved on after marking' }, word);
+  const after = await shownWord(page);
+  assert.notEqual(after, word, 'marking moved on');
+  await page.key('p');
+  await waitForWord(page, word);
+  assert.equal(await shownWord(page), word, 'Previous went back to the word just marked Known');
+}
+
+export async function aNewReaderMovesOnAfterMarking(ctx) {
+  const fresh = await openBook(ctx, { newReaderDefaults: true });
+  assert.equal(await fresh.evaluate(() => localStorage.getItem('hilight-word-mode-move-on')), 'on', 'on for a new reader');
+  const chosen = await openBook(ctx, { newReaderDefaults: true, stored: { 'hilight-word-mode-move-on': 'off' } });
+  assert.equal(await chosen.evaluate(() => localStorage.getItem('hilight-word-mode-move-on')), 'off', 'and keeps staying on the word after marking');
+}
