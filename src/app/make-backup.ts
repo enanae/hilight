@@ -82,20 +82,28 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
   };
 }
 
-/** How long after a backup a press still counts as the second of a double press, ms. A short list is backed up in about 30. */
+/** How long after a backup is handed over a press still counts as the second of a double press, ms. A short list is backed up in about 30. */
 export const SECOND_PRESS_MS = 500;
 
-/** The backup under way or only just over. */
+/** The backup being made or only just handed over. */
 let latest: Promise<void> | undefined;
 
 /**
- * One backup for one press or two. A press while a backup is under way, or just after it, on this button or another,
- * gets that backup: a second quick press made a second file, and on a phone, where only one share sheet can be open,
- * that one was downloaded instead.
+ * One backup for one press or two. A press while a backup is being made, or just after it is handed over, on this
+ * button or another, gets that backup: a second quick press made a second file, and on a phone, where only one share
+ * sheet can be open, that one was downloaded instead. `backUp` says when it hands the file over. The wait does not
+ * last until the share sheet reports back: were a browser never to do so, no backup could be made any more.
  */
-function oneAtATime(backUp: () => Promise<void>): Promise<void> {
-  latest ??= backUp().finally(() => setTimeout(() => (latest = undefined), SECOND_PRESS_MS));
-  return latest;
+function oneAtATime(backUp: (handedOver: () => void) => Promise<void>): Promise<void> {
+  if (latest) return latest;
+  const letNextIn = () => {
+    setTimeout(() => {
+      if (latest === backup) latest = undefined;
+    }, SECOND_PRESS_MS);
+  };
+  const backup = backUp(letNextIn).finally(letNextIn);
+  latest = backup;
+  return backup;
 }
 
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
@@ -137,10 +145,10 @@ function download(file: File): void {
  * in the same phone's Downloads is not safe; where the browser cannot send files, and on a computer, it downloads.
  */
 export function saveCopy(at?: MessageAt): Promise<void> {
-  return oneAtATime(() => makeAndSend(at));
+  return oneAtATime((handedOver) => makeAndSend(handedOver, at));
 }
 
-async function makeAndSend(at?: MessageAt): Promise<void> {
+async function makeAndSend(handedOver: () => void, at?: MessageAt): Promise<void> {
   let made: { backup: Backup; file: File };
   try {
     // With the books, so that a cleared browser gets its shelf and reading places back too (step 1 walk, Gwen).
@@ -155,7 +163,9 @@ async function makeAndSend(at?: MessageAt): Promise<void> {
     try {
       // The file alone: with a title, iPhone's Save to Files also saved a small text file holding the name
       // ("text 3.txt" beside the backup, Ane's iPhone, 18 Dec).
-      await navigator.share({ files: [file] });
+      const sent = navigator.share({ files: [file] });
+      handedOver();
+      await sent;
       backupMade();
       notice(`Sent. ${withSize(describeBackup(backup, fileSaid(file, at)), file.size)}`, at);
       return;

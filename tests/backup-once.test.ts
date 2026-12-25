@@ -1,4 +1,4 @@
-/** Presses of Back up now while a backup is under way, or just after it, get that backup, not one more (src/app/make-backup.ts). */
+/** Presses of Back up now while a backup is being made, or just after it, get that backup, not one more (src/app/make-backup.ts). */
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 const device = vi.hoisted(() => ({ sends: false }));
@@ -49,6 +49,17 @@ describe('Back up now pressed again', () => {
     await Promise.all([first, whileMaking, whileOpen]);
     expect(sheet.share).toHaveBeenCalledTimes(1);
     expect(download).not.toHaveBeenCalled();
+  });
+
+  it('makes a new backup a moment later when the share sheet never reports back', async () => {
+    device.sends = true;
+    const sheet = shareSheet();
+    void saveCopy();
+    await vi.waitFor(() => expect(sheet.share).toHaveBeenCalled());
+    await aMomentLater();
+    await saveCopy();
+    // The browser still counts the first sheet as open and refuses another, so the file is downloaded.
+    expect(download).toHaveBeenCalledTimes(1);
   });
 
   it('makes one file when the second press is on the button in a message', async () => {
