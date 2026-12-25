@@ -524,7 +524,6 @@
 تفكيك	Noun	dismantling, taking apart
 تقابل	meet
 تقاطع	intersection
-تقدم	progress
 تقديم	providing
 تقرر	decided
 تقريبا	Adverb	almost, nearly, approximately
@@ -869,7 +868,6 @@
 سرد	Noun	telling, narration
 سرطان	cancer
 سرقة	Noun	theft, stealing
-سريان	syriacs
 سريع	Adjective	fast, quick, rapid
 سطح	surface
 سطر	line
@@ -2073,8 +2071,8 @@
 تسديدة	Noun	shot (in football)
 تصور	Verb	to imagine
 تكليف	Noun	task given to someone; (تكاليف) costs
-تكمن	Verb	(تكمن في) lies in
-تتكون	Verb	(تتكون من) consists of, is made up of
+تكمن	Verb	(تكمن في) to lie in
+تتكون	Verb	(تتكون من) to consist of, to be made up of
 تنمر	Verb	(تنمر على) to bully
 تينا	Proper noun	Tina (a first name)
 ثقافة	Noun	culture
@@ -2152,3 +2150,11 @@
 أعاد	Verb	to give back, to bring back; to do again
 المؤيدين	Noun	supporters
 يدلي	Verb	(يدلي بـ) he gives, he makes (a statement); he casts (a vote)
+بصورة	Adverb	in a … way (بصورة مؤسفة: sadly)
+سريان	Noun	being in force; flow
+مفعول	Noun	effect
+تسريح	Noun	letting go, dismissal; release
+شارون	Proper noun	Sharon (a first name)
+هولت	Proper noun	Holt (a family name)
+تحديا	Noun	challenge
+تقدم	Noun	progress, lead
