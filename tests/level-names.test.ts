@@ -39,6 +39,26 @@ describe('level names', () => {
     expect((await visit('samples-chosen', { manyWords: true, daysAway: 61 })).levelNamesShown()).toBe(false);
   });
 
+  it('leave a choice made while the saved words are counted, here or in another tab', async () => {
+    const choices: [string, (names: typeof import('../src/app/level-names')) => void][] = [
+      ['here', (names) => names.chooseLevelNames(false)],
+      ['in another tab', () => localStorage.setItem('hilight-level-names', 'samples-chosen')],
+    ];
+    for (const [where, choose] of choices) {
+      localStorage.clear();
+      vi.resetModules();
+      let counted = (_many: boolean) => {};
+      hasAtLeastWords.mockReturnValue(new Promise((resolve) => (counted = resolve)));
+      const names = await import('../src/app/level-names');
+      const settled = names.settleLevelNames();
+      choose(names);
+      counted(false);
+      await settled;
+      expect(names.levelNamesShown(), where).toBe(false);
+      expect(localStorage.getItem('hilight-level-names'), where).toBe('samples-chosen');
+    }
+  });
+
   it('go when an older backup brings many words to a new device', async () => {
     const names = await visit(null);
     hasAtLeastWords.mockResolvedValue(true);
