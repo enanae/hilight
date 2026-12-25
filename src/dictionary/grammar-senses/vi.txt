@@ -142,7 +142,7 @@ tôi	Pronoun	I, me
 tao	Pronoun	I, me (rude or very casual)
 mày	Pronoun	you (rude or very casual)
 mình	Pronoun	I, me, we
-mình	Pronoun	oneself
+mình	Pronoun	yourself, himself, herself
 bạn	Pronoun	you
 bạn	Noun	friend
 anh	Pronoun	you, he (a young man)
