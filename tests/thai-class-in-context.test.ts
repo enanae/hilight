@@ -22,7 +22,7 @@ describe('Thai grammar words read two ways', () => {
     ['เขามา', 'ด้วย', '', 'adverb', 'he is coming too'],
     ['หมวก', 'ทรง', 'กว้าง', 'noun', 'a wide hat'],
     ['', 'บ้าน', '', undefined, 'house'],
-  ])('%s[%s]%s is %s (%s... %s)', (before, word, after, wordClass) => {
-    expect(thaiClassInContext(word, before, after)).toBe(wordClass);
+  ])('%s[%s]%s is %s (%s... %s)', (before, word, after, wordClass, means) => {
+    expect(thaiClassInContext(word, before, after), means).toBe(wordClass);
   });
 });
