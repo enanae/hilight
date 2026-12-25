@@ -27,6 +27,7 @@ vi.mock('../src/app/book-reader', async () => {
       partFragment: signal<string | null | undefined>(undefined),
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
     },
   };
 });

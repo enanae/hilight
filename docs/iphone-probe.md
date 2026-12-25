@@ -68,6 +68,13 @@ memory, each time the Korean pack has kept another part of a long book's first s
 itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
 message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.
 
+## The eight actions readers use most
+
+`eight-actions.js` times continuing to read, scrolling, tapping a word, giving it a level, Next word, closing the
+panel, the next chapter and opening a word in Vocabulary, from the press to the frame drawn after the answer shows.
+Safari cannot be slowed down as Chrome can, so these are the times of a fast phone. The slow phone's times come from
+`e2e/press-steps-probe.e2e.mjs`.
+
 ## An iPad, upright and on its side
 
 `places-beside.js` with `"device": "iPad"` opens Vocabulary, Practice and Contents beside the book, turns the iPad and

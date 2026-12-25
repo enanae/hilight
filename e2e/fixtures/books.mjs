@@ -583,8 +583,9 @@ function german() {
  * A book of one short chapter: Russian and Polish, each with an adjective whose table is a wide grid (story CH8: four
  * and three gender columns), and Norwegian, with a strong verb, a weak verb and a noun in its definite form.
  */
-function oneChapterBook(lang, title, text) {
+function oneChapterBook(lang, title, text, layout = {}) {
   return epub({
+    ...layout,
     id: `e2e-${lang}-0001`,
     title,
     author: 'Test E2E',
@@ -661,6 +662,13 @@ export function writeBooks(dir) {
     chineseStroll: oneChapterBook('zh', '第一章', '河馬在河邊閒逛，兔子在草地上吃草。'.repeat(4)),
     // A grammar pattern around a word with a definition of its own (Ane, 13 Dec: tratando de mantener).
     spanishTratarDe: oneChapterBook('es', 'Capítulo uno', 'Seguía tratando de pasar la tarde aquí. Luego se fue a casa.'),
+    // Patterns marked and left without a highlight (Ane, 25 Dec): "fue" is ser or ir; 講給 and 給……聽 share a word.
+    spanishFueVolando: oneChapterBook('es', 'Capítulo uno', 'El pájaro fue volando a su casa. Luego durmió.'),
+    // Ane's own case, the same day: "olisin voinut" and "voinut suunnitella" share a word.
+    finnishVoinut: oneChapterBook('fi', 'Luku yksi', 'Jos olisin nuorempi, olisin voinut suunnitella tulevaisuuden. Sitten hän lähti kotiin.'),
+    chineseSharedWord: oneChapterBook('zh', '第一章', '媽媽，你講給誰聽？我講給自己聽。'),
+    koreanWant: oneChapterBook('ko', '제1장', '나는 집에 가고 싶다. 너도 학교에 가고 싶었다.'),
+    japanesePatternVertical: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。', { spineDir: 'rtl', css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }' }),
     // A pattern in a compound tense, picked by hand, and one met by its other verb (Ane, 13 Dec, Harry Potter).
     spanishVolverA: oneChapterBook('es', 'Capítulo uno', 'Abuelita, he vuelto a perder mi sapo. Luego comenzó a pasar la tarde aquí.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),

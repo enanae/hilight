@@ -126,7 +126,7 @@
 
 /* Press: the cell takes the same tint as every other control under the finger (native-touch.css). It was --fill, the
    row's own colour, so no press showed; and a cell with a divider drew the divider instead (press audit, 9 Dec). */
-.joined-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
+.joined-row > :is(button, label):is(:active, .under-finger):not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
   --hover-wash: var(--surface-hover-strong);
   background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   background-position: 0 0;

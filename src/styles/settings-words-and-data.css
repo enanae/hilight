@@ -328,7 +328,7 @@
     background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
   }
 }
-.data-sources > summary:active {
+.data-sources > summary:is(:active, .under-finger) {
   background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 .data-sources > summary .fold-chevron {

@@ -160,13 +160,15 @@ export async function placesInBook(
   signal?: AbortSignal,
   /** Whether formOf's answers are final (forms.ts settled): places found before the language's table is in use are not kept for later. */
   formsSettled = true,
+  /** Every dictionary form a printed word may have, for a grammar pattern (forms.ts candidates). */
+  candidates?: (printed: string) => readonly string[],
 ): Promise<readonly PhrasePlace[] | null> {
   const before = placesBefore(text, row);
   if (before !== null) return before;
   const { book, language } = text;
   // A saved grammar pattern is found by its language's rules, once they have arrived (grammar-patterns.ts).
   if (isSavedPattern(row)) await loadPatterns(language);
-  const patterns = chunkPatterns([row], formOf, language);
+  const patterns = chunkPatterns([row], formOf, language, candidates);
   const places: PhrasePlace[] = [];
   if (patterns) {
     const read = await readBook(text);
@@ -222,7 +224,7 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
   const page = (): PatternWord[] =>
     wordAt.map((i, k) => ({
       printed: tokens[i]!.text,
-      forms: [words[k]!, forms[k]!],
+      forms: patterns.formsForPatterns(words[k]!, tokens[i]!.text),
       before: k === 0 ? '' : tokens.slice(wordAt[k - 1]! + 1, i).map((token) => token.text).join(''),
     }));
   const chunks = patterns.grammar ? grammarPlaces(page(), patterns.grammar) : [];
@@ -261,8 +263,9 @@ export interface PatternPiece {
  * block, so a sentence found there is cut the same way. Every place of the pattern in the sentence is cut so. Null
  * when the pattern is not in it, or its patterns have not arrived.
  */
-export function patternPiecesIn(sentence: string, language: string, row: SavedPhrase, formOf: (word: string) => string): PatternPiece[] | null {
-  const patterns = chunkPatterns([row], formOf, language)?.grammar;
+export function patternPiecesIn(sentence: string, language: string, row: SavedPhrase, formOf: (word: string) => string, candidates?: (printed: string) => readonly string[]): PatternPiece[] | null {
+  const saved = chunkPatterns([row], formOf, language, candidates);
+  const patterns = saved?.grammar;
   if (!patterns) return null;
   const tokens = tokenizeBlock(sentence, language);
   const wordAt: number[] = [];
@@ -271,7 +274,7 @@ export function patternPiecesIn(sentence: string, language: string, row: SavedPh
   });
   const page: PatternWord[] = wordAt.map((i, k) => {
     const word = wordKey(tokens[i]!, language);
-    return { printed: tokens[i]!.text, forms: [word, formOf(word)], before: k === 0 ? '' : tokens.slice(wordAt[k - 1]! + 1, i).map((token) => token.text).join('') };
+    return { printed: tokens[i]!.text, forms: saved.formsForPatterns(word, tokens[i]!.text), before: k === 0 ? '' : tokens.slice(wordAt[k - 1]! + 1, i).map((token) => token.text).join('') };
   });
   // Every place of it, not only the first: a second "ni … ni" left beside the blank gives the answer away (break test, 18 Dec 2026).
   const own = patternsIn(page, savedOnly(patterns)).flatMap((at) => at.own);

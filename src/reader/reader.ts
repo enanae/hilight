@@ -30,7 +30,7 @@ import { frameYield, type SliceOptions } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { createTextLengths, textProgress, type TextLengthStore } from './text-lengths';
 import { stepWhileMarking } from './marking-left';
-import { stopIn, stopsAt, wordOnAdjacentLine, type StopRule } from './word-stops';
+import { wordOnAdjacentLine, type StopRule } from './word-stops';
 import { createSectionSearch } from './section-search';
 import { showsSpread, watchScreenShape } from './screen-shape';
 import { sectionSize } from './section-size';
@@ -371,12 +371,14 @@ export interface Reader {
   /** Set a word span's level, as a tap does (the definition popup's status control). */
   setLevel(span: HTMLElement, level: Level): Promise<void>;
   /**
-   * Where the word-by-word mode starts: the word last tapped if it is still on
-   * screen and one it stops at, else the first word on screen it stops at (see
+   * Where the word-by-word mode starts: the word last tapped or last open in the panel (stepsStartAt), if it is still on
+   * screen, or the next one after it on screen that the mode stops at; else the first word on screen it stops at (see
    * stopsAt, by the rule: the words not known unless it says otherwise), else the next one after the
    * screen. Null when the section has none from there on.
    */
   firstStop(rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
+  /** The word panel was closed on this word: the word-by-word mode starts there again, while the word is on screen. */
+  stepsStartAt(span: HTMLElement): void;
   /**
    * The buttons under the shown chapter's text, in the order they show: the chapter's or the book's end
    * (ReaderOptions.chapterEnd) and "Go on to …"; with `onScreen`, only those on screen. They stay out of the browser's
@@ -394,8 +396,11 @@ export interface Reader {
    * Null at the part's end, or when `from` is not a word of the shown section.
    */
   wordBeside(from: HTMLElement, dir: 1 | -1, rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
-  /** The same on the next (dir 1) or previous (dir -1) line, nearest along the line; in vertical text a line is a column. */
-  wordOnLine(from: HTMLElement, dir: 1 | -1, rule?: StopRule): { span: HTMLElement; onScreen: boolean } | null;
+  /**
+   * The same on the next (dir 1) or previous (dir -1) line, nearest along the line to `column` (else to `from`); in
+   * vertical text a line is a column.
+   */
+  wordOnLine(from: HTMLElement, dir: 1 | -1, rule?: StopRule, column?: HTMLElement): { span: HTMLElement; onScreen: boolean } | null;
   /**
    * Past the end (dir 1) or start (dir -1) of the part that holds `from`: the
    * first (last) word to stop at in the next (previous) part of the section
@@ -519,8 +524,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     updateProgress();
     return true;
   });
-  /** The word last tapped, where the word-by-word mode starts. */
-  let lastTapped: HTMLElement | null = null;
+  /** The word last tapped, or last open in the word panel (stepsStartAt): where the word-by-word mode starts. */
+  let lastUsed: HTMLElement | null = null;
   /** The shown section's word spans in document order, and its parts as ranges of them; rebuilt with the spans. */
   let words: { spans: HTMLElement[]; parts: Part[] } = { spans: [], parts: [] };
   /** The part on screen. */
@@ -603,7 +608,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   });
   /** The counts of the part shown, kept to count again only what a mark changed. */
   const tally = createWordTally();
-  const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopBeside, positionOf } = createSectionWordIndex({
+  const { shownSpans, markedOffsets, offsetOf, partSpans, partOf, stopFrom, partAround, stopAround, stopBeside, stopFromWord } = createSectionWordIndex({
     content: () => mounted?.view.content ?? null,
     words: () => words,
     marking: () => marker.job() !== null,
@@ -780,7 +785,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** Split again only the blocks of the shown, marked section that hold one of `texts` (section-marking.ts). */
   function splitAgainWhere(texts: readonly string[]): void {
     if (!marker.splitAgainWhere(texts)) return;
-    lastTapped = null;
+    lastUsed = null;
     marked();
     countWords();
   }
@@ -1021,7 +1026,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
           if (onTapWord?.(span, finger)) return;
           // A name or a grammar word has no status to change; a long press still defines it.
           if (!isVocabularySpan(span)) return;
-          lastTapped = span;
+          lastUsed = span;
           void reader.cycle(span);
         },
         onDefine,
@@ -1086,7 +1091,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         end.remove();
         view.clear();
         mounted = null;
-        lastTapped = null;
+        lastUsed = null;
       };
     },
 
@@ -1100,7 +1105,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       });
       language = newLanguage;
       search.forget();
-      lastTapped = null;
+      lastUsed = null;
       lengths.stop();
       sectionLengths.value = null;
       if (at) await showPlace(at);
@@ -1116,7 +1121,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       sectionLengths.value = null;
       book.value?.close();
       shown = null;
-      lastTapped = null;
+      lastUsed = null;
       mounted?.view.clear();
       hideBanners(true);
       partIndex = 0;
@@ -1144,7 +1149,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         return marker.splitLater(texts);
       }
       // The spans are replaced, so a remembered tap would point at nothing.
-      lastTapped = null;
+      lastUsed = null;
       stopMarking();
       const { content } = mounted.view;
       content.lang = shownLanguageTag(language, shown.section.html);
@@ -1352,12 +1357,13 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (!mounted) return null;
       // The mode walks every word of the part: the marking is finished first.
       settle();
-      const tapped = lastTapped && lastTapped.isConnected && onScreen(lastTapped) && stopsAt(lastTapped, rule) ? lastTapped : null;
-      if (tapped) return { span: tapped, onScreen: true };
-      const first = firstVisibleWord(words.spans);
-      const from = first ? positionOf(first) : 0;
-      const span = stopIn(words.spans, Math.max(0, from), 1, rule);
+      const used = lastUsed?.isConnected && onScreen(lastUsed) ? stopFromWord(lastUsed, rule) : null;
+      const span = used && onScreen(used) ? used : stopFromWord(firstVisibleWord(words.spans), rule);
       return span ? { span, onScreen: onScreen(span) } : null;
+    },
+
+    stepsStartAt(span) {
+      lastUsed = span;
     },
 
     scrollToEndAfter(from) {
@@ -1401,11 +1407,10 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return span ? { span, onScreen: onScreen(span) } : null;
     },
 
-    wordOnLine(from, dir, rule: StopRule = 'not-known') {
+    wordOnLine(from, dir, rule: StopRule = 'not-known', column = from) {
       settle();
-      const around = partAround(from);
-      if (!around) return null;
-      const span = wordOnAdjacentLine(around.spans, from, dir, vertical.value, (s) => stopsAt(s, rule));
+      const around = stopAround(from);
+      const span = around && wordOnAdjacentLine(words.spans, around, dir, vertical.value, rule, column);
       return span ? { span, onScreen: onScreen(span) } : null;
     },
 
