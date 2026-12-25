@@ -19,7 +19,7 @@
  * - Fetch: the page itself and the listed files come from the cache, falling
  *   back to the network. The language data files the page fetches by a fixed
  *   name (DATA_FILES: word families, grammar tables, compound lists, word
- *   lists) come from the network while there is one, and a copy is kept in
+ *   lists, counting words) come from the network while there is one, and a copy is kept in
  *   DATA_CACHE for when there is not (the Family tab and the grammar tables
  *   were missing offline once the browser's own short cache had let them go,
  *   17 Dec 2026). Everything else (the analyser files and the tables of word
@@ -50,7 +50,7 @@ const LANGUAGE_FILES = {/* __LANGUAGE_FILES__ */};
  */
 const DATA_CACHE = 'hilight-data-files';
 /** The language data files, by path relative to this file. Each new version of one replaces the kept copy. */
-const DATA_FILES = /^(families\/[\w-]+\.json\.gz|forms\/(paradigms|compounds)\.[\w-]+\.txt\.gz|words\/[\w-]+\.txt\.gz)$/;
+const DATA_FILES = /^(counting\/[\w-]+\.txt\.gz|families\/[\w-]+\.json\.gz|forms\/(paradigms|compounds)\.[\w-]+\.txt\.gz|words\/[\w-]+\.txt\.gz)$/;
 
 /** Where the worker keeps which versions started well on this device, and the one to use instead of this one. */
 const STATE = 'hilight-versions';

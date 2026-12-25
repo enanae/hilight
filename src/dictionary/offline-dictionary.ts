@@ -11,6 +11,7 @@
  * part that holds the word (the parts are sorted, and the index names each part's first word), so it never holds the
  * whole dictionary in memory.
  */
+import { isNoRoom } from '../downloads/no-room';
 import { gunzipText } from '../forms/download';
 import { pageNameOf, primaryLanguage } from '../text/word-key';
 import { limiter } from './limit';
@@ -161,10 +162,18 @@ export async function availableDictionary(language: string): Promise<DictionaryI
 
 export type DownloadResult = 'done' | 'offline' | 'failed' | 'cancelled' | 'no-room';
 
+/** Why a file could not be fetched or stored. */
+function failureOf(error: unknown, signal?: AbortSignal): Exclude<DownloadResult, 'done'> {
+  if (signal?.aborted) return 'cancelled';
+  if (isNoRoom(error)) return 'no-room';
+  return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed';
+}
+
 /**
  * Download the language's dictionary and keep it, the parts first and the index last. `progress` hears the bytes
  * stored so far. A dictionary stored before, of another build, is replaced: its parts that the new one does not name
- * are removed once the new index is stored.
+ * are removed once the new index is stored. When the connection is lost, the parts that arrived stay, and the next
+ * download fetches only the others.
  */
 export async function downloadDictionary(
   language: string,
@@ -199,21 +208,25 @@ export async function downloadDictionary(
           stored += part.bytes;
           progress?.(stored, index.bytes);
         } catch (error) {
-          if (signal?.aborted) outcome = 'cancelled';
-          else if (error instanceof DOMException && error.name === 'QuotaExceededError') outcome = 'no-room';
-          else outcome = typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed';
+          outcome = failureOf(error, signal);
         }
       }),
     ),
   );
   // Removed or cancelled while the last part was being stored: no index, so nothing half is trusted.
   if (outcome === 'done' && signal?.aborted) outcome = 'cancelled';
+  if (outcome === 'done') {
+    try {
+      await cache.put(indexUrl(store, code), new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
+    } catch (error) {
+      outcome = failureOf(error, signal);
+    }
+  }
   if (outcome !== 'done') {
-    // A dictionary stored before stays whole; only parts no stored index names go.
-    await removeUnnamedParts(cache, store, code, await storedDictionary(code));
+    // Not wanted, or in the way on a full device: the parts go. A dictionary stored before stays whole.
+    if (outcome === 'cancelled' || outcome === 'no-room') await removeUnnamedParts(cache, store, code, await storedDictionary(code));
     return outcome;
   }
-  await cache.put(indexUrl(store, code), new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
   indexes.set(code, Promise.resolve(index));
   forgetParts(code);
   await removeUnnamedParts(cache, store, code, index);

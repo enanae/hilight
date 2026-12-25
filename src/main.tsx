@@ -109,6 +109,7 @@ async function start(): Promise<void> {
   void import('./app/space').then((m) => {
     m.dropOldWordCopies();
     void m.dropUnusedFiles();
+    m.tellWhenNotKept();
     return m.warnIfNearlyFull();
   });
 }
