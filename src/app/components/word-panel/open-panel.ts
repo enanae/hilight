@@ -29,6 +29,8 @@ export interface OpenPanel {
   lowFits: boolean;
   /** The low sheet's one line shows. */
   lowShown: boolean;
+  /** A line of the panel may still be on its way: the definition, or what the language's form tables say. */
+  awaiting: boolean;
   memory: PanelMemory;
   /** Where the word or the phrase is on screen now, and the scroller that holds it. */
   liveRect(): DOMRect | null;
@@ -66,6 +68,8 @@ export function usePanelMemory() {
     keptCard: useRef<{ anchor: DOMRect; box: DOMRect; cramped: boolean; opened?: boolean } | null>(null),
     /** A word's card height once its entry has shown, kept from tab to tab while the same word is open. */
     heldHeight: useRef<{ anchor: DOMRect; height: number; fromWord: number } | null>(null),
+    /** The room a card keeps above it for lines still on their way (place-panel.ts), decided once for a word. */
+    lateRoom: useRef<{ anchor: DOMRect; px: number } | null>(null),
     /** The side of the word's sentence the card took, kept while the same word is open. */
     sideOf: useRef<{ anchor: DOMRect; side: CardSide | null } | null>(null),
     /** The reader's scroller while it scrolls the word clear of the sheet; its scroll events do not close the popup. */
