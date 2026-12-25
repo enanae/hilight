@@ -1,7 +1,7 @@
 /** What is remembered of a word opened: where it was met, and whether the reader asked for it or the panel moved on to it. */
 import { lastEncounter, recordEncounter, type Encounter } from './encounters';
 import { noteDiaryLookup } from './diary';
-import { exampleAround, lesserExampleAround } from './sentence';
+import { exampleAround, inRunningText, lesserExampleAround } from './sentence';
 import { clipAroundWord } from '../text/examples';
 import { language, type DefinitionPopup } from './state';
 import { afterFrame } from '../browser-turns';
@@ -106,14 +106,15 @@ interface Met {
 
 /**
  * The sentence the word stands in and where it is, remembered as a practice card's example (card-sentence.ts): only a
- * whole sentence, and of a long one the stretch around the word (R22), so that what is kept holds the word. A title or
- * a sentence of two words is kept too when it is all there is: a round begun on the start page has no open book to
- * find another in.
+ * whole sentence, and of a long one the stretch around the word (R22), so that what is kept holds the word. A word met
+ * in a title takes the first sentence of the text that has it. A title or a sentence of two words is kept when it is
+ * all there is: a round begun on the start page has no open book to find another in.
  */
 function placeMet(span: HTMLElement, word: string): Met | null {
   const lang = language.value;
-  const example = exampleAround(span, lang);
-  const whole = example ?? lesserExampleAround(span, lang);
+  const inText = inRunningText(span) ?? span;
+  const example = exampleAround(inText, lang);
+  const whole = example ?? lesserExampleAround(inText, lang) ?? lesserExampleAround(span, lang);
   const sentence = whole && clipAroundWord(whole, lang, (key) => key === word || key === span.dataset.word);
   if (!sentence) return null;
   const chapter = reader.partLabel.value;
