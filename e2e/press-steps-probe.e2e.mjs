@@ -78,7 +78,8 @@ async function commonWord(page) {
     const words = window.__e2e.words();
     const times = new Map();
     for (const w of words) times.set(w.dataset.word, (times.get(w.dataset.word) ?? 0) + 1);
-    const seen = words.filter((w) => window.__e2e.inView(w) && !w.hasAttribute('data-name'));
+    // Not a word ignored in the round before: its panel has no Ignore.
+    const seen = words.filter((w) => window.__e2e.inView(w) && !w.hasAttribute('data-name') && w.dataset.level === '0');
     const word = seen.sort((a, b) => times.get(b.dataset.word) - times.get(a.dataset.word))[0];
     console.log(`the word: ${word.dataset.word}, ${times.get(word.dataset.word)} times`);
     return window.__e2e.rect(word);
