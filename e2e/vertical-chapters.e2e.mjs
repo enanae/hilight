@@ -5,6 +5,7 @@
 import assert from 'node:assert/strict';
 
 const LAPTOP = { width: 1280, height: 800, mobile: false };
+const PHONE = { width: 390, height: 844, mobile: true };
 
 /** The most presses of Space the short first chapter needs. */
 const MOST_PAGES = 20;
@@ -18,14 +19,30 @@ async function turn(page, key, options) {
   await page.settled();
 }
 
-export async function pagesTurnIntoTheNextChapterAndBack(ctx) {
-  const page = await ctx.newPage(LAPTOP);
+async function openVerticalBook(ctx, size) {
+  const page = await ctx.newPage(size);
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(ctx.books.japaneseChapters);
   await page.waitFor(() => 'pages' in window.__e2e.scroller().dataset, { message: 'the page turns whole pages' });
   await page.evaluate(() => document.fonts.ready.then(() => true));
   await page.settled();
+  return page;
+}
+
+/** The coloured card at the end of the chapter: how much of its width shows on the page, in px, and its whole width. */
+const endCard = (page) =>
+  page.evaluate(() => {
+    const scroller = window.__e2e.scroller();
+    const screen = scroller.getBoundingClientRect();
+    const hidden = (side) => parseFloat(getComputedStyle(scroller).getPropertyValue(`--hl-page-hide-${side}`)) || 0;
+    const card = window.__e2e.root().querySelector('.hl-end-open').getBoundingClientRect();
+    const shown = Math.min(card.right, screen.right - hidden('right')) - Math.max(card.left, screen.left + hidden('left'));
+    return { shown: Math.max(0, Math.round(shown)), whole: Math.round(card.width) };
+  });
+
+export async function pagesTurnIntoTheNextChapterAndBack(ctx) {
+  const page = await openVerticalBook(ctx, LAPTOP);
   assert.match(await chapterOnScreen(page), /第一章/);
 
   let pages = 0;
@@ -40,4 +57,27 @@ export async function pagesTurnIntoTheNextChapterAndBack(ctx) {
   await turn(page, ' ', { shift: true });
   assert.match(await chapterOnScreen(page), /第一章/, 'Shift and Space went back to the chapter before');
   assert.ok(await lastWordOnScreen(page), "on the page that holds the chapter's last word");
+}
+
+/** The page before the card at the chapter's end showed a strip of the card's colour at its left edge (25 Dec 2026). */
+async function theEndCardIsShownWholeOrNotAtAll(ctx, size) {
+  const page = await openVerticalBook(ctx, size);
+  let whole = 0;
+  for (let pages = 0; pages < MOST_PAGES && /第一章/.test(await chapterOnScreen(page)); pages++) {
+    const card = await endCard(page);
+    // Edges are rounded to whole pixels.
+    if (card.shown >= card.whole - 1) whole++;
+    else assert.ok(card.shown <= 1, `page ${pages + 1} shows ${card.shown} of the ${card.whole} px of the card`);
+    await turn(page, ' ');
+  }
+  assert.equal(whole, 1, 'one page shows the card');
+  await page.close();
+}
+
+export async function theEndCardHasItsOwnPageOnALaptop(ctx) {
+  await theEndCardIsShownWholeOrNotAtAll(ctx, LAPTOP);
+}
+
+export async function theEndCardHasItsOwnPageOnAPhone(ctx) {
+  await theEndCardIsShownWholeOrNotAtAll(ctx, PHONE);
 }

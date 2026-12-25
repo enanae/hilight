@@ -50,7 +50,7 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   box-sizing: border-box;
   min-height: 3rem;
   flex-shrink: 0;
@@ -149,7 +149,7 @@
 /* A free book of stories: one card for each reading level, its heading above the card, outside it. */
 .toc-list > .toc-entry:has(> .toc-level) {
   position: relative;
-  margin-top: calc(1.4 * var(--text-base) + var(--space-8));
+  margin-top: calc(1.4 * var(--text-base) + var(--gap-sections));
   border-start-start-radius: var(--radius-lg);
   border-start-end-radius: var(--radius-lg);
 }
@@ -180,7 +180,7 @@
 }
 .toc-back-btn {
   width: 100%;
-  margin-bottom: 12px;
+  margin-bottom: var(--gap-groups);
 }
 
 /* The disclosure button in front of an entry with children; an empty one keeps a leaf's name aligned. */
@@ -222,7 +222,7 @@
   flex-wrap: wrap;
   justify-content: flex-end;
   align-items: center;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--gap-parts) var(--gap-groups);
   flex: 1;
   min-width: 0;
   min-height: var(--row-h);
@@ -241,7 +241,7 @@
   flex: 1 1 8em;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2) var(--space-5);
+  gap: var(--gap-parts) var(--gap-groups);
   min-width: 0;
 }
 
@@ -270,7 +270,7 @@
 
 /* "Pick the first chapter after the story." while choosing in "This book, as HiLight read it" (RK3). */
 .toc-choosing {
-  margin: 0 var(--space-4) var(--space-2);
+  margin: 0 var(--gap-rows) var(--gap-parts);
   font-family: var(--font-ui);
   font-size: var(--text-sm);
   color: var(--text-muted);
@@ -297,7 +297,7 @@
   }
   .toc-head,
   .toc-link {
-    column-gap: var(--space-3);
+    column-gap: var(--gap-rows);
   }
 }
 

@@ -392,7 +392,7 @@ The placement register in the design synthesis has the full list, including what
 |---|---|---|
 | 4 px | `--gap-parts` | parts of one thing: an icon and its label, a line and its second line |
 | 8 px | `--gap-rows`, `--gap-buttons` | rows of one group, and buttons side by side or stacked |
-| 16 px | `--gap-groups` | between groups, and a panel's or a page's edges (left, right, top) |
+| 16 px | `--gap-groups` | between groups, a panel's or a page's edges (left, right, top), and in a list row between the icon or picture that starts it and its words |
 | 24 px | `--gap-sections` | between the sections of a long page |
 
 - **To choose a step, ask what the two things are to each other:** parts of one thing, rows of one group, two groups, or two sections. The answer is the token. If none fits, the layout is unclear, not the table too short.
@@ -407,9 +407,9 @@ The placement register in the design synthesis has the full list, including what
 
 **And again** (Ane, 25 Dec): "ensure we are consistent and don't have a million different cases and standards", with the space above Close as her example. It was 4, 6, 8, 12, 16, 18, 20 or 30 px, because each place added its own padding to the Close row's. The steps were also named after their size, so a stylesheet could not say which job a space had, and the check let the in-between steps through everywhere.
 
-**Checks:** `tests/spacing-scale.test.ts` fails when a stylesheet gains a margin or a gap that is not one of the four steps, or a padding off the numbered ones (each file keeps the ones it had on 25 Dec, and the count may only fall). `e2e/spacing.e2e.mjs` measures the space above every Close and step back. `node e2e/screens.mjs --spacing` lists it for every screen. `word-panel-check:theLowPanelKeepsOneSpacingRule` measures the low panel on a 390 px and a 320 px phone.
+**Checks:** `tests/spacing-scale.test.ts` fails when a stylesheet gains a margin or a gap that is not one of the four steps, or a padding off the numbered ones (each file keeps the few it has on purpose, and the count may only fall). `e2e/spacing.e2e.mjs` measures the space above every Close and step back. `node e2e/screens.mjs --spacing` lists it for every screen. `word-panel-check:theLowPanelKeepsOneSpacingRule` measures the low panel on a 390 px and a 320 px phone.
 
-**(gap)** About 430 margins, gaps and paddings are still off the rules, most of them in Sort, the start screen, the Vocabulary word page and Settings (counted per file in the test).
+**What is left off the rules, on purpose:** about 40 values, counted per file in the test. They are the insides of small drawings (the start page's picture of a page, the pictures of a screen in Settings, the "Hi" mark), a mark's overlap with its letters, and room kept for a button that lies over a field.
 
 ---
 
@@ -569,7 +569,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 ### Tabs: parts of a place
 **Rule** (shared components, 7 Dec):
 - Tabs switch between parts of a place (Settings, Help, the word page and the word panel). They are plain words in the bottom band, at the top level only: never tabs inside tabs.
-- **Icon above word** (Ane picked 7 Dec 13:27 UTC): each tab is a 24 px line icon from the app's family (24 grid, stroke as in `Icon.tsx`) above a 15 px word. Each tab has an equal share of a 52 px row, as tall as the two, with the bar's 8 px above and below it (part 4, "Spacing").
+- **Icon above word** (Ane picked 7 Dec 13:27 UTC): each tab is a 24 px line icon from the app's family (24 grid, stroke as in `Icon.tsx`) above a 15 px word. Each tab has an equal share of a 54 px row, as tall as the two, with the bar's 8 px above and below it (part 4, "Spacing").
 - **Chosen:** a 56 × 32 soft-fill pill (`--fill-strong`) behind the icon, ink icon, ink word at 600. **Others:** icon and word in second ink (`--ink2`).
 - No bar or underline, so a tab cannot read as a link or as the lilac Unknown underline. No ink fill, so a tab never looks like the main button or a chosen joined cell.
 - Short tab words so four fit at 15 px on a 375 px phone: In context / Test / Forms / Fix.

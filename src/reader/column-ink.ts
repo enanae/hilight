@@ -15,11 +15,14 @@ export interface Ink {
   to: number;
 }
 
+/** The coloured cards after the text: what the reader is offered at the end of a chapter, and of the book. */
+const END_CARD = '.hl-end-open, .hl-book-end-area';
 /**
- * Elements measured as one piece of ink, beside the text: pictures, buttons, and an empty block that stands for text left
- * out of the layout, which counts as many pages as that text fills.
+ * Elements measured as one piece of ink, beside the text: pictures, buttons, the cards after the text, whose colour
+ * reaches further than their words, and an empty block that stands for text left out of the layout, which counts as many
+ * pages as that text fills.
  */
-const SOLID = `img, svg, video, canvas, button, hr, [${SPACE}]`;
+const SOLID = `img, svg, video, canvas, button, hr, ${END_CARD}, [${SPACE}]`;
 
 /** Paragraphs within this many screens of the screen are always read again. */
 const NEAR_SCREENS = 1;
@@ -66,7 +69,7 @@ export function createInkReader(scroller: HTMLElement): InkReader {
 
 /** The blocks of text in `root`, each to be read as a whole: a wrapper of blocks that has text of its own is one. */
 function blocksOf(root: ParentNode): Element[] {
-  return [...root.children].flatMap((child) => (holdsBlocks(child) && !hasOwnText(child) ? blocksOf(child) : [child]));
+  return [...root.children].flatMap((child) => (holdsBlocks(child) && !hasOwnText(child) && !child.matches(END_CARD) ? blocksOf(child) : [child]));
 }
 
 function hasOwnText(element: Element): boolean {

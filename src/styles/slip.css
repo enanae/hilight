@@ -66,7 +66,7 @@
   display: grid;
   /* The card's columns ("2 pages left · ⋯" ran out of a fixed 64 px column on Ane's iPhone, 15 Dec). */
   grid-template-columns: subgrid;
-  gap: 12px;
+  gap: var(--gap-groups);
   align-items: center;
   padding: 8px 0;
 }
@@ -79,7 +79,7 @@
 .what-changed-change {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--gap-groups);
   margin: 0;
 }
 .what-changed-change-text {

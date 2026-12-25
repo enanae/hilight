@@ -38,9 +38,9 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   min-height: var(--target-min);
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--gap-parts);
   padding-right: 2.25rem;
 }
 .hl-popup-head-main {
@@ -59,7 +59,7 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  margin-inline: calc(-1 * var(--space-6));
+  margin-inline: calc(-1 * var(--gap-groups));
   padding: 0 var(--space-6) var(--space-2);
   /* The scrollbar's track takes the popup's surface: no line at the body's edge. */
   scrollbar-color: var(--border-control) transparent;
@@ -103,7 +103,7 @@
   font-weight: 600;
   font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
   line-height: 1.35;
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-rows);
   color: var(--text);
 }
 /* A headword inside the body: another word's entry (the dictionary form), a part of a compound. One style. */
@@ -143,14 +143,14 @@
   padding-left: 1.125rem;
 }
 .hl-popup-defs li {
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--gap-parts);
 }
 .hl-popup-defs em {
   color: var(--text-muted);
   font-style: italic;
 }
 .hl-popup-related {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
   padding-top: var(--space-1);
   border-top: 1px solid var(--border);
 }
@@ -196,7 +196,7 @@
 .modal-frame-body {
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: var(--gap-groups);
   min-height: 160px;
 }
 .modal-frame-body .hl-ph-line {
@@ -217,18 +217,18 @@
 }
 /* "Try again": the popup's one secondary button (see Buttons). */
 .hl-popup-forms {
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
   color: var(--text-muted);
   font-size: var(--text-sm);
 }
 /* The reader's note on a word or a phrase (NoteField.tsx), under the definition or the translation: "Add a note",
    the note with "Edit note", or the field with Save and Cancel, all small buttons. */
 .hl-note {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 .hl-note-label {
   display: block;
-  margin-bottom: var(--space-2);
+  margin-bottom: var(--gap-parts);
   font-size: var(--text-sm);
 }
 .hl-note-text {
@@ -238,10 +238,10 @@
 }
 .hl-note-add,
 .hl-note-edit {
-  margin-top: var(--space-2);
+  margin-top: var(--gap-parts);
 }
 .hl-note-form .hl-note-label {
-  margin-top: var(--space-1);
+  margin-top: var(--gap-parts);
 }
 .hl-note-input {
   display: block;
@@ -271,7 +271,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--gap-buttons);
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
 }
 /* The one state line (StateLine.tsx), under the level row and the moves: a chapter's edge, an action with its
    Undo, which word a status belongs to. It wraps; it is never cut. */
@@ -280,9 +280,9 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 var(--space-4);
+  gap: 0 var(--gap-rows);
   /* Above the level row: the level row and Previous / Next stay last, at the same height whether this line is there or not. */
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--gap-rows);
   font-size: var(--text-sm);
   line-height: 1.4;
   color: var(--text);
@@ -294,8 +294,8 @@
    either thumb finds one on a phone; the same under a word and under a phrase. */
 .hl-popup-moves {
   display: flex;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
+  gap: var(--gap-rows);
+  margin-top: var(--gap-rows);
 }
 .hl-popup-move {
   flex: 1 1 0;

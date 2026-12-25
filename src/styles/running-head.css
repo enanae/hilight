@@ -45,7 +45,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: var(--gap-parts);
   width: 100%;
   height: var(--hl-head-h);
   padding: 0 var(--space-6);
@@ -60,7 +60,7 @@
 /* The name alone is centred, over the progress bar under it (Ane, 15 Dec): the caret after it takes no room in the
    centring, its width and gap given back by a negative margin. The head's side padding keeps it on screen. */
 .running-head-title > .running-head-caret {
-  margin-inline-end: calc(-1em - 0.25em - 6px);
+  margin-inline-end: calc(-1em - 0.25em - var(--gap-parts));
 }
 .running-head-name {
   overflow: hidden;
@@ -155,7 +155,7 @@
   left: 0;
   right: 0;
   z-index: 2;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   width: 16rem;
   margin: 0 auto;
   padding: var(--space-4) var(--space-5);
@@ -209,13 +209,13 @@
 }
 .book-strip-key {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .book-strip-key-row {
   display: grid;
   grid-template-columns: 12px 1fr auto;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .book-strip-key-row > i {
   height: 12px;
@@ -292,7 +292,7 @@
 
 .shelf-row {
   display: flex;
-  gap: 12px;
+  gap: var(--gap-groups);
   margin: 0;
   padding: 12px 16px;
   overflow-x: auto;
@@ -302,7 +302,7 @@
 .shelf-tile {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--gap-rows);
   width: 92px;
   padding: 0;
   border: 0;

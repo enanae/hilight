@@ -18,7 +18,7 @@
 .practice-blank-hint {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   color: var(--text-muted);
 }
 /* Each person the form stands for is a small chip, so that "yo" "él" reads as "either of these", never as "say it
@@ -31,11 +31,11 @@
   font-weight: 600;
 }
 .practice-blank-form {
-  margin-inline-start: var(--space-1);
+  margin-inline-start: var(--gap-parts);
 }
 /* With the answer, the tense or grid it came from, a step under the word's parts. */
 .practice-answer .practice-form-card {
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
   font-size: var(--text-base);
 }
 /* The card's column is narrow beside the book on a laptop: each form keeps its word whole ("hablábamos" never
@@ -43,7 +43,7 @@
 .practice-form-card .forms-card-paired {
   grid-template-columns: repeat(2, auto);
   justify-content: start;
-  column-gap: var(--space-5);
+  column-gap: var(--gap-groups);
 }
 .practice-form-card .forms-card-form,
 .practice-form-card .forms-card-form.forms-this {
@@ -58,7 +58,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .modal-body .practice-no-sentence > p,
 .modal-body p.practice-no-sentence {
@@ -72,7 +72,7 @@
    wide as its name, from the same place at the band's start. */
 .practice-actions > .practice-prev.practice-prev-named {
   flex: 0 1 auto;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   padding: 0 var(--space-5) 0 var(--space-4);
 }
 
@@ -101,7 +101,7 @@
 .practice-hint-button {
   align-self: flex-start;
   width: auto;
-  margin-top: var(--space-4);
+  margin-top: var(--gap-rows);
 }
 .practice-hint-button kbd {
   font-weight: 400;
@@ -113,7 +113,7 @@
 }
 .practice-hint,
 .modal-body p.practice-hint {
-  margin: var(--space-4) 0 0;
+  margin: var(--gap-rows) 0 0;
   color: var(--text-muted);
   font: 400 var(--text-base) / 1.45 var(--font-ui);
 }

@@ -1,7 +1,7 @@
 /** What the slip says after a book's first opening (story O2), and the titles readers give their books. */
 import { describe, expect, it } from 'vitest';
 import { assumedSlip, type AsRead } from '../src/app/book-as-read';
-import { looksLikeFileName, nameBook, titleInside, titleOf } from '../src/app/book-titles';
+import { looksLikeFileName, takeBackChapterTitle, nameBook, titleInside, titleOf } from '../src/app/book-titles';
 import type { Book } from '../src/types';
 
 const START = { sectionIndex: 3, textOffset: 0, share: 0, label: 'Capítulo I', skippedChars: [1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500, 1500] };
@@ -46,9 +46,10 @@ describe('the slip after a first opening', () => {
 describe('a book’s title', () => {
   const book = { title: 'raton_perez_coloma', author: 'Luis Coloma' };
 
-  it('is only its file’s name when it is joined by underscores, or the name itself', () => {
+  it('is only its file’s name when it is joined by underscores, or one word in small letters that is the name itself', () => {
     expect(looksLikeFileName('raton_perez_coloma', 'x.epub')).toBe(true);
-    expect(looksLikeFileName('Ratón Pérez', 'Ratón Pérez.epub')).toBe(true);
+    expect(looksLikeFileName('raton-perez', 'raton-perez.epub')).toBe(true);
+    expect(looksLikeFileName('raton-perez', 'x.epub')).toBe(false);
     expect(looksLikeFileName('Ratón Pérez', 'raton.epub')).toBe(false);
   });
 
@@ -57,6 +58,30 @@ describe('a book’s title', () => {
     const epub = { ...book, sectionCount: 1, section: async (i: number) => ({ html: pages[i] }) } as unknown as Book;
     expect(await titleInside(epub, 'raton_perez_coloma.epub')).toBe('Ratón Pérez');
     expect(await titleInside({ ...epub, title: 'Ratón Pérez' } as Book, 'x.epub')).toBeNull();
+  });
+
+  /** A book of two chapters whose file is named after it, as a shop or library names it. */
+  const wellNamed = (title: string, chapter: string) =>
+    ({ title, author: 'A. Forfatter', sectionCount: 2, section: async (i: number) => ({ html: `<h1>${[title, chapter][i]}</h1>` }) }) as unknown as Book;
+
+  it.each([
+    ['La maison au bout du quai', 'La soupe'],
+    ['Heidi', 'Beim Großvater'],
+    ['默读', '第二章'],
+  ])('is its own when the file is named after it (%s), never that of its second chapter', async (title, chapter) => {
+    const epub = wellNamed(title, chapter);
+    expect(looksLikeFileName(title, `${title}.epub`)).toBe(false);
+    expect(await titleInside(epub, `${title}.epub`)).toBeNull();
+  });
+
+  it('is given back to a book that was named after its second chapter, but not in place of the reader’s own', async () => {
+    const epub = wellNamed('La maison au bout du quai', 'La soupe');
+    nameBook(epub, 'La soupe');
+    await takeBackChapterTitle(epub, 'La maison au bout du quai.epub');
+    expect(titleOf(epub)).toBe('La maison au bout du quai');
+    nameBook(epub, 'Odile');
+    await takeBackChapterTitle(epub, 'La maison au bout du quai.epub');
+    expect(titleOf(epub)).toBe('Odile');
   });
 
   it('is the one the reader gave it, shown in place of its own; an empty one gives the book its own back', () => {
