@@ -66,7 +66,6 @@
 أصعب	harder
 أصل	origin
 أضع	putting
-أطلق	launch
 أطياف	Noun	range, all kinds (of people or opinions)
 أعال	Verb	to provide for, to support (a family)
 أعدم	execute
@@ -100,8 +99,6 @@
 ألف	thousand
 أمثال	like
 أمد	Noun	period, term
-أمر	Noun	matter, thing; order
-أمر	Verb	to order, to command
 أمضى	spend
 أمن	security
 أمين	secretary
@@ -172,7 +169,6 @@
 اختصار	Noun	abbreviation; (باختصار) in short
 اختصاص	specialty
 اختلاف	difference
-ارتفاع	height
 استبدل	replace
 استبعد	exclude
 استثمر	invest
@@ -416,7 +412,6 @@
 تأثر	Verb	(بـ) to be affected by, to be influenced by
 تأخر	delay
 تأمين	insurance
-تابع	follower
 تابعت	follow
 تاريخ	history
 تبرعات	donation
@@ -529,7 +524,6 @@
 تفكيك	Noun	dismantling, taking apart
 تقابل	meet
 تقاطع	intersection
-تقدم	progress
 تقديم	providing
 تقرر	decided
 تقريبا	Adverb	almost, nearly, approximately
@@ -539,7 +533,6 @@
 تقليد	tradition
 تقليدي	traditional
 تقنيات	technique
-تقنية	technology
 تقوى	piety
 تكامل	integration
 تكشف	uncovered
@@ -637,11 +630,9 @@
 جنسي	sexual
 جنية	fairy
 جهد	effort
-جو	atmosphere
 جواز	passport
 جوفي	Adjective	(مياه جوفية) of groundwater, underground
 جولة	Noun	tour, trip; round
-جون	john
 جوهر	essence
 جوهرة	gem
 جيران	Noun	neighbours
@@ -652,7 +643,6 @@
 حاضر	present
 حاضنة	incubator
 حافظ	Verb	(على) to preserve, to keep, to maintain
-حال	condition
 حالة	case
 حامل	pregnant
 حاوية	Noun	container
@@ -728,8 +718,6 @@
 خارج	outside
 خارجية	foreign
 خارق	supernatural
-خاصة	Adverb	especially
-خاصة	Adjective	special, private
 خاض	Verb	to go into, to fight (a battle, an election)
 خاطئ	Adjective	wrong, false
 خال	Adjective	(من) empty, free of
@@ -866,7 +854,6 @@
 سار	Verb	to walk, to go
 سارق	robber
 ساكن	Noun	inhabitant, resident; (plural سكان) population
-سام	poisonous
 سبب	reason
 سبح	swim
 سبق	Verb	to come before; (سبق أن) already, previously
@@ -881,7 +868,6 @@
 سرد	Noun	telling, narration
 سرطان	cancer
 سرقة	Noun	theft, stealing
-سريان	syriacs
 سريع	Adjective	fast, quick, rapid
 سطح	surface
 سطر	line
@@ -922,7 +908,6 @@
 شاذ	irregular
 شاسع	vast
 شاق	hard
-شامل	Adjective	comprehensive, complete, inclusive
 شاه	shah
 شبكة	network
 شتوي	Adjective	of winter
@@ -932,7 +917,6 @@
 شخص	Noun	person
 شخصي	Adjective	personal
 شخصيات	figure
-شخصية	figure
 شد	tighten
 شرس	ferocious
 شرطة	police
@@ -1074,8 +1058,6 @@
 عدن	aden
 عربة	vehicle
 عرش	throne
-عرض	Noun	showing, show; offer
-عرض	Verb	to show, to display; to offer
 عرضة	vulnerable
 عرضت	offer
 عرضي	accidental
@@ -1108,14 +1090,12 @@
 علم	Verb	to know; to learn
 علمي	scientific
 علي	ali
-عم	uncle
 عمارة	building
 عمة	aunt
 عمر	Noun	age; life
 عمق	depth
 عمل	Noun	work, job
 عمل	Verb	to work
-عملية	process
 عموم	Noun	the whole, the general public
 عميد	brigadier
 عن	about
@@ -1197,7 +1177,6 @@
 فوات	Noun	passing (بعد فوات الأوان: too late)
 فوج	regiment
 قائدا	commander
-قائم	Adjective	existing, standing; (قائم على) based on
 قاتل	killer
 قادر	capable
 قارب	Noun	boat
@@ -1264,7 +1243,6 @@
 قيد	restriction
 ك	like
 كأس	cup
-كائن	Noun	being, creature
 كاب	cap
 كاتب	writer
 كاذب	false
@@ -1301,7 +1279,6 @@
 لأفراد	member
 لإطلاق	launching
 لائحة	regulation
-لاحقة	subsequent
 لارتفاع	high
 لاعب	player
 لاقى	Verb	to meet with, to receive
@@ -1343,7 +1320,6 @@
 مؤثرة	influential
 مؤسسة	institution
 مؤكدا	assert
-مؤيد	Adjective	supporting; (as a noun) supporter
 ماء	Noun	water
 مائي	Adjective	of water, water
 مادي	physical
@@ -1353,7 +1329,6 @@
 مال	Verb	(إلى) to tend to; to lean
 مالك	owner
 مبادرة	initiative
-مبتكر	Adjective	innovative, original
 مبدأ	principle
 مبرر	justification
 مبررا	justifying
@@ -1388,7 +1363,6 @@
 مجلس	Noun	council, board
 مجمع	Noun	complex (buildings); academy, council
 مجموع	Noun	total, sum
-مجموعة	group
 محارب	militant
 محاسبة	Noun	holding to account; accounting
 محاصر	Adjective	besieged, trapped
@@ -1455,7 +1429,6 @@
 مستوطن	settler
 مسجل	Adjective	registered, recorded
 مسلسل	series
-مسيرة	march
 مشترك	joint
 مشتركة	common
 مشرف	supervisor
@@ -1512,7 +1485,6 @@
 مقتل	Noun	killing, death
 مقدار	Noun	amount, quantity
 مقدم	Noun	provider, presenter
-مقدمة	introduction
 مقر	Noun	headquarters, seat
 مقربين	close
 مقرر	Adjective	planned, decided, scheduled
@@ -1534,7 +1506,6 @@
 ملحوظ	Adjective	noticeable, considerable
 ملخص	summary
 ملعون	cursed
-ملك	king
 ملل	boredom
 ملوحة	salinity
 ممتن	Adjective	grateful
@@ -1701,7 +1672,6 @@
 وثيق	Adjective	close, strong (of a link)
 وجه	Noun	face; side, aspect
 وجه	Verb	to direct, to send, to address
-وجهة	destination
 وحشي	Adjective	brutal; wild
 وحيد	only
 وخيم	Adjective	serious, dire (of consequences)
@@ -1767,3 +1737,424 @@
 جد	grandfather
 يموت	Verb	to die
 تموت	Verb	to die
+خاصة	Adjective	special, private
+خاصة	Adverb	especially
+مساعدة	Noun	help, assistance
+مساعدة	Adjective	assistant, helping
+دقيقة	Noun	minute
+دقيقة	Adjective	exact, precise
+عالمية	Adjective	world, worldwide, global
+مشاركة	Noun	participation, taking part
+مشاركة	Adjective	participating, taking part
+مشاهدة	Noun	watching, viewing
+منظمة	Noun	organisation
+منظمة	Adjective	organised, orderly
+سارة	Proper noun	Sarah (a first name)
+سارة	Adjective	pleasant, delightful
+إمبراطورية	Noun	empire
+إمبراطورية	Adjective	imperial
+نظرة	Noun	look, glance
+تاريخية	Adjective	historical, historic
+مراقبة	Noun	watching, supervision
+مماثلة	Adjective	similar
+عنصرية	Noun	racism
+عنصرية	Adjective	racial, racist
+عاصفة	Noun	storm
+عاصفة	Adjective	stormy
+تقنية	Noun	technology; technique
+تقنية	Adjective	technical
+عريضة	Noun	petition
+عريضة	Adjective	wide, broad
+مقاومة	Noun	resistance
+مقاومة	Adjective	resistant
+نقالة	Noun	stretcher (for carrying a patient)
+نقالة	Adjective	mobile, portable
+إستراتيجية	Noun	strategy
+إستراتيجية	Adjective	strategic
+كلية	Noun	college, faculty
+كلية	Adjective	total, complete
+شجاعة	Noun	courage, bravery
+شجاعة	Adjective	brave
+مسيرة	Noun	march; course, career
+مسيرة	Adjective	unmanned, remote-controlled
+ثابتة	Adjective	fixed, constant
+لاحقة	Adjective	later, following
+لاحقة	Noun	suffix; appendix
+سويدية	Adjective	Swedish
+مضادة	Adjective	opposing, anti-, counter-
+انفصالية	Adjective	separatist
+انفصالية	Noun	separatism
+أكاديمية	Noun	academy
+أكاديمية	Adjective	academic
+غريبة	Adjective	strange, unusual
+غريبة	Noun	strange thing
+غريب	Adjective	strange, unusual
+غريب	Noun	stranger
+لافتة	Noun	sign, banner
+لافتة	Adjective	striking, eye-catching
+مقدمة	Noun	introduction; front, forefront
+مقدمة	Adjective	presented, submitted
+عملية	Noun	process; operation
+عملية	Adjective	practical
+شخصية	Noun	character, personality
+شخصية	Adjective	personal
+راقية	Adjective	elegant, refined, high-class
+راقي	Adjective	elegant, refined, high-class
+مخيطة	Adjective	sewn, stitched
+صحفية	Noun	journalist (woman)
+صحفية	Adjective	press, of the press
+ارتدى	Verb	to wear, to put on
+عرض	Noun	show, display; offer; width
+مجموعة	Noun	group; collection
+حافة	Noun	edge, border
+آيس	Noun	(آيس كريم) ice cream
+شق	Verb	to split, to cut through; (شق طريقه) to make your way
+عرض	Verb	to show, to display; to offer
+قائم	Adjective	existing, standing; (قائم على) based on
+أمر	Noun	matter, thing
+أمر	Verb	to order, to command
+أمر	Noun	order, command
+اليوم	Adverb	today
+اليوم	Noun	the day
+مالية	Adjective	financial
+مالية	Noun	finance, finances
+اتحادية	Adjective	federal
+اتحادية	Noun	federation
+أهلية	Adjective	civil (war); private, not run by the state
+أهلية	Noun	competence, qualification
+شائعة	Adjective	common, widespread
+شائعة	Noun	rumour
+شبه	Verb	to resemble, to look like
+شبه	Noun	likeness, resemblance; semi-, almost
+شبه	Verb	to compare, to liken
+علنا	Adverb	publicly, openly
+امتنان	Noun	gratitude
+استهجان	Noun	disapproval
+براون	Proper noun	Brown (a family name)
+فورد	Proper noun	Ford (a name)
+قام	Verb	to stand up, to get up; (قام بـ) to do, to carry out
+يوم	Noun	day
+واقع	Noun	reality; (في الواقع) in fact
+تال	Adjective	next, following
+مقبل	Adjective	next, coming
+قادم	Adjective	next, coming
+مدير	Noun	manager, director
+مرة	Noun	time, occasion; (مرة أخرى) again
+بالمرة	Adverb	at all; all at once
+سيد	Noun	Mr; gentleman; master, lord
+قيام	Noun	(القيام بـ) doing, carrying out; rising, standing up
+حدوث	Noun	happening, occurring
+إعادة	Noun	returning, giving back; doing again, re- (إعادة البناء: rebuilding)
+تشرين	Proper noun	(تشرين الأول) October; (تشرين الثاني) November
+كانون	Proper noun	(كانون الأول) December; (كانون الثاني) January
+دورة	Noun	round, session; course; cycle
+شوط	Noun	half (of a match); stage
+تهمة	Noun	charge, accusation
+تسبب	Verb	(تسبب في) to cause, to bring about
+تنفيذ	Noun	carrying out, putting into effect
+مشاهد	Noun	viewer, spectator
+لاحق	Adjective	later, following; (لاحقًا) later
+مرمى	Noun	goal (in football); target
+مرجح	Adjective	likely; (من المرجح) it is likely
+ميلاد	Noun	birth; (عيد الميلاد) Christmas, birthday
+جزاء	Noun	(ركلة جزاء) penalty kick; punishment, reward
+عقار	Noun	property, real estate; (عَقَّار) drug, medicine
+وشك	Noun	(على وشك) about to, on the verge of
+متعلق	Adjective	(متعلق بـ) related to, about
+وزارة	Noun	ministry, government department
+استوائي	Adjective	tropical; of the equator
+فئة	Noun	category, class, group
+تابع	Adjective	(تابع لـ) belonging to, run by
+حال	Noun	state, condition; (في حال) in case, if
+طباع	Noun	character, temperament
+مصمم	Adjective	(مصمم على) determined to
+مصمم	Noun	designer
+متجه	Adjective	(متجه إلى) heading for, on the way to
+كائن	Noun	creature, being
+كائن	Adjective	(الكائن في) located in
+ارتفاع	Noun	rise, increase; height
+تجمع	Noun	gathering, group
+زي	Noun	costume, uniform; (أزياء) fashion
+حظ	Noun	luck
+بشر	Noun	people, human beings
+راب	Noun	rap (music)
+انعقد	Verb	to be held, to take place (of a meeting)
+وارد	Adjective	arriving, coming in; mentioned
+بطل	Noun	hero; champion
+تراوح	Verb	(تراوح بين) to range between
+مؤخرا	Adverb	recently, lately
+وقوع	Noun	happening, occurring; falling
+أجر	Noun	pay, wage
+إخراج	Noun	taking out, removal; directing (a film)
+اعتبار	Noun	consideration, regard; (باعتبار) as, being
+إنساني	Adjective	human; humanitarian
+صف	Noun	row, line; class (in school)
+ملك	Noun	king
+مهاجم	Noun	attacker; forward (in football)
+كون	Noun	being, the fact of being; (الكون) the universe
+شاهد	Verb	to watch, to see
+شاهد	Noun	witness
+مؤهل	Adjective	qualified, suited
+تعين	Verb	(يتعين على) to have to, must
+خطاب	Noun	speech; letter
+تغلب	Verb	(تغلب على) to overcome, to defeat
+حاكم	Noun	governor, ruler
+صدارة	Noun	lead, first place
+فار	Noun	(الفارون) people who are fleeing
+فضل	Noun	favour, credit; (بفضل) thanks to
+مؤيد	Adjective	supporting, in favour of
+مؤيد	Noun	supporter
+مبيع	Noun	(المبيعات) sales
+مباشر	Adjective	direct, live
+مضي	Noun	going on, passing (of time)
+بون	Proper noun	Bonn (a city in Germany)
+تبرز	Verb	to stand out, to appear
+حاز	Verb	(حاز على) to win, to obtain
+حلم	Noun	dream
+رهن	Noun	(رهن) subject to, depending on
+عم	Noun	uncle (your father's brother)
+فصيلة	Noun	type, blood type; family (of animals or plants); platoon
+قرش	Noun	shark; piastre (a coin)
+نشأ	Verb	to arise, to grow up
+أردف	Verb	to add, to go on to say
+أمكن	Verb	may, can, to be possible
+أطلق	Verb	to launch, to set free; (أطلق النار) to open fire
+أوجه	Noun	aspects, sides; (أوجه الشبه) similarities
+ذوو	Noun	those who have, people with
+مكافأة	Noun	reward, bonus
+مراجعة	Noun	review, checking
+شامل	Adjective	including; full, complete
+آن	Noun	time; (الآن) now
+إلقاء	Noun	throwing; (إلقاء القبض على) arresting; giving (a speech)
+اتخاذ	Noun	taking (a decision, a step)
+إصدار	Noun	issue, publication; version
+إنهاء	Noun	ending, finishing
+عثور	Noun	(العثور على) finding
+إنقاذ	Noun	rescue, saving
+حوالي	Preposition	about, around
+كونجرس	Noun	congress
+خلاف	Noun	disagreement, dispute
+آري	Proper noun	Ari (a first name)
+سيمز	Proper noun	Sims (a family name)
+وايد	Proper noun	Wade (a first name)
+هيل	Proper noun	Hill (a family name)
+جونسون	Proper noun	Johnson (a family name)
+بيتر	Proper noun	Peter (a first name)
+لويس	Proper noun	Louis, Lewis (a name)
+وارين	Proper noun	Warren (a name)
+وارن	Proper noun	Warren (a name)
+هولي	Proper noun	Holly (a first name)
+كيلي	Proper noun	Kelly (a name)
+كيت	Proper noun	Kate (a first name)
+ريان	Proper noun	Ryan (a first name)
+سكوت	Noun	silence
+سكوت	Proper noun	Scott (a name)
+روس	Noun	Russians
+روس	Proper noun	Ross (a name)
+روز	Proper noun	Rose (a first name)
+روزا	Proper noun	Rosa (a first name)
+برنستون	Proper noun	Princeton (a university and town in the United States)
+سيتي	Proper noun	City (in names of football clubs and towns)
+مارتن	Proper noun	Martin (a name)
+جيم	Proper noun	Jim (a first name)
+بايدن	Proper noun	Biden (a family name)
+هاريس	Proper noun	Harris (a family name)
+سميث	Proper noun	Smith (a family name)
+تايلور	Proper noun	Taylor (a name)
+وايت	Proper noun	White (a family name)
+بلاك	Proper noun	Black (a family name)
+ووكر	Proper noun	Walker (a family name)
+غرين	Proper noun	Green (a family name)
+بيكر	Proper noun	Baker (a family name)
+كوبر	Proper noun	Cooper (a family name)
+آدم	Proper noun	Adam (a first name)
+بن	Noun	son of (in names)
+بول	Proper noun	Paul (a first name)
+جون	Proper noun	John (a first name)
+جيمس	Proper noun	James (a first name)
+جورج	Proper noun	George (a first name)
+ديفيد	Proper noun	David (a first name)
+ستيفن	Proper noun	Stephen (a first name)
+روبرت	Proper noun	Robert (a first name)
+ريتشارد	Proper noun	Richard (a first name)
+مارك	Proper noun	Mark (a first name)
+ماري	Proper noun	Mary (a first name)
+آنا	Proper noun	Anna (a first name)
+آن	Proper noun	Anne (a first name)
+إيما	Proper noun	Emma (a first name)
+جين	Proper noun	Jane (a first name)
+جين	Noun	gene (in the cells of living things)
+لورا	Proper noun	Laura (a first name)
+كيفن	Proper noun	Kevin (a first name)
+كيفين	Proper noun	Kevin (a first name)
+براين	Proper noun	Brian (a first name)
+برايان	Proper noun	Brian (a first name)
+أنتوني	Proper noun	Anthony (a first name)
+مايك	Proper noun	Mike (a first name)
+مايكل	Proper noun	Michael (a first name)
+هنري	Proper noun	Henry (a first name)
+هاري	Proper noun	Harry (a first name)
+ألن	Proper noun	Allen (a name)
+روي	Proper noun	Roy (a first name)
+راي	Proper noun	Ray (a first name)
+لي	Proper noun	Lee, Li (a name)
+سام	Proper noun	Sam (a first name)
+بوب	Proper noun	Bob (a first name)
+بيل	Proper noun	Bill (a first name)
+جو	Proper noun	Joe (a first name)
+جو	Noun	weather, air, atmosphere
+دان	Proper noun	Dan (a first name)
+نيك	Proper noun	Nick (a first name)
+ماكس	Proper noun	Max (a first name)
+شخصا	Noun	a person
+تنفيذي	Adjective	executive
+خط	Noun	line
+أثر	Noun	effect; trace, mark
+أقسى	Adjective	harshest, toughest; harsher
+وجهة	Noun	(وجهة نظر) point of view; destination
+مورد	Noun	supplier; resource
+مضيفا	Adjective	adding, going on to say
+فور	Noun	(على الفور) at once, immediately
+مزحة	Noun	joke
+عجب	Noun	wonder, surprise; (لا عجب) no wonder
+آمي	Proper noun	Amy (a first name)
+ريك	Proper noun	Rick (a first name)
+بيري	Proper noun	Perry (a family name)
+ستريم	Proper noun	Stream (in the name Nord Stream, a gas pipeline)
+نوفاك	Proper noun	Novak (a name)
+توابع	Noun	(توابع الزلزال) aftershocks (of an earthquake)
+أبي	Noun	my father
+أقر	Verb	(أقر بـ) to admit; to approve
+إثر	Preposition	after, following
+إزاء	Preposition	towards; faced with
+أوبر	Proper noun	Uber (a taxi company)
+إغاثة	Noun	aid, relief
+إقبال	Noun	(الإقبال على) interest in, demand for; turnout
+إيواء	Noun	shelter, housing
+استبيان	Noun	survey, questionnaire
+أسباني	Adjective	Spanish
+تعاقد	Noun	contract, making a contract
+جري	Noun	running
+حشيش	Noun	grass; hashish
+سكاني	Adjective	of the population
+سند	Noun	bond (in finance); support
+شغب	Noun	riots, unrest
+شقق	Noun	flats, apartments
+صراف	Noun	cashier; (الصراف الآلي) cash machine
+طوعي	Adjective	voluntary
+عمراني	Adjective	urban, of building
+غوص	Noun	diving
+فضائي	Adjective	of space, space
+فيدرالي	Adjective	federal
+قديسة	Noun	saint (a woman)
+كلتي	Adjective	Celtic
+متبادل	Adjective	mutual
+متسم	Adjective	(متسم بـ) marked by, known for
+متعثر	Adjective	struggling, in difficulty
+مخابرات	Noun	intelligence service
+مربح	Adjective	profitable
+مسمى	Adjective	named, called
+مقترع	Noun	voter
+منتم	Adjective	(منتم إلى) belonging to
+مواجهة	Noun	confrontation
+نقاد	Noun	critics
+هاد	Adjective	(المحيط الهادي) the Pacific Ocean
+بالدوين	Proper noun	Baldwin (a family name)
+بالترو	Proper noun	Paltrow (a family name)
+بحزم	Adverb	firmly
+بغض	Preposition	(بغض النظر عن) regardless of
+بريمن	Proper noun	Bremen (a city in Germany)
+بشرط	Adverb	on condition that
+تأليف	Noun	writing; (من تأليف) written by
+تراقيا	Proper noun	Thrace (a region in south-east Europe)
+ترشيح	Noun	nomination
+تسديدة	Noun	shot (in football)
+تصور	Verb	to imagine
+تكليف	Noun	task given to someone; (تكاليف) costs
+تكمن	Verb	(تكمن في) to lie in
+تتكون	Verb	(تتكون من) to consist of, to be made up of
+تنمر	Verb	(تنمر على) to bully
+تينا	Proper noun	Tina (a first name)
+ثقافة	Noun	culture
+جان	Proper noun	Jean, Jan (a first name)
+جذري	Adjective	radical, thorough
+جلين	Proper noun	Glenn (a first name)
+خوان	Proper noun	Juan (a first name)
+دواعي	Noun	reasons, causes
+ركاب	Noun	passengers
+روري	Proper noun	Rory (a first name)
+ريغان	Proper noun	Reagan (a family name)
+زوران	Proper noun	Zoran (a first name)
+سفن	Noun	ships
+سكاي	Proper noun	Sky (a television company)
+سرعان	Adverb	(سرعان ما) soon, before long
+شرح	Noun	explanation
+شرح	Verb	to explain
+صادم	Adjective	shocking
+صقلية	Proper noun	Sicily (an island of Italy)
+طور	Verb	to develop
+طور	Noun	stage, phase
+تطوير	Noun	development
+عنصري	Adjective	racist; racial
+فاراج	Proper noun	Farage (a family name)
+فائدة	Noun	benefit, use; interest (on money)
+قبالة	Preposition	opposite, facing; off (the coast)
+قصارى	Noun	(قصارى جهده) his utmost, his best
+كاثرين	Proper noun	Catherine (a first name)
+كارين	Proper noun	Karen (a first name)
+كوتون	Proper noun	Cotton (a family name)
+كوينتين	Proper noun	Quentin (a first name)
+كيرنان	Proper noun	Kiernan (a family name)
+اشتباه	Noun	suspicion
+نوبة	Noun	fit, attack (of an illness); shift (at work)
+ليبرون	Proper noun	LeBron (a first name)
+ليندسي	Proper noun	Lindsey (a first name)
+ماكسين	Proper noun	Maxine (a first name)
+مبتكر	Adjective	innovative
+مبهر	Adjective	dazzling
+متفائل	Adjective	optimistic
+متواجد	Adjective	present, there
+مثار	Noun	(مثار جدل) subject of argument
+مخترع	Noun	inventor
+مرتديا	Adjective	wearing
+مستيقظ	Adjective	awake
+منفتح	Adjective	open, open-minded
+نورتون	Proper noun	Norton (a family name)
+نورث	Proper noun	North (in names of places)
+نيل	Noun	winning, obtaining
+نيل	Proper noun	Neil (a first name); (النيل) the Nile
+هارت	Proper noun	Hart (a family name)
+والتون	Proper noun	Walton (a family name)
+عرقلة	Noun	hindering, obstruction
+مقاول	Noun	contractor
+جزر	Noun	islands; (جَزَر) carrots
+وزن	Noun	weight
+وود	Proper noun	Wood (a family name)
+يورك	Proper noun	York (a city in England)
+يتسنى	Verb	(يتسنى له) he has the chance to, he is able to
+تطرق	Verb	(تطرق إلى) to touch on, to bring up
+تطلع	Verb	(تطلع إلى) to look forward to, to look towards
+حوى	Verb	to contain
+استقطب	Verb	to attract
+ضاعف	Verb	to double, to multiply
+حان	Verb	(حان الوقت) the time has come
+بدقة	Adverb	precisely, with care
+مزود	Adjective	(مزود بـ) fitted with, equipped with
+نتشاطر	Verb	we share
+أندي	Proper noun	Andy (a first name)
+هوليوود	Proper noun	Hollywood
+ارتدادي	Adjective	(هزات ارتدادية) aftershocks
+التقاط	Noun	picking up; taking (a picture)
+ساد	Verb	to prevail, to be widespread; to rule
+صوب	Preposition	towards
+أعاد	Verb	to give back, to bring back; to do again
+المؤيدين	Noun	supporters
+يدلي	Verb	(يدلي بـ) he gives, he makes (a statement); he casts (a vote)
+بصورة	Adverb	in a … way (بصورة مؤسفة: sadly)
+سريان	Noun	being in force; flow
+مفعول	Noun	effect
+تسريح	Noun	letting go, dismissal; release
+شارون	Proper noun	Sharon (a first name)
+هولت	Proper noun	Holt (a family name)
+تحديا	Noun	challenge
+تقدم	Noun	progress, lead

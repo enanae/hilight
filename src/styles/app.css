@@ -71,6 +71,7 @@
 @import './sort.css';
 
 /* Settings and Help. */
+@import './page-picture.css';
 @import './settings-book.css';
 @import './settings-text.css';
 @import './settings-levels.css';

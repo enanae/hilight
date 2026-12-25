@@ -55,7 +55,7 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   // 24 Dec 2026: 347 words of 18 news articles from this summer, after the second round (plain definitions of common
   // words, and words cut in the wrong place). The version before it was 87 / 6 on the same words. The first round
   // measured 84 / 5 on other text.
-  ar: { fit: 90, misleading: 6, measured: '2026-12-24' },
+  ar: { fit: 93, misleading: 4, measured: '2026-12-25' },
   // 24 Dec 2026: 450 words of 12 news articles from October, after the second round on English (the word's class read
   // from its sentence, and everyday definitions written for HiLight). Another 450 words, from November, gave 81 / 4
   // shortly before the round was finished, and 74 / 8 before it began.

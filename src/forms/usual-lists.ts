@@ -183,8 +183,11 @@ const DUTCH_SINCE_24_DEC = `
 /** Today's list without the spellings added since. */
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
+/** The Arabic list without the spellings added on 25 Dec 2026 (تشق "makes its way" was a form of أشقى "to make unhappy"). */
+const arabicBefore25Dec = before(['تشق', 'يشق', 'أشق', 'شقت', 'يداها', 'يداه', 'يداي', 'أدليا', 'أدلت', 'أدلوا', 'سيكون', 'وسيكون', 'ستكون', 'أعرف', 'المباني', 'مبان', 'مباني', 'تفعل',
+  'ليكون', 'يمر', 'ويمر', 'تمر', 'يعيد', 'تعيد', 'أعيد', 'يدلي', 'تدلي', 'تحاول', 'تزيد', 'تساعد', 'أعاني', 'ألقي', 'توجد', 'تنشر', 'تقوله', 'يتهم', 'فوزه', 'وزنه', 'وكنت', 'ستصبح', 'سيموت', 'تطلق', 'تسود', 'عينيه', 'ميلا', 'البحار', 'الطويلة', 'الكتل', 'المحلات', 'محلات', 'والمحلات', 'خيارات', 'تحولات', 'سنا', 'تلق', 'وصوب', 'يحضر', 'يخفونها']);
 /** تغطي "she covers" was a form of تغطى "to cover oneself". */
-const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(today)).set('تغطي', 'تغطى');
+const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(arabicBefore25Dec(today))).set('تغطي', 'تغطى');
 
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
@@ -192,6 +195,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
     () => new Map(),
     (today) => arabicBefore24Dec(before(ARABIC_NOT_IN_TABLE)(today)),
     (today) => arabicBefore24Dec(today),
+    arabicBefore25Dec,
   ],
   // чаще "more often" was a form of чаща "thicket".
   ru: [(today) => new Map(before(RUSSIAN_SINCE_24_DEC)(today)).set('чаще', 'чаща')],
