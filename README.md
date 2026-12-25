@@ -262,6 +262,7 @@ Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the c
 | Practice: which card comes next, when a word is due, the wrong answers to choose from | `src/practice/` |
 | Sort words: which words wait, and one round of sorting | `src/pile/` |
 | the reading history | `src/diary/` |
+| the file of words and phrases that Anki opens | `src/anki/` |
 | translating a sentence on the device | `src/translate/` |
 | HiLight's own voices for Listen | `src/voice/` |
 | sounds, vibration and the device's own voice | `src/sound/` |

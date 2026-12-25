@@ -13,6 +13,7 @@
   "named": [
     "http://ns.adobe.com",
     "http://purl.org",
+    "https://apps.ankiweb.net",
     "https://chromewebstore.google.com",
     "https://claude.ai",
     "https://creativecommons.org",
@@ -30,6 +31,7 @@
     "https://www.gutenberg.org",
     "https://www.lingq.com",
     "https://www.mdbg.net",
-    "https://www.mozilla.org"
+    "https://www.mozilla.org",
+    "https://www.sqlite.org"
   ]
 }

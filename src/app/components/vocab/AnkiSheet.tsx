@@ -11,6 +11,8 @@ import type { AnkiFront } from '../../../anki/collection';
 import { ankiItems, cardTexts, hasAnswer, lookedUpLast, type AnkiItems, type AnkiWords, type CardText } from '../../anki-cards';
 import { ankiDeckName, ankiFront, exportToAnki, pickAnkiFront, type AnkiExport } from '../../anki-export';
 import { formatCount, wordsAndPhrases } from '../../format';
+import { useBackCloses } from '../../back-closes';
+import { whileWorking } from '../../while-working';
 import { middleNames } from '../../known-words';
 import { offPath } from '../../level-order';
 import { levels } from '../../state';
@@ -24,7 +26,16 @@ interface AnkiSheetProps {
   onClose(): void;
 }
 
-export function AnkiSheet({ language, onClose }: AnkiSheetProps): JSX.Element {
+/** The sheet while Vocabulary is open and the reader has asked for it; the phone's back closes it. */
+export function useAnkiSheet(vocabularyOpen: boolean, language: string): { ankiSheet: JSX.Element | null; exportToAnki(): void } {
+  const [asked, setAsked] = useState(false);
+  const shown = vocabularyOpen && asked;
+  const close = () => setAsked(false);
+  useBackCloses(shown, close);
+  return { ankiSheet: shown ? <AnkiSheet language={language} onClose={close} /> : null, exportToAnki: () => setAsked(true) };
+}
+
+function AnkiSheet({ language, onClose }: AnkiSheetProps): JSX.Element {
   const sheet = useRef<HTMLDivElement>(null);
   useSheetCloses(sheet, onClose);
   const [made, setMade] = useState<AnkiExport | null>(null);
@@ -35,7 +46,7 @@ export function AnkiSheet({ language, onClose }: AnkiSheetProps): JSX.Element {
   );
 }
 
-type Making = 'not-started' | 'under-way' | 'cancelled' | 'failed';
+type Making = 'under-way' | 'cancelled' | 'failed';
 
 const SAID: Partial<Record<Making, string>> = {
   cancelled: 'Nothing was exported.',
@@ -44,7 +55,7 @@ const SAID: Partial<Record<Making, string>> = {
 
 function Choices({ language, onMade }: { language: string; onMade(made: AnkiExport): void }): JSX.Element {
   const [which, setWhich] = useState<AnkiWords>('learning');
-  const [making, setMaking] = useState<Making>('not-started');
+  const [making, setMaking] = useState<Making | null>(null);
   const items = useMemo(() => ankiItems(language, which), [language, which]);
   const learning = middleNames(levels.value, offPath.value) ?? 'Learning';
   const known = levels.value.find(({ id }) => id === KNOWN)?.name ?? 'Known';
@@ -89,10 +100,10 @@ function Choices({ language, onMade }: { language: string; onMade(made: AnkiExpo
       </div>
       <div class="anki-export">
         <p>You get a file to open in Anki, an app for flashcards. Nothing changes in HiLight or in your other decks.</p>
-        <button type="button" class="btn btn-primary block-button" disabled={count === '' || making === 'under-way'} aria-busy={making === 'under-way'} onClick={() => void start()}>
+        <button type="button" class="btn btn-primary block-button" disabled={count === '' || making === 'under-way'} onClick={whileWorking(start)}>
           {count === '' ? 'No words to export yet' : making === 'under-way' ? 'Making the file…' : `Export ${count}`}
         </button>
-        <p role="status">{SAID[making]}</p>
+        <p role="status">{making && SAID[making]}</p>
       </div>
     </>
   );
