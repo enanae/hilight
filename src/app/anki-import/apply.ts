@@ -3,7 +3,7 @@ import { keepImported } from '../../anki/db';
 import { cleanNoteText, type NoteRow } from '../../notes/store';
 import { notes } from '../../notes/notes';
 import { phraseStore } from '../../phrases/store';
-import { KNOWN, UNKNOWN, type Level } from '../../types';
+import { KNOWN, type Level } from '../../types';
 import { forgetChange, recordChange, type ChangeCause } from '../../vocab/changes';
 import { undoSet, vocabulary } from '../../vocab/vocabulary';
 import { unnoted } from '../diary';
@@ -19,12 +19,17 @@ export async function importPlan(language: string, plan: ImportPlan, raise: bool
   // Without a date, so that Practice asks for the words marked while reading before these; and not as marks of today's reading.
   const previous = await unnoted(() => vocabulary.set(language, [...levels].map(([word, level]) => ({ word, level })), { dated: true }));
   const undoLevels = undoSet(vocabulary, language, previous);
-  await Promise.all([phraseStore.restore(language, [...plan.phrases]), addNotes(language, plan.notes), keepTexts(plan)]);
   const added: Added = {
     ...(plan.phrases.size > 0 && { phrases: [...plan.phrases.values()].map(({ id, level }) => ({ id, level })) }),
     ...(plan.notes.size > 0 && { notes: [...plan.notes].map(([word, text]) => ({ word, text })) }),
   };
-  const change = await recordChange(language, { kind: 'anki', ...added }, previous, (word) => levels.get(word) ?? UNKNOWN);
+  // The levels are read back, since one of two forms of a word may have been saved under the other.
+  const [change] = await Promise.all([
+    recordChange(language, { kind: 'anki', ...added }, previous, (word) => vocabulary.level(language, word)),
+    phraseStore.restore(language, [...plan.phrases]),
+    addNotes(language, plan.notes),
+    keepTexts(plan),
+  ]);
   return async () => {
     await unnoted(undoLevels);
     await takeBack(language, added);
