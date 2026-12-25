@@ -1,6 +1,7 @@
 /** What a word's or a phrase's page needs besides the word: the book its sentences come from, its family, the words met. */
 import { useMemo } from 'preact/hooks';
 import type { Book } from '../../../types';
+import { spellingKeyOf } from '../../../text/word-key';
 import type { WordGroup } from '../../../vocab/groups';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
@@ -26,7 +27,12 @@ interface WordPageSource {
 export type WordPageData = ReturnType<typeof useWordPage>;
 
 export function useWordPage({ open, book, lang, entry, allGroups, bookWords, lemmas }: WordPageSource) {
-  const groupOf = (word: string): WordGroup => allGroups.find((group) => group.key === word) ?? { key: word, words: [{ word, level: vocabulary.level(lang, word) }] };
+  /** The row of a word as a link or the dictionary writes it (Schwester): its level is saved under its key. */
+  const groupOf = (word: string): WordGroup => {
+    const key = spellingKeyOf(word, lang);
+    const listed = allGroups.find((group) => group.key === key);
+    return listed ?? { key, words: [{ word: key, level: vocabulary.level(lang, key) }], ...(key !== word && { asWritten: word }) };
+  };
   const entryGroup = entry === null ? null : groupOf(entry);
   // Where the reader is, for the Family tab: read once for each word's page, not at each render of the list.
   const position = useMemo(() => (book && entry !== null ? reader.position() : null), [book, entry]);

@@ -132,7 +132,9 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
   const senses = [...glossSenses(gloss), ...extra.map((text) => ({ text, partOfSpeech: '' }))];
   // What the gloss and the entry's other senses already say is not said twice.
   const said = gloss ? new Set([...glossed, ...extra.map(plain)]) : null;
-  const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
+  // HiLight's own definition is kept, and comes first: without 坐 "to sit", which the gloss says too, its next one, "to
+  // take (a bus, a train)", was the only one of its own left and was shown for every sitting (25 Dec 2026).
+  const fresh = (d: Definition) => d.ownSense || !said || !repeatsGloss(d.text, said);
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.

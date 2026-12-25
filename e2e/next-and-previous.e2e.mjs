@@ -1,16 +1,11 @@
 /**
- * Four fixes from the launch plan (docs/launch-plan.md), at phone size with touch:
+ * Going from word to word in the word panel, on a phone:
  *
- * - E11: keys typed while a note is being written never reach the reader,
- *   even when the note field has lost focus (as on iOS with a hardware keyboard);
- * - F9: the sheet's buttons and the toolbar take a quick second tap as a press,
- *   never as the browser's double-tap zoom;
- * - E10: Previous goes back to the word just left, though Next passed over known words;
- * - D3: "Toolbar at the bottom" and "Go to the next word after marking" are on
- *   for a new reader, and a reader's stored choice is kept.
+ * - a quick second tap on one of the panel's buttons or the toolbar is a press, never the browser's double-tap zoom;
+ * - Previous goes back to the word just left, though Next passed over known words;
+ * - "Go to the next word after marking" is on for a new reader, and a reader's stored choice is kept.
  */
 import assert from 'node:assert/strict';
-import { openNote } from './lib/open-note.mjs';
 
 export const knownDefects = {};
 

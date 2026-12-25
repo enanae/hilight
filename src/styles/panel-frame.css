@@ -12,8 +12,10 @@
 :root {
   /* Under the book's name with a book open, else from the top (below the iPhone's blur band, base.css). */
   --frame-top: var(--top-blur, 0px);
-  /* The footline's height, which the last row matches (running-head.css, --hl-foot-h). */
-  --frame-last-h: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+  /* The last row: half the space between groups above Close and under it. For a finger (below) Close stands as far from
+     the screen's edge as the footline's buttons do, so that a finger that pressed ⋯ lands on it. */
+  --frame-last-foot: var(--gap-to-edge);
+  --frame-last-h: calc(var(--gap-to-edge) + var(--control-h) + var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
   /* A place's column on a computer: Contents, Vocabulary and Practice as today; Settings and Help wider (CF11). */
   --frame-w: var(--phone-width);
   /* The handle's height; a page with no handle keeps its room above the title. */
@@ -104,7 +106,7 @@
   box-sizing: border-box;
   min-height: var(--frame-last-h);
   margin: 0;
-  padding: 4px var(--space-5) calc(4px + env(safe-area-inset-bottom, 0px));
+  padding: var(--gap-to-edge) var(--space-5) calc(var(--frame-last-foot) + env(safe-area-inset-bottom, 0px));
   background: var(--surface);
 }
 .frame-last > .btn {
@@ -127,7 +129,7 @@
   min-width: 0;
 }
 .frame-last-split {
-  row-gap: var(--space-6);
+  row-gap: var(--gap-groups);
 }
 .frame-back {
   gap: var(--space-2);
@@ -172,7 +174,7 @@
 /* --- Places in the column on a computer (Frame A, CF11): a dialog shown without a backdrop --- */
 .modal.frame-column {
   position: fixed;
-  inset: var(--frame-top) 0 var(--frame-last-h) auto;
+  inset: var(--frame-top) 0 var(--hl-foot-h) auto;
   z-index: var(--z-panel);
   width: var(--frame-w);
   max-width: 100vw;
@@ -301,7 +303,7 @@
   display: grid;
   row-gap: var(--space-5);
   min-height: 0;
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  padding: var(--space-5) var(--space-6) var(--gap-to-edge);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -518,20 +520,20 @@
   border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk);
   box-shadow: var(--shadow-up);
+  /* The shadow falls on the paper above and beside the card, not on the rest of the card below (a faint line over Close). */
+  clip-path: inset(-40px -40px 0);
   pointer-events: none;
 }
-/* The tabs keep their 6 px above them as paper, not as a gap the desk tone shows through (a seam above Settings' and
-   Help's tabs). */
+/* The tabs' space to the bar's edges is the bar's own padding, not a margin the desk tone shows through (a seam above
+   Settings' and Help's tabs). */
 .frame-page:not(.vocab-panel) > .place-tabs {
-  height: 66px;
-  margin-top: 0;
-  padding-top: 6px;
+  padding-block: var(--gap-to-edge);
 }
 .toc-panel > :is(.toc-back, .toc-choosing) {
   background: var(--desk);
 }
 .frame-page > .diary-nav {
-  padding-bottom: var(--space-4);
+  padding-bottom: var(--gap-to-edge);
 }
 
 @media (max-width: 600px), (max-height: 500px) {
@@ -664,6 +666,9 @@
 }
 
 @media (pointer: coarse), (max-width: 600px) {
+  :root {
+    --frame-last-foot: 4px;
+  }
   .frame-last {
     padding-inline: var(--space-6);
   }

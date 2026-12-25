@@ -315,20 +315,12 @@
 
 /* The bottom bar: the level row's caption, the row, and under it the frame's Close row, on the desk (VT2, VT16). */
 .vt-bottom {
-  padding: 8px var(--space-6) 0;
+  padding: var(--gap-to-edge) var(--space-6);
   border-top: 1px solid var(--border-control);
 }
 .vocab-panel > .frame-last {
   border-top: 0;
   background: var(--desk);
-}
-/* On a computer with a book open, Close is at the footline's end and the frame's Close row is hidden (panel-frame.css):
-   the bar is then the panel's last part, and keeps as much room under the level row as above it, so the row never
-   sits on the seam with the footline (Ane 8 Dec, "ugly edge"). */
-@media (min-width: 600.02px) and (min-height: 500.02px) {
-  .reader-area.open ~ .frame-footline-closes > .vt-bottom {
-    padding-bottom: 8px;
-  }
 }
 .vt-level-row {
   border-radius: var(--radius-track);

@@ -984,18 +984,25 @@ export class Page {
     );
   }
 
-  /** Wait until the place on screen is the one stored for the open book, a second after the last scroll (reading-place.ts). */
+  /**
+   * Wait until the place on screen is the one stored for the open book, a second after the last scroll (remembered-places.ts).
+   * The place is stored as a part of the chapter's length, and the length can change just after: the chapter's end is
+   * drawn once its words are counted (121 px in one book). So the place may fit any length the chapter has had meanwhile.
+   */
   async waitForPlaceKept() {
+    await this.evaluate(() => {
+      window.__e2eRanges = new Set();
+    });
+    const isKept = () => {
+      const scroller = window.__e2e.scroller();
+      const ranges = window.__e2eRanges.add(scroller.scrollHeight - scroller.clientHeight);
+      const [latest] = JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]');
+      return latest !== undefined && [...ranges].some((range) => Math.abs(latest.scrollFraction * range - scroller.scrollTop) <= 2);
+    };
+    // Looked at once before the scroll has settled, so that the length it had then counts too.
+    await this.evaluate(isKept);
     await this.scrollSettled();
-    await this.waitFor(
-      () => {
-        const scroller = window.__e2e.scroller();
-        const [latest] = JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]');
-        const range = scroller.scrollHeight - scroller.clientHeight;
-        return latest !== undefined && Math.abs(latest.scrollFraction * range - scroller.scrollTop) <= 2;
-      },
-      { message: 'the reading place stored' },
-    );
+    await this.waitFor(isKept, { message: 'the reading place stored' });
   }
 
   /** End the tab's process as a crash does, and wait until it is gone: only then can the tab load a page again. */

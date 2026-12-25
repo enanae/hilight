@@ -21,4 +21,6 @@ Only what is on `main` reaches readers ([`branches.md`](branches.md)). While a s
 4. Open one pull request with both changes. `tests/release-notes.test.ts` checks that the notes are headed by the version in `package.json`.
 5. Once it merges, [`release.yml`](../.github/workflows/release.yml) tags the commit `v<new version>` and publishes a GitHub release with the same notes. Check it at <https://github.com/enanae/hilight/releases>.
 
+The same run then measures the code and its tests, and adds a row to [the table of measurements](https://github.com/enanae/hilight/tree/measurements) ([`code-measures.md`](code-measures.md)).
+
 To see one version's notes as the release will show them: `node tools/release-notes.mjs 2.1.0`.

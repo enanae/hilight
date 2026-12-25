@@ -65,7 +65,7 @@
   flex-direction: column;
   gap: var(--space-5);
   min-height: 0;
-  padding: var(--space-5) var(--space-6) var(--space-6);
+  padding: var(--space-5) var(--space-6) var(--gap-to-edge);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
