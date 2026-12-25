@@ -353,7 +353,11 @@ describe('the shelf of books', () => {
   it('puts the book opened first after one kept while the clock was a year ahead', async () => {
     await saveBook({ ...entry('a'), file: new Blob(['a']) });
     await clearBook('a', Date.now() + 365 * 24 * 60 * 60 * 1000);
+    // A large book takes a while to read, so that it is kept some time after it was opened.
+    let now = Date.now();
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => (now += 5));
     await saveBook({ ...entry('b'), file: new Blob(['b']) });
+    clock.mockRestore();
     expect((await shelfBooks()).map((b) => b.id)).toEqual(['b', 'a']);
   });
 

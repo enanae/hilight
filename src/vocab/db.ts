@@ -579,9 +579,12 @@ function lastOpenFirst(books: readonly ShelfBook[]): ShelfBook[] {
   return [...books].sort((a, b) => b.openedAt - a.openedAt);
 }
 
-/** Books with no time later than `now`: one kept while the device's clock was wrong would stay the last one open for good. */
-function noneAfter(books: readonly ShelfBook[], now: number): ShelfBook[] {
-  return books.map((book) => (book.openedAt > now ? { ...book, openedAt: now } : book));
+/**
+ * Books with no time later than `now`: one kept while the device's clock was wrong would stay the last one open for good.
+ * Such a book is given the time `opened`, that of the book opened now, which is listed before it.
+ */
+function noneAfter(books: readonly ShelfBook[], now: number, opened = now): ShelfBook[] {
+  return books.map((book) => (book.openedAt > now ? { ...book, openedAt: opened } : book));
 }
 
 /** A shelf book's bytes, or null when they are gone. */
@@ -671,7 +674,7 @@ async function putBook(entry: ShelfBook, bytes: ArrayBuffer, stillOpen: () => bo
   const before = all.find((b) => b.id === entry.id);
   const rest = all.filter((b) => b.id !== entry.id);
   // Books opened after this one, while its bytes were read, stay before it.
-  const kept = lastOpenFirst([withHistory(entry, before), ...noneAfter(rest, Date.now())]).slice(0, SHELF_MAX);
+  const kept = lastOpenFirst([withHistory(entry, before), ...noneAfter(rest, Date.now(), entry.openedAt)]).slice(0, SHELF_MAX);
   if (!(await tx.store.getKey(bookData(entry.id)))) queued(tx.store.put(bytes, bookData(entry.id)));
   for (const dropped of all.filter((b) => !kept.some((k) => k.id === b.id))) {
     queued(tx.store.delete(bookData(dropped.id)));
