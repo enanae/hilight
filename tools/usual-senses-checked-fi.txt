@@ -1,4 +1,7 @@
 # Usual senses of fi words checked by hand, in HiLight's own words where three columns stand.
+erityinen	Adjective	special, particular (erityisen before an adjective or adverb: especially)
+ihme	Noun	wonder, miracle (mitä ihmettä: what on earth)
+jännittää	Verb	to be nervous; to be exciting (minua jännittää: I am nervous)
 mielestä	Postposition	in (someone's) opinion
 mielestäni	Postposition	in my opinion
 mielestäsi	Postposition	in your opinion
@@ -8,6 +11,8 @@ mielestänne	Postposition	in your opinion
 mielelläni	Adverb	gladly, with pleasure
 mielellään	Adverb	gladly, with pleasure
 laskea	Verb	to count, to calculate; to lower, to go down
+pelottava	Adjective	frightening, scary
+soida	Verb	to ring, to sound
 tieto	Noun	information; knowledge
 jäsen	Noun	member
 koskea	Verb	to concern, to apply to; to touch

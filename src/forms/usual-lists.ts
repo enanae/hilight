@@ -223,8 +223,16 @@ const FINNISH_SINCE_25_DEC = `
   murrokseen hakemista sulat riittävät syntymästä syntymän voimalla voiman kuuluisin oppien itäisin palvelukseen
   maineen sähköistä lukeman viidettä neljättä käytökseen väärinkäytöstä kieliä kirjoja mieheen aikoja varoja lehtiä
   lisääntyvässä norjassa vaaleissa luotettava jatkuva satama tausta mahtava voima tanssia kutsua asua koskea pala
-  nuoli hävetä herätä sanoma näkymä kestävä
+  nuoli hävetä herätä sanoma näkymä kestävä pelottava pelottavan pelottavaa pelottavat pelottavia
 `.trim().split(/\s+/);
+
+/** The Spanish spellings the list named no word for before 26 Dec 2026 (limpio "clean" was "to clean", embargo "to impound"). */
+const SPANISH_SINCE_26_DEC = `
+  limpio limpios limpias completo completos completas lleno llena llenos llenas privados privadas ocupados ocupadas caliente calientes estructura cita embargo embargos supuesta supuestas empleados
+`.trim().split(/\s+/);
+/** The Spanish adjectives that were forms of their verb before 26 Dec 2026 (privada "private" was "to deprive"). */
+const SPANISH_UNDER_VERBS: readonly (readonly [spelling: string, verb: string])[] = [['privado', 'privar'], ['privada', 'privar'], ['ocupado', 'ocupar'], ['ocupada', 'ocupar'], ['supuesto', 'suponer'], ['empleado', 'emplear'], ['empleada', 'emplear'], ['empleadas', 'emplear']];
+const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_SINCE_26_DEC)(today), ...SPANISH_UNDER_VERBS]);
 
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
@@ -243,6 +251,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   nl: [before(DUTCH_SINCE_24_DEC)],
   da: [before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC]), before(DANISH_SINCE_26_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  es: [spanishBefore26Dec],
   fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before(TURKISH_SINCE_25_DEC)],
   // There was no Hindi list before 25 Dec 2026.

@@ -20,6 +20,7 @@ elimistö	organ
 elävästi	vividly
 epäilys	doubt
 erehdys	error
+erityinen	Adjective	special, particular (erityisen before an adjective or adverb: especially)
 erottaa	Verb	to separate; to dismiss (from a job)
 erottua	stand
 erä	Noun	round, period (of a match); batch
@@ -43,6 +44,7 @@ hyväksytty	approved
 hyvästi	goodbye
 härski	raunchy
 hävittää	dispose
+ihme	Noun	wonder, miracle (mitä ihmettä: what on earth)
 ihmeessä	no
 ikävä	Adjective	sad, unpleasant
 ikävä	Noun	longing (minulla on ikävä: I miss someone)
@@ -54,6 +56,7 @@ jengi	gang
 johtaja	Noun	leader; director, manager
 joutua	Verb	to have to; to end up
 juttu	Noun	story; thing, matter
+jännittää	Verb	to be nervous; to be exciting (minua jännittää: I am nervous)
 järjestää	Verb	to organise, to arrange
 jäsen	Noun	member
 jätkä	dude
@@ -207,6 +210,7 @@ palata	Verb	to return, to come back
 parantua	heal
 pelissä	game
 pelottaa	frighten
+pelottava	Adjective	frightening, scary
 perkele	devil
 perä	Noun	back, rear
 peräti	even
@@ -256,6 +260,7 @@ siis	i
 sija	Noun	place, position
 sijoittaa	Verb	to place; to invest
 sivuuttaa	ignore
+soida	Verb	to ring, to sound
 soitto	call
 sopia	Verb	to agree; to suit
 sopimaton	unsuitable
