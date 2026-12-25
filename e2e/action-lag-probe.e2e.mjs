@@ -17,6 +17,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { loadSourceMaps, placeOf, printProfile } from './lib/cpu-profile.mjs';
 import { openFullReader, PHONE, LAPTOP } from './lib/full-reader.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const runsAlone = true;
 export const onlyWhenNamed = true;
@@ -551,7 +552,7 @@ async function measurePractice(page, input, times) {
   await page.settled({ atLeast: 600 });
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the Practice start screen', timeout: 15_000 }).catch(async (e) => { throw new Error(`${e.message.split('\n')[0]}: ${await page.evaluate(() => [...document.querySelectorAll('.open, [open]')].map((x) => x.id || x.className).join(', ')) + ' :: ' + (document.querySelector('.practice-content')?.innerText ?? '').slice(0, 300).replace(/\s+/g, ' ')}`); });
-  await page.clickButton('Words due today', { within: '.practice', partial: true }).catch(() => {});
+  await chooseDueOrNew(page).catch(() => {});
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   await page.settled({ atLeast: 800 });

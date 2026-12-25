@@ -65,6 +65,12 @@ function markJoined(language: string): void {
 
 type Undo = () => Promise<unknown>;
 
+/**
+ * Whether what is kept now is still what the joining stored. An undo leaves the rest as it is: a note, an answer in
+ * Practice or a place on a list that the reader gave a word since is newer than the joining.
+ */
+const unchanged = (now: unknown, stored: unknown): boolean => JSON.stringify(now ?? null) === JSON.stringify(stored ?? null);
+
 /** A practice record moved from other spellings to the key's: each spelling's record before, for the undo. */
 export interface RecordMove {
   to: string;
@@ -86,19 +92,20 @@ export function joinedRecord(kept: PracticeRecord, others: readonly PracticeReco
 export async function moveRecords(language: string, moves: readonly RecordMove[], key: RecordsKey): Promise<Undo> {
   await loadPractice();
   const current = { ...records(language, key) };
-  const before: [string, PracticeRecord | undefined][] = [];
+  const changes: { word: string; before: PracticeRecord | undefined; after: PracticeRecord | undefined }[] = [];
   for (const { to, from, first } of moves) {
     const spellings = [...new Set([first, to, ...from])];
     const found = spellings.map((word) => current[word]).filter((record): record is PracticeRecord => record !== undefined);
     const [kept, ...others] = found;
     if (!kept) continue;
     const record = joinedRecord(kept, others);
-    for (const word of new Set([to, ...from])) before.push([word, current[word]]);
+    for (const word of new Set([to, ...from])) changes.push({ word, before: current[word], after: word === to ? record : undefined });
     restoreRecord(language, to, record, key);
     for (const word of from) if (word !== to) restoreRecord(language, word, undefined, key);
   }
   return async () => {
-    for (const [word, record] of before) restoreRecord(language, word, record, key);
+    const now = records(language, key);
+    for (const { word, before } of changes.filter(({ word, after }) => unchanged(now[word], after))) restoreRecord(language, word, before, key);
   };
 }
 
@@ -129,10 +136,17 @@ function practiceMoves(language: string, joins: readonly WordJoin[]): RecordMove
   return [...moves.values()];
 }
 
+/** The language's saved words, each with the date its level was set where that is known. */
+function datedLevels(language: string): DatedLevel[] {
+  return vocabulary.saved(language).map(({ word, level }) => {
+    const changed = vocabulary.changedAt(language, word);
+    return changed === undefined ? { word, level } : { word, level, changed };
+  });
+}
+
 /** Levels of saved words, and the undo. The levels replaced by another are kept under Recent changes. */
 async function joinLevels(language: string, joins: readonly WordJoin[], saved: readonly DatedLevel[]): Promise<Undo> {
   const byWord = new Map(saved.map((row) => [row.word, row]));
-  const entries = joins.flatMap(({ row, from }) => [row, ...from.map((word) => ({ word, level: 0 as const }))]);
   const replaced = joins.flatMap((join) => {
     const others = [join.word, ...join.from].filter((word) => word !== join.keptFrom).flatMap((word) => byWord.get(word) ?? []);
     const lost = others.filter((row) => row.level !== join.row.level);
@@ -143,6 +157,8 @@ async function joinLevels(language: string, joins: readonly WordJoin[], saved: r
   const levelNow = new Map(joins.map(({ row }) => [row.word, row.level]));
   // Kept before the levels are joined: closed in between, no level is lost.
   const recorded = await recordChange(language, { kind: 'spellings', kept }, replaced, (word) => levelNow.get(word) ?? 0);
+  // Joined from the levels as they are at this moment: one the reader gave while the rest was stored is the one set last.
+  const entries = wordJoins(datedLevels(language), language, levelOrder).flatMap(({ row, from }) => [row, ...from.map((word) => ({ word, level: 0 as const }))]);
   const previous = await vocabulary.set(language, entries, { exact: true, dated: true });
   const undoLevels = undoSet(vocabulary, language, previous);
   return async () => {
@@ -178,7 +194,7 @@ async function respell<T>(
   const kept = await stored();
   if (![...next.keys()].every((key) => kept.has(key))) throw new Error('the joined rows could not be stored');
   await restore(gone.map((key) => [key, null]));
-  return () => restore(before);
+  return () => restore(before.filter(([key]) => unchanged(now(key), next.get(key))));
 }
 
 /** Notes kept under another spelling move to the key's, joined to a note there. Returns the undo. */
@@ -194,7 +210,7 @@ async function moveNotes(language: string): Promise<Undo> {
     old.push(note.word);
   }
   return respell(next, old, {
-    now: (word) => byWord.get(word) ?? null,
+    now: (word) => notes.list(language).find((note) => note.word === word) ?? null,
     restore: (rows) => notes.restore(language, rows),
     stored: async () => new Set((await getNotes(language)).map(({ word }) => word)),
   });
@@ -227,7 +243,7 @@ async function joinPhrases(language: string): Promise<{ joined: number; undo: Un
   const undoPractice = await moveRecords(language, recordMoves, PHRASE_PRACTICE_KEY);
   await practiceStored();
   const undoPhrases = await respell(next, [...groups.values()].flat().map((row) => row.id), {
-    now: (id) => byId.get(id) ?? null,
+    now: (id) => phraseStore.get(language, id) ?? null,
     restore: (rows) => phraseStore.restore(language, rows),
     stored: async () => new Set((await getPhrases(language)).map(({ id }) => id)),
   });
@@ -273,10 +289,7 @@ export function joinedMessage(words: string[], phrases: number, language = '', s
 export async function joinSameWords(language: string): Promise<number> {
   if (joinedVersion(language) >= keyVersion() || levelForms.settled?.(language) === false) return 0;
   await Promise.all([vocabulary.load(language), notes.load(language), phraseStore.load(language)]);
-  const saved = vocabulary.saved(language).map(({ word, level }) => {
-    const changed = vocabulary.changedAt(language, word);
-    return changed === undefined ? { word, level } : { word, level, changed };
-  });
+  const saved = datedLevels(language);
   const joins = wordJoins(saved, language, levelOrder);
   await loadPractice();
   const undoPractice = await moveRecords(language, practiceMoves(language, joins), PRACTICE_KEY);

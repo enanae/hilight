@@ -19,7 +19,7 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 
 Underlined: unknown. Highlighted: learning. Plain: known.
 
-Works in 23 languages, all well tested. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
+Works in 23 languages. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
 
 This is the hobby project of one person with a Claude subscription too big for themselves, so expect bugs and things to change. [Report a problem](https://github.com/enanae/hilight/issues) · [Say hello](https://github.com/enanae/hilight/discussions)
 
@@ -32,7 +32,7 @@ The rest of this page is for developers.
 How to use the app is in its own Help (⋯, then Help) and on the [Help page](https://enanae.github.io/hilight/help/). In short:
 
 - **Open your own books**: EPUB, PDF, Kindle books that are not locked (MOBI, AZW3), text files and subtitles, or a free starter book in your language. Your last six books are kept on the device, and HiLight remembers your place in every book.
-- **Words marked by how well you know them**: new words are underlined, learning words highlighted, known words plain. On a phone, a tap opens a word's definition and a long-press lets you slide up to a level (Settings can make a tap mark the word instead). With a mouse, a click opens the definition and a right-click changes the level (Settings can swap the two).
+- **Words marked by how well you know them**: unknown words are underlined, learning words highlighted, known words plain. On a phone, a tap on a word opens the definition, and a long press lets you slide up to a level (in Settings you can make a tap mark the word instead). With a mouse, a click opens the definition and a right-click changes the level (in Settings you can swap the two).
 - **Definitions** from Wiktionary, with the dictionary form of an inflected word, its other forms and, in most languages, its word family. A sentence or phrase can be translated, on the device where the browser allows it.
 - **Phrases**: slide along a line (or drag with a mouse) to select up to 12 words and save them as one phrase.
 - **Practice** with flashcards in up to four steps (Recognise, Remember, Choose, Produce), with spaced repetition.
@@ -266,6 +266,7 @@ Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the c
 | HiLight's own voices for Listen | `src/voice/` |
 | sounds, vibration and the device's own voice | `src/sound/` |
 | colours, type and spacing | `src/styles/`. `app.css` lists every style sheet in the order the browser reads them, and a later sheet wins over an earlier one. |
+| what every kind of download shares | `src/downloads/` |
 | screens, buttons, messages, settings and backups | `src/app/` (next section) |
 
 A few files lie directly in `src/`. `main.tsx` starts the app, `types.ts` holds the types the folders share, and `storage.ts` is the way to localStorage. The others are small helpers.

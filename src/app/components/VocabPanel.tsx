@@ -58,7 +58,7 @@ import { listMenu } from './vocab/list-menu';
 import { searchHint } from './vocab/search-hint';
 import { choosePhraseLevel, forgetPhrase } from './vocab/phrase-changes';
 import { ShareRoom } from './vocab/ShareRoom';
-import { IgnoredRow } from './vocab/IgnoredRow';
+import { IgnoredRow, useIgnoredList } from './vocab/IgnoredRow';
 import { FindNames } from './vocab/FindNames';
 import { MARKED_HOW } from './vocab/marked-filter';
 
@@ -105,9 +105,6 @@ export function VocabPanel(): JSX.Element {
   const { openPhraseId, setOpenPhraseId, setShownPhrase, openedFromCard, phraseFromBook, closePhrasePage } = sought;
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
-  // The ignored words' list under the word list, and how often ⋯'s "Ignored words" asked for it (each time it is brought into view).
-  const [ignoredOpen, setIgnoredOpen] = useState(false);
-  const [ignoredAsked, setIgnoredAsked] = useState(0);
   useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
   useBackCloses(open && reviewing, () => setReviewing(false));
   useBackCloses(open && openPhraseId !== null, closePhrasePage);
@@ -136,8 +133,7 @@ export function VocabPanel(): JSX.Element {
 
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
-  // Only where the page covers the list: beside it, the list read "No words match the current filters" (Ane, 18 Dec).
-  const pageOnly = useListWaits(sideBySide && sought.cardPageComing) || (!sideBySide && (sought.cardPageComing || (entries.length > 0 && openedFromCard.current)));
+  const { listWaits, pageOnly } = useListWaits({ sideBySide, coming: sought.cardPageComing, covering: entries.length > 0 && openedFromCard.current });
   const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
@@ -200,7 +196,8 @@ export function VocabPanel(): JSX.Element {
     listed.shown.forget();
   }
 
-  const settled = !bookMode || (index !== null && lemmasLoaded);
+  // While the list waits it has no rows, which says nothing about whether the word looked for is in it.
+  const settled = !listWaits && (!bookMode || (index !== null && lemmasLoaded));
   const scroll = useListScroll({ open, book, lang, settled, elsewhere: entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
 
   /** The reader moves the list, presses in it or uses a key: it is not taken back to where they were, and the row they came back to lets go of its fill. */
@@ -324,11 +321,8 @@ export function VocabPanel(): JSX.Element {
   /** The rows chosen, in the list's order, wherever the list has moved since. */
   const chosenRows = chosen ? allGroups.filter((group) => chosen.has(group.key)) : [];
   const levelCounts = showingPhrases ? phrases.levelCounts : view.counts;
-  const showIgnored = () => {
-    setIgnoredOpen(true);
-    setIgnoredAsked((n) => n + 1);
-  };
-  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored }, choices, listed);
+  const ignored = useIgnoredList(scroll.drawEnd);
+  const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored: ignored.show }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
       <SearchField search={search} hint={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
@@ -400,7 +394,7 @@ export function VocabPanel(): JSX.Element {
             <FindNames book={book} lang={lang} />
           </div>
         )}
-        {!showingPhrases && <IgnoredRow lang={lang} names={listed.names} open={ignoredOpen} asked={ignoredAsked} onToggle={() => setIgnoredOpen(!ignoredOpen)} />}
+        {!showingPhrases && <IgnoredRow lang={lang} names={listed.names} open={ignored.open} asked={ignored.asked} onToggle={ignored.toggle} />}
       </div>
       {(
         <div class="vt-bottom vt-bar" inert={covered || reviewing}>

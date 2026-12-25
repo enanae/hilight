@@ -23,7 +23,8 @@ import { totalWords, useWordsByLanguage } from '../../words-by-language';
 import { PlacedMessage } from '../PlacedMessage';
 import { useBookScan } from '../vocab/use-book-scan';
 import { backUp } from './BackupPages';
-import { CardSection, DeleteButton, FactRow, QuestionFact } from './parts';
+import { CannotUndo, DeleteButton } from '../DeleteButton';
+import { CardSection, FactRow, QuestionFact } from './parts';
 
 interface GoesTo {
   onGo(page: SettingsPage): void;
@@ -167,7 +168,7 @@ export function DeleteEverythingPage({ onGo }: GoesTo): JSX.Element {
           <p class="question-title">{`Delete everything in HiLight on this ${deviceNoun()}?`}</p>
           <p class="block-text">
             {`Your ${joinAnd(things)} will be deleted. `}
-            <b>You cannot undo this.</b>
+            <CannotUndo />
           </p>
           <QuestionFact icon="copies">{lastBackupText(words, notes)}</QuestionFact>
           <div class="question-buttons">

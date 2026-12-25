@@ -337,6 +337,12 @@ export async function phoneBookEndSaysWhatTheBookDid(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('#footline .footline-place')?.textContent ?? null), 'Finished');
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-end-next-book').click());
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  // The start page then offers the next book, not the finished one again (25 Dec 2026).
+  await page.settled({ atLeast: 300 });
+  await shot(page, 'book-end-start-page');
+  const band = await page.evaluate(() => document.querySelector('.start-band').textContent.trim());
+  assert.equal(band, 'Open a book');
+  assert.equal(await page.evaluate(() => document.querySelectorAll('.start-recent-list .upload-browse').length), 0, 'Open a book is offered once');
   await page.close();
 }
 

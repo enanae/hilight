@@ -1,5 +1,5 @@
 import type { JSX } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatCount } from '../../format';
 import { removeName } from '../../corrections';
 import { notForMe, notForMeVersion, setNotForMe } from '../../../vocab/not-for-me';
@@ -9,6 +9,21 @@ import { scrollerOf } from '../../keep-under-finger';
 export function ignoredCount(lang: string, names: readonly string[]): number {
   void notForMeVersion.value;
   return names.length + notForMe(lang).size;
+}
+
+/**
+ * Whether the ignored words' list is open under the word list, and how often ⋯'s "Ignored words" asked for it: each
+ * time it is brought into view, once `drawEnd` has drawn the end of the word list above it.
+ */
+export function useIgnoredList(drawEnd: () => void): { open: boolean; asked: number; toggle(): void; show(): void } {
+  const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(0);
+  const show = () => {
+    drawEnd();
+    setOpen(true);
+    setAsked((n) => n + 1);
+  };
+  return { open, asked, toggle: () => setOpen(!open), show };
 }
 
 /**

@@ -8,7 +8,9 @@
  * form in the table of forms (avgifter: avgift) before Wiktionary is asked for a shorter word (lookup.ts). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
+import { primaryLanguage } from '../text/word-key';
 import { wordLists } from '../text/word-lists';
+import { turkishStems } from './turkish-endings';
 
 /** A file's lines: word to its definitions, most useful first. */
 export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
@@ -41,6 +43,8 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  *   their forms in tools/own-forms-uk.txt (24 Dec 2026).
  * - Hindi: about 480 common words Wiktionary lacks, many of them taken from English (संचालन "management", कॉलेज "college"),
  *   in our own words (25 Dec 2026).
+ * - Turkish: about 150 common words Wiktionary lacks, many of them borrowed (forvet "forward", yaklaşım "approach"), in
+ *   our own words (25 Dec 2026).
  * - Vietnamese: abbreviations and borrowed words of news (km, TP HCM, virus), in our own words (25 Dec 2026).
  * - German: a few abbreviations Wiktionary has only with their full stop (bzw, usw), in our own words (24 Dec 2026).
  * - Swedish: spoken forms, abbreviations and other common words Wiktionary lacks (nån, imorgon, osv), in our own words
@@ -61,7 +65,9 @@ export const hasWordGlosses = files.has;
 export async function glossEntry(language: string, word: string, dictionaryForms: readonly string[] = []): Promise<DictionaryEntry | null> {
   const glosses = await files.load(language);
   if (!glosses) return null;
-  for (const form of [word, ...dictionaryForms]) {
+  // No table of forms has the words of these files: a Turkish one is found by what it is built on (forvetler: forvet).
+  const stems = primaryLanguage(language) === 'tr' ? turkishStems(word) : [];
+  for (const form of [word, ...dictionaryForms, ...stems]) {
     const definitions = glosses.get(form.toLowerCase());
     if (definitions) return { word: form, phonetic: '', definitions: definitions.map((d) => ({ ...d })) };
   }

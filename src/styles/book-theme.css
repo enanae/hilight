@@ -905,10 +905,10 @@
   text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
   background:
-    var(--mark-edge-image, none) left var(--mark-cap) bottom 0 / calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width) no-repeat,
-    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-tint-image, none) left calc(var(--mark-cap) - 1px) bottom 0 / calc(100% - 2 * var(--mark-cap) + 2px) 60% no-repeat;
+    var(--mark-edge-image, none) left min(var(--mark-cap), 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width) no-repeat,
+    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-tint-image, none) left min(var(--mark-cap) - 1px, 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60% no-repeat;
   color: var(--mark-text, inherit);
   -webkit-touch-callout: none;
   user-select: none;
@@ -1072,10 +1072,10 @@
   text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
   background:
-    var(--mark-edge-image, none) left var(--mark-cap) bottom 0 / calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width) no-repeat,
-    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-tint-image, none) left calc(var(--mark-cap) - 1px) bottom 0 / calc(100% - 2 * var(--mark-cap) + 2px) 60% no-repeat;
+    var(--mark-edge-image, none) left min(var(--mark-cap), 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width) no-repeat,
+    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-tint-image, none) left min(var(--mark-cap) - 1px, 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60% no-repeat;
   color: var(--mark-text, inherit);
   -webkit-touch-callout: none;
   user-select: none;

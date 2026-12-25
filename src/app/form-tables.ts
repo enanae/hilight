@@ -65,7 +65,13 @@ function setLoad(language: string, load: FormTableLoad | null): void {
   formTableLoads.value = next;
 }
 
-const attempts = new Map<string, Promise<void>>();
+/** The load under way of each language's table, and what stops it. */
+const attempts = new Map<string, { done: Promise<void>; stop: AbortController }>();
+
+function stopLoading(language: string): void {
+  attempts.get(language)?.stop.abort();
+  attempts.delete(language);
+}
 
 /** Whether the reader has the language's table turned on (the default). */
 export function formTablesEnabled(language: string): boolean {
@@ -81,16 +87,18 @@ export function offerFormTable(language: string): Promise<void> {
   const lang = primaryLanguage(language);
   if (!formTablesEnabled(lang)) settleFormTable(lang);
   if (!formTablesEnabled(lang) || formTable(lang)) return Promise.resolve();
-  let attempt = attempts.get(lang);
-  if (!attempt) {
-    // However the load ends, the language's dictionary forms are final after it: levels may move to them (vocabulary.ts).
-    attempt = loadFormTable(lang).finally(() => {
-      attempts.delete(lang);
-      settleFormTable(lang);
-    });
-    attempts.set(lang, attempt);
-  }
-  return attempt;
+  const running = attempts.get(lang);
+  if (running) return running.done;
+  const stop = new AbortController();
+  // However the load ends, the language's dictionary forms are final after it: levels may move to them (vocabulary.ts).
+  // One that was stopped has settled them already (setFormTablesEnabled), and another may have begun since.
+  const done = loadFormTable(lang, stop.signal).finally(() => {
+    if (stop.signal.aborted) return;
+    attempts.delete(lang);
+    settleFormTable(lang);
+  });
+  attempts.set(lang, { done, stop });
+  return done;
 }
 
 /** How long a book waits for the answers kept from its language's table before it is shown without them, ms. */
@@ -116,27 +124,21 @@ export async function keepTableAnswers(language: string, words: Iterable<string>
   await keepAnswers(store(), lang, answersFor(lang, words, (word) => tableAnswer(lang, word)));
 }
 
-async function loadFormTable(language: string): Promise<void> {
+async function loadFormTable(language: string, signal: AbortSignal): Promise<void> {
   const manifest = await readManifest(store());
   if (manifest) formTablesManifest.value = manifest;
   const files = filesFor(manifest, language);
-  if (!files) return;
+  if (!files || signal.aborted) return;
   const started = performance.now();
   setLoad(language, 'loading');
   try {
-    const bytes = await loadTableBytes(store(), files, { download: true });
-    if (!bytes || !formTablesEnabled(language)) {
-      setLoad(language, null);
-      return;
-    }
+    const bytes = await loadTableBytes(store(), files, { download: true, signal });
+    if (!bytes || signal.aborted) return;
     const parts = (await readTablesAside(bytes)) ?? (await readTablesHere(bytes));
-    if (!formTablesEnabled(language)) {
-      setLoad(language, null);
-      return;
-    }
     const table = tableInUse(joinTables(parts), language, await loadUsualForms(language));
     // The table's answers follow these lists (a pronoun is a word of its own): in use before them, a level given to "них" was saved under они.
     await loadGrammarLists(language);
+    if (signal.aborted) return;
     formTableTimes[language] = performance.now() - started;
     try {
       performance.measure(`hilight forms ${language}`, { start: started });
@@ -146,6 +148,7 @@ async function loadFormTable(language: string): Promise<void> {
     setFormTable(language, table);
     setLoad(language, 'on');
   } catch (error) {
+    if (signal.aborted) return;
     // Silent: offline, or the download was cut. Nothing was stored; the next book opened in the language tries again.
     console.warn('[hilight] the table of word forms could not be loaded:', error);
     setLoad(language, 'failed');
@@ -187,6 +190,7 @@ export function setFormTablesEnabled(language: string, enabled: boolean, showing
   const stored = Object.fromEntries(Object.keys(off).map((k) => [k, 'off']));
   writeStored(FORM_TABLES_KEY, JSON.stringify(stored));
   if (!enabled) {
+    stopLoading(lang);
     setFormTable(lang, null);
     settleFormTable(lang);
     setLoad(lang, null);

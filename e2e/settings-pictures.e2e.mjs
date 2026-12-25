@@ -1,5 +1,5 @@
 /**
- * The pictures in Settings look like the app they picture. Each is drawn with the app's own parts (page-picture.tsx,
+ * The pictures of the app in Settings and on the Help page look like the app they picture. Each is drawn with the app's own parts (page-picture.tsx,
  * bottom-bar-parts.tsx, BookStrip.tsx, FocusFill.tsx, the word panel's and the practice card's classes); this reads
  * each part on the reading screen and in Settings and compares how the browser really draws them, so that a style that
  * reaches only one of the two is caught.
@@ -154,6 +154,22 @@ export async function phoneSettingsPicturesLookLikeTheApp(ctx) {
   await showAt(page, '.covered-sample');
   assert.deepEqual(await lookOfButton(page, '.covered-sample .word-panel-low-show'), button, "Show definition is the word panel's button");
   await shot(page, 'phone-covered');
+  await page.close();
+}
+
+/** The drawn reading screen on the Help page, with its top, its bottom and its marked words. */
+export async function phoneHelpDrawingLooksLikeTheReadingScreen(ctx) {
+  const page = await openMarkedBook(ctx, {});
+  const real = await edgesOf(page, '.reader-area');
+  await page.openPlace('Help');
+  await page.clickButton('The reading screen', { within: '.help-content' });
+  await page.waitFor(() => document.querySelector('.help-map .book-strip i'), { message: 'the drawing' });
+  await page.settled({ atLeast: 300 });
+  await shot(page, 'phone-help');
+  const drawn = await edgesOf(page, '.help-map');
+  const colours = (pieces) => Object.fromEntries(pieces.map((piece) => [piece.level, piece.colour]));
+  const compared = ({ stripPieces, bar, ...look }) => ({ ...look, strip: colours(stripPieces), bar: colours(bar) });
+  assert.deepEqual(compared(drawn), compared(real), 'the drawing looks like the reading screen');
   await page.close();
 }
 

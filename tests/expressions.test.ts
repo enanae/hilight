@@ -688,3 +688,28 @@ describe('common Wiktionary phrases the list build left out (15 Dec)', () => {
     expect(expressionAt(['er', 'setzte', 'das', 'Kind', 'auf', 'einen', 'Ast'], 1, 'de', list('de'))).toBeNull();
   });
 });
+
+describe('verbs of expressions in any form, English and Ukrainian (25 Dec)', () => {
+  const english = parseExpressions('take place\tto happen\ngive up\tto stop trying\nmeet with\tto have a meeting with\nin place\tin position\ntake part in\tto join in\n');
+  const text = (words: string[], index: number) => expressionAt(words, index, 'en', english)?.text;
+
+  it('finds an English verb by its irregular or regular form', () => {
+    expect(text(['It', 'took', 'place', 'in', 'June'], 2)).toBe('take place');
+    expect(text(['It', 'has', 'taken', 'place'], 2)).toBe('take place');
+    expect(text(['She', 'gives', 'up'], 1)).toBe('give up');
+  });
+
+  it('finds -ing after a preposition, and no noun', async () => {
+    const { loadGrammarLists } = await import('../src/text/grammar-lists');
+    await loadGrammarLists('en');
+    expect(text(['by', 'taking', 'part', 'in', 'it'], 2)).toBe('take part in');
+    expect(text(['a', 'warm', 'meeting', 'with', 'him'], 2)).toBeUndefined();
+  });
+
+  it('finds a Ukrainian verb by its table of forms', () => {
+    const ukrainian = parseExpressions('брати участь\tto take part\nдо кінця\tto the end\n');
+    const formOf = (word: string) => ({ брав: ['брати'], від: ['до'] })[word] ?? [word];
+    expect(expressionAt(['він', 'брав', 'участь'], 2, 'uk', ukrainian, formOf)?.text).toBe('брати участь');
+    expect(expressionAt(['від', 'кінця'], 1, 'uk', ukrainian, formOf)).toBeNull();
+  });
+});

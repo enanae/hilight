@@ -3,6 +3,7 @@
  * first, ties in the order they are first met; before, they came in the order of the alphabet.
  */
 import assert from 'node:assert/strict';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -36,7 +37,7 @@ async function saveTheWords(ctx) {
 /** Start Words due today from Practice's start screen, answer each card, and return the words in the order they came. */
 async function practiseInOrder(page) {
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   const order = [];
   for (let i = 0; i < 20 && order.length < SAVED.length; i++) {

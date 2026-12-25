@@ -1,3 +1,5 @@
+import { noteNotStored } from '../../downloads/no-room';
+
 /**
  * Fetch a file whole, keeping it in the Cache API so it is downloaded once
  * and can be listed and removed. Where the Cache API is missing or fails
@@ -5,6 +7,7 @@
  * The cache is keyed by URL; the build gives each file a hashed name, so a
  * file from an older version of the app is never used for a new URL.
  */
+
 const CACHE_NAME = 'hilight-word-data';
 
 /** The cache, or null where the browser has none or refuses it. */
@@ -25,8 +28,15 @@ export async function isDownloaded(url: string): Promise<boolean> {
   }
 }
 
-/** Delete the stored file at `url`, if there is one. */
+/** Stop the download of the file at `url`, if one runs: whoever waits for it hears that it failed, and nothing is stored. */
+export function stopDownload(url: string): void {
+  running.get(url)?.stop.abort();
+  running.delete(url);
+}
+
+/** Delete the stored file at `url`, if there is one, and stop its download, if one runs. */
 export async function removeDownload(url: string): Promise<void> {
+  stopDownload(url);
   try {
     await (await openCache())?.delete(url);
   } catch {
@@ -70,8 +80,9 @@ async function readCached(url: string, expected?: number): Promise<Uint8Array | 
 async function store(url: string, bytes: Uint8Array): Promise<void> {
   try {
     await (await openCache())?.put(url, new Response(bytes as BodyInit, { headers: { 'Content-Type': 'application/wasm' } }));
-  } catch {
+  } catch (error) {
     // Not stored (no space, or no permission): the file works this time and is fetched again next time.
+    noteNotStored(error);
   }
 }
 
@@ -91,19 +102,47 @@ export async function download(url: string, onProgress?: (fraction: number) => v
     onProgress?.(1);
     return cached;
   }
-  const bytes = checkComplete(await fetchWhole(url, onProgress), expected ?? NaN);
-  // Reported before storing, so callers can tell when the download part is over.
-  onProgress?.(1);
-  await store(url, bytes);
-  return bytes;
+  const shared = running.get(url);
+  const { bytes, hearers } = shared ?? startDownload(url, expected);
+  if (onProgress) hearers.add(onProgress);
+  // A copy for whoever joined: each hands its bytes to a worker, which takes them away from the page.
+  return shared ? bytes.then((whole) => whole.slice()) : bytes;
 }
 
-async function fetchWhole(url: string, onProgress?: (fraction: number) => void): Promise<Uint8Array> {
-  const response = await fetch(url);
+/** A download under way, which everyone who asks for the same file meanwhile shares. */
+interface RunningDownload {
+  bytes: Promise<Uint8Array>;
+  hearers: Set<(fraction: number) => void>;
+  stop: AbortController;
+}
+const running = new Map<string, RunningDownload>();
+
+function startDownload(url: string, expected?: number): RunningDownload {
+  const stop = new AbortController();
+  const hearers: RunningDownload['hearers'] = new Set();
+  const tell = (fraction: number) => hearers.forEach((hear) => hear(fraction));
+  const bytes = (async () => {
+    const whole = checkComplete(await fetchWhole(url, tell, stop.signal), expected ?? NaN);
+    // Removed while it arrived: nothing is stored.
+    stop.signal.throwIfAborted();
+    // Reported before storing, so callers can tell when the download part is over.
+    tell(1);
+    await store(url, whole);
+    return whole;
+  })().finally(() => {
+    if (running.get(url)?.stop === stop) running.delete(url);
+  });
+  const download = { bytes, hearers, stop };
+  running.set(url, download);
+  return download;
+}
+
+async function fetchWhole(url: string, onProgress: (fraction: number) => void, signal: AbortSignal): Promise<Uint8Array> {
+  const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`Download of ${url} failed: HTTP ${response.status}`);
   const encoding = response.headers.get('Content-Encoding');
   const total = encoding && encoding !== 'identity' ? NaN : Number(response.headers.get('Content-Length'));
-  if (!onProgress || !response.body || !(total > 0)) return checkComplete(new Uint8Array(await response.arrayBuffer()), total);
+  if (!response.body || !(total > 0)) return checkComplete(new Uint8Array(await response.arrayBuffer()), total);
 
   const reader = response.body.getReader();
   const chunks: Uint8Array[] = [];

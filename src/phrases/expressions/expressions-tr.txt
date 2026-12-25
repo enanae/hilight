@@ -91,6 +91,7 @@ bir solukta	very quickly, lightning fast
 bir sorum var	I have a question
 bir süre	For a short time, briefly, for a little while.
 bir sürü	many, a lot, heaps of
+bir takım	some, a number of
 bir türlü	Used to emphasize that something just is or was not possible; just, for the life of one.
 bir yana	except for, excepting, not counting
 bir yandan	on the one hand
@@ -106,6 +107,7 @@ birer birer	one by one
 birer ikişer	by ones or twos, a few at a time
 bol bol	abundantly, generously, aplenty
 bol şans	^ good luck!
+boylu boyunca	stretched out at full length
 bozuk plak gibi	constantly repeating (saying the same thing over and over again)
 boş ver	^ never mind, forget it, it doesn't matter
 boş yere	in vain, to no purpose
@@ -411,7 +413,7 @@ ulu orta	overtly, openly; publicly, without shame
 utana sıkıla	shyly, ashamedly, timidly
 uykulu uykulu	sleepily, with sleep drowsiness
 uzaktan yakından	in any way, shape, or form
-uzun boylu	for a long time; in depth, in detail
+uzun boylu	tall
 vakit kaybetmeden	without delay, immediately
 var gücüyle	with all one's might, with all existing or remaining strength
 ve benzeri	et cetera

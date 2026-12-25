@@ -1,4 +1,3 @@
-import { bottomBarKnown } from '../bottom-bar';
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -15,7 +14,9 @@ import { Icon } from './Icon';
 import { RELEASE_NOTES_URL } from '../feedback';
 import { hasDefaultName, LevelMark } from './LevelMark';
 import { writtenWithoutSpaces } from '../../text/script';
+import { nextLevelOnPath } from '../level-order';
 import { Modal } from './Modal';
+import { ScreenPicture } from './page-picture';
 import { HomeScreenHelp } from './HomeScreenMove';
 import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { WhereDataGoes } from './settings/WhereDataGoes';
@@ -76,33 +77,22 @@ function ScreenMap(): JSX.Element {
   const [chosen, setChosen] = useState(1);
   const all = pins(pointsWithMouse(), pointsWithMouse() ? clickChangesLevel.value : !tapGivesMeaning(gestureScheme.value));
   const pin = all[chosen]!;
+  const firstMark = nextLevelOnPath(UNKNOWN);
   return (
     <figure class="help-map">
       <div class="help-map-frame">
-        <div class="help-map-screen" aria-hidden="true">
-          {/* The drawing's own book, whose Spanish it shows: not the reader's book, which may be in another language. */}
-          <div class="help-map-head" lang="es">
-            El reloj de la montaña <Icon name="chevron-down" size="1em" class="text-arrow" />
-          </div>
-          <div class="help-map-page" lang="es">
-            Marta vivía en una casa <span class="help-map-unknown">pequeña</span> junto al río. Cada mañana abría la <span class="help-map-learning">ventana</span> y
-            miraba el <span class="help-map-unknown">agua</span>, que corría despacio entre las piedras.
-            {/* A second paragraph of the same page, so that the drawing reads as a page and not a near-empty screen. */}
-            <span class="help-map-para">
-              Su hermano Tomás hablaba poco. Pasaba las tardes en el <span class="help-map-learning">taller</span>, donde arreglaba relojes antiguos para los
-              vecinos del pueblo…
-            </span>
-          </div>
-          {/* As the reader's bottom bar shows it (round C, RK2): the pages left in the chapter, then how much is known only when turned on (PG1). */}
-          <div class="help-map-foot">
-            <span class="help-map-left">
-              <b>2 pages left</b>
-            </span>
-            {bottomBarKnown.value === 'show' && <i />}
-            {bottomBarKnown.value === 'show' && <span>64% known</span>}
-            <span>⋯</span>
-          </div>
-        </div>
+        {/* The drawing's own book, whose Spanish it shows: not the reader's book, which may be in another language. */}
+        <ScreenPicture title="El reloj de la montaña" lang="es">
+          <p>
+            Marta vivía en una casa <LevelMark level={UNKNOWN}>pequeña</LevelMark> junto al río. Cada mañana abría la{' '}
+            <LevelMark level={firstMark}>ventana</LevelMark> y miraba el <LevelMark level={UNKNOWN}>agua</LevelMark>, que corría despacio entre las piedras.
+          </p>
+          {/* A second paragraph of the same page, so that the drawing reads as a page and not a near-empty screen. */}
+          <p>
+            Su hermano Tomás hablaba poco. Pasaba las tardes en el <LevelMark level={firstMark}>taller</LevelMark>, donde arreglaba relojes antiguos para los
+            vecinos del pueblo…
+          </p>
+        </ScreenPicture>
         <div class="help-map-pins" role="group" aria-label="Parts of the reading screen">
           {all.map((p, i) => (
             <button key={p.name} type="button" class={`help-pin help-pin-${i + 1}`} aria-pressed={i === chosen} aria-label={`${i + 1}. ${p.name}`} onClick={() => setChosen(i)}>
@@ -490,7 +480,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       <CardSection title="Sources">
         <PageRow label="Sources and licences" value={null} onClick={() => onGo('sources')} />
       </CardSection>
-      <CardSection title={`Version ${__APP_VERSION__}`}>
+      <CardSection title={__DEV_COMMIT__ ? `Version ${__APP_VERSION__}, dev ${__DEV_COMMIT__}` : `Version ${__APP_VERSION__}`}>
         <div class="help-card-text help-buttons">
           <a class="btn btn-secondary" href={RELEASE_NOTES_URL} target="_blank" rel="noopener">
             Release notes

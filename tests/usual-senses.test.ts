@@ -19,6 +19,14 @@ describe('usual senses', () => {
     expect(parseUsualSenses('# c\nx\tto stop\n\nbad line\n').get('x')).toEqual({ said: ['to', 'stop'], written: [] });
   });
 
+  it('puts them before a line that makes the dictionary form a form of a third word (şarkıyı: şarkı, also "of şark")', () => {
+    useUsualSenses('tr', 'şarkı\tNoun\tsong\n');
+    const pointer = { partOfSpeech: 'Noun', text: 'accusative singular of şark', formOf: true, lemma: 'şark' } as const;
+    const given: DictionaryEntry = { word: 'şarkıyı', phonetic: '', definitions: [], lemma: 'şarkı', lemmaDefinitions: [pointer, { partOfSpeech: 'Noun', text: 'song' }] };
+    expect(withUsualSenses('tr', 'şarkıyı', given).lemmaDefinitions?.map((d) => d.text)).toEqual(['song', pointer.text]);
+    expect(texts(withUsualSenses('tr', 'şarkı', { word: 'şarkı', phonetic: '', definitions: [pointer] }))).toEqual([pointer.text, 'song']);
+  });
+
   it('names the dictionary form HiLight\'s own words belong to, where the word is a form of more than one (языке)', () => {
     useUsualSenses('ru', 'язык\tNoun\tlanguage\n');
     const entry: DictionaryEntry = {

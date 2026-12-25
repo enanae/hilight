@@ -260,11 +260,11 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to; getirmek
   // "to bring", which Wiktionary also lists as gelmek's causative, so that getirip is getirmek).
   const dictionaryWord = (word: string) => table.candidates(word)?.some((form) => form === word) ?? false;
-  const verb = turkishVerb(key, (word) => ownWord(word) || dictionaryWord(word));
-  if (verb) return { self: key, candidates: [verb] };
+  const isWord = (word: string) => ownWord(word) || dictionaryWord(word);
   // A Turkish noun, adjective or postposition with endings the table does not list ("karşısına" is karşı).
-  const noun = piece ? null : turkishNoun(key, (word) => ownWord(word) || dictionaryWord(word));
-  return noun ? { self: key, candidates: [noun] } : null;
+  const noun = () => (piece ? null : turkishNoun(key, isWord));
+  const dictionaryForm = turkishVerb(key, isWord, 'to the end') ?? noun() ?? turkishVerb(key, isWord);
+  return dictionaryForm ? { self: key, candidates: [dictionaryForm] } : null;
 }
 
 /**

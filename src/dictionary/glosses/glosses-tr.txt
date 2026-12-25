@@ -1,0 +1,285 @@
+analist	Noun	analyst
+artçı	Noun	aftershock (artçı deprem)
+anılmak	Verb	to be remembered; to be called
+anılmaya	Verb	to be remembered; to be called
+atlayış	Noun	jump
+atletizm	Noun	athletics
+batık	Adjective	sunken
+batık	Noun	shipwreck
+bağışçı	Noun	donor
+bağlayıcılık	Noun	being binding (of a law or agreement)
+beraberlik	Noun	draw (in a match); being together
+bronz	Noun	bronze
+camia	Noun	community, circle
+cihatçı	Noun	jihadist
+cinsiyetçi	Adjective	sexist
+cinsiyetçilik	Noun	sexism
+dedektör	Noun	detector
+derinlemesine	Adverb	in depth
+derinleşmek	Verb	to get deeper
+derinleşen	Adjective	getting deeper
+destekçi	Noun	supporter
+destekleyici	Adjective	supporting
+direktörlük	Noun	directorship, management
+dışişleri	Noun	foreign affairs
+diyerek	Verb	saying
+dramatik	Adjective	dramatic
+duraklama	Noun	pause, stop
+edici	Adjective	causing (rahatsız edici: disturbing)
+emsalsiz	Adjective	matchless, without equal
+enfekte	Adjective	infected
+enjekte	Adjective	injected (enjekte etmek: to inject)
+fantastik	Adjective	fantastic
+finans	Noun	finance
+fit	Adjective	fit, in good shape
+fon	Noun	fund; background
+forvet	Noun	forward (in football)
+geçme	Noun	passing, going past
+global	Adjective	global
+globalleşen	Adjective	becoming global
+golcü	Noun	goal scorer
+golf	Noun	golf
+gösterge	Noun	sign, indicator
+görevlendirmek	Verb	to give a job to, to appoint
+hazırlıklı	Adjective	prepared
+hip-hop	Noun	hip hop
+histerik	Adjective	hysterical
+hükümsüz	Adjective	not valid
+idari	Adjective	administrative
+ihracatçı	Noun	exporter
+iskemik	Adjective	ischaemic (without enough blood)
+ironik	Adjective	ironic
+işbaşı	Noun	start of work
+inkar	Noun	denial (inkar etmek: to deny)
+kadro	Noun	team, squad; staff
+kamp	Noun	camp
+kanyon	Noun	canyon
+karayolu	Noun	road, motorway
+kargo	Noun	parcel, cargo
+karizmatik	Adjective	charismatic
+kast	Noun	intention, meaning (kast etmek: to mean)
+katılımcı	Noun	person taking part, participant
+kesinleşmek	Verb	to become certain
+kesinleşen	Adjective	now certain, confirmed
+kesinleştirmek	Verb	to make certain, to confirm
+kopuk	Adjective	broken off, disconnected
+kozmetik	Noun	cosmetics
+krater	Noun	crater
+kritik	Adjective	critical
+kuralsızlık	Noun	lack of rules
+kutuplaştırıcı	Adjective	dividing people
+kırıklık	Noun	hurt feelings; being broken (hayal kırıklığı: disappointment)
+km	Abbreviation	kilometre
+kg	Abbreviation	kilogram
+lisansüstü	Adjective	postgraduate
+lojistik	Noun	logistics
+madencilik	Noun	mining
+mahremiyet	Noun	privacy
+maksimum	Adjective	maximum
+maskülen	Adjective	masculine
+minnettarlık	Noun	gratitude
+misilleme	Noun	retaliation
+mobil	Adjective	mobile
+momentum	Noun	momentum
+motivasyon	Noun	motivation
+naiplik	Noun	regency
+niyetli	Adjective	meaning to, intending to
+olaysız	Adjective	without incident
+olimpik	Adjective	Olympic
+otomotiv	Noun	the car industry
+organizatör	Noun	organiser
+paraşütçü	Noun	parachutist
+parkur	Noun	course, track (for a race)
+podyum	Noun	podium; catwalk
+politikleştirmek	Verb	to make political
+pub	Noun	pub
+radikal	Adjective	radical
+rekabetçi	Adjective	competitive
+reyting	Noun	rating (how many people watch a programme)
+ribaund	Noun	rebound (in basketball)
+savcılık	Noun	public prosecutor's office
+sakıncalı	Adjective	harmful, unwise
+siber	Adjective	cyber, of computers and the internet
+silahsızlanma	Noun	disarmament
+silahsızlandırmak	Verb	to disarm
+silikon	Noun	silicone
+skorbord	Noun	scoreboard
+solo	Noun	solo
+soluklu	Adjective	(of) breath (uzun soluklu: long-lasting)
+sorunsuz	Adjective	without problems
+sosyalleşmek	Verb	to be with other people, to socialise
+sponsor	Noun	sponsor
+sponsorluk	Noun	sponsorship
+sportif	Adjective	sporting, sports
+sönük	Adjective	dull, dim; (of a fire or light) out
+süpermen	Noun	superman
+sıkılaştırılmış	Adjective	tightened, made stricter
+tahammülsüzlük	Noun	intolerance
+teminatsız	Adjective	without a guarantee
+tekli	Noun	single; singles match
+tetikleyici	Noun	trigger, cause
+toksik	Adjective	toxic
+tornado	Noun	tornado
+toslamak	Verb	to bump into
+toslaması	Noun	bumping into
+travmatik	Adjective	traumatic
+tropik	Adjective	tropical
+türbin	Noun	turbine
+uygulayıcı	Noun	person who puts something into practice
+vergilendirmek	Verb	to tax
+veto	Noun	veto
+vuruş	Noun	hit, shot, kick, stroke
+web	Noun	the web, the internet
+yaklaşım	Noun	approach, way of doing something
+yakıcı	Adjective	burning
+yanlısı	Noun	supporter of; pro-
+yayıncı	Noun	publisher; broadcaster
+yarbay	Noun	lieutenant colonel
+yenilgisiz	Adjective	undefeated
+yenilikçi	Adjective	new and original, innovative
+yoksunluk	Noun	lack, going without; withdrawal (from a drug)
+yuhalamak	Verb	to boo
+yuhalandı	Verb	was booed
+yuhalanmak	Verb	to be booed
+yıldönümü	Noun	anniversary
+zorlayıcı	Adjective	difficult, demanding; forcing
+zorlaştırmak	Verb	to make difficult
+zorlaştırdı	Verb	made difficult
+çevrilmek	Verb	to be translated; to be turned
+çevrilen	Adjective	translated; turned; filmed
+çağrılmak	Verb	to be called, to be invited
+çağrılan	Adjective	called, invited
+önerge	Noun	motion, proposal (in a parliament)
+önyargı	Noun	prejudice
+önyargılı	Adjective	prejudiced
+üstlenmek	Verb	to take on, to take responsibility for
+üstlendi	Verb	took on, took responsibility for
+üstlenme	Noun	taking on
+şnorkel	Noun	snorkel
+aktarım	Noun	transfer, passing on
+kademeli	Adjective	gradual, step by step
+gönüllülük	Noun	volunteering
+emeklilik	Noun	retirement
+yöneticilik	Noun	management
+piskoposluk	Noun	bishop's office, diocese
+büyükelçilik	Noun	embassy
+antrenörlük	Noun	coaching
+casusluk	Noun	spying
+şeffaflık	Noun	openness, transparency
+çeviklik	Noun	agility
+lobicilik	Noun	lobbying
+ağırlıklı	Adjective	mainly
+süreli	Adjective	of (a certain) length of time
+amaçlı	Adjective	for the purpose of
+numaralı	Adjective	number (5 numaralı: number 5)
+halihazırda	Adverb	at present
+oydur	Pronoun	it is him, her or it
+yoktu	Verb	there was not, there were not
+ardına	Postposition	behind (ardı ardına: one after another)
+yarıda	Adverb	halfway, in the middle; in the (first or second) half
+birbirlerine	Pronoun	to each other
+birbirlerini	Pronoun	each other
+birbirlerinden	Pronoun	from each other
+kime	Pronoun	to whom
+bizimle	Pronoun	with us
+bununla	Pronoun	with this (bununla birlikte: however)
+onunla	Pronoun	with him, with her, with it
+onlarla	Pronoun	with them
+söylerken	Verb	while saying
+yoluyla	Postposition	by means of, through
+yönündeki	Adjective	in the direction of; (saying) that
+dışındaki	Adjective	outside; other than
+hakkındaki	Adjective	about
+adındaki	Adjective	named, called
+yanındaki	Adjective	beside, next to
+etrafındaki	Adjective	around
+üzerlerine	Postposition	on them, onto them
+üzerlerindeki	Adjective	on them
+günkü	Adjective	of (a certain) day (cuma günkü: Friday's)
+birinin	Pronoun	of one of; someone's
+birinden	Pronoun	from one of; from someone
+aylarca	Adverb	for months
+aylardır	Adverb	for months (until now)
+evdeki	Adjective	in the house, at home
+kararlı	Adjective	determined, decided
+yanlıları	Noun	supporters of
+yetersiz	Adjective	not enough, insufficient
+kapsayıcı	Adjective	including everyone or everything
+çarptırılmak	Verb	to be sentenced to (a punishment)
+çekişmeli	Adjective	hard-fought, close (of a match)
+bağlantılı	Adjective	connected
+rafya	Noun	raffia (a plant fibre)
+parlamenter	Noun	member of parliament
+yanlı	Noun	supporter; one-sided
+bağlantı	Noun	connection, link
+hazırlanış	Noun	preparation, way of preparing
+yüklü	Adjective	loaded; large (of an amount)
+çarpıcı	Adjective	striking
+katlı	Adjective	with (so many) floors (üç katlı: three-storey)
+mini	Adjective	mini, tiny
+litre	Noun	litre
+feodal	Adjective	feudal
+magazin	Noun	celebrity news; magazine
+cm	Noun	centimetre
+gr	Noun	gram
+dk	Noun	minute
+ytl	Noun	new Turkish lira
+abd	Noun	the USA, the United States
+avm	Noun	shopping centre
+vb	Adverb	etc., and so on
+sosyolojik	Adjective	sociological
+dönük	Adjective	turned towards, facing
+dolaysız	Adjective	direct
+meselâ	Adverb	for example
+kimbilir	Adverb	who knows
+dolayında	Postposition	around, about
+hormon	Noun	hormone
+kafe	Noun	café
+cafe	Noun	café
+minnacık	Adjective	tiny
+yırtık	Adjective	torn
+incecik	Adjective	very thin
+bucaksız	Adjective	vast, endless
+protokol	Noun	protocol
+romatizma	Noun	rheumatism
+refleks	Noun	reflex
+telekom	Noun	telecoms
+yanısıra	Postposition	besides, along with
+ortaçağ	Noun	the Middle Ages
+karşılıksız	Adjective	unreturned; without anything in return
+cezasız	Adjective	unpunished
+başörtülü	Adjective	wearing a headscarf
+espresso	Noun	espresso
+mason	Noun	Freemason
+gay	Adjective	gay
+çatık	Adjective	frowning, knitted (of eyebrows)
+pırıl	Adjective	sparkling (pırıl pırıl: sparkling clean, bright)
+yerüstü	Noun	above ground
+laiklik	Noun	secularism
+ağırlaştırmak	Verb	to make heavier, to make worse
+taraftarlık	Noun	being a supporter
+tümüyle	Adverb	completely, entirely
+örgütlenme	Noun	organisation, getting organised
+planlama	Noun	planning
+dağılım	Noun	distribution, spread
+acımasızlık	Noun	cruelty
+özelleştirme	Noun	privatisation
+karşılaşma	Noun	match, game; meeting
+buydu	Verb	it was this
+şuydu	Verb	it was that
+peşimden	Adverb	after me, behind me
+peşimizden	Adverb	after us, behind us
+konumlandırmak	Verb	to position, to place
+konumlandırılmak	Verb	to be positioned, to be placed
+ticarethane	Noun	business, trading house
+müslüman	Noun	Muslim
+ibni	Noun	son of (in old names)
+volkanoloji	Noun	volcanology
+vulkanoloji	Noun	volcanology
+benlik	Noun	self, sense of who you are
+konsept	Noun	concept, idea
+gitarist	Noun	guitarist
+partikül	Noun	particle
+taktiksel	Adjective	tactical
+seksapel	Noun	sex appeal
+parlamenter	Adjective	parliamentary

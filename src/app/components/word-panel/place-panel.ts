@@ -11,6 +11,7 @@ import { readingHand } from '../../word-sheet';
 import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_ROOM_PX, fitted, fixedHeight, GAP, growShare, keptCardFit, keptCardGrowth, largeSheetHeight, layoutHeight, leastBody, neededHeight, noteRoom, pageSheetHeight, pinnedCard, pinsCard, placeCard, placeSheet, roomBetweenBars, SHEET_WHOLE_TO_ROOM, sheetBody, stateHeight, tabGrowth, visibleArea, wholeHeight, type Box, type Placement, type SheetPlacement } from '../popup-place';
 import { scrollRoom } from './kept-card';
 import type { OpenPanel, PanelSurface } from './open-panel';
+import { scrollForPanel } from './panel-scroll';
 
 /** The panel's parts and the room around it, measured once for a placement. */
 interface Measured {
@@ -77,17 +78,17 @@ function pinnedPlace({ room, area, fixed }: Measured): SheetPlacement {
 
 /** The card stays in the box it had (see kept-card.ts), grown for what it now holds. */
 function keptPlace({ memory, liveScroller }: OpenPanel, { word, needed, room, area }: Measured): SheetPlacement {
-  const { box, cramped, opened } = memory.keptCard.current!;
+  const { box, cramped, opened, pageStays } = memory.keptCard.current!;
   // A card under its word has no room to grow upwards: the book scrolls up by what the card still lacks, as
   // far as the word can go below the book's name, so that the word stays clear above the taller card and the
-  // button just pressed stays under the pointer.
+  // button just pressed stays under the pointer. The text is seen moving up from under it, as on a phone.
   let shown = word;
   const lacks = needed - (box.bottom - box.top) - Math.max(0, keptCardGrowth(box, needed, word, room, area));
   const scroller = liveScroller();
-  if (lacks >= 1 && box.top >= word.bottom && scroller) {
+  if (!pageStays && lacks >= 1 && box.top >= word.bottom && scroller) {
     const shift = Math.floor(Math.min(lacks, word.top - (room.top + GAP + END_DOT_ROOM_PX), scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop));
     if (shift >= 1) {
-      scroller.scrollBy({ top: shift, behavior: 'auto' });
+      scrollForPanel(memory, scroller, shift);
       shown = new DOMRect(word.left, word.top - shift, word.right - word.left, word.bottom - word.top);
     }
   }
@@ -197,21 +198,22 @@ function cardPlace(panel: OpenPanel, { surface, inner, word, room, area, needed,
 /** The most one line that comes late takes: a verb's form 28 px, a German noun's article and plural 34 px (39 px in larger text). */
 const LATE_LINE_PX = 40;
 
-/** The room a line on its way needs beside the card: what the book cannot make by scrolling up. */
+/** The room a line on its way needs on the card's side of the word: what the book cannot make by scrolling up. */
 function roomForLateLine({ awaiting, liveScroller }: OpenPanel, word: Box): number {
   const scroller = liveScroller();
   return awaiting && scroller ? Math.max(0, LATE_LINE_PX - Math.max(0, scrollRoom(word, scroller))) : 0;
 }
 
 /**
- * A card under a word that the book cannot scroll up (on the screen's first lines, or in a short chapter) stands a
- * little lower while a line is on its way: the line then grows the card upwards, and its buttons stay where they are.
+ * A card under its word stands a little lower while a line is on its way: the line then grows the card upwards, and
+ * neither its buttons nor the page move (simulated readers, 25 Dec 2026: "the whole page jumped up a bit when the
+ * meaning came").
  */
 function withLateRoom(panel: OpenPanel, placed: Placement, word: Box, height: number): Placement {
   const { memory, surface } = panel;
   if (!surface || surface.vertical || !('top' in placed) || placed.top < word.bottom) return placed;
   if (memory.lateRoom.current?.anchor !== surface.anchor) {
-    memory.lateRoom.current = { anchor: surface.anchor, px: Math.max(0, Math.min(roomForLateLine(panel, word), placed.maxHeight - height)) };
+    memory.lateRoom.current = { anchor: surface.anchor, px: Math.max(0, Math.min(panel.awaiting ? LATE_LINE_PX : 0, placed.maxHeight - height)) };
   }
   const { px } = memory.lateRoom.current;
   return { ...placed, top: placed.top + px, maxHeight: placed.maxHeight - px };

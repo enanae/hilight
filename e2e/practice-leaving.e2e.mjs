@@ -1,5 +1,6 @@
 /** Practice left halfway goes on where it was, and its end can be scrolled on a laptop. */
 import assert from 'node:assert/strict';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -31,7 +32,7 @@ export async function laptopPracticeEndScrolls(ctx) {
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   // How many is a pick-one row since PR 516 (5, 12, 20, All): whatever it starts with.
   await page.clickButton('Start with', { within: '.practice', partial: true });
   for (let i = 0; i < 40; i++) {
@@ -119,7 +120,7 @@ export async function phonePracticeLeftHalfwayGoesOn(ctx) {
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
   assert.equal(await page.evaluate(() => document.querySelector('.practice-resume')), null, 'nothing to go on with yet');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await answerOneCard(page);
   await closePractice(page);

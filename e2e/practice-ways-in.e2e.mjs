@@ -1,6 +1,7 @@
 /** Practice opened with a book open: from the menu, from the word panel and with a key. */
 import assert from 'node:assert/strict';
 import { open, shot } from './lib/open-counting-lookups.mjs';
+import { DUE_OR_NEW } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -14,7 +15,7 @@ export async function practiceFromTheDeskThePanelAndAKey(ctx) {
   await page.clickButton('Practice', { within: '#desk' });
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the practice dialog from the desk' });
   const start = await page.evaluate(() => document.querySelector('dialog.modal[open]').textContent);
-  assert.match(start, /Words due today/, `the start screen offers any words (${start})`);
+  assert.match(start, DUE_OR_NEW, `the start screen offers any words (${start})`);
   assert.doesNotMatch(start, /\d[\d,]*\s*(words?\s*)?(ready|due|overdue)\b/, 'no count of words ready (design rule 2)');
   await shot(page, 'phone-09-practice-start');
   await page.clickButton('Close', { within: 'dialog.modal[open]' });
