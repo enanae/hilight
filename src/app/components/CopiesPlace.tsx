@@ -20,7 +20,7 @@ import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../../device
 import { formatCount } from '../format';
 import { pressWord } from '../input-modality';
 import { LANGUAGES, languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
-import { KEEP_CHANGES_MS, changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
+import { KEEP_CHANGES_DAYS, changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
 import { changedWords, namesOf, rowsWordCount } from '../../vocab/word-count';
 import { vocabulary } from '../../vocab/vocabulary';
 import { listUpdateCopies, updateCopies, type UpdateCopy } from '../update-copy';
@@ -158,9 +158,9 @@ function ChangesSection(): JSX.Element {
   const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
   return (
     <BookSection title="Recent changes">
-      <p class="try-hint">These are changes to many words at once. You can undo each one for {formatCount(KEEP_DAYS)} days. Listing forms under their dictionary form changes no levels, so it has no Undo.</p>
+      <p class="try-hint">These are changes to many words at once. You can undo each one for {formatCount(KEEP_CHANGES_DAYS)} days. Listing forms under their dictionary form changes no levels, so it has no Undo.</p>
       <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
-      {list && list.length === 0 && <p class="copies-none">There have been no changes to many words at once in the last {formatCount(KEEP_DAYS)} days.</p>}
+      {list && list.length === 0 && <p class="copies-none">There have been no changes to many words at once in the last {formatCount(KEEP_CHANGES_DAYS)} days.</p>}
       {shown && shown.length > 0 && (
         <ul class="copies-changes">
           {shown.map((record) => (
@@ -457,7 +457,6 @@ function UndoQuestion({
 }
 
 /** How many days a change can be undone, as the changes store keeps them (B2 leftover: the text said 30 on its own). */
-export const KEEP_DAYS = Math.round(KEEP_CHANGES_MS / (24 * 60 * 60 * 1000));
 
 const knownName = (): string => levels.value.at(-1)!.name;
 /** A level's name as the reader set it, for any stored id (one the levels leave out has the level it is shown at). */
@@ -465,7 +464,7 @@ const levelName = (id: Level): string => nameOfLevel(levels.value, id);
 
 /** The line in the reader's words: what changed, not how. */
 export function changeTitle(record: ChangeRecord): string {
-  const n = wordCountOf(record, record.words);
+  const n = (record.cause.kind === 'forget' && record.cause.count) || wordCountOf(record, record.words);
   const words = `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
   const cause = record.cause;
   switch (cause.kind) {

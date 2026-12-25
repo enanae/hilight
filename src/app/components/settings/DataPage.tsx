@@ -26,16 +26,15 @@ import { reader } from '../../book-reader';
 import { LANGUAGES, analyserDownloaded, language, languageName } from '../../state';
 import { deleteUseRecord, downloadUseRecord, hasUseRecord, setUseRecord, useRecordOn, useRecordVersion } from '../../use-record';
 import { LiveRegion } from '../LiveRegion';
-import { openBookWords } from '../../book-words';
-import { levels, showUndo, vocabularyVersion } from '../../state';
+import { countToForget, FORGET_ROW, forgetWords, type WordsToForget } from '../../forget-words';
+import { useBookScan } from '../vocab/use-book-scan';
+import { bookSplitting, levels, vocabularyVersion } from '../../state';
 import { formatCount } from '../../format';
-import { undoSet, vocabulary } from '../../../vocab/vocabulary';
-import { changedWords, savedWordCount } from '../../../vocab/word-count';
-import { forgetChange, recordChange, rowLevels } from '../../../vocab/changes';
+import { savedWordCount } from '../../../vocab/word-count';
+import { KEEP_CHANGES_DAYS } from '../../../vocab/changes';
 import { titleOf } from '../../book-titles';
 import { openCopies } from '../../copies';
 import { backupNotes, backupRemind, backupTimes } from '../../backup-settings';
-import { UNKNOWN, type Level } from '../../../types';
 import { looksUpOwnDictionary } from './DictionaryChoices';
 import { BookSection, TickRow, CardSection, SmallAction } from './parts';
 import type { SettingsPage } from '../../settings-book';
@@ -647,71 +646,76 @@ function MoreAboutEach(): JSX.Element {
   );
 }
 
-const FORGET_ROW = { place: 'data', key: 'forget' } as const;
 
 /**
  * Setting words back to Unknown (story VT11), moved here from Vocabulary's More menu: the open book's words, or every
  * saved word in the language after a question. Either can be undone in the message under the row.
  */
 function ForgetCard(): JSX.Element {
-  const [confirming, setConfirming] = useState(false);
+  const [asking, setAsking] = useState<'book' | 'all' | null>(null);
   const lang = language.value;
   // Read so that the counts and buttons follow every change of level.
   void vocabularyVersion.value;
-  const bookWords = openBookWords();
-  // Counted as Vocabulary counts them (src/vocab/word-count.ts).
-  const saved = savedWordCount(lang, levels.value).total;
-  // A level is kept under the word's dictionary form, so the book's forms are looked up through it (promise F-056).
-  const inThisBook = bookWords ? new Set([...bookWords.keys()].map((key) => vocabulary.levelWord(lang, key))) : null;
-  const bookHasLevels = inThisBook !== null && vocabulary.saved(lang).some((w) => w.level !== UNKNOWN && inThisBook.has(w.word));
-  const forget = async (inBook: ReadonlySet<string> | null) => {
-    setConfirming(false);
-    const entries = vocabulary
-      .saved(lang)
-      .filter((w) => !inBook || inBook.has(w.word))
-      .map((w) => ({ word: w.word, level: UNKNOWN as Level }));
-    const previous = await vocabulary.set(lang, entries);
-    if (previous.length === 0) return;
-    // Each word once, names left out, as the question counted them (rule 8), not every stored row that changed.
-    const n = changedWords(lang, previous).length;
-    // Kept in Changes too, where it can be undone for 30 days (story KW4).
-    const book = inBook ? reader.book.value : null;
-    const recorded = recordChange(lang, { kind: 'forget', ...(book && { book: titleOf(book) }) }, previous, rowLevels(vocabulary.saved(lang)));
-    const undo = undoSet(vocabulary, lang, previous);
-    showUndo(`${formatCount(n)} ${n === 1 ? 'word' : 'words'}${inBook ? ' in this book' : ''} ${n === 1 ? 'was' : 'were'} set back to Unknown.`, async () => {
-      const back = await undo();
-      const id = await recorded;
-      if (id) await forgetChange(id);
-      return back;
-    }, FORGET_ROW);
+  const book = reader.book.value;
+  // The book is read now if it is not yet, so that its button is never grey only because of that (interviews about this page, 25 Dec 2026).
+  const read = useBookScan(true, book, lang, bookSplitting.value)?.index ?? null;
+  const all: WordsToForget = { language: lang };
+  const inBook: WordsToForget | null = book && read && { language: lang, inBook: { book, words: read.words } };
+  const languageCount = savedWordCount(lang, levels.value).total;
+  const name = languageName(lang);
+  const forget = (what: WordsToForget) => {
+    setAsking(null);
+    void forgetWords(what);
   };
   return (
     <div class="card-section-card forget-card">
-      {confirming ? (
-        <>
-          <p class="settings-row-hint forget-question">{`Set all ${formatCount(saved)} ${languageName(lang)} words back to Unknown?`}</p>
-          <SmallAction danger class="forget-button" onClick={whileWorking(() => forget(null))}>
-            Yes, forget
-          </SmallAction>
-          <SmallAction class="forget-button" onClick={() => setConfirming(false)}>
-            Cancel
-          </SmallAction>
-        </>
+      {asking === 'book' && book ? (
+        <ForgetQuestion
+          count={inBook && countToForget(inBook)}
+          where={`in “${titleOf(book)}”`}
+          detail={`A word has the same level in every book, so they are set to Unknown in your other ${name} books too.`}
+          onKeep={() => setAsking(null)}
+          onForget={() => inBook && forget(inBook)}
+        />
+      ) : asking === 'all' ? (
+        <ForgetQuestion count={languageCount} where={`in ${name}`} onKeep={() => setAsking(null)} onForget={() => forget(all)} />
       ) : (
         <>
-          {reader.book.value && (
-            <SmallAction danger class="forget-button" disabled={!bookHasLevels} onClick={whileWorking(() => inThisBook && forget(inThisBook))}>
-              Forget the words from this book
+          {book && (
+            <SmallAction danger class="forget-button" disabled={languageCount === 0} onClick={() => setAsking('book')}>
+              Set words in this book to Unknown
             </SmallAction>
           )}
-          <SmallAction danger class="forget-button" disabled={saved === 0} onClick={() => setConfirming(true)}>
-            Forget all my words
+          <SmallAction danger class="forget-button" disabled={languageCount === 0} onClick={() => setAsking('all')}>
+            {`Set all my ${name} words to Unknown`}
           </SmallAction>
-          <p class="settings-row-hint forget-hint">Sets them back to Unknown. Your books stay.</p>
+          <p class="settings-row-hint forget-hint">Your books and notes stay.</p>
         </>
       )}
       <PlacedMessage place="data" itemKey={FORGET_ROW.key} class="data-row-message" />
     </div>
+  );
+}
+
+/** What a reset would change, what stays and how to undo it, asked before anything changes. `count` is null while the book is being read. */
+function ForgetQuestion(props: { count: number | null; where: string; detail?: string; onKeep(): void; onForget(): void }): JSX.Element {
+  const { count, where, detail } = props;
+  const words = count === 1 ? 'word' : 'words';
+  return (
+    <>
+      <p class="forget-question" role="status">
+        {count === null ? 'Counting the words in this book…' : count === 0 ? `You have no words with a level ${where}.` : `Set ${formatCount(count)} ${words} ${where} back to Unknown?`}
+      </p>
+      {count !== 0 && <p class="settings-row-hint">{`${detail ? `${detail} ` : ''}Your books and notes stay. You can undo this for ${KEEP_CHANGES_DAYS} days: press Backups, and look under Recent changes.`}</p>}
+      <SmallAction class="forget-button" onClick={props.onKeep}>
+        Keep my words
+      </SmallAction>
+      {count !== 0 && (
+        <SmallAction danger class="forget-button" disabled={count === null} onClick={props.onForget}>
+          {count === null ? 'Set to Unknown' : `Set ${formatCount(count)} ${words} to Unknown`}
+        </SmallAction>
+      )}
+    </>
   );
 }
 
