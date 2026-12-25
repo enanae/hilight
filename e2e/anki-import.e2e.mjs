@@ -44,9 +44,9 @@ export async function phoneImportsAndUndoes(ctx) {
   await chooseFile(page, fixture('today.apkg'));
   await shot(page, 'anki-import-phone-choices');
   const text = await sheetText(page);
-  // casa is Learning here and stays so; the sentence is no word; ventana was never studied.
+  // casa is Learning here and stays so unless its box is ticked; the sentence is no word; ventana was never studied.
   assert.match(text, /3 words to import/);
-  assert.match(text, /1 word already marked in HiLight keeps its level/);
+  assert.match(text, /Change 1 word from Learning to Known/);
   assert.match(text, /1 phrase or sentence is not imported/);
   assert.match(text, /Import the 1 word you have not studied yet, as Learning/);
   await page.clickButton('Import 3 words', { within: SHEET });

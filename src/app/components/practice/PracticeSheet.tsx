@@ -4,6 +4,7 @@
  */
 import type { ComponentChildren, JSX, RefObject } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
+import { keepTabInside } from '../../focus';
 import { lastInput } from '../../input-modality';
 import { useSwipeDownToClose } from '../../swipe-close';
 import { FrameHandle, FrameLastRow } from '../frame/FrameParts';
@@ -62,8 +63,9 @@ export function useSheetCloses(sheet: { current: HTMLElement | null }, close: ()
         latest.current();
         return;
       }
+      if (event.key === 'Tab' && sheet.current) return keepTabInside(sheet.current, event);
       // Keys pressed in the sheet do their own work there; no key reaches the card behind it.
-      if (event.key !== 'Tab' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
+      if (!sheet.current?.contains(event.target as Node)) event.stopPropagation();
     };
     window.addEventListener('keydown', onKeyDown, true);
     return () => window.removeEventListener('keydown', onKeyDown, true);

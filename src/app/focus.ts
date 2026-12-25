@@ -1,7 +1,7 @@
 /**
  * Keyboard focus for dialogs and side panels: what can take focus inside an
  * element, and handing focus back to the control that opened a dialog or
- * panel. Keeping Tab inside a dialog is left to the browser (Modal.tsx).
+ * panel. Keeping Tab inside a dialog is left to the browser (Modal.tsx); a sheet drawn over a panel uses keepTabInside.
  */
 import { useLayoutEffect } from 'preact/hooks';
 import { focusedByKeyboard, lastInput } from './input-modality';
@@ -99,6 +99,18 @@ export function firstChoice(root: Element): HTMLElement | null {
   if (!first || !row?.classList.contains('joined-row')) return first ?? null;
   const cells = [...row.children].filter((cell): cell is HTMLButtonElement => cell instanceof HTMLButtonElement && !cell.disabled);
   return cells.find((cell) => cell.getAttribute('aria-pressed') === 'true') ?? first;
+}
+
+/** Tab from the last control on screen under `root` goes to its first, and Shift+Tab the other way: what is dimmed behind is never reached. */
+export function keepTabInside(root: Element, event: KeyboardEvent): void {
+  const controls = focusables(root).filter((el) => el.getClientRects().length > 0);
+  const [first, last] = [controls[0], controls.at(-1)];
+  if (!first || !last) return;
+  const active = document.activeElement;
+  const leaving = !root.contains(active) || active === (event.shiftKey ? first : last);
+  if (!leaving) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
 }
 
 /** A control as it can be found again after its page was drawn anew: its tag, its words, and its place among the controls. */
