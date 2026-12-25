@@ -136,7 +136,7 @@ function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: Ar
   const moved = usual.said.length > 0 ? saidFirst(definitions, usual.said, kind) : definitions;
   if (usual.written.length === 0) return moved;
   // The kind of word again, over HiLight's own words too: ذكرت is "to mention", not ذكر "male" (24 Dec 2026).
-  return classFirst(writtenFirst(moved, writtenOf(usual.written, moved, lemma)), kind);
+  return classFirst(writtenFirst(moved, writtenOf(usual.written, moved, lemma), lemma !== undefined), kind);
 }
 
 /**
@@ -177,11 +177,16 @@ function writtenOf(written: readonly Definition[], definitions: readonly Definit
   return named ? written.map((sense) => ({ ...sense, of: lemma })) : written;
 }
 
-/** The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when they stand there already. */
-function writtenFirst(definitions: Definition[], written: readonly Definition[]): Definition[] {
+/**
+ * The definitions with HiLight's own words for the usual sense before the dictionary's first sense; the same list when
+ * they stand there already. Among the senses of a word's dictionary form they also come before a line that makes that
+ * form a form of a third word: Turkish şarkıyı is a form of şarkı "song", which is also "accusative singular of şark"
+ * (25 Dec 2026).
+ */
+function writtenFirst(definitions: Definition[], written: readonly Definition[], ofDictionaryForm: boolean): Definition[] {
   const isWritten = (d: Definition) => written.some((sense) => sense.text === d.text && sense.partOfSpeech === d.partOfSpeech);
   const others = definitions.filter((d) => !isWritten(d));
-  const firstSense = others.findIndex((d) => !d.ownSense && !d.formOf);
+  const firstSense = others.findIndex((d) => !d.ownSense && (ofDictionaryForm || !d.formOf));
   const at = firstSense < 0 ? others.length : firstSense;
   const ordered = [...others.slice(0, at), ...written, ...others.slice(at)];
   const same = ordered.length === definitions.length && ordered.every((d, k) => d.text === definitions[k]!.text);

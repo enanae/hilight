@@ -2,6 +2,7 @@
  * Other forms of a word to look up when the dictionary has no entry for the
  * form found in the text: per language, most likely first.
  */
+import { turkishForms } from './turkish-endings';
 import { ARABIC_MARKS, primaryLanguage } from '../text/word-key';
 import { analysedHead } from '../text/tokenizer';
 import { koreanForms } from './korean-particles';
@@ -450,28 +451,6 @@ function portugueseForms(word: string): string[] {
   const stem = word.slice(0, -1);
   const ending = PORTUGUESE_CLIPPED[last];
   return ending && stem.length > 0 ? [stem + ending] : [];
-}
-
-/**
- * Turkish endings written onto a noun or adjective, longest first: plural, then "my", "your", "our", "its" (first-page
- * check, 9 Dec: babam "my father" and meşguller "they are busy" had no definition while baba and meşgul had one).
- */
-const TURKISH_ENDINGS = [
-  'ımız', 'imiz', 'umuz', 'ümüz', 'ınız', 'iniz', 'unuz', 'ünüz', 'ları', 'leri', 'lar', 'ler',
-  'sı', 'si', 'su', 'sü', 'ım', 'im', 'um', 'üm', 'm', 'ı', 'i', 'u', 'ü',
-];
-const MIN_TURKISH_STEM = 2;
-
-/** The Turkish word without one ending, then without a plural before it (kitaplarım: kitaplar, kitap). */
-function turkishForms(word: string): string[] {
-  const cut = (w: string) => {
-    const ending = TURKISH_ENDINGS.find((e) => w.endsWith(e) && [...w].length - [...e].length >= MIN_TURKISH_STEM);
-    return ending ? w.slice(0, -ending.length) : null;
-  };
-  const once = cut(word);
-  if (once === null) return [];
-  const twice = /l[ae]r$/u.test(once) && [...once].length - 3 >= MIN_TURKISH_STEM ? once.slice(0, -3) : null;
-  return twice ? [once, twice] : [once];
 }
 
 /** Dutch words shorter than this are not cut: their ending is likely part of the word (bede, rede). */

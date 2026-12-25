@@ -183,6 +183,14 @@
      half-ellipse --mark-cap wide (book-words.css); a highlight over a whole box takes --mark-ends as its border-radius,
      the same half-ellipse. In em, so the ends grow with the text. */
   --mark-cap: 0.2em;
+  /* The same end on a narrow word: never more than a third of the word, so that a band stays between the two ends. With
+     no band, Thai นี่ and จี had a drop narrower than the word (25 Dec 2026). The percentage is of the word's own width,
+     where it is a background's size; in a background's position, min(…, 55%) gives the place that goes with it (half of
+     what the band leaves free, and a little more, so that rounding never moves the band of a wider word). */
+  --mark-cap-fit: min(var(--mark-cap), 100% / 3);
+  /* How far the band reaches over the two ends together, so that no seam shows: a pixel each, and more on a narrow word,
+     whose ends are so thin that a browser rounds much of them away. */
+  --mark-band-overlap: 2px + (var(--mark-cap) - var(--mark-cap-fit)) / 2;
   --mark-ends: 0.2em / 50%;
 }
 @media (pointer: coarse), (max-width: 600px) {

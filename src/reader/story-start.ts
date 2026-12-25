@@ -5,6 +5,7 @@
  * language, in any other to the first section of real text, at its chapter heading. The pages before stay in the book.
  */
 import type { Book } from '../types';
+import { CHAPTER_WORDS, PART_WORDS } from '../text/chapter-words';
 import { blockOf, NOT_TEXT, textRuns, type TextRun } from '../text/blocks';
 import { textOffsetOf } from './text-place';
 
@@ -48,8 +49,7 @@ const FRONT_MAX_CHARS = 3000;
 const SHORT_LEAD = 300;
 
 /** A heading that names a chapter or a part: a word for it, a number or a Roman numeral, or 第…章. */
-const CHAPTER_HEADING =
-  /^(chapter|capítulo|capitulo|chapitre|kapitel|capitolo|hoofdstuk|kapittel|luku|rozdział|bölüm|chương|part|parte|partie|teil|book|libro|livre|buch|[ivxlc]+\b|\d+\b)|^第.{1,6}[章回節节]/iu;
+const CHAPTER_HEADING = new RegExp(`^(?:${CHAPTER_WORDS}|${PART_WORDS}|[ivxlc]+\\b|\\d+\\b)|^第.{1,6}[章回節节]`, 'iu');
 
 const HEADINGS = 'h1, h2, h3, h4, h5, h6';
 /** Characters a heading has at most to name the place a book opens at: a longer one is a title with its author. */
