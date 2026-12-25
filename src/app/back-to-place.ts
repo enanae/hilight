@@ -10,7 +10,7 @@ import type { BookLocation, TocItem } from '../types';
 import { reader } from './book-reader';
 import { onePage, pathTo } from './contents';
 import { actionToast, type ActionToast } from './state';
-import { WIDER_THAN_PHONE } from '../screen-size';
+import { wideScreen } from './components/frame/frame-place';
 
 export { keptPlace, type KeptPlace } from './kept-place';
 
@@ -27,12 +27,12 @@ let landedAt: number | null = null;
 /** The slip offered for the kept place, so that only that one is taken away. */
 let offered: ActionToast | null = null;
 
-/** From this width Contents is a column beside the page and stays open after a jump (story W4, Ane's pick 3B). */
-const BESIDE_PAGE = WIDER_THAN_PHONE;
-
-/** Whether Contents stays open after a jump, with Back to my place at its top instead of the slip: wider than a phone. */
+/**
+ * Whether Contents stays open after a jump, with Back to my place at its top instead of the slip: where it is a column
+ * beside the page (story W4, Ane's pick 3B), and not where it covers the page, as on a phone held on its side.
+ */
 export function contentsStaysOpen(): boolean {
-  return window.matchMedia?.(BESIDE_PAGE).matches === true;
+  return wideScreen();
 }
 
 /**

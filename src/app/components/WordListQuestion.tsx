@@ -9,8 +9,8 @@ import { Icon } from './Icon';
 
 /** Why the language needs a word list, and what HiLight does with it. */
 const WHY: Record<string, { why: string; to: string; without: string; example?: { printed: string; word: string; definition: string } }> = {
-  ja: { why: 'Japanese has no spaces between words.', to: 'find where each word begins and ends', without: 'Without it, some words will be cut in the wrong place.' },
-  zh: { why: 'Chinese has no spaces between words.', to: 'find where each word begins and ends', without: 'Without it, some words will be cut in the wrong place.' },
+  ja: { why: 'Japanese has no spaces between words.', to: 'find where each word begins and ends', without: 'Without it, some words will be split in the wrong place.' },
+  zh: { why: 'Chinese has no spaces between words.', to: 'find where each word begins and ends', without: 'Without it, some words will be split in the wrong place.' },
   ko: { why: 'In Korean, grammar endings are joined to the words.', to: 'take them apart, so that each word is looked up by its dictionary form', without: 'Without it, many verbs and adjectives will have no definition.', example: { printed: '자고 있어요', word: '자다', definition: 'to sleep' } },
 };
 export const START_WITH_IT = 'Download and start reading';
@@ -36,7 +36,7 @@ export function WordListQuestion() {
   const info = analyserFor(question.language);
   const kept = analyserDownloaded.value[question.language] === true;
   const name = languageName(question.language);
-  const { why, to, without, example } = WHY[question.language] ?? { why: `${name} is written without spaces between some words.`, to: 'find where each word begins and ends', without: 'Without it, some words will be cut in the wrong place.' };
+  const { why, to, without, example } = WHY[question.language] ?? { why: `${name} is written without spaces between some words.`, to: 'find where each word begins and ends', without: 'Without it, some words will be split in the wrong place.' };
   const size = kept ? 'already on this device' : `a one-time download of about ${Math.round(info?.sizeMb ?? 0)} MB`;
   return (
     <section ref={page} class="word-list-question" aria-labelledby={headingId}>

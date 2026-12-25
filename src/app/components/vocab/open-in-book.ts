@@ -9,10 +9,13 @@ import { openShelfBook } from '../../open-book';
 import { reader } from '../../book-reader';
 import type { ChapterName } from '../../chapter-names';
 import { panel } from '../../state';
+import { wideScreen } from '../frame/frame-place';
 import type { ShelfRead } from './use-shelf-book';
 
-/** Below this window width the panel covers the book: it closes to show the sentence. */
-const COVERS_BOOK_PX = 700;
+/** Where Vocabulary covers the book it closes, to show the sentence (a phone held on its side too). */
+function uncoverBook(): void {
+  if (!wideScreen()) panel.value = null;
+}
 
 type ChapterOf = ((section: number) => ChapterName | null) | null;
 
@@ -22,7 +25,7 @@ type ChapterOf = ((section: number) => ChapterName | null) | null;
  */
 export function openInBook(occurrence: Place, book: Book | null, shelfRead: ShelfRead | null, chapterOf: ChapterOf): void {
   if (!book && shelfRead) return void readInShelfBook(shelfRead.entry, occurrence, chapterOf);
-  if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
+  uncoverBook();
   // The place left is kept, with Back to my place, as a jump from Contents keeps it (R19: it was lost).
   const name = chapterOf?.(occurrence.sectionIndex)?.title ?? null;
   // Loaded when used: back-to-place watches the reader from the moment it loads.
@@ -31,7 +34,7 @@ export function openInBook(occurrence: Place, book: Book | null, shelfRead: Shel
 
 /** Open in book with no book open: the book of the sentences opens, at its own place, then goes to the sentence. */
 async function readInShelfBook(entry: ShelfBook, occurrence: Place, chapterOf: ChapterOf): Promise<void> {
-  if (window.innerWidth < COVERS_BOOK_PX) panel.value = null;
+  uncoverBook();
   await openShelfBook(entry);
   if (!reader.book.peek()) return;
   const { goKeepingPlace } = await import('../../back-to-place');

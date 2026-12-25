@@ -1,12 +1,12 @@
 /**
- * The reader's words and phrases as Anki cards: for each, its definition as the word's page shows it, the sentence
+ * The reader's words and phrases as Anki cards: for each, the definition that fits its sentence, the sentence
  * where it was looked up last, how it is read, and the reader's note. Everything comes from this device.
  */
 import { asHtml } from '../anki/field-text';
 import type { FreshCard } from '../anki/kept-cards';
 import { ownGuid } from '../anki/own-card';
 import { keptDefinition } from '../dictionary/definition-memory';
-import { loadWordTypes, typeRank, wordTypesNow, type WordTypes } from '../dictionary/word-types';
+import { loadWordTypes, wordTypesNow, type WordTypes } from '../dictionary/word-types';
 import { loadNounTables, nounFactsFromTable } from '../forms/noun-facts';
 import { loadedParadigms } from '../forms/paradigms';
 import { displayLevel } from '../levels/config';
@@ -25,8 +25,7 @@ import { allEncounters } from './encounters';
 import { fullDefinition } from './components/vocab/meaning';
 import { middleLevels } from './known-words';
 import { offPath } from './level-order';
-import { pickedSense } from './sense-picks';
-import { splitAtWord } from './sentence-help';
+import { knownSentenceTranslations, splitAtWord } from './sentence-help';
 import { levels } from './state';
 
 /** Which words go on cards: those being learned, or the Known ones too. */
@@ -102,9 +101,9 @@ export const hasAnswer = ({ definition, sentence, note }: CardText): boolean => 
 async function wordCard(language: string, word: string, types: WordTypes | null): Promise<CardText> {
   const shown = shownForm(language, word);
   const entry = (await keptDefinition(language, word)) ?? (shown === word ? null : await keptDefinition(language, shown));
-  const definition = entry && fullDefinition(entry, pickedSense(language, word), (owner, kind) => typeRank(types, language, word, owner, kind));
   const met = lookedUpSentence(word, language);
   const around = met && splitAtWord(met.sentence, language, (key) => standsFor(key, word, language));
+  const definition = entry && fullDefinition(entry, { language, word, around, translations: knownSentenceTranslations(around, language) }, types);
   return {
     guid: ownGuid({ language, kind: 'word', id: word }),
     phrase: false,

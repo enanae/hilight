@@ -31,6 +31,7 @@ import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing }
 import { levelSetBy } from '../../level-source';
 import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
+import { useWordTypes } from '../../../dictionary/word-types';
 import { bottomBarShows } from '../../bottom-bar';
 import { OpenBookFoot, OpenBookHead } from '../page-picture';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
@@ -92,7 +93,8 @@ export function BookCard(): JSX.Element {
 /** The word's short definition. */
 function MeaningBubble({ word, lang, onClose }: { word: string; lang: string; onClose(): void }): JSX.Element {
   const result = useLookup(lang, word, 0);
-  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry) || 'No short definition' : NO_DEFINITION;
+  const types = useWordTypes(lang);
+  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry, { language: lang, word }, types) || 'No short definition' : NO_DEFINITION;
   return (
     <div class="book-card-bubble" role="status">
       <button type="button" class="book-card-bubble-close" aria-label="Close the definition" onClick={onClose}>

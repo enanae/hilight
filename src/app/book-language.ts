@@ -4,6 +4,7 @@ import { refreshShelf } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
+import { giveThaiPartsLevels } from './thai-words-apart';
 import { keepShownLevels } from './keep-shown-levels';
 import { giveBackLevelsMovedOnReopening } from './moved-on-reopening';
 import { giveBackMovedLevels } from './give-back-levels';
@@ -88,6 +89,7 @@ async function formTableWork(code: string): Promise<void> {
   await giveBackLevelsMovedOnReopening(code).catch((error: unknown) => console.error('[hilight] could not give back levels moved on reopening:', error));
   // After the moves above, which are of words that followed another one before.
   await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
+  await giveThaiPartsLevels(code).catch((error: unknown) => console.error('[hilight] could not give the parts of Thai words their levels:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
   await foldPhrasesIntoPatterns(code).catch((error: unknown) => console.error('[hilight] could not fold saved phrases into their grammar patterns:', error));
 }

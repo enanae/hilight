@@ -136,7 +136,7 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
           </span>
         )}
       </div>
-      {open && <ChangeWords record={record} />}
+      {/* Before the words: under a long list of them it was out of sight, and Undo was taken for done. */}
       {plan && (
         <UndoQuestion
           back={changedCount(wordCountOf(record, plan.back), plan.added)}
@@ -147,6 +147,7 @@ function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
           onForget={() => forgetChange(record.id)}
         />
       )}
+      {open && <ChangeWords record={record} />}
     </li>
   );
 }
@@ -282,12 +283,15 @@ function UndoQuestion({
   onUndo(): Promise<void>;
   onForget(): Promise<void>;
 }): JSX.Element {
+  // Undo pressed at the foot of the screen left the answers below it.
+  const question = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => question.current?.scrollIntoView?.({ block: 'nearest' }), []);
   const n = back;
   // The words changed since: every word of the change that does not go back.
   const stay = Math.max(0, total - n);
   if (n === 0) {
     return (
-      <div class="copies-undo-question" role="group">
+      <div ref={question} class="copies-undo-question" role="group">
         <p>{`You have changed ${total === 1 ? `this ${what.split(' ')[1]}` : `all ${what}`} since then, so Undo would change nothing.`}</p>
         <span class="copies-actions">
           <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
@@ -302,7 +306,7 @@ function UndoQuestion({
   }
   const stayText = stay === 0 ? '' : ` You have changed ${formatCount(stay)} of them since then, so ${stay === 1 ? 'it stays as it is' : 'those stay as they are'}.`;
   return (
-    <div class="copies-undo-question" role="group">
+    <div ref={question} class="copies-undo-question" role="group">
       <p>{`Undo ${what}?${stayText}`}</p>
       <span class="copies-actions">
         <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>

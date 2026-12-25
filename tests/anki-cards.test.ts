@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ankiFields, ankiItems, cardTexts, hasAnswer, lookedUpLast } from '../src/app/anki-cards';
-import { recordEncounter } from '../src/app/encounters';
+import { recordDefinition, recordEncounter } from '../src/app/encounters';
 import { WIKTIONARY_SOURCE } from '../src/dictionary/definition-memory';
 import { notes } from '../src/notes/notes';
 import { phraseStore } from '../src/phrases/store';
@@ -39,6 +39,14 @@ describe('what goes to Anki', () => {
     const card = await cardOf('es', 'gato');
     expect(card).toMatchObject({ guid: 'hilight-es-word-gato', word: 'gato', definition: 'cat', sentence: ['El ', 'gato', ' <negro> duerme en la casa & sueña.'], book: 'Libro & más' });
     expect(ankiFields(card).fields).toMatchObject({ sentence: 'El <b>gato</b> &lt;negro&gt; duerme en la casa &amp; sueña.', note: 'like {&#123;c1::Kater}}\nmine', book: 'Libro &amp; más' });
+  });
+
+  it('has the definition the panel showed in its sentence, not the dictionary’s first', async () => {
+    const definitions = [{ partOfSpeech: 'Noun', text: 'kitchen' }, { partOfSpeech: 'Verb', text: 'to cook' }];
+    await putDefinition('es', 'cocina', WIKTIONARY_SOURCE, { word: 'cocina', phonetic: '', definitions });
+    met('es', 'cocina', 'El fuego cocina.');
+    recordDefinition('es', 'cocina', 'El fuego cocina.', { text: 'to cook', settled: true });
+    expect(await cardOf('es', 'cocina')).toMatchObject({ definition: 'to cook', reading: '' });
   });
 
   it('leaves out a word with nothing to say about it', async () => {
