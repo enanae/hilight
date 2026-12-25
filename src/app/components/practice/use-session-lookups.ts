@@ -1,11 +1,13 @@
 import { useRef } from 'preact/hooks';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import { lookupWord } from '../../../dictionary/lookup';
+import { wordTypesNow } from '../../../dictionary/word-types';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 import { standsFor } from '../../../vocab/stands-for';
-import { entryFittingSentence, entryForSentence, entryWithPick, splitAtWord } from '../../sentence-help';
+import { entryForSentence, splitAtWord } from '../../sentence-help';
 import { forgetPick, pickedSense, pickSense } from '../../sense-picks';
+import { entryShowing } from '../../shown-definition';
 import { sayInPlace } from '../../state';
 import type { DefinitionPicked } from './DefinitionsSheet';
 
@@ -52,8 +54,7 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
     void lookupWord(lang, word, { fresh, background })
       // A compound without an entry of its own is practised by its parts' meanings ("country + road").
       .then((result) => withCompoundEntry(word, result))
-      // The reader's own pick (from the word panel, or this card's Definitions sheet) goes before the sentence's fit.
-      .then(async (result) => (result.ok ? { ...result, entry: entryWithPick(await fittedToCardSentence(word, result.entry), pickedSense(lang, word)) } : result))
+      .then(async (result) => (result.ok ? { ...result, entry: await fittedToCardSentence(word, result.entry) } : result))
       .then((result) => {
         lookups.current.set(word, result);
         redraw();
@@ -74,14 +75,13 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
    */
   async function fittedToCardSentence(word: string, entry: DictionaryEntry, ofCard: SentenceOf = sentenceOf): Promise<DictionaryEntry> {
     const sentence = await Promise.resolve(ofCard(word)).catch(() => null);
-    if (!sentence) return entry;
-    const matches = (key: string) => standsFor(key, word, lang);
-    const fitted = entryForSentence(entry, sentence, lang, matches);
+    const fitted = entryForSentence(entry, word, sentence, lang);
     // The card does not wait long for it: the translation goes on in the background, for this word's next card. Until
     // then the sentence's own words choose where they can (我得走 asks 得 as "must", break test 18 Dec 2026).
-    const byContext = entryFittingSentence(entry, null, splitAtWord(sentence, lang, matches)?.wordClass);
+    const around = sentence ? splitAtWord(sentence, lang, (key) => standsFor(key, word, lang)) : null;
+    const byContext = () => entryShowing(entry, { language: lang, word, around }, wordTypesNow(lang));
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(byContext), FIT_WAIT_MS)));
+    const late = new Promise<DictionaryEntry>((resolve) => (timer = setTimeout(() => resolve(byContext()), FIT_WAIT_MS)));
     return Promise.race([fitted, late]).finally(() => clearTimeout(timer));
   }
 
@@ -112,7 +112,7 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
   function usePick(word: string): void {
     const result = lookups.current.get(word);
     if (!result?.ok) return;
-    lookups.current.set(word, { ...result, entry: entryWithPick(result.entry, pickedSense(lang, word)) });
+    lookups.current.set(word, { ...result, entry: entryShowing(result.entry, { language: lang, word }, wordTypesNow(lang)) });
     redraw();
   }
 

@@ -83,7 +83,7 @@ describe('Practice\'s definition for a word inside an expression', () => {
   it('is the expression\'s, named with it ("a través de: across")', async () => {
     const { entryForSentence } = await import('../src/app/sentence-help');
     const traves = { word: 'través', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: '(uncommon) bend, turn' }] };
-    const entry = await entryForSentence(traves, 'murmuró Harry a través del vidrio.', 'es', (key) => key === 'través');
+    const entry = await entryForSentence(traves, 'través', 'murmuró Harry a través del vidrio.', 'es');
     expect(entry.definitions[0]?.text).toMatch(/^a través de: /);
     expect(entry.definitions[1]?.text).toBe('(uncommon) bend, turn');
   });
