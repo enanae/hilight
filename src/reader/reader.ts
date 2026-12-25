@@ -4,18 +4,13 @@
  * vocabulary, and turns gestures and commands into navigation and grades.
  */
 import { keepScrollInRange } from './scroll-range';
-import { rememberNounCapital, rememberShownForm } from '../vocab/shown-forms';
-import { forms } from '../phrases/forms';
-import { capitalisesNouns } from '../text/word-key';
-import { opensSentence } from '../dictionary/casing';
-import { textBefore } from '../dictionary/fetch-ahead-page';
 import { batch, effect, signal, untracked, type ReadonlySignal, type Signal } from '@preact/signals-core';
 import type { ChunkSource } from '../phrases/recognise';
 import { DEFAULT_LEVELS, displayLevel, nextLevel, type LevelConfig } from '../levels/config';
 import { KNOWN, type Book, type BookLocation, type Level, type Section, type WordLevel } from '../types';
 import type { Vocabulary } from '../vocab/vocabulary';
 import { forwardEdge, scrollAxis, smoothScroll } from './axis';
-import { startVerticalPages, type VerticalPages } from './vertical-pages';
+import { createPaging } from './paging';
 import { listenForPageGestures, type GestureScheme, type WordGestureHandlers } from './gestures';
 import { isVocabularySpan, wordSpans } from './highlighter';
 import { insideBox, isOnScreen } from './screen-words';
@@ -32,11 +27,12 @@ import { createTextLengths, textProgress, type TextLengthStore } from './text-le
 import { stepWhileMarking } from './marking-left';
 import { wordOnAdjacentLine, type StopRule } from './word-stops';
 import { createSectionSearch } from './section-search';
-import { showsSpread, watchScreenShape } from './screen-shape';
+import { watchScreenShape } from './screen-shape';
 import { sectionSize } from './section-size';
 import { markPlace } from './place-mark';
 import { isRightToLeft } from '../text/script';
-import { notePageTurn } from './page-turns';
+import { markFoundWord } from './found-word';
+import { saveLevelOf } from './save-level';
 import { shownLanguageTag } from '../text/chinese-script';
 import { createWordTally } from './word-tally';
 import { textFractionOf } from './text-fraction';
@@ -421,16 +417,6 @@ export interface Reader {
   finishMarking(at?: Element | null): void;
 }
 
-
-const SCREEN_OVERLAP_PX = 40;
-/** Scroll positions this close to an end count as at the end. */
-const END_SLACK_PX = 5;
-/**
- * Marks a word revealed from a word's page (revealWord, book-words.css) until the reader's next step in the book: a
- * press on the page, or another word revealed. A mark that faded on a timer was gone before readers found it (R21,
- * graham-8), and a message lasts until the next step (style guide 2.7).
- */
-const FOUND_CLASS = 'hl-found';
 /** The room, in px, kept between the screen's top and a word scrolled up towards the end after it (scrollToEndAfter). */
 const ROOM_ABOVE_WORD = 48;
 
@@ -477,8 +463,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const progress = signal<number | null>(null);
   const rtl = shownIn?.rtl ?? signal(false);
   const vertical = shownIn?.vertical ?? signal(false);
-  /** Whole pages of vertical text on a phone (story VR7), while shown. */
-  let pages: VerticalPages | null = null;
   const jumps = signal(0);
   /** Set while the reader reads on into the next section (paging past the end, "Go on to"), which is not a jump. */
   let readingOn = false;
@@ -561,9 +545,9 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     layOutPassed: () => layOutPassed(),
     allLaidOut: () => void pagesChanged.value++,
     broughtBack: (all) => {
-      pages?.textMoved();
+      paging.verticalPages()?.textMoved();
       if (!all) return;
-      pages?.settled();
+      paging.verticalPages()?.settled();
       pagesChanged.value++;
     },
   });
@@ -576,10 +560,23 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     busy: () => busy.value,
     marking: () => marking.value,
     vertical: () => vertical.value,
-    pages: () => pages,
+    pages: () => paging.verticalPages(),
     sectionLength: () => sectionLengths.value?.[sectionIndex.value] ?? 0,
     markedTotal: () => markedOffsets()?.total ?? 0,
     nextPartStart: () => words.parts[partOnScreen() + 1]?.start ?? null,
+  });
+  /** Turning the pages of the shown section (paging.ts). */
+  const paging = createPaging({
+    shown: () => mounted,
+    vertical: () => vertical.value,
+    laidOut,
+    words: () => words.spans,
+    firstWord: () => firstVisibleWord(words.spans),
+    ...(inFocus && { inFocus }),
+    ...(coveredAtEnd && { coveredAtEnd }),
+    onPage: () => updateProgress(),
+    toNextSection: () => readOn(() => reader.nextSection()),
+    toPreviousSection: () => readOn(() => reader.previousSection()),
   });
   /** Wraps the shown section's words in spans and draws its saved phrases (section-marking.ts). */
   const marker = createSectionMarking({
@@ -679,27 +676,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       if (vertical.value) element.dataset.writing = 'vertical-rl';
       else delete element.dataset.writing;
     }
-    applyPages();
-  }
-
-  /** Vertical text turns whole pages (story VR7): one on a phone, two side by side wider (VR11). */
-  function applyPages(): void {
-    // Pages are measured from the laid-out text: none while the page is hidden (or in jsdom); the next section's
-    // layout starts them.
-    if (!mounted || !vertical.value || !laidOut()) {
-      pages?.stop();
-      pages = null;
-      return;
-    }
-    pages ??= startVerticalPages(mounted.scroller, {
-      root: () => mounted?.host.shadowRoot ?? null,
-      ...(inFocus && { inFocus }),
-      words: () => words.spans,
-      firstWord: () => firstVisibleWord(words.spans),
-      onPage: () => updateProgress(),
-      // Wider than a phone, two pages side by side (story VR11).
-      spread: showsSpread,
-    });
+    paging.apply();
   }
 
   const axis = () => scrollAxis(vertical.value);
@@ -747,7 +724,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         holdPlace(heldText(arrival), typeof arrival === 'object' && 'fraction' in arrival ? arrival.lineShift : 0, arrival === 'bottom');
       }
       // The new section's pages, from where it was opened.
-      pages?.measure();
+      paging.verticalPages()?.measure();
     }
     updateProgress();
   }
@@ -757,7 +734,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   function holdPlaceForSize(): void {
     const partly = long.leaveOutForSize();
     holdFirstWord(partly && vertical.value);
-    if (partly) pages?.hold();
+    if (partly) paging.verticalPages()?.hold();
   }
 
   /** What markableUnasked needs to know about the shown section. */
@@ -921,20 +898,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (rows || !lead.shown()?.isConnected) clearLead();
   }
 
-  async function setLevel(span: HTMLElement, level: Level): Promise<void> {
-    // The word the panel chose for it here, while it is in focus (src/app/context-word.ts), else its own.
-    // A spelling now read as the word it follows (keepReadingOf, run first) is saved under its own key, which leads
-    // there: the followed word's spelling alone may lead on to another word ("pedido", alone usually pedir's).
-    const printed = span.dataset.word;
-    const follows = span.dataset.follows;
-    const word = printed !== undefined && follows !== undefined && forms.readingOf(language, printed) === follows ? printed : (follows ?? printed);
-    if (!word) return;
-    // An Arabic word is saved without its vowel marks: the word list shows it as first met (src/vocab/shown-forms.ts).
-    if (level !== 0 && span.textContent) rememberShownForm(language, word, span.textContent);
-    // A German noun is saved in lower case and shown with its capital, as printed inside a sentence (R21, daniel-4).
-    if (level !== 0 && span.textContent && capitalisesNouns(language) && !opensSentence(textBefore(span))) rememberNounCapital(language, word, span.textContent);
-    await vocabulary.set(language, [{ word, level }]);
-  }
+  const setLevel = (span: HTMLElement, level: Level): Promise<void> => saveLevelOf(span, level, language, vocabulary);
 
   function followLink(href: string): void {
     const b = book.value;
@@ -1043,11 +1007,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       }, () => scroller.getBoundingClientRect(), gestureScheme);
       // Vertical text's pages follow the screen's shape; a section shown while the reading screen was hidden gets its
       // pages once the screen shows.
-      const stopPagedScreen = watchScreenShape(scroller, () => pages?.measure(), () => {
-        if (pages || !vertical.value) return;
-        applyPages();
-        (pages as VerticalPages | null)?.measure();
-      });
+      const stopPagedScreen = watchScreenShape(scroller, () => paging.verticalPages()?.measure(), () => paging.start());
       const stopWatching = watchScroller(scroller, {
         vertical: () => vertical.value,
         firstWord: () => firstVisibleWord(words.spans),
@@ -1072,8 +1032,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
         stopRange();
         if (shown) shown.arrival = { fraction: scrollFraction(), textOffset: firstWordOffset(), lineShift: firstWordShift() };
         stopWatching();
-        pages?.stop();
-        pages = null;
+        paging.stop();
         stopPagedScreen();
         scroller.style.writingMode = '';
         delete scroller.dataset.writing;
@@ -1213,14 +1172,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       // Where the book now is, at once: a jump that waits for the scroll event would seem to have read on from
       // where it landed, and Back to my place would let the place left go (R21, graham-7).
       updateProgress();
-      for (const old of mounted.view.content.querySelectorAll(`.${FOUND_CLASS}`)) old.classList.remove(FOUND_CLASS);
-      span.classList.add(FOUND_CLASS);
-      const scroller = mounted.scroller;
-      const unmark = () => {
-        span.classList.remove(FOUND_CLASS);
-        scroller.removeEventListener('pointerdown', unmark, true);
-      };
-      scroller.addEventListener('pointerdown', unmark, true);
+      markFoundWord(mounted.view.content, mounted.scroller, span);
     },
 
     nextSection() {
@@ -1231,35 +1183,8 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
       return step(-1);
     },
 
-    async pageForward() {
-      notePageTurn();
-      if (pages) {
-        if (!pages.forward()) await readOn(() => reader.nextSection());
-        return;
-      }
-      const scroller = mounted?.scroller;
-      const a = axis();
-      if (scroller && a.offset(scroller) < a.range(scroller) - END_SLACK_PX) {
-        a.scrollBy(scroller, a.screen(scroller) - SCREEN_OVERLAP_PX - (coveredAtEnd?.(scroller) ?? 0), smoothScroll());
-      } else {
-        await readOn(() => reader.nextSection());
-      }
-    },
-
-    async pageBack() {
-      notePageTurn();
-      if (pages) {
-        if (!pages.back()) await readOn(() => reader.previousSection());
-        return;
-      }
-      const scroller = mounted?.scroller;
-      const a = axis();
-      if (scroller && a.offset(scroller) > END_SLACK_PX) {
-        a.scrollBy(scroller, -(a.screen(scroller) - SCREEN_OVERLAP_PX), smoothScroll());
-      } else {
-        await readOn(() => reader.previousSection());
-      }
-    },
+    pageForward: () => paging.forward(),
+    pageBack: () => paging.back(),
 
     placeInSection() {
       return textFraction();

@@ -13,7 +13,7 @@ const MAX_LINES = 300;
 
 /** The functions longer than MAX_LINES on 14 Dec 2026, by "file name", and their length then. */
 const LIMITS: Readonly<Record<string, number>> = {
-  'src/reader/reader.ts createReader': 999,
+  'src/reader/reader.ts createReader': 935,
   'src/app/components/VocabPanel.tsx VocabPanel': 408,
   'src/vocab/vocabulary.ts createVocabulary': 539,
   'src/reader/gestures.ts listenForWordGestures': 357,
