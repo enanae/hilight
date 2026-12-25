@@ -8,6 +8,13 @@ Before any design, mockup, build of a screen, or design audit, read:
 
 Text a reader sees follows style guide 2.9 and [`docs/interface-text.md`](docs/interface-text.md): plain, familiar words in full sentences, and no coined labels.
 
+## One place for each rule
+
+A rule that a reader can notice is decided in one file, and everything else asks that file (Ane, 25 Dec 2026: "we don't
+want important things like this to be spread out a million different places across the code"). Before you write a rule,
+look for it in [`docs/one-place.md`](docs/one-place.md), which says where each rule is and what to do when it is not
+there yet.
+
 ## Screenshots
 
 There is one shared library of current screenshots: `/mnt/project-files/current-screens/`. It holds the latest picture of every screen, on phone and laptop, in light, sepia and dark, and its `INDEX.md` says what each picture shows and the commit it was taken at.
