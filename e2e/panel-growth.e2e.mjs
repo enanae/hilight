@@ -29,6 +29,7 @@ async function openWithPack(ctx, language) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(starter(language), { timeout: 60_000 });
+  await page.waitFor(() => !document.querySelector('.hl-loading-overlay.first'), { timeout: 60_000, message: 'the loading page lifted' });
   await page.settled({ atLeast: 600 });
   return page;
 }
