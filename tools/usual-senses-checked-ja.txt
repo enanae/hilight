@@ -78,6 +78,8 @@
 緊張	nervous
 編入	incorporation
 縮小	reduce
+羽	Noun	feather
+羽	Noun	wing
 考え	idea
 自体	itself
 自然	nature

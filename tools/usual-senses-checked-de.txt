@@ -316,3 +316,4 @@ zuständig	responsible
 Übertragung	transfer
 überhaupt	at all
 übrig	remaining
+gerne	gladly

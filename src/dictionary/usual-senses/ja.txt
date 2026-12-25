@@ -274,6 +274,8 @@
 編入	incorporation
 縮小	reduce
 繋げる	connect
+羽	Noun	feather
+羽	Noun	wing
 考え	idea
 考え方	mindset
 自体	itself

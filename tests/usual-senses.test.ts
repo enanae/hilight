@@ -154,3 +154,26 @@ describe('usual senses of Arabic words checked against modern news (18 Dec 2026)
     expect(texts(withUsualSenses('ar', 'صفق', clap))[0]).toBe('to flap, to clap');
   });
 });
+
+describe('old and rare senses (24 Dec 2026)', () => {
+  const entry = (...definitions: DictionaryEntry['definitions']): DictionaryEntry => ({ word: 'luna', phonetic: '', definitions });
+  const first = (given: DictionaryEntry) => {
+    useUsualSenses('xx', '');
+    return withUsualSenses('xx', 'luna', given).definitions[0]!.text;
+  };
+  const old = { partOfSpeech: 'Noun', text: 'a month', labels: ['archaic, literary'] };
+
+  it('gives a sense still used first ("moon", not the archaic "month")', () => {
+    expect(first(entry(old, { partOfSpeech: 'Noun', text: 'moon' }))).toBe('moon');
+  });
+
+  it('keeps the old sense where the others are coarse, only point to another word, or are another word’s', () => {
+    expect(first(entry(old, { partOfSpeech: 'Noun', text: 'bum', labels: ['vulgar'] }))).toBe('a month');
+    expect(first(entry(old, { partOfSpeech: 'Noun', text: 'alternative spelling of lunna' }))).toBe('a month');
+    expect(first(entry(old, { partOfSpeech: 'Verb', text: 'to look', of: 'lunare' }))).toBe('a month');
+  });
+
+  it('keeps a sense that lives on somewhere', () => {
+    expect(first(entry({ ...old, labels: ['dated outside Canada'] }, { partOfSpeech: 'Noun', text: 'moon' }))).toBe('a month');
+  });
+});

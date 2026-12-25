@@ -104,11 +104,39 @@ function writtenWithoutArticle(word: string, usual: (key: string) => UsualSense 
  */
 function usualFirst(given: Definition[], usual: UsualSense | undefined, kind: ArabicClass | null, lemma?: string): Definition[] {
   const definitions = classFirst(given, kind);
-  if (!usual) return definitions;
+  if (!usual) return rareLater(definitions);
   const moved = usual.said.length > 0 ? saidFirst(definitions, usual.said, kind) : definitions;
   if (usual.written.length === 0) return moved;
   // The kind of word again, over HiLight's own words too: ذكرت is "to mention", not ذكر "male" (24 Dec 2026).
   return classFirst(writtenFirst(moved, writtenOf(usual.written, moved, lemma)), kind);
+}
+
+/**
+ * Labels of a sense that is old or rare ("(archaic) month", "obsolete, rare"). Not "uncommon", which often stands on a
+ * word's only plain sense (Vietnamese lam "blue"), nor "obsolete on its own" or "dated outside Canada", which say that
+ * the sense lives on somewhere (24 Dec 2026).
+ */
+const OLD_LABEL = /^(?:now )?(?:rare|obsolete|archaic|dated)(?: or (?:rare|obsolete|archaic|dated|literary|poetic|dialectal?|historical|vulgar))?$/iu;
+/** Labels of a sense never put first for a reader in place of another. */
+const COARSE_LABEL = /^(?:vulgar|offensive|derogatory|slang|ethnic slur)$/iu;
+/** A line that only points to another word says less than an old sense does. */
+const POINTS_ELSEWHERE = /\b(?:spelling|form|synonym|ellipsis|clipping|abbreviation) of\b/u;
+
+const isLabelled = (definition: Definition, label: RegExp): boolean => (definition.labels ?? []).some((said) => said.split(',').some((part) => label.test(part.trim())));
+const isOldSense = (definition: Definition): boolean => isLabelled(definition, OLD_LABEL);
+const isPlainSense = (definition: Definition): boolean => !definition.formOf && !isOldSense(definition) && !isLabelled(definition, COARSE_LABEL) && !POINTS_ELSEWHERE.test(definition.text);
+
+/**
+ * The definitions without a sense the language hardly uses now in first place: Italian luna was "a month" (archaic)
+ * before "moon", Spanish acerca "adjacent", Japanese 羽 "the portion of a feather where the quill attaches to the skin"
+ * (24 Dec 2026). The dictionary's senses so marked before its first other one go right after it, within the same dictionary word.
+ */
+function rareLater(definitions: Definition[]): Definition[] {
+  const first = definitions.findIndex((d) => !d.ownSense && !d.formOf);
+  if (first < 0 || !isOldSense(definitions[first]!)) return definitions;
+  const usual = definitions.findIndex((d, at) => at > first && isPlainSense(d) && d.of === definitions[first]!.of);
+  if (usual < 0) return definitions;
+  return [...definitions.slice(0, first), definitions[usual]!, ...definitions.slice(first, usual), ...definitions.slice(usual + 1)];
 }
 
 /**

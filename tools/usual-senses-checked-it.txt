@@ -395,3 +395,4 @@ villa	Noun	villa, big house
 visione	Noun	vision, view
 vista	Noun	sight; view
 voto	Noun	vote; mark (at school)
+persa	persian

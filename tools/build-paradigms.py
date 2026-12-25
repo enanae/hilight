@@ -871,7 +871,16 @@ def romance_gender(d):
     return None
 
 
-SENSE_GENDERS = {'masculine': 'm', 'feminine': 'f', 'neuter': 'n', 'common': 'c'}
+SENSE_GENDERS = {'masculine': 'm', 'feminine': 'f', 'neuter': 'n', 'common': 'c', 'common-gender': 'c'}
+
+
+def first_gender(d):
+    """The gender a noun's head line gives first ("värme c or n"); None when the line gives none."""
+    word = re.escape(d['word'])
+    for h in d.get('head_templates', []):
+        m = re.match(rf'{word}\s+(m|f|n|c)\b', h.get('expansion') or '')
+        if m: return m.group(1)
+    return None
 
 
 def gender_from(d, head_codes, joined=None):
@@ -880,6 +889,11 @@ def gender_from(d, head_codes, joined=None):
     found = set()
     for s in d.get('senses', []):
         found |= {SENSE_GENDERS[t] for t in s.get('tags', []) if t in SENSE_GENDERS}
+    # Some Swedish, Danish and Dutch nouns are both (en värme, ett värme), and were all given the neuter one. It stays
+    # where the head line gives it first (blod n or c); the others get none, as every noun of two genders (24 Dec 2026).
+    if {'c', 'n'} <= found:
+        if first_gender(d) != 'n': return None
+        found = {'n'}
     if not found:
         for h in d.get('head_templates', []):
             args = h.get('args') or {}

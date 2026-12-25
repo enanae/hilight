@@ -371,8 +371,14 @@ const GRAMMAR_WORD =
   '(?:(?:first|second|third)-person|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old)';
 const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
 
+/** Languages whose nouns may have a gender for each sense, printed after it: Swedish värme "heat, warmth (high temperature) c". */
+const SENSE_GENDER_IN = new Set(['sv', 'da', 'nl']);
+const SENSE_GENDER = /(?<=[\p{Ll})]) [cn]$/u;
+
 /** The line with the word it names marked, as the export marks the others (`@word@text`), or the line itself. */
 function withNamedWord(definition: string): { label: string; definition: string } {
+  // Marked by the export already: marked twice, "@är@pronunciation spelling of är" was shown with its marks.
+  if (definition.startsWith('@')) return { label: '', definition };
   const form = NAMES_A_FORM.exec(definition);
   if (form) return { label: '', definition: `@${form[2]!}@${definition}` };
   const [, label = '', lead, word, rest] = NAMES_A_SPELLING.exec(definition) ?? [];
@@ -404,9 +410,10 @@ export function definitionHtml(definition: string, languageName: string, languag
     const said = place ? `${escape(text.slice(0, place.index))}${link}${escape(text.slice(place.index + lemma.length))}` : `${escape(text)} ${link}`;
     return `${named.label && labelHtml(named.label)}<span class="form-of-definition use-with-mention">${said}</span>`;
   }
-  const labelled = /^\(([^()]+)\)\s+(.+)$/su.exec(definition);
+  const meaning = SENSE_GENDER_IN.has(primaryLanguage(language)) ? definition.replace(SENSE_GENDER, '') : definition;
+  const labelled = /^\(([^()]+)\)\s+(.+)$/su.exec(meaning);
   if (labelled) return `${labelHtml(`(${labelled[1]!})`)}${withObjectNotes(labelled[2]!)}`;
-  return withObjectNotes(definition);
+  return withObjectNotes(meaning);
 }
 
 /**

@@ -306,6 +306,16 @@ function withoutUseLeadIn(body: HTMLElement): void {
 }
 
 /**
+ * The gender printed after a definition goes, where a noun's senses differ in it: Swedish värme was "heat, warmth (high
+ * temperature) c", and "What is the c?" (first-visit interviews, 24 Dec 2026).
+ */
+function withoutLastGender(body: HTMLElement): void {
+  if (body.querySelector(REFERENCE)) return;
+  const last = [...body.querySelectorAll('.gender')].at(-1);
+  if (last && (body.textContent ?? '').trimEnd().endsWith(last.textContent ?? '') && (last.textContent ?? '').trim() !== (body.textContent ?? '').trim()) last.remove();
+}
+
+/**
  * A definition's own text, without the definitions nested in it, editors' notes or labels. Wiktionary embeds <style>
  * elements in definitions; their CSS is not text.
  */
@@ -314,6 +324,7 @@ function readDefinition(html: string): Line {
   const nested = body.querySelectorAll('li').length;
   for (const el of body.querySelectorAll(`ol, ul, style, script, ${MAINTENANCE_NOTES}`)) el.remove();
   withoutUseLeadIn(body);
+  withoutLastGender(body);
   const reference = body.querySelector(REFERENCE) !== null;
   const qualified = body.querySelector(LABELS) !== null;
   const labels = takeLabels(body);

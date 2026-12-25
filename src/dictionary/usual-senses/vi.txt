@@ -423,3 +423,4 @@ yêu cầu	Noun	request, requirement
 ổn	Adjective	fine, all right
 ớt	chili
 ở	live
+ngươi	you

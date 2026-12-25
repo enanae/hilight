@@ -149,3 +149,5 @@ jättemånga	Adjective	a great many
 jättegärna	Adverb	gladly, I'd love to
 självinsikt	Noun	self-awareness
 språkbruk	Noun	usage, way of speaking
+hirs	Noun	millet (a grain)
+kassava	Noun	cassava (a plant with a root people eat)

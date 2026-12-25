@@ -441,6 +441,31 @@ function joinsUnknown(piece: LinderaPiece, next: LinderaPiece | undefined): bool
   );
 }
 
+/**
+ * A suffix such as ら ("-s") or さん goes with a noun or a name. One in hiragana after a conjunction or a particle, and
+ * straight before a word IPADIC does not know, is a misreading: またはらぺこ is また + はらぺこ, not または + ら + ぺこ (24
+ * Dec 2026). The three pieces are read again from each place where a word IPADIC knows can end, and kept so when the
+ * rest makes one unknown word.
+ */
+function cutAnew(pieces: readonly LinderaPiece[], at: number, tokenize: (text: string) => LinderaPiece[]): LinderaPiece[] | null {
+  const run = pieces.slice(at, at + 3);
+  const [before, suffix, unknown] = run;
+  if (!before || !suffix || !unknown?.is_unknown || before.is_unknown || !run.every((piece) => HIRAGANA_ONLY.test(piece.surface))) return null;
+  if (!['接続詞', '助詞'].includes(field(before, 0) ?? '') || field(suffix, 0) !== '名詞' || field(suffix, 1) !== '接尾') return null;
+  if (before.byte_end !== suffix.byte_start || suffix.byte_end !== unknown.byte_start) return null;
+  const kana = [...before.surface];
+  for (let k = kana.length - 1; k > 0; k--) {
+    const [head, ...others] = tokenize(kana.slice(0, k).join(''));
+    if (!head || others.length > 0 || head.is_unknown) continue;
+    const text = kana.slice(k).join('') + suffix.surface + unknown.surface;
+    const rest = tokenize(text);
+    if (rest.length !== 2 || !joinsUnknown(rest[0]!, rest[1])) continue;
+    const start = before.byte_start + bytesOf(head.surface);
+    return [{ ...head, byte_start: before.byte_start, byte_end: start }, unknownPiece(text, start, unknown)];
+  }
+  return null;
+}
+
 /** lindera's pieces with what it misread around a word in hiragana that IPADIC does not know mended (see above). */
 export function mendUnknownKana(pieces: readonly LinderaPiece[], tokenize: (text: string) => LinderaPiece[]): LinderaPiece[] {
   const split = pieces.flatMap((piece) => splitGrammarTail(piece, tokenize));
@@ -448,7 +473,11 @@ export function mendUnknownKana(pieces: readonly LinderaPiece[], tokenize: (text
   for (let i = 0; i < split.length; i++) {
     const piece = split[i]!;
     const next = split[i + 1];
-    if (joinsUnknown(piece, next)) {
+    const anew = cutAnew(split, i, tokenize);
+    if (anew) {
+      mended.push(...anew);
+      i += 2;
+    } else if (joinsUnknown(piece, next)) {
       mended.push(unknownPiece(piece.surface + next!.surface, piece.byte_start, next!));
       i++;
     } else mended.push(piece);

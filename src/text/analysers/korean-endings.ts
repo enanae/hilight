@@ -359,6 +359,13 @@ const ENDING_AND_HELPER: Record<string, string> = {
   '게 하': 'make (someone) do',
   '게 되': 'end up; come to',
   '려고 하': 'try to; be about to',
+  '려 하': 'try to; be about to',
+  '고자 하': 'intend to',
+  '도록 하': 'make sure to',
+  '면 하': 'wish; hope',
+  '고 말': 'end up (doing)',
+  '나 싶': 'wonder if',
+  'ᆫ가 싶': 'wonder if',
   '고 있': '-ing (in progress)',
   '어 있': 'is in a state (after)',
   'ᆯ까 보': 'afraid that; might',
@@ -396,6 +403,14 @@ export function endingMeaning(form: string, tag: string): string | undefined {
   return GLOSSES[keyOf(form, tag)];
 }
 
+const endingKey = (ending: string): string => keyOf(ending, 'EC').replace(/\/EC$/, '');
+const togetherMeaning = (ending: string, helper: string): string | undefined => ENDING_AND_HELPER[`${endingKey(ending)} ${helper}`];
+
+/** Whether an ending and the stem of a helping verb are one piece of grammar with a meaning to show: -고 있다, -어 주다. */
+export function isHelpedEnding(ending: string, helper: string): boolean {
+  return togetherMeaning(ending, helper) !== undefined || (endingKey(ending) === '어' && helper in HELPING_VERBS);
+}
+
 /** The tags of the grammar a word's dictionary word is followed by: endings, particles and the copula. */
 export function isEndingTag(tag: string): boolean {
   // 아니 (VCN) is not among them: 아니다 "not to be" is a word of its own, written apart (사람이 아니라).
@@ -426,8 +441,7 @@ export function shownEndings(endings: string | undefined, partOfSpeech: string |
       i += 2;
     } else if (tag === 'EC' && next?.tag === 'VX') {
       // An ending and the helping verb after it are one piece of grammar: -어 주다 "for someone".
-      const together = ENDING_AND_HELPER[`${keyOf(form, tag).replace(/\/EC$/, '')} ${next.form}`];
-      parts.push({ text: `${shownForm(form)} ${next.form}다`, meaning: together ?? HELPING_VERBS[next.form] ?? null });
+      parts.push({ text: `${shownForm(form)} ${next.form}다`, meaning: togetherMeaning(form, next.form) ?? HELPING_VERBS[next.form] ?? null });
       i++;
     } else if (tag === 'ETM' && next?.tag === 'NNB') {
       // So are a verb's -ㄹ form and the bound noun after it: -ㄹ 것이다 "will", -ㄴ 채 "still".
