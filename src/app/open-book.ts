@@ -58,7 +58,7 @@ import { primaryLanguage } from '../text/word-key';
 import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
-import { saveReadingPosition } from './reading-place';
+import { savePlaceOnLeaving, saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
 
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen before it began. */
@@ -143,7 +143,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   }
   openingStep('start', { title: titleOf(book) });
   // The book open now is left where the reader is.
-  saveReadingPosition();
+  savePlaceOnLeaving();
   let at: ReadingPosition | undefined;
   let keptOnShelf: (kept: boolean) => void = () => {};
   let splitFirst: SplitFirst | null = null;
@@ -212,7 +212,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
 /** A book that is split before it is shown (split-first.ts) takes a while: the loading page stands there, not the book before. */
 function waitForSplit(): void {
   if (reader.book.peek() !== null) {
-    saveReadingPosition();
+    savePlaceOnLeaving();
     reader.close();
     panel.value = null;
     definition.value = null;
@@ -494,11 +494,12 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction, textOffset, lineShift } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset, lineShift, fragment } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   // lineShift: the first word's line sat part of a line below the top; reopening puts it back there, not at the top.
   const shift = lineShift === undefined ? {} : { lineShift };
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined, overtaken);
+  const chosen = fragment === undefined ? {} : { fragment };
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift, ...chosen } : undefined, overtaken);
 }
 
 /** A book file that would unpack to more than a device can hold (a "zip bomb"). */
@@ -607,7 +608,7 @@ export function closeBook(): void {
   // Also a book still opening: it does not come up over the start page once it is ready, nor does its language.
   turns++;
   dropLanguageSwitch();
-  saveReadingPosition();
+  savePlaceOnLeaving();
   const closed = openShelfId();
   reader.close();
   panel.value = null;

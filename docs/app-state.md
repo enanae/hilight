@@ -47,26 +47,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 </details>
 
-### Where in the book is the reader?
-
-- **Kept in:** 3 values in memory and 4 names on the device.
-- **Changed in:** 3 files. **Read in:** 7 files.
-- **Can two places disagree?** The place is stored twice: at once in a small list of places, and a moment later with the book on the shelf. src/app/edition-places.ts prefers the list. A place is not stored while a chapter is loading.
-- **What a reader would notice:** A reader who picks a chapter in Contents and goes Home before it is shown would come back to the place before.
-- **The home it is to have:** src/app/edition-places.ts for reading it and src/app/reading-place.ts for storing it. Next: store the chapter picked, too.
-
-<details><summary>Everything that holds it</summary>
-
-- `app/back-to-place.ts#chosenEntry`: changed in 2 files, read in 2 files
-- `app/kept-place.ts#keptPlace`: changed in 1 file, read in 4 files
-- `reader/page-turns.ts#pageTurns`: changed in 1 file, read in 3 files
-- `hilight-book-positions` on the device: named in `app/language-settings.ts`, `app/remembered-places.ts`, `storage.ts`
-- `hilight-book-text-lengths` on the device: named in `app/left-out-of-backup.ts`, `app/remembered-text-lengths.ts`
-- `hilight-library` on the device: named in `app/left-out-of-backup.ts`, `delete-everything.ts`, `vocab/db.ts`
-- `hilight-page-measure` on the device: named in `app/left-out-of-backup.ts`, `reader/page-measure.ts`
-
-</details>
-
 ### Which book is open?
 
 - **Kept in:** 7 values in memory and 3 names on the device.
@@ -349,6 +329,26 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `phrases/store.ts#phrasesVersion`: changed in 4 files, read in 7 files
 - `hilight-notes` on the device: named in `app/left-out-of-backup.ts`, `app/update-copy.ts`, `delete-everything.ts`, `notes/db.ts`, `notes/notes.ts`
 - `hilight-phrases` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `phrases/db.ts`, `phrases/store.ts`
+
+</details>
+
+### Where in the book is the reader?
+
+- **Kept in:** 3 values in memory and 4 names on the device.
+- **Changed in:** 3 files. **Read in:** 7 files.
+- **Can two places disagree?** Until 25 Dec 2026. The place is stored twice: at once in a small list of places, and a moment later with the book on the shelf. src/app/edition-places.ts prefers the list. While a chapter was loading, no place was stored, and closing the book stopped the loading.
+- **What a reader noticed:** A reader who picked a chapter in Contents and went Home before it was shown came back to the place before.
+- **Its one home:** src/app/edition-places.ts for reading it and src/app/reading-place.ts for storing it, the chapter picked included (savePlaceOnLeaving).
+
+<details><summary>Everything that holds it</summary>
+
+- `app/back-to-place.ts#chosenEntry`: changed in 2 files, read in 2 files
+- `app/kept-place.ts#keptPlace`: changed in 1 file, read in 4 files
+- `reader/page-turns.ts#pageTurns`: changed in 1 file, read in 3 files
+- `hilight-book-positions` on the device: named in `app/language-settings.ts`, `app/remembered-places.ts`, `storage.ts`
+- `hilight-book-text-lengths` on the device: named in `app/left-out-of-backup.ts`, `app/remembered-text-lengths.ts`
+- `hilight-library` on the device: named in `app/left-out-of-backup.ts`, `delete-everything.ts`, `vocab/db.ts`
+- `hilight-page-measure` on the device: named in `app/left-out-of-backup.ts`, `reader/page-measure.ts`
 
 </details>
 

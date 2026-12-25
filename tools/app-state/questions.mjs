@@ -102,10 +102,12 @@ export const QUESTIONS = [
   {
     ask: 'Where in the book is the reader?',
     kept: ['app/kept-place.ts#keptPlace', 'app/back-to-place.ts#chosenEntry', 'reader/page-turns.ts#pageTurns', 'hilight-book-positions', 'hilight-library', 'hilight-book-text-lengths', 'hilight-page-measure'],
-    agree: 'open',
-    how: 'The place is stored twice: at once in a small list of places, and a moment later with the book on the shelf. src/app/edition-places.ts prefers the list. A place is not stored while a chapter is loading.',
-    notices: 'A reader who picks a chapter in Contents and goes Home before it is shown would come back to the place before.',
-    home: 'src/app/edition-places.ts for reading it and src/app/reading-place.ts for storing it. Next: store the chapter picked, too.',
+    agree: 'fixed',
+    since: '25 Dec 2026',
+    how: 'The place is stored twice: at once in a small list of places, and a moment later with the book on the shelf. src/app/edition-places.ts prefers the list. While a chapter was loading, no place was stored, and closing the book stopped the loading.',
+    notices: 'A reader who picked a chapter in Contents and went Home before it was shown came back to the place before.',
+    home: 'src/app/edition-places.ts for reading it and src/app/reading-place.ts for storing it, the chapter picked included (savePlaceOnLeaving).',
+    done: true,
   },
   {
     ask: 'Which book is open?',

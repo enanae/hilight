@@ -31,6 +31,8 @@ vi.mock('../src/app/edition-places', async (importOriginal) => {
 vi.mock('../src/text/vietnamese-words', async (importOriginal) => ({ ...(await importOriginal<typeof import('../src/text/vietnamese-words')>()), loadVietnameseWords: vi.fn(async () => false) }));
 vi.mock('../src/app/give-back-levels', () => ({ giveBackMovedLevels: vi.fn(async () => {}) }));
 vi.mock('../src/app/fold-patterns', () => ({ foldPhrasesIntoPatterns: vi.fn(async () => {}) }));
+/** The place of the chapter still loading, as the real reader tells it. */
+const headed = vi.hoisted(() => ({ value: null as { sectionIndex: number; scrollFraction: number; fragment?: string } | null }));
 vi.mock('../src/reader/reader', () => {
   const book = signal<Book | null>(null);
   const place = { value: { sectionIndex: 0, scrollFraction: 0 } as { sectionIndex: number; scrollFraction: number; textOffset?: number } };
@@ -49,6 +51,7 @@ vi.mock('../src/reader/reader', () => {
       }),
       goTo: vi.fn(async (location: { sectionIndex: number }) => void (place.value = { sectionIndex: location.sectionIndex, scrollFraction: 0 })),
       position: () => place.value,
+      headedFor: () => headed.value,
       close: () => void (book.value = null),
       setLanguage: vi.fn(),
       whenMarked: async () => {},
@@ -421,6 +424,16 @@ describe('the reader’s place', () => {
     expect(placeIn('Cuentos')).toBeUndefined();
     readerBusy.value = false;
     expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 1 });
+  });
+
+  it('is the start of the chapter just chosen when the book is closed before that chapter is shown', async () => {
+    await opensBook(book('Cuentos'));
+    readerBusy.value = true;
+    headed.value = { sectionIndex: 2, scrollFraction: 0, fragment: 'ch3' };
+    closeBook();
+    expect(placeIn('Cuentos')).toMatchObject({ sectionIndex: 2, fragment: 'ch3' });
+    readerBusy.value = false;
+    headed.value = null;
   });
 
   it('stays the place left while the reader only looks at a sentence elsewhere', async () => {
