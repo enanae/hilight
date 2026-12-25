@@ -29,6 +29,9 @@ const WORDS = Number(process.env.PROBE_WORDS ?? 3);
 const READ_MS = Number(process.env.PROBE_READ_MS ?? 1500);
 const LOOK_MS = Number(process.env.PROBE_LOOK_MS ?? 800);
 const STAY_MS = Number(process.env.PROBE_STAY_MS ?? 2500);
+/** Languages whose books ask about a language pack: it is taken here, as the question would stop the run. */
+const WITH_A_PACK = ['zh', 'ja', 'ko', 'th'];
+const PACK_MS = 180_000;
 /**
  * Answer every word with an entry of its own from the definition endpoint (PROBE_EVERY_WORD=1), one request a word: the
  * times then show when words are looked up, the same in every language, without each language's own chain of forms.
@@ -61,7 +64,13 @@ export async function firstWordsOfEachChapter(ctx) {
   });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(BOOK, { timeout: 60_000 });
+  if (WITH_A_PACK.includes(LANGUAGE)) {
+    await page.evaluate((language) => localStorage.setItem('hilight-analysers', JSON.stringify({ [language]: 'yes' })), LANGUAGE);
+    await page.reload();
+    await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  }
+  await page.openBook(BOOK, { timeout: PACK_MS });
+  await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: PACK_MS, message: 'the language pack ready' });
   await page.settled({ atLeast: 500 });
 
   async function untilDefinition(start) {

@@ -1,0 +1,166 @@
+/**
+ * Continue reading opens the book the reader had open last, whichever way they left it. Ane, 25 Dec 2026: a Finnish
+ * book closed with Home, and Continue reading opened a Chinese one. Each test reads on in a book in one language, opens
+ * a book in another at its first page, leaves it there in one way, and goes on from the start page.
+ */
+import assert from 'node:assert/strict';
+
+export const knownDefects = {};
+
+const READ_BEFORE = 'الخريطة القديمة';
+const READ_LAST = 'El reloj de la montaña';
+const DAYS_LATER_MS = 5 * 24 * 60 * 60 * 1000;
+
+const startPage = (page) => page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-current') !== null, { message: 'the start page with Continue reading' });
+
+async function readSome(page) {
+  await page.evaluate(() => {
+    const scroller = window.__e2e.scroller();
+    scroller.scrollTop = scroller.scrollHeight / 3;
+  });
+  await page.waitForPlaceKept();
+}
+
+/** A reader who has read in the Arabic book and has just opened the Spanish one, still at its first page. */
+async function readerOfTwoBooks(ctx, options) {
+  const page = await ctx.newPage(options);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.arabic);
+  await page.waitForBookKept();
+  await readSome(page);
+  await page.moreBooks();
+  await startPage(page);
+  await page.openBook(ctx.books.spanish);
+  await page.waitForBookKept();
+  return page;
+}
+
+const bookOpen = (page) => page.evaluate(() => document.querySelector('#book-title')?.textContent.trim());
+
+async function continueOpens(page, title, when) {
+  await startPage(page);
+  // The book Continue reading opens is the first of Recent books just above it.
+  await page.waitFor((t) => document.querySelector('.start-recent-list .start-book-title')?.textContent.trim() === t, { message: `${title} first in Recent books ${when}` }, title);
+  await page.clickButton('Continue reading', { within: '.start-current' });
+  await page.waitForBook();
+  assert.equal(await bookOpen(page), title, `Continue reading ${when}`);
+}
+
+export async function afterHomeInTheListOfBooks(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  await page.moreBooks();
+  await continueOpens(page, READ_LAST, 'after Home in the list of books');
+  await page.close();
+}
+
+export async function afterHomeInTheMenu(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  await page.openDesk();
+  await page.clickButton('Home', { within: '#desk' });
+  await continueOpens(page, READ_LAST, 'after Home in the menu');
+  await page.close();
+}
+
+export async function afterTheKeysThatCloseABook(ctx) {
+  const page = await readerOfTwoBooks(ctx, { width: 1280, height: 800 });
+  for (const key of ['h', 'w']) {
+    await page.key(key);
+    await continueOpens(page, READ_LAST, `after the key ${key.toUpperCase()}`);
+  }
+  await page.close();
+}
+
+export async function afterAReload(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  await page.reload();
+  await page.waitForBook();
+  assert.equal(await bookOpen(page), READ_LAST, 'the book open is opened again');
+  await page.moreBooks();
+  await page.reload();
+  await continueOpens(page, READ_LAST, 'after Home and a reload');
+  await page.close();
+}
+
+export async function daysLater(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `{ const now = Date.now.bind(Date); Date.now = () => now() + ${DAYS_LATER_MS}; }`,
+  });
+  await page.reload();
+  await page.waitForBook();
+  await page.moreBooks();
+  await continueOpens(page, READ_LAST, 'days later');
+  await page.close();
+}
+
+export async function afterAnotherBookWasReadInAnotherTab(ctx) {
+  // Its tab first: a new tab clears the app's storage (run.mjs).
+  const other = await ctx.newPage();
+  const page = await readerOfTwoBooks(ctx);
+  // The other tab's first page clears localStorage, which the two share: put back before the app opens there.
+  const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }));
+  await other.goto(`${ctx.appUrl}favicon-16.png`);
+  await other.evaluate((k) => {
+    for (const [key, value] of Object.entries(JSON.parse(k))) localStorage.setItem(key, value);
+  }, kept);
+  await other.session.send('Page.bringToFront');
+  await other.goto(ctx.appUrl);
+  await other.waitForBook();
+  await other.moreBooks();
+  await startPage(other);
+  await other.clickButton(READ_BEFORE, { within: '.start-recent-list', partial: true });
+  await other.waitForBook();
+  await other.moreBooks();
+  await startPage(other);
+  // Back in the first tab, where the Spanish book is still open.
+  await page.session.send('Page.bringToFront');
+  await page.moreBooks();
+  await continueOpens(page, READ_LAST, 'in the tab the book was closed in');
+  await page.close();
+  await other.close();
+}
+
+/** Home pressed while the book just opened is still being kept on the device: it stays closed, and Continue reading opens it. */
+export async function afterHomeBeforeTheBookIsKept(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.arabic);
+  await page.waitForBookKept();
+  await readSome(page);
+  await page.moreBooks();
+  await startPage(page);
+  // The file is read slowly, as a large one is on a phone.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = async function () {
+      const bytes = await read.call(this);
+      if (window.__e2e.words().length > 0) await new Promise((done) => setTimeout(done, 1500));
+      return bytes;
+    };
+  });
+  await page.openBook(ctx.books.spanish);
+  await page.moreBooks();
+  await startPage(page);
+  await page.waitFor((t) => document.querySelector('.start-recent-list .start-book-title')?.textContent.trim() === t, { message: 'the book kept after all' }, READ_LAST);
+  await page.reload();
+  await page.settled({ atLeast: 500 });
+  assert.equal(await page.evaluate(() => window.__e2e.words().length), 0, 'a book closed before it was kept is not opened again by a reload');
+  await continueOpens(page, READ_LAST, 'after Home before the book was kept');
+  await page.close();
+}
+
+/** A language picked under "I am learning" after the book was closed is newer than the book: its own last book is opened (R22 hana-3). */
+export async function afterPickingTheOtherLanguage(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  // Read in, so that the page is about Spanish and Arabic is a change.
+  await readSome(page);
+  await page.moreBooks();
+  await startPage(page);
+  await page.waitFor(() => document.querySelector('#upload-area [aria-label^="Language you are learning: Spanish"]') !== null, { message: 'the page about Spanish' });
+  await page.choose('Language you are learning', 'ar', { within: '#upload-area' });
+  await page.settled();
+  await page.clickButton('Continue reading', { within: '.start-current' });
+  await page.waitForBook();
+  assert.equal(await bookOpen(page), READ_BEFORE, 'the last book in the language picked');
+  await page.close();
+}

@@ -38,9 +38,21 @@ try is within the budget. The median has a budget as well, for a slowdown that c
 | `e2e/speed-budget.e2e.mjs` | Chrome, processor slowed 4x, Long Animation Frames | each step against a fixed budget (`BUDGETS` in the file) |
 | `tools/speed-budget-webkit.mjs` | WebKit (Safari's engine), gaps between frames | the pull request's build against its base's build, measured in turns on the same machine; a step may be at most 1.5x + 60 ms slower (frame) and 1.5x + 120 ms (blocked) |
 
-| `tools/update-probe.mjs` | Chrome 4x slower (judged) and WebKit (reported) | an update as a reader lives it: the base build opens the reader's data (with names an earlier version glued onto ordinary words), the site switches to the pull request's build, the reader reads on while it downloads, then the app is opened again and the new version's first open, with its one-time work, must stay within `UPDATE_BUDGET`. Run three times beside three runs of an update that changes no code (the base build under a new service worker); the median passes within the budget, or up to 1,000 ms blocked above the no-change median (`--judge … --against …`): one run on a shared CI machine swung from 2.1 to 4.3 s, and a slower machine measured 4.8-5.1 s with no app change |
+| `tools/update-probe.mjs` | Chrome 4x slower (judged) and WebKit (reported) | an update as a reader lives it: the base build opens the reader's data (with names an earlier version glued onto ordinary words), the site switches to the pull request's build, the reader reads on while it downloads, then the app is opened again and the new version's first open, with its one-time work, must stay within `UPDATE_BUDGET`. Run three times beside three runs of an update that changes no code (the base build under a new service worker); the median passes within the budget, or up to 1,000 ms blocked above the no-change median (when the first two runs are within the budget, the median is too, and the rest are not run) (`--judge … --against …`): one run on a shared CI machine swung from 2.1 to 4.3 s, and a slower machine measured 4.8-5.1 s with no app change |
 
 All three run in `.github/workflows/speed-budget.yml` on every pull request that touches `src/`, `public/` or the build.
+
+A push that leaves the change to the app as it was is not measured again when that change passed within the last day:
+more tests, documents, or the newest `dev` merged in. The job **same-change** compares it with the runs before
+(`tools/same-app-change.mjs`), and the other checks then say "skipped", which counts as passed. So push such work
+freely. A changed line in the app, or beside a line you changed, is measured.
+
+## When many pull requests wait
+
+On 25 Dec 2026 ten pull requests waited over 40 minutes each. The WebKit speed check took 15 minutes, and two run at a
+time. It now takes about 8: the Korean pack's memory has moved to the memory checks, and of the six runs of the update
+check the last four are made only when the first two do not settle it. Look at these before raising the number of
+machines, which deploys share (`docs/branches.md`, "GitHub's machines").
 
 ## One-time work after an update
 
@@ -55,7 +67,7 @@ the whole vocabulary in one go. The update check above catches it. To try one by
 
 iOS closes a page at about 1,060 MB, and Safari keeps memory that Chrome gives back at once. So every pull request
 that changes the app also runs `tools/webkit-memory.mjs` in WebKit, Safari's engine, for each stack that once grew
-without end or might (the `webkit-memory` jobs of the workflow):
+without end or might (the `webkit-memory` jobs of the workflow, two stacks in each):
 
 | Stack | Fails when |
 |---|---|
