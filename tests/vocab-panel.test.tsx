@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/book-reader';
 import { VocabPanel } from '../src/app/components/VocabPanel';
 import { correctionsOf } from '../src/app/corrections';
+import { clickChangesLevel } from '../src/app/level-ring';
 import { language, lastLooked, levels, modal, panel, placedMessage, toasts, vocabFilter, wordSplitting } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
@@ -103,6 +104,8 @@ async function openPanel(): Promise<void> {
 
 beforeEach(async () => {
   language.value = 'es';
+  // For a reader whose clicks mark, as in the book (level-ring.ts).
+  clickChangesLevel.value = true;
   await vocabulary.set('es', vocabulary.saved('es').map((w) => ({ word: w.word, level: 0 })));
   bookSignal.value = null;
   toasts.value = [];

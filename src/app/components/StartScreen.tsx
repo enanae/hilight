@@ -249,7 +249,7 @@ function Steps() {
       </div>
       <ol class="start-steps">
         <li class="start-step">Open a book</li>
-        {/* With a mouse a click marks, and a right-click gives the definition (Ane, 2 Dec 2026): the steps say so, as
+        {/* Where the reader's clicks mark, a right-click gives the definition (level-ring.ts): the steps say so, as
             the drawing's definition (2) and mark (3) are then reached the other way round (walks of 21 Dec 2026). */}
         {pointsWithMouse() && clickChangesLevel.value ? (
           <>
