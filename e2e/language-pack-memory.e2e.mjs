@@ -6,8 +6,8 @@
  * words with Next word, which looks up each word, its sentence and its dictionary form, must not start it again.
  */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { pageProcessMb } from './lib/page-memory.mjs';
 
 export const knownDefects = {};
 export const timeouts = { koreanPackGivesItsMemoryBackWhileReading: 300_000, koreanBookOpensAgainWithoutThePack: 300_000 };
@@ -39,17 +39,6 @@ async function watchAnalyserWorkers(page) {
   return () => running.size;
 }
 
-/** The memory of Chrome's page processes in MB, for the printed numbers only (where `ps` can tell). */
-function pageProcessesMb() {
-  try {
-    const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n');
-    const sizes = lines.filter((line) => line.includes('--type=renderer')).map((line) => Number(line.trim().split(/\s+/)[0]) / 1024);
-    return Math.round(Math.max(0, ...sizes));
-  } catch {
-    return null;
-  }
-}
-
 export async function koreanPackGivesItsMemoryBackWhileReading(ctx) {
   const page = await ctx.newPage({ width: 393, height: 852 });
   page.answerOutside(anEntryForEveryWord);
@@ -61,12 +50,12 @@ export async function koreanPackGivesItsMemoryBackWhileReading(ctx) {
   await page.openBook(KOREAN, { timeout: 60_000 });
   await page.waitFor(() => document.querySelector('.language-pack-progress, [data-hl-finishing]') === null, { timeout: 180_000, message: 'the Korean language pack ready' });
   assert.equal(analyserWorkers(), 1, 'Kiwi runs in its worker while the book is split');
-  const withPack = pageProcessesMb();
+  const withPack = pageProcessMb(ctx);
 
   const deadline = Date.now() + SLEEP_AFTER_MS + 40_000;
   while ((analyserWorkers()) > 0 && Date.now() < deadline) await sleep(1000);
   assert.equal(analyserWorkers(), 0, 'the Kiwi worker ends once the book is split and it has gone unasked a while');
-  const asleep = pageProcessesMb();
+  const asleep = pageProcessMb(ctx);
 
   const first = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
   await page.click(first.x, first.y);

@@ -159,5 +159,5 @@ export async function launchChrome(executable, { timeout = 20_000 } = {}) {
       // Left in the temp folder; the OS cleans it.
     }
   };
-  return { url, stop, kill, profile };
+  return { url, stop, kill, profile, pid: child.pid };
 }
