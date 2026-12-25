@@ -78,6 +78,8 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
     onSource('any');
   }
 
+  // The first row is named for what it holds, whichever row is chosen.
+  const anyItems = shownSource === 'any' ? shownItems : items.itemsOf('any');
   // Enter on the start screen presses Start: StartChoice's useEnterStarts (fix story S13).
   return (
     <StartChoice
@@ -91,6 +93,7 @@ export function ChooseSession({ lang, config, now, ahead, items, source, onSourc
       available={shownItems.length}
       // Of them, the ones due (the rest never practised): said before Start, and what "All due" takes (R22 lucia-1).
       due={shownSource === 'any' ? dueCountOf(shownItems) : shownItems.length}
+      onlyNew={anyItems.length > 0 && dueCountOf(anyItems) === 0}
       languageName={languageName(lang)}
       oldestDue={oldestDue}
       own={ownRows(lang, config, items)}

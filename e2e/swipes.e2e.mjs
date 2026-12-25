@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 import { pointsAlong } from './lib/points.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -82,7 +83,7 @@ export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScr
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   // The first card that asks to show its definition: a card that asks to choose is answered first.

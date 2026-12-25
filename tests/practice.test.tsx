@@ -243,13 +243,13 @@ describe('practice: the start', () => {
     expect(await findDialog('Practice')).toBeTruthy();
   });
 
-  it('offers the words due today without a book, 5, 12, 20 or All, and names on Start the number it gives (story M8, R21 D)', async () => {
+  it('offers the words never practised, named so while none are due, without a book, 5, 12, 20 or All, and names on Start the number it gives (story M8, R21 D)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
     // Nothing missed often yet: that source is not offered.
     expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Words due today/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
     // Three are waiting, never practised: none is due, so All takes all three, and 5, 12 and 20 would give no more,
     // so they are greyed out (GP2). All was greyed out here before, so a tap on it did nothing (walks of 21 Dec 2026).

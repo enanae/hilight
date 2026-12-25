@@ -7,7 +7,7 @@
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { cachedEntry, peekDefinition, sourceOf } from '../../../dictionary/definition-memory';
+import { keptDefinition, peekDefinition } from '../../../dictionary/definition-memory';
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
@@ -204,11 +204,8 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       pumpRowLookups();
     };
     const entry = peekDefinition(language, word);
-    if (entry) {
-      setGloss(shortGloss(entry, picked, rank));
-      return;
-    }
-    void cachedEntry(language, word, sourceOf(language).source).then((found) => {
+    if (entry) setGloss(shortGloss(entry, picked, rank));
+    void keptDefinition(language, word).then((found) => {
       if (stale) return;
       if (found) return setGloss(shortGloss(found, picked, rank));
       setGloss('');
