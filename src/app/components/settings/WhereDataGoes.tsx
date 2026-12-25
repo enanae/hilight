@@ -15,12 +15,12 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { Icon } from '../Icon';
+import { deviceNoun } from '../../../device-kind';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { browserAsksNotToTrack, setVisitCount, visitCountOn } from '../../visit-count';
 import { pressWord } from '../../input-modality';
 import { language } from '../../state';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill, OWN_DICTIONARY, looksUpOwnDictionary, usesOwnDictionary } from './DictionaryChoices';
-import { deviceNoun } from './DataPage';
 
 export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX.Element {
   const noun = deviceNoun();

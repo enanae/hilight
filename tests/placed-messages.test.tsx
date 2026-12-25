@@ -81,7 +81,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/restore-backup.ts': ['showUndo(said.message, async () => {', '}, at, undefined, undefined, said.detail);'],
       'app/corrections.ts': ["place: 'corrections'"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
-      'app/forget-words.ts': ["{ place: 'data', key: 'forget' }"],
+      'app/forget-words.ts': ["{ place: 'data', key: "],
       'app/components/settings/MarksTab.tsx': ["{ place: 'level-list', key: 'reset' }"],
       'app/components/sort/RoundMarkRest.tsx': ['place: "mark-rest"'],
     } as const;

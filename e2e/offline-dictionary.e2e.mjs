@@ -53,16 +53,16 @@ export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
   await definitionOf(page, 'ventana', /Could not reach the dictionary/);
   await page.tapOutsidePopup();
 
-  await openSettingsAt(page, 'privacy');
+  await openSettingsAt(page, 'storage');
   const row = await page.waitFor(
     () => {
       const button = window.__e2e.button('Download Spanish dictionary', '.modal');
       button?.scrollIntoView({ block: 'center' });
-      return button?.closest('.space-part')?.textContent ?? null;
+      return button?.closest('.stored-row')?.textContent ?? null;
     },
     { message: 'a Download button for the Spanish dictionary' },
   );
-  assert.match(row, /For looking up words when you are offline \(\d+(\.\d)?\sMB\)/);
+  assert.match(row, /\d+(\.\d)?\sMB.*For looking up words without the internet/);
   await page.clickButton('Download Spanish dictionary', { within: '.modal' });
   await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null, {
     message: 'the dictionary downloaded and listed with its size',

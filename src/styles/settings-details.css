@@ -152,9 +152,6 @@
   gap: 4px 10px;
   min-height: calc(var(--row-h) - 12px);
 }
-.space-part-missing {
-  color: var(--text-muted);
-}
 .space-part-text {
   display: flex;
   flex: 1 1 12rem;
@@ -163,10 +160,6 @@
 }
 .space-part-name {
   overflow-wrap: anywhere;
-}
-.space-part-size {
-  color: var(--ink2);
-  font-variant-numeric: tabular-nums;
 }
 /* On a line of their own, so that Remove stays under the finger when Keep comes beside it. */
 .space-part-actions {
