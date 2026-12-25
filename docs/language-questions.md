@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 93 questions about a language, in 259 places in 117 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 93 questions about a language, in 257 places in 119 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. An empty cell means no, or that nobody has looked yet: the code doesn’t tell the two apart.
 
@@ -43,7 +43,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Does it write every noun with a capital? Goes in `writing.nounsHaveCapitals`. Asked in `text/word-key.ts#CAPITALISED_NOUNS`, `text/examples.ts#NOUNS_WITH_CAPITALS`, `text/book-names.ts#NOUNS_WITH_CAPITALS`, `text/name-guess.ts#CAPITALS_MEAN_NOTHING`, `forms/registry.ts#CAPITAL_NOUNS`, `phrases/dictionary.ts#NOUN_CAPITALS`, `app/components/word-panel/panel-senses.ts#looksLikeName`, `app/book-words.ts#ordinaryForNames`, `dictionary/compounds.ts#asWritten`, `dictionary/fallback-forms.ts#capitalised`, `dictionary/lookup.ts#find`
 - Does a capital inside a sentence need a look-up of its own? Goes in `definitions.capitalInsideSentence`. Asked in `dictionary/casing.ts#lookupCasing`
 - Which marks are left out when two spellings are compared? Goes in `writing.savedSpelling`. Asked in `app/join-words.ts#MARKS`, `phrases/expressions.ts#match`, `phrases/expressions.ts#expressionAt`
-- Which other rules does its spelling have when words are saved and compared? Goes in `writing.savedSpelling`. Asked in `text/word-key.ts#RULES`, `text/word-key.ts#keyVersion`, `text/word-key.ts#composed`
+- Which other rules does its spelling have when words are saved and compared? Goes in `writing.savedSpelling`. Asked in `text/word-key.ts#RULES`, `text/word-key.ts#composed`
 - Are some words often printed in another spelling than the dictionary’s? Goes in `dictionaryForm.otherSpellings`. Asked in `phrases/expressions.ts#writtenAs`, `dictionary/hindi-nukta.ts#files`, `dictionary/hindi-nukta.ts#nuktaSpelling`, `dictionary/hindi-spelling.ts`, `forms/arabic-hamza.ts`, `text/analysers/chinese-variants.ts`, `phrases/japanese-spellings.ts`
 - Can it be written in two sets of characters? Goes in `writing.twoSetsOfCharacters`. Asked in `app/analysers.ts#conversionKey`, `app/analysers.ts#conversionMessage`, `app/analysers.ts#convertSavedWords`, `app/analysers.ts#planMoves`, `app/open-book.ts#openBookFile`, `reader/book-fonts.ts#bookFontReady`, `vocab/counting-words.ts#shownSpelling`, `vocab/both-scripts.ts#sharesScripts`, `app/variant-spellings.ts#moveVariantSpellings`, `app/chinese-from-book.ts#followFirstChineseBook`
 - Are its characters shown with their reading? Goes in `writing.readingAboveCharacters`. Asked in `app/components/HanReading.tsx#HanReading`, `app/components/HanReading.tsx#HAN_RUN`, `app/components/WordReading.tsx#WordReading`, `families/families.ts#shownReading`, `families/families.ts#wordReading`, `dictionary/wiktionary-history.ts#readingAfter`
@@ -140,11 +140,11 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 | Does searching Wiktionary find the right dictionary form? | measured |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  | ● |  |  |  |  |  |  | ● |
 | How are Wiktionary’s notes and labels told apart from definitions? | own steps | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  | ● |  |
 | Is there a dictionary to download? | file | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
-| Which definitions has HiLight written itself? | words |  |  |  | ● |  |  | ● |  |  | ● |  | ● | ● | ● |  |  | ● |  |  | ● | ● | ● |  |
+| Which definitions has HiLight written itself? | words |  |  |  | ● |  |  | ● |  |  | ● |  | ● | ● | ● | ● |  | ● |  |  | ● | ● | ● |  |
 | Which definitions of grammar words come first? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which sense of a word is the usual one? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which word class does a spelling have most often? | words | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |
-| What do the words around a word say about its word class? | own steps | ● |  |  |  |  |  | ● | ● | ● | ● | ● | ● |  |  |  |  |  | ● | ● | ● | ● | ● |  |
+| What do the words around a word say about its word class? | own steps | ● |  |  |  |  |  | ● | ● | ● | ● | ● | ● |  | ● | ● |  |  | ● | ● | ● | ● | ● |  |
 | Does the look-up need steps of its own? | own steps | ● |  |  |  |  |  |  |  | ● | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |
 | Which pronoun means several persons (sie)? | words |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |
 
@@ -161,7 +161,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Which sense of a word is the usual one? Goes in `definitions.usualSenses`. Asked in `dictionary/usual-senses.ts#files`, `dictionary/usual-senses.ts#withUsualSenses`, `text/analysers/korean-usual-senses.ts`, `text/analysers/korean-collocations.ts`, `text/analysers/korean-bound-nouns.ts`; data: `src/dictionary/usual-senses`
 - Which word class does a spelling have most often? Goes in `definitions.usualWordClass`. Asked in `dictionary/word-types.ts#files`, `text/english-word-class.ts#tables`; data: `word classes`
 - What do the words around a word say about its word class? Goes in `definitions.wordClassInSentence`. Asked in `app/class-in-sentence.ts#classInSentence`, `text/degree-words.ts#classFromWordBefore`, `text/degree-words.ts#ADJECTIVE_BEFORE_NOUN`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
-- Does the look-up need steps of its own? Goes in `definitions.lookUpSteps`. Asked in `dictionary/lookup.ts#arabicLemmaByVowels`, `dictionary/lookup.ts#findAsAlone`, `dictionary/lookup.ts#ownGlosses`, `dictionary/usual-lemma.ts#WRITTEN_WITHOUT_VOWELS`, `dictionary/chinese-reading-order.ts#chineseInCommonReadingOrder`, `dictionary/simple-english.ts#isEnglish`
+- Does the look-up need steps of its own? Goes in `definitions.lookUpSteps`. Asked in `dictionary/ways-to-find.ts#otherHindiSpelling`, `dictionary/other-ways.ts#ownGlosses`, `dictionary/usual-lemma.ts#WRITTEN_WITHOUT_VOWELS`, `dictionary/chinese-reading-order.ts#chineseInCommonReadingOrder`, `dictionary/simple-english.ts#isEnglish`
 - Which pronoun means several persons (sie)? Goes in `phrases.pronounForSeveral`. Asked in `app/pronoun-person.ts#FACTS`
 
 </details>
@@ -244,7 +244,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 <details><summary>Where the code asks, and where the answer goes in a description of a language</summary>
 
 - Can sentences be translated into English on the device? Stays out of the description: The list of files made by the build already says so. Asked in the file list; data: `translation`
-- Does the text have to be changed before it is translated? Goes in `definitions.beforeTranslating`. Asked in `translate/model-text.ts#asEngineReadsIt`, `translate/model-text.ts#asModelReadsIt`
+- Does the text have to be changed before it is translated? Goes in `definitions.beforeTranslating`. Asked in `translate/model-text.ts#asEngineReadsIt`
 - Does another program know it under another code? Stays out of the description: It is a fact about the other program, and stays beside the call to it. Asked in `translate/bergamot.ts#ENGINE_CODES`, `translate/translator.ts#CODES`, `app/starter-books.ts#GUTENBERG_CODES`
 - Is there a voice to download? Stays out of the description: The list of files made by the build already says so. Asked in the file list; data: `voices`
 
@@ -307,12 +307,12 @@ Some of these are meant. Each is worth a look before the lists become one.
 - pt: `text/romance-pieces.ts`
 - ko: `app/hanja-question.ts`, `dictionary/korean-particles.ts`, `dictionary/korean-parts.ts`, `text/analysers/kiwi-urls.ts`, `text/analysers/kiwi.worker.ts`, `text/analysers/korean-bound-nouns.ts`, `text/analysers/korean-collocations.ts`, `text/analysers/korean-endings.ts`, `text/analysers/korean-headwords.ts`, `text/analysers/korean-kiwi.ts`, `text/analysers/korean-lemma.ts`, `text/analysers/korean-names.ts`, `text/analysers/korean-usual-senses.ts`
 - ja: `app/both-japanese-packs.ts`, `import/aozora.ts`, `phrases/japanese-spellings.ts`, `text/analysers/ipadic.worker.ts`, `text/analysers/japanese-both-readings.ts`, `text/analysers/japanese-dashes.ts`, `text/analysers/japanese-endings.ts`, `text/analysers/japanese-idioms.ts`, `text/analysers/japanese-ipadic.ts`, `text/analysers/japanese-kana-words.ts`, `text/analysers/japanese-marked-words.ts`, `text/analysers/japanese-split-versions.ts`, `text/analysers/japanese-sudachi-words.ts`, `text/analysers/japanese-sudachi.ts`, `text/analysers/japanese-suffixes.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/japanese.ts`, `text/analysers/sudachi-glue.d.ts`, `text/analysers/sudachi-urls.ts`, `text/analysers/sudachi.worker.ts`, `text/furigana.ts`
-- zh: `app/chinese-from-book.ts`, `dictionary/chinese-reading-order.ts`, `text/analysers/cedict.worker.ts`, `text/analysers/chinese-apart.ts`, `text/analysers/chinese-character-readings.ts`, `text/analysers/chinese-endings.ts`, `text/analysers/chinese-names.ts`, `text/analysers/chinese-pack.ts`, `text/analysers/chinese-places.ts`, `text/analysers/chinese-shared-pieces.ts`, `text/analysers/chinese-split-words.ts`, `text/analysers/chinese-variants.ts`, `text/analysers/chinese-words.ts`, `text/analysers/chinese.ts`, `text/analysers/hanzi-entries.ts`, `text/analysers/hanzi-table.ts`, `text/analysers/pinyin.ts`, `text/analysers/zhuyin.ts`, `text/chinese-class-in-context.ts`, `text/chinese-reading-style.ts`, `text/chinese-script.ts`
-- ar: `dictionary/arabic-vowels.ts`, `dictionary/arabic-word-class.ts`, `forms/arabic-hamza.ts`, `text/arabic-marks.ts`, `text/arabic-pieces.ts`
+- zh: `app/chinese-from-book.ts`, `dictionary/chinese-reading-order.ts`, `text/analysers/cedict.worker.ts`, `text/analysers/chinese-apart.ts`, `text/analysers/chinese-character-readings.ts`, `text/analysers/chinese-endings.ts`, `text/analysers/chinese-names.ts`, `text/analysers/chinese-pack.ts`, `text/analysers/chinese-places.ts`, `text/analysers/chinese-shared-pieces.ts`, `text/analysers/chinese-split-words.ts`, `text/analysers/chinese-variants.ts`, `text/analysers/chinese-words.ts`, `text/analysers/chinese.ts`, `text/analysers/hanzi-entries.ts`, `text/analysers/hanzi-table.ts`, `text/analysers/pinyin.ts`, `text/analysers/zhuyin.ts`, `text/cedict-wording.ts`, `text/chinese-class-in-context.ts`, `text/chinese-reading-style.ts`, `text/chinese-script.ts`
+- ar: `dictionary/arabic-lemma.ts`, `dictionary/arabic-vowels.ts`, `dictionary/arabic-word-class.ts`, `forms/arabic-hamza.ts`, `text/arabic-marks.ts`, `text/arabic-pieces.ts`
 - uk: `forms/ukrainian-verbs.ts`
 - hi: `dictionary/hindi-nukta.ts`, `dictionary/hindi-spelling.ts`
-- th: `text/thai-names.ts`, `text/thai-words.ts`
-- vi: `text/vietnamese-describing-words.ts`, `text/vietnamese-words-list.ts`, `text/vietnamese-words.ts`, `vocab/address-words.ts`
+- th: `text/thai-class-in-context.ts`, `text/thai-names.ts`, `text/thai-words.ts`
+- vi: `text/vietnamese-class-in-context.ts`, `text/vietnamese-describing-words.ts`, `text/vietnamese-tone-spelling.ts`, `text/vietnamese-words-list.ts`, `text/vietnamese-words.ts`, `vocab/address-words.ts`
 - tr: `forms/turkish-nouns.ts`, `forms/turkish-verbs.ts`, `text/turkish-pieces.ts`
 - id: `forms/indonesian-words.ts`, `text/indonesian-pieces.ts`
 - fi: `text/finnish-pieces.ts`
