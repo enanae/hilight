@@ -59,20 +59,44 @@ export function mergeBookTitles(restored: Record<string, string>): void {
   writeStored(BOOK_TITLES_KEY, JSON.stringify(titles.value));
 }
 
-/** A book's title that is only its file's name: one word joined by underscores, or the name itself. */
+/**
+ * A book's title that is only its file's name: one word joined by underscores, or one word in small letters that the
+ * file is named too. A file named after its book ("La maison au bout du quai.epub", "默读.epub") has a real title: such
+ * a book was once named after its second chapter, the first heading that was not the file's name.
+ */
 export function looksLikeFileName(title: string, fileName: string): boolean {
-  const name = fileName.replace(/\.epub$/iu, '');
-  return title.trim() === name.trim() || (/_/u.test(title) && !/\s/u.test(title.trim()));
+  const label = title.trim();
+  if (/\s/u.test(label)) return false;
+  return /_/u.test(label) || (/^\p{Ll}/u.test(label) && isNameOf(label, fileName));
 }
 
+/** Whether the file is named exactly as `title`. */
+const isNameOf = (title: string, fileName: string) => title.trim() === fileName.replace(/\.epub$/iu, '').trim();
+
 /** The book's own title as printed on its title page (its first heading), when its label is only its file's name; else null. */
-export async function titleInside(book: Pick<Book, 'title' | 'sectionCount' | 'section'>, fileName: string): Promise<string | null> {
-  if (!looksLikeFileName(book.title, fileName)) return null;
+export async function titleInside(book: SectionsOf, fileName: string): Promise<string | null> {
+  return looksLikeFileName(book.title, fileName) ? firstHeading(book, (heading) => !looksLikeFileName(heading, fileName)) : null;
+}
+
+/**
+ * Takes away the title of a chapter that HiLight once gave a book whose file is named after it (see looksLikeFileName).
+ * A title the reader wrote stays, as it is not that heading.
+ */
+export async function takeBackChapterTitle(book: SectionsOf & Pick<Book, 'author'>, fileName: string): Promise<void> {
+  const given = titleOf(book);
+  if (given === book.title || !isNameOf(book.title, fileName) || looksLikeFileName(book.title, fileName)) return;
+  if (given === (await firstHeading(book, (heading) => !isNameOf(heading, fileName)))) nameBook(book, book.title);
+}
+
+type SectionsOf = Pick<Book, 'title' | 'sectionCount' | 'section'>;
+
+/** The first heading of the book's first sections that is short enough for a title and that `isTitle` takes. */
+async function firstHeading(book: SectionsOf, isTitle: (heading: string) => boolean): Promise<string | null> {
   const copy = document.implementation.createHTMLDocument('').createElement('div');
   for (let i = 0; i < Math.min(book.sectionCount, TITLE_SECTIONS); i++) {
     copy.innerHTML = (await book.section(i).catch(() => null))?.html ?? '';
     const heading = copy.querySelector('h1, h2, h3')?.textContent?.replace(/\s+/gu, ' ').trim();
-    if (heading && heading.length <= MAX_FOUND_TITLE && !looksLikeFileName(heading, fileName)) return heading;
+    if (heading && heading.length <= MAX_FOUND_TITLE && isTitle(heading)) return heading;
   }
   return null;
 }
