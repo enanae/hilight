@@ -15,6 +15,7 @@ import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { clockTime, dayName, dayOf, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
+import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
@@ -278,7 +279,7 @@ function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
     <p class="diary-words book-lang" lang={sitting.language}>
       {sitting.words.slice(0, LISTED_WORDS).map((w) => (
         <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
-          {w.word}
+          {shownForm(sitting.language, w.word)}
         </PanelWord>
       ))}
       {sitting.words.length === 0 ? (
@@ -321,7 +322,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
               <li key={w.word}>
                 <span class="book-lang" lang={sitting.language}>
                   <PanelWord word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
-                    {w.word}
+                    {shownForm(sitting.language, w.word)}
                   </PanelWord>
                 </span>
                 <span class="diary-did">{didOf(w)}</span>
@@ -380,7 +381,7 @@ function SearchHits({ hits, query }: { hits: { sitting: Sitting; words: string[]
             </b>
             <span>{[sitting.title, placeOf(sitting)].filter(Boolean).join(' · ')}</span>
             <span class="book-lang" lang={sitting.language}>
-              {words.join(', ')}
+              {words.map((word) => shownForm(sitting.language, word)).join(', ')}
             </span>
           </button>
         </li>

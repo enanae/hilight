@@ -60,30 +60,38 @@ export interface RowSearch {
   jumping: boolean;
   foldsOfRow: (group: WordGroup) => string[];
   noteMatches: (word: string) => boolean;
+  /** Whether the row is found by the definition shown beside it, or by how it is read (use-search-details.ts). */
+  detailsMatch: (group: WordGroup) => boolean;
 }
 
 /** Whether the row is found by its forms: a word typed in full finds the row of the word whose level it shows (R22 hana-1). */
 const byForm = (search: RowSearch, group: WordGroup) => search.queryKey !== null && search.queryKey !== search.query && group.key === search.queryKey;
 
-/** Whether the row stays in the list for what is typed: by its spelling, by a form, or by its note. */
+/** Whether the row stays in the list for what is typed: by its spelling, by a form, by its definition or reading, or by its note. */
 export function matchesText(search: RowSearch, group: WordGroup): boolean {
   const { jumping, query, noteQuery, foldedQuery } = search;
   return (
     jumping ||
     (!query && !noteQuery) ||
     (query !== '' && (byForm(search, group) || search.foldsOfRow(group).some((folded) => folded.includes(foldedQuery)))) ||
+    search.detailsMatch(group) ||
     (noteQuery !== '' && rowWords(group).some(search.noteMatches))
   );
 }
 
-/** The rows found by their own spelling come first: the same word (0), then those starting with it (1), then the rest (2) (R21). */
+/**
+ * The rows found by their own spelling come first: the same word (0), then those starting with it (1), then the rest (2)
+ * (R21); then those found by their definition or reading (3), above the words met in a sentence that holds the text.
+ */
 export function spellingRank(search: RowSearch, group: WordGroup): number | undefined {
   const { jumping, query, foldedQuery } = search;
-  if (jumping || query === '' || foldedQuery === '') return undefined;
+  if (jumping) return undefined;
+  const byDetails = search.detailsMatch(group) ? 3 : undefined;
+  if (query === '' || foldedQuery === '') return byDetails;
   let best: number | undefined = byForm(search, group) ? 0 : undefined;
   for (const folded of search.foldsOfRow(group)) {
     const rank = folded === foldedQuery ? 0 : folded.startsWith(foldedQuery) ? 1 : folded.includes(foldedQuery) ? 2 : undefined;
     if (rank !== undefined && (best === undefined || rank < best)) best = rank;
   }
-  return best;
+  return best ?? byDetails;
 }

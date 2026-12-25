@@ -96,6 +96,9 @@ export function backupFileName(device: DeviceKind, at: Date): string {
   return `HiLight words, ${device}, ${day}, ${time}.json`;
 }
 
+/** The notes on words and the notes on phrases, which are kept with their phrases. */
+const noteCount = ({ notes = [], phrases }: Pick<Backup, 'notes' | 'phrases'>): number => notes.length + phrases.filter((phrase) => phrase.note).length;
+
 /**
  * What a backup just made holds, said once it is handed to the browser:
  * "HiLight words, iPhone, 30 Nov 2026, 20.15.json holds 25 words, 1 phrase and 2 notes."
@@ -111,7 +114,7 @@ export function describeBackup(backup: Pick<Backup, 'words' | 'phrases' | 'notes
   const counts = [...byLanguage].map(([language, rows]) => ({ language, n: rowsWordCount(language, rows) })).filter(({ n }) => n > 0);
   // With words in more than one language, each is named with its count, the most first (R23 nina-5: a reader of three
   // languages added the counts up in her head to trust that the newest one was in it).
-  const parts = [wordsInLanguages(counts.sort((a, b) => b.n - a.n)), plural(backup.phrases.length, 'phrase'), plural(backup.notes?.length ?? 0, 'note')];
+  const parts = [wordsInLanguages(counts.sort((a, b) => b.n - a.n)), plural(backup.phrases.length, 'phrase'), plural(noteCount(backup), 'note')];
   if (backup.books) parts.push(plural(backup.books.length, 'book'));
   return `${file ?? 'It'} holds ${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}.`;
 }

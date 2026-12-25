@@ -443,6 +443,26 @@ export async function phoneVerticalTitlePageFitsTheColumns(ctx) {
   assert.ok(box.buttonLeft >= box.left && box.buttonRight <= box.right, `Start reading is inside the columns (${JSON.stringify(box)})`);
 }
 
+/** The offer lay over the buttons at a chapter's end: it goes as the reader comes to them, and comes again in the text. */
+export async function phoneTheRoundIsNotOfferedOverTheChaptersEnd(ctx) {
+  const page = await openRaton(ctx);
+  await startFromTitlePage(page);
+  await markKnownByHand(page);
+  await page.waitFor(`(${roundOffer})() !== null`, { message: 'the offer' });
+  const readAt = await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    const at = s.scrollTop;
+    s.scrollTop = s.scrollHeight;
+    return at;
+  });
+  await page.waitFor(`(${roundOffer})() === null`, { message: 'the offer gone at the chapter end' });
+  // Back in the text, it comes once the next word is closed.
+  await page.evaluate((at) => (window.__e2e.scroller().scrollTop = at), readAt);
+  await page.settled({ atLeast: 300 });
+  await markKnownByHand(page, 1);
+  await page.waitFor(`(${roundOffer})() !== null`, { message: 'the offer, back in the text' });
+}
+
 /** The offer comes once in a language: put away, five more Known words do not bring it back. */
 export async function phoneTheRoundIsOfferedOnce(ctx) {
   const page = await openRaton(ctx);
