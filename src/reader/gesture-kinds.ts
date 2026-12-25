@@ -1,7 +1,7 @@
 /** Which gesture a press on a word makes, told from how long it lasts and how far it moves (gestures.ts lists them all). */
 import { LONG_PRESS_MS } from './long-press';
 
-/** 'ring': a tap marks the word; 'hold-menu': a tap gives the definition (see the top of this file). */
+/** 'ring': a tap marks the word; 'hold-menu': a tap gives the definition (see the top of gestures.ts). */
 export const GESTURE_SCHEMES = ['ring', 'hold-menu'] as const;
 export type GestureScheme = (typeof GESTURE_SCHEMES)[number];
 
