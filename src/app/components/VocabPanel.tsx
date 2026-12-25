@@ -136,8 +136,7 @@ export function VocabPanel(): JSX.Element {
 
   // On a wide computer the open word or phrase stands beside the list (VT10), which stays in use; elsewhere it covers it.
   const sideBySide = useMediaQuery(SIDE_BY_SIDE);
-  // Only where the page covers the list: beside it, the list read "No words match the current filters" (Ane, 18 Dec).
-  const pageOnly = useListWaits(sideBySide && sought.cardPageComing) || (!sideBySide && (sought.cardPageComing || (entries.length > 0 && openedFromCard.current)));
+  const { listWaits, pageOnly } = useListWaits({ sideBySide, coming: sought.cardPageComing, covering: entries.length > 0 && openedFromCard.current });
   const listed = useListedRows({ open, book, lang, config, index, lemmas, listVersion, sittingsShown: shownVersion.current.sittings, pinned, pageOnly }, choices, position);
   const { view, groups, allGroups, marked, levelOfGroup } = listed;
   // Counted as the bottom bar counts it, worked out again when a level is left out of practice too (known-share.ts).
@@ -200,7 +199,8 @@ export function VocabPanel(): JSX.Element {
     listed.shown.forget();
   }
 
-  const settled = !bookMode || (index !== null && lemmasLoaded);
+  // While the list waits it has no rows, which says nothing about whether the word looked for is in it.
+  const settled = !listWaits && (!bookMode || (index !== null && lemmasLoaded));
   const scroll = useListScroll({ open, book, lang, settled, elsewhere: entries.length > 0 || openPhraseId !== null || chosen !== null }, choices, position, listed);
 
   /** The reader moves the list, presses in it or uses a key: it is not taken back to where they were, and the row they came back to lets go of its fill. */
