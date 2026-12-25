@@ -6,7 +6,7 @@
  */
 import { expectShelfBook, opening } from './opening';
 import type { KeptBook } from './shelf';
-import { readingPartWhenItComes } from './reading-part-loader';
+import { readingPartOnceHere, readingPartWhenItComes } from './reading-part-loader';
 
 /**
  * One promise for every call: calls that wait on the same promise go on in the order they were made. Each call's own
@@ -73,5 +73,8 @@ export async function openBookFile(...args: Parameters<Awaited<ReturnType<typeof
 /** Fetch the word lists of a language a book is about to open in (open-book.ts), while the book itself is still on its way. */
 export function fetchWordLists(language: string): void {
   // The book asks for them again as it opens, and does without them when they cannot be had.
-  void bookActions().then((books) => books.loadWordLists(language), () => false);
+  void readingPartOnceHere()
+    .then(actions)
+    .then((books) => books.loadWordLists(language))
+    .catch(() => false);
 }
