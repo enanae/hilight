@@ -14,6 +14,7 @@
 import { isTextField } from './page-scroll';
 import { effect, signal } from '@preact/signals';
 import type { Reader } from '../reader/reader';
+import { chapterEndOnScreen } from '../dictionary/fetch-ahead-page';
 import { isVocabularySpan } from '../reader/highlighter';
 import { afterFrame } from '../browser-turns';
 import { phraseStore } from '../phrases/store';
@@ -101,11 +102,30 @@ function firstSentenceOnScreen(reader: Reader): string | null {
   return null;
 }
 
-/** Where the reader is: the part, its name, and the sentence at the top of the screen. */
-function here(reader: Reader): { section: number; chapter?: string; line?: string } {
+/**
+ * The last whole sentence on screen once the chapter's end is there, else null. A reader at the end has read to it: the
+ * sentence at the top of a screen that holds a whole short story is its first, and the reading log gave that as the
+ * place where they stopped (first test with simulated readers, 25 Dec 2026).
+ */
+function lastSentenceOfChapter(reader: Reader): string | null {
+  const scroller = document.querySelector<HTMLElement>('.epub-scroller');
+  if (!scroller || !chapterEndOnScreen(scroller)) return null;
+  for (const { span } of reader.wordsOnScreen().slice(-LINE_SEARCH_WORDS).reverse()) {
+    const sentence = exampleAround(span, language.peek());
+    if (sentence) return sentence;
+  }
+  return null;
+}
+
+/**
+ * Where the reader is: the part, its name, the sentence at the top of the screen, and the one they have read to: the
+ * same, or the chapter's last.
+ */
+function here(reader: Reader): { section: number; chapter?: string; line?: string; readTo?: string } {
   const line = shortLine(firstSentenceOnScreen(reader));
+  const readTo = shortLine(lastSentenceOfChapter(reader)) ?? line;
   const chapter = reader.partLabel.peek() ?? undefined;
-  return { section: reader.sectionIndex.peek(), ...(chapter && { chapter }), ...(line && { line }) };
+  return { section: reader.sectionIndex.peek(), ...(chapter && { chapter }), ...(line && { line }), ...(readTo && { readTo }) };
 }
 
 /** The places in the text (section and word) already noted as passed in the sitting under way. */
@@ -178,7 +198,7 @@ export function noteReading(now = Date.now()): Sitting | null {
       end: now,
       endSection: at.section,
       ...(at.chapter && { endChapter: at.chapter }),
-      ...(at.line && { lastLine: at.line }),
+      ...(at.readTo && { lastLine: at.readTo }),
       ...(!current.firstLine && at.line && { firstLine: at.line }),
       ...(!current.startChapter && at.chapter && { startChapter: at.chapter }),
     };
@@ -197,7 +217,8 @@ export function noteReading(now = Date.now()): Sitting | null {
     startSection: at.section,
     endSection: at.section,
     ...(at.chapter && { startChapter: at.chapter, endChapter: at.chapter }),
-    ...(at.line && { firstLine: at.line, lastLine: at.line }),
+    ...(at.line && { firstLine: at.line }),
+    ...(at.readTo && { lastLine: at.readTo }),
     words: [],
     lookUps: 0,
     walked: 0,
