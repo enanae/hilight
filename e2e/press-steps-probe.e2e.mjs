@@ -28,9 +28,14 @@ const STEPS = [
   ['Fix', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Fix', { within: '.hl-popup' })],
   ['Fix: Split', split, (page) => page.clickButton('Split', { within: '.hl-popup' })],
   ['Set a level', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Learning', { within: '.hl-popup' })],
+  ['Ignore', commonWord, (page) => page.clickButton('Ignore', { within: '.hl-popup', partial: true })],
+  ['Fix: Undo a split', async (page) => (await split(page), await page.clickButton('Split', { within: '.hl-popup' })), (page) => page.clickButton('Undo', { within: '.hl-popup', partial: true })],
   ['Next word', async (page) => (await clear(page), openWord(page)), (page) => page.clickButton('Next word', { partial: true })],
   ['Menu: Vocabulary', async (page) => (await clear(page), page.openDesk()), (page) => page.clickButton('Vocabulary', { within: '#desk' })],
   ['Vocabulary: a word', vocabulary, (page) => pressFirst(page, '#vocab-panel .vb-row-btn')],
+  ['Vocabulary: Context', wordPage, (page) => page.clickButton('Context', { within: '#vocab-panel' })],
+  ['Vocabulary: Open in book', sentences, (page) => page.clickButton('Open in book', { within: '#vocab-panel', reveal: true })],
+  ['Vocabulary: Give them a level', manyChosen, (page) => page.clickButton('Give them a level', { within: '#vocab-panel', partial: true })],
   ['Vocabulary: Close', vocabulary, (page) => page.clickButton(...(page.mobile ? ['Close vocabulary', { partial: true }] : ['Close', { within: '.footline' }]))],
   ['Menu: Practice', async (page) => (await clear(page), page.openDesk()), (page) => page.clickButton('Practice', { within: '#desk' })],
   ['Menu: Settings', async (page) => (await clear(page), page.openDesk()), (page) => page.clickButton('Settings', { within: '#desk' })],
@@ -39,6 +44,8 @@ const STEPS = [
   ['Settings: Larger text', textSettings, (page) => page.clickButton('Larger text', { partial: true })],
   ['Next chapter', toChapterEnd, (page) => pressInBook(page, 'Go on to')],
   ['Backups: Undo 4,000', async (page) => (await clear(page), await openCopies(page), page.clickButton('Undo', { within: '.copies-changes', reveal: true })), (page) => page.clickButton('Undo 4,000', { within: '.copies-changes', reveal: true })],
+  ['Settings: book language', bookLanguage, (page) => page.clickButton('English', { within: '.settings-book' })],
+  ['Levels: add one', async (page) => (await clear(page), openSettingsAt(page, 'levels')), (page) => page.clickButton('+ Add a level', { within: '.settings-book', partial: true, reveal: true })],
   ['Start page: Continue reading', toStartPage, (page) => page.clickButton('Continue reading')],
 ];
 
@@ -59,9 +66,62 @@ async function textSettings(page) {
   await page.clickButton('Text', { within: '.settings-book', partial: true });
 }
 
+/** The word of the page printed most often in the chapter: a change to it reaches the most paragraphs. */
+async function commonWord(page) {
+  await clear(page);
+  const at = await page.evaluate(() => {
+    const words = window.__e2e.words();
+    const times = new Map();
+    for (const w of words) times.set(w.dataset.word, (times.get(w.dataset.word) ?? 0) + 1);
+    const seen = words.filter((w) => window.__e2e.inView(w) && !w.hasAttribute('data-name'));
+    const word = seen.sort((a, b) => times.get(b.dataset.word) - times.get(a.dataset.word))[0];
+    console.log(`the word: ${word.dataset.word}, ${times.get(word.dataset.word)} times`);
+    return window.__e2e.rect(word);
+  });
+  await (page.mobile ? page.click(at.x, at.y) : page.rightClick(at.x, at.y));
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+}
+
+async function bookLanguage(page) {
+  await clear(page);
+  await openSettingsAt(page, 'edits');
+  await page.clickButton('Book language', { within: '.settings-book', partial: true });
+}
+
 async function vocabulary(page) {
   await clear(page);
   await openPlace(page, 'Vocabulary', '#vocab-panel.open');
+}
+
+async function wordPage(page) {
+  await clear(page);
+  await openWord(page);
+  await page.clickButton('Open in Vocabulary', { partial: true });
+  await page.waitFor(() => window.__e2e.button('Context', '#vocab-panel'), { message: "the word's page" });
+}
+
+async function sentences(page) {
+  await commonWord(page);
+  await page.clickButton('Open in Vocabulary', { partial: true });
+  await page.clickButton('Context', { within: '#vocab-panel' });
+  await settle(page, 500);
+  // The last sentence listed is far from the place read, in another chapter.
+  await page.waitFor(() => document.querySelectorAll('#vocab-panel .vt-sentence-list > li').length > 12, { message: 'the sentences' });
+  await page.evaluate(() => {
+    const row = [...document.querySelectorAll('#vocab-panel .vt-sentence-list > li:not(.open)')].at(-1);
+    row.scrollIntoView({ block: 'center' });
+    row.querySelector('button').click();
+  });
+  await page.waitFor(() => window.__e2e.button('Open in book', '#vocab-panel'), { message: 'Open in book' });
+}
+
+async function manyChosen(page) {
+  await vocabulary(page);
+  await page.clickButton('More', { within: '#vocab-panel' });
+  await page.clickButton('Select');
+  await settle(page, 900);
+  await page.clickButton('Select all', { within: '#vocab-panel' });
+  await settle(page, 900);
 }
 
 async function tapWord(page) {
@@ -99,8 +159,13 @@ async function profiled(page, name, press) {
   await page.session.send('Profiler.enable');
   await page.session.send('Profiler.setSamplingInterval', { interval: 250 });
   await page.session.send('Profiler.start');
-  await press(page);
-  await settle(page, 1200);
+  try {
+    await press(page);
+    await settle(page, 1200);
+  } catch (error) {
+    await page.session.send('Profiler.stop');
+    throw error;
+  }
   console.log(`STEP ${name}, profiled:`);
   printProfile((await page.session.send('Profiler.stop')).profile);
 }
@@ -138,19 +203,19 @@ async function steps(ctx, size, wanted) {
 const half = (from, to) => (name) => STEPS.slice(from, to).some(([other]) => other === name);
 
 export async function phoneWordAndVocabulary(ctx) {
-  await steps(ctx, PHONE, half(0, 9));
+  await steps(ctx, PHONE, half(0, 14));
 }
 
 export async function phonePlaces(ctx) {
-  await steps(ctx, PHONE, half(9));
+  await steps(ctx, PHONE, half(14));
 }
 
 export async function laptopWordAndVocabulary(ctx) {
-  await steps(ctx, LAPTOP, half(0, 9));
+  await steps(ctx, LAPTOP, half(0, 14));
 }
 
 export async function laptopPlaces(ctx) {
-  await steps(ctx, LAPTOP, half(9));
+  await steps(ctx, LAPTOP, half(14));
 }
 
 export const timeouts = { phoneWordAndVocabulary: 600_000, phonePlaces: 600_000, laptopWordAndVocabulary: 600_000, laptopPlaces: 600_000 };
