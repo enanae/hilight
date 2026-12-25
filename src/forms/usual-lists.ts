@@ -223,7 +223,7 @@ const FINNISH_SINCE_25_DEC = `
   murrokseen hakemista sulat riittävät syntymästä syntymän voimalla voiman kuuluisin oppien itäisin palvelukseen
   maineen sähköistä lukeman viidettä neljättä käytökseen väärinkäytöstä kieliä kirjoja mieheen aikoja varoja lehtiä
   lisääntyvässä norjassa vaaleissa luotettava jatkuva satama tausta mahtava voima tanssia kutsua asua koskea pala
-  nuoli hävetä herätä sanoma näkymä kestävä pelottava pelottavan pelottavaa pelottavat pelottavia
+  nuoli hävetä herätä sanoma näkymä kestävä pelottava pelottavan pelottavaa pelottavat pelottavia huomaamatta epäilemättä
 `.trim().split(/\s+/);
 
 /** The Spanish spellings the list named no word for before 26 Dec 2026 (limpio "clean" was "to clean", embargo "to impound"). */
@@ -251,6 +251,8 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   nl: [before(DUTCH_SINCE_24_DEC)],
   da: [before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC]), before(DANISH_SINCE_26_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  // plumpste "fell with a thud" was a form of plump "dumpy" before 26 Dec 2026.
+  de: [before(['plumpste', 'plumpsten'])],
   es: [spanishBefore26Dec],
   fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before(TURKISH_SINCE_25_DEC)],

@@ -456,6 +456,7 @@ engagieren	involved
 entfallen	lapse cancelled
 entnehmen	draw
 entwerfen	design
+entzwei	Adverb	in two, broken
 erfüllen	fulfill
 ergänzen	supplement
 erhöhen	increase
@@ -529,10 +530,12 @@ nennen	call
 nervig	annoying
 nämlich	namely
 peinlich	embarrassing
+plumpsen	Verb	to fall with a thud
 preiswert	cheap
 promovieren	doctorate
 prägen	shape
 psychisch	Adjective	mental, psychological
+rauschen	Verb	to rustle, to roar; to rush
 rechnen	expect
 recht	quite
 rechtens	right

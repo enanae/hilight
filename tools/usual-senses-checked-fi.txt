@@ -136,3 +136,5 @@ islantilainen	Adjective	Icelandic
 brittiläinen	Adjective	British
 japanilainen	Adjective	Japanese
 kastaa	Verb	to baptise; to dip
+huomaamatta	Adverb	without noticing; unnoticed
+epäilemättä	Adverb	undoubtedly, no doubt

@@ -31,6 +31,7 @@ elämään elämä
 enemmän enemmän
 eniten eniten
 ennallaan ennallaan
+epäilemättä epäilemättä
 erissä erä
 erittäin erittäin
 erityisen erityinen
@@ -70,6 +71,7 @@ hissin hissi
 hissistä hissi
 hissiä hissi
 huolissaan huolissaan
+huomaamatta huomaamatta
 huvikseen huvi
 huvista huvi
 huvit huvi

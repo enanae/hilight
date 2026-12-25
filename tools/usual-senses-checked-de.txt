@@ -322,3 +322,6 @@ gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
 fahren	Verb	to go (by car, train, bike or boat), to drive
 mal	Adverb	just (used to make a request softer); once, sometime
+entzwei	Adverb	in two, broken
+rauschen	Verb	to rustle, to roar; to rush
+plumpsen	Verb	to fall with a thud

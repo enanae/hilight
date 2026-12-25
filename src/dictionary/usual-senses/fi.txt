@@ -18,6 +18,7 @@ ehtiä	Verb	to have time (to do something); to get somewhere in time
 eikä	not
 elimistö	organ
 elävästi	vividly
+epäilemättä	Adverb	undoubtedly, no doubt
 epäilys	doubt
 erehdys	error
 erityinen	Adjective	special, particular (erityisen before an adjective or adverb: especially)
@@ -38,6 +39,7 @@ hinku	itch
 hius	Noun	hair
 hoitaa	Verb	to take care of; to treat (an illness)
 hoito	treatment
+huomaamatta	Adverb	without noticing; unnoticed
 huomioida	consideration
 hylky	wreck
 hyväksytty	approved

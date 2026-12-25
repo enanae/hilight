@@ -869,3 +869,4 @@ yngste	Adjective	youngest
 ønske	Verb	to wish, to want
 ønske	Noun	wish
 øvrig	Adjective	other, remaining
+vidne	Verb	to testify, to give evidence

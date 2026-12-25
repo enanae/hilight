@@ -953,6 +953,7 @@ viden	Noun	knowledge
 videre	Adverb	on, further
 vides	Verb	to be known
 vidne	Noun	witness
+vidne	Verb	to testify, to give evidence
 vifte	Verb	to wave
 vige	give
 vild	Adjective	wild

@@ -12,9 +12,9 @@ const FOLDER = new URL('../src/forms/usual/', import.meta.url);
 const LISTS = {
   ar: '4 2e5660d197ee',
   da: '2 a59cab21ab20',
-  de: '0 67fb813f9540',
+  de: '1 09ff33099ed1',
   es: '1 e4ae79e2ed0f',
-  fi: '1 35b7cfbd0358',
+  fi: '1 160e77a637fd',
   fr: '1 b5ac6ce58216',
   hi: '1 55b405c54391',
   id: '0 937a9efdc25a',
