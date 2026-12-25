@@ -58,6 +58,52 @@ export async function aLanguagePackCutOffSaysSoAndTryAgainDownloadsIt(ctx) {
   assert.equal(await errorLine(page), null, 'no new failure');
 }
 
+/**
+ * A failure is said while a word is open on a phone (25 Dec 2026: the message was behind the word panel): it is seen
+ * whole above the panel, clear of the level buttons, and Try again and × can be pressed. Closed, the word leaves the
+ * message on the page.
+ */
+export async function aFailureIsSeenAndPressedWithAWordOpen(ctx) {
+  const page = await ctx.newPage(PHONE);
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  const cut = cutRequests(page, CUT_FILE);
+  await page.openBook(KOREAN, { timeout: 30_000 });
+  await page.waitFor(() => document.querySelector('.slip-area .error-toast') !== null, { timeout: 60_000, message: 'the message that the download failed' });
+
+  const openWord = async () => {
+    const at = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((word) => window.__e2e.inView(word))));
+    await page.click(at.x, at.y);
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: 'the word panel' });
+    await page.settled({ atLeast: 500 });
+  };
+  await openWord();
+  const line = await page.evaluate(() => {
+    const [toast, ...others] = document.querySelectorAll('.error-toast');
+    const box = toast.getBoundingClientRect();
+    const levels = document.querySelector('.hl-popup .level-band').getBoundingClientRect();
+    const reached = [...toast.querySelectorAll('button')].map((button) => {
+      const r = button.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
+    });
+    return { others: others.length, onScreen: box.top >= 0 && box.bottom <= window.innerHeight, clearOfLevels: box.bottom <= levels.top, reached };
+  });
+  assert.deepEqual(line, { others: 0, onScreen: true, clearOfLevels: true, reached: [true, true] }, 'the message is seen, clear of the levels, and both its buttons can be pressed');
+
+  // Still cut off: Try again fails again, and that is said above the word too, or on the page if the word was closed.
+  const tries = cut.count;
+  await page.clickButton('Try again', { within: '.error-toast' });
+  const until = Date.now() + 30_000;
+  while (cut.count === tries && Date.now() < until) await new Promise((r) => setTimeout(r, 100));
+  assert.ok(cut.count > tries, 'Try again asked for the file again');
+  await page.waitFor(() => document.querySelector('.error-toast') !== null, { timeout: 60_000, message: 'the second failure said' });
+  await page.clickButton('Dismiss', { within: '.error-toast' });
+  await page.waitFor(() => document.querySelector('.error-toast') === null, { message: 'the message put away' });
+  cut.restore();
+}
+
 /** A browser translator whose language pair must be downloaded first; the first download fails as a lost connection does. */
 const TRANSLATOR = `
   let downloaded = false;
