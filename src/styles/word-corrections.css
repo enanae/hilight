@@ -28,7 +28,7 @@
   background: var(--surface);
   color: var(--text);
   font: inherit;
-  font-size: var(--text-lg); /* 1rem keeps iOS from zooming in on focus */
+  --field-text: var(--text-lg);
 }
 .word-fix-input:focus {
   outline: none;

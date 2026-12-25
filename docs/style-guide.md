@@ -507,6 +507,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
   - At least 8 px between separate buttons.
   - Targets of 44 px or more.
 - **Row ends:** a row that opens something ends in a plain chevron.
+- **Text fields:** on a touch screen the letters in every field are at least 16 px. Safari on an iPhone enlarges the whole page when a field with smaller letters is tapped, and leaves it enlarged. One rule sets the size everywhere (`text-fields.css`); a field that needs another size sets `--field-text`.
 
 **Why:**
 - Five button heights and several button families made screens look like different apps.

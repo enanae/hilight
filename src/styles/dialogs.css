@@ -85,7 +85,6 @@
   padding: var(--space-4);
   border: 1px solid var(--border-control);
   border-radius: var(--radius);
-  font-size: var(--text-base);
   background: var(--control);
   color: var(--text);
   transition: border-color var(--dur-fast);
