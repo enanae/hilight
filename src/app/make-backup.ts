@@ -82,8 +82,28 @@ export async function makeBackup({ withBooks = false }: BackupOptions = {}): Pro
   };
 }
 
+/** How long after a backup a press still counts as the second of a double press, ms. A short list is backed up in about 30. */
+export const SECOND_PRESS_MS = 500;
+
+/** The backup under way or only just over. */
+let latest: Promise<void> | undefined;
+
+/**
+ * One backup for one press or two. A press while a backup is under way, or just after it, on this button or another,
+ * gets that backup: a second quick press made a second file, and on a phone, where only one share sheet can be open,
+ * that one was downloaded instead.
+ */
+function oneAtATime(backUp: () => Promise<void>): Promise<void> {
+  latest ??= backUp().finally(() => setTimeout(() => (latest = undefined), SECOND_PRESS_MS));
+  return latest;
+}
+
 /** Make a backup and hand it to the browser as a download, and say what it holds; the backup reminder starts counting again. */
-export async function downloadBackup(options: BackupOptions = { withBooks: true }, at?: MessageAt): Promise<void> {
+export function downloadBackup(options: BackupOptions = { withBooks: true }, at?: MessageAt): Promise<void> {
+  return oneAtATime(() => makeAndDownload(options, at));
+}
+
+async function makeAndDownload(options: BackupOptions, at?: MessageAt): Promise<void> {
   try {
     const { backup, file } = await withWorkingNotice(MAKING_BACKUP, () => copyFile(options), at);
     download(file);
@@ -116,7 +136,11 @@ function download(file: File): void {
  * Save a copy of the words (story KW5). On a phone or tablet it goes straight on to the share sheet, since a copy left
  * in the same phone's Downloads is not safe; where the browser cannot send files, and on a computer, it downloads.
  */
-export async function saveCopy(at?: MessageAt): Promise<void> {
+export function saveCopy(at?: MessageAt): Promise<void> {
+  return oneAtATime(() => makeAndSend(at));
+}
+
+async function makeAndSend(at?: MessageAt): Promise<void> {
   let made: { backup: Backup; file: File };
   try {
     // With the books, so that a cleared browser gets its shelf and reading places back too (step 1 walk, Gwen).
