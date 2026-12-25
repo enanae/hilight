@@ -45,8 +45,8 @@ interface Place {
   name: string;
   title: string;
   run(): void;
-  /** Its key on a computer (shortcuts.ts), shown at the row's end. */
-  key?: string;
+  /** Its key on a computer (shortcuts.ts), shown at the row's end: every place has one (Ane, 25 Dec 2026). */
+  key: string;
 }
 
 /**
@@ -64,15 +64,15 @@ const GROUPS: Place[][] = [
     { icon: 'sort', name: 'Sort words', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort(), key: 'S' },
   ],
   [
-    { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
+    { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true), key: 'A' },
     { icon: 'contents', name: 'Contents', title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
-    { icon: 'tab-history', name: 'Reading log', title: 'Where you read and the words you saw', run: () => openDiary() },
+    { icon: 'tab-history', name: 'Reading log', title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
     // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
     // Named as the place it opens is titled (GR5).
-    { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies() },
-    { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
+    { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },
+    { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings'), key: ',' },
     { icon: 'help', name: 'Help', title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
     // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
     { icon: 'hi', name: 'Home', title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
@@ -187,7 +187,7 @@ export function Footline() {
                   {place.icon === 'hi' ? <HiMark class="desk-icon" /> : <Icon name={place.icon} size={22} class="desk-icon" />}
                   <span class="desk-place-name">{place.name}</span>
                   {/* The key is drawn from its attribute, so that the row's text stays its name. */}
-                  {keys && place.key && <kbd aria-hidden="true" data-key={place.key} />}
+                  {keys && <kbd aria-hidden="true" data-key={place.key} />}
                 </button>
               ))}
             </Fragment>
