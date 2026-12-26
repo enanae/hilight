@@ -1,8 +1,7 @@
 {
-  "branch": "claude/project-thread-hnr5mb",
-  "why": "Which part of the service worker holds 180 MB in a hidden tab while another tab loads the Japanese pack",
+  "branch": "claude/project-thread-et4qiv",
+  "why": "The note in Practice on a normal iPhone, after the finger tool stopped halfway in the last run",
   "runs": [
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nofetch" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nokeep" }
+    { "probe": "typing.js", "pack": "es-low" }
   ]
 }
