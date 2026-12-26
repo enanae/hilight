@@ -1012,16 +1012,16 @@ zich aanpassen	to adapt
 zich aansluiten	to join
 zich afspelen	to take place, to happen
 zich afvragen	to wonder
-zich baseren	to base yourself (on)
+zich baseren	to base yourself on
 zich bemoeien	to interfere, to meddle
-zich beperken	to limit yourself (to), to be limited (to)
+zich beperken	to limit yourself to, to be limited to
 zich bevinden	to be, to be located
 zich concentreren	to concentrate
 zich ergeren	to be annoyed
 zich gedragen	to behave
 zich haasten	to hurry
 zich herinneren	to remember
-zich houden	to keep (to), to stick (to); to act
+zich houden	to keep to, to stick to; to pretend (zich doof houden: to pretend not to hear)
 zich inspannen	to make an effort
 zich inzetten	to work hard (for), to be committed (to)
 zich kandidaat stellen	to stand as a candidate, to run (for)
@@ -1036,7 +1036,7 @@ zich schamen	to be ashamed
 zich terugtrekken	to withdraw, to retreat
 zich uitstrekken	to stretch, to extend
 zich verbazen	to be surprised, to be amazed
-zich verdiepen	to go deeply into
+zich verdiepen	to become absorbed in, to go deeply into
 zich vergissen	to be wrong, to be mistaken
 zich verheugen	to look forward (to), to be glad
 zich verloven	to get engaged

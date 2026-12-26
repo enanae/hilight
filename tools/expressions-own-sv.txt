@@ -739,7 +739,6 @@ fåna sig	to fool around, to be silly
 föra sig	to carry yourself, to behave
 förbereda sig	to prepare, to get ready
 fördela sig	to be spread, to be divided
-förekomma sig	to come about (hur kommer det sig: how come?)
 föreställa sig	to imagine, to picture
 förhålla sig	to relate (to); to be, to stand (of how things are)
 förkyla sig	to catch a cold
@@ -751,7 +750,6 @@ ge sig på	to attack; to have a go at
 gifta sig	to get married, to marry
 glädja sig	to be glad, to look forward (to)
 gömma sig	to hide
-hämna sig	to come back to haunt; to take revenge
 hämta sig	to recover
 hänföra sig	to relate (to), to date from
 hänge sig	to devote yourself to
@@ -761,7 +759,6 @@ inställa sig	to appear, to turn up (when called)
 installera sig	to settle in
 kasta sig	to throw yourself, to rush
 klämma sig	to get pinched, to squeeze (through)
-komma på	to think of, to come up with; to remember; to catch (someone) out
 komma sig för	to get round to
 lägga sig	to go to bed, to lie down; to die down
 lägga sig i	to interfere, to meddle
@@ -770,7 +767,6 @@ lösa sig	to work out, to sort itself out
 nöja sig	to be content, to settle (for)
 passa sig	to watch out; to be suitable, to be proper
 presentera sig	to introduce yourself
-ragga sig	to bristle
 resa sig	to stand up, to get up; to rise up
 rätta sig	to follow, to go by
 samla sig	to pull yourself together; to gather
@@ -783,7 +779,6 @@ sätta sig	to sit down; to settle
 ta sig	to make your way, to get (somewhere); to have (a cup of coffee)
 ta sig för	to do, to get up to
 te sig	to seem, to appear
-tycka sig	to think that you (see, hear or feel something)
 tåra sig	to fill with tears, to water
 uppehålla sig	to stay, to be (in a place); to dwell (on)
 utveckla sig	to develop
@@ -791,7 +786,10 @@ vika sig	to give in, to give way; to fold
 vänja sig vid	to get used to
 vårda sig	to take care (of yourself)
 yttra sig	to speak, to give an opinion; to show itself
-ägna sig	to be suitable
 ägna sig åt	to spend your time on, to devote yourself to
 sälla sig	to join
 åta sig	to take on, to undertake
+ägna sig	to devote yourself (ägna sig åt: to spend your time on)
+hämna sig	to take revenge; to come back to haunt you (det hämnar sig)
+tycka sig	to think you see, hear or feel something
+komma på	to think of, to come up with; to remember; to catch someone out

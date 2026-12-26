@@ -451,7 +451,7 @@ förbättra sig	to improve oneself, to make oneself better; get better
 fördela sig	to be spread, to be divided
 förege sig	to claim (of oneself, more generally)
 föregå med gott exempel	lead by example, set an example
-förekomma sig	to come about (hur kommer det sig: how come?)
+förekomma sig	to appear, to seem
 förena sig	to join together
 föreställa sig	to imagine, to picture
 föresätta sig	to resolve (make a firm decision to do something)
@@ -775,7 +775,7 @@ hux flux	all of a sudden
 hyra in	hire, rent, staff temporarily
 hyra ut	rent out, let, lease, hire out
 hälsa på	to pay a visit; to greet
-hämna sig	to come back to haunt; to take revenge
+hämna sig	to take revenge; to come back to haunt you (det hämnar sig)
 hämta andan	to catch one's breath
 hämta sig	to recover
 hämta upp	to pick up
@@ -1122,7 +1122,7 @@ komma ihåg	to remember
 komma in	to come in, to get in
 komma ner på jorden	to come back down to earth
 komma omkring	to get round, to avoid
-komma på	to think of, to come up with; to remember; to catch (someone) out
+komma på	to think of, to come up with; to remember; to catch someone out
 komma på andra tankar	to change your mind
 komma på benen	to get on one's feet
 komma på skam	to turn out to not be fulfilled or to be wrong
@@ -1620,7 +1620,7 @@ påta sig	to shoulder, to assume (responsibility), to take upon oneself
 pö om pö	a little bit at a time, in chunks; bit by bit, little by little, gradually, by degrees
 rada upp	line (place along a line); enumerate, list
 radda upp	line (place along a line); enumerate, list
-ragga sig	to bristle
+ragga sig	to regret
 rakt inte	not at all
 rama in	to frame (put (a picture) in a frame); to frame (act as a frame around something)
 ramla ner	to fall down
@@ -2306,7 +2306,7 @@ två sina händer	to wash one's hands (to absolve oneself of responsibility)
 tvåla in	soap (apply soap to)
 tvåla till	to beat up, scold, or subject to other harsh treatment, to do a number on (someone)
 tycka om	to like
-tycka sig	to think that you (see, hear or feel something)
+tycka sig	to think you see, hear or feel something
 tycka synd om	to feel sorry for, to pity
 tyst som en mus	quiet as a mouse
 tända på	to ignite (start a fire); to get high (on drugs)
@@ -2493,7 +2493,7 @@ zooma ut	zoom out
 à la	à la (in the style or manner of)
 à la carte	à la carte
 äga rum	to take place
-ägna sig	to be suitable
+ägna sig	to devote yourself (ägna sig åt: to spend your time on)
 ägna sig åt	to spend your time on, to devote yourself to
 ägna åt	(usually with åt (“towards”)) to spend (something towards something)
 än sen	^ so what!
