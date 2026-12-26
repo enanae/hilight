@@ -815,7 +815,6 @@ réel	Adjective	real
 réflexion	Noun	thought, reflection; remark
 réjouir	rejoice
 répertorier	Verb	to list
-réplique	replica
 réprimer	repress
 réserve	Noun	reserve, stock; nature reserve; reservation (doubt)
 rétablissement	recovery
@@ -1029,3 +1028,4 @@ marque	brand
 plat	Adjective	flat
 plat	Noun	dish
 adepte	Noun	follower
+réplique	response reply

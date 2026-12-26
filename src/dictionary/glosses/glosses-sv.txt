@@ -151,3 +151,6 @@ självinsikt	Noun	self-awareness
 språkbruk	Noun	usage, way of speaking
 hirs	Noun	millet (a grain)
 kassava	Noun	cassava (a plant with a root people eat)
+samliv	Noun	life together as a couple; sexual relations
+hyreslag	Noun	the law on renting homes
+föräktenskaplig	Adjective	before marriage

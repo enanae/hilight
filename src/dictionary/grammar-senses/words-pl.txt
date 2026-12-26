@@ -58,3 +58,4 @@ znowu	Adverb	again
 wraz	Adverb	together with
 czego	Pronoun	what
 postrzelony	Adjective	shot and wounded; scatterbrained, a bit crazy (spoken)
+latek	Noun	years (the age of a child); 24-latek: a 24-year-old man or boy
