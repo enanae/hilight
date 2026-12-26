@@ -30,6 +30,11 @@
   ];
   /** Pack es-notes(-turns): only notes, each left at once for another site's page, where every version opens the book again. */
   const onlyNotes = params.get('pack')?.includes('-notes') ?? false;
+  /** Pack es-notes-turns: the two versions take turns at every visit, and a note is left this long after its last key. */
+  const LEFT_AFTER_MS = [0, 150, 300, 380, 400, 420, 450, 600];
+  const everyOther = onlyNotes && inTurns;
+  const OTHER_PORT = isEarlierVersion ? FIRST_PORT + 1 : FIRST_PORT;
+  const RESULTS_KEY = 'hilight-probe-results';
   const WAYS = onlyNotes ? Array(40).fill(['note', 'other-site']) : [...ROUND, ...ROUND, ['word', 'app'], ['note', 'app'], ['word', 'tab'], ['word', 'other-site']];
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -62,7 +67,8 @@
   };
   /** What the page that is left still did with the note, in order, for the next page's report. */
   const TRACE_KEY = 'hilight-probe-trace';
-  const trace = (what) => localStorage.setItem(TRACE_KEY, `${localStorage.getItem(TRACE_KEY) ?? ''} ${what}`.trim());
+  let typedAt = 0;
+  const trace = (what) => localStorage.setItem(TRACE_KEY, `${localStorage.getItem(TRACE_KEY) ?? ''} ${what}@${Math.round(performance.now() - typedAt)}`.trim());
   const put = IDBObjectStore.prototype.put;
   IDBObjectStore.prototype.put = function (...given) {
     if (this.name === 'notes') {
@@ -132,7 +138,9 @@
     localStorage.removeItem(TRACE_KEY);
     field().focus();
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field(), note);
+    typedAt = performance.now();
     field().dispatchEvent(new Event('input', { bubbles: true }));
+    if (everyOther) await sleep(LEFT_AFTER_MS[visit % LEFT_AFTER_MS.length]);
     return { note };
   }
 
@@ -149,7 +157,9 @@
   function leaveFor(way) {
     const away = new URL('/probe/away', way === 'own-site' ? location.origin : `http://127.0.0.1:${location.port}`);
     if (way === 'back') away.searchParams.set('back', '1');
-    away.searchParams.set('next', location.href);
+    const next = new URL(location.href);
+    if (everyOther) next.port = String(OTHER_PORT);
+    away.searchParams.set('next', next.href);
     location.href = away.href;
   }
 
@@ -244,8 +254,20 @@
     const openedMs = Math.round(performance.now() - start);
     await sleep(1000);
     const left = localStorage.getItem(LEFT_KEY);
+    if (everyOther) {
+      await reportInLots(visit, await kept(JSON.parse(left)));
+      return true;
+    }
     await report('visit', { visit, what, way, opened: true, openedMs, ...(left && (await kept(JSON.parse(left)))) });
     return true;
+  }
+
+  /** Eight visits to a line: the log of a job loses lines after about fifty. Each: asked delay, kept or lost, and when what happened. */
+  async function reportInLots(visit, { noteKept, trace: happened }) {
+    const results = [...JSON.parse(localStorage.getItem(RESULTS_KEY) ?? '[]'), `${LEFT_AFTER_MS[(visit - 1) % LEFT_AFTER_MS.length]} ${noteKept ? 'kept' : 'LOST'} ${happened}`];
+    const isFull = results.length === LEFT_AFTER_MS.length;
+    localStorage.setItem(RESULTS_KEY, JSON.stringify(isFull ? [] : results));
+    if (isFull) await report('lot', { visit, results });
   }
 
   async function goOnTo(visit) {
