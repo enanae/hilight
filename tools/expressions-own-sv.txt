@@ -665,3 +665,6 @@ vara medveten om	to be aware of
 bli medveten om	to become aware of
 alldeles för	far too, much too
 så * som möjligt	as … as possible
+# Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
+en del av	part of; some of
+en del i	a part of

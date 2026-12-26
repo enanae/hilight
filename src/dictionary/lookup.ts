@@ -15,7 +15,7 @@ import { loadLayers, loadLayersOfEntry, partsWithUsualSenses, withLayers } from 
 import { primaryLanguage } from '../text/word-key';
 import { printedNames } from './printed-names';
 import { type Lookup, entryOf } from './entry-of-form';
-import { PART_CONCURRENT, compoundParts } from './compound-parts';
+import { PART_CONCURRENT, compoundParts, isWholeName } from './compound-parts';
 import { deleteOldSourcesLater, refreshLater, completed, keep, current } from './kept-definitions';
 import { startLemmaEarly, addLemmaDefinitions } from './lemma-definitions';
 import { follow } from './form-lookup';
@@ -171,7 +171,7 @@ async function findAsAlone(
   // for when the page lists only the past written the same (أَقْرَأَ "he made someone read": قَرَأَ "to read").
   const early = exact || (vowelled && !present) ? new Map() : startLemmaEarly(language, word, limit, signal, present);
   const result = await findEntry({ language, word, first, vowelled, present, names, exact, template }, { limit, signal, early });
-  if (isMissing(result, signal) && !exact) {
+  if (isMissing(result, signal) && !exact && !(first?.source === 'capital' && isWholeName(language, word))) {
     const parts = await compoundParts(word, { language, template, source: plainSource, limit: limiter(PART_CONCURRENT), fresh }, signal);
     if (signal?.aborted) return CANCELLED;
     if (parts === undefined) return { ok: false, reason: 'timeout' };

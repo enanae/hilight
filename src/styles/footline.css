@@ -401,13 +401,6 @@
 }
 .as-read-field {
   width: 100%;
-  min-height: var(--control-h);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
   --field-text: var(--text-lg);
 }
 .as-read-control {

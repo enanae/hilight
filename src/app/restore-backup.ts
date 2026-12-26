@@ -1,10 +1,10 @@
 /** Restoring a backup or a word list. */
 import { settleLevelNamesAfterRestore } from './level-names';
-import { mergeRecords, PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
+import { mergeRecords, practiceStored, PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { rememberShownForm } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
-import { loadSittings } from '../diary/sittings';
-import { readStored, writeStored } from '../storage';
+import { loadSittings, sittingsStored } from '../diary/sittings';
+import { readStored, writeLaterNow, writeStored } from '../storage';
 import { addToGroup } from '../groups';
 import { phraseStore } from '../phrases/store';
 import { levelOrder, putBack, vocabulary } from '../vocab/vocabulary';
@@ -30,8 +30,9 @@ import { BOOK_POSITIONS_KEY, language, levels, markUnknown, showUndo } from './s
 import { type RestoreSummary, type CopyAnswer, BackupError, NOT_A_BACKUP, DAMAGED_BACKUP, NEWER_BACKUP, NOTHING_TO_RESTORE, isObject, isLanguage } from './backup-format';
 import { cleanBookPositions, mergeBookPositions, readJson, SETTINGS, rawStorage, parsed, givenSettings } from './backed-up-settings';
 import { inKnownLanguage, wordRowsOf, languagesOf, wordsHere } from './backup-words';
-import { restoreMessage, type MessageAt, notice, failure } from './describe-backup';
+import { restoreMessage, restMessage, type MessageAt, notice, failure } from './describe-backup';
 import { type AskToOpen, previewCopy } from './preview-backup';
+import { addingAlone, backupAdded, keepBackupUnderWay, takeUpBackup, type SavedLevels } from './backup-under-way';
 
 /**
  * Import word rows from a file: how many words were stored, and in how many
@@ -216,6 +217,26 @@ function holdsAnything(data: unknown): boolean {
   return ['phrases', 'notes', 'lookups', 'practice', 'phrasePractice', 'books', 'settings'].some((field) => filled(data[field]));
 }
 
+/** The backup or word list in the file, checked; throws BackupError for one that cannot be restored. */
+async function readBackupFile(file: File): Promise<unknown> {
+  let data: unknown;
+  const text = await file.text();
+  try {
+    data = JSON.parse(text);
+  } catch {
+    // A backup cut short (a download that stopped) is still a backup: it says so, not that it is another kind of file.
+    throw new BackupError(BACKUP_START.test(text) ? DAMAGED_BACKUP : NOT_A_BACKUP);
+  }
+  if (!Array.isArray(data) && (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number')) throw new BackupError(NOT_A_BACKUP);
+  // Checked before anything is shown: a newer backup was offered to Add from, as holding no words, and refused after.
+  if (isObject(data) && data.backup !== 1) throw new BackupError(NEWER_BACKUP);
+  if (isObject(data) && !(await backupIsWhole(data))) throw new BackupError(DAMAGED_BACKUP);
+  if (!holdsAnything(data)) throw new BackupError(NOTHING_TO_RESTORE[Array.isArray(data) ? 'words' : 'backup']);
+  return data;
+}
+
+type SwitchLanguage = (code: string) => Promise<void>;
+
 /**
  * Restore the backup or word list the reader chose, and say what it brought
  * back, or why it could not. With `ask`, what it would do is shown first and
@@ -225,74 +246,128 @@ function holdsAnything(data: unknown): boolean {
  * words are kept in Changes, where they can be undone for 30 days (KW4).
  * Returns whether the copy was opened.
  */
-export async function restoreBackupFile(file: File, switchLanguage?: (code: string) => Promise<void>, at?: MessageAt, ask?: AskToOpen): Promise<boolean> {
+export async function restoreBackupFile(file: File, switchLanguage?: SwitchLanguage, at?: MessageAt, ask?: AskToOpen): Promise<boolean> {
   try {
-    let data: unknown;
-    const text = await file.text();
-    try {
-      data = JSON.parse(text);
-    } catch {
-      // A backup cut short (a download that stopped) is still a backup: it says so, not that it is another kind of file.
-      throw new BackupError(BACKUP_START.test(text) ? DAMAGED_BACKUP : NOT_A_BACKUP);
-    }
-    if (!Array.isArray(data) && (!isObject(data) || data.app !== 'hilight' || typeof data.backup !== 'number')) throw new BackupError(NOT_A_BACKUP);
-    // Checked before anything is shown: a newer backup was offered to Add from, as holding no words, and refused after.
-    if (isObject(data) && data.backup !== 1) throw new BackupError(NEWER_BACKUP);
-    if (isObject(data) && !(await backupIsWhole(data))) throw new BackupError(DAMAGED_BACKUP);
-    if (!holdsAnything(data)) throw new BackupError(NOTHING_TO_RESTORE[Array.isArray(data) ? 'words' : 'backup']);
+    const data = await readBackupFile(file);
     const preview = ask ? await previewCopy(data) : null;
     const answer = ask && preview ? await ask(preview) : undefined;
     if (answer === null) return false;
-    const before = await levelsBefore(data);
-    let summary: RestoreSummary;
-    try {
-      summary = await restoreBackup(data, answer);
-    } catch (error) {
-      // A restore stopped halfway leaves no word changed.
-      await putLevelsBack(before);
-      throw error;
-    }
-    if (summary.language !== undefined && switchLanguage) {
-      await switchLanguage(summary.language);
-      delete summary.language;
-    }
-    const changed = levelsChangedSince(before);
-    const said = restoreMessage(summary);
-    // The undo puts word levels back; with none changed there is nothing for it to do.
-    if (changed.length > 0) {
-      const savedAt = isObject(data) && typeof data.created === 'string' ? Date.parse(data.created) : NaN;
-      const device = isObject(data) && isDeviceKind(data.device) ? data.device : undefined;
-      const cause = { kind: 'copy' as const, ...(Number.isFinite(savedAt) && { savedAt }), ...(device && { device }), ...(summary.replaced !== undefined && { replace: true }) };
-      const ids = await Promise.all(
-        changed.map(({ language, previous }) => {
-          const now = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
-          return recordChange(language, cause, previous, (word) => now.get(word) ?? 0);
-        }),
-      );
+    await addingAlone(async () => {
+      const before = await levelsBefore(data);
+      await keepBackupUnderWay({ file, before, ...(answer && { answer }) });
       // In Copies of your words, the line in Changes carries its Undo: one Undo, not two side by side.
-      if (ask) notice(said, at);
-      else showUndo(said.message, async () => {
-        await putLevelsBack(before);
-        for (const id of ids) if (id) await forgetChange(id);
-      }, at, undefined, undefined, said.detail);
-    } else notice(said, at);
+      await addBackup({ data, answer, before, switchLanguage, say: (summary, undo) => sayAdded(restoreMessage(summary), ask ? null : undo, at) });
+    });
     return true;
   } catch (error) {
-    if (error instanceof BackupError) failure(error.message, at);
-    else {
-      console.error('[vocab] import failed:', error);
-      failure('Could not restore that file. Your word levels are as they were, but phrases, notes or books from it may have been added. Try again, or choose another backup.', at);
-    }
+    sayNotAdded(error, at);
     return false;
   }
 }
 
-/** Each language's saved words (word to level and the date it was set), for the languages whose words a parsed file holds. */
-type SavedLevels = Map<string, Map<string, { level: Level; changed?: number }>>;
+const NOT_ALL_ADDED = 'Not all of your backup could be added. To add the rest, open the backup file again on the Backups page.';
 
+/**
+ * At a start after HiLight was closed while a backup was being added: add it again from the beginning, before the
+ * reader can change anything. What is in already is not added twice. A second try that is cut short too is not
+ * repeated, as adding it may be what closes HiLight: the reader is told instead.
+ */
+export async function finishBackup(switchLanguage: SwitchLanguage): Promise<void> {
+  try {
+    await addingAlone(
+      async () => {
+        const kept = await takeUpBackup();
+        if (kept === null) return;
+        const data = kept === 'lost' ? null : await readBackupFile(kept.file);
+        const answer = kept === 'lost' ? undefined : kept.answer;
+        const markedSince = kept !== 'lost' && (await wordsMarkedSince(kept.at, data));
+        // To replace the words now would take away what the reader has marked since, in another tab.
+        if (kept === 'lost' || (answer?.kind === 'replace' && markedSince)) {
+          await backupAdded();
+          failure(NOT_ALL_ADDED);
+          return;
+        }
+        const before = markedSince ? await levelsBefore(data) : kept.before;
+        await addBackup({ data, answer, before, switchLanguage, say: (summary, undo) => sayAdded(restMessage(summary), undo) });
+      },
+      { orLeaveIt: true },
+    );
+  } catch (error) {
+    sayNotAdded(error);
+  }
+}
+
+interface Adding {
+  data: unknown;
+  answer: CopyAnswer | undefined;
+  before: SavedLevels;
+  switchLanguage: SwitchLanguage | undefined;
+  /** Say what was added; `undo` puts the word levels back, and is null when none changed. */
+  say(summary: RestoreSummary, undo: (() => Promise<void>) | null): void;
+}
+
+/** Add the backup, and forget what was kept of it (backup-under-way.ts) once every part of it is stored. */
+async function addBackup({ data, answer, before, switchLanguage, say }: Adding): Promise<void> {
+  let summary: RestoreSummary;
+  try {
+    summary = await restoreBackup(data, answer);
+  } catch (error) {
+    // A restore stopped halfway leaves no word changed.
+    await putLevelsBack(before);
+    await backupAdded();
+    throw error;
+  }
+  if (summary.language !== undefined && switchLanguage) {
+    await switchLanguage(summary.language);
+    delete summary.language;
+  }
+  const undo = await recordChangedLevels(data, summary, before);
+  await everythingStored();
+  await backupAdded();
+  say(summary, undo);
+}
+
+/** Resolves once what is written after a restore returns is stored too, or was refused (storage.ts says so). */
+async function everythingStored(): Promise<void> {
+  writeLaterNow();
+  await Promise.all([practiceStored(), sittingsStored()]);
+}
+
+/** Keep each language's changed words in Changes. Returns how to put them back, or null when no level changed. */
+async function recordChangedLevels(data: unknown, summary: RestoreSummary, before: SavedLevels): Promise<(() => Promise<void>) | null> {
+  const changed = levelsChangedSince(before);
+  if (changed.length === 0) return null;
+  const savedAt = isObject(data) && typeof data.created === 'string' ? Date.parse(data.created) : NaN;
+  const device = isObject(data) && isDeviceKind(data.device) ? data.device : undefined;
+  const cause = { kind: 'copy' as const, ...(Number.isFinite(savedAt) && { savedAt }), ...(device && { device }), ...(summary.replaced !== undefined && { replace: true }) };
+  const ids = await Promise.all(
+    changed.map(({ language, previous }) => {
+      const now = new Map(vocabulary.saved(language).map(({ word, level }) => [word, level]));
+      return recordChange(language, cause, previous, (word) => now.get(word) ?? 0);
+    }),
+  );
+  return async () => {
+    await putLevelsBack(before);
+    for (const id of ids) if (id) await forgetChange(id);
+  };
+}
+
+function sayAdded(said: { message: string; detail?: string }, undo: (() => Promise<void>) | null, at?: MessageAt): void {
+  if (undo) showUndo(said.message, undo, at, undefined, undefined, said.detail);
+  else notice(said, at);
+}
+
+function sayNotAdded(error: unknown, at?: MessageAt): void {
+  if (error instanceof BackupError) failure(error.message, at);
+  else {
+    console.error('[vocab] import failed:', error);
+    failure('Could not restore that file. Your word levels are as they were, but phrases, notes or books from it may have been added. Try again, or choose another backup.', at);
+  }
+}
+
+/** The saved words of the languages whose words a parsed file holds. */
 async function levelsBefore(data: unknown): Promise<SavedLevels> {
-  const rows = Array.isArray(data) ? data : isObject(data) && Array.isArray(data.words) ? data.words : [];
-  const languages = new Set(inKnownLanguage(rows).map((row) => (row as VocabRow).language));
+  const languages = wordLanguagesOf(data);
   const before: SavedLevels = new Map();
   for (const language of languages) {
     await vocabulary.load(language);
@@ -307,6 +382,20 @@ async function levelsBefore(data: unknown): Promise<SavedLevels> {
     );
   }
   return before;
+}
+
+/** The languages whose words a parsed file holds. */
+function wordLanguagesOf(data: unknown): Set<string> {
+  return new Set(inKnownLanguage(wordRowsOf(data)).map((row) => (row as VocabRow).language));
+}
+
+/** Whether a word of the file's languages has a level set after `at`: words from a backup keep the dates they had. */
+async function wordsMarkedSince(at: number, data: unknown): Promise<boolean> {
+  for (const language of wordLanguagesOf(data)) {
+    await vocabulary.load(language);
+    if (vocabulary.saved(language).some(({ word }) => (vocabulary.changedAt(language, word) ?? 0) > at)) return true;
+  }
+  return false;
 }
 
 /**

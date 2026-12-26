@@ -76,6 +76,7 @@ without end or might (the `webkit-memory` jobs of the workflow, two stacks in ea
 | Translation on the device, 30 Next words | more than 1,850 MB in all |
 | The Piper voice reading each word, 30 Next words | more than 2,050 MB in all |
 | Adding a backup of 30,000 words | 450 MB more than on the start page |
+| HiLight closed at five moments while that backup is added, and started again (`tools/backup-closed.mjs`) | 450 MB more than on the start page, or any part of the backup missing |
 
 The first four are on all that WebKit's processes hold together on GitHub's machines, which is more than a page holds on
 an iPhone: they catch a change, and do not say how near an iPhone is to closing the page. Each is about 150 MB above the

@@ -12,7 +12,7 @@
 name: Speed budget
 on:
   pull_request:
-    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'e2e/library-growth.e2e.mjs', 'e2e/lib/code-runs.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'e2e/fixtures/long-books.mjs', 'tools/same-app-change.mjs', '.github/workflows/speed-budget.yml']
+    paths: ['src/**', 'public/**', 'index.html', 'package-lock.json', 'vite.config.*', 'e2e/speed-budget.e2e.mjs', 'e2e/library-growth.e2e.mjs', 'e2e/lib/code-runs.mjs', 'tools/speed-budget-webkit.mjs', 'tools/update-probe.mjs', 'tools/webkit-memory.mjs', 'tools/webkit-mb.mjs', 'tools/backup-closed.mjs', 'e2e/fixtures/long-books.mjs', 'tools/same-app-change.mjs', '.github/workflows/speed-budget.yml']
   workflow_dispatch:
     inputs:
       base:
@@ -170,6 +170,7 @@ jobs:
           - line: 1
             first: { name: Korean pack, run: --language ko --words 100000 --steps 120 --most 2100 }
             second: { name: 'a backup of 30,000 words', run: --language es --words 30000 --steps 10 --backup-budget 450 }
+            closed: --words 30000 --backup-budget 450
           - line: 2
             first: { name: Chinese pack, run: --language zh --words 30000 --steps 60 --most 2100 }
             second: { name: Japanese pack, run: --language ja --words 30000 --steps 60 --most 2100 }
@@ -199,3 +200,6 @@ jobs:
       - name: Memory in WebKit, ${{ matrix.second.name }}
         if: "!cancelled() && steps.served.outcome == 'success'"
         run: node tools/webkit-memory.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.second.run }}
+      - name: HiLight closed while the backup is added
+        if: "!cancelled() && steps.served.outcome == 'success' && matrix.closed"
+        run: node tools/backup-closed.mjs --app http://127.0.0.1:4175/hilight/ ${{ matrix.closed }}

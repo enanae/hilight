@@ -35,11 +35,20 @@ export function newWordsOnScreen(seen: Set<string>): number {
   return count;
 }
 
-/** A run of reading on: where it started, and where the last screen ended, in characters from the book's start. */
+/** A run of reading on: where it started, and where the first and the last screen ended, in characters from the book's start. */
 export interface Run {
   start: number;
+  firstTo: number;
   lastTo: number;
+  /** When it started, in milliseconds. */
+  since: number;
 }
+
+/** Faster than a practised reader reads their own language: a screen left sooner than this allows was only looked at. */
+const FASTEST_CHARS_PER_SECOND = 40;
+
+/** When the reader can have read from the start of a run to a place that was on its first screen. */
+const readableAt = (run: Run, end: number) => run.since + ((end - run.start) / FASTEST_CHARS_PER_SECOND) * 1000;
 
 /** The screens of one run touch: a screen that starts more than this past the last one's end came by a jump. */
 const RUN_GAP = CHARS_PER_PAGE;
@@ -55,7 +64,8 @@ export function screenChars(lengths: readonly number[], span: ScreenSpan): { fro
 /**
  * One look at the screen: the run it belongs to, and the entries and the story end read by it. `jumped`: the reader
  * jumped since the last look, or the page is still settling after a jump. A screen after a jump, or one that does not
- * follow the last, starts a new run and reads nothing.
+ * follow the last, starts a new run and reads nothing. A story that ends on the first screen of a run is read once
+ * there was time to read it; `lookAgainAt` is when that will be, for a reader who does not scroll before then.
  */
 export function readOn(
   run: Run | null,
@@ -63,16 +73,22 @@ export function readOn(
   jumped: boolean,
   ends: readonly { key: string; end: number }[],
   storyEnd: number,
-): { run: Run; read: string[]; finished: boolean; follows: boolean } {
+  now: number,
+): { run: Run; read: string[]; finished: boolean; follows: boolean; lookAgainAt: number | null } {
   const follows = run !== null && !jumped && screen.from <= run.lastTo + RUN_GAP;
-  if (!follows) return { run: { start: screen.from, lastTo: screen.to }, read: [], finished: false, follows };
-  const start = Math.min(run.start, screen.from);
-  const passed = (end: number) => end > start && end <= screen.to;
+  const next: Run = follows
+    ? { ...run, start: Math.min(run.start, screen.from), lastTo: screen.to }
+    : { start: screen.from, firstTo: screen.to, lastTo: screen.to, since: now };
+  const shown = (end: number) => end > next.start && end <= screen.to;
+  const early = (end: number) => end <= next.firstTo && now < readableAt(next, end);
+  const passed = (end: number) => follows && shown(end) && !early(end);
+  const waiting = [...ends.map((entry) => entry.end), storyEnd].filter((end) => shown(end) && early(end));
   return {
-    run: { start, lastTo: screen.to },
+    run: next,
     read: ends.filter((entry) => passed(entry.end)).map((entry) => entry.key),
     finished: passed(storyEnd),
     follows,
+    lookAgainAt: waiting.length > 0 ? Math.min(...waiting.map((end) => readableAt(next, end))) : null,
   };
 }
 
@@ -137,12 +153,14 @@ export function watchReading(): () => void {
   let jumps = -1;
   let jumpedAt = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let laterLook: ReturnType<typeof setTimeout> | undefined;
   let book = reader.book.peek();
   /** The places in the text counted as read in the sitting under way (story PG3). */
   let counted = { sitting: currentSitting.peek(), seen: new Set<string>() };
 
   const look = () => {
     timer = undefined;
+    clearTimeout(laterLook);
     const open = reader.book.peek();
     const lengths = reader.sectionLengths.peek();
     const span = reader.screenSpan();
@@ -154,7 +172,7 @@ export function watchReading(): () => void {
       jumpedAt = Date.now();
     }
     const settling = Date.now() - jumpedAt < SETTLE_MS;
-    const step = readOn(run, screenChars(lengths, span), settling, storyEnds(open.toc, lengths, span, story), story.end);
+    const step = readOn(run, screenChars(lengths, span), settling, storyEnds(open.toc, lengths, span, story), story.end, Date.now());
     run = step.run;
     // Words count as read when they come on screen while reading on; a screen reached by a jump does not (story PG3).
     // A new sitting counts every place again; the first one of an opened book takes over what was counted before it began.
@@ -169,6 +187,7 @@ export function watchReading(): () => void {
     }
     // A look while settling may be the last one: the screen is looked at again once the page has settled.
     if (settling) timer = setTimeout(look, SETTLE_MS);
+    else if (step.lookAgainAt !== null) laterLook = setTimeout(look, step.lookAgainAt - Date.now());
   };
 
   const stopLooking = effect(() => {
@@ -211,6 +230,7 @@ export function watchReading(): () => void {
 
   return () => {
     clearTimeout(timer);
+    clearTimeout(laterLook);
     stopLooking();
     stopKeeping();
     stopChapters();

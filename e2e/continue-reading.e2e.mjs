@@ -255,6 +255,27 @@ export async function afterALookAtTheLastStory(ctx) {
   await page.close();
 }
 
+/**
+ * The first story of the free book fits on a laptop's screen: it counts as read once there was time to read it, with
+ * its end and the buttons under it not scrolled to (nine of eleven readers saw "0 of 29 stories read", 26 Dec 2026).
+ */
+export async function aStoryThatFitsOnTheScreenCountsAsRead(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800 });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
+  await page.choose('Language you are learning', 'es', { within: '.start-language' });
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
+  await page.waitForBook();
+  const storiesRead = () => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).flatMap((book) => book.read).length;
+  await page.settled({ atLeast: 2000 });
+  assert.equal(await page.evaluate(storiesRead), 0, 'a look at the story does not count');
+  await page.waitFor(`(${storiesRead})() === 1`, { message: 'the story read without scrolling', timeout: 20_000 });
+  assert.equal(await page.evaluate(() => window.__e2e.scroller().scrollTop), 0, 'nothing was scrolled');
+  await page.moreBooks();
+  await page.waitFor(() => /1 of \d+ stories read/.test(document.querySelector('#upload-area')?.textContent ?? ''), { message: '1 story read on the start page' });
+  await page.close();
+}
+
 /** The free book's stories end before its "About" page: one black button there, and the way on under it on the same tone (six readers, 26 Dec 2026). */
 export async function theEndOfTheFreeBookHasOneMainButton(ctx) {
   const page = await openTheLastStory(ctx);
