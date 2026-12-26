@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 93 questions about a language, in 268 places in 120 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 93 questions about a language, in 270 places in 120 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. An empty cell means no, or that nobody has looked yet: the code doesn’t tell the two apart.
 
@@ -156,11 +156,11 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Does searching Wiktionary find the right dictionary form? Goes in `definitions.searchFindsForm`. Asked in `dictionary/wiktionary-search.ts#SEARCH_LANGUAGES`
 - How are Wiktionary’s notes and labels told apart from definitions? Stays out of the description: It is about how Wiktionary writes its pages: it stays with the code that reads them. Asked in `dictionary/offline-dictionary.ts#dictionaryFormIn`, `dictionary/wiktionary.ts#isNote`, `dictionary/wiktionary.ts#entryFrom`, `dictionary/offline-dictionary.ts#definitionHtml`, `dictionary/offline-dictionary.ts#SENSE_GENDER_IN`
 - Is there a dictionary to download? Stays out of the description: The list of files made by the build already says so. Asked in `dictionary/offline-dictionary.ts#readSimplePart`; data: `dictionaries`
-- Which definitions has HiLight written itself? Goes in `definitions.ownDefinitions`. Asked in `dictionary/word-glosses.ts#files`, `dictionary/word-glosses.ts#glossEntry`; data: `src/dictionary/glosses`
+- Which definitions has HiLight written itself? Goes in `definitions.ownDefinitions`. Asked in `dictionary/reworded-definitions.ts#files`, `dictionary/word-glosses.ts#files`, `dictionary/word-glosses.ts#glossEntry`; data: `src/dictionary/glosses`
 - Which definitions of grammar words come first? Goes in `definitions.grammarWords`. Asked in `dictionary/grammar-senses.ts#files`, `dictionary/grammar-senses.ts#grammarSensesOf`, `dictionary/grammar-senses.ts#inEntrysClasses`; data: `src/dictionary/grammar-senses`
 - Which sense of a word is the usual one? Goes in `definitions.usualSenses`. Asked in `dictionary/usual-senses.ts#files`, `dictionary/usual-senses.ts#withUsualSenses`, `text/analysers/korean-usual-senses.ts`, `text/analysers/korean-collocations.ts`, `text/analysers/korean-bound-nouns.ts`; data: `src/dictionary/usual-senses`
 - Which word class does a spelling have most often? Goes in `definitions.usualWordClass`. Asked in `dictionary/word-types.ts#files`, `text/english-word-class.ts#tables`; data: `word classes`
-- What do the words around a word say about its word class? Goes in `definitions.wordClassInSentence`. Asked in `app/sentence-help.ts#NOUNS_FOR_ACTS`, `app/class-in-sentence.ts#classInSentence`, `text/degree-words.ts#classFromWordBefore`, `text/degree-words.ts#ADJECTIVE_BEFORE_NOUN`, `text/degree-words.ts#SOME_ADJECTIVES_BEFORE_NOUN`, `text/degree-words.ts#classBeforeNoun`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
+- What do the words around a word say about its word class? Goes in `definitions.wordClassInSentence`. Asked in `text/degree-words.ts#numberMayStand`, `text/degree-words.ts#isNorwegianTree`, `app/sentence-help.ts#NOUNS_FOR_ACTS`, `app/class-in-sentence.ts#classInSentence`, `text/degree-words.ts#classFromWordBefore`, `text/degree-words.ts#ADJECTIVE_BEFORE_NOUN`, `text/degree-words.ts#SOME_ADJECTIVES_BEFORE_NOUN`, `text/degree-words.ts#classBeforeNoun`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
 - Does the look-up need steps of its own? Goes in `definitions.lookUpSteps`. Asked in `dictionary/ways-to-find.ts#otherHindiSpelling`, `dictionary/other-ways.ts#ownGlosses`, `dictionary/usual-lemma.ts#WRITTEN_WITHOUT_VOWELS`, `dictionary/chinese-reading-order.ts#chineseInCommonReadingOrder`, `dictionary/simple-english.ts#isEnglish`
 - Which pronoun means several persons (sie)? Goes in `phrases.pronounForSeveral`. Asked in `app/pronoun-person.ts#FACTS`
 
