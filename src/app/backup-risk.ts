@@ -1,14 +1,14 @@
 /**
  * What can happen to words that are in no backup, said on the start page's Backups card (Ane, 15 Dec: "the words
  * being on the computer sounds very safe, but i'm in safari and the words will be gone in a week"). The card names
- * where the words are and the one real risk for this browser, so that the reader knows why to back up.
+ * where the words are and why a backup is worth making in this browser. Only where the words will really be deleted
+ * is that said as a warning, with what the reader can do about it.
  *
  * - Safari, on a Mac or in an iPhone or iPad tab, deletes a site's stored data after seven days of use without a
  *   visit to the site, whatever the site asks. A web app on the Home Screen or in the Mac's Dock is not affected.
  * - Other browsers on an iPhone or iPad share Safari's engine and its seven-day rule.
- * - Elsewhere, a browser that did not promise to keep the data (navigator.storage.persist) may delete it when the
- *   device runs short of space.
- * - Where the data is kept, the words are still lost with the device.
+ * - Elsewhere, the words are lost with the device, or when the browser's data is deleted: by the reader, or, very
+ *   rarely, by the browser when the device is full (one that did not promise to keep it, navigator.storage.persist).
  */
 import { signal } from '@preact/signals';
 import { deviceHere, deviceKindOf, type DeviceKind } from '../device-kind';
@@ -32,11 +32,12 @@ export function isSafari(userAgent: string): boolean {
   return /Safari\//.test(userAgent) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|OPiOS|Firefox|Android|SamsungBrowser/.test(userAgent);
 }
 
-/** Where the words are: "Your words are only in Safari on this Mac." */
-export function whereWordsAre({ userAgent, place, device, standalone }: RiskClues): string {
+/** Where the words are: "Your words are saved only in Safari on this Mac." */
+export function whereWordsAre(clues: RiskClues): string {
+  const { place, device, standalone } = clues;
   const here = deviceHere(device);
-  if (place === 'ios-home-screen' || standalone) return `Your words are only on ${here}.`;
-  return `Your words are only in ${isSafari(userAgent) ? 'Safari' : 'this browser'} on ${here}.`;
+  if (place === 'ios-home-screen' || standalone) return `Your words are saved only on ${here}.`;
+  return `Your words are saved only in ${browserHere(clues)} on ${here}.`;
 }
 
 /** Whether this browser deletes the site's data after seven days without a visit (Safari, and every iPhone browser tab). */
@@ -44,34 +45,39 @@ export function deletesAfterSevenDays({ userAgent, place, device, standalone }: 
   return place === 'ios-browser' || (place === 'elsewhere' && device === 'Mac' && !standalone && isSafari(userAgent));
 }
 
-/** With this many saved words and no backup there is much to lose: the risk is said in red. */
+/** With this many saved words and no backup there is much to lose: the seven days are said in red. */
 export const MUCH_TO_LOSE = 100;
 
-/** The line under the risk where the browser deletes the words after a week (Ane, 24 Dec 2026). */
-export const BACKUP_BRINGS_BACK_ANYWAY = 'With a backup, you can get them back if they are deleted.';
+/** The line under the seven days (Ane, 24 Dec 2026). */
 export const BACKUP_BRINGS_BACK = 'With a backup, you can get them back even if you miss a week.';
 
-/**
- * Where a few new words are, and what the reader can do about the seven days, for a reader with fewer than
- * MUCH_TO_LOSE words: the red warning at the first saved word frightened new readers away (interviews, 24 Dec 2026).
- */
-export function fewWordsHere(clues: RiskClues, words: number): { where: string; risk: string } {
-  const browser = isSafari(clues.userAgent) ? 'Safari' : 'this browser';
-  const here = deviceHere(clues.device);
-  const one = words === 1;
-  return {
-    where: words === 0 ? `Your words are saved only in ${browser} on ${here}.` : one ? `Your one saved word is only in ${browser} on ${here}.` : `Your ${words} words are saved only in ${browser} on ${here}.`,
-    risk: !deletesAfterSevenDays(clues) ? (riskToWords(clues) ?? '') : `Open HiLight at least once a week, or ${browser} will delete ${one ? 'it' : 'them'}.`,
-  };
+/** The browser as the reader knows it: "Safari", or "this browser". */
+export function browserHere({ userAgent }: RiskClues): string {
+  return isSafari(userAgent) ? 'Safari' : 'this browser';
 }
 
-/** The one risk to words that are in no backup, in this browser. */
-export function riskToWords(clues: RiskClues): string {
-  const { userAgent, place, device, kept } = clues;
+/** What the reader can do about the seven days, for the browsers that count them (deletesAfterSevenDays). */
+export function openOnceAWeek(clues: RiskClues, them = 'them'): string {
+  return `Open HiLight at least once a week, or ${browserHere(clues)} will delete ${them}.`;
+}
+
+/**
+ * Why a backup is worth making where no seven days are counted. Browsers there hardly ever delete the data of a site
+ * that is visited now and then (MDN, "Storage quotas and eviction criteria"), so what a backup does is said, and not
+ * that the browser "may delete" the words: that frightened six of six new readers on their first evening, though
+ * there was nothing for them to do about it (26 Dec 2026).
+ */
+export function whyBackUp({ device, place, standalone }: RiskClues): string {
   const here = deviceHere(device);
-  if (deletesAfterSevenDays(clues)) return `${isSafari(userAgent) ? 'Safari deletes' : 'This browser deletes'} them if you don’t open HiLight for seven days.`;
-  if (place === 'elsewhere' && kept !== true) return `This browser may delete them when ${here} runs short of space.`;
-  return `If ${here} is lost or breaks, they are gone.`;
+  if (place === 'ios-home-screen' || standalone) return `With a backup, you can get them back if ${here} is lost or breaks.`;
+  return `With a backup, you can get them back if ${here} is lost or breaks, or if the browser’s data is deleted.`;
+}
+
+/** Where the words are, with their number while they are few: "Your 12 words are saved only in Safari on this Mac." */
+export function wordsHere(clues: RiskClues, words: number): string {
+  if (words === 0 || words >= MUCH_TO_LOSE) return whereWordsAre(clues);
+  const place = whereWordsAre(clues).replace(/^Your words are /, '');
+  return words === 1 ? `Your one word is ${place}` : `Your ${words} words are ${place}`;
 }
 
 /** This page's clues. */

@@ -28,7 +28,7 @@ import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { COPY_MESSAGE } from '../copies';
-import { BACKUP_BRINGS_BACK, BACKUP_BRINGS_BACK_ANYWAY, deletesAfterSevenDays, fewWordsHere, MUCH_TO_LOSE, riskClues, riskToWords, whereWordsAre } from '../backup-risk';
+import { BACKUP_BRINGS_BACK, deletesAfterSevenDays, MUCH_TO_LOSE, openOnceAWeek, riskClues, whyBackUp, wordsHere } from '../backup-risk';
 import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
@@ -550,8 +550,8 @@ function useLanguageLoaded(): void {
 /**
  * When a backup was last made, where the reader already looks (story KW6), with Back up now beside the state (story
  * GS2, findings-practice-sort 3): "Your words are only in Safari on this Mac." or "Your last backup was 9 days ago.
- * Since then, 46 words have changed." While some words are in no backup, the one real risk to them in this browser
- * (backup-risk.ts), so that the reader knows why to back up. No coloured dot: readers took one for a level's colour.
+ * Since then, 46 words have changed." While some words are in no backup, why to make one (backup-risk.ts): a warning
+ * only where the browser deletes them after seven days without a visit. No coloured dot: readers took one for a level's colour.
  */
 function CopiesLine() {
   void vocabularyVersion.value;
@@ -560,10 +560,10 @@ function CopiesLine() {
   const changed = changesSinceBackup();
   const clues = riskClues();
   const goInAWeek = deletesAfterSevenDays(clues);
-  const few = changed < MUCH_TO_LOSE ? fewWordsHere(clues, changed) : null;
+  const atRisk = saved === undefined || changed > 0;
   const text =
     saved === undefined
-      ? (few?.where ?? whereWordsAre(clues))
+      ? wordsHere(clues, changed)
       : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
   const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
@@ -572,15 +572,13 @@ function CopiesLine() {
         Backups
       </h2>
       <p class="start-copies-text">{text}</p>
-      {(saved === undefined || changed > 0) && (
-        <>
-          <p class={few ? 'start-copies-risk start-copies-risk-few' : 'start-copies-risk'}>
-            <Icon name="alert" size={20} />
-            <span>{few?.risk ?? riskToWords(clues)}</span>
-          </p>
-          <p class="start-copies-text">{goInAWeek ? BACKUP_BRINGS_BACK : BACKUP_BRINGS_BACK_ANYWAY}</p>
-        </>
+      {atRisk && goInAWeek && (
+        <p class={changed < MUCH_TO_LOSE ? 'start-copies-risk start-copies-risk-few' : 'start-copies-risk'}>
+          <Icon name="alert" size={20} />
+          <span>{openOnceAWeek(clues, changed === 1 ? 'it' : 'them')}</span>
+        </p>
       )}
+      {atRisk && <p class="start-copies-text">{goInAWeek ? BACKUP_BRINGS_BACK : whyBackUp(clues)}</p>}
       <button type="button" class="btn btn-secondary btn-small start-copies-now" onClick={save}>
         Back up now
       </button>

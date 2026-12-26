@@ -50,15 +50,28 @@ describe('the start page line (story KW6)', () => {
     expect(screen.getByRole('region', { name: 'Backups' }).textContent).toContain('Your last backup was 9 days ago. Since then, 46 words have changed.');
   });
 
-  it('says the risk to words in no backup, and not once every word is in one (Ane, 15 Dec)', () => {
+  it('warns of the seven days in Safari: in ink for a few words, in red from 100', () => {
+    vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 });
+    countChanges(12, () => true, () => {});
+    const few = render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(few.container.querySelector('.start-copies-risk-few')?.textContent).toBe('Open HiLight at least once a week, or Safari will delete them.');
+    few.unmount();
+    countChanges(100, () => true, () => {});
+    const many = render(<StartScreen hidden={false} onBrowse={() => {}} />);
+    expect(many.container.querySelector('.start-copies-risk')?.className).toBe('start-copies-risk');
+    vi.unstubAllGlobals();
+  });
+
+  it('says what a backup is for while words are in none, with no warning where the browser does not delete them', () => {
     backupMade(Date.now() - 9 * 86_400_000);
     countChanges(46, () => true, () => {});
     const { container, unmount } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(container.querySelector('.start-copies-risk')?.textContent).toBe('This browser may delete them when this computer runs short of space.');
+    expect(container.querySelector('.start-copies-risk')).toBeNull();
+    expect(container.querySelector('.start-copies')?.textContent).toContain('With a backup, you can get them back if this computer is lost or breaks, or if the browser’s data is deleted.');
     unmount();
     backupMade(Date.now());
     const after = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(after.container.querySelector('.start-copies-risk')).toBeNull();
+    expect(after.container.querySelector('.start-copies')?.textContent).not.toContain('With a backup');
   });
 
   it('counts days by the calendar', () => {
