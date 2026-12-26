@@ -7,10 +7,12 @@
 import { computed, effect, signal } from '@preact/signals';
 import { currentPlace } from '../home-screen';
 import { packsHeld } from '../big-workers';
+import { failedWith } from './download-state';
 import { lightVisit } from './crash-guard';
 import { readStored, writeStored } from '../storage';
 import { setChineseReading, setChineseScript } from '../text/chinese-script';
 import {
+  analyserBytesStored,
   analyserFor,
   analyserTimings,
   analyserWasStarted,
@@ -47,6 +49,7 @@ import { CONVERTED_KEY, convertedLanguages, entriesMovingTo, forgetMarkedWithout
 import {
   ANALYSER_TIMINGS_KEY,
   analyserDownloaded,
+  analyserLeftovers,
   analyserHeld,
   analyserTimes,
   analyserQuestion,
@@ -105,7 +108,9 @@ function saveTimings(language: string): void {
 /** Check whether the language's analyser file is stored on this device and record the answer. */
 export async function refreshAnalyserDownloaded(language: string): Promise<void> {
   const stored = await isAnalyserDownloaded(language);
+  const leftover = stored ? 0 : await analyserBytesStored(language);
   analyserDownloaded.value = { ...analyserDownloaded.value, [language]: stored };
+  analyserLeftovers.value = { ...analyserLeftovers.value, [language]: leftover };
 }
 
 /** Turn the analyser off, as the switch does, and delete its stored file. */
@@ -384,13 +389,17 @@ async function startAnalyser(language: string): Promise<void> {
     // One that stopped answering is still loading: Try again starts afresh, and a late answer is not used.
     unloadAnalyser(language);
     console.error('[hilight] could not load the word analyser:', error);
-    setState(language, { kind: 'failed' });
+    const failure = failedWith(error);
+    setState(language, failure);
+    void refreshAnalyserDownloaded(language);
     // A file that is not on the device failed to download, most often for want of a connection.
     const name = languageName(language);
     showError(
       (await inTime(isAnalyserDownloaded(language), KEPT_PACK_WAIT_MS)) !== false
         ? `Could not load the ${name} language pack, so HiLight finds words in a simpler way for now. Press Try again to load it.`
-        : `Could not download the ${name} language pack. Check your internet connection, then press Try again.`,
+        : failure.reason === 'server' || failure.reason === 'mismatch'
+          ? `Could not download the ${name} language pack from HiLight’s website. Press Try again in a few minutes.`
+          : `Could not download the ${name} language pack. Check your internet connection, then press Try again.`,
       () => setAnalyserEnabled(language, true),
     );
     return;

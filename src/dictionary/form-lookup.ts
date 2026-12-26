@@ -7,7 +7,7 @@ import { customUrl, parseCustom } from './custom';
 import { arabicAfterFuture, arabicJoinedReading, arabicWithMy } from './fallback-forms';
 import { printOfForm, sectionsForPrint, type PrintRules } from './arabic-vowels';
 import { fetchJson } from './fetch-json';
-import type { Limit } from './limit';
+import type { Limit } from '../limiter';
 import { entryFrom } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { withUsualLemma } from './usual-lemma';

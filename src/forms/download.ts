@@ -8,14 +8,16 @@
  * travel and are stored compressed whatever the server does; a file a server
  * has already decompressed is recognised by its first bytes and read as it is.
  *
- * A language's files are stored all together or not at all: every file is
- * downloaded and checked (size and SHA-256) before any is stored, and a store
- * that fails part-way removes what it stored. Each file's URL carries its
+ * The files are fetched, checked and stored as every download is
+ * (downloads/file-store.ts). Each file's URL carries its
  * hash (?v=), so a table rebuilt later is a new entry and the old one is
  * deleted once the new one is stored.
  */
 
-import { noteNotStored } from '../downloads/no-room';
+import { downloadFailed } from '../downloads/download-failure';
+import type { ExpectedFile } from '../downloads/fetch-checked';
+import { fileStoresIn, type DownloadProgress, type FileAccess } from '../downloads/file-store';
+import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { inTime } from '../in-time';
 
 export const FORMS_CACHE = 'hilight-form-tables';
@@ -44,31 +46,11 @@ export interface FormsManifest {
   languages: Record<string, { files: TableFile[] }>;
 }
 
-export interface FormsStorage {
-  /** The cache, or null where the browser has none or refuses it. */
-  open(): Promise<Cache | null>;
-  fetch(url: string, init?: RequestInit): Promise<Response>;
+export interface FormsStorage extends FileAccess {
   /** Gzip bytes to text. */
   gunzip(bytes: Uint8Array): Promise<string>;
   /** The folder of the tables, ending in "/". */
   base: string;
-}
-
-/** The app's folder for the tables: forms/ beside the page. */
-function defaultBase(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}forms/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
-
-export async function gunzipText(bytes: Uint8Array): Promise<string> {
-  // Already plain text: a server that sent it with Content-Encoding has had it decompressed by the browser.
-  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return new TextDecoder().decode(bytes);
-  if (typeof DecompressionStream === 'function') {
-    const stream = new Blob([bytes as BlobPart]).stream().pipeThrough(new DecompressionStream('gzip'));
-    return new Response(stream).text();
-  }
-  const { gunzipSync } = await import('fflate');
-  return new TextDecoder().decode(gunzipSync(bytes));
 }
 
 export function defaultStorage(): FormsStorage {
@@ -82,7 +64,7 @@ export function defaultStorage(): FormsStorage {
     },
     fetch: (url, init) => fetch(url, init),
     gunzip: gunzipText,
-    base: defaultBase(),
+    base: siteFolder('forms'),
   };
 }
 
@@ -145,29 +127,15 @@ export function filesFor(manifest: FormsManifest | null, language: string): Tabl
   return Array.isArray(files) && files.length > 0 ? files : null;
 }
 
-async function sha256Prefix(bytes: Uint8Array): Promise<string | null> {
-  if (typeof crypto === 'undefined' || !crypto.subtle) return null;
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as BufferSource));
-  return [...digest.slice(0, 8)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+/** The store of the tables' files: the browser's, or a test's own. */
+const storeIn = fileStoresIn(FORMS_CACHE, downloadFailed('tables of word forms'));
 
-async function fetchChecked(storage: FormsStorage, file: TableFile, signal?: AbortSignal): Promise<Uint8Array> {
-  const response = await storage.fetch(fileUrl(storage, file), { signal });
-  if (!response.ok) throw new Error(`${file.path}: HTTP ${response.status}`);
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  const encoded = response.headers.get('Content-Encoding');
-  // A server may send it compressed again; the browser then gives the gzip file back as it is stored.
-  if (bytes.length !== file.bytes && (!encoded || encoded === 'identity')) throw new Error(`${file.path}: received ${bytes.length} of ${file.bytes} bytes`);
-  const hash = bytes.length === file.bytes ? await sha256Prefix(bytes) : null;
-  if (hash !== null && hash !== file.sha256) throw new Error(`${file.path}: the file is not the one listed`);
-  return bytes;
-}
+const expected = (storage: FormsStorage, file: TableFile): ExpectedFile => ({ url: fileUrl(storage, file), size: file.bytes, sha256: file.sha256, gzipped: true });
 
 /**
  * A language's table files as text, in the manifest's order: from the cache,
  * else downloaded (when `download`) and stored. Null when they are not stored
- * and may not or cannot be downloaded. A failed download throws and stores
- * nothing.
+ * and may not be downloaded. A failed download throws.
  */
 export async function loadTableTexts(storage: FormsStorage, files: TableFile[], options: { download: boolean }): Promise<string[] | null> {
   const all = await loadTableBytes(storage, files, options);
@@ -175,55 +143,29 @@ export async function loadTableTexts(storage: FormsStorage, files: TableFile[], 
 }
 
 /** As loadTableTexts, but the files' bytes as stored (gzip), for reading them in a worker (index-aside.ts). `signal`: the table was removed, and nothing is stored any more. */
-export async function loadTableBytes(storage: FormsStorage, files: TableFile[], { download, signal }: { download: boolean; signal?: AbortSignal }): Promise<Uint8Array[] | null> {
-  const cache = await storage.open();
-  const stored = await Promise.all(
-    files.map(async (file) => {
-      try {
-        const hit = await cache?.match(fileUrl(storage, file));
-        return hit ? new Uint8Array(await hit.arrayBuffer()) : null;
-      } catch {
-        return null;
-      }
-    }),
-  );
-  if (stored.every((bytes) => bytes !== null)) return stored as Uint8Array[];
-  if (!download) return null;
-  const fetched = await Promise.all(files.map((file, i) => stored[i] ?? fetchChecked(storage, file, signal)));
-  signal?.throwIfAborted();
-  if (cache) {
-    const put: string[] = [];
-    try {
-      for (const [i, file] of files.entries()) {
-        if (stored[i]) continue;
-        const url = fileUrl(storage, file);
-        await cache.put(url, new Response(fetched[i] as BodyInit, { headers: { 'Content-Type': 'application/gzip' } }));
-        put.push(url);
-      }
-    } catch (error) {
-      // Not stored (no space, no permission): nothing half-stored is left; the table works this time.
-      noteNotStored(error);
-      for (const url of put) await cache.delete(url).catch(() => false);
-    }
-    await pruneOldVersions(storage, files);
-  }
-  return fetched;
+export async function loadTableBytes(storage: FormsStorage, files: TableFile[], { download, signal, progress }: { download: boolean; signal?: AbortSignal; progress?: DownloadProgress }): Promise<Uint8Array[] | null> {
+  const store = storeIn(storage);
+  const wanted = files.map((file) => expected(storage, file));
+  if (!download && (await store.storedOf(wanted)).size < wanted.length) return null;
+  const bytes = await store.fetchFiles(wanted, progress, signal, wanted.length);
+  const urls = new Set(wanted.map((file) => file.url));
+  await store.remove((await storedVersions(storage, files)).filter((url) => !urls.has(url)));
+  return bytes.map((file) => new Uint8Array(file));
 }
 
-/** Delete stored versions of these files other than the listed ones. */
-async function pruneOldVersions(storage: FormsStorage, files: TableFile[]): Promise<void> {
+/** Download a language's table files and keep them, for later: nothing is read from them now. */
+export async function downloadTables(storage: FormsStorage, files: TableFile[], progress: DownloadProgress, signal: AbortSignal): Promise<void> {
+  await storeIn(storage).download(files.map((file) => expected(storage, file)), progress, signal);
+}
+
+/** The addresses of every version of these files that is stored on this device. */
+async function storedVersions(storage: FormsStorage, files: TableFile[]): Promise<string[]> {
   try {
-    const cache = await storage.open();
-    if (!cache) return;
-    const wanted = new Set(files.map((file) => fileUrl(storage, file)));
     const paths = new Set(files.map((file) => `${storage.base}${file.path}`));
-    for (const request of await cache.keys()) {
-      const url = new URL(request.url);
-      const path = `${url.origin}${url.pathname}`;
-      if (paths.has(path) && !wanted.has(request.url)) await cache.delete(request);
-    }
+    const stored = (await (await storage.open())?.keys()) ?? [];
+    return stored.map((request) => request.url).filter((url) => paths.has(url.split('?')[0]!));
   } catch {
-    // Housekeeping only.
+    return [];
   }
 }
 
@@ -231,32 +173,15 @@ async function pruneOldVersions(storage: FormsStorage, files: TableFile[]): Prom
 export async function storedBytes(storage: FormsStorage, files: TableFile[]): Promise<number> {
   try {
     const cache = await storage.open();
-    if (!cache) return 0;
-    const paths = new Set(files.map((file) => `${storage.base}${file.path}`));
     let total = 0;
-    for (const request of await cache.keys()) {
-      const url = new URL(request.url);
-      if (!paths.has(`${url.origin}${url.pathname}`)) continue;
-      const hit = await cache.match(request);
-      total += hit ? (await hit.arrayBuffer()).byteLength : 0;
-    }
+    for (const url of await storedVersions(storage, files)) total += (await (await cache?.match(url))?.arrayBuffer())?.byteLength ?? 0;
     return total;
   } catch {
     return 0;
   }
 }
 
-/** Delete every stored version of a language's files. */
+/** Delete every stored version of a language's files, and stop their download. */
 export async function removeTableFiles(storage: FormsStorage, files: TableFile[]): Promise<void> {
-  try {
-    const cache = await storage.open();
-    if (!cache) return;
-    const paths = new Set(files.map((file) => `${storage.base}${file.path}`));
-    for (const request of await cache.keys()) {
-      const url = new URL(request.url);
-      if (paths.has(`${url.origin}${url.pathname}`)) await cache.delete(request);
-    }
-  } catch {
-    // Nothing stored that could be removed.
-  }
+  await storeIn(storage).remove([...files.map((file) => fileUrl(storage, file)), ...(await storedVersions(storage, files))]);
 }

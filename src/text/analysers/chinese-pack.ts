@@ -6,11 +6,11 @@
  * because they follow the reader's settings, and makes them again when those
  * change (remake).
  */
-import wasmUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
 import type { CedictBookMessage, CedictBuildRequest } from './cedict.worker';
 import { placedTokens } from './chinese';
 import { SharedPieces } from './chinese-shared-pieces';
-import { download } from './download';
+import { readPackFiles } from './download';
+import { CEDICT_WASM } from './lindera-urls';
 import { hanziTable, type HanziTable } from './hanzi-entries';
 import { analyserBookText, analyserRefined, type LoadedAnalyser } from './index';
 import { KeptSplits } from './kept-splits';
@@ -57,12 +57,12 @@ export async function loadChinese(onProgress: (fraction: number) => void, givenU
   let bookTexts: string[] | null = null;
   let running: Worker | null = null;
   const start = async (progress: (fraction: number) => void = () => {}): Promise<StartedWorker<Placed>> => {
-    const [wasm, shown] = await Promise.all([download(wasmUrl, progress), bookTexts ?? analyserBookText.blocks().catch(() => [])]);
+    const [[wasm], shown] = await Promise.all([readPackFiles([CEDICT_WASM], progress), bookTexts ?? analyserBookText.blocks().catch(() => [])]);
     // Another book may have been shown meanwhile (prepare).
     bookTexts ??= shown;
     const worker = new Worker(new URL('./cedict.worker.ts', import.meta.url), { type: 'module' });
     running = worker;
-    const message: CedictBuildRequest = { type: 'build', wasm: ownBuffer(wasm), texts: bookTexts };
+    const message: CedictBuildRequest = { type: 'build', wasm: ownBuffer(wasm!), texts: bookTexts };
     return { worker, backend: await startAnalyserWorker<Placed>(worker, { message, transfer: [message.wasm] }, 'CC-CEDICT') };
   };
   const worker = new SleepingWorker(start);

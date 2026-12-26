@@ -5,28 +5,27 @@
  * time by tools/kiwi-model.mjs, see kiwi-files.json).
  */
 import kiwiWasmUrl from 'kiwi-nlp/dist/kiwi-wasm.wasm?url';
+import type { ExpectedFile } from '../../downloads/fetch-checked';
 import list from './kiwi-files.json';
 
-export interface KiwiFile {
+export interface KiwiFile extends ExpectedFile {
   name: string;
-  url: string;
-  bytes: number;
 }
 
-/** The size of kiwi-wasm.wasm in kiwi-nlp 0.21.0, for download progress before the server says. */
+/** The size of kiwi-wasm.wasm in kiwi-nlp 0.21.0. */
 const WASM_BYTES = 3_341_350;
 
-export const KIWI_WASM: KiwiFile = { name: 'kiwi-wasm.wasm', url: kiwiWasmUrl, bytes: WASM_BYTES };
+export const KIWI_WASM: KiwiFile = { name: 'kiwi-wasm.wasm', url: kiwiWasmUrl, size: WASM_BYTES };
 
 /** The model files, each with its address on this site. */
 export function kiwiModelFiles(): KiwiFile[] {
   const base = `${import.meta.env.BASE_URL}kiwi/${list.version}/`;
-  return list.files.map(({ name, bytes }) => ({ name, url: `${base}${name}`, bytes }));
+  return list.files.map(({ name, bytes }) => ({ name, url: `${base}${name}`, size: bytes }));
 }
 
 /** Every file the Kiwi analyser downloads. */
-export function kiwiUrls(): string[] {
-  return [KIWI_WASM.url, ...kiwiModelFiles().map((file) => file.url)];
+export function kiwiFiles(): KiwiFile[] {
+  return [KIWI_WASM, ...kiwiModelFiles()];
 }
 
 /** The share of Kiwi's load progress that is downloading; starting it and splitting the shown book take the rest (korean-kiwi.ts). */

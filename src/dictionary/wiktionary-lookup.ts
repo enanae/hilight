@@ -1,6 +1,6 @@
 import { endpointPaused, pauseEndpoint } from './definition-endpoint';
 import type { Fetched } from './fetch-json';
-import type { Limit } from './limit';
+import type { Limit } from '../limiter';
 import { isOnline } from './network';
 import { offlineSections } from './offline-dictionary';
 import { fetchWiktionaryJson } from './wiktionary-client';

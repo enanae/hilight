@@ -305,20 +305,25 @@ function keepCopy(event, cacheName, key, response) {
   );
 }
 
-/** A language data file: from the network, keeping a copy; the kept copy when the network fails. */
+/** How long a language data file is waited for when a copy is kept, ms: a connection that is there and brings nothing. */
+const NEWER_DATA_WAIT_MS = 3000;
+
+/** A language data file: from the network, keeping a copy; the kept copy when the network fails or takes long. */
 async function dataFile(key, event) {
-  try {
-    const response = await fetch(event.request);
+  const newest = fetch(event.request).then((response) => {
     if (response.ok) keepCopy(event, DATA_CACHE, key, response);
     return response;
-  } catch (error) {
-    const kept = await caches
-      .open(DATA_CACHE)
-      .then((cache) => cache.match(key))
-      .catch(() => undefined);
-    if (kept) return kept;
-    throw error;
-  }
+  });
+  // Still under way when the kept copy is given: it replaces that copy for the next time.
+  event.waitUntil(newest.catch(() => undefined));
+  const waited = new Promise((resolve) => setTimeout(resolve, NEWER_DATA_WAIT_MS));
+  const inTime = await Promise.race([newest, waited]).catch(() => undefined);
+  if (inTime) return inTime;
+  const kept = await caches
+    .open(DATA_CACHE)
+    .then((cache) => cache.match(key))
+    .catch(() => undefined);
+  return kept ?? newest;
 }
 
 /** The earlier version's copy of this file, or null when none was chosen; a file it does not hold comes from the network. */

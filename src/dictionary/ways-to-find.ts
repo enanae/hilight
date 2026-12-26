@@ -14,7 +14,7 @@ import { firstSettled, formLookup, joinedReading, onlyVerbForms, type PageReads,
 import { nuktaSpelling } from './hindi-nukta';
 import { otherHindiSpellings } from './hindi-spelling';
 import { type EarlyAnswers, tableFormLookup } from './lemma-definitions';
-import type { Limit } from './limit';
+import type { Limit } from '../limiter';
 import { hasNameCases } from './name-cases';
 import { joinedLookup, ownDictionaryWord, ownGlosses, searchLookup } from './other-ways';
 import { usualWordWithoutVowels } from './usual-lemma';

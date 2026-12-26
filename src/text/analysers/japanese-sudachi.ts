@@ -3,7 +3,7 @@
  * two (see index.ts): Sudachi with SudachiDict's core dictionary, running in
  * a worker (sudachi.worker.ts), its words made by japanese-sudachi-words.ts.
  */
-import { downloadAll } from './download';
+import { readPackFiles } from './download';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import { otherReadingOf } from './japanese-both-readings';
 import { readBesideOtherPack } from './japanese-marked-words';
@@ -46,7 +46,7 @@ async function startWorker(wasm: Uint8Array, dictionary: Uint8Array): Promise<St
  */
 export async function loadSudachi(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
   const start = async (progress: (fraction: number) => void = () => {}) => {
-    const [wasm, dictionary] = await downloadAll(sudachiFiles(), progress);
+    const [wasm, dictionary] = await readPackFiles(sudachiFiles(), progress);
     return startWorker(wasm!, dictionary!);
   };
   const worker = new SleepingWorker(start);

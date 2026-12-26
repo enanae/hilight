@@ -10,7 +10,8 @@
  * 3. none: the caller offers a link to a translation site instead.
  */
 import { signal } from '@preact/signals';
-import { removeStored, storedData, type DownloadProgress, type StoredData } from './files';
+import type { DownloadProgress, StoredData } from '../downloads/file-store';
+import { removeStored, storedData } from './files';
 export { TranslationDownloadError } from './files';
 import { modelBase } from './model-base';
 import { markedRun, markedSentence, markedWords, withoutTags } from './marked';

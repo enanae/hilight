@@ -149,7 +149,7 @@ describe('downloading a dictionary', () => {
   it('stores no index when a part fails, so a half dictionary is never used', async () => {
     const { state, cache } = server();
     state.fail = 'a1.txt.gz';
-    expect(await downloadDictionary('es')).toBe('failed');
+    expect(await downloadDictionary('es')).toBe('server');
     expect(cache.stored().includes('es/index.json')).toBe(false);
     expect(await offlineSections('es', 'casa')).toBeNull();
   });
@@ -452,7 +452,7 @@ describe('a dictionary downloaded before the site rebuilt it', () => {
     Object.assign(state, build(LINES, 4, 'b'));
     state.fail = 'b1.txt.gz';
     // A failed update says nothing and keeps the stored dictionary whole, with what arrived of the new one for next time.
-    expect(await updateDictionary('es')).toBe('failed');
+    expect(await updateDictionary('es')).toBe('server');
     expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/b0.txt.gz', 'es/index.json']);
     expect((await offlineSections('es', 'casar'))?.[0]?.definitions).toEqual(['to marry']);
     state.fail = null;
