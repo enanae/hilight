@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import type { JSX } from 'preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { changeLanguage } from '../book-language';
 import { reader } from '../book-reader';
 import { renameOpenBook } from '../open-book';
@@ -37,6 +38,28 @@ function endName(book: Book, end: Exclude<StoryEdge, 'file'>): string {
 /** Why HiLight chose the language, under the language row: "The file is marked as English, but the text looks like Spanish." */
 export function languageHint(read: AsRead): string | null {
   return languageAssumed(read) ? saidLanguage(read) : null;
+}
+
+/**
+ * The book's title, kept as it is typed. The field shows what was typed, not the title kept: that one has no space at
+ * its end, so a second word could not be begun (iPhone simulator, 26 Dec), and an emptied field got the old title back.
+ */
+function TitleField({ book }: { book: Book }): JSX.Element {
+  const [typed, setTyped] = useState<string | null>(null);
+  return (
+    <input
+      class="as-read-field"
+      type="text"
+      dir="auto"
+      value={typed ?? titleOf(book)}
+      onInput={(event) => {
+        setTyped(event.currentTarget.value);
+        renameOpenBook(event.currentTarget.value);
+      }}
+      onBlur={() => setTyped(null)}
+      enterKeyHint="done"
+    />
+  );
 }
 
 /**
@@ -112,7 +135,7 @@ export function BookAsRead() {
           <div class="frame-body as-read-rows">
             <label class="as-read-row">
               <span class="as-read-label">Title</span>
-              <input class="as-read-field" type="text" dir="auto" value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
+              <TitleField book={book} />
             </label>
             <div class="as-read-row" role="group" aria-label="Language">
               <span class="as-read-label" aria-hidden="true">

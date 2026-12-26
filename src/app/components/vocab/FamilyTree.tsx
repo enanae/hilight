@@ -55,7 +55,7 @@ import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { UNKNOWN } from '../../../types';
 import { showsHanja } from '../../state';
 import { likelyChoice, wordChoices, type WordChoice } from '../../../families/word-choice';
-import { pickedSense } from '../../sense-picks';
+import { definitionsPicked } from '../../picked-definition';
 import { splitAtWord, useSentenceTranslations } from '../../sentence-help';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
@@ -289,7 +289,7 @@ function useLikelyChoice(
   const members = new Set(group.words.map((w) => w.word));
   const around = sentence ? splitAtWord(sentence, language, (key) => members.has(key) || standsFor(key, group.key, language)) : null;
   const translations = useSentenceTranslations(around, language);
-  return choosing ? likelyChoice(choices, definition ?? pickedSense(language, shown), translations) : 0;
+  return choosing ? likelyChoice(choices, definition ?? definitionsPicked(language, shown)[0] ?? null, translations) : 0;
 }
 
 /**

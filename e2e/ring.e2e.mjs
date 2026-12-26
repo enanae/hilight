@@ -72,7 +72,7 @@ async function moveThrough(page, points) {
 }
 
 /** Put a finger down on (x, y) and hold it still for `ms`. */
-async function hold(page, at, ms = 650) {
+async function hold(page, at, ms = 700) {
   await page.touch('touchStart', [at]);
   await sleep(ms);
 }

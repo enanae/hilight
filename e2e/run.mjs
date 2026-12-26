@@ -16,6 +16,7 @@
  * --repeat-failures  run each failed test once more at the end, to tell a test that keeps failing from one that gives
  *           different answers on the same code; the run fails either way. With --jobs, once the other runs are done,
  *           so that a test that only fails beside other runs passes here
+ * --used-code=<folder>  also write which functions of the app each test runs, one file per test (lib/used-code.mjs)
  * --slow=N  slow the page's processor down N times, as on a slow phone or a busy machine; a test has N times as long
  * --times=N run each test N times. Together with --slow and --jobs this makes a test that fails now and then fail often
  * --help    print this
@@ -36,6 +37,7 @@ import { dealFiles, expectedSeconds, parseMachine } from './lib/deal-files.mjs';
 import { mostUsedFiles } from './lib/most-used.mjs';
 import { Page } from './lib/page.mjs';
 import { freePort, previewServer, viteBin } from './lib/preview-server.mjs';
+import { noteUsedCode, sourceOf } from './lib/used-code.mjs';
 import { writeBooks } from './fixtures/books.mjs';
 import { writeFullBook } from './fixtures/full-book.mjs';
 import { writeFormTables } from './fixtures/form-tables.mjs';
@@ -55,7 +57,7 @@ const ALL_LANGUAGES = ['en', 'es', 'fr', 'de', 'it', 'pt', 'ko', 'ja', 'zh', 'ar
 const args = process.argv.slice(2);
 const flags = new Set(args.filter((a) => a.startsWith('--') && !a.includes('=')));
 const KNOWN_FLAGS = ['--reuse', '--dist', '--most-used', '--repeat-failures', '--part', '--help'];
-const KNOWN_OPTIONS = ['files', 'jobs', 'machine', 'results', 'again', 'slow', 'times'];
+const KNOWN_OPTIONS = ['files', 'jobs', 'machine', 'results', 'again', 'slow', 'times', 'used-code'];
 const unknown = args.filter((a) => a.startsWith('--') && !KNOWN_FLAGS.includes(a) && !KNOWN_OPTIONS.some((name) => a.startsWith(`--${name}=`)));
 if (unknown.length > 0 || flags.has('--help')) {
   // Without this, a mistyped option was passed over and all the tests ran.
@@ -74,6 +76,7 @@ const ONLY_FILES = flags.has('--most-used') ? mostUsedFiles() : (option('files')
 /** The share of the test files this machine takes; null for all of them. */
 const MACHINE = option('machine') ? parseMachine(option('machine')) : null;
 const RESULTS_FILE = option('results');
+const USED_CODE = option('used-code');
 const SLOW = atLeastOne('slow');
 const TIMES = atLeastOne('times');
 /** More failures than this are one large fault, not tests that change their answer: running them again tells nothing. */
@@ -264,6 +267,7 @@ async function main() {
   // The small table of word forms that pages made with formTables: 'small' get (not into dist/).
   if (!flags.has('--dist')) writeFormTables(join(outDir, 'e2e-forms'));
 
+  if (USED_CODE) mkdirSync(USED_CODE, { recursive: true });
   const server = previewServer(outDir, await freePort());
   cleanups.push(() => server.stop());
   lastResorts.push(() => server.kill());
@@ -284,9 +288,11 @@ async function main() {
   console.log(`${version.product}, serving ${outDir.replace(`${ROOT}/`, '')} at ${server.url}\n`);
 
   const measurements = [];
+  const placeOf = USED_CODE ? sourceOf(outDir) : null;
   /** Runs one test and prints its result; null when the run was interrupted meanwhile. */
   async function runTest(test, { attempt = AGAIN ? 2 : 1 } = {}) {
     const pages = [];
+    const usedCode = new Set();
     // Each test's tabs live in a browser context of their own, thrown away after it: a tab of the test before, closed,
     // could still write to the app's storage after the next test had cleared it (the reading place, saved as the page
     // hid), and that test then opened as a returning reader, at the old place, with the "What's new" card over the
@@ -337,6 +343,7 @@ async function main() {
         const page = new Page(connection, { targetId, sessionId, browserContextId, mobile, width, height, origin: server.origin, fixtures, formTables, motion });
         pages.push(page);
         await page.init();
+        if (USED_CODE) await noteUsedCode(page, usedCode, placeOf);
         if (SLOW > 1) await page.session.send('Emulation.setCPUThrottlingRate', { rate: SLOW });
         // The tab's first page of the app starts with empty localStorage, as clearStorage below leaves it. A closed tab
         // of the test before can still flush a write after that clear (the reading place, on pagehide); the next test
@@ -430,6 +437,7 @@ async function main() {
       writeFileSync(`${stem}.log`, log);
     }
     for (const page of pages) await page.close();
+    if (USED_CODE) writeFileSync(join(USED_CODE, `${test.id.replace(':', '.')}.json`), JSON.stringify({ id: test.id, seconds: Math.round(ms / 1000), functions: [...usedCode] }));
     if (browserContextId) await connection.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
     // A test that stopped the server (offline) leaves it to be started again for the next.
     if (!server.running) await server.start();
@@ -529,7 +537,7 @@ async function runSideBySide(tests, runStarted) {
     // other runs' tests while it was in place (full run of 16 Dec 2026: two quick-mark tests never saw the start screen).
     linkTree(BUILD, dir, (path) => /^(sw\.js|index\.html|e2e-forms)$/.test(relative(BUILD, path).split(sep)[0]));
     cleanups.push(async () => rmSync(dir, { recursive: true, force: true }));
-    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--results=${resultsFile}`, `--files=${shareFiles.join(',')}`, ...(again ? [`--again=${again.join(',')}`] : []), `--slow=${SLOW}`, `--times=${again ? 1 : TIMES}`, ...filters], {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--reuse', '--part', `--results=${resultsFile}`, `--files=${shareFiles.join(',')}`, ...(again ? [`--again=${again.join(',')}`] : []), `--slow=${SLOW}`, `--times=${again ? 1 : TIMES}`, ...(USED_CODE ? [`--used-code=${USED_CODE}`] : []), ...filters], {
       cwd: ROOT,
       env: { ...process.env, HILIGHT_BUILD_DIR: dir },
       stdio: ['ignore', 'pipe', 'pipe'],
