@@ -2,7 +2,9 @@ import { ENDPOINT_PAUSE_MS, endpointPaused, resumeEndpoint } from '../src/dictio
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { customUrl, parseCustom } from '../src/dictionary/custom';
 import { compoundSplits } from '../src/dictionary/compounds';
-import { fetchLemmas, forgetCompounds, lacksLemmaDefinitions, lookupWord, reflexiveFirst } from '../src/dictionary/lookup';
+import { lacksLemmaDefinitions, reflexiveFirst } from '../src/dictionary/lemma-definitions';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';

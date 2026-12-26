@@ -3,7 +3,8 @@
  * it, by scrolling or paging from earlier on, with no jump in between. A jump (Contents, search, a link, Previous or
  * Next chapter, Back to my place, a word shown from Vocabulary) never adds or removes a tick: reading starts again
  * where it landed. A short chapter that fits on one screen is read once it has been on screen while reading on, not
- * when jumped over. The story is finished (story RK3) the same way, when its last page comes on screen.
+ * when jumped over. The story is finished (story RK3) the same way, when its last page comes on screen;
+ * a book of short stories as storiesFinished says.
  */
 import { effect, untracked } from '@preact/signals';
 import type { ScreenSpan } from '../reader/reader';
@@ -12,6 +13,7 @@ import { reader } from './book-reader';
 import { readingOf, updateReading, type BookReading } from './book-reading';
 import { bookChapters } from './book-chapters';
 import { CHARS_PER_PAGE, entriesBefore, entryBounds, offsets, type StoryChars } from './contents';
+import { isOpenStoryCollection } from './starter-books';
 import { openStory, storyChars, storyEdges } from './story-range';
 import { currentSitting, noteWordsRead } from './diary';
 import { isVocabularySpan } from '../reader/highlighter';
@@ -102,6 +104,17 @@ export function withParents(toc: readonly TocItem[], read: ReadonlySet<string>):
   return all;
 }
 
+/**
+ * Whether a book of short stories is finished: every story read, or its last page reached with at least half of them
+ * read. A look at the last story alone finished all 21, and the start page offered another book (simulated reader,
+ * 25 Dec 2026).
+ */
+export function storiesFinished(stories: readonly string[], read: ReadonlySet<string>, lastPage: boolean): boolean {
+  if (stories.length === 0) return lastPage;
+  const count = stories.filter((story) => read.has(story)).length;
+  return count === stories.length || (lastPage && count * 2 >= stories.length);
+}
+
 /** A record with the entries read and Finished added; the same record when nothing is new. */
 function adding(entry: BookReading, toc: readonly TocItem[], read: readonly string[], finished: boolean): BookReading {
   const keys = withParents(toc, new Set([...entry.read, ...read]));
@@ -148,7 +161,12 @@ export function watchReading(): () => void {
     const sitting = currentSitting.peek();
     if (counted.sitting !== sitting) counted = { sitting, seen: counted.sitting === null ? counted.seen : new Set() };
     if (step.follows) noteWordsRead(newWordsOnScreen(counted.seen));
-    if (step.read.length > 0 || step.finished) updateReading(open, (entry) => adding(entry, open.toc, step.read, step.finished));
+    if (step.read.length > 0 || step.finished) {
+      updateReading(open, (entry) => {
+        const finished = isOpenStoryCollection(open) ? storiesFinished(entry.chapters ?? [], new Set([...entry.read, ...step.read]), step.finished) : step.finished;
+        return adding(entry, open.toc, step.read, finished);
+      });
+    }
     // A look while settling may be the last one: the screen is looked at again once the page has settled.
     if (settling) timer = setTimeout(look, SETTLE_MS);
   };

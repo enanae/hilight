@@ -8,6 +8,8 @@
 import { storyProgress } from '../story-range';
 import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { closeBook, openShelfBook } from '../open-book';
 import { reader } from '../book-reader';
 import { shelfOpen } from '../light-surfaces';
@@ -64,20 +66,14 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Node && root.current?.contains(event.target))) shelfOpen.value = false;
     };
-    // Captured before the shortcut handler, so that this Escape only folds the shelf.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      if (root.current?.contains(document.activeElement)) button.current?.focus();
-      shelfOpen.value = false;
-    };
     document.addEventListener('click', onClick);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      document.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
+    return () => document.removeEventListener('click', onClick);
   }, [open]);
+  useBackCloses(open, () => (shelfOpen.value = false));
+  useEscapeCloses(open, () => {
+    if (root.current?.contains(document.activeElement)) button.current?.focus();
+    shelfOpen.value = false;
+  });
 
   return (
     <div ref={root} class={['running-head', open && 'shelf-open', stripRoom && 'with-strip'].filter(Boolean).join(' ')}>

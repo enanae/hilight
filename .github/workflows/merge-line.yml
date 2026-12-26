@@ -1,0 +1,180 @@
+# All browser tests before a merge, not after it (Ane, 26 Dec 2026: "why do our browser tests keep failing? can't we
+# catch them at an earlier stage?"). On 25 Dec, 27 of 37 full runs on dev failed, and every fault that came each time
+# would have been stopped here.
+#
+# A pull request into dev joins the line with the label "ready to merge". Up to four are joined with the newest dev and
+# tested together. If everything passes, they are merged. If a browser test fails twice, only the failing tests are run
+# on each pull request alone, and those on which they fail are sent back with a comment. The others are tried again.
+# See docs/branches.md, "The line for merging", and tools/merge-line.mjs.
+name: Merge line
+on:
+  pull_request:
+    branches: [dev]
+    types: [labeled]
+permissions:
+  contents: read
+concurrency:
+  # One run at a time. A label put on for something else must not wait here.
+  group: merge-line-${{ github.event.label.name == 'ready to merge' && 'dev' || github.run_id }}
+  queue: max
+env:
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 20
+
+jobs:
+  take:
+    name: Merge line, choose
+    if: github.event.label.name == 'ready to merge' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      pulls: ${{ steps.take.outputs.pulls }}
+      base: ${{ steps.take.outputs.base }}
+      join: ${{ steps.take.outputs.join }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - id: take
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/merge-line.mjs take
+
+  checks:
+    name: Merge line, checks
+    needs: take
+    if: needs.take.outputs.join != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/join-pulls
+        with:
+          join: ${{ needs.take.outputs.join }}
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: node e2e/run.mjs --dist --files=release-check.e2e.mjs,safe-start.e2e.mjs
+
+  browser-tests:
+    name: Merge line, browser tests
+    needs: take
+    if: needs.take.outputs.join != ''
+    # As much as the job "Report" asks for in browser-tests.yml: GitHub does not start a run that asks for more.
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+    uses: ./.github/workflows/browser-tests.yml
+    with:
+      join: ${{ needs.take.outputs.join }}
+
+  judge:
+    name: Merge line, merge or send back
+    needs: [take, checks, browser-tests]
+    if: always() && needs.take.outputs.join != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      statuses: write
+    outputs:
+      failing: ${{ steps.judge.outputs.failing }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: results-*
+          path: results
+      - id: judge
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PULLS: ${{ needs.take.outputs.pulls }}
+          BASE: ${{ needs.take.outputs.base }}
+          CHECKS: ${{ needs.checks.result }}
+          MACHINES: 6
+        run: node tools/merge-line.mjs judge results
+
+  alone:
+    name: Merge line, the failing tests on #${{ matrix.pull.number }} alone
+    needs: [take, judge]
+    if: always() && needs.judge.outputs.failing != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      # The two places that dev-gate.yml has for running only the failing tests.
+      group: failing-tests-${{ (strategy.job-index == 0 || strategy.job-index == 2) && 'push' || 'pull_request' }}
+      queue: max
+    strategy:
+      fail-fast: false
+      matrix:
+        pull: ${{ fromJSON(needs.take.outputs.pulls) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: ./.github/actions/join-pulls
+        with:
+          join: ${{ needs.take.outputs.base }} ${{ matrix.pull.sha }}
+      - uses: ./.github/actions/browser-test-machine
+      - env:
+          FAILING: ${{ needs.judge.outputs.failing }}
+        # A failure here is the answer that is asked for: the next job acts on it.
+        run: node e2e/run.mjs $FAILING --repeat-failures --results=alone.json || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: alone-${{ matrix.pull.number }}
+          path: alone.json
+          if-no-files-found: ignore
+
+  blame:
+    name: Merge line, send back
+    needs: [take, judge, alone]
+    if: always() && needs.judge.outputs.failing != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+      statuses: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      # Into a folder for each pull request, also when there is only one: alone-<number>/alone.json.
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: alone-*
+          path: alone
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PULLS: ${{ needs.take.outputs.pulls }}
+          BASE: ${{ needs.take.outputs.base }}
+        run: node tools/merge-line.mjs blame alone

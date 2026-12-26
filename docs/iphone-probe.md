@@ -120,3 +120,9 @@ and whether any saved word is missing (`lost`, `changed`). Example:
 `open-book.js` (pack `es`) opens the well-used reader's book the first time, again after Home, and by loading the app
 with the book open. For each it reports when the page naming the steps, the first word, the first highlight and the end
 of the marking came, and what was waited for meanwhile: files, answers of the database, and long gaps between frames.
+
+To compare two versions, let them take turns on one Mac:
+`{ "probe": "open-book.js", "pack": "es-turns", "from": "<earlier commit>", "app": "<commit measured>" }`. The earlier
+version is on port 4173 and the other on 4174, each with its own storage, and Safari goes from one to the other after
+every load. `version` in each report is `earlier` or `now`. Do not compare figures from two Macs: on 25 December 2026
+the same version was half as slow again on a busier one.

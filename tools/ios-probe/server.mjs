@@ -11,6 +11,8 @@
  * With an earlier version's build in dist-before/, that version is served first and the probe asks for dist/ later
  * (/probe/serve?version=now), as when a new version is put on the site (update-walk.js).
  *
+ * dist/ is on the next port meanwhile, with a storage of its own: open-book.js times the two in turn there.
+ *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
 import { execFile, execFileSync } from 'node:child_process';
@@ -24,6 +26,9 @@ import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
 import { inputAndroid, shootAndroid, turnAndroid } from './android.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
+import { pageAnswer, wiktionaryAnswer } from '../../e2e/lib/network.mjs';
+import { storeSomethingToRename, TEXT_FIELDS } from '../../e2e/lib/text-fields.mjs';
+import { handIn } from './finger/order.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -31,6 +36,8 @@ const port = Number(value('--port', '4173'));
 /** --device AndroidPhone or AndroidTablet: the emulator adb reaches, instead of the booted simulator. */
 const android = value('--device', 'iPhone').startsWith('Android');
 const out = resolve(value('--out', 'ios-probe-out'));
+/** With an earlier version in dist-before/, dist/ is on the next port too, so that a probe can time the two in turn (open-book.js). */
+const besidePort = port + 1;
 const VERSIONS = { now: resolve('dist'), before: resolve('dist-before') };
 let dist = existsSync(VERSIONS.before) ? VERSIONS.before : VERSIONS.now;
 /** The version a build names in its page (<meta name="build">). */
@@ -39,6 +46,11 @@ const SAFARI = 'com.apple.mobilesafari';
 mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.epub': 'application/epub+zip' };
+/** The scripts added to the app's page; the probe last, as it uses the others. */
+const SCRIPTS = ['helpers.js', 'finger/page.js', 'finger/walk.js', 'text-fields.js', 'probe.js'];
+/** The hand in the simulator (finger/Finger.swift), for the probes that act through it. */
+const giveToTheHand = handIn(join(out, 'finger'));
+const wiktionary = JSON.parse(readFileSync(new URL('../../e2e/fixtures/wiktionary.json', import.meta.url), 'utf8'));
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
 // Test files a probe can open (/probe/files/<name>): e2e/fixtures/files, and the e2e books made by books.mjs.
@@ -203,9 +215,30 @@ function body(request) {
   });
 }
 
-createServer(async (request, response) => {
+async function answer(request, response) {
   const url = new URL(request.url, 'http://x');
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
+  if (['/probe/finger/page.js', '/probe/finger/walk.js'].includes(url.pathname)) {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./finger/${basename(url.pathname)}`, import.meta.url)));
+  }
+  if (url.pathname === '/probe/text-fields.js') {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(`window.__textFields = { fields: ${JSON.stringify(TEXT_FIELDS)}, storeSomethingToRename: ${storeSomethingToRename} };`);
+  }
+  if (url.pathname === '/probe/finger') {
+    const answer = await giveToTheHand(JSON.parse(await body(request)));
+    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+  }
+  // One of the browser tests' books by its name there (e2e/fixtures/books.mjs).
+  if (url.pathname.startsWith('/probe/book/')) {
+    const path = books[basename(url.pathname)];
+    return path ? response.writeHead(200, { 'content-type': TYPES['.epub'] }).end(readFileSync(path)) : response.writeHead(404).end();
+  }
+  // Wiktionary's answer in the browser tests, for a probe that must see the same definitions every time.
+  if (url.pathname === '/probe/wiktionary') {
+    const asked = new URL(url.searchParams.get('url'));
+    const [status, answer] = asked.pathname === '/w/api.php' ? pageAnswer(asked, wiktionary) : wiktionaryAnswer(asked, wiktionary);
+    return response.writeHead(status, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+  }
   if (url.pathname.startsWith('/probe/files/')) {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
@@ -337,14 +370,19 @@ createServer(async (request, response) => {
     return response.writeHead(204).end();
   }
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
-  let path = normalize(join(dist, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
-  if (!path.startsWith(dist)) return response.writeHead(403).end();
+  const site = request.socket.localPort === besidePort ? VERSIONS.now : dist;
+  let path = normalize(join(site, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
+  if (!path.startsWith(site)) return response.writeHead(403).end();
   // A built file of the other version is not on the site any more: missing, as there, never the page in its place.
   if (url.pathname.startsWith('/hilight/assets/') && !existsSync(path)) return response.writeHead(404).end();
-  if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
+  if (!existsSync(path) || statSync(path).isDirectory()) path = join(site, 'index.html');
   let data = readFileSync(path);
   if (path.endsWith('.html')) {
-    data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
+    data = data.toString().replace('</head>', `${SCRIPTS.map((src) => `<script src="/probe/${src}"></script>`).join('')}</head>`);
   }
   response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
-}).listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
+}
+const server = createServer(answer);
+const besideServer = createServer(answer);
+server.listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
+if (dist === VERSIONS.before) besideServer.listen(besidePort);

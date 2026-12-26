@@ -458,6 +458,7 @@ kondang	Adjective	famous
 kotamadya	Noun	city (with its own government)
 kriket	Noun	cricket (the sport)
 krn	Abbreviation	because (karena)
+kunang-kunang	Noun	firefly
 kusam	Adjective	dull, faded
 kutipan	Noun	quotation, excerpt
 lain-lain	Pronoun	others, and so on
@@ -1441,6 +1442,7 @@ tikungan	Noun	bend (in a road)
 timbunan	Noun	pile, heap
 timnas	Noun	national team
 tipikal	Adjective	typical
+tonggeret	Noun	cicada
 triliunan	Determiner	trillions of
 tsb	Abbreviation	that, the aforementioned (tersebut)
 ttg	Abbreviation	about (tentang)
