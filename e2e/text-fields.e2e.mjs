@@ -113,34 +113,41 @@ async function openKeyboard(page, field, left) {
     (selector, height) => {
       document.querySelector(selector).focus();
       Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => height });
-      window.visualViewport.dispatchEvent(new Event('resize'));
     },
     field,
     left,
   );
-  await page.settled();
+  // Safari tells of a new size several times while the keyboard comes up; the place must be the same each time.
+  for (let time = 0; time < 2; time++) {
+    await page.evaluate(() => window.visualViewport.dispatchEvent(new Event('resize')));
+    await page.settled();
+  }
 }
 
-/** On its side, a phone's keyboard leaves about 100 px: a field in the word's card must not lie behind the card's own buttons. */
+/** On its side, a phone's keyboard leaves 60 to 105 px: a field in the word's card must not lie behind the card's own buttons. */
 export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
-  const LEFT_ABOVE_KEYBOARD = 105;
+  const LEAST_ABOVE_KEYBOARD = 61;
+  const MOST_ABOVE_KEYBOARD = 105;
   const covered = [];
-  for (const { field, ...entry } of [fieldNamed("a new list's name"), fieldNamed('another word to look up')]) {
+  const inTheCard = [fieldNamed("a new list's name"), fieldNamed('another word to look up')];
+  const cases = [LEAST_ABOVE_KEYBOARD, MOST_ABOVE_KEYBOARD].flatMap((left) => inTheCard.map((entry) => ({ ...entry, left })));
+  for (const { field, left, ...entry } of cases) {
     const page = await openField(ctx, { width: 750, height: 338, mobile: true }, { field, ...entry });
-    await openKeyboard(page, field, LEFT_ABOVE_KEYBOARD);
+    await openKeyboard(page, field, left);
     // The card is placed again once the visible part has changed.
     const seen = page.waitFor(
-      (selector, left) => {
+      (selector, visible) => {
         const input = document.querySelector(selector);
         const { left: x, top, width, height } = input.getBoundingClientRect();
-        const middle = top + height / 2;
-        return middle > 0 && middle < left && document.elementFromPoint(x + width / 2, middle) === input;
+        const shows = (y) => y > 0 && y < visible && document.elementFromPoint(x + width / 2, y) === input;
+        // The line of letters, which is the middle half of the field.
+        return shows(top + height / 4) && shows(top + (3 * height) / 4);
       },
       { message: `${entry.name} in sight`, timeout: 5_000 },
       field,
-      LEFT_ABOVE_KEYBOARD,
+      left,
     );
-    await seen.catch(() => covered.push(entry.name));
+    await seen.catch(() => covered.push(`${entry.name}, ${left} px left`));
     await page.close();
   }
   assert.deepEqual(covered, [], 'the fields can be seen while they are typed in');

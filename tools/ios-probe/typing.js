@@ -31,7 +31,8 @@
     const input = () => document.querySelector(field);
     await until(() => e2e().visible(input()), `the field for ${name}`);
     await report(`${name}: before`);
-    await window.hand.tap(input());
+    // A field that has the focus as it opens can lie behind the keyboard until the first letter: a tap would hit a key.
+    if (lineInSight(input()) || document.activeElement !== input()) await window.hand.tap(input());
     await sleep(1500);
     await report(`${name}: tapped`, { letters: getComputedStyle(input()).fontSize });
     await window.hand.type(typed);
@@ -88,12 +89,15 @@
     return touched === field;
   }
 
+  /** What a list may lose at its top on a phone on its side, where its first line is still seen. */
+  const LEAST_LINE_PX = 20;
+
   /** The top of the list on the part of the screen above the keyboard, where Vocabulary's search puts what it found. */
   function foundOutOfSight() {
     const list = document.querySelector('#vocab-panel.open .vocab-scroll');
     if (!document.activeElement?.matches('.vocab-search') || !list) return [];
     const hiddenBy = window.hand.seenFrom().y - list.getBoundingClientRect().top;
-    return hiddenBy > 1 ? [`the words found begin ${Math.round(hiddenBy)} px above the screen`] : [];
+    return hiddenBy > LEAST_LINE_PX ? [`the words found begin ${Math.round(hiddenBy)} px above the screen`] : [];
   }
 
   /** With the keyboard closed, the row with Close is back at the foot of every open place. */
