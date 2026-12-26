@@ -378,11 +378,12 @@ const NAMES_A_SPELLING =
  * A line that only says which form of a word this is, which the export does not mark either: "third-person singular
  * synthetic future indicative of ма́ти impf (máty)", "vocative/locative singular of serwis", "active of rilis". In the
  * downloaded dictionaries about 2,300 words have one (24 Dec 2026): Polish 830, Indonesian 610, Ukrainian 460, Finnish
- * 360, Swedish 40, French 30. Turkish writes "third-person singular single-possession possessive nominative of mahkeme".
+ * 360, Swedish 40, French 30. Turkish writes "third-person singular single-possession possessive nominative of mahkeme"
+ * and "second/third-person singular single-possession possessive ablative of saat".
  * Written in grammar words alone, so that "degree of purity" and "first of all" stay definitions.
  */
 const GRAMMAR_WORD =
-  '(?:(?:first|second|third)(?:-person| (?=singular|plural))|single-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old)';
+  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old)';
 const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
 
 /**

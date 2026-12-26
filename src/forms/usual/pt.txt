@@ -14,7 +14,7 @@ atestado atestado
 atriz atriz
 bancada bancada
 baseado basear
-basta bastar
+basta basta
 branco branco
 busca busca
 calçada calçada

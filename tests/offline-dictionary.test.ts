@@ -310,6 +310,14 @@ describe('a form looked up offline', () => {
     expect(definitionHtml('@end of story@alternative form of end of story', 'English', 'en')).toContain('title="end of story"');
   });
 
+  it.each([
+    ['second/third-person singular single-possession possessive ablative of saat', 'saat'],
+    ['third singular possessive of sıra', 'sıra'],
+    ['third-person singular multiple-possession locative of açık', 'açık'],
+  ])('knows a Turkish line that only names the form: %s', (line, word) => {
+    expect(definitionHtml(line, 'Turkish', 'tr')).toContain(`title="${word}"`);
+  });
+
   it('reads a line the export marked already once, without showing its marks (24 Dec 2026)', () => {
     expect(definitionHtml('@är@pronunciation spelling of är', 'Swedish', 'sv')).not.toContain('@');
     expect(definitionHtml('@अंदर@alternative spelling of अंदर (andar)', 'Hindi', 'hi')).toContain('title="अंदर"');

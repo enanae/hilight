@@ -142,7 +142,6 @@ saçma	lead
 sefer	time
 seyretmek	watch
 siktiğim	fucking
-silmek	delete
 sinir	nerve
 siper	trench
 somun	nut
