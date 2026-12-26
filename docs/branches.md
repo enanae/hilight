@@ -10,10 +10,11 @@ Ane, 20 Dec 2026: "let's use a dev branch consistently for better CI", and "we d
 ## How a change travels
 
 1. Start a branch from the latest `dev`: `git fetch origin dev && git checkout -b <branch> origin/dev`.
-2. Open the pull request **into `dev`** (base `dev`), never into `main`.
-3. The pull request must pass its checks: **Checks** (type check and unit tests), **Browser tests** (the actions readers use most) and, when it changes the app, the **Speed budget**, which compares the pull request with the `dev` commit it starts from. Plain-English text goes through the text check, and no test is left failing.
-4. Put the label `ready to merge` on it: `gh api -X POST repos/enanae/hilight/issues/<number>/labels -f 'labels[]=ready to merge'`. It is then tested with the newest `dev`, by all the browser tests, and merged if they pass (the next section). Do not merge it yourself.
-5. When the updates in `dev` are to go live, they go out from a release branch, as below. Only the coordinator, or the thread the coordinator hands the release to, does this.
+2. Before you open a pull request that changes the app, run `node tools/tests-for.mjs`: about five minutes of the browser tests that your change is most likely to break ([`e2e/README.md`](../e2e/README.md)).
+3. Open the pull request **into `dev`** (base `dev`), never into `main`.
+4. The pull request must pass its checks: **Checks** (type check and unit tests), **Browser tests** (the actions readers use most) and, when it changes the app, the **Speed budget**, which compares the pull request with the `dev` commit it starts from. Plain-English text goes through the text check, and no test is left failing.
+5. Put the label `ready to merge` on it: `gh api -X POST repos/enanae/hilight/issues/<number>/labels -f 'labels[]=ready to merge'`. It is then tested with the newest `dev`, by all the browser tests, and merged if they pass (the next section). Do not merge it yourself.
+6. When the updates in `dev` are to go live, they go out from a release branch, as below. Only the coordinator, or the thread the coordinator hands the release to, does this.
 
 ## The line for merging
 

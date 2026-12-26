@@ -4,12 +4,20 @@
  * large animals" while reading, "head" in Vocabulary and in Practice.
  *
  * The first of these that says anything decides:
- * 1. the definition the reader picked (sense-picks.ts);
+ * 1. the definition the reader picked for the word (picked-definition.ts);
  * 2. the one the panel showed for this very sentence (encounters.ts);
  * 3. the one that fits the sentence at hand;
  * 4. the one the panel showed last in another sentence that said which is meant;
  * 5. the one it showed last as a guess, which is what the reader saw;
  * 6. the usual one: of the word type that text uses most, else the dictionary's first.
+ *
+ * One the reader picked on another form of the word then stands in for the definition that 2 to 6 give, where both are
+ * of the same dictionary word: it says which definition of portare is meant, not whether Italian porta is portare or "door".
+ *
+ * What the reader picked or saw for a word can be missing from its entry: Japanese 頭 in 1頭 is "(counts large animals)"
+ * by HiLight's own list. It is then added to the entry's (groupsOf), so that no pick is lost and no screen shows another
+ * definition than the one seen while reading. One seen for another form of the word is not added: Danish dør was read
+ * as "door", which is no definition of dø, "to die", in Vocabulary.
  */
 import { typeRank, type WordTypes } from '../dictionary/word-types';
 import { fittingSense, grammarWordSense, type SentenceTranslations } from '../dictionary/sense-fit';
@@ -18,8 +26,8 @@ import { isLetterName } from '../dictionary/letter-names';
 import { tableForm } from '../forms/registry';
 import { grammarWords } from '../phrases/grammar-words';
 import { spellingKeyOf } from '../text/word-key';
+import { readingOf } from '../text/word-reading';
 import type { Definition, DictionaryEntry } from '../types';
-import { levelForms } from '../vocab/level-forms';
 import { vocabulary } from '../vocab/vocabulary';
 import { closestText } from './closest-text';
 import { chosenIn, defineGroups, type ChosenSense, type DefineGroup } from './components/vocab/define-groups';
@@ -29,8 +37,10 @@ import { lemmaByFrame } from './frame-lemma';
 import { senseOutsideItsPhrase } from './phrase-senses';
 import { classAfterPronoun } from './pronominal-senses';
 import { isPersonSense, senseByVerb } from './pronoun-person';
-import { pickedSense } from './sense-picks';
+import { ownerOf } from './definition-owner';
+import { definitionsPicked, ownPicks } from './picked-definition';
 import type { WordInSentence } from './sentence-help';
+import { ownSpellings, spellingsOf } from './word-spellings';
 
 /** The word whose definition is shown, and the sentence it stands in there, if any. */
 export interface WordShown {
@@ -51,11 +61,12 @@ export interface Choice {
 
 /** The definition the panel shows, of `senses` in its order; `entry` is the word's as printed. It does not ask what it showed before. */
 export function definitionWhileReading(senses: readonly Sense[], shown: WordShown, entry: DictionaryEntry | null): Choice {
-  const picked = placeOf(senses, pickedSense(shown.language, shown.word));
+  const picked = firstPlace(senses, ownPicks(shown.language, shown.word));
   if (picked >= 0) return { at: picked, settled: true };
   const fitting = fittingSentence(senses, shown, entry);
-  if (fitting >= 0) return { at: fitting, settled: true };
-  return usualDefinition(senses, shown);
+  const choice = fitting >= 0 ? { at: fitting, settled: true } : usualDefinition(senses, shown);
+  const onAForm = pickedOnAForm(senses, shown, entry, choice.at);
+  return onAForm >= 0 ? { at: onAForm, settled: true } : choice;
 }
 
 /** The definition of a word shown apart from the page it was read on, of the entry's definitions as its page groups them. */
@@ -63,18 +74,46 @@ export function definitionOf(entry: DictionaryEntry, shown: WordShown, types: Wo
   return definitionAmong(groupsOf(entry, shown, types), entry, shown);
 }
 
-/** The entry's definitions as the word's page groups them, those of the word type text uses most first. */
-export function groupsOf(entry: DictionaryEntry | null, { language, word }: WordShown, types: WordTypes | null): DefineGroup[] {
+/**
+ * The entry's definitions as the word's page groups them, those of the word type text uses most first; before them what
+ * the reader picked or saw for the word that the entry does not have.
+ */
+export function groupsOf(entry: DictionaryEntry | null, shown: WordShown, types: WordTypes | null): DefineGroup[] {
+  const groups = entryGroups(entry, shown, types);
+  if (!entry) return groups;
+  const added = missingFrom(groups.flatMap((group) => group.senses), shown);
+  return added.length === 0 ? groups : [{ word: entry.word, own: true, kind: '', senses: added }, ...groups];
+}
+
+function entryGroups(entry: DictionaryEntry | null, { language, word }: WordShown, types: WordTypes | null): DefineGroup[] {
   return defineGroups(entry, entry?.word ?? word, vocabulary.levelWord(language, spellingKeyOf(word, language)), (owner, kind) => typeRank(types, language, entry?.word ?? word, owner, kind));
 }
+
+/** The definitions the reader picked or saw for the word itself that `senses` have neither as such nor in other words. */
+function missingFrom(senses: readonly Sense[], shown: WordShown): Sense[] {
+  const own = ownSpellings(shown.language, shown.word);
+  const picked = picksMissingFrom(senses, shown);
+  const { before, guessed } = seenIn(lookUpsOf(shown.language, own), shown.around);
+  const seen = [...before, ...guessed].slice(0, 1).filter((text) => closestPlace(senses, [text]) < 0);
+  return [...picked, ...seen.filter((text) => !picked.some((pick) => pick.text === text)).map(asSense)];
+}
+
+const asSense = (text: string): Sense => ({ text, partOfSpeech: '' });
+
+/** The definitions the reader picked for the word itself that `senses` no longer have: a pick stays though the dictionary changes. */
+export const picksMissingFrom = (senses: readonly Sense[], { language, word }: WordShown): Sense[] =>
+  ownPicks(language, word)
+    .filter((text) => placeOf(senses, text) < 0)
+    .map(asSense);
 
 /** As definitionOf, of groups already made. */
 export function definitionAmong(groups: readonly DefineGroup[], entry: DictionaryEntry | null, shown: WordShown): ChosenSense | null {
   const all = groups.flatMap((group) => group.senses);
   if (all.length === 0) return null;
+  const picked = firstPlace(all, ownPicks(shown.language, shown.word));
+  if (picked >= 0) return chosenIn(groups, all[picked]!);
   const seen = seenDefinitions(shown);
   const places = [
-    () => placeOf(all, pickedSense(shown.language, shown.word)),
     () => closestPlace(all, seen.here),
     () => fittingSentence(all, shown, entry),
     () => closestPlace(all, seen.before),
@@ -83,7 +122,9 @@ export function definitionAmong(groups: readonly DefineGroup[], entry: Dictionar
   ];
   for (const place of places) {
     const at = place();
-    if (at >= 0) return chosenIn(groups, all[at]!);
+    if (at < 0) continue;
+    const onAForm = pickedOnAForm(all, shown, entry, at);
+    return chosenIn(groups, all[onAForm >= 0 ? onAForm : at]!);
   }
   return null;
 }
@@ -97,14 +138,15 @@ export function entryShowing(entry: DictionaryEntry, shown: WordShown, types: Wo
   if (entry.definitions[0]?.expression !== undefined) return entry;
   const text = definitionOf(entry, shown, types)?.sense.text;
   const senses = [...entry.definitions, ...(entry.lemmaDefinitions ?? [])].filter((d) => !d.formOf);
-  const first = senses.find((d) => d.text === text);
-  return first && first !== senses[0] ? withSenseFirst(entry, first) : entry;
+  if (text === undefined) return entry;
+  const first = senses.find((d) => d.text === text) ?? { partOfSpeech: '', text };
+  return first !== senses[0] ? withSenseFirst(entry, first) : entry;
 }
 
 /** The entry with `first`, one of its own senses or of its dictionary form's, moved to the front of the senses it is shown with. */
 function withSenseFirst(entry: DictionaryEntry, first: Definition): DictionaryEntry {
   const firstOf = (list: Definition[]) => [first, ...list.filter((d) => d !== first)];
-  if (entry.definitions.includes(first)) return { ...entry, definitions: firstOf(entry.definitions) };
+  if (entry.definitions.includes(first) || !entry.lemmaDefinitions?.includes(first)) return { ...entry, definitions: firstOf(entry.definitions) };
   if (!entry.definitions.some((d) => !d.formOf)) return { ...entry, lemmaDefinitions: firstOf(entry.lemmaDefinitions ?? []) };
   return { ...entry, definitions: [first, ...entry.definitions], lemmaDefinitions: (entry.lemmaDefinitions ?? []).filter((d) => d !== first) };
 }
@@ -116,12 +158,28 @@ function withSenseFirst(entry: DictionaryEntry, first: Definition): DictionaryEn
  */
 export function isDefinitionKnown(entry: DictionaryEntry, shown: WordShown): boolean {
   const all = groupsOf(entry, shown, null).flatMap((group) => group.senses);
-  return placeOf(all, pickedSense(shown.language, shown.word)) >= 0 || closestPlace(all, seenDefinitions(shown).here) >= 0;
+  if (firstPlace(all, ownPicks(shown.language, shown.word)) >= 0 || closestPlace(all, seenDefinitions(shown).here) >= 0) return true;
+  return all.length > 0 && all.every((_, at) => pickedOnAForm(all, shown, entry, at) >= 0);
+}
+
+/** Where the first of the texts that the list has is; -1 when it has none of them. */
+function firstPlace(senses: readonly Sense[], texts: readonly string[]): number {
+  for (const text of texts) {
+    const at = placeOf(senses, text);
+    if (at >= 0) return at;
+  }
+  return -1;
+}
+
+/** Where the definition picked on a form of the word is, among those of the dictionary word that the one at `at` belongs to; -1 for none. */
+function pickedOnAForm(senses: readonly Sense[], { language, word }: WordShown, entry: DictionaryEntry | null, at: number): number {
+  const owner = (place: number) => entry && ownerOf(entry, senses[place]!.text);
+  const picked = definitionsPicked(language, word).map((text) => placeOf(senses, text));
+  return picked.find((place) => place >= 0 && at >= 0 && owner(place) === owner(at)) ?? -1;
 }
 
 /** Where a definition kept as text is in the list, also where its text has been made more readable since; -1 when it is not. */
-function placeOf(senses: readonly Sense[], text: string | null): number {
-  if (text === null) return -1;
+function placeOf(senses: readonly Sense[], text: string): number {
   const exact = senses.findIndex((sense) => sense.text === text);
   return exact >= 0 ? exact : senses.findIndex((sense) => sameDefinition(sense.text, text));
 }
@@ -143,6 +201,24 @@ function closestPlace(senses: readonly Sense[], texts: readonly string[]): numbe
   return -1;
 }
 
+/**
+ * How the word is read with the definition shown: as the panel said beside it, where that is not the word's usual
+ * reading (頭 is とう in 1頭, and あたま, "head", otherwise).
+ */
+export function readingShown(language: string, word: string, definition: string | undefined): string | undefined {
+  const saysTheSame = (other: string) => closestPlace([{ text: definition!, partOfSpeech: '' }], [other]) === 0;
+  const met = definition === undefined ? undefined : lookUpsOf(language, spellingsOf(language, word)).find((one) => one.reading !== undefined && one.definition !== undefined && saysTheSame(one.definition));
+  return met?.reading ?? readingOf(word, language);
+}
+
+/** The last look-up of each of the spellings, the newest first. */
+function lookUpsOf(language: string, spellings: readonly string[]): Encounter[] {
+  return spellings
+    .map((form) => lastEncounter(language, form))
+    .filter((encounter): encounter is Encounter => encounter !== null)
+    .sort((a, b) => b.at - a.at);
+}
+
 /** Definitions the panel showed for the word or a form of it, the newest first. */
 interface Seen {
   /** For this very sentence, which said that it is meant. */
@@ -153,12 +229,9 @@ interface Seen {
   guessed: string[];
 }
 
-function seenDefinitions({ language, word, around }: WordShown): Seen {
-  const saved = spellingKeyOf(word, language);
-  const met = [saved, ...levelForms.formsOf(language, saved)]
-    .map((form) => lastEncounter(language, form))
-    .filter((encounter): encounter is Encounter => encounter !== null)
-    .sort((a, b) => b.at - a.at);
+const seenDefinitions = ({ language, word, around }: WordShown): Seen => seenIn(lookUpsOf(language, spellingsOf(language, word)), around);
+
+function seenIn(met: readonly Encounter[], around: WordShown['around']): Seen {
   const settled = met.filter((encounter) => encounter.definition !== undefined && !encounter.guessed);
   return {
     here: around ? settled.filter((encounter) => isSameSentence(encounter.sentence, around.sentence)).map((encounter) => encounter.definition!) : [],
