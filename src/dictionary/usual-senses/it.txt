@@ -112,7 +112,6 @@ bruno	brown
 brusco	abrupt
 bucato	laundry
 buono	Adjective	good
-buono	Noun	voucher
 bustina	forage
 busto	bust
 caccia	Noun	hunting; hunt
