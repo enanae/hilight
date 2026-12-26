@@ -192,6 +192,12 @@ export async function afterPickingTheOtherLanguage(ctx) {
   await page.close();
 }
 
+/**
+ * How long the app may take to count a chapter as read. Scrolled to its end before the page had settled after the jump
+ * there, it counts once there was time to read the last screen: 8 seconds for the last story (reading-tracker.ts).
+ */
+const COUNTED_AS_READ = { timeout: 20_000 };
+
 /** Reads to the end of the open book, chapter by chapter, with the buttons at the chapters' ends. */
 async function readToTheEnd(page) {
   const LONGEST_TEST_BOOK = 12;
@@ -201,7 +207,10 @@ async function readToTheEnd(page) {
       scroller.scrollTop = scroller.scrollHeight;
     });
     await page.settled({ atLeast: 300 });
-    if (await page.evaluate(() => Boolean(window.__e2e.root().querySelector('.hl-book-end .hl-book-known')))) break;
+    // A chapter's end is drawn once its words are counted. Before that, the button to the next page is there already, and
+    // pressing it went past the end of the book. A page outside the story has no such end, and is gone on from.
+    const end = await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end')?.className, { message: 'the end of the chapter' }).catch(() => '');
+    if (end.includes('hl-book-end')) break;
     await page.evaluate(() => window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])')?.click());
     await page.settled({ atLeast: 300 });
     await page.waitFor(() => !window.__e2e.busy(), { message: 'the next chapter' });
@@ -218,7 +227,7 @@ export async function afterTheBookIsFinished(ctx) {
   const page = await readerOfTwoBooks(ctx);
   await readToTheEnd(page);
   const isFinished = () => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).some((book) => book.finished);
-  await page.waitFor(isFinished, { message: 'the book kept as finished' });
+  await page.waitFor(isFinished, { message: 'the book kept as finished', ...COUNTED_AS_READ });
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-band')?.textContent.trim() === 'Open a book', { message: 'Open a book as the main button' });
   const recent = await page.evaluate(() => [...document.querySelectorAll('.start-recent-list .start-book-title')].map((title) => title.textContent.trim()));
@@ -249,7 +258,7 @@ export async function afterALookAtTheLastStory(ctx) {
   // Past the time a page takes to settle after a jump, in which nothing counts as read.
   await page.settled({ atLeast: 1000 });
   await readToTheEnd(page);
-  await page.waitFor(() => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).some((book) => book.read.length === 1), { message: 'the last story kept as read' });
+  await page.waitFor(() => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).some((book) => book.read.length === 1), { message: 'the last story kept as read', ...COUNTED_AS_READ });
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-band')?.textContent.trim().startsWith('Continue reading'), { message: 'Continue reading as the main button' });
   await page.close();
