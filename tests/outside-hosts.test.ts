@@ -11,7 +11,7 @@ const { readFileSync, readdirSync } = await vi.importActual<{
 const read = (path: string) => new TextDecoder().decode(readFileSync(path));
 
 /** Addresses in the code that are not places on the web: XML namespaces, a stand-in base for URL parsing, an example in a placeholder. */
-const NOT_ADDRESSES = new Set(['http://www.w3.org', 'http://www.idpf.org', 'http://localhost', 'https://api.example.com']);
+const NOT_ADDRESSES = new Set(['http://www.w3.org', 'http://www.idpf.org', 'http://localhost', 'https://example.com']);
 
 /** Every origin (scheme and host) written in the app's own code, with the first file that names it. */
 function originsInCode(): Map<string, string> {
