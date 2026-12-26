@@ -229,6 +229,23 @@ describe('navigation', () => {
     expect(reader.busy.value).toBe(false);
   });
 
+  it('tells the place chosen while its section loads, and none once it is shown', async () => {
+    const { book, hold } = fakeBook();
+    await reader.open(book, 'en');
+    expect(reader.headedFor()).toBeNull();
+    const release = hold(2);
+    const loading = reader.goTo({ sectionIndex: 2, fragment: 'last' });
+    expect(reader.headedFor()).toEqual({ sectionIndex: 2, scrollFraction: 0, fragment: 'last' });
+    release();
+    await loading;
+    expect(reader.headedFor()).toBeNull();
+    const releaseFirst = hold(0);
+    const back = reader.returnTo({ sectionIndex: 0, scrollFraction: 0.5 });
+    expect(reader.headedFor()).toMatchObject({ sectionIndex: 0, scrollFraction: 0.5 });
+    releaseFirst();
+    await back;
+  });
+
   it('a link inside the book goes where it resolves; a web link opens a window', async () => {
     const open = vi.spyOn(window, 'open').mockImplementation(() => null);
     const { book } = fakeBook();

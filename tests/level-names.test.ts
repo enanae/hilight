@@ -42,7 +42,14 @@ describe('level names', () => {
   it('leave a choice made while the saved words are counted, here or in another tab', async () => {
     const choices: [string, (names: typeof import('../src/app/level-names')) => void][] = [
       ['here', (names) => names.chooseLevelNames(false)],
-      ['in another tab', () => localStorage.setItem('hilight-level-names', 'samples-chosen')],
+      [
+        'in another tab',
+        () => {
+          // As the browser does it: stored, and told to this tab.
+          localStorage.setItem('hilight-level-names', 'samples-chosen');
+          window.dispatchEvent(new StorageEvent('storage', { key: 'hilight-level-names', newValue: 'samples-chosen' }));
+        },
+      ],
     ];
     for (const [where, choose] of choices) {
       localStorage.clear();

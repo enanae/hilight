@@ -839,10 +839,10 @@ export async function saveJapaneseByPack(kept: JapaneseByPack): Promise<void> {
   await (await library()).put('books', kept, JAPANESE_BY_PACK);
 }
 
-/** Give the open shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
-export async function renameOpenShelfBook(title: string): Promise<boolean> {
+/** Give a shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
+export async function renameShelfBook(id: string, title: string): Promise<boolean> {
   const tx = (await library()).transaction('books', 'readwrite');
-  const [id, shelf] = await Promise.all([tx.store.get(OPEN_BOOK), tx.store.get(SHELF)]);
+  const shelf = await tx.store.get(SHELF);
   const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
   const found = books.some((b) => b.id === id);
   if (found) queued(tx.store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF));
@@ -925,13 +925,13 @@ export async function removeShelfBook(id: string): Promise<void> {
 }
 
 /**
- * The book open when the page was left, with its place, or null when the
- * reader closed it. A book kept by a version before the shelf is returned
+ * The book `wanted`, kept under that id on the shelf, with its place; without one, the book open when the page was
+ * left. Null when the reader closed it, or it is not on the shelf any more. A book kept by a version before the shelf is returned
  * without an id; it moves to the shelf when it is shown (see saveBook).
  */
-export async function loadBook(): Promise<SavedBook | null> {
+export async function loadBook(wanted?: string | null): Promise<SavedBook | null> {
   const db = await library();
-  const id = await db.get('books', OPEN_BOOK);
+  const id: unknown = wanted ?? (await db.get('books', OPEN_BOOK));
   if (typeof id === 'string') {
     const entry = (await shelfBooks()).find((b) => b.id === id);
     const file = entry ? await shelfBookFile(id) : null;

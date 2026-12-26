@@ -47,3 +47,17 @@ export async function theStartPageKnowsWhatWasReadInAnotherTab(ctx) {
   await page.close();
   await other.close();
 }
+
+/** Two tabs: a setting changed in one is changed in the other, and stays when that one changes a setting of its own. */
+export async function aSettingChangedInOneTabIsChangedInTheOther(ctx) {
+  const other = await ctx.newPage();
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await other.goto(ctx.appUrl);
+  await other.waitFor(() => document.documentElement.dataset.theme !== undefined, { message: 'the other tab ready' });
+  await other.evaluate(() => localStorage.setItem('hilight-theme', 'dark'));
+  await page.waitFor(() => document.documentElement.dataset.theme === 'dark', { message: 'the first tab dark too' });
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-theme')), 'dark');
+  await page.close();
+  await other.close();
+}

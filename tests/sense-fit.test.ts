@@ -25,6 +25,21 @@ describe('the meaning the translation fits (F1)', () => {
     expect(senseFittingTranslation(['one', 'the same', 'a, an'], 'An elephant wants to drink water.', 'en')).toBe(2);
   });
 
+  it('counts a word that a meaning has twice once: "Feuer!" is "fire", not "fire; the act of firing"', () => {
+    expect(senseFittingTranslation(['fire (chemical process)', 'fire; the act of firing'], 'Look, fire!', 'en')).toBe(0);
+  });
+
+  it('prefers "to burn" to "burning" where the translation says "burns": El fuego quema', () => {
+    const quema = ['burning', 'fire; flame', 'to burn'];
+    expect(senseFittingTranslation(quema, 'burns', 'en')).toBe(2);
+    expect(senseFittingTranslation(quema, 'the burning of waste', 'en')).toBe(0);
+    expect(senseFittingTranslation(['burning', 'flame'], 'burns', 'en')).toBe(0);
+    // Not one verb for another: Polish dopytywał.
+    expect(senseFittingTranslation(['to finish asking', 'to find by asking'], 'asked', 'en')).toBe(0);
+    // Arabic سماعه is the noun, also where the translation says "to hear it".
+    expect(fittingSense([{ text: 'hearing', partOfSpeech: 'Noun' }, { text: 'to hear', partOfSpeech: 'Verb' }], { whole: 'used to hear it', own: ['hear'], to: 'en', nounsForActs: true })).toBe(0);
+  });
+
   it('finds no fit when the translation shares no word', () => {
     expect(senseFittingTranslation(['house, home', 'household, family'], 'Marta lived by the river.', 'en')).toBe(-1);
   });

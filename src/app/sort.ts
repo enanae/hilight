@@ -4,6 +4,7 @@
  * closed half done so that the start screen can offer "Carry on". The rules of a sort are in pile/pile.ts.
  */
 import { effect, signal } from '@preact/signals';
+import { keptSetting } from '../kept-setting';
 import { bulkMarksOf, metIn } from '../diary/sittings';
 import { readSessionSize, type SessionSize } from '../practice/settings';
 import { readStored, writeStored } from '../storage';
@@ -30,9 +31,7 @@ const SORT_KEY = 'hilight-sort';
 export const SORT_SIZE_KEY = 'hilight-sort-size';
 
 /** How many words a sort takes: 5, 12 or 20, as in Practice, 5 unless the reader chose otherwise (Ane, 10 Dec). */
-const storedSize = Number(readStored(SORT_SIZE_KEY));
-export const sortSize = signal<SessionSize>(readSessionSize(storedSize));
-effect(() => void writeStored(SORT_SIZE_KEY, String(sortSize.value)));
+export const sortSize = keptSetting<SessionSize>(SORT_SIZE_KEY, { read: readSessionSize, write: String });
 
 /** The sort under way, or the one closed half done; null when there is none. */
 export const sort = signal<Sort | null>(readSort());

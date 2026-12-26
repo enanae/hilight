@@ -80,6 +80,17 @@ memory, each time the Korean pack has kept another part of a long book's first s
 itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
 message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.
 
+## Two tabs with language packs
+
+`two-tabs.js` opens a long book in each of two tabs of Safari. The pack names both languages and what the first tab does
+when the second is opened: `ko-ja-busy` (it is still splitting its book) or `ko-ja-idle` (its book is just split). `ko-zh`
+and `ko-ko` work the same way. With `-closed` at the end, the server ends the first tab's process while it is out of
+sight, as iOS does when memory runs short. Every report names the tab, and `pages` gives the footprint of each page
+process, so add those up for what both tabs hold.
+
+The simulator has a Mac's memory: it neither freezes nor closes a tab out of sight, so it cannot show which of two tabs
+a real iPhone closes. Firefox and WebKitGTK can be measured in a cloud session itself (geckodriver and WebKitWebDriver).
+
 ## The eight actions readers use most
 
 `eight-actions.js` times continuing to read, scrolling, tapping a word, giving it a level, Next word, closing the

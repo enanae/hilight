@@ -83,6 +83,9 @@ const turn: BigWorker & { what?: BigWorkerKind } = {
   sleepNow() {
     if (engine && engine.asking === 0) stopEngine();
   },
+  putAway() {
+    turn.sleepNow();
+  },
 };
 
 function cancelSleep(): void {
