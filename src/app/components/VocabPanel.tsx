@@ -37,7 +37,7 @@ import { PhraseView } from './vocab/PhraseView';
 import { usePhraseForms } from './vocab/use-phrase-forms';
 import { useCompactBar } from './vocab/use-fold';
 import { useFoldingBars } from './vocab/use-folding-bars';
-import { usePartBehindKeyboard } from './vocab/use-part-behind-keyboard';
+import { usePartBehindKeyboard } from './use-part-behind-keyboard';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { LevelFilter } from './vocab/LevelFilter';
 import { ListFilter } from './vocab/ListFilter';
@@ -298,7 +298,7 @@ export function VocabPanel(): JSX.Element {
   const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
   // A search being typed keeps them in sight.
   const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
-  const behindKeyboard = usePartBehindKeyboard(panelElement, open);
+  const behindKeyboard = usePartBehindKeyboard(panelElement, '.vocab-search', open);
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';

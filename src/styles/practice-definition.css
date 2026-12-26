@@ -46,6 +46,18 @@
   justify-content: flex-end;
   background: rgba(0, 0, 0, 0.5);
 }
+/* While the reader writes in the sheet with a phone's keyboard open (use-part-behind-keyboard.ts): it stands on the
+   keyboard, and the row with Close leaves its room to the field; Save and Cancel stay. */
+.practice-sheet-scrim.above-keyboard {
+  box-sizing: border-box;
+  padding-bottom: var(--behind-keyboard);
+}
+.above-keyboard > .practice-definitions-sheet {
+  max-height: 100%;
+}
+.above-keyboard > .practice-definitions-sheet > .frame-last {
+  display: none;
+}
 .practice-definitions-sheet {
   display: flex;
   flex-direction: column;

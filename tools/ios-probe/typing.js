@@ -47,6 +47,8 @@
     const closedWith = await window.hand.keyboardDone();
     await sleep(2000);
     await report(`${name}: keyboard closed`, { closedWith });
+    // The simulator draws some seconds behind the page.
+    await sleep(4000);
     await post(`/probe/shot?name=${picture}-after`);
   }
 

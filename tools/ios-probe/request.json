@@ -1,8 +1,7 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "With Safari's tip closed quickly: typing in every field, and the phone turned on its side",
+  "why": "Typing in every field, with a note in Practice above the keyboard and spaces in a book's title",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "safari-walk.js", "pack": "es-turned" }
+    { "probe": "typing.js", "pack": "es" }
   ]
 }

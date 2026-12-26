@@ -36,8 +36,8 @@ async function take(page, step) {
   await page.settled();
 }
 
-/** Go to a field as a new reader would, and read the size of its letters. */
-async function sizeOfLetters(ctx, screen, { name, field, book, way }) {
+/** Go to a field as a new reader would. */
+async function openField(ctx, screen, { name, field, book, way }) {
   const page = await ctx.newPage(screen);
   await page.goto(ctx.appUrl);
   await page.evaluate(storeSomethingToRename);
@@ -45,7 +45,12 @@ async function sizeOfLetters(ctx, screen, { name, field, book, way }) {
   await page.openBook(ctx.books[book ?? 'spanish']);
   for (const step of way) await take(page, step);
   await page.waitFor((selector) => window.__e2e.visible(document.querySelector(selector)), { message: `the field for ${name}` }, field);
-  const size = await page.evaluate((selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize), field);
+  return page;
+}
+
+async function sizeOfLetters(ctx, screen, entry) {
+  const page = await openField(ctx, screen, entry);
+  const size = await page.evaluate((selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize), entry.field);
   await page.close();
   return size;
 }
@@ -73,4 +78,48 @@ export async function phoneOnItsSideFieldsAreLargeEnoughForSafari(ctx) {
 
 export async function tabletFieldsAreLargeEnoughForSafari(ctx) {
   await noFieldMakesSafariEnlargeThePage(ctx, { width: 820, height: 1180, mobile: true });
+}
+
+/**
+ * What is typed letter by letter stays in the field, a space before the next word too: the title of a book lost every
+ * space, as the field showed the title already kept (iPhone simulator, 26 Dec 2026).
+ */
+export async function wordsWithSpacesCanBeTypedInEveryField(ctx) {
+  const lost = [];
+  // A web address has no spaces: the browser takes them out of that field itself.
+  for (const entry of TEXT_FIELDS.filter(({ name }) => name !== 'a dictionary link')) {
+    const page = await openField(ctx, {}, entry);
+    const value = await page.evaluate(async (selector) => {
+      document.querySelector(selector).focus();
+      for (const letter of 'sol y luz') {
+        const input = document.querySelector(selector);
+        input.value += letter;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((drawn) => requestAnimationFrame(() => setTimeout(drawn, 20)));
+      }
+      return document.querySelector(selector).value;
+    }, entry.field);
+    if (!value.endsWith('sol y luz')) lost.push(`${entry.name}: "${value}"`);
+    await page.close();
+  }
+  assert.deepEqual(lost, [], 'every field holds what was typed');
+}
+
+/** A note in Practice stands above a phone's keyboard, which Safari lays over the page (iPhone simulator, 26 Dec 2026). */
+export async function aNoteInPracticeStandsAboveTheKeyboard(ctx) {
+  const LEFT_ABOVE_KEYBOARD = 377;
+  const entry = TEXT_FIELDS.find(({ name }) => name === 'a note in Practice');
+  const page = await openField(ctx, {}, entry);
+  await page.evaluate((left) => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => left });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  }, LEFT_ABOVE_KEYBOARD);
+  await page.settled();
+  const { field, save } = await page.evaluate((selector) => {
+    const input = document.querySelector(selector);
+    return { field: input.getBoundingClientRect().toJSON(), save: window.__e2e.button('Save', input.form).getBoundingClientRect().toJSON() };
+  }, entry.field);
+  assert.ok(field.top >= 0 && field.bottom <= LEFT_ABOVE_KEYBOARD, `the note lies from ${field.top} to ${field.bottom}`);
+  assert.ok(save.bottom <= LEFT_ABOVE_KEYBOARD, `Save ends at ${save.bottom}, behind the keyboard`);
+  await page.close();
 }
