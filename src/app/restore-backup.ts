@@ -74,7 +74,8 @@ async function importWords(rows: unknown[], answer?: CopyAnswer): Promise<{ word
     const plan = picks ? withPicks(language, planImport(language, straight, wordsHere(language), now), picks) : planImport(language, straight, wordsHere(language), now);
     kept += plan.keptHere;
     if (plan.rows.length === 0) continue;
-    await vocabulary.importRows(plan.rows);
+    // Marked as the backup's with the words themselves: marked afterwards (recordChange), every word was written twice.
+    await vocabulary.importRows(plan.rows, 'copy');
     words += plan.added + plan.newer;
     languages.add(language);
   }
