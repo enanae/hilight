@@ -29,7 +29,7 @@
 }
 .marked-phrase-line {
   /* The count's room, at the end of the first line. */
-  padding-inline-end: 52px;
+  padding-inline-end: 48px;
   font-size: var(--marked-lead);
   line-height: 1.6;
 }
@@ -46,8 +46,8 @@
 .marked-phrase-own {
   font-weight: 700;
 }
-.marked-phrase .level-mark {
-  margin-inline: -2px;
+.marked-phrase .level-mark,
+.marked-phrase-card .level-mark {
   padding: 0 2px;
 }
 .marked-phrase-count {
@@ -69,10 +69,10 @@
   line-height: 1.35;
 }
 .marked-phrase > .marked-phrase-head > .marked-phrase-definition {
-  margin-block-start: 6px;
+  margin-block-start: var(--gap-parts);
 }
 .marked-phrase-head > .word-panel-low-show {
-  margin-block-start: 6px;
+  margin-block-start: var(--gap-parts);
 }
 .marked-phrase > .marked-phrase-head > .marked-phrase-english {
   margin-block-start: var(--gap-rows);
@@ -92,7 +92,7 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding: 10px 12px;
+  padding: 8px 12px;
   border-radius: 12px;
   background: var(--fill);
 }
@@ -113,7 +113,7 @@
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  min-height: 52px;
+  min-height: var(--control-h);
   padding: 4px 12px 6px;
   border-radius: var(--radius-lg);
   font-weight: 400;
@@ -139,8 +139,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  row-gap: 6px;
-  padding-inline-end: 46px;
+  row-gap: var(--gap-rows);
+  padding-inline-end: 48px;
 }
 .marked-phrase-part {
   display: flex;
@@ -149,7 +149,7 @@
 }
 .marked-phrase-part-word {
   --line: var(--mark-line, transparent);
-  padding-inline-end: 14px;
+  padding-inline-end: 12px;
   font-size: var(--marked-lead);
   line-height: 1.5;
   background:
@@ -158,23 +158,23 @@
   color: var(--mark-text, inherit);
 }
 .marked-phrase-part[data-line-start] > .marked-phrase-part-word {
-  padding-inline-start: 3px;
+  padding-inline-start: 2px;
   border-start-start-radius: 5px;
   border-end-start-radius: 5px;
 }
 .marked-phrase-part[data-line-end] > .marked-phrase-part-word {
   align-self: flex-start;
-  padding-inline-end: 5px;
+  padding-inline-end: 6px;
   border-start-end-radius: 5px;
   border-end-end-radius: 5px;
 }
 .marked-phrase-part > .marked-phrase-word-definition {
-  padding-inline-end: 14px;
+  padding-inline-end: 12px;
   font-size: max(var(--text-base), calc(var(--panel-book-size, 18px) * 0.72));
   line-height: 1.3;
 }
 .marked-phrase-part[data-line-start] > .marked-phrase-word-definition {
-  padding-inline-start: 3px;
+  padding-inline-start: 2px;
 }
 .marked-phrase-parts > .word-panel-low-listen {
   margin-inline-start: 8px;
@@ -184,7 +184,7 @@
 .marked-phrase-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--gap-buttons) 6px;
+  gap: var(--gap-buttons);
   padding-block-end: var(--space-4);
   /* Where the examples have more lines than there is room for, they scroll behind the buttons, which stay under the finger. */
   position: sticky;
@@ -202,8 +202,8 @@
   white-space: nowrap;
 }
 .marked-phrase-buttons > .marked-phrase-opens {
-  gap: 3px;
-  padding-inline: 10px;
+  gap: var(--gap-parts);
+  padding-inline: 8px;
 }
 .marked-phrase-opens > svg {
   color: var(--text-muted);
@@ -226,10 +226,10 @@
 /* In a word's own panel: the marked phrase it is in, with its level, and the way back to it. */
 .panel-button.marked-phrase-card {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   width: 100%;
   min-height: 60px;
-  padding: 6px 14px 6px 8px;
+  padding: 6px 12px 6px 8px;
   border-radius: var(--radius-lg);
   background: var(--layer-card);
   font-weight: 400;
@@ -253,10 +253,6 @@
   display: block;
   font-size: var(--text-base);
   line-height: 1.3;
-}
-.marked-phrase-card .level-mark {
-  margin-inline: -2px;
-  padding: 0 2px;
 }
 .marked-phrase-card-level {
   flex: none;
