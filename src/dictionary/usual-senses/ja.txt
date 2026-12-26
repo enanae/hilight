@@ -407,8 +407,8 @@
 覚える	Verb	to remember; to learn
 教える	Verb	to teach; to tell
 早い	Adjective	early; fast
-好き	Adjective	liked, favourite (猫が好き: to like cats)
-嫌い	Adjective	disliked (猫が嫌い: to dislike cats)
+好き	Adjective	liked, favourite (猫が好き: I like cats)
+嫌い	Adjective	disliked (猫が嫌い: I don't like cats)
 静か	Adjective	quiet; calm
 元気	Adjective	well, healthy; lively
 元気	Noun	energy, good spirits

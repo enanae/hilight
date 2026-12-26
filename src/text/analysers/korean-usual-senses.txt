@@ -5206,7 +5206,7 @@
 저	Noun	著	author; be authored; be written
 저	Pronoun		I; that
 저곳	Pronoun		that place
-저기	Interjection		excuse me; over there
+저기	Interjection		over there; excuse me (to get someone's attention)
 저기	Pronoun		that place
 저까짓	Determiner		little; small
 저깟	Determiner		little; small

@@ -718,7 +718,7 @@
 จบ	Verb	to end, to finish
 จบ	Noun	end
 ใช่	Interjection	yes, that is right
-ใช่	Verb	to be (ไม่ใช่: is not)
+ใช่	Verb	to be (ไม่ใช่: it is not, no)
 เปิด	Verb	to open; to turn on
 ปิด	Verb	to close; to turn off
 หิว	Verb	to be hungry
