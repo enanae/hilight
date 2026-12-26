@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 93 questions about a language, in 264 places in 119 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 93 questions about a language, in 268 places in 120 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. An empty cell means no, or that nobody has looked yet: the code doesn’t tell the two apart.
 
@@ -98,11 +98,11 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Is there a table of word forms? | file |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which dictionary form is meant most often? | words |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
-| How did earlier versions of HiLight choose that form? | own steps |  |  | ● |  | ● | ● |  |  |  | ● | ● |  | ● |  |  | ● |  |  | ● | ● | ● | ● |  |
+| How did earlier versions of HiLight choose that form? | own steps |  | ● | ● | ● | ● | ● |  |  |  | ● | ● |  | ● |  |  | ● |  |  | ● | ● | ● | ● | ● |
 | Which endings can be taken off when no table knows the word? | own steps | ● |  |  | ● |  | ● | ● |  |  | ● |  |  |  |  |  | ● | ● |  | ● | ● | ● | ● | ● |
 | Does the table need help with endings it does not list? | own steps |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  |  | ● | ● |  |  |  |  |  |  |
 | Does a noun take an -s that means “of”? | setting |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● | ● |  |
-| How do participles change their ending? | words |  |  | ● |  | ● | ● |  |  |  |  | ● | ● |  |  |  |  |  | ● | ● |  |  |  |  |
+| How do participles change their ending? | words |  |  | ● |  | ● | ● |  |  |  |  | ● | ● |  |  |  |  |  | ● | ● |  |  |  | ● |
 | Which older spellings should be read as today’s? | words |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  |
 | How do names change their ending? | words |  |  |  |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |
 | Which pronouns are written onto the end of a verb (dámelo)? | words |  | ● |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -124,7 +124,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - How do names change their ending? Goes in `dictionaryForm.nameEndings`. Asked in `dictionary/name-cases.ts#RULES`
 - Which pronouns are written onto the end of a verb (dámelo)? Goes in `dictionaryForm.joinedPronouns`. Asked in `forms/enclitics.ts#ENCLITICS`, `dictionary/joined-pronouns.ts#JOINING`, `text/romance-pieces.ts#PRONOUNS`, `text/romance-pieces.ts#VERB_ENDING`
 - Is a printed word shown with the pieces written onto it? Goes in `wordPage.pieces`. Asked in `app/components/word-panel/joined-row.ts#joinedSplit`, `text/analysers/korean-endings.ts`, `text/analysers/japanese-endings.ts`, `text/analysers/chinese-endings.ts`
-- Are long words made by joining two (Haustür)? Goes in `dictionaryForm.joinedWords`. Asked in `dictionary/compounds.ts#LINKERS`, `dictionary/compounds.ts#ENDINGS_AFTER_DOUBLE`, `dictionary/compounds.ts#DROPPED_VOWELS`, `dictionary/compounds.ts#NAME_GENITIVES`, `dictionary/compounds.ts#PREFIXES`, `dictionary/compounds.ts#SUFFIXES`, `dictionary/compounds.ts#compoundSplits`, `dictionary/compounds.ts#S_TAKING_ENDINGS`, `dictionary/compounds.ts#TABLE_SPLITS_ONLY`, `dictionary/compounds.ts#tableSplit`, `dictionary/korean-parts.ts#withPartSenses`, `forms/compound-list.ts#LANGUAGES`, `forms/registry.ts#NOUN_ENDINGS`
+- Are long words made by joining two (Haustür)? Goes in `dictionaryForm.joinedWords`. Asked in `dictionary/compounds.ts#HAS_VERBAL_NOUN`, `dictionary/other-ways.ts#COMPOUNDS_IN_OWN_GLOSSES`, `dictionary/compounds.ts#LINKERS`, `dictionary/compounds.ts#ENDINGS_AFTER_DOUBLE`, `dictionary/compounds.ts#DROPPED_VOWELS`, `dictionary/compounds.ts#NAME_GENITIVES`, `dictionary/compounds.ts#PREFIXES`, `dictionary/compounds.ts#SUFFIXES`, `dictionary/compounds.ts#compoundSplits`, `dictionary/compounds.ts#S_TAKING_ENDINGS`, `dictionary/compounds.ts#TABLE_SPLITS_ONLY`, `dictionary/compounds.ts#tableSplit`, `dictionary/korean-parts.ts#withPartSenses`, `forms/compound-list.ts#LANGUAGES`, `forms/registry.ts#NOUN_ENDINGS`
 - Which particle belongs to a verb that stands apart from it (fängt … an)? Goes in `dictionaryForm.separateParticles`. Asked in `text/particle-verbs.ts#CLAUSE_END`, `text/particle-verbs.ts#AFTER_VERB`, `text/particle-verbs.ts#STRANDING`, `text/particle-verbs.ts#NEVER_JOINED`, `text/particle-verbs.ts#ADVERB_NOT_VERB`, `text/particle-verbs.ts#BETWEEN`, `text/particle-verbs.ts#PREPOSITIONS`
 - Can the last verb of a joined verb be looked up instead? Goes in `dictionaryForm.lastVerb`. Asked in `forms/last-verb.ts#VERB_LIKE`, `forms/last-verb.ts#withLastVerbs`
 
@@ -138,7 +138,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 | Are some of its words listed under a second language on Wiktionary? | setting |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |
 | Is the Wiktionary page asked for at the same time as the short answer? | measured |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Does searching Wiktionary find the right dictionary form? | measured |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  | ● |  |  |  |  |  |  | ● |
-| How are Wiktionary’s notes and labels told apart from definitions? | own steps | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  | ● |  |
+| How are Wiktionary’s notes and labels told apart from definitions? | own steps | ● |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  | ● | ● |  | ● |  |
 | Is there a dictionary to download? | file | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which definitions has HiLight written itself? | words |  |  |  | ● |  |  | ● |  |  | ● |  | ● | ● | ● | ● | ● | ● |  |  | ● | ● | ● |  |
 | Which definitions of grammar words come first? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
@@ -154,13 +154,13 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Are some of its words listed under a second language on Wiktionary? Goes in `definitions.secondNameOnWiktionary`. Asked in `dictionary/wiktionary.ts#SISTERS`
 - Is the Wiktionary page asked for at the same time as the short answer? Goes in `definitions.askForPageAtOnce`. Asked in `dictionary/wiktionary-lookup.ts#PAGE_ALONGSIDE`, `dictionary/wiktionary-lookup.ts#fetchPage`, `dictionary/wiktionary-lookup.ts#KANA_ONLY`
 - Does searching Wiktionary find the right dictionary form? Goes in `definitions.searchFindsForm`. Asked in `dictionary/wiktionary-search.ts#SEARCH_LANGUAGES`
-- How are Wiktionary’s notes and labels told apart from definitions? Stays out of the description: It is about how Wiktionary writes its pages: it stays with the code that reads them. Asked in `dictionary/wiktionary.ts#isNote`, `dictionary/wiktionary.ts#entryFrom`, `dictionary/offline-dictionary.ts#definitionHtml`, `dictionary/offline-dictionary.ts#SENSE_GENDER_IN`
+- How are Wiktionary’s notes and labels told apart from definitions? Stays out of the description: It is about how Wiktionary writes its pages: it stays with the code that reads them. Asked in `dictionary/offline-dictionary.ts#dictionaryFormIn`, `dictionary/wiktionary.ts#isNote`, `dictionary/wiktionary.ts#entryFrom`, `dictionary/offline-dictionary.ts#definitionHtml`, `dictionary/offline-dictionary.ts#SENSE_GENDER_IN`
 - Is there a dictionary to download? Stays out of the description: The list of files made by the build already says so. Asked in `dictionary/offline-dictionary.ts#readSimplePart`; data: `dictionaries`
 - Which definitions has HiLight written itself? Goes in `definitions.ownDefinitions`. Asked in `dictionary/word-glosses.ts#files`, `dictionary/word-glosses.ts#glossEntry`; data: `src/dictionary/glosses`
 - Which definitions of grammar words come first? Goes in `definitions.grammarWords`. Asked in `dictionary/grammar-senses.ts#files`, `dictionary/grammar-senses.ts#grammarSensesOf`, `dictionary/grammar-senses.ts#inEntrysClasses`; data: `src/dictionary/grammar-senses`
 - Which sense of a word is the usual one? Goes in `definitions.usualSenses`. Asked in `dictionary/usual-senses.ts#files`, `dictionary/usual-senses.ts#withUsualSenses`, `text/analysers/korean-usual-senses.ts`, `text/analysers/korean-collocations.ts`, `text/analysers/korean-bound-nouns.ts`; data: `src/dictionary/usual-senses`
 - Which word class does a spelling have most often? Goes in `definitions.usualWordClass`. Asked in `dictionary/word-types.ts#files`, `text/english-word-class.ts#tables`; data: `word classes`
-- What do the words around a word say about its word class? Goes in `definitions.wordClassInSentence`. Asked in `app/class-in-sentence.ts#classInSentence`, `text/degree-words.ts#classFromWordBefore`, `text/degree-words.ts#ADJECTIVE_BEFORE_NOUN`, `text/degree-words.ts#SOME_ADJECTIVES_BEFORE_NOUN`, `text/degree-words.ts#classBeforeNoun`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
+- What do the words around a word say about its word class? Goes in `definitions.wordClassInSentence`. Asked in `app/sentence-help.ts#NOUNS_FOR_ACTS`, `app/class-in-sentence.ts#classInSentence`, `text/degree-words.ts#classFromWordBefore`, `text/degree-words.ts#ADJECTIVE_BEFORE_NOUN`, `text/degree-words.ts#SOME_ADJECTIVES_BEFORE_NOUN`, `text/degree-words.ts#classBeforeNoun`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
 - Does the look-up need steps of its own? Goes in `definitions.lookUpSteps`. Asked in `dictionary/ways-to-find.ts#otherHindiSpelling`, `dictionary/other-ways.ts#ownGlosses`, `dictionary/usual-lemma.ts#WRITTEN_WITHOUT_VOWELS`, `dictionary/chinese-reading-order.ts#chineseInCommonReadingOrder`, `dictionary/simple-english.ts#isEnglish`
 - Which pronoun means several persons (sie)? Goes in `phrases.pronounForSeveral`. Asked in `app/pronoun-person.ts#FACTS`
 
