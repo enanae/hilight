@@ -349,3 +349,31 @@ halim	Noun	state, condition
 halim	Adjective	gentle, mild (character)
 yemek	Noun	food, meal
 yemek	Verb	to eat
+ayına	Noun	month
+ayından	Noun	month
+değişimin	Noun	change
+değişime	Noun	change
+adımda	Noun	step
+yemeği	Noun	food, meal
+yemeğe	Noun	food, meal
+yemeğin	Noun	food, meal
+yemeğini	Noun	food, meal
+yemeğine	Noun	food, meal
+yemeğinde	Noun	food, meal
+yemeğinden	Noun	food, meal
+yemeğinin	Noun	food, meal
+yemeğiyle	Noun	food, meal
+yemeğim	Noun	food, meal
+yemeğimi	Noun	food, meal
+yemeğimiz	Noun	food, meal
+yemeğimizi	Noun	food, meal
+yemekler	Noun	meals, dishes
+yemekleri	Noun	meals, dishes
+yemeklerin	Noun	meals, dishes
+yemeklerini	Noun	meals, dishes
+yemeklere	Noun	meals, dishes
+yemeklerde	Noun	meals, dishes
+yemeklerden	Noun	meals, dishes
+yemeklerinin	Noun	meals, dishes
+yemeklerine	Noun	meals, dishes
+yemeklerimiz	Noun	meals, dishes

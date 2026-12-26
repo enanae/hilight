@@ -964,3 +964,4 @@ zam	Noun	pay rise; price rise
 kesik	Noun	cut
 alış	Noun	buying, purchase
 düşürmek	Verb	to drop; to lower
+araştırma	Noun	research; study

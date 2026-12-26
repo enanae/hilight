@@ -9,6 +9,8 @@
  * tests/usual-lists.test.ts, which fails until then. The function gives the list as it was, from today's: undo your
  * change on a copy. Changes made between two published versions can share one function.
  */
+import type { FormTable } from './table';
+
 type Usual = ReadonlyMap<string, string>;
 
 /** The Russian spellings the list named no word for, or another one, before 24 Dec 2026 (строгая "strict" was строгать "to plane"). */
@@ -200,12 +202,30 @@ const TURKISH_SINCE_25_DEC = `
   acımasızlığı planlama karşılaşmanın annesiyle özelleştirme örgütlenme yetindi gelişi saran
 `.trim().split(/\s+/);
 
-/** The Turkish spellings that went over to another word in the version after 2.5.0 (elimle "with my hand" was "painful", titreye of titremek "title"). */
+/**
+ * The Turkish spellings that went over to another word in the version after 2.5.0 (elimle "with my hand" was "painful",
+ * titreye of titremek "title"). Words the list names as themselves and no table has (stok, fiyatlandırmak) followed
+ * themselves before too, so they are left out here.
+ */
 const TURKISH_SINCE_26_DEC = `
   ada anlaşılıyor ayna aynalı azaltan açı bakındı derdi dinlerken diyene dünyadaki düşürmüştü elimi elimle fesini
   görüşlerdir görüşleri görüşlerin görüşlerini içimi içinin işidir katındaki manası manasıyla oldular sallana
   titreye toplar uyandıran yarı yağıyla yaşarken yemenili yuvarlanıyorlardı çıkardığı çıkarıyor örneğini üstündeyse
-  derindi düşürdü kurmayı okurken sağırdı trendeki çıkardım çıkardı
+  derindi düşürdü kurmayı okurken sağırdı trendeki çıkardım çıkardı acıtmak akıma akımda akımdan akımı akımın alıma
+  alımdan alımı alımın andırmak ayarlatmak açıklatmak ağlatmak bakımın bakınmak basıma basımda basımdan basımı
+  basımın basımız başlatmak bekletmek birimde birimden birime birimi bitirmek deneyimde deneyimden deneyime deneyimi
+  deneyimin dinlendirmek duyarlılığı duyuma duyumda duyumdan duyumu duyumun dönüşümde dönüşümden dönüşüme dönüşümü
+  dönüşümün düşürmek girişimden girişime girişimin girişimiz gösterimde gösterimden gösterime gösterimi gösterimin
+  gösterimiz hatırlatmak hesaplatmak hoşuma hoşuna ilgilendirmek içecekler karının kazanıma kazanımda kazanımdan
+  kazanımı kazanımın kiralatmak konumda konumdan konumun kovdurmak kovdurtmak kurama kuramda kuramdan kuramı kursu
+  kuruluma kurulumda kurulumdan kurulumu kurulumun kızdırmak ortama ortamdan ortamız rahatlatmak satımı satımın
+  sayıma sayımda sayımdan sayımı sayımın serinin soruşturmada soruşturmadan soruşturmalar soruşturmalara
+  soruşturmaları soruşturmalarında soruşturmalarından soruşturmalarını soruşturmalarının soruşturmanın soruşturması
+  soruşturmasına soruşturmasında soruşturmasından soruşturmasını soruşturmasının soruşturmaya soruşturmayı
+  söndürtmek sürümde sürümden sürüme sürümü sürümün tanımda tanımdan tanımın tanıtmak uyandırmak verimde verimden
+  verime verimi verimin yapıma yapımda yapımdan yapımın yazıma yazımdan yazımı çalıştırmak çıkarım çıkarıma
+  çıkarımda çıkarımdan çıkarımı çıkarımın ölçümde ölçümden ölçüme ölçümü ölçümün ölçümüz
+  batımı batımına batımında batımından batımını
 `.trim().split(/\s+/);
 
 /** The Russian spellings the list named no word for before 26 Dec 2026 (мистика "mysticism" was a form of мистик "mystic"). */
@@ -351,6 +371,14 @@ export const usualListAt = (language: string, number: number, today: Usual): Usu
  * earlier ones, Italian "considerata" followed considerato.
  */
 const PARTICIPLES_UNDER_VERBS_SINCE: Readonly<Record<string, number>> = { it: 1, fr: 1, pt: 1, nl: 1 };
+
+/**
+ * The table as it answered when the language's list had this number. Until the version after 2.5.0, Turkish altındaydı
+ * "was under" followed altın "gold" (turkishWordBeforeLastPart in turkish-nouns.ts).
+ */
+export const tableReadAsAt = (language: string, number: number, table: FormTable): FormTable =>
+  language === 'tr' && number < TURKISH_LAST_PARTS_SINCE ? { ...table, beforeLastParts: true } : table;
+const TURKISH_LAST_PARTS_SINCE = 2;
 
 /** Whether participles followed their verb when the language's list had this number. */
 export const participlesUnderVerbsAt = (language: string, number: number): boolean => number >= (PARTICIPLES_UNDER_VERBS_SINCE[language] ?? 0);
