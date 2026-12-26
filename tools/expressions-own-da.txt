@@ -749,7 +749,6 @@ på trods af at	although
 siden da	since then
 stadig væk	still
 trin for trin	step by step
-uden for	outside
 ud over	besides; beyond
 ud af	out of
 ved et uheld	by accident
@@ -761,3 +760,4 @@ for at	in order to, to
 have med at gøre	to have to do with
 uden at	without doing something
 ved at	by doing something; about to
+uden for	outside, out of

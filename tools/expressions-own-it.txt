@@ -135,7 +135,6 @@ avere sonno	to be sleepy
 avere fretta	to be in a hurry
 avere freddo	to be cold (a person)
 avere caldo	to be hot (a person)
-avere luogo	to take place, to happen
 avere bisogno	to need help, to be in need
 avere intenzione di	to intend to
 avere voglia	to feel like it, to want to
@@ -153,7 +152,6 @@ tutto a un tratto	suddenly
 un sacco di	a lot of
 ogni volta che	every time that
 stare attento	to be careful, to pay attention
-stare zitto	to be quiet
 stare bene	to be well; to suit
 stare male	to be ill, to feel bad
 stare insieme	to be together
@@ -196,7 +194,6 @@ dare una mano	to help
 dare la colpa	to blame
 dare vita a	to create, to start
 dare inizio a	to start
-dare ragione	to agree with
 dare luogo a	to cause, to lead to
 perdere tempo	to waste time
 mettere in ordine	to tidy
@@ -232,7 +229,6 @@ andare a trovare	to visit (a person)
 andare avanti	to go on, to continue
 andare bene	to be all right, to go well
 andare d'accordo	to get on well
-andare via	to go away
 andare in giro	to go around
 andare storto	to go wrong
 a favore di	in favour of
@@ -267,3 +263,7 @@ finire per	to end up doing something
 man mano che	as, little by little as
 mettersi a	to start doing something
 smettere di	to stop doing something
+andare via	to go away, to leave, to get away
+avere luogo	to take place
+stare zitto	to be quiet, to shut up
+dare ragione	to admit that someone is right

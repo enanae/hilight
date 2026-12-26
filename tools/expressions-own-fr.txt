@@ -204,17 +204,11 @@ point de non-retour	point of no return
 avec la lettre	printed with the title (of an engraving)
 avoir envie de	to feel like, to want to
 avoir envie	to feel like it, to want to
-avoir raison	to be right
-avoir tort	to be wrong
 avoir faim	to be hungry
 avoir soif	to be thirsty
 avoir sommeil	to be sleepy
-avoir froid	to be cold (a person)
-avoir chaud	to be hot (a person)
-avoir mal	to hurt, to be in pain
 avoir mal à la tête	to have a headache
 avoir peur de	to be afraid of
-avoir honte	to be ashamed
 avoir hâte	to look forward to, to be eager
 avoir hâte de	to look forward to, to be eager to
 avoir le temps	to have time
@@ -234,16 +228,12 @@ faire semblant	to pretend
 faire partie de	to be part of, to belong to
 faire la cuisine	to cook
 faire des courses	to go shopping
-faire exprès	to do on purpose
 faire confiance à	to trust
-faire confiance	to trust
 faire connaissance	to get to know each other
 faire froid	to be cold (the weather)
-faire chaud	to be hot (the weather)
 faire beau	to be nice weather
 faire demi-tour	to turn back
 faire une promenade	to go for a walk
-faire l'amour	to make love
 faire preuve de	to show (a quality)
 faire en sorte que	to make sure that
 se souvenir de	to remember
@@ -276,10 +266,8 @@ prendre le petit déjeuner	to have breakfast
 prendre fin	to end
 prendre conscience de	to become aware of
 prendre des nouvelles	to ask how someone is
-perdre connaissance	to faint
 tomber amoureux	to fall in love
 tomber amoureux de	to fall in love with
-tomber malade	to fall ill
 tomber sur	to come across, to find by chance
 en avoir marre	to be fed up
 en vouloir à	to be angry with, to hold something against
@@ -289,7 +277,6 @@ en vouloir à	to be angry with, to hold something against
 être sur le point de	to be about to
 être obligé de	to have to
 mettre fin à	to put an end to
-rendre visite	to visit (a person)
 rendre visite à	to visit (a person)
 rendre compte de	to give an account of
 passer du temps	to spend time
@@ -335,3 +322,16 @@ finir par	to end up doing something
 sans que	without (sans que personne le sache: without anyone knowing)
 se tromper de	to get the wrong (se tromper de porte: to go to the wrong door)
 être en train de	to be in the middle of doing something
+avoir chaud	to be hot
+avoir froid	to be cold
+avoir honte	to be ashamed, to feel ashamed
+avoir mal	to have a pain, to have an ache
+avoir raison	to be right, to be correct
+avoir tort	to be wrong, to be incorrect
+faire chaud	to be hot (of the weather)
+faire confiance	to trust, to have trust
+faire exprès	to do deliberately, to do on purpose
+faire l'amour	to make love, to have sex
+perdre connaissance	to lose consciousness, to pass out, to keel over, to faint
+rendre visite	to visit, to pay a visit to
+tomber malade	to fall ill, to take sick

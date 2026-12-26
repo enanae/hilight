@@ -129,7 +129,6 @@ zich beperken	to limit yourself to, to be limited to
 zich houden	to keep to, to stick to; to pretend (zich doof houden: to pretend not to hear)
 zich verdiepen	to become absorbed in, to go deeply into
 poeh poeh	^ well, well; how grand (said to show that you are not impressed)
-tot nu toe	until now
 honger hebben	to be hungry
 dorst hebben	to be thirsty
 haast hebben	to be in a hurry
@@ -178,7 +177,6 @@ verliefd worden op	to fall in love with
 boos worden	to get angry
 ziek worden	to fall ill
 al lang	for a long time already
-ook al	even though, even if
 voor zover	as far as
 een aantal	a number of, several
 een stuk	a piece; a lot (een stuk beter: a lot better)
@@ -209,7 +207,6 @@ op straat	in the street
 op weg	on the way
 op weg naar	on the way to
 over een tijdje	in a while
-steeds weer	again and again
 tegen de tijd dat	by the time that
 te midden van	in the middle of, among
 tot stand brengen	to bring about
@@ -236,3 +233,6 @@ rekening houden	to take into account, to allow for
 sinds kort	recently
 van toepassing	applicable, relevant
 zonder dat	without
+ook al	even though, despite that
+steeds weer	over and over again, repeatedly
+tot nu toe	so far, up until now

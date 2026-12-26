@@ -209,7 +209,7 @@
 всё больше	more and more
 всё в порядке	^ no worries, not to worry, everything is fine
 всё время	all along (duration); always, all the time
-всё ещё	still
+всё ещё	still, yet, as yet
 всё же	still, all the same, nevertheless
 всё равно	it’s all the same; it doesn’t matter; anyway; in any case
 всё равно что	as good as (almost completely)
@@ -280,7 +280,7 @@
 до скорой встречи	^ see you soon (goodbye)
 до тех пор	until then
 до тех пор пока	until, till; so long as, as long as, as (while)
-до того как	before
+до того как	before, till
 до упаду	till one drop; till one is quite exhausted
 добро пожаловать	^ welcome!
 доброго пути	^ bon voyage!
@@ -460,7 +460,7 @@
 между молотом и наковальней	between a rock and a hard place
 между прочим	by the way, incidentally
 между собой	with each other
-между тем	meanwhile
+между тем	in the meantime, meanwhile
 менее чем	less than
 мент родился	an angel passes (used to denote an awkward pause)
 метать бисер перед свиньями	to cast pearls before swine
@@ -577,7 +577,7 @@
 ни в коей мере	in no way, not in the least
 ни в коем случае	under no circumstances, on no account
 ни души	not a soul
-ни за что	not for anything, never
+ни за что	never, not for any reason; for nothing
 ни крошки	none, nothing
 ни пуха ни пера	good luck, break a leg
 ни разу	not once

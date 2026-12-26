@@ -148,7 +148,6 @@ volver a	to do again (volvió a llamar: she called again); to go back to
 tener que	to have to, must
 hay que	it is necessary to, you have to
 en seguida	at once, right away
-dar miedo	to be frightening
 hacer falta	to be needed, to be necessary
 tener razón	to be right
 tener miedo	to be afraid
@@ -161,17 +160,14 @@ tener frío	to be cold (a person)
 tener calor	to be hot (a person)
 tener suerte	to be lucky
 tener éxito	to be successful
-tener cuidado	to be careful
 tener la culpa	to be to blame
 tener paciencia	to be patient
 tener vergüenza	to be ashamed, to be shy
 tener celos	to be jealous
-tener sentido	to make sense
 tener ganas de que	to look forward to
 tener que ver con	to have to do with
 hacer caso	to pay attention, to do what someone says
 hacer caso de	to pay attention to
-prestar atención	to pay attention
 echar a	to start suddenly (echó a correr: she started to run)
 echar de	to throw out of
 estar de acuerdo	to agree
@@ -179,7 +175,6 @@ estar de vuelta	to be back
 estar a punto de	to be about to
 estar harto de	to be fed up with
 en broma	as a joke
-hacer cola	to queue
 hacer frío	to be cold (the weather)
 hacer calor	to be hot (the weather)
 hacer sol	to be sunny
@@ -204,10 +199,8 @@ para que	so that
 antes de que	before
 después de que	after
 desde que	since
-tener lugar	to take place, to happen
 dar igual	to make no difference, not to matter
 dar pena	to make you feel sorry
-dar vergüenza	to make you feel embarrassed
 dar clase	to teach
 dar un beso	to kiss
 dar un abrazo	to hug
@@ -257,3 +250,10 @@ ponerse a disposición	to offer to help
 dejar de	to stop doing something
 desde hace	for, since (desde hace un año: for a year)
 ponerse a	to start doing something
+dar miedo	to scare, to frighten
+dar vergüenza	to be embarrassing
+hacer cola	to line up, queue up
+prestar atención	to pay attention, take notice
+tener cuidado	to take care
+tener lugar	to take place, to occur
+tener sentido	to make sense, to add up, to have meaning

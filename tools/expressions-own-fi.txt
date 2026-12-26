@@ -213,7 +213,6 @@ tulla kyseeseen	to be possible, to be an option
 tulla tutuksi	to become familiar
 tulla hulluksi	to go mad
 tulla siihen tulokseen	to come to the conclusion
-antaa periksi	to give in, to give up
 antaa lupa	to allow
 antaa ymmärtää	to hint, to let someone understand
 antaa takaisin	to give back
@@ -380,3 +379,4 @@ siihen asti kun	until
 siitä lähtien kun	since
 siitä lähtien kuin	since
 kaikista huolimatta	in spite of everything
+antaa periksi	to give up, give in, give way, cave, surrender, succumb

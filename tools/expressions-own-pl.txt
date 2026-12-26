@@ -207,8 +207,6 @@ mieć znaczenie	to matter
 mieć pretensje	to hold something against someone
 mieć wrażenie	to have the feeling
 mieć prawo	to have the right
-brać udział	to take part
-wziąć udział	to take part
 brać ślub	to get married
 wziąć ślub	to get married
 zwracać uwagę	to pay attention; to point out
@@ -253,9 +251,7 @@ zakochać się	to fall in love
 zakochać się w	to fall in love with
 zawrzeć umowę	to make an agreement
 zawrzeć związek małżeński	to get married
-rzucić okiem	to have a quick look
 trzymać się	to hold on; to stay well
-trzymać kciuki	to wish someone luck
 udać się	to succeed, to work out; to go to
 udawać się	to succeed, to work out; to go to
 nadawać się	to be suitable
@@ -417,8 +413,6 @@ zrezygnować z	to give up
 rezygnować z	to give up
 korzystać z	to use
 skorzystać z	to use
-mimo że	although
-mimo to	even so, in spite of that
 pomimo że	although
 chyba że	unless
 dlatego że	because
@@ -431,7 +425,6 @@ w zamian za	in exchange for
 w nocy	at night
 w ten sposób	in this way
 w pewnym momencie	at some point
-na zawsze	for ever
 na samym początku	at the very beginning
 nie tylko	not only
 nic nie szkodzi	it does not matter
@@ -443,7 +436,6 @@ po południu	in the afternoon
 pod warunkiem że	on condition that
 pod wpływem	under the influence of
 przede wszystkim	above all, first of all
-tak naprawdę	really, in fact
 tak jak	just as, like
 tym razem	this time
 tym bardziej	all the more
@@ -462,8 +454,6 @@ z jednej strony	on the one hand
 z drugiej strony	on the other hand
 z całą pewnością	certainly
 z tego powodu	for this reason
-zgodnie z	according to
-wraz z	together with
 jak najszybciej	as quickly as possible
 jak najbardziej	certainly; as much as possible
 jak na razie	so far, for now
@@ -473,7 +463,6 @@ jak tylko	as soon as
 jeden po drugim	one after another
 już nie	no longer, not any more
 ani razu	not once
-ani trochę	not at all
 do zobaczenia	see you
 całą noc	all night
 dookoła świata	around the world
@@ -483,3 +472,14 @@ pewnego dnia	one day
 tu i tam	here and there
 cieszyć się	to be happy; to enjoy, to have
 polegać na	to consist of; to rely on
+ani trochę	not at all, not in the slightest
+brać udział	to participate, to take part, to join in
+mimo to	however, nevertheless, nonetheless, notwithstanding
+mimo że	even though
+na zawsze	forever, for good, permanently
+rzucić okiem	to glance, to have a look, to take a look
+tak naprawdę	actually, in fact
+wraz z	along with, together with
+wziąć udział	to participate, to take part, to join in
+zgodnie z	according to, as per, in accordance with, in keeping with
+trzymać kciuki	to keep your fingers crossed

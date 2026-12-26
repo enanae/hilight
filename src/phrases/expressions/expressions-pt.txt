@@ -409,7 +409,7 @@ dar uma banana	to give nothing to someone (when giving something would be expect
 dar uma força	to give a hand; to help out
 dar uma olhada	to have a look
 dar uma volta	to go for a walk, to go for a drive
-dar valor	to value
+dar valor	to appreciate
 dar à luz	to give birth to
 dar à língua	to talk, to converse
 dar-se ao trabalho	to bother (to (do something) which is of negligible inconvenience)
@@ -772,7 +772,7 @@ fazer a barba	to shave one’s or someone else’s beard; to get a shave
 fazer a cama	to make the bed
 fazer a caveira	to give a bad name; to smear
 fazer amizade	to make friends
-fazer amor	to make love
+fazer amor	to make love, to have sex
 fazer aniversário	to have a birthday
 fazer anos	to have a birthday
 fazer as pazes	to make up, to make peace, to reconcile
@@ -918,7 +918,7 @@ livrar-se de	to get rid of; to dispose of
 logo que	as soon as
 longe de	far from
 maior de idade	major (of full legal age)
-mais cedo ou mais tarde	sooner or later
+mais cedo ou mais tarde	sooner or later, eventually
 mais logo	later
 mais ou menos	more or less; approximately; give or take
 mais tarde	later
@@ -1480,7 +1480,7 @@ tomar chá de banco	to ride the pine (to sit on the bench, to not be used in a g
 tomar chá de sumiço	to be nowhere to be seen; to disappear (figuratively)
 tomar conta	to look after; to take over
 tomar conta de	to take care of; to seize = to have a sudden and powerful effect upon
-tomar cuidado	to be careful
+tomar cuidado	to watch out, to take care
 tomar parte em	to take part in
 tomar posse	to take office
 tomar uma decisão	to make a decision

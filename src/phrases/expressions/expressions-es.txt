@@ -1258,7 +1258,7 @@ dar las uvas	to cause to take a long time or to go slowly
 dar lo mismo	to be all the same, to make no difference
 dar los buenos días	to greet in the morning; to say hello to (in the morning)
 dar lugar	to give rise to
-dar miedo	to be frightening
+dar miedo	to scare, to frighten
 dar palos de ciego	to lash out; to stab in the dark
 dar pena	to make you feel sorry
 dar permiso	to allow
@@ -1285,7 +1285,7 @@ dar un vuelco	to take a turn; to skip a beat
 dar una vista	To have a whistle-stop tour
 dar una vuelta	to go for a stroll, to take a spin; to take a ride
 dar una vuelta de campana	to flip over, to somersault
-dar vergüenza	to make you feel embarrassed
+dar vergüenza	to be embarrassing
 dar vueltas	to spin; to go round in circles
 darle a la lengua	to jabber away; to prattle
 darle a la zambomba	to jerk off, spank the monkey (of males, masturbate)
@@ -2556,7 +2556,7 @@ hacer calor	to be hot (the weather)
 hacer caso	to pay attention, to do what someone says
 hacer caso de	to pay attention to
 hacer clic	to click
-hacer cola	to queue
+hacer cola	to line up, queue up
 hacer como que	to make as if, to make like, to pretend
 hacer como si	to make as if, to make like, to pretend
 hacer daño	to hurt
@@ -3632,7 +3632,7 @@ prendérsele el foco	to dawn, to have a light-bulb moment
 prendérsele la ampolleta	to dawn, to have a light-bulb moment
 prendérsele la bombilla	to dawn, to have a light-bulb moment
 prendérsele la lamparita	to dawn, to have a light-bulb moment
-prestar atención	to pay attention
+prestar atención	to pay attention, take notice
 presupuesto que	since, inasmuch as
 prima facie	prima facie
 primero que nada	first of all
@@ -3982,7 +3982,7 @@ tener a mano	to keep at bay
 tener a menos	to see [something] as beneath one; to look down on.
 tener calor	to be hot (a person)
 tener celos	to be jealous
-tener cuidado	to be careful
+tener cuidado	to take care
 tener el mono	To have withdrawal symptoms
 tener el padre alcalde	to have friends in high places
 tener en cuenta	to take into account, to keep in mind, to bear in mind; to be reckoned with
@@ -4001,7 +4001,7 @@ tener las de ganar	to be highly likely to win; to be a dead cert
 tener las de perder	to be highly likely to lose; to be an underdog; be on (to) a loser
 tener los días contados	to have one's days numbered
 tener los labios sellados	to keep one's lips sealed; to keep a secret
-tener lugar	to take place, to happen
+tener lugar	to take place, to occur
 tener memoria de elefante	to have a brilliant memory
 tener miedo	to be afraid
 tener miedo de	to be afraid of
@@ -4013,7 +4013,7 @@ tener que	to have to, must
 tener que ver con	to have to do with
 tener razón	to be right
 tener sed	to be thirsty
-tener sentido	to make sense
+tener sentido	to make sense, to add up, to have meaning
 tener sin cuidado	to not bother
 tener su miga	to be more than meets the eye
 tener suerte	to be lucky

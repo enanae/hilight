@@ -266,7 +266,7 @@ avoir accès	to have access
 avoir affaire à	to have to deal with
 avoir beau	to do something in vain (j'ai beau essayer: however hard I try)
 avoir besoin de	to need
-avoir chaud	to be hot (a person)
+avoir chaud	to be hot
 avoir confiance en	to trust
 avoir conscience	to be aware
 avoir dans la peau	to be infatuated with someone; to have a crush on someone
@@ -290,8 +290,8 @@ avoir faim	to be hungry
 avoir fait son temps	to have seen one's day, to have had one's day
 avoir force de loi	to be legally binding, to have the force of law
 avoir fort à faire	to have a lot to do; to have one's work cut out
-avoir froid	to be cold (a person)
-avoir honte	to be ashamed
+avoir froid	to be cold
+avoir honte	to be ashamed, to feel ashamed
 avoir hâte	to look forward to, to be eager
 avoir hâte de	to look forward to, to be eager to
 avoir l'air	to seem, to look
@@ -347,14 +347,14 @@ avoir les épaules solides	to be in a strong enough position, to be on a firm fo
 avoir lieu	to take place
 avoir lieu de	^ have reason to
 avoir maille à partir	to have scores to settle with, to have a bone to pick with
-avoir mal	to hurt, to be in pain
+avoir mal	to have a pain, to have an ache
 avoir mal à la tête	to have a headache
 avoir mangé du lion	to be full of energy
 avoir peur	to be afraid
 avoir peur de	to be afraid of
 avoir pignon sur rue	to be well established; to make oneself heard, to get oneself known
 avoir pitié	to take pity
-avoir raison	to be right
+avoir raison	to be right, to be correct
 avoir raison de	to get the better of (someone); to overcome (something)
 avoir recours	to resort (to)
 avoir recours à	to use, to turn to
@@ -367,7 +367,7 @@ avoir sur la conscience	to have on one's conscience
 avoir sur le cœur	to have (something) weighing on one's heart
 avoir sur le dos	to have (someone) on one's back or breathing down one's neck
 avoir sur les bras	to have something on one's hands
-avoir tort	to be wrong
+avoir tort	to be wrong, to be incorrect
 avoir tout pour soi	to have everything going for one, to have everything
 avoir trait à	to relate to, to have to do with, to be connected with, to concern
 avoir tôt fait de	to waste no time in doing something
@@ -1437,10 +1437,10 @@ faire bouger les lignes	to bring about change, to shake things up, to make thing
 faire boule de neige	To snowball
 faire cercle	to form a circle
 faire chambre à part	to sleep in separate rooms (of a couple)
-faire chaud	to be hot (the weather)
+faire chaud	to be hot (of the weather)
 faire chaudière ensemble	to marry
 faire chiquer poteau	to prevent a young man from dancing with a young girl
-faire confiance	to trust
+faire confiance	to trust, to have trust
 faire confiance à	to trust
 faire connaissance	to get to know each other
 faire de l'esprit	to (try to be) witty, to make quips
@@ -1470,14 +1470,14 @@ faire durer le plaisir	to draw out the pleasure, to prolong the pleasure; to pla
 faire effet	to take effect
 faire en sorte	to see to it, make sure
 faire en sorte que	to make sure that
-faire exprès	to do on purpose
+faire exprès	to do deliberately, to do on purpose
 faire face	to face, to deal with
 faire face à	to face, to deal with, to cope with
 faire fi de	to turn one's nose up at, to thumb one's nose at; to pay no heed to
 faire fortune	to make a fortune
 faire froid	to be cold (the weather)
 faire honneur	to do credit to
-faire l'amour	to make love
+faire l'amour	to make love, to have sex
 faire l'objet de	to be the subject of
 faire l'économie de	to do without, to forgo
 faire l'éloge de	to extol
@@ -2297,7 +2297,7 @@ penser du mal	to think ill of, to think badly of, to hold a bad opinion of
 penser à	to think about
 penser à mal	to mean harm, to mean to hurt someone
 percer à jour	to see right through (someone)
-perdre connaissance	to faint
+perdre connaissance	to lose consciousness, to pass out, to keel over, to faint
 perdre de vue	to lose sight of; to lose sight of, to lose touch with
 perdre du temps	to waste time
 perdre du terrain	to lose ground
@@ -2664,7 +2664,7 @@ rendre des comptes	to be answerable, to be accountable, to account, to justify o
 rendre la justice	to dispense justice
 rendre service	to do a favour, to help out
 rendre son tablier	to hang up one's hat, to quit
-rendre visite	to visit (a person)
+rendre visite	to visit, to pay a visit to
 rendre visite à	to visit (a person)
 rentrer dans le rang	to get back into line, to fall in line, to toe the line; to go straight
 rentrer dans ses fonds	to recoup one's original investment, to recover outlay
@@ -3195,7 +3195,7 @@ tomber en disgrâce	to fall from grace, to fall out of favour
 tomber en panne	to break down (to fail)
 tomber en quenouille	to fall into the hands of women; to fall into disarray; to fall into disuse
 tomber en ruine	to fall into ruin, to go to ruin, to fall into disrepair, to be tumbling down
-tomber malade	to fall ill
+tomber malade	to fall ill, to take sick
 tomber sous le sens	to stand to reason
 tomber sur	to come across, to find by chance
 tomber sur le paletot	to ambush

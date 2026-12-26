@@ -192,7 +192,6 @@ ter aulas	to have lessons
 ter tempo	to have time
 ao lado de	next to
 antes que	before
-tomar cuidado	to be careful
 tomar uma decisão	to make a decision
 tomar banho	to have a shower or a bath
 tomar café da manhã	to have breakfast
@@ -203,7 +202,6 @@ fazer parte de	to be part of, to belong to
 fazer compras	to go shopping
 fazer anos	to have a birthday
 fazer aniversário	to have a birthday
-fazer amor	to make love
 fazer frio	to be cold (the weather)
 fazer calor	to be hot (the weather)
 fazer sol	to be sunny
@@ -272,7 +270,6 @@ dar aulas	to teach
 dar um abraço	to hug
 dar um beijo	to kiss
 dar tempo	to be enough time
-dar valor	to value
 dar atenção	to pay attention
 dar lugar a	to give way to; to lead to
 dar as mãos	to hold hands
@@ -336,7 +333,6 @@ entre outras coisas	among other things
 há muito tempo	a long time ago
 há pouco	a short time ago
 longe de	far from
-mais cedo ou mais tarde	sooner or later
 na maioria das vezes	most of the time
 na mesma hora	at once
 na sequência	then, next
@@ -355,3 +351,7 @@ fazer com que	to make something happen, to cause
 parar de	to stop doing something
 ter sede	to be thirsty; to be based (of a company)
 ter sede em	to be based in
+dar valor	to appreciate
+fazer amor	to make love, to have sex
+mais cedo ou mais tarde	sooner or later, eventually
+tomar cuidado	to watch out, to take care

@@ -690,7 +690,7 @@ onder vier ogen	in private
 onverrichter zake	without having done what one intended, without having done what one set out to do
 oog in oog	face to face
 ooit nog	ever again
-ook al	even though, even if
+ook al	even though, despite that
 ook alweer	again, tell me again, used in questions
 op apegapen liggen	to struggle for breath; to be in a bad state (exhausted or close to death)
 op basis van	on the basis of, based on
@@ -837,7 +837,7 @@ sprake zijn van	to be considered possible
 stante pede	on the spot, immediately
 steeds meer	more and more
 steeds minder	less and less
-steeds weer	again and again
+steeds weer	over and over again, repeatedly
 stinken als een beer	to stink like a polecat
 stinken als een bunzing	to stink like a polecat
 strikt genomen	strictly speaking
@@ -933,7 +933,7 @@ tot kijk	^ goodbye
 tot moes slaan	to beat to a pulp
 tot morgen	see you tomorrow
 tot nader order	until further notice
-tot nu toe	until now
+tot nu toe	so far, up until now
 tot op heden	up until now, to this day
 tot stand brengen	to bring about
 tot stand komen	to arise, come about, originate

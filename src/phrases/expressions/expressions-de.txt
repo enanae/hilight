@@ -1084,7 +1084,7 @@ keine ahnung	no idea
 keine ahnung haben	to have no idea
 keine angabe	n/a (not available)
 keine lust haben	not to feel like, not to want to
-keine rolle spielen	not to matter
+keine rolle spielen	to not matter, to not be important
 keine sau	nobody, no one (usually expressing annoyance or disappointment)
 keine ursache	you're welcome, don't mention it (used to acknowledge thanks; ritual reply to "thank you")
 keine zehn pferde	wild horses
@@ -1302,7 +1302,7 @@ panta rhei	life changes
 passen zu	to go with (to correspond or fit well with, to match)
 pech haben	to be unlucky
 platz machen	to make room
-platz nehmen	to sit down
+platz nehmen	to have a seat, to take a seat
 potz blitz	gosh darn
 pro forma	pro forma
 pro kopf	per capita

@@ -186,7 +186,6 @@
 остаться в живых	to survive
 чувствовать себя	to feel
 у меня есть	I have
-до того как	before
 до тех пор	until then
 за границей	abroad
 за границу	abroad (going there)
@@ -200,7 +199,6 @@
 что угодно	anything
 где угодно	anywhere
 когда угодно	at any time
-между тем	meanwhile
 между собой	with each other
 на протяжении	during, throughout
 на основании	on the basis of
@@ -215,7 +213,6 @@
 не более	at most, no more than
 не так давно	not long ago
 не говоря о	not to mention
-ни за что	not for anything, never
 ничего страшного	it does not matter
 ничего себе	wow
 от имени	on behalf of
@@ -248,7 +245,6 @@
 через некоторое время	after some time
 чуть было не	almost
 всё больше	more and more
-всё ещё	still
 всё чаще	more and more often
 в последний раз	for the last time
 в первый раз	for the first time
@@ -279,3 +275,7 @@
 с целью	in order to, for the purpose of
 в пользу	in favour of; for the good of
 при условии	on condition that
+всё ещё	still, yet, as yet
+до того как	before, till
+между тем	in the meantime, meanwhile
+ни за что	never, not for any reason; for nothing

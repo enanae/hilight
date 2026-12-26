@@ -569,7 +569,7 @@ andare per la maggiore	to be very popular
 andare per le spicce	to get straight to the point
 andare per terra	to fall, fall over
 andare storto	to go wrong
-andare via	to go away
+andare via	to go away, to leave, to get away
 ante litteram	ante litteram
 anzi che	rather than
 appena appena	very little
@@ -627,7 +627,7 @@ avere le mani legate	to have one's hands tied
 avere le mani occupate	to have one's hands full
 avere le tasche piene	to have had it up to here
 avere le traveggole	to be seeing things
-avere luogo	to take place, to happen
+avere luogo	to take place
 avere paura	to be afraid
 avere paura di	to be afraid of
 avere per le mani	to have on one's plate; to have on one's hands
@@ -896,7 +896,7 @@ dare luogo a	to cause, to lead to
 dare per buono	to reluctantly accept as good enough; to take it
 dare per certo	to take for granted
 dare per scontato	to take for granted
-dare ragione	to agree with
+dare ragione	to admit that someone is right
 dare retta	to listen to, to follow the advice of
 dare seguito	to follow up, to act on
 dare spettacolo di sé	make a spectacle of oneself
@@ -2340,7 +2340,7 @@ stare insieme	to be together
 stare male	to be ill, to feel bad
 stare per	to be about to
 stare un pelo per	to almost succeed
-stare zitto	to be quiet
+stare zitto	to be quiet, to shut up
 stavi dicendo	you were saying?
 sto bene	I'm fine
 strabuzzare gli occhi	to goggle one's eyes

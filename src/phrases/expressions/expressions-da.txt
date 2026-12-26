@@ -1291,7 +1291,7 @@ ude hvor kragerne vender	middle of nowhere
 ude på noget	up to something; planning mischief
 uden at	without doing something
 uden at tøve	without hesitation
-uden for	outside
+uden for	outside, out of
 uden hensyn til	regardless of
 uden tab af generalitet	without loss of generality
 uden tvivl	without a doubt

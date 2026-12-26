@@ -43,7 +43,7 @@ ani hady	no way, not at all
 ani mru-mru	^ mum's the word, not a word, not a peep, keep it under your hat
 ani razu	not once
 ani rusz	not at all, no way (however hard you try)
-ani trochę	not at all
+ani trochę	not at all, not in the slightest
 ani w ząb	not at all
 aż dziw bierze	it is a wonder (it is surprising)
 aż nadto	all too, way too (an excessive amount)
@@ -130,7 +130,7 @@ brać pod włos	to coax (to obtain something from someone by flattering their am
 brać się w garść	to get ahold of oneself, to get one's act together
 brać się za bary	to come to terms with (to accept or resign oneself to something emotionally painful)
 brać sobie do serca	to take to heart
-brać udział	to take part
+brać udział	to participate, to take part, to join in
 brać w rachubę	to take into account
 brać w łapę	to take a bribe, to be on the take
 brać w łeb	to die on the vine, to fizzle
@@ -782,9 +782,9 @@ mieć za nic	to treat like dirt, to spit on; to disregard, to ignore
 mieć zamiar	to intend to
 mieć znaczenie	to matter
 mieć świra na punkcie	to be crazy about something; to be extremely enthusiastic about something
-mimo to	even so, in spite of that
+mimo to	however, nevertheless, nonetheless, notwithstanding
 mimo woli	involuntarily (in an involuntary manner; done without conscious thought)
-mimo że	although
+mimo że	even though
 mizernie tam	^ oh no, bother
 między innymi	among other things, inter alia, including (and many others, and not only)
 między młotem a kowadłem	between a rock and a hard place, between the hammer and the anvil
@@ -1077,7 +1077,7 @@ na zagę	sideways, askew, diagonally
 na zapas	ahead, for later (in or for the future)
 na zarotę	promisingly; well; prospectively
 na zawołanie	on call, at the drop of a hat, at will, on cue
-na zawsze	for ever
+na zawsze	forever, for good, permanently
 na zdrowie	^ cheers (said before sharing a drink); bless you (said after someone sneezes)
 na zdrowy rozum	using common sense, intellectually
 na zeszyt	on credit, on margin, on tick (bought with an agreement to pay later)
@@ -1702,7 +1702,7 @@ rzucać perły przed wieprze	to cast pearls before swine
 rzucać się w oczy	to catch the eye, to stand out
 rzucać słowa na wiatr	to write checks one can't cash (make promises one cannot keep)
 rzucić lwom na pożarcie	to throw to the lions
-rzucić okiem	to have a quick look
+rzucić okiem	to glance, to have a look, to take a look
 rzucić perły przed wieprze	to cast pearls before swine
 rzucić się w oczy	to catch the eye, to stand out
 rzucić słowa na wiatr	to write checks one can't cash (make promises one cannot keep)
@@ -1864,7 +1864,7 @@ tak i owak	variously (in various ways; diversely)
 tak i siak	at any rate, anyway, anyhow (used to initiate a new topic)
 tak jak	just as, like
 tak jakoś	so-so (not so good, not very good)
-tak naprawdę	really, in fact
+tak naprawdę	actually, in fact
 tak rok	one year ago
 tak roku	last year
 tak samo	the same way; as, like
@@ -1895,7 +1895,7 @@ trzeźwy jak świnia	sober as a judge, stone cold sober
 trzy po trzy	meaningless, pointless, senseless
 trzymać buzię na kłódkę	to keep one's mouth shut, one's lips are sealed (to not reveal a secret)
 trzymać język za zębami	to button one's lip, to hold one's tongue, to keep one's lips sealed
-trzymać kciuki	to wish someone luck
+trzymać kciuki	to keep your fingers crossed
 trzymać na dystans	to keep at arm's length
 trzymać nerwy na wodzy	to keep cool, to keep one's countenance, to stay calm
 trzymać rękę na pulsie	to keep one's finger on the pulse
@@ -2222,7 +2222,7 @@ wprowadzić w życie	to bring to life, to implement (to cause to be)
 wpuszczać w maliny	to lead someone up the garden path (to deceive someone deliberately)
 wpuścić w maliny	to lead someone up the garden path (to deceive someone deliberately)
 wracać na afisz	to be shown, to be played, to be popular
-wraz z	together with
+wraz z	along with, together with
 wrzucać na luz	to lighten up, to take a chill pill, to take one's foot off the gas, to wind down
 wrzucić na luz	to lighten up, to take a chill pill, to take one's foot off the gas, to wind down
 wrócić na afisz	to be shown, to be played, to be popular
@@ -2304,7 +2304,7 @@ wziąć się w garść	to get ahold of oneself, to get one's act together
 wziąć się w półki	to hold oneself higher than one's hips
 wziąć się za bary	to come to terms with (to accept or resign oneself to something emotionally painful)
 wziąć sobie do serca	to take to heart
-wziąć udział	to take part
+wziąć udział	to participate, to take part, to join in
 wziąć w łapę	to take a bribe, to be on the take
 wziąć w łeb	to die on the vine, to fizzle
 wziąć z sufitu	to pull out of thin air, to confabulate, to cook up, to make up
@@ -2570,7 +2570,7 @@ zejść na dziady	to become very poor
 zejść z afisza	to stop being shown, to lose popularity
 zgadzać się	to agree
 zgadzać się z	to agree with
-zgodnie z	according to
+zgodnie z	according to, as per, in accordance with, in keeping with
 zgodzić się	to agree
 zgodzić się na	to agree to
 zgubić się	to get lost

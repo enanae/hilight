@@ -448,7 +448,6 @@ die absicht haben	to intend to
 eile haben	to be in a hurry
 es eilig haben	to be in a hurry
 eine rolle spielen	to play a part; to matter
-keine rolle spielen	not to matter
 bescheid wissen	to know about it
 zur verfügung	available, ready to be used
 zur verfügung stehen	to be available
@@ -477,7 +476,6 @@ von nun an	from now on
 ausschau halten	to look out for
 ausschau halten nach	to look out for
 halt machen	to stop
-platz nehmen	to sit down
 abschied nehmen	to say goodbye
 abschied nehmen von	to say goodbye to
 rücksicht nehmen	to be considerate
@@ -547,3 +545,5 @@ bescheid sagen	to tell, to let someone know
 ohne dass	without
 seit kurzem	recently, for a short time now
 unter der bedingung	on condition that
+keine rolle spielen	to not matter, to not be important
+platz nehmen	to have a seat, to take a seat
