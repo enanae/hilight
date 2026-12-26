@@ -26,7 +26,7 @@ describe('the risk to words in no backup', () => {
     expect(whereWordsAre(clues({}))).toBe('Your words are saved only in Safari on this computer.');
     expect(deletesAfterSevenDays(clues({ kept: true }))).toBe(true);
     expect(whyBeforeALongBreak(clues({}))).toBe('Safari deletes a website’s data after seven days without a visit. With a backup, you can get your words back.');
-    expect(onceBackedUp(clues({}))).toBe('Keep a copy of the file somewhere other than on this computer, such as in an email to yourself. If your words are gone after a long break, press Restore from backup at the top of this page.');
+    expect(onceBackedUp(clues({}))).toBe('Keep a copy of the file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks. If your words are gone after a long break, this page will show a Restore from backup button.');
   });
 
   it('names the seven days in any browser tab on an iPhone, which all share Safari’s rule', () => {

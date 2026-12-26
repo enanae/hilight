@@ -72,7 +72,7 @@ describe('the start page line (story KW6)', () => {
     unmount();
     backupMade(Date.now());
     const after = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(after.container.querySelector('.start-copies')?.textContent).toContain('All your words are in it.Keep a copy of the file somewhere other than on this computer, such as in an email to yourself.');
+    expect(after.container.querySelector('.start-copies')?.textContent).toContain('All your words are in it.Keep a copy of the file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks.');
   });
 
   it('counts days by the calendar', () => {

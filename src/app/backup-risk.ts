@@ -68,8 +68,8 @@ export function whyBeforeALongBreak(clues: RiskClues): string {
 
 /** Once every word is in a backup: where to keep the file, and what to do after a long break where the words are deleted. */
 export function onceBackedUp(clues: RiskClues): string {
-  const keep = `Keep a copy of the file somewhere other than on ${deviceHere(clues.device)}, such as in an email to yourself.`;
-  return deletesAfterSevenDays(clues) ? `${keep} If your words are gone after a long break, press Restore from backup at the top of this page.` : keep;
+  const keep = `Keep a copy of the file somewhere else too, such as in an email to yourself, in case ${deviceHere(clues.device)} is lost or breaks.`;
+  return deletesAfterSevenDays(clues) ? `${keep} If your words are gone after a long break, this page will show a Restore from backup button.` : keep;
 }
 
 /**
