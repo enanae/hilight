@@ -6,8 +6,8 @@
  */
 import { isListLike, tokenize, wordKey, type Token } from './tokenizer';
 import { capitalsShowNames } from './name-guess';
+import { sentenceEndsWithSpace } from '../languages/words';
 import { writtenWithoutSpaces } from '../languages/writing';
-import { primaryLanguage } from './word-key';
 
 /** At least this many words (two where words are not set apart by spaces): "Once." or "Chapter two" is not an example. */
 const LEAST_WORDS = 3;
@@ -71,16 +71,13 @@ function qualityByLength(tokens: readonly Token[], language: string): ExampleQua
 
 /** The fewest words of a good example, and of a short one. */
 function fewestWords(language: string): [good: number, short: number] {
-  if (endsUnmarked(language)) return [LEAST_WORDS_UNMARKED, SHORT_WORDS_UNMARKED];
+  if (sentenceEndsWithSpace(language)) return [LEAST_WORDS_UNMARKED, SHORT_WORDS_UNMARKED];
   return writtenWithoutSpaces(language) ? [SHORT_WORDS, SHORT_WORDS] : [LEAST_WORDS, SHORT_WORDS];
 }
 
-/** Whether the language writes no mark at the end of a sentence, only a space: Thai. */
-const endsUnmarked = (language: string): boolean => primaryLanguage(language) === 'th';
-
 /** Whether the text starts and ends as a sentence does and is no list or contents line, told without its words. */
 function looksWhole(text: string, language: string): boolean {
-  if (!endsUnmarked(language) && !SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
+  if (!sentenceEndsWithSpace(language) && !SENTENCE_END.test(text.replace(CLOSERS, ''))) return false;
   if (STARTS_LOWER.test(text)) return false;
   // A page of a glossary or an index kept as one sentence before R22 (an encounter saved then).
   if (isListLike(text)) return false;

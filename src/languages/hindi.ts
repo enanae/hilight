@@ -19,6 +19,8 @@ export const HINDI = describe({
   writing: {
     bookFont: { family: 'Eczar', sample: 'क' },
     commonWords: 'no',
+    alphabet: 'Devanagari',
+    headingWords: { chapter: ['अध्याय'], part: ['भाग'] },
   },
   words: {
     joinedByApostrophe: 'no',

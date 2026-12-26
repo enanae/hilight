@@ -9,6 +9,7 @@
  *
  * Pure.
  */
+import { descriptionOf } from '../languages/all';
 import { definitionText } from '../phrases/definition';
 import type { SavedPhrase } from '../phrases/store';
 import { firstGloss } from './choices';
@@ -29,9 +30,6 @@ export interface OwnWords {
  */
 const DESCRIBES = /\b(the|with|after|before|and|see|literally|slang|colloquial|abbreviation|formal|written|politely|especially)\b/iu;
 
-/** The languages written in Latin letters, whose examples look like an English description but for their words. */
-const LATIN_SCRIPT: ReadonlySet<string> = new Set(['da', 'de', 'en', 'es', 'fi', 'fr', 'id', 'it', 'nb', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']);
-
 /** A letter of a script other than Latin: in an English definition, only an example's or a reference's words use one. */
 const OTHER_SCRIPT = /[^\P{L}\p{Script=Latin}]/u;
 
@@ -45,7 +43,7 @@ export function withoutExamples(definition: string, own: OwnWords): string {
   const isExample = exampleTest(own);
   const base = primaryLanguage(own.language);
   // In English the example's words read as a description, and a language of another script shows its examples by it.
-  const latin = LATIN_SCRIPT.has(base) && base !== 'en';
+  const latin = descriptionOf(base)?.writing?.alphabet === 'Latin' && base !== 'en';
   const describes = (before: string) => !latin || DESCRIBES.test(before);
   // In a language of Latin letters what follows a bracket's colon is its example ("(the passive: foi construído, was built)").
   const inBracket = (inner: string) => (latin && inner.includes(':')) || isExample(inner);

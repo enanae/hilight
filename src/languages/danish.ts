@@ -19,6 +19,10 @@ export const DANISH = describe({
   writing: {
     commonWords: 'og i det som en er på af for med til den ikke har de jeg om var så han hun et at',
     wordsUnlikeNeighbour: { neighbour: 'nb', words: 'af at mig dig sig nu efter noget blev havde lidt hende hvad mod' },
+    headingWords: { chapter: ['kapitel'], part: ['del'] },
+  },
+  words: {
+    titlesWithFullStop: ['Hr', 'Dr', 'Prof'],
   },
   dictionaryForm: {
     genitiveS: 'in the table',

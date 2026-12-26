@@ -19,6 +19,7 @@ export const SWEDISH = describe({
   },
   writing: {
     commonWords: 'och att det som en är på av för med till den inte har de jag om var så han hon ett',
+    headingWords: { chapter: ['kapitel'], part: ['del'] },
   },
   definitions: {
     nameOnWiktionary: 'Swedish',

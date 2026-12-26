@@ -17,6 +17,8 @@ export const KOREAN = describe({
   writing: {
     bookFont: { family: 'Noto Serif KR', sample: '한' },
     commonWords: 'no',
+    alphabet: 'Hangul',
+    headingWords: 'around the number',
   },
   words: {
     needsLanguagePack: 'yes',

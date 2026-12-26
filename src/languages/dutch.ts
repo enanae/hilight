@@ -18,10 +18,12 @@ export const DUTCH = describe({
   },
   writing: {
     commonWords: 'de het een en van ik te dat die in is niet op hij zij met voor was maar ze er aan',
+    headingWords: { chapter: ['hoofdstuk'], part: ['deel'] },
   },
   words: {
     startWithApostrophe: ['t', 's', 'n', 'k', 'm', 'r', 'ns'],
     smallWordsInNames: ['van', 'der', 'de'],
+    titlesWithFullStop: ['Dr', 'Drs', 'Prof'],
   },
   dictionaryForm: {
     agreeingParticiples: {

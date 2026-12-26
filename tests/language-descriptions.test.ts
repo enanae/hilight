@@ -56,6 +56,12 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'dictionaryForm.joinedWords': 'ar en es fr hi id it ja pl pt ru th tr uk vi zh',
   'phrases.participleAfterHelpingVerb': 'ar da de en es fi hi id ja ko nb nl pl pt ru sv th tr uk vi zh',
   'phrases.commonestWords': 'da fi hi id it ja ko nl pl pt ru sv th tr uk vi zh',
+  'writing.alphabet': 'da de en es fi fr id it nb nl pl pt sv tr vi',
+  'writing.ownLetters': 'ar da de en es fi fr hi id it ko nb nl pl pt sv th tr vi zh',
+  'words.afterDividing': 'ar da de en es fi hi id it ko nb nl pl pt ru sv tr uk zh',
+  'words.smallerWords': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv tr uk vi',
+  'words.sentenceEndsWithSpace': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv tr uk vi zh',
+  'words.titlesWithFullStop': 'ar fi hi id ja ko pl ru sv th tr uk vi zh',
 };
 
 const NOT_OFFERED = ['lb', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv', 'lo', 'km', 'my', 'la', 'xx'];

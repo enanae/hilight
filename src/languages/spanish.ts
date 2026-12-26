@@ -39,12 +39,14 @@ export const SPANISH = describe({
   },
   writing: {
     commonWords: 'el la los las de que y en un una por con para del se no su al lo como más pero sus le ya era muy',
+    headingWords: { chapter: ['capítulo', 'capitulo'], part: ['parte', 'libro'] },
   },
   words: {
     joinedByApostrophe: 'no',
     startWithApostrophe: 'no',
     hyphenJoins: 'no',
     smallWordsInNames: ['de', 'del', 'la', 'las', 'los'],
+    titlesWithFullStop: ['Sr', 'Sra', 'Srta', 'Sres', 'Dr', 'Dña', 'Dn'],
   },
   dictionaryForm: {
     joinedPronouns: {

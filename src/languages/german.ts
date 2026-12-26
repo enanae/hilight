@@ -19,6 +19,10 @@ export const GERMAN = describe({
   writing: {
     nounsHaveCapitals: 'yes',
     commonWords: 'der die das und ist nicht ein eine zu den dem mit sich auf des von er sie es ich war auch aber',
+    headingWords: { chapter: ['kapitel'], part: ['teil', 'buch'] },
+  },
+  words: {
+    titlesWithFullStop: ['Hr', 'Hrn', 'Fr', 'Frl', 'Dr', 'Prof'],
   },
   dictionaryForm: {
     joinedWords: {

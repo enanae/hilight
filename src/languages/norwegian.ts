@@ -21,6 +21,10 @@ export const NORWEGIAN = describe({
   writing: {
     commonWords: 'og i det som en er på av for med til den ikke har de jeg om var så han hun et å',
     wordsUnlikeNeighbour: { neighbour: 'da', words: 'av å meg deg seg nå etter noe ble hadde litt henne hva mot' },
+    headingWords: { chapter: ['kapittel'], part: ['del'] },
+  },
+  words: {
+    titlesWithFullStop: ['Hr', 'Dr', 'Prof'],
   },
   dictionaryForm: {
     genitiveS: 'not in the table',

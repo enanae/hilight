@@ -24,6 +24,8 @@ export const ARABIC = describe({
     bookFont: { family: 'Scheherazade New', sample: 'ب' },
     rightToLeft: 'yes',
     commonWords: 'no',
+    alphabet: 'Arabic',
+    headingWords: { chapter: ['الفصل'], part: ['الجزء'] },
   },
   words: {
     joinedByApostrophe: 'no',

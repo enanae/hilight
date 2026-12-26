@@ -18,10 +18,12 @@ export const PORTUGUESE = describe({
   },
   writing: {
     commonWords: 'o a os as de que e um uma não do da em para com se por mais no na ao foi era seu sua',
+    headingWords: { chapter: ['capítulo', 'capitulo'], part: ['parte'] },
   },
   words: {
     hyphenJoins: 'no',
     smallWordsInNames: ['da', 'do', 'das', 'dos', 'de'],
+    titlesWithFullStop: ['Sr', 'Sra', 'Dr'],
   },
   dictionaryForm: {
     joinedPronouns: {

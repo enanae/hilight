@@ -20,6 +20,10 @@ export const ENGLISH = describe({
   writing: {
     capitalsInLongNames: 'yes',
     commonWords: 'the and of to is was that with he she it you his her which this have not but are were for had they',
+    headingWords: { chapter: ['chapter'], part: ['part', 'book'] },
+  },
+  words: {
+    titlesWithFullStop: ['Mr', 'Mrs', 'Ms', 'Messrs', 'Dr', 'Prof', 'Rev'],
   },
   definitions: {
     nameOnWiktionary: 'English',

@@ -23,6 +23,9 @@ export const UKRAINIAN = describe({
   writing: {
     savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },
     commonWords: 'no',
+    alphabet: 'Cyrillic',
+    ownLetters: { letters: /[іїєґ]/iu },
+    headingWords: { chapter: ['розділ'], part: ['частина'] },
   },
   words: {
     hyphenJoins: 'yes',

@@ -22,12 +22,17 @@ export const JAPANESE = describe({
     quotationMarks: ['「', '」'],
     commonWords: 'no',
     markSideInVerticalText: 'left',
+    alphabet: 'Chinese characters and kana',
+    ownLetters: { letters: /[\p{Script=Hiragana}\p{Script=Katakana}]/u, leastShare: 0.1 },
+    headingWords: 'around the number',
   },
   words: {
     needsLanguagePack: 'yes',
     joinedByApostrophe: 'no',
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
+    afterDividing: 'leave out printed readings',
+    smallerWords: 'its characters',
   },
   dictionaryForm: {
     lastVerb: /^[\p{Script=Han}\p{Script=Hiragana}]{3,}$/u,

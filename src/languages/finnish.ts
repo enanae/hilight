@@ -18,6 +18,7 @@ export const FINNISH = describe({
   },
   writing: {
     commonWords: 'ja on ei se että oli hän mutta kun niin myös ole mitä joka tämä kuin olen sen nyt vain',
+    headingWords: { chapter: ['kappale', 'luku'], part: ['osa'] },
   },
   dictionaryForm: {
     declinedParticiples: FINNISH_PARTICIPLES,

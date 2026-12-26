@@ -21,6 +21,8 @@ export const CHINESE = describe({
     quotationMarks: ['「', '」'],
     commonWords: 'no',
     markSideInVerticalText: 'right',
+    alphabet: 'Chinese characters and kana',
+    headingWords: 'around the number',
   },
   words: {
     needsLanguagePack: 'yes',
@@ -28,6 +30,7 @@ export const CHINESE = describe({
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
     suggestNames: 'yes',
+    smallerWords: 'its characters',
   },
   definitions: {
     nameOnWiktionary: 'Chinese',

@@ -53,7 +53,10 @@ export const OFFERED: readonly LanguageDescription[] = [
   FINNISH,
 ];
 
-const DESCRIPTIONS: ReadonlyMap<string, LanguageOfABook> = new Map([...OTHER_LANGUAGES, ...OFFERED].map((description) => [description.code, description]));
+/** Every language HiLight knows something about. */
+export const DESCRIBED: readonly LanguageOfABook[] = [...OTHER_LANGUAGES, ...OFFERED];
+
+const DESCRIPTIONS: ReadonlyMap<string, LanguageOfABook> = new Map(DESCRIBED.map((description) => [description.code, description]));
 
 /** What HiLight knows about a language ("pt-BR", "de"); undefined for one it knows nothing about. */
 export function descriptionOf(language: string): LanguageOfABook | undefined {

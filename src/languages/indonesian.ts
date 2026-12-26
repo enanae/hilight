@@ -19,6 +19,7 @@ export const INDONESIAN = describe({
   },
   writing: {
     commonWords: 'yang dan di dengan untuk dari ini itu tidak dia mereka akan ke pada ada adalah juga sudah saya aku kami karena bisa seperti oleh',
+    headingWords: { chapter: ['bab'], part: ['bagian'] },
   },
   words: {
     hyphenJoins: 'yes',

@@ -107,7 +107,28 @@ export interface BookFont {
   sample: string;
 }
 
+export type Alphabet = 'Latin' | 'Cyrillic' | 'Arabic' | 'Devanagari' | 'Thai' | 'Hangul' | 'Chinese characters and kana';
+
+/** Letters that languages with the same alphabet lack, and the share of a text's letters they are at least (any, when absent). */
+export interface OwnLetters {
+  letters: RegExp;
+  leastShare?: number;
+}
+
+/** What books call a chapter and a part (text/chapter-words.ts), as pieces of a regular expression. */
+export interface HeadingWords {
+  /** Words that begin a paragraph of a story so seldom that any word may follow ("Chapter One"). */
+  chapter: readonly string[];
+  /** Words that stories use for other things too ("Phần lớn", "most of"), so a number must follow. */
+  part: readonly string[];
+}
+
 export interface Writing {
+  alphabet: Alphabet;
+  /** They tell it from other languages in the same alphabet: Ukrainian has і, ї, є and ґ, Russian ы, э, ё and ъ. */
+  ownLetters: Answer<OwnLetters>;
+  /** 'around the number' in Chinese, Japanese and Korean: 第三章, 제3장. */
+  headingWords: Answer<HeadingWords> | 'around the number';
   savedSpelling: Answer<SavedSpelling>;
   /** 'no' where the typeface for the Latin alphabet is used. Its file is src/styles/book-fonts/<code>.css. */
   bookFont: Answer<BookFont>;
@@ -138,7 +159,25 @@ export interface Writing {
   readingAboveCharacters: Answer<'words' | 'characters alone'>;
 }
 
+/** What is done with a text once it is divided into words, besides what every language needs (text/tokenizer.ts). */
+export type StepAfterDividing =
+  /** The French "t" put before a pronoun for the sound (a-t-il) is no word. */
+  | 'leave out the t of a-t-il'
+  /** A word's reading printed after it in brackets, 糞（くそ）, is no word of the text. */
+  | 'leave out printed readings'
+  /** The syllables of a word stand apart: a list says which make one (text/vietnamese-words.ts). */
+  | 'join syllables'
+  /** The browser cuts words made of others in two: a list says which are one (text/thai-words.ts). */
+  | 'join compounds';
+
 export interface Words {
+  afterDividing: Answer<StepAfterDividing>;
+  /** Which smaller words a word that the dictionary lacks can be read from: 仏具 from its characters, a Thai word from its words. */
+  smallerWords: Answer<'its characters' | 'the words in it'>;
+  /** A sentence ends with a space and has no mark after it. */
+  sentenceEndsWithSpace: YesNo;
+  /** Short forms before a name, whose full stop does not end the sentence: Mr., Sra. */
+  titlesWithFullStop: Answer<readonly string[]>;
   /** A language pack to download finds its words and their dictionary forms; without it some words are cut in the wrong place or have no definition. */
   needsLanguagePack: YesNo;
   /**

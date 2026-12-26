@@ -18,6 +18,7 @@ export const TURKISH = describe({
   writing: {
     savedSpelling: { caseLocale: 'tr' },
     commonWords: 've bir bu da de için ile ne çok gibi daha o ama var değil ben sen mi olan kadar',
+    headingWords: { chapter: ['bölüm'], part: ['kısım'] },
   },
   definitions: {
     nameOnWiktionary: 'Turkish',

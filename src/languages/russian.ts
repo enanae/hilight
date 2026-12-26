@@ -18,6 +18,9 @@ export const RUSSIAN = describe({
   writing: {
     savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },
     commonWords: 'no',
+    alphabet: 'Cyrillic',
+    ownLetters: { letters: /[ыэёъ]/iu },
+    headingWords: { chapter: ['глава'], part: ['часть'] },
   },
   words: {
     hyphenJoins: 'yes',

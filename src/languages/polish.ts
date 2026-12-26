@@ -17,6 +17,7 @@ export const POLISH = describe({
   },
   writing: {
     commonWords: 'i w nie się na z że do to jest jak a ale o co po tak od za był jego',
+    headingWords: { chapter: ['rozdział'], part: ['część'] },
   },
   dictionaryForm: {
     declinedParticiples: {

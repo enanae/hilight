@@ -24,11 +24,14 @@ export const FRENCH = describe({
   },
   writing: {
     commonWords: 'le la les de des et est un une du que qui dans pour pas ne il elle au sur avec se ce son sa était',
+    headingWords: { chapter: ['chapitre'], part: ['partie', 'livre'] },
   },
   words: {
     joinedByApostrophe: ['l', 'd', 'j', 'm', 't', 's', 'n', 'c', 'qu', 'jusqu', 'lorsqu', 'puisqu', 'quoiqu'],
     hyphenJoins: 'no',
     smallWordsInNames: ['de', 'du', 'des', 'la', 'le'],
+    afterDividing: 'leave out the t of a-t-il',
+    titlesWithFullStop: ['Mme', 'Mlle', 'Mmes', 'Dr'],
   },
   dictionaryForm: {
     agreeingParticiples: {

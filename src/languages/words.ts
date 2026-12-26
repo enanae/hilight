@@ -16,3 +16,6 @@ export const joinedPronounsOf = (language: string): JoinedPronouns | undefined =
 
 /** How the language writes two words as one (Haustür), or undefined where it does not, or nobody has looked. */
 export const joinedWordsOf = (language: string): JoinedWords | undefined => known(descriptionOf(language)?.dictionaryForm?.joinedWords);
+
+/** Whether a sentence ends with a space and has no mark after it (Thai). */
+export const sentenceEndsWithSpace = (language: string): boolean => descriptionOf(language)?.words?.sentenceEndsWithSpace === 'yes';

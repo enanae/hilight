@@ -27,11 +27,16 @@ export const THAI = describe({
     bookFont: { family: 'Noto Sans Thai Looped', sample: 'ก' },
     spacesBetweenWords: 'no',
     commonWords: 'no',
+    alphabet: 'Thai',
+    headingWords: { chapter: ['บทที่'], part: ['ภาคที่', 'ภาค'] },
   },
   words: {
     joinedByApostrophe: 'no',
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
+    afterDividing: 'join compounds',
+    smallerWords: 'the words in it',
+    sentenceEndsWithSpace: 'yes',
   },
   definitions: {
     nameOnWiktionary: 'Thai',

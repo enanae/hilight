@@ -18,6 +18,10 @@ export const VIETNAMESE = describe({
   },
   writing: {
     commonWords: 'và của là có không một những được người cho trong với các này đã khi như thì mà để',
+    headingWords: { chapter: ['chương'], part: ['phần'] },
+  },
+  words: {
+    afterDividing: 'join syllables',
   },
   definitions: {
     nameOnWiktionary: 'Vietnamese',

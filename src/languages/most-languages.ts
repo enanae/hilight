@@ -10,6 +10,8 @@ export const MOST_LANGUAGES = {
     fewBooksOnGutenberg: 'no',
   },
   writing: {
+    alphabet: 'Latin',
+    ownLetters: 'not checked',
     savedSpelling: 'no',
     bookFont: 'no',
     spacesBetweenWords: 'yes',
@@ -23,6 +25,10 @@ export const MOST_LANGUAGES = {
     readingAboveCharacters: 'no',
   },
   words: {
+    afterDividing: 'no',
+    smallerWords: 'no',
+    sentenceEndsWithSpace: 'no',
+    titlesWithFullStop: 'not checked',
     needsLanguagePack: 'no',
     joinedByApostrophe: 'not checked',
     startWithApostrophe: 'not checked',
