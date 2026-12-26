@@ -104,3 +104,22 @@ export async function wordsWithSpacesCanBeTypedInEveryField(ctx) {
   }
   assert.deepEqual(lost, [], 'every field holds what was typed');
 }
+
+/** A note in Practice stands above a phone's keyboard, which Safari lays over the page (iPhone simulator, 26 Dec 2026). */
+export async function aNoteInPracticeStandsAboveTheKeyboard(ctx) {
+  const LEFT_ABOVE_KEYBOARD = 377;
+  const entry = TEXT_FIELDS.find(({ name }) => name === 'a note in Practice');
+  const page = await openField(ctx, {}, entry);
+  await page.evaluate((left) => {
+    Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => left });
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  }, LEFT_ABOVE_KEYBOARD);
+  await page.settled();
+  const { field, save } = await page.evaluate((selector) => {
+    const input = document.querySelector(selector);
+    return { field: input.getBoundingClientRect().toJSON(), save: window.__e2e.button('Save', input.form).getBoundingClientRect().toJSON() };
+  }, entry.field);
+  assert.ok(field.top >= 0 && field.bottom <= LEFT_ABOVE_KEYBOARD, `the note lies from ${field.top} to ${field.bottom}`);
+  assert.ok(save.bottom <= LEFT_ABOVE_KEYBOARD, `Save ends at ${save.bottom}, behind the keyboard`);
+  await page.close();
+}
