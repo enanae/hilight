@@ -2,6 +2,7 @@
 // page: `await hand.tap(element)`, `hand.type('text')`, `hand.keyboardDone()`, `hand.turn('side')`, `hand.faults()`.
 (() => {
   const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+  const ON_ITS_WAY_IN_MS = 20000;
   /** Where the page's left top corner is on the screen, in points; found by a tap (findThePage). */
   let corner = null;
   let keyboard = null;
@@ -98,7 +99,9 @@
   }
 
   async function onElement(action, el, details = {}) {
-    const at = await reach(el);
+    let at = await reach(el);
+    // A place that is still on its way in is off the screen, or under what it comes over (26 Dec 2026, Vocabulary's search).
+    for (const end = Date.now() + ON_ITS_WAY_IN_MS; coveredBy(el) && Date.now() < end; at = await reach(el)) await sleep(500);
     const covered = coveredBy(el);
     if (covered) throw new Error(`a finger there touches ${covered}, not ${el.tagName}.${el.className}`);
     return order(action, { ...onScreen(at.x, at.y), ...details });
