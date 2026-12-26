@@ -14,7 +14,7 @@ const route = vi.hoisted(() => ({
 }));
 vi.mock('../src/translate/translator', () => route);
 
-const entries = vi.hoisted(() => ({ phrases: {} as Record<string, string>, offline: false, asked: [] as string[][] }));
+const entries = vi.hoisted(() => ({ phrases: {} as Record<string, string>, nouns: [] as string[], offline: false, asked: [] as string[][] }));
 vi.mock('../src/dictionary/lookup', () => ({
   dictionaryAnsweredLately: () => false,
   lookupWord: vi.fn(),
@@ -23,7 +23,7 @@ vi.mock('../src/dictionary/lookup', () => ({
     if (entries.offline) return { ok: false, reason: 'offline' };
     const form = forms.find((f) => entries.phrases[f]);
     if (!form) return { ok: false, reason: 'not-found' };
-    return { ok: true, entry: { word: form, phonetic: '', definitions: [{ partOfSpeech: 'phrase', text: entries.phrases[form]! }] } };
+    return { ok: true, entry: { word: form, phonetic: '', definitions: [{ partOfSpeech: entries.nouns.includes(form) ? 'Noun' : 'phrase', text: entries.phrases[form]! }] } };
   }),
 }));
 
@@ -215,5 +215,22 @@ describe('saved phrases fill themselves in (PD5)', () => {
     route.translationSupport.mockImplementation(async () => 'ready');
     expect(await fillIn('es')).toBe(1);
     expect(store.get('es', 'la sal del mar')?.translation).toBe('[la sal del mar]');
+  });
+});
+
+describe('a phrase whose dictionary entry is another use of the same words (26 Dec 2026)', () => {
+  beforeEach(async () => {
+    (await import('../src/phrases/dictionary')).forgetPhraseLookups();
+    Object.assign(entries, { offline: false, nouns: ['me gusta', 'oveja negra'], phrases: { 'me gusta': 'like, thumbs up', 'oveja negra': 'black sheep', 'darse cuenta': 'to realise' } });
+  });
+  const found = async (printed: string, words: string[]) => (await import('../src/phrases/dictionary')).lookUpPhrase('es', printed, words);
+
+  it('has no noun for a definition when it begins as a sentence does: "me gusta" is not "like, thumbs up"', async () => {
+    expect((await found('Me gusta', ['me', 'gustar'])).kind).toBe('missing');
+  });
+
+  it('keeps the noun of any other phrase, and any other definition of a sentence', async () => {
+    expect(await found('oveja negra', ['oveja', 'negra'])).toMatchObject({ definition: { text: 'black sheep' } });
+    expect(await found('se dio cuenta', ['se', 'dar', 'cuenta'])).toMatchObject({ definition: { text: 'to realise' } });
   });
 });

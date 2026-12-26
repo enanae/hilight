@@ -41,3 +41,5 @@
 الإندونيسية	Adjective	Indonesian
 سان	Proper noun	San, Saint (in names of places, such as San Francisco)
 جيف	Proper noun	Jeff (a name)
+بينهم	Preposition	between them, among them
+القوم	Noun	people, nation

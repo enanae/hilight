@@ -19,7 +19,6 @@
 กรุง	city
 กรุงเทพมหานคร	bangkok
 กรุณา	please
-กลอน	bolt
 กลางวัน	day
 กลาย	become
 กล้อง	camera
@@ -46,7 +45,6 @@
 ขอ	ask
 ขอโทษ	sorry
 ขัด	against
-ขาด	lack
 ขำ	laugh
 ขี้เมา	drunkard
 ขี้แย	crybaby
@@ -241,7 +239,6 @@
 พวงมาลัย	steering
 พัฒนา	develop
 พัด	blow
-พัน	thousand
 พัสดุ	parcel
 พาย	pie
 พายุ	storm
@@ -253,7 +250,6 @@
 พ่อครัว	chef
 ฟอง	bubble
 ฟ้อง	sue
-ฟ้า	blue
 ภาพ	image
 ภาระ	load
 ภู	mountain
@@ -418,7 +414,6 @@
 หนวด	antenna
 หนัง	movie
 หนี้	debt
-หนู	rat
 หน้าที่	duty
 หมด	all
 หมอ	doctor
@@ -474,7 +469,6 @@
 อเมริกา	america
 อ่อน	soft
 อ้อ	oh
-เกณฑ์	criterion
 เกม	game
 เกรียน	troll
 เกษตร	agriculture
@@ -502,7 +496,6 @@
 เดี๋ยว	soon
 เดือด	boiling
 เดือน	month
-เต้น	dance
 เทพนิยาย	fairy
 เทศกาล	festival
 เทียบ	compare
@@ -537,7 +530,6 @@
 เหล็กเส้น	rebar
 เหี่ยว	withered
 เอกราช	independence
-แก่	old
 แก้	solve
 แก้ตัว	excuses
 แก้ไข	fix
@@ -620,8 +612,6 @@
 อภัย	Verb	to forgive, to pardon
 ทำเนียบ	Noun	official residence, government house; list
 ค่อน	Adverb	rather, quite (in ค่อนข้าง)
-วัด	Noun	temple
-วัด	Verb	to measure
 ไข่	Noun	egg
 ไข่	Verb	to lay an egg
 บาร์	Noun	bar, pub
@@ -657,3 +647,68 @@
 ตน	Pronoun	self (myself, yourself, himself …)
 ต้องหา	Verb	to be accused of a crime
 เหรียญ	Noun	coin; medal; dollar
+จาม	sneeze
+แก้ว	Noun	glass
+แฟน	Noun	boyfriend or girlfriend; fan (of a star or a team)
+ดินสอ	Noun	pencil
+การ์ด	Noun	card; guard
+ไฟ	Noun	fire; light; electricity
+สูด	Verb	to breathe in, to sniff
+เลิก	Verb	to stop, to give up; to break up
+เกณฑ์	Noun	standard, rule
+เกณฑ์	Verb	to conscript, to call up
+สมาน	Verb	to heal, to join together
+เต้น	Verb	to dance; to beat (of the heart)
+คิว	Noun	queue, turn
+คอม	Noun	computer
+ใบ้	Verb	to give a hint; to use gestures
+ใบ้	Adjective	unable to speak
+ร่ม	Noun	umbrella; shade
+เย็น	Adjective	cold, cool
+เย็น	Noun	evening, late afternoon
+ถังแตก	broke
+แพลง	Verb	to sprain
+สระ	Noun	pond, pool; vowel
+สระ	Verb	to wash (your hair)
+ลา	Verb	to say goodbye; to take leave
+ลา	Noun	donkey
+ผู้จัดการ	manager director
+ไฟไหม้	Verb	to be on fire, to burn down
+คาน	beam
+เหนือ	Preposition	above, over
+เหนือ	Noun	north
+โล่ง	clear unobstructed
+มอบตัว	Verb	to give yourself up (to the police)
+พัน	Numeral	thousand
+พัน	Verb	to wrap, to wind round
+ฉลาม	any shark
+เที่ยง	Noun	noon, midday
+จ้วง	stab
+จั่ว	Verb	to draw (a card)
+จั่ว	Noun	gable (of a roof)
+กายกรรม	acrobatics
+โคน	Noun	base, foot (of a tree); cone
+วัด	Noun	temple
+วัด	Verb	to measure
+ผ้าขนหนู	towel
+กลอน	Noun	bolt, latch; poem
+พลุ	firework
+ฟ้า	Noun	sky
+ฟ้า	Adjective	light blue
+มอด	Verb	to die out, to go out (of a fire)
+มอด	Noun	moth, weevil
+สั่งสอน	Verb	to teach (someone how to behave)
+สบถ	profane
+คราบ	stain
+เสียบ	Verb	to plug in, to insert; to stab
+โห่	Verb	to boo; to cheer, to shout
+โหม	Verb	to rage, to blow hard; to push yourself hard
+โค่น	Verb	to fall (of a tree); to cut down, to overthrow
+คุ้ย	Verb	to dig through, to rummage
+ซัด	Verb	to hit, to wash against (of waves); to throw
+คลุ้ง	Verb	to fill the air (of a smell or smoke)
+ติ	Verb	to criticise, to find fault with
+คว่ำ	Verb	to turn upside down, to overturn
+ขาด	Verb	to lack, to be missing; to be torn
+หนู	rat
+แก่	old

@@ -20,6 +20,7 @@
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
 import { primaryLanguage } from '../text/word-key';
+import { isVerbFrom } from '../forms/indonesian-words';
 import { arabicBareSpellings, arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
 
 /** What a file says of a word: the English words that point at one of the dictionary's senses, or senses in HiLight's own words. */
@@ -73,7 +74,12 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   const printed = arabic ? (usual(word) ?? (hasOwnSenses(entry, word) ? undefined : writtenWithoutArticle(word, usual))) : undefined;
   // HiLight's own words for exactly this spelling already are of the right kind.
   const kindKnown = !arabic || (printed?.written.length ?? 0) > 0;
-  const kindBy = (dictionaryForm: string) => (kindKnown ? null : arabicClassBySpelling(word, dictionaryForm));
+  // Indonesian makes a verb from any word with me- or di-: menumpuk is "to stack", though tumpuk is first "pile" (26 Dec 2026).
+  const isIndonesianVerb = (dictionaryForm: string) => primaryLanguage(language) === 'id' && isVerbFrom(word, dictionaryForm);
+  const kindBy = (dictionaryForm: string): ArabicClass | null => {
+    if (isIndonesianVerb(dictionaryForm)) return 'verb';
+    return kindKnown ? null : arabicClassBySpelling(word, dictionaryForm);
+  };
   const definitions = usualFirst(entry.definitions, printed ?? usual(entry.word) ?? usual(word), kindBy(entry.word));
   const lemma = entry.lemma !== undefined && entry.lemma !== entry.word ? entry.lemma : undefined;
   const ofLemma = entry.lemmaDefinitions && usualFirst(entry.lemmaDefinitions, lemma === undefined ? undefined : (printed ?? usual(lemma)), lemma && !entry.definitions.some(isMadeFrom) ? kindBy(lemma) : null, lemma);

@@ -232,7 +232,7 @@
 الصحيحة	correct
 الصغيرات	young
 الصف	grade
-الصندوق	fund
+الصندوق	Noun	box; fund
 الضمانات	guarantee
 الطبق	dish
 الطبقة	class
@@ -466,7 +466,7 @@
 توصل	Verb	(إلى) to reach (an agreement, a result)
 توضيح	Noun	explanation, making clear
 توطين	Noun	settling, resettlement
-توفر	provided
+توفر	Verb	to provide; to be available
 توفير	Noun	providing, making available; saving
 توليد	Noun	generating, producing
 توليدي	Adjective	generative (AI)
@@ -735,7 +735,7 @@
 صمم	design
 صنع	Noun	making, manufacture
 صوت	Noun	voice, sound; vote
-صوتت	vote
+صوتت	Verb	to vote
 صور	Noun	pictures, photos, images
 صور	Verb	to photograph, to film; to portray
 صورة	Noun	picture, photo, image
@@ -1659,3 +1659,18 @@
 هولت	Proper noun	Holt (a family name)
 تحديا	Noun	challenge
 تقدم	Noun	progress, lead
+أصداف	Noun	shells
+مهمة	Noun	mission, task
+مهمة	Adjective	important
+الأتباع	Noun	followers
+تآكل	Noun	erosion, wearing away
+المستندة	Adjective	based on
+المدارية	Adjective	tropical
+الحيوانية	Adjective	of animals, animal
+نورماني	Adjective	Norman
+النورماني	Adjective	Norman
+الموسوعي	Adjective	encyclopaedic
+بالمرافعة	Noun	pleading (in court)
+سيحلق	Verb	to fly, to soar
+دي	Particle	de (in names from other languages)
+دو	Particle	de, du (in names from other languages)

@@ -87,7 +87,7 @@ function lettersLast(senses: readonly Sense[]): Sense[] {
 function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolean {
   const lemma = lemmaOf(entry, entry.word)?.toLowerCase();
   const followed = follows?.toLowerCase();
-  if (participleWithMeaning(entry) || differsInCapitals(entry)) return false;
+  if (participleWithMeaning(entry) || activeVerbWithMeaning(entry) || differsInCapitals(entry)) return false;
   if (lemma !== undefined && followed === lemma) return true;
   if (followed !== undefined && entry.lemmaDefinitions?.some((d) => d.of?.toLowerCase() === followed)) return true;
   if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
@@ -110,6 +110,15 @@ function participleWithMeaning(entry: DictionaryEntry): boolean {
   return entry.definitions.some(
     (d) => d.formOf && /^participle$/iu.test(d.partOfSpeech.trim()) && /\bparticiple of\b/iu.test(d.text) && entry.definitions.some((own) => !own.formOf && own.group === d.group),
   );
+}
+
+/**
+ * Whether the word is an Indonesian verb with me- whose page says what it means beside the word it is made from:
+ * memberikan is "active of berikan", then "to give". What its own page says comes first: the page of berikan begins
+ * with "to fish" (from ikan "fish"), and that of tuju with "to point" for menuju "to go towards" (26 Dec 2026).
+ */
+function activeVerbWithMeaning(entry: DictionaryEntry): boolean {
+  return entry.definitions.some((d) => d.formOf && /^active of\b/iu.test(d.text) && entry.definitions.some((own) => !own.formOf && own.partOfSpeech === d.partOfSpeech));
 }
 
 /** The meanings of the word its level follows first, where the word is a form of more than one ("baja": bajo's, then bajar's). */

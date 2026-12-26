@@ -34,6 +34,20 @@ describe("the word panel's meanings, in the dictionary's order", () => {
     expect(wordSenses(going, undefined, [], 'ذَهَبَ').map((s) => s.text)).toEqual(['going', 'to go, to travel']);
   });
 
+  it('puts what the page of an Indonesian verb with me- says before the word it is made from (memberikan "to give", 26 Dec 2026)', () => {
+    const give: DictionaryEntry = {
+      word: 'memberikan',
+      phonetic: '',
+      lemma: 'berikan',
+      lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to fish' }],
+      definitions: [
+        { partOfSpeech: 'Verb', text: 'active of berikan', formOf: true, lemma: 'berikan' },
+        { partOfSpeech: 'Verb', text: 'to give' },
+      ],
+    };
+    expect(wordSenses(give, undefined, [], 'berikan').map((s) => s.text)).toEqual(['to give', 'to fish']);
+  });
+
   it("keeps the word's own meanings first when the form comes after them", () => {
     const entry: DictionaryEntry = {
       word: 'vino',

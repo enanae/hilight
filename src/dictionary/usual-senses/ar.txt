@@ -282,7 +282,6 @@
 الصحيحة	correct
 الصغيرات	young
 الصف	grade
-الصندوق	fund
 الضمانات	guarantee
 الطبق	dish
 الطبقة	class
@@ -576,7 +575,6 @@
 توضيح	Noun	explanation, making clear
 توطين	Noun	settling, resettlement
 توغل	incursion
-توفر	provided
 توفير	Noun	providing, making available; saving
 توليد	Noun	generating, producing
 توليدي	Adjective	generative (AI)
@@ -975,7 +973,6 @@
 صمم	design
 صناعة	industry
 صنع	Noun	making, manufacture
-صوتت	vote
 صور	Noun	pictures, photos, images
 صور	Verb	to photograph, to film; to portray
 صورة	Noun	picture, photo, image
@@ -1343,7 +1340,6 @@
 متوسط	average
 متوفر	available
 مثابة	Noun	(بمثابة) serving as, like
-مثال	example
 مثالي	ideal
 مثل	represent
 مثلث	triangle
@@ -1573,7 +1569,6 @@
 ندم	Noun	regret
 نزع	Noun	removal, taking away
 نزف	bleeding
-نزل	inn
 نزيه	fair
 نسب	attribute
 نسبة	percentage
@@ -2170,3 +2165,170 @@
 نجم	Noun	star
 منطقة	Noun	area, region
 إنجليزي	Adjective	English
+مثال	Noun	example; model
+أمثلة	Noun	examples
+نشاط	Noun	activity; energy
+نشاطا	Noun	activity; energy
+الحرم	Noun	campus; sacred place
+أولية	Adjective	primary, first
+الأولية	Adjective	primary, first
+شراكة	Noun	partnership
+بشراكة	Noun	partnership
+الشراكة	Noun	partnership
+شراكات	Noun	partnership
+الشراكات	Noun	partnership
+سكة	Noun	railway; road
+المصورة	Adjective	illustrated; photographed
+العقاقير	Noun	drugs, medicines
+عقاقير	Noun	drugs, medicines
+المستخدمة	Adjective	used
+مستخدمة	Adjective	used
+تحضير	Noun	preparation
+هندسي	Adjective	engineering; geometric
+تحمل	Verb	to carry; to put up with
+أسنان	Noun	teeth
+الأسنان	Noun	teeth
+أعراض	Noun	symptoms
+والأعراض	Noun	symptoms
+فنيين	Noun	technicians
+فنيي	Noun	technicians
+تحوي	Verb	to contain
+يحوي	Verb	to contain
+سكانية	Adjective	of the population
+السكانية	Adjective	of the population
+السكاني	Adjective	of the population
+مطير	Adjective	rainy
+المطيرة	Adjective	rainy
+أثري	Adjective	archaeological, ancient
+الأثري	Adjective	archaeological, ancient
+أثرية	Adjective	archaeological, ancient
+الأثرية	Adjective	archaeological, ancient
+مؤهلات	Noun	qualifications
+المؤهلات	Noun	qualifications
+نجل	Noun	son
+لصالحها	Preposition	in favour of, for
+لصالحه	Preposition	in favour of, for
+لصالحهم	Preposition	in favour of, for
+صوتت	Verb	to vote
+يصوتوا	Verb	to vote
+القاعدة	Noun	base; rule
+استيطان	Noun	settlement
+الاستيطان	Noun	settlement
+بروسيا	Proper noun	Prussia
+براءات	Noun	patents
+توفر	Verb	to provide; to be available
+للعروض	Noun	offers; shows
+شارة	Noun	badge, sign
+المحرز	Adjective	achieved, gained
+الصندوق	Noun	box; fund
+صندوق	Noun	box; fund
+محق	Adjective	right (about something)
+تجب	Verb	must, to be necessary
+مسرحيات	Noun	plays (in a theatre)
+المسرحيات	Noun	plays (in a theatre)
+هواة	Noun	amateurs
+الهواة	Noun	amateurs
+للهواة	Noun	amateurs
+المعني	Adjective	concerned, in question
+سافر	Verb	to travel
+بالقلق	Noun	worry, anxiety
+مطلية	Adjective	painted, coated
+الأوزون	Noun	ozone
+أوزون	Noun	ozone
+الإهداءات	Noun	dedications
+المطورين	Noun	developers
+والمطورين	Noun	developers
+مطورين	Noun	developers
+المطورون	Noun	developers
+القطع	Noun	pieces; cutting
+والقطع	Noun	pieces; cutting
+الانتفاضة	Noun	uprising
+ثلثي	Noun	two thirds
+ثلثا	Noun	two thirds
+تشييد	Noun	construction, building
+التشييد	Noun	construction, building
+والتشييد	Noun	construction, building
+رحلاته	Noun	trips, journeys
+رحلات	Noun	trips, journeys
+الرحلات	Noun	trips, journeys
+فصيل	Noun	faction; platoon
+وأدت	Verb	and led to; and performed
+وأدى	Verb	and led to; and performed
+كربونات	Noun	carbonate
+سامة	Adjective	poisonous, toxic
+السامة	Adjective	poisonous, toxic
+التخصصات	Noun	specialities
+تخصصات	Noun	specialities
+السودان	Proper noun	Sudan
+للسودان	Proper noun	Sudan
+وابن	Noun	and the son of
+شعائر	Noun	rites, religious ceremonies
+الشعائر	Noun	rites, religious ceremonies
+للشعائر	Noun	rites, religious ceremonies
+ثماني	Numeral	eight
+بغية	Preposition	in order to
+جيرانهم	Noun	neighbours
+شاملة	Adjective	comprehensive, complete
+الشاملة	Adjective	comprehensive, complete
+المسماة	Adjective	called, named
+المؤيدون	Noun	supporters
+مؤيدين	Noun	supporters
+مؤيدي	Noun	supporters
+يخصها	Verb	to concern, to belong to
+يخص	Verb	to concern, to belong to
+تخص	Verb	to concern, to belong to
+يخصه	Verb	to concern, to belong to
+براءة	Noun	innocence
+جارية	Adjective	ongoing, current
+الجارية	Adjective	ongoing, current
+كانا	Verb	the two of them were
+فكان	Verb	so he was, so it was
+فيهما	Preposition	in both of them
+الزخرفي	Adjective	decorative
+زخرفي	Adjective	decorative
+زخرفية	Adjective	decorative
+الزخرفية	Adjective	decorative
+وجدا	Verb	the two of them found
+نزل	Verb	to go down; to stay (at a hotel)
+قابلة	Adjective	able to be, open to
+تساهم	Verb	to contribute
+وتساهم	Verb	to contribute
+يساهم	Verb	to contribute
+تسلا	Proper noun	Tesla
+فكتوريا	Proper noun	Victoria
+فيكتوريا	Proper noun	Victoria
+لوثر	Proper noun	Luther
+وراثي	Adjective	hereditary, genetic
+الوراثي	Adjective	hereditary, genetic
+وراثية	Adjective	hereditary, genetic
+الوراثية	Adjective	hereditary, genetic
+مشابها	Adjective	similar
+مشابه	Adjective	similar
+مشابهة	Adjective	similar
+العصرية	Adjective	modern
+عصرية	Adjective	modern
+التأهيل	Noun	qualification, training
+تأهيل	Noun	qualification, training
+يتسم	Verb	to be marked by, to have
+تتسم	Verb	to be marked by, to have
+الزرقاء	Adjective	blue
+زرقاء	Adjective	blue
+المهربة	Adjective	smuggled
+متصلة	Adjective	connected
+المتصلة	Adjective	connected
+شيوعا	Noun	common (أكثر شيوعا: more common)
+أصداف	Noun	shells
+مهمة	Noun	mission, task
+مهمة	Adjective	important
+الأتباع	Noun	followers
+تآكل	Noun	erosion, wearing away
+المستندة	Adjective	based on
+المدارية	Adjective	tropical
+الحيوانية	Adjective	of animals, animal
+نورماني	Adjective	Norman
+النورماني	Adjective	Norman
+الموسوعي	Adjective	encyclopaedic
+بالمرافعة	Noun	pleading (in court)
+سيحلق	Verb	to fly, to soar
+دي	Particle	de (in names from other languages)
+دو	Particle	de, du (in names from other languages)

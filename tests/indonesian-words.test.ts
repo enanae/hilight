@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Indonesian (24 Dec 2026): words with small words written onto them, read as forms of a dictionary word.
 import { describe, expect, it } from 'vitest';
-import { activeSpellings, indonesianWord } from '../src/forms/indonesian-words';
+import { activeSpellings, indonesianWord, isVerbFrom } from '../src/forms/indonesian-words';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 import { setFormTable } from '../src/forms/registry';
 import { parseFormTable } from '../src/forms/table';
@@ -104,5 +104,15 @@ describe('an Indonesian word written with a hyphen', () => {
   it('is one word on the page', () => {
     const words = tokenize('Tiba-tiba anak-anak itu tertawa.', 'id').filter((token) => token.isWord).map((token) => token.text);
     expect(words).toEqual(['Tiba-tiba', 'anak-anak', 'itu', 'tertawa']);
+  });
+});
+
+describe('the verb made from an Indonesian word', () => {
+  it('has me- or di- in front, with any ending', () => {
+    for (const [verb, root] of [['menumpuk', 'tumpuk'], ['dimulainya', 'mulai'], ['mengolah', 'olah'], ['menusuknya', 'tusuk']] as const) expect(isVerbFrom(verb, root)).toBe(true);
+  });
+
+  it('is neither the word itself nor a word that only begins alike', () => {
+    for (const [word, root] of [['mereka', 'mereka'], ['menterinya', 'menteri'], ['pembicara', 'bicara'], ['dirinya', 'diri']] as const) expect(isVerbFrom(word, root)).toBe(false);
   });
 });

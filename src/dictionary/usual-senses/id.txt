@@ -677,8 +677,6 @@ memanggil	Verb	to call
 memanggil-manggil	Verb	to call again and again
 memarahi	Verb	to scold
 memasang	Verb	to put up, to install
-mematikan	Verb	to turn off	to kill
-mematikan	Adjective	deadly
 membaca	Verb	to read
 membacakan	Verb	to read aloud (to someone)
 membagi	Verb	to divide
@@ -787,7 +785,6 @@ mengandalkan	Verb	to rely on
 mengandung	Verb	to contain
 menganggap	Verb	to consider, to regard as
 mengantar	Verb	to take, to bring (someone or something)
-mengantuk	sleepy
 mengarah	Verb	to lead to, to point towards
 mengarang	Verb	to write, to make up (a story)
 mengatakan	Verb	to say
@@ -2290,3 +2287,31 @@ cerpen	Noun	short story
 distrik	Noun	district
 semangat	enthusiasm
 pengguna	Noun	user
+kaos	Noun	T-shirt; kaos kaki: sock
+mengantuk	Adjective	sleepy
+pincang	Adjective	limping, lame
+selamat	Adjective	safe
+selamat	Interjection	congratulations!; selamat pagi: good morning
+mematikan	Verb	to turn off; to kill
+mematikan	Adjective	deadly
+resor	resort recreation
+kasar	rough harsh coarse
+korek	Noun	match, lighter
+lesung	Noun	mortar for pounding rice; lesung pipi: dimple
+padam	Verb	to go out (of a light or fire)
+kembang	Noun	flower
+kembang	Verb	to bloom; to expand
+libur	Verb	to have time off work or school
+konselor	counsels
+sidik	Verb	to investigate; sidik jari: fingerprint
+ketinggalan	Verb	to be left behind; to miss (a bus)
+gelandangan	Noun	homeless person, tramp
+matikan	Verb	to turn off
+bersalah	Adjective	guilty
+jam	Noun	hour; clock, watch
+rendam	Verb	to soak
+barisan	Noun	row, line
+berikan	Verb	to give
+setelan	Noun	suit (clothes)
+setelan	Noun	setting
+sendawa	Noun	burp, belch
