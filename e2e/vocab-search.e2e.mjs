@@ -38,11 +38,10 @@ export async function noWordsMatchIsSaidOnceTheSearchIsDone(ctx) {
   await settle(page);
   // The device is busy at first, so that the definitions are read a second and a half late.
   const saidAfterMs = await page.evaluate(async () => {
+    // Every wait for an idle moment, since other work in the app may ask for one first.
     const idle = window.requestIdleCallback.bind(window);
-    window.requestIdleCallback = (run, options) => {
-      window.requestIdleCallback = idle;
-      return setTimeout(() => idle(run, options), 1500);
-    };
+    const busyUntil = performance.now() + 1600;
+    window.requestIdleCallback = (run, options) => setTimeout(() => idle(run, options), busyUntil - performance.now());
     const input = document.querySelector('#vocab-panel .vocab-search');
     input.focus();
     input.value = 'xylophone';
