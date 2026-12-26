@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 372 things: 215 values in memory that screens follow, and 157 names on the device. They answer 24 questions.
+HiLight keeps 374 things: 216 values in memory that screens follow, and 158 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -24,30 +24,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/reading-settings.ts#japaneseWordData`: changed in 1 file, read in 3 files
 - `hilight-chinese-variant` on the device: named in `app/reading-settings.ts`
 - `hilight-japanese-word-data` on the device: named in `app/left-out-of-backup.ts`, `app/reading-settings.ts`
-
-</details>
-
-### Which book is open?
-
-- **Kept in:** 7 values in memory and 4 names on the device.
-- **Changed in:** 6 files. **Read in:** 28 files.
-- **Can two places disagree?** The reader knows which book is on screen, the shelf which one it keeps it as, and the tab which one to open again after a reload (since 26 Dec 2026; before, all tabs shared one answer). The shelf’s answer stays on the closed book until another is opened, and each place that asks compares the two itself.
-- **What a reader would notice:** No fault is known since 26 Dec 2026.
-- **The home it is to have:** One answer in src/app/shelf.ts, "the open book and what it is kept as", that is empty when no book is open.
-
-<details><summary>Everything that holds it</summary>
-
-- `app/open-failure.ts#openFailure`: changed in 2 files, read in 6 files
-- `app/opening.ts#opening`: changed in 4 files, read in 12 files
-- `app/shelf.ts#openOnShelf`: changed in 1 file, read in 8 files
-- `app/what-is-open.ts#readingScreen`: changed in 1 file, read in 3 files
-- `app/what-is-open.ts#shownBook`: changed in 0 files, read in 6 files
-- `app/what-is-open.ts#verticalShown`: changed in 0 files, read in 4 files
-- `app/what-is-open.ts#rtlShown`: changed in 0 files, read in 3 files
-- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/MarkingPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
-- `hilight-last-title` on the device: named in `app/left-out-of-backup.ts`, `app/opening.ts`
-- `hilight-tab-book` on the device: named in `tab-book.ts`
-- `hilight-vocab` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `vocab/db.ts`
 
 </details>
 
@@ -327,6 +303,30 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 </details>
 
+### Which book is open?
+
+- **Kept in:** 7 values in memory and 4 names on the device.
+- **Changed in:** 7 files. **Read in:** 25 files.
+- **Can two places disagree?** Until 26 Dec 2026. The device had one answer for all tabs. The shelf’s answer stayed on a closed book, and nine places compared it with the book in the reader themselves.
+- **What a reader noticed:** A tab with a book open showed the start page after a reload, when Home was pressed in another tab.
+- **Its one home:** shownBook in src/app/what-is-open.ts; its entry on the shelf by shelfIdOf in src/app/shelf.ts; what a tab opens again in src/tab-book.ts.
+
+<details><summary>Everything that holds it</summary>
+
+- `app/open-failure.ts#openFailure`: changed in 2 files, read in 6 files
+- `app/opening.ts#opening`: changed in 4 files, read in 12 files
+- `app/shelf.ts#keptAs`: changed in 1 file, read in 1 file
+- `app/what-is-open.ts#readingScreen`: changed in 1 file, read in 3 files
+- `app/what-is-open.ts#shownBook`: changed in 0 files, read in 8 files
+- `app/what-is-open.ts#verticalShown`: changed in 0 files, read in 4 files
+- `app/what-is-open.ts#rtlShown`: changed in 0 files, read in 3 files
+- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/MarkingPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
+- `hilight-last-title` on the device: named in `app/left-out-of-backup.ts`, `app/opening.ts`
+- `hilight-tab-book` on the device: named in `tab-book.ts`
+- `hilight-vocab` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `vocab/db.ts`
+
+</details>
+
 ### What has the reader corrected about a word or a book?
 
 - **Kept in:** 6 values in memory and 8 names on the device.
@@ -504,7 +504,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### Is something not stored yet, and is there a copy of the reader’s words?
 
-- **Kept in:** 4 values in memory and 5 names on the device.
+- **Kept in:** 4 values in memory and 6 names on the device.
 - **Changed in:** 4 files. **Read in:** 13 files.
 - **Can two places disagree?** Every store reports a failed write to src/storage.ts, which tries again and warns the reader.
 - **Its one home:** src/storage.ts and src/app/backup-reminder.ts.
@@ -516,6 +516,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/storage-warnings.ts#unsavedWarning`: changed in 1 file, read in 4 files
 - `app/update-copy.ts#updateCopies`: changed in 1 file, read in 2 files
 - `hilight-backup-reminder` on the device: named in `app/backup-reminder.ts`, `app/left-out-of-backup.ts`
+- `hilight-backup-under-way` on the device: named in `app/backup-under-way.ts`, `app/left-out-of-backup.ts`, `app/space.ts`, `delete-everything.ts`
 - `hilight-copies` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`
 - `hilight-delete-everything` on the device: named in `app/left-out-of-backup.ts`, `delete-everything.ts`
 - `hilight-repaired` on the device: named in `vocab/db.ts`

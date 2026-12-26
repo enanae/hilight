@@ -108,12 +108,12 @@ const DANISH_SINCE_24_DEC = `
 
 /** The Danish spellings that went over to another word in the version after 2.5.0 (foruden "besides" was a form of forud "ahead"). */
 const DANISH_SINCE_26_DEC = `
-  administrerende afvigende aner anmelderne ansøgere ansøgerne aske bages bageste beboere beboerne besidder
-  beskytter bringes citeres deltagere deltagerne draget drevet egner ejer eventuelt fanget fjernet foruden gældende
-  hyldes indvandrerne kendte knasterne kommende kostet krige levende lignende manglende menes ment omfattende
-  omgående orker passende præstere puslet ramt relativt rykker sikre skiftet skinner skuffede slettet smed snavsede
-  sortere spænder stak stammer startet stående taxier tegnet tidligere tilfredsstillende tilhører tænker udvalgte
-  vaccineret vejes vides vokset
+  administrerende afvigende aner anmelderne ansøgere ansøgerne aske bage bages bageste beboere beboerne besidder
+  beskytter bringes citere citeres deltagere deltagerne draget drevet egner ejer eventuelt fanget fjernet foruden
+  gældende hyldes indvandrerne kendte knasterne kommende kostet krige levende lignende manglende menes ment
+  omfattende omgående orker passende præstere puslet ramt relativt rykker sikre skiftet skinner skuffede slette
+  slettet smed snavsede sortere spænder stak stammer startet stående taxier tegne tegnet tidligere tilfredsstillende
+  tilhører tænker udvalgte vaccineret vejes vides vokset
 `.trim().split(/\s+/);
 /** The Norwegian spellings the list named no word for before 24 Dec 2026 (jobber "works" was a form of jobb "job", ender "ends" of and "duck"). */
 const NORWEGIAN_SINCE_24_DEC = `
@@ -200,6 +200,46 @@ const TURKISH_SINCE_25_DEC = `
   acımasızlığı planlama karşılaşmanın annesiyle özelleştirme örgütlenme yetindi gelişi saran
 `.trim().split(/\s+/);
 
+/** The Turkish spellings that went over to another word in the version after 2.5.0 (elimle "with my hand" was "painful", titreye of titremek "title"). */
+const TURKISH_SINCE_26_DEC = `
+  ada anlaşılıyor ayna aynalı azaltan açı bakındı derdi dinlerken diyene dünyadaki düşürmüştü elimi elimle fesini
+  görüşlerdir görüşleri görüşlerin görüşlerini içimi içinin işidir katındaki manası manasıyla oldular sallana
+  titreye toplar uyandıran yarı yağıyla yaşarken yemenili yuvarlanıyorlardı çıkardığı çıkarıyor örneğini üstündeyse
+`.trim().split(/\s+/);
+
+/** The Russian spellings the list named no word for before 26 Dec 2026 (мистика "mysticism" was a form of мистик "mystic"). */
+const RUSSIAN_SINCE_26_DEC = `
+  авторский ара грешный изобара кадр кладовая классик кондитерский лавр месячный мистика мостовая опала покои пятка
+  рассесться родные сантехника сметь сук суша трибуна фига целое чайный чинара шорты
+`.trim().split(/\s+/);
+
+/** The Ukrainian spellings the list named no word for before 26 Dec 2026 (вія "eyelash" was a form of вій, a spirit). */
+const UKRAINIAN_SINCE_26_DEC = ['білок', 'вія', 'капелюх', 'плата', 'рана', 'середнє', 'сорок', 'трибуна'];
+
+/** The Polish spellings the list named no word for before 26 Dec 2026 (poszła "she went" was "get out", woli of wola "ox"). */
+const POLISH_SINCE_26_DEC = `
+  da dali dno dudy dziedzina dzieją dzwony jada jadać jaka kogo krzakach krzywi kur kura kury laska lepiej lewa lewy
+  leżeli lina marka marszałka masz matura miała młodszych nożny ogródek pana pani panie panią pewna pewny poczuć podane
+  podejść podobają podobać pomocy poszedł poszli poszła poszło powierzchnia powstać praktyka przestrzeń przyjaciółka
+  przyznawać płynąć rany robota robotnicy robotników rosnąć rosły ruda rudy skazać starczy starczyć starsza
+  starszego starszej starszy starszych starszym statystyka stawać strzał suszy suszyć technika trup trupa wola woli
+  wolne wrotka wynieść wyniosły zajść zaskoczyć zemrzeć
+`.trim().split(/\s+/);
+
+/**
+ * The words in -nie and -cie that the Polish list had before 26 Dec 2026. The others there are nouns made from a verb
+ * that have a meaning of their own (pomieszczenie "room" was a form of pomieścić "to accommodate").
+ */
+const POLISH_IN_NIE_BEFORE_26_DEC = `
+  bezpiecznie brzmienie błyskawicznie cierpienie danie delikatnie dochodzenie dziwnie generalnie gwałtownie
+  głosowanie głównie istotnie jedynie konkretnie leczenie miesięcznie mieszkanie milczenie następnie nielegalnie
+  niepotrzebnie niespodziewanie nieuchronnie normalnie odniesienie oficjalnie ostrożnie poczucie podejście podobnie
+  pojęcie politycznie porozumienie posiedzenie postępowanie poważnie powszechnie pozwolenie pozytywnie położenie
+  przeciwnie przejście przekonanie publicznie rozwiązanie różnie samotnie skutecznie specjalnie spodnie spojrzenie
+  spotkanie sprawnie strasznie systematycznie sztucznie tradycyjnie uczucie widocznie wiecznie wspólnie wystąpienie
+  zachowanie zakończenie zamówienie zaproszenie zastosowanie zaufanie świetnie
+`.trim().split(/\s+/);
+
 /** Today's list without the spellings added since. */
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
@@ -211,19 +251,21 @@ const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_2
 
 /** The Finnish spellings the list named no word for before 25 Dec 2026 (keräsi "collected" was "your ball", kirjoja "books" an embroiderer). */
 const FINNISH_SINCE_25_DEC = `
-  voin voit ajoin mausta suljin erosi osasi valitsin aukeaa seisoo seisomaan astuin jäin arvellaan kruunasi puin
-  uskomme häpeämme toimineen raukeaa äänestämme tunnista näytin seisoin katosi virtasi uskoin pidin pystyt laukkasi
-  nimesi tulet toimittavat suuntasi pystymme kokosi opastin katoa sekosi vaadin kiinnitin tiedostamme osaamme voinen
-  kirjoitin pystyin tarkistin soveltuvat mahdollistamme kannatin palaisi kihisi tulipa eroamme peitin kampasi neuloin
-  vedin tuumasi vihasi harjasi tuumin erotin koetin poljin matkasi tilasi pistin joogaa keksisi riidellään kruunaa
-  pieneni odotettavissa kohtasi palkkasi surmasi suosi murhasi pesivät uhkasi seistään keräsi palasi ohjasi viittasi
-  toimitamme käynnissä toimivaltaan huvikseen kyseisiin tunteina seinään hissiä hissillä hissien hissistä tasoista
-  tasoja kulut kuluksi saloihin kenkien huvista huvit juoman korvilleen korvissa korvilta toimintoihinsa toimintojen
-  perimän kannat havainnollista myöhempään jäämän luonnokseen ilmeistä kiireistä lokiin näyn syrjään hyödyt henkiin
-  murrokseen hakemista sulat riittävät syntymästä syntymän voimalla voiman kuuluisin oppien itäisin palvelukseen
-  maineen sähköistä lukeman viidettä neljättä käytökseen väärinkäytöstä kieliä kirjoja mieheen aikoja varoja lehtiä
-  lisääntyvässä norjassa vaaleissa luotettava jatkuva satama tausta mahtava voima tanssia kutsua asua koskea pala
-  nuoli hävetä herätä sanoma näkymä kestävä pelottava pelottavan pelottavaa pelottavat pelottavia huomaamatta epäilemättä
+  aikoja aita ajoin arvella arvellaan astuin asua aukeaa epäilemättä eroamme erosi erota erotin hakemista harjasi
+  havainnollista henkiin herätä hissien hissillä hissistä hissiä huomaamatta huvikseen huvista huvit hyödyt häpeämme
+  hävetä ilmeistä itäisin jatkuva joogaa juoma juoman jäin jäämä jäämän kadota kampasi kannat kannatin katoa katosi
+  keksisi keksiä kenkien keräsi kestävä kieliä kihisi kiinnitin kiireistä kirjoitin kirjoja koetin kohtasi kokosi
+  koota korvilleen korvilta korvissa koskea kruunaa kruunasi kulu kuluksi kulut kutsua kuuluisin kyseisiin käynnissä
+  käytökseen laukkasi lehtiä lisääntyvässä lokiin lukema lukeman luonnokseen luotettava mahdollistamme mahtava
+  maineen matkasi mausta mieheen murhasi murrokseen myöhempään neljättä neuloin nimesi norjassa nuoli näkymä näyn
+  näytin odotettavissa ohjasi opastin oppi oppien osaamme osasi pala palaisi palasi palkkasi palvelukseen peitin
+  pelottava pelottavaa pelottavan pelottavat pelottavia perimä perimän pesivät pesiä pidin pieneni pistin poljin
+  puin pystyin pystymme pystyt pääty raukeaa riidellä riidellään riittävät saloihin sanoma satama seinä seinään
+  seisoin seisomaan seisoo seistä seistään sekosi soveltuvat sulat suljin suosi surmasi suuntasi syntymä syntymän
+  syntymästä syrjään sähköistä tanssia tarkistin tasoista tasoja tausta tiedostamme tilasi toimia toimineen
+  toimintoihinsa toimintojen toimitamme toimittavat toimivalta toimivaltaan tuki tulet tulipa tunnista tunteina
+  tuumasi tuumia tuumin uhkasi uskoa uskoin uskomme vaadin vaaleissa vaali valitsin varoja vedin vihasi viidettä
+  viittasi virtasi voima voimalla voiman voin voinen voit väärinkäytöstä äänestämme
 `.trim().split(/\s+/);
 
 /** The Spanish spellings the list named no word for before 26 Dec 2026 (limpio "clean" was "to clean", embargo "to impound"). */
@@ -234,6 +276,28 @@ const SPANISH_SINCE_26_DEC = `
 const SPANISH_UNDER_VERBS: readonly (readonly [spelling: string, verb: string])[] = [['privado', 'privar'], ['privada', 'privar'], ['ocupado', 'ocupar'], ['ocupada', 'ocupar'], ['supuesto', 'suponer'], ['empleado', 'emplear'], ['empleada', 'emplear'], ['empleadas', 'emplear']];
 const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_SINCE_26_DEC)(today), ...SPANISH_UNDER_VERBS]);
 
+/** Spellings the lists named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother", dit "says" "a saying"). */
+const PORTUGUESE_SINCE_2_5 = ['conta', 'contas'];
+const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
+const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde'];
+const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne'];
+const FRENCH_SINCE_2_5 = ['dit', 'm'];
+const ITALIAN_SINCE_2_5 = ['americana', 'metropolitana', 'operatori'];
+const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
+const RUSSIAN_SINCE_2_5 = ['повести'];
+const DUTCH_SINCE_2_5 = ['opvallend'];
+const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'poderes'];
+
+/** buenas "good" was a form of buena "inheritance", crea "creates" of creer "to believe". */
+const spanishAt2_5 = (today: Usual): Usual => new Map(before(SPANISH_SINCE_2_5)(today)).set('buenas', 'buena').set('crea', 'creer');
+/** lot "let" was a form of late "to pretend". */
+const norwegianAt2_5 = (today: Usual): Usual => new Map(before(NORWEGIAN_SINCE_2_5)(today)).set('lot', 'late');
+
+const polishBefore26Dec = (today: Usual): Usual =>
+  new Map([...before(POLISH_SINCE_26_DEC)(today)].filter(([spelling, word]) => word !== spelling || !/[nc]ie$/u.test(spelling) || POLISH_IN_NIE_BEFORE_26_DEC.includes(spelling)))
+    .set('powstanie', 'powstać')
+    .set('tą', 'tą');
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
   ar: [
@@ -243,19 +307,34 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
     arabicBefore25Dec,
   ],
   // чаще "more often" was a form of чаща "thicket".
-  ru: [(today) => new Map(before(RUSSIAN_SINCE_24_DEC)(today)).set('чаще', 'чаща')],
-  sv: [before(SWEDISH_SINCE_24_DEC)],
-  it: [before(ITALIAN_SINCE_24_DEC)],
-  fr: [before(FRENCH_SINCE_24_DEC)],
-  pt: [before(PORTUGUESE_SINCE_24_DEC)],
-  nl: [before(DUTCH_SINCE_24_DEC)],
-  da: [before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC]), before(DANISH_SINCE_26_DEC)],
-  nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  ru: [
+    (today) => new Map(before([...RUSSIAN_SINCE_24_DEC, ...RUSSIAN_SINCE_26_DEC, ...RUSSIAN_SINCE_2_5])(today)).set('чаще', 'чаща'),
+    before([...RUSSIAN_SINCE_26_DEC, ...RUSSIAN_SINCE_2_5]),
+    before(RUSSIAN_SINCE_2_5),
+  ],
+  uk: [before(UKRAINIAN_SINCE_26_DEC)],
+  pl: [polishBefore26Dec],
+  sv: [before([...SWEDISH_SINCE_24_DEC, ...SWEDISH_SINCE_2_5]), before(SWEDISH_SINCE_2_5)],
+  it: [before([...ITALIAN_SINCE_24_DEC, ...ITALIAN_SINCE_2_5]), before(ITALIAN_SINCE_2_5)],
+  fr: [before([...FRENCH_SINCE_24_DEC, ...FRENCH_SINCE_2_5]), before(FRENCH_SINCE_2_5)],
+  // basta "enough" was a form of bastar until 26 Dec 2026.
+  pt: [
+    (today) => new Map(before([...PORTUGUESE_SINCE_24_DEC, ...PORTUGUESE_SINCE_2_5])(today)).set('basta', 'bastar'),
+    (today) => new Map(before(PORTUGUESE_SINCE_2_5)(today)).set('basta', 'bastar'),
+    before(PORTUGUESE_SINCE_2_5),
+  ],
+  nl: [before([...DUTCH_SINCE_24_DEC, ...DUTCH_SINCE_2_5]), before(DUTCH_SINCE_2_5)],
+  da: [
+    before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
+    before([...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
+    before(DANISH_SINCE_2_5),
+  ],
+  nb: [(today) => before(NORWEGIAN_SINCE_24_DEC)(norwegianAt2_5(today)), norwegianAt2_5],
   // plumpste "fell with a thud" was a form of plump "dumpy" before 26 Dec 2026.
-  de: [before(['plumpste', 'plumpsten'])],
-  es: [spanishBefore26Dec],
+  de: [before(['plumpste', 'plumpsten', ...GERMAN_SINCE_2_5]), before(GERMAN_SINCE_2_5)],
+  es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5],
   fi: [before(FINNISH_SINCE_25_DEC)],
-  tr: [before(TURKISH_SINCE_25_DEC)],
+  tr: [before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC]), before(TURKISH_SINCE_26_DEC)],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map()],
 };

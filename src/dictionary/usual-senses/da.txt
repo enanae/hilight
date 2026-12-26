@@ -1004,3 +1004,12 @@ ytre	utter
 ønske	Verb	to wish, to want
 ønske	Noun	wish
 øvrig	Adjective	other, remaining
+kontakt	Noun	contact
+rykke	Verb	to move, to pull
+snes	Noun	twenty
+service	Noun	service; tableware
+fortrinsvis	mainly
+handicappede	Adjective	disabled
+lide	Verb	to like; to suffer
+vedtaget	Verb	to pass, to adopt (a law or a plan)
+objektivt	Adjective	objective

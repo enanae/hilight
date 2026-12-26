@@ -1,0 +1,5 @@
+# Swedish spellings whose own page, or the word they are a form of, gives a rarer sense first (låga "a flame", varor
+# "existence", resor "to travel"), 26 Dec 2026.
+låga	Adjective	low
+resor	Noun	trips, journeys
+varor	Noun	goods

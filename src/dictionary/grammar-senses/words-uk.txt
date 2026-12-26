@@ -1,0 +1,21 @@
+# Ukrainian spellings whose own page, or the word they are a form of, gives another definition first (батьки "father",
+# практики "practitioner"), 26 Dec 2026.
+батьки	Noun	parents
+батьків	Noun	parents
+батькам	Noun	parents
+батьками	Noun	parents
+батьках	Noun	parents
+практики	Noun	practice
+практику	Noun	practice
+практиці	Noun	practice
+математики	Noun	mathematics; mathematicians
+математику	Noun	mathematics
+фізично	Adverb	physically
+соціально	Adverb	socially
+раптово	Adverb	suddenly
+яко	Conjunction	as
+теплі	Adjective	warm
+матері	Noun	mother
+частіше	Adverb	more often
+ближче	Adverb	closer
+легше	Adverb	easier

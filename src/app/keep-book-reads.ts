@@ -3,14 +3,15 @@
  * the app with the same code for splitting text into words, in the same browser (which splits it too), for the same
  * language and word splitting.
  */
+import { untracked } from '@preact/signals';
 import type { Book } from '../types';
 import type { KeptBookRead } from '../vocab/book-read';
 import { dropShelfBookRead, saveShelfBookRead, shelfBookRead } from '../vocab/db';
 import { keepReadsIn } from '../vocab/kept-reads';
-import { openOnShelf } from './shelf';
+import { shelfIdOf } from './shelf';
 import { splittingCode } from './this-version';
 
-const shelfId = (book: Book): string | null => (openOnShelf.peek()?.book === book ? openOnShelf.peek()!.id : null);
+const shelfId = (book: Book): string | null => untracked(() => shelfIdOf(book));
 
 const madeFor = (language: string, splitting: string): string => [splittingCode(), navigator.userAgent, language, splitting].join('\n');
 

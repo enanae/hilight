@@ -41,7 +41,8 @@ import { usePartBehindKeyboard } from './use-part-behind-keyboard';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { LevelFilter } from './vocab/LevelFilter';
 import { ListFilter } from './vocab/ListFilter';
-import { KindRow, SearchField } from './vocab/TopBars';
+import { SearchField } from './SearchField';
+import { KindRow } from './vocab/TopBars';
 import { type RowProps } from './vocab/WordList';
 import { notes } from '../../notes/notes';
 import { lastInput } from '../input-modality';
@@ -63,6 +64,9 @@ import { ShareRoom } from './vocab/ShareRoom';
 import { IgnoredRow, useIgnoredList } from './vocab/IgnoredRow';
 import { FindNames } from './vocab/FindNames';
 import { MARKED_HOW } from './vocab/marked-filter';
+
+/** The fields among the words listed. Those on a word's own page need nothing: Safari shows them itself. */
+const FIELDS_IN_THE_LIST = '.vocab-search, .vt-list-edit input';
 
 /** The way back to the open book from a word's or phrase's page: the book is named by its title. */
 const backToBook = (book: Book | null): string => `Back to ${book ? titleOf(book) : 'Book'}`;
@@ -298,7 +302,7 @@ export function VocabPanel(): JSX.Element {
   const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
   // A search being typed keeps them in sight.
   const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
-  const behindKeyboard = usePartBehindKeyboard(panelElement, '.vocab-search', open);
+  const behindKeyboard = usePartBehindKeyboard(panelElement, FIELDS_IN_THE_LIST, open);
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
@@ -328,7 +332,7 @@ export function VocabPanel(): JSX.Element {
   const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored: ignored.show }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
-      <SearchField search={search} hint={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
+      <SearchField class="vocab-search" label={showingPhrases ? 'Search phrases' : 'Search words'} search={search} placeholder={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} onSearch={(text) => refilter(() => setSearch(text))} />
       {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Back up now. */}
       <ActionMenu name="More" actions={menuActions} class="vt-more" />
     </div>

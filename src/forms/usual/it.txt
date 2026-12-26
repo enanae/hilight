@@ -342,3 +342,6 @@ vivente vivente
 voglia volere
 volante volante
 zia zia
+operatori operatore
+americana americano
+metropolitana metropolitana

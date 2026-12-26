@@ -18,7 +18,7 @@ const SAMPLE_SENTENCES: Record<string, string> = {
   th: 'สุนัขจิ้งจอกสีน้ำตาลกระโดดข้ามสุนัขขี้เกียจ',
   vi: 'Con cáo nâu nhanh nhẹn nhảy qua con chó lười.',
   tr: 'Hızlı kahverengi tilki tembel köpeğin üzerinden atlar.',
-  id: 'Rubah cokelat yang cepat melompati anjing yang malas.',
+  id: 'Seekor rubah cokelat yang cepat melompati anjing yang malas.',
   pl: 'Szybki brązowy lis przeskakuje nad leniwym psem.',
   nl: 'De snelle bruine vos springt over de luie hond.',
   sv: 'Den snabba bruna räven hoppar över den lata hunden.',
@@ -70,7 +70,6 @@ export function sampleWords(code: string): { words: readonly [string, string]; l
 
 /** How fox and dog are written inside the font preview's sentence where it uses another form of the word. */
 const SAMPLE_FORMS_IN_SENTENCE: Record<string, readonly [string, string]> = {
-  id: ['Rubah', 'anjing'],
   ru: ['лиса', 'собаку'],
   uk: ['лисиця', 'собаку'],
   hi: ['लोमड़ी', 'कुत्ते'],

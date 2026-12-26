@@ -1,0 +1,60 @@
+# Polish spellings whose own page, or the word they are a form of, gives a rarer sense first (dzwony as "bell-bottoms",
+# starsza as "old lady"): the definition of the right word, 26 Dec 2026. Most are the dictionary's own, shortened.
+kogo	Pronoun	who, whom
+tą	Pronoun	this, that
+da	Verb	will give
+dzwony	Noun	bells
+marszałka	Noun	marshal; speaker of parliament
+marszałkiem	Noun	marshal; speaker of parliament
+marszałkowi	Noun	marshal; speaker of parliament
+podane	Adjective	given
+robotnicy	Noun	workers
+starszy	Adjective	older; elderly
+starsza	Adjective	older; elderly
+starsze	Adjective	older; elderly
+starszego	Adjective	older; elderly
+starszej	Adjective	older; elderly
+starszych	Adjective	older; elderly
+starszym	Adjective	older; elderly
+starszą	Adjective	older; elderly
+starszymi	Adjective	older; elderly
+starszemu	Adjective	older; elderly
+starsi	Adjective	older; elderly
+młodszy	Adjective	younger
+młodsza	Adjective	younger
+młodsze	Adjective	younger
+młodszego	Adjective	younger
+młodszej	Adjective	younger
+młodszych	Adjective	younger
+młodszym	Adjective	younger
+młodszą	Adjective	younger
+młodszymi	Adjective	younger
+młodszemu	Adjective	younger
+młodsi	Adjective	younger
+panią	Noun	you (polite, to a woman); lady, woman
+pana	Noun	you (polite, to a man); man, gentleman
+panu	Noun	you (polite, to a man); man, gentleman
+panem	Noun	you (polite, to a man); man, gentleman
+lepiej	Adverb	better
+lodów	Noun	ice cream
+wybory	Noun	elections; choices
+wyborów	Noun	elections; choices
+wyborach	Noun	elections; choices
+wyborami	Noun	elections; choices
+wyborom	Noun	elections; choices
+czasem	Adverb	sometimes
+czasami	Adverb	sometimes
+razem	Adverb	together
+przypadkiem	Adverb	by chance
+wcześniej	Adverb	earlier, before
+później	Adverb	later
+dalej	Adverb	further; still
+środki	Noun	means, measures; funds
+środków	Noun	means, measures; funds
+środkami	Noun	means, measures; funds
+środkom	Noun	means, measures; funds
+środkach	Noun	means, measures; funds
+znowu	Adverb	again
+wraz	Adverb	together with
+czego	Pronoun	what
+postrzelony	Adjective	shot and wounded; scatterbrained, a bit crazy (spoken)

@@ -125,6 +125,15 @@ function usePlaceKeptBetweenViews({ element, surface, placement, memory, liveRec
   });
 }
 
+/** The focused field with its form's buttons, or the field alone where the card is too low for them all. */
+function showWhatIsTyped(card: HTMLElement | null): void {
+  const field = focusedElement();
+  if (!field || !card?.contains(field)) return;
+  const form = field.closest('form');
+  const shown = form && form.offsetHeight <= card.clientHeight ? form : field;
+  shown.scrollIntoView?.({ block: 'nearest' });
+}
+
 /** The visible area changed or the text was laid out again: the panel follows its word. */
 function usePlacedForNewLayout({ element, surface, placement, memory }: OpenPanel, placeLatest: () => void): void {
   /** Set when the visible area changed, so that the focused field is shown again after placing. */
@@ -132,8 +141,7 @@ function usePlacedForNewLayout({ element, surface, placement, memory }: OpenPane
   useLayoutEffect(() => {
     if (!revealFocus.current) return;
     revealFocus.current = false;
-    const field = focusedElement();
-    if (field && element.current?.contains(field)) (field.closest('form') ?? field).scrollIntoView?.({ block: 'nearest' });
+    showWhatIsTyped(element.current);
   }, [placement]);
 
   // The visible area changed (a turned phone, an on-screen keyboard): placed again, and a focused field shown again.

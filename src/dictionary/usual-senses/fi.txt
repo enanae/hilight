@@ -355,3 +355,16 @@ ylläpitäjä	administrator
 yllättäen	unexpectedly
 yritys	company
 ämmä	bitch
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+happo	Noun	acid
+kastike	Noun	sauce
+kivi	Noun	stone, rock
+koristaa	Verb	to decorate
+levy	Noun	plate, sheet; disc, record
+moittia	Verb	to criticise, to scold
+muokata	Verb	to shape, to change; to edit
+tiivistää	Verb	to compress; to sum up
+tunnus	Noun	symbol, emblem; ID
+tyyppi	Noun	type, kind; guy (spoken)
+valtiosihteeri	Noun	secretary of state
+öljy	Noun	oil

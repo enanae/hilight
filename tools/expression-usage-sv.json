@@ -67,7 +67,7 @@
   "sträcka sig": {
     "uses": 3,
     "meant": 3,
-    "definition": "to stretch (out); to reach (for)"
+    "definition": "to stretch, to reach; to extend"
   },
   "komma fram till": {
     "uses": 3,
@@ -110,7 +110,7 @@
   "sätta sig": {
     "uses": 3,
     "meant": 3,
-    "definition": "to sit down; to settle (sätta sig i spetsen: to take the lead)"
+    "definition": "to sit down; to settle"
   },
   "ta i": {
     "uses": 4,
@@ -119,5 +119,10 @@
   "stå på": {
     "uses": 4,
     "meant": 1
+  },
+  "ta sig": {
+    "uses": 6,
+    "meant": 6,
+    "definition": "to make your way, to get (somewhere); to have (a cup of coffee)"
   }
 }

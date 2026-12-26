@@ -294,7 +294,6 @@ heer	Noun	gentleman; Mr; lord
 heerlijk	Adjective	delicious; wonderful
 heffing	Noun	levy, tax
 heil	Noun	good, benefit; salvation
-helemaal	all
 heten	Verb	to be called
 hevig	Adjective	violent, intense, heavy
 hof	Noun	court
@@ -802,3 +801,23 @@ zorg	Noun	care; worry, concern
 zorgen	Verb	to take care (of); to make sure
 zuid	Noun	south
 zwoegen	toil
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+Amerikaans	Adjective	American
+boezem	Noun	bosom
+gelijk op	Adverb	equally
+heilige	Noun	saint
+het licht zien	Verb	to see the light
+kroon	Noun	crown
+orakel	Noun	oracle
+orthodox	Adjective	orthodox
+sprookje	Noun	fairy tale
+voorbeeldig	Adjective	exemplary
+wolk	Noun	cloud
+later	later
+helemaal	completely
+fractie	parliamentary party
+verkiezen	elect
+opname	recording
+boer	Noun	farmer
+toenmalig	Adjective	of that time, then
+opvallend	striking

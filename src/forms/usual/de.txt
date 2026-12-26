@@ -186,7 +186,6 @@ lange lang
 lauf Lauf
 laufe Lauf
 legen legen
-linken link
 manche manche
 manchen manchen
 marke Marke
@@ -316,3 +315,8 @@ zustande zustande
 zweier Zweier
 überrascht überraschen
 übersetzt übersetzen
+pläne plan
+gestellt stellen
+linken link
+linke link
+m m

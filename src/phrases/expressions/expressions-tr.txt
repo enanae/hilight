@@ -18,10 +18,10 @@ ala ala	only
 alev alev	aflame
 aleyhissalatu vesselam	blessings and peace be upon him
 alt alta	one under the other
-alt tarafı	Used to represent a person, thing
+alt tarafı	only, just, after all it is only
 altmış bir	sixty-one
 alttan alta	secretly, in secret, covertly
-altı üstü	Used to represent a person, thing
+altı üstü	only, just, after all it is only
 aman tanrım	oh my God
 anadan doğma	naked as the day one was born, in one's birthday suit; completely naked; since birth
 ananın amı	^ used to express great annoyance, contempt, disrespect, hostility etc.
@@ -92,11 +92,11 @@ bir sorum var	I have a question
 bir süre	For a short time, briefly, for a little while.
 bir sürü	many, a lot, heaps of
 bir takım	some, a number of
-bir türlü	Used to emphasize that something just is or was not possible; just, for the life of one.
+bir türlü	just cannot, however hard you try; somehow
 bir yana	except for, excepting, not counting
 bir yandan	on the one hand
 bir zaman	in the past, once, formerly; some indeterminate length of time
-bir zamanlar	synonym of bir zaman in the past, once
+bir zamanlar	once, in the past
 bir çırpıda	in one fell swoop, in one stroke, at once, quickly
 bir ölçüde	to some extent
 bir şey	something; In question and negative sentences; anything
@@ -122,13 +122,13 @@ bu şekilde	in this way
 buldukça bunar	S/he is not satisfied with what s/he finds and s/he wants more.
 bunun yerine	instead
 bununla birlikte	however, even so
-buradan karşıya yol olur	said about something too long in size, too much in quantity etc.
+buradan karşıya yol olur	there is a huge amount of it, or it is very long
 burun buruna	very closely facing each other, vis-à-vis, face to face
 bölük pörçük	piece by piece, bit by bit
 can havliyle	Out of fear for one's life, for dear life, desperately.
 canla başla	wholeheartedly, with heart and soul or body and soul
 cayır cayır	(of a burning sensation or fever) painfully, severely; (of temperature) scorching hot
-cumhur cemaat	synonym of cümbür cemaat ((with) the whole caboodle)
+cumhur cemaat	everyone together, the whole crowd
 cümbür cemaat	the whole caboodle
 cır cır	with a constant high-pitched whine, with an unceasing screeching sound
 daha sonra	later, afterwards
@@ -136,7 +136,7 @@ dahil olmak üzere	including
 dala çıka	with great difficulties
 dalga dalga	In a wavelike manner, in waves.; In a wavy, rolling manner, wavily.
 damla damla	In drops, drop by drop, droppingly; little by little
-darısı başına	expresses a desire for something good that happened to a person to happen to someone else
+darısı başına	may you be next (said after good news)
 derece derece	gradually
 devam etmek	to continue, to go on
 didik didik	torn into pieces, torn apart; In a very detailed manner, down to the smallest detail.
@@ -204,7 +204,7 @@ geçmiş olsun	Get well soon
 gide gide	increasingly; only (go)
 gizli saklı	secretly, in a hidden manner
 gizliden gizliye	secretly, in secret, covertly
-görüşmek üzere	see you later
+görüşmek üzere	see you later, until we meet again
 göz açıp kapayıncaya kadar	in the blink of an eye
 göz göre göre	in plain sight, blatantly, clearly, right in front of people who can see
 göz kararı	by eyeball estimate, approximately, more or less
@@ -270,7 +270,7 @@ iyiden iyiye	properly, thoroughly
 iyisi mi	had better
 izbandut gibi	burly, hulking, strapping (man); intimidating
 iç içe	In a mixed, diverse state.
-iğne atsan yere düşmez	used to describe a very crowded place
+iğne atsan yere düşmez	packed with people, so crowded that you cannot move
 işe yaramak	to be useful, to work
 işi düşmek	to need somebody's help
 kadın kadına	exclusively among women, women only
@@ -354,7 +354,7 @@ peş peşe	back to back, one after the other, in a row
 pişmiş kelle gibi sırıtmak	grin like a Cheshire cat
 radıyallahu anh	may God be pleased with him
 rahmetullahi aleyh	may God have mercy on him
-rica ederim	Used to make a kind request; please.; you're welcome.
+rica ederim	you're welcome; please, I beg you
 saat başı	once every hour, hourly; very frequently, nonstop, incessantly
 saat gibi	like clockwork, flawlessly
 saat kaç	what time is it?
@@ -419,7 +419,7 @@ var gücüyle	with all one's might, with all existing or remaining strength
 ve benzeri	et cetera
 yaka paça	against one's will, forcibly and violently, by pushing and pulling
 yalan yanlış	faultily, erroneously
-yalancıyı sikmiyorlar tabii	said to imply that someone is shamelessly lying
+yalancıyı sikmiyorlar tabii	you are lying shamelessly (vulgar)
 yalın ayak	barefoot
 yan yana	side by side, abreast
 yanı sıra	as well as
@@ -476,7 +476,7 @@ zerre kadar	extremely small, tiny, miniature, microscopic
 üst üste	one on top of another; in quick succession, in a row
 ışıl ışıl	brightly, sparkly
 şaka gibi	unbelievable
-şaka maka	Used to imply the following statement is not very serious, but lighthearted or ironic.
+şaka maka	joking aside, believe it or not
 şaka mısın	^ are you kidding me? (said in disbelief at another's behavior)
 şaka yollu	Making something seem like a joke; jokingly.
 şehadet şerbetini içmek	to become a martyr, become martyrized.

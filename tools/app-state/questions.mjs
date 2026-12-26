@@ -113,11 +113,13 @@ export const QUESTIONS = [
   },
   {
     ask: 'Which book is open?',
-    kept: ['app/what-is-open.ts#shownBook', 'app/what-is-open.ts#verticalShown', 'app/what-is-open.ts#rtlShown', 'app/what-is-open.ts#readingScreen', 'app/shelf.ts#openOnShelf', 'app/opening.ts#opening', 'app/open-failure.ts#openFailure', 'hilight-last-title', 'hilight-tab-book', 'hilight-book', 'hilight-vocab'],
-    agree: 'open',
-    how: 'The reader knows which book is on screen, the shelf which one it keeps it as, and the tab which one to open again after a reload (since 26 Dec 2026; before, all tabs shared one answer). The shelf’s answer stays on the closed book until another is opened, and each place that asks compares the two itself.',
-    notices: 'No fault is known since 26 Dec 2026.',
-    home: 'One answer in src/app/shelf.ts, "the open book and what it is kept as", that is empty when no book is open.',
+    kept: ['app/what-is-open.ts#shownBook', 'app/what-is-open.ts#verticalShown', 'app/what-is-open.ts#rtlShown', 'app/what-is-open.ts#readingScreen', 'app/shelf.ts#keptAs', 'app/opening.ts#opening', 'app/open-failure.ts#openFailure', 'hilight-last-title', 'hilight-tab-book', 'hilight-book', 'hilight-vocab'],
+    agree: 'fixed',
+    since: '26 Dec 2026',
+    how: 'The device had one answer for all tabs. The shelf’s answer stayed on a closed book, and nine places compared it with the book in the reader themselves.',
+    notices: 'A tab with a book open showed the start page after a reload, when Home was pressed in another tab.',
+    home: 'shownBook in src/app/what-is-open.ts; its entry on the shelf by shelfIdOf in src/app/shelf.ts; what a tab opens again in src/tab-book.ts.',
+    done: true,
   },
   {
     ask: 'Which panel, sheet or dialog is open?',
@@ -210,7 +212,7 @@ export const QUESTIONS = [
   },
   {
     ask: 'Is something not stored yet, and is there a copy of the reader’s words?',
-    kept: ['app/storage-warnings.ts#unsavedWarning', 'app/backup-risk.ts#dataKeptByBrowser', 'app/backup-reminder.ts#copySavedVersion', 'app/update-copy.ts#updateCopies', 'hilight-backup-reminder', 'hilight-copies', 'hilight-repaired', 'hilight-repaired-', 'hilight-delete-everything'],
+    kept: ['app/storage-warnings.ts#unsavedWarning', 'app/backup-risk.ts#dataKeptByBrowser', 'app/backup-reminder.ts#copySavedVersion', 'app/update-copy.ts#updateCopies', 'hilight-backup-under-way', 'hilight-backup-reminder', 'hilight-copies', 'hilight-repaired', 'hilight-repaired-', 'hilight-delete-everything'],
     agree: 'one',
     how: 'Every store reports a failed write to src/storage.ts, which tries again and warns the reader.',
     home: 'src/storage.ts and src/app/backup-reminder.ts.',

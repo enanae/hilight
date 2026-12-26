@@ -310,6 +310,14 @@ describe('a form looked up offline', () => {
     expect(definitionHtml('@end of story@alternative form of end of story', 'English', 'en')).toContain('title="end of story"');
   });
 
+  it.each([
+    ['second/third-person singular single-possession possessive ablative of saat', 'saat'],
+    ['third singular possessive of sıra', 'sıra'],
+    ['third-person singular multiple-possession locative of açık', 'açık'],
+  ])('knows a Turkish line that only names the form: %s', (line, word) => {
+    expect(definitionHtml(line, 'Turkish', 'tr')).toContain(`title="${word}"`);
+  });
+
   it('reads a line the export marked already once, without showing its marks (24 Dec 2026)', () => {
     expect(definitionHtml('@är@pronunciation spelling of är', 'Swedish', 'sv')).not.toContain('@');
     expect(definitionHtml('@अंदर@alternative spelling of अंदर (andar)', 'Hindi', 'hi')).toContain('title="अंदर"');
@@ -355,6 +363,20 @@ describe('a line that only says which form of a word this is, offline', () => {
 });
 
 describe('a line that only names another spelling of the word, offline', () => {
+  // The gloss was cut at its semicolon, "evening meal”)", and the note on where a spelling is used was shown as its definition (26 Dec 2026).
+  it.each([
+    ['nb', 'kveldsmaten\tNoun\t@kveldsmat@definite singular of kveldsmat (“supper; evening meal”)', 'kveldsmaten', 'supper; evening meal'],
+    ['pt', 'projecto\tNoun\tpre-reform spelling (used until 1990) of projeto; still used where the agreement hasn’t come into effect\nprojeto\tNoun\tproject', 'projecto', 'project'],
+    ['pt', 'chegar\tVerb\tto arrive\nchegaram\tVerb\tthird-person plural preterite/pluperfect indicative of chegar', 'chegaram', 'to arrive'],
+  ])('%s: what the line says of the word it names (%#)', async (language, lines, word, meaning) => {
+    serveOnePart(language, lines.split('\n').sort());
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, word);
+    const shown = result.ok ? [...(result.entry.lemmaDefinitions ?? []), ...result.entry.definitions].map((d) => d.text) : [];
+    expect(shown).toContain(meaning);
+    expect(shown.filter((text) => text.startsWith('still used') || text.endsWith('”)') && !text.includes('“'))).toEqual([]);
+  });
+
   // The export does not mark these as pointers, so "văn hóa" showed the name of a spelling and no meaning (24 Dec 2026).
   it('leads to the word it names, as on Wiktionary\'s page', async () => {
     serveOnePart('vi', ['văn hoá\tNoun\tculture', 'văn hóa\tNoun\tTraditional tone placement spelling of văn hoá.']);
@@ -369,6 +391,7 @@ describe('a line that only names another spelling of the word, offline', () => {
     ['(informal) nuqtaless form of आख़री (āxrī)', 'आख़री'],
     ['Traditional tone placement spelling of cộng hoà liên bang (“federal republic”).', 'cộng hoà liên bang'],
     ['Former spelling of Akt which is no longer standard.', 'Akt'],
+    ['pre-reform spelling (used until 1943 in Brazil and 1990 in Portugal) of ação; still used where the agreement hasn’t come into effect', 'ação'],
     ['(Mandarin) erhua form of 雜貨鋪／杂货铺 (záhuòpù)', '雜貨鋪'],
   ])('reads %s as naming %s', (line, word) => {
     const link = /form-of-definition-link.*title="([^"]*)"/u.exec(definitionHtml(line, 'X', 'xx'));

@@ -33,13 +33,6 @@
   flex: 1 1 0;
   width: 0;
   min-width: 0;
-  min-height: var(--control-h);
-  box-sizing: border-box;
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
   font: inherit;
   --field-text: 16px;
 }

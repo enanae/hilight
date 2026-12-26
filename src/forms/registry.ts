@@ -141,6 +141,8 @@ export interface TableAnswer {
   genitive?: true;
   /** Found as a verb with pronouns joined to it ("devolviéndosela"): the candidates are the verb's. */
   pronouns?: true;
+  /** The first candidate is the word the spelling usually is, counted in real text (usual.ts), not only the table's order. */
+  counted?: true;
 }
 
 /** Languages whose older spellings are read in their modern spelling (older-spellings.ts). */
@@ -228,7 +230,11 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   const ya = found === null && !piece && primaryLanguage(language) === 'ar' ? withFinalYa(key) : null;
   const spelledWithYa = ya !== null ? table.candidates(ya) : null;
   if (ya !== null && spelledWithYa !== null) return { self: ya, candidates: spelledWithYa.length > 0 ? spelledWithYa : [ya], genitive: true };
-  if (found !== null) return { self: key, candidates: grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key) };
+  if (found !== null) {
+    const candidates = grammarWordItself(byCapital(lettersLast(found, key), language, word), language, key);
+    const counted = candidates[0] !== undefined && candidates[0] === table.usualWord?.(key);
+    return { self: key, candidates, ...(counted && { counted: true as const }) };
+  }
   const hamza = !piece && primaryLanguage(language) === 'ar' ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
   if (hamza !== null) {
     const spelled = table.candidates(hamza) ?? [];

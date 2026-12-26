@@ -12,6 +12,7 @@ ansøgerne ansøger
 arbejderne arbejder
 arbejdernes arbejder
 aske aske
+bage bage
 bages bage
 bageste bageste
 beboere beboer
@@ -26,6 +27,7 @@ bringes bringe
 brød brød
 bundet binde
 båden båd
+citere citere
 citeres citere
 danse danse
 danses danse
@@ -201,6 +203,7 @@ skær skære
 skære skære
 skønt skønt
 slags slags
+slette slette
 slettet slette
 slås slås
 smed smide
@@ -227,6 +230,7 @@ tage tage
 tanke tanke
 tast taste
 taxier taxi
+tegne tegne
 tegnet tegne
 tidligere tidligere
 tilfredsstillende tilfredsstillende
@@ -258,3 +262,12 @@ voksen voksen
 vokset vokse
 årligt årligt
 øv øv
+klaret klare
+nævnt nævne
+støttet støtte
+fjernes fjerne
+vilde vild
+styret styre
+fremtrædende fremtrædende
+gennemgående gennemgående
+døden død

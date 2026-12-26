@@ -77,3 +77,183 @@ contar con	to have, to count on (cuenta con dos piscinas: it has two pools)
 estar de vacaciones	to be on holiday
 no obstante	however, nevertheless
 por tanto	therefore, so
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+verdad es que	the truth is that, actually
+la verdad	the truth; honestly, to be honest
+al día siguiente	the next day, the following day
+de la mano de	hand in hand with; with the help of
+junto con	together with, along with
+junto a	next to, beside; together with
+a la hora de	when it comes to; at the time of
+del mismo	of the same; of it, of him
+dolor de espalda	back pain, backache
+de moda	in fashion, trendy; fashion (a designer, a show)
+en donde	where
+en dónde	where
+así de	this, so (big, tired, simple)
+a cielo descubierto	in the open air
+a full	^ at full speed, flat out
+a las primeras	at the first opportunity
+a mayor abundamiento	furthermore, in addition
+a resultas de	as a result of
+adivina adivinico	riddle me this
+aflojar la lengua	to loosen someone's tongue, to get talking
+ambos a dos	both
+ambos dos	both
+armar un lío	to cause trouble, to make a mess
+ay ay ay	oh dear, oh no
+coger de pendejo	to take for a fool
+dar el tostón	to pester, to bore
+dar lo mismo	to be all the same, to make no difference
+dar por descontado	to take for granted
+de a devis	really, truly
+de a mentis	as a joke, not for real
+de ajuste	^ in addition, on top of that
+de algún modo	somehow, in some way
+de chemís	in addition, on top of that
+de cuña	in addition, on top of that
+de chuparse los dedos	finger-licking good, delicious
+de lo más	incredibly, extremely
+de narices	huge; awfully
+echar a la cara	to throw in someone's face, to reproach
+echar una vista	to have a look, to glance
+en alta voz	out loud
+favor de	^ please, kindly
+gratis et amore	for free, for nothing
+hacer la pelotilla	to suck up (to someone)
+lo cual	which
+menda lerenda	yours truly, me
+menos lobos	come off it, don't exaggerate
+mentira cochina	a dirty lie
+para ayer	as soon as possible, right away
+pasa palabra	pass, I don't know
+poco más o menos	more or less, roughly
+reducir a la memoria	to call to mind, to remember
+sí soy	that's so me
+y bien	^ so?, well?
+ítem más	also, furthermore
+póliza de seguro	insurance policy
+seguro de vida	life insurance
+pena de muerte	death penalty
+dar cuenta de	to report, to give an account of; to finish off
+en andas	carried on people's shoulders
+saltar a la comba	to skip (with a rope)
+írsele el avión	to lose your train of thought
+írsele el pájaro	to lose your train of thought
+hacerse cargo de	to take responsibility for, to look after
+tener ganas de	to feel like, to want to
+tener ganas	to feel like it, to want to
+volver a	to do again (volvió a llamar: she called again); to go back to
+tener que	to have to, must
+hay que	it is necessary to, you have to
+en seguida	at once, right away
+hacer falta	to be needed, to be necessary
+tener razón	to be right
+tener miedo	to be afraid
+tener miedo de	to be afraid of
+tener prisa	to be in a hurry
+tener sueño	to be sleepy
+tener hambre	to be hungry
+tener sed	to be thirsty
+tener frío	to be cold (a person)
+tener calor	to be hot (a person)
+tener suerte	to be lucky
+tener éxito	to be successful
+tener la culpa	to be to blame
+tener paciencia	to be patient
+tener vergüenza	to be ashamed, to be shy
+tener celos	to be jealous
+tener ganas de que	to look forward to
+tener que ver con	to have to do with
+hacer caso	to pay attention, to do what someone says
+hacer caso de	to pay attention to
+echar a	to start suddenly (echó a correr: she started to run)
+echar de	to throw out of
+estar de acuerdo	to agree
+estar de vuelta	to be back
+estar a punto de	to be about to
+estar harto de	to be fed up with
+en broma	as a joke
+hacer frío	to be cold (the weather)
+hacer calor	to be hot (the weather)
+hacer sol	to be sunny
+hacer buen tiempo	to be nice weather
+hacer una pregunta	to ask a question
+hacer preguntas	to ask questions
+hacer un viaje	to go on a trip
+hacer ruido	to make noise
+hacer clic	to click
+hacerse daño	to hurt yourself
+pasarlo bien	to have a good time
+pasarlo mal	to have a bad time
+ponerse nervioso	to get nervous
+ponerse de acuerdo	to come to an agreement
+ponerse en contacto con	to get in touch with
+ponerse en marcha	to set off, to start
+salir adelante	to get through a hard time, to do well in the end
+salir bien	to go well
+salir mal	to go wrong
+en caso de que	in case, if
+para que	so that
+antes de que	before
+después de que	after
+desde que	since
+dar igual	to make no difference, not to matter
+dar pena	to make you feel sorry
+dar clase	to teach
+dar un beso	to kiss
+dar un abrazo	to hug
+dar permiso	to allow
+dar comienzo	to begin
+perder de vista	to lose sight of
+soñar con	to dream of
+pensar en	to think about
+encontrarse con	to meet, to run into
+casarse con	to marry
+enamorarse de	to fall in love with
+acordarse de	to remember
+olvidarse de	to forget
+tratarse de	to be about
+tratar de	to try to; to be about
+acercarse a	to come closer to
+depender de	to depend on
+reírse de	to laugh at
+quejarse de	to complain about
+despedirse de	to say goodbye to
+negarse a	to refuse to
+atreverse a	to dare to
+empezar a	to start to
+comenzar a	to start to
+llegar a	to arrive at; to manage to; to become
+llegar tarde	to be late
+de tal manera que	so that, in such a way that
+hace falta	it is needed, it is necessary
+hace tiempo	a long time ago
+hace poco	a short time ago
+dentro de poco	soon
+la mayoría de	most of
+la mayor parte de	most of
+un montón de	a lot of
+cada vez que	every time that
+cada vez menos	less and less
+todos los días	every day
+muchas veces	often, many times
+pocas veces	not often
+a la vez que	while, at the same time as
+por primera vez	for the first time
+por última vez	for the last time
+en medio de	in the middle of
+en busca de	in search of
+ponerse a la venta	to go on sale
+ponerse a disposición	to offer to help
+dejar de	to stop doing something
+desde hace	for, since (desde hace un año: for a year)
+ponerse a	to start doing something
+dar miedo	to scare, to frighten
+dar vergüenza	to be embarrassing
+hacer cola	to line up, queue up
+prestar atención	to pay attention, take notice
+tener cuidado	to take care
+tener lugar	to take place, to occur
+tener sentido	to make sense, to add up, to have meaning

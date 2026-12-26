@@ -25,4 +25,4 @@ Worst first, by how many readers each could hurt.
 | 7 | An old tab keeps running after an update | Other open tabs ask the reader to reload once another tab has moved to the new version, with a Reload button |
 | 8 | Storage full or refused | Changes wait in memory and are tried again every 20 seconds; the reader is told what was not saved; a warning when the device is nearly full |
 | 9 | Two tabs or two devices disagree | Two tabs share each word as it is marked; the newer change wins and a date in the future never wins; a list of clashes when a copy is opened |
-| 10 | A crash in the middle of saving, or a clock change | Each word is one all-or-nothing write; dates from the future never win a clash; changes are saved when Safari puts the page away |
+| 10 | A crash in the middle of saving, or a clock change | Each word is one all-or-nothing write; dates from the future never win a clash; changes are saved when Safari puts the page away. A backup being added is kept until all of it is in (`src/app/backup-under-way.ts`): closed in the middle, HiLight adds the rest at the next start, before the reader can change anything, or says that part of it is missing |

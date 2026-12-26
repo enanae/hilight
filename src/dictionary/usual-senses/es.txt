@@ -819,3 +819,22 @@ zapatero	shoemaker
 ácido	acid
 árbol	Noun	tree
 único	Adjective	only; unique
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+laburo	Noun	job
+truco	Noun	trick
+discurso	speech
+incremento	Noun	increase
+mm	millimetre
+pulgada	Noun	inch
+batería	Noun	battery; drums
+anterior	Adjective	previous, earlier
+menudo	small
+periódico	newspaper
+presupuesto	budget
+mundial	Adjective	worldwide, of the world
+habitante	inhabitant
+considerado	Verb	to consider
+dato	Noun	piece of information; (datos) data
+cápita	Noun	person, head
+conservador	Adjective	conservative
+conservador	Noun	a conservative

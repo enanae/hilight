@@ -179,3 +179,14 @@
 骨架	frame
 鬼子	japanese
 魂魄	soul
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+公社	Noun	commune
+執政官	Noun	consul
+打底	Verb	to lay a foundation
+括弧	Noun	brackets; parentheses
+無話可說	Phrase	to have nothing to say; to be wordless; can't say anything more
+白茶	Noun	white tea
+積極分子	Noun	activist
+草書	Noun	cursive script
+蛇皮	Noun	snakeskin
+黑暗料理	Noun	awful cooking (a joke, for food that looks or tastes terrible)

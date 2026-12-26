@@ -4,7 +4,7 @@
  * itself, and two of them open at once both closed. The places that fill the screen (Modal.tsx, the side panels, the
  * word panel) take Escape in the shortcuts (shortcuts.ts), once nothing here is open.
  */
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 
 interface Layer {
   close(): void;
@@ -40,7 +40,8 @@ export const escapeIsTaken = (): boolean => layers.length > 0;
 export function useEscapeCloses(open: boolean, close: () => void): void {
   const latest = useRef(close);
   latest.current = close;
-  useEffect(() => {
+  // From when it is there to be seen: listening only after the browser had drawn it, a press in between did nothing.
+  useLayoutEffect(() => {
     if (!open) return;
     const layer: Layer = { close: () => latest.current() };
     openLayer(layer);

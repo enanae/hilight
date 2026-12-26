@@ -424,3 +424,5 @@ yêu cầu	Noun	request, requirement
 ớt	chili
 ở	live
 ngươi	you
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+yêu	Verb	to love

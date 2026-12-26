@@ -213,9 +213,10 @@ describe('asking whether to download the word list (story O3)', () => {
     expect(answers()).toEqual({ ja: 'yes' });
     await act(() => opened);
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
-    await waitFor(() => expect(reader.setLanguage).toHaveBeenCalledWith('ja'));
+    // Ready once the saved words are in the pack's forms, and the page is highlighted again with it then.
+    await waitFor(() => expect(analyserStates.value.ja).toEqual({ kind: 'on' }));
+    expect(reader.setLanguage).toHaveBeenLastCalledWith('ja');
     expect(screen.queryByRole('region')).toBeNull();
-    expect(analyserStates.value.ja).toEqual({ kind: 'on' });
   });
 
   it('on Start without it stores no and does not load; the next Japanese book is not asked', async () => {

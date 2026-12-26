@@ -4,24 +4,35 @@ ambitny	ambitious
 angażować	engage
 apel	assembly
 aplikacja	application
+badanie	study
 badać	research
 banda	band
 be	icky
 biegły	proficient
-bigos	commotion
+bigos	Noun	bigos (a Polish stew of sauerkraut and meat)
+bramka	goal
+brzuch	Noun	belly, stomach
 brązowy	brown
 budowa	construction
 chłop	peasant
+ciekawy	interesting
 ciepło	heat
+cieszyć	enjoy
 ciężko	hard
+czuć	feel
 czuły	tender
 czystość	cleanliness
 cóż	well
+dogadać	agree
+domek	Noun	small house
 dorosnąć	grow
 dorwać	get
+drzewo	Noun	tree
 duchowny	clergyman
+dziać	happen
 dział	department
 działalność	activity
+dziedzina	domain
 dzwonić	call
 egzemplarz	copy
 formacja	formation
@@ -29,15 +40,21 @@ frekwencja	turnout
 garść	handful
 giełda	stock
 golf	turtleneck
+gospodarz	host
+granat	grenade
 grono	bunch
+grozić	threaten
 grzbiet	ridge
 gęsty	dense
 głosować	vote
 halo	hello
 istotny	relevant
 jebać	fuck
+jednostka	unit
 język	language
 kamera	camera
+kapitał	capital
+kartka	card
 klątwa	curse
 koleś	dude
 kombinować	rustle
@@ -48,36 +65,46 @@ korek	traffic
 koryto	riverbed
 korzystać	useof
 kosmos	space
+kredyt	Noun	loan, credit
 krem	cream
 kryminał	whodunit
+król	Noun	king
 kulturalny	cultural
 lekarski	medical
 likwidacja	liquidation
+lokal	spot
 majątek	property
 maksimum	maximum
+matura	matura
 moment	minute
-naczelny	primate
+naczelny	chief
 nadawać	broadcast
 nadać	broadcast
 nakaz	warrant
 napad	robbery
 naprzeciw	opposite
 napęd	drive
+nastąpić	follow
+następować	follow
 niewiele	few
 niewątpliwie	undoubtedly
 niezbyt	not
 niezupełnie	not
+obchodzić	celebrate
 obejmować	include
 oczywiście	course
 odbiór	reception
 odkąd	since
+odnosić	refer
 odnośnik	link
 odpisać	write
 odpuścić	let
+okazać	turn
 określenie	definition
 opakowanie	packaging
 oszczędność	savings
 otoczyć	encircle
+oznaczać	signify
 pajac	clown
 panna	miss
 panować	rule
@@ -86,9 +113,11 @@ pilot	remote
 pióro	pen
 pobierać	download
 pobrać	download
+pochodzić	derived
 podawać	serve
 poddać	subject
 podejście	approach
+podejść	approach
 podkreślać	emphasize
 podrzucić	drop
 podsumować	summarize
@@ -100,16 +129,21 @@ ponosić	bear
 poprowadzić	lead
 port	harbor
 porwać	kidnap
+porządek	order
 posiadłość	property
 postawa	attitude
 postawić	put
+posługiwać	use
 powiedzieć	say
 powodzenie	success
 powołać	call
+południe	Noun	south; noon
 południowy	southern
+pracować	Verb	to work
 praktycznie	practically
 prawdziwy	real
 praworządność	rule
+prosty	Adjective	simple; straight
 prowincja	province
 przebierać	up
 przebywać	stay
@@ -117,27 +151,35 @@ przeciętnie	average
 przegrany	loser
 przejęcie	acquisition
 przemieszczać	move
+przeprowadzić	Verb	to carry out, to conduct
 przestrzegać	comply
+przestrzeń	Noun	space
 przewodnik	guide
 przełom	breakthrough
 przeżywać	survive
 przeżyć	survive
-przybliżyć	approximate
+przybliżyć	closer
+przyjaciółka	Noun	friend (a woman)
 przystąpić	join
 pudło	box
+północ	Noun	north; midnight
 płótno	canvas
 racja	point
 rada	council
 real	reality
 relaks	relaxation
 reżyserka	film
+robota	Noun	work, job
 roczny	annual
 ropa	oil
 rozgrywka	gameplay
 rozliczyć	account
 rozwinąć	develop
+rozwiązać	solve
 rudy	red
+rząd	government
 ród	family
+różnić	differ
 ręka	hand
 samodzielny	independent
 schować	hide
@@ -150,6 +192,8 @@ skręcić	turn
 skupiać	focus
 skupienie	focus
 skupić	focus
+składać	Verb	to submit; to put together; to fold
+socjalny	Adjective	social
 specjalnie	specially
 sportowy	sporting
 sprawca	perpetrator
@@ -158,8 +202,10 @@ spędzać	spend
 spędzić	spend
 stanowisko	position
 startować	take
+stawać	stop
 stać	stand
 stały	permanent
+stolik	Noun	small table
 stopień	degree
 straszny	terrible
 strzałka	arrow
@@ -169,9 +215,13 @@ szafa	closet
 szczep	strain
 szeregowy	private
 taśma	tape
+technologia	Noun	technology
+telewizyjny	Adjective	television
 temat	topic
 tendencja	tendency
 tura	turn
+ucieszyć	glad
+udać	succeed
 ujęcie	shot
 urodzony	born
 uruchomić	start
@@ -179,52 +229,66 @@ usprawiedliwienie	justification
 ustalić	determine
 ustawienie	setting
 utrzymać	maintain
+utrzymywać	maintain
+uważać	think
 ułożyć	arrange
 uścisk	hug
 waga	weight
 wart	worth
-wiadomo	needless
+wiadomo	known
 widzenie	vision
 więzienie	prison
 więzy	ties
 wnieść	bring
 wniosek	application
 wnosić	bring
+wolny	free
 wotum	vote
 wpłynąć	influence
 wpływać	influence
+wraz	along
 wschód	east
 wskazówka	tip
+wspinać	climb
 wstawić	insert
 wstępny	preliminary
 wszyscy	everybody
 wymuszenie	extortion
 wymyślać	invent
 wyniosły	supercilious
+wyobrazić	imagine
+wyobrażać	imagine
 wypierdalać	out
 wypożyczyć	rent
 wyrobić	make
 wysadzić	blow
 wystartować	take
+wystąpić	appear
+występować	occur
 wywoływać	call
 wywóz	export
+wzór	pattern
 właśnie	just
 zaangażować	engage
 zachód	west
 zadzwonić	call
-zajść	drop
+zajść	occur
 zakończyć	end
+zależność	dependence
 zamach	assassination
 zanik	atrophy
 zarys	outline
 zarządzanie	management
 zasada	principle
 zaskoczenie	surprise
+zastanawiać	wonder
+zastanowić	wonder
 zatrzymywać	detain
 załamanie	breakdown
 założyć	found
 zbliżenie	close-up
 zbyt	too
+zdawać	seem
 zdecydowany	determined
 zdolny	capable
 zdradzać	cheat
@@ -233,12 +297,18 @@ zeznanie	testimony
 zgodność	compliance
 zjazd	exit
 zjebany	fucked
+znowu	again
+zostać	Verb	to become; to stay, to remain
 zużycie	wear
 zwalić	knock
 zwrot	return
 zwykle	usually
 zyskać	gain
+złożyć	Verb	to submit; to put together; to fold
 łańcuch	Noun	chain
 śmiało	boldly
 świadczenie	benefit
 żałosny	pathetic
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+hałas	Noun	noise, racket, din
+jagoda	Noun	berry

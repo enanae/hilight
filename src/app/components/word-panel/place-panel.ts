@@ -12,6 +12,7 @@ import { asSheet, CARD_LEAST_WIDTH, cardCap, cardSide, contentHeight, END_DOT_RO
 import { scrollRoom } from './kept-card';
 import type { OpenPanel, PanelSurface } from './open-panel';
 import { scrollForPanel } from './panel-scroll';
+import { focusedElement } from './use-popup-focus';
 
 /** The panel's parts and the room around it, measured once for a placement. */
 interface Measured {
@@ -39,6 +40,7 @@ export function placePanel(panel: OpenPanel): SheetPlacement | null {
   const measured = measure(panel);
   if (!measured) return null;
   const { surface, area } = measured;
+  if (!asSheet() && typesOnAShortScreen(measured)) return typingPlace(measured);
   if (pinsCard(surface.vertical)) return pinnedPlace(measured);
   if (cardBeside.value) cardBeside.value = null;
   if (!asSheet()) return panel.memory.keptCard.current?.anchor === surface.anchor ? keptPlace(panel, measured) : cardPlace(panel, measured);
@@ -93,6 +95,25 @@ function keptPlace({ memory, liveScroller }: OpenPanel, { word, needed, room, ar
     }
   }
   return { left: box.left, width: box.width, ...keptCardFit(box, needed, shown, room, area, opened), sheet: false, cramped };
+}
+
+/** Less than this above a keyboard has no room for a card with its buttons and a field: a phone on its side, not a tablet. */
+const LITTLE_LEFT_PX = 200;
+
+/** A field in the card has the focus, and a phone on its side has some 60 to 100 px left above its keyboard. */
+function typesOnAShortScreen({ el, area }: Measured): boolean {
+  const field = focusedElement();
+  return field !== null && field.matches('input, textarea') && el.contains(field) && area.bottom < layoutHeight() - 1 && area.bottom - area.top <= LITTLE_LEFT_PX;
+}
+
+/**
+ * The card takes the height that is left above the keyboard and scrolls whole, without its buttons (definition-popup.css).
+ * Decided apart from whether the parts fit: hidden buttons made them fit, and so came back over the field at the next
+ * placing (iPhone simulator, 26 Dec 2026).
+ */
+function typingPlace({ el, area, needed }: Measured): SheetPlacement {
+  const { left, width } = el.getBoundingClientRect();
+  return { left, width, ...fitted(area.bottom, area.bottom - area.top - GAP, needed), sheet: false, cramped: true };
 }
 
 /** The sheet stands on the keyboard and leaves the levels and the moves out (CSS) so that the field shows. */

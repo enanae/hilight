@@ -66,3 +66,173 @@ op de hoogte zijn	to know about, to be informed
 de voorkeur geven aan	to prefer
 ondanks het feit dat	despite the fact that
 zij het	albeit, although
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+beneden de rivieren	in the south of the Netherlands
+de pineut zijn	to be the one who suffers, to be in trouble
+een kopje kleiner maken	to kill, to bump off
+geen zuivere koffie	fishy, suspicious
+in blijde verwachting	pregnant, expecting
+klop klop	^ knock knock
+naast het net vissen	to miss out, to miss the boat
+om het echie	for real, not just for fun
+stante pede	on the spot, immediately
+te mijnen huize	at my house
+van mijn voeten	my foot!, nonsense
+wel degelijk	definitely, really
+aan de hand van	on the basis of, by means of, using
+onder meer	among other things
+in verband met	because of; in connection with
+om het leven komen	to be killed, to lose your life
+in de buurt	nearby, close by; near
+zich voelen	to feel
+zich herinneren	to remember
+zich vergissen	to be wrong, to be mistaken
+zich bevinden	to be, to be located
+zich gedragen	to behave
+zich haasten	to hurry
+zich schamen	to be ashamed
+zich vervelen	to be bored
+zich verbazen	to be surprised, to be amazed
+zich ergeren	to be annoyed
+zich voorstellen	to imagine; to introduce yourself
+zich verheugen	to look forward (to), to be glad
+zich bemoeien	to interfere, to meddle
+zich concentreren	to concentrate
+zich verzetten	to resist
+zich richten	to aim (at), to focus (on)
+zich melden	to report, to come forward
+zich aanmelden	to sign up, to register
+zich afspelen	to take place, to happen
+zich realiseren	to realise
+zich omdraaien	to turn round
+zich verstoppen	to hide
+zich voordoen	to happen, to arise; to pretend to be
+zich ontwikkelen	to develop
+zich uitstrekken	to stretch, to extend
+zich verspreiden	to spread
+zich voorbereiden	to prepare, to get ready
+zich terugtrekken	to withdraw, to retreat
+zich aanpassen	to adapt
+zich redden	to manage, to get by
+zich verloven	to get engaged
+zich verslapen	to oversleep
+zich onthouden	to abstain, to refrain
+zich verontschuldigen	to apologise
+zich vestigen	to settle
+zich inspannen	to make an effort
+zich inzetten	to work hard (for), to be committed (to)
+zich aansluiten	to join
+zich verplaatsen	to move, to travel
+zich baseren	to base yourself on
+zich beperken	to limit yourself to, to be limited to
+zich houden	to keep to, to stick to; to pretend (zich doof houden: to pretend not to hear)
+zich verdiepen	to become absorbed in, to go deeply into
+poeh poeh	^ well, well; how grand (said to show that you are not impressed)
+honger hebben	to be hungry
+dorst hebben	to be thirsty
+haast hebben	to be in a hurry
+geluk hebben	to be lucky
+pech hebben	to be unlucky
+spijt hebben	to be sorry, to regret
+spijt hebben van	to regret
+bang zijn	to be afraid
+het koud hebben	to be cold (a person)
+het warm hebben	to be hot (a person)
+het druk hebben	to be busy
+het eens zijn	to agree
+over het algemeen	in general, usually
+steeds meer	more and more
+steeds minder	less and less
+zich zorgen maken	to worry
+zich zorgen maken over	to worry about
+zich bemoeien met	to interfere in
+zich bezighouden met	to deal with, to be busy with
+zich aansluiten bij	to join
+zich houden aan	to stick to, to obey
+zich verheugen op	to look forward to
+zich aankleden	to get dressed
+zich uitkleden	to get undressed
+zich verzetten tegen	to resist
+zich concentreren op	to concentrate on
+zich voorbereiden op	to prepare for
+zich ergeren aan	to be annoyed by
+zich richten op	to aim at, to focus on
+aan het werk	at work, working
+aan het begin van	at the beginning of
+aan het einde van	at the end of
+aan het eind van	at the end of
+voor het eerst	for the first time
+kwijt zijn	to have lost
+kwijt raken	to lose
+afscheid nemen	to say goodbye
+afscheid nemen van	to say goodbye to
+deel nemen aan	to take part in
+plaats nemen	to sit down
+in beslag nemen	to take up (time, space); to seize
+een beslissing nemen	to make a decision
+een besluit nemen	to make a decision
+verliefd worden	to fall in love
+verliefd worden op	to fall in love with
+boos worden	to get angry
+ziek worden	to fall ill
+al lang	for a long time already
+voor zover	as far as
+een aantal	a number of, several
+een stuk	a piece; a lot (een stuk beter: a lot better)
+een heleboel	a lot of
+elke keer	every time
+iets anders	something else
+iemand anders	someone else
+in de loop van	during, in the course of
+in de richting van	towards
+in dienst	employed, working for
+in eerste instantie	at first
+in het begin	at first, in the beginning
+in het midden van	in the middle of
+in staat stellen	to make it possible for
+met de hulp van	with the help of
+met elkaar	with each other, together
+naar buiten	outside, out
+naar binnen	inside, in
+niet alleen	not only; not alone
+nog een keer	once more
+om die reden	for that reason
+onder leiding van	led by
+op dit moment	at the moment
+op het moment	at the moment
+op een dag	one day
+op reis	travelling
+op straat	in the street
+op weg	on the way
+op weg naar	on the way to
+over een tijdje	in a while
+tegen de tijd dat	by the time that
+te midden van	in the middle of, among
+tot stand brengen	to bring about
+vanaf nu	from now on
+vragen stellen	to ask questions
+een vraag stellen	to ask a question
+voor de rest	apart from that
+luisteren naar	to listen to
+zoeken naar	to look for
+kijken naar	to look at, to watch
+vragen om	to ask for
+geloven in	to believe in
+dromen van	to dream of
+gebruik maken van	to use, to make use of
+kennis maken met	to meet, to get to know
+kennis maken	to meet, to get to know
+een einde maken aan	to put an end to
+duidelijk maken	to make clear
+zo ver mogelijk	as far as possible
+zo goed mogelijk	as well as possible
+op het moment dat	at the moment when
+een stuk of	about (with a number)
+rekening houden	to take into account, to allow for
+sinds kort	recently
+van toepassing	applicable, relevant
+zonder dat	without
+ook al	even though, despite that
+steeds weer	over and over again, repeatedly
+tot nu toe	so far, up until now

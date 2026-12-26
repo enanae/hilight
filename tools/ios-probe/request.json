@@ -1,12 +1,10 @@
 {
-  "branch": "claude/project-thread-yc1h5b",
-  "why": "The most used buttons of the version going out as 2.5.0 against 2.4.0",
+  "branch": "claude/project-thread-et4qiv",
+  "why": "Every field on a phone on its side again: a list's name above the keyboard, and the dictionary link, which the finger missed",
   "runs": [
-    { "probe": "open-book.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
-    { "probe": "open-book.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" }
+    {
+      "probe": "typing.js",
+      "pack": "es-side"
+    }
   ]
 }

@@ -175,12 +175,6 @@ input[type='range'] {
   outline-offset: var(--focus-gap);
 }
 
-.input-full:focus-visible,
-.word-fix-input:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-gap);
-}
-
 /* The ring shows only after a key press (round B, S3). When a tap or a click was last, focus that the app moves (to
    Close at the end of a practice, to Next after a pick) wears none: input-modality.ts marks that one element, and its
    outline goes clear. A field typed into is never marked, so the reader sees where the letters go. Only the outline's

@@ -2,6 +2,7 @@
  * Safari on an iPhone enlarges the whole page when a field with letters under 16 px is tapped, and leaves it enlarged
  * (Ane, 25 Dec 2026, after typing a level's name). Chrome never does, so the size of the letters is what is tested
  * here, in every field a reader types in, at each size of touch screen.
+ * Every field also has the one look of text-fields.css, and the keyboard never corrects a word being learned.
  */
 import assert from 'node:assert/strict';
 import { storeSomethingToRename, TEXT_FIELDS } from './lib/text-fields.mjs';
@@ -48,22 +49,25 @@ async function openField(ctx, screen, { name, field, book, way }) {
   return page;
 }
 
-async function sizeOfLetters(ctx, screen, entry) {
+/** Reads something about a field: `read` is run with the page and the selector. */
+async function atField(ctx, screen, entry, read) {
   const page = await openField(ctx, screen, entry);
-  const size = await page.evaluate((selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize), entry.field);
+  const found = await read(page, entry.field);
   await page.close();
-  return size;
+  return found;
 }
 
-/** The size of the letters in every field, by its name. */
-async function sizesOfLetters(ctx, screen) {
-  const sizes = {};
-  for (const field of TEXT_FIELDS) sizes[field.name] = await sizeOfLetters(ctx, screen, field);
-  return sizes;
+/** The same thing read in every field, by the name of the field. */
+async function atEveryField(ctx, screen, read) {
+  const found = {};
+  for (const field of TEXT_FIELDS) found[field.name] = await atField(ctx, screen, field, read);
+  return found;
 }
+
+const sizeOfLetters = (page, field) => page.evaluate((selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize), field);
 
 async function noFieldMakesSafariEnlargeThePage(ctx, screen) {
-  const sizes = await sizesOfLetters(ctx, screen);
+  const sizes = await atEveryField(ctx, screen, sizeOfLetters);
   const tooSmall = Object.entries(sizes).filter(([, size]) => size < SMALLEST_FOR_SAFARI);
   assert.deepEqual(tooSmall, [], `every field has letters of at least ${SMALLEST_FOR_SAFARI} px`);
 }
@@ -113,37 +117,61 @@ async function openKeyboard(page, field, left) {
     (selector, height) => {
       document.querySelector(selector).focus();
       Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => height });
-      window.visualViewport.dispatchEvent(new Event('resize'));
     },
     field,
     left,
   );
-  await page.settled();
+  // Safari tells of a new size several times while the keyboard comes up; the place must be the same each time.
+  for (let time = 0; time < 2; time++) {
+    await page.evaluate(() => window.visualViewport.dispatchEvent(new Event('resize')));
+    await page.settled();
+  }
 }
 
-/** On its side, a phone's keyboard leaves about 100 px: a field in the word's card must not lie behind the card's own buttons. */
-export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
-  const LEFT_ABOVE_KEYBOARD = 105;
-  const covered = [];
-  for (const { field, ...entry } of [fieldNamed("a new list's name"), fieldNamed('another word to look up')]) {
+/** What a phone's keyboard leaves of the page when the phone is on its side, with and without the row over the keyboard. */
+const LEAST_ABOVE_KEYBOARD = 61;
+const MOST_ABOVE_KEYBOARD = 105;
+
+/** The fields, of these names, that cannot be seen while they are typed in on a phone on its side. */
+async function hiddenWhileTypedInOnItsSide(ctx, names) {
+  const hidden = [];
+  const cases = [LEAST_ABOVE_KEYBOARD, MOST_ABOVE_KEYBOARD].flatMap((left) => names.map((name) => ({ ...fieldNamed(name), left })));
+  for (const { field, left, ...entry } of cases) {
     const page = await openField(ctx, { width: 750, height: 338, mobile: true }, { field, ...entry });
-    await openKeyboard(page, field, LEFT_ABOVE_KEYBOARD);
-    // The card is placed again once the visible part has changed.
+    await openKeyboard(page, field, left);
+    // The place is laid out again once the visible part has changed.
     const seen = page.waitFor(
-      (selector, left) => {
+      (selector, visible) => {
         const input = document.querySelector(selector);
         const { left: x, top, width, height } = input.getBoundingClientRect();
-        const middle = top + height / 2;
-        return middle > 0 && middle < left && document.elementFromPoint(x + width / 2, middle) === input;
+        const shows = (y) => y > 0 && y < visible && document.elementFromPoint(x + width / 2, y) === input;
+        // The first line of letters: the middle half of a field of one line.
+        const line = Math.min(height, 44);
+        return shows(top + line / 4) && shows(top + (3 * line) / 4);
       },
       { message: `${entry.name} in sight`, timeout: 5_000 },
       field,
-      LEFT_ABOVE_KEYBOARD,
+      left,
     );
-    await seen.catch(() => covered.push(entry.name));
+    await seen.catch(() => hidden.push(`${entry.name}, ${left} px left`));
     await page.close();
   }
-  assert.deepEqual(covered, [], 'the fields can be seen while they are typed in');
+  return hidden;
+}
+
+/** A field in the word's card must not lie behind the card's own buttons. */
+export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ["a new list's name", 'another word to look up']), [], 'the fields can be seen while they are typed in');
+}
+
+/** The name of a list lay behind the keyboard, 359 px down the page (iPhone simulator, 26 Dec 2026). */
+export async function phoneOnItsSideFieldsInVocabularysListAreSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in Vocabulary', "a list's name"]), [], 'the fields can be seen while they are typed in');
+}
+
+/** The title of the sheet left the note 30 px, less than a line of it (iPhone simulator, 26 Dec 2026). */
+export async function phoneOnItsSideANoteInPracticeIsSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a note in Practice']), [], 'the note can be seen while it is typed');
 }
 
 /** A note in Practice stands above a phone's keyboard, which Safari lays over the page (iPhone simulator, 26 Dec 2026). */
@@ -180,4 +208,72 @@ export async function aPagePinchedLargerIsNotTakenForAKeyboard(ctx) {
     }
     await page.close();
   }
+}
+
+/** How a field looks while it is typed in, and what it tells the phone's keyboard. */
+async function whileTypedIn(page, field) {
+  await page.evaluate((selector) => document.querySelector(selector).focus(), field);
+  await page.settled();
+  return page.evaluate((selector) => {
+    const element = document.querySelector(selector);
+    const { backgroundColor, borderColor, borderRadius, boxShadow, minHeight, outline, outlineOffset, paddingBlock, paddingInlineEnd } = getComputedStyle(element);
+    const ring = parseFloat(outline.match(/([\d.]+)px/)?.[1]) + parseFloat(outlineOffset);
+    const box = element.getBoundingClientRect();
+    const cutBy = [];
+    for (let around = element.parentElement; around; around = around.parentElement) {
+      if (getComputedStyle(around).overflowX === 'visible') continue;
+      const edge = around.getBoundingClientRect();
+      if (box.left - ring < edge.left || box.right + ring > edge.right) cutBy.push(around.className);
+    }
+    return {
+      look: { backgroundColor, borderColor, borderRadius, boxShadow, outline, outlineOffset },
+      // A field of one line; a note is as high as its lines, and a search field keeps room for its clear button.
+      line: element.tagName === 'INPUT' ? { minHeight, paddingBlock } : null,
+      end: element.type === 'search' ? null : paddingInlineEnd,
+      corrected: element.getAttribute('autocorrect') !== 'off',
+      cutBy,
+    };
+  }, field);
+}
+
+async function everyFieldLooksAlike(ctx, screen) {
+  const fields = await atEveryField(ctx, screen, whileTypedIn);
+  const ofBookWords = TEXT_FIELDS.filter(({ bookWords }) => bookWords).map(({ name }) => name);
+  const [first] = Object.values(fields).filter(({ line, end }) => line && end);
+  for (const [name, { look, line, end, corrected, cutBy }] of Object.entries(fields)) {
+    assert.deepEqual(look, first.look, `${name}: the look every field has`);
+    if (line) assert.deepEqual(line, first.line, `${name}: as high as every field`);
+    if (end) assert.equal(end, first.end, `${name}: as much room beside the text as in every field`);
+    assert.deepEqual(cutBy, [], `${name}: the ring round it is whole at both sides`);
+    if (ofBookWords.includes(name)) assert.ok(!corrected, `${name}: the keyboard does not correct the word`);
+  }
+}
+
+export async function phoneFieldsLookAlike(ctx) {
+  await everyFieldLooksAlike(ctx, {});
+}
+
+export async function laptopFieldsLookAlike(ctx) {
+  await everyFieldLooksAlike(ctx, { width: 1280, height: 800, mobile: false });
+}
+
+/** The menu beside the search takes the focus, which closes the keyboard: it then takes the room that is there again. */
+export async function theMenuBesideTheSearchGrowsWhenTheKeyboardCloses(ctx) {
+  const entry = fieldNamed('search in Vocabulary');
+  const page = await openField(ctx, { width: 750, height: 338, mobile: true }, entry);
+  await openKeyboard(page, entry.field, 105);
+  await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
+  await page.waitFor(() => document.querySelector('.action-menu'), { message: 'the menu' });
+  await page.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await page.settled();
+  const { shown, all, bottom } = await page.evaluate(() => {
+    const menu = document.querySelector('.action-menu');
+    return { shown: menu.clientHeight, all: menu.scrollHeight, bottom: menu.getBoundingClientRect().bottom };
+  });
+  assert.equal(shown, all, `the menu shows ${shown} of its ${all} px`);
+  assert.ok(bottom <= 338, `the menu ends at ${bottom}`);
+  await page.close();
 }
