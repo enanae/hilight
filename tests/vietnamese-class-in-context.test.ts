@@ -4,6 +4,8 @@ import { vietnameseClassInContext } from '../src/text/vietnamese-class-in-contex
 describe('Vietnamese words read two ways', () => {
   it.each([
     ['Đây ', 'là', ' một lời nói dối', 'verb', 'this is a lie'],
+    ['', 'thêm', ' sữa vào danh sách', 'verb', 'add milk to the list'],
+    ['Tôi muốn ăn ', 'thêm', '', 'adverb', 'I want to eat more'],
     ['Tôi nghĩ ', 'là', ' anh đúng', 'conjunction', 'I think that you are right'],
     ['trong đó ', 'có', ' cả anh', 'verb', 'you among them'],
     ['Anh ', 'có', ' biết không?', undefined, 'do you know?'],

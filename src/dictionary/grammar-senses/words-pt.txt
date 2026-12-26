@@ -6,3 +6,5 @@ criada	Verb	created
 criadas	Verb	created
 costas	Noun	back
 meias	Noun	socks
+mando	Verb	to send; to order
+mando	Noun	command

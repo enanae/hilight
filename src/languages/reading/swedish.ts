@@ -1,11 +1,22 @@
 import { byGender } from '../by-gender';
 import { person, third } from '../reflexive-pronouns';
+import { NEVER } from '../never';
 import { wordSet } from '../word-set';
 import { describeReading } from './describe';
 
 export const SWEDISH = describeReading({
   code: 'sv',
   phrases: {
+    // Only after "to be": a participle after "to have" is seldom written like another word here.
+    participleAfterHelpingVerb: {
+      have: new Set(),
+      reflexiveBe: NEVER,
+      be: NEVER,
+      afterBe: NEVER,
+      participle: NEVER,
+      nouns: new Set(),
+      state: { be: /^(?:är|var|blir)$/u, followedBy: wordSet('och men eller idag nu för'), anyAdjective: true },
+    },
     verbs: {
       verbSecond: true,
       infinitiveMarker: 'att',

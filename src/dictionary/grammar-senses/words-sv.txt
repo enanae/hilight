@@ -5,3 +5,6 @@ resor	Noun	trips, journeys
 varor	Noun	goods
 föddes	Verb	to be born
 satt	Verb	to sit; to put, to set
+dragen	Adjective	pulled, drawn
+dragen	Verb	to pull, to draw
+dragen	Noun	feature, trait

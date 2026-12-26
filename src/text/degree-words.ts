@@ -148,7 +148,7 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (isNounAfterHave(last, lang, word)) return AFTER_ARTICLE;
   if (isParticipleAfterHelpingVerb(last, second, lang, word)) return BEFORE_INFINITIVE;
   const place = afterToBe(last, lang, word, after);
-  if (place) return place === 'adverb' ? place : ADJECTIVE_BEFORE_VERB;
+  if (place) return place === 'state' ? ADJECTIVE_BEFORE_VERB : place;
   // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
   if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
   if (lists.has('articles', last)) return classBeforeNoun(last, after, lang, word);

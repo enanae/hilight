@@ -366,3 +366,5 @@ làm ơn	Verb	to do a favour
 xin chào	Interjection	hello
 báo thức	Noun	alarm (that wakes you up)
 báo thức	Verb	to wake somebody up
+thêm	Adverb	more, in addition
+thêm	Verb	to add

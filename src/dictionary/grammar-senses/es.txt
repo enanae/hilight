@@ -252,3 +252,4 @@ voy	Verb	am going
 iba	Verb	was going
 hace	Verb	does, makes
 hace	Verb	ago (hace dos años)
+como	Verb	to eat

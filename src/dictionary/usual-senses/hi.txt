@@ -531,8 +531,7 @@
 मुद्रा	currency
 मुनि	Noun	sage, holy man
 मे	Postposition	in, at (में)
-मेल	Noun	match, harmony
-मेल	Noun	mail, email
+मेल	Noun	mail, email; match, harmony
 मैदान	Noun	field, ground
 मैदान	Noun	plain
 मोर्चा	front

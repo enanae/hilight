@@ -28,6 +28,8 @@ const DAY_BEFORE_EVENING = ENDS_WITH('buổi|mỗi|hằng|hàng|đêm|sáng|chi�
 const DAY_AFTER_EVENING = /^\s(?:thứ|chủ nhật|nay|qua|hôm|mai|mùng|ngày|đó|ấy|kia|\d)/iu;
 
 const PLACE_GONE_BACK_TO = /^\s(?:nhà|quê|nước|làng|phòng|đến|tới|đây|đó|rồi|sớm|muộn|trễ|chưa|lúc|lại)(?![\p{L}\p{M}])/iu;
+/** Before these thêm is "to add" (hãy thêm sữa); after another verb it is "more" (ăn thêm). */
+const BEFORE_ADDING = ENDS_WITH('hãy|muốn|để|xin|vui lòng|và|có thể|cần|được|sẽ|đã|tôi|bạn');
 const AT_START = /(?:^|[.!?…]["”']?\s)\s*["“'–—-]*\s*$/u;
 
 /** The class (as sense-fit.ts names classes) of a Vietnamese `word`, in small letters, between `before` and `after`; undefined when they do not tell. */
@@ -48,6 +50,8 @@ export function vietnameseClassInContext(word: string, before: string, after: st
       return PLACE_GONE_BACK_TO.test(after) || CLAUSE_END.test(after) ? 'verb' : undefined;
     case 'cho':
       return AT_START.test(before) ? 'verb' : undefined;
+    case 'thêm':
+      return AT_START.test(before) || BEFORE_ADDING.test(before) ? 'verb' : 'adverb';
     case 'nào':
       return /^\s*[,!]/u.test(after) && !/\p{L}\s*$/u.test(before) ? 'interjection' : 'determiner';
     default:
