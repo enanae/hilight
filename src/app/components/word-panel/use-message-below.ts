@@ -1,6 +1,7 @@
 import type { RefObject } from 'preact';
 import { useLayoutEffect, useState } from 'preact/hooks';
-import { MESSAGE_GAP, roomBetweenBars, visibleArea, type SheetPlacement } from '../popup-place';
+import { MESSAGE_GAP, roomBetweenBars, type SheetPlacement } from '../popup-place';
+import { visibleArea } from '../../visible-area';
 
 /**
  * Whether the message line stands under the card rather than above it. A card under its word on a wider screen: the

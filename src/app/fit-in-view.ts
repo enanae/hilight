@@ -17,6 +17,8 @@ export function fitInView(el: HTMLElement | null): void {
   // A sheet the window's width (the Text sheet on a phone) lies edge to edge, as drawn.
   const edgeToEdge = box.width >= window.innerWidth - 1;
   if (!fixed && !edgeToEdge && box.left < MARGIN) el.style.translate = `${MARGIN - box.left}px 0`;
+  // The whole window, not what a keyboard leaves of it (visible-area.ts): the sheet lies on the window's bottom edge, and
+  // made shorter it would sink behind the keyboard with the field in it.
   const room = window.innerHeight - Math.max(box.top, 0) - (fixed ? 0 : MARGIN);
   if (box.height > room) el.style.maxHeight = `${Math.max(0, Math.floor(room))}px`;
 }
