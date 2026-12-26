@@ -1,9 +1,12 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "Whether 2.5.0 loses a note typed just before leaving more often than 2.4.0: the two take turns at every visit, left 0 to 600 ms after the last key",
+  "why": "The most used buttons of the version going out as 2.5.0 against 2.4.0",
   "runs": [
-    { "probe": "leave-and-return.js", "pack": "es-notes-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "4ba35e2e1df0166edfeb535d748edd600114f2ae" },
-    { "probe": "leave-and-return.js", "pack": "es-notes-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "4ba35e2e1df0166edfeb535d748edd600114f2ae" },
-    { "probe": "leave-and-return.js", "pack": "es-notes-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "4ba35e2e1df0166edfeb535d748edd600114f2ae" }
+    { "probe": "open-book.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
+    { "probe": "open-book.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
+    { "probe": "eight-actions.js", "pack": "es", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
+    { "probe": "eight-actions.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
+    { "probe": "eight-actions.js", "pack": "es", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
+    { "probe": "eight-actions.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" }
   ]
 }
