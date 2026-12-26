@@ -21,7 +21,8 @@ import { blockOf } from '../text/blocks';
 import { defineWord, extendSelection } from './open-word';
 import { reader } from './book-reader';
 import { definition } from './state';
-import type { Level } from '../types';
+import { phraseCard } from './phrase-card';
+import { UNKNOWN } from '../types';
 import {
   clearWordModeNote,
   focusedWord,
@@ -108,19 +109,20 @@ export function handlePhraseKey(event: KeyboardEvent): boolean {
   return true;
 }
 
-/** What the number keys do in a phrase's sheet: its level control's choice, set while the sheet shows one (PhraseSheet.tsx). */
-export const phraseLevelChooser: { current: ((level: Level) => void) | null } = { current: null };
-
-/** A digit while a phrase's sheet is open (not a chunk the word-by-word mode stopped on): the phrase's level, as in a word's popup. */
+/** A digit while a phrase's card is open: the phrase's level, as in a word's card; with Shift, then the next word too. */
 function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   const shown = shownPhrase();
-  if (!shown || !phraseLevelChooser.current || event.ctrlKey || event.metaKey || event.altKey) return false;
+  const giveLevel = phraseCard.current?.giveLevel;
+  if (!shown || !giveLevel || event.ctrlKey || event.metaKey || event.altKey) return false;
   const digit = digitOf(event);
   if (digit === null) return false;
   event.preventDefault();
   if (event.repeat) return true;
   const level = shownLevels.value[digit - 1];
-  if (level) phraseLevelChooser.current(level.id);
+  if (!level) return true;
+  giveLevel(level.id);
+  // Unknown puts it back as it was, and stays, as for a word (markFocused).
+  if (event.shiftKey && level.id !== UNKNOWN) stepWord(1);
   return true;
 }
 
