@@ -1,5 +1,10 @@
 {
-  "branch": "claude/project-thread-yc1h5b",
-  "why": "A note typed until the very moment HiLight is left: kept by the next page, beside dev before the correction, in turn on one Mac",
-  "runs": [{ "probe": "leave-and-return.js", "pack": "es-notes-typing-turns", "from": "0de252dd8b77a329619576e570393e8c15ab19c1" }]
+  "branch": "claude/project-thread-et4qiv",
+  "why": "Vocabulary's search on a phone on its side: its top edge was cut off by 16 px",
+  "runs": [
+    {
+      "probe": "typing.js",
+      "pack": "es-side"
+    }
+  ]
 }

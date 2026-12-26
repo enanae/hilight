@@ -4,7 +4,8 @@ import { isFirstMark, tapResult } from './tap-marks';
 import { noteQuickMark } from '../vocab/quick-marks';
 import { createChapterEnd } from './chapter-end';
 import { isVocabularySpan } from '../reader/highlighter';
-import { closePhrase, openPhrase, previewPhrase, shownPhrase } from './phrase-selection';
+import { closePhrase, firstPiece, openPhrase, previewPhrase, shownPhrase } from './phrase-selection';
+import { chunkWordsAround } from '../phrases/chunks';
 import type { Level } from '../types';
 import { patternPicked } from './expression-here';
 import { loadPatterns } from '../phrases/grammar-patterns';
@@ -67,7 +68,6 @@ answerReader({
     if (!tapGivesMeaning(gestureScheme.value)) return false;
     // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
     clearPanelMessage();
-    closePhrase();
     showMeaning(span);
     return true;
   },
@@ -88,18 +88,14 @@ answerReader({
       levelSetBy('tap', span);
       return false;
     }
-    if (finger && meaningFirst) {
-      closePhrase();
+    if (meaningFirst) {
+      if (!finger && (definition.value || shownPhrase())) movedBy('tap');
       showMeaning(span);
       return true;
     }
     // The first click that marks a word opens its card too, once, with a tip on how to see a definition (tips.ts).
-    const firstClick = !finger && !meaningFirst && isVocabularySpan(span) && firstClickToTell();
+    const firstClick = isVocabularySpan(span) && firstClickToTell();
     if (!definition.value && !shownPhrase() && !firstClick) {
-      if (meaningFirst) {
-        showMeaning(span);
-        return true;
-      }
       // The reader then moves the word one level along (reader.ts, cycle).
       levelSetBy('tap', span);
       return false;
@@ -111,7 +107,7 @@ answerReader({
     defineWord(span);
     openedByTap(span);
     // A click with the card open (story R13) also does what a click does: the reader moves the word one level along.
-    if (!finger && !meaningFirst && isVocabularySpan(span)) {
+    if (isVocabularySpan(span)) {
       levelSetBy('tap', span);
       if (firstClick) tellFirstClick();
       return false;
@@ -189,11 +185,21 @@ function noteTapped(span: HTMLElement, level: Level, sentence: string): void {
   noteQuickMark(lang, { word: vocabulary.levelWord(lang, key), level, book: bookIdOf(book), section: reader.sectionIndex.peek(), sentence, at: Date.now() });
 }
 
-/** A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. */
+/**
+ * A word's meaning: the sheet of a saved phrase it is part of, else the word's own definition. Once the panel is open
+ * on that phrase, or on a word of it, a word of it opens on its own (Ane, 26 Dec 2026).
+ */
 function showMeaning(span: HTMLElement): void {
-  if (openChunk(span)) return;
+  if (!isInPhraseOpen(span) && openChunk(span)) return;
   defineWord(span);
   openedByTap(span);
+}
+
+/** Whether the panel is open on the saved phrase the word is part of, or on a word of that phrase. */
+function isInPhraseOpen(span: HTMLElement): boolean {
+  const word = definition.value ? pressedWordSpan() : null;
+  const open = word ? [firstPiece(word)] : (shownPhrase()?.words ?? []);
+  return chunkWordsAround(span)?.words.some((own) => open.includes(own)) ?? false;
 }
 
 /** A word the reader opened by a tap or a click on the page: told to the tips, and left out of page-turn marking. */

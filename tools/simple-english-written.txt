@@ -1135,3 +1135,17 @@ writing	Noun	words that are written; or the activity of writing texts
 yard	Noun	an area of ground next to a building; or a length of 91 centimetres
 year	Noun	a period of twelve months
 youth	Noun	the time when a person is young; young people; or a young man
+striker	Noun	a football player whose main job is to score goals; or a worker who is on strike
+congregation	Noun	the people who come together to pray in a church
+condominium	Noun	a flat that you own in a building shared with others
+joint	Adjective	shared by two or more people or groups, or done by them together
+mews	Noun	a small street or yard with houses that were once stables
+sterling	Noun	the money of the United Kingdom
+fell	Verb	the past form of "fall"; or to cut down a tree
+northeast	Noun	the direction halfway between north and east
+MP	Noun	Member of Parliament: a person elected to a parliament
+AM	Adverb	in the morning: between midnight and noon
+PM	Adverb	in the afternoon or evening: between noon and midnight
+PM	Noun	prime minister: the head of a government
+ATM	Noun	a cash machine: a machine in the street or in a bank that gives you money from your bank account
+FBI	Proper noun	Federal Bureau of Investigation: a police organisation of the United States

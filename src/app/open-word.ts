@@ -17,6 +17,7 @@ import { inVerticalText } from '../text/vertical-text';
 import { primaryLanguage } from '../text/word-key';
 import { markPressed, pressedWordSpan, wordPieces, pressedWord } from './pressed-word';
 import { blockWordsAt, wordContext } from './block-words';
+import { expressionHere } from './expression-here';
 import { withPartSenses } from '../dictionary/korean-parts';
 import { noteEncounter } from './note-opening';
 
@@ -47,14 +48,16 @@ export function extendSelection(span: HTMLElement, from: HTMLElement | null = sh
 
 /**
  * Open the sheet of the saved phrase drawn around a word span (a chunk), with
- * that word offered on its own.
+ * that word offered on its own. `fromItsCard`: from the word's own panel, which W goes back to.
  * False when the word is in no chunk.
  */
-export function openChunk(span: HTMLElement): boolean {
+export function openChunk(span: HTMLElement, { fromItsCard = false } = {}): boolean {
   const chunk = chunkWordsAround(span);
   if (!chunk) return false;
   const pressed = firstPiece(span);
-  const opened = openPhrase(chunk.words[0]!, chunk.words.at(-1)!, { pressed, savedId: chunk.id });
+  // A pattern marked on one word (싶었어요 of 나가고 싶었어요) is opened with the words it is built around, as when it was offered.
+  const whole = chunk.words.length > 1 ? null : expressionHere(chunk.words[0]!, language.value);
+  const opened = openPhrase(whole?.firstSpan ?? chunk.words[0]!, whole?.lastSpan ?? chunk.words.at(-1)!, { pressed, savedId: chunk.id, ...(fromItsCard && { shownFrom: pressed }) });
   if (opened) readOpenedAloud(opened.text, language.value);
   return opened !== null;
 }

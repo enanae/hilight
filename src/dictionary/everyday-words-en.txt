@@ -1,0 +1,96 @@
+# English words that are most often the ordinary word also where they are printed with a capital inside a sentence:
+# "the Navy", "Save the Children", "the Town Hall". Their capitalised pages in the dictionary tell of a person, a
+# place or a team called so ("A female given name."), and are shown after the ordinary word (casing.ts, ordinaryOrName).
+# Chosen by eye (26 Dec 2026) from the words of the definitions in simple English that have a capitalised page too.
+# Not here: words that are more often a name with a capital (Rose, Grace, May, Turkey, Polish).
+a abbey abed able absolute acacia academe academy ace ache acropolis act adit administration administrator
+administrators admiral admirals adversary agents ager agile airport ajar alien ally almighty alpha alpine alto am
+amen amends amnesty an anchor angel angle animal animals anonymous ant antiquity apostle app apps arc arch archer
+arenas argentine ark arm armistice army arsenal art artesian artists arty as ask aspirin assembly associate
+associates assumption athletic attic auntie aura autumn avatar ax axis azalea babe back badger bagpipe bailee baker
+bakers balance bandwagon banker bankers bannister baptism bar barn barriers bases bash basic bay beaches bear beast
+beaver beds bee beech beetle bell beluga bench beta bias bibliophile bidet bikini billboard bingo birdie bishop
+bishops bit black blackjack blackness blade blank blaze blessed blimp blink bliss blob bloc blog blood blowers blue
+bluebird blues bluff bluish boards boardwalk bobcat body bogey boiler bomb bombardier bone bong boo book books booth
+borders bosses bow bowling bowser boxer boxers braces braille brains brakes brandy brewer bricks bridge bridges
+brilliant brisk brisket bristle broach broken brokers bronze brother brothers brown brownie buff bug bull bunny buns
+burger burner bury busby busk buzz cab cables cacao cadence camel cameras camp camps can canals canary cancer candy
+cap cape capital capitol caprice captain captains cardinal cards carnival carnivore carrier case castle cat
+cathedral cats cavalier cave cedar celestial central cereal cerise chai chair challenger champagne championship
+chancellor channel chaos chapels charger charismatic charity charters chat chateau chauffeur checkpoint checks
+cheerio cherish cherry chest chi chic child children chili chimera chin chink chip chop chopper chorus chosen
+chromium church churches circle circles citizen citizens city claret clear clerks clique clocks cloud cloy clue
+coalition coastal coat cobbler cocoa codes cognac coins colonel colonels colored coloured colt columbine combine
+comet commandant commanders commandment commentator commentators commie commissioner commissioners common communion
+communism communist conference conferences conformist congressman conquest constant constitution consultation
+continent contra contractors converse cook cop core corner corners corona coronavirus corporation corpus cougar
+councillor counters countess courier courts cousin cow cowboys coyote crab craftsman crag crater creator creed creek
+creeks cross crossing crow crown crystalline cub cup cups currents cutters cynic cynical cypher dad daddy daffodil
+dagger dais dancer dances dandy dart darts dates day deaf death deforest deism delete delta democracy demon den
+deposition depression detailed deuce deviant devil diamond diet digger dim dime dine dis disciple disciples discord
+discover divine divorce dizzy dock doctor doctors does dog dole dolphin dome dominion doom dotty double doubles
+doughnut dove draconian dragon dragons drivers drum drummers drums dues dump dung dusty dynamite eagle earl earthly
+earthward east eastern easy echelon echo edge egg elector elephant elk elm embargo emergency emperor emperors empire
+empress emptiness end ends enigma enlightenment enter entity equator establishment estuary evangelical even
+excellence explorer explorers eye factors fall famine fang farm farmer farmers fascism fascist fate father fathers
+favorite federal fell ferries few fifth fig files fill filters fish five fiver flamboyant flash fleet flick flip
+flood flossy fluffy folks foo fool forces fore forest forests forever forth forwards founder founders fountain
+fountains fourth fox frankfurter friend friends frog frosty fruits fuchsia fulcrum fur fury gala galaxy gallows
+garden gardens gargantuan garnet gaunt gem general generals genie germ get giant giants gin girl glacial glad globe
+glory go goat goddess gold golden goldfish good goodwill goon gorge gospel governor governors grab grandma grandpa
+grass green greens grey grit grits grog guard guards guest guide guilds gulf gull gums gun gunner guts guy halfway
+hall halo hamburger hammer hands hang happy harbour hare harmony hatter haze he heads hearts heathen heaven heavenly
+heavenward heck heel heights hell helm hence her herb heritages hero hers herself hi highland highway hill him
+himself hind hip his hitch hobby holiday holiness holy home homes honesty honey honor honorable honour honourable
+hook hoop hop horn hornet horse hottie house houses how hub human hunt hunter hunters hurricane husbands husky ice
+icy ignorance imperial incarnation increase indigenous indigo industries inevitable infallible inferior inflation
+injustice inn inner innocents insert inter international interregnum ion iron is island islands issue issues it
+italic item itinerant jacuzzi jam jazz jiffy jig job joker jolly journey jubilee judge judges juggernaut jumbo
+junior justice justices kami kappa keepers kettle kin king kings kipper kitchen knights knock koala label laconic
+ladies lady lakes lamb lambda landing lanky laser lava lavender law lawyer leaders leaf league leagues left legend
+legion lesbian levels liberty libido lieutenant life light lilac limousine linear link lion lioness lit lively liver
+lizard lockers logo logos look loonie lord lot lotus loud love loving loyalist luck lunar lyric mad madam madame
+magic magpie mahogany maid maiden main major maker makers male mallet mama man manga mango mania mankind manual
+maple marathon mare marina marine mariner markets maroon mart mass masses master masters mate matrix matters maudlin
+mayonnaise maze me medals media mega memory mercy messengers messiah metabolism middle midland mile mill millennium
+mine miners minim minors misery miss missus mister mistress misty mitten mixer mob modify mogul moist molder mom
+moments mommy monitor monkey monopoly monsieur monument moose more mornings mosaic mosquito moss mother mothers
+motor mould mountain mountaineer mountains mouse mu muffin mug mum mummy munch museum musketeer my myself nanny
+narcissus national nationals nations native natives nativity nature navigators navy net nether netizen new night
+ninja nix no nonconformist noon noone nope north northeast northeastern northern northerner northwestern not note
+nun nurses nut oblation oboe observant occupy ocean oceanic odd offers olive omega omicron omnipotent once one onion
+onions oniony opening optimist oral orange oratory orchards order orders ordinary organs oriental origin orthodox
+other outside owl ox pagan paint painters pairs pal palace pale palm pan panacea pandemic panic pantheism pantheon
+panther pants paradise pare parishes park parliament parliamentarian parliamentary parrot passage passion patience
+patients patrician patriot pause pay peace peach peanut pear peat pee peep pen peninsula pennant pentagram perch
+perpendicular pest pestilence phantom pharaoh phosphorus pierce pigeons piglet pike piles pilgrim pilgrimage pilsner
+pink pioneer pioneers piper pirate pirates places plants plateau platonic players plough poets point poke pole
+police poll pond pony pool poop pop pope popular porch port ports posh power preacher preface president presidential
+prices pride priestly prince princes princess princesses principality private privates probe prod prof professor
+professors profits progress progressive prohibition promise prone proof prophet prophets prosper providence
+provinces provincial provisional puissance puma punch punt pup purity pyramid quake quarantine quart queen queer
+quiver rabbit races racket radon raft rag rain rainbow ram ranger rap rat raven re reader readers real reality rebel
+rebels recent recollect reconstruction records red redden reform reign republic republicanism reset restoration
+resurrection reunion revenue revere revolution revolutionary rhinos rho rick rickroll right rigor rip risks river
+roles roll roller romance roof roofs rooster rosy rotunda routes rover row royal rug rum rump runner runners rust
+sabbatical sac saddle sag saggy said sailors saint saints saliva salmon sambal sandwich sapphire sardine sassy
+satanic saturnine saucepan saw schedule scheme schools scorpion scout scouting scratch screens scrooge scrum
+sculptor sea seagull seaside see seek seeker select semen senate senator senators send sergeant serpent session set
+seventy shades shaker she shears sheen shift shoes shrub silence silent simmer sin sincere singer singles sir sister
+sisters six skate skater skaters skip skyline slaughter slave slender sly smoke smokey snake snap snowy so socialist
+solar sole solos son song sound south southeast southern southwards southwest sovereign spaces spam speaker speakers
+spider spirit spirits spiritual spoons spot spring sprinter spruce spur squad squares squeak stages stairs stakes
+stalwart standard stare stars start state steel stick sticks sticky stinger storm storms stormy stow strand streams
+streets strictly strikers strikes strip student sturgeon style sucker sugar sulphur summer summits sunburn sunflower
+suntan super supreme surprise sushi swan switch tab taco tail tally tan tang tangerine tangle tape tavern teapot
+temple temples tempo terminus tertiary test tests thankful thee theosophy theta they thing thingy this thorough thou
+threats thumb thunder thus thy tiger toffee tomb tone tour tower town towns trace trades trains trance transformer
+transit traveller travellers tray treasures treasury tree trees trek triangle tribes tricolor tricolour trinity trio
+tripe triumph trivia troll trooper troops trot trough trumpet truth tuba tube tuna turtle tweet twelfth twin twitch
+tycoon typhoon uncle underground union unions unison united unity universe urban us utopia valley van vanity vegan
+vegetarian vegetarianism vend victories victory villa villager vine vineyard virgin viscount visitation vodka vogue
+voice volt vote vs wagon waiters walker walks wall wallaby wanderer want war ward warnings warriors warship wash
+wasp water waterfall watt waves way we wealthy website weddings weeks weights weirdo werewolf western westerner
+white who whom whose wiki wilderness willow willy win wine wines winnings winter wisdom witness witnesses wobbly
+wolf wolverine women wonder wonders word workings world worship writers xi yacht yam yap yard yes yoga yoke you
+young your yours yourself zealot zebra zero zeta zig zinger zip zodiac

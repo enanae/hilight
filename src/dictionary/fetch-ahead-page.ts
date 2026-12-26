@@ -11,13 +11,14 @@
  */
 import { formTable } from '../forms/registry';
 import { forms } from '../phrases/forms';
+import { placeInChunk } from '../phrases/chunks';
+import { KNOWN, type DictionaryEntry } from '../types';
 import { isVocabularySpan } from '../reader/highlighter';
 import { stopsAt } from '../reader/word-stops';
 import { foregroundLookups, onForegroundLookups } from './definition-memory';
 import { createFetchAhead, fetchAheadAllowed, type ConnectionInfo, type FetchAheadConditions, type FetchAhead, type FetchAheadClock, type LookupOutcome } from './fetch-ahead';
 import { lookupWord } from './lookup';
 import { isLookupCached, peekLookup } from './cached-lookup';
-import type { DictionaryEntry } from '../types';
 import { opensSentence } from './casing';
 import { missedLately, rememberMissed } from './missed-words';
 import { isOnline, lastConnectionFailure, onNetworkChange } from './network';
@@ -94,12 +95,18 @@ export function wordsOnScreen(spans: readonly HTMLElement[], alsoAsk?: (span: HT
     const word = span.dataset.lookup ?? span.dataset.word;
     if (!word || seen.has(word)) continue;
     if (printed && !span.dataset.lookup) printed.set(word, printedOf(span));
-    if (stopsAt(span, 'not-known')) words.push(word);
+    if (stopsAt(span, 'not-known') || inPhraseBeingLearned(span)) words.push(word);
     else if (alsoAsk && isVocabularySpan(span) && alsoAsk(span, word)) later.push(word);
     else continue;
     seen.add(word);
   }
   return [...words, ...later];
+}
+
+/** A word of a saved phrase that is not known: the phrase's panel shows its definition (Word by word). */
+function inPhraseBeingLearned(span: HTMLElement): boolean {
+  const inPhrase = placeInChunk(span);
+  return inPhrase !== null && inPhrase.level !== String(KNOWN);
 }
 
 /**

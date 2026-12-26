@@ -672,6 +672,8 @@ export function writeBooks(dir) {
     japanesePatternVertical: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。', { spineDir: 'rtl', css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }' }),
     // A pattern in a compound tense, picked by hand, and one met by its other verb (Ane, 13 Dec, Harry Potter).
     spanishVolverA: oneChapterBook('es', 'Capítulo uno', 'Abuelita, he vuelto a perder mi sapo. Luego comenzó a pasar la tarde aquí.'),
+    // A pattern met three times, to be marked and opened again (Ane, 26 Dec), low enough on a laptop's page for its card to grow upwards.
+    spanishVolvioA: oneChapterBook('es', 'Capítulo uno', 'La casa era grande y el jardín estaba lleno de flores. '.repeat(24) + 'Marta volvió a leer la carta. Nadie volvió a hablar del viaje. Al final su hermana volvió a cantar en la cocina.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
     spanishDecir: oneChapterBook('es', 'Capítulo uno', 'No sé qué decir. Es un decir.'),
     // A word at a sentence's end, for its gap and full stop (Ane, 10 Dec: the stop went alone onto the next line).

@@ -21,3 +21,6 @@ mías	Adjective	mine, my
 pasada	Adjective	past, last
 políticas	Adjective	political
 políticas	Noun	policies; politicians (women)
+sola	Adjective	alone; only, single
+solos	Adjective	alone; only
+solas	Adjective	alone; only

@@ -49,10 +49,10 @@ describe('a menu opened while the keyboard is up', () => {
 describe('the visible part of the page', () => {
   it('is asked for in visible-area.ts alone', () => {
     // page-scroll.ts puts back a page that Safari left scrolled: it follows the keyboard, and places nothing.
-    // use-part-behind-keyboard.ts measures how much of a place the keyboard covers, so that the place can be shorter.
+    // use-out-of-sight.ts measures how much of a place the keyboard covers, so that the place can be shorter.
     const asking = readdirSync('src/app', { recursive: true, encoding: 'utf8' })
       .filter((file) => /\.tsx?$/.test(file) && /visualViewport/.test(readFileSync(`src/app/${file}`, 'utf8')))
       .sort();
-    expect(asking).toEqual(['components/use-part-behind-keyboard.ts', 'page-scroll.ts', 'visible-area.ts']);
+    expect(asking).toEqual(['components/use-out-of-sight.ts', 'page-scroll.ts', 'visible-area.ts']);
   });
 });

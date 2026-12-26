@@ -118,10 +118,10 @@ export async function phoneSavedPhraseIsDrawnWhereItOccursAgain(ctx) {
 }
 
 /**
- * Next and Previous go word by word inside a saved phrase (Ane, 18 Dec, PR 1156): until then the phrase was one stop.
- * The whole rule, with and without M, is wordmode:nextAndPreviousGoWordByWordInsidePhrasesAndMAddsKnownWords.
+ * Next and Previous stop once on a saved phrase, which opens whole (Ane, 26 Dec 2026).
+ * The whole rule, with and without M, is wordmode:nextAndPreviousStopOnceOnAPhraseAndMStopsAtEveryWord.
  */
-export async function desktopNextGoesWordByWordInsideAChunk(ctx) {
+export async function desktopNextStopsOnceOnAChunk(ctx) {
   const page = await openChapterThree(ctx, DESKTOP);
   const words = await phraseWords(page, 'mostraba');
   await select(page, words, false);
@@ -133,9 +133,10 @@ export async function desktopNextGoesWordByWordInsideAChunk(ctx) {
   const before = await page.wordRect('suelo', 1, { scroll: true });
   await page.longPress(before.x, before.y);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of suelo', { message: 'the definition of suelo' });
-  for (const [key, word] of [['n', 'no'], ['n', 'mostraba'], ['n', 'señales'], ['n', 'de'], ['p', 'señales'], ['p', 'mostraba'], ['p', 'no'], ['p', 'suelo']]) {
+  const phrase = 'Phrase: no mostraba señales';
+  for (const [key, opens] of [['n', phrase], ['n', 'Definition of de'], ['p', phrase], ['p', 'Definition of suelo']]) {
     await page.key(key);
-    await page.waitFor((w) => window.__e2e.popupLabel() === `Definition of ${w}`, { message: `${key.toUpperCase()} to ${word}` }, word);
+    await page.waitFor((label) => window.__e2e.popupLabel() === label, { message: `${key.toUpperCase()} to ${opens}` }, opens);
   }
 }
 

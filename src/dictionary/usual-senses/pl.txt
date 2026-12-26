@@ -312,3 +312,6 @@ złożyć	Verb	to submit; to put together; to fold
 # The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
 hałas	Noun	noise, racket, din
 jagoda	Noun	berry
+uprzedzić	to notify in advance
+uruchamiać	to activate start launch boot
+toczyć	Verb	to roll; with się: to go on, to take place

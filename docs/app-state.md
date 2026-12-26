@@ -139,7 +139,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader chosen in Settings?
 
 - **Kept in:** 38 values in memory and 41 names on the device.
-- **Changed in:** 23 files. **Read in:** 109 files.
+- **Changed in:** 23 files. **Read in:** 111 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -157,10 +157,10 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/mark-strength.ts#chosenStrongerMarks`: changed in 2 files, read in 3 files
 - `app/mark-strength.ts#deviceWantsMoreContrast`: changed in 1 file, read in 1 file
 - `app/read-past.ts#readPastKnown`: changed in 2 files, read in 3 files
-- `app/reading-settings.ts#fontSize`: changed in 2 files, read in 8 files
+- `app/reading-settings.ts#fontSize`: changed in 2 files, read in 9 files
 - `app/reading-settings.ts#lineSpacing`: changed in 2 files, read in 7 files
 - `app/reading-settings.ts#justify`: changed in 2 files, read in 7 files
-- `app/reading-settings.ts#levels`: changed in 4 files, read in 58 files
+- `app/reading-settings.ts#levels`: changed in 4 files, read in 59 files
 - `app/reading-settings.ts#showLastSeen`: changed in 1 file, read in 2 files
 - `app/reading-settings.ts#coverLearning`: changed in 2 files, read in 5 files
 - `app/reading-settings.ts#chineseReadingStyle`: changed in 2 files, read in 4 files

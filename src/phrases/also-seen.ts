@@ -13,6 +13,7 @@ import { readBook, type BookText } from '../vocab/book-scan';
 import { chunkPatterns, findMarks, formsKey, isSavedPattern, mayBePartOf, mayStart, savedOnly } from './chunks';
 import { loadPatterns, patternsIn, type PatternWord } from './grammar-patterns';
 import type { SavedPhrase } from './db';
+import type { SentencePiece } from '../translate/marked';
 import { slicePauses } from '../reader/slices';
 import { storyBlocksOf } from '../reader/story-blocks';
 
@@ -251,19 +252,13 @@ function placesInBlock(block: string, language: string, patterns: NonNullable<Re
   });
 }
 
-/** A piece of a sentence that holds a grammar pattern: `own` for the pattern's own words, which Practice marks or blanks. */
-export interface PatternPiece {
-  text: string;
-  own: boolean;
-}
-
 /**
  * A sentence cut where a saved grammar pattern's own words are (pattern leftovers round, 17 Dec 2026: Practice marks
  * "volvió a" in a sentence, or blanks it, and leaves the reader's own verb). The words are read as placesInBook reads a
- * block, so a sentence found there is cut the same way. Every place of the pattern in the sentence is cut so. Null
- * when the pattern is not in it, or its patterns have not arrived.
+ * block, so a sentence found there is cut the same way. Every place of the pattern in the sentence is cut so. `own`: the
+ * pattern's own words, which Practice marks or blanks. Null when the pattern is not in it, or its patterns have not arrived.
  */
-export function patternPiecesIn(sentence: string, language: string, row: SavedPhrase, formOf: (word: string) => string, candidates?: (printed: string) => readonly string[]): PatternPiece[] | null {
+export function patternPiecesIn(sentence: string, language: string, row: SavedPhrase, formOf: (word: string) => string, candidates?: (printed: string) => readonly string[]): SentencePiece[] | null {
   const saved = chunkPatterns([row], formOf, language, candidates);
   const patterns = saved?.grammar;
   if (!patterns) return null;
@@ -286,7 +281,7 @@ export function patternPiecesIn(sentence: string, language: string, row: SavedPh
     const between = tokens.slice(wordAt[k]! + 1, wordAt[k + 1]!);
     if (between.every((token) => /^\s*$/u.test(token.text))) for (let i = wordAt[k]! + 1; i < wordAt[k + 1]!; i++) ownTokens.add(i);
   }
-  const pieces: PatternPiece[] = [];
+  const pieces: SentencePiece[] = [];
   for (const [i, token] of tokens.entries()) {
     const own = ownTokens.has(i);
     const last = pieces.at(-1);

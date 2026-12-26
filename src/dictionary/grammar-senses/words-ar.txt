@@ -39,3 +39,5 @@
 بالقرب	Noun	near, close to
 الرسوم	Noun	drawings; fees
 الإندونيسية	Adjective	Indonesian
+سان	Proper noun	San, Saint (in names of places, such as San Francisco)
+جيف	Proper noun	Jeff (a name)

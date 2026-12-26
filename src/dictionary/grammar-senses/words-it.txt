@@ -12,3 +12,5 @@ considerati	Verb	to consider
 considerato	Verb	to consider
 operatori	Noun	operator
 proposti	Verb	to propose, to suggest
+sola	Adjective	alone; only, single
+soli	Adjective	alone; only

@@ -1304,7 +1304,7 @@ const SCENES = [
     // Phrase selection, sprint A: three words selected by a finger sliding along the line (a mouse drag on a desktop),
     // their low panel (the phrase's only panel since 10 Dec).
     name: 'phrases',
-    keys: ['phrase-sheet'],
+    keys: ['phrase-sheet', 'phrase-marked'],
     async run(page, ctx) {
       await ctx.ensureBook('es');
       await ctx.chapterTop();
@@ -1322,7 +1322,7 @@ const SCENES = [
         return null;
       });
       if (!run) {
-        ctx.skip('phrase-sheet', 'no three words on one line on screen');
+        for (const key of ['phrase-sheet', 'phrase-marked']) ctx.skip(key, 'no three words on one line on screen');
         return;
       }
       const [a, , c] = run;
@@ -1352,6 +1352,23 @@ const SCENES = [
       await pause(page, 300);
       const label = await page.evaluate(() => window.__e2e.popupLabel());
       await ctx.capture('phrase-sheet', { note: label });
+      // Marked, closed and opened again from its first word: the marked phrase's own panel (26 Dec 2026).
+      await page.clickButton('Learning', { within: '.hl-popup' });
+      await page.waitFor(() => window.__e2e.root().querySelector('.hl-chunk'), { message: 'the phrase marked' });
+      await closePopup(page);
+      if (page.mobile) await page.click(a.x, a.y);
+      else await page.longPress(a.x, a.y);
+      await page.waitFor(() => {
+        const panel = window.__e2e.popup()?.querySelector('.marked-phrase');
+        return panel && !/Looking up/.test(panel.textContent);
+      }, { timeout: 30_000, message: 'the marked phrase opened whole' });
+      // A Learning phrase met again waits with its definition.
+      if (await page.evaluate(() => Boolean(window.__e2e.button('Show definition', '.hl-popup')))) await page.clickButton('Show definition', { within: '.hl-popup' });
+      await pause(page, 600);
+      await ctx.capture('phrase-marked', { note: await page.evaluate(() => window.__e2e.popupLabel()) });
+      // Forgotten again: the scenes that follow have the page as it was.
+      await page.clickButton('Forget this phrase', { within: '.hl-popup' });
+      await page.waitFor(() => !window.__e2e.root().querySelector('.hl-chunk'), { message: 'the phrase forgotten' });
       await closePopup(page);
     },
   },
