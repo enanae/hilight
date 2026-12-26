@@ -1116,3 +1116,5 @@ złych zły
 życzenie życzenie
 żyć żyć
 żądanie żądanie
+padłem paść
+sprzedaj sprzedać
