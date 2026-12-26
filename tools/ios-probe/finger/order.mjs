@@ -19,8 +19,11 @@ export function handIn(folder) {
   mkdirSync(folder, { recursive: true });
   let last = Promise.resolve();
   let number = 0;
+  /** Once an order gets no answer, none after it does: each would hold the Mac for three minutes more. */
+  let stopped = false;
 
   async function give(order) {
+    if (stopped) return { ok: false, error: 'the finger stopped earlier' };
     // The first order waits for the hand itself, which Xcode builds and starts meanwhile.
     if (number === 0 && !(await until(join(folder, 'ready'), 5 * LONGEST_MS))) return { ok: false, error: 'the hand never started' };
     number += 1;
@@ -28,7 +31,10 @@ export function handIn(folder) {
     writeFileSync(`${path}.part`, JSON.stringify(order));
     renameSync(`${path}.part`, path);
     const answer = join(folder, `answer-${number}.json`);
-    if (!(await until(answer, LONGEST_MS))) return { ok: false, error: `no answer to ${JSON.stringify(order)}` };
+    if (!(await until(answer, LONGEST_MS))) {
+      stopped = true;
+      return { ok: false, error: `no answer to ${JSON.stringify(order)}` };
+    }
     return JSON.parse(readFileSync(answer, 'utf8'));
   }
 
