@@ -83,6 +83,8 @@ async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = fa
       // The page closed before may still store its reading place after this page's storage was cleared, which would
       // show What changed (what-changed.ts) over the footline: these tests are not about it.
       localStorage.setItem('hilight-told-quieter-screen', '1');
+      // The card of a word or phrase is measured after it is given a level, so it stays open then.
+      localStorage.setItem('hilight-word-mode-move-on', 'off');
       if (t) localStorage.setItem('hilight-theme', t);
     },
     LEVELS[count],
