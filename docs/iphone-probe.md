@@ -146,6 +146,8 @@ once and opens it anew: 22 times in each version, from a page of another site, a
 after another app was opened and Safari closed, and in a second tab beside the first. Safari keeps the page that was
 left, frozen. Each `visit` report says whether the book opened (`opened`), and whether the word, the note and the place
 were kept; a `back` report says whether Safari showed the frozen page again (`frozen`) and whether marking still worked.
+Pack `es-notes-turns` types 40 notes in each version, each in the moment of leaving, and `trace` says what the page left
+still did: `put` (the save was begun), `complete`, `pagehide-kept` (Safari keeps the page).
 
 `leave-while-saving.js` (pack `es-turns`, with an earlier version in `from`) leaves HiLight 20 to 1,500 ms after a backup
 of 4,000 words is added, and counts the stored words when HiLight is opened anew or shown again by Back (`saved`: all of

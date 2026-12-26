@@ -28,7 +28,9 @@
     ['word', 'other-site'],
     ['note', 'back'],
   ];
-  const WAYS = [...ROUND, ...ROUND, ['word', 'app'], ['note', 'app'], ['word', 'tab'], ['word', 'other-site']];
+  /** Pack es-notes(-turns): only notes, each left at once for another site's page, where every version opens the book again. */
+  const onlyNotes = params.get('pack')?.includes('-notes') ?? false;
+  const WAYS = onlyNotes ? Array(40).fill(['note', 'other-site']) : [...ROUND, ...ROUND, ['word', 'app'], ['note', 'app'], ['word', 'tab'], ['word', 'other-site']];
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const post = (path, data) => fetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) }).catch(() => {});
@@ -58,6 +60,19 @@
     el.dispatchEvent(new PointerEvent('pointerup', at));
     el.dispatchEvent(new MouseEvent('click', at));
   };
+  /** What the page that is left still did with the note, in order, for the next page's report. */
+  const TRACE_KEY = 'hilight-probe-trace';
+  const trace = (what) => localStorage.setItem(TRACE_KEY, `${localStorage.getItem(TRACE_KEY) ?? ''} ${what}`.trim());
+  const put = IDBObjectStore.prototype.put;
+  IDBObjectStore.prototype.put = function (...given) {
+    if (this.name === 'notes') {
+      trace('put');
+      for (const end of ['complete', 'abort']) this.transaction.addEventListener(end, () => trace(end));
+    }
+    return put.apply(this, given);
+  };
+  addEventListener('pagehide', (event) => trace(event.persisted ? 'pagehide-kept' : 'pagehide'));
+
   const popup = () => e2e().popup();
   const inView = () => e2e().words().filter((word) => e2e().inView(word));
   const opened = () => e2e()?.words().length > 0 && !e2e().busy() && inView().length > 0;
@@ -114,6 +129,7 @@
     await until(field, 'the field of the note');
     await sleep(500);
     const note = `note of visit ${visit}`;
+    localStorage.removeItem(TRACE_KEY);
     field().focus();
     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field(), note);
     field().dispatchEvent(new Event('input', { bubbles: true }));
@@ -124,7 +140,7 @@
 
   /** Whether what was done just before leaving is there: the level on the word, the page, the note. */
   async function kept({ word, level, at, note }) {
-    if (note) return { noteKept: (await rows('hilight-notes', 'notes'))?.some((row) => JSON.stringify(row).includes(note)) ?? null };
+    if (note) return { noteKept: (await rows('hilight-notes', 'notes'))?.some((row) => JSON.stringify(row).includes(note)) ?? null, trace: localStorage.getItem(TRACE_KEY) };
     const now = e2e().words().indexOf(inView()[0]);
     return { wordKept: e2e().levelsOf(word).every((l) => l === level) && e2e().levelsOf(word).length > 0, wordsAway: Math.abs(now - at) };
   }

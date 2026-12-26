@@ -1,9 +1,8 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "The smaller correction, which changes only how the shelf is saved: HiLight left in five ways and opened anew, with more notes than before, twice alone and once after 2.4.0 on one Mac",
+  "why": "Whether a note typed in the moment of leaving is lost in Safari more often in 2.5.0 than in 2.4.0: 40 notes in each",
   "runs": [
-    { "probe": "leave-and-return.js", "pack": "es" },
-    { "probe": "leave-and-return.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "leave-and-return.js", "pack": "es" }
+    { "probe": "leave-and-return.js", "pack": "es-notes-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "4ba35e2e1df0166edfeb535d748edd600114f2ae" },
+    { "probe": "leave-and-return.js", "pack": "es-notes-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65", "app": "4ba35e2e1df0166edfeb535d748edd600114f2ae" }
   ]
 }
