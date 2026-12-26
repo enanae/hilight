@@ -26,3 +26,7 @@
 गर्मियों	Noun	summer
 घटा	Noun	dark clouds
 घटा	Verb	to reduce, to turn down; minus (in sums)
+खाना	Noun	food, meal
+खाना	Verb	to eat
+भूल	Noun	mistake, error
+भूल	Verb	to forget

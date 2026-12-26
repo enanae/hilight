@@ -115,3 +115,9 @@
 مشرقة	Adjective	shining, bright
 ضع	Verb	to put, to place
 أريني	Verb	show me
+سأراك	Verb	I will see you
+أراك	Verb	I see you, I will see you
+قلته	Verb	I said it; to say
+سأخرج	Verb	I will go out, I will leave
+أقلق	Verb	to worry
+تقلق	Verb	to worry

@@ -1314,8 +1314,7 @@
 أمر	Noun	matter, thing
 أمر	Verb	to order, to command
 أمر	Noun	order, command
-اليوم	Adverb	today
-اليوم	Noun	the day
+اليوم	today; the day
 مالية	Adjective	financial
 مالية	Noun	finance, finances
 اتحادية	Adjective	federal

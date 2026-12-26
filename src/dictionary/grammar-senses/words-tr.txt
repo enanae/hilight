@@ -30,6 +30,7 @@ dahil	Postposition	including
 dahil	Adjective	included
 ara	Noun	break, pause; space between
 ara	Adjective	middle, in between
+ara	Verb	to call; to look for
 ana	Adjective	main
 ana	Noun	mother
 karşıya	Adverb	face to face (karşı karşıya: face to face); across
