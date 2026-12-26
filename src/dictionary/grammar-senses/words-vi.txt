@@ -359,3 +359,10 @@ khỏi	Adverb	away from, out of; no need to
 khỏi	Verb	to recover; to get away from
 đỗ	Verb	to park; to pass (an exam)
 reng	Verb	to ring
+vui lòng	Adverb	please (in a polite request)
+vui lòng	Adjective	pleased, glad
+làm ơn	Adverb	please (in a request)
+làm ơn	Verb	to do a favour
+xin chào	Interjection	hello
+báo thức	Noun	alarm (that wakes you up)
+báo thức	Verb	to wake somebody up

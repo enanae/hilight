@@ -332,7 +332,8 @@ export async function aPhraseOpensLowToo(ctx) {
 }
 
 export async function aPhraseMarkedLowStaysLow(ctx) {
-  const page = await openCasa(ctx);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openCasa(ctx, { setup: `localStorage.setItem('hilight-word-mode-move-on', 'off');` });
   const word = await sheet(page);
   await page.click(word.close.x, word.close.y);
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
@@ -592,6 +593,9 @@ export async function aLongWordPutsItsDefinitionOnALineOfItsOwn(ctx) {
 export async function aPhraseOpensItsOwnPageWithEveryPlaceItIsIn(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
+  // The card stays after a level with "Go to the next word" turned off.
+  await page.evaluate(() => localStorage.setItem('hilight-word-mode-move-on', 'off'));
+  await page.reload();
   await page.openBook(ctx.books.spanish);
   await selectPhrase(page, 'La', 2);
   const counted = await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-times')?.getAttribute('aria-label') ?? null, { message: 'the count' });

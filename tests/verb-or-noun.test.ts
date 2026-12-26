@@ -20,6 +20,8 @@ const VERBS: Readonly<Record<string, readonly string[]>> = {
   fr: ['Cet article [présente] le parcours.'],
   it: ['[Leggi] il libro.', 'Mi siedo e [guardo] il mare.'],
   pt: ['Ela [conta] os dias.'],
+  tr: ['E-postamı [aç].', 'Yedi için alarm [kur].', 'Sesi kontrol [et].'],
+  id: ['[Pesankan] saya tiket kereta.', '[Setelkan] radio.'],
 };
 
 const OTHERS: Readonly<Record<string, readonly string[]>> = {
@@ -52,6 +54,9 @@ describe('a word that can be a verb and something else, read by the words beside
   it('says nothing where the words beside it do not tell, and in other languages', () => {
     expect(read('es', 'La [llama] cada noche.')).toBeUndefined();
     expect(read('it', '[Sale] e pepe.')).toBeUndefined();
+    expect(read('tr', 'Karnım [aç].')).toBeUndefined();
+    expect(read('tr', 'Tavuk ve [et].')).toBeUndefined();
+    expect(read('id', 'Itu [tindakan] baik.')).toBeUndefined();
     expect(read('pl', '[Pada] deszcz.')).toBeUndefined();
   });
 

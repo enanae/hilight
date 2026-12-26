@@ -11,10 +11,10 @@ import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
-async function openBook(ctx) {
+async function openBook(ctx, moveOn = 'on') {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
-  await page.evaluate(() => localStorage.setItem('hilight-word-mode-move-on', 'on'));
+  await page.evaluate((on) => localStorage.setItem('hilight-word-mode-move-on', on), moveOn);
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.spanish);
@@ -100,7 +100,8 @@ export async function phoneUnknownPutsAMistakenWordBackAndStays(ctx) {
 
 export async function phoneUnknownSavesAPhraseToo(ctx) {
   // Story R12 (Ane, 3 Dec): picking any level saves a phrase, Unknown included; it is forgotten with Forget, beside its levels.
-  const page = await openBook(ctx);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openBook(ctx, 'off');
   await selectThree(page, 'Marta');
   assert.deepEqual(await row(page), { names: ROW, pressed: [] }, 'the panel before saving: no level picked');
   assert.equal(await page.evaluate(() => /Save as/.test(window.__e2e.popup().textContent)), false, 'no "Save as" caption');
@@ -119,7 +120,8 @@ export async function phoneUnknownSavesAPhraseToo(ctx) {
 /** A phrase forgotten with Forget stays forgotten when its sheet closes or Next moves on (Ane, 4 Dec). */
 export async function aForgottenPhraseIsNotKeptAgain(ctx) {
   for (const leave of ['Close', 'Next']) {
-    const page = await openBook(ctx);
+    // The card stays after a level with "Go to the next word" turned off.
+    const page = await openBook(ctx, 'off');
     await selectThree(page, 'Marta');
     await tapInRow(page, 'Learning');
     await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'the phrase saved' });

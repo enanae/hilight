@@ -9,6 +9,7 @@ import { CARD_KINDS, openCardKinds } from './lib/card-kinds.mjs';
 export const timeouts = {
   everyCardClosesTheSameWays: 300_000,
   aKeyDoesOnlyWhatItsButtonOffers: 300_000,
+  aLevelGoesOnToTheNextWord: 300_000,
   spaceGivesTheLastLevelAndGoesOn: 300_000,
   sTakesTheWholeSentence: 300_000,
   everyCardTakesFocusFromTheKeyboardAndGivesItBack: 300_000,
@@ -73,6 +74,15 @@ export async function aKeyDoesOnlyWhatItsButtonOffers(ctx) {
     await page.settled({ atLeast: 350 });
     const changed = (await label(page)) !== before;
     assert.ok(changed === offered, offered ? 'Ignore is offered, and I did nothing' : `Ignore is not offered, and I went from "${before}" to "${await label(page)}"`);
+  });
+}
+
+/** With "Go to the next word" on, as for a new reader. Until 25 Dec 2026 a phrase's card stayed on the phrase. */
+export async function aLevelGoesOnToTheNextWord(ctx) {
+  await onEveryKind(ctx, async (page) => {
+    const words = await wordsOfCard(page);
+    await page.key('2');
+    await goesOnFrom(page, words);
   });
 }
 

@@ -33,6 +33,7 @@ import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import { reader } from './book-reader';
 import { addName, addNameRun, removeName, storedName } from './corrections';
 import { definitionFound, guessName } from './name-guess';
+import { noteNoDefinition, pastSameNameCards } from './name-steps';
 import { isNotForMe, setNotForMe } from '../vocab/not-for-me';
 import { sentenceAround } from './sentence';
 import { definition, language, showNotice, showUndo } from './state';
@@ -140,6 +141,7 @@ effect(() => {
     lastFocused = focused;
     pace.moved();
   }
+  if (focused && definitionFound(shown.result ?? null) === false) noteNoDefinition(focused, language.peek());
   const quick = pace.quick();
   if (!shown.result && !quick) return;
   const lang = language.peek();
@@ -233,10 +235,18 @@ export function stepWord(dir: 1 | -1): void {
   lineStep = null;
   if (dir === -1 && goBackToWordJustLeft()) return;
   step(dir, (from) => {
-    const found = reader.wordBeside(from, dir, stepRule.value);
+    const found = wordAfterCard(from, dir);
     if (found && dir === 1) rememberStep(from, found.span);
     return found;
   });
+}
+
+/** The word a step along the text reaches from `from`, past the other words of a guessed name with the same card. */
+function wordAfterCard(from: HTMLElement, dir: 1 | -1): ReturnType<typeof reader.wordBeside> {
+  const popup = definition.value;
+  const printed = popup?.context?.printed;
+  const guessed = printed !== undefined && definitionFound(popup?.result ?? null) === false && storedName(language.value, printed, popup!.word) === null && !isNotForMe(language.value, popup!.word);
+  return reader.wordBeside(guessed ? pastSameNameCards(from, dir, language.value) : from, dir, stepRule.value);
 }
 
 /** A forward step: the stop it left and the stop it reached, each by its first word. */
@@ -294,7 +304,7 @@ export function wordAStepReaches(dir: 1 | -1): string | null {
   if (!from) return null;
   const last = trail.at(-1);
   const justLeft = dir === -1 && last && wordsInFocus().includes(last.to) && last.from.isConnected ? last.from : null;
-  const span = justLeft ?? reader.wordBeside(from, dir, stepRule.value)?.span ?? null;
+  const span = justLeft ?? wordAfterCard(from, dir)?.span ?? null;
   return span ? wordText(span) : null;
 }
 
@@ -358,7 +368,7 @@ function step(dir: 1 | -1, find: (from: HTMLElement) => { span: HTMLElement; onS
     return;
   }
   // A step down from the last line, or up from the first, with words still after or before it on that line goes nowhere.
-  if (reader.wordBeside(from, dir, stepRule.value)) return;
+  if (wordAfterCard(from, dir)) return;
   if (dir === 1) {
     finishChapter(from);
     return;
@@ -409,8 +419,9 @@ export function repeatLastLevel(): void {
     markWith(lastLevel, true, 'key');
     return;
   }
-  if (lastLevel !== null) phraseCard.current?.giveLevel?.(lastLevel);
-  stepWord(1);
+  const giveLevel = phraseCard.current?.giveLevel;
+  if (lastLevel !== null && giveLevel) giveLevel(lastLevel, true);
+  else stepWord(1);
 }
 
 /** A level given to a phrase (PhraseSheet.tsx) is the one given last too. */

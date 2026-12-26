@@ -139,7 +139,8 @@ export async function fixByMouseKeyboardAndTouch(ctx) {
 
 /** "Whole sentence" takes a sentence of 15 words whole, with its punctuation; a sentence of one word too. */
 export async function wholeSentenceLongAndOneWord(ctx) {
-  const page = await openBook(ctx, DESKTOP);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openBook(ctx, DESKTOP, { 'hilight-word-mode-move-on': 'off' });
   await define(page, 'ventana');
   await page.key('s');
   await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase:'), { message: 'the sentence sheet' });

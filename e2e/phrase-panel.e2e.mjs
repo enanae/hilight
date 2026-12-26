@@ -137,7 +137,8 @@ export async function phoneLearningPhraseOpensWithItsTranslationCovered(ctx) {
 
 /** RT6: a long phrase wraps in the line, whole, once it has a level (no message comes after it, Ane 9 Dec). */
 export async function phoneLongPhraseKeepsItsLevelWhole(ctx) {
-  const page = await openChapterThree(ctx, PHONE);
+  // The card stays after a level with "Go to the next word" turned off.
+  const page = await openChapterThree(ctx, PHONE, null, { 'hilight-word-mode-move-on': 'off' });
   await select(page, await wordsFrom(page, 'Sin', 7));
   // The jump to chapter three leaves its own message (Back to my place): what counts is that the level adds none.
   const messageBefore = await page.evaluate(() => document.querySelector('.panel-message-line')?.textContent ?? null);
