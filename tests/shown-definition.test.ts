@@ -6,7 +6,8 @@ import { forgetPick, pickSense } from '../src/app/sense-picks';
 import type { WordInSentence } from '../src/app/sentence-help';
 import { definitionOf, definitionWhileReading, entryShowing, isDefinitionKnown, readingShown } from '../src/app/shown-definition';
 import { language } from '../src/app/state';
-import { panelSenses } from '../src/app/components/word-panel/panel-senses';
+import type { ExpressionAt } from '../src/phrases/expressions';
+import { panelSenses, pickSenseInPanel } from '../src/app/components/word-panel/panel-senses';
 import { shortGloss } from '../src/app/components/vocab/meaning';
 import { wordSenses } from '../src/app/components/word-panel/senses';
 import { parseWordTypes } from '../src/dictionary/word-types';
@@ -162,6 +163,28 @@ describe('a word the reader met in another spelling', () => {
     pickDefinition('es', 'global', 'overall', GLOBAL);
     expect(definitionOf(GLOBAL, { language: 'es', word: 'Global' }, null)?.sense.text).toBe('overall');
     forgetPick('es', 'global');
+  });
+});
+
+describe('a definition of an idiom that may be meant word by word', () => {
+  const IDIOM = { text: '頭を下げる', definition: 'to apologise', uncertain: true } as unknown as ExpressionAt;
+  const popup = { word: '頭', anchor: null as unknown as DOMRect, result: null };
+  const inPanel = (expression: ExpressionAt | null) => {
+    const { senses, here } = panelSenses(popup, { ok: true, entry: atama }, HURTS, expression);
+    return { senses, shown: senses[here]!.text };
+  };
+  const pick = (text: string) => {
+    const { senses } = inPanel(IDIOM);
+    pickSenseInPanel(senses.find((sense) => sense.text === text)!, senses, '頭', atama);
+  };
+
+  it('is kept for the idiom when picked, not for the word elsewhere', () => {
+    language.value = 'ja';
+    expect(inPanel(IDIOM).shown).toBe(HEAD);
+    pick('to apologise');
+    expect([inPanel(IDIOM).shown, inPanel(null).shown, inVocabulary()]).toEqual(['to apologise', HEAD, HEAD]);
+    pick(TOP);
+    expect([inPanel(IDIOM).shown, inPanel(null).shown, inVocabulary()]).toEqual([TOP, TOP, TOP]);
   });
 });
 
