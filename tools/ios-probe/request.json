@@ -1,7 +1,11 @@
 {
-  "branch": "claude/project-thread-et4qiv",
-  "why": "Every field on a phone on its side again: a list's name above the keyboard, and the dictionary link, which the finger missed",
+  "branch": "claude/project-thread-y1vr5w",
+  "why": "The room above the keyboard worked out in one place: Vocabulary's search and its menu, the note in Practice, and every field on a phone on its side",
   "runs": [
+    {
+      "probe": "typing.js",
+      "pack": "es-low"
+    },
     {
       "probe": "typing.js",
       "pack": "es-side"
