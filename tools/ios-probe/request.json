@@ -1,7 +1,9 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "The note in Practice on a normal iPhone, after the finger tool stopped halfway in the last run",
+  "why": "The menu beside Vocabulary's search and the fields with the keyboard open, with and without the shared visible area",
   "runs": [
-    { "probe": "typing.js", "pack": "es-low" }
+    { "probe": "typing.js", "pack": "es-low" },
+    { "probe": "typing.js", "pack": "es-low", "app": "a52c2eb2b5afce88156ea0157389f991d82062ba" },
+    { "probe": "typing.js", "pack": "es-side", "app": "a52c2eb2b5afce88156ea0157389f991d82062ba" }
   ]
 }
