@@ -1,7 +1,9 @@
 {
-  "branch": "claude/project-thread-hnr5mb",
-  "why": "A tab closed by the phone comes back with its own book: kept in the history entry too, since sessionStorage was empty",
+  "branch": "claude/project-thread-yc1h5b",
+  "why": "Books that stay on Opening the book after HiLight is left and opened anew in the same tab: 2.4.0 and the correction in turn on one Mac",
   "runs": [
-    { "probe": "two-tabs.js", "pack": "ko-ja-busy-closed" }
+    { "probe": "leave-and-return.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
+    { "probe": "leave-and-return.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
+    { "probe": "open-book.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" }
   ]
 }

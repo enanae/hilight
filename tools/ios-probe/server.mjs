@@ -331,6 +331,11 @@ async function answer(request, response) {
     appendFileSync(join(out, 'page-opened'), `${new Date().toISOString()}\n`);
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(probe);
   }
+  // Another page, for a reader who leaves HiLight in the same tab (leave-and-return.js): it goes on to `next`, or back.
+  if (url.pathname === '/probe/away') {
+    const goOn = url.searchParams.has('back') ? 'history.back()' : `location.href = ${JSON.stringify(url.searchParams.get('next')).replaceAll('<', '\\u003c')}`;
+    return response.writeHead(200, { 'content-type': TYPES['.html'] }).end(`<!doctype html><title>Away</title><p>Another page</p><script>setTimeout(() => { ${goOn}; }, 1500);</script>`);
+  }
   if (url.pathname === '/probe/report') {
     const text = withFootprint(await body(request));
     console.log(`REPORT ${text}`);

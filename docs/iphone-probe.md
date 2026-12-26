@@ -126,3 +126,11 @@ To compare two versions, let them take turns on one Mac:
 version is on port 4173 and the other on 4174, each with its own storage, and Safari goes from one to the other after
 every load. `version` in each report is `earlier` or `now`. Do not compare figures from two Macs: on 25 December 2026
 the same version was half as slow again on a busier one.
+
+## HiLight left and opened anew in the same tab
+
+`leave-and-return.js` (pack `es-turns`, with an earlier version in `from`) marks a word or types a note, leaves HiLight at
+once and opens it anew: twenty times in each version, from a page of another site, a page of the same site, by Back,
+after another app was opened and Safari closed, and from a second tab that closes itself. Safari keeps the page that was
+left, frozen. Each `visit` report says whether the book opened (`opened`), and whether the word, the note and the place
+were kept; a `back` report says whether Safari showed the frozen page again (`frozen`) and whether marking still worked.
