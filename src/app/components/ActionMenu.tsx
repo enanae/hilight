@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { Icon, type IconName } from './Icon';
-import { openPill, placeMenu, useMenuCloses } from './InkPill';
+import { openPill, placeMenu, useMenuCloses, useMenuPlaced } from './InkPill';
 
 export interface MenuAction {
   label: string;
@@ -22,14 +22,17 @@ export function ActionMenu({ name, actions, class: extra, icon = 'more', pressed
 
   useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
   useMenuCloses(open, button, menu, id);
+  useMenuPlaced(open, place);
   useLayoutEffect(() => {
-    if (!open) return;
+    if (open) menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
+  }, [open]);
+
+  function place(): void {
     placeMenu(button.current!, menu.current!);
     // Its end lines up with ⋯'s end, as a menu that opens from a corner button does.
     const frame = menu.current!.offsetParent?.getBoundingClientRect();
     if (frame) menu.current!.style.left = `${Math.max(0, button.current!.getBoundingClientRect().right - frame.left - menu.current!.offsetWidth)}px`;
-    menu.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus({ preventScroll: true });
-  }, [open]);
+  }
 
   function close(): void {
     openPill.value = null;

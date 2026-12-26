@@ -239,3 +239,24 @@ export async function phoneFieldsLookAlike(ctx) {
 export async function laptopFieldsLookAlike(ctx) {
   await everyFieldLooksAlike(ctx, { width: 1280, height: 800, mobile: false });
 }
+
+/** The menu beside the search takes the focus, which closes the keyboard: it then takes the room that is there again. */
+export async function theMenuBesideTheSearchGrowsWhenTheKeyboardCloses(ctx) {
+  const entry = fieldNamed('search in Vocabulary');
+  const page = await openField(ctx, { width: 750, height: 338, mobile: true }, entry);
+  await openKeyboard(page, entry.field, 105);
+  await page.clickButton('More', { within: '#vocab-panel .vt-search-row' });
+  await page.waitFor(() => document.querySelector('.action-menu'), { message: 'the menu' });
+  await page.evaluate(() => {
+    delete window.visualViewport.height;
+    window.visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await page.settled();
+  const { shown, all, bottom } = await page.evaluate(() => {
+    const menu = document.querySelector('.action-menu');
+    return { shown: menu.clientHeight, all: menu.scrollHeight, bottom: menu.getBoundingClientRect().bottom };
+  });
+  assert.equal(shown, all, `the menu shows ${shown} of its ${all} px`);
+  assert.ok(bottom <= 338, `the menu ends at ${bottom}`);
+  await page.close();
+}

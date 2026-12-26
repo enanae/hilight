@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Every field on a phone on its side, again: Safari never finished loading the page in the last run",
+  "why": "Every field on a phone on its side, and the menu that grows again, with a finger that reads the keyboard from one picture",
   "runs": [
     {
       "probe": "typing.js",

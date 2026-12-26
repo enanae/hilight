@@ -70,9 +70,13 @@
     const box = menu().getBoundingClientRect();
     const from = window.hand.seenFrom().y;
     const outside = box.top < from - 1 || box.bottom > from + visualViewport.height + 1;
+    const cutTo = menu().clientHeight / menu().scrollHeight;
     await report('the menu beside the search', {
       menu: [Math.round(box.top), Math.round(box.bottom)],
-      faults: outside ? [`the menu is from ${Math.round(box.top)} to ${Math.round(box.bottom)}, of ${Math.round(visualViewport.height)} px to see`] : [],
+      faults: [
+        ...(outside ? [`the menu is from ${Math.round(box.top)} to ${Math.round(box.bottom)}, of ${Math.round(visualViewport.height)} px to see`] : []),
+        ...(cutTo < 0.99 && visualViewport.height > 2 * menu().scrollHeight ? [`the menu shows ${Math.round(100 * cutTo)}% of its lines`] : []),
+      ],
     });
     await post('/probe/shot?name=menu-beside-the-search');
     await window.hand.tap(button);
