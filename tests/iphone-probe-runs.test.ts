@@ -1,6 +1,7 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript module of the tools, without types
-import { MOST_RUNS, onAndroid, runsAsked } from '../tools/ios-probe/runs-asked.mjs';
+import { MOST_RUNS, onAndroid, runsAsked, STANDING } from '../tools/ios-probe/runs-asked.mjs';
 
 const BRANCH = 'claude/project-thread-abc';
 const pushed = { event: 'push', before: 'a1b2c3', branch: BRANCH };
@@ -60,5 +61,13 @@ describe('the iPhone probe run started by hand', () => {
     const byHand = { event: 'workflow_dispatch', branch: BRANCH };
     expect(runsAsked({ ...byHand, probe: 'long-book.js', pack: 'ko-fresh' }, files(null))).toEqual([{ probe: 'long-book.js', pack: 'ko-fresh', app: '', from: '', device: 'iPhone' }]);
     expect(runsAsked(byHand, files(null))).toEqual([{ probe: 'probe.js', pack: 'ko', app: '', from: '', device: 'iPhone' }]);
+  });
+});
+
+describe('the iPhone check of every night and every version', () => {
+  it('starts every run of standing-runs.json, each of a probe that exists', () => {
+    const standing = JSON.parse(readFileSync(STANDING, 'utf8'));
+    const runs = runsAsked({ event: 'standing' }, { standing: () => standing, probeExists: (name: string) => existsSync(`tools/ios-probe/${name}`) });
+    expect(runs.map(({ probe, pack }: { probe: string; pack: string }) => ({ probe, pack }))).toEqual(standing);
   });
 });

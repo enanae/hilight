@@ -13,6 +13,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { NOTE_MAX } from '../../notes/store';
 import { PHONE_MAX_WIDTH } from '../../screen-size';
+import { OWN_WORDS } from '../typing-help';
 
 /** The note under a definition or a translation; `onEdit`, when given, offers "Edit note", or "Add a note" when there is none. */
 export function NoteShown({ text, onEdit }: { text: string | null; onEdit?: () => void }) {
@@ -138,7 +139,7 @@ export function NoteEditor({
         class="hl-note-input"
         rows={FIRST_LINES}
         maxLength={NOTE_MAX}
-        dir="auto"
+        {...OWN_WORDS}
         enterkeyhint={enterIsNewLine() ? 'enter' : 'done'}
         placeholder="Write a note…"
         value={draft}
