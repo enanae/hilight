@@ -119,5 +119,10 @@
   "stå på": {
     "uses": 4,
     "meant": 1
+  },
+  "ta sig": {
+    "uses": 6,
+    "meant": 6,
+    "definition": "to move, to make your way; to have (something nice, such as a cup of coffee)"
   }
 }

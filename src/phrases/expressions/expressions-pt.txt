@@ -101,7 +101,7 @@ ah ah ah	hahaha (a laugh)
 ai de mim	alas, woe is me (exclamation of sorrow)
 ainda assim	still; nevertheless; nonetheless
 ainda bem	thank goodness (expresses gratitude)
-ainda mais	let alone; not to mention
+ainda mais	even more, all the more
 ainda por cima	on top of that; furthermore
 ainda que	even though, although
 alagado pingando	drenched by the rain
@@ -119,6 +119,7 @@ andar de beiças	to sulk
 andar na corda bamba	walk a tightrope (to undertake a precarious course)
 andar à bulha	to have an argument or fight
 ano que vem	next year (during the year after this one)
+anos de idade	years old
 antes de mais nada	most importantly; primarily; mainly; chiefly; first and foremost
 antes de tudo	first of all (before anything else)
 antes fosse	I wish (used to express the speaker's wish that the preceding statement were true)
@@ -465,6 +466,7 @@ de pouquinho em pouquinho	step by step; gradually; little by little
 de praxe	habitual, usual, common
 de preferência	rather; preferably
 de primeira	on the first attempt; at first; initially
+de primeira linha	front-line; first-rate
 de prontidão	at the ready
 de propósito	on purpose
 de pé	up; standing (in an erect position); awake
@@ -621,7 +623,9 @@ em seguida	afterwards
 em suma	on the whole, all in all
 em série	serially; in series
 em tempo	^ by the way
+em termos de	in terms of
 em todo o caso	in any case; at any rate
+em todo o mundo	all over the world
 em torno de	around (defining a circle or closed curve containing); around; about; approximately
 em vez de	instead of; in lieu of; in place of; rather than
 em vias de	about to, close to, almost (in time)
@@ -860,6 +864,7 @@ na verdade	in fact, actually
 na época	back then; at the time (at some point in the distant past)
 na íntegra	in full
 nada a ver	nonsensical; absurd
+nada de novo	nothing new
 nada mau	not bad
 nadar de peito	to breaststroke (to swim using breaststroke)
 nas mãos de	controlled or owned by; on one's hands (being one's liability or responsibility)
@@ -1131,7 +1136,7 @@ quando o inferno congelar	when Hell freezes over (absolutely never)
 quanto a	regarding; concerning; with regard to
 quanto baste	sufficient quantity, sufficiently (used in recipes)
 quanto custa	how much does it cost?
-quanto mais	let alone; all the more
+quanto mais	the more; let alone
 quarenta e cinco	forty-five
 quarenta e dois	forty-two
 quarenta e nove	forty-nine

@@ -120,6 +120,28 @@ export async function compoundParts(word: string, lookup: Lookup, signal: AbortS
   return parts;
 }
 
+/** The languages that write names with a capital and other words without one, and whose names are often spelled like two words. */
+const NAMES_LIKE_TWO_WORDS: ReadonlySet<string> = new Set(['da', 'nb', 'nn', 'sv', 'nl']);
+/** The fewest letters of a name read as two words. */
+const SHORTEST_NAME_IN_PARTS = 11;
+
+/**
+ * Whether a word printed as a name is left whole: Danish Billeskov, a surname, was "beetle + forest", and Swedish
+ * Kalkutta a rude word. Longer names are mostly those of organisations, and their parts say what they are (Danish
+ * Markedsudvalget "market + committee"). A short one that is an ordinary word too is still read in parts.
+ */
+export function isWholeName(language: string, name: string): boolean {
+  return NAMES_LIKE_TWO_WORDS.has(primaryLanguage(language)) && name.length < SHORTEST_NAME_IN_PARTS && !isOrdinaryWord(language, name);
+}
+
+/** Whether the table of forms has the word with other forms: the Norwegian one lists names too, but nearly all without any (lysaker). */
+function isOrdinaryWord(language: string, word: string): boolean {
+  const table = formTable(language);
+  const answer = table && lookUpForms(table, language, word.toLocaleLowerCase());
+  if (!table || !answer) return false;
+  return table.family(answer.self) > 0 || answer.candidates.some((form) => form !== answer.self);
+}
+
 /** The promise's answer, or null as soon as `signal` aborts. */
 function untilAborted<T>(promise: Promise<T | null>, signal: AbortSignal | undefined): Promise<T | null> {
   if (!signal) return promise;

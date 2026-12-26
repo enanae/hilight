@@ -160,3 +160,8 @@ il s'agit de	it is a matter of, it is about
 il s'agissait de	it was a matter of, it was about
 c'est ainsi que	that is how
 en odeur de sainteté	in the odour of sanctity, thought of as holy
+# Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
+le nombre de	the number of
+coup de grâce	finishing blow
+au fond de	at the bottom of; at the back of
+passe de tête	header (a pass made with the head, in football)

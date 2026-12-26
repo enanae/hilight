@@ -133,3 +133,9 @@ ter saudades de	to miss (someone or something)
 fazer falta	to be missed, to be needed (faz-me falta: I miss it, I need it)
 dar uma volta	to go for a walk, to go for a drive
 deixar cair	to drop
+# Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
+em termos de	in terms of
+de primeira linha	front-line; first-rate
+anos de idade	years old
+em todo o mundo	all over the world
+nada de novo	nothing new

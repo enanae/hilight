@@ -257,6 +257,8 @@ ebba ut	ebb, recede, abate
 efter hand	gradually, little by little
 eller hur	right? isn't it?
 en del	some
+en del av	part of; some of
+en del i	a part of
 en gång	once
 en gång för alla	once and for all
 en gång i veckan	weekly (once every week)
@@ -2152,7 +2154,7 @@ ta på allvar	to take (something or someone) seriously
 ta på bar gärning	to catch red-handed
 ta på sig	to put on; to don; to shoulder, to assume, to take upon oneself
 ta reda på	to actively find out (a piece of information)
-ta sig	to have oneself (as in indulge in) (something); to move, to make one's way
+ta sig	to move, to make your way; to have (something nice, such as a cup of coffee)
 ta sig an	to (begin to) deal with, (sometimes) to start working on
 ta sig fram	to make your way
 ta sig friheten	take the liberty, take liberties

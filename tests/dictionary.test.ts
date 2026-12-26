@@ -1478,6 +1478,29 @@ describe('compounds without an entry', () => {
     expect(await lookupWord('de', 'russlands', { printed: 'Russlands', opening: false })).toMatchObject({ ok: true, entry: { word: 'Russland' } });
   });
 
+  it('leaves a short name whole, and reads a long one and an ordinary word in parts (Kattegat was "cat + anus")', async () => {
+    const parts = { marked: 'market', udvalget: 'committee', mark: 'field', vej: 'road' };
+    const printedAs = (printed: string, opening = false) => lookupWord('da', printed.toLowerCase(), { printed, opening });
+    knownWords('da', { ...parts, amt: 'county', råd: 'advice' });
+    expect(await printedAs('Markvej')).toEqual({ ok: false, reason: 'not-found' });
+    expect(await printedAs('Markedsudvalget')).toMatchObject({ ok: false, parts: [{ word: 'marked' }, { word: 'udvalget' }] });
+    // At a sentence's start the capital says nothing.
+    expect(await printedAs('Markvej', true)).toMatchObject({ ok: false, parts: [{ word: 'mark' }, { word: 'vej' }] });
+    // The table of forms has other forms of an ordinary word, and none of a name it lists.
+    setFormTable('da', { size: { pairs: 1, lemmas: 2 }, family: (word: string) => (word === 'amtsråd' ? 3 : 0), formsOf: () => [], candidates: (key: string) => (['amtsråd', 'markvej'].includes(key) ? [] : null) });
+    try {
+      expect(await printedAs('Amtsråd')).toMatchObject({ ok: false, parts: [{ word: 'amt' }, { word: 'råd' }] });
+      expect(await printedAs('Markvej')).toEqual({ ok: false, reason: 'not-found' });
+    } finally {
+      setFormTable('da', null);
+    }
+  });
+
+  it('still reads a German noun in parts, since German gives every noun a capital', async () => {
+    knownWords('de', { Wald: 'forest', Weg: 'way' });
+    expect(await lookupWord('de', 'waldweg', { printed: 'Waldweg', opening: false })).toMatchObject({ ok: false, parts: [{ word: 'Wald' }, { word: 'Weg' }] });
+  });
+
   it('still splits a word printed in lower case', async () => {
     knownWords('nb', { Russland: 'Russia', rus: 'intoxication', lands: 'countries' });
     expect(await lookupWord('nb', 'russlands')).toMatchObject({ ok: false, parts: [{ word: 'rus' }, { word: 'lands' }] });

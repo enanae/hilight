@@ -629,6 +629,20 @@ describe('a verb before "by" and a verb mood that change what a phrase means (15
     expect(expressionAt(['han', 'ble', 'fascinert', 'av', 'henne'], 2, 'nb', list('nb'), nb)?.text).toBe('fascinere av');
   });
 
+  it('reads Portuguese "e se" as "what if" only where a clause starts', () => {
+    expect(expressionAt(['E', 'se', 'chover'], 0, 'pt', list('pt'))?.text).toBe('e se');
+    expect(expressionAt(['Kipling', 'conheceu', 'e', 'se', 'apaixonou'], 2, 'pt', list('pt'))?.text).not.toBe('e se');
+  });
+
+  it('leaves an Italian phrase whose last word belongs to the words after it', () => {
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'it', list('it'))?.text;
+    expect(at('spende cento euro in tutto', 'tutto')).toBe('in tutto');
+    expect(at('i boliviani in tutto il paese', 'tutto')).toBeUndefined();
+    expect(at('prima che facesse lo stesso nel novembre', 'stesso')).toBe('lo stesso');
+    expect(at('un concerto lo stesso anno', 'stesso')).toBeUndefined();
+    expect(at('poi ci siamo innamorati', 'siamo')).toBeUndefined();
+  });
+
   it('reads Portuguese "como se" as "as if" only before the past subjunctive', () => {
     expect(expressionAt(['como', 'se', 'chamam'], 0, 'pt', list('pt'))).toBeNull();
     expect(expressionAt(['como', 'se', 'fosse', 'rei'], 0, 'pt', list('pt'))?.text).toBe('como se');

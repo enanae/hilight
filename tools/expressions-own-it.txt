@@ -92,3 +92,18 @@ fare fatica a	to struggle to, to find it hard to
 occuparsi di	to deal with, to take care of
 presidente del Consiglio	the Italian prime minister
 si fa per dire	so to speak
+# Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
+a capo di	at the head of, in charge of
+per poco tempo	for a short time
+in tutto il mondo	all over the world
+abuso di fiducia	breach of trust
+in poco tempo	in a short time
+fare sì che	to make sure that; to bring it about that
+sul fatto che	about the fact that
+area di rigore	penalty area (in football)
+calcio di rigore	penalty kick
+da parte mia	on my part, from me
+da parte tua	on your part, from you
+da parte sua	on his or her part, from him or her
+da parte nostra	on our part, from us
+da parte loro	on their part, from them
