@@ -8,7 +8,7 @@ import { createSharing } from './shared-lookups';
 import { limiter } from '../limiter';
 import { MAX_CONCURRENT, counted } from './limit';
 import { lemmaOf } from './wiktionary';
-import { isOnline } from './network';
+import { deviceSaysOffline, isOnline } from './network';
 import { fetchWiktionary } from './wiktionary-lookup';
 import { glossEntry, hasWordGlosses } from './word-glosses';
 import { ownEntryWithoutPage } from './grammar-senses';
@@ -271,5 +271,5 @@ export async function lookupExact(language: string, forms: readonly string[], op
   } finally {
     release();
   }
-  return { ok: false, reason: failed ? (typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'timeout') : 'not-found' };
+  return { ok: false, reason: failed ? (deviceSaysOffline() ? 'offline' : 'timeout') : 'not-found' };
 }

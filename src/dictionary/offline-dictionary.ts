@@ -19,6 +19,7 @@ import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { pageNameOf, primaryLanguage } from '../text/word-key';
 import type { Section } from './wiktionary';
 import { nameOnWiktionary } from './wiktionary';
+import { deviceSaysOffline } from './network';
 
 export const DICTIONARY_CACHE = 'hilight-dictionaries';
 
@@ -184,7 +185,7 @@ export async function downloadDictionary(
   const cache = await store.open();
   if (!cache) return 'not-kept';
   const index = await availableDictionary(code);
-  if (!index) return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'unreachable';
+  if (!index) return deviceSaysOffline() ? 'offline' : 'unreachable';
   progress?.(0, index.bytes);
   try {
     const files = filesOf(index).map((part) => expected(store, code, part));

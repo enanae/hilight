@@ -1,6 +1,7 @@
 // On a slow connection right after an update, the list of changed texts may not come: a kept definition does not wait for it.
 import { expect, it, vi } from 'vitest';
-import { cachedEntry, isDefinitionCached, peekDefinition, WIKTIONARY_SOURCE } from '../src/dictionary/definition-memory';
+import { cachedEntry, isDefinitionCached, peekDefinition } from '../src/dictionary/definition-memory';
+import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { loadReworded } from '../src/dictionary/reworded-definitions';
 import { putDefinition } from '../src/vocab/db';
 

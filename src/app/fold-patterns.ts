@@ -14,6 +14,7 @@ import { loadPatterns, patternDefinition, patternsIn, patternWords, patternWords
 import { phraseId, phraseStore, type SavedPhrase } from '../phrases/store';
 import { PHRASE_PRACTICE_KEY } from '../practice/store';
 import { readStored, writeStored } from '../storage';
+import { FOLD_VERSION } from '../stored-versions';
 import { levelForms } from '../vocab/level-forms';
 import { keptLevel } from '../vocab/same-word';
 import { levelOrder } from '../vocab/vocabulary';
@@ -47,12 +48,6 @@ function rememberApart(language: string, ids: readonly string[]): void {
 export function keepApartFromPatterns(language: string, id: string): void {
   rememberApart(language, [id]);
 }
-
-/**
- * Raised when the fold does more, so that it runs again with the same patterns: 2, saved patterns follow their
- * pattern; 3, patterns saved as only words ("bin gegangen") follow it to their words with a "…".
- */
-const FOLD_VERSION = 3;
 
 function foldedBefore(): Folded {
   try {

@@ -21,7 +21,7 @@ import { lookupWord } from './lookup';
 import { isLookupCached, peekLookup } from './cached-lookup';
 import { opensSentence } from './casing';
 import { missedLately, rememberMissed } from './missed-words';
-import { isOnline, lastConnectionFailure, onNetworkChange } from './network';
+import { deviceSaysOffline, isOnline, lastConnectionFailure, onNetworkChange } from './network';
 import { remoteSwitches } from './remote-switches';
 import { fetchAheadSetting } from './settings';
 
@@ -156,7 +156,7 @@ export function textBefore(element: Node, chars = 8): string {
 /** What the setting, the connection and the tab say about looking words up before they are asked for. */
 function deviceConditions(): Omit<FetchAheadConditions, 'foreground'> {
   const info = connection();
-  const browserOnline = navigator.onLine !== false;
+  const browserOnline = !deviceSaysOffline();
   return {
     // The site can turn fetch-ahead off for everyone (remote-switches.ts).
     allowed: remoteSwitches().fetchAhead && fetchAheadAllowed(fetchAheadSetting.value, info),

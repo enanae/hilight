@@ -42,7 +42,8 @@ describe('deleteDefinitionsFrom', () => {
 
 describe('entries kept under an earlier Wiktionary key', () => {
   it('are shown at once and marked for a fresh copy, under any casing key', async () => {
-    const { cachedEntry, isEarlierShape, WIKTIONARY_SOURCE, EARLIER_WIKTIONARY_SOURCES } = await import('../src/dictionary/definition-memory');
+    const { cachedEntry, isEarlierShape } = await import('../src/dictionary/definition-memory');
+    const { WIKTIONARY_SOURCE, EARLIER_WIKTIONARY_SOURCES } = await import('../src/stored-versions');
     const earlier = EARLIER_WIKTIONARY_SOURCES.at(-1)!;
     await putDefinition('es', 'libro', earlier, entry('libro'));
     await putDefinition('de', 'Haar', `${earlier}#capital`, entry('Haar'));
@@ -58,7 +59,8 @@ describe('entries kept under an earlier Wiktionary key', () => {
   });
 
   it('are not shown for a custom dictionary, nor from keys too old to show', async () => {
-    const { cachedEntry, WIKTIONARY_SOURCE } = await import('../src/dictionary/definition-memory');
+    const { cachedEntry } = await import('../src/dictionary/definition-memory');
+    const { WIKTIONARY_SOURCE } = await import('../src/stored-versions');
     await putDefinition('es', 'perro', 'wiktionary:5', entry('perro'));
     expect(await cachedEntry('es', 'perro', WIKTIONARY_SOURCE)).toBeNull();
     await putDefinition('es', 'gato', 'wiktionary:8', entry('gato'));

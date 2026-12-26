@@ -17,6 +17,7 @@ import { languageName } from '../../state';
 import { Icon } from '../Icon';
 import { PhraseTranslation } from '../PhraseTranslation';
 import { DefinitionBox, SourceLabel, useNoTranslation } from '../word-panel/PhraseDefinition';
+import { deviceSaysOffline } from '../../../dictionary/network';
 
 /** Keep what was found with the saved phrase, where it has nothing (PD1); the reader's own replaces a dictionary entry. */
 async function keep(row: SavedPhrase, found: Found): Promise<void> {
@@ -97,7 +98,7 @@ export function PhraseDefinitionLine({
       await keep(row, { definition: entry.definition, translation: null });
       return;
     }
-    if (entry.kind === 'offline' && navigator.onLine === false) {
+    if (entry.kind === 'offline' && deviceSaysOffline()) {
       setGetting({ kind: 'offline' });
       return;
     }

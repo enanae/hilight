@@ -6,6 +6,7 @@
 import { deviceHere, sendsCopies } from '../device-kind';
 import { dictionaryAnsweredLately } from '../dictionary/lookup';
 import { targetLanguage, translationSupport } from '../translate/translator';
+import { deviceSaysOffline } from '../dictionary/network';
 
 export type NoTranslation =
   /** `mb`: the real size for this pair of languages, when known (the browser's own download names none). */
@@ -14,7 +15,7 @@ export type NoTranslation =
   | { kind: 'offline' };
 
 /** Online, as the browser says, or as the dictionary's recent answer shows. */
-const online = () => typeof navigator === 'undefined' || navigator.onLine !== false || dictionaryAnsweredLately();
+const online = () => !deviceSaysOffline() || dictionaryAnsweredLately();
 
 /** Whether this device can translate the book's language now ('ready'), and why not otherwise. */
 export async function translationState(from: string): Promise<'ready' | NoTranslation> {

@@ -12,6 +12,7 @@ import { lacksDefinition, withFound } from './definition';
 import { lookUpPhrase } from './dictionary';
 import { phraseStore } from './store';
 import { translationState } from './why-none';
+import { deviceSaysOffline } from '../dictionary/network';
 
 /** Phrases at work at once. */
 const AT_ONCE = 2;
@@ -20,7 +21,6 @@ const triedInVain = new Set<string>();
 /** The run under way per language: a second call waits for it. */
 const running = new Map<string, Promise<number>>();
 
-const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
 const keyOf = (language: string, id: string) => `${language}\n${id}`;
 
 /** Fill in the saved phrases of a language that have no definition. Returns how many got one. */
@@ -34,7 +34,7 @@ export function fillIn(language: string): Promise<number> {
 }
 
 async function fillInNow(language: string): Promise<number> {
-  if (!online()) return 0;
+  if (deviceSaysOffline()) return 0;
   await phraseStore.load(language);
   const waiting = phraseStore.list(language).filter((row) => lacksDefinition(row) && !triedInVain.has(keyOf(language, row.id)));
   const canTranslate = (await translationState(language)) === 'ready';

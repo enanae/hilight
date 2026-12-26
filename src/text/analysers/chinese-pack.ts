@@ -7,6 +7,7 @@
  * change (remake).
  */
 import type { CedictBookMessage, CedictBuildRequest } from './cedict.worker';
+import { CHINESE_SPLITS_VERSION } from '../../stored-versions';
 import { placedTokens } from './chinese';
 import { SharedPieces } from './chinese-shared-pieces';
 import { readPackFiles } from './download';
@@ -17,9 +18,7 @@ import { KeptSplits } from './kept-splits';
 import type { Placed } from './lindera';
 import { ownBuffer, PreparedAnalyser, readyForBook, SleepingWorker, startAnalyserWorker, type PiecesBackend, type Segment, type StartedWorker } from './prepared';
 
-/** Raise when what chinese-places.ts finds changes, so that splits kept on the device from before are not used. */
-const CEDICT_PLACES_VERSION = 1;
-const VERSION = `cedict-${CEDICT_PLACES_VERSION}`;
+const VERSION = `cedict-${CHINESE_SPLITS_VERSION}`;
 /** Of the progress bar: the download, then starting the worker; the rest is splitting the shown book. */
 const SHARES = { downloaded: 0.8, started: 0.9 };
 
