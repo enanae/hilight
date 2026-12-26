@@ -155,7 +155,9 @@ left, frozen. Each `visit` report says whether the book opened (`opened`), and w
 were kept; a `back` report says whether Safari showed the frozen page again (`frozen`) and whether marking still worked.
 Pack `es-notes` types 40 notes, each in the moment of leaving. Pack `es-notes-turns` does so in two versions that take
 turns at every visit, 0 to 600 ms after the last key; its `lot` reports hold eight visits each. The trace says when, in ms
-after the last key: `put` (the save was begun), `complete`, `pagehide-kept` (Safari keeps the page).
+after the last key: `put` (the save was begun), `complete`, `pagehide-kept` (Safari keeps the page). A busy Mac takes a
+second or more to go to the next page, and the note is saved meanwhile. Pack `es-notes-typing-turns` therefore goes on
+typing until the page is gone, so that no save ends before it.
 
 `leave-while-saving.js` (pack `es-turns`, with an earlier version in `from`) leaves HiLight 20 to 1,500 ms after a backup
 of 4,000 words is added, and counts the stored words when HiLight is opened anew or shown again by Back (`saved`: all of

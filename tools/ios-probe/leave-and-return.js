@@ -32,6 +32,9 @@
   const onlyNotes = params.get('pack')?.includes('-notes') ?? false;
   /** Pack es-notes-turns: the two versions take turns at every visit, and a note is left this long after its last key. */
   const LEFT_AFTER_MS = [0, 150, 300, 380, 400, 420, 450, 600];
+  /** Pack es-notes-typing-turns: a key every so many ms until the page goes, so that no note is ever saved before. A busy Mac takes a second or more to go to the next page. */
+  const typesUntilGone = params.get('pack')?.includes('-typing') ?? false;
+  const KEY_EVERY_MS = 60;
   const everyOther = onlyNotes && inTurns;
   const OTHER_PORT = isEarlierVersion ? FIRST_PORT + 1 : FIRST_PORT;
   const RESULTS_KEY = 'hilight-probe-results';
@@ -135,13 +138,28 @@
     await until(field, 'the field of the note');
     await sleep(500);
     const note = `note of visit ${visit}`;
-    localStorage.removeItem(TRACE_KEY);
     field().focus();
-    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field(), note);
-    typedAt = performance.now();
-    field().dispatchEvent(new Event('input', { bubbles: true }));
-    if (everyOther) await sleep(LEFT_AFTER_MS[visit % LEFT_AFTER_MS.length]);
+    typeInto(field(), note);
+    if (typesUntilGone) typeOn(field(), note);
+    else if (everyOther) await sleep(LEFT_AFTER_MS[visit % LEFT_AFTER_MS.length]);
     return { note };
+  }
+
+  function typeInto(field, text) {
+    localStorage.removeItem(TRACE_KEY);
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(field, text);
+    typedAt = performance.now();
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  /** Another letter every moment until the page is gone; the note to be found is the last one typed. */
+  function typeOn(field, start) {
+    let note = `${start} `;
+    setInterval(() => {
+      note += 'a';
+      typeInto(field, note);
+      localStorage.setItem(LEFT_KEY, JSON.stringify({ note }));
+    }, KEY_EVERY_MS);
   }
 
   const act = (what, visit) => (what === 'note' ? typeANote(visit) : markAWord());
