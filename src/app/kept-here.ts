@@ -11,7 +11,7 @@ import { readStored, writeStored } from '../storage';
 import { lastCopySaved } from './backup-reminder';
 import { deviceHere, sendsCopies, thisDevice, type DeviceKind } from '../device-kind';
 import { currentPlace } from '../home-screen';
-import { BACKUP_BRINGS_BACK, deletesAfterSevenDays, openOnceAWeek, riskClues, whereWordsAre, type RiskClues } from './backup-risk';
+import { BEFORE_A_LONG_BREAK, deletesAfterSevenDays, riskClues, whereWordsAre, whyBeforeALongBreak, type RiskClues } from './backup-risk';
 
 /** "Kept on this iPhone" (at a chapter end, beside a tick). */
 export function keptHere(kind: DeviceKind = thisDevice()): string {
@@ -40,7 +40,7 @@ export function keptHereMessage(kind: DeviceKind = thisDevice(), app = openAsApp
   // Where the browser deletes the words after seven days without a visit, that is said first: the reader learnt it
   // only on the start page, after the words were gone (walk of 21 Dec 2026).
   if (!app && clues && deletesAfterSevenDays(clues)) {
-    return `${whereWordsAre({ ...clues, device: kind })} ${openOnceAWeek(clues)} ${BACKUP_BRINGS_BACK}`;
+    return `${whereWordsAre({ ...clues, device: kind })} ${BEFORE_A_LONG_BREAK} ${whyBeforeALongBreak(clues)}`;
   }
   const other = sendsCopies(kind) ? `if you get a new ${kind === 'iPad' || kind === 'Android tablet' ? 'tablet' : 'phone'}` : app ? 'if this computer is lost' : 'if this computer is lost or the browser is cleared';
   return `Your words are kept on ${deviceHere(kind)}, ${app ? 'in the HiLight app' : 'in this browser'}, not online. Back up to keep them ${other}.`;

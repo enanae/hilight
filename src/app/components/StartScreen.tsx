@@ -28,7 +28,7 @@ import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { COPY_MESSAGE } from '../copies';
-import { BACKUP_BRINGS_BACK, deletesAfterSevenDays, MUCH_TO_LOSE, openOnceAWeek, riskClues, whyBackUp, wordsHere } from '../backup-risk';
+import { BEFORE_A_LONG_BREAK, deletesAfterSevenDays, MUCH_TO_LOSE, onceBackedUp, riskClues, whyBackUp, whyBeforeALongBreak, wordsHere } from '../backup-risk';
 import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
@@ -564,7 +564,7 @@ function CopiesLine() {
   const text =
     saved === undefined
       ? wordsHere(clues, changed)
-      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
+      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'All your words are in it.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
   const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
@@ -573,12 +573,12 @@ function CopiesLine() {
       </h2>
       <p class="start-copies-text">{text}</p>
       {atRisk && goInAWeek && (
-        <p class={changed < MUCH_TO_LOSE ? 'start-copies-risk start-copies-risk-few' : 'start-copies-risk'}>
-          <Icon name="alert" size={20} />
-          <span>{openOnceAWeek(clues, changed === 1 ? 'it' : 'them')}</span>
+        <p class={changed < MUCH_TO_LOSE ? 'start-copies-text' : 'start-copies-risk'}>
+          {changed >= MUCH_TO_LOSE && <Icon name="alert" size={20} />}
+          <span>{BEFORE_A_LONG_BREAK}</span>
         </p>
       )}
-      {atRisk && <p class="start-copies-text">{goInAWeek ? BACKUP_BRINGS_BACK : whyBackUp(clues)}</p>}
+      <p class="start-copies-text">{!atRisk ? onceBackedUp(clues) : goInAWeek ? whyBeforeALongBreak(clues) : whyBackUp(clues)}</p>
       <button type="button" class="btn btn-secondary btn-small start-copies-now" onClick={save}>
         Back up now
       </button>

@@ -83,7 +83,7 @@ describe('telling the reader when the browser did not promise to keep the data',
     withUserAgent(IPHONE);
     countChanges(3, () => true, backUp);
     tellIfDataNotKept(false, backUp);
-    expect(toast()?.message).toBe('Open HiLight at least once a week, or Safari will delete your words. With a backup, you can get them back even if you miss a week.');
+    expect(toast()?.message).toBe('Make a backup before you stay away from HiLight for more than a week. Safari deletes a website’s data after seven days without a visit. With a backup, you can get your words back.');
   });
 
   it('waits for a chapter end, and comes sooner only where the words are deleted after seven days', () => {

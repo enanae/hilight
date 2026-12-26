@@ -761,7 +761,7 @@ nav.start-group-card {
 .start-copies-now {
   margin-top: var(--gap-rows);
 }
-/* The risk to words in no backup (Ane, 15 Dec): a warning, so in the warning colour, with the alert icon. */
+/* Many words that the browser deletes after a week, in no backup (Ane, 15 Dec): in the warning colour, with the alert icon. */
 .start-copies-risk {
   display: flex;
   align-items: flex-start;
@@ -770,10 +770,6 @@ nav.start-group-card {
   line-height: 1.45;
   font-weight: 600;
   color: var(--danger);
-}
-/* A new reader's few words: the same sign, in ink, as the red one frightened them (interviews, 24 Dec 2026). */
-.start-copies-risk-few {
-  color: var(--text);
 }
 .start-copies-risk .icon {
   flex: none;

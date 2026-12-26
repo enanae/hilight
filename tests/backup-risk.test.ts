@@ -3,7 +3,7 @@
  * elsewhere what a backup is for, with no warning (26 Dec 2026).
  */
 import { describe, expect, it } from 'vitest';
-import { deletesAfterSevenDays, isSafari, openOnceAWeek, whereWordsAre, whyBackUp, wordsHere, type RiskClues } from '../src/app/backup-risk';
+import { deletesAfterSevenDays, isSafari, onceBackedUp, whereWordsAre, whyBackUp, whyBeforeALongBreak, wordsHere, type RiskClues } from '../src/app/backup-risk';
 
 const MAC_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15';
 const MAC_CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -25,14 +25,15 @@ describe('the risk to words in no backup', () => {
   it('names Safari and its seven days on a Mac, even when Safari promised to keep the data', () => {
     expect(whereWordsAre(clues({}))).toBe('Your words are saved only in Safari on this computer.');
     expect(deletesAfterSevenDays(clues({ kept: true }))).toBe(true);
-    expect(openOnceAWeek(clues({}))).toBe('Open HiLight at least once a week, or Safari will delete them.');
+    expect(whyBeforeALongBreak(clues({}))).toBe('Safari deletes a website’s data after seven days without a visit. With a backup, you can get your words back.');
+    expect(onceBackedUp(clues({}))).toBe('Keep a copy of the file somewhere other than on this computer, such as in an email to yourself. If your words are gone after a long break, press Restore from backup at the top of this page.');
   });
 
   it('names the seven days in any browser tab on an iPhone, which all share Safari’s rule', () => {
     const chrome = clues({ userAgent: IPHONE_CHROME, place: 'ios-browser', device: 'iPhone' });
     expect(deletesAfterSevenDays(clues({ userAgent: IPHONE_SAFARI, place: 'ios-browser', device: 'iPhone' }))).toBe(true);
     expect(deletesAfterSevenDays(chrome)).toBe(true);
-    expect(openOnceAWeek(chrome, 'it')).toBe('Open HiLight at least once a week, or this browser will delete it.');
+    expect(whyBeforeALongBreak(chrome)).toBe('This browser deletes a website’s data after seven days without a visit. With a backup, you can get your words back.');
   });
 
   it('names the device alone for HiLight on the Home Screen or in the Dock, where no browser is in sight', () => {

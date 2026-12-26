@@ -1,6 +1,6 @@
 import { readStored, storageProblemReported, writeStored } from '../storage';
 import { changesSinceBackup } from './backup-reminder';
-import { BACKUP_BRINGS_BACK, dataKeptByBrowser, deletesAfterSevenDays, openOnceAWeek, riskClues, whyBackUp, type RiskClues } from './backup-risk';
+import { BEFORE_A_LONG_BREAK, dataKeptByBrowser, deletesAfterSevenDays, riskClues, whyBackUp, whyBeforeALongBreak, type RiskClues } from './backup-risk';
 import { ask, isWaiting, type RequestAnswerAt } from './requests';
 
 /**
@@ -64,5 +64,5 @@ export function tellIfDataNotKept(kept: boolean, backUp: (at?: RequestAnswerAt) 
 
 /** What the note says: what to do about the seven days where they are counted, and what a backup does elsewhere. */
 export function notKeptMessage(clues: RiskClues): string {
-  return deletesAfterSevenDays(clues) ? `${openOnceAWeek(clues, 'your words')} ${BACKUP_BRINGS_BACK}` : `Some of your words are not in a backup yet. ${whyBackUp(clues)}`;
+  return deletesAfterSevenDays(clues) ? `${BEFORE_A_LONG_BREAK} ${whyBeforeALongBreak(clues)}` : `Some of your words are not in a backup yet. ${whyBackUp(clues)}`;
 }

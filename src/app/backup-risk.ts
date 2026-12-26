@@ -32,6 +32,11 @@ export function isSafari(userAgent: string): boolean {
   return /Safari\//.test(userAgent) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR|OPiOS|Firefox|Android|SamsungBrowser/.test(userAgent);
 }
 
+/** The browser as the reader knows it, inside a sentence: "Safari", or "this browser". */
+function browserHere({ userAgent }: RiskClues): string {
+  return isSafari(userAgent) ? 'Safari' : 'this browser';
+}
+
 /** Where the words are: "Your words are saved only in Safari on this Mac." */
 export function whereWordsAre(clues: RiskClues): string {
   const { place, device, standalone } = clues;
@@ -48,17 +53,23 @@ export function deletesAfterSevenDays({ userAgent, place, device, standalone }: 
 /** With this many saved words and no backup there is much to lose: the seven days are said in red. */
 export const MUCH_TO_LOSE = 100;
 
-/** The line under the seven days (Ane, 24 Dec 2026). */
-export const BACKUP_BRINGS_BACK = 'With a backup, you can get them back even if you miss a week.';
+/**
+ * The seven days, for the browsers that count them (deletesAfterSevenDays): first what to do, then why. "Open HiLight
+ * at least once a week, or Safari will delete them" gave new readers a fright, though the backup was named in the next
+ * line, and told a reader about to travel nothing that they could do (26 Dec 2026).
+ */
+export const BEFORE_A_LONG_BREAK = 'Make a backup before you stay away from HiLight for more than a week.';
 
-/** The browser as the reader knows it: "Safari", or "this browser". */
-export function browserHere({ userAgent }: RiskClues): string {
-  return isSafari(userAgent) ? 'Safari' : 'this browser';
+/** Why: said under BEFORE_A_LONG_BREAK. */
+export function whyBeforeALongBreak(clues: RiskClues): string {
+  const browser = isSafari(clues.userAgent) ? 'Safari' : 'This browser';
+  return `${browser} deletes a website’s data after seven days without a visit. With a backup, you can get your words back.`;
 }
 
-/** What the reader can do about the seven days, for the browsers that count them (deletesAfterSevenDays). */
-export function openOnceAWeek(clues: RiskClues, them = 'them'): string {
-  return `Open HiLight at least once a week, or ${browserHere(clues)} will delete ${them}.`;
+/** Once every word is in a backup: where to keep the file, and what to do after a long break where the words are deleted. */
+export function onceBackedUp(clues: RiskClues): string {
+  const keep = `Keep a copy of the file somewhere other than on ${deviceHere(clues.device)}, such as in an email to yourself.`;
+  return deletesAfterSevenDays(clues) ? `${keep} If your words are gone after a long break, press Restore from backup at the top of this page.` : keep;
 }
 
 /**

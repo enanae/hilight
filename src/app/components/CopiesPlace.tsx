@@ -118,7 +118,7 @@ function lastCopyLine(): string {
   const saved = lastCopySaved();
   if (saved === undefined) return `You have no backup yet, so your words are only on ${deviceHere()}.`;
   const changed = changesSinceBackup();
-  const since = changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
+  const since = changed === 0 ? 'All your words are in it.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
   return `Your last backup was on ${dayAndTime(saved)}. ${since}`;
 }
 
