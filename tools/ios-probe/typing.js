@@ -40,6 +40,7 @@
       faults: [
         ...(input().value.includes(typed) ? [] : [`the field holds "${input().value}"`]),
         ...(hidden ? [`the field is hidden: from ${Math.round(box.top)} to ${Math.round(box.bottom)}`] : []),
+        ...foundOutOfSight(),
       ],
     });
     await post(`/probe/shot?name=${picture}-typing`);
@@ -47,6 +48,14 @@
     await sleep(2000);
     await report(`${name}: keyboard closed`, { closedWith });
     await post(`/probe/shot?name=${picture}-after`);
+  }
+
+  /** The top of the list on the part of the screen above the keyboard, where Vocabulary's search puts what it found. */
+  function foundOutOfSight() {
+    const list = document.querySelector('#vocab-panel.open .vocab-scroll');
+    if (!document.activeElement?.matches('.vocab-search') || !list) return [];
+    const hiddenBy = window.hand.seenFrom().y - list.getBoundingClientRect().top;
+    return hiddenBy > 1 ? [`the words found begin ${Math.round(hiddenBy)} px above the screen`] : [];
   }
 
   const goesOn = (number) => only === null && number + 1 < fields.length;
