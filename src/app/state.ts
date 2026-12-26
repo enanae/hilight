@@ -88,6 +88,7 @@ export {
   shownBook,
   verticalShown,
   rtlShown,
+  wordsBeingMarked,
   modal,
   referenceOpen,
   practiceAnswerHidden,

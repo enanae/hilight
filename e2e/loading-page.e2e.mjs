@@ -160,3 +160,27 @@ export async function phoneFirstVisitStartPageDoesNotFadeIn(ctx) {
   assert.ok(fades.length > 0, 'the start page was never seen');
   assert.deepEqual(distinct(fades), ['-'], `the start page animated as it first showed: ${distinct(fades).join(' ')}`);
 }
+
+/**
+ * The loading page lifts onto the words the language pack gives, and no reader sees them change: it lifted while the
+ * saved words were moved to their dictionary forms, before the page was split again (26 Dec 2026).
+ */
+export async function phoneKoreanWordsAreThePacksWhenTheLoadingPageLifts(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  await page.evaluate(() => {
+    // Kiwi takes the polite ending off verbs; the simpler split without it leaves it on.
+    window.__seen = [];
+    (function sample() {
+      const words = window.__e2e.words().map((span) => span.dataset.word);
+      if (words.length > 0 && document.querySelector('.hl-loading-overlay.first') === null) window.__seen.push(words.filter((word) => word.endsWith('습니다')).length);
+      requestAnimationFrame(sample);
+    })();
+  });
+  await page.openBook(KOREAN, { timeout: 30_000 });
+  await page.waitFor(() => window.__seen.length > 30, { timeout: 120_000, message: 'the loading page lifted' });
+  assert.deepEqual(await page.evaluate(() => [...new Set(window.__seen)]), [0], 'words with a polite ending, in each frame after the loading page');
+}

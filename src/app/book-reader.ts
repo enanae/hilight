@@ -26,6 +26,7 @@ import {
   shownBook,
   verticalShown,
   rtlShown,
+  wordsBeingMarked,
 } from './state';
 
 /** What the page asks of the rest of the app: a tap on a word, a drag over words, the menu of levels, a chapter's end. */
@@ -48,7 +49,7 @@ export const chunkSource = createChunkSource(phraseStore, forms);
 
 export const reader = createReader({
   vocabulary,
-  shownIn: { book: shownBook, vertical: verticalShown, rtl: rtlShown },
+  shownIn: { book: shownBook, vertical: verticalShown, rtl: rtlShown, marking: wordsBeingMarked },
   // A word printed with a capital everywhere that is not an ordinary word looks like a name: never marked on its own.
   ordinaryWord,
   chapterStart: (doc) => createAssumedLine(doc),
