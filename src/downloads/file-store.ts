@@ -104,7 +104,8 @@ export interface FileAccess {
   fetch(url: string, init?: RequestInit): Promise<Response>;
 }
 
-const browserAccess = (cacheName: string): FileAccess => ({
+/** The site, and the browser's cache of the name given. */
+export const browserAccess = (cacheName: string): FileAccess => ({
   open: async () => {
     try {
       return typeof caches === 'undefined' ? null : await caches.open(cacheName);

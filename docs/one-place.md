@@ -29,6 +29,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | Whether a place stands beside the book or covers it | `src/app/components/frame/frame-place.ts` | `e2e/landscape.e2e.mjs` |
 | How wide and tall a phone or a computer is | `src/screen-size.ts` | `tests/guards/one-place.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
+| What is downloaded, when, and what works without internet: [`downloads.md`](downloads.md) | `src/downloads/` fetches, checks, stores and removes. `src/app/download-state.ts` says how far a download is | `tests/guards/one-place.test.ts` |
 | Which definition of a word is shown | `src/app/shown-definition.ts`: `definitionWhileReading` for the word panel, `definitionOf` and `entryShowing` for every other screen | its unit tests |
 | When something stored on the device is out of date | `src/stored-versions.ts` | `tests/guards/stored-versions.test.ts`, `tests/guards/stored-definitions.test.ts` |
 | When two spellings are the same word | `src/text/word-key.ts` | its unit tests |
@@ -52,15 +53,15 @@ and after, and the lines of app code (`src/`, without tests) that came and went.
 | Whether the reader is offline | 14 | 1 | 27 | 39 |
 | When something stored is out of date | 6 | 1 | 73 | 113 |
 | How a question before deleting ends | 5 | 1 | 67 | 76 |
-| **Together** | | | **229** | **326** |
+| How a download is fetched, checked, stored and removed | 10 | 1 folder | 1,039 | 1,149 |
+| **Together** | | | **1,268** | **1,475** |
 
 ## Rules that still need one place
 
 The order is the order in which to move them. The reasons are on the page
 [Where HiLight decides things](https://claude.ai/artifact/78XurUmqzuRhRGrrEhat3n).
 
-1. What is downloaded, when, and what works offline.
-2. How long the app waits, where a reader can feel it.
-3. What Esc closes.
-4. What the places in the app are called.
-5. What counts as today and yesterday.
+1. How long the app waits, where a reader can feel it.
+2. What Esc closes.
+3. What the places in the app are called.
+4. What counts as today and yesterday.

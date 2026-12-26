@@ -15,6 +15,8 @@ interface Rule {
   decides: RegExp;
   /** Files that still decide it for themselves. Take a file off once it asks the home. */
   still: readonly string[];
+  /** Files with the same code for something else, which the rule is not about. */
+  notAbout?: readonly string[];
 }
 
 const RULES: readonly Rule[] = [
@@ -36,6 +38,20 @@ const RULES: readonly Rule[] = [
     decides: /\bbtn-danger\b/,
     still: ['src/app/components/settings/parts.tsx'],
   },
+  {
+    rule: 'how a download arrives, is checked and is given up',
+    home: 'src/downloads/fetch-checked.ts',
+    decides: /\.getReader\(/,
+    still: [],
+  },
+  {
+    rule: 'where a download is kept (createFileStore, browserAccess)',
+    home: 'src/downloads/file-store.ts',
+    decides: /\bcaches\.open\(/,
+    still: [],
+    // The splits of a book are made on the device, the Storage page counts every cache, and the voice only reads its files.
+    notAbout: ['src/text/analysers/kept-splits.ts', 'src/app/space.ts', 'src/voice/voice.worker.ts'],
+  },
 ];
 
 const SOURCES = Object.entries(import.meta.glob<string>(['../../src/**/*.{ts,tsx}', '!../../src/**/*.d.ts'], { query: '?raw', import: 'default', eager: true })).map(
@@ -45,8 +61,8 @@ const SOURCES = Object.entries(import.meta.glob<string>(['../../src/**/*.{ts,tsx
 const isComment = (line: string): boolean => /^\s*(?:\*|\/\/|\/\*|\{\/\*)/.test(line);
 
 /** The files other than the rule's home with a line of code that decides the rule. */
-function decidedElsewhere({ home, decides }: Rule): string[] {
-  return SOURCES.filter(([file, text]) => file !== home && text.split('\n').some((line) => !isComment(line) && decides.test(line)))
+function decidedElsewhere({ home, decides, notAbout = [] }: Rule): string[] {
+  return SOURCES.filter(([file, text]) => file !== home && !notAbout.includes(file) && text.split('\n').some((line) => !isComment(line) && decides.test(line)))
     .map(([file]) => file)
     .sort();
 }
