@@ -1,9 +1,7 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "The menu beside Vocabulary's search and the fields with the keyboard open, with and without the shared visible area",
+  "why": "The places with the phone turned on its side, again: the Mac was so slow that the walk gave up before it began",
   "runs": [
-    { "probe": "typing.js", "pack": "es-low" },
-    { "probe": "typing.js", "pack": "es-low", "app": "a52c2eb2b5afce88156ea0157389f991d82062ba" },
-    { "probe": "typing.js", "pack": "es-side", "app": "a52c2eb2b5afce88156ea0157389f991d82062ba" }
+    { "probe": "safari-walk.js", "pack": "es-turned" }
   ]
 }

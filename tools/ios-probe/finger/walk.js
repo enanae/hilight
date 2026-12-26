@@ -5,9 +5,11 @@
   const realFetch = window.fetch.bind(window);
   const post = (path, data) => realFetch(path, { method: 'POST', body: data === undefined ? '' : JSON.stringify(data) }).catch(() => {});
   const e2e = () => window.__e2e;
+  /** A Mac under load stands still for up to half a minute, and shows a backup's page after more than 20 seconds (26 Dec 2026). */
+  const A_SLOW_MAC_MS = 60000;
 
   /** The value of `test` once it has one; a test that fails meanwhile has none yet. */
-  async function until(test, what, ms = 20000) {
+  async function until(test, what, ms = A_SLOW_MAC_MS) {
     const now = () => {
       try {
         return test();

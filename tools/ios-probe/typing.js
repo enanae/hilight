@@ -51,7 +51,7 @@
     if (name === 'search in Vocabulary') await menuBesideTheSearch();
     const closedWith = await window.hand.keyboardDone();
     const wholePageSeen = () => visualViewport.height > document.querySelector('#app').getBoundingClientRect().height - 1;
-    await until(wholePageSeen, 'the keyboard gone').catch(() => {});
+    await until(wholePageSeen, 'the keyboard gone', 20000).catch(() => {});
     await sleep(2000);
     await report(`${name}: keyboard closed`, { closedWith, faults: closeOutOfPlace() });
     // The simulator draws some seconds behind the page.
