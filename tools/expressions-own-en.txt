@@ -65,7 +65,6 @@ make up * mind	to decide
 lose track of	to forget where or when
 keep track of	to stay aware of
 get used to	to become familiar with
-be used to	to be accustomed to
 get over it	to stop being upset about it
 get through	to survive; to finish
 get together	to meet socially
@@ -325,7 +324,6 @@ speed up	to go faster; to make faster
 stand in the way	to stop something from happening
 stand out	to be easy to notice; to be much better than others
 stand up to	to defend yourself against; to stay in good condition in spite of
-start out	to begin; to set off on a journey
 state of the art	the newest and best of its kind
 stock up	to buy a lot of something, to use later
 take at face value	to believe something as it seems, without questioning it
@@ -347,7 +345,6 @@ a great many	a large number of
 as you go	while you are doing it
 be like	to be similar to, to resemble
 have to	must, to need to
-need to	to have to, must
 a few	some, a small number of
 would like	to want, to wish for (a polite way to say it)
 at least	not less than; if nothing else, anyway
@@ -636,7 +633,6 @@ pass away	to die
 pass out	to lose consciousness; to give to each person
 point out	to say, to show something that others may not have noticed
 put off	to delay until later; to make someone dislike
-put on	to dress yourself in; to switch on; to gain (weight)
 put out	to stop a fire or a light; to put outside
 put up with	to accept something unpleasant without complaining
 put up	to build; to fix on a wall; to give a bed to
@@ -826,7 +822,6 @@ sum up	to say the main points in a few words
 switch on	to start a machine or a light
 switch off	to stop a machine or a light
 take away	to remove; food to eat at home
-take down	to remove from a high place; to write
 talk into	to make someone agree to do something
 tear up	to pull (paper) into small pieces
 think up	to invent
@@ -1219,7 +1214,6 @@ swear in	to make someone promise officially to do a job well
 think highly of	to have a good opinion of
 think nothing of	to do easily, as if it were normal
 throw a party	to have a party at your home
-throw out	to put in the rubbish; to force to leave
 turn a blind eye	to pretend not to see something wrong
 turn pale	to lose the colour in your face
 turn red	to become red in the face because you are ashamed or angry
@@ -2080,3 +2074,19 @@ wire in	to work hard and eagerly
 jerk one off	to masturbate (rude)
 sperg out	to lose control and talk too much (rude, and offensive to autistic people)
 duck or no dinner	take it or leave it, there is no other choice
+need to	to have to, must; "needed to": necessary in order to
+be used to	to be familiar with, so that it is not strange; to be the tool for doing something
+put on	to dress yourself in; to switch on; to gain (weight); to organise (a show)
+take down	to remove; to write
+throw out	to put in the rubbish; to refuse; to force to leave
+step up to	to move closer to; to accept (a duty)
+step up to the plate	to take responsibility when it is needed
+zero in	^ to aim exactly at
+zero in on	to aim exactly at, to give all your attention to
+ground zero	the place where something terrible or important happens
+dried up	dry, with no water left; finished
+off the hook	no longer in trouble; no longer having to do something
+start out	to begin; to begin a journey
+nowhere near	not at all, very far from
+per capita	for each person
+usher in	to be the start of, to bring

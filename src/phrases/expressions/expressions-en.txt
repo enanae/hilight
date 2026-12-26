@@ -773,7 +773,7 @@ be taken sick	^ To become ill.
 be the case	to be true, to be so
 be up for	to be willing to do
 be up to something	to be secretly planning something
-be used to	to be accustomed to
+be used to	to be familiar with, so that it is not strange; to be the tool for doing something
 be worried	to be afraid that something bad will happen
 beaked off	Angry; annoyed.
 bear a grudge	To stay angry (at someone or something).
@@ -2460,7 +2460,7 @@ dressed to kill	Dressed in a very fashionable style.
 dressed to the nines	Very fancily or formally dressed; wearing very showy or splendid clothing.
 dressed up	Wearing formal (dress) clothes.; Wearing a costume.
 dried out	Old; worn out; useless.
-dried up	Dry; having run out of water or liquid.; Of a person, wrinkled from age.
+dried up	dry, with no water left; finished
 drift along	To idle through life; to be generally aimless.
 drift away	To slowly move away from a point, especially if on water.
 drill in	to look at the details; to teach by repeating
@@ -3796,6 +3796,7 @@ grip off	To tease or taunt another birdwatcher about a bird you have seen but th
 gross up	to raise an amount so that it includes tax
 grosso modo	roughly, circa or approximately
 ground out	^ To provide proper grounding for a circuit.
+ground zero	the place where something terrible or important happens
 grow a custom	to become used to (a wrong spelling of "grow accustomed")
 grow apart	to become less close as friends or a couple
 grow away from	^ To gradually have less in common with; to mature out of.
@@ -6093,7 +6094,7 @@ nee nor	a representation of the sound of a siren
 nee way	Absolutely no, no way.
 need no introduction	To be very well-known; to be familiar to almost everyone.
 need not	^ do not have to
-need to	to have to, must
+need to	to have to, must; "needed to": necessary in order to
 needless to say	Clearly, obviously.
 nem diss	With nobody dissenting; unanimously.
 nemine dissentiente	with nobody dissenting
@@ -6281,7 +6282,7 @@ now we're talking	^ that is much better
 now you mention it	^ now that you say it
 nowhen else	At no other time.
 nowhere else	In no other place.
-nowhere near	Not by a large margin, not nearly, not at all.
+nowhere near	not at all, very far from
 nowhere to be found	not present; missing or lost.
 nudge out	To expel, knock out by a small margin.
 null and void	Invalid, cancelled, unenforceable.
@@ -6393,7 +6394,7 @@ off the cuff	In an off-the-cuff manner.
 off the deep end	^ Extremely angry.; Crazy, erratic, or irrational.
 off the grid	Of a home, business
 off the hinges	In a state of disorder or irregularity.
-off the hook	Relieved of a duty, burden, responsibility, or pressure.
+off the hook	no longer in trouble; no longer having to do something
 off the hooks	Unhinged; disturbed; disordered.
 off the lay	having stopped laying eggs for some reason.
 off the mark	^ Inaccurate; not correct or appropriate.; Making a start.
@@ -7152,7 +7153,7 @@ pension off	To end a contract and give a pension to.
 peopled out	Tired of being around or dealing with other people.
 per annum	In a year.; For a year.
 per anum	via the anus
-per capita	Per person.; Shared equally among all individuals.
+per capita	for each person
 per chevron	along the bent line of a chevron, into two areas.
 per curiam	An opinion delivered by an entire court rather than a single judge.
 per diem	Per day; daily.
@@ -7578,7 +7579,7 @@ put it off on	^ To blame.
 put it there	^ An invitation for the addressee to slap the speaker's palm in greeting or celebration.
 put lie to	^ To reveal or prove (something) to be false; to refute.
 put off	to delay until later; to make someone dislike
-put on	to dress yourself in; to switch on; to gain (weight)
+put on	to dress yourself in; to switch on; to gain (weight); to organise (a show)
 put on a clinic	To perform excellently; to put on a show of brilliance.
 put on a pedestal	To hold in very high esteem, especially to an exaggerated degree.
 put on airs	To become haughty, to assume a pretentious manner.
@@ -8926,7 +8927,7 @@ start back	^ To begin a return trip to a starting point.
 start back in	^ To resume insulting, confronting and/or shouting at someone.
 start into	^ To begin to eat.
 start off	^ To begin.; To set out on a trip.
-start out	to begin; to set off on a journey
+start out	to begin; to begin a journey
 start over	to begin again
 start the ball rolling	to start something
 start up	^ To rise suddenly.; To commence the operation of; to activate; to launch.
@@ -8974,6 +8975,8 @@ step out of line	^ To break the rules of society.
 step to	^ To begin (a project or plan) quickly or urgently.
 step up	^ To increase, augment, or advance, especially by one or more steps.
 step up one's game	To improve one's performance, or the quality of one's work.
+step up to	to move closer to; to accept (a duty)
+step up to the plate	to take responsibility when it is needed
 stick around	to stay
 stick at nothing	^ to do anything, even bad things, to get what you want
 stick in one's gizzard	To rankle in one's heart.
@@ -9318,7 +9321,7 @@ take by surprise	^ To occur to someone when unexpected; to surprise.
 take care	to be careful; goodbye
 take care of	to look after; to deal with
 take delight in	To enjoy.
-take down	to remove from a high place; to write
+take down	to remove; to write
 take down a notch	To cause a person's or group's self-esteem or importance to be decreased.
 take down a peg	To cause a person's or group's self-esteem or importance to be decreased.
 take effect	to begin to work
@@ -9682,7 +9685,7 @@ throw one's weight behind	To support (a cause, a decision, etc.) using one's inf
 throw oneself at	To make an embarrassingly desperate attempt to get the romantic attention of (a person).
 throw oneself behind	To begin to or decide to begin supporting (a campaign, idea, philosophy, leader, etc.).
 throw oneself into	To engage heartily in; to get fully involved in.
-throw out	to put in the rubbish; to force to leave
+throw out	to put in the rubbish; to refuse; to force to leave
 throw over	^ To discard or give up.; To break off relations with.
 throw pearls before swine	To give things of value to those who will not understand or appreciate them.
 throw the bull around	to chat
@@ -10274,7 +10277,7 @@ use in anger	Used for its intended purpose, as opposed to e.g. practice or testi
 use up	to use until nothing is left
 used to	did often in the past; familiar with
 used up	with nothing left
-usher in	To announce the arrival of something; to herald.
+usher in	to be the start of, to bring
 va banque	All or nothing, all in
 vacuum up	to clean with a machine that sucks in dust
 vamp up	To repair; mend.; To remake.
@@ -10786,7 +10789,8 @@ yuck up	To spoil; to make yucky.
 yuk it up	To clown around: to behave clownishly; to joke idly.
 zap over	To change television channels, especially rapidly.
 zap up	To improve (something) by making it more exciting.
-zero in	To focus one's aim; to zoom in and center.; To successfully narrow down a search.
+zero in	^ to aim exactly at
+zero in on	to aim exactly at, to give all your attention to
 zero out	To reduce to zero.; To cut off funding for (a project).
 zip up	To close with a zip fastener.
 zipper up	To close with a zip fastener.
