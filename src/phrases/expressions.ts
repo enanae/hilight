@@ -106,6 +106,12 @@ function reflexiveVerb(word: string, language: string): string | null {
   return reflexiveVerbs(language)?.verbOf(word) ?? null;
 }
 
+/**
+ * A gerund, a participle or a command with its reflexive pronoun joined ("dándose", "mettendosi", "messosi",
+ * "pónganse"). A form that only ends in the same letters has no pronoun: "messi a punto", "puse a" (26 Dec).
+ */
+const WITH_JOINED_PRONOUN = /(?:nd[oó]s[ei]|[ts][oaei]si|\p{L}{3}[ae]nse)$/u;
+
 /** Whether the verb right after a reflexive pronoun can be in the pronoun's person (text/verbs.ts personEndings). */
 function agrees(pronoun: string, verb: string, language: string): boolean {
   return verbFacts(language)?.reflexive?.personEndings?.[pronoun]?.test(verb) ?? true;
@@ -127,6 +133,16 @@ const MAX_ANY = 3;
 function isReflexive(word: string, language: string): boolean {
   const facts = verbFacts(language);
   return facts?.expressions?.reflexiveInAnyPerson === true && facts.reflexive?.dictionary === word;
+}
+/**
+ * Whether a printed pronoun can be the one the dictionary writes: any reflexive, but only "się" itself in Polish, where
+ * it is the same for every person ("daje mi", gives me, is not "dać się").
+ */
+function canStandForReflexive(printed: string, language: string): boolean {
+  const reflexive = verbFacts(language)?.reflexive;
+  if (!reflexive) return false;
+  const sameForEveryone = Object.keys(reflexive.pronouns).length === 1;
+  return !sameForEveryone || printed === reflexive.dictionary;
 }
 const ANY = '*';
 /** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
@@ -344,7 +360,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (i > 0 && primaryLanguage(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (i > 0 && primaryLanguage(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {
@@ -538,7 +554,7 @@ export function expressionAt(
       const verb = reflexive?.verb;
       if (reflexive) {
         if (!part.forms.includes(reflexive.verb) && part.word !== reflexive.verb) continue;
-        if (reflexive.words === 2 || (reflexiveVerb(part.word, language) === null && !/(se|si)$/u.test(part.word))) {
+        if (reflexive.words === 2 || (reflexiveVerb(part.word, language) === null && !WITH_JOINED_PRONOUN.test(part.word))) {
           pronounAt = reflexivePronounBefore(parts, start, language);
           if (pronounAt === null) continue;
         }

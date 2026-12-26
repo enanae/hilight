@@ -163,3 +163,195 @@ algo de novo	something new
 no momento em que	at the moment when, when
 ao contrário	on the contrary; the other way round, upside down
 ao contrário de	unlike, contrary to
+ter que	to have to, must
+ter medo	to be afraid
+ter fome	to be hungry
+ter sono	to be sleepy
+ter pressa	to be in a hurry
+ter saudades	to miss someone or something
+ter sorte	to be lucky
+ter azar	to be unlucky
+ter frio	to be cold (a person)
+ter calor	to be hot (a person)
+ter cuidado	to be careful
+ter ciúmes	to be jealous
+ter vergonha	to be ashamed, to be shy
+ter vontade	to feel like it, to want to
+ter certeza	to be sure
+ter certeza de	to be sure of
+ter paciência	to be patient
+ter sucesso	to be successful
+ter sentido	to make sense
+fazer sentido	to make sense
+ter lugar	to take place, to happen
+ter em conta	to take into account
+ter o direito de	to have the right to
+ter a intenção de	to intend to
+ter filhos	to have children
+ter aulas	to have lessons
+ter tempo	to have time
+ao lado de	next to
+antes que	before
+tomar uma decisão	to make a decision
+tomar banho	to have a shower or a bath
+tomar café da manhã	to have breakfast
+tomar posse	to take office
+tomar parte em	to take part in
+tomar conta	to look after; to take over
+fazer parte de	to be part of, to belong to
+fazer compras	to go shopping
+fazer anos	to have a birthday
+fazer aniversário	to have a birthday
+fazer frio	to be cold (the weather)
+fazer calor	to be hot (the weather)
+fazer sol	to be sunny
+fazer uma pergunta	to ask a question
+fazer perguntas	to ask questions
+fazer barulho	to make noise
+fazer fila	to queue
+fazer bem	to be good for; to do well
+fazer sucesso	to be a success
+fazer uso de	to use
+fazer amizade	to make friends
+fazer ideia	to have an idea, to know
+fazer um passeio	to go for a walk or a trip
+fazer referência a	to refer to
+prestar atenção	to pay attention
+prestar atenção em	to pay attention to
+prestar atenção a	to pay attention to
+estar com fome	to be hungry
+estar com sede	to be thirsty
+estar com sono	to be sleepy
+estar com medo	to be afraid
+estar com raiva	to be angry
+estar com frio	to be cold (a person)
+estar com calor	to be hot (a person)
+estar com pressa	to be in a hurry
+estar com saudades	to miss someone or something
+estar com vontade de	to feel like, to want to
+estar prestes a	to be about to
+estar a ponto de	to be about to
+estar de acordo	to agree
+estar de volta	to be back
+estar em pé	to be standing
+estar de pé	to be standing
+estar a fim de	to feel like, to want to
+estar na hora	to be time
+ficar com raiva	to get angry
+ficar com medo	to become afraid
+ficar com	to keep; to stay with
+ficar doente	to fall ill
+ficar bravo	to get angry
+ficar calado	to be quiet
+ficar em pé	to stand up, to stay standing
+ficar para trás	to fall behind
+ficar pronto	to be ready
+ficar sabendo	to find out
+ficar sem	to run out of
+ficar de olho	to keep an eye on
+voltar a	to do again (voltou a chorar: she cried again); to go back to
+voltar atrás	to go back; to change your mind
+um monte de	a lot of
+um bocado de	a bit of, quite a lot of
+sentir falta de	to miss (a person, a place)
+sentir saudades	to miss someone or something
+sentir saudades de	to miss (a person, a place)
+sentir vontade de	to feel like, to want to
+dar uma olhada	to have a look
+dar um passeio	to go for a walk
+dar medo	to be frightening
+dar a volta	to go round
+dar origem a	to cause, to lead to
+dar início a	to start
+dar errado	to go wrong
+dar à luz	to give birth to
+dar aula	to teach
+dar aulas	to teach
+dar um abraço	to hug
+dar um beijo	to kiss
+dar tempo	to be enough time
+dar atenção	to pay attention
+dar lugar a	to give way to; to lead to
+dar as mãos	to hold hands
+dar risada	to laugh
+levar em consideração	to take into account
+levar a sério	to take seriously
+levar tempo	to take time
+perder tempo	to waste time
+pegar no sono	to fall asleep
+chegar a	to arrive at; to go as far as
+chegar atrasado	to be late
+sonhar com	to dream of
+contar com	to count on; to have
+gostar de	to like
+precisar de	to need
+lembrar-se de	to remember
+esquecer-se de	to forget
+apaixonar-se por	to fall in love with
+casar-se com	to marry
+aproximar-se de	to come closer to
+queixar-se de	to complain about
+tratar-se de	to be about, to be
+tratar de	to deal with; to be about
+rir de	to laugh at
+começar a	to start to
+tentar de novo	to try again
+conseguir fazer	to manage to do
+desistir de	to give up
+acreditar em	to believe in
+assistir a	to watch (a film, a match)
+participar de	to take part in
+pedir desculpa	to apologise
+pedir desculpas	to apologise
+pedir ajuda	to ask for help
+pôr em prática	to put into practice
+pôr fim a	to put an end to
+colocar em prática	to put into practice
+entrar em contato	to get in touch
+entrar em contato com	to get in touch with
+vir à tona	to become known
+a maior parte de	a large part of, most of
+a maioria de	most of
+alguma vez	ever
+às pressas	in a hurry
+cada vez que	every time that
+cada vez menos	less and less
+com cuidado	carefully
+com relação a	regarding
+com respeito a	regarding
+com frequência	often
+de forma que	so that
+de manhã	in the morning
+de tarde	in the afternoon
+debaixo de	under
+depois que	after
+em busca de	in search of
+em caso de	in case of
+em comparação com	compared with
+em lugar de	instead of
+entre outras coisas	among other things
+há muito tempo	a long time ago
+há pouco	a short time ago
+longe de	far from
+na maioria das vezes	most of the time
+na mesma hora	at once
+na sequência	then, next
+nada disso	not at all
+nem sempre	not always
+no fundo	deep down; at the bottom
+no lugar de	instead of
+no meio de	in the middle of
+pela primeira vez	for the first time
+pouco depois	shortly after
+sem falta	without fail
+sem parar	without stopping
+todos os dias	every day
+vale a pena	it is worth it
+fazer com que	to make something happen, to cause
+parar de	to stop doing something
+ter sede	to be thirsty; to be based (of a company)
+ter sede em	to be based in
+dar valor	to appreciate
+fazer amor	to make love, to have sex
+mais cedo ou mais tarde	sooner or later, eventually
+tomar cuidado	to watch out, to take care
