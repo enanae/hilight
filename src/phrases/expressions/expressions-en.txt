@@ -773,7 +773,7 @@ be taken sick	^ To become ill.
 be the case	to be true, to be so
 be up for	to be willing to do
 be up to something	to be secretly planning something
-be used to	to be familiar with, so that it is not strange; to be the tool for doing something
+be used to	to be familiar with, so that it is not strange; to be used for doing something
 be worried	to be afraid that something bad will happen
 beaked off	Angry; annoyed.
 bear a grudge	To stay angry (at someone or something).
@@ -5093,7 +5093,7 @@ jure divino	by divine right
 jure uxoris	By right of wife.
 jury is out	An outcome or decision is still unknown and awaited.
 just about	almost
-just assume	^ to believe without asking; just as soon (a wrong spelling)
+just assume	^ to believe without asking; just as soon (a wrong spelling of "just as soon")
 just enough	^ The minimum amount necessary for something.
 just gone	^ A small time after
 just in case	to be prepared if something happens
@@ -6094,7 +6094,7 @@ nee nor	a representation of the sound of a siren
 nee way	Absolutely no, no way.
 need no introduction	To be very well-known; to be familiar to almost everyone.
 need not	^ do not have to
-need to	to have to, must; "needed to": necessary in order to
+need to	to have to, must; to be necessary for
 needless to say	Clearly, obviously.
 nem diss	With nobody dissenting; unanimously.
 nemine dissentiente	with nobody dissenting
