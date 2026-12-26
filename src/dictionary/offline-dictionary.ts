@@ -356,7 +356,7 @@ const NAMES_A_SPELLING =
  * Written in grammar words alone, so that "degree of purity" and "first of all" stay definitions.
  */
 const GRAMMAR_WORD =
-  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old|transitive|ditransitive|(?:positive|negative) degree)';
+  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative?|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old|transitive|ditransitive|(?:positive|negative) degree)';
 const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
 
 /**

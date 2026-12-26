@@ -275,6 +275,30 @@ const INDONESIAN: readonly Rule[] = [
   [({ word }) => /^(?!me|pe(?!san)|ke|pasukan|gerakan|masakan|tindakan|majikan|kutukan|julukan|rujukan|masukan|signifikan).{3,}kan$/u.test(word), VERB],
 ];
 
+/**
+ * Commands that are spelled like a noun or an adjective ("[Spil] noget musik", play some music; "[Imposta] la sveglia"), read
+ * off the first words of 2,500 requests to a phone in each language (MASSIVE, 26 Dec 2026). At the start of a sentence
+ * they are the verb, unless a word follows that a noun or an adjective has after it ("Spil er sjove", "Svar og spørgsmål").
+ * In the treebanks, where commands are rare, right 112 of 126 times.
+ */
+const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
+  da: words('spil sæt slet fjern start sluk tjek vis lad skift tweet lav skru gem post put øg ring marker svar spol ryd list opret hjælp køb stop'),
+  nb: words('spill legg slett sett fjern start sjekk lag vis svar post søk opprett hopp hjelp ring list stopp kjøp'),
+  sv: words('öppna ring sätt ställ tweeta schemalägg tysta hjälp låt försök'),
+  nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk'),
+  de: words('spiel spiele buche starte schreibe stelle stell schalte sage twittere lösche füge plane suche zeige frage antworte'),
+  fi: words('lisää lue luo peru toista'),
+  es: words('haz borra cuenta llama toca marca busca programa'),
+  fr: words('recherche commande programme réserve liste note marque montre mets'),
+  it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia'),
+  pt: words('liga procura reserva marca conta toca toque compra lista'),
+};
+const NOT_AFTER_COMMAND = words(
+  'er var har kan vil skal bliver blev blir ble och og eller af av som är hade kommer is was heeft en of van die ist war hat und oder der von ja on oli tai joka es era ha y o de del que est était a et ou du des qui è e di della dello dei che é foi do da dos ikke vorig jaren volgend',
+);
+const isCommand = (commands: ReadonlySet<string>) => ({ startsSentence, word, next }: Place): boolean =>
+  startsSentence && commands.has(word) && next !== undefined && !NOT_AFTER_COMMAND.has(next);
+
 const RULES: Readonly<Record<string, readonly Rule[]>> = {
   da: DANISH,
   nb: NORWEGIAN,
@@ -294,6 +318,8 @@ const RULES: Readonly<Record<string, readonly Rule[]>> = {
 /** Before "few": "nogle få", "svært få"; elsewhere få is "to get" (right for Danish 142 of 148, Norwegian 427 of 454, Swedish 209 of 216). */
 const BEFORE_FEW = words('nogle noen några meget mycket svært ganske kun bare så om på er for af av de med end hvor efter etter rundt veldig ytterst relativt forholdsvis derfor');
 const FEW_OR_GET: readonly Rule[] = [
+  // "[Få] mig hjem", "[Få] den væk".
+  [({ last, next }) => last === undefined && isIn(words('mig meg oss os ham henne dem den det'), next), VERB],
   [({ last }) => last === undefined || BEFORE_FEW.has(last), 'adjective'],
   [() => true, VERB],
 ];
@@ -318,7 +344,13 @@ const DUTCH_PAST_PARTICIPLE = /^(?:ge|be|ver|ont|her).*(?:[td]|en)$|.ge.*(?:[td]
 const isPluralSubject = (place: Place): boolean => ends(DUTCH_PLURAL, place.last) && !isGrammarWord(place.last, place.lists) && !afterPreposition(place);
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
-  da: { få: FEW_OR_GET, så: AFTER_SUBJECT, ved: DANISH_KNOW_OR_BY },
+  da: {
+    // "[Sig] mig det", tell me.
+    sig: [[({ startsSentence, next }) => startsSentence && next !== undefined && next !== 'selv', VERB]],
+    få: FEW_OR_GET,
+    så: AFTER_SUBJECT,
+    ved: DANISH_KNOW_OR_BY,
+  },
   // Like: "just as, equally" 180 of 182; "to like" after a modal verb (classFromWordBefore).
   nb: { få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
   sv: { få: SWEDISH_FEW_OR_GET },
@@ -372,7 +404,9 @@ export function classByNeighbours(before: string, lang: string, printed: string,
   const language = primaryLanguage(lang);
   const own = GRAMMAR_WORD_RULES[language]?.[printed.toLowerCase()];
   const rules = own ?? (grammarWord ? undefined : RULES[language]);
-  if (!rules) return undefined;
+  const commands = COMMANDS[language];
+  if (!rules && !commands) return undefined;
   const place = placeOf(before, lang, printed, after);
-  return rules.find(([holds]) => holds(place))?.[1];
+  if (commands && isCommand(commands)(place)) return VERB;
+  return rules?.find(([holds]) => holds(place))?.[1];
 }

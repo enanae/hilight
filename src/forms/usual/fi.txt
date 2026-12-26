@@ -520,3 +520,5 @@ yllä yllä
 ylös ylös
 äänestämme äänestää
 äärimmäisen äärimmäinen
+voitko voida
+lähettikö lähettää
