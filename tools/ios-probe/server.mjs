@@ -49,7 +49,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 /** The scripts added to the app's page; the probe last, as it uses the others. */
 const SCRIPTS = ['helpers.js', 'finger/page.js', 'finger/walk.js', 'text-fields.js', 'probe.js'];
 /** The hand in the simulator (finger/Finger.swift), for the probes that act through it. */
-const giveToTheHand = handIn(join(out, 'finger'));
+const theHand = handIn(join(out, 'finger'));
 const wiktionary = JSON.parse(readFileSync(new URL('../../e2e/fixtures/wiktionary.json', import.meta.url), 'utf8'));
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
@@ -215,12 +215,21 @@ function body(request) {
   });
 }
 
-let serviceWorkerRefused = false;
+/** The part of the service worker a run is measured without, to tell which part holds memory: all of it, its answers to requests, or its copies for offline use. */
+let leftOut = null;
+function answerServiceWorker(response) {
+  if (leftOut === 'nosw') return response.writeHead(404).end();
+  const [part, nothing] = leftOut === 'nofetch' ? ["addEventListener('fetch'", "addEventListener('nofetch'"] : ["type === 'keep'", "type === 'nokeep'"];
+  const script = readFileSync(join(dist, 'sw.js'), 'utf8');
+  if (!script.includes(part)) throw new Error(`sw.js holds no ${part}`);
+  return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(script.replace(part, nothing));
+}
+
 async function answer(request, response) {
   const url = new URL(request.url, 'http://x');
-  // A pack that ends in -nosw is measured without the app's service worker (two-tabs.js).
-  if (/-nosw\b/.test(url.searchParams.get('pack') ?? '')) serviceWorkerRefused = true;
-  if (serviceWorkerRefused && url.pathname.endsWith('/sw.js')) return response.writeHead(404).end();
+  // What to leave out of the app's service worker is the end of the pack's name (two-tabs.js).
+  leftOut = /-(nosw|nofetch|nokeep)\b/.exec(url.searchParams.get('pack') ?? '')?.[1] ?? leftOut;
+  if (leftOut && url.pathname.endsWith('/sw.js')) return answerServiceWorker(response);
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
   if (['/probe/finger/page.js', '/probe/finger/walk.js'].includes(url.pathname)) {
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./finger/${basename(url.pathname)}`, import.meta.url)));
@@ -229,8 +238,8 @@ async function answer(request, response) {
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(`window.__textFields = { fields: ${JSON.stringify(TEXT_FIELDS)}, storeSomethingToRename: ${storeSomethingToRename} };`);
   }
   if (url.pathname === '/probe/finger') {
-    const answer = await giveToTheHand(JSON.parse(await body(request)));
-    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+    const answer = request.method === 'POST' ? theHand.take(JSON.parse(await body(request))) : theHand.answerTo(Number(url.searchParams.get('answer')));
+    return response.writeHead(answer ? 200 : 202, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
   }
   // One of the browser tests' books by its name there (e2e/fixtures/books.mjs).
   if (url.pathname.startsWith('/probe/book/')) {

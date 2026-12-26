@@ -48,3 +48,4 @@
 고	Particle	(quotes: that)
 라고	Particle	(quotes: that, called)
 이라고	Particle	(quotes: that, called)
+년	Noun	year

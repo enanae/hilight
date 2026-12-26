@@ -1,4 +1,8 @@
 # Usual senses of fi words checked by hand, in HiLight's own words where three columns stand.
+erityinen	Adjective	special, particular (erityisen before an adjective or adverb: especially)
+huppu	Noun	hood
+ihme	Noun	wonder, miracle (mitä ihmettä: what on earth)
+jännittää	Verb	to be nervous; to be exciting (minua jännittää: I am nervous)
 mielestä	Postposition	in (someone's) opinion
 mielestäni	Postposition	in my opinion
 mielestäsi	Postposition	in your opinion
@@ -8,3 +12,130 @@ mielestänne	Postposition	in your opinion
 mielelläni	Adverb	gladly, with pleasure
 mielellään	Adverb	gladly, with pleasure
 laskea	Verb	to count, to calculate; to lower, to go down
+pelottava	Adjective	frightening, scary
+soida	Verb	to ring, to sound
+tieto	Noun	information; knowledge
+jäsen	Noun	member
+koskea	Verb	to concern, to apply to; to touch
+maa	Noun	country; land, ground
+kuulua	Verb	to belong to; to be heard
+tapa	Noun	way, manner; custom, habit
+toimia	Verb	to act, to work
+toiminta	Noun	activity; operation
+toimi	Noun	job, post; action
+kohta	Noun	point, place; section
+kohta	Adverb	soon
+hallitus	Noun	government; board (of a company)
+tapaus	Noun	case; event
+liittyä	Verb	to be connected with; to join
+kannattaa	Verb	to be worth it; to support
+vahvistaa	Verb	to confirm; to strengthen
+päättää	Verb	to decide; to end
+tuntua	Verb	to feel, to seem
+kieli	Noun	language; tongue
+osoittaa	Verb	to show, to indicate; to point
+liite	Noun	attachment, appendix
+kausi	Noun	season; period
+taso	Noun	level
+tila	Noun	state, condition; space, room
+taloudellinen	Adjective	economic, financial; economical
+kappale	Noun	piece; paragraph; song
+soveltaa	Verb	to apply (a rule, a method)
+kutsua	Verb	to call; to invite
+puoli	Noun	side; half
+tutkimus	Noun	study, research; investigation
+asetus	Noun	regulation, decree
+järjestää	Verb	to organise, to arrange
+pitää	Verb	to keep, to hold; to like (pidän siitä: I like it)
+pitää	Verb	to have to, must (minun pitää: I must)
+johtaja	Noun	leader; director, manager
+vaatia	Verb	to demand; to require
+välinen	Adjective	between (maiden välinen: between countries)
+joutua	Verb	to have to; to end up
+kello	Noun	clock, watch; o'clock (kello viisi: five o'clock)
+käydä	Verb	to go, to visit
+nainen	Noun	woman
+mies	Noun	man; husband
+vuotias	Adjective	years old (kymmenvuotias: ten years old)
+ura	Noun	career
+vaali	Noun	election
+korko	Noun	interest (on money); heel (of a shoe)
+tuki	Noun	support
+tulo	Noun	arrival; income
+henki	Noun	breath; spirit; life
+henki	Noun	person (sata henkeä: a hundred people)
+voitto	Noun	victory, win; profit
+keskeinen	Adjective	central, key
+koti	Noun	home
+verkko	Noun	network, net
+kenttä	Noun	field; pitch
+kohde	Noun	target, object; destination
+pohja	Noun	bottom, base
+poistaa	Verb	to remove; to delete
+yhdistynyt	Adjective	united
+ehtiä	Verb	to have time (to do something); to get somewhere in time
+sataa	Verb	to rain (sataa lunta: it is snowing)
+suihku	Noun	shower
+kulma	Noun	corner; angle
+tunti	Noun	hour; lesson
+pidättää	Verb	to arrest; to hold back
+sija	Noun	place, position
+riippua	Verb	to depend on; to hang
+selvittää	Verb	to find out; to clear up
+määrätä	Verb	to order, to prescribe
+kuvata	Verb	to describe; to film
+levitä	Verb	to spread
+käsittää	Verb	to include; to understand
+sattua	Verb	to happen; to hurt
+kulua	Verb	to pass (time); to be spent, to wear out
+valvoa	Verb	to supervise; to stay awake
+jatko	Noun	continuation
+liikenne	Noun	traffic, transport
+mestaruus	Noun	championship
+numero	Noun	number
+neljännes	Noun	quarter
+kulu	Noun	cost, expense
+alainen	Adjective	under (someone's authority)
+juttu	Noun	story; thing, matter
+ikävä	Adjective	sad, unpleasant
+ikävä	Noun	longing (minulla on ikävä: I miss someone)
+hius	Noun	hair
+luominen	Noun	creation, creating
+laki	Noun	law
+palata	Verb	to return, to come back
+poikki	Postposition	across
+halki	Postposition	across, through
+suhde	Noun	relationship, relation
+erottaa	Verb	to separate; to dismiss (from a job)
+mittainen	Adjective	long, of a certain length (kahden metrin mittainen: two metres long)
+näkymä	Noun	view, outlook
+kokenut	Adjective	experienced
+paistaa	Verb	to shine; to fry, to bake
+kiertää	Verb	to go round; to turn
+määritellä	Verb	to define
+nimittää	Verb	to appoint; to call, to name
+sekoittaa	Verb	to mix, to stir
+sijoittaa	Verb	to place; to invest
+mahtava	Adjective	great, magnificent; mighty
+lause	Noun	sentence; clause
+lippu	Noun	ticket; flag
+paino	Noun	weight
+perä	Noun	back, rear
+mahtua	Verb	to fit
+esittää	Verb	to present, to show; to perform
+yhteiskunta	Noun	society
+lisätä	Verb	to add; to increase
+sopia	Verb	to agree; to suit
+hoitaa	Verb	to take care of; to treat (an illness)
+kehittää	Verb	to develop
+matka	Noun	journey, trip; distance
+lisääntyä	Verb	to increase; to reproduce
+luovuttaa	Verb	to hand over, to give up
+erä	Noun	round, period (of a match); batch
+mielenkiintoinen	Adjective	interesting
+islantilainen	Adjective	Icelandic
+brittiläinen	Adjective	British
+japanilainen	Adjective	Japanese
+kastaa	Verb	to baptise; to dip
+huomaamatta	Adverb	without noticing; unnoticed
+epäilemättä	Adverb	undoubtedly, no doubt

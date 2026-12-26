@@ -4,7 +4,7 @@
  * the story was found to start and end, and the reader's corrections of those. Kept by the book's title and author,
  * as its language is (state.ts, bookKey), for the books read last.
  */
-import { effect, signal } from '@preact/signals';
+import { keptSetting } from '../kept-setting';
 import type { StoryPlace } from '../reader/story-end';
 import { readStored, writeStored } from '../storage';
 import type { Book } from '../types';
@@ -92,19 +92,18 @@ export function cleanBookReading(value: unknown): Record<string, BookReading> | 
   return entries.length ? Object.fromEntries(entries.slice(-BOOK_READING_MAX)) : undefined;
 }
 
-function stored(): Record<string, BookReading> {
+function read(stored: string | null): Record<string, BookReading> {
   try {
-    return cleanBookReading(JSON.parse(readStored(BOOK_READING_KEY) ?? '{}')) ?? {};
+    return cleanBookReading(JSON.parse(stored ?? '{}')) ?? {};
   } catch {
     return {};
   }
 }
 
 /** Each book's record, by bookKey. */
-export const bookReading = signal<Record<string, BookReading>>(stored());
-effect(() => {
-  const records = bookReading.value;
-  if (Object.keys(records).length) writeStored(BOOK_READING_KEY, JSON.stringify(records));
+export const bookReading = keptSetting(BOOK_READING_KEY, {
+  read,
+  write: (records) => (Object.keys(records).length > 0 ? JSON.stringify(records) : null),
 });
 
 /** A book's record, or an empty one. */

@@ -1,4 +1,4 @@
-import { effect, signal } from '@preact/signals';
+import { keptSetting, oneOf } from '../kept-setting';
 import { readStored, writeStored } from '../storage';
 import type { DictionarySetting } from '../types';
 
@@ -43,7 +43,5 @@ export function isFetchAheadValue(value: unknown): value is FetchAheadValue {
   return FETCH_AHEAD_VALUES.includes(value as FetchAheadValue);
 }
 
-const storedFetchAhead = readStored(FETCH_AHEAD_KEY);
 /** On Wi-Fi at first. */
-export const fetchAheadSetting = signal<FetchAheadValue>(isFetchAheadValue(storedFetchAhead) ? storedFetchAhead : 'wifi');
-effect(() => void writeStored(FETCH_AHEAD_KEY, fetchAheadSetting.value));
+export const fetchAheadSetting = keptSetting(FETCH_AHEAD_KEY, oneOf(FETCH_AHEAD_VALUES, 'wifi'));

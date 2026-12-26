@@ -88,6 +88,7 @@ voidaan	Verb	can be, one can
 olen	Verb	I am
 olen	Auxiliary	I have (olen tehnyt: I have done)
 eli	Conjunction	that is, in other words
+eli	Verb	lived
 he	Pronoun	they
 siinä	Pronoun	in it, there
 siihen	Pronoun	to it, into it, on it

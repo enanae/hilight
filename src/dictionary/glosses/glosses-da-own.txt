@@ -11,16 +11,21 @@ afd	Abbreviation	department, branch (afdeling)
 afdække	Verb	to uncover, to reveal	to cover up (for protection)
 affyre	Verb	to fire, to shoot (a weapon)	to fire off (a remark)
 afgrænse	Verb	to limit, define	to mark off, fence off
+afholdelse	Noun	holding (of an event)
+afhændelse	Noun	sale, disposal
 afkast	Noun	return, yield (on an investment)
 aflægge	Verb	to give, make (a report, exam, oath)	to pay (a visit)	to give up (a habit)
 afsige	Verb	to pronounce, to deliver (a verdict)
+afsone	Verb	to serve (a sentence)
 afspejle	Verb	to reflect, mirror
+afvigende	Adjective	different	deviating
 afvikling	Noun	winding down, phasing out	holding, running (of an event)	repayment (of a debt)
 agtig	Adjective	-ish, -like (in compounds)
 agtigt	Adjective	-ish, -like (in compounds like barnagtigt)
 aha	Interjection	aha, I see
 air	Noun	air, aura, touch	air, simple tune
 ak	Interjection	alas, oh (a sigh of sorrow)
+aktiepost	Noun	shareholding
 aktør	Noun	player, participant (in a field)	actor, performer
 alias	Adverb	alias, also known as
 aller	Adverb	of all, very (before superlatives, as in aller bedst)
@@ -30,6 +35,7 @@ allermest	Adverb	most of all, the very most
 allierede	Noun	allies (plural of allieret)
 allierede	Adjective	allied
 alm	Abbreviation	ordinary, usual (almindelig)
+almagtsfølelse	Noun	feeling of being all-powerful
 alternative	Adjective	alternative, other
 alternativt	Adverb	alternatively
 alternativt	Adjective	alternative (form of alternativ)
@@ -41,10 +47,13 @@ andenplads	Noun	second place
 andetsteds	Adverb	elsewhere, somewhere else
 andres	Determiner	others', other people's
 anliggende	Noun	matter, affair, concern
+anmelder	Noun	reviewer, critic
 annonce	Noun	advertisement, ad, notice
+ansøger	Noun	applicant
 antik	Adjective	ancient, antique, classical
 arbejdsopgave	Noun	task, work assignment
 asiatisk	Adjective	Asian
+asylansøgning	Noun	application for asylum
 atlas	Noun	atlas
 atletik	Noun	athletics, track and field
 attitude	Noun	attitude, swagger (often defiant)
@@ -66,22 +75,30 @@ basere	Verb	to base (on)
 baseret	Adjective	based, built (on something)	based, located (of a company or group)
 basic	Adjective	basic, simple, plain (informal)
 beat	Noun	beat (in music)
+beboer	Noun	resident, inhabitant
 beføjelse	Noun	authority, power (to decide or act)
 belastning	Noun	load, strain	burden
 belønning	Noun	reward
 bemærkelsesværdigt	Adverb	remarkably, notably
 bemærkelsesværdigt	Adjective	remarkable
+benovelse	Noun	awe
+benyttelse	Noun	use
 beordre	Verb	to order, to command
 ber	Verb	asks, begs (informal spelling of beder)
+besigtigelse	Noun	inspection, viewing
 beskadige	Verb	to damage
 beskudt	Adjective	shot at, under fire
 bestseller	Noun	bestseller
+bestyrelsesformand	Noun	chairman of the board
 besætning	Noun	crew	livestock, herd (on a farm)	trimming (on clothes)
+besætningsmedlem	Noun	crew member
 bet	Noun	defeat, failure (as in gå bet, to fail)
 beta	Noun	beta (Greek letter)	beta version (of software)
+betalingsstandsning	Noun	suspension of payments
 betragtning	Noun	consideration, reflection, observation	view (as in taking into account)
 betrygge	Verb	to reassure
 betænkning	Noun	report (from a committee)	consideration, time to think
+bevisførelse	Noun	presentation of evidence
 bikini	Noun	bikini
 billed	Noun	picture, image (form used in compounds)
 billedkunst	Noun	visual arts	art (school subject)
@@ -91,10 +108,12 @@ bk	Abbreviation	ball club, football club (boldklub)
 bl	Abbreviation	among (blandt, as in bl.a.)
 bla	Abbreviation	among other things, including (blandt andet)
 blir	Verb	becomes, gets, is (informal spelling of bliver)
+blodtilførelse	Noun	blood supply
 blogindlæg	Noun	blog post
 body	Noun	body, bodysuit (garment)
 boldklub	Noun	football club, ball club
 boligområde	Noun	residential area, housing estate	housing (as an area of policy)
+boligydelse	Noun	housing benefit
 boogie	Noun	boogie (music or dance)
 booket	Adjective	booked, reserved
 boost	Noun	boost, lift
@@ -155,6 +174,7 @@ defensiv	Adjective	defensive
 defensiv	Noun	defensive (on the defensive)
 definition	Noun	definition
 definitionen	Noun	the definition
+deltager	Noun	participant
 deluxe	Adjective	deluxe, luxury
 demens	Noun	dementia
 demo	Noun	demo, demo recording	demo, demonstration (protest)
@@ -183,6 +203,7 @@ do	Noun	toilet, loo (informal)
 dokumentar	Noun	documentary
 dokumentarfilm	Noun	documentary film
 dominere	Verb	to dominate	to control, prevail over
+domsafsigelse	Noun	judgment (in court)
 domæne	Noun	domain, territory	field, area (of expertise)	domain (internet)
 donna	Noun	woman, girl (informal)
 doping	Noun	doping (drugs in sport)
@@ -231,6 +252,7 @@ fair	Adjective	fair, just	fair, sporting, decent
 fake	Adjective	fake, false (informal)
 fan	Noun	fan, supporter
 fandme	Adverb	damn well, bloody (swear word)
+farvand	Noun	waters, sea near a place
 fastholde	Verb	to hold firmly, to hold in place	to keep, to maintain, to stick to	to hold someone to (a promise)
 fastlægge	Verb	to fix, to set, to decide (a time etc.)
 feat	Abbreviation	featuring (in music credits)
@@ -242,9 +264,11 @@ final	Noun	final (sports match)
 finale	Noun	final (in sport)	finale, ending
 finansiering	Noun	financing, funding
 finansministerium	Noun	Ministry of Finance
+firedages	Adjective	four-day
 fit	Adjective	fit, in good shape
 fitness	Noun	fitness training, gym workout
 fix	Noun	fix (dose of a drug)	quick fix, solution
+fjerkræ	Noun	poultry
 fl	Abbreviation	more, others (flere, as in m.fl.)
 flair	Noun	flair, talent
 flex	Noun	flexitime (flexible working hours)
@@ -257,8 +281,10 @@ fodboldkamp	Noun	football match
 fog	Noun	drifting snow or sand (in strong wind)
 folkeparti	Noun	people's party (in party names)
 folkeskole	Noun	state primary and lower secondary school
+forbitrelse	Noun	bitterness, resentment
 forbløffende	Adjective	astonishing, amazing
 forbløffende	Adverb	astonishingly
+forbyggelse	Noun	prevention (another spelling of forebyggelse)
 forebyggelse	Noun	prevention
 foreligge	Verb	to be available, to exist, to be at hand
 forestå	Verb	to be in charge of, to run	to be about to happen, to lie ahead
@@ -274,6 +300,7 @@ forlove	Verb	to get engaged (to marry)	engaged (as forlovet)
 forløber	Noun	forerunner, precursor
 forløber	Verb	goes, proceeds, takes place
 formidling	Noun	communication, sharing (of knowledge)	arranging, brokering (of a deal)
+fornylig	Adverb	recently
 fornødne	Adjective	necessary, required
 forordning	Noun	regulation, decree
 forrygende	Adjective	tremendous, terrific, great	raging, very fast or violent
@@ -288,15 +315,21 @@ forvejen	Adverb	already, beforehand, in advance
 foundation	Noun	foundation (make-up)
 fr	Abbreviation	Mrs (fru)	Friday (fredag)
 fremfor	Preposition	rather than, instead of
+fremherskende	Adjective	prevailing
+fremmedsprog	Noun	foreign language
 fremmest	Adjective	foremost, front, leading
 fremover	Adverb	from now on, in future
 fremskridt	Noun	progress, advance, improvement
 fremsætte	Verb	to put forward, to present (a proposal or claim)
+fremsættelse	Noun	putting forward (of a proposal)
 frigive	Verb	to release, to give off	to set free, to release (from duties)	to release, to make available
+frispark	Noun	free kick
 frk	Abbreviation	Miss (frøken)
+frostsikring	Noun	protection against frost
 fusion	Noun	merger (of companies)	fusion
 fy	Interjection	ugh, yuck, shame on you
 fødselsdagsgave	Noun	birthday present
+følelsesladet	Adjective	emotional
 følgere	Noun	followers (on social media)
 førstepladsen	Noun	first place
 game	Noun	game, computer game	game, contest
@@ -305,8 +338,12 @@ gangster	Noun	gangster
 gay	Adjective	gay, homosexual
 generalforsamling	Noun	general meeting, annual meeting
 generalsekretær	Noun	secretary-general, general secretary
+genkaldelse	Noun	recall
+gennemblødt	Adjective	soaking wet
 gennemskue	Verb	to see through, to understand (a plan or trick)
 genoptage	Verb	to resume, to take up again
+gensplejset	Adjective	genetically modified
+gensplejsning	Noun	genetic engineering
 genvinde	Verb	to regain, recover	to recycle
 gi	Verb	to give (informal spelling of give)
 gin	Noun	gin
@@ -358,12 +395,15 @@ hinandens	Pronoun	each other's, one another's
 hiphop	Noun	hip-hop
 hjemmefra	Adverb	from home, away from home
 hjemmehold	Noun	home team
+hjemsendelse	Noun	sending home
 hjemsted	Noun	home, residence	home base, seat (of an organization)	native habitat (of a plant or animal)
 hm	Interjection	hmm (thinking or doubting)
 hmm	Interjection	hmm
+holdepunkt	Noun	something to go by, clue
 holocaust	Noun	the Holocaust
 homo	Noun	gay man, homosexual (informal, can be offensive)
 horror	Noun	horror (film or book genre)
+hotelværelse	Noun	hotel room
 house	Noun	house music
 hovedpart	Noun	main part, majority, most
 hovedsageligt	Adverb	mainly, chiefly, mostly
@@ -406,9 +446,12 @@ inddele	Verb	to divide into groups, classify	to divide into parts
 inddragelse	Noun	involvement, inclusion (of someone)	withdrawal, confiscation (of a licence)
 indefra	Adverb	from inside, from within
 indeklima	Noun	indoor climate, indoor air quality
+indenrigsministerium	Noun	ministry of the interior
 inderst	Adverb	innermost, deep down
 inderste	Adjective	innermost, deepest
+indfrielse	Noun	repayment, redemption (of a loan)
 indførelse	Noun	introduction, bringing in
+indgive	Verb	to submit, to file
 indkalde	Verb	to summon, to call (to a meeting)	to call for, to invite (applications, proposals)	to call up (for military service)
 indlede	Verb	to begin, start, open	to introduce, preface
 indleder	Verb	to begin, to open, to introduce (present tense)
@@ -418,38 +461,49 @@ indsamle	Verb	to collect, to gather (data, things)	to collect, to raise (money f
 indsamler	Noun	collector	fundraiser, charity collector
 indsamling	Noun	collection, fundraising	gathering, collecting (of data and the like)
 indsende	Verb	to send in, to submit
+indskrænke	Verb	to limit, to restrict
 indslag	Noun	item, feature, segment (in a programme)	contribution, input (to a debate)	element, touch
 indspil	Noun	pass to a nearby teammate (sport)	new idea, contribution (in a debate)
 indspil	Verb	recorded (of music or film)
 indsprøjtning	Noun	injection
+indsættelse	Noun	insertion	installation (in an office)
 indtagelse	Noun	intake, consumption (of food or drink)
+industriminister	Noun	minister for industry
+indvandrer	Noun	immigrant
 indvie	Verb	to open officially, to inaugurate	to consecrate, to dedicate	to let in on, to initiate
 indvielse	Noun	opening, inauguration	consecration (of a church)
 info	Noun	info, information
+informationschef	Noun	head of information
+initiativtager	Noun	initiator
 inkl	Abbreviation	including, incl. (inklusive)
 inklusiv	Preposition	including, inclusive of
 inklusive	Preposition	including, inclusive of
 input	Noun	input, contribution	input, data (for a computer)
 intakt	Adjective	intact, undamaged
 intention	Noun	intention, aim
+interagere	Verb	to interact
 interiør	Noun	interior, decor	interior (picture of a room)
 interviewe	Verb	to interview
 intro	Noun	intro, introduction
 islamisk	Adjective	Islamic
 istedet	Adverb	instead (nonstandard spelling of i stedet)
+iøjnefaldende	Adjective	striking, noticeable
 iøvrigt	Adverb	by the way, besides (spelling of i øvrigt)
 jamme	Verb	to jam, to play music unrehearsed
 jeps	Interjection	yep, yes (informal)
+jernnæve	Noun	iron fist
 jet	Noun	jet, jet plane	jet (black stone)
 jf	Abbreviation	compare, cf. (jævnfør)
 jobcenter	Noun	job centre, employment office
 joint	Noun	joint (cannabis cigarette)
+jordnær	Adjective	down-to-earth
 jr	Abbreviation	junior, Jr. (junior)
 jun	Abbreviation	June (juni)	junior
 junior	Noun	junior (younger age group in sport)	son, youngest child	junior, Jr (after a name)
 justitsministerium	Noun	Ministry of Justice
 jævnligt	Adverb	regularly, often, now and then
 ka	Verb	can (informal spelling of kan)
+kalorie	Noun	calorie
 kampagne	Noun	campaign	season, working period
 kampfly	Noun	fighter plane, warplane
 kane	Noun	sleigh, horse-drawn sledge	bed, bunk (informal)
@@ -463,6 +517,7 @@ kl	Abbreviation	at, o'clock (klokken)
 klassetrin	Noun	school year, grade, form
 klik	Noun	click, clicking sound	click (with a mouse)
 klikke	Verb	to click (with a mouse)	to click, to make a clicking sound	to snap, to go wrong (informal)
+knast	Noun	knot (in wood)	difficulty
 kobbel	Noun	pack (of dogs or wolves)	pack, gang (of people)
 kobbel	Adjective	connected, linked, coupled (as printed koblet)
 kognitiv	Adjective	cognitive
@@ -482,17 +537,21 @@ kontanthjælpsmodtager	Noun	person on social welfare benefits
 kontra	Preposition	versus, against, compared with
 kontra	Noun	Contra (Nicaraguan rebel)
 kontrollere	Verb	to check, inspect	to control
+kontroltårn	Noun	control tower
 koordinater	Noun	coordinates
 koranen	Noun	the Koran, the Quran
 korrespondent	Noun	correspondent (news reporter abroad)	foreign-language secretary (in a company)
 korruption	Noun	corruption
 kosttilskud	Noun	dietary supplement, food supplement
 kr	Abbreviation	kroner, Danish crowns (money)
+kraniebrud	Noun	fractured skull
 kredit	Noun	credit, recognition, praise	credit, loan
 krimi	Noun	crime novel, detective story	crime film or TV series
+kriminalinspektør	Noun	detective inspector
 kristi	Noun	of Christ, Christ's (old form)
 kronik	Noun	feature article, opinion piece (in a newspaper)
 krydderi	Noun	spice, seasoning
+kræftform	Noun	type of cancer
 kundeservice	Noun	customer service
 kunstmuseum	Noun	art museum
 kurdiske	Adjective	Kurdish
@@ -501,6 +560,7 @@ kvalificere	Verb	to qualify, to make suitable	to qualify (for a final or contest
 kvalifikation	Noun	qualification, skill	qualifying, qualification (in sport)
 kvartfinale	Noun	quarter-final
 kviklån	Noun	payday loan, quick high-interest loan
+kvote	Noun	quota
 kystnære	Adjective	coastal, near the coast
 la	Verb	let (informal spelling of lad, as in la være, leave it)
 la	Noun	la, the sixth note of the scale (music)
@@ -517,6 +577,9 @@ landstræner	Noun	national team coach
 latte	Noun	latte (coffee)
 lava	Noun	lava
 layout	Noun	layout
+legemsbeskadigelse	Noun	bodily harm
+lemlæstelse	Noun	mutilation
+lerkrukke	Noun	clay pot
 letbane	Noun	light rail, tram line
 level	Noun	level, standard (informal)
 licens	Noun	TV licence fee, media licence	licence, permit	licence (to use a patent or brand)
@@ -526,7 +589,9 @@ ligeså	Adverb	just as, equally	likewise, too
 light	Adjective	light, low-fat, low-calorie (of food, drink)	toned-down, mild version (informal)
 lillebitte	Adjective	tiny, very small
 linie	Noun	line (old spelling of linje)
+linoleum	Noun	linoleum
 litra	Noun	letter (used with a number, as in 3a)
+livsførelse	Noun	way of life
 lodret	Adjective	vertical, upright	flat, outright (as in a flat no)
 lodtrækning	Noun	draw, drawing lots	draw, result of drawing lots
 logge	Verb	to log in or out (on a computer)	to log, to record
@@ -542,10 +607,14 @@ læbestift	Noun	lipstick
 lægemiddel	Noun	medicine, drug, medication
 læring	Noun	learning
 læsning	Noun	reading	reading (school subject)
+løsladelse	Noun	release (from prison)
 løsladt	Verb	released, set free (form of løslade)
 madame	Noun	madam, lady	Madame, Mrs (before a name)
 madlavning	Noun	cooking	cookery (school subject)
 madonna	Noun	Madonna, picture of the Virgin Mary	pure, saintly young woman
+magtanvendelse	Noun	use of force
+magtovertagelse	Noun	takeover of power
+mahogni	Noun	mahogany
 major	Noun	major (army officer)
 makeup	Noun	make-up, cosmetics
 maks	Abbreviation	maximum, at most (maksimum)
@@ -574,8 +643,11 @@ meste	Adjective	most, the greatest part
 mg	Abbreviation	milligram (milligram)	very good, a school mark (meget godt, old scale)
 mht	Abbreviation	with regard to, regarding (med hensyn til)
 midaldrende	Adjective	middle-aged
+midtbane	Noun	midfield
 midte	Noun	middle, centre	midfield (in football)	political centre
+midtvejsvalg	Noun	midterm election
 miks	Noun	mix, mixture, combination	mix (of music)
+mindelse	Noun	memory, reminder
 mindfulness	Noun	mindfulness
 mini	Noun	mini, miniskirt	little one, small child	small version, mini
 minoritet	Noun	minority
@@ -586,12 +658,14 @@ ml	Abbreviation	millilitre, ml (milliliter)
 modsætning	Noun	opposite, contrast	conflict, disagreement
 modtagelse	Noun	receipt, receiving	reception, welcome	reception, response (to a book, idea)
 moment	Noun	factor, element, aspect	moment, instant	torque (of an engine)
+momentum	Noun	momentum
 monsieur	Noun	Mr, sir (French title for a man)
 most	Noun	must, unfermented fruit juice
 motel	Noun	motel
 motorskib	Noun	motor ship, MS (before ship names)
 mv	Abbreviation	and more, etc. (med videre)
 målsætninger	Noun	goals, aims, targets
+måltavle	Noun	scoreboard; target
 naar	Conjunction	when (old spelling of når)
 nationalpark	Noun	national park
 naturgas	Noun	natural gas
@@ -599,6 +673,7 @@ navigation	Noun	navigation
 nazi	Noun	Nazi
 nazist	Noun	Nazi
 nb	Abbreviation	note well, NB (nota bene)
+nedadvendt	Adjective	turned downwards
 nedenstående	Adjective	following, below (in a text)
 nedlægge	Verb	to close down, shut down, abolish	to kill, bring down (game)	to lay down, stop (work)
 nedrykning	Noun	relegation (sport)
@@ -610,11 +685,15 @@ netto	Adverb	net, after deductions
 nice	Adjective	nice, lovely, good (informal)
 nogens	Pronoun	anyone's, somebody's
 nordpå	Adverb	north, northward, up north
+nordvestlig	Adjective	north-western
+nordøstlig	Adjective	north-eastern
 notat	Noun	note	memo, memorandum
 nov	Abbreviation	November (november)
 nova	Noun	nova (exploding star)
 nr	Abbreviation	number, no. (nummer)
+nydannelse	Noun	new formation
 nyhedsbrev	Noun	newsletter
+nyhedsbureau	Noun	news agency
 nyligt	Adverb	recently (as in for nyligt)
 nytænkning	Noun	new thinking, fresh ideas
 nåh	Interjection	oh, well, oh I see
@@ -623,6 +702,7 @@ nærliggende	Adjective	obvious, likely, natural	nearby, neighbouring
 næstbedste	Adjective	second-best
 næstformand	Noun	vice-chairman, deputy chair
 nødigt	Adverb	reluctantly, rather not
+oberstløjtnant	Noun	lieutenant colonel
 objekt	Noun	object, thing	object (in grammar)
 obligation	Noun	bond (security)
 odds	Noun	odds, chances
@@ -637,6 +717,7 @@ okay	Interjection	okay, all right
 ombord	Adverb	on board, aboard
 omdannet	Adjective	converted, transformed (into)
 omega	Noun	omega (last letter of the Greek alphabet)
+omgåelse	Noun	getting round (a rule)
 omhandlede	Adjective	in question, concerned
 omhandler	Verb	deals with, is about, concerns
 omkreds	Noun	surrounding area, radius	circumference, perimeter
@@ -674,6 +755,7 @@ oprettelse	Noun	establishment, setting up, creation
 oprydning	Noun	tidying up, clean-up
 oprykning	Noun	promotion (to a higher league or class)
 opsamling	Noun	collection, gathering, pick-up	summary, recap	compilation (album)
+opsendelse	Noun	launch (of a rocket)
 opsparing	Noun	savings	saving (of money)
 opstart	Noun	start-up, start, launch
 opstille	Verb	to set up, put up, arrange	to draw up, formulate	to stand, run (as a candidate)
@@ -686,11 +768,14 @@ optimalt	Adverb	optimally, in the best way
 opvarmning	Noun	heating	warm-up (before exercise)
 opvokset	Adjective	grown up, raised (in a place)
 organisering	Noun	organization, organizing	structure, setup
+orienteringsløb	Noun	orienteering race
 osv	Abbreviation	and so on, etc. (og så videre)
 outfit	Noun	outfit, clothes
 ovenpå	Adverb	upstairs	on top, doing well again	after, on top of (something happening)
 overfald	Noun	assault, attack
+overflødiggørelse	Noun	making unnecessary
 overgreb	Noun	abuse, assault, violation	encroachment, abuse of power
+overholdelse	Noun	compliance (with a rule)
 overskrift	Noun	headline, heading, title
 overvågning	Noun	surveillance, monitoring
 paa	Preposition	on, at, in (old spelling of på)
@@ -702,10 +787,12 @@ pastor	Noun	pastor, vicar (as a title)
 pc	Noun	PC, personal computer
 pct	Abbreviation	per cent (procent)
 pdf	Noun	PDF, PDF file
+pengeinstitut	Noun	bank, financial institution
 pensionere	Verb	to retire, pension off
 performance	Noun	performance (show or event)	performance (how well something works)
 pervers	Adjective	perverted, perverse
 pga	Abbreviation	because of (på grund af)
+pistolmand	Noun	gunman
 placering	Noun	place, position (in a ranking)	location, position	placing, putting
 plejehjem	Noun	nursing home, care home
 po	Noun	bottom, bum (childish)
@@ -727,6 +814,7 @@ pr	Noun	PR, public relations
 praktik	Noun	work placement, internship, practical training	practice, method
 premiere	Noun	premiere, first night
 pressemeddelelse	Noun	press release
+pressemøde	Noun	press conference
 primo	Adverb	at the beginning of (a month)
 print	Noun	circuit board	printout, print
 prioritet	Noun	priority	mortgage (loan on property)
@@ -749,6 +837,7 @@ punk	Noun	punk (person)	punk, punk rock
 pusher	Noun	drug dealer, pusher
 pyt	Interjection	never mind, oh well
 pyt	Noun	puddle
+pågribelse	Noun	arrest
 påvise	Verb	to prove, to show, to demonstrate	to detect
 pædagogisk	Adjective	educational, teaching, to do with education	good at explaining, instructive
 reagere	Verb	to react, respond
@@ -764,6 +853,7 @@ release	Noun	release (of a record or film)
 remix	Noun	remix
 renovering	Noun	renovation
 reparation	Noun	repair, repairing	repaired spot, patch
+republikansk	Adjective	republican
 research	Noun	research, thorough investigation
 reservedel	Noun	spare part
 resterende	Adjective	remaining, left over
@@ -771,12 +861,14 @@ resultere	Verb	to result (in)
 resulterer	Verb	to result in, to lead to (present tense)
 retur	Adverb	back, in return
 retur	Noun	return ticket	rebound (in football)
+returkamp	Noun	return match
 review	Noun	review
 revision	Noun	audit, auditing	revision, amendment	auditors, audit department
 rival	Noun	rival
 robust	Adjective	robust, sturdy, strong	tough, resilient
 rocket	Adjective	rocky, rock-style (of music)
 roulette	Noun	roulette (gambling game)
+rystelse	Noun	shaking	shock
 rækkevidde	Noun	range, reach	scope, implications
 saa	Adverb	so, then (old spelling of så)
 saga	Noun	saga
@@ -814,12 +906,14 @@ signatur	Noun	signature	symbol (on a map)
 site	Noun	website, site
 situation	Noun	situation, circumstances	moment, scene, incident
 ska	Verb	shall, must, will (informal spelling of skal)
+skramme	Noun	scratch
 skribent	Noun	writer
 skrå	Adjective	slanting, sloping, diagonal
 skrå	Adverb	at an angle, diagonally
 skrå	Noun	chewing tobacco, plug of tobacco
 skt	Abbreviation	saint, St. (sankt)
 skype	Verb	to Skype, to video call
+skønhedsprodukt	Noun	beauty product
 skønneste	Adjective	most beautiful, loveliest
 slam	Noun	mud, sludge, sewage sludge
 slutrunde	Noun	finals, final tournament (sport)
@@ -833,6 +927,7 @@ sneakers	Noun	sneakers, trainers
 soccer	Noun	soccer, football
 socialdemokratisk	Adjective	Social Democratic
 sognepræst	Noun	parish priest, vicar
+solcenter	Noun	tanning salon
 sollys	Noun	sunlight
 solo	Noun	solo
 solo	Adverb	solo, alone, on one's own
@@ -848,6 +943,7 @@ specifikation	Noun	specification, detailed description
 speed	Noun	speed, pace (informal)	speed, amphetamine (drug)
 spillefilm	Noun	feature film
 sportsgren	Noun	sport, branch of sport
+sprøjtning	Noun	spraying
 sr	Abbreviation	senior, Sr. (senior)
 st	Abbreviation	ground floor, in addresses (stuen)	Saint, St (sankt)
 stabilitet	Noun	stability
@@ -859,10 +955,14 @@ stejle	Adjective	steep (plural or definite form)
 stejle	Verb	to rear up (of a horse)	to bristle, to react angrily
 stemmeret	Noun	right to vote, vote
 stemning	Noun	mood, atmosphere	mood, state of mind	cosy, pleasant atmosphere
+stempelafgift	Noun	stamp duty
 stilart	Noun	style (in art, music or writing)
 still	Noun	still, still photo from a film
 sting	Noun	stitch	sharp pain, stab of pain
 stk	Abbreviation	piece, pieces, each (stykke, stykker)
+stolpe	Noun	post, pole
+storklub	Noun	big club
+stormagasin	Noun	department store
 story	Noun	story, news story
 str	Abbreviation	size (størrelse)
 streaming	Noun	streaming (of video or music)
@@ -870,19 +970,25 @@ strækning	Noun	stretch, section (of road or route)	stretch of land, area
 studio	Noun	studio
 stueetage	Noun	ground floor
 styring	Noun	management, control, governance	steering (of a vehicle)
+stålindustri	Noun	steel industry
 størstedel	Noun	majority, most, greater part
 su	Abbreviation	state student grant (Statens Uddannelsesstøtte)
 sundhedsstyrelse	Noun	the Danish Health Authority, national health board
 sundhedsvæsen	Noun	health service, health care system
 superliga	Noun	top division, premier league (in sport)	elite, top group
 support	Noun	support, backing
+sving	Noun	bend, turn; swing
 swing	Noun	swing (rhythm in jazz)	swing (in golf or boxing)
 switch	Noun	switch (network device)
 syddansk	Adjective	southern Danish, of South Denmark
 sydpå	Adverb	south, southward, down south
+sydvestlig	Adjective	south-western
+sydøstlig	Adjective	south-eastern
 symboliserer	Verb	symbolizes (present of symbolisere)
 såmænd	Adverb	really, actually, indeed (softening)
 såvel	Adverb	both ... and, as well as
+særvalg	Noun	special election
+sølvske	Noun	silver spoon
 tablet	Noun	tablet, pill	tablet computer
 tackle	Verb	to tackle, deal with	to tackle (in sport)
 takt	Noun	beat, rhythm, time (in music)	tact, sensitivity	step, rhythm (of movement)
@@ -900,24 +1006,30 @@ tidl	Abbreviation	former, formerly, earlier (tidligere)
 tidskrævende	Adjective	time-consuming
 tidsrum	Noun	period, space of time
 tilbageholde	Verb	to hold back, withhold	to detain
+tilbageholdelse	Noun	detention	holding back
 tilbagevendende	Adjective	recurring, returning
 tilbehør	Noun	side dish, accompaniment (to food)	accessories
 tilløb	Noun	run-up (before a jump)	first sign, beginning (of something)	stream flowing into a lake
 tilmeld	Verb	sign up, register (command form of tilmelde)
 tilmelde	Verb	to sign up, to register, to enrol
 tilmelding	Noun	registration, sign-up, enrolment
+tilnærmelse	Noun	approach, advance
 tilskud	Noun	grant, subsidy, allowance	supplement (such as vitamins)	addition, contribution
 tilskuer	Noun	spectator, member of the audience	onlooker, observer
 tilslutning	Noun	support, approval	connection (to a network or supply)	attendance, turnout
 tilstede	Adverb	present (spelling of til stede)
 tilsvarende	Adjective	corresponding, similar, equivalent
 tilsvarende	Adverb	correspondingly, likewise
+tilsynsmyndighed	Noun	supervisory authority
 tiltrængt	Adjective	much-needed, needed
 tiltænke	Verb	to intend (for), to mean for someone
 timing	Noun	timing
 tips	Noun	football pools (betting)	tips, hints, advice
 tlf	Abbreviation	telephone, phone number (telefon)
+togskinne	Noun	railway track
 tolerance	Noun	tolerance, acceptance of others	tolerance, allowed deviation	tolerance (to a drug)
+topfart	Noun	top speed
+topmøde	Noun	summit, summit meeting
 topscorer	Noun	top scorer	top performer, bestseller
 touch	Noun	touch, flair, personal note
 tour	Noun	tour, concert tour	the Tour de France (cycling)
@@ -937,11 +1049,13 @@ turnere	Verb	to tour (with a show)	to phrase, to turn (elegantly)
 tværgående	Adjective	cross-cutting, across departments or fields	transverse, crosswise
 twist	Noun	twist (dance)	twist, unexpected turn (in a story)
 uafgjort	Adjective	drawn, tied (in a game)	undecided, unsettled
+ubesejret	Adjective	undefeated
 udbetale	Verb	to pay out, pay
 udbyde	Verb	to offer (courses, services, goods)	to put out to tender
 udbyde	Noun	provider, supplier (as udbyder)
 udebane	Noun	away ground (sports)	unfamiliar ground (figurative)
 udenom	Adverb	around, round (avoiding something)
+udfoldelse	Noun	activity	unfolding
 udfordre	Verb	to challenge
 udfordrer	Noun	challenger
 udfordrer	Verb	challenges (form of udfordre)
@@ -957,9 +1071,12 @@ udløber	Noun	runner, offshoot (of a plant)	extension, spur	consequence, outgrow
 udløse	Verb	to trigger, to set off	to bring about (a payment, a reward)
 udløser	Noun	trigger, release (mechanism)	shutter release (on a camera)
 udløser	Verb	triggers, sets off (form of udløse)
+udmærkelse	Noun	distinction, award
+udnævnelse	Noun	appointment (to a post)
 udover	Preposition	besides, apart from, in addition to	beyond, out over
 udpege	Verb	to appoint, to choose	to point out, to identify
 udpræget	Adjective	marked, pronounced, distinct
+udskillelse	Noun	separation	secretion
 udsnit	Noun	sample, cross-section, selection	section, detail, part (of a picture)
 udsolgt	Adjective	sold out
 udspil	Noun	proposal, move, initiative	lead (in card games)	new release (record, book)
@@ -968,6 +1085,7 @@ udspringer	Verb	originates, springs from, comes from
 udstille	Verb	to display, to exhibit	to expose, to show up (someone)
 udstiller	Noun	exhibitor
 udstiller	Verb	to exhibit, to display (present tense)
+udsættelse	Noun	postponement
 udtag	Verb	select, pick (for a team or squad; command form of udtage)	take out, remove (command form of udtage)
 udvej	Noun	way out, solution
 udøve	Verb	to practise, to pursue (an art or sport)	to commit, to carry out	to exercise (power, influence)
@@ -977,6 +1095,7 @@ uh	Interjection	uh, er, ooh
 uha	Interjection	ooh, oh dear (fear or delight)
 ultimative	Adjective	ultimate, final (form of ultimativ)
 um	Interjection	um, er (hesitation)
+underforstået	Adjective	implied, understood
 underlægge	Verb	to subject to, place under (as in subject to rules)
 undertegne	Verb	to sign (a document)
 undertegne	Noun	the undersigned, I (formal, in letters)
@@ -992,12 +1111,16 @@ uvedkommende	Adjective	irrelevant, of no concern	unauthorized (of people)
 uændret	Adjective	unchanged
 uønsket	Adjective	unwanted, undesired
 vandtæt	Adjective	waterproof, watertight	watertight, with no weak points
+varebil	Noun	van
 varemærke	Noun	hallmark, signature feature	trademark, brand
 vedr	Abbreviation	regarding, concerning (vedrørende)
+vedtagelse	Noun	passing, adoption (of a law)
 velegnet	Adjective	well suited, suitable
 velfungerende	Adjective	well-functioning, working well
 velkomne	Adjective	welcome (plural of velkommen)
 vellykket	Adjective	successful
+velmenende	Adjective	well-meaning
+velplejet	Adjective	well-kept, well-groomed
 venstrefløj	Noun	the left wing (in politics)	left wing (in sports)
 verdenen	Noun	the world (nonstandard form of verden)
 verdensklasse	Noun	world class
@@ -1008,6 +1131,7 @@ vestpå	Adverb	westward, to the west
 vha	Abbreviation	by means of, using (ved hjælp af)
 vicepræsident	Noun	vice president
 videregående	Adjective	higher, further (of education)	advanced, going beyond
+vidneforklaring	Noun	witness statement
 vidnesbyrd	Noun	evidence, proof	testimony, witness account
 vintage	Adjective	vintage (old and of good quality)
 vinyl	Noun	vinyl record	vinyl (plastic)
@@ -1015,8 +1139,10 @@ vision	Noun	vision, idea of the future	vision, dream, mental image
 voksenuddannelsescenter	Noun	adult education centre (VUC)
 volt	Noun	volt
 volumen	Noun	volume, size, amount	volume, loudness	volume (one book in a set)
+vrimle	Verb	to swarm	to be full (vrimle med: to be full of)
 vs	Abbreviation	versus, against (versus)
 vægttab	Noun	weight loss
+vælgermøde	Noun	election meeting
 værdipapir	Noun	security, bond, share (finance)
 wauw	Interjection	wow
 web	Noun	web, World Wide Web

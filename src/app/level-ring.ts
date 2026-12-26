@@ -5,9 +5,9 @@
  * It was a ring, and keeps that name in the code: a strip of levels above the
  * word, like the phone's own edit menu.
  */
-import { effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
+import { keptSetting, onOrOff } from '../kept-setting';
 import { cellAt, layoutStrip, type StripBox, type StripLayout, type StripOrientation } from '../levels/strip';
-import { readStored, writeStored } from '../storage';
 
 export interface OpenRing {
   /** Where the strip is and how its cells lie. */
@@ -68,5 +68,4 @@ export const TAP_CHANGES_LEVEL_KEY = 'hilight-tap-changes-level';
  * interviews expected a definition, and two marked words Known without wanting to. The value has always been kept from
  * the first visit on, so a device that used HiLight before has 'on' and keeps it.
  */
-export const clickChangesLevel = signal(readStored(TAP_CHANGES_LEVEL_KEY) === 'on');
-effect(() => void writeStored(TAP_CHANGES_LEVEL_KEY, clickChangesLevel.value ? 'on' : 'off'));
+export const clickChangesLevel = keptSetting(TAP_CHANGES_LEVEL_KEY, onOrOff('off'));

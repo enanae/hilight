@@ -1,10 +1,8 @@
 {
   "branch": "claude/project-thread-hnr5mb",
-  "why": "Why a hidden tab with a finished book grows while another tab loads the Japanese pack: with and without the service worker",
+  "why": "Which part of the service worker holds 180 MB in a hidden tab while another tab loads the Japanese pack",
   "runs": [
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nosw" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nosw" }
+    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nofetch" },
+    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nokeep" }
   ]
 }

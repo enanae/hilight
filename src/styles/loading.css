@@ -73,7 +73,7 @@
   justify-content: center;
   gap: var(--gap-rows);
   padding: 0 var(--space-7);
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--bg);
 }
 
@@ -87,7 +87,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk);
   box-shadow: var(--shadow-up);
 }

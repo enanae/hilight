@@ -145,7 +145,6 @@ textarea {
   background: var(--fill) padding-box;
   color: var(--text-muted);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 :is(.placed-message-close, .hl-assumed-close, .hl-message-close, .reading-order-close) {
   margin-inline: -8px;

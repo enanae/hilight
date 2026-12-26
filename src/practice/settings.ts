@@ -4,8 +4,7 @@
  * start (Settings → Marks, story P8), and how many words the last session
  * took, which the next one offers first (story P2, R21 D: 5, 12, 20 or all).
  */
-import { effect, signal } from '@preact/signals';
-import { readStored, writeStored } from '../storage';
+import { keptSetting, onOrOff } from '../kept-setting';
 import { TIME_AWAY_MS } from '../time-away';
 import { readStartStep, writeStartStep, type StartStep } from './steps';
 
@@ -20,8 +19,7 @@ export function readPhraseOrder(value: unknown): PhraseOrder | undefined {
   return PHRASE_ORDERS.includes(value as PhraseOrder) ? (value as PhraseOrder) : undefined;
 }
 
-export const practicePhrases = signal<PhraseOrder>(readPhraseOrder(readStored(PRACTICE_PHRASES_KEY)) ?? 'mixed');
-effect(() => void writeStored(PRACTICE_PHRASES_KEY, practicePhrases.value));
+export const practicePhrases = keptSetting<PhraseOrder>(PRACTICE_PHRASES_KEY, { read: (stored) => readPhraseOrder(stored) ?? 'mixed', write: (order) => order });
 
 /**
  * How many words a session takes, one list for Practice, the warm-up and Sort (Ane, 10 Dec): 5, 12 or 20. Practice
@@ -45,13 +43,11 @@ export function readPracticeSize(value: unknown): PracticeSize {
   return readSessionSize(value);
 }
 
-export const sessionSize = signal<PracticeSize>(readPracticeSize(readStored(SESSION_SIZE_KEY)));
-effect(() => void writeStored(SESSION_SIZE_KEY, String(sessionSize.value)));
+export const sessionSize = keptSetting<PracticeSize>(SESSION_SIZE_KEY, { read: readPracticeSize, write: String });
 
 /** When the reader last picked a size themselves (ms since 1970; 0 when never): see sizeAfterTimeAway. */
 const SIZE_PICKED_KEY = 'hilight-practice-size-picked';
-export const sizePickedAt = signal<number>(Number(readStored(SIZE_PICKED_KEY)) || 0);
-effect(() => void writeStored(SIZE_PICKED_KEY, String(sizePickedAt.value)));
+export const sizePickedAt = keptSetting<number>(SIZE_PICKED_KEY, { read: (stored) => Number(stored) || 0, write: String });
 
 /** The reader picks a size: kept for the next sessions, and marks that they chose it now (see sizeAfterTimeAway). */
 export function pickSize(size: PracticeSize, now = Date.now()): void {
@@ -138,16 +134,15 @@ export function storedStartSteps(steps: Readonly<Record<string, StartStep>>): Re
   return Object.fromEntries(Object.entries(steps).map(([id, step]) => [id, writeStartStep(step)]));
 }
 
-function readStartSteps(): Record<string, StartStep> {
+function readStartSteps(stored: string | null): Readonly<Record<string, StartStep>> {
   try {
-    return cleanStartSteps(JSON.parse(readStored(START_STEPS_KEY) ?? '{}'));
+    return cleanStartSteps(JSON.parse(stored ?? '{}'));
   } catch {
     return {};
   }
 }
 
-export const chosenStartSteps = signal<Readonly<Record<string, StartStep>>>(readStartSteps());
-effect(() => void writeStored(START_STEPS_KEY, JSON.stringify(storedStartSteps(chosenStartSteps.value))));
+export const chosenStartSteps = keptSetting(START_STEPS_KEY, { read: readStartSteps, write: (steps) => JSON.stringify(storedStartSteps(steps)) });
 
 
 /**
@@ -157,5 +152,4 @@ effect(() => void writeStored(START_STEPS_KEY, JSON.stringify(storedStartSteps(c
  * offers the next level up on its end screen, and a miss moves the step alone.
  */
 export const PRACTICE_MOVES_LEVELS_KEY = 'hilight-practice-moves-levels';
-export const practiceMovesLevels = signal<boolean>(readStored(PRACTICE_MOVES_LEVELS_KEY) !== 'off');
-effect(() => void writeStored(PRACTICE_MOVES_LEVELS_KEY, practiceMovesLevels.value ? 'on' : 'off'));
+export const practiceMovesLevels = keptSetting(PRACTICE_MOVES_LEVELS_KEY, onOrOff('on'));

@@ -5,6 +5,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type DelayedSave, delayedSave } from '../../save-when-leaving';
+import { OWN_WORDS } from '../../typing-help';
 
 /** How long after the last key the note is saved (at once if the page is hidden or left before then). */
 const SAVE_AFTER_MS = 400;
@@ -47,7 +48,7 @@ export function NoteBox({ stored, printed, line, save: keep, autoFocus = false }
         class="note-tab-field"
         rows={4}
         enterkeyhint="done"
-        dir="auto"
+        {...OWN_WORDS}
         aria-label={`Note about ${printed}`}
         // Opened by "Add a note" on the word page: one tap and you type.
         autoFocus={autoFocus}

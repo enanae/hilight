@@ -40,7 +40,7 @@ import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { closestText } from '../../closest-text';
 import { definitionAmong, definitionOf, groupsOf, readingShown } from '../../shown-definition';
-import { cutShort, useLookup } from './meaning';
+import { cutToRow, useLookup } from './meaning';
 import { flatSenses, type ChosenSense } from './define-groups';
 import { useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
 import { DefineTab } from './DefineTab';
@@ -257,7 +257,7 @@ function WordHead(props: {
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
   const shown = chosen ?? (result?.ok && hasMeanings(result.entry) ? definitionOf(result.entry, { language, word: group.key }, null) : null);
-  const definition = shown && [cutShort(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
+  const definition = shown && [cutToRow(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.
   void wordSplitting.value;
   const reading = readingShown(language, group.key, shown?.sense.text);

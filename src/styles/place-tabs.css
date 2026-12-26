@@ -23,7 +23,6 @@
   letter-spacing: -0.2px;
   white-space: nowrap;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .place-tab-icon {

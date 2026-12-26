@@ -1,160 +1,1006 @@
 # Usual senses of da words where Wiktionary lists another first (tools/build-usual-senses.py).
+administrere	Verb	to manage, to administer
+administrerende	Adjective	managing (administrerende direktør: managing director)
+advare	Verb	to warn
+afbryde	Verb	to interrupt; to cut off
 afdeling	department
+affære	Noun	affair
 afføring	feces
-afhængig	dependent
-aftale	agreement
-aktuel	current
+afhængig	Adjective	dependent; addicted
+afhængighed	Noun	addiction, dependence
+aflevering	Noun	delivery, handing in; pass (in football)
+afslutning	Noun	end, conclusion
+afsløre	Verb	to reveal
+afsnit	Noun	section, paragraph; episode
+afstemning	Noun	vote, ballot
+aftale	Noun	agreement, arrangement; appointment
+aftale	Verb	to agree on
+afvente	Verb	to await
+afvise	Verb	to reject, to turn down
+agte	Verb	to intend
+aktiv	Adjective	active
+aktuel	Adjective	current, topical
 almen	general
 almindelig	common
+analyse	Noun	analysis
+anbefale	Verb	to recommend
 anden	second
+andres	Pronoun	other people's
+anerkende	Verb	to recognise, to acknowledge
+anfører	Noun	captain, leader
+anfører	Verb	leads; states
+angiveligt	Adverb	allegedly, reportedly
 angst	fear
-anklage	indictment
+anholde	Verb	to arrest
+anklage	Noun	accusation, charge
+anklage	Verb	to accuse
+anklager	Noun	accusations; prosecutor
+ankomme	Verb	to arrive
+anmelder	Noun	reviewer, critic
+ansøger	Noun	applicant
+antal	Noun	number (of something)
+antyde	Verb	to suggest, to hint
+arbejde	Noun	work, job
+arbejde	Verb	to work
+art	Noun	kind, species
+aske	Noun	ash, ashes
+bad	Verb	asked; prayed
+bad	Noun	bath, shower
+bagagerum	Noun	boot (of a car), trunk
+bagefter	Adverb	afterwards; behind
+bageste	Adjective	rearmost, at the back
+bank	Noun	bank
+banke	Verb	to knock, to beat
+bar	Noun	bar (for drinks)
+bar	Adjective	bare
+bar	Verb	carried; wore
 barsel	leave
+beboer	Noun	resident, inhabitant
+bede	Verb	to ask; to pray
+bedre	Adjective	better
+bedst	Adjective	best
+bedste	Adjective	best
+befinde	Verb	to be (befinde sig: to be in a place)
 begavet	gifted
+begynde	Verb	to begin, to start
+behandle	Verb	to treat
 bekendt	acquaintance
-bo	live
+beløb	Noun	amount (of money)
+ben	Noun	leg; bone
+benægte	Verb	to deny
+besidde	Verb	to possess
+besked	Noun	message
+beskytte	Verb	to protect
+beslutte	Verb	to decide
+bestemme	Verb	to decide, to determine
+bestemt	Adverb	definitely
+bestemt	Adjective	definite, particular
+bestille	Verb	to order, to book
+bestyrelse	Noun	board (of a company or club)
+betale	Verb	to pay
+betjene	Verb	to serve; to operate (a machine)
+betjent	Noun	police officer
+betjente	Noun	police officers
+betragte	Verb	to regard, to look at
+betragter	Verb	regards, looks at
+betyde	Verb	to mean
+betydelig	Adjective	considerable
+betydeligt	Adverb	considerably
+betydning	Noun	meaning; importance
+bevare	Verb	to preserve, to keep
+bevidst	Adjective	aware, conscious; deliberate
+bide	Verb	to bite
+bidrag	Noun	contribution
+billetpris	Noun	ticket price, fare
+binde	Verb	to tie, to bind
+bjærge	Verb	to rescue
+blad	Noun	leaf; magazine
+blød	Adjective	soft
+bo	Verb	to live (in a place)
+bort	Adverb	away
+bortset	Adverb	apart (bortset fra: apart from)
 bov	bow
+brand	Noun	fire
 bringe	bring
 bryde	break
 brydning	wrestling
+bud	Noun	offer, bid; commandment
 buk	buck
+bund	Noun	bottom
+bundet	Verb	tied, bound
+bygge	Verb	to build
 byggeri	construction
+bygning	Noun	building
 byrde	burden
+bære	Verb	to carry
 bølle	bully
 bøn	prayer
 bøsse	gay
+central	Adjective	central
+chef	Noun	boss, manager
+dages	dawn
 datid	past
 dejlig	lovely
+del	Noun	part
+dele	Verb	to share, to divide
+deltage	Verb	to take part
+deltager	Noun	participant
+deltager	Verb	takes part
+demokrat	Noun	democrat
+detalje	Noun	detail
+diskussion	Noun	discussion
+dom	Noun	judgment, sentence, verdict
+drager	Noun	dragons; kites
 dragt	suit
+dreje	Verb	to turn (dreje sig om: to be about)
+drikke	Verb	to drink
+drive	Verb	to run (a business); to drift
+dræbe	Verb	to kill
+dukke	Verb	to appear (dukke op: to turn up)
+dukke	Noun	doll
 dyrke	grow
 dæmpe	dampen
+død	Adjective	dead
+død	Noun	death
+døgn	Noun	day and night, 24 hours
+dømme	Verb	to judge, to sentence
 effekt	effect
+efterhånden	Adverb	gradually, by now
 egentlig	really
+egne	Verb	to be suitable (egne sig til)
+eksisterende	Adjective	existing
+ekstra	Adjective	extra
+ekstrem	Adjective	extreme
+el	Noun	electricity
+embedsmand	Noun	official, civil servant
+engagement	Noun	commitment, involvement
+enig	Adjective	in agreement (være enig: to agree)
 enkel	simple
+enkelt	Adjective	single; simple
+enkelte	Adjective	a few; individual
+ens	Adjective	alike, the same
 erhverve	acquire
+erklære	Verb	to declare
+erstatning	Noun	compensation; replacement
 etikette	etiquette
-fange	prisoner
+eventuel	Adjective	possible
+eventuelt	Adverb	possibly, if necessary
+faktisk	Adverb	actually, in fact
+faktisk	Adjective	actual, real
+fald	Noun	fall, drop
+fald	Noun	case (i hvert fald: in any case)
+falde	Verb	to fall
+familie	Noun	family
+fange	Verb	to catch
+fange	Noun	prisoner
+fanget	Verb	caught; trapped
+fantastisk	Adjective	fantastic
+farve	Noun	colour
+fascinerende	Adjective	fascinating
+fast	Adjective	firm, fixed, permanent
+fastholde	Verb	to maintain, to insist on; to hold on to
+fed	Adjective	fat; cool, great (informal)
+fedt	Noun	fat, grease
 fejl	error
 fejlagtig	erroneous
-foreslå	propose
+fest	Noun	party, celebration
+fig	Abbreviation	fig., figure (figur)
+film	Noun	film, movie
+finde	Verb	to find
+fjern	Adjective	distant
+fjerne	Verb	to remove
+fjernet	Verb	removed
+flamme	Noun	flame
+flot	Adjective	great, fine; good-looking
+flytte	Verb	to move
+flåde	Noun	fleet; raft
+fnise	Verb	to giggle
+folk	Noun	people
+forbi	Preposition	past, by
+forbi	Adverb	over, finished
+forbrug	Noun	consumption
+fordel	Noun	advantage
+fordele	Verb	to distribute, to share out
+foregå	Verb	to take place, to happen
+foregående	Adjective	previous
+forekomme	Verb	to occur; to seem
+foreligge	Verb	to exist, to be available
+forelsket	Adjective	in love
+foreløbig	Adverb	for now, so far
+foreløbig	Adjective	temporary, provisional
+foreslå	Verb	to suggest, to propose
+foretage	Verb	to carry out, to do
+foretagende	Noun	business, undertaking
+foretaget	Verb	done, carried out
 forfatning	constitution
+forhandle	Verb	to negotiate; to sell
+forhandler	Noun	dealer; negotiator
+forhandling	Noun	negotiation
+forhold	Noun	relationship; conditions
+forklare	Verb	to explain
+forlade	Verb	to leave
+forleden	Adverb	the other day
+forløb	Noun	course (of events)
 forløsning	redemption
+form	Noun	form, shape
+formentlig	Adverb	presumably
+fornemmelse	Noun	feeling, sensation
 forræderi	treason
+forskel	Noun	difference
+forspring	Noun	lead, head start
 forstærkning	reinforcement
 forsvare	defend
+forsøg	Noun	attempt, try; experiment
+forsøge	Verb	to try
+fortid	Noun	past
+fortsat	Adverb	still
+fortsætte	Verb	to continue
+fortælle	Verb	to tell
+forud	Adverb	in advance, ahead
+foruden	Preposition	besides, in addition to
+forudsige	Verb	to predict
 forudsætning	prerequisite
+forvente	Verb	to expect
+forårsage	Verb	to cause
+forøgelse	Noun	increase
 frelse	salvation
+fremmest	Adverb	foremost (først og fremmest: above all)
+fremsætte	Verb	to put forward (a proposal)
+fri	Adjective	free
 fræk	naughty
+fuld	Adjective	full; drunk
+funktion	Noun	function
+fylde	Verb	to fill; to turn (an age)
+fyr	Noun	guy
+fyre	Verb	to fire, to sack
+fysisk	Adjective	physical
+fællesskab	Noun	community
+fænomen	Noun	phenomenon
+færre	Adjective	fewer
+færrest	Adjective	fewest
+færreste	Adjective	fewest (de færreste: very few people)
+fætter	Noun	cousin (male)
+føde	Verb	to give birth to
+føde	Noun	food
+født	Adjective	born
+føle	Verb	to feel
+følge	Verb	to follow
+følgende	Adjective	following
+føre	Verb	to lead
+førende	Adjective	leading
+føring	Noun	lead (in a game)
+gal	Adjective	wrong; mad, angry
+galt	Adjective	wrong; mad
+gammel	Adjective	old
+gang	Noun	time (en gang: once); hallway
 ganske	quite
+gemme	Verb	to hide; to save, to keep
+gennemføre	Verb	to carry out, to complete
 genstand	object
-gribe	seize
+gentage	Verb	to repeat
+gentagen	Adjective	repeated
+gentagne	Adjective	repeated (gentagne gange: repeatedly)
+gerne	Adverb	gladly; usually (jeg vil gerne: I would like to)
+gift	Adjective	married
+gift	Noun	poison
+gifte	Verb	to marry (gifte sig: to get married)
+glemme	Verb	to forget
+godkende	Verb	to approve
+grad	Noun	degree
+gribe	Verb	to seize, to catch
+grine	Verb	to laugh
+grund	Noun	reason; ground, plot of land
+gruppe	Noun	group
+grænse	Noun	border; limit
+gymnasium	Noun	upper secondary school
+gård	Noun	farm; courtyard
+gældende	Adjective	valid, in force
+gøre	Verb	to do, to make
+handel	Noun	trade
+handle	Verb	to act; to shop, to trade (handle om: to be about)
+hav	Noun	sea
+hed	Verb	was called
+hed	Adjective	hot
+hedde	Verb	to be called
+hel	Adjective	whole
+helhed	Noun	whole
+helst	Adverb	preferably, most of all
+hen	Adverb	over, to (a place)
+hensyn	Noun	consideration (med hensyn til: with regard to)
+hente	Verb	to fetch, to pick up
+herunder	Adverb	including; below
+hidtidig	Adjective	previous, up to now
+historie	Noun	story; history
+historisk	Adjective	historical
+hjerne	Noun	brain
+hjælpe	Verb	to help
+hold	Noun	team; class (group of students)
+holde	Verb	to hold, to keep
+holdning	Noun	attitude, opinion; posture
 hollandsk	dutch
+hoved	Noun	head
+humor	Noun	humour
+hurtig	Adjective	quick, fast
+hurtigt	Adverb	quickly, fast
+huske	Verb	to remember
+husstand	Noun	household
+hvile	Verb	to rest
+hvile	Noun	rest
+hylde	Verb	to praise, to celebrate
+hylde	Noun	shelf
+hyldes	Verb	to be praised, to be celebrated
+hælde	Verb	to pour; to lean
+hær	Noun	army
+høj	Adjective	high, tall; loud
 højlydt	loudly
+højst	Adverb	at most; highly
+høre	Verb	to hear
+høring	Noun	hearing
+iagttage	Verb	to observe, to watch
+idet	Conjunction	as, since; while
+igennem	Preposition	through
+ild	Noun	fire
 inden	before
+indre	Adjective	inner
+indsat	Noun	prisoner, inmate
+indsats	Noun	effort
+indstille	Verb	to adjust; to nominate; to stop (indstille arbejdet: to stop work)
+indvandrer	Noun	immigrant
+interesseret	Adjective	interested
+international	Adjective	international
+involvere	Verb	to involve
+iøvrigt	Adverb	by the way, moreover
+jagt	Noun	hunt, hunting; chase
 jarl	earl
 jo	yes
+jord	Noun	earth, soil, land
+jorden	Noun	the earth, the ground
+jordskælv	Noun	earthquake
+journalist	Noun	journalist
+jysk	Adjective	from Jutland
+kalde	Verb	to call
 kalk	lime
 kammerat	comrade
+kamp	Noun	fight, battle; match (in sport)
+karakter	Noun	character; mark, grade (at school)
+kaste	Verb	to throw
 kaution	bail
+kedelig	Adjective	boring
+kende	Verb	to know (a person or thing)
+kigge	Verb	to look
+kilde	Noun	source; spring (of water)
+kinesisk	Adjective	Chinese
+kl	Abbreviation	at, o'clock (klokken)
+klage	Verb	to complain
+klage	Noun	complaint
 klap	Noun	pat, clap; flap
+klar	Adjective	clear; ready
+klokke	Noun	clock, time (klokken to: two o'clock); bell
+klæde	Verb	to dress; to suit
 km	Abbreviation	kilometre (kilometer)
+knap	Adverb	barely, just under
+knap	Noun	button
 knold	tuber
 knække	crack
+komme	Verb	to come
+kommende	Adjective	coming, upcoming
+koncentrere	Verb	to concentrate
+kone	Noun	wife
 kost	diet
 kraft	force
+kraftig	Adjective	powerful, strong, heavy
+kreds	Noun	circle; district
+krone	Noun	crown; krone (Danish money)
+kryds	Noun	cross; crossroads
+kræve	Verb	to demand, to require
+kusine	Noun	cousin (female)
+kvarter	Noun	quarter of an hour; neighbourhood
+kvinde	Noun	woman
+kvindelig	Adjective	female
 kæmpe	fight
+kær	Adjective	dear
+kæreste	Noun	boyfriend, girlfriend
+køb	Noun	purchase
+købe	Verb	to buy
+københavnsk	Adjective	from Copenhagen
+køre	Verb	to drive; to go (by car or train)
+lade	Verb	to let
+lang	Adjective	long
+langsom	Adjective	slow
+langsomt	Adverb	slowly
+last	Noun	load, cargo; vice
+lav	Adjective	low
+lave	Verb	to make, to do
+le	Verb	to laugh
+led	Verb	suffered; searched
+led	Noun	joint; link
+ledelse	Noun	management, leadership
+ledig	Adjective	free, vacant; unemployed
+ledning	Noun	wire, cable
 leje	rent
-lettelse	relief
+lejlighed	Noun	flat, apartment; occasion
+lektor	Noun	lecturer, associate professor
+let	Adjective	light; easy
+let	Adverb	easily, lightly
+lette	Verb	to take off (of a plane); to make easier
+lettelse	Noun	relief
+leve	Verb	to live
+levende	Adjective	living, alive
+levere	Verb	to deliver, to supply
+levetid	Noun	lifetime
+lig	Noun	body, corpse
+lig	Adjective	equal to; like
 lige	straight
-ligegyldig	indifferent
+ligegyldig	Adjective	unimportant; indifferent
+ligge	Verb	to lie; to be (in a place)
+ligne	Verb	to look like, to resemble
+lignende	Adjective	similar
 lind	linden
 lineær	linear
-loft	ceiling
+live	Adverb	live (as it happens)
+lo	Verb	laughed
+lod	Verb	let
+loft	Noun	ceiling; attic
+lov	Noun	law; permission
+love	Verb	to promise
+lover	Verb	promises
 lovlig	legal
+lyde	Verb	to sound
+lykkes	Verb	to succeed
 lyne	lightning
+lys	Noun	light; candle
+lys	Adjective	light, bright
+lyst	Noun	desire (have lyst til: to feel like)
+lægge	Verb	to lay, to put
+længe	Adverb	for a long time
+længere	Adjective	longer
+længere	Adverb	longer; further (ikke længere: no longer)
+længst	Adjective	longest; furthest
+længste	Adjective	longest
+lære	Verb	to learn; to teach
+lærte	Verb	learned; taught
+læse	Verb	to read
+læse	Noun	load
+løb	Verb	ran
+løb	Noun	run, race
+løbende	Adjective	continuous, ongoing
+lød	Verb	sounded
+løfte	Noun	promise
+løfte	Verb	to lift
+løg	Noun	onion
+løs	Adjective	loose
+løse	Verb	to solve; to loosen
+løsning	Noun	solution
+mad	Noun	food
 magasin	magazine
 mager	skinny
-melde	report
+mandat	Noun	seat (in parliament); mandate
+mandskab	Noun	crew
+mangle	Verb	to lack, to be missing
+manglende	Adjective	missing, lacking
+masse	Noun	mass; lot (masser af: lots of)
+meddele	Verb	to inform, to announce
+megen	Adjective	much, a lot of
+melde	Verb	to report
 men	but
+mene	Verb	to think, to be of the opinion; to mean
+menes	Verb	is thought, is believed
+mening	Noun	opinion; meaning
+menneske	Noun	person, human being
+meste	Adjective	most
 mesterskab	championship
+middag	Noun	dinner; midday
+middel	Noun	means, remedy
+midler	Noun	means, funds
+midlertidig	Adjective	temporary
+midt	Adverb	in the middle
+million	Noun	million
+minde	Noun	memory; memorial
+minde	Verb	to remind (minde om)
+mindes	Verb	to remember, to commemorate
+mindre	Adjective	smaller, less
+mindst	Adverb	least; at least
+mindste	Adjective	smallest, least
+miste	Verb	to lose
+moder	Noun	mother
+moderne	Adjective	modern
+modstand	Noun	resistance
+modtagelse	Noun	reception
 mos	moss
+mulighed	Noun	possibility, opportunity
+myndighed	Noun	authority
+myrde	Verb	to murder
+måde	Noun	way, manner
+mål	Noun	goal, aim; measurement
 måler	meter
 mægler	broker
-mærke	brand
+mængde	Noun	amount, quantity
+mærke	Verb	to notice, to feel
+mærke	Noun	mark; brand
+møder	Verb	meets; meet
 møg	dung
+mønster	Noun	pattern
+mønstre	Noun	patterns
+mørke	Noun	darkness
+nakke	Noun	back of the neck
+narre	Verb	to fool, to trick
+nat	Noun	night
+national	Adjective	national
+navn	Noun	name
 nemlig	namely
+netop	Adverb	just, precisely
+nikke	Verb	to nod
 nok	enough
+normalt	Adverb	normally, usually
+notere	Verb	to note, to write down
+nyde	Verb	to enjoy
+nyere	Adjective	newer, recent
+nyeste	Adjective	newest, latest
+nyhed	Noun	news; something new
+nylig	Adverb	recently (for nylig: recently)
 nys	sneeze
+næppe	Adverb	hardly, probably not
+nær	Adjective	near, close
+nær	Adverb	near, close
+nære	Verb	to feed, to nourish
 nærme	approach
+nærmere	Adverb	closer; in more detail
+nærmest	Adverb	almost, more or less
+nærmest	Adjective	nearest, closest
+nærmeste	Adjective	nearest, closest
+næste	Adjective	next
+næste	Noun	neighbour (in the Bible)
 næsten	almost
+nævne	Verb	to mention
+offer	Noun	victim; sacrifice
+ofre	Verb	to sacrifice
+ofre	Noun	victims
+olie	Noun	oil
+omfatte	Verb	to include, to cover
+omfattende	Adjective	extensive
+omgang	Noun	round; contact (with people)
+omgående	Adverb	immediately, at once
+område	Noun	area
+omstændighed	Noun	circumstance
+omtale	Noun	mention, publicity
+omtale	Verb	to mention
+omvendt	Adverb	the other way round, conversely
+omvendt	Adjective	opposite, reverse
+opbygge	Verb	to build up
+operation	Noun	operation
+opfordre	Verb	to encourage, to call on
+opføre	Verb	to behave (opføre sig); to build; to perform
+opgive	Verb	to give up; to state
 oplagt	obvious
+oplyse	Verb	to inform, to state
 opmuntre	encourage
+opnå	Verb	to achieve
+oppe	Adverb	up (at a higher place)
 opret	upright
+opstille	Verb	to set up; to stand (in an election)
+opstilling	Noun	line-up, arrangement
+optage	Verb	to record; to take up
+optaget	Adjective	busy, occupied
+ord	Noun	word
+ordentlig	Adjective	proper, decent
+ordentligt	Adverb	properly
+orke	Verb	to have the energy to
+overensstemmelse	Noun	agreement (i overensstemmelse med: in accordance with)
+overfor	Preposition	opposite; towards, to
+overfor	Adverb	opposite
+overføre	Verb	to transfer
 overgang	transition
 overkommelig	affordable
+overlevende	Noun	survivor
+overraskende	Adjective	surprising
+overskud	Noun	profit, surplus
+overtage	Verb	to take over
+overtaget	Verb	taken over
+overtal	Noun	majority
+overveje	Verb	to consider
+overvældende	Adjective	overwhelming
+overvære	Verb	to attend, to watch
+ovre	Adverb	over (derovre: over there)
 palæ	mansion
+par	Noun	pair, couple (et par: a few)
+parti	Noun	party (political); match, game
+passe	Verb	to look after; to fit, to suit
+passende	Adjective	suitable
+passer	Verb	fits, suits; looks after
 patron	cartridge
-pille	pill
+personlig	Adjective	personal
+pille	Noun	pill
+pille	Verb	to peel; to fiddle
 pinlig	embarrassing
-plan	level
+placere	Verb	to place, to put
+plads	Noun	place, space; seat; square (in a town)
+plage	Verb	to bother, to trouble
+plage	Noun	nuisance, trouble
+plan	Noun	plan; level
 pleje	Verb	to usually do (jeg plejer at læse: I usually read)
 pleje	Verb	to look after, to nurse
 pleje	Noun	care, nursing
-punkt	point
+pludselig	Adverb	suddenly
+pludselig	Adjective	sudden
+position	Noun	position
+praktik	Noun	work experience, internship
+praktisk	Adjective	practical
+pres	Noun	pressure
+presse	Noun	press, the media
+presse	Verb	to press, to push
+primær	Adjective	primary
+primært	Adverb	mainly, primarily
+privat	Adjective	private
+præge	Verb	to mark, to influence
+præget	Verb	marked, influenced (præget af: marked by)
+præstation	Noun	performance, achievement
+præstere	Verb	to achieve
+prøve	Verb	to try
+prøve	Noun	test, trial; sample
+punkt	Noun	point
+puste	Verb	to blow
 putte	putt
+pågældende	Adjective	in question, concerned
+ramme	Verb	to hit; to affect
+ramme	Noun	frame
+ramt	Verb	hit, affected
+redaktion	Noun	editorial office
+regering	Noun	government
+regne	Verb	to rain; to calculate; to expect (regne med)
+regnskab	Noun	accounts (of money)
+rejse	Verb	to travel; to raise
+rejse	Noun	journey, trip
+relativt	Adverb	relatively
+ren	Adjective	clean, pure
 rende	drain
+rent	Adverb	purely, quite
+rent	Adjective	clean, pure
+republikaner	Noun	Republican
+rest	Noun	rest, remainder
+ret	Noun	right; court (of law); dish (of food)
+ret	Adverb	quite, rather
+ret	Adjective	straight, right
 rette	aim
+retten	Noun	the court (of law); the right; the dish (of food)
+ri	Verb	to ride (a horse)
+rig	Adjective	rich
+rige	Noun	kingdom, empire
 rim	rhyme
+ringe	Verb	to ring, to call (by telephone)
+ringe	Adjective	poor, slight
+roman	Noun	novel
 ros	Noun	praise
+rosa	Adjective	pink
 rude	window
 rustning	armor
+rykke	Verb	to move; to tug
+rystede	Verb	shook
+råbe	Verb	to shout
+råd	Noun	advice; council
+rådighed	Noun	disposal (til rådighed: available)
+række	Noun	row, line; series
+række	Verb	to reach, to hand
+rør	Noun	pipe, tube
+rør	Verb	touch; stir
+sag	Noun	matter, case
 saltvand	water
+samarbejde	Noun	cooperation
+samarbejde	Verb	to work together, to cooperate
 samfund	community
+samle	Verb	to collect, to gather
+samlet	Adjective	total, overall; gathered
+samtidig	Adverb	at the same time
+samtidig	Adjective	simultaneous; contemporary
+satse	Verb	to bet on, to go for (satse på)
+score	Verb	to score
 selvfølgelig	course
+sen	Adjective	late
+sende	Verb	to send
+sender	Verb	sends
+sendes	Verb	is sent, are sent
 sending	consignment
+senere	Adverb	later
+senest	Adverb	latest, most recently; at the latest
+seneste	Adjective	latest, most recent
+sidde	Verb	to sit
+side	Noun	side; page
+sidst	Adverb	last
+sige	Verb	to say
+sigte	Verb	to aim; to charge (with a crime)
+sigte	Noun	aim, purpose; sight
+sikker	Adjective	sure, certain; safe
+sikre	Verb	to ensure; to protect
+sinde	Noun	mind (nogen sinde: ever)
+sjov	Adjective	funny, fun
+sjov	Noun	fun
 skab	cabinet
-ske	happen
+skabe	Verb	to create
+skade	Verb	to harm, to damage
+skade	Noun	damage, injury
+skat	Noun	tax; treasure; darling
+ske	Verb	to happen
+ske	Noun	spoon
 skift	change
+skifte	Verb	to change
+skiftet	Verb	changed
+skinne	Verb	to shine
+skinne	Noun	rail
+skjule	Verb	to hide
+skridt	Noun	step
+skrive	Verb	to write
 skur	shed
 sky	cloud
+skyld	Noun	blame, guilt; sake (for min skyld: for my sake)
+skyldes	Verb	to be due to
 skål	bowl
 skæg	beard
+skære	Verb	to cut
+skøn	Adjective	lovely, beautiful
+skønt	Conjunction	although
+skønt	Adjective	lovely
 skør	crazy
+slap	Verb	escaped, got away; let go
+slap	Adjective	loose, limp
+slappe	Verb	to loosen (slappe af: to relax)
+slet	Adverb	at all (slet ikke: not at all)
+slette	Verb	to delete
+slettet	Verb	deleted
+slippe	Verb	to let go; to escape
 sludder	nonsense
 slurk	sip
 slut	end
 slutning	ending
-slå	beat
+slå	Verb	to hit, to beat
+smed	Noun	blacksmith
+smed	Verb	threw
+smerte	Noun	pain
+smide	Verb	to throw
 smidig	flexible
+små	Adjective	small, little
 snak	Noun	talk, chat
+snarere	Adverb	rather
+snavset	Adjective	dirty
 snurre	spinning
+sommetider	Adverb	sometimes
+sortere	Verb	to sort
 spare	save
+spids	Noun	point, tip
+spids	Adjective	pointed, sharp
+spil	Noun	game
+spille	Verb	to play
+spiller	Noun	player
+spiller	Verb	plays
 spinkel	flimsy
+spise	Verb	to eat
 spole	coil
+springe	Verb	to jump
+spænde	Verb	to tighten
+spænding	Noun	excitement, tension
+spændt	Adjective	excited; tense
+spørge	Verb	to ask
 stabil	stable
 stadig	still
+stamme	Verb	to originate (stamme fra: to come from)
+stamme	Noun	trunk (of a tree); tribe
+stand	Noun	condition, state; stand
+stand	Noun	able (i stand til: able to)
+start	Noun	start
+starte	Verb	to start
+stat	Noun	state
+steg	Verb	rose, climbed
+steg	Noun	roast
+stemme	Noun	voice; vote
+stemme	Verb	to vote; to be right
+stige	Verb	to rise, to climb
+stige	Noun	ladder
+stigende	Adjective	rising, increasing
 stigning	increase
+stik	Noun	stab, sting; plug (holde stik: to hold true)
+stikke	Verb	to stick, to sting, to stab
+stille	Verb	to put, to place
+stille	Adjective	quiet, still
+stille	Adverb	quietly
+stirre	Verb	to stare
+stof	Noun	material, substance; drug
+stol	Noun	chair
+stole	Verb	to trust (stole på)
 stop	Noun	stop
+stoppe	Verb	to stop
+straks	Adverb	at once, immediately
+stram	Adjective	tight; strict
+strid	Noun	dispute, conflict
+strid	Adjective	rough, tough
 stræde	strait
+strøm	Noun	current; electricity; stream
 studie	study
-styre	rule
+stykke	Noun	piece
+stykker	Noun	pieces; some (et par stykker: a few)
+styre	Verb	to control, to run; to steer
+styre	Noun	control, rule, government
+styrende	Adjective	governing
+styrke	Noun	strength; force
+styrke	Verb	to strengthen
+stå	Verb	to stand
+stående	Adjective	standing
+ståsted	Noun	standpoint
+større	Adjective	bigger, larger
+størst	Adjective	biggest, largest
+største	Adjective	biggest, largest
+støtte	Noun	support
+støtte	Verb	to support
 sur	sour
 sut	pacifier
+svare	Verb	to answer
+svin	Noun	pig
 svækkelse	weakening
+svær	Adjective	difficult, hard; heavy
+svær	Noun	pork rind
+synge	Verb	to sing
+sår	Noun	wound
+såre	Verb	to hurt, to wound
+sælge	Verb	to sell
+særlig	Adjective	special
+særligt	Adverb	especially
+sæson	Noun	season
+sæt	Noun	set
+sæt	Verb	put, set
+sætte	Verb	to put, to set
+søge	Verb	to look for; to apply for
+sønner	Noun	sons
+sørge	Verb	to see to, to make sure (sørge for); to grieve
+tabe	Verb	to lose; to drop
+tag	Noun	roof
+tag	Verb	take
+tage	Verb	to take
+taktisk	Adjective	tactical
+tale	Verb	to speak, to talk
+tale	Noun	speech
+taler	Verb	speaks, talks
+taler	Noun	speaker
+tegn	Noun	sign
+tegne	Verb	to draw
+tegner	Verb	draws
+tegner	Noun	illustrator
+tidligere	Adverb	earlier, previously
+tidligere	Adjective	earlier, former
+tilbud	Noun	offer; special offer
+tilbyde	Verb	to offer
+tilfredsstillende	Adjective	satisfactory
+tilføje	Verb	to add
 tilgang	approach
+tilhøre	Verb	to belong to
+tilsendt	Adjective	sent (få tilsendt: to be sent something)
 tilslutte	connect
+tiltale	Verb	to address; to charge (with a crime)
+tiltale	Noun	charge (in court); form of address
+tiltalt	Adjective	accused, charged
+ting	Noun	thing
+tit	Adverb	often
+titel	Noun	title
+tjene	Verb	to earn; to serve
+tom	Adjective	empty
+tomme	Noun	inch
+top	Noun	top
+tro	Verb	to think, to believe
+tro	Noun	belief, faith
+troværdighed	Noun	credibility
+træde	Verb	to step
+træffe	Verb	to meet; to make (a decision)
+træk	Noun	feature (characteristic); draught; pull
+træk	Verb	pull
+trække	Verb	to pull, to draw
+tur	Noun	trip, walk; turn
+tvang	Verb	forced
+tvang	Noun	force, compulsion
 tvinge	force
-tøj	clothes
+tvunget	Adjective	forced
+tyk	Adjective	thick; fat
+tælle	Verb	to count
+tænde	Verb	to light, to turn on
+tænke	Verb	to think
+tænker	Verb	thinks
+tænkt	Adjective	imaginary, intended
+tøj	Noun	clothes
+tør	Verb	dares, dare
+tør	Adjective	dry
+uddanne	Verb	to educate, to train
+uddannet	Adjective	trained, educated
+udenlandsk	Adjective	foreign
+udfald	Noun	outcome, result
+udfordring	Noun	challenge
+udgave	Noun	edition, version
+udgøre	Verb	to make up, to constitute
+udkomme	Verb	to be published
+udlænding	Noun	foreigner
+udløbe	Verb	to expire
+udløber	Verb	expires
+udmelding	Noun	statement, announcement
 udrensning	purging
-udsætte	postpone
-uhyre	monster
-undre	wonder
+udsat	Adjective	exposed, vulnerable; postponed
+udsende	Verb	to send out, to broadcast
+udsendelse	Noun	programme (on TV or radio)
+udspil	Noun	proposal, initiative
+udsætte	Verb	to postpone; to expose
+udtale	Verb	to say, to state; to pronounce
+udtale	Noun	pronunciation
+udtrykke	Verb	to express
+udvalg	Noun	committee; selection
+udvalgt	Adjective	chosen, selected
+udvide	Verb	to widen, to extend
+udvise	Verb	to expel, to deport; to show
+uheldig	Adjective	unlucky, unfortunate
+uhyre	Adverb	extremely, enormously
+uhyre	Noun	monster
+umiddelbart	Adverb	immediately; at first sight
+undersøge	Verb	to examine, to investigate
+undersøgelse	Noun	investigation, examination
+undre	Verb	to surprise (undre sig: to wonder)
+undvære	Verb	to do without
+usikker	Adjective	uncertain; unsafe
+usædvanlig	Adjective	unusual
 uægte	illegitimate
-vare	goods
+vag	Adjective	vague
+vagt	Noun	guard; duty, shift
+valg	Noun	choice; election
+vandre	Verb	to walk, to hike
+vare	Noun	product, article
+vare	Verb	to last
+veje	Verb	to weigh
+vejes	Verb	to be weighed
+vejr	Noun	weather
+vel	Adverb	well; I suppose
+vende	Verb	to turn
+vente	Verb	to wait; to expect
+vide	Verb	to know (a fact)
+viden	Noun	knowledge
+videre	Adverb	on, further
+vides	Verb	to be known
+vidne	Noun	witness
+vidne	Verb	to testify, to give evidence
+vifte	Verb	to wave
 vige	give
+vild	Adjective	wild
+vilkår	Noun	condition, terms
 vind	wind
+vinde	Verb	to win
+vinke	Verb	to wave
+virke	Verb	to work; to seem
+virkelig	Adverb	really
+virkelig	Adjective	real
 virksom	effective
+vis	Adjective	certain (en vis: a certain)
+vis	Adjective	wise
+vise	Verb	to show
+vise	Noun	song, ballad
+visse	Adjective	certain, some
+vokse	Verb	to grow
+voksen	Adjective	adult, grown-up
+voksen	Noun	adult, grown-up
+vred	Adjective	angry
+vrede	Noun	anger
 vældig	very
+vælge	Verb	to choose, to elect
+værd	Adjective	worth
+værelse	Noun	room
+værre	Adjective	worse
+værst	Adjective	worst
+værste	Adjective	worst
+yde	Verb	to give, to provide
+ydelse	Noun	payment, benefit; performance
+yderst	Adverb	extremely
 ydre	external
+yngre	Adjective	younger
+yngst	Adjective	youngest
+yngste	Adjective	youngest
 ytre	utter
-dages	dawn
+ånde	Verb	to breathe
+årlig	Adjective	yearly, annual
+ældre	Adjective	older; elderly
+ældst	Adjective	oldest
+ældste	Adjective	oldest
+ændre	Verb	to change
+øge	Verb	to increase
+øjeblik	Noun	moment
+ønske	Verb	to wish, to want
+ønske	Noun	wish
+øvrig	Adjective	other, remaining
