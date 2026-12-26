@@ -61,3 +61,49 @@ export async function aSettingChangedInOneTabIsChangedInTheOther(ctx) {
   await page.close();
   await other.close();
 }
+
+/** Chinese words on the device, "电话:1", after `row` is saved there, if one is given. */
+const chineseWords = (page, row = null) =>
+  page.evaluate(
+    (row) =>
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('hilight-vocab');
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const words = open.result.transaction('words', 'readwrite').objectStore('words');
+          if (row) words.put(row);
+          const all = words.getAll();
+          all.onerror = () => reject(all.error);
+          all.onsuccess = () => {
+            open.result.close();
+            resolve(all.result.filter((kept) => kept.language === 'zh').map((kept) => `${kept.word}:${kept.level}`));
+          };
+        };
+      }),
+    row,
+  );
+
+/** Two tabs: Simplified chosen in one, and the other, with a Chinese book open, saves its words in Simplified too. */
+export async function theChineseScriptChosenInOneTabIsTheOtherTabsToo(ctx) {
+  const other = await ctx.newPage();
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the start page' });
+  await page.evaluate(() => {
+    localStorage.setItem('hilight-analysers', JSON.stringify({ zh: 'yes' }));
+    localStorage.setItem('hilight-chinese-variant', 'tw');
+  });
+  assert.deepEqual(await chineseWords(page, { language: 'zh', word: '電話', level: 1, changed: Date.now() }), ['電話:1']);
+  await page.reload();
+  await page.openBook(ctx.books.chinese, { timeout: 30_000 });
+  await page.waitForBook();
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-analysers-converted') ?? '[]').includes('zh-tw'), { message: 'the language pack ready, in Traditional', timeout: 60_000 });
+  await other.goto(`${ctx.appUrl}favicon-16.png`);
+  await other.evaluate(() => localStorage.setItem('hilight-chinese-variant', 'cn'));
+  await page.waitFor(() => document.documentElement.dataset.chineseScript === 'simplified', { message: 'the tab with the book in Simplified too' });
+  await page.waitFor(() => JSON.parse(localStorage.getItem('hilight-analysers-converted') ?? '[]').includes('zh-cn'), { message: 'its saved words moved to Simplified' });
+  assert.equal(await page.evaluate(() => localStorage.getItem('hilight-chinese-variant')), 'cn', 'the choice stays');
+  assert.deepEqual(await chineseWords(page), ['电话:1'], 'the word is saved once, in Simplified');
+  await page.close();
+  await other.close();
+}
