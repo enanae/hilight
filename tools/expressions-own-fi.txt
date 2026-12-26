@@ -129,3 +129,5 @@ pidä hauskaa	^ have fun (said to one person)
 pitäkää hauskaa	^ have fun (said to several people)
 mitä kello on	what time is it?
 olla syytä	to be wise to, to have reason to
+hopoti hoi	^ giddy-up, gallop (when a child rides on your knee)
+hopoti hoijaa	^ giddy-up, gallop (when a child rides on your knee)
