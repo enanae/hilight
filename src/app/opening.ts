@@ -6,7 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
-import { noteTabBook, tabBook } from './tab-book';
+import { noteTabBook, tabBook } from '../tab-book';
 import { shownBook } from './what-is-open';
 
 /**

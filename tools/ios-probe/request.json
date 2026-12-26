@@ -1,11 +1,7 @@
 {
   "branch": "claude/project-thread-hnr5mb",
-  "why": "Two tabs with language packs: memory and what the reader meets, with the memory given back out of sight",
+  "why": "A tab closed by the phone comes back with its own book: kept in the history entry too, since sessionStorage was empty",
   "runs": [
-    { "probe": "two-tabs.js", "pack": "ko-ja-busy" },
-    { "probe": "two-tabs.js", "pack": "ko-zh-busy" },
-    { "probe": "two-tabs.js", "pack": "ko-ko-busy" },
-    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
     { "probe": "two-tabs.js", "pack": "ko-ja-busy-closed" }
   ]
 }

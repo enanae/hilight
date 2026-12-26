@@ -55,12 +55,18 @@ export async function eachTabComesBackWithItsOwnBook(ctx) {
   await first.waitForBook();
   assert.equal(await first.evaluate(title), spanish, 'the first tab shows its own book again');
 
-  // Closed by the phone while the other tab was in front, and opened again.
+  // Closed by the phone while the other tab was in front, and loaded again.
   await show(first, 'hidden');
   await first.crash();
-  await first.goto(ctx.appUrl);
+  await first.reload();
   await first.waitForBook();
   assert.equal(await first.evaluate(title), spanish, 'also after its page was closed');
+
+  // Safari on the iPhone has emptied the tab's sessionStorage then.
+  await first.evaluate(() => sessionStorage.removeItem('hilight-tab-book'));
+  await first.reload();
+  await first.waitForBook();
+  assert.equal(await first.evaluate(title), spanish, 'also without its sessionStorage');
   await second.reload();
   await second.waitForBook();
   assert.equal(await second.evaluate(title), german, 'and the second tab its own');

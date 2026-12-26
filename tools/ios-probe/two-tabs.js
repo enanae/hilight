@@ -76,19 +76,21 @@
   const bookSplit = () => window.__e2e?.words?.().length > 0 && !packBusy();
 
   async function firstTab() {
-    const step = sessionStorage.getItem(TAB_KEY);
+    // In localStorage, on a simulator that has never opened the site: Safari empties sessionStorage when it ends the process.
+    const step = localStorage.getItem(TAB_KEY);
     if (step === null) {
       localStorage.clear();
       for (const key of await caches.keys()) await caches.delete(key);
       localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes', ja: 'yes', zh: 'yes' }));
       localStorage.setItem('hilight-title-page', 'off');
+      localStorage.setItem(TAB_KEY, 'start');
       sessionStorage.setItem(TAB_KEY, 'start');
       location.reload();
       return;
     }
     if (step !== 'start') {
       // Safari loaded this tab again: its page had been closed.
-      await report('first-tab-loaded-again', { during: step });
+      await report('first-tab-loaded-again', { during: step, sessionStorageKept: sessionStorage.getItem(TAB_KEY) !== null, historyState: history.state, bootTitle: document.querySelector('.boot-title')?.textContent });
       await until(bookSplit, 'a book after the page was loaded again', 600_000).catch(() => null);
       await sleep(5_000);
       await report('first-tab-after-loading-again');
@@ -104,7 +106,7 @@
     const pid = await heaviest();
     localStorage.setItem('hilight-probe-first-pid', pid);
     await report('first-tab-ready', { pid });
-    sessionStorage.setItem(TAB_KEY, 'second tab open');
+    localStorage.setItem(TAB_KEY, 'second tab open');
     document.addEventListener('visibilitychange', () => void report('visibility'));
     addEventListener('pagehide', () => void post('/probe/report', { step: 'pagehide', tab }));
     const address = new URL(location.href);
@@ -148,7 +150,7 @@
   }
 
   addEventListener('load', () => {
-    if (tab !== '1' || sessionStorage.getItem(TAB_KEY) !== null) setInterval(() => void report('tick'), 3_000);
+    if (tab !== '1' || localStorage.getItem(TAB_KEY) !== null) setInterval(() => void report('tick'), 3_000);
     (tab === '1' ? firstTab() : secondTab()).catch((error) => post('/probe/report', { step: 'error', tab, error: String(error), errors }));
   });
 })();

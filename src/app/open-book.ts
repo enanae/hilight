@@ -60,7 +60,7 @@ import { reader } from './book-reader';
 import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
 import { saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
-import { noteTabBook, tabBook } from './tab-book';
+import { noteTabBook, tabBook } from '../tab-book';
 
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen before it began. */
 let fileOpens = 0;
