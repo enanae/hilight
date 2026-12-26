@@ -70,7 +70,7 @@ final class Finger: XCTestCase {
         answer = Answer(ok: false, error: "the keyboard is not open")
       }
     case "close-keyboard":
-      if let tick = tickOverTheKeyboard() { tick.tap() } else { answer = Answer(ok: false, error: "no tick over the keyboard", found: names()) }
+      if let tick = tickOverTheKeyboard() { point(tick.midX, tick.midY).tap() } else { answer = Answer(ok: false, error: "no tick over the keyboard", found: names()) }
     case "close-tips":
       closeTips()
     case "close-tab":
@@ -95,11 +95,14 @@ final class Finger: XCTestCase {
     return answer
   }
 
-  /// Safari's own tick (Done) in the bar over the keyboard. The keyboard has a key of the same name, which types.
-  private func tickOverTheKeyboard() -> XCUIElement? {
+  /// The place of Safari's own tick (Done) in the bar over the keyboard. The keyboard has a key of the same name, which
+  /// types. Keys come and go while they are looked at: asking a key that has just gone for its frame ends the whole
+  /// test, a snapshot of it only fails (26 Dec 2026).
+  private func tickOverTheKeyboard() -> CGRect? {
     let top = safari.keyboards.firstMatch.frame.minY
     let named = safari.buttons.matching(NSPredicate(format: "label ==[c] 'done' OR label ==[c] 'selected' OR label ==[c] 'checkmark'"))
-    return named.allElementsBoundByIndex.last { $0.frame.midY < top && $0.frame.midY > top - 120 }
+    let places = named.allElementsBoundByIndex.compactMap { (try? $0.snapshot())?.frame }
+    return places.last { $0.midY < top && $0.midY > top - 120 }
   }
 
   /// In the middle of the address bar, which has no place in the page.

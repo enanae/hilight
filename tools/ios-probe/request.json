@@ -1,7 +1,7 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "The places with the phone turned on its side, with Safari's tip closed before the long book is opened",
+  "why": "The note in Practice on a normal iPhone, after the finger tool stopped halfway in the last run",
   "runs": [
-    { "probe": "safari-walk.js", "pack": "es-turned" }
+    { "probe": "typing.js", "pack": "es-low" }
   ]
 }
