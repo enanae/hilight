@@ -21,6 +21,7 @@ aan boord	on board, aboard
 aan de drank	addicted to alcohol, abusing alcohol
 aan de gang	ongoing
 aan de hand	going on (wat is er aan de hand? what is going on?)
+aan de hand van	on the basis of, by means of, using
 aan de hand zijn	to occur, happen, go on, be at hand
 aan de lopende band	continuously (as if on an assembly line)
 aan de orde komen	to come up, to be discussed
@@ -348,7 +349,7 @@ in brand steken	to set on fire
 in casu	in this case
 in de bloemetjes zetten	to celebrate, to treat
 in de boot nemen	to pull a prank on; to play a practical joke on, (also) to deceive, to con
-in de buurt	nearby, in the vicinity, close by; near, close, in the neighborhood of
+in de buurt	nearby, close by; near
 in de dop	in the making, budding
 in de eerste plaats	first of all; in the first place; first things first; firstly
 in de fik	on fire, ablaze, aflame
@@ -447,7 +448,7 @@ in strijd met	contrary to
 in tegenstelling tot	as opposed to, unlike, contrary to
 in tegenwijzerzin	counterclockwise
 in verband brengen met	to link with, to connect with
-in verband met	due to; in connection with
+in verband met	because of; in connection with
 in vervulling gaan	to come true
 in verwachting	pregnant, expecting
 in vitro	in vitro
@@ -605,7 +606,7 @@ om de beurt	taking turns, alternatingly
 om de tuin leiden	to hoodwink, deceive
 om het echie	for real, not just for fun
 om het leven brengen	to kill
-om het leven komen	to pass away by violence or accident.
+om het leven komen	to be killed, to lose your life
 om te beginnen	first of all, to begin with, for starters, for one
 om te kotsen	disgusting, revolting
 om zeep helpen	to kill, to snuff, to rub out
@@ -626,7 +627,7 @@ onder ede	under oath
 onder geen beding	under no circumstances, on no account, never ever, not for any reason
 onder het kleed	under the rug, meaning to conceal something
 onder invloed	under the influence
-onder meer	among others
+onder meer	among other things
 onder ogen krijgen	to get sight of, to become able to view
 onder ogen zien	to face, to confront or deal with (something difficult)
 onder stroom	electrified, having voltage applied
@@ -1006,8 +1007,51 @@ willens en wetens	on purpose, deliberately, knowingly
 zand erover	let bygones be bygones
 ze zien vliegen	to be delusional, to see things
 zeven even	office worker absenteeism, sinecurism
+zich aanmelden	to sign up, to register
+zich aanpassen	to adapt
+zich aansluiten	to join
+zich afspelen	to take place, to happen
 zich afvragen	to wonder
+zich baseren	to base yourself (on)
+zich bemoeien	to interfere, to meddle
+zich beperken	to limit yourself (to), to be limited (to)
+zich bevinden	to be, to be located
+zich concentreren	to concentrate
+zich ergeren	to be annoyed
+zich gedragen	to behave
+zich haasten	to hurry
+zich herinneren	to remember
+zich houden	to keep (to), to stick (to); to act
+zich inspannen	to make an effort
+zich inzetten	to work hard (for), to be committed (to)
 zich kandidaat stellen	to stand as a candidate, to run (for)
+zich melden	to report, to come forward
+zich omdraaien	to turn round
+zich onthouden	to abstain, to refrain
+zich ontwikkelen	to develop
+zich realiseren	to realise
+zich redden	to manage, to get by
+zich richten	to aim (at), to focus (on)
+zich schamen	to be ashamed
+zich terugtrekken	to withdraw, to retreat
+zich uitstrekken	to stretch, to extend
+zich verbazen	to be surprised, to be amazed
+zich verdiepen	to go deeply into
+zich vergissen	to be wrong, to be mistaken
+zich verheugen	to look forward (to), to be glad
+zich verloven	to get engaged
+zich verontschuldigen	to apologise
+zich verplaatsen	to move, to travel
+zich verslapen	to oversleep
+zich verspreiden	to spread
+zich verstoppen	to hide
+zich vervelen	to be bored
+zich verzetten	to resist
+zich vestigen	to settle
+zich voelen	to feel
+zich voorbereiden	to prepare, to get ready
+zich voordoen	to happen, to arise; to pretend to be
+zich voorstellen	to imagine; to introduce yourself
 ziek als een hond	sick as a dog, sick as a parrot
 zij het	albeit, although
 zijn biezen pakken	to abscond, to pack one's bags and depart

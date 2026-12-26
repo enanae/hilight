@@ -105,6 +105,7 @@ ainda mais	even more, all the more
 ainda por cima	on top of that; furthermore
 ainda que	even though, although
 alagado pingando	drenched by the rain
+algo de novo	something new
 algum dia	one day (at an unspecified time in the future)
 alguma coisa	something, anything
 allahu akbar	Allahu akbar (Muslim proclamation)
@@ -131,7 +132,8 @@ ao avesso	inside out
 ao cabo de	at the end (furthermost part) of; at the end of (just after a period of time)
 ao calhas	randomly
 ao chou	randomly; without previous planning
-ao contrário	au contraire, on the contrary; upside down
+ao contrário	on the contrary; the other way round, upside down
+ao contrário de	unlike, contrary to
 ao de leve	lightly
 ao deus dará	left to chance, at the mercy of fate
 ao deus-dará	left to chance, at the mercy of fate
@@ -878,7 +880,7 @@ nem por um decreto	no way (under no circumstances)
 nem que chovam canivetes	whatever happens, happens
 nem sequer	not even (introduces an emphatic negation)
 nem sonhando	there is no way; in your dreams (indicates impossibility)
-nem tchum	not caring at all
+nem tchum	couldn't care less
 ninguém diria	you could have fooled me
 ninguém merece	nobody deserves this, how annoying
 ninguém é de ferro	nobody's made of iron, everyone needs a break
@@ -891,6 +893,7 @@ no final das contas	all things considered; all in all; at the end of the day
 no limiar de	imminently, about to happen
 no mais	^ otherwise (in all other respects)
 no momento	at the moment
+no momento em que	at the moment when, when
 no máximo	at most (at a maximum or upper limit)
 no mínimo	at a lower limit, at least
 no papel	^ on paper, in theory only; in law only, de jure
@@ -941,6 +944,7 @@ não és transparente	you make a better door than a window
 nós outros	we (masculine plural); ourselves
 o certo é que	the fact is that
 o céu vir abaixo	to rain cats and dogs (to rain very heavily); to become chaotic (of a situation)
+o mesmo que	the same as, the same thing as
 o máximo	^ great
 o máximo possível	as much as possible
 o mínimo possível	as little as possible

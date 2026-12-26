@@ -170,7 +170,6 @@ vara arg på	to be angry with
 vara kär i	to be in love with
 vara bra på	to be good at
 ta hänsyn till	to take into account, to be considerate of
-ägna sig åt	to spend one's time on, to devote oneself to
 intressera sig för	to be interested in
 glömma bort	to forget
 klä på sig	to get dressed
@@ -697,7 +696,6 @@ på sista tiden	lately, recently
 på tok	wrong; far too
 se där	^ look at that, there you are
 skälva som ett asplöv	to shake like a leaf
-slänga sig i väggen	to give up, to be no match
 spä ut	to dilute, to water down
 svimma av	to faint, to pass out
 så in i vassen	terribly, awfully
@@ -713,3 +711,87 @@ vette fan	^ who the hell knows (rude)
 vette fasen	^ who knows, heaven knows
 visst fan	^ oh right, damn it (rude)
 vyssan lull	^ hush-a-bye, lullaby
+slänga sig i väggen	eat your heart out! (you are no match for this)
+visa sig	to turn out, to become clear; to appear, to show yourself
+tänka sig	to imagine; to have in mind, to plan
+höra till	to belong to, to be one of
+klara sig	to manage, to get by; to come through safely
+bero på	to depend on; to be because of
+ställa sig	to go and stand; to take a view (on)
+som helst	any (vad som helst: anything); as much as you like
+i förväg	in advance, beforehand
+i stor utsträckning	to a large extent
+bestå av	to consist of, to be made of
+ta reda på	to find out
+känna sig	to feel (tired, happy, at home)
+se ut	to look, to appear; to pick out
+anstränga sig	to make an effort, to try hard
+anmäla sig	to sign up, to register
+arta sig	to turn out well, to take shape
+avlägsna sig	to leave, to go away
+bekanta sig	to get to know
+bete sig	to behave
+betjäna sig av	to make use of
+bära sig åt	to behave; to go about (doing something)
+finna sig	to put up with, to accept; to find yourself
+flytta sig	to move, to move over
+fåna sig	to fool around, to be silly
+föra sig	to carry yourself, to behave
+förbereda sig	to prepare, to get ready
+fördela sig	to be spread, to be divided
+förekomma sig	to come about (hur kommer det sig: how come?)
+föreställa sig	to imagine, to picture
+förhålla sig	to relate (to); to be, to stand (of how things are)
+förkyla sig	to catch a cold
+förlora sig	to get lost, to lose yourself
+förvissa sig	to make sure
+ge sig	to give in, to give up; to set off
+ge sig av	to leave, to set off
+ge sig på	to attack; to have a go at
+gifta sig	to get married, to marry
+glädja sig	to be glad, to look forward (to)
+gömma sig	to hide
+hämna sig	to come back to haunt; to take revenge
+hämta sig	to recover
+hänföra sig	to relate (to), to date from
+hänge sig	to devote yourself to
+hävda sig	to assert yourself, to hold your own
+hålla sig till	to stick to, to keep to
+inställa sig	to appear, to turn up (when called)
+installera sig	to settle in
+kasta sig	to throw yourself, to rush
+klämma sig	to get pinched, to squeeze (through)
+komma på	to think of, to come up with; to remember; to catch (someone) out
+komma sig för	to get round to
+lägga sig	to go to bed, to lie down; to die down
+lägga sig i	to interfere, to meddle
+legitimera sig	to show your ID
+lösa sig	to work out, to sort itself out
+nöja sig	to be content, to settle (for)
+passa sig	to watch out; to be suitable, to be proper
+presentera sig	to introduce yourself
+ragga sig	to bristle
+resa sig	to stand up, to get up; to rise up
+rätta sig	to follow, to go by
+samla sig	to pull yourself together; to gather
+skilja sig	to differ, to be different; to get divorced
+skicka sig	to behave yourself
+sluta sig	to close; to withdraw into yourself
+sluta sig till	to join; to work out, to conclude
+sträcka sig	to stretch, to reach; to extend
+sätta sig	to sit down; to settle
+ta sig	to make your way, to get (somewhere); to have (a cup of coffee)
+ta sig för	to do, to get up to
+te sig	to seem, to appear
+tycka sig	to think that you (see, hear or feel something)
+tåra sig	to fill with tears, to water
+uppehålla sig	to stay, to be (in a place); to dwell (on)
+utveckla sig	to develop
+vika sig	to give in, to give way; to fold
+vänja sig vid	to get used to
+vårda sig	to take care (of yourself)
+yttra sig	to speak, to give an opinion; to show itself
+ägna sig	to be suitable
+ägna sig åt	to spend your time on, to devote yourself to
+sälla sig	to join
+åta sig	to take on, to undertake

@@ -148,7 +148,6 @@ bem haja	bless you, thank you
 com todas as letras	in so many words, plainly
 e lá vai fumaça	and then some, and a bit
 e tudo	and everything
-nem tchum	not caring at all
 ninguém merece	nobody deserves this, how annoying
 ninguém é de ferro	nobody's made of iron, everyone needs a break
 não está no gibi	incredible, out of this world
@@ -158,3 +157,9 @@ que meda	ooh, I'm so scared (meant as a joke)
 quero ver	I'd like to see that
 se bem que	although, even though
 só que	but, except that
+nem tchum	couldn't care less
+o mesmo que	the same as, the same thing as
+algo de novo	something new
+no momento em que	at the moment when, when
+ao contrário	on the contrary; the other way round, upside down
+ao contrário de	unlike, contrary to

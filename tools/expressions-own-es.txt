@@ -119,7 +119,6 @@ de narices	huge; awfully
 echar a la cara	to throw in someone's face, to reproach
 echar una vista	to have a look, to glance
 en alta voz	out loud
-en andas	carried on people's shoulders; swiftly
 favor de	^ please, kindly
 gratis et amore	for free, for nothing
 hacer la pelotilla	to suck up (to someone)
@@ -131,13 +130,14 @@ para ayer	as soon as possible, right away
 pasa palabra	pass, I don't know
 poco más o menos	more or less, roughly
 reducir a la memoria	to call to mind, to remember
-saltar a la comba	to skip, to jump rope
 sí soy	that's so me
 y bien	^ so?, well?
-írsele el avión	to lose one's train of thought
-írsele el pájaro	to lose one's train of thought
 ítem más	also, furthermore
 póliza de seguro	insurance policy
 seguro de vida	life insurance
 pena de muerte	death penalty
 dar cuenta de	to report, to give an account of; to finish off
+en andas	carried on people's shoulders
+saltar a la comba	to skip (with a rope)
+írsele el avión	to lose your train of thought
+írsele el pájaro	to lose your train of thought

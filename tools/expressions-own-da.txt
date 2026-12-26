@@ -512,18 +512,20 @@ ganske vist	admittedly, it's true that
 vel at mærke	mind you, it should be noted
 de damer	ladies
 de herrer	gentlemen
-den dame	that lady; the lady (speaking to her)
-den herre	that gentleman; the gentleman (speaking to him)
 du gamle	old friend, mate
 knald i låget	not right in the head, crazy
-på tro og love	on one's word of honour, solemnly
 finde sig i	to put up with
 bestå af	to consist of
 bryde sig om	to like; to care about
 bryde sig ikke om	to not like, to dislike
 tale ud	to finish speaking; to talk things out
-efterhånden som	as (little by little), while
 tage på	to put on (clothes, weight); to go on, to go to
 tage på ferie	to go on holiday
 i forhold til	compared with; in relation to, regarding
 se ud	to look, to appear, to seem
+den dame	that lady
+den herre	that gentleman
+efterhånden som	as (as time goes on), while
+på tro og love	on your word of honour, solemnly
+få råd til at	to be able to afford to
+få anledning til at	to get the chance to

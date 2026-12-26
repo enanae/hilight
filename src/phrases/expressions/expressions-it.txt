@@ -792,7 +792,7 @@ da poco	trivial, trifling, insignificant
 da quando	since, ever since
 da quattro soldi	two-bit
 da remoto	remote
-da sempre	since or for a long time; all the time, always, since time immemorial
+da sempre	always, for as long as anyone can remember
 da sera	evening; worn for soirées, formal nighttime events, etc.
 da solo	by oneself, on one's own
 da tagliarsi col coltello	dense, thick
@@ -917,7 +917,8 @@ di fondo	underlying, basic, fundamental; background
 di fortuna	makeshift; jury
 di forza	forcefully
 di frequente	frequently, often
-di fronte	in front of; faced with
+di fronte	in front, opposite; faced with
+di fronte a	in front of, opposite; faced with
 di getto	with haste and immediacy, without much thought; off the cuff
 di giorno in giorno	increasingly, progressively; any day now
 di già	already
@@ -1105,7 +1106,7 @@ fare castelli in aria	to build castles in the air
 fare come lo struzzo	bury one's head in the sand
 fare da	to act as
 fare da paravento	to cover up or paper over the mistakes or irregularities
-fare del proprio meglio	to do one's best
+fare del proprio meglio	to do your best
 fare di cognome	to have a particular last name
 fare di necessità virtù	to make a virtue of necessity
 fare di nome	to have a particular first name; to be called; to go by
@@ -1391,7 +1392,7 @@ in ginocchio	on one's knees; completely defeated; overcome, in crisis, on one's 
 in gioco	at stake, at issue, at risk
 in giro	on the go, out and about; here and there, about, around
 in giù	down, downwards
-in grado	[often with di] able (to); capable (of); up to
+in grado	able (to), capable (of)
 in grande	on a large scale; in a big way; big
 in guardia	vigilant; on guard
 in linea	online; in-line
@@ -1478,7 +1479,7 @@ in punto	sharp, prompt; o'clock
 in quadrupedia	on all fours
 in qualità di	in one's capacity as
 in quantità	in quantity
-in quanto	because, since, inasmuch as
+in quanto	because, since; as, in the role of
 in quanto a	as for, as to, about, concerning
 in quanto tale	as such
 in quattro e quattr'otto	very quickly, in a flash, in less than no time
@@ -1899,6 +1900,7 @@ per quanto concerne	as regards, as for
 per quanto riguarda	as regards, as for, as far as … is concerned
 per quanto si sa	as far as one knows
 per questo	for this reason; for that reason; for this; this is why
+per questo motivo	for this reason
 per sbaglio	mistakenly, by mistake, in error, wrongly
 per scaramanzia	for good luck
 per scherzo	as a joke; jokingly

@@ -1814,8 +1814,10 @@ få * på kroken	to hook; to land
 få * på nakken	to have someone on one's back
 få * til ekte	to get married to
 få * til innkjøpspris	to get at cost price
+få * til å	to make (someone) do, to get (someone) to
 få * til å gapskratte	to make someone roar with laughter
 få * til å klaffe	to make something work
+få anledning til å	to get the chance to
 få approbering på #	to get approval for
 få approbering på *	to get approval for
 få avbud fra #	to get a cancellation from
@@ -1826,6 +1828,7 @@ få avskrekk for #	to be scared off for good
 få bein å gå på #	to grow legs; to go missing
 få beskjed om #	to be told about; to be informed of
 få beskjed om *	to be told about; to be informed of
+få beskjed om å	to be told to
 få blikkontakt med #	to make eye contact with
 få blikkontakt med *	to make eye contact with
 få blod på tann	to get a taste for it
@@ -1876,6 +1879,7 @@ få grein på #	to make sense of; to get some order in
 få grein på *	to make sense of; to get some order in
 få has på #	to get the better of; to get rid of
 få heng på #	to get the hang of
+få hjelp til å	to get help to
 få hull på #	to open; to break into; to get the better of
 få hull på byllen	to get the ball rolling; to break the deadlock
 få i fanget	to have something land in one's lap
@@ -1902,12 +1906,16 @@ få lov på *	to be promised
 få lov til	to be allowed to
 få lov til #	to be allowed to
 få lov til *	to be allowed to
+få lov til å	to be allowed to
+få lyst til å	to feel like, to want to
 få med * å gjøre	to have to deal with; to get into trouble with
 få med seg	to take in, to catch, to notice
 få mersmak på #	to whet one's appetite for
 få mersmak på *	to whet one's appetite for
 få mistanke til #	to become suspicious of
 få mistanke til *	to become suspicious of
+få mot til å	to find the courage to
+få mulighet til å	to get the chance to
 få mål for seg	to get the words out
 få ned på papiret	to get down on paper
 få nok av #	to have enough of; to get tired of
@@ -1932,6 +1940,7 @@ få rett i *	to be proved right about
 få rettledning i #	to get guidance in
 få rettledning i *	to get guidance in
 få ry på seg	to get a reputation
+få råd til å	to be able to afford to
 få ræva i gir	to get one's arse in gear
 få seg et nyp	to get laid
 få sin bekomst	to get one's comeuppance
@@ -1955,9 +1964,11 @@ få stell på *	to get some order into
 få syn for sagn	to see for oneself
 få tak i	to get hold of
 få tamp i #	to get a thrashing
+få tid til å	to find time to
 få til #	to manage; to achieve
 få til låns	to borrow; to get on loan
 få til odel og eie	to get as one's own
+få tillatelse til å	to be given permission to
 få tilslutning for #	to win support for
 få tilslutning for *	to win support for
 få underretning om #	to be informed of
@@ -8079,7 +8090,7 @@ takk og farvel	thanks and goodbye, that's the end of it
 takk og pris	thank goodness
 takk som byr	thanks, but no thanks
 takke av #	to retire; to step down; to bid farewell
-takke fanden	of course, no wonder; thank goodness
+takke fanden	it is no wonder, of course
 takke for #	to thank for
 takke for *	to thank for
 takke for seg	to take one's leave; to stop working

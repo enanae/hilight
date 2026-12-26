@@ -1932,7 +1932,7 @@ en alas de cucaracha	in a difficult situation; tense; uneasy
 en alta voz	out loud
 en alto	high up; upwards
 en alza	on the rise
-en andas	carried on people's shoulders; swiftly
+en andas	carried on people's shoulders
 en antecedentes	in the loop; in the know
 en antena	on air
 en apariencia	seemingly; apparently
@@ -3717,7 +3717,7 @@ salirse con la suya	to get one's way, to have one's way
 salirse de madre	to spiral out of control
 salirse del tiesto	to cross the line
 saltar a la cara	to jump out (at you)
-saltar a la comba	to skip, to jump rope
+saltar a la comba	to skip (with a rope)
 saltar de la cama	to jump out of bed
 saltar la cuerda	to jump rope
 saltar por los aires	to explode
@@ -4095,9 +4095,9 @@ ya que estoy	while one is at it
 ya veremos	we'll see; let's see
 ábrete sésamo	open sesame!
 águila o sol	heads or tails
-írsele el avión	to lose one's train of thought
+írsele el avión	to lose your train of thought
 írsele el baifo	to forget what one was going to say, to lose one's train of thought
-írsele el pájaro	to lose one's train of thought
+írsele el pájaro	to lose your train of thought
 írsele la olla	to lose one's marbles
 írsele la onda	to lose the plot; to lose sight of an important objective or principle; to forget
 ítem más	also, furthermore

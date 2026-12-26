@@ -165,6 +165,7 @@ au plaisir	see you!
 au plus	at most
 au plus haut point	intensely, very much, really, thoroughly, absolutely, most, to the utmost
 au plus juste	as tightly as possible, as accurately as possible; down to the last penny
+au plus près	as close as possible
 au plus tard	at the latest, at a push, no later than
 au plus tôt	at the earliest, at the soonest, no sooner than; as soon as possible
 au plus vite	ASAP
@@ -296,7 +297,7 @@ avoir la peau de	to have someone's hide
 avoir la peau dure	to be thick-skinned, to be resilient
 avoir la poisse	to have chronic bad luck
 avoir la science infuse	to have innate knowledge, to know everything without having learnt it first
-avoir la tête ailleurs	to have one's mind elsewhere
+avoir la tête ailleurs	to have your mind elsewhere
 avoir la vie dure	to die hard, to be well-ingrained, to have legs, to be difficult to get rid of
 avoir le bourdon	to be down in the dumps, to have the blues
 avoir le bras long	to be well-connected, to have influential connections or a large network of acquaintances
@@ -400,6 +401,7 @@ bon courage	good luck!, Godspeed!
 bon dieu	good God, for God's sake
 bon débarras	good riddance
 bon marché	cheap
+bon nombre de	a good many, quite a few
 bon pour le service	fit for duty, able-bodied
 bon rétablissement	get well soon (a phrase indicating hope that the listener recovers from physical illness)
 bon sang	bloody hell, gosh
@@ -1363,7 +1365,7 @@ envoyer par le fond	to sink (a ship), to send (a ship) to the bottom
 envoyer son gantelet	throw down the gauntlet
 envoyer sur les roses	to send someone packing
 essuyer les plâtres	to face teething problems, to deal with teething troubles
-est-ce que	begins a question (est-ce que tu viens ?: are you coming?)
+est-ce que	at the start of a question (est-ce que tu viens ?: are you coming?)
 et ainsi de suite	and so on, and so forth
 et alors	and then? (asking for further explanation); so what?
 et cetera	et cetera
@@ -1383,6 +1385,7 @@ exploser en vol	to blow, to come to grief (to fail suddenly and spectacularly)
 face à	facing towards; versus, against; faced with
 faire acte de présence	to put in an appearance
 faire appel	to appeal, to call on
+faire appel à	to call on, to turn to; to call for, to need
 faire attention	to pay attention, to be careful
 faire au mieux	to do as best one can given the circumstances
 faire bande à part	to keep to oneself, not to join in; to form a separate group
@@ -2126,7 +2129,7 @@ par définition	by definition
 par endroits	in places, at places, here and there
 par erreur	by mistake, in error, erroneously, mistakenly
 par excellence	par excellence, quintessential, ultimate
-par exemple	for example, for instance; on the other hand, by the way
+par exemple	for example, for instance
 par extension	by extension, broadly
 par hasard	at random, by chance, by happenstance; by any chance
 par ici	over here, here (to this place); around here
@@ -2270,6 +2273,7 @@ plus que jamais	more than ever
 plus vrai que nature	more authentic than the original, even better than the real thing
 plutôt deux fois qu'une	doubly, so as to make sure, so that there be absolutely no doubt
 poc à poc	little by little; so-so, neither good nor bad
+point de non-retour	point of no return
 point final	period, full stop
 point trop n'en faut	don't go overboard, not too much
 pointer du doigt	to point out, to indicate; to point at; to point the finger at
@@ -2663,7 +2667,7 @@ s'essayer à	to try out
 s'il en est	if ever there was one
 s'inscrire en faux	to challenge, to dispute the validity of; to flatly deny
 s'occuper de	to take an interest in; to deal with, to concern oneself with
-s'offrir en spectacle	to make a spectacle of oneself
+s'offrir en spectacle	to make a spectacle of yourself
 s'y casser les dents	to come up against a brick wall
 s'étirer les jambes	to stretch one's legs
 s'évanouir dans la nature	to vanish, disappear without a trace, usually to hide or flee something
@@ -2790,7 +2794,7 @@ se laisser faire	to let oneself be pushed around, to take it lying down, to go q
 se laver les mains	to wash one's hands; to wash one's hands of
 se lever matin	to get up early
 se lier d'amitié	to become friends
-se mettre	to place oneself in a place; to become
+se mettre	to put yourself, to sit or stand (somewhere); to get into
 se mettre au lit	to go to bed
 se mettre au vert	to get away from it all, to get out into the countryside to revitalise oneself
 se mettre d'accord	to settle on, to agree
@@ -3179,13 +3183,16 @@ un autre	another, a different; another one, a different one
 un bout de causette	a little chat
 un coup	^ once, one time; just, quickly
 un de ces jours	one of these days
+un grand nombre de	a large number of, many
 un jour	one day, someday (at unspecified time in the past or future)
 un jour ou l'autre	one day, one of these days
 un max	loads, a lot
 un peu	a little, a bit; Used to soften an order or casualize a statement.
+un peu partout	almost everywhere, all over the place
 un tant soit peu	a tiny bit, the least bit, the slightest bit, even remotely
 un à un	one by one
 une fois	once, one time
+une fois de plus	once again, once more
 une fois pour toutes	once and for all (finally, permanently, conclusively)
 unique en son genre	one of a kind
 usé jusqu'à la corde	threadbare, worn-out
@@ -3454,6 +3461,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à l'ombre	in the shade
 à l'oreille	by ear
 à l'origine	originally
+à l'origine de	behind, the cause of
 à l'unanimité	unanimously
 à l'unisson	in unison; in unison, in chorus, unanimously
 à l'écart	apart, away, at a distance
@@ -3492,7 +3500,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à la dérobée	on the sly, without being noticed
 à la faveur de	thanks to, by means of; on the occasion of
 à la file	in a row
-à la fin	in the end; at last, finally (to express exasperation)
+à la fin	in the end, at the end; for goodness' sake
 à la fois	at a time, at the same time, at once; both
 à la folie	passionately, madly
 à la franche marguerite	frankly, honestly, in good faith
