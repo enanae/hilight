@@ -12,6 +12,9 @@ export const VIETNAMESE = describe({
       words: ['cáo', 'chó'],
       letters: 'Aa',
     },
+    // 25 Dec 2026: 283 words of news (NTREX), after short definitions of common words. Round 1 was 327 words of other text.
+    definitionScore: { fit: 94, misleading: 3, measured: '2026-12-25' },
+    phraseScore: { right: 79, misleading: 10, missed: 9.5, grammar: true, measured: '2026-12-17' },
   },
   writing: {
     commonWords: 'và của là có không một những được người cho trong với các này đã khi như thì mà để',
@@ -19,9 +22,15 @@ export const VIETNAMESE = describe({
   definitions: {
     nameOnWiktionary: 'Vietnamese',
   },
+  phrases: {
+    verbs: 'not checked',
+    expressionMatching: 'not checked',
+    grammarWords: 'not checked',
+  },
   wordPage: {
     familyWordsForYou: VIETNAMESE_FAMILY_WORDS,
     measureWords: 'yes',
+    prefixesAndEndings: 'not checked',
   },
   practice: {
     chooseForm: 'no',

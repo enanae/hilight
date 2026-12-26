@@ -1,6 +1,8 @@
 import { byGender } from './by-gender';
 import { describe } from './describe';
+import { person, third } from './reflexive-pronouns';
 import type { ArticleFor, Gender } from './shape';
+import { wordSet } from './word-set';
 
 /** The sounds that take lo, not il: lo specchio, lo zio, lo gnomo, lo psicologo. */
 const TAKES_LO = /^(?:s[^aeiou]|z|gn|ps|x|y)/iu;
@@ -23,6 +25,8 @@ export const ITALIAN = describe({
       words: ['volpe', 'cane'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 93, misleading: 4, measured: '2026-12-24' },
+    phraseScore: { right: 81, misleading: 14, missed: 6, grammar: true, measured: '2026-12-17' },
   },
   writing: {
     commonWords: 'il lo la gli le di che e è un una per non con del della si da in al come ma era sono',
@@ -76,8 +80,65 @@ export const ITALIAN = describe({
   definitions: {
     nameOnWiktionary: 'Italian',
   },
+  phrases: {
+    verbs: {
+      // The matcher's /r[ei]$/ also took words in -ri ("fuori"); porre, condurre end in -rre.
+      infinitive: /(?:are|ere|ire|rre)$/u,
+      subjects: ['io', 'tu', 'lui', 'lei', 'noi', 'voi', 'loro'],
+      auxiliaries: ['avere', 'essere'],
+      reflexive: {
+        pronouns: {
+          si: third(),
+          mi: person('1s', 'io'),
+          ti: person('2s', 'tu'),
+          ci: person('1p', 'noi'),
+          vi: person('2p', 'voi'),
+          // The forms before lo, la, li, le, ne: one copy took "se" and "ce" alone too, where they are "if" and "there".
+          se: { persons: ['3s', '3p'], pairedOnly: true },
+          me: person('1s', 'io', { pairedOnly: true }),
+          te: person('2s', 'tu', { pairedOnly: true }),
+          ce: person('1p', 'noi', { pairedOnly: true }),
+          ve: person('2p', 'voi', { pairedOnly: true }),
+        },
+        dictionary: 'si',
+        // porre → porsi, condurre → condursi (one copy gave "porrsi"); ricordare → ricordarsi.
+        name: (verb) => (verb.endsWith('rre') ? `${verb.slice(0, -2)}si` : `${verb.slice(0, -1)}si`),
+        // ricordarsi → ricordare, porsi → porre (the matcher's copy gave "pore").
+        verbOf: (word) => {
+          const found = /^(.+)rsi$/u.exec(word);
+          if (!found) return null;
+          return /[aei]$/u.test(found[1]!) ? `${found[1]}re` : `${found[1]}rre`;
+        },
+        // A reflexive verb's compound tenses take essere only ("si è ricordato"); the matcher's copy also had avere.
+        helping: ['essere'],
+        between: ['lo', 'la', 'li', 'le', 'ne'],
+        // "fanno", "parlano", "vedono" are the third person plural; "sono" is also "I am".
+        personEndings: { mi: /^sono$|(?<!nn|an|on)o$|i$/u, ti: /i$/u, ci: /mo$/u, vi: /te$/u },
+      },
+    },
+    expressionMatching: { anyFormOfFirstWord: true, twoWordsAsPrinted: true, onlyVerbsInAnyForm: true, reflexiveVerbs: true },
+    participleAfterHelpingVerb: {
+      have: new Set('ho hai ha abbiamo avete hanno avevo avevi aveva avevamo avevate avevano ebbe ebbero avrò avrà avranno abbia abbiano avessi avesse avessero avrei avresti avrebbe avrebbero avendo stato stata stati state'.split(' ')),
+      reflexiveBe: /^(?:(?:mi|ti|si) (?:sono|sei|è|ero|eri|era|erano|sarà|saranno|sia|siano|fosse|fossero|sarei|sarebbe|sarebbero)|ci (?:siamo|eravamo)|vi (?:siete|eravate))$/u,
+      be: /^(?:sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|sarà|saranno|sia|siano|fosse|fossero|sarebbe|sarebbero|essere)$/u,
+      afterBe: /^(?:(?:ri)?(?:andat|entrat|uscit|venut|partit|salit|sces|cadut|nat)|arrivat|tornat|stat)[oaie]$/u,
+      participle: /[ts][oaie]$/u,
+      nouns: new Set(['torto', 'costi', 'uniti']),
+    },
+    grammarWords: wordSet(`
+      a al alla allo ai agli alle di del della dello dei degli delle da dal dalla in nel nella con su sul sulla per tra fra
+      il lo la i gli le un uno una
+      e ed o ma che se come quando perché anche
+      io tu lui lei noi voi loro mi ti si ci vi ne
+      mio mia miei mie tuo tua suo sua nostro nostra vostro vostra
+      questo questa questi queste quello quella quelli quelle
+      non più molto già ancora
+      ho hai ha abbiamo avete hanno è sono era erano
+    `),
+  },
   wordPage: {
     articles: { one: italianArticle, several: italianPluralArticle },
+    prefixesAndEndings: { 'ri-': 'again', 'pre-': 'before', '-etto': 'small', '-etta': 'small', '-ino': 'small', '-ina': 'small', '-mente': '-ly' },
   },
   practice: {
     infinitiveAsNoun: 'yes',

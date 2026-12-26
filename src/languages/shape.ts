@@ -12,6 +12,9 @@ export type YesNo = Answer<'yes'>;
 /** The words of an answer that lists some; none where the answer is "no" or "not checked". */
 export const listed = <T>(answer: Answer<readonly T[]> | undefined): readonly T[] => (typeof answer === 'object' ? answer : []);
 
+/** An answer that describes something, or undefined where it is "no" or "not checked". */
+export const known = <T extends object>(answer: Answer<T> | undefined): T | undefined => (typeof answer === 'object' ? answer : undefined);
+
 /** A number or a choice that came out of a test, with the month it was measured. */
 export interface Measured<T> {
   value: T;
@@ -46,12 +49,41 @@ export interface Sample {
   letters: string;
 }
 
+/** How often the first definition of a word is right, measured on new text (app/language-scores.ts). */
+export interface LanguageScore {
+  /** Share of words whose first definition fits the sentence, in percent. */
+  fit: number;
+  /** Share of words whose first definition misleads, in percent. */
+  misleading: number;
+  /** When it was measured (YYYY-MM-DD). */
+  measured: string;
+}
+
+/**
+ * How well expressions ("sin embargo") and grammar patterns ("tener que" + verb) are marked, measured on text no check
+ * or build tool had used before (app/language-scores.ts).
+ */
+export interface PhraseHelpScore {
+  /** Share of marks that are the right expression or pattern, with a definition that fits, in percent. */
+  right: number;
+  /** Share of marks that point the wrong way (words that only look like the expression, or a wrong sense), in percent. */
+  misleading: number;
+  /** Common expressions or grammar patterns left unmarked in 25 sentences. */
+  missed: number;
+  /** Whether the language has a list of grammar patterns at all (src/phrases/patterns/). */
+  grammar: boolean;
+  /** When it was measured (YYYY-MM-DD). */
+  measured: string;
+}
+
 export interface Offered {
   name: string;
   starterBook: StarterBookFacts;
   /** Next to none: the start page then offers no link to an empty list (promise D-069; counted 17 December 2026). */
   fewBooksOnGutenberg: YesNo;
   sample: Sample;
+  definitionScore: Answer<LanguageScore>;
+  phraseScore: Answer<PhraseHelpScore>;
 }
 
 /** A noun's gender; c is the common gender of Dutch, Swedish and Danish. */
@@ -191,7 +223,75 @@ export interface JoinedPronouns {
   infinitive: RegExp;
 }
 
+/**
+ * How the language writes two words as one: krig-s-akademi, Frau-en-kirche. A dictionary lacks most of these words but
+ * has their parts (dictionary/compounds.ts, which reads every field here).
+ */
+export interface JoinedWords {
+  /** How a word is divided: at a letter, with letters that may join the parts, or between syllables (Korean 연못|물). */
+  dividedAt: 'letters' | 'syllables';
+  /** The letters that may join the two parts: krig-s-akademi, orm-e-sjel, Frau-en-kirche. */
+  linkers?: readonly string[];
+  /** The last vowel a first part may drop before the second: Swedish grädd|tårta (grädde), kyrk|klocka (kyrka). */
+  droppedVowels?: readonly string[];
+  /** Prefixes the dictionary has entries for, and that are no common word of their own (not "for", "til", "over"). */
+  prefixes?: ReadonlySet<string>;
+  /** Endings that make a word of another word and are spelled like a word of their own, where it hardly ever ends a joined word. */
+  suffixes?: ReadonlySet<string>;
+  /** First parts with these endings always take a linking s: forsamling-s-hus. */
+  linkingSAfter?: readonly string[];
+  /** The ending that makes a noun of a verb: its letters are no second part (Danish vedtagelse is not vedta + el). */
+  verbalNoun?: RegExp;
+  /** The endings of nouns: the second part is almost always one, so selger is the noun, not a form of selge "sell". */
+  nounEndings?: readonly string[];
+  /** The endings that may follow a doubled consonant (Bet|ten is Bett + en), where the app's rules for endings lack them. */
+  endingsAfterDouble?: readonly string[];
+  /** The second part is looked up only as it is printed. */
+  secondPartAsPrinted?: true;
+  /**
+   * Only parts that the table of forms knows are trusted, because words change so much that some way to divide an
+   * ordinary form nearly always gives two dictionary words (Finnish punotti as pun + otti). The first part is then in
+   * its dictionary form, or ends in one of the linkers.
+   */
+  onlyPartsInTheTable?: true;
+  /** The endings of a name that mean "of": Russlands, Deutschlands. English-style 's is taken off in every language. */
+  nameGenitives?: readonly string[];
+  /** Names are often spelled like two words, and other words have no capital: Danish Billeskov is not "beetle + forest". */
+  namesLikeTwoWords?: true;
+  /** The table of forms lacks most joined words, so their shorter forms are looked for in the app's own definitions too. */
+  mostlyMissingFromTable?: true;
+  /** There is a list of words a dictionary divides otherwise than the app would (public/forms/compounds.<language>.txt.gz). */
+  recordedSplits?: true;
+}
+
+/** Verbs whose particle stands apart from them: "Sie fängt morgen an" is anfangen (text/particle-verbs.ts). */
+export interface SeparateParticles {
+  /** Alone at the end of the clause (German, Dutch), or right after the verb (Swedish, Norwegian, Danish). */
+  stand: 'at the end of the clause' | 'after the verb';
+  particles: ReadonlySet<string>;
+  /** Verbs never joined with a particle. */
+  neverJoined?: ReadonlySet<string>;
+  /** Adverbs that are spelled like a verb's form and never are the particle's verb. */
+  adverbsLikeVerbs?: ReadonlySet<string>;
+  /** Words that a preposition at the end of the clause belongs to: with one of them there, it is no particle. */
+  prepositionLeftBehindBy?: ReadonlySet<string>;
+  /**
+   * Short adverbs that stand between a verb and the particle after it ("slipper ikke inn", isn't let in), and "den",
+   * which the treebanks count with the articles and not the pronouns.
+   */
+  mayStandBetween?: ReadonlySet<string>;
+  /**
+   * Particles that are also prepositions. After a word in between, one of these is the verb's particle only where it
+   * ends the clause ("kjente ham ikke igjen", "får det til."): followed by more words it starts a phrase of its own
+   * ("fikk ham til å", "sto han på ski"). Measured on the Bokmål, Talbanken and DDT treebanks (18 Dec 2026): about half
+   * of the joins across a pronoun were such phrases.
+   */
+  alsoPrepositions?: ReadonlySet<string>;
+}
+
 export interface DictionaryForm {
+  separateParticles: Answer<SeparateParticles>;
+  joinedWords: Answer<JoinedWords>;
   joinedPronouns: Answer<JoinedPronouns>;
   olderSpellings: Answer<OlderSpellings>;
   declinedParticiples: Answer<DeclinedParticiples>;
@@ -240,7 +340,129 @@ export interface PronounForSeveral {
   politeCapital: boolean;
 }
 
+/** A grammatical person: first, second or third, singular or plural. */
+export type Person = '1s' | '2s' | '3s' | '1p' | '2p' | '3p';
+
+/** One reflexive pronoun as printed before (or after) a verb. */
+export interface ReflexivePronoun {
+  /** The persons whose verb it goes with: "me" with a first-person singular verb. */
+  persons: readonly Person[];
+  /**
+   * The subject pronoun of its person, for a pronoun that is reflexive only with that subject in the clause ("jeg er
+   * lei meg"); absent for the third person's, which is reflexive whatever the subject ("seg", "se", "sich").
+   */
+  subject?: string;
+  /** Reflexive only right after itself as subject: French "nous nous levons" (alone, "nous" is the subject). */
+  doubled?: true;
+  /** Reflexive only before lo, la, li, le or ne: Italian "se ne andò" ("se" alone is "if", "ce" alone "there"). */
+  pairedOnly?: true;
+}
+
+export interface ReflexiveFacts {
+  /** The pronouns, by printed spelling (lower case, an elided one with its apostrophe: "s'"). */
+  pronouns: Readonly<Record<string, ReflexivePronoun>>;
+  /** The pronoun as the dictionary writes a reflexive verb with it ("se", "seg", "sich", "się"). */
+  dictionary: string;
+  /** The dictionary's name for a verb used with its reflexive pronoun: acordar → acordarse, souvenir → se souvenir. */
+  name(verb: string): string;
+  /** The verb of a reflexive name written joined ("darse": dar, "porsi": porre); null when `word` is none. */
+  verbOf(word: string): string | null;
+  /** Whether the dictionary writes the pronoun apart, before the verb (French "se rendre compte"). */
+  apart?: true;
+  /** The helping verbs of a reflexive verb's compound tenses ("se ha dado cuenta", "s'est rendu compte"). */
+  helping: readonly string[];
+  /** Object pronouns that may stand between the reflexive pronoun and its verb ("se lo puso", "se ne andò"). */
+  between: readonly string[];
+  /**
+   * Endings the verb right after a pronoun of another person than the third has, where the language's endings tell
+   * persons apart: Italian "mi fa coraggio" is "it gives me courage", not farsi coraggio ("mi faccio coraggio").
+   */
+  personEndings?: Readonly<Record<string, RegExp>>;
+}
+
+export interface VerbFacts {
+  /** How the language's verbs end in their dictionary form. */
+  infinitive: RegExp;
+  /** The word that marks an infinitive ("zu lesen", "te weten", "å lese"). */
+  infinitiveMarker?: string;
+  /** Subject pronouns (a listed phrase leaves them out). */
+  subjects: readonly string[];
+  /** Verbs that make compound tenses with a participle, left out of a phrase's listed form ("s'est assis"). */
+  auxiliaries: readonly string[];
+  reflexive?: ReflexiveFacts;
+  /** "Not", which a book puts inside a phrase and its dictionary entry leaves out ("bryr sig inte om"). */
+  not?: readonly string[];
+  /** Whether a dictionary writes a verb's phrase with the verb last ("zur Verfügung stellen", "Spaß haben"). */
+  verbLast?: true;
+  /**
+   * Whether the verb stands second in a sentence, so that a selected phrase most often starts with its verb ("bryr sig
+   * inte om", "faldt i søvn", "hatte Spaß"): Swedish, Danish, Norwegian, German, Dutch.
+   */
+  verbSecond?: true;
+  /** Whether a phrase is also looked up with every word in its dictionary form (Polish declines a phrase's nouns). */
+  allForms?: true;
+}
+
+/** How a language's expressions are matched (phrases/expressions.ts). */
+export interface ExpressionMatching {
+  /** Found with their first word in any form ("dio cuenta" is darse cuenta). */
+  anyFormOfFirstWord?: true;
+  /**
+   * A verb and one grammar word after it ("ir de", "ser como") are mostly their own words: such a two-word
+   * expression is found in its own form only.
+   */
+  twoWordsAsPrinted?: true;
+  /** Only an expression that starts with a verb is found in another form of its first word ("melhor dia" is not bom dia). */
+  onlyVerbsInAnyForm?: true;
+  /**
+   * Reflexive verbs written with their pronoun (joined, "darse cuenta", or apart, "se rendre compte") are found with
+   * the pronoun before the verb in any person ("me he dado cuenta").
+   */
+  reflexiveVerbs?: true;
+  /** The dictionary's reflexive pronoun in an expression stands for any person's ("være lei seg" in "er lei meg"). */
+  reflexiveInAnyPerson?: true;
+  /**
+   * Words that are both a verb and a noun: a verb's expression whose first word, as written, stands right after one
+   * of these words (an article, a word like "my" or "this", a preposition other than "to") is the noun's words ("the
+   * call for statehood", "a book on chess", "arrived on set on Tuesday"), not the verb's expression (held-out
+   * English, 14 Dec 2026). A verb's other forms are left alone: "without giving up" is still give up.
+   */
+  noVerbAfter?: readonly string[];
+}
+
+/**
+ * The helping verbs whose next word is a participle, and how a participle ends, in a language where many participles are
+ * written like a noun or an adjective: Italian "ha seguito" is "followed", not the noun "sequel".
+ */
+export interface HelpingVerbs {
+  /** The forms of "to have", and Italian "been" ("è stata schiacciata"). */
+  have: ReadonlySet<string>;
+  /** A reflexive pronoun and its form of "to be" ("si è", "s'est"). Not "ci sono", "there are", or "nous sommes", "we are". */
+  reflexiveBe: RegExp;
+  /** The forms of "to be". */
+  be: RegExp;
+  /** The participles of verbs that make their past with "to be" ("è entrata", she went in). */
+  afterBe: RegExp;
+  participle: RegExp;
+  /**
+   * Words written like a participle that are none there: nouns after "to have" ("ha torto", is wrong; "il a envie",
+   * would like), and the end of "Stati Uniti", whose Stati is also "been".
+   */
+  nouns: ReadonlySet<string>;
+}
+
 export interface Phrases {
+  /** What its verbs are like. 'not checked' also where a verb's dictionary form ends like many nouns (Finnish, Turkish). */
+  verbs: Answer<VerbFacts>;
+  expressionMatching: Answer<ExpressionMatching>;
+  participleAfterHelpingVerb: Answer<HelpingVerbs>;
+  /**
+   * Grammar words written by hand, besides those counted in real text (src/text/grammar/): articles, pronouns,
+   * prepositions, conjunctions, helping verbs and the commonest adverbs.
+   */
+  grammarWords: Answer<ReadonlySet<string>>;
+  /** The commonest content words, in their dictionary forms: a match made only of these is not offered. */
+  commonestWords: Answer<ReadonlySet<string>>;
   pronounForSeveral: Answer<PronounForSeveral>;
   /** Words are often one or two characters long, so a short word is as often a noun (人) as a grammar word (的). */
   manyShortWords: YesNo;
@@ -271,6 +493,11 @@ export interface AddressGroup {
 }
 
 export interface WordPage {
+  /**
+   * Prefixes and endings with a plain meaning that holds in nearly every word they make, written and checked by hand.
+   * One not listed shows without a meaning: the dictionary's notes on affixes are grammar talk or the wrong sense.
+   */
+  prefixesAndEndings: Answer<Readonly<Record<string, string>>>;
   /**
    * The articles that show a noun's gender beside the word (WP4), as a dictionary prints them. `several` is 'no' where a
    * noun in the plural takes none (Norwegian, Swedish, Danish).

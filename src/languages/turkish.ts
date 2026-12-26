@@ -12,6 +12,8 @@ export const TURKISH = describe({
       wordsInSentence: ['tilki', 'köpeğin'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 88, misleading: 3, measured: '2026-12-15' },
+    phraseScore: 'not checked',
   },
   writing: {
     savedSpelling: { caseLocale: 'tr' },
@@ -20,6 +22,14 @@ export const TURKISH = describe({
   definitions: {
     nameOnWiktionary: 'Turkish',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
+  },
+  phrases: {
+    expressionMatching: { anyFormOfFirstWord: true },
+    verbs: 'not checked',
+    grammarWords: 'not checked',
+  },
+  wordPage: {
+    prefixesAndEndings: { '-siz': 'without', '-sız': 'without', '-suz': 'without', '-süz': 'without' },
   },
   practice: {
     chooseForm: 'not checked',

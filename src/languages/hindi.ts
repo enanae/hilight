@@ -12,6 +12,9 @@ export const HINDI = describe({
       wordsInSentence: ['लोमड़ी', 'कुत्ते'],
       letters: 'क',
     },
+    // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
+    definitionScore: { fit: 85, misleading: 2, measured: '2026-12-16' },
+    phraseScore: 'not checked',
   },
   writing: {
     bookFont: { family: 'Eczar', sample: 'क' },
@@ -25,5 +28,13 @@ export const HINDI = describe({
   definitions: {
     nameOnWiktionary: 'Hindi',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
+  },
+  phrases: {
+    verbs: 'not checked',
+    expressionMatching: 'not checked',
+    grammarWords: 'not checked',
+  },
+  wordPage: {
+    prefixesAndEndings: 'not checked',
   },
 });

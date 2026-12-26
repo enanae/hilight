@@ -52,6 +52,10 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'words.startWithApostrophe': 'da de en fi fr id it nb pl pt ru sv tr uk vi',
   'words.smallWordsInNames': 'da de en fi id nb pl ru sv tr uk vi',
   'practice.chooseForm': 'da de en es fi fr hi it nb nl pl pt ru sv uk',
+  'dictionaryForm.separateParticles': 'ar en es fi fr hi id it ja ko pl pt ru th tr uk vi zh',
+  'dictionaryForm.joinedWords': 'ar en es fr hi id it ja pl pt ru th tr uk vi zh',
+  'phrases.participleAfterHelpingVerb': 'ar da de en es fi hi id ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'phrases.commonestWords': 'da fi hi id it ja ko nl pl pt ru sv th tr uk vi zh',
 };
 
 const NOT_OFFERED = ['lb', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv', 'lo', 'km', 'my', 'la', 'xx'];

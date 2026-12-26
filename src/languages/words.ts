@@ -1,6 +1,6 @@
 /** Questions about how a language's text is divided into words, answered from its description. */
 import { descriptionOf } from './all';
-import type { JoinedPronouns } from './shape';
+import { known, type JoinedPronouns, type JoinedWords } from './shape';
 
 /** Whether a language pack finds the language's words and gives them in their dictionary form (Japanese, Chinese, Korean). */
 export const needsLanguagePack = (language: string): boolean => descriptionOf(language)?.words?.needsLanguagePack === 'yes';
@@ -12,7 +12,7 @@ export const hasGenitiveS = (language: string): boolean => {
 };
 
 /** The pronouns written onto the end of a verb (Spanish dámelo), or undefined where the language has none. */
-export const joinedPronounsOf = (language: string): JoinedPronouns | undefined => {
-  const pronouns = descriptionOf(language)?.dictionaryForm?.joinedPronouns;
-  return typeof pronouns === 'object' ? pronouns : undefined;
-};
+export const joinedPronounsOf = (language: string): JoinedPronouns | undefined => known(descriptionOf(language)?.dictionaryForm?.joinedPronouns);
+
+/** How the language writes two words as one (Haustür), or undefined where it does not, or nobody has looked. */
+export const joinedWordsOf = (language: string): JoinedWords | undefined => known(descriptionOf(language)?.dictionaryForm?.joinedWords);

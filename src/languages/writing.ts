@@ -1,6 +1,6 @@
 /** Questions about how a language is written, answered from its description. */
 import { descriptionOf } from './all';
-import type { BookFont, SavedSpelling } from './shape';
+import { known, type BookFont, type SavedSpelling } from './shape';
 
 /** Whether the language is written without spaces between its words (Japanese, Chinese, Thai and its neighbours). */
 export const writtenWithoutSpaces = (language: string): boolean => descriptionOf(language)?.writing?.spacesBetweenWords === 'no';
@@ -18,13 +18,7 @@ export const namesHoldOrdinaryWords = (language: string): boolean => description
 export const hasTwoSetsOfCharacters = (language: string): boolean => descriptionOf(language)?.writing?.twoSetsOfCharacters === 'yes';
 
 /** The language's own rules for how its words are saved and compared, or undefined where it has none. */
-export const savedSpellingOf = (language: string): SavedSpelling | undefined => {
-  const rules = descriptionOf(language)?.writing?.savedSpelling;
-  return typeof rules === 'object' ? rules : undefined;
-};
+export const savedSpellingOf = (language: string): SavedSpelling | undefined => known(descriptionOf(language)?.writing?.savedSpelling);
 
 /** The language's own typeface for a book, or undefined where it takes the one for the Latin alphabet. */
-export const bookFontOf = (language: string): BookFont | undefined => {
-  const font = descriptionOf(language)?.writing?.bookFont;
-  return typeof font === 'object' ? font : undefined;
-};
+export const bookFontOf = (language: string): BookFont | undefined => known(descriptionOf(language)?.writing?.bookFont);

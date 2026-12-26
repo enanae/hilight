@@ -17,6 +17,10 @@ export const THAI = describe({
       words: ['สุนัขจิ้งจอก', 'สุนัข'],
       letters: 'ก',
     },
+    // 25 Dec 2026: 300 words of news (NTREX), after the round on names from other languages, everyday words and ได้, ให้, ตัว.
+    // The version before it was 81 / 10 on the same words.
+    definitionScore: { fit: 92, misleading: 4, measured: '2026-12-25' },
+    phraseScore: 'not checked',
   },
   writing: {
     savedSpelling: { letterInParts: { parts: THAI_AM_IN_PARTS, whole: '$1\u0E33' } },
@@ -32,8 +36,14 @@ export const THAI = describe({
   definitions: {
     nameOnWiktionary: 'Thai',
   },
+  phrases: {
+    verbs: 'not checked',
+    expressionMatching: 'not checked',
+    grammarWords: 'not checked',
+  },
   wordPage: {
     measureWords: 'yes',
+    prefixesAndEndings: 'not checked',
   },
   practice: {
     chooseForm: 'no',

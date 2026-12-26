@@ -11,6 +11,8 @@ export const KOREAN = describe({
       words: ['여우', '개'],
       letters: '가',
     },
+    definitionScore: { fit: 81, misleading: 5, measured: '2026-12-16' },
+    phraseScore: { right: 89, misleading: 5, missed: 2.75, grammar: true, measured: '2026-12-17' },
   },
   writing: {
     bookFont: { family: 'Noto Serif KR', sample: '한' },
@@ -25,6 +27,7 @@ export const KOREAN = describe({
   dictionaryForm: {
     // A dictionary form ends in 다: 돌아가다, 혼인하다.
     lastVerb: /^\p{Script=Hangul}{2,}다$/u,
+    joinedWords: { dividedAt: 'syllables' },
   },
   definitions: {
     nameOnWiktionary: 'Korean',
@@ -32,10 +35,14 @@ export const KOREAN = describe({
   },
   phrases: {
     manyShortWords: 'yes',
+    verbs: 'not checked',
+    expressionMatching: 'not checked',
+    grammarWords: 'not checked',
   },
   wordPage: {
     historyThroughCharacters: 'as Hanja',
     measureWords: 'not checked',
+    prefixesAndEndings: 'not checked',
   },
   practice: {
     chooseForm: 'not checked',

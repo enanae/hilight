@@ -12,6 +12,8 @@ export const RUSSIAN = describe({
       wordsInSentence: ['лиса', 'собаку'],
       letters: 'Аа',
     },
+    definitionScore: { fit: 89, misleading: 4, measured: '2026-12-24' },
+    phraseScore: { right: 99, misleading: 1, missed: 4, grammar: true, measured: '2026-12-15' },
   },
   writing: {
     savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },
@@ -59,5 +61,18 @@ export const RUSSIAN = describe({
   definitions: {
     nameOnWiktionary: 'Russian',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
+  },
+  phrases: {
+    verbs: {
+      infinitive: /(?:ть|ться|ти|тись|чь|чься)$/u,
+      subjects: ['я', 'ты', 'он', 'она', 'оно', 'мы', 'вы', 'они'],
+      auxiliaries: [],
+    },
+    // "тем есть" is no то есть, "that is": only a verb's expression is found in another form (held-out Russian, 14 Dec).
+    expressionMatching: { anyFormOfFirstWord: true, onlyVerbsInAnyForm: true },
+    grammarWords: 'not checked',
+  },
+  wordPage: {
+    prefixesAndEndings: { 'не-': 'not' },
   },
 });

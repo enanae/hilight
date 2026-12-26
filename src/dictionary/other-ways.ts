@@ -13,6 +13,7 @@ import { withUsualLemma } from './usual-lemma';
 import { otherHindiSpellings } from './hindi-spelling';
 import { fetchBySearch } from './wiktionary-lookup';
 import { glossEntry } from './word-glosses';
+import { joinedWordsOf } from '../languages/words';
 import { primaryLanguage } from '../text/word-key';
 import { formLookup, firstSettled } from './form-lookup';
 
@@ -88,8 +89,6 @@ export async function ownDictionaryWord(language: string, word: string): Promise
   return entry ? { ok: true, entry } : null;
 }
 
-/** The languages whose compounds are looked for in the app's own definitions by their shorter forms too. */
-const COMPOUNDS_IN_OWN_GLOSSES: ReadonlySet<string> = new Set(['da', 'nb', 'nn', 'sv']);
 /** The fewest letters of a Danish, Norwegian or Swedish word looked for so: shorter ones are often English (sane, center). */
 const SHORTEST_COMPOUND = 8;
 
@@ -99,7 +98,7 @@ export async function ownGlosses(language: string, word: string): Promise<Lookup
   const answer = table && lookUpForms(table, language, word);
   // Arabic writes other words onto a word (والإخبارية is إخباري), and the tables of forms lack most Danish, Norwegian and
   // Swedish compounds (vælgermøder is vælgermøde "election meeting"), so there its shorter forms are looked for too.
-  const compound = COMPOUNDS_IN_OWN_GLOSSES.has(primaryLanguage(language)) && word.length >= SHORTEST_COMPOUND;
+  const compound = joinedWordsOf(language)?.mostlyMissingFromTable && word.length >= SHORTEST_COMPOUND;
   const shorter = compound || primaryLanguage(language) === 'ar' ? fallbackForms(language, word) : [];
   const spelledOtherwise = primaryLanguage(language) === 'hi' ? otherHindiSpellings(word) : [];
   const entry = await glossEntry(language, word, [...(answer ? [...answer.candidates, answer.self] : []), ...shorter, ...spelledOtherwise]);

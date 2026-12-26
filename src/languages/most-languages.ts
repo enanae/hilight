@@ -31,6 +31,8 @@ export const MOST_LANGUAGES = {
     suggestNames: 'no',
   },
   dictionaryForm: {
+    separateParticles: 'not checked',
+    joinedWords: 'not checked',
     joinedPronouns: 'not checked',
     olderSpellings: 'not checked',
     declinedParticiples: 'not checked',
@@ -45,6 +47,8 @@ export const MOST_LANGUAGES = {
     searchFindsForm: 'not checked',
   },
   phrases: {
+    participleAfterHelpingVerb: 'not checked',
+    commonestWords: 'not checked',
     pronounForSeveral: 'not checked',
     manyShortWords: 'no',
   },

@@ -11,6 +11,11 @@ export const INDONESIAN = describe({
       words: ['rubah', 'anjing'],
       letters: 'Aa',
     },
+    // 24 Dec 2026, the first measurement: 551 words of three picture-book stories (Let's Read: 88 / 1) and 32 sentences of
+    // news and encyclopedia text (UD Indonesian PUD: 90 / 5), judged by a reader who had not built the definitions (the one
+    // who had counted 94 / 2). Names and foreign words are left out.
+    definitionScore: { fit: 89, misleading: 3, measured: '2026-12-24' },
+    phraseScore: 'not checked',
   },
   writing: {
     commonWords: 'yang dan di dengan untuk dari ini itu tidak dia mereka akan ke pada ada adalah juga sudah saya aku kami karena bisa seperti oleh',
@@ -21,8 +26,14 @@ export const INDONESIAN = describe({
   definitions: {
     nameOnWiktionary: 'Indonesian',
   },
+  phrases: {
+    verbs: 'not checked',
+    expressionMatching: 'not checked',
+    grammarWords: 'not checked',
+  },
   wordPage: {
     measureWords: 'not checked',
+    prefixesAndEndings: { 'ber-': 'having, doing', 'ter-': 'most; done by chance', 'se-': 'one, the same', 'tak-': 'not' },
   },
   practice: {
     chooseForm: 'no',

@@ -6,7 +6,7 @@
  * the reader can check it against the word:
  * - each part can be seen, in order, in the written word (jetzt is not je + zu, which is the word's history);
  * - joining letters (Biene-n-stock, barn-e-barn) count for that but are never shown on their own;
- * - a prefix or ending takes its meaning from a short list checked by hand per language (AFFIXES), never from the
+ * - a prefix or ending takes its meaning from a short list checked by hand per language (src/languages/), never from the
  *   dictionary's notes ("Regular construction of comparative");
  * - a short part, or a part whose meaning has several words, keeps its meaning only if it fits the whole word's
  *   definition (derfor: der "there" fits "therefore", for "too" does not), and at least one part must fit it
@@ -15,7 +15,7 @@
  * 도서관 "library"), not a meaning per hanja: the file's first meaning of a hanja is often the wrong one (館 "hotel").
  */
 import { characterFacts, familyOf, hanCharacters, isAffix, syllablesOf, type CharactersData, type FamilyData, type RootsData, type SyllablesData } from './families';
-import { primaryLanguage } from '../text/word-key';
+import { prefixesAndEndingsOf } from '../languages/word-page';
 
 export interface WordPart {
   /** The part as written in the word ("Lampe", "un-"). */
@@ -53,31 +53,6 @@ const SEEN_LETTERS = 3;
 /** Glosses that say what a part does in grammar instead of what it means, which readers could not use. */
 const GRAMMAR_TALK = /^(?:forms?|forming|used|use|suffix|prefix|separable|inseparable|added|adds|makes?|marks?|expresses|variant|alternative|abbreviation|see|regular|(?:denot|indicat|creat|deriv|signif)\w*)\b/iu;
 
-/**
- * Prefixes and endings with a plain meaning that holds in nearly every word they make, written and checked by hand.
- * One not listed shows without a meaning: the dictionary's notes on affixes are grammar talk or the wrong sense.
- */
-const AFFIXES: Record<string, Record<string, string>> = {
-  de: { 'un-': 'not', 'zurück-': 'back', 'wieder-': 'again', 'vor-': 'before', 'nach-': 'after', 'aus-': 'out', 'mit-': 'with', 'über-': 'over', 'unter-': 'under', '-los': 'without', '-bar': '-able', '-heit': '-ness', '-keit': '-ness', '-chen': 'small', '-lein': 'small', '-in': 'woman', '-schaft': '-ship' },
-  nb: { 'u-': 'not', 'gjen-': 'again', 'over-': 'over', 'under-': 'under', '-løs': 'without', '-het': '-ness', '-inne': 'woman' },
-  nn: { 'u-': 'not', '-laus': 'without', '-het': '-ness' },
-  da: { 'u-': 'not', 'gen-': 'again', '-løs': 'without', '-hed': '-ness', '-inde': 'woman' },
-  sv: { 'o-': 'not', 'åter-': 'again', 'miss-': 'wrongly', '-lös': 'without', '-are': 'person who does it', '-het': '-ness', '-inna': 'woman' },
-  nl: { 'on-': 'not', 'her-': 'again', '-loos': 'without', '-heid': '-ness', '-tje': 'small', '-je': 'small' },
-  en: { 'un-': 'not', 're-': 'again', '-less': 'without', '-ness': '-ness', '-ful': 'full of' },
-  es: { 're-': 'again', 'des-': 'reverse', 'mal-': 'badly', 'sub-': 'under', 'pre-': 'before', 'contra-': 'against', '-ito': 'small', '-ita': 'small', '-illo': 'small', '-uelo': 'small', '-mente': '-ly' },
-  pt: { 're-': 'again', 'des-': 'reverse', 'mal-': 'badly', 'pre-': 'before', '-inho': 'small', '-inha': 'small', '-mente': '-ly' },
-  // -ment is left out: it makes nouns (changement) as well as adverbs (rapidement).
-  fr: { 're-': 'again', 'dé-': 'reverse', 'mal-': 'badly', 'sous-': 'under', 'pré-': 'before', '-ette': 'small' },
-  it: { 'ri-': 'again', 'pre-': 'before', '-etto': 'small', '-etta': 'small', '-ino': 'small', '-ina': 'small', '-mente': '-ly' },
-  pl: { 'nie-': 'not', '-ek': 'small', '-ik': 'small' },
-  ru: { 'не-': 'not' },
-  uk: { 'не-': 'not' },
-  id: { 'ber-': 'having, doing', 'ter-': 'most; done by chance', 'se-': 'one, the same', 'tak-': 'not' },
-  fi: { '-ton': 'without', '-tön': 'without' },
-  tr: { '-siz': 'without', '-sız': 'without', '-suz': 'without', '-süz': 'without' },
-};
-
 /** Words too common to show that two definitions are about the same thing. */
 const STOP_WORDS = new Set(['to', 'of', 'or', 'an', 'at', 'as', 'is', 'it', 'be', 'on', 'in', 'the', 'and', 'for', 'with', 'from', 'that', 'this', 'into', 'its', 'one', 'some', 'something', 'someone', 'used', 'kind', 'type']);
 
@@ -111,7 +86,7 @@ export function wordParts(data: FamilyData, word: string, language = ''): WordPa
   if (!listed || !whole || !visibleIn(word, listed)) return null;
   const shown = listed.filter((part) => !isJoiner(part));
   if (shown.length < 2) return null;
-  const affixes = AFFIXES[primaryLanguage(language)] ?? {};
+  const affixes = prefixesAndEndingsOf(language);
   const parts = shown.map((part, i) => partOf(data, affixes, part, i, shown.length, whole));
   const meanings = parts.filter((part) => part.meaning !== null);
   if (meanings.length < MIN_MEANINGS) return null;

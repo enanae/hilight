@@ -20,7 +20,8 @@ import { formTable, modernForm } from '../forms/registry';
 import { elidedAtEnd, elidedParts, tokenize, wordKey } from '../text/tokenizer';
 import { partsOf } from '../text/joined-words';
 import { isClauseEndParticle, separableParts } from '../text/particle-verbs';
-import { expressionMatching, verbFacts, type ReflexiveFacts } from '../text/verbs';
+import type { ReflexiveFacts } from '../languages/shape';
+import { expressionMatching, verbFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
 import { verbsOf } from './english-verb-forms';
 import { forms } from './forms';
@@ -86,8 +87,7 @@ const isVerbLast = (language: string) => verbFacts(language)?.verbLast === true;
  * he dado cuenta de"): found in any person, as Norwegian "seg" is (text/verbs.ts).
  */
 function reflexiveVerbs(language: string): ReflexiveFacts | null {
-  const facts = verbFacts(language);
-  return facts?.expressions?.reflexiveVerbs ? (facts.reflexive ?? null) : null;
+  return matching(language).reflexiveVerbs ? (verbFacts(language)?.reflexive ?? null) : null;
 }
 
 /**
@@ -131,8 +131,7 @@ const MAX_ANY = 3;
  * in "er lei meg"), in a language that writes it so (text/verbs.ts reflexiveInAnyPerson).
  */
 function isReflexive(word: string, language: string): boolean {
-  const facts = verbFacts(language);
-  return facts?.expressions?.reflexiveInAnyPerson === true && facts.reflexive?.dictionary === word;
+  return matching(language).reflexiveInAnyPerson === true && verbFacts(language)?.reflexive?.dictionary === word;
 }
 /**
  * Whether a printed pronoun can be the one the dictionary writes: any reflexive, but only "się" itself in Polish, where
