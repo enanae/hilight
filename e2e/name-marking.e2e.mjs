@@ -282,3 +282,33 @@ export async function ignoringANameLeavesTheOrdinaryWordBesideIt(ctx) {
   assert.equal(await isNamed(page, 'Ginny'), true, 'Ginny wears the dots');
   assert.equal(await isNamed(page, 'Ahora'), false, 'Ahora is still a word to read');
 }
+
+/**
+ * Next and Previous pass the words of a guessed name whose cards look the same: "Rubeus" and "Hagrid" both show "Rubeus
+ * Hagrid". A tap still opens either word, and a word of a name with a definition of its own (Terrenos) is a stop.
+ */
+export async function nextGoesPastANameWithTheSameCard(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(() => localStorage.setItem('hilight-word-mode-all-words', 'on'));
+  await page.reload();
+  await page.openBook(ctx.books.cardKinds);
+  await page.waitForBook();
+  const pressed = () => page.evaluate(() => window.__e2e.root().querySelector('.hl-pressed')?.textContent ?? null);
+  const goesTo = (key, word) => page.key(key).then(() => page.waitFor((w) => window.__e2e.root().querySelector('.hl-pressed')?.textContent === w, { message: `${key} goes to "${word}"` }, word));
+  const openSpan = async (word) => {
+    const at = await page.wordRect(word, 0, { scroll: true });
+    await page.longPress(at.x, at.y);
+    await page.waitFor((w) => window.__e2e.root().querySelector('.hl-pressed')?.textContent === w, { message: `"${word}" open` }, word);
+  };
+  await openSpan('Rubeus');
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('Rubeus Hagrid'), { message: 'the whole name on the card' });
+  await page.waitFor(() => /Hagrid|hagrid/.test(localStorage.getItem('hilight-fetch-ahead-missed') ?? ''), { message: 'Hagrid looked up ahead, with no definition' });
+  await goesTo('n', 'con');
+  await goesTo('p', 'Rubeus');
+  await page.key('Escape');
+  await openSpan('Hagrid');
+  assert.equal(await pressed(), 'Hagrid', 'a tap opens the second word of the name');
+  await page.waitFor(() => window.__e2e.popup()?.textContent.includes('Rubeus Hagrid'), { message: 'the same card' });
+  await goesTo('p', 'habló');
+}

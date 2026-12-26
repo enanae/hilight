@@ -6,8 +6,8 @@
 import type { Level } from '../types';
 
 export interface PhraseCard {
-  /** Gives the phrase a level, which saves it; null while the card has no levels to give. */
-  giveLevel: ((level: Level) => void) | null;
+  /** Gives the phrase a level, which saves it, and with `move` goes on to the next word; null while the card has no levels to give. */
+  giveLevel: ((level: Level, move?: boolean) => void) | null;
   /** Null where the card's Ignore is greyed out, or is Forget instead. */
   ignore: (() => void) | null;
 }

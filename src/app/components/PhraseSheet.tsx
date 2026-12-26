@@ -30,7 +30,8 @@ import { useDictionaryEntry } from './word-panel/PhraseDefinition';
 import { PhraseLowLine } from './word-panel/LowLine';
 import { MarkedPhrasePanel } from './word-panel/MarkedPhrase';
 import { markedPhraseHere, type MarkedPhrase } from '../marked-phrase';
-import { namePhrase, rememberLevel } from '../word-mode';
+import { marksMoveOn, namePhrase, rememberLevel, stepWord } from '../word-mode';
+import { fillInJustSaved } from '../../phrases/fill-in';
 import { definitionShown } from '../word-sheet';
 import { PanelBand } from './word-panel/PanelControls';
 import { levelSet, phraseSaved } from '../sound-feedback';
@@ -154,7 +155,16 @@ export function PhraseSheet({
   const onIgnore = ignorable && !row ? namePhrase : null;
   // The keys do here what the buttons do (popup-keys.ts).
   useEffect(() => () => void (phraseCard.current = null), []);
-  phraseCard.current = { giveLevel: single || !ready ? null : (level) => void choose(level), ignore: onIgnore };
+  phraseCard.current = { giveLevel: single || !ready ? null : give, ignore: onIgnore };
+
+  /** A level given with a button or a key; with `move`, then the next word at once, as after a word's (Ane, 3 Dec). */
+  function give(level: Level, move = false): void {
+    const saving = choose(level);
+    if (!move) return;
+    stepWord(1);
+    // The card is gone, and with it what it was still looking up for the phrase (a pattern has its definition already).
+    if (!pattern) void saving.then(() => fillInJustSaved(lang, id)).catch(() => {});
+  }
 
   async function choose(level: Level): Promise<void> {
     rememberLevel(level);
@@ -214,7 +224,7 @@ export function PhraseSheet({
           level={row?.level ?? null}
           marks={!single && ready}
           label="Phrase level"
-          onChoose={(level) => void choose(level)}
+          onChoose={(level) => give(level, marksMoveOn(level, row?.level ?? null))}
           ignore={{ onIgnore, forget: row && ready ? () => void forget() : undefined }}
         />
       }

@@ -12,6 +12,7 @@ import { lacksDefinition, withFound } from './definition';
 import { lookUpPhrase } from './dictionary';
 import { phraseStore } from './store';
 import { translationState } from './why-none';
+import type { SavedPhrase } from './db';
 import { deviceSaysOffline } from '../dictionary/network';
 
 /** Phrases at work at once. */
@@ -33,6 +34,29 @@ export function fillIn(language: string): Promise<number> {
   return run;
 }
 
+/**
+ * A phrase saved with a level whose card was left at once, before all of its definition had arrived: what it still
+ * lacks is looked up again. Offline it waits with the others.
+ */
+export async function fillInJustSaved(language: string, id: string): Promise<void> {
+  const row = phraseStore.get(language, id);
+  if (!row || (row.definition && row.translation) || deviceSaysOffline()) return;
+  await fillInOne(row, (await translationState(language)) === 'ready');
+}
+
+/** Look one saved phrase up and keep what it lacked: 'offline' when the dictionary could not be reached, else whether it got anything. */
+async function fillInOne(row: SavedPhrase, canTranslate: boolean): Promise<'offline' | 'filled' | 'nothing'> {
+  const { language } = row;
+  const entry = await lookUpPhrase(language, row.text, row.words);
+  if (entry.kind === 'offline') return 'offline';
+  const translation = canTranslate ? await translatePhrase(row.text, row.sentence, language, targetLanguage(language)).catch(() => null) : null;
+  const now = phraseStore.get(language, row.id);
+  const after = now && withFound(now, { definition: entry.kind === 'found' ? entry.definition : null, translation });
+  if (!after || after === now) return 'nothing';
+  await phraseStore.put(after);
+  return 'filled';
+}
+
 async function fillInNow(language: string): Promise<number> {
   if (deviceSaysOffline()) return 0;
   await phraseStore.load(language);
@@ -48,19 +72,13 @@ async function fillInNow(language: string): Promise<number> {
   const work = async () => {
     while (!stop && next < waiting.length) {
       const row = waiting[next++]!;
-      const entry = await lookUpPhrase(language, row.text, row.words);
-      if (entry.kind === 'offline') {
+      const outcome = await fillInOne(row, canTranslate);
+      if (outcome === 'offline') {
         stop = true;
         return;
       }
-      const translation = canTranslate ? await translatePhrase(row.text, row.sentence, language, targetLanguage(language)).catch(() => null) : null;
-      const now = phraseStore.get(language, row.id);
-      if (!now) continue;
-      const after = withFound(now, { definition: entry.kind === 'found' ? entry.definition : null, translation });
-      if (after !== now) {
-        await phraseStore.put(after);
-        filled++;
-      } else if (lacksDefinition(now)) triedInVain.add(keyOf(language, row.id));
+      if (outcome === 'filled') filled++;
+      else if (lacksDefinition(phraseStore.get(language, row.id) ?? row)) triedInVain.add(keyOf(language, row.id));
     }
   };
   await Promise.all(Array.from({ length: Math.min(AT_ONCE, waiting.length) }, work));

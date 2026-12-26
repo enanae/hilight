@@ -27,6 +27,7 @@ import {
   clearWordModeNote,
   focusedWord,
   markFocused,
+  moveAfterMark,
   onPhraseSheet,
   repeatLastLevel,
   stepLine,
@@ -109,7 +110,7 @@ export function handlePhraseKey(event: KeyboardEvent): boolean {
   return true;
 }
 
-/** A digit while a phrase's card is open: the phrase's level, as in a word's card; with Shift, then the next word too. */
+/** A digit while a phrase's card is open: the phrase's level, as in a word's card, then the next word where a word's card goes on. */
 function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   const shown = shownPhrase();
   const giveLevel = phraseCard.current?.giveLevel;
@@ -119,10 +120,8 @@ function handlePhraseLevelKey(event: KeyboardEvent): boolean {
   event.preventDefault();
   if (event.repeat) return true;
   const level = shownLevels.value[digit - 1];
-  if (!level) return true;
-  giveLevel(level.id);
-  // Unknown puts it back as it was, and stays, as for a word (markFocused).
-  if (event.shiftKey && level.id !== UNKNOWN) stepWord(1);
+  // Unknown stays on the phrase, as on a word (markFocused).
+  if (level) giveLevel(level.id, (event.shiftKey || moveAfterMark.value) && level.id !== UNKNOWN);
   return true;
 }
 
