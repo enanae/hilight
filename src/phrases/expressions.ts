@@ -106,6 +106,12 @@ function reflexiveVerb(word: string, language: string): string | null {
   return reflexiveVerbs(language)?.verbOf(word) ?? null;
 }
 
+/**
+ * A gerund, a participle or a command with its reflexive pronoun joined ("dándose", "mettendosi", "messosi",
+ * "pónganse"). A form that only ends in the same letters has no pronoun: "messi a punto", "puse a" (26 Dec).
+ */
+const WITH_JOINED_PRONOUN = /(?:nd[oó]s[ei]|[ts][oaei]si|\p{L}{3}[ae]nse)$/u;
+
 /** Whether the verb right after a reflexive pronoun can be in the pronoun's person (text/verbs.ts personEndings). */
 function agrees(pronoun: string, verb: string, language: string): boolean {
   return verbFacts(language)?.reflexive?.personEndings?.[pronoun]?.test(verb) ?? true;
@@ -538,7 +544,7 @@ export function expressionAt(
       const verb = reflexive?.verb;
       if (reflexive) {
         if (!part.forms.includes(reflexive.verb) && part.word !== reflexive.verb) continue;
-        if (reflexive.words === 2 || (reflexiveVerb(part.word, language) === null && !/(se|si)$/u.test(part.word))) {
+        if (reflexive.words === 2 || (reflexiveVerb(part.word, language) === null && !WITH_JOINED_PRONOUN.test(part.word))) {
           pronounAt = reflexivePronounBefore(parts, start, language);
           if (pronounAt === null) continue;
         }

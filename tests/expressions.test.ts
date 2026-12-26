@@ -768,6 +768,15 @@ describe('the lists of phrases (26 Dec)', () => {
     }
   });
 
+  it('take no verb for a reflexive one because of its last letters', () => {
+    const italian = parseExpressions('mettersi a\tto start\nmettere a punto\tto perfect\n');
+    const formOf = (word: string) => ({ messi: ['mettere'], mise: ['mettere'], messosi: ['mettere'] })[word] ?? [word];
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'it', italian, formOf);
+    expect(at('gli strumenti messi a punto oggi', 'messi')?.text).toBe('mettere a punto');
+    expect(at('poi si mise a ridere', 'mise')?.printed).toBe('si mise a');
+    expect(at('messosi a ridere', 'messosi')?.text).toBe('mettersi a');
+  });
+
   it('hold the everyday English phrases in all their forms', () => {
     const english = parseExpressions(readFileSync('src/phrases/expressions/expressions-en.txt', 'utf8'));
     const formOf = (word: string) => ({ took: ['take'], looks: ['look'] })[word] ?? [word];

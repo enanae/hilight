@@ -793,3 +793,138 @@ sälla sig	to join
 hämna sig	to take revenge; to come back to haunt you (det hämnar sig)
 tycka sig	to think you see, hear or feel something
 komma på	to think of, to come up with; to remember; to catch someone out
+ha tid	to have time
+ha lust	to feel like, to want to
+ha kul	to have fun
+ha roligt	to have fun
+ha otur	to be unlucky
+ha tillgång till	to have access to, to be able to use
+ha svårt	to find it hard
+ha svårt att	to find it hard to
+ha lätt att	to find it easy to
+ha på sig	to wear
+ha för avsikt	to intend
+gå bort	to die; to walk away
+gå sönder	to break, to stop working
+gå ner i vikt	to lose weight
+gå upp i vikt	to put on weight
+gå vilse	to get lost
+så klart	of course
+så mycket som möjligt	as much as possible
+så snart som möjligt	as soon as possible
+så fort som möjligt	as quickly as possible
+till höger	to the right, on the right
+till vänster	to the left, on the left
+bli kär	to fall in love
+bli arg	to get angry
+bli rädd	to become afraid
+bli sjuk	to fall ill
+bli klar	to be finished, to finish
+bli tvungen	to have to
+bli tvungen att	to have to
+bli förvånad	to be surprised
+bli trött	to get tired
+bli full	to get drunk
+bli gravid	to become pregnant
+än så länge	so far, for now
+från och med	from, starting from
+sätta igång	to start
+klä av sig	to get undressed
+klä ut sig	to dress up as something
+vara rädd	to be afraid
+vara tvungen	to have to
+vara överens	to agree
+vara överens om	to agree on
+vara försiktig	to be careful
+vara tyst	to be quiet
+vara förkyld	to have a cold
+ta med sig	to take with you, to bring
+ta av sig	to take off (clothes)
+ta farväl	to say goodbye
+ta farväl av	to say goodbye to
+ta tillvara	to make good use of
+ta plats	to sit down; to need room
+ta sig igenom	to get through
+ta sin tid	to need a long time
+fatta beslut	to make a decision
+ställa en fråga	to ask a question
+ställa frågor	to ask questions
+ställa krav	to make demands
+komma hem	to come home
+komma i kontakt med	to get in touch with
+komma tillbaka	to come back
+komma igång	to get started
+tänka på	to think about
+tro på	to believe in
+prata om	to talk about
+delta i	to take part in
+drömma om	to dream of
+be om	to ask for
+tacka nej	to refuse, to say no
+tacka ja	to accept, to say yes
+reagera på	to react to
+sluta med	to stop (doing something)
+få barn	to have a child
+få vara med	to be allowed to take part
+ge sig iväg	to leave, to set off
+göra slut med	to end a relationship with
+göra ont	to hurt
+göra sig redo	to get ready
+hålla käften	to shut up (rude)
+hålla tyst	to be quiet
+hålla andan	to hold your breath
+sträcka på sig	to stretch
+röra sig	to move
+vända sig om	to turn round
+vända sig till	to turn to; to be meant for
+vänja sig	to get used to it
+oroa sig för	to worry about
+låtsas som om	to pretend that
+sakna mening	to make no sense
+skilja sig från	to be different from
+stå upp	to stand up
+stå för	to be responsible for; to stand for
+slå fast	to establish, to state
+vakna upp	to wake up
+överens om	agreed on
+ett antal	a number of, several
+ett slags	a kind of
+en sorts	a kind of
+en massa	a lot of
+en stund	a while
+en dag	one day
+efter ett tag	after a while
+ett tag	a while
+flera gånger	several times
+för första gången	for the first time
+för länge sedan	a long time ago
+i början	at first, in the beginning
+i början av	at the beginning of
+i slutet	at the end
+i slutet av	at the end of
+i fred	in peace, alone
+i hemlighet	in secret
+i jämförelse med	compared with
+i mitten av	in the middle of
+i närheten av	near
+i taget	at a time
+i tron att	believing that
+i väg	away, off
+i vanliga fall	usually
+lika mycket	as much
+med avsikt	on purpose
+med tiden	over time
+mitt i	in the middle of
+mot bakgrund av	because of, given
+någon annan	someone else
+något annat	something else
+nästan aldrig	almost never
+om en stund	in a while
+på jakt efter	looking for
+på något sätt	somehow
+på samma sätt	in the same way
+på uppdrag av	on behalf of
+på väg att	about to
+sedan dess	since then
+steg för steg	step by step
+utan att	without (doing something)

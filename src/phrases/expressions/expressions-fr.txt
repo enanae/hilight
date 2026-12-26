@@ -41,6 +41,7 @@ allonger le pas	to lengthen one's stride, to walk faster
 alors même que	even though, even if
 alors que	while, whereas, though; expresses a sense of opposition between simultaneous events
 ams tram gram	eeny, meeny, miny, moe
+appartenir à	to belong to
 appeler aux armes	to call to arms
 appeler de ses vœux	to wish, to call for
 après la lettre	lettered. "Épreuve, gravure après la lettre": a print made after the caption is added
@@ -53,9 +54,11 @@ après tout cela	after all that
 après tout ça	after all that
 arriver après la bataille	to come a day after the fair, to close the stable door after the horse has bolted
 arriver comme les carabiniers	to come a day after the fair, to close the stable door after the horse has bolted
+arriver à	to arrive at; to manage to
 arriver à bon port	to arrive safe and sound, to reach one's destination safely
 arriver à ses fins	to get one's way, to have one's way, to achieve one's goals, to achieve one's ends
 arrondir les angles	to smooth things out, to smooth things over
+arrêter de	to stop (doing something)
 as-tu besoin d'aide	do you need help?
 assigner à résidence	to put under house arrest
 assurer ses arrières	to cover one's back, to cover one's rear (to take precautions in order to avoid criticism)
@@ -107,6 +110,7 @@ au diable-vauvert	far away
 au dire de	according to
 au débotté	off the cuff, without preparation; unexpectedly, without warning
 au début	at first, at the beginning
+au début de	at the beginning of
 au départ	at the start, originally
 au détour de	during, in the course of
 au détriment de	to the detriment of, at the expense of (someone), at the cost of (something)
@@ -119,6 +123,7 @@ au final	in the end
 au fond	deep down; in the end
 au fond de	at the bottom of; at the back of
 au four	in the oven
+au fur et à mesure	little by little, as things go on
 au galop	at a gallop; at a gallop, quickly
 au goût de	in line with someone's tastes
 au goût du jour	in fashion, in line with current tastes
@@ -206,6 +211,7 @@ au volant	behind the wheel, at the wheel (driving a car); drive-in
 au voleur	stop thief!
 au vu de	in view of, in light of, considering that, seeing that; in full view of (someone)
 au-delà	beyond
+au-dessous de	below, under
 au-dessus de	above
 au-dessus de la mêlée	above the fray
 au-dessus de tout soupçon	above suspicion, beyond suspicion
@@ -218,6 +224,7 @@ aussitôt que	once, as soon as
 autant dire	in other words; suffice to say; needless to say
 autant que	as much as, as far as; as well as
 autant que possible	as much as possible
+autour de	around
 autre chose	something else (some other thing)
 autre part	somewhere else
 autrement dit	in other words
@@ -257,7 +264,10 @@ avec tambour et trompette	noisily, with clamour, with great fanfare
 avez-vous besoin d'aide	do you need help?
 avoir accès	to have access
 avoir affaire à	to have to deal with
+avoir beau	to do in vain, however much you do
 avoir besoin de	to need
+avoir chaud	to be hot (a person)
+avoir confiance en	to trust
 avoir conscience	to be aware
 avoir dans la peau	to be infatuated with someone; to have a crush on someone
 avoir dans le sang	to have an innate ability in something, to be naturally gifted for something
@@ -269,14 +279,25 @@ avoir des cornes	to have been cuckolded, to have been cheated on
 avoir des lettres	to be well-read
 avoir droit de cité	to have citizenship
 avoir du biceps	to have well-developed muscles, to be well-built
+avoir du mal à	to find it hard to
 avoir du métier	to be experienced
 avoir du sens	to make sense
 avoir en horreur	to hate, to loathe, to abhor
 avoir en tête	to have in mind; to remember
+avoir envie	to feel like it, to want to
+avoir envie de	to feel like, to want to
+avoir faim	to be hungry
 avoir fait son temps	to have seen one's day, to have had one's day
 avoir force de loi	to be legally binding, to have the force of law
 avoir fort à faire	to have a lot to do; to have one's work cut out
+avoir froid	to be cold (a person)
+avoir honte	to be ashamed
+avoir hâte	to look forward to, to be eager
+avoir hâte de	to look forward to, to be eager to
 avoir l'air	to seem, to look
+avoir l'habitude de	to be used to, to usually do
+avoir l'impression	to have the feeling
+avoir l'intention de	to intend to
 avoir la berlue	to see things
 avoir la conscience tranquille	to have a clear conscience, to have a clean conscience, to have an easy conscience
 avoir la cuisse accueillante	to be easy; to open one's legs for everybody
@@ -310,10 +331,12 @@ avoir le cœur sec	to be hardhearted, to be heartless, to have no heart
 avoir le cœur serré	to have a lump in one's throat, to have a heavy heart, to be sad at heart
 avoir le dernier mot	to have the last word
 avoir le dessus	to have the upper hand
+avoir le droit de	to be allowed to
 avoir le gros cou	to be arrogant, haughty, boastful
 avoir le melon	to be cocksure
 avoir le nez creux	to have flair, to be intuitive
 avoir le pied marin	to have sea legs; to be a good sailor
+avoir le temps	to have time
 avoir le tournis	to be dizzy, to feel dizzy
 avoir les bouteilles	to be pumped
 avoir les coudées franches	to be unrestrained, to be unencumbered, to have a free rein
@@ -324,19 +347,27 @@ avoir les épaules solides	to be in a strong enough position, to be on a firm fo
 avoir lieu	to take place
 avoir lieu de	^ have reason to
 avoir maille à partir	to have scores to settle with, to have a bone to pick with
+avoir mal	to hurt, to be in pain
+avoir mal à la tête	to have a headache
 avoir mangé du lion	to be full of energy
 avoir peur	to be afraid
+avoir peur de	to be afraid of
 avoir pignon sur rue	to be well established; to make oneself heard, to get oneself known
 avoir pitié	to take pity
+avoir raison	to be right
 avoir raison de	to get the better of (someone); to overcome (something)
 avoir recours	to resort (to)
+avoir recours à	to use, to turn to
 avoir réponse à tout	to have an answer for everything, to always come up with a solution
 avoir ses entrées	to have privileged access to, to have an in with, to have a foot in the door with
 avoir ses règles	to menstruate
+avoir soif	to be thirsty
+avoir sommeil	to be sleepy
 avoir sur la conscience	to have on one's conscience
 avoir sur le cœur	to have (something) weighing on one's heart
 avoir sur le dos	to have (someone) on one's back or breathing down one's neck
 avoir sur les bras	to have something on one's hands
+avoir tort	to be wrong
 avoir tout pour soi	to have everything going for one, to have everything
 avoir trait à	to relate to, to have to do with, to be connected with, to concern
 avoir tôt fait de	to waste no time in doing something
@@ -369,6 +400,7 @@ bayer aux corneilles	to gawk, to stand gaping
 beau comme le jour	very beautiful
 beau comme un cœur	pretty as a picture, cute as a button
 beau comme un dieu	Extremely good-looking and attractive; like a Greek god
+beaucoup de	a lot of, many, much
 bec et ongles	tooth and nail, hammer and tongs
 bel et bien	well and truly
 bien d'autres	many other; many others
@@ -480,6 +512,7 @@ cela étant dit	that being so, that being said, then again, however
 censé tel	so presumed; supposed (to be) (presumed to be thus; supposedly such; reckoned as such)
 cent sept ans	a long time
 ces jours-ci	these days, currently
+cesser de	to stop (doing something)
 chacun pour soi	every man for himself
 changer de bord	to change sides, to box the compass; to switch teams (to change one's sexual orientation)
 changer de mains	to change hands
@@ -492,6 +525,7 @@ chanter comme une seringue	(singing) To sing very badly; to be unable to carry a
 chanter la pomme	to seduce someone (or attempt to do so) by words or lyrics
 chanter les louanges	to sing the praises of
 chapeau bas	hats off
+chaque fois que	every time that
 charger la barque	to be too ambitious, to bite off more than one can chew; to overdo it, to exaggerate
 chaud comme la braise	hot as blazes; red-hot; on fire
 chauffer à blanc	to make white-hot, to bring to a white heat; to ignite
@@ -543,6 +577,7 @@ comme un pied	very clumsily, very badly, very poorly, like shit
 comme un seul homme	as one man, in concert, unanimously
 comme un voleur	on the sly, surreptitiously, stealthily, like a thief in the night
 comme ça	like that/this, that/this way, so, thus; just like that (suddenly and unexpectedly)
+commencer à	to start to
 comment allez-vous	how are you
 comment cela	how so? what do you mean?
 comment donc	An affirmative expression of certainty, used especially to grant permission; certainly
@@ -552,6 +587,7 @@ compter les moutons	to count sheep (to attempt to go to sleep by doing something
 conformément à	in accordance with, in keeping with
 connaître de vue	to know by sight
 continuer sur une lancée	to keep going on a specific path or course
+continuer à	to go on (doing something)
 contrairement à	unlike; as opposed to
 contre toute attente	very unexpectedly, against expectations, against all odds
 contre vents et marées	through thick and thin, against all odds, come hell or high water
@@ -919,6 +955,7 @@ donner du monsieur	to sir, to call (someone) ‘sir’ obsequiously and excessiv
 donner du mou	to give (someone) more slack
 donner en mariage	to bestow, to give in marriage, to marry off
 donner en pâture	to serve (something/someone) up to (someone), to throw (something/someone) (to the lions)
+donner envie de	to make you want to
 donner la main	to hold hands, to join hands; to shake hands
 donner la parole	to give the floor to, to call on, to give (someone) a chance to speak
 donner la réplique	to play opposite in a movie or a play
@@ -929,8 +966,10 @@ donner le la	to give the tuning note; to set the pace, to set the tone
 donner le mot	(informal) synonym of passer le mot
 donner le sein	to breastfeed, to nurse
 donner le ton	to set the tone, to set the pace
+donner lieu à	to cause, to lead to
 donner sa parole	to give one's word, to make a promise
 donner sur	to look out onto
+donner un coup de main	to help
 dont acte	duly noted
 dorer la pilule	to gild the pill, to sweeten the pill, to sugarcoat it
 dormir comme un bienheureux	to sleep like a baby, to sleep the sleep of the just
@@ -992,6 +1031,7 @@ débrancher la prise	to pull the plug (to cease to support; to halt)
 déclarer sa flamme	to profess one's love, to declare one's love
 décrocher la lune	to do the impossible
 décrocher la timbale	to hit the jackpot; to win the lottery
+dépendre de	to depend on
 déplacer des montagnes	to move mountains (to do seemingly impossible things)
 déposer le bilan	to file for bankruptcy, to declare bankruptcy
 déposer les armes	to lay down one's arms, to lay down one's weapons; to give up, to surrender
@@ -1024,6 +1064,7 @@ en avant	forward (towards the front)
 en avant toute	forward ho! let's go! off we go!
 en avoir après	To have it in for
 en avoir assez	to be fed up, to have had enough, to have had it
+en avoir marre	to be fed up
 en banc	en banc
 en bandoulière	strung across the shoulder; on one's sleeve
 en bas	below, down below, downstairs
@@ -1317,6 +1358,7 @@ en voie de	in the process of
 en vouloir	to be angry
 en vouloir pour exemple	to invoke something as an example of what has just been said
 en vouloir pour preuve	to invoke something as evidence of what has just been said
+en vouloir à	to be angry with, to hold something against
 en vrac	loose, in bulk, unpackaged; in rough
 en vue	in sight; on the horizon, in sight, in the offing
 en vue de	in order to, with the aim of
@@ -1364,6 +1406,7 @@ envoyer au bain	to send packing
 envoyer par le fond	to sink (a ship), to send (a ship) to the bottom
 envoyer son gantelet	throw down the gauntlet
 envoyer sur les roses	to send someone packing
+essayer de	to try to
 essuyer les plâtres	to face teething problems, to deal with teething troubles
 est-ce que	at the start of a question (est-ce que tu viens ?: are you coming?)
 et ainsi de suite	and so on, and so forth
@@ -1389,20 +1432,28 @@ faire appel à	to call on, to turn to; to call for, to need
 faire attention	to pay attention, to be careful
 faire au mieux	to do as best one can given the circumstances
 faire bande à part	to keep to oneself, not to join in; to form a separate group
+faire beau	to be nice weather
 faire bouger les lignes	to bring about change, to shake things up, to make things change
 faire boule de neige	To snowball
 faire cercle	to form a circle
 faire chambre à part	to sleep in separate rooms (of a couple)
+faire chaud	to be hot (the weather)
 faire chaudière ensemble	to marry
 faire chiquer poteau	to prevent a young man from dancing with a young girl
+faire confiance	to trust
+faire confiance à	to trust
+faire connaissance	to get to know each other
 faire de l'esprit	to (try to be) witty, to make quips
 faire de l'ombre	to block (someone's) light; to outshine, to eclipse, to overshadow
 faire de la figuration	to make up the numbers
+faire de la peine	to make sad
 faire de son mieux	to do as best one can, to do one's best, to do one's utmost, to give it one's best shot
 faire de vieux os	to live long, to make it to old age, to grow old
+faire demi-tour	to turn back
 faire des avances	to put the make on, to put the moves on
 faire des cachotteries	to keep secrets
 faire des courbettes	to bow and scrape
+faire des courses	to go shopping
 faire des façons	to make a fuss; to stand on ceremony, to put on airs
 faire des gorges chaudes	to make fun of, to laugh at, to poke fun at, to have a good laugh at
 faire des histoires	to kick up a fuss, to make a fuss
@@ -1418,11 +1469,15 @@ faire du mal	to do someone harm
 faire durer le plaisir	to draw out the pleasure, to prolong the pleasure; to play hard to get
 faire effet	to take effect
 faire en sorte	to see to it, make sure
+faire en sorte que	to make sure that
+faire exprès	to do on purpose
 faire face	to face, to deal with
 faire face à	to face, to deal with, to cope with
 faire fi de	to turn one's nose up at, to thumb one's nose at; to pay no heed to
 faire fortune	to make a fortune
+faire froid	to be cold (the weather)
 faire honneur	to do credit to
+faire l'amour	to make love
 faire l'objet de	to be the subject of
 faire l'économie de	to do without, to forgo
 faire l'éloge de	to extol
@@ -1434,6 +1489,7 @@ faire la conversation	to make conversation
 faire la cour	to woo; to court
 faire la course	to race each other; to race
 faire la couverture	to hit the headlines (to appear on the front page of a publication)
+faire la cuisine	to cook
 faire la différence	to tell the difference between, to distinguish
 faire la file	to line up, queue (to put oneself at the end of a queue)
 faire la force de	to be someone's strength
@@ -1500,19 +1556,23 @@ faire parler de soi	to set tongues wagging, to make waves
 faire parler la poudre	to let guns do the talking; to settle the argument with guns
 faire part	to inform
 faire partie	to be part (of)
+faire partie de	to be part of, to belong to
 faire peine à voir	to be a sorry sight, to look pitiful
 faire pencher la balance	to tip the scales (to turn to one side a balanced situation)
 faire peu de cas	to neglect, to disregard, to consider trivial
 faire peur	to frighten
 faire place	to make way
 faire plaisir	to please, to make happy
+faire plaisir à	to please, to make happy
 faire preuve	to show, to demonstrate
+faire preuve de	to show (a quality)
 faire que fou	to act like a madman, to act crazy
 faire que sage	to act wisely
 faire rinque de	to have just done
 faire référence	to refer
 faire sauter la banque	break the bank
 faire savoir	to let know
+faire semblant	to pretend
 faire semblant de	to pretend to
 faire ses adieux	to bid farewell, to bid adieu, to say goodbye
 faire ses armes	to win one's spurs, to earn one's stripes
@@ -1545,6 +1605,7 @@ faire un bien fou	to do a power of good
 faire un tour	to take a walk, to take a stroll, to go for a walk
 faire une fleur	to do a kindness, to do a good turn, to cut a break, to cut someone some slack
 faire une joke	to make a joke
+faire une promenade	to go for a walk
 faire valoir	to assert; to make the most of
 fais de beaux rêves	sweet dreams
 faites de beaux rêves	sweet dreams
@@ -1569,6 +1630,7 @@ filer entre les doigts	to slip through someone's fingers, to slip away
 filer par le bout	to slip the anchor
 filer à l'anglaise	to take French leave
 fin de race	decadent, effete
+finir par	to end up (doing something)
 finir ses jours	to end one's days, to spend the rest of one's life, to spend one's last days
 finir sous les ponts	to end up homeless
 flairer le vent	to see which way the wind is blowing
@@ -1686,10 +1748,13 @@ hérisser le poil	to rub (someone) the wrong way, to get (someone's) back up
 ici et là	here and there, hither and thither
 il est vrai	it is true, admittedly
 il fallait que	it was necessary that, (someone) had to
+il faut	it is necessary to, you must
 il faut bien que	(one) simply must, (one) really has to
 il faut que	it is necessary that, (someone) must
 il s'agissait de	it was a matter of, it was about
 il s'agit de	it is a matter of, it is about
+il vaut mieux	it is better to
+il y a	there is, there are; ago (il y a deux ans: two years ago)
 illico presto	pronto, right away
 in fine	ultimately, in the end
 in memoriam	in memoriam
@@ -1729,6 +1794,7 @@ jouer la montre	to run out the clock, to play for time
 jouer le jeu	to play the game, to play by the rules, to observe the rules of the game
 jouer sur du velours	to play it safe, not to take any risk
 jouer sur les mots	to argue semantics, to play on semantics
+jouer un rôle	to play a part
 jour après jour	day after day, day in, day out
 jour et nuit	day and night (all the time, unceasingly)
 jour pour jour	to the day
@@ -1760,6 +1826,8 @@ l'un l'autre	each other, one another
 la fleur au fusil	in a jolly manner, merrily, light-heartedly, insouciantly, blithely
 la gueule enfarinée	with cockeyed optimism, with naive overconfidence
 la mort dans l'âme	with great distress, with a heavy heart
+la plupart de	most of
+la plupart du temps	most of the time
 la tête haute	with one's head held high (proudly, with pride)
 la tête la première	headfirst, headlong
 laid comme le péché	ugly as sin (extremely ugly)
@@ -1937,6 +2005,7 @@ mettre en échec	to stymie; to defeat
 mettre en évidence	to highlight; to get across; to factor out
 mettre en œuvre	to carry out, to set in motion, to do; to make use of
 mettre fin	to put an end to
+mettre fin à	to put an end to
 mettre l'accent sur	to highlight
 mettre la barre	to set the bar, to put the bar
 mettre la dernière main	to make the final adjustments, to put the finishing touches, to put the final touches
@@ -2097,6 +2166,7 @@ opiner du bonnet	to nod in agreement, to nod in approval, to approve
 opiner du chef	to nod in agreement, to nod in approval, to approve
 ou bien	either (... or ...)
 ou sinon	otherwise, (or) else
+oublier de	to forget to
 outre mesure	overly, overmuch, to excess, immoderately, unduly
 outre que	besides that
 ouvrir la danse	to open the ball (to begin operations; to set things in motion)
@@ -2191,6 +2261,7 @@ passer au crible	to comb through, to comb over, to fine-tooth comb
 passer au peigne fin	to comb through, to comb over, to fine-tooth comb, to trawl
 passer aux aveux	to confess guilt, to own up
 passer aux nouvelles	to find out what's going on, to go to see what's happening, to go get the news
+passer du temps	to spend time
 passer en force	to force one's way through, to impose oneself
 passer en revue	to go through, to go over, to review
 passer la main	to step down, to stand aside
@@ -2205,6 +2276,7 @@ passer par les armes	to execute by firing squad
 passer par les mains	to pass through the hands (of)
 passer son chemin	to go on one's way, to walk by without stopping
 passer son tour	to pass, to skip one's turn
+passer un examen	to take an exam
 passer à côté de	to miss (an opportunity, etc.)
 passer à l'acte	to take action, to act, to act on something
 passer à l'as	to be neglected, forgotten; to disappear inconspicuously
@@ -2222,8 +2294,10 @@ pelleter par en avant	to kick the can down the road
 pendant que	while, whilst, as
 pendre la crémaillère	to have a housewarming party
 penser du mal	to think ill of, to think badly of, to hold a bad opinion of
+penser à	to think about
 penser à mal	to mean harm, to mean to hurt someone
 percer à jour	to see right through (someone)
+perdre connaissance	to faint
 perdre de vue	to lose sight of; to lose sight of, to lose touch with
 perdre du temps	to waste time
 perdre du terrain	to lose ground
@@ -2243,6 +2317,7 @@ petit à petit	little by little, bit by bit
 peu importe	no matter, never mind, it doesn't matter
 peu ou prou	more or less
 peu à peu	bit by bit, little by little, gradually, by degrees
+peut-être que	perhaps
 phrase fétiche	a sentence frequently employed by a person or character; a catch-phrase
 pieds et poings liés	bound hand and foot; stuck, unable to do anything, entirely at the mercy of someone else
 pieds nus	barefoot
@@ -2270,6 +2345,7 @@ plus mort que vif	more dead than alive
 plus ou moins	more or less (approximately)
 plus que de raison	more than is reasonable, too much, excessively
 plus que jamais	more than ever
+plus tard	later
 plus vrai que nature	more authentic than the original, even better than the real thing
 plutôt deux fois qu'une	doubly, so as to make sure, so that there be absolutely no doubt
 poc à poc	little by little; so-so, neither good nor bad
@@ -2288,8 +2364,10 @@ porter à croire	to suggest (to someone) that; to lead someone to believe that, 
 porter à faux	to jut out, to be out of the perpendicular; to overhang
 porter à ébullition	to bring to the boil
 porteur de sens	meaningful
+poser des questions	to ask questions
 poser la première pierre	to lay the first stone, to lay the foundation stone
 poser ses valises	to settle down
+poser une question	to ask a question
 post scriptum	postscriptum
 pour acquit	paid, settled, payment received, received with thanks
 pour ainsi dire	so to speak, as it were
@@ -2316,6 +2394,7 @@ pour ma part	as for me
 pour mémoire	for the record, as a reminder
 pour ne pas dire	not to say, if not
 pour peu que	if, if only
+pour que	so that
 pour rappel	as a reminder
 pour rien	for nothing, pointlessly
 pour rien au monde	not for all the tea in China, under no circumstances
@@ -2347,6 +2426,7 @@ prendre au piège	to trap, to snare, to hook, to entrap, to ensnare
 prendre au sérieux	to take seriously
 prendre au tragique	to take something as a tragedy, to consider something tragic
 prendre congé de	to take leave of
+prendre conscience de	to become aware of
 prendre dans ses filets	to seduce
 prendre de court	to blindside, take somebody unawares
 prendre de haut	to look down on someone, to look down one's nose on someone; to talk down, to patronize
@@ -2361,6 +2441,7 @@ prendre de vitesse	to get a jump on, to beat to the punch, to outpace, to overta
 prendre des gants	to handle with kid gloves, to go soft on; to walk on eggshells
 prendre des libertés	to take liberties
 prendre des mesures	to take steps; to take action
+prendre des nouvelles	to ask how someone is
 prendre des pincettes	to treat somebody with kid gloves, to go soft on somebody; to walk on eggshells
 prendre du bon temps	to relax, to have some fun, to enjoy oneself, to have a good time
 prendre du champ	to take some distance, to take a step back, to step back and get some perspective
@@ -2384,6 +2465,7 @@ prendre en photo	to take a picture of, to photograph
 prendre en pitié	to take pity on
 prendre en traître	to stab in the back, to betray
 prendre fait et cause	to take sides
+prendre fin	to end
 prendre garde	to be careful, to watch out
 prendre l'air	to get some fresh air
 prendre la défense	to come to (someone's) defence, to stand up for
@@ -2405,6 +2487,7 @@ prendre le dessus	to get the upper hand, to gain the upper hand
 prendre le large	to slip away, to do a bunk, to take flight
 prendre le maquis	to go underground
 prendre le pas	to move in front (of), to precede; to take precedence (over), to trump in significance
+prendre le petit déjeuner	to have breakfast
 prendre le pli	to get into the groove; to get used to, to get into the habit of
 prendre le pouls	to take someone's pulse, to measure the pulse of someone; to sound out, to gauge
 prendre le pouvoir	to take power, to seize power
@@ -2441,6 +2524,7 @@ prendre ses marques	to find one's feet
 prendre ses quartiers	to settle somewhere, to take up residence somewhere
 prendre ses quartiers d'hiver	to go into winter quarters; to choose a place to spend winter
 prendre ses responsabilités	to take responsibility for one's actions
+prendre soin de	to take care of
 prendre son envol	to take off, to take flight
 prendre son essor	to take flight, to fly off; to take off, to soar up, to flourish, to blossom
 prendre son parti	to make peace with, to come to terms with, to resign oneself to, to accept
@@ -2450,6 +2534,7 @@ prendre sous son aile	to take under one's wing
 prendre sur le fait	to bust, to catch red-handed
 prendre sur soi	to take it on the chin, to bite the bullet
 prendre un verre	to have a drink
+prendre une décision	to make a decision
 prendre à cœur	to take to heart
 prendre à la gorge	to have by the throat; to be gut-wrenching (to be very moving, to be poignant)
 prendre à la légère	to make light of something; to take lightly
@@ -2509,6 +2594,7 @@ quel que soit	whatever, regardless of what, no matter what ... is/may/might be
 quel temps fait-il	how's the weather?
 quelle heure est-il	what time is it?
 quelle horreur	that's terrible, how horrible, isn't that awful
+quelqu'un d'autre	someone else
 quelque chose	something (an indefinite or indeterminate object)
 quelque part	somewhere
 quelque part que	wherever
@@ -2572,11 +2658,14 @@ remonter le temps	to turn back the clock
 remuer ciel et terre	to move heaven and earth, to leave no stone unturned
 renaître de ses cendres	to rise from the ashes
 rendre compte	to account for, to report on
+rendre compte de	to give an account of
 rendre coup pour coup	to give as good as one gets
 rendre des comptes	to be answerable, to be accountable, to account, to justify oneself
 rendre la justice	to dispense justice
 rendre service	to do a favour, to help out
 rendre son tablier	to hang up one's hat, to quit
+rendre visite	to visit (a person)
+rendre visite à	to visit (a person)
 rentrer dans le rang	to get back into line, to fall in line, to toe the line; to go straight
 rentrer dans ses fonds	to recoup one's original investment, to recover outlay
 rentrer dans ses frais	to break even (to cover one's costs, to get back one's expenses)
@@ -2594,6 +2683,7 @@ reprendre son souffle	to catch one's breath, to get one's breath back
 reprendre à son compte	to appropriate, to take on board, to preempt, to pick up, to seize upon
 reprendre à zéro	to start from scratch, to start afresh
 respirer à pleins poumons	to breathe deeply
+ressembler à	to look like
 rester les bras croisés	to sit back and do nothing, to cross one's arms and wait, to stand by idly
 rester sur l'estomac	to remain undigested; to be a hard pill to swallow, to stick in someone's craw
 rester sur sa faim	to not have had enough to eat, to be unsatiated
@@ -2656,7 +2746,12 @@ réglé comme une horloge	very regular; like clockwork
 régner en maître	to reign supreme
 réinventer la roue	to reinvent the wheel
 répondre au nom de	to be called (something)
+réussir à	to manage to
+rêver de	to dream of
+s'apercevoir de	to notice
+s'approcher de	to come closer to
 s'arracher les cheveux	to despair, to tear one's hair out
+s'attendre à	to expect
 s'en aller	to go away, to leave
 s'en douter	to suspect as much
 s'en prendre une	to get slapped or punched on the face
@@ -2664,8 +2759,10 @@ s'en prendre à	to blame; to lash out at, to lay into
 s'en rapporter à	to refer oneself about it to
 s'endormir sur ses lauriers	to rest on one's laurels
 s'essayer à	to try out
+s'habituer à	to get used to
 s'il en est	if ever there was one
 s'inscrire en faux	to challenge, to dispute the validity of; to flatly deny
+s'intéresser à	to be interested in
 s'occuper de	to take an interest in; to deal with, to concern oneself with
 s'offrir en spectacle	to make a spectacle of yourself
 s'y casser les dents	to come up against a brick wall
@@ -2725,6 +2822,7 @@ sans parler de	to say nothing of, not to mention, not to speak of, let alone
 sans problème	easily
 sans précédent	unprecedented
 sans prétention	unpretentious, unpretentiously; modest, humble; cheap and cheerful
+sans que	without (something happening)
 sans queue ni tête	nonsensical
 sans relâche	relentlessly, tirelessly
 sans rire	no joke; seriously
@@ -2756,16 +2854,20 @@ sauvé par le gong	saved by the bell
 se brûler les ailes	to get burnt as a result of flying too close to the sun
 se cogner	to bump oneself
 se compliquer la vie	to make life difficult for oneself, to make things difficult for oneself
+se coucher	to go to bed
 se croire tout permis	to think one can do whatever one likes
 se croiser les bras	to fold one's arms; to sit back and do nothing
 se curer le nez	to pick one's nose
+se demander	to wonder
 se donner du mal	to bend over backwards, go to a lot of effort
 se donner la mort	to commit suicide
 se donner la peine	to go to the trouble of, to take the trouble to, to bother to, to take the time to
 se donner le mot	to be in agreement, to be in concert
 se donner une contenance	to put up a front; to try to appear unaffected
 se douter de	to suspect
+se débarrasser de	to get rid of
 se dépiquer	to recover one's good humour
+se dépêcher	to hurry
 se désapproprier	"to renounce (property)"
 se faire avoir	Get caught out; get hoodwinked
 se faire connaître	to announce oneself, to declare oneself, to identify oneself, to reveal one's identity
@@ -2775,6 +2877,7 @@ se faire fort de	to be convinced one can do something; to assure, to give the as
 se faire jour	to surface, to emerge
 se faire justice	take the law into one's own hands
 se faire les dents	to cut one's teeth
+se faire mal	to hurt yourself
 se faire petit	to lie low, to keep quiet
 se faire porter pâle	to call in sick; to pull a sickie, to malinger
 se faire prier	to need persuading, to need coaxing
@@ -2792,12 +2895,15 @@ se jeter des fleurs	to toot one's own horn, to blow one's own horn
 se laisser aller	to let oneself go, to neglect oneself; to give in
 se laisser faire	to let oneself be pushed around, to take it lying down, to go quietly
 se laver les mains	to wash one's hands; to wash one's hands of
+se lever	to get up
 se lever matin	to get up early
 se lier d'amitié	to become friends
+se marier avec	to marry
 se mettre	to put yourself, to sit or stand (somewhere); to get into
 se mettre au lit	to go to bed
 se mettre au vert	to get away from it all, to get out into the countryside to revitalise oneself
 se mettre d'accord	to settle on, to agree
+se mettre en colère	to get angry
 se mettre en frais	to spare no expense, to go to great expense; to spare no effort, to go to great lengths
 se mettre en route	to set off, to set out
 se mettre en train	to get started
@@ -2808,7 +2914,10 @@ se mettre à l'ouvrage	to get down to work, to get to work
 se mettre à l'œuvre	to get down to work, to get to work
 se mettre à niveau	to bring oneself up to speed on, to bring oneself up to date on
 se mettre à table	to sit down at a table to eat; to sing, to confess under interrogation
+se moquer de	to make fun of; not to care about
 se mordre les doigts	to kick oneself, to live to regret
+se méfier de	to be suspicious of, not to trust
+se passer	to happen
 se passer de	to do without, dispense with
 se passionner	to be enthusiastic or passionate
 se pelotonner	to curl up (into a ball); to snuggle
@@ -2825,6 +2934,7 @@ se prendre en main	to get a grip on one's life, to take oneself in hand
 se prendre en photo	to take a photo of oneself, to take a selfie
 se péter la gueule	to get drunk, wasted (on drugs); to fall over
 se ranger des bécanes	to settle down (after a wild life)
+se rappeler	to remember
 se recroqueviller	to curl up (into a ball); to snuggle
 se relaxer	to relax
 se remettre en cause	to question oneself, to engage in self-reflection
@@ -2834,10 +2944,14 @@ se rendre compte	to realize, to notice, to become aware (of)
 se rendre à l'évidence	to face the facts, to face reality, to be realistic, to bow to the evidence
 se reprendre en main	to pick oneself up off the floor, to pull oneself together
 se rincer l'œil	to get an eyeful
+se sentir	to feel
 se serrer la ceinture	to tighten one's belt, to stay frugal, to scrimp
 se serrer les coudes	to back one another up, to stick together, to help one another
+se servir de	to use
 se souvenir	remember (to recall one's memory)
+se souvenir de	to remember
 se sustenter	Pronominal version of sustenter: to eat, to take sustenance
+se taire	to stop talking, to be silent
 se taper des délires	to have a blast, to have fun
 se tirer	to get out (of), get away (se tirer de); to clear off
 se tirer d'affaire	to get out of a bind
@@ -2845,6 +2959,9 @@ se tirer d'un mauvais pas	to get out of a bind
 se tordre de douleur	to writhe in pain
 se tordre de rire	to be in stitches, to be convulsed with laughter
 se tordre les côtes	to be in stitches
+se tromper	to be wrong, to make a mistake
+se tromper de	to choose the wrong one of
+se trouver	to be, to be located
 se voiler la face	to look the other way, to bury one's head in the sand, to lie to oneself
 secouer la tête	to shake one's head
 secouer le cocotier	to cut out the dead wood, to clean house; to shake things up
@@ -3007,6 +3124,7 @@ tenir au corps	to stick to someone's ribs, to be filling, to be stodgy, to be he
 tenir au courant	to keep informed, to keep in the loop, to keep posted
 tenir compagnie	to keep company
 tenir compte	to take into account
+tenir compte de	to take into account
 tenir de	to take after, act similarly to
 tenir en compte	to take into account
 tenir en considération	to have a good opinion of, to esteem
@@ -3060,6 +3178,8 @@ tirer à sa fin	to draw to a close, to come to an end, to near the end, to near 
 tiré par les cheveux	far-fetched
 tiré à quatre épingles	very elegant, dressed to the nines, dressed to kill, dudded up
 tisser sa toile	to scheme
+tomber amoureux	to fall in love
+tomber amoureux de	to fall in love with
 tomber comme des mouches	to drop like flies
 tomber comme un couperet	to come as a hammer blow
 tomber dans le lac	to fall through
@@ -3075,7 +3195,9 @@ tomber en disgrâce	to fall from grace, to fall out of favour
 tomber en panne	to break down (to fail)
 tomber en quenouille	to fall into the hands of women; to fall into disarray; to fall into disuse
 tomber en ruine	to fall into ruin, to go to ruin, to fall into disrepair, to be tumbling down
+tomber malade	to fall ill
 tomber sous le sens	to stand to reason
+tomber sur	to come across, to find by chance
 tomber sur le paletot	to ambush
 tomber sur un os	to hit a snag, to find a fly in the ointment
 tomber à l'eau	to fall through (to be unsuccessful, come to nothing; to be cancelled; not to proceed)
@@ -3106,6 +3228,7 @@ tous droits réservés	all rights reserved
 tous frais payés	all expenses paid
 tous les deux	both
 tous les jours	every day
+tout au long de	throughout, during the whole of
 tout au moins	at the very least, at a minimum; in any case, at any rate, either way, anyway
 tout au plus	at most
 tout bas	quietly, in a whisper, sotto voce
@@ -3188,12 +3311,14 @@ un jour	one day, someday (at unspecified time in the past or future)
 un jour ou l'autre	one day, one of these days
 un max	loads, a lot
 un peu	a little, a bit; Used to soften an order or casualize a statement.
+un peu de	a little
 un peu partout	almost everywhere, all over the place
 un tant soit peu	a tiny bit, the least bit, the slightest bit, even remotely
 un à un	one by one
 une fois	once, one time
 une fois de plus	once again, once more
 une fois pour toutes	once and for all (finally, permanently, conclusively)
+une fois que	once, as soon as
 unique en son genre	one of a kind
 usé jusqu'à la corde	threadbare, worn-out
 vaille que vaille	as best one can, somehow
@@ -3593,6 +3718,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à particule	having a nobiliary particle
 à partir de	from […] onward; starting from; beginning with; from that; based on that; assuming that
 à partir de dorénavant	from now on, from this day forward
+à partir du moment où	from the moment when
 à parts égales	in equal parts
 à pas de géant	by leaps and bounds
 à pas de loup	stealthily
@@ -3623,6 +3749,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à pleins poumons	drawing in as much air as possible, so as to fill one's lungs
 à plus forte raison	a fortiori, all the more so, especially, particularly
 à plus tard	see you later
+à plusieurs reprises	several times
 à poil	stark naked
 à point	at the right moment, at the right time, on time; medium rare (food)
 à point nommé	at just the right moment, in a timely fashion, just when needed
@@ -3764,11 +3891,13 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 élever au carré	to square (multiply by itself)
 étant donné	given, in view of, in light of
 étant donné que	given that, seeing that
+être au courant	to know about it
 être au rendez-vous	to be there, to be present
 être au septième ciel	to be on cloud nine, to be on top of the world
 être aux anges	to be on cloud nine, to be on top of the world
 être aux premières loges	to have a ringside seat, a box seat
 être aux prises	to fight, to grapple
+être d'accord	to agree
 être d'avis	to be of the opinion that; to think that, to opine that
 être dans les transes	to be shaking in one's boots; to be very afraid
 être de bon conseil	to give good advice
@@ -3785,8 +3914,12 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 être en fonds	to have money, to be in funds
 être en mauvais termes	to be on bad terms
 être en mauvaise odeur	to have an ill name
+être en retard	to be late
+être en train de	to be in the middle of (doing something)
 être juge et partie	to act as judge in an affair in which one has a stake
 être le cas	be the case
+être obligé de	to have to
+être sur le point de	to be about to
 être sur son départ	to be about to leave, to be on the way out
 être sur son trente-et-un	post-1990 spelling of être sur son trente et un
 être un homme mort	to be a dead man, to be as good as dead, to be dead meat

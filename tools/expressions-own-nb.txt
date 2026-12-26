@@ -139,3 +139,235 @@ få råd til å	to be able to afford to
 få tillatelse til å	to be given permission to
 få mot til å	to find the courage to
 få * til å	to make someone do, to get someone to
+ha lyst til	to feel like, to want to
+ha lyst	to want to, to feel like it
+ha det travelt	to be busy, to be in a hurry
+ha det gøy	to have fun
+ha det bra	to be well; goodbye
+ha råd til	to be able to afford
+ha dårlig tid	to be in a hurry
+ha god tid	to have plenty of time
+ha tid	to have time
+ha tillit til	to trust
+ha tro på	to believe in
+ha å gjøre med	to have to do with
+ha vondt	to be in pain
+ha vondt i	to have a pain in
+ha vanskelig for	to find it hard to
+ha behov for	to need
+ha bruk for	to need
+ha på seg	to wear
+ha flaks	to be lucky
+ha uflaks	to be unlucky
+ha feil	to be wrong
+holde på med	to be busy with
+holde øye med	to keep an eye on
+holde fast ved	to stick to
+holde seg til	to stick to
+holde munn	to be quiet
+holde pusten	to hold your breath
+holde styr på	to keep track of
+legge merke til	to notice
+legge vekt på	to think important, to stress
+legge skjul på	to hide (a feeling, a fact)
+gå i stykker	to break, to stop working
+gå glipp av	to miss
+gå med på	to agree to
+gå inn for	to support, to be in favour of
+gå tapt	to be lost
+gå en tur	to go for a walk
+gå på tur	to go for a walk, to go hiking
+gå i gang med	to start on
+gå under	to be destroyed; to sink
+en gang iblant	now and then
+en gang til	once more
+en stund	a while
+en masse	a lot of
+i gang med	busy with, in the middle of
+hva som helst	anything
+bli kvitt	to get rid of
+bli med	to come along, to take part
+bli enige	to come to an agreement
+bli enige om	to agree on
+bli forelsket	to fall in love
+bli forelsket i	to fall in love with
+bli gift	to get married
+bli syk	to fall ill
+bli sint	to get angry
+bli redd	to become afraid
+bli ferdig	to finish
+bli ferdig med	to finish
+bli klar over	to realise
+bli nødt til	to have to
+bli vant til	to get used to
+bli kjent med	to get to know
+bli glad i	to come to like, to come to love
+glede seg til	to look forward to
+glede seg over	to be happy about
+føle seg	to feel
+kjenne seg	to feel
+kjede seg	to be bored
+like så	just as
+så snart	as soon as
+så fort som mulig	as quickly as possible
+så mye som mulig	as much as possible
+se frem til	to look forward to
+se fram til	to look forward to
+se på	to look at, to watch
+se etter	to look for; to look after
+regne med	to count on, to expect
+regne ut	to work out
+være nødt til	to have to
+være enig	to agree
+være enig i	to agree with
+være enig med	to agree with
+være enige om	to agree on
+være redd	to be afraid
+være redd for	to be afraid of
+være i stand til	to be able to
+være i ferd med	to be about to, to be in the middle of
+være i gang med	to be in the middle of
+være klar over	to be aware of
+være på vei	to be on the way
+være vant til	to be used to
+være lei av	to be tired of
+være forelsket i	to be in love with
+være stolt av	to be proud of
+være stille	to be quiet
+være avhengig av	to depend on; to be addicted to
+være opptatt av	to be interested in; to be busy with
+være uenig	to disagree
+alt for	far too
+få øye på	to catch sight of
+få tak på	to get hold of
+få beskjed	to be told
+få beskjed om	to be told
+få vite	to find out, to be told
+få lov	to be allowed
+få barn	to have a child
+få sove	to be able to sleep
+få til	to manage, to succeed in
+få nok av	to be fed up with
+late som	to pretend
+late som om	to pretend that
+late til	to seem
+passe på	to take care of, to be careful
+bry seg om	to care about
+bry seg med	to interfere in
+ta seg av	to take care of, to deal with
+ta seg tid	to take the time
+ta seg tid til	to take the time to
+ta med seg	to take with you, to bring
+ta tak i	to take hold of; to deal with
+ta tid	to take time
+ta del i	to take part in
+ta farvel	to say goodbye
+ta imot	to accept, to receive
+ta over	to take over
+ta ansvar	to take responsibility
+ta det med ro	to take it easy
+ta en beslutning	to make a decision
+dra av sted	to leave, to set off
+dra av gårde	to leave, to set off
+i ferd med	about to, in the middle of
+i nærheten	near, nearby
+i starten	at first
+i begynnelsen	at first, in the beginning
+i begynnelsen av	at the beginning of
+i slutten av	at the end of
+i midten av	in the middle of
+i fred	in peace, alone
+i takt med	as fast as, together with
+komme for sent	to be late
+komme hjem	to come home
+komme i kontakt med	to get in touch with
+komme tilbake	to come back
+komme fram til	to arrive at, to conclude
+komme frem til	to arrive at, to conclude
+finne sted	to take place, to happen
+finne frem til	to find
+gi mening	to make sense
+gi slipp på	to let go of
+gi skylden for	to blame for
+gi blaffen	not to care
+gi blaffen i	not to care about
+gjøre vondt	to hurt
+gjøre sitt beste	to do your best
+gjøre bruk av	to use
+gjøre oppmerksom på	to point out
+gjøre narr av	to make fun of
+gjøre seg klar	to get ready
+be om unnskyldning	to apologise
+bestå av	to consist of
+komme an på	to depend on
+lete etter	to look for
+lengte etter	to long for
+lytte til	to listen to
+høre på	to listen to
+kikke på	to look at
+stole på	to trust
+tro på	to believe in
+tenke på	to think about
+vente på	to wait for
+spørre om	to ask about, to ask if
+stille spørsmål	to ask questions
+stille et spørsmål	to ask a question
+spille ingen rolle	not to matter
+sørge for	to make sure, to take care of
+stå for	to be responsible for; to stand for
+slå på	to turn on; to hit
+slå av	to turn off
+si ifra	to let someone know; to speak up
+si fra	to let someone know; to speak up
+snakke om	to talk about
+snakke sammen	to talk to each other
+våkne opp	to wake up
+vende tilbake	to come back
+snu seg	to turn round
+venne seg til	to get used to
+kle på seg	to get dressed
+kle av seg	to get undressed
+kose seg	to have a nice time
+undre seg over	to wonder about
+bekymre seg for	to worry about
+konsentrere seg om	to concentrate on
+interessere seg for	to be interested in
+forberede seg på	to prepare for
+dreie seg om	to be about
+gjemme seg	to hide
+forelske seg i	to fall in love with
+for første gang	for the first time
+for sent	too late
+for moro skyld	for fun
+flere ganger	several times
+fra nå av	from now on
+fra starten av	from the start
+med unntak av	except for
+midt i	in the middle of
+noe annet	something else
+noen andre	someone else
+nok en gang	once again
+nå for tiden	nowadays
+nesten aldri	almost never
+på den andre siden	on the other hand; on the other side
+på den måten	in that way
+på en eller annen måte	somehow
+på et tidspunkt	at some point
+på tvers av	across
+på vei til	on the way to
+på alvor	seriously
+på ordentlig	for real
+på grunn av at	because
+siden da	since then
+til venstre	to the left, on the left
+uten at	without (something happening)
+uten tvil	without doubt
+ved et uhell	by accident
+hver dag	every day
+når det kommer til	when it comes to
+et øyeblikk	a moment
+et stykke	a piece; some distance
+komme på	to think of, to remember; to arrive on
+komme på besøk	to come to visit
+komme på vippen	to hold the deciding votes
+være på besøk	to be visiting
