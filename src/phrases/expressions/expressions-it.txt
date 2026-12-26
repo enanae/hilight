@@ -84,6 +84,7 @@ a effetto	meant for effect or to impress; striking, sensational
 a effetto serra	greenhouse (gas a effetto serra: greenhouse gas)
 a faccia in giù	face-down
 a fatica	with difficulty; hardly
+a favore di	in favour of
 a fin di bene	with a good intention; meaning well
 a fine di	with the purpose or intention of
 a fior di	on the surface of
@@ -225,6 +226,7 @@ a proprio giudizio	in one's opinion, in one's judgement
 a prova di	that can withstand or resist; -proof
 a prova di bomba	very robust or resistant; watertight, ironclad, bulletproof
 a punta	pointed (hat, shoes, etc.)
+a quanto pare	apparently, it seems
 a quattr'occhi	in private (between two people)
 a quattro mani	fourhanded; collaborative, joint
 a quattro piedi	on all fours
@@ -305,6 +307,7 @@ a tempo pieno	full-time
 a tentoni	gropingly
 a tenuta stagna	watertight
 a termine	forward; eventually, over time
+a terra	on the ground
 a testa	each, each one, each person, per head
 a testa alta	with one's head held high
 a testa bassa	with one's head hung; crestfallen; headlong
@@ -351,8 +354,10 @@ ab antico	formerly
 abbandonare al proprio destino	to become disinterested in one's fate, hardships, etc.; to let go of
 abbassare la cresta	to swallow one's pride
 abbassare la guardia	to lower one's guard
+abituarsi a	to get used to
 abuso di fiducia	breach of trust
 accanto a	beside, next to
+accorgersi di	to notice
 accusare il colpo	to be visibly shaken or affected
 acqua e sapone	without makeup; fresh and natural; girl-next-door
 acqua in bocca	an injunction to keep a secret; mum's the word;under one's hat
@@ -462,7 +467,9 @@ alla faccia	crikey, gee, blimey
 alla faccia di	in the face of, despite, against, contrary to; so much for
 alla fin della fiera	at the end of the day, after all, after everything
 alla fin fine	after all, all things considered
+alla fine	in the end, finally
 alla fine dei conti	in the end, ultimately
+alla fine di	at the end of
 alla fiorentina	done in the style of the Florentines
 alla follia	madly, crazily
 alla frutta	at the end of a meal; at rock bottom
@@ -519,6 +526,7 @@ allo sbando	in a state of chaos or collapse; in disarray; adrift
 allo sbaraglio	to certain death
 allo scoglio	served with mussels, clams, scampi, prawns, white wine and olive oil; seafood
 allo scoperto	in the open
+allo scopo di	in order to
 allo spiedo	cooked on a spit
 allo stato brado	leading a free, outdoor life, ignoring social obligations; wild, natural, off the grid
 allo stato grezzo	in the rough; in the raw
@@ -542,8 +550,12 @@ andare a parare	to end up
 andare a picco	to sink
 andare a rotoli	to fall apart
 andare a ruba	to sell like hot cakes
+andare a trovare	to visit (a person)
 andare a zonzo	to wander or stroll about
 andare al diavolo	to go to hell
+andare avanti	to go on, to continue
+andare bene	to be all right, to go well
+andare d'accordo	to get on well
 andare da sé	to proceed smoothly without the need for external interventions; to go on on one's own
 andare di corpo	to have a bowel movement
 andare di traverso	to be choked on by
@@ -551,12 +563,17 @@ andare e venire	to come and go
 andare in bianco	to fail in a romantic or sexual request; to get rejected
 andare in camporella	to have a roll in the hay
 andare in fumo	to go up in smoke
+andare in giro	to go around
 andare in scena	to be performed; to hit the big screen; to debut; to transpire; to unfold
 andare per la maggiore	to be very popular
 andare per le spicce	to get straight to the point
 andare per terra	to fall, fall over
+andare storto	to go wrong
+andare via	to go away, to leave, to get away
 ante litteram	ante litteram
+anzi che	rather than
 appena appena	very little
+appena possibile	as soon as possible
 appetto a	opposite; in comparison with
 appiattire la curva	to flatten the curve
 appiè di	at the foot of; at the bottom of
@@ -585,12 +602,22 @@ attorno a	around, round
 au-dessus de la mêlée	above the fray
 avanti e indietro	back and forth
 avanti tutta	full speed ahead, full steam ahead
+avere a che fare con	to have to do with
 avere a cuore	to desire
 avere a ridosso	to have (someone) who follows insistingly or threateningly; to be dogged or harassed
+avere bisogno	to need help, to be in need
 avere bisogno di	to need
+avere caldo	to be hot (a person)
+avere fame	to be hungry
+avere fiducia	to trust
+avere fortuna	to be lucky
+avere freddo	to be cold (a person)
+avere fretta	to be in a hurry
 avere il tempo contato	one's days are numbered
 avere in animo	to intend or plan
 avere in cuore	to intend
+avere intenzione di	to intend to
+avere l'impressione	to have the feeling
 avere la lingua lunga	to be very talkative; to talk too much; to be a windbag or chatterbox
 avere la meglio	to prevail; to get the best of
 avere la peggio	to get the worst of it; to not have one's way; to bear the brunt
@@ -600,8 +627,19 @@ avere le mani legate	to have one's hands tied
 avere le mani occupate	to have one's hands full
 avere le tasche piene	to have had it up to here
 avere le traveggole	to be seeing things
+avere luogo	to take place
+avere paura	to be afraid
+avere paura di	to be afraid of
 avere per le mani	to have on one's plate; to have on one's hands
+avere ragione	to be right
+avere senso	to make sense
+avere sete	to be thirsty
+avere sonno	to be sleepy
+avere successo	to be successful
+avere torto	to be wrong
+avere voglia	to feel like it, to want to
 avere voglia di	to feel like, to want to
+avvicinarsi a	to come closer to
 bagnato come un pulcino	wetter than an otter's pocket (wet, drenched, soaked)
 basta che	^ as long as, provided that
 bastare e avanzare	to be more than enough
@@ -656,6 +694,7 @@ cascasse il mondo	no matter what
 cavarsi gli occhi	to kill; to strain one's eyes from analyzing a text or doing precision work
 cavarsi un dente	to resolve a difficult or troublesome problem
 cedere il passo	to give way or step aside
+cercare di	to try to
 cercare il pelo nell'uovo	to split hairs
 cercasi personale	help wanted
 che c'è	what's the matter?
@@ -716,6 +755,7 @@ come stavo dicendo	as I was saying
 come un addannato	like a damned soul
 come un fulmine	very quickly or suddenly; like a shot
 come va	how are you doing?
+cominciare a	to start to
 cominciare da zero	to start from scratch
 con beneficio d'inventario	with a grain of salt
 con buona pace di	with all due respect to
@@ -732,6 +772,7 @@ conciare per le feste	to cook someone's goose; goose is cooked
 confondere le acque	to join (of two sources of water)
 conoscere i propri polli	to know who one is dealing with or know how to judge people; to know people
 conoscere in senso biblico	to know (someone) in the biblical sense, to have sex with someone
+contare su	to count on
 coprire le spalle	to have (someone's) back
 cordiali saluti	yours sincerely, best regards
 coronato dal successo	successful
@@ -743,6 +784,7 @@ cosa bolle in pentola	what's cooking
 cosa diavolo	what the hell
 costare un occhio	to cost an arm and a leg
 costi quel che costi	whatever the cost, whatever it takes, no matter what
+così come	as well as, just as
 così cosà	so-so (neither well nor poorly)
 così così	so-so
 così e cosà	in this precise manner; just so, thus and so
@@ -789,6 +831,7 @@ da parte tua	on your part, from you
 da piangere	pitiful; relating to the genre of drama
 da piccolo	when one was a child; as a kid
 da poco	trivial, trifling, insignificant
+da qualche parte	somewhere
 da quando	since, ever since
 da quattro soldi	two-bit
 da remoto	remote
@@ -833,6 +876,7 @@ dare del lei	to address someone with the polite form Lei
 dare del tu	to thou (to address someone using the second person singular)
 dare di matto	to go mad, go crazy, freak out
 dare esca al fuoco	to add fuel to the fire
+dare fastidio	to annoy, to bother
 dare i natali	to be the birthplace
 dare i numeri	to tell in one's dream the winning numbers of the lottery; to interpret the Kabbalah
 dare il benservito	to fire; to sack
@@ -841,20 +885,28 @@ dare il diapason	to set the tone (of a conversation, discussion, etc.)
 dare il la	to begin; to initiate
 dare in matrimonio	to give in marriage
 dare in pasto	to feed; to spread news
+dare inizio a	to start
 dare la caccia	to hunt down; to go after
+dare la colpa	to blame
 dare la mano	to give (someone) a hand
 dare la precedenza	to give way
 dare le carte	to give out cards; to assign roles; to broker power; to pull the strings
 dare lo spazzolone	to mop
+dare luogo a	to cause, to lead to
 dare per buono	to reluctantly accept as good enough; to take it
 dare per certo	to take for granted
 dare per scontato	to take for granted
+dare ragione	to admit that someone is right
+dare retta	to listen to, to follow the advice of
 dare seguito	to follow up, to act on
 dare spettacolo di sé	make a spectacle of oneself
 dare tempo al tempo	to let time do its work, to leave it to time, to let time take its course; to be patient
 dare tutto se stesso	to work one's fingers to the bone
 dare un cinque	to high-five
+dare un'occhiata	to have a look
 dare una lezione	to give someone what for, give somebody what-for, read somebody the riot act
+dare una mano	to help
+dare vita a	to create, to start
 darla su	to give up; to give way
 darla vinta	to let (someone) have their way
 darsela a gambe	to escape, to flee, to run away
@@ -933,6 +985,7 @@ di malavoglia	unwillingly, reluctantly, grudgingly, petulantly
 di male in peggio	from bad to worse
 di maniera	mannered, affected
 di massa	mass
+di meno	less, least
 di mezzo	middle, central
 di moda	fashionable
 di nascosto	secretly, in secret, covertly, furtively
@@ -951,6 +1004,7 @@ di passaggio	in passing, passing through
 di per sé	in itself
 di persona	personally, oneself
 di petto	head on
+di più	more, most
 di poco	slightly, just, by a small margin, by a little; by a few days
 di preferenza	preferably, mostly, rather, sooner, more willingly
 di prim'ordine	spanking An intensifier
@@ -1030,6 +1084,7 @@ dietro front	about turn!
 dietro le quinte	behind the scenes
 dietro le sbarre	behind bars
 difendere a spada tratta	to protect with all one's might; to defend with one's life; to defend tooth and nail
+dimenticarsi di	to forget
 dimenticato da dio	god-forsaken/godforsaken
 dinanzi a	in front of; opposite
 dipendere da	to depend on
@@ -1048,6 +1103,7 @@ divieto di transito	no vehicles allowed
 do ut des	you scratch my back and I'll scratch yours; quid pro quo
 dolcetto o scherzetto	trick or treat
 dopo che	after, since, when, once
+dopo di che	after which
 dopo di te	after you
 dopo tutto	after all
 dormirci su	to sleep on it
@@ -1071,15 +1127,21 @@ entrare in testa	to go to someone's head
 entrare nel vivo	to turn to the crux or climax; to get to the heart; to cut to the chase
 entro breve	soon, shortly
 entro breve tempo	soon, shortly
+entro la fine di	by the end of
 er più	the top dog, the best of all
+essere capace di	to be able to
+essere d'accordo	to agree
 essere di casa	to be like family; to be at home, to be at ease
 essere di famiglia	to be like family; to be part of the family; to run in the family
 essere di mano	to lead (begin a game of cards or dominoes)
 essere di troppo	to be too much; to be in the way
 essere in forza	to be serving (with)
+essere in grado di	to be able to
+essere in ritardo	to be late
 essere in sé	to possess and be able to control one's mental faculties; feel like oneself
 essere lì per	to be just about to (do something)
 essere su questa terra	to live (be alive)
+essere sul punto di	to be about to
 et similia	and the like, and so on
 ex abrupto	happening suddenly, fast, or unexpectedly; abruptly
 ex aequo	equally
@@ -1097,12 +1159,17 @@ far sì che	to ensure that; to make sure that
 far vedere	to show
 fare a gara	to strive to end up better or higher-ranked than others; to compete; to outdo; to one up
 fare a meno	to do without
+fare a meno di	to do without
 fare a ruffa raffa	to fight for possession of something
 fare a scaricabarile	to pass the buck; to play the blame game
 fare al caso	to suit [with di ‘someone’]; to be one's thing
+fare amicizia	to make friends
+fare attenzione	to pay attention, to be careful
 fare atto di presenza	to put in an appearance
+fare caldo	to be hot (the weather)
 fare carte false	to go to any lengths
 fare castelli in aria	to build castles in the air
+fare colazione	to have breakfast
 fare come lo struzzo	bury one's head in the sand
 fare da	to act as
 fare da paravento	to cover up or paper over the mistakes or irregularities
@@ -1112,12 +1179,19 @@ fare di necessità virtù	to make a virtue of necessity
 fare di nome	to have a particular first name; to be called; to go by
 fare di testa propria	to act according solely to one's own convictions, feelings
 fare di tutto	to carry out any kind of work; to dabble in everything
+fare domande	to ask questions
+fare fatica	to find it hard
 fare fatica a	to struggle to, to find it hard to
+fare finta	to pretend
+fare finta di	to pretend to
 fare finta di niente	bury one's head in the sand
 fare finta di nulla	to pretend nothing happened
+fare freddo	to be cold (the weather)
+fare fronte a	to face, to deal with
 fare gli occhiacci	to scowl
 fare i conti	to do the math; to calculate one's earnings and expenses; to budget
 fare i propri bisogni	to do one's business (to urinate or defecate)
+fare il bagno	to have a bath, to swim
 fare il broncio	to pout, sulk
 fare il cafaggiaio	to put on airs
 fare il callo	to get used; to become accustomed to something, to acclimate, to adjust
@@ -1132,14 +1206,18 @@ fare il tifo	to support a team or sportsman
 fare il voltafaccia	to about-face
 fare il voltagabbana	to about-face
 fare in modo	to do in such a way; to try; to make sure; to see to it
+fare l'amore	to make love
 fare la cacca	to poop; to defecate
 fare la differenza	to tell the difference; to make a difference; to make the difference
+fare la doccia	to have a shower
+fare la fila	to queue
 fare la fronda	to plot, scheme, connive, intrigue or conspire
 fare la gavetta	to work one's way up; to pay one's dues
 fare la linguaccia	to stick one's tongue out
 fare la pelle	to kill, assassinate
 fare la pipì	to pee; to urinate
 fare la scarpetta	to mop up the sauce from a plate of food with a piece of bread
+fare la spesa	to do the shopping
 fare la spola	to shuttle (to go back and forth between two places)
 fare le corna	to make the sign of the horns
 fare le lontananze	to speak with gestures, to understand each other from afar
@@ -1149,10 +1227,21 @@ fare le pulizie	to clean up or tidy up (especially one's home)
 fare le spese	to pay; to bear the brunt
 fare le veci	to stand in for
 fare lo gnorri	to play dumb
+fare male	to hurt
 fare orecchi da mercante	turn a deaf ear; to refuse to listen or hear something
+fare parte di	to be part of, to belong to
+fare paura	to be frightening
+fare presto	to be quick
+fare riferimento a	to refer to
+fare rumore	to make noise
 fare sì che	to make sure that; to bring it about that
+fare tardi	to be late
 fare un buco nell'acqua	to do something useless; to fail in an enterprise
+fare un giro	to go for a walk or a ride
 fare un punto	to score a point; to make a point (both senses)
+fare un salto	to visit for a short time; to jump
+fare una domanda	to ask a question
+fare una passeggiata	to go for a walk
 fare una testa così	to talk at length and excitedly; to rave
 farla da padrone	to boss around or lord over
 farne di tutti i colori	to get up to all sorts of things
@@ -1188,6 +1277,7 @@ fatto in casa	homemade
 fatto salvo	without prejudice to, save for
 felice anno nuovo	Happy New Year
 ficcare il naso	to stick one's nose; to sniff around
+fidarsi di	to trust
 fin allora	until then; until that point
 fin d'ora	already, yet
 fin da	ever since, from
@@ -1197,6 +1287,8 @@ fin qui	up to here; up to this point; until now; so far
 fin troppo	intensified version of troppo (determiner); way too much
 fin verso	at about (a time)
 finché avrò fiato	as long as I live; so long as I can breathe
+finché non	until
+finire per	to end up doing something
 fino a	up to (no more than); till, until, to (time)
 fino a prova contraria	until proven otherwise
 fino a quando	until; as long as
@@ -1325,6 +1417,7 @@ in caso	in case
 in caso di	in the event of, in case of
 in castagna	off guard
 in cattive acque	in dire straits, in a bad way
+in cerca di	looking for
 in cerchio	in circles
 in cima in cima	on the highest or at the furthest position, often one that is precarious
 in cinque minuti	in a short time; after a brief delay
@@ -1377,6 +1470,7 @@ in flagranza	in flagrante
 in flagranza di reato	in flagrante delicto
 in folle	in neutral (of the engine of a car etc.)
 in fondo	at the bottom; at the end; at the back; in the back; after all, all things considered
+in fondo a	at the end of, at the bottom of
 in forma	in shape, fit
 in formissima	in great shape
 in forze	in good health
@@ -1393,6 +1487,7 @@ in gioco	at stake, at issue, at risk
 in giro	on the go, out and about; here and there, about, around
 in giù	down, downwards
 in grado	able to, capable of
+in grado di	able to
 in grande	on a large scale; in a big way; big
 in guardia	vigilant; on guard
 in linea	online; in-line
@@ -1510,6 +1605,7 @@ in serbo	aside, in reserve, in store
 in serie	in series
 in servizio	carrying out the duties of one's work; on duty
 in sicurezza	in a place or condition of safety; in a safe manner; without running risks; safely
+in silenzio	in silence
 in simultanea	done simultaneously
 in sintesi	in short; in brief; in a few words
 in sintonia	in tune; on the same wavelength; in harmony; in sync; on the same page (of two people)
@@ -1529,6 +1625,7 @@ in tempo	in time, on time
 in tempo reale	in real time, direct; live
 in tenuta adamitica	in the altogether; in one’s birthday suit
 in termini di	in terms of
+in testa	in the head; in the lead
 in tondo	in circles
 in topless	topless
 in toto	in toto; completely; on the whole
@@ -1569,6 +1666,8 @@ in voga	in vogue
 incrociare le dita	to cross one's fingers; to keep one's fingers crossed
 incrociare le spade	start a fight, battle, etc.; to cross swords
 ingoiare il rospo	to swallow a bitter pill; to bite the bullet
+iniziare a	to start to
+innamorarsi di	to fall in love with
 insieme a	with, together with, along with
 insieme con	together with
 inter nos	in confidence, in private, between ourselves, inter nos
@@ -1582,7 +1681,9 @@ ipso facto	immediately; by that very fact itself; automatically, ipso facto
 l'altro ieri	the day before yesterday
 l'appetito vien mangiando	appetite comes with eating
 l'ora è grave	we are at a critical time, the situation is serious
+la maggior parte di	most of
 lambiccarsi il cervello	to rack one's brains
+lamentarsi di	to complain about
 lanciare la monetina	to toss a coin; to flip a coin
 lanciare una moneta	to toss a coin
 largo a	make way for
@@ -1605,6 +1706,7 @@ levarsi dai piedi	to get out of someone's way
 levarsi il cappello	to tip one's hat
 levarsi in volo	to flush (to take suddenly to flight, especially from cover)
 levati di torno	clear off; used to tell somebody to go away or leave one alone
+liberarsi di	to get rid of
 lisciare il pelo	to pet; to flatter brazenly; to court; to fawn
 lo stesso	all the same, just the same, the same, anyway
 lontano da	far from
@@ -1620,6 +1722,7 @@ mai e poi mai	never ever, absolutely never
 mai più	never again, nevermore
 mal comune mezzo gaudio	a trouble shared is a trouble halved
 male che vada	at worst, worst case scenario
+man mano che	as, little by little as
 mancare di qualche rotella	to be one brick short of a full load, to be a shingle short
 mancare di rispetto	to be rude (to); to offend; to lack respect (for)
 manco per sogno	in your dreams
@@ -1631,6 +1734,7 @@ mangiare la polvere	to eat dirt
 mangiarsi le mani	to kick oneself (to reproach oneself for a mistake or lost opportunity)
 mangiarsi le parole	to swallow one's words; to mumble
 mani in alto	hands up!
+mano a mano	little by little
 mano nella mano	hand in hand
 manu militari	manu militari
 maschio e femmina	tongue and groove
@@ -1655,6 +1759,7 @@ mettere a fuoco	to focus (adjust a lens, etc.); to fix one's eyes on; to bring i
 mettere a letto	to put to bed
 mettere a morte	to put to death
 mettere a nudo	to lay bare
+mettere a posto	to tidy, to put right
 mettere a punto	to tune up (a device, motor, etc.); to add a finishing touch; to perfect
 mettere a repentaglio	to put at risk; to jeopardize
 mettere a tacere	to restrain from speaking, expressing opinion or acting; to silence, to censor, to gag
@@ -1680,6 +1785,7 @@ mettere in guardia	to warn; to caution
 mettere in luce	to highlight; to emphasize
 mettere in mostra	to show off
 mettere in moto	to put in motion
+mettere in ordine	to tidy
 mettere in piedi	to set up; to prepare; to put in place
 mettere in pratica	to put into practice
 mettere in scena	to stage (produce on a stage)
@@ -1701,6 +1807,8 @@ mettere un freno	to curb; to put the brakes on; to put a stop to
 mettere una pezza	to patch; to apply a quick fix
 mettere una pietra sopra	to give up in continuing an activity; to put behind one; to bury
 mettere una toppa	to patch up; to apply a quick fix or remedy (to); to provisionally mitigate
+mettersi a	to start doing something
+mettersi a disposizione	to offer to help
 mettersi all'opera	to put oneself to work
 mettersi comodo	to make yourself comfortable
 mettersi d'accordo	to agree, to come to an agreement
@@ -1746,6 +1854,7 @@ nel dubbio	if or when in doubt
 nel frattempo	in the meantime, meanwhile
 nel giro di	within, in less than; run
 nel mentre	meanwhile, in the meantime
+nel mezzo di	in the middle of
 nel migliore dei casi	at best
 nel mirino	under threatening vigilance; in the crosshairs
 nel pallone	flustered, rattled, in a fuddle
@@ -1789,6 +1898,7 @@ non potere che	can only; cannot but; (to) cannot help but
 non poterne più	to be unable to tolerate any longer; to be fed up; (to) can't stand
 non resta che	there is nothing left to do but; it's time to
 non se ne parla	it is not talked about; no way, not a chance
+non solo	not only
 non stare nella pelle	to be agog; to get excited
 non valere una cicca	to be not worth a brass farthing; to be worthless
 non vedere il giorno	to look forward (to)
@@ -1809,6 +1919,7 @@ oggi a otto	in 7 days; a week today
 oggi a quindici	in 14 days; two weeks today
 ogni giorno	daily (every day)
 ogni tanto	occasionally, sometimes
+ogni volta che	every time that
 oltre a	in addition to, beyond
 oltre che	as well as, besides
 ope legis	by law
@@ -1839,6 +1950,7 @@ pazzo da legare	lunatic; stark raving mad; eccentric
 peggio per te	your loss; too bad for you
 pelle e ossa	skin and bones; bony, gaunt, lanky, scrawny, skinny
 pensarci su	to sleep on it; to think it over
+pensare a	to think about
 penso di sì	I think so
 per alzata di mano	by show of hands
 per amore di	for the sake of
@@ -1879,7 +1991,10 @@ per intero	in full, in its entirety
 per iscritto	in writing
 per l'amor del cielo	for heaven's sake, for God's sake!
 per l'appunto	exactly, precisely
+per la prima volta	for the first time
 per le lunghe	in a way that prolongs fastidiously; as to drag on
+per lo meno	at least
+per lo più	mostly
 per mano di	at the hands of
 per meglio dire	to be precise, or rather
 per mezzo di	by means of, by, through
@@ -1925,6 +2040,7 @@ perdere la pazienza	to lose patience
 perdere la testa	to lose one's mind, to lose it, to go crazy
 perdere la trebisonda	to lose control
 perdere le staffe	to lose one's temper; to lose it
+perdere tempo	to waste time
 perdersi d'animo	to lose heart
 pesare le parole	to weigh one's words
 pestare l'acqua nel mortaio	to do something useless; to waste time
@@ -1992,17 +2108,21 @@ prendere le distanze	to distance or disassociate oneself
 prendere le parti	to take the part
 prendere o lasciare	take it or leave it
 prendere parte	to take part
+prendere parte a	to take part in
 prendere per la gola	to coerce (someone) through threats or violence
 prendere per oro colato	to consider something to be undoubtedly truthful, especially when it is not
 prendere posizione	to take a stand
+prendere sul serio	to take seriously
 prendere un abbaglio	to mistake, to misunderstand
 prendere un dirizzone	to get a bee in one's bonnet; to make a blunder
 prendere un granchio	to mistake, to misunderstand
 prendere una brutta piega	to take a turn for the worse
 prendere una cantonata	to mistake, to misunderstand
+prendere una decisione	to make a decision
 prendersela con	to blame, to take it out on
 prendersi a cuore	to take care of or look after
 prendersi cura	to take care (of); to look after
+prendersi cura di	to take care of
 prendersi gioco	to make fun [with di ‘of someone’] behind one's back
 prendersi il disturbo	to go to the trouble (of); to bother
 prendersi la briga	to bother
@@ -2026,6 +2146,7 @@ pro forma	pro forma
 promettere in sposa	to betroth
 promettere mari e monti	to promise the moon
 proprio malgrado	contrary to one's desires or ambitions; unwillingly, reluctantly
+provare a	to try to
 puntare gli occhi	to gaze; to stare
 puntare i piedi	to put one's foot down
 puntare sul cavallo perdente	to back the wrong horse
@@ -2059,8 +2180,11 @@ rendere conto	to account for
 rendere la pariglia	to get even; to strike back
 rendere pan per focaccia	to get back at (someone), give (someone) tit for tat
 rendersi conto	to realize; to explain
+rendersi conto che	to realise that
+rendersi conto di	to realise
 restare a terra	to go on foot (rather than using a means of transport)
 restare al palo	(of a horse) to refuse to move or start racing
+ricordarsi di	to remember
 ridere sotto i baffi	to laugh in one's sleeve
 rientrare in argomento	to begin speaking again on the same topic
 rientrare in gioco	to get back in the game
@@ -2079,6 +2203,7 @@ risiamo alle solite	here we go again
 rispetto a	with respect to; in relation to
 rispondere a tono	to answer to the point
 rispondere per le rime	to respond sharply
+riuscire a	to manage to
 rivoltarsi nella tomba	to turn in one's grave
 rodersi il cuore	to torment oneself
 rodersi il fegato	to fret and fume
@@ -2129,6 +2254,8 @@ segnare il passo	to walk or run in place; to slow down or come to a halt
 seguire le orme	to follow or dog
 sempre che	as long as; whenever (every time that)
 sempre e comunque	no matter what
+sempre meno	less and less
+sempre più	more and more
 senti chi parla	look who's talking
 sentire il polso	to take someone's pulse; to have one's finger on the pulse; to sound out; to gauge
 sentire odore di bruciato	to smell a rat
@@ -2170,7 +2297,9 @@ sic et sempliciter	as it is, as is, as it stands, without any change
 signore e signori	ladies and gentlemen
 sine die	sine die (indefinitely)
 sino a	until, up to
+smettere di	to stop doing something
 sognare ad occhi aperti	to daydream
+sognare di	to dream of
 sogni d'oro	sweet dreams!
 sollevare un polverone	to make the fur fly; to cause a stir or make a fuss
 sommergere di cazzate	to talk someone's ear off
@@ -2204,9 +2333,14 @@ stare a bada	to stay put
 stare a vedere	to wait and see
 stare al ciocco	to stay alert, keep an eye peeled
 stare al gioco	to play along; to play the game; to cooperate; to behave fairly; to abide by the rules
+stare attento	to be careful, to pay attention
+stare bene	to be well; to suit
 stare in piedi	to stand; to be standing; to be well-founded, coherent, or consistent; to hold water
+stare insieme	to be together
+stare male	to be ill, to feel bad
 stare per	to be about to
 stare un pelo per	to almost succeed
+stare zitto	to be quiet, to shut up
 stavi dicendo	you were saying?
 sto bene	I'm fine
 strabuzzare gli occhi	to goggle one's eyes
@@ -2229,6 +2363,7 @@ su tutte le furie	in a rage
 su un piatto d'argento	on a silver platter
 sub judice	under trial or being considered by a judge or court; sub judice
 subito al sodo	straight to the point
+subito dopo	right after
 succeda quel che succeda	no matter what
 sul campo	field; in the field
 sul colpo	instantly, right then and there, on the spot
@@ -2272,6 +2407,8 @@ tendere la mano	to offer a helping hand, to give a hand
 tenere a bada	to restrain, to control, to keep at bay
 tenere a freno	to keep in check; to keep back
 tenere conto	to take into account
+tenere conto di	to take into account
+tenere d'occhio	to keep an eye on
 tenere di conto	to take care of; to look after
 tenere il broncio	to sulk
 tenere il muso	to sulk
@@ -2317,6 +2454,7 @@ tra poco	soon, shortly, in a bit, in a little while
 tra sé e sé	to oneself
 trarre in inganno	to deceive
 trattare con i guanti	to handle with kid gloves
+trattarsi di	to be about, to be
 tratto tratto	in intervals, by coming and going
 troppi galli nel pollaio	too many cooks spoil the broth
 tutt'al più	at most, at worst
@@ -2324,8 +2462,10 @@ tutte e due	both
 tutti e	all (of them)
 tutti e due	both
 tutti i giorni	daily (all days)
+tutto a un tratto	suddenly
 tutto bene	all very well, well and good
 tutto d'un colpo	suddenly, all of a sudden, out of the blue; cold turkey
+tutto il tempo	all the time
 tutto qua	that's all
 tutto quanto	everything; the whole lot; all of it
 tutto sommato	all things considered, all in all, after all
@@ -2333,6 +2473,7 @@ udite udite	hear ye, oyez
 un bel niente	nothing at all
 un giorno o l'altro	one day, some day, one of these days
 un po'	a bit, a little
+un sacco di	a lot of
 un tempo	once, formerly
 una buona volta	once and for all
 una mano lava l'altra	you scratch my back and I'll scratch yours
@@ -2375,6 +2516,7 @@ venire alla luce	to come up; to emerge
 venire alle prese	to come to grips
 venire dal niente	to be a self-made man
 venire in aiuto	to come to someone's aid / come to someone's rescue (help/rescue someone)
+venire in mente	to come to mind
 vera e propria	real, proper, genuine
 veri e propri	real, proper, genuine
 vero e proprio	real, veritable, true, downright, perfect, proper, sheer

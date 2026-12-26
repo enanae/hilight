@@ -1,9 +1,11 @@
+а саме	namely, that is
 аж ніяк	by no means, not at all
 ба більше	moreover, what is more
 без сумніву	without doubt
 бенкет під час чуми	to fiddle while Rome burns (to neglect helping when needed)
 боже мій	my God, oh my
 брати до серця	to take to heart (to take something seriously)
+брати до уваги	to take into account
 брати участь	to take part
 бувай здоров	^ cheers!
 будь ласка	please; you're welcome
@@ -11,6 +13,7 @@
 будьте здорові	bless you; cheers
 більш або менш	more or less
 більш-менш	more or less
+більше не	no longer
 більше того	what is more
 в будь-якому випадку	in any case
 в будь-якому разі	in any case
@@ -19,45 +22,66 @@
 в зв'язку з	in connection with, because of
 в кінці кінців	in the end, after all
 в майбутньому	in the future
+в межах	within, as part of
 в минулому	in the past
 в наш час	nowadays
 в основному	mainly
 в очах	in the eyes of
 в першу чергу	first of all, in the first place
 в разі	in case of
+в рамках	within, as part of
 в результаті	as a result
 в руках	in one's hands, in one's power, under one's control or management
+в свою чергу	in turn
 в середньому	on average
 в той же час	at the same time
 в той час	at that time
+в той час як	while, whereas
 в тому числі	including
 в цілому	on the whole
 в чому річ	what is the matter?
 весь день	all day
 весь час	all the time
+вживати заходів	to take action
+вжити заходів	to take action
+взяти до уваги	to take into account
+взяти себе в руки	to pull yourself together
 взяти участь	to take part
+вийти заміж	to get married (of a woman)
 висаджувати в повітря	to blow up (to destroy by explosion)
 висадити в повітря	to blow up (to destroy by explosion)
 висіти на волосині	to hang by a thread
+виходити заміж	to get married (of a woman)
 власне кажучи	properly speaking, strictly speaking, actually, as a matter of fact, in fact
 воістину воскрес	^ Happy Easter!
 врешті-решт	in the end, at last
+все більше	more and more
 все гаразд	everything is all right
 все добре	everything is fine
 все ж	still, all the same
 все ж таки	still, all the same
 все одно	all the same; it makes no difference
+все частіше	more and more often
+все ще	still
 все-таки	still, all the same
+всього лише	only, just
 вся ніч	the whole night
+втратити свідомість	to faint
+втрачати час	to waste time
 від душі	heartily, sincerely
 від самого початку	from the very beginning
 від щирого серця	from the bottom of your heart
 від імені	on behalf of
+відмовитися від	to refuse, to give up
 відповідно до	in accordance with
+відрізнятися від	to be different from
+відтоді як	since
 відігравати роль	to play a part, to matter
+вірити в	to believe in
 вітаю вдома	^ welcome home
 віч-на-віч	face to face, alone together
 вічна пам'ять	^ "eternal memory", an interjection wishing a blessing to the deceased.
+гаяти час	to waste time
 героям слава	^ "Glory to the heroes!", a patriotic slogan used to support Ukraine.
 голова й два вуха	absent-minded
 господи боже	good Lord
@@ -68,10 +92,15 @@
 дати з рук	to hand over, to give out of one's hands, to relinquish; to get rid of
 дати за руки	to give as a deposit, to give as collateral, to pawn
 дати змогу	to make it possible, to allow
+дати знати	to let someone know
+дати зрозуміти	to let someone understand
+дбати про	to take care of
+де завгодно	anywhere
 день добрий	^ hello, good day, g'day
 день народження	birthday
 день у день	day in, day out
 держати в руках	to keep someone under control, to hold in check, to keep a tight rein on
+дивитися на	to look at
 дивитися на руки	to watch someone closely, to keep a close eye on someone
 для того щоб	in order to
 до біса	to hell with it; damn
@@ -80,7 +109,10 @@
 до побачення	goodbye
 до речі	by the way
 до сих пір	until now, still
+до того ж	besides, moreover
+до того як	before
 до цих пір	until now, still
+до цього часу	until now, still
 добрий вечір	good evening
 добрий день	hello, good day
 добрий ранок	good morning
@@ -90,7 +122,10 @@
 доброго раночку	^ good morning
 доброї раніці	^ good morning
 догори дриґом	upside down
+досі не	still not
 дуже приємно	nice to meet you
+думати про	to think about
+дійти висновку	to come to the conclusion
 жодного разу	not once
 з висоти пташиного польоту	from a bird's-eye view
 з вільної руки	of one's own free will, voluntarily; freehand
@@ -99,14 +134,18 @@
 з допомогою	with the help of
 з другого боку	on the other hand
 з задоволенням	with pleasure
+з метою	in order to, for the purpose of
+з нагоди	on the occasion of
 з одного боку	on the one hand
 з першої руки	firsthand, from the original source
 з поверненням	welcome back
+з погляду	from the point of view of
 з порожніми руками	empty-handed, with empty hands, without gifts, unrewarded
 з приводу	about, on the subject of
 з приїздом	^ welcome home
 з раночком	^ good morning
 з самого початку	from the very beginning
+з тим самим	with the same
 з тих пір	since then
 з того часу	since that time
 з точки зору	from the point of view of
@@ -127,21 +166,31 @@
 за словами	according to (what someone says)
 за умови	on condition
 за чергою	in turn
+завдяки тому що	thanks to the fact that
 задом наперед	back to front
+закохатися в	to fall in love with
+залежати від	to depend on
 залежно від	depending on
+замість того щоб	instead of
 зачекай хвилинку	wait a minute
 збити з пантелику	to knock for a loop, to confuse
 звернути увагу	to pay attention, to notice
+звернути увагу на	to pay attention to, to notice
 звертати увагу	to pay attention
+звертати увагу на	to pay attention to
 звести рахунки з життям	to commit suicide, to end it all
+звикнути до	to get used to
 звичайно ж	of course
 згідно з	according to
+знизати плечима	to shrug
 зовсім не	not at all
+зробити вигляд	to pretend
 зрозуміло що	it is clear that
 зі святом	^ Happy holidays!
 зі швидкістю	at a speed of
 йдеться про	it is about
 кожного разу	every time
+коли завгодно	at any time
 коли йдеться про	when it comes to
 коли справа доходить до	when it comes to
 коротше кажучи	in short, to cut a long story short, to make a long story short
@@ -153,15 +202,21 @@
 ласкаво просимо	Greeting given upon someone's arrival: welcome
 ласкаво просимо додому	^ welcome home
 ледве не	almost, nearly
+ледь не	almost
 майже ніколи	hardly ever
 мало не	almost, nearly
 мало того	what is more, not only that
+мати вплив на	to influence, to have an effect on
 мати змогу	to be able to, to have the chance
 мати значення	to matter
 мати місце	to take place
 мати на увазі	to mean; to bear in mind
+мати намір	to intend to
+мати право	to have the right
 мати рацію	to be right
+мати сенс	to make sense
 мати справу	to deal (with)
+мати справу з	to deal with
 маю на увазі	I mean
 має бути	should be, must be
 менше з тим	anyway (used to indicate a change of subject)
@@ -170,7 +225,9 @@
 минулого тижня	last week
 мова йде про	it is about
 може бути	maybe; can be
+мріяти про	to dream of
 на власні очі	with your own eyes
+на всяк випадок	just in case
 на вулиці	outside; in the street
 на відміну від	unlike
 на гамуз	to pieces, into smithereens
@@ -184,9 +241,12 @@
 на молот	very finely
 на мою думку	in my opinion
 на мій погляд	in my view
+на наступний день	the next day
 на ніби	for fun, not seriously
+на основі	on the basis of
 на пам'ять	by heart; as a keepsake
 на перший погляд	at first sight
+на підставі	on the basis of
 на руку	convenient, handy, advantageous, playing into someone's hands
 на свіжому повітрі	in the open air
 на світанку	at dawn
@@ -194,10 +254,14 @@
 на сьогоднішній день	today, as things stand
 на території	in the area of
 на той час	at that time, by that time
+на цей раз	this time
 на цей час	at this time, now
 на честь	in honour of
 на чолі	at the head of
+на чолі з	led by
 на щастя	luckily, fortunately
+набрати чинності	to come into force
+набути чинності	to come into force
 навряд чи	hardly, it is unlikely that
 найближчим часом	soon, in the near future
 накласти на себе руки	to commit suicide, to kill oneself, to take one's own life
@@ -207,6 +271,7 @@
 не варто	it is not worth it, you should not
 не дай бог	^ God forbid
 не дай боже	God forbid
+не дивлячись на	in spite of
 не дуже	not very, not much
 не жени коней	^ hold your horses (remain calm)
 не звертати уваги	to take no notice
@@ -223,7 +288,9 @@
 не хвилюйся	don't worry
 незалежно від	regardless of
 незважаючи на	despite, in spite of, notwithstanding, no matter, regardless of
+незважаючи на те що	although
 нема диму без вогню	there's no smoke without fire
+нема за що	you're welcome
 нема лиха без добра	a blessing in disguise, something bad that has a good result.
 немає за що	you're welcome, don't mention it
 неозброєним оком	with the naked eye
@@ -235,10 +302,12 @@
 ні в якому разі	on no account
 ні з того ні з сього	for no reason, out of the blue
 ні за що	not for anything; for nothing
+ні разу	not once
 німий як риба	very quiet
 нічого собі	wow! well, well!
 нічого страшного	it's all right, no harm done
 о котрій годині	at what time?
+один з одним	with each other
 один за одним	one after another
 один одного	each other, one another
 один одному	each other, to one another
@@ -246,6 +315,7 @@
 одне й те саме	the same thing, the same, one and the same
 одне одного	each other, one another
 одне одному	each other, to one another
+одним словом	in a word
 одного дня	one day
 одного разу	once, one day
 одну хвилинку	just a minute
@@ -257,6 +327,7 @@
 отож-бо й воно	that is just it
 оце так	wow, now that is something
 певною мірою	to some extent, to a certain extent, to an extent, to some degree, to a certain degree
+перед тим як	before
 перш за все	first of all
 перш ніж	before (doing something)
 пліч-о-пліч	side by side
@@ -266,38 +337,53 @@
 по-друге	second, secondly
 по-перше	first, firstly
 по-третє	third, thirdly
+поводити себе	to behave
 поза сумнівом	beyond doubt
 показати де раки зимують	to punish someone, to teach someone a lesson
+попросити вибачення	to apologise
 поруч з	next to
 поруч із	next to
 поряд з	next to; along with
 поряд із	next to; along with
 порівняно з	compared with
+поставити запитання	to ask a question
 поставити питання	to ask a question
+похитати головою	to shake your head
 походу з	I'm from
 починаючи з	starting from
+почувати себе	to feel
 правду кажучи	to tell the truth; truth be told
+при цьому	at the same time, and also
+призвести до	to lead to
+призводити до	to lead to
 приймати рішення	to make a decision
 прийняти рішення	to make a decision
 прийти до тями	to come to one's senses, to recover one's senses
 притягнутий за вуха	far-fetched
 приємно познайомитися	pleased to meet you, nice to meet you
 про вовка промовка	speak of the devil
+проводити час	to spend time
+просити вибачення	to apologise
 просто неба	in the open, outdoors; without a home
 протягом дня	during the day
 прошу пробачення	I beg your pardon, I am sorry
 під впливом	under the influence of
 під диктовку	according to someone's will, as one wishes
+під керівництвом	led by
 під назвою	called, with the name
 під час	during
 пізно ввечері	late in the evening
+піклуватися про	to take care of
+після того як	after
 раз на	once every
 раз у раз	again and again
 раз і назавжди	once and for all
 разом з	together with
+разом з тим	at the same time, but also
 разом із	together with
 рано вранці	early in the morning
 рано чи пізно	sooner or later
+робити вигляд	to pretend
 робити з мухи слона	to make a mountain out of a molehill
 рік у рік	year after year
 річ у тому	the thing is
@@ -307,7 +393,10 @@
 саме так	exactly, just so
 саме тому	that is exactly why
 само собою	of itself, naturally
+скаржитися на	to complain about
+складатися з	to consist of
 скоріш за все	most likely
+скоріше за все	most likely
 скільки років	how old; how many years
 слава богові	^ thank God!; thank goodness!
 слава богу	thank God
@@ -316,6 +405,7 @@
 справа в тому	the thing is
 ставити запитання	to ask a question
 ставити питання	to ask a question
+ставитися до	to treat, to feel about
 стрибати від радості	to jump for joy
 судячи з	judging by
 сюди-туди	here and there, to and fro
@@ -324,14 +414,17 @@
 так би мовити	as it were, so to speak
 так званий	so-called
 так само	in the same way, just as
+так само як	just as
 так тримати	^ Well done!; Keep it up!
 так чи інакше	one way or another
 так єс сі	^ An expression of strong approval.
 таким чином	in this way, thus
+те саме	the same thing
 теплою рукою	during one's lifetime, before death
 тет-а-тет	in private, one to one
 тим більше	all the more so
 тим не менш	nevertheless
+тим самим	and so, by this
 тим часом	meanwhile
 то й що	so what?
 то тут, то там	here and there
@@ -349,41 +442,59 @@
 у випадку	in the case of
 у всякому разі	in any case, at any rate, in any event
 у відповідь	in reply
+у відповідь на	in reply to
 у голос	out loud
 у жодному разі	in no case, on no account
 у зв'язку з	in connection with, because of
+у зв’язку з	because of, in connection with
 у кінці кінців	in the end, after all
 у майбутньому	in the future
+у межах	within, as part of
+у мене є	I have
 у минулому	in the past
 у напрямку	towards
 у наш час	nowadays
 у першу чергу	first of all, in the first place
 у порівнянні з	compared with
+у пошуках	in search of
+у процесі	in the course of
 у разі	in case of
+у рамках	within, as part of
 у результаті	as a result
 у свинячий голос	late, tardily (literally: in a pig's voice)
+у свою чергу	in turn
 у середньому	on average
+у такому разі	in that case
 у той же час	at the same time
 у той час	at that time
+у той час як	while, whereas
 у тому числі	including
+у цьому разі	in this case
 у цілому	on the whole
 у чому річ	what is the matter?
 увесь час	all the time
 усе одно	all the same; it makes no difference
 усе-таки	still, all the same
+ухвалити рішення	to make a decision
+уявити собі	to imagine
+уявляти собі	to imagine
 хай живе	^ long live!
 хай щастить	^ good luck!
 ходи сюди	come here
 ходити з довгою рукою	to beg, to ask for alms
 хоч би	at least; if only
 хоча б	at least
+хто завгодно	anyone
 цього разу	this time
 цього року	this year
 цього тижня	this week
 цілий день	all day
 цілу ніч	all night
 час від часу	from time to time
+чекати на	to wait for
+через деякий час	after some time
 через те	because of that
+через те що	because
 чесно кажучи	honestly speaking, to be honest, if I'm honest, in all honesty
 чорт забирай	damn it
 шакалячий експрес	a group of Internet users set to massively condemn/shame something
@@ -393,15 +504,19 @@
 щиро дякую	thank you very much
 що ж	well then
 що за біс	^ what the hell? (expression used for surprise)
+що завгодно	anything
 що стосується	as for, as regards
 яблуку ніде впасти	it's packed to the gills, it's packed to the rafters
+являти собою	to be
 язика проковтнув	Cat got your tongue?
 як би там не було	be that as it may
 як відомо	as everyone knows
 як вітром здуло	vanished into thin air
 як дві краплі води	like two peas in a pod (very similar)
 як завжди	as always
+як зазвичай	as usual
 як звичайно	as usual
+як мінімум	at least
 як правило	as a rule, usually
 як раз	just, exactly
 як риба в воді	like a duck takes to water (naturally, very easily)
@@ -411,13 +526,16 @@
 як тільки	as soon as
 який завгодно	whichever, whichsoever, whatever
 якого біса	^ what the hell?
+якомога більше	as much as possible
 якомога скоріше	as soon as possible
+якомога швидше	as quickly as possible
 якщо на те пішло	for that matter, come to that
 і так далі	and so on
 і тому подібне	and the like, and so forth
 іди сюди	come here
 із задоволенням	with pleasure
 із самого початку	from the very beginning
+із тим самим	with the same
 інакше кажучи	to put it another way, in other words
 іншим разом	another time
 іншими словами	in other words

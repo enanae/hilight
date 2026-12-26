@@ -41,13 +41,17 @@ ani chybi	no doubt, undoubtedly
 ani dudu	not a trace, not a word
 ani hady	no way, not at all
 ani mru-mru	^ mum's the word, not a word, not a peep, keep it under your hat
+ani razu	not once
 ani rusz	not at all, no way (however hard you try)
+ani trochę	not at all, not in the slightest
 ani w ząb	not at all
 aż dziw bierze	it is a wonder (it is surprising)
 aż nadto	all too, way too (an excessive amount)
 aż oczy bolą	about vivid, striking visual impressions
 ba i co to	^ yeah right!; tell me another!; a likely story!
 ba ino	yes, of course
+bawić się	to play; to have fun
+bać się	to be afraid
 bez cienia wątpliwości	beyond a shadow of a doubt
 bez czucia	insensately, unconsciously
 bez dwóch zdań	absolutely, certainly, definitely, for sure, hands down
@@ -105,6 +109,7 @@ bij zabij	^ expressing hostility and aggressiveness towards a particular person;
 bić na alarm	to raise the alarm, to sound the alarm
 bić na głowę	to trump, to beat hands down, to be superior
 bić na hłum	to beat without sparing, mercilessly; to beat to death
+bić się	to fight
 bić się w piersi	to beat one's breast
 bić się z myślami	to hesitate, to be of two minds
 bić w dach	to salute
@@ -125,15 +130,18 @@ brać pod włos	to coax (to obtain something from someone by flattering their am
 brać się w garść	to get ahold of oneself, to get one's act together
 brać się za bary	to come to terms with (to accept or resign oneself to something emotionally painful)
 brać sobie do serca	to take to heart
+brać udział	to participate, to take part, to join in
 brać w rachubę	to take into account
 brać w łapę	to take a bribe, to be on the take
 brać w łeb	to die on the vine, to fizzle
 brać z sufitu	to pull out of thin air, to confabulate, to cook up, to make up
 brać za dobrą monetę	to take at face value (to accept something is true despite doubts)
 brać za pewnik	to take for granted
+brać ślub	to get married
 brudzić sobie ręce	to get one's hands dirty
 budować chatę pod topór	to build a hut out of clay mixed with straw
 budować zamki na lodzie	to build castles in the air
+budzić się	to wake up
 bujać w obłokach	to have one's head in the clouds, to daydream
 by tak powiedzieć	so to speak
 by tak rzec	so to speak, if you will, shall we say
@@ -165,6 +173,7 @@ cały ten	all this, this whole (said with dislike)
 cały w skowronkach	full of the joys of spring (very cheerful)
 całym pędem	as quickly as possible
 całą naprzód	full speed ahead (moving at maximum speed)
+całą noc	all night
 całą parą	full speed ahead (maximum speed on a ship); full speed ahead (maximum effort)
 chaj niechaj	any which way (lazily or without effort; without caring)
 chapeau bas	^ hats off (congratulations)
@@ -177,6 +186,7 @@ chodzić jak struty	to be worried sick
 chodzić na fraj	to court, to woo
 chodzić na palcach	to bend over backwards for, to go to great lengths for; to tiptoe (to walk on one's toes)
 chodzić na rzęsach	to be drunk; to be underslept (to have not slept enough)
+chodzić o	to be about, to mean
 chodzić po dengusie	to walk around a village on Easter singing and collecting gifts from farmers
 chodzić po gaiku	to walk around a village on Wet Monday singing and collecting gifts from farmers
 chodzić po głowie	to have in mind; to go around in one's head (to not leave someone's thoughts)
@@ -194,27 +204,39 @@ chrzanić to	^ screw this; I don't give a rat's ass
 chudy jak patyk	thin as a rail
 chudy jak szczapa	thin as a rail
 chwila moment	^ wait a minute, wait a moment, wait a second
+chyba że	unless
 chytry jak lis	cunning as a fox, sly as a fox
+cieszyć się	to be happy; to enjoy, to have
+cieszyć się z	to be happy about
 ciągnąć za język	to give the third degree
 co było do okazania	quod erat demonstrandum
 co chwila	every moment, again and again
 co chwilę	all the time (in very short intervals)
 co dnia	daily, day after day, day in, day out, every day
+co do	as for, about
 co do jednego	every last, to a man (every without exception)
 co do joty	to a T, to the letter
 co drugi	every other, every second
 co gorsza	add insult to injury, for the worse, to make matters worse, to top it all off
 co jakiś czas	every now and then, from time to time, occasionally, sometimes
 co najmniej	at least, no fewer than
+co najwyżej	at most
 co niemiara	a lot (to a large amount)
 co prawda	in truth, admittedly
 co prędzej	at once, as soon as possible
 co robiący	without much thinking; used as a filler word
+co roku	every year
 co rusz	all the time (in very short intervals)
 co się tyczy	apropos, speaking of (regarding or concerning)
 co słychać	how are you?, how's it going?, what's up? (what's happening?; what are you doing?)
 co tchu	at full tilt, as quickly as possible
 co tu dużo mówić	what can I say
+co tydzień	every week
+co więcej	what is more
+coraz bardziej	more and more
+coraz lepiej	better and better
+coraz mniej	less and less
+coraz więcej	more and more
 coś niecoś	something-something; ish (a bit; not much)
 coś podobnego	^ you don't say
 coś tu nie gra	something's off, something's not right here
@@ -225,8 +247,10 @@ czarny jak smoła	black as coal, pitch-black
 czas nagli	time is getting on (one needs to be in a big hurry, as a deadline is approaching)
 czas niemały	for a long time
 czego należało dowieść	quod erat demonstrandum
+czekać na	to wait for
 czemu nie	why not (used to introduce a proposal)
 czerwony jak burak	red as a beetroot, flushed, red-faced
+czuć się	to feel
 czuć w kościach	to feel in one's water
 czy jesteś singielką	are you single? (to a woman)
 czy jesteś singlem	are you single? (to a man)
@@ -246,7 +270,9 @@ daj głos	^ speak! (telling a dog to bark)
 dajmy na to	say, let's say (for example, let's assume)
 dawać do myślenia	to give someone food for thought; to arouse suspicion
 dawać na cepiec	to give money as a gift during a capping ceremony (oczepiny)
+dawać się	to be possible; to let yourself be
 dawać się we znaki	to pester, to bother, to trouble
+dawać sobie radę	to manage, to cope
 dawać w kość	to give a hard time, to beat up (to cause physical or psychological discomfort)
 dawać w łapę	to give a bribe, to grease someone's palm
 dawać z siebie wszystko	to do one's best, to give one's all, to go all out, to pull out all the stops
@@ -257,16 +283,22 @@ dawnymi czasy	many years ago
 dać bez ręce	to lend
 dać do myślenia	to give someone food for thought; to arouse suspicion
 dać na cepiec	to give money as a gift during a capping ceremony (oczepiny)
+dać się	to be possible; to let yourself be
 dać się we znaki	to pester, to bother, to trouble
 dać sobie fraj	to arrange to meet
 dać sobie głowę uciąć	to bet one's life, to bet the farm, to bet one's boots, to bet one's bottom dollar
+dać sobie radę	to manage, to cope
+dać spokój	to leave alone, to stop bothering
 dać w kość	to give a hard time, to beat up (to cause physical or psychological discomfort)
 dać w łapę	to give a bribe, to grease someone's palm
 dać z siebie wszystko	to do one's best, to give one's all, to go all out, to pull out all the stops
 dać za drógó	to give something to someone for doing something connected with walking
 dać za wygraną	to back down, to fink out, to give up, to throw in the towel
+dać znać	to let someone know
+dbać o	to take care of
 de facto	de facto (in fact or in practice)
 de iure	de jure (by right)
+denerwować się	to be nervous, to be annoyed
 deptać po piętach	to be hot on someone's heels
 deus ex machina	deus ex machina (suddenly, unexpectedly, and without prior indications)
 diabeł nakrył ogonem	it has vanished, it is nowhere to be found
@@ -279,6 +311,7 @@ dla pewności	just in case (to provide for the possible event that)
 dla picu	for show
 dla przykładu	as an example; for an example
 dla zasady	on principle
+dlatego że	because
 dmuchać na zimne	to play it safe
 dniami i nocami	day and night
 do bani	for the birds, the worst, roughly, with być to suck at something
@@ -356,12 +389,14 @@ do wzięcia	nubile, marriageable
 do wściurnaska	^ far away
 do znudzenia	ad nauseam (to a nauseating or sickening degree)
 do zoba	see you
+do zobaczenia	see you
 do żywego	to the quick (so that someone feels strong and unpleasant emotions very intensely)
 dobiec końca	to come to an end
 dobra psu i mucha	beggars can't be choosers, better a small fish than an empty dish
 dobre i to	better than nothing
 dobrej nocy	^ have a good night
 dobry wieczór	^ good evening
+dobrze się bawić	to have a good time
 dobrze wychowany	well-brought-up, well-mannered
 dochodzić do siebie	to recover, to recuperate; to come around, to come to one's senses
 dochodzić do skutku	to come off, to come through (come to fruition)
@@ -375,17 +410,25 @@ dojść do wniosku	to come to a conclusion, to reach a conclusion
 dojść do władzy	to come to power
 dolać oliwy do ognia	to add fuel to the fire (to make matters worse)
 dolewać oliwy do ognia	to add fuel to the fire (to make matters worse)
+domagać się	to demand
+domyślać się	to guess
+domyślić się	to guess
+dookoła świata	around the world
 dopiąć swego	to attain one's end, to get one's own way out
 dostawać po kieszeni	to get hit in one's pocket (to suffer financial loss)
 dostawać w łapę	to get bribed
 dostać po kieszeni	to get hit in one's pocket (to suffer financial loss)
 dostać w łapę	to get bribed
 dostać za drógó	to get something for doing something connected with walking
+dowiadywać się	to find out
+dowiedzieć się	to find out
 dość na tem	enough of this; in a word; finally
 dość powiedzieć	suffice it to say
 drugie tele	twice as much
 dumny jak paw	proud as a peacock
 duś dupy	nearby, close by
+dziać się	to happen
+dzielić się	to share; to be divided
 dzielić skórę na niedźwiedziu	to count one's chickens before they hatch
 dzielić włos na czworo	to split hairs
 dzień dnia	daily, day after day, day in, day out, every day
@@ -396,6 +439,7 @@ dzień po dniu	daily, day after day, day in, day out, every day
 dzień przy dniu	daily, day after day, day in, day out, every day
 dzień w dzień	daily, day after day, day in, day out, every day
 dzień za dniem	daily, day after day, day in, day out, every day
+dziwić się	to be surprised
 dziś na jutro	in good time, in advance
 dźwigać na barkach	to carry a weight on one's shoulders, to carry the weight of the world
 en bloc	en bloc
@@ -420,6 +464,7 @@ ganc pomada	potayto, potahto; tomayto
 ganz egal	potayto, potahto; tomayto
 gaz do dechy	^ hit the gas, put the pedal to the metal
 gdzie indziej	elsewhere
+gniewać się	to be angry
 godać na jedno	to use informal pronouns (ty with one another
 godać po pajsku	to speak standard Polish (as opposed to dialect)
 goły jak święty turecki	butt-naked
@@ -475,6 +520,7 @@ inna rzecz	(that's) another story, different story, separate issue, other thing
 inna sprawa	(that's) another story, different story, separate issue, other thing
 innym razem	elsewhen (at some other time)
 innymi słowy	in other words
+interesować się	to be interested in
 ize jeno	almost, nearly, practically
 iść do piachu	to bite the dust, to kick the bucket (to die)
 iść jak po grudzie	to be hard going
@@ -501,6 +547,7 @@ jak człowiek	humanly, like a person
 jak diabli	as hell (to a great extent or degree; very)
 jak dużo masz rodzeństwa	How many siblings do you have?
 jak dwie krople wody	like two peas in a pod
+jak gdyby	as if
 jak groch o ścianę	like talking to a wall
 jak jasny gwint	as hell (to a great extent or degree; very)
 jak ji	for example, for instance (as an example)
@@ -514,11 +561,14 @@ jak mucha w smole	slow as molasses in January
 jak młody bóg	in a fresh, young, and healthy manner
 jak na dłoni	plain as day
 jak na lekarstwo	very little, next to nothing
+jak na razie	so far, for now
 jak na rozżarzonych węglach	like a cat on a hot tin roof
 jak na skrzydłach	fast and eagerly
 jak na spowiedzi	openly and honestly
 jak na szpilkach	on pins and needles, on tenterhooks
 jak na zamówienie	as ordered (having traits exactly as one would want)
+jak najbardziej	certainly; as much as possible
+jak najszybciej	as quickly as possible
 jak najęty	all the time, long, and often
 jak nakręcony	all the time, long, and often
 jak należy	right, proper
@@ -533,6 +583,7 @@ jak szwajcarski zegarek	like clockwork (with perfect regularity and precision; f
 jak to mówią	as they say
 jak trusia	quiet as a mouse
 jak trzeba	right, proper
+jak tylko	as soon as
 jak ulany	like a glove (fitting to the maximum extent)
 jak ulał	like a glove (fitting to the maximum extent)
 jak w banku	sure as shooting (definite)
@@ -546,6 +597,7 @@ jak zbity pies	being excessively docile or acting as if having been battered
 jak zdarta płyta	like a broken record (saying or doing the same thing repeatedly)
 jak zeby	as if
 jak znalazł	just right
+jak zwykle	as usual
 jak zywo	really, truly
 jak śledzie w beczce	packed like sardines (very close together)
 jak świeże bułeczki	like hot cakes
@@ -567,6 +619,7 @@ jasny jak słońce	crystal clear
 jaz nawet	very good; excellently
 jebruckie serce	^ curse word
 jechać po bandzie	to be beyond the pale, to push the envelope
+jeden po drugim	one after another
 jeden przez drugiego	over one another; on top of each other
 jeden za drugim	in single file, one after another
 jednego casu	one day, someday, sometime; at one time
@@ -603,6 +656,7 @@ jino jino	only just; very soon
 jino patrzyć	at any moment
 jiś do cywila	to finish military service and return home
 jiść na pôdwórki	to go visiting
+już nie	no longer, not any more
 język mieć na wiérzchu	to be talkative
 kapka w kapkę	exactly alike
 karma wraca	what goes around comes around
@@ -615,7 +669,9 @@ koniec końców	at the end of the day, in the end, when all is said and done
 koniec świata	^ good heavens! (used to show surprise or outrage at what is being discussed)
 kopnąć w kalendarz	to kick the bucket (to die)
 kopę lat	^ long time no see (I (or we) have not seen you for a long time)
+korzystać z	to use
 kozdy jedyn	every last one
+kończyć się	to end
 kości zostały rzucone	the die is cast
 krakowskim targiem	by splitting the difference
 krok po kroku	step by step, little by little, gradually
@@ -635,15 +691,18 @@ kurczę blade	^ slightly vulgar swearword
 kurde blaszka	^ dang it!
 kurka wodna	^ darn
 kurna chata	^ moderately vulgar swearword
+kąpać się	to have a bath, to swim
 kłamać jak z nut	to lie through one's teeth
 kłaść głowę pod ewangelię	to risk unnecessarily; to swear (to take an oath)
 kłaść głowę pod topór	to risk one's neck
 kłaść na stole	to bring to the table (to present an idea)
 kłaść na łopatki	to smash, to destroy
+kłaść się	to lie down, to go to bed
 kłaść się cieniem	to put a strain on something [with na ‘on what’],; to put a strain on [with na ‘on what’],
 kłaść się do grobu	to pass on (to die)
 kłaść uszy po sobie	to bring one's ears to one's head out of fear or other negative emotion
 kłaść w uszy	to try to convince someone dishonestly [with dative ‘of what’]
+kłócić się	to argue
 lada dzień	any day now
 lać jak z cebra	to rain cats and dogs, to rain buckets
 lać miód na serce	to warm the cockles of someone's heart
@@ -655,10 +714,15 @@ lekką ręką	without thought and wastefully or generously
 lepiej dmuchać na zimne	better safe than sorry
 leżeć u podstaw	to underlie, to be the basis of
 li tylko	only, just (not something else)
+liczyć się	to matter, to count
+liczyć się z	to take into account
 lo biydy	^ oh dear
 ma się rozumieć	it stands to reason
 mam alergię na orzechy	I'm alergic to nuts.
 mam pytanie	I have a question
+martwić się	to worry
+martwić się o	to worry about
+marzyć o	to dream of
 masz babo placek	^ my word
 mało brakowało	that was a close call
 mało powiedziane	something is an understatement
@@ -676,33 +740,51 @@ mieszać z błotem	to chew out, to harshly criticize
 mieć coś do powiedzenia	to have something to say about it (to be able to make a decision about something)
 mieć coś z życia	to enjoy what life has to offer
 mieć do czynienia	to be dealing with, to be facing, to be up against; to have to do with
+mieć do czynienia z	to have to deal with
+mieć dość	to be fed up, to have had enough
 mieć forsy jak lodu	to have money to burn, to roll in dough
 mieć głowę na karku	to have a head on one's shoulders, to have one's head screwed on
 mieć kiełbie we łbie	to be empty-headed, to be scatterbrained
 mieć krew na rękach	to have blood on one's hands
+mieć miejsce	to take place, to happen
 mieć mleko pod nosem	to be (still) wet behind the ears
 mieć muchy w nosie	to sulk
+mieć na celu	to aim to
 mieć na imię	to be called
 mieć na końcu języka	to have (something) on the tip of one's tongue
 mieć na myśli	to mean (to intend to express, to imply, to hint at, to allude)
 mieć na nazwisko	to be called
 mieć na pieńku	to have a bone to pick, to have a beef, to be at odds, to be at loggerheads with someone
 mieć na piwo	to be wronged by someone
+mieć na sobie	to wear
 mieć na uwadze	to be aware of, to keep in mind, to have an eye on
 mieć na wszystko odpowiedź	to have an answer for everything
+mieć nadzieję	to hope
 mieć nóż na gardle	to be in a tight spot
+mieć ochotę	to feel like, to want to
 mieć olej w głowie	to have all one's marbles
+mieć pecha	to be unlucky
 mieć pieniędzy jak lodu	to have money to burn
 mieć pod górkę	to have difficulties in carrying out one's plans
 mieć podane na tacy	to be given something on a silver platter
+mieć prawo	to have the right
+mieć pretensje	to hold something against someone
 mieć przełożenie na	to have an effect on, to translate into
+mieć rację	to be right
 mieć się na baczności	to be alert, to be on guard, to be on the qui vive, to be wary, to keep one's eyes peeled
 mieć swoje za uszami	to be guilty, to have one's issues
+mieć szczęście	to be lucky
 mieć w plecy	to be down, behind, having lost
+mieć wpływ na	to influence, to have an effect on
+mieć wrażenie	to have the feeling
 mieć węża w kieszeni	to be stingy, to be ungenerous
 mieć za nic	to treat like dirt, to spit on; to disregard, to ignore
+mieć zamiar	to intend to
+mieć znaczenie	to matter
 mieć świra na punkcie	to be crazy about something; to be extremely enthusiastic about something
+mimo to	however, nevertheless, nonetheless, notwithstanding
 mimo woli	involuntarily (in an involuntary manner; done without conscious thought)
+mimo że	even though
 mizernie tam	^ oh no, bother
 między innymi	among other things, inter alia, including (and many others, and not only)
 między młotem a kowadłem	between a rock and a hard place, between the hammer and the anvil
@@ -713,12 +795,16 @@ mniej lub więcej	more or less (to varying extents, across instances; to an exte
 mniej więcej	approximately, more or less
 mniejsza o	anyway, never mind, enough of that
 mniejsza z	anyway, never mind, enough of that
+modlić się	to pray
 moim zdaniem	for my money, if you ask me, in my opinion, in my view, methinks
 motyla noga	^ gee willikers!
 może by	why not (used to introduce a proposal)
 może nie	perhaps not, maybe not
 może tak	maybe so (statement of acceptance, but with some uncertainty)
 można powiedzieć	so to speak
+mylić się	to be wrong
+myć się	to wash yourself
+myśleć o	to think about
 myśleć o niebieskich migdałach	to daydream
 mówiąc między nami	between you and me
 mówić bez zęby	to speak reluctantly; to speak standard Polish and not a dialect
@@ -924,6 +1010,7 @@ na równi	equally
 na ręce	to; towards (used to indicate the target or recipient of an action)
 na rękę	after taxes, take-home (after deductions for taxes)
 na sagę	alternative form of na zagę
+na samym początku	at the very beginning
 na schwał	robust, strapping, well-built
 na serio	in earnest, seriously
 na siłę	at a push, forcibly
@@ -990,6 +1077,7 @@ na zagę	sideways, askew, diagonally
 na zapas	ahead, for later (in or for the future)
 na zarotę	promisingly; well; prospectively
 na zawołanie	on call, at the drop of a hat, at will, on cue
+na zawsze	forever, for good, permanently
 na zdrowie	^ cheers (said before sharing a drink); bless you (said after someone sneezes)
 na zdrowy rozum	using common sense, intellectually
 na zeszyt	on credit, on margin, on tick (bought with an agreement to pay later)
@@ -1012,19 +1100,26 @@ nad ranem	in the small hours (early in the morning)
 nad wiek	precociously
 nad wyraz	a lot, overwhelmingly
 nad życie	more than life itself; more than anything else
+nadawać się	to be suitable
+nadawać się do	to be suitable for
 nadepnąć na odcisk	to hit a sore point
 nadeptywać na odcisk	to hit a sore point
+należeć do	to belong to
 należeć się od życia	to be owed (someone should have the right to something)
+napić się	to have a drink
 naprzód marsz	^ forward! (command to move)
 nastąpić na nogę	to offend
 nastąpić na ućciwość	to insult
 następnym razem	next time
+nauczyć się	to learn
 nawiasem mówiąc	nota bene; used to add an aside or warning to a text
 nawijać makaron na uszy	to speak too verbosely without getting to the point
 nazywać rzeczy po imieniu	to call a spade a spade
+nazywać się	to be called
 ni kwiku ni ryku	nothing at all
 ni ma co grać	something isn't easy; something is no game
 nic dziwnego	it is small wonder that
+nic nie szkodzi	it does not matter
 nic z tych rzeczy	^ a likely story! yeah, right!, nothing of the kind!, over my dead body!, tell me another!
 nie bez kozery	not groundlessly, not without reason
 nie bez trudu	with difficulty
@@ -1087,6 +1182,7 @@ nie ręczyć za siebie	to lose one's head
 nie schodzić z afisza	to be shown, to be played, to be popular
 nie sposób	there is no way, it is impossible, it cannot be done
 nie teges	not so, incorrect, bad, wrong (bad in some respect)
+nie tylko	not only
 nie ujrzy	to not exist; to not happen
 nie w ciemię bity	whip-smart, quick-witted (sharp and able to handle any situation)
 nie w porę	untimelily (so that something happens or is done at the wrong time)
@@ -1115,6 +1211,7 @@ nolens volens	nolens volens; willing or unwilling; willy-nilly
 nomen omen	as the name suggests (the name of the object or person is a clue as to their character)
 non stop	nonstop, on end (without stopping)
 nosić się z zamiarem	to entertain an idea, to have in mind (to intend)
+nudzić się	to be bored
 numer w numer	house after house; to each address
 o czasie	(to be) on time
 o dziwo	^ surprisingly, unexpectedly
@@ -1131,6 +1228,7 @@ o wilku mowa	speak of the devil
 o włos	by a whisker, by a hair's breadth, almost
 o włos od	within an ace of
 o zdrę	almost, nearly
+obawiać się	to be afraid, to fear
 obchodzić się smakiem	to leave empty-handed, to miss out on, to suck lemons
 obchu nie dać	to give no peace
 obejść się smakiem	to leave empty-handed, to miss out on, to suck lemons
@@ -1138,8 +1236,11 @@ obiecywać gruszki na wierzbie	to promise the moon
 obijać się o uszy	to come to one's attention
 obić się o uszy	to come to one's attention
 obrastać w piórka	to become big, to become swollen-headed
+obrazić się	to take offence
 obrosnąć w piórka	to become big, to become swollen-headed
+obrócić się	to turn round
 obrócić w pył	to completely destroy something significant; to be completely destroyed
+obudzić się	to wake up
 od biedy	for want of something better (of something that is little satisfactory)
 od chwili do chwili	from time to time, now and then, occasionally, sometimes
 od cudu	wonderfully
@@ -1170,6 +1271,7 @@ od rzeczy	not on point, not on topic, irrelevant
 od ręki	right away (without waiting)
 od siedmiu boleści	bad, pathetic, piteous
 od stóp do głów	head to toe, from top to toe, completely
+od tej pory	since then, from now on
 od tylca	from behind
 od tyłu	from behind; backwards, contrariwise (in a reversed order or sequence)
 od wielkiego dzwonu	once in a blue moon
@@ -1177,32 +1279,47 @@ od zarania dziejów	for ages, long since
 od zera	from scratch (starting from nothing)
 od święta	festive, festal, ceremonial
 od świętej pamięci	for ages
+odbywać się	to take place
+odbyć się	to take place
 odchodzić od zmysłów	to worry out of one's mind (to be extremely worried)
 odchodzić z życia	to leave someone's life (to end all relations with someone either by dying or by choice)
+oddalić się	to go away
 oddawać w pacht	to lease out
 oddać w pacht	to lease out
 oddzielać ziarno od plew	to separate the wheat from the chaff
 oddzielić ziarno od plew	to separate the wheat from the chaff
+odegrać rolę	to play a part
 odejmować sobie od ust	to deprive oneself
 odejść z życia	to leave someone's life (to end all relations with someone either by dying or by choice)
 oderwany od rzeczywistości	out of touch with reality
+odgrywać rolę	to play a part
 odjąć sobie od ust	to deprive oneself
 odkładać do akt	to stop engaging or handling something
 odkładać do lamusa	to put off to the way side (to consider something uninteresting or unneeded)
 odkładać na bok	to put aside (to consider not important and not engage with)
+odnieść sukces	to be successful
+odnieść wrażenie	to get the feeling
+odnosić się do	to refer to; to treat
+odnosić sukcesy	to be successful
 odpukać w niemalowane drewno	to touch wood (UK), to knock on wood (US)
+odwrócić się	to turn round
 odłożyć do akt	to stop engaging or handling something
 odłożyć do lamusa	to put off to the way side (to consider something uninteresting or unneeded)
 odłożyć na bok	to put aside (to consider not important and not engage with)
 ogniem i mieczem	burning and killing
 okazać się	to turn out, to prove to be
+okazywać się	to turn out, to prove to be
 olać to	^ screw this; I don't give a rat's ass
+opiekować się	to look after
+opierać się na	to be based on
 ostatnimi czasy	as of late, recently (in recent times)
 ostać się na słowie	to keep one's word
 ostrzyć sobie apetyt	to whet one's appetite (to become excited for something)
 ot i	just, only
 ot tak	just like that
 owinąć sobie wokół palca	to wrap around one's little finger
+ożenić się	to marry (of a man)
+ożenić się z	to marry (of a man)
 pa pa	^ ta-ta, bye-bye
 padać bez życia	to fall dead (to die suddenly); to be worn out (to be very tired)
 padać do nóg	to bow very low to someone to express special respect for that person
@@ -1214,11 +1331,13 @@ palić się czarnym płomieniem	not to burn
 palić się ze wstydu	to feel extremely embarrassed
 panta rhei	life changes
 par excellence	par excellence (most excellently)
+patrzeć na	to look at
 patrzeć przez palce	to look the other way, to shut one's eyes, to turn a blind eye
 paść bez życia	to fall dead (to die suddenly); to be worn out (to be very tired)
 paść do nóg	to bow very low to someone to express special respect for that person
 paść jak muchy	to drop like flies
 per se	per se (by itself)
+pewnego dnia	one day
 pewnego razu	one day, someday, sometime; at one time
 pewny siebie	confident, self-confident, self-assured (confident in one's own abilities)
 pełną parą	full speed ahead (maximum speed on a ship); full speed ahead (maximum effort)
@@ -1238,6 +1357,7 @@ po bożemu	godly (in a manner consistent with the moral principles of a religion
 po brzegi	fully (containing the maximum possible amount)
 po byku	stupendous, whopping great
 po cholerę	why, what the heck for
+po chwili	after a moment
 po cichu	quietly, silently
 po ciemku	in the dark (without light)
 po części	partly, in part, to an extent, to some extent (not fully)
@@ -1277,6 +1397,7 @@ po omacku	gropingly, blindly, distractedly, headlong; blindly
 po pierwsze	first, firstly, first of all (first in sequence)
 po pijaniu	while drunk
 po polsku	in Polish (language); in a way typical of Polish culture
+po południu	in the afternoon
 po prostacku	just, simply
 po prostu	just, simply
 po prośbie	on the scrounge, with a begging bowl
@@ -1284,6 +1405,8 @@ po przedzkę	secretly; no further (secretly or not past a certain boundary)
 po próg	secretly; no further (secretly or not past a certain boundary)
 po próżnicy	futilely, in vain, to no avail
 po ptokach	a day after the fair (too late to change what has already happened)
+po raz ostatni	for the last time
+po raz pierwszy	for the first time
 po raz wtóry	once again (for the second time)
 po równo	evenly, fifty-fifty, pari passu (in half: in two equal parts, shares, etc.)
 po różach	rosily (happily, without problems or difficulties)
@@ -1314,6 +1437,7 @@ pociągać za sznurki	to pull strings
 pociągnąć do odpowiedzialności	to make someone accountable [with accusative ‘whom’]
 pociągnąć za język	to give the third degree
 pociągnąć za sznurki	to pull strings
+poczuć się	to feel, to begin to feel
 pod adresem	care of, directed towards, under the address of
 pod auspicjami	under the aegis of
 pod batem	under the thumb
@@ -1340,9 +1464,11 @@ pod rząd	in a row, in succession
 pod ręką	at hand, on hand, to hand (nearby)
 pod słońce	against the sun
 pod słońcem	under the sun
+pod warunkiem że	on condition that
 pod wezwaniem	dedicated to, of
 pod wodzą	led by; under the command of, under the rule of
 pod wodą	underwater
+pod wpływem	under the influence of
 pod wrażeniem	impressed, awestruck
 pod względem	concerning, in relation to, in terms of, regarding
 pod ścianą	up against the wall (cornered without an escape)
@@ -1352,15 +1478,30 @@ pod żadnym względem	under no circumstances, on no account; by no means, in no 
 podawać w wątpliwość	to call into question
 podać w wątpliwość	to call into question
 podczas gdy	while, whereas
+poddawać się	to give up, to surrender
+poddać się	to give up, to surrender
+podejmować decyzję	to make a decision
+podjąć decyzję	to make a decision
+podjąć się	to agree to do, to take on
 podnieść na duchu	to edify, to lift someone's spirits (to instruct or improve morally or intellectually)
 podnosić na duchu	to edify, to lift someone's spirits (to instruct or improve morally or intellectually)
+podobać się	to be liked, to please
+podzielić się	to share
+pojawiać się	to appear
+pojawić się	to appear
 pojechać po bandzie	to be beyond the pale, to push the envelope
 pojmować za żonę	to take a wife (to marry a woman)
 pojąć za żonę	to take a wife (to marry a woman)
 polecieć w ślinę	to french, to snog, to suck face
+polegać na	to consist of; to rely on
+pomimo że	although
+pomylić się	to make a mistake
 ponad wszelką wątpliwość	beyond a reasonable doubt
 poniżej krytyki	deserving the worst possible judgment
 poniżej pasa	below the belt (unfair; not according to the rules)
+popełnić błąd	to make a mistake
+popełnić samobójstwo	to kill yourself
+poprosić o	to ask for
 poproszę o dwa piwa	two beers, please.
 poproszę o jedno piwo	One beer, please.
 poruszać niebo i ziemię	to move heaven and earth
@@ -1368,11 +1509,13 @@ poruszyć niebo i ziemię	to move heaven and earth
 pospolitość skrzeczy	everyday life is dull and disappointing
 post factum	after the fact, post factum
 post mortem	posthumously, post mortem
+postarać się	to try
 postawić na nogi	to alert, to mobilize; to fix up, to patch up, to rehabilitate
 postawić na swoim	to carry one's point, to get one's own way
 postawić pod ścianą	to put a gun to someone's head
 posypać sobie głowę popiołem	to wear sackcloth and ashes (to publicly express regret for something)
 posypywać sobie głowę popiołem	to wear sackcloth and ashes (to publicly express regret for something)
+posługiwać się	to use
 potraktować jak powietrze	to cut someone dead, to give someone the cold shoulder (to completely ignore someone)
 potrzebować jak kania dżdżu	to need like the axe needs the turkey
 potrzebuję doktora	I need a doctor.
@@ -1381,6 +1524,8 @@ powiedzieć do słuchu	to give what for, to give a piece of one's mind
 powiem więcej	to add to that, on top of that, what's more
 powołać do życia	to bring to life (to cause to be)
 powoływać do życia	to bring to life (to cause to be)
+powstrzymać się	to stop yourself
+pozbyć się	to get rid of
 poznawać od podszewki	to get to know inside and out
 poznać od podszewki	to get to know inside and out
 pozostawiać wiele do życzenia	to leave a lot to be desired
@@ -1389,10 +1534,12 @@ połamania długopisu	^ good luck on the exam!
 położyć głowę pod ewangelię	to risk unnecessarily; to swear (to take an oath)
 położyć na stole	to bring to the table (to present an idea)
 położyć na łopatki	to smash, to destroy
+położyć się	to lie down, to go to bed
 położyć się cieniem	to put a strain on something [with na ‘on what’],; to put a strain on [with na ‘on what’],
 położyć się do grobu	to pass on (to die)
 położyć uszy po sobie	to bring one's ears to one's head out of fear or other negative emotion
 połączyć przyjemne z pożytecznym	to mix business with pleasure (to do something that's both useful and pleasurable)
+pożegnać się	to say goodbye
 pracować na czarno	to moonlight
 pracowity jak mrówka	busy as a bee
 prawdę mówiąc	frankly speaking, to tell the truth, in truth, in all honesty, to be honest
@@ -1402,6 +1549,7 @@ prima aprilis	^ April fools
 prima sort	in a first class manner
 pro forma	pro forma
 prosić na wszyćkie obowiązki	to request everything; to ask for everything
+prosić o	to ask for
 prosić z waszecia	to ask very kindly
 prosto z mostu	explicitly, directly, without obfuscation
 prosty jak drut	easy as pie
@@ -1411,6 +1559,7 @@ przechylić szalę	to tip the scales
 przed chwilą	just, just now
 przed laty	many years ago
 przed naszą erą	before the Common Era
+przede wszystkim	above all, first of all
 przejść do annałów	to become popular and thus remembered in the future
 przejść do porządku dziennego	to gloss over, to slur over
 przekładać przez kolano	to beat or hit as punishment for something
@@ -1419,6 +1568,7 @@ przemawiać do ręki	to bribe (to give a bribe)
 przemoknąć do suchej nitki	to get soaked to the bone, to get soaked to the skin (to get very wet)
 przemówić do ręki	to bribe (to give a bribe)
 przepraszać w niziuteńkie czoło	to ask for someone's forgiveness
+przeprowadzić się	to move (to a new home)
 przewracać się w grobie	to turn in one's grave
 przewrócić się w grobie	to turn in one's grave
 przez cały czas	all the time, incessantly, constantly
@@ -1439,12 +1589,23 @@ przy założeniu	on the understanding
 przy zdrowych zmysłach	in one's right mind, of sound mind, sane (usually with the verb być)
 przychodzić na świat	to come into the world
 przychodzić z pomocą	to come to someone's rescue, to come to someone's aid
+przyczynić się do	to contribute to, to help to cause
+przydawać się	to be useful
+przydać się	to be useful
+przyglądać się	to look at, to watch
+przygotować się	to get ready
+przygotowywać się	to get ready
+przyjrzeć się	to look closely at
 przyjść na koniec	to fall into ruin; to fail
 przyjść na świat	to come into the world
 przyjść z pomocą	to come to someone's rescue, to come to someone's aid
 przypierać do muru	to corner, to drive someone to the wall, to pin down
 przyprzeć do muru	to corner, to drive someone to the wall, to pin down
 przyznawać się do siebie	to recognise each other
+przyznać się	to admit, to confess
+przyznać się do	to admit, to confess to
+przyzwyczaić się	to get used to
+przyzwyczaić się do	to get used to
 práwda práwdom	it is true that, admittedly
 prócz tego	besides, furthermore, what's more
 prędzej czy później	sooner or later
@@ -1455,6 +1616,7 @@ puszczać z torbami	to take to the cleaners; to bleed, to clean out, to ruin
 puścić w niepamięć	to forgive and forget, to let bygones be bygones
 puścić z dymem	to put to the torch (to set on fire)
 puścić z torbami	to take to the cleaners; to bleed, to clean out, to ruin
+pytać o	to ask about
 pójść do piachu	to bite the dust, to kick the bucket (to die)
 pójść jak z płatka	to go like clockwork (to happen exactly as planned, without any trouble)
 pójść na całość	to go all out, to go all the way
@@ -1493,6 +1655,7 @@ raz w kilka czas	from time to time, now and then, occasionally, sometimes
 raz za razem	time after time
 razem z	along with, together with
 reszty nie trzeba	keep the change
+rezygnować z	to give up
 robić dobrze	to make someone feel good, to fellate; to do a power of good
 robić jak god	to work stubbornly, hard
 robić na drutach	to knit (to make fabric from thread or yarn)
@@ -1503,17 +1666,27 @@ robić w balona	to deceive, to trick
 robić w bambuko	to deceive, to trick
 robić w konia	to deceive, to trick
 robić wodę z mózgu	to do a snow job
+robić wrażenie	to make an impression
 robić z igły widły	to make a mountain out of a molehill
+robić zdjęcia	to take photos
 rosnąć jak na drożdżach	to mushroom (to grow quickly)
 rozchodzić się po kościach	to get off scot-free
+rozebrać się	to get undressed
 rozejść się po kościach	to get off scot-free
 rozpalać do białości	to get someone white-hot (excited); to get someone white-hot (angry)
 rozpalić do białości	to get someone white-hot (excited); to get someone white-hot (angry)
+rozpoczynać się	to begin
+rozpocząć się	to begin
 rozpuszczony jak dziadowski bicz	spoiled like a princess, spoiled like a Siamese cat
 rozstawać się z życiem	to be gathered to one's fathers (to die)
+rozstać się	to separate, to break up
 rozstać się z życiem	to be gathered to one's fathers (to die)
 rozumie się	it is clear (no doubt should be felt)
+rozwieść się	to get divorced
+rozwijać się	to develop
 rug cug	quickly
+ruszać się	to move
+ruszyć się	to move
 rychło w czas	too little too late (of an action undertaken too late to be effective)
 rzec można	so to speak, if you will, shall we say
 rzecz jasna	^ of course, naturally, sure, sure thing (an affirmative reply; yes; certainly)
@@ -1529,6 +1702,7 @@ rzucać perły przed wieprze	to cast pearls before swine
 rzucać się w oczy	to catch the eye, to stand out
 rzucać słowa na wiatr	to write checks one can't cash (make promises one cannot keep)
 rzucić lwom na pożarcie	to throw to the lions
+rzucić okiem	to glance, to have a look, to take a look
 rzucić perły przed wieprze	to cast pearls before swine
 rzucić się w oczy	to catch the eye, to stand out
 rzucić słowa na wiatr	to write checks one can't cash (make promises one cannot keep)
@@ -1537,6 +1711,8 @@ ráz kiela cás	from time to time, now and then, occasionally, sometimes
 ráz nie ráz	often
 ráz w ráz	again and again, constantly
 równie dobrze	as well, might as well
+różnić się	to be different
+różnić się od	to be different from
 ręce opadają	words fail someone
 ręce opadły	words fail someone
 ręka w rękę	hand in hand; hand in hand, hand in glove
@@ -1551,6 +1727,7 @@ schodzić na dziady	to become very poor
 schodzić z afisza	to stop being shown, to lose popularity
 schować ambicję do kieszeni	to swallow one's pride
 schować głowę w piasek	to bury one's head in the sand
+schować się	to hide
 sensu lato	sensu lato (in the broad sense)
 sensu stricto	sensu stricto (in the narrow sense)
 siać w ławę	to sow under a plow or furrow; to cover a seed with a furrow
@@ -1565,9 +1742,12 @@ silny jak wół	strong as an ox
 siudro mudro	slyly
 siła wyższa	^ it is out of our hands, there is nothing to be done
 siłą rzeczy	necessarily, by necessity, logically, inevitably, perforce
+skorzystać z	to use
+skończyć się	to end
 składać na barki	to put something on someone's shoulders (to make someone responsible for something)
 składać na karb	to attribute, to chalk up to, to put down to, to pin on
 składać na ręce	to direct, to address (to aim verbal or written words at someone)
+składać się z	to consist of
 składać swe kości	to die and be buried
 składać z urzędu	to remove from office (to force someone out of an official position)
 sobie a muzom	for oneself, for one's own pleasure
@@ -1583,6 +1763,7 @@ spaść na barki	to fall on one's shoulders
 spaść na cztery łapy	to land on one's feet
 spaść z afisza	to stop being shown, to lose popularity
 spełznąć na niczym	to come to nought, to fail
+spieszyć się	to be in a hurry
 spisać na straty	to write off as a loss; to condemn
 spoczywać na barkach	to rest on one's shoulders
 spoczywać na laurach	to rest on one's laurels
@@ -1590,13 +1771,19 @@ spocząć na barkach	to rest on one's shoulders
 spocząć na laurach	to rest on one's laurels
 spod ciemnej gwiazdy	shady (suspicious, dangerous, and evil, often linked to the criminal world)
 spode łba	with disdain
+spodobać się	to be liked, to please
 spojrzeć prawdzie w oczy	to face facts, to face the truth
 spokojna głowa	^ rest assured (used to tell the listener not to worry)
+spotkać się	to meet
+spotkać się z	to meet, to meet with
+spotykać się z	to meet, to see regularly
 sprowadzać na manowce	to lead astray
 sprowadzić na manowce	to lead astray
 sprzątać sprzed nosa	to snatch right out of someone's hands
 sprzątnąć sprzed nosa	to snatch right out of someone's hands
+spędzać czas	to spend time
 spędzać sen z powiek	to give someone sleepless nights, to keep someone up at night [with dative ‘whom’]
+spędzić czas	to spend time
 spędzić sen z powiek	to give someone sleepless nights, to keep someone up at night [with dative ‘whom’]
 spłonąć ze wstydu	to feel extremely embarrassed
 stanąć kością w gardle	to stick in someone's craw, to stick in someone's gullet, to stick in someone's throat
@@ -1616,6 +1803,7 @@ stanąć na zawadzie	to get in the way, to stand in the way
 stanąć na ślubnym kobiercu	to tie the knot
 stanąć w prawdzie	to face up to the truth
 stanąć w szranki	to enter the fray, to throw one's hat in the ring
+starać się	to try
 stary jak świat	old as the hills, old as time
 stawać kością w gardle	to stick in someone's craw, to stick in someone's gullet, to stick in someone's throat
 stawać na drodze	to get in the way, to stand in the way
@@ -1623,9 +1811,12 @@ stawać na głowie	to bend over backwards, to do one's damnedest
 stawać na nogi	to get back on one's feet, to get better, to recuperate
 stawać na własnych nogach	to stand on one's own two feet (to be independent and self-sufficient)
 stawać na ślubnym kobiercu	to tie the knot
+stawać się	to become
 stawać w prawdzie	to face up to the truth
 stawać w szranki	to enter the fray, to throw one's hat in the ring
 stawiać pod ścianą	to put a gun to someone's head
+stawić czoła	to face, to stand up to
+stawić czoło	to face, to stand up to
 stać na czele	to be at the forefront, to spearhead
 stać na drodze	to get in the way, to stand in the way
 stać na przeszkodzie	to get in the way, to stand in the way
@@ -1637,8 +1828,11 @@ stać na uboczu	to stand aside, to stand on the sidelines
 stać na wysokości zadania	to rise to the challenge, to rise to the occasion
 stać na zawadzie	to get in the way, to stand in the way
 stać pod znakiem zapytania	to be up in the air; to be uncertain (of some event or project)
+stać się	to become; to happen
 stać w miejscu	to tread water, to make no headway, to not make any progress
 sto lat	^ happy birthday, many happy returns (good wish made to someone celebrating their birthday)
+stracić przytomność	to faint
+stracić życie	to die, to be killed
 strzelać sobie w stopę	shoot oneself in the foot (to act against one's own interests)
 strzelić sobie w stopę	to shoot oneself in the foot (to act against one's own interests)
 stąpać po kruchym lodzie	to be walking on thin ice (to take a risky action)
@@ -1668,7 +1862,9 @@ tak czy owak	at any rate, anyway, anyhow (used to initiate a new topic)
 tak czy siak	at any rate, anyway, anyhow (used to initiate a new topic)
 tak i owak	variously (in various ways; diversely)
 tak i siak	at any rate, anyway, anyhow (used to initiate a new topic)
+tak jak	just as, like
 tak jakoś	so-so (not so good, not very good)
+tak naprawdę	actually, in fact
 tak rok	one year ago
 tak roku	last year
 tak samo	the same way; as, like
@@ -1685,9 +1881,11 @@ telefon nie odpowiada	a telephone line is dead; no one is answering at a given n
 ten cały	this whole; this so-called (said with dislike)
 teraz zaraz	at once, immediately, instantly, right away, straight away (without waiting)
 też człowiek	a human being too, also only human
+to samo	the same thing
 to tyle na razie	that's that
 to znaczy	that is, that means, in other words
 toczka w toczkę	identical
+tracić czas	to waste time
 trafiać na afisz	to get a role, to play in a play or movie
 trafiać w dziesiątkę	to hit the jackpot
 trafić na afisz	to get a role, to play in a play or movie
@@ -1697,9 +1895,11 @@ trzeźwy jak świnia	sober as a judge, stone cold sober
 trzy po trzy	meaningless, pointless, senseless
 trzymać buzię na kłódkę	to keep one's mouth shut, one's lips are sealed (to not reveal a secret)
 trzymać język za zębami	to button one's lip, to hold one's tongue, to keep one's lips sealed
+trzymać kciuki	to keep your fingers crossed
 trzymać na dystans	to keep at arm's length
 trzymać nerwy na wodzy	to keep cool, to keep one's countenance, to stay calm
 trzymać rękę na pulsie	to keep one's finger on the pulse
+trzymać się	to hold on; to stay well
 trzymać się kupy	to stick together; to add up, to make sense
 trzymać się przy życiu	to keep going, to keep living
 trzymać się za kieszeń	to be stingy, to be ungenerous
@@ -1711,20 +1911,30 @@ trzymać w szachu	to have in the palm of one's hand (to have control over)
 trzymać za słowo	to hold someone to something, to have someone's word
 trzymać łapy przy sobie	to keep one's hands to oneself
 tu boli	that is someone’s weak point; that is something someone struggles or has problems with
+tu i tam	here and there
 tu i ówdzie	here and there, in places
 twarzą w twarz	face to face (in person; directly; in the physical presence of somebody)
+tyle że	only that, except that
+tym bardziej	all the more
+tym razem	this time
 tym samym	thereby
 tył na przód	backward, back to front, wrong side out (turned so that the back is now at the front)
 tędy i owędy	here and there, in places
+tęsknić za	to miss, to long for
 u boku	by, beside, next to; by someone's side, loyal to, in support of
 u dołu	at the bottom, near the bottom, down below (in the lower part of something)
 u góry	at the top, near the top, up above
 u schyłku	in the latter part, towards the end, by the end
 u stóp	at the foot of, at the bottom of, below, in the shadow of
+ubierać się	to get dressed
+ubrać się	to get dressed
 ubrudzić sobie ręce	to get one's hands dirty
 uchodzić na sucho	to get away with (to escape punishment for doing something)
 uchodzić z życiem	to get out alive, to escape with one's life
 ucinać sobie pogawędkę	to shoot the breeze, to chat
+uczyć się	to learn, to study
+udawać się	to succeed, to work out; to go to
+udać się	to succeed, to work out; to go to
 uderzać do głowy	to go to someone's head, to fuddle
 uderzać na alarm	to raise the alarm, to sound the alarm
 uderzać po kieszeni	to be hard on the pocket, to burn a hole in one's pocket
@@ -1734,11 +1944,14 @@ uderzyć po kieszeni	to be hard on the pocket, to burn a hole in one's pocket
 ugryźć się w język	to bite one's tongue (to prevent oneself from uttering a word)
 ujść na sucho	to get away with (to escape punishment for doing something)
 ujść z życiem	to get out alive, to escape with one's life
+ukrywać się	to hide
 ukręcić na siebie bicz	to dig a hole for oneself
 układać sobie życie	to build a life for oneself (to create an environment good for existing)
 umarł w butach	it is hopeless, nothing can be done
+umyć się	to wash yourself
 un un	^ over there
 uparty jak osioł	stubborn as a mule
+urodzić się	to be born
 uszy bolą	something that is being talked about is offensive, silly, or vulgar
 utrzymać język za zębami	to button one's lip, to hold one's tongue, to keep one's lips sealed
 utrzymać się na afiszu	to be shown, to be played, to be popular
@@ -1748,6 +1961,8 @@ uwierzyć na słowo	to take someone's word for it
 uzbrajać się w cierpliwość	to be patient
 uzbroić się w cierpliwość	to be patient
 ułożyć sobie życie	to build a life for oneself (to create an environment good for existing)
+uśmiechać się	to smile
+uśmiechnąć się	to smile
 va banque	hazardously, riskily; all in, all out, for broke, doubling down
 vice versa	vice versa
 w biały dzień	in broad daylight
@@ -1797,6 +2012,7 @@ w imię	in the name of (with appeal to); in the name of (under the designation o
 w istocie	as a matter of fact, essentially, in essence, in fact, in point of fact
 w istocie rzeczy	as a matter of fact, essentially, in essence, in fact, in point of fact
 w każdym razie	at any rate, in any event, anyway, anyhow (used to initiate a new topic)
+w kierunku	towards
 w kilku słowach	in short (used as a summary)
 w kontakcie	in touch
 w końcu	finally, at last
@@ -1821,6 +2037,7 @@ w międzyczasie	in the meantime
 w najgorszym wypadku	worst-case scenario, worst comes to worst
 w najlepsze	in full swing, at its height, at its peak
 w najlepszym wypadku	best-case scenario
+w nocy	at night
 w nogi	^ run!
 w normie	in order (orderly, in accordance with rules)
 w oba razy	so-so, fairly well
@@ -1841,6 +2058,7 @@ w oparciu o	based on, on the basis of, on the grounds of
 w osmanę	together (into one pile or stack)
 w ostateczności	in a pinch
 w ostatniej chwili	at the last moment
+w pewnym momencie	at some point
 w pewnym sensie	in a way, kind of, so to speak
 w pełnej krasie	in all one's glory
 w pełni	in full, wholly, fully, completely
@@ -1873,6 +2091,8 @@ w przededniu	on the eve of
 w przeliczeniu na	in terms of, per
 w przenośni	figuratively, metaphorically
 w przybliżeniu	approximately, roughly
+w przypadku	in the case of
+w przyszłości	in the future
 w przód	forward, onward (towards the front or from the front)
 w punkt	on point, spot-on (excellent; bold; performing well)
 w radę sobie uderzyć	to think it over
@@ -1905,6 +2125,7 @@ w takim razie	in that case
 w takim układzie	in that case
 w te casy	then, at that time
 w tej chwili	at the moment, right now; at that moment; at once
+w ten sposób	in this way
 w teorii	in theory
 w to graj	something is someone's jam (someone very much likes something)
 w toku	in progress, pending, underway
@@ -1915,14 +2136,17 @@ w tych tropach	immediately, right now
 w tyle głowy	at the back of one's mind (in one's remote memory or thoughts)
 w tym cała rzecz	that is the point, that is the whole point
 w tym razie	in this case; suddenly (dialect)
+w tym samym czasie	at the same time
 w tył	backwards, rearwards (towards the back or rear)
 w wyniku	as a result of, in the wake of, due to
 w zależności od	depending on
 w zamian	in exchange
+w zamian za	in exchange for
 w zanadrzu	up one's sleeve
 w zasadzie	in fact (actually, in truth)
 w zupełności	completely, fully, wholly
 w związku z	in relation to, vis-à-vis, apropos, about
+w związku z tym	because of that
 w złej wierze	in bad faith
 w ślad za	following (physically); in the footsteps of, behind (physically)
 w środku	inside; in the midst, amidst
@@ -1943,6 +2167,7 @@ wchodzić na głowę	to dominate, to get control
 wchodzić w grę	to come into play, to enter the equation, to enter the picture
 wchodzić w paradę	to get in the way, to stand in the way
 wchodzić w rachubę	to come into play, to enter the equation, to enter the picture
+wchodzić w skład	to be part of
 wchodzić w słowo	to cut off, to interrupt
 wchodzić w życie	to take effect, to come into force; to start to be implemented
 we własnej osobie	in the flesh
@@ -1951,6 +2176,7 @@ wejść na afisz	to be shown, to be played, to be popular
 wejść na ambicję	to challenge someone to do something, calling into question their honor
 wejść na głowę	to dominate, to get control
 wejść w paradę	to get in the way, to stand in the way
+wejść w skład	to become part of
 wejść w słowo	to cut off, to interrupt
 wejść w życie	to take effect to enter into force; to start to be implemented
 wejść z zasób	to come into wealth (to acquire a supply of money)
@@ -1963,12 +2189,14 @@ wiercić dziurę w brzuchu	to badger, to nag, to pester, to press
 wierny jak pies	loyal as a dog; very faithful or loyal
 wierzgać przeciw ościeniowi	to buck, to kick against the pricks
 wierzyć na słowo	to take someone's word for it
+wierzyć w	to believe in
 wieś tańczy i śpiewa	^ how tasteless, how embarrassing
 wisieć i powiewać	to make no difference
 wisieć na włosku	to be on the line, to hang by a thread
 wisieć u klamki	to live on the grace of someone richer or in a higher position
 witamy na pokładzie	^ welcome on board!
 wiązać koniec z końcem	to make do, to make ends meet
+wiązać się z	to be connected with
 wjechać na ambicję	to challenge someone to do something, calling into question their honor
 wjechać na ambit	to challenge someone to do something, calling into question their honor
 wjeżdżać na ambicję	to challenge someone to do something, calling into question their honor
@@ -1984,6 +2212,8 @@ wmówić dziecko w brzuch	to misinterpret (to assign the wrong intentions, actio
 wolne żarty	^ are you kidding me?
 wozić drewno do lasu	to bring owls to Athens, to carry coals to Newcastle (to do something that is not needed)
 wpadać w ucho	to catch the ear
+wpaść na pomysł	to have an idea
+wpaść w szał	to fly into a rage
 wpaść w ucho	to catch the ear
 wprowadzać w błąd	to mislead (to deceive by lies or other false impression)
 wprowadzać w życie	to bring to life, to implement (to cause to be)
@@ -1992,6 +2222,7 @@ wprowadzić w życie	to bring to life, to implement (to cause to be)
 wpuszczać w maliny	to lead someone up the garden path (to deceive someone deliberately)
 wpuścić w maliny	to lead someone up the garden path (to deceive someone deliberately)
 wracać na afisz	to be shown, to be played, to be popular
+wraz z	along with, together with
 wrzucać na luz	to lighten up, to take a chill pill, to take one's foot off the gas, to wind down
 wrzucić na luz	to lighten up, to take a chill pill, to take one's foot off the gas, to wind down
 wrócić na afisz	to be shown, to be played, to be popular
@@ -2000,6 +2231,8 @@ wsadzać kij w mrowisko	to put the cat among the pigeons, to stir the pot
 wsadzić kij w mrowisko	to put the cat among the pigeons, to stir the pot
 wskakiwać na miejsce	to take someone's previous position by taking advantage of a situation
 wskoczyć na miejsce	to take someone's previous position by taking advantage of a situation
+wspinać się	to climb
+wstydzić się	to be ashamed
 wszelkie prawa zastrzeżone	all rights reserved
 wszem i wobec	to each and everyone
 wszystkie ręce na pokład	^ all hands on deck (call for everyone to participate in something)
@@ -2014,8 +2247,13 @@ wychodzić z siebie	to come undone, to freak out; to bend over backwards, to bus
 wychodzić za mąż	to get married (to a man)
 wyciągać asa z rękawa	to pull an ace out of one's sleeve
 wyciągnąć asa z rękawa	to pull an ace out of one's sleeve
+wycofać się	to withdraw
+wydarzyć się	to happen
+wydawać się	to seem
 wydawać za mąż	to marry off
+wydać się	to seem; to become known
 wydać za mąż	to marry off
+wydostać się	to get out, to escape
 wyjść na jaw	to come to light
 wyjść po angielsku	to take French leave (to take a sudden or unannounced departure)
 wyjść w praniu	to come out in the wash (used to say that the truth will be revealed in the future)
@@ -2066,11 +2304,13 @@ wziąć się w garść	to get ahold of oneself, to get one's act together
 wziąć się w półki	to hold oneself higher than one's hips
 wziąć się za bary	to come to terms with (to accept or resign oneself to something emotionally painful)
 wziąć sobie do serca	to take to heart
+wziąć udział	to participate, to take part, to join in
 wziąć w łapę	to take a bribe, to be on the take
 wziąć w łeb	to die on the vine, to fizzle
 wziąć z sufitu	to pull out of thin air, to confabulate, to cook up, to make up
 wziąć za dobrą monetę	to take at face value (to accept something is true despite doubts)
 wziąć za pewnik	to take for granted
+wziąć ślub	to get married
 wóz albo przewóz	sink or swim, do or die; take it or leave it
 wąchać kwiatki od spodu	to push up daisies (to be dead)
 własnym sumptem	at one's own cost
@@ -2078,6 +2318,7 @@ włożyć kij w szprychy	to put a spoke in someone's wheel
 włożyć między bajki	to come clean, to own up to something, to fess up (to admit that what one said is untrue)
 włożyć tyłem na przód	to put on backwards (to don an article of clothing the wrong way)
 włożyć w usta	to put words in someone's mouth
+włączyć się	to join in; to turn on
 wśród białydnia	in broad daylight
 z angielska	Englishly (in an English manner or style)
 z automatu	automatically, on autopilot; automatically, following, coming after
@@ -2093,6 +2334,7 @@ z całego serca	wholeheartedly, with all one's heart
 z całej siły	with all one's might
 z całym szacunkiem	with all due respect, respectfully
 z całą odpowiedzialnością	with full responsibility
+z całą pewnością	certainly
 z ciężkim sercem	with a heavy heart, heavy-heartedly
 z czasem	with time, in time (as time passes)
 z czystym sumieniem	in good conscience
@@ -2108,6 +2350,7 @@ z dobrego domu	coming from a family that is considered to be respectable and wit
 z domu	from home, out of the house; née (a woman's name before she married)
 z drogi	^ gangway, make way (clear a path!)
 z drugiej ręki	secondhand, indirect; secondhand, used, pre-owned
+z drugiej strony	on the other hand
 z duszą na ramieniu	with one's heart in one's mouth
 z dwojga złego	given a choice of two equally unfavorable alternatives
 z dziada pradziada	for generations
@@ -2119,6 +2362,7 @@ z górą	upwards of
 z głowy	over with, finished, done; off the top of one's head
 z głębi serca	from the bottom of one's heart
 z innej beczki	unrelated
+z jednej strony	on the one hand
 z jimieniem	completely
 z kamienną miną	deadpan (in a deadpan manner)
 z kolei	in turn; in a row
@@ -2182,6 +2426,7 @@ z reguły	as a rule, at large, commonly, generally, in general, mostly, usually
 z rzędu	in a row, in succession
 z rąk	at the hands of
 z ręką na sercu	cross my heart and hope to die, honestly
+z tego powodu	for this reason
 z tej strony	on this side, from this side; on the telephone: this is me speaking
 z trudem	with difficulty
 z trudnością	with difficulty
@@ -2215,6 +2460,8 @@ za dobre słowo	without pay
 za drugi cas	elsewhen (at some other time)
 za frajer	for free; for no reason
 za friko	for free, free of charge
+za granicą	abroad
+za granicę	abroad (going there)
 za grosze	for a song, very cheaply
 za jednym zamachem	in one fell swoop
 za kawałek	in a minute, in a moment
@@ -2246,14 +2493,24 @@ za zamkniętymi drzwiami	behind closed doors
 za żadne skarby	not a chance, not for quids, wouldn't be seen dead
 zachodzić w ciążę	to fall pregnant (to become pregnant)
 zachodzić w głowę	to rack one's brain, to scratch one's head
+zaczynać się	to begin
+zacząć się	to begin
+zadawać pytania	to ask questions
+zadawać pytanie	to ask a question
+zadać pytanie	to ask a question
 zadnemi razami	never
 zadzwonię na policję	I will call the police.
 zadzwoń na pogotowie	Call an ambulance (lit. call the emergency services).
 zadzwoń na policję	Call the police.
 zadzwoń na straż pożarną	Call the fire departament.
+zajmować się	to deal with; to look after
+zająć się	to deal with; to look after
 zajść w ciążę	to fall pregnant (to become pregnant)
 zajść za skórę	to get on someone's wick, to get in someone's hair, to get under someone's skin
 zakochany po uszy	madly in love, head over heels in love
+zakochać się	to fall in love
+zakochać się w	to fall in love with
+zakończyć się	to end
 zaleźć za skórę	to get on someone's wick, to get in someone's hair, to get under someone's skin
 zależnie od	depending on
 zamiatać pod dywan	to sweep under the rug (to conceal a problem)
@@ -2268,24 +2525,37 @@ zamykać na klucz	to lock (to fasten with a lock)
 zapadać się pod ziemię	to go to ground out of embarrassment
 zapaść się pod ziemię	to go to ground out of embarrassment
 zapisany w gwiazdach	written in the stars (destined to happen)
+zapisać się	to sign up
+zapytać o	to ask about
 zapędzać w kozi róg	to corner, to paint into a corner, to box into a corner, to back into a corner
 zapędzić w kozi róg	to corner, to paint into a corner, to box into a corner, to back into a corner
 zaraz zwymiotuję	I'm gonna vomit.
 zarno tam	^ yeah right! you got another thing coming! I don't care!
+zastanawiać się	to wonder, to think about
+zastanowić się	to think about, to consider
 zataczać koło	to come full circle
 zatoczyć koło	to come full circle
+zatrzymać się	to stop
+zatrzymywać się	to stop
 zawisnąć na włosku	to be on the line, to hang by a thread, to hang in the balance
 zawracać w głowie	to dizzy, to turn someone's head
+zawrzeć umowę	to make an agreement
+zawrzeć związek małżeński	to get married
 zawrócić w głowie	to dizzy, to turn someone's head
 zbijać z pantałyku	to knock for a loop, to throw off (to astonish, overwhelm, confuse)
 zbijać z tropu	to knock for a loop
 zbity z tropu	taken aback (surprised, shocked)
 zbić z pantałyku	to knock for a loop, to throw off (to astonish, overwhelm, confuse)
 zbić z tropu	to knock for a loop
+zbliżać się	to come closer
+zbliżyć się	to come closer
+zdarzać się	to happen
+zdarzyć się	to happen
 zdawać sobie sprawę	to realize
 zdać sobie sprawę	to realize
 zdejmować z afisza	to stop being shown, to lose popularity
 zdejmować z barków	to lift off of someone's shoulders (tor relieve of responsibility)
+zdenerwować się	to get annoyed
 zdjąć z afisza	to stop being shown, to lose popularity
 zdjąć z barków	to lift off of someone's shoulders (tor relieve of responsibility)
 zdrowy jak ryba	fit as a fiddle, right as rain
@@ -2298,12 +2568,22 @@ ze względu na	because of, considering, due to, given, in view of, owing to
 ze śkuma	as a joke
 zejść na dziady	to become very poor
 zejść z afisza	to stop being shown, to lose popularity
+zgadzać się	to agree
+zgadzać się z	to agree with
+zgodnie z	according to, as per, in accordance with, in keeping with
+zgodzić się	to agree
+zgodzić się na	to agree to
+zgubić się	to get lost
 zielenieć z zazdrości	to be green with envy
 zimno jak w psiarni	freezing cold
 zimny jak ryba	devoid of temperament
+zmieniać się	to change
+zmienić się	to change
 zmieszać z błotem	to chew out, to harshly criticize
 znaczy się	in other words, namely, that is, that is to say
+znajdować się	to be, to be located
 znajdować się na afiszu	to be shown, to be played, to be popular
+znaleźć się	to find yourself, to be found
 znaleźć się na afiszu	to be shown, to be played, to be popular
 znaleźć się w kropce	to find oneself in a bind
 znać jak własną kieszeń	to know like the back of one's hand
@@ -2311,6 +2591,7 @@ znać się na rzeczy	to know one's way around, to know one's stuff
 znać się na żartach	to take a joke (to accept a joke at one's expense)
 zostawiać w spokoju	to leave alone, to leave in peace, to leave be
 zostawić w spokoju	to leave alone, to leave in peace, to leave be
+zrezygnować z	to give up
 zrobić dobrze	to make someone feel good, to fellate; to do a power of good
 zrobić pod siebie	to urinate or defecate uncontrollably and not in the place intended for it
 zrobić się na bóstwo	to dress to kill (to dress up so as to impress others (especially of the opposite sex))
@@ -2318,6 +2599,7 @@ zrobić w balona	to deceive, to trick
 zrobić w bambuko	to deceive, to trick
 zrobić w konia	to deceive, to trick
 zrobić wodę z mózgu	to do a snow job
+zrobić wrażenie	to make an impression
 zrobić z igły widły	to make a mountain out of a molehill
 zrzucać na barki	to saddle (to burden or encumber with responsibility)
 zrzucić na barki	to saddle (to burden or encumber with responsibility)
@@ -2328,15 +2610,22 @@ zuch dziewczyna	^ attagirl!
 zwalać z nóg	to knock out, to knock for a loop, to pack a punch
 zwalić z nóg	to knock out, to knock for a loop, to pack a punch
 zważywszy na	because of, considering, due to, given, in view of, owing to
+zwracać uwagę	to pay attention; to point out
+zwracać uwagę na	to pay attention to
+zwrócić uwagę	to pay attention; to point out
+zwrócić uwagę na	to pay attention to; to point out
 zzielenieć z zazdrości	to be green with envy
 złapać się za głowę	to be perplexed
 złapać sroki za ogon	to deal with a certain number of issues at once
 złapać wiatr w żagle	to catch a wave (to derive benefit from a fortunate opportunity)
 złapać za słówka	to twist someone's words
+złościć się	to be angry
 złożyć na barki	to put something on someone's shoulders (to make someone responsible for something)
 złożyć na karb	to attribute, to chalk up to, to put down to, to pin on
 złożyć na ręce	to direct, to address (to aim verbal or written words at someone)
 złożyć swe kości	to die and be buried
+złożyć wizytę	to visit
+złożyć wniosek	to apply
 złożyć z urzędu	to remove from office (to force someone out of an official position)
 à la	a la (in the style or manner of)
 à la carte	à la carte (by ordering individually priced items from the menu)
@@ -2360,16 +2649,20 @@ złożyć z urzędu	to remove from office (to force someone out of an official p
 łysy jak kolano	bald as a coot, bald as a billiard ball
 łącznie z	along with, together with
 łączyć przyjemne z pożytecznym	to mix business with pleasure (to do something that's both useful and pleasurable)
+łączyć się z	to be connected with
 ściśle mówiąc	strictly speaking, technically, stricto sensu
 ślepy jak kret	blind as a bat
 ślinka cieknie	yum, yummy
+śmiać się	to laugh
 śmiać się do rozpuku	to crack up, to laugh one's head off, to split one's sides
 śmiać się do łez	to cry-laugh, to laugh one's head off
 śmiać się w kułak	to laugh in one's sleeve
+śmiać się z	to laugh at
 śmiech na sali	^ about a weird, caricatural situation, sometimes also an irritating, annoying one
 śmiem twierdzić	I daresay (used when the speaker wants to express an opinion in a polite but firm manner)
 śmiem wątpić	I dare doubt it
 śnić na jawie	to daydream, to woolgather
+śpieszyć się	to be in a hurry
 średnio na jeża	not particularly, not really
 świecie kochany	^ good heavens
 święci pańscy	^ good heavens
