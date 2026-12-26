@@ -21,11 +21,13 @@ final class Finger: XCTestCase {
     var ok = true
     var error: String?
     var keyboard: [Double]?
-    var screen: [Double]?
     var found: [String]?
   }
 
   private let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+  /// Places on the screen are taken from the Home Screen's app, which covers it all. Taken from Safari, each touch first
+  /// waited 10 to 15 seconds for a list of everything on a page of a long book (26 Dec 2026).
+  private let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
   private var folder = URL(fileURLWithPath: "/")
 
   func testFollowsTheProbe() throws {
@@ -78,13 +80,13 @@ final class Finger: XCTestCase {
       safari.activate()
     case "look":
       answer.found = names()
+    case "keyboard":
+      // A keyboard on its way out is still there, below the screen.
+      let keyboard = safari.keyboards.firstMatch
+      if keyboard.exists, keyboard.frame.minY < safari.frame.maxY { answer.keyboard = numbers(keyboard.frame) }
     default:
       answer = Answer(ok: false, error: "unknown action \(order.action)")
     }
-    let keyboard = safari.keyboards.firstMatch
-    // A keyboard on its way out is still there, below the screen.
-    if keyboard.exists, keyboard.frame.minY < safari.frame.maxY { answer.keyboard = numbers(keyboard.frame) }
-    answer.screen = numbers(safari.frame)
     return answer
   }
 
@@ -105,7 +107,7 @@ final class Finger: XCTestCase {
   }
 
   private func point(_ x: Double?, _ y: Double?) -> XCUICoordinate {
-    safari.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x ?? 0, dy: y ?? 0))
+    screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x ?? 0, dy: y ?? 0))
   }
 
   private func numbers(_ frame: CGRect) -> [Double] {

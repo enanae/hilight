@@ -1,9 +1,9 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Typing in every text field with a real finger and keyboard, dev before the small fields were corrected and this branch; and every place with the phone turned",
+  "why": "The places and Settings with a faster hand, and typing with the phone on its side",
   "runs": [
-    { "probe": "typing.js", "pack": "es", "app": "5c93ae59d7c69e938b109d8bf5c1fa2c10eec6bc" },
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "safari-walk.js", "pack": "es-turned" }
+    { "probe": "safari-walk.js", "pack": "es-places" },
+    { "probe": "safari-walk.js", "pack": "es-settings" },
+    { "probe": "typing.js", "pack": "es-side" }
   ]
 }

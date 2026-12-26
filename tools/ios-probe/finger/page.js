@@ -15,11 +15,19 @@
     }
   }
 
+  const typing = () => /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+
+  /** One order done; where the keyboard is afterwards is asked only when there can be one, as that takes seconds. */
   async function order(action, details = {}) {
+    const answer = await done(action, details);
+    if (keyboard || typing()) keyboard = (await done('keyboard')).keyboard ?? null;
+    return answer;
+  }
+
+  async function done(action, details = {}) {
     const { number } = await (await fetch('/probe/finger', { method: 'POST', body: JSON.stringify({ action, ...details }) })).json();
     const answer = await answerTo(number);
     if (!answer.ok) throw new Error(`hand, ${action}: ${answer.error} ${(answer.found ?? []).join(', ')}`);
-    keyboard = answer.keyboard ?? null;
     return answer;
   }
 
