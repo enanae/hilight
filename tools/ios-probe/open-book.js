@@ -6,10 +6,21 @@
 //   marked   a word on screen wears a level               done    the app says it is no longer marking words
 // and what was waited for meanwhile: files fetched, answers of the database, and gaps between frames.
 // Run with the iphone-probe workflow (probe open-book.js, pack es). Runs in the page.
+// With pack es-turns and a version in `from`, that version and the one measured take turns on the same Mac, page load by
+// page load, because two Macs, or one Mac an hour later, differ more than two versions do. `version` says which it was.
 (() => {
   const STEP_KEY = 'hilight-probe-open-book';
   const OPENED_AGAIN = 4;
   const LOADED_AGAIN = 3;
+  /** In turns: how many times each version is loaded, and how many times its book is opened again after each. */
+  const TURNS = 6;
+  const OPENED_AGAIN_EACH_TURN = 3;
+  const REST_IN_TURNS_MS = 5000;
+  const FIRST_PORT = 4173;
+  const inTurns = new URLSearchParams(location.search).get('pack')?.endsWith('-turns') ?? false;
+  const isEarlierVersion = Number(location.port) === FIRST_PORT;
+  const version = !inTurns ? undefined : isEarlierVersion ? 'earlier' : 'now';
+  const restMs = inTurns ? REST_IN_TURNS_MS : 12000;
   const LONG_WAIT_MS = 40;
   const LONG_FRAME_MS = 60;
   const LISTED = 25;
@@ -34,12 +45,26 @@
 
   /** Every answer of the database that took long, by its store and question. */
   const answers = [];
+  /** What the database has been asked and has not answered: what a book that does not open waits for. */
+  const unanswered = new Set();
+  const awaited = (request, what) => {
+    const question = { from: performance.now(), what };
+    unanswered.add(question);
+    for (const answer of ['success', 'error']) request.addEventListener(answer, () => unanswered.delete(question), { once: true });
+  };
+  const openDatabase = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (...given) {
+    const request = openDatabase.apply(this, given);
+    awaited(request, `open ${given[0]}`);
+    return request;
+  };
   for (const name of ['get', 'getAll', 'getAllKeys', 'count', 'put', 'openCursor']) {
     const asked = IDBObjectStore.prototype[name];
     IDBObjectStore.prototype[name] = function (...given) {
       const from = performance.now();
       const request = asked.apply(this, given);
       const store = this.name;
+      awaited(request, `${store}.${name}`);
       request.addEventListener('success', () => answers.push({ from, ms: performance.now() - from, what: `${store}.${name}` }), { once: true });
       return request;
     };
@@ -78,10 +103,18 @@
       .slice(0, LISTED)
       .map((wait) => `${wait.what} ${Math.round(wait.from - from)}+${Math.round(wait.ms)}`);
 
+  /** A book that did not open: what is on screen and what is still waited for. */
+  async function reportStuck(from) {
+    const waitingFor = [...unanswered].map(({ from: at, what }) => `${what} ${Math.round(at - from)}`);
+    const steps = document.querySelector('.hl-opening-steps')?.textContent ?? null;
+    await post('/probe/report', { step: 'stuck', version, waitingFor, steps, visible: document.visibilityState, onScreen: document.body.innerText.slice(0, 300) });
+  }
+
   async function reportOpening(way, from, { seen, frames }) {
+    if (!('done' in seen)) await reportStuck(from);
     const to = from + (seen.done ?? 40000);
     const files = performance.getEntriesByType('resource').map((file) => ({ from: file.startTime, ms: file.duration, what: file.name.split('/').pop().slice(0, 50) }));
-    await post('/probe/report', { step: 'opened', way, ...seen, frames, files: during(files, from, to), database: during(answers, from, to) });
+    await post('/probe/report', { step: 'opened', version, way, ...seen, frames, files: during(files, from, to), database: during(answers, from, to) });
     performance.clearResourceTimings();
     answers.length = 0;
   }
@@ -93,7 +126,7 @@
     press.click();
     await reportOpening(way, from, await watched);
     document.querySelector('dialog.before-page .frame-close')?.click();
-    await sleep(15000);
+    await sleep(restMs);
   }
 
   async function restoreReader() {
@@ -107,7 +140,8 @@
     (await until(() => button('Add from this backup'), 'Add from this backup', 20000)).click();
     await until(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), 'the backup added');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await sleep(5000);
+    // As soon as a quick reader presses Continue reading: what the backup and the app's first visit started still goes on.
+    await sleep(1500);
   }
 
   const goHome = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true, cancelable: true }));
@@ -116,6 +150,43 @@
     localStorage.setItem(STEP_KEY, String(visit));
     await sleep(1500);
     location.reload();
+  }
+
+  async function openAgain(times) {
+    for (let time = 0; time < times; time++) {
+      goHome();
+      await sleep(3000);
+      await pressContinue('again');
+    }
+  }
+
+  /** The other version's page, which goes on where it stopped; its storage is its own, as its port is another. */
+  function otherVersionsTurn(visit) {
+    localStorage.setItem(STEP_KEY, String(visit));
+    const address = new URL(location.href);
+    address.port = String(FIRST_PORT + (isEarlierVersion ? 1 : 0));
+    location.href = address.href;
+  }
+
+  async function takeTurns(visit) {
+    if (visit === 0) {
+      await restoreReader();
+      await pressContinue('first');
+    } else {
+      const watched = await watchOpening(0);
+      await reportOpening('loaded', 0, watched);
+      // A book that did not open says so, and the other version still has its turn.
+      if (!('done' in watched.seen)) return nextTurn(visit);
+      await sleep(restMs);
+    }
+    await openAgain(OPENED_AGAIN_EACH_TURN);
+    return nextTurn(visit);
+  }
+
+  async function nextTurn(visit) {
+    if (visit < TURNS || isEarlierVersion) return otherVersionsTurn(visit + 1);
+    localStorage.setItem(STEP_KEY, 'done');
+    await post('/probe/report', { step: 'done', errors });
   }
 
   async function run() {
@@ -127,15 +198,12 @@
       return loadAgain(0);
     }
     const visit = Number(step);
+    if (inTurns) return takeTurns(visit);
     if (visit === 0) {
       setInterval(() => post('/probe/beat'), 300);
       await restoreReader();
       await pressContinue('first');
-      for (let time = 0; time < OPENED_AGAIN; time++) {
-        goHome();
-        await sleep(3000);
-        await pressContinue('again');
-      }
+      await openAgain(OPENED_AGAIN);
       return loadAgain(1);
     }
     await reportOpening('loaded', 0, await watchOpening(0));

@@ -9,6 +9,7 @@ acrescentar	add
 adorar	adore
 agrário	agrarian
 aguentar	hold
+ajoelhar	Verb	to kneel
 alegre	cheerful
 aliás	way
 alongamento	stretching
