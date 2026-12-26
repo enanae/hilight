@@ -39,7 +39,7 @@ describe('a word\'s short definition', () => {
   it('comes from the most used type, unless the reader picked one', () => {
     expect(shortGloss(bajo, shown, TYPES)).toBe('under');
     pickSense('es', 'bajo', 'short (of little height); low');
-    expect(shortGloss(bajo, shown, TYPES)).toBe('short');
+    expect(shortGloss(bajo, shown, TYPES)).toBe('short; low');
     forgetPick('es', 'bajo');
   });
 });

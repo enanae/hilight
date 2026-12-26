@@ -1,7 +1,7 @@
 /**
  * A word has the same definition everywhere (src/app/shown-definition.ts): the one the word panel showed in its sentence
- * is the one in Vocabulary's list, on the word's page and on its Practice card. "letra" in "la letra era elegante" is
- * "handwriting", by the sentence's translation; the dictionary's first is "letter", which Vocabulary showed until
+ * is the one in Vocabulary's list, on the word's page and on its Practice card. "húmedo" in "el sobre estaba húmedo" is
+ * "damp", by the sentence's translation; the dictionary's first here is "humid", which Vocabulary showed until
  * 25 Dec 2026. With a stand-in for the browser's own translator, as in sense-fit.e2e.mjs.
  */
 import assert from 'node:assert/strict';
@@ -11,40 +11,40 @@ export const knownDefects = {};
 
 const PHONE = { width: 375, height: 812, mobile: true };
 
-/** Translates the sentence of "letra" and that sentence without the word. */
+/** Translates the sentence of "húmedo" and that sentence without the word. */
 const TRANSLATOR = `
   globalThis.Translator = {
     availability: async () => 'available',
-    create: async () => ({ translate: async (text) => (/letra/u.test(text) ? 'the handwriting was elegant' : 'the was elegant') }),
+    create: async () => ({ translate: async (text) => (/húmedo/u.test(text) ? 'the envelope was damp' : 'the envelope was') }),
   };
 `;
 
-const LETRA = { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'letter (of the alphabet)' }, { definition: 'handwriting' }] }] };
+const HUMEDO = { es: [{ partOfSpeech: 'Adjective', language: 'Spanish', definitions: [{ definition: 'humid (of the weather)' }, { definition: 'damp' }] }] };
 
 export async function phoneVocabularyAndPracticeShowTheDefinitionOfTheWordPanel(ctx) {
-  const saved = ctx.fixtures.definitions.letra;
-  ctx.fixtures.definitions.letra = LETRA;
+  const saved = ctx.fixtures.definitions['húmedo'];
+  ctx.fixtures.definitions['húmedo'] = HUMEDO;
   try {
     const page = await ctx.newPage(PHONE);
     await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: TRANSLATOR });
     await page.goto(ctx.appUrl);
     await page.openBook(ctx.books.spanish);
-    await page.wordRect('letra', 0, { scroll: true });
+    await page.wordRect('húmedo', 0, { scroll: true });
     await page.settled();
-    const at = await page.wordRect('letra', 0);
+    const at = await page.wordRect('húmedo', 0);
     await page.longPress(at.x, at.y);
-    await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent.includes('handwriting'), { message: 'the panel shows "handwriting"', timeout: 8000 });
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.word-panel-low-gloss')?.textContent.includes('damp'), { message: 'the panel shows "damp"', timeout: 8000 });
     await page.clickButton('Learning', { within: '.hl-popup' });
-    await page.waitFor(() => window.__e2e.levelsOf('letra')[0] === '1', { message: '"letra" is Learning' });
+    await page.waitFor(() => window.__e2e.levelsOf('húmedo')[0] === '1', { message: '"húmedo" is Learning' });
     // What is kept with the look-up is written a moment later: it must be there after the app is opened again.
-    await page.waitFor(() => localStorage.getItem('hilight-encounters')?.includes('handwriting'), { message: 'the definition is kept' });
+    await page.waitFor(() => localStorage.getItem('hilight-encounters')?.includes('damp'), { message: 'the definition is kept' });
 
     await page.openPlace('Vocabulary');
-    const row = await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-row')].find((one) => one.dataset.key === 'letra')?.textContent ?? null, { message: 'the row of "letra"' });
-    assert.match(row, /handwriting/, `the list: ${row}`);
-    await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row')].find((one) => one.dataset.key === 'letra').querySelector('.vb-row-btn').click());
-    const head = await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-head')?.textContent ?? null, { message: 'the page of "letra"' });
-    assert.match(head, /handwriting/, `the word's page: ${head}`);
+    const row = await page.waitFor(() => [...document.querySelectorAll('#vocab-panel .vb-row')].find((one) => one.dataset.key === 'húmedo')?.textContent ?? null, { message: 'the row of "húmedo"' });
+    assert.match(row, /damp/, `the list: ${row}`);
+    await page.evaluate(() => [...document.querySelectorAll('#vocab-panel .vb-row')].find((one) => one.dataset.key === 'húmedo').querySelector('.vb-row-btn').click());
+    const head = await page.waitFor(() => document.querySelector('#vocab-panel .vt-word-head')?.textContent ?? null, { message: 'the page of "húmedo"' });
+    assert.match(head, /damp/, `the word's page: ${head}`);
 
     await page.reload();
     await page.openPlace('Practice');
@@ -57,12 +57,12 @@ export async function phoneVocabularyAndPracticeShowTheDefinitionOfTheWordPanel(
       if (show) return void show.click();
       return document.querySelector('.practice-card .practice-def-main, .practice-choices:not(.practice-choices-waiting)')?.textContent;
     }, { message: 'the definition on the card' });
-    assert.match(card, /handwriting/, `the Practice card: ${card}`);
-    assert.doesNotMatch(card, /letter/, `the Practice card: ${card}`);
+    assert.match(card, /damp/, `the Practice card: ${card}`);
+    assert.doesNotMatch(card, /humid/, `the Practice card: ${card}`);
     await page.close();
   } finally {
-    if (saved === undefined) delete ctx.fixtures.definitions.letra;
-    else ctx.fixtures.definitions.letra = saved;
+    if (saved === undefined) delete ctx.fixtures.definitions['húmedo'];
+    else ctx.fixtures.definitions['húmedo'] = saved;
   }
 }
 
@@ -146,7 +146,7 @@ export async function phoneADefinitionIsKeptWhereTheTranslatorNeverAnswersAndIns
     await page.openBook(ctx.books.spanish);
     await openOnPage(page, 'hablaba', 'to speak');
     await page.key('Escape');
-    assert.equal(await kept('hablaba'), 'to speak');
+    assert.equal(await kept('hablaba'), 'to speak, to talk');
     await page.openBook(ctx.books.spanishVolverA);
     await openOnPage(page, 'comenzó', '+ infinitive');
     assert.equal(await kept('comenzó'), 'to start');

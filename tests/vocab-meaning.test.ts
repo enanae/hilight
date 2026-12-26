@@ -26,6 +26,18 @@ describe('a row\'s short meaning', () => {
     expect(rowGloss(wollen)).toBe('want (to)');
   });
 
+  it('says every sense where they fit, else the first', () => {
+    const says = (text: string) => rowGloss(entry([{ partOfSpeech: 'Noun', text }]));
+    expect(says('letter; handwriting; lyrics')).toBe('letter; handwriting; lyrics');
+    expect(says('river; the Yellow River, the second-longest in China')).toBe('river');
+    expect(says('short (of little height; not tall)')).toBe('short');
+    expect(says('to be: to exist; to live')).toBe('to be');
+  });
+
+  it('gives a part of a word one sense only', () => {
+    expect(fittingGloss(entry([{ partOfSpeech: 'Noun', text: 'letter; handwriting; lyrics' }]), null)).toBe('letter');
+  });
+
   it('passes over the name of a letter to the meaning a reader met', () => {
     const de = entry([
       { partOfSpeech: 'Letter', text: 'The name of the Latin-script letter D.' },
