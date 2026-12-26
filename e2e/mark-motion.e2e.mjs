@@ -57,6 +57,9 @@ const recordFrames = (page) =>
       () => {
         const pressed = performance.now();
         const tick = (t) => {
+          const strike = marked.getAnimations().find((a) => a.animationName === undefined);
+          // `finished` is refused when a motion is cut off.
+          if (strike && !window.__strike) window.__strike = strike.finished.then(() => 'finished', () => 'cut off');
           seen.push({
             t: t - pressed,
             level: marked.dataset.level,
@@ -81,9 +84,10 @@ export async function phoneAMarkIsDrawnAtOnceAndStruckWhileItsStrokeRuns(ctx) {
   const frames = await page.evaluate(() => window.__frames);
   const strip = frames.map((f) => `${Math.round(f.t)}ms L${f.level} top ${f.top.toFixed(1)} [${f.running.map((r) => r.name).join(',')}]`).join(' | ');
 
-  // The level shows before the slow save ends: in the first frames, not after SLOW_SAVE_MS.
-  const shown = frames.find((f) => f.level === '1');
-  assert.ok(shown && shown.t < 100, `the word wears its new level within 100 ms of the press, before it is stored: ${strip}`);
+  // The level shows before the slow save ends: in the first frames, not after SLOW_SAVE_MS. Counted in frames, since a
+  // machine busy for a moment draws each one later.
+  const shown = frames.findIndex((f) => f.level === '1');
+  assert.ok(shown === 0 || shown === 1, `the word wears its new level in the second frame after the press at the latest, before it is stored: ${strip}`);
 
   // The stroke and the strike start in the same frame and run together.
   const first = frames.find((f) => f.running.length > 0);
@@ -96,6 +100,6 @@ export async function phoneAMarkIsDrawnAtOnceAndStruckWhileItsStrokeRuns(ctx) {
   // The strike goes all the way down and back: never cut off on its way up.
   const deepest = Math.max(...frames.map((f) => f.top));
   assert.ok(deepest > 3, `the word is struck down about 5 px: ${strip}`);
-  const lastMoved = frames.findLastIndex((f) => f.top > 0);
-  assert.ok(frames[lastMoved].top < 1, `the strike ends back at its line, not mid-way: ${strip}`);
+  assert.equal(await page.evaluate(() => window.__strike), 'finished', `the strike goes on to its end: ${strip}`);
+  assert.equal(frames.at(-1).top, 0, `the word is back at its line: ${strip}`);
 }
