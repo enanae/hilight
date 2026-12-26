@@ -193,6 +193,19 @@ describe('an English word printed with a capital inside a sentence', () => {
     expect(ordinaryOrName(entry('bill', { partOfSpeech: 'Noun', text: 'A beak.' }), bill)).toBe(bill);
   });
 
+  it('puts an everyday word first whatever its capitalised page says, also a form of one (the Navy, Save the Children)', () => {
+    const navy = entry('Navy', name('A female given name.'));
+    expect(ordinaryOrName(entry('navy', { partOfSpeech: 'Noun', text: 'A country\'s ships of war.' }), navy)?.word).toBe('navy');
+    const children = { ...entry('children', { partOfSpeech: 'Noun', text: 'plural of child', formOf: true }), lemma: 'child', lemmaDefinitions: [{ partOfSpeech: 'Noun', text: 'A young person.' }] };
+    expect(ordinaryOrName(children, entry('Children', name('A surname.')))).toMatchObject({ word: 'children', lemma: 'child' });
+  });
+
+  it('takes an English name for the name at the start of a sentence too, where its lower-case word is rare (john "a toilet")', () => {
+    expect(lookupCasing('en', 'john', 'John', true)).toEqual({ casing: 'capital', capital: 'John' });
+    expect(lookupCasing('en', 'john', 'john', true)).toBeNull();
+    expect(lookupCasing('en', 'rose', 'Rose', true)).toBeNull();
+  });
+
   it('keeps the capitalised page when the lower-case word is only a form of another, and either page when the other is missing', () => {
     const goode = entry('Goode', name('A surname.'));
     expect(ordinaryOrName(entry('goode', { partOfSpeech: 'Adjective', text: 'Obsolete spelling of good.', formOf: true }), goode)).toBe(goode);

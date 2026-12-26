@@ -115,7 +115,9 @@ function simpleDefinitions(word: string): Definition[] {
 export function withSimpleEnglish(language: string, word: string, entry: DictionaryEntry): DictionaryEntry {
   if (!isEnglish(language) || entry.definitions.some((definition) => definition.ownSense || definition.simple)) return entry;
   const own = simpleDefinitions(entry.word);
-  const definitions = simpleFirst(entry.definitions, own.length > 0 ? own : simpleDefinitions(word));
+  // A name is not the ordinary word its letters spell: John is not john "a toilet" (26 Dec 2026). A single letter is no name.
+  const isName = word.length > 1 && entry.word !== word && entry.word.toLowerCase() === word;
+  const definitions = simpleFirst(entry.definitions, own.length > 0 || isName ? own : simpleDefinitions(word));
   const lemmaDefinitions = entry.lemmaDefinitions && lemmasSimpleFirst(entry.lemmaDefinitions, entry.lemma);
   return { ...entry, definitions, ...(lemmaDefinitions && { lemmaDefinitions }) };
 }

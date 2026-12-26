@@ -198,3 +198,19 @@ alight	often followed by at
 pantomime	the act of gesturing without speaking
 swain	a rural lover
 abhorrent	detestable or repugnant
+thomas	male given name
+james	male given name
+jason	male given name
+simon	male given name
+tony	male given name
+johannes	male given name
+alfredo	male given name
+mike	male given name
+deborah	female given name
+iris	female given name
+tara	female given name
+bob	male given name
+batman	fictional hero
+daniel	male given name
+mac	macintosh computer
+metropolitan	of or pertaining to a metropolis

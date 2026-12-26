@@ -85,6 +85,11 @@ describe('definitions in simple words', () => {
     expect(definitions[0]).toMatchObject({ partOfSpeech: 'Adjective', simple: true });
   });
 
+  it('of the ordinary word are not given for a name spelled the same (John is not john "a toilet")', async () => {
+    const john = entry('John', [definition('Proper noun', 'A male given name.'), definition('Noun', 'A new recruit.')]);
+    expect((await shown('john', john)).definitions[0]!.text).toBe('A male given name.');
+  });
+
   it('are left out for HiLight’s own grammar words, for other languages and for words without any', async () => {
     const own = entry('of', [definition('Preposition', 'belonging to', { ownSense: true })]);
     expect(await shown('of', own)).toBe(own);
