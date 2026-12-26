@@ -4,10 +4,11 @@
  * press beside it.
  */
 import type { ComponentChildren, JSX, RefObject } from 'preact';
-import { useEffect, useRef } from 'preact/hooks';
+import { useRef } from 'preact/hooks';
 import { FrameHandle, FrameLastRow } from '../frame/FrameParts';
 import { usePartBehindKeyboard } from '../use-part-behind-keyboard';
 import { useSheetCloses } from '../use-sheet';
+import { useKeyDown } from '../../use-key-down';
 
 interface PracticeSheetProps {
   /** The title's id, which names the sheet. */
@@ -52,12 +53,9 @@ export function PracticeSheet({ titleId, title, onClose, stepBack, children }: P
 
 /** With the focus outside the sheet too, the card's own keys (1, 2, Space) wait while the sheet is open. */
 function useKeepsKeysFromCard(sheet: RefObject<HTMLElement | null>): void {
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      // Tab goes on into the sheet; Escape closes it (escape.ts).
-      if (event.key !== 'Tab' && event.key !== 'Escape' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, []);
+  const onKeyDown = (event: KeyboardEvent) => {
+    // Tab goes on into the sheet; Escape closes it (escape.ts).
+    if (event.key !== 'Tab' && event.key !== 'Escape' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
+  };
+  useKeyDown(true, onKeyDown, { window: true, capture: true });
 }

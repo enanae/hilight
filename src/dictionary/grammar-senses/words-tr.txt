@@ -311,3 +311,15 @@ ederek	Adverb	by doing, doing (yardım ederek: by helping)
 odunumsu	Adjective	woody, like wood
 müvezzilik	Noun	work of a postman or newspaper seller
 partili	Noun	member of a political party
+# Added 26 Dec 2026: spellings that were read as another word (onlarda as "ten", yediler as "seven"); most definitions
+# are the dictionary's own of the right word, shortened.
+onlarda	Pronoun	in them, on them; they have (onlarda var: they have it)
+içini	Noun	inside, interior part of something
+içinin	Noun	inside, interior part of something
+üstünü	Noun	the upper part of something
+fesi	Noun	fez, a felt headdress with a flat top and a tassel
+yediler	Verb	to eat
+bildiğini	Verb	to know, to be aware of
+kızarmış	Adjective	fried, roasted; red in the face
+kuralım	Verb	to set up, to establish
+idim	Verb	I was

@@ -412,7 +412,8 @@ describe('App', () => {
     act(() => {
       definition.value = { word: 'casas', anchor: new DOMRect(10, 10, 40, 16), result: null };
     });
-    expect(await screen.findByText('Looking up…')).toBeTruthy();
+    // The panel's code is loaded when it is first opened, which takes over a second on a busy computer.
+    expect(await screen.findByText('Looking up…', {}, { timeout: 5000 })).toBeTruthy();
     act(() => {
       definition.value = { ...definition.value!, result: { ok: true, entry } };
     });

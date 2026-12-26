@@ -29,6 +29,7 @@ import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
 import { COPY_MESSAGE, openCopies } from '../copies';
 import { cardSentence, deletesAfterSevenDays, MUCH_TO_LOSE, riskClues } from '../backup-risk';
+import { useKeyDown } from '../use-key-down';
 import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
@@ -165,20 +166,15 @@ function Welcome({ onBrowse }: { onBrowse(): void }) {
  * page, from nowhere in it, goes to that button; from there Tab goes on as from the end of any page, round to its top.
  */
 function useFirstTabOnTheMainButton(hidden: boolean): void {
-  useEffect(() => {
-    if (hidden) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Tab' || event.shiftKey || event.defaultPrevented || modal.peek() !== null) return;
-      const from = document.activeElement;
-      if (from && from !== document.body && from !== document.documentElement) return;
-      const main = document.querySelector<HTMLButtonElement>('#upload-area .start-band button');
-      if (!main) return;
-      event.preventDefault();
-      main.focus();
-    };
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [hidden]);
+  useKeyDown(!hidden, (event) => {
+    if (event.key !== 'Tab' || event.shiftKey || event.defaultPrevented || modal.peek() !== null) return;
+    const from = document.activeElement;
+    if (from && from !== document.body && from !== document.documentElement) return;
+    const main = document.querySelector<HTMLButtonElement>('#upload-area .start-band button');
+    if (!main) return;
+    event.preventDefault();
+    main.focus();
+  });
 }
 
 /**

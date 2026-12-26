@@ -61,7 +61,6 @@ jahr und tag	a long time, ages
 oder so	or something like that
 es heißt	they say; it is said
 an und für sich	in itself; basically
-an sich	in itself; per se
 wort halten	to keep one's word
 mein gott	oh my God
 auf dass	so that
@@ -128,3 +127,423 @@ auch wenn	even if, even though
 wenn auch	even if, although
 insofern als	in so far as
 davon ausgehen	to assume
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+sich befinden	to be, to be located
+sich finden	to be found, to be
+gehören zu	to belong to, to be part of, to be one of; to be needed for
+aus bestehen	to consist of, to be made of
+als gelten	to be regarded as, to be considered
+sich fühlen	to feel (well, tired, at home)
+sich erstrecken	to extend, to stretch
+mit beschäftigen	to deal with, to work on; to keep busy with
+als dienen	to serve as, to be used as
+für stehen	to stand for, to represent
+von kommen	to come from; to be caused by
+sich ergeben	to result, to arise; to surrender
+sich setzen	to sit down; to settle
+auf beruhen	to be based on
+auf basieren	to be based on
+für halten	to consider to be, to take for
+sich entwickeln	to develop, to grow (into)
+an grenzen	to border on
+an arbeiten	to work on
+sich erheben	to rise, to stand up; to rise up against
+an sich	in itself, as such; actually
+von handeln	to be about, to deal with
+mit spielen	to play with
+von leben	to live on, to live off
+in münden	to flow into, to lead into
+sich ziehen	to stretch; to drag on
+sich geben	to act, to behave (in a certain way); to pass, to blow over
+sich auf beziehen	to refer to, to relate to
+auf stoßen	to come across; to meet with
+sich befassen	to deal with, to look into
+für entscheiden	to decide on, to choose
+sich gründen	to be founded, to form; to be based (on)
+sich halten	to last, to keep; to hold on; to stick (to)
+an teilnehmen	to take part in
+von erzählen	to tell about, to talk about
+auf reagieren	to react to, to respond to
+auf verzichten	to do without, to give up
+sich entfernen	to move away, to go away
+sich ernähren	to eat, to live on
+sich gliedern	to be divided (into)
+an glauben	to believe in
+bei bleiben	to stay with, to stick to
+von absehen	to leave aside, to disregard; to refrain from
+von ausgehen	to come from, to start from; to assume
+als fungieren	to act as, to serve as
+an hängen	to hang on; to be attached to
+sich bewegen	to move; to get some exercise
+sich stützen	to lean on; to be based on
+mit reden	to talk to, to speak with
+sich drehen	to turn, to turn round
+über herrschen	to rule over
+mit leben	to live with
+über informieren	to inform about
+sich liefern	to fight (a battle, a duel, a race) with each other
+sich nähern	to approach, to come near
+sich heben	to rise; to stand out
+nach riechen	to smell of
+von schwärmen	to rave about, to be mad about
+sich hinstellen	to go and stand, to stand up
+sich wundern	to be surprised, to wonder
+an appellieren	to appeal to
+sich auf konzentrieren	to concentrate on, to focus on
+sich enthalten	to abstain (from)
+mit rechnen	to expect, to reckon with
+sich auf einigen	to agree on
+gegen protestieren	to protest against
+auf bestehen	to insist on
+mit begründen	to justify with, to give as a reason
+für zahlen	to pay for
+in eintreten	to join, to enter
+an denken	to think of
+sich freuen	to be glad, to be pleased
+sich herausstellen	to turn out
+sich an wenden	to turn to, to contact
+von abhängen	to depend on
+sich entpuppen	to turn out to be
+sich verteilen	to spread out, to be spread
+auf warten	to wait for
+auf achten	to pay attention to, to look after
+auf antworten	to answer, to reply to
+auf hoffen	to hope for
+auf hören	to listen to
+auf bauen	to build on; to rely on
+auf wirken	to have an effect on; to seem to
+in geraten	to get into, to fall into
+in einziehen	to move into
+in einsteigen	to get into, to get on
+an leiden	to suffer from
+an kleben	to stick to
+an verdienen	to earn from, to make money on
+an stoßen	to bump into, to knock against
+für sorgen	to take care of, to look after; to make sure of, to cause
+für stimmen	to vote for
+für werben	to advertise, to promote
+für haften	to be liable for
+mit anfangen	to start with; to do with
+mit umgehen	to deal with, to handle
+mit streiten	to argue with
+mit telefonieren	to talk on the phone with
+mit befüllen	to fill with
+mit fortfahren	to continue with
+nach fragen	to ask about, to ask for
+nach aussehen	to look like
+um sorgen	to worry about
+über nachdenken	to think about
+über diskutieren	to discuss
+über sprechen	to talk about, to speak about
+über abstimmen	to vote on
+über schimpfen	to complain about, to grumble about
+über spotten	to mock, to make fun of
+über staunen	to be amazed at
+vor flüchten	to flee from
+vor weglaufen	to run away from
+sich auf auswirken	to affect, to have an effect on
+sich auf vorbereiten	to prepare for, to get ready for
+sich als erweisen	to prove to be, to turn out to be
+sich aus zusammensetzen	to be made up of
+sich an halten	to stick to, to follow (rules, the law)
+sich an gewöhnen	to get used to
+sich an erinnern	to remember
+sich bei bedanken	to thank
+sich bei entschuldigen	to apologise to
+sich bei bewerben	to apply to
+sich bei melden	to get in touch with, to contact; to report to
+sich um bewerben	to apply for
+sich um kümmern	to take care of, to look after
+sich für einsetzen	to support, to work hard for
+sich für eignen	to be suitable for
+sich für schämen	to be ashamed of
+sich mit unterhalten	to talk with, to chat with
+sich in vertiefen	to become absorbed in
+sich in verlieben	to fall in love with
+sich von erholen	to recover from
+sich von abheben	to stand out from
+sich vor fürchten	to be afraid of
+sich vor ekeln	to be disgusted by
+sich vor verstecken	to hide from
+sich nach sehnen	to long for
+sich nach richten	to depend on; to follow, to go by
+sich über freuen	to be pleased about, to be glad about
+sich über beschweren	to complain about
+sich über beklagen	to complain about
+sich über ärgern	to be annoyed about, to get angry about
+sich über aufregen	to get upset about
+sich über wundern	to be surprised at
+sich absetzen	to get away, to slip away; to settle
+sich ausbreiten	to spread
+sich auseinandersetzen	to deal with (a subject), to look at closely; to argue
+sich aussprechen	to talk things over; to speak out (for or against)
+sich ausweiten	to spread, to widen, to grow
+sich besinnen	to stop and think; to remember
+sich einschreiben	to enrol, to sign up
+sich einstellen	to prepare (for), to adjust (to); to appear, to set in
+sich entziehen	to avoid, to get out of
+sich gehören	to be the right thing to do, to be proper
+sich informieren	to find out, to get information
+sich küssen	to kiss (each other)
+sich legen	to lie down; to die down, to calm down
+sich scheiden	to separate, to differ (sich scheiden lassen: to get divorced)
+sich schleichen	to creep, to sneak
+sich steigern	to increase, to get better or stronger
+sich umdrehen	to turn round
+sich umsehen	to look around
+sich verlaufen	to get lost
+sich versprechen	to make a slip of the tongue; to expect, to hope for
+sich tragen	to pay for itself; (of clothes) to be comfortable to wear
+auf den geist gehen	to get on someone's nerves
+auf den keks gehen	to get on someone's nerves
+auf den senkel gehen	to get on someone's nerves
+auf den wecker gehen	to get on someone's nerves
+auf den zeiger gehen	to get on someone's nerves
+aus allen kannen gießen	to pour with rain
+aus dem stegreif	off the cuff, without preparation
+außer spesen nichts gewesen	nothing came of it but costs
+den rand halten	to shut up
+die backen halten	to shut up
+die klappe halten	to shut up
+einen im kahn haben	to be tipsy
+einen sitzen haben	to be tipsy
+einen korb bekommen	to be turned down, to be rejected
+frohes neues	happy New Year
+für bürgen	to vouch for
+grün hinter den ohren	green, inexperienced
+haste nicht gesehen	before you know it; and so on
+jeder gang macht schlank	every walk keeps you slim
+kein ding	no problem, don't mention it
+meine rede	that's what I've been saying
+mit handkuss	gladly, with pleasure
+na also	there you go, you see
+nichts für ungut	no offence, no hard feelings
+nun ja	well; oh well
+sag schnell	what's the word again?
+schon mal	ever, before; already
+sehr gerne	with pleasure, gladly; you're welcome
+sich regen	to move, to stir
+sich röten	to turn red
+und zwar	namely, to be exact
+auf schauen	to look at
+in aufgehen	to be absorbed in; to go up in (flames, smoke)
+an bringen	^ to take to, to bring to
+im fall	in the case of; in case of, if there is
+sich lustig machen	to make fun of
+sich sorgen machen	to worry
+sich gedanken machen	to think about, to worry about
+sich auf den weg machen	to set off
+sich strafbar machen	to commit an offence, to break the law
+sich scheiden lassen	to get divorced
+sich gefallen lassen	to put up with
+nach sich ziehen	to lead to, to result in
+sich in acht nehmen	to be careful, to watch out
+sich mühe geben	to make an effort, to try hard
+an stimmen	^ to put in a certain mood
+aus dem kreuz leiern	to get something out of someone by nagging
+aus der tasche leiern	to get something out of someone by nagging
+bis zum getno	endlessly, until you are sick of it
+den hintern aufreißen	to work your backside off; to give someone hell
+die fresse halten	to shut your face (rude)
+die schnauze halten	to shut your trap (rude)
+in der lage	able to, in a position to
+sich als bezeichnen	to call yourself, to describe yourself as
+sich anbieten	to offer your services; to be a good choice
+sich auf beschränken	to limit yourself to, to be limited to
+sich aufhängen	to hang yourself; to freeze, to crash (of a computer)
+sich befreien	to free yourself
+sich behaupten	to hold your own, to stand your ground
+sich bekennen	to declare your support for; to admit to
+sich bemerkbar machen	to make yourself noticed; to make itself felt
+sich bereit erklären	to agree to, to say you are willing
+sich beschäftigen	to keep yourself busy; to deal with something
+sich beweisen	to prove yourself
+sich bilden	to form, to develop; to educate yourself
+sich durchschlagen	to fight your way through; to get by
+sich durchsetzen	to get your way, to win through; to become widely accepted
+sich ein bild machen	to form an idea, to see for yourself
+sich einen	^ to come to terms, to unite
+sich einrichten	to settle in, to furnish your home; to prepare (for)
+sich empfehlen	to be advisable; to take your leave
+sich etablieren	to establish yourself, to become established
+sich fragen	to wonder, to ask yourself
+sich gegen wehren	to defend yourself against, to fight back against
+sich hingeben	to give yourself up to, to devote yourself to
+sich hoffnungen machen	to get your hopes up, to hope
+sich kämmen	to comb your hair
+sich lassen	to be possible (es lässt sich machen: it can be done); to let yourself be
+sich letzen	^ to refresh yourself (old)
+sich machen	to do well, to come along nicely; to make for yourself
+sich melden	to get in touch; to report, to come forward; to put your hand up
+sich nehmen	to take for yourself
+sich nennen	to call yourself, to be called
+sich präsentieren	to present yourself
+sich retten	to save yourself, to escape
+sich selbstständig machen	to start your own business
+sich stellen	to go and stand; to face up to; to turn yourself in; (of a question) to arise
+sich um drehen	to be about (es dreht sich um Geld: it is about money)
+sich verhalten	to behave, to act; to be the case (so verhält es sich: that is how it is)
+sich verpflichten	to commit yourself, to undertake
+sich verschreiben	to devote yourself to; to make a slip of the pen
+sich verstehen	to get on with each other; to see yourself as; to be understood
+sich von überzeugen	to convince yourself of, to see for yourself
+sich vorstellen	to imagine; to introduce yourself
+sich wenden	to turn; to turn to someone, to turn against something
+sich widmen	to devote yourself to, to give your time to
+sich wiederholen	to repeat yourself; to happen again
+sich zeigen	to show yourself, to appear; to turn out
+sich zeit lassen	to take your time
+sich zeit nehmen	to take your time, to make time
+ein bisschen	a little, a bit
+sich freuen auf	to look forward to
+sich freuen über	to be happy about
+sich erinnern	to remember
+sich erinnern an	to remember
+sich kümmern um	to take care of, to look after
+sich interessieren für	to be interested in
+sich ärgern	to be annoyed
+sich ärgern über	to be annoyed about
+sich entscheiden	to decide
+sich entscheiden für	to decide on, to choose
+sich entschuldigen	to apologise
+sich gewöhnen an	to get used to
+sich unterhalten	to talk, to chat; to enjoy yourself
+sich beschweren	to complain
+sich beschweren über	to complain about
+sich verabschieden	to say goodbye
+sich verabschieden von	to say goodbye to
+sich verstecken	to hide
+sich vorbereiten auf	to prepare for
+sich ausziehen	to get undressed
+sich ansehen	to look at, to watch
+sich anschauen	to look at, to watch
+sich beteiligen an	to take part in
+sich beziehen auf	to refer to
+sich konzentrieren auf	to concentrate on
+sich verlassen auf	to rely on
+sich weigern	to refuse
+sich fürchten	to be afraid
+sich fürchten vor	to be afraid of
+sich schämen	to be ashamed
+sich streiten	to argue
+sich vorstellen können	to be able to imagine
+sich wehren	to defend yourself
+sich leisten	to afford
+sich überlegen	to think about, to consider
+sich bewerben	to apply (for a job)
+sich verbergen	to hide
+angst haben	to be afraid
+angst haben vor	to be afraid of
+hunger haben	to be hungry
+durst haben	to be thirsty
+lust haben	to feel like, to want to
+keine lust haben	not to feel like, not to want to
+glück haben	to be lucky
+pech haben	to be unlucky
+geduld haben	to be patient
+vertrauen haben	to trust
+keine ahnung haben	to have no idea
+die absicht haben	to intend to
+eile haben	to be in a hurry
+es eilig haben	to be in a hurry
+eine rolle spielen	to play a part; to matter
+bescheid wissen	to know about it
+zur verfügung	available, ready to be used
+zur verfügung stehen	to be available
+in ruhe lassen	to leave alone
+im hinblick auf	with regard to
+aufgrund von	because of
+mit hilfe von	with the help of
+ums leben kommen	to die, to be killed
+leid tun	to feel sorry
+weh tun	to hurt
+gefallen lassen	to put up with
+warten auf	to wait for
+denken an	to think of
+abhängen von	to depend on
+bestehen aus	to consist of
+bestehen auf	to insist on
+bitten um	to ask for
+fragen nach	to ask about
+suchen nach	to look for
+glauben an	to believe in
+teilnehmen an	to take part in
+träumen von	to dream of
+achten auf	to pay attention to
+seit langem	for a long time
+von nun an	from now on
+ausschau halten	to look out for
+ausschau halten nach	to look out for
+halt machen	to stop
+abschied nehmen	to say goodbye
+abschied nehmen von	to say goodbye to
+rücksicht nehmen	to be considerate
+rücksicht nehmen auf	to be considerate of
+teil nehmen	to take part
+ernst nehmen	to take seriously
+in frage kommen	to be possible, to be suitable
+in gang setzen	to start, to set going
+in verbindung setzen	to contact
+zu ende gehen	to come to an end
+zu ende bringen	to finish
+zu stande kommen	to come about, to be achieved
+zur kenntnis nehmen	to take note of
+zur sprache bringen	to bring up, to mention
+zur ruhe kommen	to calm down, to rest
+zum ausdruck bringen	to express
+zum opfer fallen	to be the victim of
+zum schluss	at the end, finally
+zu besuch	visiting, on a visit
+um hilfe bitten	to ask for help
+eine frage stellen	to ask a question
+fragen stellen	to ask questions
+eine entscheidung treffen	to make a decision
+spaß machen	to be fun
+platz machen	to make room
+schluss machen	to stop; to end a relationship
+sorgen machen	to worry
+sich sorgen	to worry
+hilfe leisten	to help
+widerstand leisten	to resist
+verantwortung tragen	to be responsible
+recht geben	to agree with
+die hand geben	to shake hands with
+ruhe geben	to be quiet, to stop bothering
+auf dem laufenden	up to date, informed
+auf der stelle	at once; on the spot
+auf grund	because of
+auf diese weise	in this way
+auf der suche nach	looking for
+an stelle von	instead of
+am besten	best, it is best to
+am leben	alive
+ein wenig	a little
+ein paar mal	a few times
+im augenblick	at the moment
+im laufe der zeit	over time
+im gegenteil zu	unlike
+in der lage sein	to be able to
+in eile	in a hurry
+mit absicht	on purpose
+mit der zeit	over time, gradually
+nach möglichkeit	if possible
+ohne zweifel	without doubt
+rund um	around
+so schnell wie möglich	as quickly as possible
+trotz allem	in spite of everything
+unter umständen	possibly, perhaps
+vor allen dingen	above all
+bis dahin	until then; by then
+noch nie	never before
+nicht mehr	no longer, not any more
+schon wieder	again, yet again
+wie immer	as always
+am ende	at the end of; in the end
+am anfang	at the beginning; at first
+bescheid sagen	to tell, to let someone know
+ohne dass	without
+seit kurzem	recently, for a short time now
+unter der bedingung	on condition that
+keine rolle spielen	to not matter, to not be important
+platz nehmen	to have a seat, to take a seat

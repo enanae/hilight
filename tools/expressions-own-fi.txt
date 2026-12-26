@@ -15,64 +15,13 @@ muun muassa	among other things
 muiden muassa	among others
 kun taas	whereas, while
 mitä tahansa	anything, whatever
-minkä tahansa	anything, whatever
-millä tahansa	any, whatever (with, by)
 aina vain	ever more, still more and more
 siinä sivussa	on the side, at the same time
 missä määrin	to what extent
 paitsi jos	unless, except if
 # Common verb expressions, written 17 Dec 2026 (the build leaves out a verb with no grammar word in it, as reading
 # well word by word; these do not: saada aikaan is "achieve", not "get to time").
-saada aikaan	bring about, achieve
-mennä naimisiin	get married
-tehdä mieli	feel like (having or doing)
-ottaa huomioon	take into account
-ottaa selvää	find out
-pitää huolta	take care (of)
-tulla toimeen	get along, manage
-päästä eroon	get rid (of)
-olla kysymys	be a question (of), be about
-olla kyse	be a question (of), be about
-käydä töissä	go to work, have a job
-käydä koulua	go to school
-pitää kiinni	hold on (to), stick (to)
-kiinnittää huomiota	pay attention (to)
-ottaa osaa	take part; also offer one's condolences
-olla mukana	be involved, take part
-ottaa yhteyttä	get in touch, contact
-tehdä töitä	work
-tehdä päätös	make a decision
-olla oikeassa	be right
-olla väärässä	be wrong
-olla eri mieltä	disagree
-pitää paikkansa	be true, hold true
-pitää paikkaansa	be true, hold true
-pitää puolensa	stand up for oneself
-pitää puoliaan	stand up for oneself
-tulla mieleen	come to mind
-saada selville	find out
-käydä ilmi	become clear, turn out
-olla tekemisissä	have to do (with), deal (with)
-pitää silmällä	keep an eye on
-panna merkille	notice, take note of
-jäädä kiinni	get caught
-pitää varansa	be careful, watch out
-saada kiinni	catch
-ottaa kiinni	catch
-olla kiire	be in a hurry
-pitää hauskaa	have fun
-olla tarkoitus	be the plan, be meant (to)
-olla toivomisen varaa	leave something to be desired
-jättää toivomisen varaa	leave something to be desired
-johtua siitä	be because of, be due to
-olla syytä	there is reason (to)
-tehdä selväksi	make clear
-antaa anteeksi	forgive
 pyytää anteeksi	apologise
-käydä kylässä	visit (someone)
-saada tietää	find out, learn
-olla vastuussa	be responsible
-pitää kiirettä	hurry, be busy
 # Added 18 Dec 2026: everyday expressions a hand check of modern Finnish pages (two novels) found missing.
 sillä aikaa kun	while, at the same time as
 minkä takia	why; which is why
@@ -88,3 +37,346 @@ tekee mieleni	I feel like having or doing something
 tekisi mieleni	I would like to have or do something
 kuoli nälkään	starved to death
 kuolla nälkään	to starve to death
+aivan kuten	just like, just as
+antaa myötä	to give way, to yield
+avossa suin	with your mouth open, open-mouthed
+ei kunnian kukko laula	no good will come of it, it will bring no honour
+ei vaineskaan	just kidding, no, not really
+että semmoista	so that is how it is, well, there you are
+hissun kissun	very quietly, little by little
+just ja just	only just, barely
+kautta kiven ja kannon	cross my heart, I swear
+kuin telkkä pöntöstä	suddenly, out of nowhere
+kuinka mones	which one in order (first, second, third)
+kuuna kullan valkeana	never, not ever
+kuuna päivänä	never, not ever
+mihin aikaan	at what time, when
+milloin kukakin	now one person, now another; different people at different times
+milloin mikäkin	now one thing, now another; different things at different times
+monta kertaa	many times, often
+niin saamasi pitää	it serves you right
+niukin naukin	only just, barely
+olla mieltä	to be of the opinion; to make sense
+onnellista uutta vuotta	Happy New Year
+tämän tuostakin	every now and then
+tänä päivänä	today; these days
+tästä lähin	from now on
+tätä nykyä	these days, at present
+uni tulee	sleep comes, you fall asleep
+vetää itsensä jojoon	to hang yourself
+vuonna keppi ja kivi	a very long time ago
+vuonna kivi ja keppi	a very long time ago
+vähän kerrassaan	little by little
+ottaa huomioon	to take into account, to consider
+olla tarpeen	to be necessary, to be needed
+itse asiassa	in fact, actually
+olla kyse	to be about, to be a question of
+käydä ilmi	to become clear, to turn out
+olla tarkoitus	to be meant to, to be the plan to
+saada aikaan	to bring about, to achieve
+vielä kerran	once more, once again
+saman tien	right away, on the spot; while you are at it
+tehdä mieli	to feel like, to want
+olla väärässä	to be wrong
+johtua siitä	to be because of, to be due to
+olla mukana	to be involved, to take part; to be with you
+ottaa yhteyttä	to get in touch, to contact
+pitää kiinni	to hold on to, to stick to; to keep closed
+jäädä kiinni	to get caught, to get stuck
+olla oikeassa	to be right
+samaa mieltä	in agreement, of the same opinion
+olla kysymys	to be about, to be a question of
+kiinnittää huomiota	to pay attention to
+tulla mieleen	to come to mind, to occur to you
+minkä tahansa	any, of any
+millä tahansa	with any, by any, on any
+mikä tahansa	any, anything, whichever
+silmät kiinni	with your eyes closed
+antaa anteeksi	to forgive
+käydä koulua	to go to school
+käydä kylässä	to visit, to go to see someone
+käydä töissä	to go to work, to have a job
+mennä naimisiin	to get married
+olla eri mieltä	to disagree
+olla kiire	to be in a hurry
+olla tekemisissä	to have to do with, to deal with
+olla toivomisen varaa	to leave something to be desired
+jättää toivomisen varaa	to leave something to be desired
+olla vastuussa	to be responsible
+ottaa kiinni	to catch
+ottaa osaa	to take part; to say you are sorry for someone's loss
+ottaa selvää	to find out
+panna merkille	to notice, to take note of
+pitää hauskaa	to have fun
+pitää huolta	to take care of
+pitää kiirettä	to hurry, to be busy
+pitää paikkaansa	to be true, to hold true
+pitää paikkansa	to be true, to hold true
+pitää puolensa	to stand up for yourself
+pitää puoliaan	to stand up for yourself
+pitää silmällä	to keep an eye on
+pitää varansa	to be careful, to watch out
+päästä eroon	to get rid of
+saada kiinni	to catch
+saada selville	to find out
+saada tietää	to find out, to learn
+tehdä päätös	to make a decision
+tehdä selväksi	to make clear
+tehdä töitä	to work
+tulla toimeen	to get along, to manage
+pata kattilaa soimaa	the pot calling the kettle black
+pidä hauskaa	^ have fun (said to one person)
+pitäkää hauskaa	^ have fun (said to several people)
+mitä kello on	what time is it?
+olla syytä	to be wise to, to have reason to
+hopoti hoi	^ giddy-up, gallop (when a child rides on your knee)
+hopoti hoijaa	^ giddy-up, gallop (when a child rides on your knee)
+pitää huolen	to make sure, to take care of
+pitää huolta siitä	to make sure
+pitää mielessä	to keep in mind
+pitää yllä	to maintain, to keep going
+pitää yhtä	to stick together; to agree with
+pitää ääntä	to make noise
+pitää lupaus	to keep a promise
+pitää puhe	to give a speech
+ottaa käyttöön	to start using
+ottaa kantaa	to take a stand, to give an opinion
+ottaa mukaan	to take with you; to include
+ottaa esille	to bring up, to mention; to take out
+ottaa esiin	to bring up, to mention; to take out
+ottaa riski	to take a risk
+ottaa rauhallisesti	to take it easy
+ottaa pois	to take off, to remove
+ottaa vastuu	to take responsibility
+ottaa kuva	to take a photo
+olla nälkä	to be hungry
+olla jano	to be thirsty
+olla kylmä	to be cold
+olla kuuma	to be hot
+olla varma	to be sure
+olla sitä mieltä	to be of the opinion, to think
+olla samaa mieltä	to agree
+olla hiljaa	to be quiet
+olla huolissaan	to be worried
+olla rakastunut	to be in love
+olla totta	to be true
+olla kotoisin	to come from (a place)
+olla kunnossa	to be all right, to be in order
+olla ikävä	to miss, to long for
+olla tapana	to usually do, to have the habit of
+olla vaikeuksia	to have trouble
+olla läsnä	to be present
+olla merkitystä	to matter
+olla aikaa	to have time
+olla onnea	to be lucky
+olla tulossa	to be coming, to be on the way
+olla menossa	to be going; to be going on
+olla kännissä	to be drunk
+olla raskaana	to be pregnant
+olla vailla	to be without, to lack
+olla käynnissä	to be going on, to be running
+olla vaarassa	to be in danger
+olla yhteydessä	to be in contact; to be connected
+olla poissa	to be away
+olla kateellinen	to be jealous
+olla pahoillaan	to be sorry
+olla tyytyväinen	to be satisfied
+olla ylpeä	to be proud
+olla kiinnostunut	to be interested in
+käydä kaupassa	to go shopping
+käydä nukkumaan	to go to bed
+käydä hyvin	to go well
+käydä huonosti	to go badly
+käydä kauppaa	to trade
+käydä sotaa	to be at war
+mennä nukkumaan	to go to bed
+mennä rikki	to break
+mennä pieleen	to go wrong
+mennä ohi	to pass
+mennä sekaisin	to get mixed up; to go mad
+mennä vikaan	to go wrong
+mennä kihloihin	to get engaged
+mennä hukkaan	to be wasted
+tulla vastaan	to come towards; to meet halfway
+tulla ilmi	to come out, to become known
+tulla esiin	to come out, to appear
+tulla esille	to come up, to be mentioned
+tulla voimaan	to come into force
+tulla mukaan	to come along
+tulla takaisin	to come back
+tulla ikävä	to begin to miss
+tulla sairaaksi	to fall ill
+tulla raskaaksi	to become pregnant
+tulla vihaiseksi	to get angry
+tulla kysymykseen	to be possible, to be an option
+tulla kyseeseen	to be possible, to be an option
+tulla tutuksi	to become familiar
+tulla hulluksi	to go mad
+tulla siihen tulokseen	to come to the conclusion
+antaa lupa	to allow
+antaa ymmärtää	to hint, to let someone understand
+antaa takaisin	to give back
+antaa pois	to give away
+antaa apua	to help
+antaa aihetta	to give reason for
+saada lapsi	to have a child
+saada potkut	to be sacked
+saada unta	to be able to sleep
+saada loppumaan	to put an end to
+saada alkunsa	to begin, to come from
+saada apua	to get help
+saada anteeksi	to be forgiven
+tehdä parhaansa	to do your best
+tehdä kipeää	to hurt
+tehdä ruokaa	to cook
+tehdä virhe	to make a mistake
+tehdä vaikutus	to make an impression
+tehdä itsemurha	to kill yourself
+tehdä rikos	to commit a crime
+tehdä sopimus	to make an agreement
+tehdä yhteistyötä	to work together
+tehdä hyvää	to do good, to be good for
+tehdä pahaa	to hurt, to make you feel bad
+tehdä tilaa	to make room
+tehdä työtä	to work
+tehdä loppu	to put an end to
+pyytää apua	to ask for help
+kiinnittää huomio	to notice, to pay attention to
+kysyä neuvoa	to ask for advice
+esittää kysymys	to ask a question
+esittää kysymyksiä	to ask questions
+jäädä eläkkeelle	to retire
+jäädä kotiin	to stay at home
+jäädä henkiin	to survive
+jäädä kesken	to be left unfinished
+jäädä pois	to stay away; to get off
+jättää huomiotta	to ignore
+jättää väliin	to skip, to miss
+jättää rauhaan	to leave alone
+jättää pois	to leave out
+jättää huomioon ottamatta	to ignore
+panna toimeen	to put into practice, to carry out
+panna täytäntöön	to put into practice, to carry out
+laittaa ruokaa	to cook
+laittaa päälle	to put on; to turn on
+lähteä liikkeelle	to set off
+lähteä pois	to go away
+lähteä mukaan	to join, to come along
+päästä irti	to let go, to get free
+päästää irti	to let go
+päästä perille	to arrive; to find out
+päästä yli	to get over
+päästä sopimukseen	to reach an agreement
+päästä pois	to get away
+päästä vauhtiin	to get started
+mennä mukaan	to join, to go along
+pistää silmään	to be easy to notice
+pistää merkille	to notice
+kertoa totuus	to tell the truth
+puhua totta	to tell the truth
+heittää pois	to throw away
+nousta seisomaan	to stand up
+nousta pystyyn	to stand up
+pitää kädestä	to hold by the hand
+nähdä vaivaa	to take trouble
+nähdä unta	to dream
+nähdä nälkää	to go hungry
+viettää aikaa	to spend time
+kestää kauan	to take a long time
+menettää henkensä	to die, to be killed
+menettää tajuntansa	to faint
+menettää malttinsa	to lose your temper
+riippua siitä	to depend on that
+ei enää	no longer, not any more
+ei vielä	not yet
+ei koskaan	never
+ei edes	not even
+ei ainoastaan	not only
+ei kuitenkaan	but not
+ei se mitään	it does not matter
+ei hätää	do not worry, there is no problem
+ei kestä	you're welcome
+ensi kerralla	next time
+ensimmäistä kertaa	for the first time
+ensimmäisen kerran	for the first time
+viimeisen kerran	for the last time
+ennen kuin	before; until
+ennen muuta	above all
+hetken kuluttua	after a moment
+hetken päästä	after a moment
+jo kauan	for a long time
+joka päivä	every day
+jonkin ajan kuluttua	after some time
+jossakin määrin	to some extent
+jossakin vaiheessa	at some point
+juuri nyt	right now
+juuri niin	exactly
+juuri silloin	just then
+kaikin tavoin	in every way
+kaikesta huolimatta	in spite of everything
+kaksi kertaa	twice
+kerran viikossa	once a week
+kesken kaiken	suddenly, in the middle of everything
+koko päivän	all day
+koko yön	all night
+kuten aina	as always
+kuin ennen	as before
+lähes aina	almost always
+melkein aina	almost always
+mieluummin kuin	rather than
+missä tahansa	anywhere, wherever
+mihin tahansa	anywhere, to any place
+miten niin	what do you mean, why
+miten vain	as you like
+mitä jos	what if
+mitä varten	what for
+muutaman kerran	a few times
+niin että	so that
+niin kuin	like, as
+niin pian kuin	as soon as
+oman onnensa nojassa	left to manage alone
+pikku hiljaa	little by little
+pitkin päivää	during the day
+pitkän aikaa	for a long time
+puolin ja toisin	on both sides
+päinvastoin kuin	unlike
+päivä päivältä	day by day
+saati sitten	let alone
+samalla kun	while, at the same time as
+samalla kertaa	at the same time
+samassa hetkessä	at that same moment
+sen jälkeen	after that
+sen jälkeen kun	after
+sen perusteella	on the basis of that
+sen takia	because of that
+siinä samassa	at that very moment
+siitä asti	since then
+siitä huolimatta	in spite of that
+siitä lähtien	since then
+siitä syystä	for that reason
+siksi että	because
+sillä tavalla	in that way
+sitten kun	when, once
+sitä mukaa kun	as (one thing happens, so does another)
+suurin osa	most
+tietyssä mielessä	in a way
+toinen toisensa jälkeen	one after another
+toisaalta taas	on the other hand
+tuskin koskaan	hardly ever
+tällä kertaa	this time
+tällä tavalla	in this way
+tämän takia	because of this
+tämän jälkeen	after this
+tästä syystä	for this reason
+tästä lähtien	from now on
+vasta nyt	only now
+vähän ajan päästä	after a little while
+yhä uudestaan	again and again
+yksi toisensa jälkeen	one after another
+ennemmin kuin	rather than; sooner than
+siihen asti	until then
+siihen asti kun	until
+siitä lähtien kun	since
+siitä lähtien kuin	since
+kaikista huolimatta	in spite of everything
+antaa periksi	to give up, give in, give way, cave, surrender, succumb

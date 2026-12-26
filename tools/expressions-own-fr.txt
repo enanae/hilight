@@ -165,3 +165,173 @@ le nombre de	the number of
 coup de grâce	finishing blow
 au fond de	at the bottom of; at the back of
 passe de tête	header (a pass made with the head, in football)
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+attraper la grosse tête	to get big-headed
+au black	off the books, cash in hand
+au cas où	in case, just in case
+bougre de	you damned (idiot, liar)
+c'est mort	it's over, there's no chance
+d'une seule traite	in one go
+dont acte	duly noted
+en foi de quoi	in witness of which
+envoyer au bain	to send packing
+gagner sa croûte	to earn a living
+n'est-ce pas	isn't it?, right?
+nom d'un chien	damn it!, for goodness' sake
+poursuivre sur une lancée	to keep going in the same way
+quoi que	whatever, no matter what
+rangé des bécanes	settled down (after a wild life)
+saisir aux tripes	to move deeply, to hit in the gut
+se ranger des bécanes	to settle down (after a wild life)
+un coup	^ once, one time; just, quickly
+un max	loads, a lot
+à bon entendeur	a word to the wise
+avoir la tête ailleurs	to have your mind elsewhere
+est-ce que	at the start of a question (est-ce que tu viens ?: are you coming?)
+s'offrir en spectacle	to make a spectacle of yourself
+se mettre	to put yourself, to sit or stand (somewhere); to get into
+par exemple	for example, for instance
+à la fin	in the end, at the end; for goodness' sake
+un grand nombre de	a large number of, many
+bon nombre de	a good many, quite a few
+à l'origine de	behind, the cause of
+au plus près	as close as possible
+un peu partout	almost everywhere, all over the place
+faire appel à	to call on, to turn to; to call for, to need
+une fois de plus	once again, once more
+point de non-retour	point of no return
+avec la lettre	printed with the title (of an engraving)
+avoir envie de	to feel like, to want to
+avoir envie	to feel like it, to want to
+avoir faim	to be hungry
+avoir soif	to be thirsty
+avoir sommeil	to be sleepy
+avoir mal à la tête	to have a headache
+avoir peur de	to be afraid of
+avoir hâte	to look forward to, to be eager
+avoir hâte de	to look forward to, to be eager to
+avoir le temps	to have time
+avoir l'habitude de	to be used to, to usually do
+avoir l'intention de	to intend to
+avoir du mal à	to find it hard to
+avoir confiance en	to trust
+avoir le droit de	to be allowed to
+avoir l'impression	to have the feeling
+il y a	there is, there are; ago (il y a deux ans: two years ago)
+il faut	it is necessary to, you must
+il vaut mieux	it is better to
+au-dessous de	below, under
+autour de	around
+pour que	so that
+faire semblant	to pretend
+faire partie de	to be part of, to belong to
+faire la cuisine	to cook
+faire des courses	to go shopping
+faire confiance à	to trust
+faire connaissance	to get to know each other
+faire froid	to be cold (the weather)
+faire beau	to be nice weather
+faire demi-tour	to turn back
+faire une promenade	to go for a walk
+faire preuve de	to show (a quality)
+faire en sorte que	to make sure that
+se souvenir de	to remember
+se moquer de	to make fun of; not to care about
+se rappeler	to remember
+se servir de	to use
+se méfier de	to be suspicious of, not to trust
+se débarrasser de	to get rid of
+s'apercevoir de	to notice
+s'approcher de	to come closer to
+s'intéresser à	to be interested in
+s'attendre à	to expect
+s'habituer à	to get used to
+se marier avec	to marry
+se taire	to stop talking, to be silent
+se tromper	to be wrong, to make a mistake
+se dépêcher	to hurry
+se passer	to happen
+se trouver	to be, to be located
+se sentir	to feel
+se demander	to wonder
+se lever	to get up
+se coucher	to go to bed
+se mettre en colère	to get angry
+se faire mal	to hurt yourself
+tenir compte de	to take into account
+prendre soin de	to take care of
+prendre une décision	to make a decision
+prendre le petit déjeuner	to have breakfast
+prendre fin	to end
+prendre conscience de	to become aware of
+prendre des nouvelles	to ask how someone is
+tomber amoureux	to fall in love
+tomber amoureux de	to fall in love with
+tomber sur	to come across, to find by chance
+en avoir marre	to be fed up
+en vouloir à	to be angry with, to hold something against
+être d'accord	to agree
+être au courant	to know about it
+être en retard	to be late
+être sur le point de	to be about to
+être obligé de	to have to
+mettre fin à	to put an end to
+rendre visite à	to visit (a person)
+rendre compte de	to give an account of
+passer du temps	to spend time
+passer un examen	to take an exam
+poser une question	to ask a question
+poser des questions	to ask questions
+penser à	to think about
+rêver de	to dream of
+essayer de	to try to
+commencer à	to start to
+réussir à	to manage to
+arriver à	to arrive at; to manage to
+oublier de	to forget to
+appartenir à	to belong to
+dépendre de	to depend on
+ressembler à	to look like
+avoir recours à	to use, to turn to
+donner lieu à	to cause, to lead to
+donner envie de	to make you want to
+donner un coup de main	to help
+jouer un rôle	to play a part
+à plusieurs reprises	several times
+à partir du moment où	from the moment when
+au début de	at the beginning of
+au fur et à mesure	little by little, as things go on
+beaucoup de	a lot of, many, much
+chaque fois que	every time that
+la plupart de	most of
+la plupart du temps	most of the time
+peut-être que	perhaps
+plus tard	later
+quelqu'un d'autre	someone else
+tout au long de	throughout, during the whole of
+une fois que	once, as soon as
+un peu de	a little
+arrêter de	to stop doing something
+avoir beau	to do something in vain (j'ai beau essayer: however hard I try)
+cesser de	to stop doing something
+continuer à	to go on doing something
+faire de la peine	to make someone sad
+faire plaisir à	to please, to make someone happy
+finir par	to end up doing something
+sans que	without (sans que personne le sache: without anyone knowing)
+se tromper de	to get the wrong (se tromper de porte: to go to the wrong door)
+être en train de	to be in the middle of doing something
+avoir chaud	to be hot
+avoir froid	to be cold
+avoir honte	to be ashamed, to feel ashamed
+avoir mal	to have a pain, to have an ache
+avoir raison	to be right, to be correct
+avoir tort	to be wrong, to be incorrect
+faire chaud	to be hot (of the weather)
+faire confiance	to trust, to have trust
+faire exprès	to do deliberately, to do on purpose
+faire l'amour	to make love, to have sex
+perdre connaissance	to lose consciousness, to pass out, to keel over, to faint
+rendre visite	to visit, to pay a visit to
+tomber malade	to fall ill, to take sick

@@ -16,6 +16,7 @@ import type { Level } from '../../../types';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { isActionKey, keyOf } from '../../action-keys';
+import { useKeyDown } from '../../use-key-down';
 import { phraseIdOf, readinessOf, type PagesAhead, type practisedStarts } from '../../warm-up';
 import { levelOfItem, storeLevel } from './item-level';
 import { fromPaused, toPaused, type Run, type Undo } from './run';
@@ -203,15 +204,10 @@ export function usePracticeRun({ lang, config, starts, ahead, now, savedWords, d
  * everywhere, Ane 17 Dec); Backspace too, as before.
  */
 function usePreviousKey(canGoBack: boolean, back: () => void): void {
-  useEffect(() => {
-    if (!canGoBack) return;
-    const onKey = (event: KeyboardEvent) => {
-      if ((event.key !== 'Backspace' && !isActionKey(keyOf(event), 'previous')) || event.ctrlKey || event.metaKey || event.altKey) return;
-      if ((event.target as Element | null)?.closest('input, select, textarea')) return;
-      event.preventDefault();
-      back();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+  useKeyDown(canGoBack, (event) => {
+    if ((event.key !== 'Backspace' && !isActionKey(keyOf(event), 'previous')) || event.ctrlKey || event.metaKey || event.altKey) return;
+    if ((event.target as Element | null)?.closest('input, select, textarea')) return;
+    event.preventDefault();
+    back();
   });
 }

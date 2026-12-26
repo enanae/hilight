@@ -1,13 +1,13 @@
 กาล ครั้ง หนึ่ง	once upon a time
 กิน ให้ อร่อย	^ bon appétit!, enjoy your meal!
 กี่ โมง	at what time
-ขวัญ เอย ขวัญ มา	^ used to express comfort: there, there; hush; etc
+ขวัญ เอย ขวัญ มา	^ there, there (to comfort someone)
 ขอ อำไพ	^ an exclamation equivalent to "excuse me", "forgive me", "pardon me", or "sorry"
 ขอ ให้ เดินทาง โดยสวัสดิภาพ	^ have a safe journey!, bon voyage!
 ข้า พระองค์	a first person pronoun used when addressing royal persons or sacred persons, as gods
 ข้าง ใน	inside; indoors
 คน เดียว	alone; unaccompanied; by oneself
-ครับ ผม	synonym of ครับ (kráp)
+ครับ ผม	yes, sir (said by a man)
 ครั้ง หนึ่ง	one time, once; once upon a time
 ความจริง แล้ว	in fact, actually
 คาบ เจ้า	first-person pronoun
@@ -16,7 +16,7 @@
 จะ เห็น ได้ ว่า	it can be seen that
 ชน แก้ว	^ cheers!
 ช่วย ด้วย	^ help! (an urgent call for assistance and saving)
-ดู ก่อน	^ synonym of ดูกร (duu-gɔɔn)
+ดู ก่อน	^ listen, look here (in old texts)
 ดูเหมือน จะ	seems to
 ด้วย กัน	together; altogether; in company with
 ด้วย ความ ยินดี	my pleasure; you're welcome
@@ -57,9 +57,9 @@
 บาง ครั้ง	sometimes
 บาง สิ่ง	something
 ปลอดภัย ไว้ ก่อน	safety first
-ปัด โธ่	^ used to express frustration, disappointment
+ปัด โธ่	^ oh no, for goodness' sake
 ผู้ ใด	anyone; anybody; what or whatever person; which or whichever person; whoever
-ฝัน ดี	^ used to wish someone a good dream: have a good dream; sweet dreams; etc
+ฝัน ดี	^ sweet dreams
 พระ ราช สมภาร เจ้า	Second-person pronoun used by priests when addressing kings or queens
 พร้อม กัน	at the same time, simultaneously
 พวก คุณ	you; you all; you guys (plural)
@@ -119,7 +119,7 @@
 ฮัด ชิ่ว	^ achoo
 เกล้ากระหม่อม ฉัน	I/me (used by female commoner to king)
 เกิน กว่า	more than
-เจอ กัน	^ used to bid farewell: see you; see you again; see you soon; see you later
+เจอ กัน	^ see you, see you later
 เจี๊ ยก	^ the crying sound of monkey; the exclaimed sound when someone frightened
 เชิญ ทาน ครับ	bon appétit!, enjoy your meal! (said by a man)
 เชิญ ทาน ค่ะ	bon appétit!, enjoy your meal! (said by a woman)
@@ -147,7 +147,7 @@
 เมื่อกี้ นี้	just now, just a moment ago, a short while ago
 เรื่อย ไป	continuously, ceaselessly, continually
 เสีย จริง	really, so very much
-เหนือ เกล้า เหนือ กระหม่อม	used as an intensifier to show respect to a monarch or to display his or her supremacy
+เหนือ เกล้า เหนือ กระหม่อม	most graciously, most humbly (said to or about a king or queen)
 เหมือน กัน	also, as well, too, likewise
 เหมือน ว่า	as though; as if; like
 เหมือน เก่า	as before, same as before
@@ -159,7 +159,7 @@
 โดย ตำแหน่ง	ex officio
 โดย พลการ	arbitrarily or without due authorisation
 โดย ใช่ เหตุ	inappropriately
-โปรด ติดตาม ตอน ต่อไป	used to request viewers to continue seeing further parts of a show
+โปรด ติดตาม ตอน ต่อไป	to be continued
 ใคร ขาย ไข่ไก่	A phrase for Thai language learners used to practice speaking Thai
 ใช้ประโยชน์ จาก	to make use of, to take advantage of
 ใน ขณะ ที่	while, whereas
@@ -177,5 +177,5 @@
 ไม่ แน่	perhaps, maybe
 ไม่มี ใคร	nobody, no one
 ไร แว้	^ an exclamation to express anger, disappointment, disapproval, or discontent
-ไว้ เจอ กัน ใหม่	see you
+ไว้ เจอ กัน ใหม่	see you again
 ไอ้ ห ยา	^ aiya; ah; oh; ugh (expressing surprise, annoyance, pain, frustration, blame, etc.)

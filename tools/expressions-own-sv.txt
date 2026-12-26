@@ -170,7 +170,6 @@ vara arg på	to be angry with
 vara kär i	to be in love with
 vara bra på	to be good at
 ta hänsyn till	to take into account, to be considerate of
-ägna sig åt	to spend one's time on, to devote oneself to
 intressera sig för	to be interested in
 glömma bort	to forget
 klä på sig	to get dressed
@@ -668,3 +667,264 @@ så * som möjligt	as … as possible
 # Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
 en del av	part of; some of
 en del i	a part of
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+där omkring	around there, thereabouts
+fan i mig	damn it, I swear (rude)
+flika in	to put in, to interject
+fälla in	to fold in; to fit in, to insert
+gå på nerverna	to get on someone's nerves
+gå åt helvete	to go to hell, to go badly wrong (rude)
+hinna upp	to catch up with
+hoppsan hejsan	^ whoops, oops
+inte sant	isn't it?, right?
+ja jävlar	^ bloody hell (rude)
+jo tjena	^ yeah right, as if
+jäklar och anåda	^ good heavens, wow
+knyckla till	to crumple up
+larva sig	to fool around, to be silly
+ligga pyrt till	to be in trouble
+ligga risigt till	to be in trouble
+lika goda kålsupare	as bad as each other
+lätta på	to loosen, to ease, to relax
+låt gå	all right then, let it be
+mums filibabba	^ yum, yummy
+nu jävlar	^ now we're really going (rude)
+prutat och klart	and that's final (of a price)
+på senaste tiden	lately, recently
+på sista tiden	lately, recently
+på tok	wrong; far too
+se där	^ look at that, there you are
+skälva som ett asplöv	to shake like a leaf
+spä ut	to dilute, to water down
+svimma av	to faint, to pass out
+så in i vassen	terribly, awfully
+ta det piano	to take it easy
+tvi vale	^ ugh, yuck
+undan för undan	little by little, gradually
+utav fan	as hell, extremely (rude)
+utav helvete	as hell, extremely (rude)
+vara till lags	to please (someone)
+vete fan	^ who the hell knows (rude)
+vete fasen	^ who knows, heaven knows
+vette fan	^ who the hell knows (rude)
+vette fasen	^ who knows, heaven knows
+visst fan	^ oh right, damn it (rude)
+vyssan lull	^ hush-a-bye, lullaby
+slänga sig i väggen	eat your heart out! (you are no match for this)
+visa sig	to turn out, to become clear; to appear, to show yourself
+tänka sig	to imagine; to have in mind, to plan
+höra till	to belong to, to be one of
+klara sig	to manage, to get by; to come through safely
+bero på	to depend on; to be because of
+ställa sig	to go and stand; to take a view (on)
+som helst	any (vad som helst: anything); as much as you like
+i förväg	in advance, beforehand
+i stor utsträckning	to a large extent
+bestå av	to consist of, to be made of
+ta reda på	to find out
+känna sig	to feel (tired, happy, at home)
+se ut	to look, to appear; to pick out
+anstränga sig	to make an effort, to try hard
+anmäla sig	to sign up, to register
+arta sig	to turn out well, to take shape
+avlägsna sig	to leave, to go away
+bekanta sig	to get to know
+bete sig	to behave
+betjäna sig av	to make use of
+bära sig åt	to behave; to go about (doing something)
+finna sig	to put up with, to accept; to find yourself
+flytta sig	to move, to move over
+fåna sig	to fool around, to be silly
+föra sig	to carry yourself, to behave
+förbereda sig	to prepare, to get ready
+fördela sig	to be spread, to be divided
+föreställa sig	to imagine, to picture
+förhålla sig	to relate (to); to be, to stand (of how things are)
+förkyla sig	to catch a cold
+förlora sig	to get lost, to lose yourself
+förvissa sig	to make sure
+ge sig	to give in, to give up; to set off
+ge sig av	to leave, to set off
+ge sig på	to attack; to have a go at
+gifta sig	to get married, to marry
+glädja sig	to be glad, to look forward (to)
+gömma sig	to hide
+hämta sig	to recover
+hänföra sig	to relate (to), to date from
+hänge sig	to devote yourself to
+hävda sig	to assert yourself, to hold your own
+hålla sig till	to stick to, to keep to
+inställa sig	to appear, to turn up (when called)
+installera sig	to settle in
+kasta sig	to throw yourself, to rush
+klämma sig	to get pinched, to squeeze (through)
+komma sig för	to get round to
+lägga sig	to go to bed, to lie down; to die down
+lägga sig i	to interfere, to meddle
+legitimera sig	to show your ID
+lösa sig	to work out, to sort itself out
+nöja sig	to be content, to settle (for)
+passa sig	to watch out; to be suitable, to be proper
+presentera sig	to introduce yourself
+resa sig	to stand up, to get up; to rise up
+rätta sig	to follow, to go by
+samla sig	to pull yourself together; to gather
+skilja sig	to differ, to be different; to get divorced
+skicka sig	to behave yourself
+sluta sig	to close; to withdraw into yourself
+sluta sig till	to join; to work out, to conclude
+sträcka sig	to stretch, to reach; to extend
+sätta sig	to sit down; to settle
+ta sig	to make your way, to get (somewhere); to have (a cup of coffee)
+ta sig för	to do, to get up to
+te sig	to seem, to appear
+tåra sig	to fill with tears, to water
+uppehålla sig	to stay, to be (in a place); to dwell (on)
+utveckla sig	to develop
+vika sig	to give in, to give way; to fold
+vänja sig vid	to get used to
+vårda sig	to take care (of yourself)
+yttra sig	to speak, to give an opinion; to show itself
+ägna sig åt	to spend your time on, to devote yourself to
+sälla sig	to join
+åta sig	to take on, to undertake
+ägna sig	to devote yourself (ägna sig åt: to spend your time on)
+hämna sig	to take revenge; to come back to haunt you (det hämnar sig)
+tycka sig	to think you see, hear or feel something
+komma på	to think of, to come up with; to remember; to catch someone out
+ha tid	to have time
+ha lust	to feel like, to want to
+ha kul	to have fun
+ha roligt	to have fun
+ha otur	to be unlucky
+ha tillgång till	to have access to, to be able to use
+ha svårt	to find it hard
+ha svårt att	to find it hard to
+ha lätt att	to find it easy to
+ha på sig	to wear
+ha för avsikt	to intend
+gå bort	to die; to walk away
+gå sönder	to break, to stop working
+gå ner i vikt	to lose weight
+gå upp i vikt	to put on weight
+gå vilse	to get lost
+så klart	of course
+så mycket som möjligt	as much as possible
+så snart som möjligt	as soon as possible
+så fort som möjligt	as quickly as possible
+till höger	to the right, on the right
+till vänster	to the left, on the left
+bli kär	to fall in love
+bli arg	to get angry
+bli rädd	to become afraid
+bli sjuk	to fall ill
+bli klar	to be finished, to finish
+bli tvungen	to have to
+bli tvungen att	to have to
+bli förvånad	to be surprised
+bli trött	to get tired
+bli full	to get drunk
+bli gravid	to become pregnant
+än så länge	so far, for now
+från och med	from, starting from
+sätta igång	to start
+klä av sig	to get undressed
+klä ut sig	to dress up as something
+vara rädd	to be afraid
+vara tvungen	to have to
+vara överens	to agree
+vara överens om	to agree on
+vara försiktig	to be careful
+vara tyst	to be quiet
+vara förkyld	to have a cold
+ta med sig	to take with you, to bring
+ta av sig	to take off (clothes)
+ta farväl	to say goodbye
+ta farväl av	to say goodbye to
+ta tillvara	to make good use of
+ta sig igenom	to get through
+ta sin tid	to need a long time
+fatta beslut	to make a decision
+ställa en fråga	to ask a question
+ställa frågor	to ask questions
+ställa krav	to make demands
+komma hem	to come home
+komma i kontakt med	to get in touch with
+komma tillbaka	to come back
+komma igång	to get started
+tänka på	to think about
+tro på	to believe in
+prata om	to talk about
+delta i	to take part in
+drömma om	to dream of
+be om	to ask for
+tacka nej	to refuse, to say no
+tacka ja	to accept, to say yes
+reagera på	to react to
+få barn	to have a child
+få vara med	to be allowed to take part
+ge sig iväg	to leave, to set off
+göra slut med	to end a relationship with
+göra ont	to hurt
+göra sig redo	to get ready
+hålla käften	to shut up (rude)
+hålla tyst	to be quiet
+hålla andan	to hold your breath
+sträcka på sig	to stretch
+röra sig	to move
+vända sig om	to turn round
+vända sig till	to turn to; to be meant for
+vänja sig	to get used to it
+oroa sig för	to worry about
+låtsas som om	to pretend that
+sakna mening	to make no sense
+skilja sig från	to be different from
+stå upp	to stand up
+stå för	to be responsible for; to stand for
+slå fast	to establish, to state
+vakna upp	to wake up
+överens om	agreed on
+ett antal	a number of, several
+ett slags	a kind of
+en sorts	a kind of
+en massa	a lot of
+en stund	a while
+en dag	one day
+efter ett tag	after a while
+ett tag	a while
+flera gånger	several times
+för första gången	for the first time
+för länge sedan	a long time ago
+i början	at first, in the beginning
+i början av	at the beginning of
+i slutet	at the end
+i slutet av	at the end of
+i fred	in peace, alone
+i hemlighet	in secret
+i jämförelse med	compared with
+i mitten av	in the middle of
+i närheten av	near
+i taget	at a time
+i tron att	believing that
+i väg	away, off
+i vanliga fall	usually
+lika mycket	as much
+med avsikt	on purpose
+med tiden	over time
+mitt i	in the middle of
+mot bakgrund av	because of, given
+någon annan	someone else
+något annat	something else
+nästan aldrig	almost never
+om en stund	in a while
+på jakt efter	looking for
+på något sätt	somehow
+på samma sätt	in the same way
+på uppdrag av	on behalf of
+på väg att	about to
+sedan dess	since then
+steg för steg	step by step
+sluta med	to stop doing something
+ta plats	to sit down; to take up room
+utan att	without doing something

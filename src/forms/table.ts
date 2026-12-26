@@ -46,6 +46,8 @@ export interface FormTable {
   readonly size: { pairs: number; lemmas: number };
   /** The table as it was before each spelling's usual word was moved to the front (usual.ts); absent where none was. */
   readonly withoutUsual?: FormTable;
+  /** The word a spelling usually is, as counted in real text (usual.ts); undefined where none was counted. */
+  usualWord?(key: string): string | undefined;
 }
 
 /** Digit value of a base-36 character, or -1. */
