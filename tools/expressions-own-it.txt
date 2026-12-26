@@ -199,7 +199,6 @@ dare inizio a	to start
 dare ragione	to agree with
 dare luogo a	to cause, to lead to
 perdere tempo	to waste time
-mettersi a	to start (doing something)
 mettere in ordine	to tidy
 mettere a posto	to tidy, to put right
 venire in mente	to come to mind
@@ -226,12 +225,9 @@ cominciare a	to start to
 iniziare a	to start to
 provare a	to try to
 cercare di	to try to
-smettere di	to stop (doing something)
-finire per	to end up (doing something)
 pensare a	to think about
 sognare di	to dream of
 contare su	to count on
-man mano che	as, while (little by little)
 andare a trovare	to visit (a person)
 andare avanti	to go on, to continue
 andare bene	to be all right, to go well
@@ -267,3 +263,7 @@ sempre meno	less and less
 subito dopo	right after
 tutto il tempo	all the time
 mettersi a disposizione	to offer to help
+finire per	to end up doing something
+man mano che	as, little by little as
+mettersi a	to start doing something
+smettere di	to stop doing something

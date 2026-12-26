@@ -400,7 +400,6 @@ domagać się	to demand
 podjąć się	to agree to do, to take on
 podzielić się	to share
 dzielić się	to share; to be divided
-polegać na	to consist in; to rely on
 czekać na	to wait for
 patrzeć na	to look at
 myśleć o	to think about
@@ -483,3 +482,4 @@ za granicę	abroad (going there)
 pewnego dnia	one day
 tu i tam	here and there
 cieszyć się	to be happy; to enjoy, to have
+polegać na	to consist of; to rely on

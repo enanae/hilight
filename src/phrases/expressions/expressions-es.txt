@@ -1782,7 +1782,7 @@ declarar la guerra	to declare war
 dejar a salvo	to safeguard
 dejar atrás los vientos	to run like the wind
 dejar correr la pluma	to write spontaneously; to let words pour out onto the paper
-dejar de	to stop (doing something)
+dejar de	to stop doing something
 dejar de lado	to put aside, leave aside; to neglect
 dejar en el sitio	to kill; to knock dead
 dejar en flop	(of a video, post, song, etc.) to go bad
@@ -1824,7 +1824,7 @@ descanse en paz	rest in peace
 descubrir el agua tibia	to reinvent the wheel
 descubrirse el pastel	to be spilled, to be revealed; to come out (of a secret)
 desde cero	from scratch
-desde hace	for (a length of time), since
+desde hace	for, since (desde hace un año: for a year)
 desde luego	of course
 desde niño	man and boy, since one's childhood
 desde que	since
@@ -3409,7 +3409,7 @@ poner por encima	to prefer; to put (something) before or above
 poner por las nubes	to praise to the skies, to sing the praises of (to speak highly of)
 poner tierra en medio	to scram; to get away; to take to one's heels
 poner tierra por medio	to scram; to get away; to take to one's heels
-ponerse a	to start (doing something)
+ponerse a	to start doing something
 ponerse a disposición	to offer to help
 ponerse a la venta	to go on sale
 ponerse al corriente	to get in the loop; to clue oneself up; to find out

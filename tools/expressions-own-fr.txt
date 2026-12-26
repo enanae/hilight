@@ -223,7 +223,6 @@ avoir l'intention de	to intend to
 avoir du mal à	to find it hard to
 avoir confiance en	to trust
 avoir le droit de	to be allowed to
-avoir beau	to do in vain, however much you do
 avoir l'impression	to have the feeling
 il y a	there is, there are; ago (il y a deux ans: two years ago)
 il faut	it is necessary to, you must
@@ -245,8 +244,6 @@ faire beau	to be nice weather
 faire demi-tour	to turn back
 faire une promenade	to go for a walk
 faire l'amour	to make love
-faire de la peine	to make sad
-faire plaisir à	to please, to make happy
 faire preuve de	to show (a quality)
 faire en sorte que	to make sure that
 se souvenir de	to remember
@@ -263,7 +260,6 @@ s'habituer à	to get used to
 se marier avec	to marry
 se taire	to stop talking, to be silent
 se tromper	to be wrong, to make a mistake
-se tromper de	to choose the wrong one of
 se dépêcher	to hurry
 se passer	to happen
 se trouver	to be, to be located
@@ -287,7 +283,6 @@ tomber malade	to fall ill
 tomber sur	to come across, to find by chance
 en avoir marre	to be fed up
 en vouloir à	to be angry with, to hold something against
-être en train de	to be in the middle of (doing something)
 être d'accord	to agree
 être au courant	to know about it
 être en retard	to be late
@@ -304,11 +299,7 @@ poser des questions	to ask questions
 penser à	to think about
 rêver de	to dream of
 essayer de	to try to
-arrêter de	to stop (doing something)
-cesser de	to stop (doing something)
 commencer à	to start to
-finir par	to end up (doing something)
-continuer à	to go on (doing something)
 réussir à	to manage to
 arriver à	to arrive at; to manage to
 oublier de	to forget to
@@ -331,7 +322,16 @@ la plupart du temps	most of the time
 peut-être que	perhaps
 plus tard	later
 quelqu'un d'autre	someone else
-sans que	without (something happening)
 tout au long de	throughout, during the whole of
 une fois que	once, as soon as
 un peu de	a little
+arrêter de	to stop doing something
+avoir beau	to do something in vain (j'ai beau essayer: however hard I try)
+cesser de	to stop doing something
+continuer à	to go on doing something
+faire de la peine	to make someone sad
+faire plaisir à	to please, to make someone happy
+finir par	to end up doing something
+sans que	without (sans que personne le sache: without anyone knowing)
+se tromper de	to get the wrong (se tromper de porte: to go to the wrong door)
+être en train de	to be in the middle of doing something

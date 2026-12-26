@@ -1288,7 +1288,7 @@ fin troppo	intensified version of troppo (determiner); way too much
 fin verso	at about (a time)
 finché avrò fiato	as long as I live; so long as I can breathe
 finché non	until
-finire per	to end up (doing something)
+finire per	to end up doing something
 fino a	up to (no more than); till, until, to (time)
 fino a prova contraria	until proven otherwise
 fino a quando	until; as long as
@@ -1722,7 +1722,7 @@ mai e poi mai	never ever, absolutely never
 mai più	never again, nevermore
 mal comune mezzo gaudio	a trouble shared is a trouble halved
 male che vada	at worst, worst case scenario
-man mano che	as, while (little by little)
+man mano che	as, little by little as
 mancare di qualche rotella	to be one brick short of a full load, to be a shingle short
 mancare di rispetto	to be rude (to); to offend; to lack respect (for)
 manco per sogno	in your dreams
@@ -1807,7 +1807,7 @@ mettere un freno	to curb; to put the brakes on; to put a stop to
 mettere una pezza	to patch; to apply a quick fix
 mettere una pietra sopra	to give up in continuing an activity; to put behind one; to bury
 mettere una toppa	to patch up; to apply a quick fix or remedy (to); to provisionally mitigate
-mettersi a	to start (doing something)
+mettersi a	to start doing something
 mettersi a disposizione	to offer to help
 mettersi all'opera	to put oneself to work
 mettersi comodo	to make yourself comfortable
@@ -2297,7 +2297,7 @@ sic et sempliciter	as it is, as is, as it stands, without any change
 signore e signori	ladies and gentlemen
 sine die	sine die (indefinitely)
 sino a	until, up to
-smettere di	to stop (doing something)
+smettere di	to stop doing something
 sognare ad occhi aperti	to daydream
 sognare di	to dream of
 sogni d'oro	sweet dreams!

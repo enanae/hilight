@@ -449,7 +449,6 @@ eile haben	to be in a hurry
 es eilig haben	to be in a hurry
 eine rolle spielen	to play a part; to matter
 keine rolle spielen	not to matter
-bescheid sagen	to tell, to let know
 bescheid wissen	to know about it
 zur verfügung	available, ready to be used
 zur verfügung stehen	to be available
@@ -474,7 +473,6 @@ teilnehmen an	to take part in
 träumen von	to dream of
 achten auf	to pay attention to
 seit langem	for a long time
-seit kurzem	for a short time
 von nun an	from now on
 ausschau halten	to look out for
 ausschau halten nach	to look out for
@@ -532,13 +530,11 @@ in eile	in a hurry
 mit absicht	on purpose
 mit der zeit	over time, gradually
 nach möglichkeit	if possible
-ohne dass	without (something happening)
 ohne zweifel	without doubt
 rund um	around
 so schnell wie möglich	as quickly as possible
 trotz allem	in spite of everything
 unter umständen	possibly, perhaps
-unter der bedingung	on condition
 vor allen dingen	above all
 bis dahin	until then; by then
 noch nie	never before
@@ -547,3 +543,7 @@ schon wieder	again, yet again
 wie immer	as always
 am ende	at the end of; in the end
 am anfang	at the beginning; at first
+bescheid sagen	to tell, to let someone know
+ohne dass	without
+seit kurzem	recently, for a short time now
+unter der bedingung	on condition that

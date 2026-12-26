@@ -5025,7 +5025,7 @@ legge ut	to post (online); to put out; to pay in advance
 legge ut om #	to hold forth about; to explain at length
 legge ved #	to enclose; to attach
 legge veien om #	to stop off at; to go by way of
-legge vekt på	to think important, to stress
+legge vekt på	to think something important, to stress
 legge vekt på #	to emphasize; to attach importance to
 legge vinn på #	to take pains to; to make an effort to
 legitimere seg	to show identification; to prove one's identity
@@ -8777,7 +8777,7 @@ ute av lage	out of order; not as usual
 ute av spill	out of action; out of the game
 ute av vater	out of balance; off-balance
 ute i felten	out in the field
-uten at	without (something happening)
+uten at	without
 uten en tråd	without a stitch on; stark naked
 uten et vindpust	without a breath of wind
 uten lov og dom	without trial

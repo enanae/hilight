@@ -431,7 +431,7 @@ bei weitem	by far
 beim besten willen	with the best will in the world
 beitragen zu	to contribute to (to give something, that is or becomes part of a larger whole)
 bekennen sich zu	to pledge oneself (to), to commit (to), to declare one's affiliation (with), to take a stand (on)
-bescheid sagen	to tell, to let know
+bescheid sagen	to tell, to let someone know
 bescheid wissen	to know about it
 besser spät als nie	better late than never
 besser stumm als dumm	In certain situations, it is smarter to not express one's opinions
@@ -1288,7 +1288,7 @@ oben genannt	mentioned above, aforementioned
 oben ohne	topless, shirtless
 oder so	or something like that
 ohne beschränkung der allgemeinheit	without loss of generality
-ohne dass	without (something happening)
+ohne dass	without
 ohne mampf kein kampf	an army marches on its stomach
 ohne punkt und komma	lengthy and rapid, without pause, possibly also somewhat incoherent
 ohne trauschein	unmarried, without being married (of a couple, especially in the context of cohabitation)
@@ -1342,7 +1342,7 @@ sehr gerne	with pleasure, gladly; you're welcome
 sei's drum	whatever, never mind, so be it
 seinen augen nicht trauen	to not believe one's eyes
 seinen grund haben in	to be due to, have its reason in
-seit kurzem	for a short time
+seit kurzem	recently, for a short time now
 seit langem	for a long time
 selbst wenn	even if
 shit happens	shit happens
@@ -2327,7 +2327,7 @@ unter dem messer	under the knife
 unter dem strich	in total, in summary, all things considered, at the end of the day
 unter den hammer kommen	to go under the hammer (to get auctioned off, often forcibly)
 unter den teppich kehren	sweep something under the rug
-unter der bedingung	on condition
+unter der bedingung	on condition that
 unter der woche	during the week; on weekdays
 unter die gürtellinie gehen	to go below the belt
 unter die haube bringen	to marry (a woman)

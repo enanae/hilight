@@ -177,7 +177,6 @@ verliefd worden	to fall in love
 verliefd worden op	to fall in love with
 boos worden	to get angry
 ziek worden	to fall ill
-sinds kort	since a short time ago
 al lang	for a long time already
 ook al	even though, even if
 voor zover	as far as
@@ -210,12 +209,10 @@ op straat	in the street
 op weg	on the way
 op weg naar	on the way to
 over een tijdje	in a while
-rekening houden	to consider others, to be prepared
 steeds weer	again and again
 tegen de tijd dat	by the time that
 te midden van	in the middle of, among
 tot stand brengen	to bring about
-van toepassing	that applies, relevant
 vanaf nu	from now on
 vragen stellen	to ask questions
 een vraag stellen	to ask a question
@@ -233,6 +230,9 @@ een einde maken aan	to put an end to
 duidelijk maken	to make clear
 zo ver mogelijk	as far as possible
 zo goed mogelijk	as well as possible
-zonder dat	without (something happening)
 op het moment dat	at the moment when
 een stuk of	about (with a number)
+rekening houden	to take into account, to allow for
+sinds kort	recently
+van toepassing	applicable, relevant
+zonder dat	without

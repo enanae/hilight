@@ -232,7 +232,6 @@
 под руководством	led by
 после того как	after
 при этом	at the same time, and also
-при условии	on condition
 при виде	at the sight of
 рядом с	next to
 с точки зрения	from the point of view of
@@ -279,3 +278,4 @@
 именно поэтому	that is exactly why
 с целью	in order to, for the purpose of
 в пользу	in favour of; for the good of
+при условии	on condition that

@@ -542,7 +542,6 @@ have tillid til	to trust
 have at gøre med	to have to do with
 have svært ved	to find it hard to
 have let ved	to find it easy to
-have med at gøre	to have to do with it
 have held	to be lucky
 have held med	to succeed in
 gå i stykker	to break, to stop working
@@ -750,14 +749,15 @@ på trods af at	although
 siden da	since then
 stadig væk	still
 trin for trin	step by step
-uden at	without (doing something)
 uden for	outside
 ud over	besides; beyond
 ud af	out of
-ved at	by (doing something); about to
 ved et uheld	by accident
 en del af	a part of, some of
 frem for alt	above all
 være tale om	to be a question of, to be about
 have vanskeligt ved	to find it hard to
 for at	in order to, to
+have med at gøre	to have to do with
+uden at	without doing something
+ved at	by doing something; about to

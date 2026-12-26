@@ -212,7 +212,6 @@ fazer perguntas	to ask questions
 fazer barulho	to make noise
 fazer fila	to queue
 fazer bem	to be good for; to do well
-fazer com que	to make (something happen)
 fazer sucesso	to be a success
 fazer uso de	to use
 fazer amizade	to make friends
@@ -299,7 +298,6 @@ tratar-se de	to be about, to be
 tratar de	to deal with; to be about
 rir de	to laugh at
 começar a	to start to
-parar de	to stop (doing something)
 tentar de novo	to try again
 conseguir fazer	to manage to do
 desistir de	to give up
@@ -353,5 +351,7 @@ sem falta	without fail
 sem parar	without stopping
 todos os dias	every day
 vale a pena	it is worth it
-ter sede	to be thirsty; to have its main office
-ter sede em	to have its main office in
+fazer com que	to make something happen, to cause
+parar de	to stop doing something
+ter sede	to be thirsty; to be based (of a company)
+ter sede em	to be based in

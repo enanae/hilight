@@ -315,7 +315,6 @@ juuri niin	exactly
 juuri silloin	just then
 kaikin tavoin	in every way
 kaikesta huolimatta	in spite of everything
-kaikista huolimatta	in spite of all
 kaksi kertaa	twice
 kerran viikossa	once a week
 kesken kaiken	suddenly, in the middle of everything
@@ -380,3 +379,4 @@ siihen asti	until then
 siihen asti kun	until
 siitä lähtien kun	since
 siitä lähtien kuin	since
+kaikista huolimatta	in spite of everything

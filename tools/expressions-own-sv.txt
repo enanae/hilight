@@ -843,7 +843,6 @@ ta av sig	to take off (clothes)
 ta farväl	to say goodbye
 ta farväl av	to say goodbye to
 ta tillvara	to make good use of
-ta plats	to sit down; to need room
 ta sig igenom	to get through
 ta sin tid	to need a long time
 fatta beslut	to make a decision
@@ -863,7 +862,6 @@ be om	to ask for
 tacka nej	to refuse, to say no
 tacka ja	to accept, to say yes
 reagera på	to react to
-sluta med	to stop (doing something)
 få barn	to have a child
 få vara med	to be allowed to take part
 ge sig iväg	to leave, to set off
@@ -927,4 +925,6 @@ på uppdrag av	on behalf of
 på väg att	about to
 sedan dess	since then
 steg för steg	step by step
-utan att	without (doing something)
+sluta med	to stop doing something
+ta plats	to sit down; to take up room
+utan att	without doing something

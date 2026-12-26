@@ -168,7 +168,6 @@ holde munn	to be quiet
 holde pusten	to hold your breath
 holde styr på	to keep track of
 legge merke til	to notice
-legge vekt på	to think important, to stress
 legge skjul på	to hide (a feeling, a fact)
 gå i stykker	to break, to stop working
 gå glipp av	to miss
@@ -360,7 +359,6 @@ på ordentlig	for real
 på grunn av at	because
 siden da	since then
 til venstre	to the left, on the left
-uten at	without (something happening)
 uten tvil	without doubt
 ved et uhell	by accident
 hver dag	every day
@@ -371,3 +369,5 @@ komme på	to think of, to remember; to arrive on
 komme på besøk	to come to visit
 komme på vippen	to hold the deciding votes
 være på besøk	to be visiting
+legge vekt på	to think something important, to stress
+uten at	without

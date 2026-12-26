@@ -1885,7 +1885,7 @@ slita upp	to tear open
 slug som en räv	sly as a fox
 slumpa sig	to happen by chance, to just so happen
 slumra till	doze off
-sluta med	to stop (doing something)
+sluta med	to stop doing something
 sluta sig	to close; to withdraw into yourself
 sluta sig till	to join; to work out, to conclude
 sluta upp	to join up (with others); to support (as a group)
@@ -2260,7 +2260,7 @@ ta miste på	to mistake
 ta mod till sig	to gather one's courage, to take one's courage in both hands
 ta någon på orden	to take somebody literally: to assume that someone meant what they said – literally
 ta om hand	to take care of
-ta plats	to sit down; to need room
+ta plats	to sit down; to take up room
 ta på	to put on (a piece of clothing, jewelry, etc.); to don; to take on (assume)
 ta på allvar	to take (something or someone) seriously
 ta på bar gärning	to catch red-handed
@@ -2473,7 +2473,7 @@ ur askan i elden	out of the frying pan into the fire
 ur funktion	out-of-service, not functional
 ursäkta sig	to apologize (for a mistake or the like)
 ut och in	inside out
-utan att	without (doing something)
+utan att	without doing something
 utan dess like	Implicates grandeur, rarity or inequivalence: like no other
 utan tvekan	without doubt
 utan undantag	without exception

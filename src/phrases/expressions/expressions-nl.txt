@@ -815,7 +815,7 @@ recht voor zijn raap	forthright, direct, straightforward
 recht zo die gaat	straight ahead, without changing course
 rechttoe rechtaan	straightforwardly, in a straightforward way
 regenen dat het giet	to rain cats and dogs (to rain very heavily)
-rekening houden	to consider others, to be prepared
+rekening houden	to take into account, to allow for
 rekening houden met	to take into account
 rond de pot draaien	to beat around the bush
 roomser dan de paus	more Catholic than the Pope
@@ -823,7 +823,7 @@ s'il vous plaît	^ please, if you please
 schapen met bokken verdelen	to apply a double standard
 schip ahoi	^ ship ahoy (used to hail or attract attention to a ship)
 schitteren door afwezigheid	to be conspicuous by one's absence
-sinds kort	since a short time ago
+sinds kort	recently
 slaan op	to refer to, to mean, to have to do with
 slag om slinger	again and again, all the time, frequently, regularly
 slapen als een roos	to be fast asleep
@@ -1021,7 +1021,7 @@ van stadswege	by the city council
 van stal halen	to trot out, to drag out
 van tevoren	beforehand, in advance
 van tijd tot tijd	from time to time
-van toepassing	that applies, relevant
+van toepassing	applicable, relevant
 van top tot teen	head to toe, head to foot, from top to bottom
 van twee walletjes eten	to butter one's bread on both sides
 van wal steken	to begin telling a long story or monologue, to start talking for a long time
@@ -1182,7 +1182,7 @@ zo te zien	apparently
 zo ver mogelijk	as far as possible
 zoeken naar	to look for
 zonder aanzien des persoons	indiscriminately, without discrimination
-zonder dat	without (something happening)
+zonder dat	without
 zonder slag of stoot	without a fight, without putting up a fight, meekly
 zonder twijfel	undoubtedly, surely, definitely, without doubt
 zorgen voor	to take care of, to see to, to arrange, to make sure; to care for, to nurse

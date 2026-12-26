@@ -779,7 +779,7 @@ fazer as pazes	to make up, to make peace, to reconcile
 fazer barulho	to make noise
 fazer bem	to be good for; to do well
 fazer calor	to be hot (the weather)
-fazer com que	to make (something happen)
+fazer com que	to make something happen, to cause
 fazer companhia	to keep company
 fazer compras	to go shopping
 fazer das tripas coração	to bend over backwards, to move heaven and earth (to make an enormous effort)
@@ -1116,7 +1116,7 @@ para sempre	forever (for all time, for all eternity; for an infinite amount of t
 para todos os efeitos	for all intents and purposes
 para trás	backwards (towards the back)
 para variar	for a change (as a departure from the usual)
-parar de	to stop (doing something)
+parar de	to stop doing something
 pari passu	pari passu
 participar de	to take part in
 partir o coração de	to break someone's heart (to cause a person to feel grief or sadness)
@@ -1445,8 +1445,8 @@ ter que	to have to, must
 ter razão	to be right
 ter saudades	to miss someone or something
 ter saudades de	to miss (someone or something)
-ter sede	to be thirsty; to have its main office
-ter sede em	to have its main office in
+ter sede	to be thirsty; to be based (of a company)
+ter sede em	to be based in
 ter sentido	to make sense
 ter sono	to be sleepy
 ter sorte	to be lucky

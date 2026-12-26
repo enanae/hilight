@@ -58,7 +58,7 @@ arriver à	to arrive at; to manage to
 arriver à bon port	to arrive safe and sound, to reach one's destination safely
 arriver à ses fins	to get one's way, to have one's way, to achieve one's goals, to achieve one's ends
 arrondir les angles	to smooth things out, to smooth things over
-arrêter de	to stop (doing something)
+arrêter de	to stop doing something
 as-tu besoin d'aide	do you need help?
 assigner à résidence	to put under house arrest
 assurer ses arrières	to cover one's back, to cover one's rear (to take precautions in order to avoid criticism)
@@ -264,7 +264,7 @@ avec tambour et trompette	noisily, with clamour, with great fanfare
 avez-vous besoin d'aide	do you need help?
 avoir accès	to have access
 avoir affaire à	to have to deal with
-avoir beau	to do in vain, however much you do
+avoir beau	to do something in vain (j'ai beau essayer: however hard I try)
 avoir besoin de	to need
 avoir chaud	to be hot (a person)
 avoir confiance en	to trust
@@ -512,7 +512,7 @@ cela étant dit	that being so, that being said, then again, however
 censé tel	so presumed; supposed (to be) (presumed to be thus; supposedly such; reckoned as such)
 cent sept ans	a long time
 ces jours-ci	these days, currently
-cesser de	to stop (doing something)
+cesser de	to stop doing something
 chacun pour soi	every man for himself
 changer de bord	to change sides, to box the compass; to switch teams (to change one's sexual orientation)
 changer de mains	to change hands
@@ -587,7 +587,7 @@ compter les moutons	to count sheep (to attempt to go to sleep by doing something
 conformément à	in accordance with, in keeping with
 connaître de vue	to know by sight
 continuer sur une lancée	to keep going on a specific path or course
-continuer à	to go on (doing something)
+continuer à	to go on doing something
 contrairement à	unlike; as opposed to
 contre toute attente	very unexpectedly, against expectations, against all odds
 contre vents et marées	through thick and thin, against all odds, come hell or high water
@@ -1446,7 +1446,7 @@ faire connaissance	to get to know each other
 faire de l'esprit	to (try to be) witty, to make quips
 faire de l'ombre	to block (someone's) light; to outshine, to eclipse, to overshadow
 faire de la figuration	to make up the numbers
-faire de la peine	to make sad
+faire de la peine	to make someone sad
 faire de son mieux	to do as best one can, to do one's best, to do one's utmost, to give it one's best shot
 faire de vieux os	to live long, to make it to old age, to grow old
 faire demi-tour	to turn back
@@ -1563,7 +1563,7 @@ faire peu de cas	to neglect, to disregard, to consider trivial
 faire peur	to frighten
 faire place	to make way
 faire plaisir	to please, to make happy
-faire plaisir à	to please, to make happy
+faire plaisir à	to please, to make someone happy
 faire preuve	to show, to demonstrate
 faire preuve de	to show (a quality)
 faire que fou	to act like a madman, to act crazy
@@ -1630,7 +1630,7 @@ filer entre les doigts	to slip through someone's fingers, to slip away
 filer par le bout	to slip the anchor
 filer à l'anglaise	to take French leave
 fin de race	decadent, effete
-finir par	to end up (doing something)
+finir par	to end up doing something
 finir ses jours	to end one's days, to spend the rest of one's life, to spend one's last days
 finir sous les ponts	to end up homeless
 flairer le vent	to see which way the wind is blowing
@@ -2822,7 +2822,7 @@ sans parler de	to say nothing of, not to mention, not to speak of, let alone
 sans problème	easily
 sans précédent	unprecedented
 sans prétention	unpretentious, unpretentiously; modest, humble; cheap and cheerful
-sans que	without (something happening)
+sans que	without (sans que personne le sache: without anyone knowing)
 sans queue ni tête	nonsensical
 sans relâche	relentlessly, tirelessly
 sans rire	no joke; seriously
@@ -2960,7 +2960,7 @@ se tordre de douleur	to writhe in pain
 se tordre de rire	to be in stitches, to be convulsed with laughter
 se tordre les côtes	to be in stitches
 se tromper	to be wrong, to make a mistake
-se tromper de	to choose the wrong one of
+se tromper de	to get the wrong (se tromper de porte: to go to the wrong door)
 se trouver	to be, to be located
 se voiler la face	to look the other way, to bury one's head in the sand, to lie to oneself
 secouer la tête	to shake one's head
@@ -3915,7 +3915,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 être en mauvais termes	to be on bad terms
 être en mauvaise odeur	to have an ill name
 être en retard	to be late
-être en train de	to be in the middle of (doing something)
+être en train de	to be in the middle of doing something
 être juge et partie	to act as judge in an affair in which one has a stake
 être le cas	be the case
 être obligé de	to have to

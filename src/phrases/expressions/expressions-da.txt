@@ -470,7 +470,7 @@ have i sinde	intend, have in mind
 have let ved	to find it easy to
 have lyst	to want to, to feel like it
 have lyst til	to feel like, want to
-have med at gøre	to have to do with it
+have med at gøre	to have to do with
 have noget på samvittigheden	guilty conscience
 have ondt	to be in pain
 have ondt i	to have a pain in
@@ -1289,7 +1289,7 @@ uddanne sig	to pursue a degree; to educate oneself
 ude af stand til	incapable
 ude hvor kragerne vender	middle of nowhere
 ude på noget	up to something; planning mischief
-uden at	without (doing something)
+uden at	without doing something
 uden at tøve	without hesitation
 uden for	outside
 uden hensyn til	regardless of
@@ -1320,7 +1320,7 @@ vare ved	^ to persist, continue
 varme op	to warm up, to heat up
 vaske op	do the dishes
 vaske sine hænder	to wash one's hands; to absolve oneself of guilt; to (successfully) evade consequences
-ved at	by (doing something); about to
+ved at	by doing something; about to
 ved et uheld	by accident
 ved gud	^ by God
 ved hjælp af	through, by means of
