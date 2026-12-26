@@ -1234,3 +1234,6 @@
 являтися	Verb	to be; to appear
 перебити	Verb	to interrupt; to kill
 студент	Noun	student
+чистий	clean
+світити	Verb	to shine; to light
+плита	Noun	stove; slab, plate

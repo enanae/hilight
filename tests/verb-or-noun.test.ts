@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 import { loadGrammarLists } from '../src/text/grammar-lists';
+import { ADJECTIVE_BEFORE_VERB } from '../src/text/degree-words';
 import { ANY_BUT_VERB } from '../src/text/verb-or-noun';
 
 /** The class of the word in [brackets]. */
@@ -51,10 +52,13 @@ const COMMANDS: readonly (readonly [string, string])[] = [
   ['fr', '[Mets] ta veste.'],
   ['it', '[Imposta] la sveglia.'],
   ['pt', '[Procura] outra vez.'],
+  ['pt', '[Liga] a luz.'],
+  ['pt', '[Toca] o sino.'],
+  ['es', '[Tira] la pelota.'],
 ];
 
 describe('a word that can be a verb and something else, read by the words beside it', () => {
-  beforeAll(() => Promise.all([...new Set([...Object.keys(VERBS), ...Object.keys(OTHERS), 'fi'])].map(loadGrammarLists)));
+  beforeAll(() => Promise.all([...new Set([...Object.keys(VERBS), ...Object.keys(OTHERS), 'fi', 'uk', 'pl', 'hi'])].map(loadGrammarLists)));
 
   it.each(Object.entries(VERBS).flatMap(([lang, sentences]) => sentences.map((sentence) => [lang, sentence] as const)))('%s: the verb in "%s"', (lang, sentence) => {
     expect(VERB_CLASSES).toContain(read(lang, sentence));
@@ -80,6 +84,58 @@ describe('a word that can be a verb and something else, read by the words beside
     ['pt', '[Gosto] de ti.'],
   ])('%s: "I" or "you" left unsaid in "%s"', (lang, sentence) => {
     expect(read(lang, sentence)).toBe('verb');
+  });
+
+  it.each([
+    ['fr', '[Écoute]-moi.'],
+    ['fr', '[Lave]-toi les mains.'],
+    ['pt', '[Conta]-me tudo.'],
+    ['tr', 'Masaya [koy].'],
+    ['tr', 'Arabaya [bin].'],
+    ['tr', 'Yemeğini [ye].'],
+    ['it', 'Mi [dai] il libro?'],
+    ['pl', 'On [je] jabłko.'],
+    ['uk', 'Я [їм] рис.'],
+    ['hi', 'बच्चे [खेल] रहे हैं।'],
+    ['hi', 'बच्चा [सो] रहा है।'],
+    ['hi', 'मैं [सोना] चाहता हूँ।'],
+    ['hi', 'मुझे पानी [दो]।'],
+    ['hi', 'मेरी बस [छूट] गई।'],
+  ])('%s: the verb of an everyday sentence, "%s"', (lang, sentence) => {
+    expect(read(lang, sentence)).toBe('verb');
+  });
+
+  it.each([
+    ['da', 'De har en stor [have].', 'noun'],
+    ['da', 'Må jeg [have] vand?', 'verb'],
+    ['da', 'De har en [have].', 'noun'],
+    ['nl', 'We zwemmen in het [meer].', 'noun'],
+    ['nl', 'Het is [laat].', 'adjective'],
+    ['fr', 'Il est [neuf] heures.', 'noun'],
+    ['fr', 'Il a un vélo [neuf].', 'adjective'],
+    ['es', 'Vivo [solo].', 'adjective'],
+    ['es', 'El baño está [ocupado].', ADJECTIVE_BEFORE_VERB],
+    ['es', 'He [cerrado] la puerta.', 'verb'],
+    ['pt', 'Já tinha [fechado] a porta.', 'verb'],
+    ['pt', 'Tem [cuidado]!', 'noun'],
+    ['fr', 'La porte est [fermée].', ADJECTIVE_BEFORE_VERB],
+    ['fr', 'La porte est [fermée] par le vent.', undefined],
+    ['it', 'Sono [occupato].', ADJECTIVE_BEFORE_VERB],
+    ['it', 'Sei [detenuti].', undefined],
+    ['es', 'El libro es [aburrido].', ADJECTIVE_BEFORE_VERB],
+    ['it', 'Il film è [iniziato].', undefined],
+    ['es', 'Está [arriba].', 'adverb'],
+    ['pt', 'Está [demasiado] quente.', 'adverb'],
+    ['pl', 'Znam [je].', 'pronoun'],
+    ['hi', 'मैं [बस] से जाता हूँ।', 'noun'],
+    ['hi', 'चाय में [चीनी] डालो।', 'noun'],
+    ['hi', 'मैं [आम] खाता हूँ।', 'noun'],
+  ])('%s: the class of an everyday word in "%s"', (lang, sentence, wordClass) => {
+    expect(read(lang, sentence)).toBe(wordClass);
+  });
+
+  it('leaves the Hindi words with two meanings as they are where nothing beside them tells', () => {
+    for (const sentence of ['वह [चीनी] भाषा बोलता है।', '[आम] लोग खुश हैं।', '[बस] एक मिनट।', '[दो] बच्चे आए।']) expect(read('hi', sentence)).toBeUndefined();
   });
 
   it('reads a noun where a sentence starts with one', () => {

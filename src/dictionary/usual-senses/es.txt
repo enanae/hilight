@@ -545,7 +545,7 @@ oración	prayer
 orden	Noun	order
 ordenamiento	ordering
 ordenanza	ordinance
-oído	ear
+oído	Noun	ear; hearing
 padrón	pattern
 par	Noun	pair, couple
 parado	standing
@@ -838,3 +838,9 @@ dato	Noun	piece of information; (datos) data
 cápita	Noun	person, head
 conservador	Adjective	conservative
 conservador	Noun	a conservative
+pescado	Noun	fish
+baño	Noun	bathroom; bath
+café	Noun	coffee
+triste	Adjective	sad
+suelo	Noun	floor, ground
+piso	Noun	floor; flat, apartment

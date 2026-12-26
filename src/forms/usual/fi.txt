@@ -522,3 +522,8 @@ ylös ylös
 äärimmäisen äärimmäinen
 voitko voida
 lähettikö lähettää
+kettu kettu
+muna muna
+painava painava
+synnyin syntyä
+sataa sataa

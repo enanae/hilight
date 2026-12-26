@@ -2316,3 +2316,15 @@ setelan	Noun	suit (clothes)
 setelan	Noun	setting
 sendawa	Noun	burp, belch
 cek	Verb	to check
+papa	father
+menggonggong	to bark
+kaus	shirt
+jemput	to fetch, to pick up
+om	Noun	uncle
+kangen	Verb	to miss, to long for
+permisi	Interjection	excuse me
+nggak	Adverb	not, no (informal)
+enggak	Adverb	not, no (informal)
+gak	Adverb	not, no (informal)
+ketemu	Verb	to meet; to find
+lo	Pronoun	you (informal)

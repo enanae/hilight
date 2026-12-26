@@ -1118,3 +1118,4 @@ złych zły
 żądanie żądanie
 padłem paść
 sprzedaj sprzedać
+zajęty zajęty

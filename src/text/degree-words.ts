@@ -16,12 +16,14 @@
  */
 import { everyForm, loadedParadigms } from '../forms/paradigms';
 import { grammarLists } from './grammar-lists';
-import { isNounAfterHave, isParticipleAfterHelpingVerb } from './helping-verbs';
+import { isNounAfterHave, isParticipleAfterHelpingVerb, isStateAfterToBe } from './helping-verbs';
 import { modernForm } from '../forms/registry';
 import { primaryLanguage } from './word-key';
 
 /** The class the analysers name an adjective-or-adverb slot by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_DEGREE_WORD = 'adjective or adverb';
+/** A participle that says how something is: its adjective, or its verb where the dictionary has none. */
+export const ADJECTIVE_BEFORE_VERB = 'adjective before verb';
 
 /** Whether the word right before (the sentence's text before the word) is an article that may also be a pronoun. */
 export function afterArticleOrPronoun(before: string, lang: string): boolean {
@@ -139,6 +141,18 @@ function afterSubjectAtClauseStart(before: string, last: string, lang: string): 
 }
 
 /**
+ * Spanish and Portuguese "to be" for how something is just now: "está [ocupado]" is "busy", where the verb "to occupy" was
+ * shown (26 Dec 2026). The adjective where the dictionary has one, else the verb ("está [haciendo]"), and never a noun ("está
+ * [hecho]", not "fact"); the sentence's translation chooses among both.
+ */
+const FORMS_OF_ESTAR = /^(?:estoy|estás?|estamos|están|estab(?:a|as|an)|estábamos|estuv(?:o|e|ieron|imos)|estar|est(?:é|én)|estou|estão|estav(?:a|am|as)|estávamos|estev(?:e|am)|estiveram|esteja|estejam)$/u;
+/** "Está [arriba]", upstairs, not the verb "to dock"; "está [cerca]", near, not "fence"; "está [demasiado] quente", too hot. */
+const ADVERB_AFTER_ESTAR = new Set('arriba abajo cerca lejos fuera dentro acima abaixo perto longe fora demasiado medio meio'.split(' '));
+/** "Está [considerado] como un clásico", regarded, not the adjective "considerate". */
+const CONSIDERED = /^considerad[oa]s?$/u;
+const isAfterEstar = (last: string, lang: string): boolean => ['es', 'pt'].includes(primaryLanguage(lang)) && FORMS_OF_ESTAR.test(last);
+
+/**
  * The word's class from the word before it (the sentence's text before the word), when that says it; else undefined.
  * `grammarWord`: the word is one of the language's grammar words, which an article does not make a noun ("una de las":
  * de, whose dictionary lists the letter D as a noun). `word`, when given, is the word itself: after an article, one the
@@ -161,11 +175,13 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (!last || grammarWord) return undefined;
   if (isNounAfterHave(last, lang, word)) return AFTER_ARTICLE;
   if (isParticipleAfterHelpingVerb(last, second, lang, word)) return BEFORE_INFINITIVE;
+  if (isStateAfterToBe(last, lang, word, after)) return ADJECTIVE_BEFORE_VERB;
   // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
   if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
   if (lists.has('articles', last)) return classBeforeNoun(last, after, lang, word);
   // Words after which a noun or a verb is nearly always the one, as counted in real text ("i frykt", "har landet").
   if (lists.has('noun-after', last)) return classBeforeNoun(last, after, lang, word);
+  if (isAfterEstar(last, lang) && !CONSIDERED.test(word ?? '')) return word !== undefined && ADVERB_AFTER_ESTAR.has(word) ? 'adverb' : ADJECTIVE_BEFORE_VERB;
   if (lists.has('verb-after', last)) return BEFORE_INFINITIVE;
   return second && lists.has('articles', second) && (lists.has('before-noun', last) || isAdjectiveForm(last, lang)) ? AFTER_ARTICLE : undefined;
 }

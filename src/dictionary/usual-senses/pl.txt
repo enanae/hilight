@@ -315,3 +315,5 @@ jagoda	Noun	berry
 uprzedzić	to notify in advance
 uruchamiać	to activate start launch boot
 toczyć	Verb	to roll; with się: to go on, to take place
+marchewka	Noun	carrot
+dół	Noun	bottom, lower part; pit

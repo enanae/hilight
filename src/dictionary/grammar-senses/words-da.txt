@@ -16,3 +16,5 @@ fremtrædende	Adjective	prominent
 gennemgående	Adjective	general, all through
 styret	Verb	to steer, to govern
 forenede	Adjective	united
+født	Adjective	born
+luk	Verb	to close, to shut

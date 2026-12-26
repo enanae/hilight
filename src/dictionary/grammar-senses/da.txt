@@ -226,6 +226,7 @@ bliver	Verb	becomes, gets, will be
 bliver	Auxiliary	is, are (before a past form: is done)
 blive	Verb	become, be, get
 have	Verb	have
+have	Noun	garden
 får	Verb	gets, receives
 fik	Verb	got, received
 gør	Verb	does, do, makes

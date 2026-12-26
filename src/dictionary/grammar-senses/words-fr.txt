@@ -21,3 +21,4 @@ impressionnant	Adjective	impressive
 élève	Verb	to raise, to bring up
 élevé	Verb	to raise, to bring up
 étonné	Verb	to surprise
+fatiguée	Adjective	tired

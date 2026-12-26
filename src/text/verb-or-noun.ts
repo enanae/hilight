@@ -30,6 +30,8 @@ interface Place {
   startsSentence: boolean;
   /** Whether the sentence ends in a question mark. */
   asks: boolean;
+  /** The pronoun a hyphen joins to the word: moi in "Écoute-moi". */
+  joined?: string;
   /** The word right after; undefined at the end of a clause. */
   next?: string;
   nextPrinted?: string;
@@ -159,6 +161,8 @@ const DUTCH_PARTICIPLE = /^(?:ge|be|ver|ont).*[td]$|ende?$/u;
 /** Nouns spelled like an infinitive that are the noun after "the". */
 const DUTCH_NOUNS_IN_EN = words('leven vertrouwen vermogen eten wezen verleden optreden');
 const DUTCH: readonly Rule[] = [
+  // "Het is [laat]", "hoe [laat]", "te [laat]".
+  [({ last, word }) => word === 'laat' && isIn(words('is was te hoe zo heel erg'), last), 'adjective'],
   CAPITAL_INSIDE,
   // "Deze [onderzoeken]", "twaalf [sprongen]": 635 of 648.
   [({ last, word }) => isIn(DUTCH_BEFORE_NOUN, last) && !DUTCH_PARTICIPLE.test(word), ANY_BUT_VERB],
@@ -197,8 +201,12 @@ interface Romance {
   noVerbBeforePreposition?: ReadonlySet<string>;
 }
 
+/** Pronouns that a hyphen joins only to a verb: "[Écoute]-moi", "[Lave]-toi", "[Conta]-me tudo". */
+const JOINED_PRONOUN = words('moi toi le la les nous vous lui leur tu il elle on ils elles je ce t me te se lhe lhes nos vos o a os as lo los las');
+
 function romanceRules(of: Romance): readonly Rule[] {
   return [
+    [({ joined }) => isIn(JOINED_PRONOUN, joined), VERB],
     CAPITAL_INSIDE,
     // "De [sangre]", "na [cozinha]", "un sistema di [leggi]": 5,695 of 5,727.
     [
@@ -267,6 +275,11 @@ const PORTUGUESE = romanceRules({
 const TURKISH_COMMANDS = words('aç kur koy ara');
 /** How a definite object ends ("listemi [aç]", "kapıyı [aç]"), but not the -lı, -cı and -dı of adjectives and verbs. */
 const TURKISH_OBJECT = /[aeıioöuü][myn][ıiuü]$|[^lcçdt][ıiuü]$/u;
+/** Commands that need no object: "Yemeğini [ye]", "Su [iç]", "Beni [duy]". */
+const TURKISH_COMMANDS_ALONE = words('ye iç duy');
+/** Commands after the place they go to: "Masaya [koy]", "Arabaya [bin]", "Aşağı [in]". */
+const TURKISH_COMMANDS_TO_A_PLACE = words('koy bin in');
+const TURKISH_TO_A_PLACE = /.[ae]$|^(?:aşağı|yukarı)$/u;
 /** The nouns et is most often "do" after ("devam [et]"); elsewhere it is "meat". */
 const TURKISH_BEFORE_DO = words(
   'kabul devam hareket dikkat takip yardım iddia elde arz davet söz ilan belli ikram tavsiye rahatsız fark rica ziyaret tekrar dans itiraf işaret tarif idare tespit terk hizmet merak sevk muayene temin rahat müracaat muhafaza feda takdir ilave tercih teklif alay yok şikâyet şikayet park ihmal kontrol tamir isyan icat itiraz eşlik hitap teslim istifa göç dua telefon takdim tahmin ispat arzu cesaret teşvik tayin ifade tasvir talep iptal haberdar ayırt organize rezerve kayıt not test mesaj',
@@ -274,6 +287,8 @@ const TURKISH_BEFORE_DO = words(
 const TURKISH: readonly Rule[] = [
   [({ word, last }) => word === 'et' && isIn(TURKISH_BEFORE_DO, last), VERB],
   [({ word, last, next }) => next === undefined && TURKISH_COMMANDS.has(word) && last !== 'gibi' && ends(TURKISH_OBJECT, last), VERB],
+  [({ word, last, next }) => next === undefined && last !== undefined && TURKISH_COMMANDS_ALONE.has(word) && last !== 've', VERB],
+  [({ word, last, next }) => next === undefined && TURKISH_COMMANDS_TO_A_PLACE.has(word) && ends(TURKISH_TO_A_PLACE, last), VERB],
   // "Saat yedi için alarm [kur]".
   [({ word, last, next }) => next === undefined && word === 'kur' && last !== undefined && last !== 'bir', VERB],
 ];
@@ -296,16 +311,26 @@ const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
   nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk hoor bel bouw drink koop vang klink lach stap loop rij luister ren'),
   de: words('spiel spiele buche starte schreibe stelle stell schalte sage twittere lösche füge plane suche zeige frage antworte'),
   fi: words('lisää lue luo peru toista'),
-  es: words('haz borra cuenta llama toca marca busca programa'),
+  es: words('tira haz borra cuenta llama toca marca busca programa'),
   fr: words('recherche commande programme réserve liste note marque montre mets'),
-  it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia'),
-  pt: words('liga procura reserva marca conta toca toque compra lista'),
+  it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia taglia'),
+  pt: words('volta liga procura reserva marca conta toca toque compra lista'),
 };
-const NOT_AFTER_COMMAND = words(
-  'er var har kan vil skal bliver blev blir ble och og eller af av som är hade kommer is was heeft en of van die ist war hat und oder der von ja on oli tai joka es era ha y o de del que est était a et ou du des qui è e di della dello dei che é foi do da dos ikke vorig jaren volgend',
-);
-const isCommand = (commands: ReadonlySet<string>) => ({ startsSentence, word, next }: Place): boolean =>
-  startsSentence && commands.has(word) && next !== undefined && !NOT_AFTER_COMMAND.has(next);
+/** What a noun or an adjective has after it, where a command would have its object: "Spil er sjove", "Svar og spørgsmål". */
+const NOT_AFTER_COMMAND: Readonly<Record<string, ReadonlySet<string>>> = {
+  da: words('er var har kan vil skal bliver blev og eller af som ikke i'),
+  nb: words('er var har kan vil skal blir ble og eller av som ikke'),
+  sv: words('är var har hade kan ska kommer blir blev och eller av som'),
+  nl: words('is was heeft kan en of van die vorig jaren volgend'),
+  de: words('ist war hat kann und oder der von'),
+  fi: words('ja on oli tai joka'),
+  es: words('es era ha fue y o de del que'),
+  fr: words('est était a et ou de du des qui que'),
+  it: words('è era ha e o di della dello dei che'),
+  pt: words('é era foi e ou de do da dos que'),
+};
+const isCommand = (language: string, { startsSentence, word, next }: Place): boolean =>
+  startsSentence && isIn(COMMANDS[language] ?? NO_WORDS, word) && next !== undefined && !isIn(NOT_AFTER_COMMAND[language] ?? NO_WORDS, next);
 
 /**
  * "I" and "you" in the languages that leave the word for them out: "[Abito] a Roma" (I live in Rome) showed "garment",
@@ -313,9 +338,9 @@ const isCommand = (commands: ReadonlySet<string>) => ({ startsSentence, word, ne
  * that a noun has after it ("Trabajo de campo"). "You" only in a question: "[Parti] domani?", but "Parti comuni".
  */
 const FIRST_PERSON: Readonly<Record<string, ReadonlySet<string>>> = {
-  es: words('trabajo juego canto camino cuento cocino uso paso beso odio sueño saco recibo pago cambio baño viajo estudio dibujo regalo abrazo gasto deseo intento apoyo bailo entro espero'),
-  it: words('canto cammino lavoro studio gioco ascolto odio bacio abito vivo parto torno resto aspetto nuoto porto aiuto cambio sogno ballo disegno ricordo cucino guido fumo viaggio riposo suono volo salto taglio'),
-  pt: words('canto caminho trabalho estudo jogo olho beijo vivo parto encontro choro conto corro sonho gosto uso passo pinto desenho preciso espero começo gasto desejo'),
+  es: words('trabajo lloro vivo juego canto camino cuento cocino uso paso beso odio sueño saco recibo pago cambio baño viajo estudio dibujo regalo abrazo gasto deseo intento apoyo bailo entro espero'),
+  it: words('canto cerco leggo cammino lavoro studio gioco ascolto odio bacio abito vivo parto torno resto aspetto nuoto porto aiuto cambio sogno ballo disegno ricordo cucino guido fumo viaggio riposo suono volo salto taglio'),
+  pt: words('canto fico toco caminho trabalho estudo jogo olho beijo vivo parto encontro choro conto corro sonho gosto uso passo pinto desenho preciso espero começo gasto desejo'),
 };
 const SECOND_PERSON: Readonly<Record<string, ReadonlySet<string>>> = {
   es: words('cuentas compras cocinas sales pasas ayudas juegas trabajas'),
@@ -337,6 +362,25 @@ const isUnsaidSubject = (language: string) => (place: Place): boolean =>
   (!isIn(AFTER_NOUN[language] ?? NO_WORDS, place.next) || (place.next === 'de' && VERB_BEFORE_DE.has(place.word))) &&
   (isIn(FIRST_PERSON[language] ?? NO_WORDS, place.word) || (place.asks && isIn(SECOND_PERSON[language] ?? NO_WORDS, place.word)));
 
+/** What follows सो "sleep" ("बच्चा [सो] रहा है") and never सो "so". */
+const HINDI_AFTER_SLEEP = words('रहा रही रहे जा जाओ जाइए जाना जाता जाती जाते गया गयी गई गए गये सका सकता सकती सकते');
+const HINDI_WANT = words('चाहता चाहती चाहते चाहिए');
+const HINDI_MUST = words('मुझे हमें तुम्हें उसे उन्हें आपको तुझे');
+/** Hindi "[सोना] चाहता हूँ", want to sleep, and "मुझे [सोना] है"; elsewhere सोना is "gold". */
+const HINDI: readonly Rule[] = [
+  // "बच्चे [खेल] रहे हैं", the children are playing.
+  [({ next }) => isIn(words('रहा रही रहे'), next), VERB],
+  [({ word, next }) => word === 'सोना' && isIn(HINDI_WANT, next), VERB],
+  [({ word, last, next }) => word === 'सोना' && isIn(HINDI_MUST, last) && next === 'है', VERB],
+  // "चाय में [चीनी] डालो", put sugar in the tea; elsewhere it is "Chinese".
+  [({ word, last, next }) => word === 'चीनी' && (isIn(words('डालो डालना डालें डाली नहीं मत चाहिए कम मिलाओ मिलाएँ'), next) || isIn(words('कम थोड़ी ज़्यादा ज्यादा चम्मच बिना और'), last)), NOUN],
+  // "मेरी बस [छूट] गई", I missed my bus; elsewhere it is "discount".
+  [({ word, next }) => word === 'छूट' && isIn(words('गई गयी गया गए जाती जाएगी जाता'), next), VERB],
+  [({ word, next }) => word === 'सोने' && isIn(words('दो जा जाओ चला चली चलो'), next), VERB],
+];
+const HINDI_AFTER_BUS = words('से में पर का की के को आई आएगी आती जाती चल चली रुकी छूट स्टॉप अड्डा अड्डे चालक');
+const HINDI_BEFORE_BUS = words('मेरी हमारी अगली पहली आखिरी स्कूल यह वह');
+
 const RULES: Readonly<Record<string, readonly Rule[]>> = {
   da: DANISH,
   nb: NORWEGIAN,
@@ -351,6 +395,7 @@ const RULES: Readonly<Record<string, readonly Rule[]>> = {
   pt: PORTUGUESE,
   tr: TURKISH,
   id: INDONESIAN,
+  hi: HINDI,
 };
 
 /** Before "few": "nogle få", "svært få"; elsewhere få is "to get" (right for Danish 142 of 148, Norwegian 427 of 454, Swedish 209 of 216). */
@@ -384,12 +429,22 @@ const isPluralSubject = (place: Place): boolean => ends(DUTCH_PLURAL, place.last
 const SWEDISH_SUBJECT_OR_ARTICLE = words('jag du han hon den det vi ni de dom man en ett min mitt din ditt hans hennes deras alla någon något ingen inget inte detta denna dessa');
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
+  hi: {
+    // "मैं [आम] खाता हूँ", I eat a mango; elsewhere it is "common".
+    आम: [[({ last, next }) => isIn(words('खा खाता खाती खाते खाना खाओ खाया खाए मीठा मीठे पके'), next) || isIn(words('पका पके मीठा मीठे कच्चा कच्चे'), last), NOUN]],
+    सो: [[({ next }) => isIn(HINDI_AFTER_SLEEP, next), VERB]],
+    // "मुझे पानी [दो]", give me water; "दो" alone and "से दो" are "two".
+    दो: [[({ last, next }) => next === undefined && last !== undefined && !isIn(words('सिर्फ़ सिर्फ केवल से बस और या'), last), VERB]],
+    बस: [[({ last, next }) => isIn(HINDI_AFTER_BUS, next) || isIn(HINDI_BEFORE_BUS, last), NOUN]],
+  },
   da: {
     // "[Sig] mig det", tell me.
     sig: [[({ startsSentence, next }) => startsSentence && next !== undefined && next !== 'selv', VERB]],
     få: FEW_OR_GET,
     så: AFTER_SUBJECT,
     ved: DANISH_KNOW_OR_BY,
+    // "De har en [have]".
+    have: [[({ last }) => isIn(words('en min din sin vores hans hendes deres'), last), NOUN], [() => true, VERB]],
   },
   // Like: "just as, equally" 180 of 182; "to like" after a modal verb (classFromWordBefore).
   nb: { få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
@@ -399,6 +454,8 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     var: [[({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb']],
   },
   nl: {
+    // "We zwemmen in het [meer]", but "het [meer] dan waard" and "een [meer] uitgebreide keuze".
+    meer: [[({ last, next }) => (isIn(words('het dit'), last) && next !== 'dan') || (last === 'een' && (next === undefined || isIn(words('in van met bij en op waar'), next))), NOUN]],
     zijn: [
       // Right for 1,843 of 2,026; before, every one was shown as "are, be", which 981 are not.
       [({ last, next, lists }) => next === undefined || (isGrammarWord(next, lists) && !DUTCH_AFTER_HIS.has(next)) || isIn(DUTCH_BEFORE_ARE, last), VERB],
@@ -413,18 +470,24 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     ],
   },
   fr: {
+    // "Un vélo [neuf]" is new, "[neuf] heures" and "dix-[neuf]" nine.
+    neuf: [[({ last, next }) => next === undefined && last !== undefined && !isIn(words('cent mille vingt les à de et a le'), last), 'adjective'], [() => true, NOUN]],
     été: [[({ last }) => isIn(words("l' cet un en d' chaque"), last), NOUN]],
     est: [[({ last, earlier, lists }) => last === "l'" && earlier !== undefined && lists.has('prepositions', earlier), NOUN]],
     être: [[({ last }) => isIn(words("un cet d'un chaque tout"), last), NOUN]],
   },
-  es: { estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
-  it: { stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]] },
+  uk: { їм: [[({ last }) => last === 'я', VERB]] },
+  pl: { je: [[({ last }) => isIn(words('on ona ono kto nie dziecko pies kot'), last), VERB], [() => true, 'pronoun']] },
+  // "Vivo [solo]", I live alone; inside a sentence it is "only".
+  es: { solo: [[({ last, next }) => last !== undefined && next === undefined, 'adjective']], estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
+  it: { dai: [[({ last }) => isIn(words('mi ti ci vi gli me te glielo'), last), VERB]], stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]] },
 };
 
 /** The last two words before, a number counted as one ("efter 5 [mål]"). */
 const LAST_WORDS = /(?:([\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*)\s+)?([\p{L}\p{N}][\p{L}\p{M}\p{N}-]*(?:['’](?=$)|(?=\s+$)))\s*$/u;
-const SENTENCE_START = /(?:^|[.!?…:]["»”']?\s)\s*[¿¡"«“'—–-]*\s*$/u;
+const SENTENCE_START = /(?:^|[.!?…:।]["»”']?\s)\s*[¿¡"«“'—–-]*\s*$/u;
 const ASKS = /^[^.!?…]*\?/u;
+const JOINED_WORD = /^-(\p{L}+)/u;
 const NEXT_WORD = /^\s+(l['’]|\p{L}[\p{L}\p{M}-]*)/iu;
 
 function placeOf(before: string, lang: string, printed: string, after: string): Place {
@@ -439,6 +502,7 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     earlier: plain(earlier),
     startsSentence: SENTENCE_START.test(before),
     asks: ASKS.test(after),
+    joined: plain(JOINED_WORD.exec(after)?.[1]),
     next: plain(next),
     nextPrinted: next,
     lists: grammarLists(lang),
@@ -450,9 +514,8 @@ export function classByNeighbours(before: string, lang: string, printed: string,
   const language = primaryLanguage(lang);
   const own = GRAMMAR_WORD_RULES[language]?.[printed.toLowerCase()];
   const rules = own ?? (grammarWord ? undefined : RULES[language]);
-  const commands = COMMANDS[language];
-  if (!rules && !commands) return undefined;
+  if (!rules && !COMMANDS[language]) return undefined;
   const place = placeOf(before, lang, printed, after);
-  if ((commands && isCommand(commands)(place)) || isUnsaidSubject(language)(place)) return VERB;
+  if (isCommand(language, place) || isUnsaidSubject(language)(place)) return VERB;
   return rules?.find(([holds]) => holds(place))?.[1];
 }

@@ -515,7 +515,6 @@
 تفسير	explanation
 تفش	Noun	spread, outbreak
 تفصيل	detail
-تفضل	prefer
 تفعيل	Noun	activation, putting into effect
 تفكر	thinking
 تفكيك	Noun	dismantling, taking apart
@@ -582,8 +581,8 @@
 ثقل	weight
 ثنائي	Adjective	double, two-way, bilateral
 جائر	Adjective	unjust, unfair
-جار	Adjective	ongoing, current
 جار	Noun	neighbour
+جار	Adjective	ongoing, current
 جاز	Verb	(يجوز) to be allowed, to be possible
 جالية	Noun	community (of foreigners in a country)
 جامعي	Adjective	university, of a university
@@ -601,7 +600,7 @@
 جذع	trunk
 جراء	Preposition	as a result of, because of
 جرار	tractor
-جرب	mange
+جرب	Verb	to try, to test
 جرد	inventory
 جرس	bell
 جرم	criminalize
@@ -735,7 +734,7 @@
 خلاص	salvation
 خلافة	caliphate
 خمر	brew
-خيار	choice
+خيار	Noun	choice, option; cucumber
 خيالي	Adjective	imaginary, fictional
 خيانة	treason
 خيبة	Noun	(خيبة الأمل) disappointment
@@ -801,7 +800,7 @@
 رتب	arrange
 رتبة	rank
 رجح	likely
-رجع	Verb	(إلى) to return; to be due to
+رجع	Verb	to return, to go back
 رجل	man
 رحب	welcome
 رحل	Verb	to leave, to go away
@@ -856,7 +855,7 @@
 ستار	Noun	curtain; cover
 سجل	record
 سجن	prison
-سحب	withdraw
+سحب	Verb	to pull; to withdraw
 سحر	magic
 سخرية	Noun	mockery, irony
 سد	dam
@@ -873,6 +872,7 @@
 سفينة	Noun	ship
 سقف	roof
 سكن	Noun	housing, place to live
+سكن	Verb	to live, to reside
 سل	tuberculosis
 سلالة	dynasty
 سلامة	safety
@@ -926,7 +926,6 @@
 شعب	people
 شعبي	popular
 شعر	feel
-شعرها	hair
 شعور	Noun	feeling
 شغف	passion
 شفهي	Adjective	oral, spoken
@@ -1221,7 +1220,6 @@
 قطار	train
 قطر	qatar
 قفل	lock
-قل	Verb	to be less, to be few
 قلة	lack
 قلق	worried
 قمر	moon
@@ -1492,6 +1490,7 @@
 ملازم	lieutenant
 ملاوي	Noun	Malawi
 ملبس	clothing
+ملح	Noun	salt
 ملح	Adjective	urgent, pressing
 ملحد	atheist
 ملحق	supplement
@@ -1663,7 +1662,7 @@
 وجه	Noun	face; side, aspect
 وجه	Verb	to direct, to send, to address
 وحشي	Adjective	brutal; wild
-وحيد	only
+وحيد	Adjective	only; alone, lonely
 وخيم	Adjective	serious, dire (of consequences)
 وراء	Preposition	behind
 ورد	Verb	to come, to arrive; to be mentioned
@@ -1708,7 +1707,7 @@
 يثير	raise
 يجمع	combine
 يحد	limit
-يد	hand
+يد	Noun	hand
 يرجى	Verb	(before a noun) please
 يشار	refer
 يطلب	ask
@@ -2374,3 +2373,31 @@
 تاريخ	Noun	history; date
 أجمل	Adjective	more beautiful; most beautiful
 تواصل	Verb	to keep in touch, to communicate; to go on, to continue
+سامح	to forgive
+دكان	shop
+متعب	tired
+قوي	strong, powerful
+ممطر	rainy
+رعد	Noun	thunder
+برق	Noun	lightning
+قلم	Noun	pen
+ألم	Noun	pain
+نوم	Noun	sleep
+عطش	Noun	thirst
+تعب	Noun	tiredness
+فرح	Noun	happiness, joy
+وسخ	Adjective	dirty
+قذر	Adjective	dirty
+صعب	Adjective	hard, difficult
+غالي	Adjective	expensive
+فلوس	Noun	money
+مبروك	Interjection	congratulations
+اتصل	Verb	to call, to phone; to get in touch
+فات	Verb	to pass, to be over (فاتني القطار: I missed the train)
+شوكة	Noun	fork; thorn
+نظف	Verb	to clean; to be clean
+حب	Noun	love
+الجو	Noun	weather, air, atmosphere
+قل	Verb	to be less, to be few
+جاري	Adjective	ongoing, current
+جاري	Noun	my neighbour

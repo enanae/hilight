@@ -456,7 +456,7 @@
 пиздец	fucking
 планировка	layout
 платье	dress
-плита	slab
+плита	Noun	stove; slab
 поверить	believe
 повестка	agenda
 повод	occasion
@@ -851,3 +851,6 @@
 лист	Noun	leaf; sheet
 врач	Noun	doctor, physician
 друг	friend
+дедушка	grandfather
+апельсин	Noun	orange
+готовить	Verb	to cook; to prepare

@@ -386,3 +386,4 @@ isä	Noun	father
 vaihtokurssi	Noun	exchange rate
 vastaanottaa	Verb	to receive, to accept
 lontoo	Noun	London
+kiireinen	busy

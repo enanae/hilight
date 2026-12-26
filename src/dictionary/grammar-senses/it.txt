@@ -57,6 +57,8 @@ allo	Preposition	to the, at the
 dal	Preposition	from the, by the
 dalla	Preposition	from the, by the
 dai	Preposition	from the, by the
+dai	Verb	to give
+dai	Interjection	come on
 dalle	Preposition	from the, by the
 nel	Preposition	in the
 nella	Preposition	in the

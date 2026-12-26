@@ -578,8 +578,8 @@ métropole	Noun	big city, metropolis; mainland France
 météorologique	Adjective	weather, of the weather
 navré	sorry
 net	Adjective	clear; clean; net
-neuf	Adjective	new, brand new
 neuf	Noun	nine
+neuf	Adjective	new, brand new
 niquer	fuck
 noir	Adjective	black, dark
 noir	Noun	black; dark, darkness
@@ -1029,3 +1029,6 @@ plat	Adjective	flat
 plat	Noun	dish
 adepte	Noun	follower
 réplique	response reply
+propre	Adjective	own; clean
+sol	Noun	ground, floor
+escalier	Noun	stairs, staircase

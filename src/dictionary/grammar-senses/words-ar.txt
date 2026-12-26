@@ -92,3 +92,26 @@
 منظمي	Noun	organisers
 المنظمون	Noun	organisers
 المنظمين	Noun	organisers
+تفضل	Verb	go ahead, please; to prefer
+شعرها	Noun	her hair
+قل	Verb	to say (قل لي: tell me); to be less
+تعال	Verb	come here
+أسناني	Noun	my teeth
+أسنانك	Noun	your teeth
+أسنانه	Noun	his teeth
+أسنانها	Noun	her teeth
+دع	Verb	to let, to leave
+شعري	Noun	my hair
+شعرك	Noun	your hair
+شعره	Noun	his hair
+رجلي	Noun	my leg
+قدمي	Noun	my foot
+أولادي	Noun	my children
+أولادك	Noun	your children
+وحدي	Adverb	alone, by myself
+وحدك	Adverb	alone, by yourself
+لديك	Preposition	you have
+تفضلي	Verb	go ahead, please
+مشرقة	Adjective	shining, bright
+ضع	Verb	to put, to place
+أريني	Verb	show me

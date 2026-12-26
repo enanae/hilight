@@ -11,7 +11,7 @@
 
 import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
-import { ADJECTIVE_OF_ITS_NOUN, BEFORE_NOUN } from '../text/degree-words';
+import { ADJECTIVE_OF_ITS_NOUN, ADJECTIVE_BEFORE_VERB, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
 import { QUESTION_WORD } from '../text/question-words';
 import { ANY_BUT_VERB } from '../text/verb-or-noun';
@@ -240,6 +240,7 @@ function ownPlaces(senses: readonly SenseLine[], places: number[], wordClass: st
 function placesInClass(senses: readonly SenseLine[], wordClass: string | null | undefined): number[] | null {
   if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
   if (wordClass === ADJECTIVE_OF_ITS_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'noun or adjective');
+  if (wordClass === ADJECTIVE_BEFORE_VERB) return orNull([...(placesInClass(senses, 'adjective') ?? []), ...(placesInClass(senses, 'verb') ?? [])]);
   if (wordClass === ANY_BUT_VERB) return orNull(senses.flatMap((sense, i) => (VERB_SECTIONS.has(sense.partOfSpeech.toLowerCase()) ? [] : [i])));
   if (wordClass === QUESTION_WORD) return orNull(senses.flatMap((sense, i) => (sense.ownSense && ASKS.test(sense.text) ? [i] : [])));
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;

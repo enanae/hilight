@@ -506,3 +506,17 @@ zen	Noun	Zen
 privado	Adjective	private
 tarde	Noun	afternoon; late
 conseguir	be able to
+ficar	Verb	to stay; to become; to be
+ligar	Verb	to call, to phone; to turn on; to connect
+achar	Verb	to think; to find
+história	Noun	history; story
+cachorro	Noun	dog
+pássaro	Noun	bird
+escada	Noun	stairs; ladder
+fogão	Noun	stove, cooker
+sujo	Adjective	dirty
+tocar	Verb	to touch; to play (an instrument); to ring
+chão	Noun	floor, ground
+grama	Noun	grass; gram
+frango	Noun	chicken
+carne	Noun	meat; flesh

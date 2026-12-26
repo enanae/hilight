@@ -3,3 +3,5 @@
 låga	Adjective	low
 resor	Noun	trips, journeys
 varor	Noun	goods
+föddes	Verb	to be born
+satt	Verb	to sit; to put, to set

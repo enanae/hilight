@@ -4,3 +4,5 @@ aberta	Adjective	open
 abertas	Adjective	open
 criada	Verb	created
 criadas	Verb	created
+costas	Noun	back
+meias	Noun	socks

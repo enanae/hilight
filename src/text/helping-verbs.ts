@@ -22,6 +22,8 @@ interface HelpingVerbs {
   nouns: ReadonlySet<string>;
 }
 
+const NEVER = /(?!)/u;
+
 /**
  * "Si è formata una goccia" showed formata as "mature", "mi sono punto" punto as "point" (26 Dec 2026). Of the words
  * with a participle's ending, verbs are in Italian 393 of 418 after "to have" and 87 of 98 after a reflexive pronoun and
@@ -46,6 +48,23 @@ const HELPING_VERBS: Readonly<Record<string, HelpingVerbs>> = {
     participle: /(?:[éiu]e?s?|(?:[aiuo]i?|r|in)te?s?|[iuo]s(?:es?)?)$/u,
     nouns: new Set(['envie']),
   },
+  // Only after "to have": after "to be" the participle is an adjective too often ("está cansado").
+  es: {
+    have: new Set('he has ha hemos habéis han había habías habíamos habíais habían hubo hubieron habré habrás habrá habremos habrán haya hayas hayamos hayan hubiera hubieras hubiéramos hubieran hubiese hubiesen habría habrías habríamos habrían haber habiendo'.split(' ')),
+    reflexiveBe: NEVER,
+    be: NEVER,
+    afterBe: NEVER,
+    participle: /(?:[aií]d|ch|rt|st|lt|[ie]t)o$/u,
+    nouns: new Set(),
+  },
+  pt: {
+    have: new Set('tenho tens tem temos têm tinha tinhas tínhamos tinham teve tiveram terei terá teremos terão tenha tenhamos tenham tivesse tivessem tiver tiverem teria teriam ter tendo havia haviam'.split(' ')),
+    reflexiveBe: NEVER,
+    be: NEVER,
+    afterBe: NEVER,
+    participle: /(?:[aií]d|(?:fe|escr|d)it|vist|post|abert|cobert)o$/u,
+    nouns: new Set('cuidado sentido resultado estado lado pedido significado passado marido partido conteúdo mercado gado soldado advogado'.split(' ')),
+  },
 };
 
 /** Whether the word is a noun that stands after "to have" ("ha torto", "il a envie"). */
@@ -59,4 +78,32 @@ export function isParticipleAfterHelpingVerb(last: string, second: string | unde
   const helping = HELPING_VERBS[primaryLanguage(lang)];
   if (!helping || word === undefined || !helping.participle.test(word)) return false;
   return helping.have.has(last) || helping.reflexiveBe.test(`${second} ${last}`) || (helping.be.test(last) && helping.afterBe.test(word));
+}
+
+/** Italian verbs that make their past with "to be" and whose participle is an adjective of another meaning ("è [iniziato]", has begun: not "initiated"). */
+const PASTS_WITH_BE = /^(?:(?:ri)?iniziat|cominciat|avvenut|accadut|success|cresciut|rimast|diventat|appars|scompars|esplos)[oaie]$/u;
+const BE_FOR_A_STATE: Readonly<Record<string, RegExp>> = {
+  it: /^(?:sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano)$/u,
+  fr: /^(?:suis|es|est|sommes|êtes|sont|étais|était|étions|étiez|étaient)$/u,
+  // "El libro es [aburrido]"; after estar it needs no end of the clause (degree-words.ts).
+  es: /^(?:soy|eres|es|somos|sois|son|eras?|éramos|eran)$/u,
+  pt: /^(?:sou|és|é|somos|são|eras?|éramos|eram)$/u,
+};
+/** Italian sei is also "six": "sei [detenuti]" are six prisoners, "sei [stanco]" you are tired. */
+const isSix = (last: string, word: string): boolean => last === 'sei' && /[ie]$/u.test(word);
+/** Spanish and Portuguese, in every gender and number ("Las puertas son [pesadas]"); after "to have" they end in -o only. */
+const REGULAR_PARTICIPLE = /[aií]d[oa]s?$/u;
+/** What may follow a word that says how something is: the end of the clause, "and", "today", but no "by" or "in". */
+const AFTER_A_STATE = /^\s*(?:$|[\p{P}]|(?:e|y|pero|mas|hoy|hoje|ma|o|oggi|ora|adesso|perché|et|mais|ou|aujourd|maintenant|parce)(?![\p{L}\p{M}]))/iu;
+
+/**
+ * Whether a participle says how something is: "La porte est [fermée]", "Sono [occupato]" showed "to
+ * close" and "to occupy" (26 Dec 2026). Not where more follows, which mostly says what was done: "est [fermée] par le
+ * vent".
+ */
+export function isStateAfterToBe(last: string, lang: string, word: string | undefined, after: string): boolean {
+  const language = primaryLanguage(lang);
+  const helping = HELPING_VERBS[language];
+  if (!helping || word === undefined || !BE_FOR_A_STATE[language]?.test(last)) return false;
+  return (helping.participle.test(word) || REGULAR_PARTICIPLE.test(word)) && !isSix(last, word) && !PASTS_WITH_BE.test(word) && AFTER_A_STATE.test(after);
 }

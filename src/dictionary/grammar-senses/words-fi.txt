@@ -208,3 +208,4 @@ alan	Verb	I begin, I start; of the field, of the industry
 yhteen	Adverb	together
 pyykin	Noun	laundry
 ikään	Adverb	ikään kuin: as if, as it were
+särkee	Verb	to ache, to hurt; to break

@@ -44,3 +44,6 @@ stati	Noun	states
 stati	Verb	been
 dovuta	Adjective	due, owing
 dovute	Adjective	due, owing
+amica	Noun	friend
+sali	Verb	to go up, to get in
+sali	Noun	salts

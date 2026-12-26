@@ -7,6 +7,8 @@
  *   doing, it is "can" (làm được "can do"). After không it may be either, and before a number or a thing it is "get".
  * - lại after verbs of returning and taking is "back" (trả lại); elsewhere "again".
  * - tối beside a day or a time is "evening", not "dark".
+ * - về before a home, a village or a time is "go back" (về nhà), and at the end of its clause; elsewhere "about".
+ * - cho at the start of a sentence is "give, let" (Cho tôi xem); elsewhere "for".
  * - Nào before a comma calls somebody to do something.
  *
  * Pure.
@@ -25,6 +27,9 @@ const BACK_AFTER = ENDS_WITH('trả|quay|trở|giành|lấy|đưa|gửi|mang|nh�
 const DAY_BEFORE_EVENING = ENDS_WITH('buổi|mỗi|hằng|hàng|đêm|sáng|chiều|giờ|một|vào|các|những');
 const DAY_AFTER_EVENING = /^\s(?:thứ|chủ nhật|nay|qua|hôm|mai|mùng|ngày|đó|ấy|kia|\d)/iu;
 
+const PLACE_GONE_BACK_TO = /^\s(?:nhà|quê|nước|làng|phòng|đến|tới|đây|đó|rồi|sớm|muộn|trễ|chưa|lúc|lại)(?![\p{L}\p{M}])/iu;
+const AT_START = /(?:^|[.!?…]["”']?\s)\s*["“'–—-]*\s*$/u;
+
 /** The class (as sense-fit.ts names classes) of a Vietnamese `word`, in small letters, between `before` and `after`; undefined when they do not tell. */
 export function vietnameseClassInContext(word: string, before: string, after: string): string | undefined {
   switch (word) {
@@ -39,6 +44,10 @@ export function vietnameseClassInContext(word: string, before: string, after: st
       return BACK_AFTER.test(before) ? 'particle' : undefined;
     case 'tối':
       return DAY_BEFORE_EVENING.test(before) || DAY_AFTER_EVENING.test(after) ? 'noun' : undefined;
+    case 'về':
+      return PLACE_GONE_BACK_TO.test(after) || CLAUSE_END.test(after) ? 'verb' : undefined;
+    case 'cho':
+      return AT_START.test(before) ? 'verb' : undefined;
     case 'nào':
       return /^\s*[,!]/u.test(after) && !/\p{L}\s*$/u.test(before) ? 'interjection' : 'determiner';
     default:

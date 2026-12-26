@@ -223,7 +223,8 @@ heel	Adverb	very
 heel	Adjective	whole
 veel	Determiner	much, many, a lot
 meer	Adverb	more
-alleen	Adverb	only
+meer	Noun	lake
+alleen	Adverb	only; alone
 alleen	Adjective	alone
 even	Adverb	just, for a moment
 weer	Adverb	again

@@ -319,3 +319,7 @@ vue vue
 m m
 dit dire
 vit vivre
+mets mettre
+fatiguée fatiguer
+fatigués fatiguer
+fatiguées fatiguer

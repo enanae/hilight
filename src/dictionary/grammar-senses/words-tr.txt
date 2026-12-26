@@ -236,7 +236,7 @@ evdeki	Adjective	in the house, at home
 üzereyken	Postposition	while about to, just as
 etrafındaki	Adjective	around
 işte	Interjection	here it is, there you are; you see
-yalnız	Adverb	only; but
+yalnız	Adverb	alone; only; but
 yalnız	Adjective	alone, lonely
 tabii	Adverb	of course
 tabii	Adjective	natural
@@ -379,3 +379,13 @@ yemeklerine	Noun	meals, dishes
 yemeklerimiz	Noun	meals, dishes
 doğrudan	Adverb	directly
 verin	Verb	to give
+ye	Verb	to eat
+bırak	Verb	to leave; to let go; to stop
+bırak	Conjunction	let alone
+karım	Noun	my wife
+elim	Noun	my hand
+dizim	Noun	my knee
+adım	Noun	step; my name
+bende	Pronoun	with me, on me
+sende	Pronoun	with you, on you
+açım	Adjective	I am hungry

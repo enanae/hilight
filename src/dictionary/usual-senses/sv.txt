@@ -617,3 +617,8 @@ slakta	Verb	to slaughter, to butcher
 svans	Noun	tail
 tunnel	Noun	tunnel
 önskan	Noun	wish
+ris	rice
+vind	Noun	wind
+ont	Noun	pain (ha ont: to be in pain)
+tak	Noun	roof; ceiling
+gå	Verb	to go; to walk; to leave

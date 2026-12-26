@@ -227,6 +227,7 @@ const TURKISH_SINCE_26_DEC = `
   verime verimi verimin yapıma yapımda yapımdan yapımın yazıma yazımdan yazımı çalıştırmak çıkarım çıkarıma
   çıkarımda çıkarımdan çıkarımı çıkarımın ölçümde ölçümden ölçüme ölçümü ölçümün ölçümüz
   batımı batımına batımında batımından batımını
+  iste yıka yıkıyor yıkıyorum koyun arı sus
 `.trim().split(/\s+/);
 
 /** The Russian spellings the list named no word for before 26 Dec 2026 (мистика "mysticism" was a form of мистик "mystic"). */
@@ -236,7 +237,7 @@ const RUSSIAN_SINCE_26_DEC = `
 `.trim().split(/\s+/);
 
 /** The Ukrainian spellings the list named no word for before 26 Dec 2026 (вія "eyelash" was a form of вій, a spirit). */
-const UKRAINIAN_SINCE_26_DEC = ['білок', 'вія', 'капелюх', 'плата', 'рана', 'середнє', 'сорок', 'трибуна'];
+const UKRAINIAN_SINCE_26_DEC = ['білок', 'вія', 'капелюх', 'плата', 'рана', 'середнє', 'сорок', 'трибуна', 'рис', 'плачу'];
 
 /** The Polish spellings the list named no word for before 26 Dec 2026 (poszła "she went" was "get out", woli of wola "ox"). */
 const POLISH_SINCE_26_DEC = `
@@ -246,6 +247,7 @@ const POLISH_SINCE_26_DEC = `
   przyznawać płynąć rany robota robotnicy robotników rosnąć rosły ruda rudy skazać starczy starczyć starsza
   starszego starszej starszy starszych starszym statystyka stawać strzał suszy suszyć technika trup trupa wola woli
   wolne wrotka wynieść wyniosły zajść zaskoczyć zemrzeć
+  zajęty
 `.trim().split(/\s+/);
 
 /**
@@ -281,10 +283,12 @@ const ARABIC_SINCE_26_DEC = `
   علمتني علمنا علمني فضلك فضلكم كانو لحلول مستجدات مضحكة نبدا نبكي نجري نحب نحضر نحكي نخاف ندور نزور نصل نصير
   نضحك نفهم نقدر نقول نكره نكون نمشي نملك نموت نود والقيم وصلتنا وصلتني وصلك وصلني وقيم يبدا يخاف يخبرني يدور
   يزور يعزز يعلم يود يومية
+  يدي يديك قلبي عمي كتابي رأسي هاتفي نم قم قل البس مت كسرت فاتني اعطني أجيب يجيب تجيب أجري قف الفطور
 `.trim().split(/\s+/);
 
 /** The Arabic list as it was on 25 Dec 2026: تدور was a form of دور "to turn in a circle". */
-const arabicBefore26Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_26_DEC)(today)).set('تدور', 'دور');
+/** نمت "I slept" was a form of نمى "to grow". */
+const arabicBefore26Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_26_DEC)(today)).set('تدور', 'دور').set('نمت', 'نمى');
 
 /** The Arabic spellings the list named no word for before 25 Dec 2026 (تشق "makes its way" was a form of أشقى "to make unhappy"). */
 const ARABIC_SINCE_25_DEC = ['تشق', 'يشق', 'أشق', 'شقت', 'يداها', 'يداه', 'يداي', 'أدليا', 'أدلت', 'أدلوا', 'سيكون', 'وسيكون', 'ستكون', 'أعرف', 'المباني', 'مبان', 'مباني', 'تفعل',
@@ -310,6 +314,7 @@ const FINNISH_SINCE_25_DEC = `
   toimintoihinsa toimintojen toimitamme toimittavat toimivalta toimivaltaan tuki tulet tulipa tunnista tunteina
   tuumasi tuumia tuumin uhkasi uskoa uskoin uskomme vaadin vaaleissa vaali valitsin varoja vedin vihasi viidettä
   viittasi virtasi voima voimalla voiman voin voinen voit väärinkäytöstä äänestämme
+  kettu muna painava synnyin sataa
 `.trim().split(/\s+/);
 
 /** The Spanish spellings the list named no word for before 26 Dec 2026 (limpio "clean" was "to clean", embargo "to impound"). */
@@ -323,22 +328,22 @@ const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_S
 const words = (text: string): readonly string[] => text.split(' ');
 /** Spellings the lists named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother", dit "says" "a saying"). */
 const PORTUGUESE_SINCE_2_5 = words(
-  'abro achas amas amo basto bata causo cobro conta contas digamos dê dêem escolho estai falo levante mando nado nego oiça olhas perca recuso saí suba tento toco tomo trago valha vario',
+  'abro achas amas amo basto bata causo cobro conta contas digamos dê dêem escolho estai falo levante mando nado nego oiça olhas perca recuso saí suba tento toco tomo trago valha vario verão cozinha doem preto pera pesado pesada pesados pesadas molhado molhada molhados molhadas ocupado ocupada ocupados ocupadas limpo limpa limpos limpas chateado chateada chateados chateadas casado casada casados casadas preocupado preocupada preocupados preocupadas aborrecido aborrecida aborrecidos aborrecidas divertido divertida divertidos divertidas zangado zangada zangados zangadas assustado assustada assustados assustadas deitado deitada deitados deitadas cansado cansada cansados cansadas sujo suja sujos sujas salgado salgada salgados salgadas fechado fechada fechados fechadas sentado sentada sentados sentadas',
 );
 const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
 /** करो "do" was a form of कर "tax". */
-const HINDI_SINCE_2_5 = ['करो', 'खोजें', 'खोजो', 'बदलो', 'जोड़ो', 'भूलें', 'जांचें'];
-const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde'];
-const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne'];
-const FRENCH_SINCE_2_5 = ['dit', 'm', 'vit'];
+const HINDI_SINCE_2_5 = ['करो', 'खोजें', 'खोजो', 'बदलो', 'जोड़ो', 'भूलें', 'जांचें', 'अपनाओ', 'बनो', 'समझो', 'त्यागो', 'फोड़ो', 'फूँको', 'स्वीकारो', 'चलो', 'खेलो', 'चाहो', 'सोओ', 'लड़ो', 'तलो', 'ढूंढो', 'बाँधो', 'रगड़ो', 'फेंको', 'घूरो', 'पालो', 'पहचानो', 'भेजो', 'तोड़ो', 'घूमो', 'घेरो', 'मारो', 'जलो', 'छापो', 'सुधारो', 'सोचो', 'रूठो', 'निचोड़ो', 'झाड़ो', 'लगो', 'छूटो', 'खोलो', 'भागो', 'हराओ', 'झूमो', 'टहलो', 'निकलो', 'पुकारो', 'तौलो', 'भरो', 'दौड़ो', 'माँजो', 'नहलाओ', 'सौंपो', 'पहुँचाओ', 'जपो', 'जोतो', 'हारो', 'हँसो', 'जाँचो', 'भूलो', 'कोसो', 'पूछो', 'काटो', 'उतारो', 'छेड़ो', 'हंसो', 'नाचो', 'ख़रीदो', 'खींचो', 'ललकारो', 'जीतो', 'जाओ', 'देओ', 'जगो', 'मांगो', 'चीरो', 'रोको', 'डाँटो', 'परखो', 'पकड़ो', 'नापो', 'चाटो', 'मिलो', 'मानो', 'लूटो', 'माँगो', 'छेदो', 'ढालो', 'मापो', 'सीखो', 'घटाओ', 'पहुँचो', 'बोलो', 'बसो', 'डालो', 'घुसो', 'थूको', 'मोड़ो', 'जानो', 'डरो', 'मनाओ', 'छुपाओ', 'जमाओ', 'बतियाओ', 'उलझाओ'];
+const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde', 'sulten'];
+const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne', 'geboren'];
+const FRENCH_SINCE_2_5 = ['dit', 'm', 'vit', 'mets', 'fatiguée', 'fatigués', 'fatiguées'];
 const ITALIAN_SINCE_2_5 = words(
-  'affronto americana ami amo cado cerco cito compro do esca feci metropolitana operatori pago passino pongo provino ricordino scrivano temo vendo',
+  'affronto americana ami amo cado cerco cito compro do esca feci metropolitana operatori pago passino pongo provino ricordino scrivano temo vendo arrabbiato arrabbiata arrabbiati arrabbiate occupato occupata occupati occupate pulito pulita puliti pulite bagnato bagnata bagnati bagnate sposato sposata sposati sposate preoccupato preoccupata preoccupati preoccupate annoiato annoiata annoiati annoiate spaventato spaventata spaventati spaventate emozionato emozionata emozionati emozionate stanco stanca stanchi stanche affollato affollata affollati affollate salato salata salati salate malato malata malati malate',
 );
 const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
-const RUSSIAN_SINCE_2_5 = ['повести', 'правь', 'помести', 'дари', 'считай'];
+const RUSSIAN_SINCE_2_5 = ['повести', 'правь', 'помести', 'дари', 'считай', 'смотри', 'кладу', 'брось', 'начал'];
 const DUTCH_SINCE_2_5 = ['opvallend'];
 const SPANISH_SINCE_2_5 = words(
-  'aplique añada bebo buena cante caí cierro comento considerada corro crees cruza dale detente devuelta empiece empiezo enseño entrego escapo escriba escucho invite invito luche m mala mato miente miro muera pagué poderes pongo prestas presto quedo sales sepa separo sienta toco tomo vendo verme vete vivamos vivan vives viváis',
+  'aplique añada bebo buena cante caí cierro comento considerada corro crees cruza dale detente devuelta empiece empiezo enseño entrego escapo escriba escucho invite invito luche m mala mato miente miro muera pagué poderes pongo prestas presto quedo sales sepa separo sienta toco tomo vendo verme vete vivamos vivan vives viváis enfadada enfadados enfadadas salada salados saladas casada casados casadas preocupada preocupados preocupadas aburrida aburridos aburridas encantada encantadas agotada agotados agotadas asustada asustados asustadas enojada enojados enojadas sentados sentadas dormidos dormidas perdida perdidos perdidas cerrada cerrados cerradas queridos queridas conocida conocidos conocidas parecida parecidos parecidas',
 );
 
 /** buenas "good" was a form of buena "inheritance", crea "creates" of creer "to believe", apuesto "I bet" of aponer "to appose". */

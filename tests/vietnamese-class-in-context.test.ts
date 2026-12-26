@@ -18,6 +18,11 @@ describe('Vietnamese words read two ways', () => {
     ['Phòng này ', 'tối', ' quá', undefined, 'this room is so dark'],
     ['', 'nào', ', hãy đợi', 'interjection', 'come on, wait'],
     ['Người ', 'nào', ' đó', 'determiner', 'some person'],
+    ['Tôi ', 'về', ' nhà', 'verb', 'I go back home'],
+    ['Tôi muốn ', 'về', '.', 'verb', 'I want to go back'],
+    ['Sách ', 'về', ' lịch sử', undefined, 'a book about history'],
+    ['', 'cho', ' tôi xem', 'verb', 'let me see'],
+    ['Quà ', 'cho', ' mẹ', undefined, 'a present for mother'],
   ])('%s[%s]%s is %s (%s)', (before, word, after, wordClass, means) => {
     expect(vietnameseClassInContext(word, before, after), means).toBe(wordClass);
   });
