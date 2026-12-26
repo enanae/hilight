@@ -90,6 +90,15 @@ async function openOnPage(page, word, definition) {
   await page.waitFor((text) => window.__e2e.popup()?.textContent.includes(text), { message: `the panel of "${word}" says "${definition}"`, timeout: 8000 }, definition);
 }
 
+/** Picks a definition in Fix, and goes back to the word. */
+async function pickInPanel(page, definition) {
+  await page.clickButton('Fix', { within: '.hl-popup' });
+  await page.clickButton('Definition', { within: '.hl-popup', partial: true });
+  await page.clickButton(definition, { within: '.hl-popup', partial: true });
+  await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
+  await page.clickButton('Back to the word', { within: '.hl-popup' });
+}
+
 const rowInVocabulary = async (page, word) => {
   await page.openPlace('Vocabulary');
   return page.waitFor((key) => [...document.querySelectorAll('#vocab-panel .vb-row')].find((one) => one.dataset.key === key)?.querySelector('.vb-row-btn')?.textContent.replace(key, '').trim() || null, { message: `the definition in the row of "${word}"` }, word);
@@ -101,13 +110,29 @@ export async function phoneADefinitionPickedOnAFormIsTheWordsInVocabulary(ctx) {
     await page.goto(ctx.appUrl);
     await page.openBook(ctx.books.spanish);
     await openOnPage(page, 'hablaba', 'to speak');
-    await page.clickButton('Fix', { within: '.hl-popup' });
-    await page.clickButton('Definition', { within: '.hl-popup', partial: true });
-    await page.clickButton('to talk', { within: '.hl-popup', partial: true });
-    await page.clickButton('Back to the Fix list', { within: '.hl-popup' });
-    await page.clickButton('Back to the word', { within: '.hl-popup' });
+    await pickInPanel(page, 'to talk');
     await page.clickButton('Learning', { within: '.hl-popup' });
     assert.match(await rowInVocabulary(page, 'hablar'), /to talk/);
+    await page.close();
+  });
+}
+
+/** "vino" is wine, and a form of venir: the definition picked for the one stays when the reader picks one for the other. */
+export async function phoneAPickForOneWordStaysWhenAnotherSpelledLikeItsFormGetsOne(ctx) {
+  const formOfVenir = '<span class="form-of-definition use-with-mention">third-person singular preterite indicative of <span class="form-of-definition-link"><i class="Latn mention" lang="es"><a rel="mw:WikiLink" href="/wiki/venir#Spanish" title="venir">venir</a></i></span></span>';
+  const vino = { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'wine' }, { definition: 'grapevine' }] }, ...verb(formOfVenir).es] };
+  await withDefinitions(ctx, { vino, venir: verb('to come', 'to approach') }, async () => {
+    const page = await ctx.newPage({ ...PHONE, formTables: 'real' });
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanishGoes);
+    await openOnPage(page, 'Vino', 'wine');
+    await pickInPanel(page, 'to approach');
+    await page.clickButton('Learning', { within: '.hl-popup' });
+    await page.key('Escape');
+    await openOnPage(page, 'vino', 'to approach');
+    await pickInPanel(page, 'grapevine');
+    assert.match(await page.evaluate(() => window.__e2e.popup().textContent), /grapevine/);
+    assert.match(await rowInVocabulary(page, 'venir'), /to approach/);
     await page.close();
   });
 }

@@ -7,7 +7,7 @@ import { vocabulary } from '../../../vocab/vocabulary';
 import { language, type DefinitionPopup as DefinitionPopupState } from '../../state';
 import { entryOf, partSenses, shownLemma, wordSenses, type Sense } from './senses';
 import { hasPick } from '../../picked-definition';
-import { definitionWhileReading } from '../../shown-definition';
+import { definitionWhileReading, picksMissingFrom } from '../../shown-definition';
 import type { ExpressionAt } from '../../../phrases/expressions';
 import { knownSentenceTranslations, type WordInSentence } from '../../sentence-help';
 import { entryWithPronominal, knownPronominal } from '../../pronominal-senses';
@@ -31,7 +31,9 @@ export function panelSenses(popup: DefinitionPopupState, result: LookupResult | 
   const translations = knownSentenceTranslations(around, lang);
   // A pronoun of the verb's own person before it offers the pronominal verb's senses first ("me acuerdo": to remember).
   const entry = found && entryWithPronominal(found, knownPronominal(around, lang, found), translations);
-  const own = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  const listed = [...wordSenses(entry, popup.gloss, popup.senses, vocabulary.levelWord(lang, popup.word)), ...(entry ? [] : partSenses(popup.partEntries ?? []))];
+  // Only once the dictionary has answered: until then every pick would be missing. Last, so that no row moves on another choice.
+  const own = result && listed.length > 0 ? [...listed, ...picksMissingFrom(listed, { language: lang, word: popup.word })] : listed;
   // A word read inside a fixed expression means the expression's meaning there, first ("a través de": through).
   const phrase: Sense[] = expression && !own.some((sense) => sense.text === expression.definition) ? [{ text: expression.definition, partOfSpeech: '', of: expression.text, expression: true }] : [];
   // An idiom that may be meant word by word comes after the word's own meanings and is not chosen for it

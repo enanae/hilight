@@ -1,14 +1,16 @@
 /** Which definition of a word every screen shows (src/app/shown-definition.ts): one order of reasons, for all of them. */
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lastEncounter, recordDefinition, recordEncounter } from '../src/app/encounters';
 import { pickDefinition } from '../src/app/picked-definition';
 import { forgetPick, pickSense } from '../src/app/sense-picks';
 import type { WordInSentence } from '../src/app/sentence-help';
 import { definitionOf, definitionWhileReading, entryShowing, isDefinitionKnown, readingShown } from '../src/app/shown-definition';
+import { language } from '../src/app/state';
+import { panelSenses } from '../src/app/components/word-panel/panel-senses';
 import { shortGloss } from '../src/app/components/vocab/meaning';
 import { wordSenses } from '../src/app/components/word-panel/senses';
 import { parseWordTypes } from '../src/dictionary/word-types';
-import type { DictionaryEntry } from '../src/types';
+import type { DictionaryEntry, LookupResult } from '../src/types';
 import { levelForms } from '../src/vocab/level-forms';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -140,9 +142,9 @@ describe('a word the reader met in another spelling', () => {
   it('has the definition picked on that form, and the one picked last', () => {
     vi.spyOn(levelForms, 'formsOf').mockImplementation((_, form) => (form === 'ihme' ? ['ihmettä'] : []));
     vi.spyOn(vocabulary, 'levelWord').mockImplementation((_, spelling) => (spelling === 'ihmettä' ? 'ihme' : spelling));
-    pickDefinition('fi', 'ihmettä', 'in the world, on earth');
+    pickDefinition('fi', 'ihmettä', 'in the world, on earth', IHME);
     expect(shown('ihme')).toBe('in the world, on earth');
-    const undo = pickDefinition('fi', 'ihme', 'marvel');
+    const undo = pickDefinition('fi', 'ihme', 'marvel', IHME);
     expect([shown('ihme'), shown('ihmettä')]).toEqual(['marvel', 'marvel']);
     undo();
     expect([shown('ihme'), shown('ihmettä')]).toEqual(['in the world, on earth', 'in the world, on earth']);
@@ -157,9 +159,101 @@ describe('a word the reader met in another spelling', () => {
 
   it('has the definition picked in lower case where the dictionary writes a capital', () => {
     const GLOBAL: DictionaryEntry = { word: 'Global', phonetic: '', definitions: [{ partOfSpeech: 'Adjective', text: 'global' }, { partOfSpeech: 'Adjective', text: 'overall' }] };
-    pickDefinition('es', 'global', 'overall');
+    pickDefinition('es', 'global', 'overall', GLOBAL);
     expect(definitionOf(GLOBAL, { language: 'es', word: 'Global' }, null)?.sense.text).toBe('overall');
     forgetPick('es', 'global');
+  });
+});
+
+describe('a definition the reader picked that the dictionary no longer has', () => {
+  it('stays the one shown, on every screen, until another is picked', () => {
+    language.value = 'ja';
+    const popup = { word: '頭', anchor: null as unknown as DOMRect, result: null };
+    const inPanel = (result: LookupResult | null = { ok: true, entry: atama }) => {
+      const { senses, here } = panelSenses(popup, result, HORSES);
+      return senses[here]?.text;
+    };
+    pickSense('ja', '頭', 'the old wording');
+    expect([inPanel(), inVocabulary(), inPractice(HORSES)]).toEqual(['the old wording', 'the old wording', 'the old wording']);
+    expect(inPanel(null)).toBeUndefined();
+    pickDefinition('ja', '頭', TOP, atama);
+    expect([inPanel(), inVocabulary(), inPractice(HORSES)]).toEqual([TOP, TOP, TOP]);
+    expect(panelSenses(popup, { ok: true, entry: atama }, HORSES).senses).toHaveLength(3);
+  });
+});
+
+describe.each([['porta'], ['portare']])('a word that is also a form of another word, its level that of %s', (levelWord) => {
+  const CARRY = 'to bring, to carry';
+  const WEAR = 'to wear';
+  const DOOR = 'door';
+  const GATE = 'gate';
+  const verb = [CARRY, WEAR].map((text) => ({ partOfSpeech: 'Verb', text }));
+  const PORTARE: DictionaryEntry = { word: 'portare', phonetic: '', definitions: verb };
+  const PORTA: DictionaryEntry = {
+    word: 'porta',
+    phonetic: '',
+    lemma: 'portare',
+    definitions: [{ partOfSpeech: 'Noun', text: DOOR }, { partOfSpeech: 'Noun', text: GATE }, { partOfSpeech: 'Verb', text: 'third-person singular of portare', formOf: true }],
+    lemmaDefinitions: verb,
+  };
+  const shownFor = (entry: DictionaryEntry) => definitionOf(entry, { language: 'it', word: entry.word }, null)?.sense.text;
+  const both = () => [shownFor(PORTARE), shownFor(PORTA)];
+  const pick = (entry: DictionaryEntry, text: string) => pickDefinition('it', entry.word, text, entry);
+
+  beforeEach(() => {
+    vi.spyOn(levelForms, 'formsOf').mockImplementation((_, form) => (form === 'portare' ? ['porta', 'portava'] : []));
+    vi.spyOn(vocabulary, 'levelWord').mockImplementation((_, spelling) => (spelling === 'portava' ? 'portare' : spelling === 'porta' ? levelWord : spelling));
+    for (const spelling of ['portare', 'porta', 'portava']) forgetPick('it', spelling);
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps the picks for both words, in either order, and after an undo', () => {
+    pick(PORTARE, WEAR);
+    const undoDoor = pick(PORTA, GATE);
+    expect(both()).toEqual([WEAR, GATE]);
+    undoDoor();
+    // Without a pick of its own, porta shows the definitions of the word whose level it has.
+    expect(both()).toEqual([WEAR, levelWord === 'portare' ? WEAR : DOOR]);
+    pick(PORTA, GATE);
+    const undoCarry = pick(PORTARE, CARRY);
+    expect(both()).toEqual([CARRY, GATE]);
+    undoCarry();
+    expect(both()).toEqual([WEAR, GATE]);
+  });
+
+  it('gives the other word its definition when that is picked here, and keeps it when this word gets one of its own', () => {
+    pick(PORTA, WEAR);
+    expect(both()).toEqual([WEAR, WEAR]);
+    const undo = pick(PORTA, DOOR);
+    expect(both()).toEqual([WEAR, DOOR]);
+    undo();
+    expect(both()).toEqual([WEAR, WEAR]);
+  });
+
+  it('is not taken for the other word because of a pick there, which says only which of its definitions is meant', () => {
+    pick(PORTARE, WEAR);
+    const senses = wordSenses(PORTA);
+    const reading = (sentence: string, translation: string) =>
+      senses[definitionWhileReading(senses, { language: 'it', word: 'porta', around: { sentence, before: '', word: 'porta', after: '' }, translations: { whole: translation, own: [translation], to: 'en' } }, PORTA).at]!.text;
+    expect(reading('La porta.', 'door')).toBe(DOOR);
+    expect(reading('Porta il libro.', 'carry')).toBe(levelWord === 'portare' ? WEAR : CARRY);
+  });
+
+  it('keeps the pick for the other word where both words have that definition', () => {
+    // German der: "who, which" is also one of die's own; "this one" is die's only.
+    const DIE: DictionaryEntry = { ...PORTA, definitions: [...PORTA.definitions, { partOfSpeech: 'Verb', text: WEAR }] };
+    pick(PORTARE, WEAR);
+    pick(DIE, DOOR);
+    expect(both()).toEqual([WEAR, DOOR]);
+  });
+
+  it('has the last pick on all forms of the one word', () => {
+    const PORTAVA: DictionaryEntry = { word: 'portava', phonetic: '', lemma: 'portare', definitions: [{ partOfSpeech: 'Verb', text: 'imperfect of portare', formOf: true }], lemmaDefinitions: verb };
+    pick(PORTAVA, WEAR);
+    pick(PORTARE, CARRY);
+    expect([shownFor(PORTAVA), shownFor(PORTARE)]).toEqual([CARRY, CARRY]);
+    pick(PORTAVA, WEAR);
+    expect([shownFor(PORTAVA), shownFor(PORTARE)]).toEqual([WEAR, WEAR]);
   });
 });
 

@@ -93,7 +93,7 @@ export function useSessionLookups(lang: string, sentenceOf: SentenceOf, redraw: 
    */
   function pickDefinition(word: string, text: string, { answersShown, wordHidden }: DefinitionPicked): void {
     const entryBefore = lookups.current.get(word);
-    const undoPick = keepPick(lang, word, text);
+    const undoPick = keepPick(lang, word, text, entryBefore?.ok ? entryBefore.entry : null);
     if (answersShown) heldPicks.current.add(word);
     else usePick(word);
     // Before Produce shows the word, the message must not name it.

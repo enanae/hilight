@@ -21,7 +21,6 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
 import { definitionsPicked, pickDefinition } from '../../picked-definition';
-import { pickedSense, pickSense } from '../../sense-picks';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level, LookupResult } from '../../../types';
@@ -130,11 +129,7 @@ export function WordSheet(props: Props): JSX.Element {
   useStartAgain(() => setChanged(0), [group.key]);
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
-    pickDefinition(language, group.key, text);
-    // Picked on the page of a form, a definition of its dictionary word is that word's too: "to provide", picked on
-    // spendet, was lost in the list, which holds spenden (first-hour visits, 25 Dec 2026). A pick it has of its own stays.
-    const owner = groups.find((one) => flatSenses([one]).some(({ sense }) => sense.text === text));
-    if (owner && !owner.own && pickedSense(language, owner.word) === null) pickSense(language, owner.word, text);
+    pickDefinition(language, group.key, text, entry);
     setLinkedTo(null);
   };
   // The chosen definition's own word: the page's word, or the word it is a form of (vino "to come": venir).

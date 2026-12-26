@@ -17,5 +17,10 @@ export function ownSpellings(language: string, word: string): string[] {
 export function spellingsOf(language: string, word: string): string[] {
   const own = ownSpellings(language, word);
   const saved = vocabulary.levelWord(language, own.at(-1)!);
-  return [...new Set([...own, saved, ...levelForms.formsOf(language, saved)])];
+  return withForms(language, [...own, saved], saved);
 }
+
+/** The dictionary word and its own forms, not the other word that it may be a form of itself. */
+export const spellingsOfOwner = (language: string, owner: string): string[] => withForms(language, [spellingKeyOf(owner, language)], spellingKeyOf(owner, language));
+
+const withForms = (language: string, first: readonly string[], word: string): string[] => [...new Set([...first, ...levelForms.formsOf(language, word)])];

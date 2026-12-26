@@ -5,7 +5,7 @@
  */
 import type { ComponentChildren } from 'preact';
 import type { DictionaryEntry, LookupResult } from '../../../types';
-import { hasPick, pickDefinition } from '../../picked-definition';
+import { isPicked, pickDefinition } from '../../picked-definition';
 import { language } from '../../state';
 import { useRowsFromKeys } from '../../focus';
 import { useRef } from 'preact/hooks';
@@ -44,7 +44,7 @@ export function MeaningsView(props: {
   // form it belongs to when the word is a form of more than one ("adjective · bajo", "verb · bajar"), as the heading does.
   const mixed = new Set(senses.map((sense) => sense.partOfSpeech)).size > 1;
   const ofSeveral = new Set(senses.map((sense) => sense.of ?? word)).size > 1;
-  const picked = hasPick(lang, word);
+  const picked = isPicked(lang, word, senses[here]?.text);
   const label = (sense: Sense) => [mixed ? sense.partOfSpeech : '', ofSeveral ? (sense.of ?? word) : ''].filter(Boolean).join(' · ');
   return (
     <div ref={list} class="meanings-view">
@@ -53,7 +53,7 @@ export function MeaningsView(props: {
       {entry?.via === 'search' && <p class="panel-small-line">Found under a related form. Check that it fits here.</p>}
       <div class="joined-row joined-column meanings-list" role="group" aria-label="Definitions">
         {senses.map((sense, i) => (
-          <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} data-panel-row="" aria-pressed={i === here} onClick={() => pickDefinition(lang, word, sense.text)}>
+          <button key={sense.text} type="button" class={i === here ? 'meanings-pick here' : 'meanings-pick'} data-panel-row="" aria-pressed={i === here} onClick={() => pickDefinition(lang, word, sense.text, entry)}>
             {/* The dictionary word it belongs to and the word's own words in the book's face (style guide 6). */}
             {label(sense) && (
               <em>

@@ -17,7 +17,7 @@ import { entryOf, isOwnMeaning, shownLemma } from './senses';
 import { followHere } from '../../context-word';
 import { sentenceParts, sentenceWindow } from './sentence-window';
 import { definitionsFromFix, fixOpensOn, wordTab } from '../../panel-state';
-import { hasPick } from '../../picked-definition';
+import { isPicked } from '../../picked-definition';
 import { onlyRareSenses, translationFitsNoSense, translationKeepsName, translationKeepsWord } from '../../../dictionary/sense-fit';
 import { expressionHere, expressionWords, patternEndHere, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../../expression-here';
 import { phraseId, phraseStore, phrasesVersion } from '../../../phrases/store';
@@ -95,6 +95,9 @@ export function WordPanelBody(props: {
     followHere(lang, span, chosen);
   }, [lang, span, chosen, vocabularyNow]);
   useEffect(() => () => followHere(lang, null, null), [lang]);
+  // Inside an expression the line still says what the word itself means.
+  const own = inExpression ? ownSenseHere(popup, result, around) : { sense: shown, chosen: senseChosen };
+  const picked = isPicked(lang, popup.word, own.sense?.text);
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
   // So does it where every definition is one hardly used now and the translation's word for it fits none (través
   // outside "a través de": "(uncommon) bend, turn").
@@ -102,7 +105,6 @@ export function WordPanelBody(props: {
   // the translation's word for it stands in whenever it fits none of its senses and can be a preposition's meaning, and
   // with no translation to choose, its usual senses show side by side instead of one as if it were certain
   // (preposition-senses.ts).
-  const picked = hasPick(lang, popup.word);
   const preposition = !inExpression && !picked && entry !== null && isPreposition(lang, popup.word, senses);
   const fitsNone = !inExpression && !picked && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
   const range = preposition && !senseChosen ? prepositionRange(senses) : null;
@@ -121,8 +123,6 @@ export function WordPanelBody(props: {
   const keptName = keptAlone || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
   const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations)) : null;
-  // Inside an expression the line still says what the word itself means.
-  const own = inExpression ? ownSenseHere(popup, result, around) : { sense: shown, chosen: senseChosen };
   // A pick is kept by itself (picked-definition.ts).
   const remembers = own.sense !== null && !keptName && machine === null && !picked && range === null;
   useRememberedDefinition(lang, popup.word, around?.sentence ?? null, remembers ? { text: own.sense!.text, settled: own.chosen, reading: unusualReading(popup) } : null);
