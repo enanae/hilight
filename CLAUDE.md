@@ -19,7 +19,7 @@ There is one shared library of current screenshots: `/mnt/project-files/current-
 
 ## Branches
 
-Every pull request goes into `dev`, not `main`: start branches from `origin/dev` and open pull requests with base `dev`. `dev` goes to `main` only when a sprint's updates are done and proven, and only the coordinator does that. See [`docs/branches.md`](docs/branches.md).
+Every pull request goes into `dev`, not `main`: start branches from `origin/dev` and open pull requests with base `dev`. `dev` goes to `main` only when a sprint's updates are done and proven, and only the coordinator does that. From version 2.5.0 on, do not merge into `dev` yourself: put the label `ready to merge` on the pull request when its checks are green, and it is merged once all browser tests pass on it together with the newest `dev`. See [`docs/branches.md`](docs/branches.md).
 
 ## Speed
 
