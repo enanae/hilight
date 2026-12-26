@@ -5,21 +5,21 @@
 # word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
 # Simplified and Traditional spellings are each their own word where they differ (这, 這).
 的	Particle	of, 's (links to the noun after)
-的	Particle	(ends a describing phrase)
+的	Particle	that, which, who (after words that describe a noun)
 在	Preposition	in, at, on
-在	Adverb	(is doing now)
-在	Verb	be in, be at
+在	Adverb	is, are doing (right now)
+在	Verb	to be in, to be at
 是	Verb	is, am, are, was
 和	Conjunction	and
 和	Preposition	with
-了	Particle	(done: did, has done)
-了	Particle	(a change: now, already)
+了	Particle	did, has done (it is finished)
+了	Particle	now, already (something has changed)
 有	Verb	have, has
 有	Verb	there is, there are
 不	Adverb	not, no
 一	Numeral	one, a
-个	Classifier	(for people and things: a, one)
-個	Classifier	(for people and things: a, one)
+个	Classifier	a, one (for people and most things)
+個	Classifier	a, one (for people and most things)
 他	Pronoun	he, him
 她	Pronoun	she, her
 它	Pronoun	it
@@ -50,10 +50,10 @@
 以	Preposition	with, by, using
 以	Conjunction	in order to, so as to
 上	Postposition	on, above
-上	Verb	go up, get on
+上	Verb	to go up, to get on
 上	Adjective	last, previous
 下	Postposition	under, below
-下	Verb	go down, get off
+下	Verb	to go down, to get off, to fall (rain, snow)
 下	Adjective	next, following
 之	Particle	of, 's (formal)
 与	Conjunction	and
@@ -87,13 +87,15 @@
 那裡	Pronoun	there
 或	Conjunction	or
 或者	Conjunction	or
-所	Particle	(marks what is done: that which)
+所	Particle	that which, what (before a verb: 所見 what you see)
+所	Noun	place, office
+所	Classifier	counts schools, hospitals, houses
 所以	Conjunction	so, therefore
 所有	Determiner	all
 并	Conjunction	and, also
-并	Adverb	(stresses a negative: not at all)
+并	Adverb	at all (before 不 or 沒)
 並	Conjunction	and, also
-並	Adverb	(stresses a negative: not at all)
+並	Adverb	at all (before 不 or 沒)
 并且	Conjunction	and, moreover
 並且	Conjunction	and, moreover
 至	Preposition	to, until
@@ -130,10 +132,14 @@
 就	Adverb	just, only
 就是	Adverb	is exactly, is just
 自	Preposition	from (formal)
-对	Preposition	to, toward, about
+对	Preposition	to, towards, about
 对	Adjective	right, correct
-對	Preposition	to, toward, about
+对	Verb	to face, to treat
+对	Classifier	pair, couple
+對	Preposition	to, towards, about
 對	Adjective	right, correct
+對	Verb	to face, to treat
+對	Classifier	pair, couple
 对于	Preposition	about, regarding, for
 對於	Preposition	about, regarding, for
 会	Auxiliary	will, would
@@ -148,22 +154,22 @@
 不會	Auxiliary	cannot (a learned skill)
 向	Preposition	towards, to
 将	Auxiliary	will, shall (formal)
-将	Preposition	(marks the object, like 把)
+将	Preposition	puts what is acted on before the verb, like 把 (formal)
 將	Auxiliary	will, shall (formal)
-將	Preposition	(marks the object, like 把)
-地	Particle	(makes an adverb: -ly)
+將	Preposition	puts what is acted on before the verb, like 把 (formal)
+地	Particle	-ly (makes an adverb: 慢慢地 slowly)
 地	Noun	ground, land
 亦	Adverb	also (formal)
-来	Verb	come
-来	Particle	(toward the speaker)
+来	Verb	to come
+来	Particle	here, towards the speaker (after a verb)
 来	Particle	to, in order to
-來	Verb	come
-來	Particle	(toward the speaker)
+來	Verb	to come
+來	Particle	here, towards the speaker (after a verb)
 來	Particle	to, in order to
-去	Verb	go
+去	Verb	to go
 要	Auxiliary	want to, will
 要	Auxiliary	need to, must
-要	Verb	want
+要	Verb	to want
 该	Determiner	this, the (one named)
 该	Auxiliary	should, ought to
 該	Determiner	this, the (one named)
@@ -180,11 +186,16 @@
 其中	Pronoun	among them, of which
 从	Preposition	from
 從	Preposition	from
-着	Particle	(ongoing: -ing)
-著	Particle	(ongoing: -ing)
-把	Preposition	(marks the object before the verb)
+着	Particle	-ing, is doing (it goes on)
+著	Particle	-ing, is doing (it goes on)
+把	Preposition	puts what is acted on before the verb (把門關上 close the door)
+把	Verb	to hold, to guard
+把	Classifier	counts things with a handle: knives, chairs, umbrellas
+把	Classifier	handful
 则	Conjunction	then, but (formal)
+则	Classifier	counts news items and notices
 則	Conjunction	then, but (formal)
+則	Classifier	counts news items and notices
 便	Adverb	then, right away
 由	Preposition	by, from
 由于	Preposition	because of, due to
@@ -192,10 +203,10 @@
 比	Preposition	than (compares)
 还	Adverb	still, yet
 还	Adverb	also, as well
-还	Verb	give back, return
+还	Verb	to give back, to return
 還	Adverb	still, yet
 還	Adverb	also, as well
-還	Verb	give back, return
+還	Verb	to give back, to return
 还是	Conjunction	or (in a question)
 还是	Adverb	still
 還是	Conjunction	or (in a question)
@@ -208,23 +219,23 @@
 不是	Verb	is not
 没	Adverb	not, did not
 沒	Adverb	not, did not
-没有	Verb	not have, there is no
+没有	Verb	to not have, there is no
 没有	Adverb	did not, have not
-沒有	Verb	not have, there is no
+沒有	Verb	to not have, there is no
 沒有	Adverb	did not, have not
 别	Adverb	don't
 別	Adverb	don't
-得	Particle	(links a verb to how it is done)
-得	Verb	get, gain
+得	Particle	links a verb to how it is done (跑得快 runs fast)
+得	Verb	to get, to gain
 得	Auxiliary	must, have to
-过	Particle	(has done before, ever)
-过	Verb	pass, cross
-过	Verb	spend (time)
-過	Particle	(has done before, ever)
-過	Verb	pass, cross
-過	Verb	spend (time)
-起	Verb	rise, get up
-起	Verb	up (after a verb)
+过	Particle	have ever done, have done before
+过	Verb	to pass, to cross
+过	Verb	to spend (time)
+過	Particle	have ever done, have done before
+過	Verb	to pass, to cross
+過	Verb	to spend (time)
+起	Particle	up (after a verb: 站起 stand up)
+起	Verb	to rise, to get up
 同	Preposition	with, and
 同	Adjective	same
 另	Determiner	another, other
@@ -232,9 +243,9 @@
 然而	Conjunction	however
 每	Determiner	each, every
 为	Preposition	for
-为	Verb	be, act as (formal)
+为	Verb	to be, to act as (formal)
 為	Preposition	for
-為	Verb	be, act as (formal)
+為	Verb	to be, to act as (formal)
 为了	Preposition	for, in order to
 為了	Preposition	for, in order to
 甚至	Adverb	even
@@ -246,23 +257,24 @@
 之间	Postposition	between, among
 之間	Postposition	between, among
 本	Determiner	this, our (formal)
-本	Classifier	(for books)
+本	Adverb	originally
+本	Classifier	copy (for books)
 全	Determiner	all, whole
 当	Preposition	when, as
-当	Verb	be, serve as
+当	Verb	to be, to serve as
 當	Preposition	when, as
-當	Verb	be, serve as
+當	Verb	to be, to serve as
 任何	Determiner	any
 以上	Postposition	above, more than
 却	Adverb	but, yet
 卻	Adverb	but, yet
-想	Verb	want to, would like to
-想	Verb	think
+想	Verb	to want to, would like to
+想	Verb	to think
 而且	Conjunction	and also, moreover
 虽然	Conjunction	although
 雖然	Conjunction	although
 跟	Preposition	with, and
-跟	Verb	follow
+跟	Verb	to follow
 直到	Preposition	until
 且	Conjunction	and, moreover
 故	Conjunction	so, therefore (formal)
@@ -289,13 +301,13 @@
 左右	Postposition	about, around (after a number)
 本身	Pronoun	itself
 即使	Conjunction	even if
-吗	Particle	(makes a question)
-嗎	Particle	(makes a question)
-呢	Particle	(asks: and what about)
-呢	Particle	(softens or stresses)
-吧	Particle	(suggests: let's)
-吧	Particle	(asks for agreement: right?)
-啊	Particle	(adds feeling)
+吗	Particle	makes a yes-or-no question
+嗎	Particle	makes a yes-or-no question
+呢	Particle	and what about …?
+呢	Particle	softens or stresses what is said
+吧	Particle	let's, how about
+吧	Particle	right?, I suppose
+啊	Particle	adds feeling: surprise, warmth or stress
 很	Adverb	very
 太	Adverb	too
 太	Adverb	very, so
@@ -306,11 +318,13 @@
 已	Adverb	already
 再	Adverb	again
 只	Adverb	only, just
-只	Classifier	(for animals, one of a pair)
-隻	Classifier	(for animals, one of a pair)
-正在	Adverb	(is doing now)
+只	Classifier	counts animals, or one of a pair
+隻	Classifier	counts animals, or one of a pair
+正在	Adverb	is, are doing (right now)
 什么	Pronoun	what
+什么	Pronoun	anything, something
 什麼	Pronoun	what
+什麼	Pronoun	anything, something
 谁	Pronoun	who
 誰	Pronoun	who
 哪	Pronoun	which
@@ -328,14 +342,14 @@
 幾	Numeral	how many
 幾	Numeral	a few
 给	Preposition	to, for
-给	Verb	give
+给	Verb	to give
 給	Preposition	to, for
-給	Verb	give
-让	Verb	let, make (someone do)
-讓	Verb	let, make (someone do)
-使	Verb	make, cause
+給	Verb	to give
+让	Verb	to let, to make (someone do)
+讓	Verb	to let, to make (someone do)
+使	Verb	to make, to cause
 等	Particle	and so on, etc.
-等	Verb	wait
+等	Verb	to wait
 这么	Adverb	so, this
 這麼	Adverb	so, this
 那么	Adverb	so, that
@@ -346,4 +360,5 @@
 种	Classifier	kind, type
 種	Classifier	kind, type
 次	Classifier	time (once, twice)
-位	Classifier	(for people, polite)
+位	Noun	place, position
+位	Classifier	counts people, politely

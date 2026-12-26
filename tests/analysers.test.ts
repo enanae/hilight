@@ -123,7 +123,11 @@ describe('loadAnalyser', () => {
   it('releases and registers nothing when unloaded while loading', async () => {
     const { finish, release } = controlledLoad();
     const loading = loadAnalyser('ja');
+    await vi.waitFor(() => expect(loadJapanese).toHaveBeenCalled());
+    const givenUp = vi.mocked(loadJapanese).mock.lastCall![1]!;
+    expect(givenUp.aborted).toBe(false);
     unloadAnalyser('ja');
+    expect(givenUp.aborted).toBe(true);
     finish(true);
     await expect(loading).rejects.toThrow('unloaded');
     expect(release).toHaveBeenCalledTimes(1);
@@ -165,6 +169,17 @@ describe('start-up timings and memory', () => {
     });
     await expect(loadAnalyser('ja')).rejects.toThrow('damaged');
     expect(cache.cache.delete).toHaveBeenCalled();
+  });
+
+  it('keeps the stored files of a pack that was unloaded while loading: nothing is wrong with them', async () => {
+    const cache = fakeCaches();
+    cache.cache.match.mockImplementation(async () => new Response(new Uint8Array(1)));
+    loader.mockImplementation((_onProgress, givenUp) => new Promise((_, reject) => givenUp!.addEventListener('abort', () => reject(new Error('The analyser was released')))));
+    const loading = loadAnalyser('ja');
+    await vi.waitFor(() => expect(loader.mock.lastCall?.[1]?.aborted).toBe(false));
+    unloadAnalyser('ja');
+    await expect(loading).rejects.toThrow('released');
+    expect(cache.cache.delete).not.toHaveBeenCalled();
   });
 
   it('keeps the stored files when the pack was not stored before (a download that failed stores nothing)', async () => {

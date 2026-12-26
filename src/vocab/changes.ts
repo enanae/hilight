@@ -19,7 +19,8 @@ import { putBack } from './put-back';
 import { connectionLost, isLostConnection } from '../storage';
 
 /** How long a change can be undone. */
-export const KEEP_CHANGES_MS = 30 * 24 * 60 * 60 * 1000;
+export const KEEP_CHANGES_DAYS = 30;
+export const KEEP_CHANGES_MS = KEEP_CHANGES_DAYS * 24 * 60 * 60 * 1000;
 
 /** What made the change, in the reader's terms. */
 export type ChangeCause =
@@ -37,12 +38,17 @@ export type ChangeCause =
    * form and its dictionary form are one word. `example` names one of them.
    */
   | { kind: 'joined'; example?: { from: string; to: string } }
+  /** Words saved in two spellings at two levels, joined into one (join-words.ts). `kept` as for `forms`. */
+  | { kind: 'spellings'; kept: 'set' | 'further' | 'both' }
   /** Words marked Known when the reader turned the page (the "Words I read past become Known" setting). */
   | { kind: 'read-past'; book?: string }
   /** The rest of a chapter marked Known from the chapter's end. */
   | { kind: 'rest-of-chapter'; book?: string }
-  /** Words set back to Unknown from Settings. */
-  | { kind: 'forget'; book?: string };
+  /**
+   * Words set back to Unknown from Settings. `count` is how many the question and the message said: counted before the
+   * change, as a form without a level is no longer a word of its own after it.
+   */
+  | { kind: 'forget'; book?: string; count?: number };
 
 export interface WordChange {
   word: string;

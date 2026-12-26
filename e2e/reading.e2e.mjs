@@ -528,7 +528,9 @@ async function endOfChapterKeptAfterAReload(ctx, anchoring) {
   assert.deepEqual(after, before, 'the end of the chapter is shown as before the reload');
   // A late reflow (a web font arriving, as on a phone; here the line spacing) keeps the end in view, not the first word on screen.
   await page.evaluate(() => window.__e2e.scroller().style.setProperty('--hl-line-factor', '1.4'));
-  await new Promise((resolve) => setTimeout(resolve, 400));
+  // Measured as soon as the page settles: a measure between two frames brought the scroll event in before the text's
+  // new size, and the end was let go (132 px short, 23 Dec 2026).
+  await page.settled();
   const reflowed = await endState(page);
   assert.equal(reflowed.offset, reflowed.range, `still at the end after a late reflow (${reflowed.range - reflowed.offset} px short)`);
   assert.ok(reflowed.rowShown, 'the bottom row is still on screen after a late reflow');

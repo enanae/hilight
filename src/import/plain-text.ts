@@ -4,6 +4,7 @@
  * ("Chapter 3", "Capítulo III", "第三章"), else the text is cut into parts of a few minutes' reading.
  */
 import type { DraftBook, DraftChapter } from './book-file';
+import { CHAPTER_WORDS, PART_WORDS } from '../text/chapter-words';
 import { titleFromFileName } from './book-file';
 import { hyphenatedWords, joinLines } from './join-lines';
 import { decodeText } from './text-encoding';
@@ -14,7 +15,8 @@ export { decodeText };
 /** A line that names a chapter: a word for chapter and a number, or a number alone. */
 const CHAPTER_HEADING = new RegExp(
   [
-    '^(?:chapter|kapitel|capítulo|capitulo|chapitre|capitolo|hoofdstuk|kapittel|kappale|luku|rozdział|kapitola|fejezet|bölüm|глава|часть|κεφάλαιο|part|teil|parte|del|osa|chương|บทที่|अध्याय|الفصل|פרק)\\s+[\\p{L}\\p{N}]+[.:]?(?:\\s.{0,60})?$',
+    `^(?:${CHAPTER_WORDS}|часть|part|teil|parte|del|osa)\\s+[\\p{L}\\p{N}]+[.:]?(?:\\s.{0,60})?$`,
+    `^(?:${CHAPTER_WORDS}|${PART_WORDS})\\s*\\p{N}+[.:]?(?:\\s.{0,60})?$`,
     '^第[\\p{N}一二三四五六七八九十百千〇零]+[章回節节話话部]',
     '^제\\s*[\\p{N}]+\\s*[장화부]',
     '^[IVXLC]{1,7}\\.?$',

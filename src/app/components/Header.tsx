@@ -1,8 +1,11 @@
 import { modal } from '../state';
+import { shelf } from '../shelf';
+import { DevMark } from './DevMark';
 import { Icon } from './Icon';
+import { RestoreButton } from './RestoreButton';
 
 /**
- * Logo and the settings button. Shown on the start screen only (style.css
+ * Logo and the settings button. Shown on the start screen only (base.css
  * hides it while a book is open), so it has no language selector: a book's
  * language is chosen when it opens, and Settings can change it.
  */
@@ -17,9 +20,13 @@ export function Header() {
           </span>
           <span class="visually-hidden">HiLight</span>
         </h1>
-        <span class="tagline">free e-book reader for language learners</span>
+        {__DEV_COMMIT__ ? <DevMark /> : <span class="tagline">free e-book reader for language learners</span>}
       </div>
       <div class="header-right">
+        {/* For a reader whose words are gone, who looks for the way back before anything else (R22 priya). It stood first
+            on the page as a question, "Used HiLight before?", and seven of twelve new readers stopped at it (interviews,
+            24 Dec 2026). */}
+        {shelf.value.length === 0 && <RestoreButton />}
         <button
           type="button"
           id="btn-settings"

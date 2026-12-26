@@ -8,6 +8,7 @@
  * taken back on the spot.
  */
 import type { JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { useEffect, useState } from 'preact/hooks';
 import { isKept, shapesInBook, type SeenShape } from '../../../phrases/also-seen';
 import { forms } from '../../../phrases/forms';
@@ -91,23 +92,23 @@ export function PhraseSimilar({ row, form, book }: { row: SavedPhrase; form: str
                 {given ? (
                   <>
                     <span class="vt-similar-said">{given.counted ? 'Counted as this phrase' : 'Won’t be suggested again'}</span>
-                    <button type="button" class="btn btn-secondary btn-small" onClick={() => void undo(shape)}>
+                    <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => undo(shape))}>
                       Undo
                     </button>
                   </>
                 ) : counted ? (
                   <>
                     <span class="vt-similar-said">Counted as this phrase</span>
-                    <button type="button" class="btn btn-secondary btn-small" onClick={() => void stopCounting(shape)}>
+                    <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => stopCounting(shape))}>
                       Stop counting it
                     </button>
                   </>
                 ) : (
                   <>
-                    <button type="button" class="btn btn-secondary btn-small" onClick={() => void answer(shape, true)}>
+                    <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => answer(shape, true))}>
                       Count it as this phrase
                     </button>
-                    <button type="button" class="btn btn-secondary btn-small" onClick={() => void answer(shape, false)}>
+                    <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => answer(shape, false))}>
                       Not the same
                     </button>
                   </>

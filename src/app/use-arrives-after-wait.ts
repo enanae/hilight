@@ -1,7 +1,7 @@
 /**
  * Waiting, the one rule (motion round 8, style guide 2.13): a wait is not shown for its first WAIT_SHOWN_MS, so an answer
  * that comes sooner flashes nothing; a wait that was shown ends with what it was for fading in, in its place, so the
- * reader sees it end. The CSS side is --wait-shown, .hl-ph-line, .hl-wait-words and .hl-arrived (style.css).
+ * reader sees it end. The CSS side is --wait-shown, .hl-ph-line, .hl-wait-words and .hl-arrived (definition-popup.css).
  */
 import { useRef } from 'preact/hooks';
 

@@ -48,7 +48,7 @@
 -지 못하다	cannot, fail to	-지|-지도|-지는|-진|-지가|-지조차 =못하다
 -게 하다	make (someone) do, let (someone) do	-게=다 =하다
 -러 가다	go to do, go and do	-러=다 =가다
--러 오다	come to do, come and do	-러=다 =오다
+-러 오다	come to (do), come and (do)	-러=다 =오다
 -아 오다	have been (doing), (do) up to now	@A =오다
 -아 가다	go on (doing), keep (doing)	@A =가다
 -아 버리다	(do) completely, end up (doing)	@A =버리다

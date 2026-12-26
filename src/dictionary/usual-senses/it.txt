@@ -2,6 +2,7 @@
 Pasqua	easter
 Signore	lord
 Signorina	miss
+abbastanza	Adverb	enough; quite
 abbattuto	despondent
 abbronzatura	tan
 abitare	inhabit
@@ -13,10 +14,20 @@ accenno	hint
 accensione	ignition
 accento	accent
 accertare	ascertain
+accordo	Noun	agreement; (d'accordo) all right, agreed
+adeguato	Adjective	suitable, adequate
 aderente	adherent
 adolescente	teenager
+aereo	Noun	plane, aircraft
+aereo	Adjective	air, aerial
 affamato	hungry
+affare	Noun	business, deal; matter
+affascinare	Verb	to fascinate, to charm
+affatto	Adverb	(non affatto) not at all
+affermare	Verb	to state, to claim
+affidamento	Noun	trust; custody, foster care (of a child)
 affine	akin
+affrontare	Verb	to face, to deal with
 agente	officer
 aggregato	aggregate
 agrario	agrarian
@@ -24,34 +35,51 @@ aiutante	helper
 alessandrino	alexandrian
 alieno	alien
 allargare	enlarge
+allegato	Noun	attachment, enclosure
+allentare	Verb	to loosen, to relax
 alquanto	rather
 altrettanto	equally
-ambito	scope
+ambito	Noun	area, field
 amministrare	administer
 ammontare	amount
+ampio	Adjective	wide, large
+andata	Noun	outward journey (biglietto di sola andata: single ticket)
+animale	Noun	animal
+animale	Adjective	animal
+animo	Noun	mind, spirit, heart
 anticipare	anticipate
+aperto	Adjective	open
+appena	Adverb	just, only just; hardly; as soon as
 appunto	precisely
+arco	Noun	arch; arc; bow (weapon) (nell'arco di: over the course of)
 argentina	argentine
+argomento	Noun	subject, topic; argument
+aria	Noun	air
 arrestare	arrest
+arrivare	Verb	to arrive
 arsenale	arsenal
 artigiano	craftsman
 asilo	asylum
-aspetto	appearance
+aspetto	Noun	look, appearance; aspect
 aspirare	aspire
+assassino	Noun	murderer, killer
 assegno	check
 assicurazione	insurance
 associazione	clique
 assoluzione	acquittal
 assomigliare	resemble
+attacco	Noun	attack
 atterrare	land
 attivazione	activation
 attribuire	attribute
 attuazione	implementation
 augurio	omen
-aula	classroom
+aula	Noun	classroom; courtroom, chamber
 aurora	dawn
 autista	driver
+auto	Noun	car
 avanti	forward
+avanzare	Verb	to advance, to move forward; to put forward; to be left over
 avaria	breakdown
 avvenire	future
 avversario	opponent
@@ -61,94 +89,157 @@ bacino	basin
 badare	take
 baia	bay
 ballerino	dancer
-balsamo	balm
 banco	bank
 banda	gang
 bara	coffin
 baracca	shack
+basso	Adjective	low; short
+bella	Adjective	beautiful
 bene	good
 beniamino	teacher's
 bestemmia	blasphemy
+bilancio	Noun	budget; balance
+bisogna	Verb	(it) is necessary, you have to
 bolletta	bill
 borghesia	bourgeoisie
 borgo	village
 bozza	draft
 branca	branch
+brano	Noun	passage (of a text); piece, song
+bravo	Adjective	good (at something), clever
 brigata	brigade
 bruno	brown
 brusco	abrupt
 bucato	laundry
+buono	Adjective	good
 bustina	forage
 busto	bust
+caccia	Noun	hunting; hunt
+calare	Verb	to fall, to drop; to lower
 calcetto	soccer
+calciatore	Noun	footballer
 calcio	football
+cambiare	Verb	to change
+camera	Noun	room, bedroom; chamber
 cameriera	maid
+campagna	Noun	countryside; campaign
 campione	sample
+canale	Noun	channel; canal
 cancelleria	stationery
+cane	Noun	dog
 canone	canon
 canto	singing
 capace	capable
+capacità	Noun	ability; capacity
+capello	Noun	hair (a single one); (in the plural) hair
 capitale	capital
+capo	Noun	boss, head, chief; (da capo) from the beginning
 cappa	hood
 carburante	fuel
 carcerato	convict
 carica	charge
+carico	Noun	load, cargo
+carico	Adjective	loaded
 carino	cute
+caro	Adjective	dear; expensive
 carrello	cart
+carta	Noun	paper; card; map
+casa	Noun	house, home
 caso	case
 cattedra	chair
 cauzione	bail
 cavarsela	off
 cedere	yield
 celebrità	celebrity
+cellulare	Noun	mobile phone
 centenario	centennial
 centesimo	cent
+centrale	Noun	power station; headquarters
+centrale	Adjective	central
+cercare	Verb	to look for; to try (cercare di: to try to)
+cervello	Noun	brain
 chiarezza	clarity
 chiaro	clear
 cintura	belt
 circa	about
 circolazione	circulation
-citare	quote
+citare	Verb	to quote, to mention; to summon (to court)
 cittadino	citizen
 clandestino	illegal
+classe	Noun	class; classroom
 clemenza	leniency
 collera	anger
+collettività	Noun	community
 collocamento	placement
 colloquio	interview
+colpa	Noun	fault, blame; guilt
+colpire	Verb	to hit, to strike; to affect, to impress
+colpo	Noun	blow; shot
 comandare	command
+comma	Noun	paragraph, subsection (of a law)
 commercialista	accountant
+compagnia	Noun	company
 compagno	comrade
 compensare	compensate
+compiere	Verb	to carry out, to do; to complete; to turn (an age)
 compilare	compile
 compito	task
+complesso	Adjective	complex, complicated
+complesso	Noun	whole; complex
+comportare	Verb	to involve, to entail; (comportarsi) to behave
+composto	Adjective	(composto da) made up of
+composto	Noun	compound, mixture
+comprendere	Verb	to understand; to include
 comunale	municipal
+comunque	Adverb	anyway, in any case; however
 concedere	grant
 concentrare	concentrate
 concomitanza	concomitance
 concorso	contest
+condizionare	Verb	to influence; to condition
 confidenza	confidence
 confondere	confuse
 conformazione	conformation
+confronto	Noun	comparison (nei confronti di: towards)
 congiunzione	conjunction
 conio	die
 connazionale	compatriot
 consegnare	deliver
+consentire	Verb	to allow; to agree
+consiglio	Noun	advice; council
 consolato	consulate
 contenuto	content
+continuare	Verb	to continue
+continuo	Adjective	continuous, constant
+conto	Noun	bill; account; calculation
+contrastare	Verb	to oppose, to fight against; to contrast
 contrasto	contrast
 contrattare	bargain
+contratto	Noun	contract
+controllo	Noun	check; control
+convivenza	Noun	living together, coexistence
 convocare	summon
 cornice	frame
+corrente	Noun	current; power (electricity)
+corrente	Adjective	current, running
+corsa	Noun	run; race
 corsivo	italics
+corso	Noun	course (nel corso di: during); avenue
+corte	Noun	court; courtyard
 corteccia	bark
-costa	coast
+costituzione	Noun	constitution
 credente	believer
 crepare	croak
 crollare	collapse
 cucciolo	puppy
+cuore	Noun	heart
 custodia	custody
+dato	Noun	piece of information; (in the plural) data
 debito	debt
 decadenza	decadence
+decidere	Verb	to decide
+decina	Noun	about ten; (in the plural) dozens
+deciso	Adjective	determined; decided
 decoro	decorum
 definitivo	definitive
 delizioso	delicious
@@ -160,15 +251,19 @@ detenzione	detention
 determinato	determined
 devozione	devotion
 dieta	diet
+diffuso	Adjective	widespread, common
 dipendente	employee
 diplomato	graduated
 diramazione	fork
 dire	say
 dirigente	executive
-diritto	right
+diritto	Noun	right; law
+diritto	Adjective	straight
 discreto	discreet
+disegno	Noun	drawing; design, plan
 disfarsi	get
 disperso	missing
+disporre	Verb	to arrange; to order; (disporre di) to have available
 dispositivo	device
 disposizione	provision
 dissesto	instability
@@ -176,19 +271,30 @@ distintivo	badge
 distorsione	distortion
 distratto	distracted
 distrazione	distraction
+diversi	Adjective	several, various
 diversità	diversity
 divertire	amuse
 dominio	domain
 doppietta	double-barrelled
+doppio	Adjective	double
 dormitorio	dormitory
 dotazione	endowment
+dovere	Verb	to have to, must; to owe
+dovere	Noun	duty
 dovuto	due
+dubbio	Noun	doubt
+dubbio	Adjective	doubtful
 dunque	hence
+ecco	Adverb	here is, there is
 editoriale	editorial
+educato	Adjective	polite, well brought up
 educatore	teacher
+effettivo	Adjective	actual, real
 elemosina	alms
 emissione	issue
 ergastolo	life
+errore	Noun	mistake, error
+esame	Noun	exam; examination
 esca	bait
 esercitare	exercise
 esercitarsi	drill
@@ -196,35 +302,65 @@ esibire	exhibit
 esplicitamente	explicitly
 esplodere	explode
 estenuante	gruelling
+estero	Noun	foreign countries (all'estero: abroad)
+estero	Adjective	foreign
 estraneo	stranger
+evidenza	Noun	evidence, obviousness (mettere in evidenza: to highlight)
 evoluzione	evolution
+evolvere	Verb	(evolversi) to evolve, to develop
 fabbricare	manufacture
 faccenda	matter
+facoltà	Noun	faculty; power, ability
 fallire	fail
 fallo	foul
+familiare	Adjective	familiar; family
+familiare	Noun	relative, family member
 farsi	make
 fatica	fatigue
+fatto	Noun	fact; event
+fatto	Adjective	done, made
+favorevole	Adjective	favourable; in favour
 favorire	foster
 fermata	stop
+fermo	Adjective	still, not moving; firm
+festa	Noun	party; holiday, festival
 fiducioso	confident
 fiero	proud
 fila	row
+finale	Adjective	final
+finale	Noun	ending; final
 finalità	purpose
-fine	end
+finalmente	Adverb	at last, finally
+fine	Noun	end
+fine	Adjective	fine, thin
+finire	Verb	to finish, to end; to end up
+finta	Noun	pretence (fare finta: to pretend); feint
 finzione	fiction
 fissato	set
 folle	mad
 fondo	fund
+fonte	Noun	source; spring
 formato	format
-formazione	training
+formazione	Noun	training, education; formation
+forte	Adjective	strong; loud
+forte	Adverb	hard; fast; loudly
+fortuna	Noun	luck; fortune (per fortuna: luckily)
+forza	Noun	strength, force
+frase	Noun	sentence; phrase
 frate	friar
 fregata	frigate
 frizione	clutch
+fronte	Noun	forehead; front (di fronte a: opposite, facing)
+funzionare	Verb	to work, to function
 fusto	stem
+futuro	Noun	future
+futuro	Adjective	future
 gala	frill
 gamma	range
 gara	race
 gemma	gem
+generare	Verb	to generate, to produce
+genere	Noun	kind, type; gender
 geniale	brilliant
 gente	people
 genuino	genuine
@@ -232,48 +368,78 @@ gergo	jargon
 getto	jet
 ghiaccio	ice
 ginnastica	gymnastics
+giornale	Noun	newspaper
+giovane	Adjective	young
+giovane	Noun	young person
+giro	Noun	turn; tour, trip, walk
+giungere	Verb	to arrive, to reach
 giunta	junta
+giusto	Adjective	right, correct; fair, just
+giusto	Adverb	just, right
+grado	Noun	degree; level, rank (essere in grado di: to be able to)
 grafia	handwriting
+grande	Adjective	big, large; great
 grato	grateful
 greggio	crude
 grinta	grit
+grosso	Adjective	big, large; thick
+guadagno	Noun	earnings, profit, gain
 guaio	trouble
+guardia	Noun	guard
 guarigione	healing
 guerriero	warrior
+illustrare	Verb	to explain; to illustrate
 imbarazzo	embarrassment
 imbecille	fool
-impegnare	engage
+impegnare	Verb	to commit; to keep busy
 impegnativo	challenging
 impegno	commitment
 impermeabile	waterproof
 impiego	employment
+importare	Verb	to matter; to import
 impotente	powerless
+impresa	Noun	company, business; undertaking
 impressione	impression
 impugnatura	handle
 inadeguato	inadequate
+incarico	Noun	task, assignment; post
 inclinazione	inclination
 includere	include
+incontro	Noun	meeting; match
 indipendentemente	independently
 indirizzare	address
 indizio	clue
+infatti	Adverb	in fact, indeed
+inferiore	Adjective	lower; inferior
 inferno	hell
 influire	influence
 ingegno	ingenuity
 innanzi	before
 insalata	salad
+insediare	Verb	to install; (insediarsi) to take office, to settle
 intaccare	nick
+intendere	Verb	to mean; to understand; to intend
+interessare	Verb	to interest; to concern
+interesse	Noun	interest
 interlocutore	interlocutor
 internato	inmate
+interno	Adjective	internal, inside
+interno	Noun	inside
 intervenire	intervene
 intimidire	threaten
+intitolare	Verb	to title, to name
+intorno	Adverb	around
 introdurre	introduce
 introduzione	introduction
 invecchiare	age
+istituire	Verb	to set up, to establish
 istituto	institute
 istruttore	instructor
 lamento	lament
+lampante	Adjective	obvious, crystal clear
 lavagna	blackboard
 lavoratore	worker
+lega	Noun	league; alloy
 legale	legal
 leggermente	slightly
 lesione	injury
@@ -281,133 +447,247 @@ levante	east
 liberamente	freely
 liberarsi	get
 lieve	mild
+lingua	Noun	language; tongue
+locale	Noun	place, room; club, bar
+locale	Adjective	local
 locanda	inn
-lontano	far
+lontano	Adjective	far, distant
+lontano	Adverb	far away
 lordo	gross
 losco	shady
 luna	moon
+macchina	Noun	car; machine
 madama	madam
+maestro	Noun	teacher (at primary school); master
 magari	maybe
-maggiore	major
+maggiore	Adjective	greater, larger; older; (il maggiore) the greatest
 male	evil
 maligno	malignant
+mancare	Verb	to be missing, to be lacking (mi manchi: I miss you)
+mancato	Adjective	missed, failed
+mandato	Noun	mandate; warrant
 mangiare	eating
+manifestare	Verb	to show, to express; to demonstrate (in the street)
 manifestazione	demonstration
 manoscritto	manuscript
 marciapiede	sidewalk
 marina	navy
+materia	Noun	subject (at school); matter, material
 matricola	freshman
 mazza	mace
 mazzetta	bribe
 mazzo	deck
+media	Noun	average
+medico	Noun	doctor
+medico	Adjective	medical
+medio	Adjective	average, middle
+meglio	Adverb	better
 merito	merit
+messa	Noun	mass (in church)
 meteo	weather
 metrica	metric
+metro	Noun	metre
+mettere	Verb	to put
+metà	Noun	half
 mezza	half
+mezzo	Noun	half; middle; means
+mezzo	Adjective	half
 mica	not
+migliore	Adjective	better; best
 minimo	minimum
 minore	minor
+minuto	Noun	minute
+minuto	Adjective	tiny
+modifica	Noun	change, modification
+molteplice	Adjective	multiple; (in the plural) many, various
 moltitudine	multitude
+morire	Verb	to die
+morto	Adjective	dead
+morto	Noun	dead person
 mossa	move
 motore	engine
 municipio	hall
 muratura	masonry
 nano	dwarf
+natale	Noun	Christmas (Natale)
+natale	Adjective	native, of birth
 navigare	navigate
+neanche	Adverb	not even
+nemmeno	Adverb	not even
 nesso	nexus
-netto	net
+netto	Adjective	clear, sharp; net
 nonostante	despite
+nota	Noun	note
+notizia	Noun	news, piece of news
 noto	known
 nullità	nonentity
 nullo	null
+obiettivo	Noun	goal, objective; lens
+obiettivo	Adjective	objective
 occasionalmente	occasionally
 occupazione	employment
-oltre	beyond
+oltre	Adverb	beyond, over; (oltre a) as well as, besides
 onorario	fee
+opera	Noun	work; opera
+opportunità	Noun	opportunity
 orario	timetable
+ordine	Noun	order
 originario	original
 ortografia	spelling
+ospite	Noun	guest; host
+ottimo	Adjective	excellent, very good
 ovviare	obviate
 padronanza	mastery
+palazzo	Noun	building; palace
 palco	stage
 palmo	palm
 panoramica	overview
 parata	parade
 parco	park
 pareggio	draw
+pari	Adjective	equal; even
+pari	Noun	equal
 parlamento	parliament
 parmigiano	parmesan
+particolare	Adjective	particular, special
+particolare	Noun	detail
+partire	Verb	to leave, to set off; to start
+partito	Noun	(political) party
+passaggio	Noun	passage; lift (in a car)
 passaparola	word
+passare	Verb	to pass; to spend (time)
+passato	Noun	past
+passato	Adjective	past, last
 passeggero	passenger
+passo	Noun	step; pace; pass
 pastorale	crook
 patire	suffer
 patria	homeland
+patrimonio	Noun	heritage; wealth, estate
+peggio	Adverb	worse
+pelle	Noun	skin; leather
 pena	penalty
-penitenziario	penitentiary
+penitenziario	Adjective	prison
 pensionato	pensioner
-percorso	route
+percorrere	Verb	to travel along, to cover
+percorso	Noun	route, path; course
 perdente	loser
 perdersi	lost
+personaggio	Noun	character (in a story); figure
+personale	Adjective	personal
+personale	Noun	staff
 pesca	fishing
 peschereccio	fishing
+piacere	Verb	to please, to be liked (mi piace: I like it)
+piacere	Noun	pleasure; favour
 piano	plan
 pietanza	dish
 più	more
 planetario	planetary
+plausibile	Adjective	plausible
+poesia	Noun	poetry; poem
+politica	Noun	politics; policy
+politico	Adjective	political
+politico	Noun	politician
 polizia	police
+popolare	Adjective	popular; of the people
+porgere	Verb	to hand, to give; to offer
 porno	porn
+porre	Verb	to put; to ask (a question)
 porta	door
+portare	Verb	to bring, to carry, to take; to lead; to wear
+portata	Noun	range, reach; course (of a meal)
 portavoce	spokesperson
+posto	Noun	place, seat; job
 pozzetto	well
+pratica	Noun	practice; file, paperwork
+praticamente	Adverb	practically, basically
 precarietà	precariousness
+precedente	Adjective	previous
+precedente	Noun	precedent
 precoce	early
+pregiudicare	Verb	to harm, to jeopardise
 prego	please
 premessa	premise
 preparato	ready
+presentare	Verb	to present, to introduce
 preside	principal
+preso	Adjective	taken; busy
 prestazione	performance
 presto	soon
+presupposto	Noun	condition, assumption
+prevedere	Verb	to foresee, to expect; to provide for
 prevenire	prevent
 prigioniero	prisoner
 principalmente	mainly
 principiante	beginner
+principio	Noun	principle; beginning
+privo	Adjective	without, lacking
 procedimento	procedure
+processo	Noun	trial (in court); process
 prodigio	prodigy
 prodotto	product
 progettare	design
 proiettile	bullet
-prossimo	next
+proposito	Noun	purpose, intention (a proposito: by the way)
+proprietà	Noun	property; ownership
+prossimo	Adjective	next; near
 protocollo	protocol
+prova	Noun	test, trial; proof; rehearsal
 proventi	proceeds
 psiche	psyche
+pubblicità	Noun	advertising, advertisement; publicity
 pulizia	cleanliness
 pungente	pungent
 puntare	point
-quadro	painting
+pure	Adverb	also, too; even; go ahead
+quadro	Noun	painting, picture; framework
 quale	which
+quartiere	Noun	neighbourhood, district
+raccogliere	Verb	to collect, to gather; to pick (up)
+raccolta	Noun	collection; harvest
 raccolto	crop
+radio	Noun	radio
+raggiungere	Verb	to reach
+raggiungimento	Noun	achievement, reaching
+ragione	Noun	reason; (avere ragione) to be right
+rapporto	Noun	relationship; report; ratio
+rappresentare	Verb	to represent
 ratto	rat
-realizzazione	achievement
+realizzare	Verb	to carry out, to make; to achieve; to realise
+realizzazione	Noun	achievement, making; realisation
 recessione	recession
 recitazione	acting
 reclamare	claim
-relativo	relative
+relativo	Adjective	relative; (relativo a) relating to
+relazione	Noun	relationship; report
+rendere	Verb	to make (happy, possible and so on); to give back
 requisito	requirement
 residuo	residue
+responsabile	Adjective	responsible
+responsabile	Noun	person in charge, manager
+resto	Noun	rest; change (money)
 resuscitare	revive
+rete	Noun	net, network; goal (in football)
 retro	back
 riassumere	summarize
+ribadire	Verb	to repeat, to reaffirm
 ribattere	answer
 ricaduta	relapse
+ricavare	Verb	to get, to obtain
 riccio	hedgehog
 ricevimento	reception
+richiedere	Verb	to require; to ask for, to request
+ricordare	Verb	to remember; to remind
 ricorso	appeal
-riferire	report
+riferire	Verb	to report, to tell; (riferirsi a) to refer to
+riguardo	Noun	regard, respect (riguardo a: about)
 rilancio	relaunch
 rilasciare	release
 rilevante	relevant
 rilevare	detect
-rilievo	relief
+rilievo	Noun	importance; relief; remark
+rimanere	Verb	to stay, to remain
 rimborso	reimbursement
 rimessa	remittance
 rimpianto	regret
@@ -415,14 +695,27 @@ rimuovere	remove
 ripartizione	distribution
 riportare	report
 riprendere	resume
-ripresa	round
+ripresa	Noun	recovery, resumption; shot (in a film)
 ripulire	clean
+risalire	Verb	to go back up; (risalire a) to date back to, to trace
 riscatto	ransom
-riscontro	feedback
+rischio	Noun	risk
+riscontrare	Verb	to find, to notice
+riscontro	Noun	confirmation; reply
+riscuotere	Verb	to collect (money); to win, to enjoy (success)
+risentire	Verb	(risentire di) to suffer from, to feel the effects of; to hear again
+risolvere	Verb	to solve, to resolve
+rispetto	Noun	respect (rispetto a: compared with)
+risultare	Verb	to turn out, to prove to be
 risuonare	resound
+ritenere	Verb	to think, to consider
+ritirare	Verb	to withdraw, to take back; to collect
+ritirato	Adjective	withdrawn; secluded
 ritratto	portrait
+riuscire	Verb	to manage, to succeed
 riuscito	successful
 rivestimento	coating
+rivolgere	Verb	to address, to direct; (rivolgersi a) to turn to
 ronda	patrol
 rovescio	reverse
 rubrica	column
@@ -433,103 +726,180 @@ salone	salon
 saluto	greetings
 salvatore	savior
 salvo	except
+sanitario	Adjective	health, medical
 scadere	expire
 scaldare	heat
 scalo	port
-scaricare	download
+scaricare	Verb	to download; to unload
+scatenare	Verb	to trigger, to unleash
 scenografia	set
 scherno	jeer
 schiavo	slave
 schierarsi	side
 schifezza	crap
 scolo	clap
+scontare	Verb	to serve (a sentence); to discount
+scopo	Noun	aim, purpose
+scoppio	Noun	explosion; outbreak
 scoprire	discover
 scossa	shock
 scovare	find
-sede	seat
+scritto	Adjective	written
+scrutinio	Noun	count (of votes); end-of-term marks
+scusa	Noun	excuse; apology
+sede	Noun	headquarters, office; seat
+segnalare	Verb	to report, to point out; to signal
 seguito	sequel
 sensibilità	sensitivity
+sentenza	Noun	sentence, verdict
+sentire	Verb	to feel; to hear
+sequestrare	Verb	to seize, to confiscate; to kidnap
+servire	Verb	to serve; to be needed, to be useful
 servo	servant
 sfogo	vent
+sfumatura	Noun	shade, nuance
 si	you
+sicuro	Adjective	safe; sure, certain
+signora	Noun	lady; Mrs, madam
+signore	Noun	gentleman; Mr, sir; lord
 signorina	miss
+silenzio	Noun	silence
 sincero	sincere
 sindacato	union
 sito	site
+social	Noun	social media, social network
+società	Noun	company; society
+soffermare	Verb	(soffermarsi) to dwell on, to linger
 sofisticato	sophisticated
+soggetto	Noun	subject; person
+soldo	Noun	(in the plural) money; penny
+solito	Adjective	usual
 solo	only
 sommario	summary
 sondaggio	survey
+sonoro	Adjective	sound, of sound; loud (colonna sonora: soundtrack)
 sopportare	endure
 sorgente	source
+sorgere	Verb	to rise; to arise
+sorpassare	Verb	to overtake; to surpass
 sorveglianza	surveillance
 sospendere	suspend
 sospeso	suspended
 sottolineare	emphasize
 sottostante	underlying
 spargere	spread
+spaziale	Adjective	space, of space; spatial
+spazio	Noun	space
+specie	Noun	kind, sort; species
+specie	Adverb	especially
 spento	off
+spesa	Noun	shopping; expense, cost
+spesso	Adverb	often
+spesso	Adjective	thick
+spingere	Verb	to push; to drive (somebody to do something)
 spoglio	bare
+sposo	Noun	groom, husband
 squadra	team
 staccare	unyoke
 staffetta	relay
 stalla	stable
+stampa	Noun	press; printing
+stare	Verb	to stay, to be
 stazione	station
 stima	estimate
+storia	Noun	story; history
 storto	crooked
 strettamente	strictly
 stronzo	asshole
+studio	Noun	study; office, practice; studio
 studioso	scholar
+succedere	Verb	to happen; to succeed (somebody)
 suffragio	suffrage
 suolo	soil
+superare	Verb	to overcome; to exceed; to overtake; to pass (an exam)
+superiore	Adjective	upper, higher; superior
+supporto	Noun	support
 sussidio	subsidy
+sveglio	Adjective	awake; bright, quick
+svolgere	Verb	to carry out, to do; (svolgersi) to take place
 talento	talent
 tardivo	belated
+tecnico	Adjective	technical
+tecnico	Noun	technician; coach (in sport)
 tendenza	trend
+tendere	Verb	to tend; to stretch
 tenente	lieutenant
 tenore	tenor
 terminale	terminal
 termine	term
+terra	Noun	earth, soil; land; ground; the Earth
 terreno	land
 tessuto	fabric
 testo	text
 tipo	type
 tirata	drag
+titolo	Noun	title; headline
 toga	gown
 topolino	mouse
 traccia	track
 traguardo	goal
 tramite	way
+trasformazione	Noun	transformation, change
+trattare	Verb	to treat, to deal with; (si tratta di) it is about
 tratto	trait
 travaglio	labor
 tribuna	grandstand
+tribunale	Noun	court
 tributo	tribute
 tronco	trunk
+trovare	Verb	to find
 tuo	yours
 tuta	suit
+tutela	Noun	protection; guardianship
 tutto	everything
 ufficio	office
 ugualmente	all
 umore	mood
+unito	Adjective	united
+unità	Noun	unit; unity
 università	university
+uscire	Verb	to go out, to leave
+uso	Noun	use
 usura	wear
+utilizzo	Noun	use
 vaccino	vaccine
 vagabondo	vagabond
 valenza	valence
 valore	value
+valorizzare	Verb	to make the most of, to enhance
 valutare	evaluate
+vecchio	Adjective	old
 velluto	velvet
+venire	Verb	to come
+verbale	Noun	minutes, record (of a meeting); report
+verbale	Adjective	verbal, spoken
 verdone	european
 vergognoso	shameful
 vessillo	banner
 via	way
+vicino	Adverb	near, close
+vicino	Noun	neighbour
+vicino	Adjective	near, close
 vigilanza	vigilance
 vigilia	eve
 vignetta	vignette
+vigore	Noun	strength, vigour (in vigore: in force)
+villa	Noun	villa, big house
 vincitore	winner
+visione	Noun	vision, view
+vista	Noun	sight; view
 vitto	food
 volatile	bird
 volgare	vulgar
 vortice	vortex
+voto	Noun	vote; mark (at school)
 zitto	shut
 zoccola	slut
+persa	persian
+balsamo	Noun	balm, ointment; hair conditioner
+costa	Noun	coast

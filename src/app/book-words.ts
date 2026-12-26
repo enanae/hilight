@@ -11,6 +11,7 @@ import { saveBookStart, saveBookWords, type BookStart } from '../vocab/db';
 import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './book-reader';
 import { bookKnownShare } from './known-share';
+import { prepareAhead } from './prepare-ahead';
 import { openOnShelf, refreshShelf, shelf } from './shelf';
 import { analyserDownloaded, analyserStates, bookSplitting, language, levels, shownBookSplitting } from './state';
 import { sittings } from './diary';
@@ -85,9 +86,9 @@ function readOpenBook(): (() => void) | undefined {
   setBookNames(null, null);
   if (!book || packIsBusy.value) return;
   let live = true;
-  const timer = setTimeout(() => {
+  const read = (): Promise<void> =>
     // The one read of the book, shared with Vocabulary and Sort: made here while the reader reads, it is ready when they open.
-    void readBook({ book, language: lang, splitting })
+    readBook({ book, language: lang, splitting })
       .then((read) => {
         if (live) setBookNames(lang, namesOfBook(read.capitals, ordinaryForNames(lang)));
         return read.words;
@@ -97,10 +98,10 @@ function readOpenBook(): (() => void) | undefined {
         scan.value = { book, language: lang, splitting, words };
         keepWordCounts(book, lang, words);
       });
-  }, SCAN_DELAY_MS);
+  const giveUp = prepareAhead('words of the book', read, { afterMs: SCAN_DELAY_MS });
   return () => {
     live = false;
-    clearTimeout(timer);
+    giveUp();
   };
 }
 

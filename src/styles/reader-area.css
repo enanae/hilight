@@ -1,0 +1,317 @@
+/* === Reader === */
+.reader-area {
+  display: none;
+  position: relative;
+  flex-direction: column;
+  height: 100%;
+}
+
+.reader-area.open {
+  display: flex;
+}
+
+/* Its sheet: a small card under the button, as the More menu is, with no backdrop, so the page shows every change.
+   On a phone a sheet at the bottom of the screen (Responsive, below). */
+.text-sheet {
+  display: none;
+  position: absolute;
+  top: 100%;
+  inset-inline-end: 0;
+  margin-top: var(--gap-parts);
+  width: var(--phone-width);
+  max-width: 100vw;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-menu);
+  z-index: var(--z-menu);
+  padding: var(--space-6);
+}
+
+.text-sheet.open {
+  display: grid;
+  /* Given a height by fit-in-view.ts where the window is shorter than the sheet. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* .toolbar-btn and .btn-close-book (the reference pane's close button) are quiet buttons: see Buttons. */
+
+.book-title {
+  min-width: 0;
+  font-weight: 600;
+  font-size: var(--text-base);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: center;
+  color: var(--text);
+}
+
+.epub-viewer {
+  position: relative;
+  flex: 1;
+  min-height: 0; /* allow flex child to shrink below content size */
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* The element that scrolls the book; the reader renders into it. */
+.epub-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  /* The scrollbar's room is kept under a chapter too short to scroll: the column, and the chapter
+     buttons in it, stay where they are from one chapter to the next (with a scrollbar that takes room). */
+  scrollbar-gutter: stable;
+  -webkit-overflow-scrolling: touch;
+  /* A pinned word card (a phone on its side, side-panel.ts) takes its side of the screen: the text makes room. */
+  padding-left: var(--hl-card-room-left, 0px);
+  padding-right: var(--hl-card-room-right, 0px);
+}
+
+/* Vertical text: the columns end short of the screen's edges, not cut off at them. */
+.epub-scroller[data-writing='vertical-rl'] {
+  left: 32px;
+  right: 32px;
+  /* Room for Contents or Vocabulary (page-room.ts, story W1): the block of columns moves, not the page in it. */
+  translate: var(--hl-block-shift, none);
+  /* Back as the column leaves, and aside as it comes in, each with the column's time and curve (motion.css 1). */
+  transition: translate var(--dur-leave) var(--ease-leave);
+}
+.epub-scroller[data-writing='vertical-rl'][style*='--hl-block-shift'] {
+  transition: translate var(--dur-panel) var(--ease-arrive);
+}
+/* On a phone the columns end above the word's low panel (story VR1): the page keeps a foot margin as tall as the panel,
+   less the footline it lies over, so that the panel opens over empty paper and no text moves. The columns end 16 px
+   above it, past their own 32 px ends (book-theme.css). */
+@media (max-width: 600px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    bottom: max(0px, var(--hl-low-panel, 206px) - var(--hl-foot-h) - 16px);
+  }
+}
+/* Set and read on the scroller alone, at each page turn: not inherited, so a turn does not restyle every word of the
+   chapter inside it (thread "Find why dragging feels laggy"). */
+@property --hl-page-hide-left {
+  syntax: '*';
+  inherits: false;
+}
+@property --hl-page-hide-right {
+  syntax: '*';
+  inherits: false;
+}
+@property --hl-page-mask {
+  syntax: '*';
+  inherits: false;
+}
+/* Whole pages (story VR7, vertical-pages.ts): a swipe turns the page, so the scroller does not pan under the finger, and
+   the edge of the next page's first column, which the screen would show past this page's end, is hidden. */
+.epub-scroller[data-pages] {
+  overflow: hidden;
+  overscroll-behavior: none;
+  scrollbar-gutter: auto;
+  --hl-page-mask: linear-gradient(
+    to left,
+    transparent var(--hl-page-hide-right, 0px),
+    #000 var(--hl-page-hide-right, 0px),
+    #000 calc(100% - var(--hl-page-hide-left, 0px)),
+    transparent calc(100% - var(--hl-page-hide-left, 0px))
+  );
+  -webkit-mask-image: var(--hl-page-mask);
+  mask-image: var(--hl-page-mask);
+}
+/* On a computer (story VR11): a two-page spread of about 20 columns in the middle of the window, with margins at
+   both sides for the page buttons, turning to the left as on a phone. A column is the book's size times its leading
+   (2, book-theme.css). */
+@media (min-width: 600.02px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    --hl-block: calc(20 * 2 * var(--hl-font-size, 18px) * var(--hl-line-factor, 1));
+    left: max(88px, (100% - var(--hl-block)) / 2);
+    right: max(88px, (100% - var(--hl-block)) / 2);
+  }
+}
+@media (min-width: 1024px) {
+  .epub-scroller[data-writing='vertical-rl'] {
+    /* The book's size is 3 px larger here (book-theme.css). */
+    --hl-block: calc(20 * 2 * (var(--hl-font-size, 18px) + 3px) * var(--hl-line-factor, 1));
+  }
+}
+
+/* The line between the two pages of a spread (story VR11, vertical-pages.ts): in the gap between two columns. */
+.hl-spread-rule {
+  position: absolute;
+  top: 48px;
+  bottom: 48px;
+  width: 1px;
+  background: var(--border);
+  pointer-events: none;
+}
+/* While Contents or Vocabulary moves the block aside (page-room.ts), the spread is one block beside it. */
+.epub-scroller[style*='--hl-block-shift'] + .hl-spread-rule {
+  display: none;
+}
+
+/* === Split Layout (Reference Pane) === */
+.reader-content-area {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.main-reader-pane {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 250px;
+  min-height: 0;
+}
+
+.ref-drag-handle {
+  display: none;
+  width: 6px;
+  cursor: col-resize;
+  background: var(--border);
+  flex-shrink: 0;
+  transition: background var(--dur-fast);
+}
+
+.ref-drag-handle:hover,
+.ref-drag-handle.dragging {
+  background: var(--text-muted);
+}
+
+.ref-pane {
+  display: none;
+  flex-direction: column;
+  min-width: 200px;
+  min-height: 0;
+  background: var(--surface-raised);
+}
+
+.reader-content-area.ref-open .ref-drag-handle {
+  display: block;
+}
+
+.reader-content-area.ref-open .ref-pane {
+  display: flex;
+}
+
+.ref-toolbar {
+  display: flex;
+  align-items: center;
+  padding: var(--space-2) var(--space-5);
+  gap: var(--gap-rows);
+  flex-shrink: 0;
+}
+
+.ref-file-name {
+  flex: 1;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ref-viewer {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+/* No file open: the page's own colour, and a dashed drop zone inset from the edges. */
+.ref-viewer:has(> .ref-drop-zone) {
+  background: var(--bg);
+}
+
+.ref-drop-zone {
+  position: absolute;
+  inset: var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+  text-align: center;
+  line-height: 1.8;
+  transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+
+.ref-drop-zone:hover {
+  border-color: var(--border-control);
+  color: var(--text);
+}
+
+/* Ink only while a file is held over it. */
+.ref-drop-zone.drag-over {
+  border-color: var(--text);
+  background: var(--fill);
+  color: var(--text);
+}
+
+.ref-pdf {
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+.ref-scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* "Previous chapter" / "Next chapter" above and below a reference section. */
+.ref-chapter-btn {
+  display: block;
+  width: 100%;
+  padding: var(--space-5);
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: 600 var(--text-sm) / 1.4 var(--font-ui);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .ref-chapter-btn:hover {
+    color: var(--text);
+  }
+}
+
+/* Prevent the PDF viewer from eating pointer events during resize */
+.ref-pane.resizing iframe {
+  pointer-events: none;
+}
+
+/* === Book-language strings in panels ===
+   The contents entries and the vocabulary words are the book's text: the
+   book's face for their language (lang on the list or the word, which sets
+   --font-book: book-lang-faces.css) and, for Arabic, the book's larger size.
+   One rule for the whole app (style guide 6): whatever is marked .book-lang is
+   drawn in the book's face, also a single word inside a line of English
+   ("voks wax + barn child", "the yo form of bajar": BookPieces), so the two
+   languages never share one face. Places with their own size keep their rules. */
+.book-lang {
+  --book-lang-family: var(--font-book);
+  --book-lang-scale: 1;
+  font-family: var(--book-lang-family);
+}
+.book-lang:lang(ko),
+.book-lang :lang(ko) {
+  /* Korean breaks lines between words, not inside one (Sort's cards and the word panel as on the page). */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.book-lang:lang(ar),
+.book-lang :lang(ar) {
+  --book-lang-scale: var(--book-scale-ar);
+}

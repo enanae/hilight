@@ -31,7 +31,8 @@ Word lists, word forms and word families
   forms/: Wiktionary (CC BY-SA 4.0), Norsk ordbank (CC BY 4.0), COR (Dansk Sprognævn, CC0 1.0) and the Universal
     Dependencies treebanks (CC BY 4.0 and CC BY-SA 4.0). Details and changes: forms/NOTICE.txt, which also covers the lists built into the app's code.
   families/: Wiktionary (CC BY-SA 4.0) and Bokmålsordboka (CC BY 4.0). Details: families/NOTICE.txt.
-  dictionaries/: Wiktionary (CC BY-SA 4.0), the dictionaries a reader can download to look words up offline.
+  dictionaries/: Wiktionary (CC BY-SA 4.0), the dictionaries a reader can download to look words up offline,
+    and Simple English Wiktionary (CC BY-SA 4.0), the definitions of English words in simple words.
     Details and changes: dictionaries/NOTICE.txt.
   words/: PyThaiNLP (CC0 1.0), jieba (MIT, full text in jieba.txt) and CC-CEDICT (CC BY-SA 4.0). Details: words/NOTICE.txt.
   Korean definitions built into the app's code: the Korean Learners' Dictionary (한국어기초사전, National Institute of
@@ -58,7 +59,11 @@ Voices for reading aloud
     (the file MODEL_CARD or LICENSE in the voice's folder):
     Piper voices (Rhasspy, https://github.com/rhasspy/piper), as packed by sherpa-onnx (k2-fsa, Apache License 2.0):
       Danish, Dutch, Finnish, German, Norwegian, Polish, Portuguese, Russian, Spanish, Swedish and Turkish voices
-      under CC0 1.0; the English (alba), French (siwis) and Vietnamese (vais1000) voices under CC BY 4.0.
+      under CC0 1.0; the English (alba), French (siwis) and Vietnamese (vais1000) voices under CC BY 4.0; the
+      Ukrainian voice (lada) under the Apache License 2.0, from recordings by Yehor Smoliakov's Ukrainian speech
+      project (https://github.com/egorsmkv/ukrainian-tts-datasets).
+    The list of stressed vowels in Ukrainian words, used with the Ukrainian voice, from Wiktionary through
+      kaikki.org: CC BY-SA 4.0.
     Supertonic 3 (Supertone Inc., https://github.com/supertone-inc/supertonic), for Arabic, Hindi, Italian, Japanese
       and Korean: the model under the OpenRAIL-M licence, with its use restrictions, the code under MIT.
 
@@ -69,9 +74,9 @@ Fonts
   @fontsource/noto-serif-sc, @fontsource/noto-serif-tc, @fontsource/scheherazade-new and @fontsource/zen-old-mincho.
 
 Starter books
-  starters/: Project Gutenberg books (public domain in the United States, Project Gutenberg's licence inside each
-  book), stories from Global Storybooks and African Storybook (CC BY 3.0 and CC BY 4.0) and tales from Korean
-  Wikisource (CC BY-SA 4.0). Each book credits its sources on its last page. Details: starters/SOURCES.md.
+  starters/: stories from Global Storybooks, African Storybook and Let's Read (CC BY 3.0 and CC BY 4.0), and the
+  Finnish stories Opiskelijan hetkiä 1 and 2 by VIERKO 2 (CC BY-SA 4.0, and so is the Finnish book made from them). Each book
+  credits its sources on its last page. Details: starters/SOURCES.md.
 
 Sounds
   Recordings from Freesound in the public domain (CC0 1.0), credited by name in Help, Sources and licences.

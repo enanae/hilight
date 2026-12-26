@@ -48,7 +48,8 @@ const SURFACES = {
   text: {
     open: (page) => page.openPlace('Text'),
     isOpen: (s) => s.text,
-    opener: '#btn-desk',
+    // A place of the menu, so the text has the focus afterwards: Page Down and the arrows scroll the book (24 Dec 2026).
+    opener: 'div.epub-scroller',
     toggle: (page) => page.openPlace('Text'),
   },
   contents: {
@@ -296,7 +297,7 @@ export async function textSheetOpenedByKeyboardIsWalkedWithTab(ctx) {
   assert.ok(where.inSheet, `Tab goes into the sheet (focus ${await active(page)})`);
   await page.key('Escape');
   await page.waitFor(() => !document.querySelector('#text-sheet.open'), { message: 'Escape closed the sheet' });
-  assert.equal(await active(page), '#btn-desk', 'focus is back on the footline');
+  assert.equal(await active(page), 'div.epub-scroller', 'focus is back on the text, so that the keys scroll the book');
   assert.equal((await snap(page)).popup, false, 'no word mode started');
 }
 

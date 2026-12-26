@@ -57,6 +57,19 @@ describe('saved phrases', () => {
     expect(heard).toEqual(['es:casa blanca', 'de:das haus']);
   });
 
+  it('announce a change at once, before it is stored', async () => {
+    const store = createPhraseStore();
+    await store.load('es');
+    const order: string[] = [];
+    store.subscribe(() => order.push('announced'));
+    const stored = store.put(row(['casa', 'blanca'])).then(() => order.push('stored'));
+    // A few turns of waiting promises: far sooner than a database answers.
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(order).toEqual(['announced']);
+    await stored;
+    expect(order).toEqual(['announced', 'stored']);
+  });
+
   it('use their own database and leave the other two alone', async () => {
     const store = createPhraseStore();
     await store.put(row(['casa', 'blanca']));

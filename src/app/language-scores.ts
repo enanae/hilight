@@ -31,28 +31,44 @@ export const LANGUAGE_SCORES: Readonly<Record<string, LanguageScore>> = {
   pt: { fit: 91, misleading: 4, measured: '2026-12-15' },
   da: { fit: 90, misleading: 3, measured: '2026-12-15' },
   zh: { fit: 90, misleading: 6, measured: '2026-12-15' },
-  nl: { fit: 88, misleading: 3, measured: '2026-12-15' },
-  it: { fit: 89, misleading: 3, measured: '2026-12-15' },
+  nl: { fit: 96, misleading: 1, measured: '2026-12-24' },
+  it: { fit: 93, misleading: 4, measured: '2026-12-24' },
   tr: { fit: 88, misleading: 3, measured: '2026-12-15' },
-  fr: { fit: 88, misleading: 5, measured: '2026-12-15' },
-  ru: { fit: 86, misleading: 4, measured: '2026-12-15' },
-  sv: { fit: 86, misleading: 4, measured: '2026-12-15' },
-  nb: { fit: 86, misleading: 5, measured: '2026-12-15' },
-  vi: { fit: 85, misleading: 5, measured: '2026-12-15' },
-  de: { fit: 84, misleading: 4, measured: '2026-12-15' },
+  fr: { fit: 95, misleading: 2, measured: '2026-12-24' },
+  ru: { fit: 89, misleading: 4, measured: '2026-12-24' },
+  sv: { fit: 94, misleading: 3, measured: '2026-12-24' },
+  nb: { fit: 93, misleading: 2, measured: '2026-12-24' },
+  // 25 Dec 2026: 283 words of news (NTREX), after short definitions of common words. Round 1 was 327 words of other text.
+  vi: { fit: 94, misleading: 3, measured: '2026-12-25' },
+  de: { fit: 92, misleading: 3, measured: '2026-12-24' },
   // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
   hi: { fit: 85, misleading: 2, measured: '2026-12-16' },
   // Finnish again on two more novels after the compound and word-ending fix (Pakkala, Lassila: 87 / 5), averaged with the Linnankoski round.
   fi: { fit: 88, misleading: 3, measured: '2026-12-16' },
-  th: { fit: 84, misleading: 5, measured: '2026-12-16' },
-  ja: { fit: 83, misleading: 5, measured: '2026-12-16' },
+  // 25 Dec 2026: 300 words of news (NTREX), after the round on names from other languages, everyday words and ได้, ให้, ตัว.
+  // The version before it was 81 / 10 on the same words.
+  th: { fit: 92, misleading: 4, measured: '2026-12-25' },
+  // 24 Dec 2026: 289 words of news and web text (UD Japanese GSD), after the round on words after numbers and word
+  // endings. The version before it was 86 / 6 on the same words.
+  ja: { fit: 89, misleading: 3, measured: '2026-12-24' },
   ko: { fit: 81, misleading: 5, measured: '2026-12-16' },
-  // 23 Dec 2026: 314 words of 15 news articles and essays from this autumn, after the round on usual words and meanings. The
-  // version before it was 77 / 7 on the same words, close to its 75 / 6 of 15 Dec, so the two texts measure alike.
-  ar: { fit: 84, misleading: 5, measured: '2026-12-23' },
-  // 17 Dec: Call of the Wild (Gutenberg 215) from 55%, 150 words; 10 of 148 mislead (two names read as words, drop
-  // and make in the wrong sense, "the blind" for "the blind luck"). Fixes after it (tell's heading) not re-measured.
-  en: { fit: 90, misleading: 7, measured: '2026-12-17' },
+  // 24 Dec 2026: 347 words of 18 news articles from this summer, after the second round (plain definitions of common
+  // words, and words cut in the wrong place). The version before it was 87 / 6 on the same words. The first round
+  // measured 84 / 5 on other text.
+  ar: { fit: 93, misleading: 4, measured: '2026-12-25' },
+  // 24 Dec 2026: 450 words of 12 news articles from October, after the second round on English (the word's class read
+  // from its sentence, and everyday definitions written for HiLight). Another 450 words, from November, gave 81 / 4
+  // shortly before the round was finished, and 74 / 8 before it began.
+  en: { fit: 87, misleading: 4, measured: '2026-12-24' },
+  // 24 Dec 2026, the first measurement: 551 words of three picture-book stories (Let's Read: 88 / 1) and 32 sentences of
+  // news and encyclopedia text (UD Indonesian PUD: 90 / 5), judged by a reader who had not built the definitions (the one
+  // who had counted 94 / 2). Names and foreign words are left out.
+  id: { fit: 89, misleading: 3, measured: '2026-12-24' },
+  // 24 Dec 2026, the first measurement: 440 words of 45 sentences, each from another document (UD Ukrainian IU: news, law,
+  // fiction, letters and web posts), judged by readers who had not built the definitions. Names are left out.
+  // The definitions written later that day are not counted here: on other text (317 words of translated news) they went
+  // from 94 / 2 to 94 / 1, but the judge was the one who had written them, who counts more kindly.
+  uk: { fit: 84, misleading: 4, measured: '2026-12-24' },
 };
 
 /** Whether a language is in beta. A language never measured is in beta too. */

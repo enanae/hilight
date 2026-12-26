@@ -5,7 +5,6 @@
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
-import { setupButton, waitForSetup } from './lib/before-reading.mjs';
 
 const LAPTOP = { width: 1440, height: 900, mobile: false };
 const RATON = new URL('../tests/fixtures/raton-perez.epub', import.meta.url).pathname;
@@ -46,23 +45,24 @@ export async function settingsStepKeepsTheFocus(ctx) {
 }
 
 export async function focusRingIsNotTheChosenLine(ctx) {
-  const page = await ctx.newPage({ ...LAPTOP, sortFirst: true });
+  const page = await ctx.newPage(LAPTOP);
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', 'dark'); } catch {}` });
   await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.openBook(RATON);
-  await waitForSetup(page);
+  await page.openBook(ctx.books.spanish);
+  await openSettingsAt(page, 'study');
+  const LEVEL_BUTTONS = '.modal .level-names-choice > button';
+  await page.waitFor((s) => document.querySelectorAll(s).length === 2, { message: 'With names and Without names' }, LEVEL_BUTTONS);
   const cells = () =>
-    page.evaluate(() =>
-      [...document.querySelectorAll('dialog.before-page .joined-row > button')].map((b) => {
-        const style = getComputedStyle(b);
-        return { text: b.textContent.trim(), pressed: b.getAttribute('aria-pressed'), focus: b === document.activeElement, outline: style.outlineStyle === 'none' ? null : `${style.outlineWidth} ${style.outlineOffset}`, shadow: style.boxShadow };
-      }),
+    page.evaluate(
+      (s) =>
+        [...document.querySelectorAll(s)].map((b) => {
+          const style = getComputedStyle(b);
+          return { text: b.textContent.trim(), pressed: b.getAttribute('aria-pressed'), focus: b === document.activeElement, outline: style.outlineStyle === 'none' ? null : `${style.outlineWidth} ${style.outlineOffset}`, shadow: style.boxShadow };
+        }),
+      LEVEL_BUTTONS,
     );
-  const first = await setupButton(page, 'New to');
-  assert.ok(first, 'the first choice');
   // Tab to the first choice (as a reader does), then Space picks it.
-  await page.evaluate(() => [...document.querySelectorAll('dialog.before-page .joined-row > button')][0].focus());
+  await page.evaluate((s) => document.querySelector(s).focus(), LEVEL_BUTTONS);
   await page.key(' ');
   // The arrow moves to the next choice and picks it (R23 daniel-4).
   await page.key('ArrowRight');
@@ -151,7 +151,7 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   await page.waitFor(() => document.querySelector('#practice-column .practice-start') === null && document.querySelector('#practice-column .practice')?.textContent.includes('casa'), { message: 'Enter started the session' });
   // The card's keys are the map's (action-keys.ts): Space shows the answer, → Knew it, as Sort's → is Know it, and P
   // goes back to the card before, as P goes to the word before in the word panel.
-  assert.equal(await page.evaluate(() => document.querySelector('#practice-column .practice-hint-button kbd, #practice-column .practice-show') !== null), true, 'the card waits for its answer');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-hint-button kbd, #practice-column .practice-show'), { message: 'the card waits for its answer' });
   await page.key(' ');
   await page.waitFor(() => document.querySelector('#practice-column .practice-knew'), { message: 'Space showed the answer' });
   assert.match(await page.evaluate(() => document.querySelector('#practice-column .practice-knew').textContent), /Knew it\s*→/, 'Knew it shows its key, →');
@@ -184,6 +184,29 @@ export async function aPlaceOpenedByAKeyStartsOnItsChoice(ctx) {
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('dialog[open]') === null, { message: 'Escape closed Settings' });
   assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), 'and the keys are back in the book');
+}
+
+/** Every row of the menu shows its key, and the keys without a place of their own before 25 Dec open theirs: Text, Reading log, Backups. */
+export async function everyMenuRowHasAKey(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openDesk();
+  const chips = await page.evaluate(() => [...document.querySelectorAll('#desk .desk-place')].map((row) => row.querySelector('kbd')?.dataset.key ?? null));
+  assert.deepEqual(chips, ['V', 'L', 'S', 'A', 'T', 'G', 'B', ',', '?', 'H'], 'a key on every row');
+
+  // From the open menu, as a reader who has just read the key there.
+  await page.key('a');
+  await page.waitFor(() => document.querySelector('#text-sheet') && !document.querySelector('#desk'), { message: 'A opened Text and closed the menu' });
+  await page.key('Escape');
+  await page.waitFor(() => document.querySelector('#text-sheet') === null, { message: 'Escape closed Text' });
+  for (const [key, title] of [['g', 'Reading log'], ['b', 'Backups']]) {
+    await page.key(key);
+    await page.waitFor((t) => [...document.querySelectorAll('h1, h2')].some((h) => h.textContent.trim() === t && h.getClientRects().length > 0), { message: `${key} opened ${title}` }, title);
+    await page.key('Escape');
+    await page.waitFor((t) => ![...document.querySelectorAll('h1, h2')].some((h) => h.textContent.trim() === t && h.getClientRects().length > 0), { message: `Escape closed ${title}` }, title);
+    assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), `and the keys are back in the book after ${title}`);
+  }
 }
 
 /**
@@ -227,4 +250,41 @@ export async function mGoesIntoEveryWordAndShiftReachesTheBooksKeys(ctx) {
   // Shift+T: Contents, though T translates while a word is open.
   await page.key('T', { shift: true });
   await page.waitFor(() => document.querySelector('#toc-panel .toc-link') && window.__e2e.popup() === null, { message: 'Shift+T opened Contents and closed the word' });
+}
+
+/**
+ * After Text, the menu, or the list of books under the book's name is closed, Page Down and the down arrow scroll the
+ * book again with no click on the text first (24 Dec 2026: focus was left on the page's own body, or on the button the
+ * place was opened with, and the keys did nothing).
+ */
+export async function scrollKeysMoveTheBookAfterAMenuIsClosed(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.large);
+  await page.goToChapter('La parte larga');
+  const pressButton = async (selector) => {
+    const at = await page.evaluate((s) => {
+      const box = document.querySelector(s).getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    }, selector);
+    await page.click(at.x, at.y);
+  };
+  const places = [
+    ['Text', '#text-sheet.open', () => page.openPlace('Text')],
+    ['the menu', '#desk', () => pressButton('#btn-desk')],
+    ['the list of books', '#shelf:not([hidden])', () => pressButton('#btn-shelf')],
+  ];
+  for (const [name, shown, open] of places) {
+    await open();
+    await page.waitFor((s) => document.querySelector(s), { message: `${name} open` }, shown);
+    await page.key('Escape');
+    await page.waitFor((s) => !document.querySelector(s), { message: `${name} closed` }, shown);
+    await page.settled({ atLeast: 300 });
+    for (const key of ['PageDown', 'ArrowDown']) {
+      const before = await page.evaluate(() => window.__e2e.scroller().scrollTop);
+      await page.key(key);
+      await page.waitFor((top) => window.__e2e.scroller().scrollTop > top + 10, { message: `${key} scrolls the book after ${name} is closed` }, before);
+      await page.settled({ atLeast: 300 });
+    }
+  }
 }

@@ -122,6 +122,40 @@
         }
       ]
     },
+    "uk": {
+      "files": [
+        {
+          "path": "forms.uk.txt.gz",
+          "bytes": 419529,
+          "sha256": "2cf4f4f4778a6c49",
+          "forms": 319198,
+          "pairs": 329611,
+          "lemmas": 26797,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
+    "id": {
+      "files": [
+        {
+          "path": "forms.id.txt.gz",
+          "bytes": 84841,
+          "sha256": "ef160d5c7134fee4",
+          "forms": 3157,
+          "pairs": 4018,
+          "lemmas": 23641,
+          "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
+          "licence": "CC BY-SA 4.0",
+          "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+          "credit": "Derived from English Wiktionary (https://en.wiktionary.org), contributors listed in each entry's page history, through the Wiktextract export (https://kaikki.org, Tatu Ylonen, \"Wiktextract: Wiktionary as Machine-Readable Structured Data\", LREC 2022), export of 2026-10.",
+          "changes": "Only the pairs of an inflected form and its dictionary form were kept; spellings were lower-cased and normalised, and entries with spaces or hyphens were removed; the pairs were re-encoded in a compact text format. This table is shared under the same licence, CC BY-SA 4.0."
+        }
+      ]
+    },
     "tr": {
       "files": [
         {

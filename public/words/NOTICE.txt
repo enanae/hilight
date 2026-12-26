@@ -11,6 +11,16 @@ HiLight word lists (files <lang>.txt.gz)
    Changes: only entries written wholly in Thai letters and marks were kept (no spaces, digits or Latin);
    spellings were normalised to NFC, sorted and gzipped; counts were rounded to two significant figures and
    given only for listed words and single Thai letters (tools/build-thai-words.mjs).
+   Names and borrowed words, added 2026-12-25 (tools/thai-names.mjs):
+   - titles of Thai Wikipedia (https://th.wikipedia.org), from wikipedia_titles_th.txt of PyThaiNLP (version 5.4.1, fetched
+     2026-12-25). Licence of Wikipedia: Creative Commons Attribution-ShareAlike 4.0 International
+     (https://creativecommons.org/licenses/by-sa/4.0/).
+   - Thai words of the Thai-English transliteration dictionary, version 1.4, by Wannaphong Phatthiyaphaibun
+     (https://github.com/wannaphong/thai-english-transliteration-dictionary, https://doi.org/10.5281/zenodo.6716672,
+     fetched 2026-12-25). Licence: Creative Commons Attribution 4.0 International
+     (https://creativecommons.org/licenses/by/4.0/).
+   Changes: only single names of five letters or more were kept, and all were given the same count.
+   With these names the file as a whole is under CC BY-SA 4.0.
 
 2. Chinese (zh.txt.gz)
    Word counts from dict.txt.big of jieba (https://github.com/fxsjy/jieba, extra_dict/dict.txt.big, branch

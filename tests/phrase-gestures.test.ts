@@ -144,6 +144,8 @@ describe('the gestures on a line of words', () => {
     const target = at(x, y) ?? content;
     target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, isPrimary: true, button: 0, pointerType: 'touch', ...extra }));
   };
+  /** Whether a word is outlined as held. */
+  const outlined = (word: HTMLElement) => word.classList.contains('hl-held');
   const click = (x: number, y: number, extra: MouseEventInit = {}) =>
     (at(x, y) ?? content).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, ...extra }));
 
@@ -415,5 +417,104 @@ describe('the gestures on a line of words', () => {
     handlers.onExtend.mockReturnValue(false);
     click(110, 10, { shiftKey: true });
     expect(handlers.onTap).toHaveBeenCalledWith(words[2], false);
+  });
+
+  it('says nothing yet of a press that has only just come down', () => {
+    expect(classifyGesture([], { lifted: false, pointer: 'touch' })).toBe('undecided');
+    expect(classifyGesture([{ t: 0, x: 5, y: 5 }], { lifted: false, pointer: 'touch' })).toBe('undecided');
+  });
+
+  it("'hold-menu': the menu of levels opens at 500 ms and the word stays outlined; lifting there gives the definition", () => {
+    scheme = 'hold-menu';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    expect(handlers.onRingStart).toHaveBeenCalledWith(words[1], 60, 10);
+    expect(outlined(words[1]!)).toBe(true);
+    pointer('pointerup', 62, 11);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith(null);
+    expect(handlers.onDefine).toHaveBeenCalledWith(words[1]);
+    expect(outlined(words[1]!)).toBe(false);
+  });
+
+  it("'hold-menu': a slide up goes into the menu, and lifting there chooses", () => {
+    scheme = 'hold-menu';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 62, -20);
+    expect(outlined(words[1]!)).toBe(false);
+    expect(handlers.onRingMove).toHaveBeenLastCalledWith(62, -20);
+    pointer('pointerup', 62, -30);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith({ x: 62, y: -30 });
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    expect(handlers.onSelect).not.toHaveBeenCalled();
+  });
+
+  it("'hold-menu': a slide along the line closes the menu and selects words from the one held", () => {
+    scheme = 'hold-menu';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 110, 10);
+    expect(handlers.onRingEnd).toHaveBeenCalledWith(null);
+    expect(outlined(words[1]!)).toBe(false);
+    pointer('pointermove', 160, 12);
+    pointer('pointerup', 160, 12);
+    expect(handlers.onSelect.mock.calls).toEqual([
+      [words[1], words[1], false],
+      [words[1], words[2], false],
+      [words[1], words[3], false],
+      [words[1], words[3], true],
+    ]);
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+  });
+
+  it("'hold-menu': on a word with no levels (a name) no menu opens, a slide along the line still selects", () => {
+    scheme = 'hold-menu';
+    handlers.onRingStart.mockReturnValue(false);
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    pointer('pointermove', 110, 10);
+    pointer('pointerup', 110, 10);
+    expect(handlers.onSelect).toHaveBeenLastCalledWith(words[1], words[2], true);
+    expect(handlers.onRingEnd).not.toHaveBeenCalled();
+    expect(outlined(words[1]!)).toBe(false);
+  });
+
+  it('a second finger ends a selection under way', () => {
+    pointer('pointerdown', 10, 10);
+    pointer('pointermove', 60, 10);
+    expect(handlers.onSelect).toHaveBeenLastCalledWith(words[0], words[1], false);
+    pointer('pointerdown', 200, 10, { pointerId: 2, isPrimary: false });
+    expect(handlers.onSelectCancel).toHaveBeenCalledTimes(1);
+    pointer('pointermove', 110, 10);
+    pointer('pointerup', 110, 10);
+    expect(handlers.onSelect).not.toHaveBeenCalledWith(expect.anything(), expect.anything(), true);
+  });
+
+  it('a finger held away from every word opens nothing', () => {
+    pointer('pointerdown', 60, 80);
+    vi.advanceTimersByTime(600);
+    pointer('pointerup', 60, 80);
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    expect(handlers.onRingStart).not.toHaveBeenCalled();
+  });
+
+  it("a phone's own long-press menu is kept away, and the finger's hold still decides", () => {
+    pointer('pointerdown', 60, 10);
+    const menu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 60, clientY: 10 });
+    words[1]!.dispatchEvent(menu);
+    expect(menu.defaultPrevented).toBe(true);
+    expect(handlers.onDefine).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(500);
+    pointer('pointerup', 60, 10);
+    expect(handlers.onDefine).toHaveBeenCalledTimes(1);
+  });
+
+  it('closes the menu of levels when the page stops listening while it is open', () => {
+    scheme = 'hold-menu';
+    pointer('pointerdown', 60, 10);
+    vi.advanceTimersByTime(500);
+    stop();
+    expect(handlers.onRingEnd).toHaveBeenCalledWith(null);
+    expect(outlined(words[1]!)).toBe(false);
   });
 });

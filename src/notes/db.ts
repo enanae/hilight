@@ -6,7 +6,7 @@
  * the phrase's own row (src/phrases/db.ts), not here.
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
-import { DatabaseBlockedError, DatabaseTimeoutError, open } from '../vocab/db';
+import { DatabaseBlockedError, DatabaseTimeoutError, finished, open, readAgainIfItFails } from '../vocab/db';
 
 /** A note on a word. */
 export interface NoteRow {
@@ -55,22 +55,22 @@ export async function closeNoteDatabase(): Promise<void> {
 }
 
 export async function getNotes(language: string): Promise<NoteRow[]> {
-  return (await notes()).getAllFromIndex('notes', 'by_language', language);
+  return readAgainIfItFails(async () => (await notes()).getAllFromIndex('notes', 'by_language', language));
 }
 
 /** The notes of every language, for a backup. */
 export async function getAllNotes(): Promise<NoteRow[]> {
-  return (await notes()).getAll('notes');
+  return readAgainIfItFails(async () => (await notes()).getAll('notes'));
 }
 
 export async function putNotes(rows: NoteRow[]): Promise<void> {
   if (rows.length === 0) return;
   const tx = (await notes()).transaction('notes', 'readwrite');
-  await Promise.all([...rows.map((row) => tx.store.put(row)), tx.done]);
+  await finished(tx, rows.map((row) => tx.store.put(row)));
 }
 
 export async function deleteNotes(language: string, words: string[]): Promise<void> {
   if (words.length === 0) return;
   const tx = (await notes()).transaction('notes', 'readwrite');
-  await Promise.all([...words.map((word) => tx.store.delete([language, word])), tx.done]);
+  await finished(tx, words.map((word) => tx.store.delete([language, word])));
 }

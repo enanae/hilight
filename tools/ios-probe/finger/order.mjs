@@ -1,0 +1,35 @@
+/**
+ * The server's side of the hand in the simulator (Finger.swift): an order of the page becomes a file, and the file
+ * beside it is the answer. Orders are numbered, one at a time.
+ */
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const LONGEST_MS = 90_000;
+const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+
+async function until(path, ms) {
+  for (const end = Date.now() + ms; Date.now() < end; await wait(40)) if (existsSync(path)) return true;
+  return false;
+}
+
+export function handIn(folder) {
+  rmSync(folder, { recursive: true, force: true });
+  mkdirSync(folder, { recursive: true });
+  let last = Promise.resolve();
+  let number = 0;
+
+  async function give(order) {
+    // The first order waits for the hand itself, which Xcode builds and starts meanwhile.
+    if (number === 0 && !(await until(join(folder, 'ready'), 10 * LONGEST_MS))) return { ok: false, error: 'the hand never started' };
+    number += 1;
+    const path = join(folder, `order-${number}.json`);
+    writeFileSync(`${path}.part`, JSON.stringify(order));
+    renameSync(`${path}.part`, path);
+    const answer = join(folder, `answer-${number}.json`);
+    if (!(await until(answer, LONGEST_MS))) return { ok: false, error: `no answer to ${JSON.stringify(order)}` };
+    return JSON.parse(readFileSync(answer, 'utf8'));
+  }
+
+  return (order) => (last = last.then(() => give(order)));
+}

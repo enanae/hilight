@@ -132,3 +132,11 @@ describe("the word panel's meanings, in the dictionary's order", () => {
   });
 });
 
+
+describe("HiLight's own definitions beside the analyser's gloss", () => {
+  it('keeps the first of them where the gloss says the same (25 Dec 2026)', () => {
+    const own = (text: string) => ({ partOfSpeech: 'Verb', text, ownSense: true as const });
+    const sit = { word: '坐', phonetic: '', definitions: [own('to sit'), own('to take (a bus, a train)')] };
+    expect(wordSenses(sit, 'zuò\tto sit; to take a seat').map((sense) => sense.text)).toEqual(['to sit', 'to take (a bus, a train)', 'to sit; to take a seat']);
+  });
+});

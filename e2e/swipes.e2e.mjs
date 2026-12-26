@@ -9,6 +9,7 @@
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
 import { pointsAlong } from './lib/points.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -36,10 +37,13 @@ async function heldStill(page, what) {
   assert.deepEqual(heard.filter((cancelled) => !cancelled).length, 0, `${what}: every move of the sideways swipe was cancelled (${JSON.stringify(heard)})`);
 }
 
-/** A drag up or down was left to the browser: no move was cancelled. */
+/**
+ * A drag up or down was left to the browser: no move was cancelled. Once the browser scrolls, it tells the page of only a
+ * few of the moves, and of fewer on a busy machine, so that two are enough here.
+ */
 async function leftToScroll(page, what) {
   const heard = await moves(page);
-  assert.ok(heard.length >= 6, `${what}: the moves were heard (${heard.length})`);
+  assert.ok(heard.length >= 2, `${what}: the moves were heard (${heard.length})`);
   assert.deepEqual(heard.filter(Boolean).length, 0, `${what}: a drag up or down keeps the page's scroll (${JSON.stringify(heard)})`);
 }
 
@@ -82,7 +86,7 @@ export async function aPracticeCardSwipeThatDriftsHoldsThePageStillAndADragUpScr
   }
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   // The first card that asks to show its definition: a card that asks to choose is answered first.

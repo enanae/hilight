@@ -183,4 +183,19 @@ describe('two tabs of the app', () => {
     expect(b.level('es', 'perro')).toBe(1);
     expect(b.level('es', 'gato')).toBe(1);
   });
+
+  it('passes over messages that are not about stored words, and words of a language it has not read', async () => {
+    const { a, b } = await twoTabs('words-two-tabs-3');
+    const heardByB: VocabChange[] = [];
+    b.subscribe((change) => heardByB.push(change));
+    const channel = new BroadcastChannel('words-two-tabs-3');
+    for (const message of ['words', null, { language: 'es' }, { language: 'es', words: [1] }, { language: 'de', words: ['alt'] }]) channel.postMessage(message);
+    // The level set last is heard last: by then the others have been passed over.
+    const told = heard(b);
+    await a.set('es', [{ word: 'perro', level: 2 }]);
+    await told;
+    channel.close();
+    expect(heardByB.map((change) => change.entries)).toEqual([[{ word: 'perro', level: 2 }]]);
+    expect(b.level('de', 'alt')).toBe(0);
+  });
 });

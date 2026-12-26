@@ -1,0 +1,266 @@
+# Common Korean words that neither English Wiktionary, the Korean Learners' Dictionary nor Kengdic defines, in HiLight's
+# own words (25 Dec 2026): compounds written as one word, adjectives in -적, verbs in -시키다 and words from other languages.
+# Of the words met five times or more in 30,776 sentences of news and books, these had no definition.
+가격경쟁력	Noun	price competitiveness
+가정용	Noun	for home use
+가치평가	Noun	valuation, value judgement
+갑골문	Noun	oracle bone writing (early Chinese writing on bones and shells)
+강박관념	Noun	obsession
+강화시키다	Verb	to strengthen
+개인용	Noun	for personal use
+객관주의	Noun	objectivism
+경제개혁	Noun	economic reform
+경제계획	Noun	economic plan
+경제구조	Noun	economic structure
+경제대국	Noun	economic power
+경제발전	Noun	economic development
+경제성장	Noun	economic growth
+경제성장률	Noun	economic growth rate
+경제위기	Noun	economic crisis
+경제정책	Noun	economic policy
+경제체제	Noun	economic system
+경제활동	Noun	economic activity
+계급적	Noun	class, of social class
+계획경제	Noun	planned economy
+고대국가	Noun	ancient state
+고대사회	Noun	ancient society
+고려시대	Noun	the Goryeo period
+공화당원	Noun	member of the Republican Party
+관광자원	Noun	tourist attractions, resources for tourism
+관광지	Noun	tourist attraction, tourist destination
+관측자	Noun	observer (of the sky or the weather)
+교육과정	Noun	curriculum
+구두문화	Noun	oral culture
+국가권력	Noun	state power
+국가대표팀	Noun	national team
+국내기업	Noun	domestic company
+국내시장	Noun	domestic market
+국립공원	Noun	national park
+국무부	Noun	State Department (the US foreign ministry)
+국민경제	Noun	national economy
+국영기업	Noun	state-owned company
+국제경쟁력	Noun	international competitiveness
+국제사회	Noun	international community
+그로테스크하다	Adjective	to be grotesque
+그리스도인	Noun	Christian (person)
+그리스인	Noun	Greek (person)
+기술개발	Noun	technological development
+기술혁신	Noun	technological innovation
+낮시간	Noun	daytime
+노동집약적	Noun	labour-intensive
+노사관계	Noun	labour relations
+노사분규	Noun	labour dispute
+농경사회	Noun	agricultural society
+농민운동	Noun	peasant movement, farmers' movement
+농민층	Noun	the peasantry, farmers
+농촌지역	Noun	rural area
+능동성	Noun	being active, taking the initiative
+다음달	Noun	next month
+다음해	Noun	the next year
+단절성	Noun	being cut off, discontinuity
+단편적	Noun	fragmentary, partial
+대만족	Noun	great satisfaction
+대비시키다	Verb	to contrast; to prepare
+대통령선거	Noun	presidential election
+독립당	Noun	independence party
+독서법	Noun	way of reading
+독재체제	Noun	dictatorship
+동계올림픽	Noun	the Winter Olympics
+로마인	Noun	Roman (person)
+매스미디어	Noun	mass media
+면회오다	Verb	to come to visit (in hospital, prison or the army)
+모랄	Noun	morals, morality
+모바일	Noun	mobile
+목표물	Noun	target
+무역전쟁	Noun	trade war
+문학사	Noun	history of literature; Bachelor of Arts
+문학이론	Noun	literary theory
+문학작품	Noun	literary work, work of literature
+민간기업	Noun	private company
+민족운동	Noun	national movement
+민주당원	Noun	member of the Democratic Party
+민중문화	Noun	popular culture, folk culture
+발생시키다	Verb	to cause, to generate
+발전과정	Noun	process of development
+발전단계	Noun	stage of development
+방법적	Noun	methodological
+변환되다	Verb	to be converted, to be changed
+별볼일	Noun	anything special (별볼일 없다: to be nothing special)
+보수당	Noun	conservative party; the Conservative Party (in Britain)
+보장받다	Verb	to be guaranteed
+보호무역주의	Noun	protectionism
+복속	Noun	submission, coming under someone's rule
+복속되다	Verb	to be brought under someone's rule
+본래적	Noun	original, essential
+봉건제	Noun	feudalism, feudal system
+부각시키다	Verb	to highlight, to bring out
+부르조아	Noun	bourgeois, bourgeoisie
+부르조아적	Noun	bourgeois, middle-class
+부여받다	Verb	to be given, to be granted
+불로소득	Noun	unearned income
+브렉시트	Noun	Brexit
+비공식적	Noun	unofficial, informal
+비서관	Noun	secretary, aide (to an official)
+사상적	Noun	ideological, of thought
+사장님	Noun	boss, sir or madam (to the head of a company or a customer)
+사진집	Noun	photo book, book of photographs
+사회과학	Noun	social science
+사회구성원	Noun	member of society
+사회구조	Noun	social structure
+사회문제	Noun	social problem
+사회발전	Noun	social development
+사회복지	Noun	social welfare
+사회제도	Noun	social system, social institution
+사회주의적	Noun	socialist
+사회질서	Noun	social order
+사회학적	Noun	sociological
+사회현상	Noun	social phenomenon
+산업구조	Noun	industrial structure
+산업혁명	Noun	the Industrial Revolution
+삼국시대	Noun	the Three Kingdoms period
+상상적	Noun	imaginary, imaginative
+상호관계	Noun	mutual relationship
+생리학적	Noun	physiological
+생물계	Noun	the world of living things
+생물학적	Noun	biological
+생산양식	Noun	mode of production
+생산활동	Noun	productive activity
+생활공간	Noun	living space
+생활문화	Noun	culture of everyday life
+생활방식	Noun	way of life, lifestyle
+선거법	Noun	election law
+선거운동	Noun	election campaign
+선택지	Noun	option, choice
+성명발표	Noun	announcement, public statement
+세계경제	Noun	world economy
+세계대전	Noun	world war
+세계시장	Noun	world market
+세부사항	Noun	details
+소비지출	Noun	consumer spending
+소셜	Noun	social (of social media)
+수사적	Noun	rhetorical
+시장경제	Noun	market economy
+신석기시대	Noun	the Neolithic, New Stone Age
+신종교	Noun	new religion
+신학적	Noun	theological
+실제적	Noun	practical; actual, real
+심리학적	Noun	psychological
+아랍인	Noun	Arab (person)
+아침식사	Noun	breakfast
+야기시키다	Verb	to cause, to bring about
+얼음덩어리	Noun	lump of ice
+에도시대	Noun	the Edo period (in Japan)
+역사주의	Noun	historicism
+역사학자	Noun	historian
+역활	Noun	role (misspelling of 역할)
+연결시키다	Verb	to connect, to link
+연구결과	Noun	research results, findings
+연구기간	Noun	period of research
+영상매체	Noun	visual media
+예술인	Noun	artist, person in the arts
+오락적	Noun	entertaining, for amusement
+왕립	Noun	royal, founded by a king or queen
+왜곡시키다	Verb	to distort
+외교사	Noun	history of diplomacy
+원시사회	Noun	primitive society
+원장님	Noun	director (of a clinic, private school or nursery)
+유물론	Noun	materialism (the belief that only matter exists)
+유의미하다	Adjective	to be meaningful, to be significant
+유체	Noun	fluid
+유효성	Noun	validity, effectiveness
+이데올로기적	Noun	ideological
+이중적	Noun	double, two-faced
+이집트인	Noun	Egyptian (person)
+이행기	Noun	period of transition
+인과관계	Noun	cause and effect, causal relationship
+인구문제	Noun	population problem
+인구증가	Noun	population growth
+인구증가율	Noun	population growth rate
+인쇄술	Noun	the art of printing
+일본군	Noun	the Japanese army, Japanese troops
+임금님	Noun	king, His Majesty
+입문서	Noun	introductory book, beginner's guide
+자금조달	Noun	raising funds, financing
+자본주의적	Noun	capitalist
+자연과학	Noun	natural science
+자연철학자	Noun	natural philosopher
+자유무역	Noun	free trade
+자유주의적	Noun	liberal
+자의적	Noun	arbitrary
+저축액	Noun	amount of savings
+저항운동	Noun	resistance movement
+적용시키다	Verb	to apply
+전기적	Noun	electrical; biographical
+전세계적	Noun	worldwide, global
+전자매체	Noun	electronic media
+전체성	Noun	wholeness, totality
+전통사회	Noun	traditional society
+전형성	Noun	typicality, being typical
+접근방법	Noun	approach, method
+정부정책	Noun	government policy
+정치권력	Noun	political power
+정치자금	Noun	political funds
+정치제도	Noun	political system
+정치지도자	Noun	political leader
+제련	Noun	smelting, refining of metal
+제조업체	Noun	manufacturer
+존재론적	Noun	ontological, about the nature of being
+좌지우지하다	Verb	to control, to do as you like with
+주도되다	Verb	to be led
+주목받다	Verb	to receive attention, to attract notice
+주체화	Noun	becoming independent, acting for yourself
+중앙집권적	Noun	centralised
+증기기관	Noun	steam engine
+증대시키다	Verb	to increase
+지구당	Noun	local branch of a political party
+지방선거	Noun	local election
+지배문화	Noun	dominant culture
+지양되다	Verb	to be avoided; to be overcome
+지역적	Noun	regional, local
+지역주민	Noun	local residents
+지역주의	Noun	regionalism
+지연시키다	Verb	to delay
+지하경제	Noun	underground economy, black economy
+직접투자	Noun	direct investment
+집권여당	Noun	ruling party
+차별성	Noun	distinctiveness, being different
+차별적	Noun	discriminatory; differential
+참가율	Noun	participation rate
+참여율	Noun	participation rate
+찻종	Noun	teacup
+철기시대	Noun	the Iron Age
+청동기시대	Noun	the Bronze Age
+초보적	Noun	elementary, basic
+촉진시키다	Verb	to promote, to speed up
+총리직	Noun	post of prime minister
+총책임자	Noun	person in overall charge
+최고위원	Noun	member of a party's supreme council
+최고치	Noun	highest value, record high
+춘추시대	Noun	the Spring and Autumn period (in ancient China)
+커피전문점	Noun	coffee shop, café
+코스트	Noun	cost
+타르	Noun	tar
+타운	Noun	town
+통계청	Noun	statistics office
+통합시키다	Verb	to integrate, to unite
+투명성	Noun	transparency
+파괴시키다	Verb	to destroy
+편차	Noun	deviation, variation
+평균연령	Noun	average age
+풍수설	Noun	feng shui, belief in lucky sites for houses and graves
+프랑스혁명	Noun	the French Revolution
+프리깃함	Noun	frigate
+학생수	Noun	number of students
+한국사회	Noun	Korean society
+해외투자	Noun	overseas investment
+행정적	Noun	administrative
+헬레니즘	Noun	Hellenism
+현대사회	Noun	modern society
+형이상학적	Noun	metaphysical
+홈웨어	Noun	clothes worn at home
+화덕	Noun	oven, stove, brazier
+화학물질	Noun	chemical, chemical substance
+화학적	Noun	chemical
+확대시키다	Verb	to expand, to enlarge
+확률적	Noun	probabilistic, of chance
+확산시키다	Verb	to spread

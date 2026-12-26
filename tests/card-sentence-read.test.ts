@@ -50,6 +50,30 @@ describe("a practice card's sentence from the book", () => {
     expect(await cardSentence('casi', 'es', aborted(), 3)).toBe('El perro casi se cae del muro.');
   });
 
+  it('is one of only two words when the pages read have no better one', async () => {
+    const story = [['Estoy cantando.', '¡Zas!'], ['La niña está cantando con su madre.'], ['Está llamando.']];
+    shown.book.value = { ...book, textBlocks: async (index: number) => story[index] ?? [], sectionCount: story.length } as unknown as Book;
+    try {
+      shown.sectionIndex.value = 0;
+      expect(await cardSentence('cantando', 'es', aborted())).toBe('Estoy cantando.');
+      expect((await formsMet('cantando', 'es')).map((met) => met.sentence)).toEqual(['Estoy cantando.']);
+      expect(await cardSentence('zas', 'es', aborted())).toBe(null);
+      shown.sectionIndex.value = 2;
+      expect(await cardSentence('cantando', 'es', aborted())).toBe('La niña está cantando con su madre.');
+      expect(await cardSentence('llamando', 'es', aborted())).toBe('Está llamando.');
+    } finally {
+      shown.book.value = book;
+    }
+  });
+
+  it('is the two-word one the word was looked up in only when the book has no better one', async () => {
+    recordEncounter('es', 'casi', { sentence: 'Casi lloro.', book: 'Otro libro', at: 9 });
+    shown.sectionIndex.value = 1;
+    expect(await cardSentence('casi', 'es', aborted())).toBe('El perro casi se cae del muro.');
+    shown.sectionIndex.value = 0;
+    expect(await cardSentence('casi', 'es', aborted())).toBe('Casi lloro.');
+  });
+
   it('is never one where the word is only part of a name', async () => {
     shown.sectionIndex.value = 2;
     expect(await cardSentence('casi', 'es', aborted(), 2)).not.toContain('Nick');

@@ -11,6 +11,7 @@
  */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { DUE_OR_NEW, chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -130,10 +131,10 @@ export async function practiceFromTheMenu(ctx) {
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   const text = await page.evaluate(() => document.querySelector('.practice-sources').textContent);
-  assert.match(text, /Words due today/);
+  assert.match(text, DUE_OR_NEW);
   assert.doesNotMatch(await page.evaluate(() => document.querySelector('.practice-content').textContent), /\d[\d,]*\s*(words?\s*)?(ready|due|overdue)\b/);
   await shot(page, 'phone-05-start-from-menu');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   const box = await page.evaluate(() => {
@@ -154,7 +155,7 @@ export async function warmUpOnADesktop(ctx) {
   await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
   await shot(page, 'desktop-01-start');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   await shot(page, 'desktop-02-card');
@@ -197,7 +198,7 @@ export async function cardsLeaveOutAGlossaryPage(ctx) {
   }, glossary);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 3 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a session' });
   let state = await cardState(page);
@@ -281,7 +282,7 @@ export async function laptopPracticeKeysWorkOnAFrenchKeyboard(ctx) {
   await markLearning(page, ['casa', 'hablaba']);
   await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 2 words', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { message: 'the card in place' });
   await page.settled({ atLeast: 100 });

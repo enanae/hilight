@@ -2,7 +2,7 @@
  * What each card of a session asks: the step it is shown at, its choices and the right one, from the definitions and
  * sentences the session has found so far.
  */
-import { useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { LevelConfig } from '../../../levels/config';
 import { phraseStore, type SavedPhrase } from '../../../phrases/store';
 import { isSavedPattern } from '../../../phrases/chunks';
@@ -38,6 +38,11 @@ export interface CardShown {
   choose?: ChooseCard | null;
   /** At Recognise: its wrong choices are still read from this device, so the card waits for them. */
   waiting?: true;
+  /**
+   * It may turn out to be Recognise or Remember: too few words are saved to be sure of two wrong choices. Until that is
+   * known the card names no step and keeps no room for three answers, so that it never turns into another card.
+   */
+  undecided?: true;
 }
 
 /** Where a card's sentence, the book's words and a word's forms come from: PracticeView's props, set by its tests. */
@@ -59,6 +64,8 @@ interface Needs extends CardSources {
 export interface SessionCards {
   /** Get the session's cards ready: every word looked up, the first one in the foreground. */
   prepare(items: readonly string[], warmUpTo: number | undefined): void;
+  /** Before a session starts: what its first card would wait for, of these first items (use-first-card-ahead.ts). */
+  getReady(items: readonly string[], warmUpTo: number | undefined): void;
   cardOf(item: string): CardShown;
   /** The steps the item climbs. */
   pathOf(item: string): readonly Step[];
@@ -76,6 +83,12 @@ function echoesItself(lang: string, target: string, entry: DictionaryEntry): boo
   return meanings.some((meaning) => echoesWord(meaning, target) || echoesWord(meaning, shownForm(lang, target)));
 }
 
+/** How long a session's first cards wait for the other words' definitions, as wrong choices, ms. */
+const ROUND_WAIT_MS = 2000;
+
+/** With this many saved words, two wrong choices of the word's own kind are as good as sure to be found. */
+const ENOUGH_FOR_CHOICES = 20;
+
 export function useSessionCards({ lang, config, starts, savedWords, allPhrases, run, sentenceFor, bookWordsFor, formsFor }: Needs): SessionCards {
   const redraw = useRedraw();
   // A warm-up's section: its cards' sentences may come from the pages it is for when the pages read have none (card-sentence.ts).
@@ -85,6 +98,15 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
   const chooseCards = useChooseCards(lang, { own: savedWords, bookWordsFor, findSentence }, redraw);
   const lookups = useSessionLookups(lang, (word) => findSentence(word, lang, chooseCards.signal()), redraw);
   const wrongChoices = useWrongChoices(lang, bookWordsFor, redraw);
+  /** Whether the session began a moment ago, so that the definitions of its other words may still come. */
+  const [justBegun, setJustBegun] = useState(false);
+  useEffect(() => {
+    if (!justBegun) return;
+    const timer = setTimeout(() => setJustBegun(false), ROUND_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [justBegun]);
+  /** Cards shown without choices, for want of them, by their place in the session: they stay so when more definitions come. */
+  const shownWithout = useRef(new Set<string>());
 
   // Every word of the session is looked up when it starts, the first one in the foreground; the meanings of
   // other saved words already kept on this device are read too, as wrong choices at Recognise.
@@ -93,9 +115,16 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     chooseCards.forget();
     produce.forget();
     warmUpTo.current = section;
+    shownWithout.current.clear();
+    setJustBegun(true);
     const words = items.filter((item) => phraseIdOf(item) === null);
     words.forEach((word, i) => lookups.look(word, { background: i > 0 }));
     wrongChoices.read(words, savedWords);
+  }
+
+  function getReady(items: readonly string[], section: number | undefined): void {
+    const words = items.filter((item) => phraseIdOf(item) === null);
+    lookups.getReady(words, (word) => sentenceFor(word, lang, new AbortController().signal, section));
   }
 
   const formOfHere = (word: string) => forms.formOf(lang, word);
@@ -160,19 +189,27 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     return phraseIdOf(target) === null && choosesIn(lang) ? ALL_STEPS : WITHOUT_CHOOSE;
   }
 
+  /** Whether more wrong choices may be found in a moment: read from this device, or among the session's words being looked up. */
+  const moreMayCome = (): boolean => wrongChoices.reading() || (justBegun && lookups.all().some(([, result]) => result === null));
+
+  /** A word's card at Recognise before its choices are found. */
+  const recogniseToCome = (): CardShown => ({ step: RECOGNISE, choices: null, right: null, ...(savedWords.length < ENOUGH_FOR_CHOICES && { undecided: true }) });
+
   /** A Recognise card with its three meanings, or what stands in for it while there are too few. */
   function recogniseCard(target: string, meaning: string | null, result: LookupResult | null | undefined): CardShown {
     const id = phraseIdOf(target);
     const wanted = id !== null ? PHRASE_CLASS : result?.ok ? entryClass(result.entry) : null;
     // Every sense of the word, not only the one shown: a wrong option must mean none of them.
     const senses = result?.ok ? [...result.entry.definitions, ...(result.entry.lemmaDefinitions ?? [])].filter((d) => !d.formOf).map((d) => d.text) : [];
-    const choices = meaning ? threeChoices(meaning, meaningsBesides(target, wanted, [meaning, ...senses]), target, roundMeaningsBesides(target), shownBefore(target)) : null;
+    const showing = `${target}#${shownBefore(target)}`;
+    const choices = meaning && !shownWithout.current.has(showing) ? threeChoices(meaning, meaningsBesides(target, wanted, [meaning, ...senses]), target, roundMeaningsBesides(target), shownBefore(target)) : null;
     if (choices) return { step: RECOGNISE, choices, right: meaning };
-    // Too few wrong choices of its kind so far, while more are read from this device: the card waits for them.
-    if (id === null && meaning && wrongChoices.reading()) return { step: RECOGNISE, choices: null, right: null, waiting: true };
+    // Too few wrong choices of its kind so far, while more may come: the card waits for them.
+    if (id === null && meaning && moreMayCome()) return { ...recogniseToCome(), waiting: true };
     // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than
     // recalling it, the gap comes with three of the reader's phrases to pick from (R21 D, priya-7).
     const gap = id !== null ? gapChoices(id, target) : null;
+    if (!gap && meaning && run?.session.queue[0] === target) shownWithout.current.add(showing);
     return gap ? { step: RECOGNISE, choices: gap.choices, right: gap.right } : { step: REMEMBER, choices: null, right: null };
   }
 
@@ -185,7 +222,8 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     const id = phraseIdOf(target);
     const result = id === null ? lookups.resultOf(target) : undefined;
     const meaning = id !== null ? practiceGloss(phraseStore.get(lang, id), formOfHere) : result?.ok ? shortMeaning(result.entry) : null;
-    if (id === null && result === null) return { step, choices: null, right: null }; // still looking up
+    // Still looking up.
+    if (id === null && result === null) return step === RECOGNISE ? recogniseToCome() : { step, choices: null, right: null };
     // A word whose definition is only itself ("for": "for") is not asked by that definition: Remember shows its senses.
     if (id === null && result?.ok && echoesItself(lang, target, result.entry)) return { step: REMEMBER, choices: null, right: null };
     if (step === RECOGNISE) return recogniseCard(target, meaning, result);
@@ -199,5 +237,5 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases, 
     return { step, choices: null, right: null };
   }
 
-  return { prepare, cardOf, pathOf, formOfHere, findSentence, produce, lookups };
+  return { prepare, getReady, cardOf, pathOf, formOfHere, findSentence, produce, lookups };
 }

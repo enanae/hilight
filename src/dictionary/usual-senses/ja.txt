@@ -22,6 +22,7 @@
 よし	all
 キング	king
 コース	course
+シート	sheet
 ジャージー	jersey
 スキー	skiing
 スタイル	style
@@ -31,6 +32,7 @@
 ピン	pin
 ピンチ	pinch
 ファ	fa
+ブロック	block
 プラス	plus
 ホモ	homosexual
 ボケ	bokeh
@@ -38,8 +40,12 @@
 マスター	master
 マニアック	maniac
 ミル	mill
+ライト	light
 リード	reed
+レース	race
 一刻	moment
+一方	one hand
+一時	temporarily
 一番	most
 一覧	list
 万能	all-purpose
@@ -50,9 +56,14 @@
 乗り越える	overcome
 乾杯	toast
 事業	business
+以下	the following
+仲間	member peer
+会	society association
+似る	similar
 低迷	slump
 体	body
 余裕	leeway
+作用	effect
 例	example
 侵入	invasion
 保証	warranty
@@ -60,45 +71,67 @@
 偶然	chance
 傷つける	hurt
 僕	i
+優れる	excellent
 先生	teacher
 先端	tip
 先輩	senior
+円	yen
 再会	reunion
 再生	playback
 処女	virgin
 処罰	punishment
 出る	out
+分	part share
+分かれる	divided
 分身	parturition
 切れ	strip
 別れる	break
+前線	frontline
+力	power
+十字	cross
 卑しい	vulgar
 厳しい	tough
 収束	convergence
+取り組む	work
 可愛い	cute
 名誉	honor
 君	you
 味	taste
 和	japanese
+商法	commercial law
+営業	sales
+回る	go around
 回帰	regression
+回避	avoid
 因果	cause
+団	group team
+土曜	saturday
 地	land
+地元	local
 外人	gaijin
 外見	appearance
+大会	tournament
 大将	general
 大尉	captain
 大根	daikon
+奥	back rear
 女王	queen
 妃	queen
 妖怪	yokai
 妹	sister
 妻	wife
 姓	name
+姿勢	attitude
 字幕	subtitles
 孤独	solitude
+学科	department
 宇宙	space
 完璧	perfection
+実	truth reality
 実行	execution
+実際	indeed fact
 客	customer
+宿	lodging
 審判	referee
 将軍	general
 小僧	kid
@@ -107,14 +140,20 @@
 巻	volume
 巻き込む	involve
 市	city
+幸せ	happiness
 幸福	happiness
 幸運	luck
+幼い	young
+府	urban prefecture
 式	formula
+張る	put up
 強気	bullish
 当てる	guess
 当然	course
 影	shadow
 彼氏	boyfriend
+後	later time afterwards
+必ず	without fail
 快速	rapid
 怖い	scared
 性	sex
@@ -124,39 +163,64 @@
 憂鬱	depression
 憑依	possession
 憲法	constitution
+戦	game match
+戦後	after war
 戻る	back
 手動	manual
 手書き	handwriting
+手頃	reasonable affordable
 払う	pay
+投稿	post online
+押す	press
 招く	invite
 拡大	expansion
+掛かる	time money
 接地	earth
+文	sentence
 新	new
+新聞	newspaper
 方針	policy
 日記	diary
 旦那	husband
 早い	quick
+昔	old times
 是非	all
 昼	day
+暮らす	live lead
+最中	middle midst
+最初	first beginning
+最近	recently
 月曜	monday
 木曜	thursday
+末	end
 本	book
 本体	main
+本来	originally
+本社	headquarters
 札	tag
+材料	materials building
+株	stock share
+案	plan proposal
+案内	guidance
 桶	bucket
+業者	contractor
 極	pole
+楽	easy
 機関	agency
 歌舞伎	kabuki
 正しい	right
 正統	legitimacy
 殿下	your
+氏	mr
 水曜	wednesday
 永久	permanence
 汚す	defile
 沢山	lot
 法	law
+注意	attention
 洗浄	washing
 浴衣	yukata
+海外	overseas foreign
 海苔	nori
 混沌	chaos
 港	port
@@ -171,13 +235,19 @@
 無限	infinity
 無駄	waste
 爺	old
+物件	property
 特に	especially
+独自	unique
+王者	champion
 理念	philosophy
 男	man
+男子	man male
 画像	image
 界	world
 異端	heresy
+疑問	doubt
 痴女	slut
+癒す	heal
 発散	divergence
 発言	remarks
 相手	opponent
@@ -191,46 +261,80 @@
 禁	banned
 禅	zen
 移植	transplantation
+種	species
 積む	load
 空耳	soramimi
+競技	competition match
 管	tube
+組む	put together
+結構	quite
 絵文字	emoji
 絶頂	climax
+緊張	nervous
+編入	incorporation
+縮小	reduce
 繋げる	connect
+羽	Noun	feather
+羽	Noun	wing
+考え	idea
 考え方	mindset
+自体	itself
 自慰	masturbation
+自然	nature
 苦しめる	annoy
 萌え	moe
 蕎麦	soba
 薬局	pharmacy
 蛍光	fluorescence
 表	table
+表示	display
 西暦	anno
 見守る	watch
+覚える	learn
 親切	kindness
+計	total
 設計	design
+許す	allow permit
+評価	evaluation
+誇る	proud
+認める	recognize
+課題	problem
+論	theory
 諦める	up
 豊富	plenty
 負荷	load
+財	goods possessions
 貧困	poverty
 貴方	you
 赤字	deficit
+起きる	occur happen
 車	car
 農家	farmer
 迷惑	nuisance
 通常	usually
+運動	movement campaign
 過失	negligence
 道	road
+邪魔	bother hindrance
 部	division
 郵便	mail
 配列	array
 酸	acid
 金曜	friday
+開幕	opening
 閣下	your
+防ぐ	prevent occurring
 陛下	your
 陽	yang
+隊	group team
 障害	disability
+集める	collect
+離れる	away
+電子	electronic
+電話	telephone call
 需要	demand
+面	surface
+額	sum amount
 食う	eat
 高度	altitude
 鬼	oni

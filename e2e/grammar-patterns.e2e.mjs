@@ -457,9 +457,19 @@ export async function laptopASavedPatternIsNamedInPlainWordsWithItsFormsInTheBoo
     return el ? { own: el.querySelector('.level-mark')?.textContent, slot: el.querySelector('.pattern-name-slot')?.textContent, said: el.getAttribute('aria-label') } : null;
   }, { message: "the pattern's row" });
   assert.deepEqual(name, { own: 'volver a', slot: 'do', said: 'volver a + infinitive' });
-  await page.evaluate(() => document.querySelector('#vocab-panel .vb-item .vb-row-btn').click());
+  // Forms is pressed the moment it is there: a tab pressed that early went back to Context (25 Dec 2026).
+  await page.evaluate(() => {
+    const panel = document.querySelector('#vocab-panel');
+    const watcher = new MutationObserver(() => {
+      const tab = [...panel.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Forms');
+      if (!tab) return;
+      watcher.disconnect();
+      tab.click();
+    });
+    watcher.observe(panel, { childList: true, subtree: true });
+    panel.querySelector('.vb-item .vb-row-btn').click();
+  });
   await page.waitFor(() => document.querySelector('#vocab-panel .vt-phrase-word .pattern-name'), { message: "the pattern's page" });
-  await page.evaluate(() => [...document.querySelectorAll('#vocab-panel button')].find((b) => b.textContent.trim() === 'Forms')?.click());
   const forms = await page.waitFor(() => {
     const heads = [...document.querySelectorAll('#vocab-panel .vt-pattern-form .vt-chapter-head')].map((h) => h.textContent);
     return heads.length > 0 ? heads : null;

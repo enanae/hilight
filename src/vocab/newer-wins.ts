@@ -6,6 +6,7 @@
  * - A word with a level here takes the copy's only when the copy's change is newer. A level here with no date was set
  *   before dates were kept, so a dated change in the copy is newer.
  * - A row of the copy with no date, or a date in the future (a wrong clock), only fills a gap.
+ * - A date in the future here counts as none too: the level would otherwise win over every later change for as long.
  *
  * Planned before anything changes, so that the same plan is shown first (KW3) and then applied.
  */
@@ -67,7 +68,7 @@ export function planImport(language: string, rows: readonly VocabRow[], here: Wo
     } else if (hereLevel === level) {
       plan.same++;
     } else {
-      const hereChanged = here.changedAt(word);
+      const hereChanged = trusted(here.changedAt(word), now);
       const copyNewer = changed !== undefined && (hereChanged === undefined || changed > hereChanged);
       plan.clashes.push({
         word,

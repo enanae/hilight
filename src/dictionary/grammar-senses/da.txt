@@ -237,3 +237,4 @@ nej	Interjection	no
 mange	Determiner	many
 flere	Determiner	more, several
 mest	Adverb	most
+otte	Numeral	eight

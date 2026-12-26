@@ -6,6 +6,7 @@
  * join it to the paper page: Context (every place the phrase is in the open book, the phrase marked) and Words
  * (each of its words wearing its own mark; a tap opens the word). The last row is Back to list.
  */
+import { useStartAgain } from '../../use-start-again';
 import { isPatternWord } from '../../../phrases/grammar-patterns';
 import { findByKey } from '../../../text/word-key';
 import type { JSX } from 'preact';
@@ -59,7 +60,7 @@ export function PhraseView(props: {
 }): JSX.Element {
   const { row } = props;
   const [tab, setTab] = useState<PhraseTab>('context');
-  useEffect(() => setTab('context'), [row.id]);
+  useStartAgain(() => setTab('context'), [row.id]);
   return (
     <SheetFrame
       label={props.form}
@@ -116,7 +117,7 @@ function PhraseHead({ row }: { row: SavedPhrase }): JSX.Element {
 function PhraseNoteTop({ row }: { row: SavedPhrase }): JSX.Element {
   const stored = row.note ?? '';
   const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [row.id]);
+  useStartAgain(() => setOpen(false), [row.id]);
   if (!open && !stored.trim()) {
     return (
       <button type="button" class="btn btn-secondary btn-small vt-define-add-note" onClick={() => setOpen(true)}>
@@ -152,7 +153,7 @@ function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase
   const [limit, setLimit] = useState(SENTENCES_AT_ONCE);
   // The sentences open, as on a word's Context: the first at first; a tap opens or closes one.
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set([0]));
-  useEffect(() => {
+  useStartAgain(() => {
     setLimit(SENTENCES_AT_ONCE);
     setOpen(new Set([0]));
   }, [row.id]);
@@ -218,7 +219,7 @@ function PhraseContext({ row, book, chapterOf, onReadThere }: { row: SavedPhrase
 function PatternForms({ row, book, onReadThere }: { row: SavedPhrase; book: Book | null; onReadThere(place: Place): void }): JSX.Element {
   const places = usePhrasePlaces(book, row.language, row);
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
-  useEffect(() => setOpen(new Set()), [row.id]);
+  useStartAgain(() => setOpen(new Set()), [row.id]);
   if (!book) return <p class="vt-word-empty">Open a book to see other forms of this phrase in it.</p>;
   if (places === null) return <p class="vt-word-empty">Looking through the book…</p>;
   if (places.length === 0) return <p class="vt-word-empty">No form of this phrase appears in this book.</p>;
@@ -296,7 +297,7 @@ function chapterGroups(rows: readonly PhrasePlace[], chapterOf: ChapterNamer | n
 function SavedSentence({ row }: { row: SavedPhrase }): JSX.Element {
   const variants = row.variants ?? [];
   const [open, setOpen] = useState(true);
-  useEffect(() => setOpen(true), [row.id]);
+  useStartAgain(() => setOpen(true), [row.id]);
   return (
     <div class="vt-context">
       {row.sentence ? (

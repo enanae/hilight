@@ -121,12 +121,18 @@ export async function scrollerShown(page, selector, { timeout = 10_000 } = {}) {
   throw new Error(`nothing in ${selector} scrolls after ${timeout} ms`);
 }
 
+/** The most one swipe of a finger moves a list, in px. */
+const LONGEST_SWIPE_PX = 300;
+
 /** Scroll the marked scroller by `distance` px with a real gesture: a finger on a phone, the wheel on a computer. */
 export async function scrollBy(page, at, distance) {
   if (page.mobile) {
-    // A finger drawn up (or down) the screen, at most 300 px at a time, as one swipe after another.
-    for (let left = distance; Math.abs(left) > 1; ) {
-      const step = Math.sign(left) * Math.min(300, Math.abs(left));
+    // A finger drawn up (or down) the screen, at most LONGEST_SWIPE_PX at a time, as one swipe after another, all of the
+    // same length: a last swipe of the few px left over was a tap where the list no longer glided, and opened the word
+    // under it ("Reading log closed while scrolling up", full run of 25 Dec 2026).
+    const swipes = Math.ceil(Math.abs(distance) / LONGEST_SWIPE_PX);
+    const step = distance / swipes;
+    for (let swipe = 0; swipe < swipes; swipe++) {
       const from = at.y + step / 2;
       await page.touch('touchStart', [{ x: at.x, y: from }]);
       for (let i = 1; i <= 8; i++) {
@@ -134,7 +140,6 @@ export async function scrollBy(page, at, distance) {
         await sleep(16);
       }
       await page.touch('touchEnd', []);
-      left -= step;
     }
   } else {
     // The wheel in steps, as a mouse's wheel or a trackpad sends it; the last step only what is left, so the page moves

@@ -7,6 +7,7 @@
 import assert from 'node:assert/strict';
 import { fitProblems } from './lib/fit.mjs';
 import { openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -55,7 +56,7 @@ export async function phonePractiseMoreWhileWordsAreDue(ctx) {
   await page.waitForBook({ timeout: 30_000 });
   await settle(page, 800);
   await openPlace(page, 'Practice', '.practice-content[open]');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await answerToTheEnd(page);
   await settle(page, 600);

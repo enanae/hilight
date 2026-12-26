@@ -1,0 +1,409 @@
+/* === The word panel (stories R5 to R8, Q11, Q15; DefinitionPopup.tsx and components/word-panel/) ===
+   From the top: the top row (a message, the grab handle, Undo), the header (the word, ▶, the word class), the view of the tab picked,
+   then the bottom band that never moves: the four tabs, the level buttons, and ‹ Close ›. Sizes follow the locked
+   mockups ("The reading screen, as it stands", round 4 and round 6). */
+.hl-popup.word-panel {
+  --panel-gutter: 16px;
+  --top-row: 40px;
+  padding: var(--top-row) 0 0;
+  background: var(--surface);
+}
+/* A card beside the word has no handle: its top row is as tall as its Undo, so that it fits as much above the word. */
+.hl-popup.word-panel:not(.hl-popup-sheet) {
+  --top-row: 36px;
+}
+/* On its Fix tab, a card's empty top row shrinks to a 12 px margin: above a word in a chapter's first lines the tools then show
+   whole. The card's height is held, so a message coming takes the room from the body and the tabs, levels and ‹ Close ›
+   stay under the pointer. */
+.hl-popup.word-panel.word-panel-fixing:not(.hl-popup-sheet):has(> .word-panel-state-empty) {
+  --top-row: 12px;
+}
+/* The same on a short screen (a phone held sideways, 375 px high): the empty row gives the definition its third line
+   (R17). A chapter's edge coming back takes its room from the body; the levels and ‹ Close › below stay put. */
+@media (max-height: 500px) {
+  .hl-popup.word-panel:not(.hl-popup-sheet):has(> .word-panel-state-empty) {
+    --top-row: 12px;
+  }
+}
+.hl-popup-sheet.word-panel {
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-up);
+  padding: var(--top-row) 0 0;
+}
+/* ‹ Close › at the height of every other Close row (round E): 4 px under it, as in the frame's last row (panel-frame.css).
+   The 8 px go above the band instead, so that the panel keeps its height. */
+.hl-popup-sheet.word-panel .word-panel-band:has(> .panel-nav) {
+  padding-top: 16px;
+  padding-bottom: 4px;
+}
+.word-panel .hl-popup-head {
+  touch-action: auto;
+}
+
+.word-panel-head {
+  align-items: center;
+  gap: var(--gap-rows);
+  min-height: var(--control-h-small);
+  margin: 0;
+  padding: 0 var(--panel-gutter) 8px;
+}
+.word-panel-word {
+  flex: 0 0 auto;
+  max-width: 100%;
+}
+/* A long word with its reading and dictionary form is broken over more lines before Listen, which stays inside the
+   panel (first visits, 24 Dec 2026: on an iPad it hung outside the edge). */
+.word-panel-word:has(+ .word-panel-say) {
+  max-width: calc(100% - var(--control-h-small) - var(--gap-rows));
+}
+.word-panel-head .hl-popup-word {
+  font-size: calc(var(--text-xl) * var(--book-lang-scale, 1));
+  line-height: 1.2;
+}
+.word-panel-say {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--control-h-small);
+  height: var(--control-h-small);
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: var(--button-corners);
+  background: var(--control);
+  color: var(--text);
+  cursor: pointer;
+}
+.word-panel-class {
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The panel's top row: the chapter's edge ("End of chapter II") beside the handle's bar. 40 px whatever it says, so
+   nothing in the panel moves; drags pass through it to the handle. Messages sit in the line above the panel
+   (message-line.css), never here. */
+.word-panel-state {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  height: var(--top-row);
+  padding: 0 var(--panel-gutter);
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.word-panel-top-message {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+.word-panel-top-rest {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.word-panel > .hl-popup-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+  margin: 0;
+  padding: 12px var(--panel-gutter) 8px;
+}
+.word-panel > .hl-popup-body > * {
+  flex-shrink: 0;
+}
+.here-meaning {
+  font-size: var(--text-xl);
+  line-height: 1.35;
+}
+/* Why there is no translation, in the sentence's own space (story RT5): one line and one row of buttons, so that
+   Show the Spanish below it does not move. */
+.phrase-translation-compact {
+  margin-top: 0;
+}
+.phrase-translation-compact .hint {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.phrase-translation-compact .phrase-translation-actions {
+  flex-wrap: nowrap;
+  gap: var(--gap-parts);
+  margin: var(--gap-parts) 0 0;
+}
+.phrase-translation-compact .phrase-translation-actions > .btn-secondary {
+  margin-left: 0;
+}
+/* A button's height is its least: with the phone's own larger text its words take two lines and it grows, rather than
+   run out of it. So for every button with words in it. */
+.panel-button {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-1) 12px;
+  min-height: var(--control-h-small);
+  border: 1px solid var(--border-control);
+  border-radius: var(--button-corners);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.here-note {
+  margin: 0 0 8px;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.here-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.here-failed .here-meaning,
+.here-failed {
+  font-size: var(--text-base);
+}
+
+/* Define (R8, F1): the definitions as one pick-one column (joined-row.css), the one this page uses outlined with a ✓
+   (word panel tabs round, 9 Dec). Space alone parts the rows: no lines between them, which made the panel look like a
+   list (Ane, 9 Dec). */
+.meanings-list {
+  /* No lines between the rows (joined-row.css draws them with the separator colour). */
+  --separator: transparent;
+  font-size: var(--text-lg);
+}
+.meanings-list.joined-column > .meanings-pick {
+  display: block;
+  font-size: inherit;
+  line-height: 1.35;
+  background-image: none;
+}
+.meanings-list.joined-column > .meanings-pick.here {
+  font-weight: 600;
+}
+.meanings-pick em {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.meanings-view > .panel-small-line:last-child {
+  margin-top: var(--gap-groups);
+}
+.forms-chip {
+  padding: 0;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-xl);
+}
+
+/* Note (R8): the field, ready to type in. */
+.note-tab-field {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 12px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  --field-text: 15px;
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  resize: none;
+}
+.note-tab-field:focus-visible,
+.note-tab-field:focus {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.note-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.panel-small-line {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* Where a picked definition reaches, before the first pick: its room is kept, unseen, so that the line coming in does
+   not move the definition just pressed (MeaningsView.tsx). */
+.meanings-picked.not-yet {
+  visibility: hidden;
+}
+.panel-small-line a {
+  color: inherit;
+}
+.panel-empty-line {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+
+.word-panel-band {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px var(--panel-gutter) 12px;
+}
+/* The tray (layer look A, guidelines GB3, Ane 8 Dec): the word and its definitions stay on the panel's own tone; the
+   tabs, the level row and ‹ Close › sit on a paper layer with a rounded top, like a tray under the content, with no
+   lines. On a phone's sheet the tray runs down under the home bar. */
+.word-panel > .word-panel-controls {
+  border-radius: 20px 20px 0 0;
+  background: var(--layer-tray);
+}
+.hl-popup-sheet.word-panel > .word-panel-controls {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.hl-popup.word-panel:not(.hl-popup-sheet) > .word-panel-controls {
+  border-radius: 20px 20px var(--radius-lg) var(--radius-lg);
+}
+.word-panel > .hl-popup-body-more + .word-panel-controls {
+  box-shadow: none;
+}
+/* A name or a grammar word has no level: its row keeps its room, empty. */
+.word-panel-levels-none {
+  position: relative;
+  visibility: hidden;
+}
+/* A name or a grammar word takes no level: one line says so where the row would be, so the panel keeps its height
+   and shows no empty gap (word panel check, 8 Dec: を and の left a blank block). */
+.word-panel-no-level {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  padding: 0 var(--panel-gutter, 16px);
+  visibility: visible;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  text-align: center;
+  color: var(--text-muted);
+  gap: var(--gap-rows);
+}
+.word-panel-stop-ignoring {
+  flex: none;
+  color: var(--text);
+}
+
+/* The level buttons (Q15, study 3B): one row up to four levels, else two rows of three; off the path last, after a gap. */
+.level-band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+}
+.level-band-row {
+  display: flex;
+  overflow: hidden;
+}
+.level-band-row > button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  border: none;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.level-band-row > :first-child {
+  border-left: none;
+}
+/* The level's name wears its tint over its whole box, as in the locked mockup and the vocabulary panel, not the
+   book's lower 60%: a button's word stands alone, not in running text. Its ends are the book highlight's round ends. */
+.level-band .level-mark {
+  background:
+    var(--mark-edge-image, none) 0 100% / 100% var(--mark-edge-width) no-repeat,
+    var(--mark-tint-image, none) 0 0 / 100% 100% no-repeat;
+  border-radius: var(--mark-ends);
+  padding: 0 4px;
+}
+.level-band-row > button[aria-pressed='true'] {
+  /* The one chosen look (round B): an outline in the text colour, bold, and the tick (LevelBand.tsx). */
+  z-index: 1;
+  box-shadow: var(--chosen-outline);
+  font-weight: 700;
+}
+.level-band-gap {
+  flex: none;
+  width: 8px;
+}
+.level-band-off {
+  font-style: italic;
+}
+/* As wide as a level and set off by its muted name only: squeezed behind a double rule it read as a cramped extra
+   (Ane, 6 Dec). */
+.level-band-row > .level-band-ignore {
+  flex: 1 1 0;
+  /* An equal share, but never less than its word with a little room either side: with six levels on a 320 px phone
+     "Ignore" touched both edges of its cell. */
+  min-width: max-content;
+  padding-inline: 6px;
+}
+/* Where its key shows (a mouse), "Ignore" starts after the I in its corner, not under it (R21 inspect-12). */
+@media (hover: hover) and (pointer: fine) {
+  .level-band-row > .level-band-ignore:has(> .level-band-key) {
+    padding-inline-start: 12px;
+  }
+}
+.level-band-row > .level-band-ignore:only-child {
+  flex: 1 1 0;
+  border-left: none;
+}
+.level-band-ignore:not(:disabled) {
+  color: var(--text-muted);
+}
+.level-band-off:not([aria-pressed='true']) {
+  color: var(--text-muted);
+}
+/* The digit that sets the level, in its corner (where a keyboard is used: see Key chips). */
+.level-band-key {
+  position: absolute;
+  top: 3px;
+  left: 5px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-style: normal;
+  line-height: 1;
+}
+
+/* Whether to show hanja beside Korean words (HanjaQuestion.tsx): one row above the levels, at the first words with hanja. */
+.word-panel-hanja-question {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  margin: var(--gap-rows) 0 var(--gap-parts);
+}
+.word-panel-hanja-question > p {
+  flex: 1 1 0;
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.35;
+}
+.word-panel-hanja-question > button {
+  flex: none;
+  white-space: nowrap;
+}

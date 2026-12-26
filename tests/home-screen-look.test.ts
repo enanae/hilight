@@ -79,7 +79,7 @@ describe('the colours while the app opens (I4)', () => {
 });
 
 describe("the band clear of iOS's own blur at the top of a Home Screen app", () => {
-  const STYLE = read('src/styles/style.css');
+  const STYLE = read('src/styles/base.css');
   const TOOL = read('tools/home-screen-images.mjs');
 
   it('starts the page below the blur in a Home Screen app on an iPhone or iPad only', () => {
@@ -88,7 +88,7 @@ describe("the band clear of iOS's own blur at the top of a Home Screen app", () 
     expect(STYLE).toMatch(/:root\s*\{\s*--top-blur:\s*0px;/);
     expect(STYLE).toMatch(/@media \(display-mode: standalone\)\s*\{\s*@supports \(-webkit-touch-callout: none\)\s*\{\s*:root\s*\{\s*--top-blur:\s*24px;/);
     expect(STYLE).toMatch(/body\s*\{[^}]*padding-top:\s*var\(--top-blur\)/);
-    expect(STYLE).toMatch(/#app\s*\{[^}]*height:\s*calc\(100dvh - var\(--top-blur\)\)/);
+    expect(STYLE).toMatch(/#app\s*\{[^}]*height:\s*calc\(var\(--screen-h\) - var\(--top-blur\)\)/);
   });
 
   it('draws the launch pictures with the same band, so that nothing moves when the app takes over', () => {

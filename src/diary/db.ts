@@ -5,7 +5,7 @@
  * the reading rewrote all of it. Here a change writes only the sittings that changed.
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
-import { DatabaseBlockedError, DatabaseTimeoutError, open } from '../vocab/db';
+import { DatabaseBlockedError, DatabaseTimeoutError, finished, open } from '../vocab/db';
 import type { Sitting } from './sittings';
 
 interface DiarySchema extends DBSchema {
@@ -39,5 +39,5 @@ export async function getSittings(): Promise<Sitting[]> {
 export async function writeSittingRows(put: readonly Sitting[], removed: readonly string[]): Promise<void> {
   if (put.length === 0 && removed.length === 0) return;
   const tx = (await diary()).transaction('sittings', 'readwrite');
-  await Promise.all([...put.map((s) => tx.store.put(s)), ...removed.map((id) => tx.store.delete(id)), tx.done]);
+  await finished(tx, [...put.map((s) => tx.store.put(s)), ...removed.map((id) => tx.store.delete(id))]);
 }

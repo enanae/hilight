@@ -19,6 +19,7 @@ import { openEpub } from '../src/epub/epub';
 import { UnsafeArchiveError } from '../src/epub/zip';
 import { bookText, languageOfScript } from '../src/text/script';
 import type { Book } from '../src/types';
+import { vocabulary } from '../src/vocab/vocabulary';
 
 const { openBook, openedAt, position } = await vi.hoisted(async () => {
   const { signal } = await import('@preact/signals');
@@ -201,6 +202,29 @@ describe('opening a book', () => {
     await openBookFile(epubFile());
     expect(openBook.value).toBeNull();
     expect(toasts.value).toEqual([expect.objectContaining({ kind: 'error', message: UNSAFE_BOOK })]);
+  });
+
+  it('stays on the language chosen last when the words of the one before take longer to read (25 Dec 2026)', async () => {
+    let frenchIsRead = () => {};
+    vi.spyOn(vocabulary, 'load').mockImplementationOnce(() => new Promise((resolve) => (frenchIsRead = resolve)));
+    const french = changeLanguage('fr');
+    await changeLanguage('de');
+    frenchIsRead();
+    await french;
+    expect(language.value).toBe('de');
+  });
+
+  it('does not take the language of a book left before its words were read', async () => {
+    language.value = 'es';
+    let wordsAreRead = () => {};
+    const load = vi.spyOn(vocabulary, 'load').mockImplementationOnce(() => new Promise((resolve) => (wordsAreRead = resolve)));
+    vi.mocked(openEpub).mockResolvedValue(fakeBook({ language: 'en', sections: [[ENGLISH]] }));
+    const opened = openBookFile(epubFile());
+    await vi.waitFor(() => expect(load).toHaveBeenCalled());
+    closeBook();
+    wordsAreRead();
+    await opened;
+    expect(language.value).toBe('es');
   });
 
   it('does not remember a language changed while no book is open', async () => {

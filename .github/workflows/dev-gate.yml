@@ -1,0 +1,86 @@
+# Nothing is merged into dev while a browser test fails there, apart from the merge that fixes it (docs/branches.md).
+# Until 25 Dec 2026 this was only a written rule, and 34 of 44 full runs had a failure, some for ten hours, while other
+# changes kept landing on top.
+#
+# tools/dev-gate.mjs keeps the answer. The full run on dev (browser-tests.yml) records it; here every pull request gets
+# it as the status "All browser tests on dev", and only the tests that fail are run again:
+#   - on a pull request with the label "fixes a failing test", to see that it does;
+#   - on dev after each merge, so that merging can start again within minutes and does not wait for the next full run.
+name: Merging into dev
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+  push:
+    branches: [dev]
+permissions:
+  contents: read
+concurrency:
+  group: dev-gate-${{ github.event.number || 'dev' }}
+  cancel-in-progress: true
+env:
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+jobs:
+  answer:
+    name: Look up the tests that fail on dev
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+    outputs:
+      failing: ${{ steps.failing.outputs.tests }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Tell this pull request
+        if: github.event_name == 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/dev-gate.mjs pull ${{ github.event.number }}
+      - id: failing
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          tests=$(node tools/dev-gate.mjs failing)
+          echo "tests=${tests//$'\n'/ }" | tee -a "$GITHUB_OUTPUT"
+
+  failing-tests:
+    name: Run only the failing tests
+    needs: answer
+    if: needs.answer.outputs.failing != '' && (github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'fixes a failing test'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
+    concurrency:
+      group: failing-tests-${{ github.event_name }}
+      queue: max
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/browser-test-machine
+      - name: The failing tests
+        env:
+          FAILING: ${{ needs.answer.outputs.failing }}
+        # A failure here is an answer too: the next step passes it on.
+        run: |
+          mkdir results
+          node e2e/run.mjs $FAILING --repeat-failures --results=results/failing.json || true
+      - name: Pass the answer on
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/dev-gate.mjs ${{ github.event_name == 'push' && 'recheck results' || format('fix {0} results', github.event.number) }}
+      - name: Screenshots and logs of the failures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failures-failing-tests
+          path: e2e/.artifacts/failures/
+          include-hidden-files: true
+          if-no-files-found: ignore

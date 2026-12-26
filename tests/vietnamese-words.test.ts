@@ -64,6 +64,15 @@ describe('Vietnamese words of more than one syllable', () => {
     expect(words('Chị Lan về nhà.')).toEqual(['Chị', 'Lan', 'về', 'nhà']);
   });
 
+  it('finds a word the list has with its tone mark on the other vowel, and looks it up as the list spells it', () => {
+    const tokens = joinVietnameseWords(tokenize('trở thành ủy viên', 'en'), parseVietnameseWords('trở thành\t19\nthành ủy\t2\nuỷ viên\t1\n'));
+    expect(tokens.filter((token) => token.isWord).map((token) => [token.text, token.lemma])).toEqual([['trở thành', undefined], ['ủy viên', 'uỷ viên']]);
+  });
+
+  it('keeps "former" before an office apart from it', () => {
+    expect(words('Cựu Thư ký Báo chí của Nhà trắng')).toEqual(['Cựu', 'Thư ký', 'Báo chí', 'của', 'Nhà trắng']);
+  });
+
   it('joins with a given list', () => {
     const tokens = tokenize('ba con mèo', 'en');
     expect(joinVietnameseWords(tokens, parseVietnameseWords('con mèo\n')).map((token) => token.text)).toEqual(['ba', ' ', 'con mèo']);

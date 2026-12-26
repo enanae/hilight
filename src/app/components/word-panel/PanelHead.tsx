@@ -11,9 +11,9 @@ import { clearHeaderNote, headerNote, showHeaderNote, type HeaderNote } from '..
 import { Icon } from '../Icon';
 import { MessageLine } from '../MessageLine';
 import { clearPopupUndo, popupUndo } from '../../popup-undo';
-import { offerAboveSheet, sheetOverSlip } from '../../offers';
+import { errorAboveSheet, offerAboveSheet, sheetOverSlip } from '../../offers';
 import { unsavedWarning } from '../../state';
-import { UnsavedLine } from '../Toasts';
+import { ToastLine, UnsavedLine } from '../Toasts';
 import { undoneMessage } from '../../message-words';
 import { asSheet } from '../popup-place';
 import { canListen, listen, voiceWorking } from '../../listen';
@@ -37,7 +37,7 @@ function panelNote(): (HeaderNote & { dismiss(): void }) | null {
 }
 
 /** Whether the message line above the panel is showing (read in a render, it re-renders when that changes). */
-export const panelMessageShown = (): boolean => (unsavedWarning.value !== null && sheetOverSlip.value) || popupUndo.value !== null || headerNote.value !== null || offerAboveSheet() !== null;
+export const panelMessageShown = (): boolean => (unsavedWarning.value !== null && sheetOverSlip.value) || errorAboveSheet() !== null || popupUndo.value !== null || headerNote.value !== null || offerAboveSheet() !== null;
 
 /**
  * The panel's top row: the chapter's edge ("End of chapter II") beside the grab handle, else nothing. It keeps its
@@ -68,6 +68,9 @@ export function PanelMessage() {
   // Changes that could not be saved come before what was just done: "peces: Known" would say it was (R22 mats-1).
   // On a phone the sheet lies over the page's line, which says it elsewhere.
   if (unsavedWarning.value && sheetOverSlip.value) return <UnsavedLine class="panel-message-line" />;
+  // A failure too comes before what was just done, as on the page.
+  const error = errorAboveSheet();
+  if (error) return <ToastLine key={error} toast={error} class="panel-message-line" />;
   const message = panelNote();
   if (!message) return <OfferMessage />;
   const { undo } = message;

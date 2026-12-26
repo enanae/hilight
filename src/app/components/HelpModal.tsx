@@ -1,4 +1,3 @@
-import { bottomBarKnown } from '../bottom-bar';
 import type { JSX } from 'preact';
 import { Fragment } from 'preact';
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
@@ -15,12 +14,15 @@ import { Icon } from './Icon';
 import { RELEASE_NOTES_URL } from '../feedback';
 import { hasDefaultName, LevelMark } from './LevelMark';
 import { writtenWithoutSpaces } from '../../text/script';
+import { nextLevelOnPath } from '../level-order';
 import { Modal } from './Modal';
+import { ScreenPicture } from './page-picture';
 import { HomeScreenHelp } from './HomeScreenMove';
 import { PracticeLevelsHelp } from './practice/PracticeLevelsHelp';
 import { WhereDataGoes } from './settings/WhereDataGoes';
 import { TipDemoDrawing } from './TipLine';
 import { gestureScheme, tapGivesMeaning } from '../gesture-scheme';
+import { clickChangesLevel } from '../level-ring';
 import { gestureTips, startTipsAgain, tipsOn, tipWay, turnTipsOff } from '../tips';
 import type { TipDemo } from '../tips';
 import { KNOWN, LEARNING, UNKNOWN } from '../../types';
@@ -39,7 +41,8 @@ interface Pin {
   text: JSX.Element | string;
 }
 
-function pins(mouse: boolean, tapMarks: boolean): Pin[] {
+/** `pressMarks`: whether a press on a word marks it (else it shows the definition), for the mouse or the finger in hand. */
+function pins(mouse: boolean, pressMarks: boolean): Pin[] {
   const config = levels.value;
   const unknown = <LevelMark level={UNKNOWN}>{config.find((l) => l.id === UNKNOWN)?.name ?? 'Unknown'}</LevelMark>;
   const learning = <LevelMark level={LEARNING}>{config.find((l) => l.id === LEARNING)?.name ?? 'Learning'}</LevelMark>;
@@ -50,8 +53,10 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
     </>
   );
   const word: Pin = mouse
-    ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see its definition, and drag across words to select a phrase.{marks}</> }
-    : tapMarks
+    ? pressMarks
+      ? { name: 'A marked word', demo: 'click', text: <>Click it to change its level, right-click it to see its definition, and drag across words to select a phrase.{marks}</> }
+      : { name: 'A marked word', demo: 'click', text: <>Click it to see the definition, then choose a level under it. Right-click it to change the level, and drag across words to select a phrase.{marks}</> }
+    : pressMarks
       ? { name: 'A marked word', demo: 'tap', text: <>Tap it to mark it, and tap it again to mark it {known}. Long-press it to see its definition, and slide along the line to select a phrase.{marks}</> }
       : { name: 'A marked word', demo: 'tap', text: <>Tap it to see its definition. Long-press it and slide up to choose a level, or slide along the line to select a phrase.{marks}</> };
   const press = mouse ? 'Click' : 'Tap';
@@ -70,35 +75,24 @@ function pins(mouse: boolean, tapMarks: boolean): Pin[] {
  */
 function ScreenMap(): JSX.Element {
   const [chosen, setChosen] = useState(1);
-  const all = pins(pointsWithMouse(), !tapGivesMeaning(gestureScheme.value));
+  const all = pins(pointsWithMouse(), pointsWithMouse() ? clickChangesLevel.value : !tapGivesMeaning(gestureScheme.value));
   const pin = all[chosen]!;
+  const firstMark = nextLevelOnPath(UNKNOWN);
   return (
     <figure class="help-map">
       <div class="help-map-frame">
-        <div class="help-map-screen" aria-hidden="true">
-          {/* The drawing's own book, whose Spanish it shows: not the reader's book, which may be in another language. */}
-          <div class="help-map-head" lang="es">
-            El reloj de la montaña <Icon name="chevron-down" size="1em" class="text-arrow" />
-          </div>
-          <div class="help-map-page" lang="es">
-            Marta vivía en una casa <span class="help-map-unknown">pequeña</span> junto al río. Cada mañana abría la <span class="help-map-learning">ventana</span> y
-            miraba el <span class="help-map-unknown">agua</span>, que corría despacio entre las piedras.
-            {/* A second paragraph of the same page, so that the drawing reads as a page and not a near-empty screen. */}
-            <span class="help-map-para">
-              Su hermano Tomás hablaba poco. Pasaba las tardes en el <span class="help-map-learning">taller</span>, donde arreglaba relojes antiguos para los
-              vecinos del pueblo…
-            </span>
-          </div>
-          {/* As the reader's bottom bar shows it (round C, RK2): the pages left in the chapter, then how much is known only when turned on (PG1). */}
-          <div class="help-map-foot">
-            <span class="help-map-left">
-              <b>2 pages left</b>
-            </span>
-            {bottomBarKnown.value === 'show' && <i />}
-            {bottomBarKnown.value === 'show' && <span>64% known</span>}
-            <span>⋯</span>
-          </div>
-        </div>
+        {/* The drawing's own book, whose Spanish it shows: not the reader's book, which may be in another language. */}
+        <ScreenPicture title="El reloj de la montaña" lang="es">
+          <p>
+            Marta vivía en una casa <LevelMark level={UNKNOWN}>pequeña</LevelMark> junto al río. Cada mañana abría la{' '}
+            <LevelMark level={firstMark}>ventana</LevelMark> y miraba el <LevelMark level={UNKNOWN}>agua</LevelMark>, que corría despacio entre las piedras.
+          </p>
+          {/* A second paragraph of the same page, so that the drawing reads as a page and not a near-empty screen. */}
+          <p>
+            Su hermano Tomás hablaba poco. Pasaba las tardes en el <LevelMark level={firstMark}>taller</LevelMark>, donde arreglaba relojes antiguos para los
+            vecinos del pueblo…
+          </p>
+        </ScreenPicture>
         <div class="help-map-pins" role="group" aria-label="Parts of the reading screen">
           {all.map((p, i) => (
             <button key={p.name} type="button" class={`help-pin help-pin-${i + 1}`} aria-pressed={i === chosen} aria-label={`${i + 1}. ${p.name}`} onClick={() => setChosen(i)}>
@@ -198,6 +192,7 @@ function Shortcuts(): JSX.Element {
 }
 
 const WIKTIONARY = 'https://en.wiktionary.org/';
+const SIMPLE_WIKTIONARY = 'https://simple.wiktionary.org/';
 const CC_BY_SA = 'https://creativecommons.org/licenses/by-sa/4.0/';
 
 function Credits(): JSX.Element {
@@ -206,6 +201,12 @@ function Credits(): JSX.Element {
       <li>
         Definitions: <a href={WIKTIONARY} target="_blank" rel="noopener noreferrer">Wiktionary</a>, written by its contributors, under{' '}
         <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shortens the entries to fit the word panel, which links to each full entry.
+      </li>
+      <li>
+        Simple definitions of English words: <a href={SIMPLE_WIKTIONARY} target="_blank" rel="noopener noreferrer">Simple English Wiktionary</a>, written by its
+        contributors, through the Wiktextract export (<a href="https://kaikki.org" target="_blank" rel="noopener noreferrer">kaikki.org</a>), under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>. HiLight shows up to three definitions for each word class, and shortens
+        definitions such as “A letter is a written message” to “a written message”.
       </li>
       <li>
         Definitions of about 3,000 common Norwegian words Wiktionary has no entry for (such as "nødt" and "dit"): written for HiLight in English from the
@@ -248,7 +249,11 @@ function Credits(): JSX.Element {
       </li>
       <li>
         Thai word list (to join Thai words the browser splits in two): words_th.txt from{' '}
-        <a href="https://github.com/PyThaiNLP/pythainlp" target="_blank" rel="noopener noreferrer">PyThaiNLP</a>, in the public domain (CC0 1.0)
+        <a href="https://github.com/PyThaiNLP/pythainlp" target="_blank" rel="noopener noreferrer">PyThaiNLP</a>, in the public domain (CC0 1.0). Foreign names and borrowed words come from the page titles of{' '}
+        <a href="https://th.wikipedia.org" target="_blank" rel="noopener noreferrer">Thai Wikipedia</a>, under{' '}
+        <a href={CC_BY_SA} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, and from the{' '}
+        <a href="https://github.com/wannaphong/thai-english-transliteration-dictionary" target="_blank" rel="noopener noreferrer">Thai-English transliteration dictionary</a>{' '}
+        by Wannaphong Phatthiyaphaibun, under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>
       </li>
       <li>
         Chinese word counts (to split Chinese text into the words people use most): dict.txt.big from{' '}
@@ -475,7 +480,7 @@ function WordsHelp({ onGo, onSends }: { onGo(page: HelpPage): void; onSends(): v
       <CardSection title="Sources">
         <PageRow label="Sources and licences" value={null} onClick={() => onGo('sources')} />
       </CardSection>
-      <CardSection title={`Version ${__APP_VERSION__}`}>
+      <CardSection title={__DEV_COMMIT__ ? `Version ${__APP_VERSION__}, dev ${__DEV_COMMIT__}` : `Version ${__APP_VERSION__}`}>
         <div class="help-card-text help-buttons">
           <a class="btn btn-secondary" href={RELEASE_NOTES_URL} target="_blank" rel="noopener">
             Release notes

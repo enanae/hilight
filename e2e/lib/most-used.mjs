@@ -6,6 +6,7 @@
 export const MOST_USED = {
   'opening a book, and opening it again': ['start-screen.e2e.mjs', 'storage.e2e.mjs'],
   'reading, turning pages and changing chapter': ['reading.e2e.mjs', 'contents-parts.e2e.mjs', 'chapter-end.e2e.mjs'],
+  'going on with the last book from the start page': ['continue-reading.e2e.mjs'],
   'keeping the reading place': ['place.e2e.mjs'],
   'tapping a word and reading its definition': ['low-sheet.e2e.mjs', 'popup.e2e.mjs', 'laptop-word-card.e2e.mjs'],
   'giving a word a level': ['levels.e2e.mjs', 'level-change-shown.e2e.mjs'],

@@ -1,0 +1,653 @@
+/* === A word or phrase opened from the list (VT6, VT9, VT15, VT16, VT17): its own page ===
+   It takes the whole panel; the list stays underneath, scrolled where it was. The top bar (the word and its
+   definition on one line, the note, the file tabs) and the bottom bar (the level row, ‹ prev, Back to list, next ›)
+   sit on the desk tone; the paper page between them alone scrolls. */
+.vt-word {
+  position: absolute;
+  inset: 0;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  border-radius: inherit;
+  background: var(--desk);
+  overflow: hidden;
+}
+.vt-word-top {
+  position: relative;
+  z-index: 3;
+}
+.vt-word-head {
+  padding: 8px var(--space-6) 0;
+}
+/* The word, then "small · adjective" on the line under it (story IN2). */
+.vt-word-word {
+  margin: 0;
+  font: 600 28px / 1.2 var(--font-book);
+}
+/* A Japanese or Chinese word's reading after it, as in the word panel. */
+.vt-word-reading {
+  margin-left: var(--gap-rows);
+  font: 400 17px / 1.2 var(--font-ui);
+  color: var(--text-muted);
+}
+.vt-word-def {
+  margin: var(--gap-parts) 0 8px;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--text);
+}
+.vt-word-pos {
+  color: var(--text-muted);
+}
+
+/* A word's history, in its own History tab (story WH3, Context tab option C): the steps back in time as a path down
+   the page, oldest at the top, a dot on one line for each with the word beside its dot and the language under the
+   word; the word itself last, its dot filled. */
+.vt-history {
+  padding-top: var(--space-4);
+}
+.vt-history-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-history-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  column-gap: var(--gap-rows);
+  padding-bottom: var(--space-7);
+}
+.vt-history-step:last-child {
+  padding-bottom: 0;
+}
+/* The line from this dot down to the next one. */
+.vt-history-step:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 0;
+  inset-inline-start: 8px;
+  width: 2px;
+  background: var(--separator);
+}
+.vt-history-dot {
+  grid-row: 1 / span 2;
+  width: 18px;
+  height: 18px;
+  margin-top: 4px;
+  border: 2px solid var(--ink2);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.vt-history-step.now .vt-history-dot {
+  background: var(--text);
+  border-color: var(--text);
+}
+.vt-history-word {
+  font: var(--text-xl) / 1.25 var(--font-book);
+  overflow-wrap: anywhere;
+}
+/* A word in another script with its reading in Latin letters beside it: سبج sabáj. */
+.vt-history-word-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: var(--gap-rows);
+  min-width: 0;
+}
+.vt-history-reading {
+  font-size: var(--text-base);
+  color: var(--ink2);
+}
+.vt-history-step.now .vt-history-word {
+  font-weight: 600;
+}
+.vt-history-language {
+  grid-column: 2;
+  font-size: var(--text-base);
+  color: var(--ink2);
+}
+/* The parts a word is built from, or its characters: each a button that opens its own page. */
+.vt-history-parts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-parts);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-history-parts > li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-parts);
+}
+.vt-history-plus {
+  color: var(--ink2);
+}
+.vt-history-part {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+}
+.vt-history-part-word {
+  font: 17px / 1.25 var(--font-book);
+}
+/* A character's reading in this word, over it, as furigana sits over a kanji. */
+.vt-history-part-reading {
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.vt-history-part-gloss {
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.vt-history-line {
+  margin: var(--gap-parts) 0 0;
+  font-size: 17px;
+  line-height: 1.3;
+  color: var(--text);
+}
+.vt-history-more {
+  margin-top: var(--gap-sections);
+  text-decoration: none;
+}
+.vt-word-levels {
+  display: flex;
+}
+.vt-word-levels > button {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+}
+/* The tabs (In context, Forms, Family): the tab look (place-tabs.css), first in the bottom bar, in thumb reach. */
+.vt-tabs {
+  margin: 0 calc(-1 * var(--gap-rows)) var(--gap-rows);
+}
+.vt-word-page {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+}
+.vt-word-empty {
+  margin: var(--gap-rows) 0;
+  color: var(--text-muted);
+}
+/* Define, the word page's first tab (Ane, 10 Dec, option A): the note at the top, then every definition as the word
+   panel's Define draws it (.meanings-list, word-panel.css), one pick-one column per word type, the groups parted
+   by space alone (16 px inside a group's head, 24 px between groups: spacing scale). A group of the word it is a form
+   of is headed by that word in the book's typeface, with one plain line saying what form this is. */
+.vt-define-add-note {
+  margin-bottom: var(--gap-sections);
+}
+.vt-define-note {
+  margin-bottom: var(--gap-sections);
+}
+.vt-define-group + .vt-define-group {
+  margin-top: var(--gap-sections);
+}
+.vt-define-kind {
+  margin: 0 0 var(--gap-rows) var(--gap-parts);
+  font: var(--heading);
+  color: var(--text);
+}
+.vt-define-word {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-rows);
+  margin: 0 0 var(--gap-parts) var(--gap-parts);
+}
+.vt-define-other {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--text);
+}
+.vt-define-kind-beside {
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.vt-define-line {
+  margin: 0 0 var(--gap-rows) var(--gap-parts);
+  font-size: var(--text-base);
+  color: var(--ink2, var(--text));
+}
+.vt-define-line .book-lang {
+  font-weight: 600;
+}
+.vt-define-source {
+  margin: var(--gap-sections) 0 0 var(--gap-parts);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vt-define-source a {
+  color: inherit;
+}
+/* Forms for a definition of a word type that never changes (bajo "under"): said once, above the other kinds' tables. */
+.vt-forms-unchanging {
+  margin: 0 0 var(--gap-groups);
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+.vt-forms-unchanging .book-lang {
+  font-weight: 600;
+}
+/* Context (option C, 8 Dec): the book's sentences once, as one list under their chapters. The chapter's name is a
+   heading that stays in view while its sentences scroll under it; an open sentence shows its translation and Open in
+   book. Lines only between sentences. */
+.vt-chapter-head {
+  position: sticky;
+  top: calc(-1 * var(--space-6));
+  z-index: 1;
+  margin: 0 calc(-1 * var(--gap-groups));
+  padding: 8px var(--space-6);
+  background: var(--paper);
+  font: var(--heading);
+  color: var(--text);
+}
+.vt-chapter-count {
+  font-weight: 400;
+}
+.vt-chapter-group + .vt-chapter-group {
+  margin-top: 8px;
+}
+.vt-sentence-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-sentence-row + .vt-sentence-row {
+  border-top: 1px solid var(--border);
+}
+.vt-sentence-toggle {
+  display: block;
+  width: 100%;
+  min-height: var(--target-min);
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.vt-sentence {
+  display: block;
+  font: 18px / 1.55 var(--font-book);
+}
+.vt-sentence-row.open .vt-sentence {
+  font-size: 20px;
+}
+.vt-sentence-more {
+  padding: 0 0 12px;
+}
+.vt-sentence-translation {
+  margin: 0 0 var(--gap-rows);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.vt-sentences-more {
+  width: 100%;
+  min-height: var(--target-min);
+  margin-top: 8px;
+}
+.vt-context .vt-showing {
+  margin: 0 0 8px;
+}
+/* Other forms: the moods stick under the tabs while the tables scroll; each tense a heading over its rows.
+   Sizes are the interface tokens (style guide 6): headings and persons 15, forms 17 in the book face. */
+.vt-forms-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--gap-parts) var(--gap-groups);
+  margin: 0 0 var(--gap-rows);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text);
+}
+.vt-forms-key-item {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.vt-forms-key-item strong {
+  font-weight: 600;
+}
+.vt-forms-key-sample {
+  font: var(--text-lg) var(--font-book);
+}
+/* The stuck row sits on a band of solid paper: the rows scroll under it and never show through its soft track.
+   The scroll area's 16 px top padding is taken back (top: -16px), so stuck, the band starts at the header's line. */
+.vt-moods-band {
+  position: sticky;
+  top: calc(-1 * var(--space-6));
+  z-index: 3;
+  margin: 8px 0 0;
+  padding: 8px 0;
+  background: var(--paper);
+}
+/* A hairline under the band: a row going under it is cut there cleanly, with no fade (Ane, 15 Dec). */
+.vt-moods-band::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 1px;
+  background: var(--separator);
+  pointer-events: none;
+}
+.vt-moods.joined-row {
+  display: flex;
+  margin: 0;
+  /* The track's soft tint laid on paper, so it is as solid as the band. */
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--fill), var(--fill));
+}
+.vt-moods > button {
+  flex: 1 1 0;
+}
+.vt-tense {
+  margin: var(--gap-groups) 0;
+}
+.vt-moods-band + .vt-tense {
+  margin-top: var(--gap-rows);
+}
+.vt-tense-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 0;
+  padding: 4px 0 6px;
+  border-bottom: 1px solid var(--border);
+  font: var(--heading);
+  color: var(--text);
+}
+.vt-tense-seen {
+  font-weight: 400;
+  color: var(--ink2, var(--text));
+}
+.vt-tense-seen strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.vt-tense-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-base);
+}
+.vt-tense-table th,
+.vt-tense-table td {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: baseline;
+}
+.vt-tense-table th {
+  width: 44%;
+  padding-inline-end: 8px;
+  font-size: var(--text-base);
+  font-weight: 400;
+  color: var(--ink2, var(--text));
+}
+.vt-tense-table td {
+  font: var(--text-lg) var(--font-book);
+}
+/* Not seen yet: grey. Seen: ink, 600, wearing its level's mark (below). */
+.vt-form-unmet {
+  color: var(--text-muted);
+}
+.vt-form-met .panel-word {
+  font-weight: 600;
+}
+.vt-form-met {
+  min-height: 32px;
+  /* Room for the highlight, which reaches 1 px past the word on each side. */
+  padding: 0 var(--space-1);
+  margin-inline: calc(-1 * var(--gap-parts));
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+/* The Forms tab's tables for words that keep one form (WordTables.tsx): every word opens its page. */
+.vt-table-word {
+  text-align: start;
+}
+.vt-table-word-current .panel-word,
+.vt-table-word-current .vt-form-unmet {
+  font-weight: 700;
+  color: var(--text);
+}
+.vt-doubled .vt-table-word {
+  font: var(--text-lg) var(--font-book);
+}
+/* Nouns counted with a counting word: the noun, then its short definition in the second ink. */
+.vt-counted-table td {
+  padding-inline-end: var(--space-5);
+  white-space: nowrap;
+}
+.vt-counted-table td.vt-counted-gloss {
+  width: 100%;
+  padding-inline-end: 0;
+  font: var(--text-base) / 1.3 var(--font-ui, inherit);
+  color: var(--ink2, var(--text));
+  white-space: normal;
+}
+.vt-counted-all {
+  margin-top: var(--gap-rows);
+}
+/* Vietnamese family words: the page's own pair first, then all of them, older people above "You" (design guideline 6). */
+.vt-address-lead {
+  margin: var(--gap-rows) 0 0;
+}
+.vt-address-lead .vt-address-pair {
+  font: var(--text-xl) / 1.3 var(--font-book);
+}
+.vt-address-line {
+  margin: var(--gap-rows) 0 var(--gap-parts);
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text);
+}
+.vt-address-key {
+  margin: var(--gap-groups) 0 0;
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--text-sm);
+  color: var(--ink2, var(--text));
+}
+.vt-address-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.vt-address-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--gap-rows);
+  padding: var(--space-2) var(--space-2);
+  margin-inline: calc(-1 * var(--gap-parts));
+  border-bottom: 1px solid var(--border);
+}
+.vt-address-pair {
+  font: var(--text-lg) var(--font-book);
+  white-space: nowrap;
+}
+.vt-address-who {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  color: var(--ink2, var(--text));
+}
+.vt-address-arrow {
+  margin: 0 var(--gap-rows);
+  font: var(--text-base) var(--font-ui, inherit);
+  color: var(--ink2, var(--text));
+}
+.vt-address-or {
+  margin: 0 var(--gap-parts);
+  color: var(--ink2, var(--text));
+}
+.vt-address-current {
+  border-radius: var(--radius);
+  background: var(--fill);
+}
+.vt-address-you {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  padding: var(--space-4) 0;
+  font: 600 var(--text-sm) var(--font-ui, inherit);
+  color: var(--ink2, var(--text));
+}
+.vt-address-you::before,
+.vt-address-you::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--border-control);
+}
+.vt-plain-forms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-rows) var(--gap-groups);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 17px var(--font-book);
+}
+/* The bottom bar: "Your level for this word", the level row, then ‹ prev, Back to list, next ›. */
+.vt-word-last {
+  flex: none;
+  padding: var(--gap-to-edge) var(--space-6) calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
+}
+/* The last row holds Back to the list alone (no stepping to the words before and after it: Ane, 8 Dec), as wide as the
+   panel's Close under it. The word's page stops above the panel's Close row, so that Close is where it is on the list
+   and Back is just above it (Ane, 18 Dec: once Back has gone back, Close must not be under the finger). */
+.vt-word-nav {
+  display: flex;
+  margin-top: var(--gap-groups);
+}
+.vt-word-back {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+.vocab-panel > .vt-word {
+  bottom: var(--frame-last-h);
+}
+.vocab-panel > .vt-word > .vt-word-last {
+  padding-bottom: var(--gap-to-edge);
+}
+/* Under a word's page, the Close row is the bottom of the page's tray: the same tone, no edge between them. */
+.vocab-panel.frame.showing-entry > .frame-last {
+  position: relative;
+  z-index: 22;
+  background: var(--layer-card);
+}
+/* Where the footline's Close stands for the panel's (a computer with a book open), there is no Close row to stop above. */
+@media (min-width: 600.02px) and (min-height: 500.02px) {
+  .reader-area.open ~ .vocab-panel > .vt-word {
+    bottom: 0;
+  }
+  .reader-area.open ~ .vocab-panel > .vt-word > .vt-word-last {
+    padding-bottom: calc(var(--gap-to-edge) + env(safe-area-inset-bottom, 0px));
+  }
+}
+.vt-word-head .vb-refetch {
+  margin: 0 0 var(--gap-rows);
+}
+.vt-word-page .vb-family {
+  margin-top: 0;
+}
+/* Phrases (VT9): one line each, as the word rows; a phrase with no translation says so, muted and in italics. */
+.vb-row-gloss-missing {
+  font-style: italic;
+}
+.vt-phrase-missing {
+  padding: 0 16px 8px;
+}
+.vt-phrases-too {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* A phrase row reads like a word row (VT9): regular weight, and a long phrase wraps instead of being cut. */
+.vocab-panel .vb-row-word.vb-phrase-text {
+  font-weight: 400;
+  white-space: normal;
+}
+/* A noun's or adjective's grid (VT15): number down the side, gender across the top, ruled like the tense tables. */
+.vt-form-grid {
+  table-layout: fixed;
+}
+.vt-form-grid tbody th {
+  width: 26%;
+}
+.vt-form-grid thead th,
+.vt-form-grid thead td {
+  padding-top: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.vt-form-grid thead th {
+  width: auto;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+.vt-form-grid-wide tbody th {
+  width: 20%;
+}
+.vt-form-grid-wide td {
+  font-size: var(--text-base);
+}
+/* A Korean form breaks between its syllables only where it must: never 가겠습니 / 다 while it fits. */
+.vt-form-grid td:lang(ko) {
+  word-break: keep-all;
+}
+.vt-noun-line {
+  margin-top: var(--gap-groups);
+  font-size: var(--text-base);
+  color: var(--ink2, var(--text));
+}
+.vt-form-none {
+  color: var(--text-muted);
+}
+/* A phrase's sheet (VT9): the book it came from under its sentence, other wordings, its words as list rows. */
+.vt-phrase-book {
+  margin: 8px 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.vt-phrase-variants {
+  margin-top: 16px;
+}
+.vt-phrase-forget {
+  margin-top: 16px;
+}
+.vt-word-def .phrase-definition-line {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  align-items: baseline;
+}
+/* After the phrase's definition, the round button that puts the reader's own in its place, as on a Practice card. */
+.vt-word-def .phrase-definition-fix {
+  align-self: center;
+}
+.vt-phrase-also {
+  margin: 0 0 4px;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}

@@ -11,7 +11,7 @@
  *    of 13 came out wrong in Devanagari digits ("२००४" as 2014, "७१३०" as 1730), of 2 in 0 to 9 (Round 14, 15 Dec 2026).
  * Only what the engine reads changes: the reader sees the text as printed.
  */
-import { toSimplified } from '../text/simplified';
+import { simplifiedForEngine } from './simplified-for-engine';
 import { primaryLanguage } from '../text/word-key';
 
 /** Arabic vowel marks (fatḥa, ḍamma, kasra and their doubled forms, sukūn, shadda), the dagger alif and the stretching tatweel. */
@@ -34,15 +34,20 @@ export function withPlainDigits(text: string): string {
   });
 }
 
-/** The text as every translation engine should read it, for a text in `from`. */
+/**
+ * The text as every translation engine should read it, for a text in `from`. Chinese goes in Simplified characters: the
+ * on-device models know no others, and a browser's translator asked for "zh" is the Simplified one too (Traditional has
+ * a code of its own, zh-Hant). Given Traditional characters, Mozilla's model read 老師罵了 "the teacher scolded" as "a
+ * stupered by the old man" (25 Dec 2026).
+ */
 export function asEngineReadsIt(text: string, from: string): string {
   const plain = withPlainDigits(text.replace(INVISIBLE, '').replace(NO_BREAK_SPACE, ' '));
-  return primaryLanguage(from) === 'ar' ? plain.replace(ARABIC_VOWEL_MARKS, '') : plain;
+  switch (primaryLanguage(from)) {
+    case 'ar':
+      return plain.replace(ARABIC_VOWEL_MARKS, '');
+    case 'zh':
+      return simplifiedForEngine(plain);
+    default:
+      return plain;
+  }
 }
-
-/** The text as the on-device models read it: also Chinese in Simplified characters, since the model knows no other. */
-export function asModelReadsIt(text: string, from: string): string {
-  const clean = asEngineReadsIt(text, from);
-  return primaryLanguage(from) === 'zh' ? toSimplified(clean) : clean;
-}
-

@@ -28,7 +28,7 @@ function makeRow() {
   const names = ['Unknown', 'Learning', 'Known'];
   names.forEach((name, i) => {
     const button = document.createElement('button');
-    button.dataset.name = name;
+    button.dataset.slides = '';
     button.getBoundingClientRect = () => ({ left: i * 60, right: (i + 1) * 60, top: 0, bottom: 44 }) as DOMRect;
     button.addEventListener('click', () => picked.push(name));
     el.append(button);

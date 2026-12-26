@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { LAPTOP, openFullReader, openPlace, PHONE, settle } from './lib/full-reader.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -93,7 +94,7 @@ async function cardsStayStill(page, { needs = [] } = {}) {
 }
 
 async function startAllDue(page) {
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('All', { within: '.practice' });
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
@@ -150,7 +151,7 @@ async function recogniseCardStaysStill(ctx) {
   await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots-area .practice-now'), { message: 'a practice session' });
   await cardsStayStill(page, { needs: ['Recognise'] });

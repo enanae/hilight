@@ -1,0 +1,218 @@
+/* === The Fix tab (stories FX1 to FX4, FixTab.tsx) ===
+   A list of what can look wrong, each row a full-width button: its title, a muted line on what it does, and a ›
+   when it opens a tool. A tool has "‹ Fix" above it to come back. */
+.fix-tab {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+}
+.fix-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-rows);
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-5);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-base);
+  line-height: 1.3;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A tool on a computer's card: closer parts, so that it shows whole above a word low on the page. */
+.hl-popup:not(.hl-popup-sheet) .fix-tool {
+  gap: var(--gap-parts);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-part {
+  gap: var(--gap-parts);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-tool-title {
+  line-height: 1.2;
+}
+/* The field's label is read out; its placeholder says the same on the card. */
+.hl-popup:not(.hl-popup-sheet) .fix-field-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* On a computer's card, one line a row, as the laptop drawing has them: the line on what it does is the row's
+   tooltip and is still read out, so that the list fits the card above a word low on the page. */
+.hl-popup:not(.hl-popup-sheet) .fix-tab {
+  gap: var(--gap-parts);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-row {
+  min-height: 40px;
+  padding-block: var(--space-2);
+}
+.hl-popup:not(.hl-popup-sheet) .fix-row-line {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.fix-row:is(:active, .under-finger) {
+  background: var(--selected);
+}
+.fix-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-parts);
+  min-width: 0;
+}
+.fix-row-title {
+  overflow-wrap: anywhere;
+}
+.fix-row-line {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* Each row's icon from the line icon family, in the text's colour (Ane, 10 Dec: short rows with icons). */
+.fix-row-icon {
+  flex: none;
+  color: var(--text);
+}
+.fix-row-text {
+  flex: 1;
+}
+/* Fix's way on under the definitions it opened: "None fit? Look it up as another word". */
+.meanings-view > .fix-row {
+  margin-top: var(--gap-rows);
+}
+.fix-row-chevron {
+  flex: none;
+  color: var(--text-muted);
+}
+.fix-tool-head {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-parts);
+}
+.fix-tool-title {
+  font-size: var(--text-xl);
+}
+.fix-tool {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+}
+.fix-part {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+}
+.fix-label {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.fix-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+/* The letters with a wide gap between each two (FX3): each gap a 44 px tall target, a hairline until pressed. */
+.fix-chars {
+  font-family: var(--book-lang-family, var(--font-book));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: var(--text-xl);
+}
+.fix-gap {
+  position: relative;
+  width: 1.875rem;
+  height: var(--target-min);
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  cursor: pointer;
+}
+.fix-gap::after {
+  content: '';
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--border);
+}
+.fix-gap:focus-visible {
+  background: var(--fill);
+}
+@media (hover: hover) {
+  .fix-gap:hover {
+    background: var(--fill);
+  }
+}
+.fix-gap[aria-pressed='true']::after {
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--text);
+}
+/* The text around the word as it will be, the cuts marked. */
+.fix-preview {
+  font-family: var(--book-lang-family, var(--font-book));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+.fix-preview-around {
+  color: var(--text-muted);
+}
+.fix-preview-cut {
+  padding: 0 var(--space-1);
+  color: var(--text);
+  font-weight: 700;
+}
+.fix-preview-says {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.fix-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+}
+/* The dictionary forms as wide as their words, as the mockup draws them; Where keeps the full width. */
+.fix-choices {
+  align-self: flex-start;
+}
+.fix-joins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons, 8px);
+}
+.fix-join {
+  height: auto;
+  min-height: var(--target-min);
+}
+.fix-tab-none {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.level-band:has(.level-band-ignore) .level-band-row > button:not(.level-band-ignore) {
+  padding: 0 1px;
+}

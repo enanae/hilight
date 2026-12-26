@@ -33,6 +33,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       runs: ${{ steps.runs.outputs.runs }}
+      android: ${{ steps.runs.outputs.android }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,7 +53,7 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.runs) }}
-    name: probe (${{ matrix.probe }} ${{ matrix.pack }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
+    name: probe (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
     runs-on: macos-15-intel
     timeout-minutes: 50
     steps:
@@ -78,12 +79,51 @@ jobs:
           git worktree add ../app FETCH_HEAD
           (cd ../app && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
           rm -rf dist && cp -R ../app/dist dist
-      - name: Boot an iPhone
+      # update-walk.js starts from the version a reader has (`from`, a commit, such as what is live) and updates to dist/.
+      - name: Build the version updated from
+        if: matrix.from != ''
+        env:
+          FROM: ${{ matrix.from }}
         run: |
-          UDID=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))); const pick=all.filter(x=>/^iPhone \d+( Pro)?$/.test(x.name)).sort((a,b)=>b.rt.localeCompare(a.rt))[0]||all.find(x=>x.name.startsWith("iPhone")); console.log(pick.udid); console.error(pick.name, pick.rt)')
+          git fetch --no-tags --depth=1 origin "$FROM"
+          git worktree add ../from FETCH_HEAD
+          (cd ../from && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
+          cp -R ../from/dist dist-before
+      # An iPad is the 9th generation where the machine can make one: 1,080 px wide on its side, one of the narrowest.
+      - name: Boot an iPhone or iPad
+        env:
+          DEVICE: ${{ matrix.device }}
+        run: |
+          UDID=""
+          if [ "$DEVICE" = iPad ]; then UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true); fi
+          if [ -z "$UDID" ]; then
+            UDID=$(xcrun simctl list devices available -j | node -e 'const family=process.env.DEVICE||"iPhone"; const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))).filter(x=>x.name.startsWith(family)).sort((a,b)=>b.rt.localeCompare(a.rt)); const pick=all.find(x=>/^iPhone \d+( Pro)?$/.test(x.name))||all[0]; console.log(pick.udid); console.error(pick.name, pick.rt)')
+          fi
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # The keyboard on the screen, as a reader has it: with the Mac's own keyboard connected it stays away.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
+          # Its window is needed to turn it (server.mjs, /probe/turn).
+          if [ "$DEVICE" = iPad ]; then open -a Simulator --args -CurrentDeviceUDID "$UDID"; fi
+      # Just after the simulator starts, hundreds of its tasks want the processor at once: the page then stood still for
+      # 10-30 s with hardly any processor time of its own (25 Dec 2026), and every time measured was the Mac's.
+      - name: Wait until the Mac has calmed down
+        run: |
+          for i in $(seq 1 60); do
+            LOAD=$(sysctl -n vm.loadavg | awk '{ print int($2) }')
+            echo "$(date +%T) load $LOAD"
+            [ "$LOAD" -lt 50 ] && break
+            sleep 10
+          done
+      # The probes that act through a hand (tools/ios-probe/finger/): a UI test that taps and types in Safari. Built
+      # before the walk, and started beside it.
+      - name: Build the hand
+        run: |
+          if grep -qE 'window\.(hand|walk)' "tools/ios-probe/${{ matrix.probe }}"; then
+            xcodebuild build-for-testing -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build -quiet
+            echo "HAND=yes" >> "$GITHUB_ENV"
+          fi
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out
@@ -107,6 +147,9 @@ jobs:
             xcrun simctl terminate "$UDID" com.apple.mobilesafari || true
             xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" || true
           done
+          if [ "$HAND" = yes ]; then
+            (TEST_RUNNER_FINGER_FOLDER="$PWD/ios-probe-out/finger" xcodebuild test-without-building -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build > ios-probe-out/hand.log 2>&1 &)
+          fi
           for i in $(seq 1 360); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5
@@ -116,16 +159,105 @@ jobs:
       - name: Reports and memory into the log
         if: always()
         run: |
+          tail -40 ios-probe-out/hand.log || true
           echo '--- report.jsonl'; cat ios-probe-out/report.jsonl || true
           echo '--- memory.log (MB of the Safari page process, each second)'; cat ios-probe-out/memory.log || true
       - name: Screenshots into the log
         if: always()
         run: |
           cd ios-probe-out
+          # Again here: lines of the reports above are lost when the log is written fast (23 Dec 2026).
+          sed 's/^/HIGHEST /' highest.log || true
           for f in *.png; do
             sips -Z 900 "$f" --out "small-$f" > /dev/null
             echo "SHOT-BEGIN $f"
             base64 -i "small-$f" | tr -d '\n'
+            echo
+            echo "SHOT-END $f"
+          done
+      # A probe that looks for faults of the page (finger/page.js) says what it found in each report: the run fails for any,
+      # and also when the probe did not get to its end.
+      - name: Nothing wrong with the page after any press or typing
+        if: env.HAND == 'yes'
+        run: node tools/ios-probe/faults-found.mjs ios-probe-out/report.jsonl
+  # An Android phone or tablet: the emulator on Google's own system image, with the Chrome that comes with it.
+  android:
+    needs: plan
+    if: needs.plan.outputs.android != '[]'
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.android) }}
+    name: android (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      IMAGE: system-images;android-35;google_apis;x86_64
+      DEVICE: ${{ matrix.device }}
+      # avdmanager and the emulator otherwise look for the device in two different folders on GitHub's machines.
+      ANDROID_AVD_HOME: /home/runner/.android/avd
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run kiwi-model
+      - run: npm run sudachi-files
+      - run: npx vite build
+      - name: Boot an Android device
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$SDK/sdkmanager" --licenses > /dev/null || true
+          "$SDK/sdkmanager" --install emulator platform-tools "$IMAGE" > /dev/null
+          mkdir -p "$ANDROID_AVD_HOME"
+          PROFILE=$([ "$DEVICE" = AndroidTablet ] && echo pixel_tablet || echo pixel_5)
+          echo no | "$SDK/avdmanager" create avd -n hilight -k "$IMAGE" -d "$PROFILE"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd hilight -no-window -gpu swiftshader_indirect -no-audio -no-boot-anim -no-snapshot -memory 3072 > emulator.log 2>&1 &
+          timeout 180 "$ANDROID_HOME/platform-tools/adb" wait-for-device || { cat emulator.log; exit 1; }
+          for i in $(seq 1 90); do [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 3; done
+          tail -20 emulator.log
+      - name: Walk the app in Chrome
+        run: |
+          mkdir -p ios-probe-out
+          (node tools/ios-probe/server.mjs --port 4173 --out ios-probe-out --probe "${{ matrix.probe }}" --device "$DEVICE" > ios-probe-out/server.log 2>&1 &)
+          sleep 3
+          adb root || true
+          adb wait-for-device
+          adb reverse tcp:4173 tcp:4173
+          adb shell dumpsys package com.android.chrome | grep versionName || true
+          # No windows over the page: Chrome's question about notifications, and Android's about an app that is slow to answer.
+          adb shell pm grant com.android.chrome android.permission.POST_NOTIFICATIONS || true
+          adb shell settings put global hide_error_dialogs 1
+          # Chrome's own welcome pages are left out.
+          adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+          adb shell am set-debug-app --persistent com.android.chrome || true
+          for try in 1 2 3; do
+            adb shell am start -W -a android.intent.action.VIEW -d "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" com.android.chrome
+            for i in $(seq 1 12); do [ -s ios-probe-out/page-opened ] && break; sleep 5; done
+            [ -s ios-probe-out/page-opened ] && break
+          done
+          for i in $(seq 1 180); do
+            if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
+            sleep 5
+          done
+          adb exec-out screencap -p > ios-probe-out/final.png || true
+          adb shell dumpsys window | grep -E "mCurrentFocus|mFocusedApp" || true
+          cat ios-probe-out/server.log
+      - name: Screenshots into the log
+        if: always()
+        run: |
+          tail -5 emulator.log || true
+          command -v convert > /dev/null || (sudo apt-get update && sudo apt-get install -y imagemagick) > /dev/null 2>&1
+          cd ios-probe-out
+          for f in *.png; do
+            convert "$f" -resize 900x900 "small-$f" || continue
+            echo "SHOT-BEGIN $f"
+            base64 -w0 "small-$f"
             echo
             echo "SHOT-END $f"
           done

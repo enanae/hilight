@@ -1,8 +1,10 @@
 // @vitest-environment node
+import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
-import { memoryKey, remember, remembers } from '../src/dictionary/definition-memory';
+import { keptDefinition, memoryKey, remember, remembers, WIKTIONARY_SOURCE } from '../src/dictionary/definition-memory';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { useUsualSenses } from '../src/dictionary/usual-senses';
+import { putDefinition } from '../src/vocab/db';
 import type { DictionaryEntry } from '../src/types';
 
 const sie: DictionaryEntry = { word: 'sie', phonetic: '', definitions: [{ partOfSpeech: 'Pronoun', text: 'test meaning of sie' }] };
@@ -17,5 +19,12 @@ describe('remembered entries and the app’s own senses', () => {
     expect(remembers(key)?.definitions.map((definition) => definition.text)).toEqual(['she', 'they', 'test meaning of sie']);
     // Made once: the same entry for every later read.
     expect(remembers(key)).toBe(remembers(key));
+  });
+
+  it('an entry kept on the device is read with them too: Vocabulary’s list said another definition than the word’s page', async () => {
+    useGrammarSenses('de', 'wollen\tAuxiliary\twant (to)\n');
+    await putDefinition('de', 'wollen', WIKTIONARY_SOURCE, { word: 'wollen', phonetic: '', definitions: [{ partOfSpeech: 'Adjective', text: 'wool; woolen' }] });
+    expect((await keptDefinition('de', 'wollen'))?.definitions.map((definition) => definition.text)).toEqual(['want (to)', 'wool; woolen']);
+    expect(await keptDefinition('de', 'never looked up')).toBeNull();
   });
 });

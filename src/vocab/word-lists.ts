@@ -11,6 +11,7 @@
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { spellingKeyOf } from '../text/word-key';
 
 export const WORD_LISTS_KEY = 'hilight-word-lists';
 /** A list's name is cut to this many characters. */
@@ -139,6 +140,29 @@ export function setOnList(language: string, id: string, item: string, on: boolea
   );
 }
 
+/** An item under the spelling words are saved in (word-key.ts). A phrase's item is a line of its own, then its words with spaces between them (warm-up.ts, phraseItem). */
+function keyedItem(language: string, item: string): string {
+  const words = item.lastIndexOf('\n') + 1;
+  return item.slice(0, words) + item.slice(words).split(' ').map((word) => spellingKeyOf(word, language)).join(' ');
+}
+
+/** Each word on the language's lists under the spelling it is saved in, once per list. Returns the undo. */
+export function keyWordsOnLists(language: string): () => void {
+  const before = wordLists(language);
+  const after = before.map((list) => ({ ...list, items: [...new Set(list.items.map((item) => keyedItem(language, item)))] }));
+  if (after.every((list, i) => list.items.join('\t') === before[i]!.items.join('\t'))) return () => {};
+  change(language, () => after);
+  const joined = new Map(before.map((list, i) => [list.id, { before: list.items, after: after[i]!.items.join('\t') }]));
+  // A list the reader changed since stays as it is.
+  return () =>
+    change(language, (lists) =>
+      lists.map((list) => {
+        const then = joined.get(list.id);
+        return then && list.items.join('\t') === then.after ? { ...list, items: then.before } : list;
+      }),
+    );
+}
+
 /** The ids of the lists an item is on. */
 export function listsOf(language: string, item: string): Set<string> {
   return new Set(wordLists(language).filter((list) => list.items.includes(item)).map((list) => list.id));
@@ -146,7 +170,7 @@ export function listsOf(language: string, item: string): Set<string> {
 
 /**
  * Merge a backup's lists into this device's: a list on both keeps this device's name and holds the items of both; a
- * list only in the backup is added.
+ * list only in the backup is added. An older backup's words come under the spelling they are saved in.
  */
 export function mergeWordLists(value: Stored): void {
   const all = stored();
@@ -154,7 +178,8 @@ export function mergeWordLists(value: Stored): void {
     const here = new Map((all[language] ?? []).map((list) => [list.id, list]));
     for (const list of lists) {
       const mine = here.get(list.id);
-      here.set(list.id, mine ? { ...mine, items: [...new Set([...mine.items, ...list.items])].slice(0, MAX_ITEMS) } : list);
+      const items = [...new Set([...(mine?.items ?? []), ...list.items.map((item) => keyedItem(language, item))])].slice(0, MAX_ITEMS);
+      here.set(list.id, { ...(mine ?? list), items });
     }
     all[language] = [...here.values()].slice(0, MAX_LISTS);
   }

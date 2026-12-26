@@ -9,6 +9,7 @@ acrescentar	add
 adorar	adore
 agrário	agrarian
 aguentar	hold
+ajoelhar	Verb	to kneel
 alegre	cheerful
 aliás	way
 alongamento	stretching
@@ -202,7 +203,7 @@ marco	milestone
 mariposa	moth
 matriz	matrix
 mergulhar	dive
-meter	fuck
+meter	put in
 metragem	footage
 milionário	millionaire
 mirar	sight
@@ -337,6 +338,7 @@ vapor	steam
 veia	vein
 verdadeiro	true
 versão	version
+vestido	dress
 viado	fucker
 viatura	police
 vidente	seer

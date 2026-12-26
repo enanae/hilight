@@ -5,6 +5,7 @@
  * press, and Stronger marks on by default for Chinese and Japanese.
  */
 import assert from 'node:assert/strict';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -44,7 +45,7 @@ export async function phonePracticeHasOneMainButtonAndSaysWhyNextWaits(ctx) {
   await learningWords(page, ['casa', 'hablaba', 'río']);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   assert.deepEqual(await page.evaluate(mainButtons, '.practice-content'), ['Start with 3 words'], 'the start screen has one main button');
   await page.clickButton('Start with 3 words', { within: '.practice' });
   const kind = await page.waitFor(() => (document.querySelector('.practice-choice') ? 'recognise' : document.querySelector('.practice-show') ? 'recall' : null), { timeout: 10_000, message: 'the first card' });

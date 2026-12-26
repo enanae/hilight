@@ -17,10 +17,11 @@ const sample = (page) =>
     if (!card) return null;
     return {
       step: card.dataset.step,
-      gap: card.querySelector('.step-sample-gap') !== null,
+      gap: card.querySelector('.practice-blank') !== null,
       word: card.querySelector('.level-mark')?.textContent ?? null,
-      choices: [...card.querySelectorAll('.step-sample-choice')].map((c) => c.textContent),
-      right: card.querySelectorAll('.step-sample-choice.right').length,
+      choices: [...card.querySelectorAll('.practice-choice')].map((c) => c.textContent),
+      right: card.querySelectorAll('.practice-choice.right').length,
+      button: card.querySelector('.btn-primary')?.textContent ?? null,
       hidden: card.getAttribute('aria-hidden'),
     };
   });
@@ -59,18 +60,20 @@ export async function phoneStepChooserShowsWhatEachStepAsks(ctx) {
     if (name === 'Choose') {
       assert.ok(seen.gap, 'Choose: a gap');
       assert.equal(seen.choices.length, 3, `Choose: three words (${seen.choices})`);
-      assert.equal(seen.right, 1, 'Choose: the right word ringed');
+      assert.equal(seen.right, 1, 'Choose: the right word filled');
     } else if (name === 'Recognise') {
       assert.ok(seen.word, 'Recognise: the word, in its level');
       // Up to three meanings: two of the three words have one in the test's dictionary.
       assert.ok(seen.choices.length >= 2, `Recognise: meanings to pick from (${seen.choices})`);
-      assert.equal(seen.right, 1, 'Recognise: the right meaning ringed');
+      assert.equal(seen.right, 1, 'Recognise: the right meaning filled');
     } else if (name === 'Produce') {
       assert.ok(seen.gap, 'Produce: a gap');
       assert.equal(seen.choices.length, 0, 'Produce: nothing to pick');
+      assert.equal(seen.button, 'Show the word', 'Produce: its card\'s button');
     } else {
       assert.ok(seen.word, 'Remember: the word');
       assert.equal(seen.choices.length, 0, 'Remember: nothing to pick');
+      assert.equal(seen.button, 'Show the definition', 'Remember: its card\'s button');
     }
   }
   // Left out: no card.

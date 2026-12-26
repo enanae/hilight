@@ -4,6 +4,7 @@
  * Known" takes the pressed button's place, "Leave them unmarked" comes under it, and a double tap is not an answer.
  * Once marked, it says where to look the words over, and the chapter's own card says the same.
  */
+import { whileWorking } from '../../while-working';
 import type { JSX } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { reader } from '../../book-reader';
@@ -103,25 +104,25 @@ export function RoundMarkRest({
             type="button"
             class="btn-primary sort-wide sort-round-rest-yes"
             disabled={busy}
-            onClick={async () => {
+            onClick={whileWorking(async () => {
               setBusy(true);
               try {
                 const section = reader.sectionIndex.peek();
-                const n = await markChapterKnown(atEnd.part, { place: "mark-rest", key: SORT_ROUND });
-                if (n > 0) {
+                const round = await markChapterKnown(atEnd.part, { place: "mark-rest", key: SORT_ROUND });
+                if (round.count > 0) {
                   noteMarkedAtEnd(
                     section,
                     atEnd.part === true ? undefined : atEnd.part,
-                    n,
+                    round,
                   );
-                  setMarked(n);
+                  setMarked(round.count);
                   onMarked();
                 }
               } finally {
                 setBusy(false);
                 setAsking(false);
               }
-            }}
+            })}
           >
             Mark {formatCount(count ?? 0)} {known}
           </button>

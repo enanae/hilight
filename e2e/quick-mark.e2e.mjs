@@ -1,8 +1,6 @@
 /**
- * Quick tap-to-mark (stories QM1 to QM7, studies 1A, 2B and 3A).
+ * Quick tap-to-mark (stories QM3 to QM7, studies 1A, 2B and 3A).
  *
- * - QM1: in the reader's first book ever, the setup page before the book (SP5) also asks "A tap on a word": Shows its
- *   definition | Marks it. Picking changes the setting at once, and nothing moves under the finger.
  * - QM3: when a tap marks, an unmarked word goes to the first level, any level between to Known, and a tap on a Known
  *   word opens its definition. No tap sends a word back to Unknown. A definition open closes when another word is marked.
  * - QM4 to QM6: with more than three levels the words a tap marked wait for their own level: a card at the chapter's
@@ -11,7 +9,6 @@
  */
 import assert from 'node:assert/strict';
 import { openSettingsAt } from './lib/settings.mjs';
-import { answerSetup, setupButton, setupText, startFromTitlePage, waitForSetup } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
 
@@ -42,7 +39,6 @@ async function openSpanish(ctx, { size = PHONE, theme = process.env.E2E_THEME ??
   return page;
 }
 
-const scheme = (page) => page.evaluate(() => localStorage.getItem('hilight-touch-gestures'));
 const levelOf = (page, word) => page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
 
 /** Tap a word with a finger and wait until its level is `level`. */
@@ -50,62 +46,6 @@ async function tapTo(page, word, level) {
   const at = await page.wordRect(word, 0, { scroll: true });
   await page.click(at.x, at.y);
   await page.waitFor((w, l) => window.__e2e.levelsOf(w)[0] === l, { message: `${word} at level ${level}` }, word, level);
-}
-
-export async function phoneFirstBookAsksWhatATapDoes(ctx) {
-  const page = await openSpanish(ctx, { sortFirst: true, gestures: null });
-  await waitForSetup(page);
-  const text = await setupText(page);
-  assert.ok(text.includes('A tap on a word'), 'the question on the setup page');
-  // The note "Every word is underlined until you mark it." left the page with the guidelines' Group 2 (PR 416): the
-  // drawn sample shows it instead of a sentence of grey text.
-  assert.ok(!/\bline/.test(text.replace(/underlined/g, '')), `no "line" for a mark: ${text}`);
-  const definition = await setupButton(page, 'Shows its definition');
-  assert.equal(definition.pressed, 'true', 'Shows its definition is picked at the start');
-  await shot(page, 'qm1-setup-definition');
-
-  // Marks it: the setting changes at once, nothing moves under the finger.
-  const marks = await setupButton(page, 'Marks it');
-  await page.click(marks.x, marks.y);
-  await page.waitFor(() => localStorage.getItem('hilight-touch-gestures') === 'ring', { message: 'Marks it kept' });
-  const after = await setupButton(page, 'Marks it');
-  assert.equal(after.pressed, 'true');
-  assert.ok(Math.abs(after.top - marks.top) <= 1 && Math.abs(after.left - marks.left) <= 1, 'Marks it stays under the finger');
-  await shot(page, 'qm1-setup-marks');
-
-  // The book works the picked way once it opens.
-  await answerSetup(page, 'New to');
-  await startFromTitlePage(page);
-  await tapTo(page, 'casa', '1');
-  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'a tap that marks opens nothing');
-  await page.close();
-}
-
-export async function phoneIKnowSomeLeavesWhatATapDoes(ctx) {
-  // The tap setting stays as the row shows it: I know some does not switch it to Marks it (R18, Q1).
-  const page = await openSpanish(ctx, { sortFirst: true, gestures: null });
-  await answerSetup(page, 'I know some');
-  await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'Sort' });
-  assert.equal(await scheme(page), 'hold-menu', 'still Shows its definition');
-  await page.close();
-}
-
-export async function desktopWithNoTouchIsNotAskedWhatATapDoes(ctx) {
-  // A laptop with only a mouse: a tap means nothing there, so the setup page has no tap question (R18).
-  const page = await openSpanish(ctx, { size: DESKTOP, sortFirst: true, gestures: null });
-  await waitForSetup(page);
-  const text = await setupText(page);
-  assert.ok(text.includes('How much Spanish'), 'the language question');
-  assert.ok(!text.includes('A tap on a word'), 'no tap question');
-  await page.close();
-}
-
-export async function phoneAReaderWhoChoseIsNotAsked(ctx) {
-  // A stored choice (a reader from before, or a later book): the setup page has no tap question.
-  const page = await openSpanish(ctx, { sortFirst: true, gestures: 'hold-menu' });
-  await waitForSetup(page);
-  assert.ok(!(await setupText(page)).includes('A tap on a word'));
-  await page.close();
 }
 
 export async function phoneATapMarksThenKnownThenOpensTheDefinition(ctx) {
@@ -248,24 +188,11 @@ export async function keysGiveLevelsInSort(ctx) {
 
 /**
  * Only with E2E_SHOTS: the screens of the mockup check (QM8) at phone and desktop size, in the theme E2E_THEME names:
- * the setup page with its question, Settings → Taps, the chapter end, Sort's list.
+ * Settings → Taps, the chapter end, Sort's list.
  */
 export async function screensForTheMockupCheck(ctx) {
   if (!process.env.E2E_SHOTS) return;
   for (const [name, size] of [['phone', PHONE], ['desktop', DESKTOP]]) {
-    // A device with no touch screen is not asked what a tap does (R18).
-    if (name === 'phone') {
-      const first = await openSpanish(ctx, { size, sortFirst: true, gestures: null, levels: FIVE });
-      await waitForSetup(first);
-      await first.settled({ atLeast: 300 });
-      await shot(first, `${name}-1-setup`);
-      const marks = await setupButton(first, 'Marks it');
-      await first.click(marks.x, marks.y);
-      await first.settled({ atLeast: 200 });
-      await shot(first, `${name}-2-setup-marks`);
-      await first.close();
-    }
-
     const page = await openSpanish(ctx, { size, gestures: 'ring', levels: FIVE });
     for (const word of ['casa', 'río', 'ventana', 'agua']) {
       const at = await page.wordRect(word, 0, { scroll: true });

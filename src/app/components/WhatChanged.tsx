@@ -6,17 +6,18 @@ import { knownHiddenSeen, knownHiddenToTell, whatChangedDue, whatChangedSeen } f
 import { phrase } from '../phrase-selection';
 import { useUnasked } from '../unasked';
 import { FrameLastRow } from './frame/FrameParts';
+import { MenuDots } from './bottom-bar-parts';
 import { Icon } from './Icon';
 
 /** The three changes, each with a small picture of where the thing is now (round 6 mockup 1G). */
 const CHANGES = [
-  { picture: <>II · ⋯</>, text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
+  { picture: <>II · <MenuDots /></>, text: 'Vocabulary, Practice and Settings are behind the ⋯ button in the bottom bar.' },
   { picture: <>Name <Icon name="chevron-down" size="1em" class="text-arrow" /></>, text: () => `${pressWord()} the name of the book at the top to switch books.` },
   { picture: <><Icon name="chevron-left" size="1em" class="text-arrow" /> Close <Icon name="chevron-right" size="1em" class="text-arrow" /></>, text: 'Word-by-word mode is gone. Every word you open now has Next and Previous arrows.' },
 ] as const;
 
 /** The line for a reader who saw "64% known" in the bottom bar before story PG1. */
-const KNOWN_HIDDEN = { picture: '2 pages left · ⋯', text: 'The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.' } as const;
+const KNOWN_HIDDEN = { picture: <><b>2 pages left</b> · <MenuDots /></>, text: 'The bottom bar no longer shows how much you know while you read. You can bring it back in Settings, under Reading, then Text.' } as const;
 
 /** Every line the card showed is told: none of them shows again. */
 function seen(): void {

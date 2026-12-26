@@ -59,7 +59,7 @@ like … som	as … as (like stor som: as big as)	like|så …2 som
 #
 # A2
 bli + participle	is done, a passive (huset ble bygd i 1900: the house was built in 1900)	=bli @ADV @PART
-ikke … noe, noen	not any, not anything (jeg har ikke noen penger: I have no money)	ikke …1? noe|noen|noensinne
+ikke … noe, noen	not … any, not … anything (jeg har ikke noen penger: I have no money)	ikke …1? noe|noen|noensinne
 ikke … lenger	no longer, not any more (han bor ikke her lenger: he no longer lives here)	ikke …3 lenger
 ikke … ennå	not yet (hun har ikke kommet ennå: she has not come yet)	ikke …3 ennå|enda
 for … siden	ago (for to år siden: two years ago)	for …3 siden

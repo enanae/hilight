@@ -1,10 +1,11 @@
-// @vitest-environment node
 /**
  * A Norwegian word English Wiktionary has no entry for (nødt, dit) is found in the app's own definitions
  * (word-glosses.ts): when Wiktionary answers it has no page, and when it cannot be reached at all.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { setFormTable } from '../src/forms/registry';
+import { parseFormTable } from '../src/forms/table';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 
@@ -16,13 +17,21 @@ vi.mock('../src/vocab/db', () => ({
 
 const fetchMock = vi.fn<typeof fetch>();
 let offline = false;
+/** Words Wiktionary has a page for, with a definition. */
+let pages: Record<string, string> = {};
 
 beforeEach(() => {
   offline = false;
+  pages = {};
   vi.stubGlobal('fetch', fetchMock);
   fetchMock.mockReset().mockImplementation(async (input) => {
     if (offline) throw new TypeError('Failed to fetch');
     const url = new URL(String(input));
+    const definition = pages[url.pathname.split('/').pop()!];
+    if (definition) {
+      const senses = { partOfSpeech: 'Noun', definitions: [{ definition }] };
+      return new Response(JSON.stringify({ nb: [{ ...senses, language: 'Norwegian Bokmål' }], hi: [{ ...senses, language: 'Hindi' }] }));
+    }
     if (url.searchParams.get('prop') === 'sections') return new Response(JSON.stringify({ error: { code: 'missingtitle' } }));
     if (url.searchParams.get('list') === 'search') return new Response(JSON.stringify({ query: { search: [] } }));
     return new Response(JSON.stringify({ title: 'Not found' }), { status: 404 });
@@ -45,8 +54,36 @@ describe('a Norwegian word Wiktionary has no entry for', () => {
     expect(result.ok && result.entry.definitions[0]?.text).toMatch(/there/u);
   });
 
+  it('is not taken for a form of a shorter word: prestere and presterer are to achieve, not prest "priest"', async () => {
+    setFormTable('nb', parseFormTable(['#hilight-forms 1 lemma-edits', 'prest 5en 5er|1', 'prestere 7|0 8r'].join('\n') + '\n'));
+    pages = { prest: 'a priest', prester: 'plural of prest' };
+    for (const word of ['prestere', 'presterer']) {
+      const result = await lookupWord('nb', word);
+      expect(result.ok && result.entry.word).toBe('prestere');
+      expect(result.ok && result.entry.definitions[0]?.text).toMatch(/achieve/u);
+    }
+    setFormTable('nb', null);
+  });
+
   it('is still not found when the app has no definition either', async () => {
     const result = await lookupWord('nb', 'qzxv');
     expect(result.ok).toBe(false);
+  });
+});
+
+describe('a Hindi word in the spelling its dictionary does not have (25 Dec 2026)', () => {
+  it('is looked up in the other one: मन्दिर is मंदिर, लगाई is लगायी', async () => {
+    pages = { [encodeURIComponent('मंदिर')]: 'temple', [encodeURIComponent('लगायी')]: 'attached' };
+    for (const [printed, meaning] of [['मन्दिर', 'temple'], ['लगाई', 'attached']] as const) {
+      const result = await lookupWord('hi', printed);
+      expect(result.ok && result.entry.definitions[0]?.text).toBe(meaning);
+    }
+  });
+
+  it('is found in the app\'s own definitions in either (गुम्बद, गुंबद "dome")', async () => {
+    for (const printed of ['गुम्बद', 'गुंबद']) {
+      const result = await lookupWord('hi', printed);
+      expect(result.ok && result.entry.definitions[0]?.text).toBe('dome');
+    }
   });
 });

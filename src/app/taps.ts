@@ -10,14 +10,13 @@ import { patternPicked } from './expression-here';
 import { loadPatterns } from '../phrases/grammar-patterns';
 import { vocabulary } from '../vocab/vocabulary';
 import { bookIdOf } from './diary';
-import { sentenceAround } from './sentence';
+import { inRunningText, sentenceAround } from './sentence';
 import { say } from './announce';
 import { closeLightSurfaces } from './light-surfaces';
 import { clickChangesLevel, closeRing, hoverRing, showRing } from './level-ring';
 import { levelSetBy, movedBy, setLevelBy } from './level-source';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { holdTook } from './sound-feedback';
-import { beforeYouStart } from './sort-first';
 import { clearPanelMessage, definitionsFromFix, fixStep, wordTab } from './panel-state';
 import { wordOpenedByTap } from './tip-events';
 import { noteOpenedByTap } from './opened-by-tap';
@@ -25,6 +24,7 @@ import { definition, language, levels } from './state';
 import { firstClickToTell, tellFirstClick } from './tips';
 import { inVerticalText } from '../text/vertical-text';
 import { answerReader, reader } from './book-reader';
+import { keepOpenWordThrough } from './keep-open-word';
 import { findInVocabulary } from './word-in-vocabulary';
 import { pressedWordSpan, scrollerOf, wordPieces } from './pressed-word';
 import { nextOpenIsUnasked, noteFirstMet } from './note-opening';
@@ -58,6 +58,7 @@ answerReader({
     closePhrase();
   },
   onExtend: (span) => extendSelection(span),
+  onSplitBehind: (commit) => keepOpenWordThrough(commit),
   // In the word-by-word mode (a definition or a phrase's sheet open), a tap on a word moves the mode there.
   // A finger tap just beside a word opens it where a tap only shows the meaning; elsewhere it would change a word not touched.
   onTapNear: (span) => {
@@ -71,9 +72,6 @@ answerReader({
     return true;
   },
   onTapWord: (span, finger) => {
-    // The book behind "Before you start" waits for its answer: a click there marked a word before the reader said how
-    // much they know, and used up the first-click tip unseen (red team 21 Dec, L3).
-    if (beforeYouStart.peek()) return true;
     // A tap on the page while the More menu or the Text sheet is open only closes it.
     if (closeLightSurfaces()) return true;
     // Another word tapped on the page is the reader's next step: the panel's message goes (story MA9).
@@ -85,7 +83,7 @@ answerReader({
     if (finger && !meaningFirst) return markByTap(span);
     // With Vocabulary open beside the page, a click also finds the word in the list (Ane, 4 Dec): its row opens, and
     // the click still changes its level, unless the reader swapped the mouse's gestures, when it only finds the word.
-    if (!finger && findInVocabulary(span)) {
+    if (!finger && findInVocabulary(span, { marking: !meaningFirst && isVocabularySpan(span) })) {
       if (meaningFirst || !isVocabularySpan(span)) return true;
       levelSetBy('tap', span);
       return false;
@@ -178,16 +176,8 @@ function markByTap(span: HTMLElement): boolean {
  * the first sentence of the text that has it, or none.
  */
 function tappedSentence(span: HTMLElement): string {
-  const lang = language.value;
-  if (!inHeading(span)) return sentenceAround(span, lang)?.text ?? '';
-  const root = span.getRootNode() as ParentNode;
-  const inText = [...root.querySelectorAll<HTMLElement>('[data-word]')].find((other) => other.dataset.word === span.dataset.word && !inHeading(other));
-  return inText ? (sentenceAround(inText, lang)?.text ?? '') : '';
-}
-
-/** Whether a word is part of a chapter's (or any) heading rather than its text. */
-function inHeading(span: HTMLElement): boolean {
-  return span.closest('h1, h2, h3, h4, h5, h6, [role="heading"]') !== null;
+  const inText = inRunningText(span);
+  return inText ? (sentenceAround(inText, language.value)?.text ?? '') : '';
 }
 
 /** Note a word a tap gave its first level, with the book, chapter and sentence it was tapped in (QM4). */

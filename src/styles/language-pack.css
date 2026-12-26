@@ -1,0 +1,48 @@
+/* === While the book is got ready: its word list and language pack (LanguagePackProgress.tsx) === */
+
+/* "74% known" beside the bar (study D1-A). */
+.footline-known {
+  flex: none;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* While the book's language pack gets ready (LanguagePackProgress.tsx): the word list question's place and cover, with
+   a bar that fills as it goes. The bar grows by transform, so that it moves smoothly while the page is busy. */
+.language-pack-progress {
+  z-index: 7;
+}
+/* A book whose splits were kept on the device opens in a moment (kept-splits.ts): the paper covers the page at once,
+   but the cover, bar and steps come only after --wait-shown, as every wait's words do, so a quick reopen shows none. */
+.language-pack-progress > * {
+  opacity: 0;
+  animation: hl-ph-show 1ms linear var(--wait-shown) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .language-pack-progress > * {
+    animation: hl-ph-show 1ms linear var(--wait-shown) forwards !important;
+  }
+}
+.language-pack-bar {
+  height: 6px;
+  margin-top: var(--gap-parts);
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+.language-pack-bar > b {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transform-origin: left;
+  transition: transform var(--dur-fast);
+}
+.language-pack-progress .hl-opening-steps {
+  margin-top: var(--gap-rows);
+}
+
+/* A tip over a phone's open panel (round A, story MA8, study 3C): just above the panel's top edge, over the page. */
+.slip-tip.slip-tip-over-panel {
+  position: fixed;
+  z-index: calc(var(--z-popup) + 1);
+}

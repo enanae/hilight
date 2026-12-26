@@ -16,12 +16,15 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      published: ${{ steps.publish.outputs.published }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
       - name: Publish the release, unless this version has one
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -32,3 +35,43 @@ jobs:
           fi
           node tools/release-notes.mjs "$version" > notes.md
           gh release create "v$version" --target "$GITHUB_SHA" --title "HiLight $version" --notes-file notes.md
+          echo "published=yes" >> "$GITHUB_OUTPUT"
+
+  # How the code and its tests are doing (docs/code-measures.md): one more row in the table on the branch
+  # "measurements", which holds nothing else. The branch is separate because main and dev take changes only through pull
+  # requests. To measure again by hand, start this workflow with its button: a version measured twice keeps one row.
+  measure:
+    needs: release
+    if: needs.release.outputs.published == 'yes' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      actions: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Get the table, or start one
+        run: |
+          if git fetch origin measurements; then
+            git worktree add -B measurements ../measurements FETCH_HEAD
+          else
+            git worktree add --orphan -b measurements ../measurements
+          fi
+      - name: Measure
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/code-measures/measure.mjs --table=../measurements/README.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the table
+        working-directory: ../measurements
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git diff --cached --quiet || git commit -m "Measurements of HiLight $(node -p "require('$GITHUB_WORKSPACE/package.json').version")"
+          git push origin measurements

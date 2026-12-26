@@ -385,3 +385,38 @@ export async function phoneStoredBookOpensWithoutThePageJumping(ctx) {
   const jumps = shifts.filter((s) => Math.abs(s.moved) > 2 || Math.abs(s.grew) > 2);
   assert.deepEqual(jumps, [], `nothing moved up or down while the book opened: ${JSON.stringify(shifts)}`);
 }
+
+/** The start page, learning Spanish, before any book was opened: the language's lists are not on the device yet. */
+async function beforeTheFirstSpanishBook(ctx) {
+  const page = await ctx.newPage({});
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the start page' });
+  await page.choose('Language you are learning', 'es', { within: '.start-language' });
+  return page;
+}
+
+/** The files of the app named after the language: its lists, one of which is the grammar words. */
+const SPANISH_LISTS = '/assets/es-';
+
+/**
+ * On a connection that stopped answering, a book opened from the device stayed on its opening page for good: it waited
+ * without a limit for the language's grammar words, 7 kB that are fetched when its first book opens (25 Dec 2026).
+ */
+export async function phoneABookOpensThoughItsWordListsDoNotCome(ctx) {
+  const page = await beforeTheFirstSpanishBook(ctx);
+  const release = page.holdRequests(SPANISH_LISTS);
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
+  await page.waitFor(() => window.__e2e.words().length > 0, { timeout: 10_000, message: 'the book, without the lists' });
+  release();
+  await page.waitForBook();
+}
+
+export async function phoneTheWordListsAreFetchedWhileTheFreeBookIs(ctx) {
+  const page = await beforeTheFirstSpanishBook(ctx);
+  const release = page.holdRequests('/starters/es.epub');
+  await page.clickButton('Start with a free book', { within: '#upload-area' });
+  for (let i = 0; i < 100 && !page.requests.some((url) => url.includes(SPANISH_LISTS)); i++) await sleep(50);
+  assert.ok(page.requests.some((url) => url.includes(SPANISH_LISTS)), 'the lists are asked for before the book has come');
+  release();
+  await page.waitForBook();
+}

@@ -14,8 +14,8 @@
 import { readSittings, loadSittings } from '../diary/sittings';
 import { formTable, lookUpForms } from '../forms/registry';
 import type { FormTable } from '../forms/table';
-import { loadUsualForms, withUsualFirst } from '../forms/usual';
-import { usualListAt, usualListNumber } from '../forms/usual-lists';
+import { loadUsualForms, tableInUse, withUsualFirst } from '../forms/usual';
+import { participlesUnderVerbsAt, usualListAt, usualListNumber } from '../forms/usual-lists';
 import { createFormStore, forms, storedReadings } from '../phrases/forms';
 import { createLevelForms } from '../vocab/level-forms';
 import { readStored, writeStored } from '../storage';
@@ -141,11 +141,14 @@ function keepFromEarlierRule(language: string, saved: ReadonlyMap<string, Level>
 async function keepFromEarlierList(language: string, table: FormTable, list: number, saved: ReadonlyMap<string, Level>): Promise<number> {
   const today = await loadUsualForms(language);
   const earlier = usualListAt(language, list, today);
-  const followed = await followedWith(language, withUsualFirst(table.withoutUsual!, earlier), saved);
+  const base = table.withoutUsual!;
+  const tableThen = participlesUnderVerbsAt(language, list) ? tableInUse(base, language, earlier) : withUsualFirst(base, earlier);
+  const followed = await followedWith(language, tableThen, saved);
   const met = wordsMet(language);
   const together = wordsMarkedTogether(language);
   let kept = 0;
-  for (const word of new Set([...met, ...today.keys(), ...earlier.keys()])) {
+  const formsOfMarked = [...together].flatMap((word) => table.formsOf(word));
+  for (const word of new Set([...met, ...today.keys(), ...earlier.keys(), ...formsOfMarked])) {
     if (saved.has(word) || forms.readingOf(language, word) !== undefined) continue;
     const before = followed(word);
     const level = saved.get(before);

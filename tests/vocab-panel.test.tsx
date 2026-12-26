@@ -4,12 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/book-reader';
 import { VocabPanel } from '../src/app/components/VocabPanel';
 import { correctionsOf } from '../src/app/corrections';
+import { clickChangesLevel } from '../src/app/level-ring';
 import { language, lastLooked, levels, modal, panel, placedMessage, toasts, vocabFilter, wordSplitting } from '../src/app/state';
 import { DEFAULT_LEVELS, parseLevels } from '../src/levels/config';
+import { forgetRemembered, memoryKey, remember, sourceOf } from '../src/dictionary/definition-memory';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { settleFormTable } from '../src/forms/registry';
 import { setAnalyser } from '../src/text/tokenizer';
-import type { Book, WordLevel } from '../src/types';
+import type { Book, DictionaryEntry, WordLevel } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { phraseStore } from '../src/phrases/store';
 
@@ -103,6 +105,8 @@ async function openPanel(): Promise<void> {
 
 beforeEach(async () => {
   language.value = 'es';
+  // For a reader whose clicks mark, as in the book (level-ring.ts).
+  clickChangesLevel.value = true;
   await vocabulary.set('es', vocabulary.saved('es').map((w) => ({ word: w.word, level: 0 })));
   bookSignal.value = null;
   toasts.value = [];
@@ -166,6 +170,20 @@ describe('VocabPanel with saved words', () => {
     await waitFor(() => expect(listedWords()).toEqual(['perro']));
     fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'xyz' } });
     await waitFor(() => expect(screen.getByText(/No words match “xyz”/)).toBeTruthy());
+  });
+
+  it('finds a word by the English definition beside it, from the start of a word, after those spelled so', async () => {
+    const define = (word: string, text: string) => remember(memoryKey(sourceOf('es').source, 'es', word), { word, language: 'es', phonetic: null, definitions: [{ partOfSpeech: 'Noun', text }], source: 'Wiktionary', sourceUrl: '' } as unknown as DictionaryEntry);
+    define('perro', 'dog, hound');
+    define('casa', 'house with a doghouse');
+    await openPanel();
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'Hound' } });
+    await waitFor(() => expect(listedWords()).toEqual(['perro']));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'ound' } });
+    await waitFor(() => expect(listedWords()).toEqual([]));
+    fireEvent.input(screen.getByRole('searchbox'), { target: { value: 'ho' } });
+    await waitFor(() => expect(listedWords()).toEqual([]));
+    forgetRemembered();
   });
 
   it('says when saved phrases match the search too, with a button to show them', async () => {

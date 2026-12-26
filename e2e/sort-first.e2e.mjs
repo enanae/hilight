@@ -1,13 +1,13 @@
 /**
- * Sort first (stories SF1 to SF6): a reader with few words in a language is asked, above page one, to sort first;
- * that opens a round of "Before you read" straight away, which ends with the reader's next page as it looks now.
- * At a chapter end, "Sort them now" sorts that chapter's words still unknown.
+ * Sort first (stories SF1 to SF6): a reader with few words in a language who marks five of them Known is offered a
+ * round of the book's most common words, which ends with the reader's next page as it looks now. At a chapter end,
+ * "Check them one by one" sorts that chapter's words still unknown.
  */
 import assert from 'node:assert/strict';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { epub, paragraphs, SPANISH_CHAPTER_ONE, SPANISH_CHAPTER_THREE, SPANISH_CHAPTER_TWO } from './fixtures/books.mjs';
-import { answerSetup, setupButton, setupText, startFromTitlePage, titlePage, waitForSetup } from './lib/before-reading.mjs';
+import { markKnownByHand, roundOffer, startFromTitlePage, takeTheRound, titlePage } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
 
@@ -27,18 +27,6 @@ async function openRaton(ctx, { size = PHONE, theme = null, book = RATON } = {})
   return page;
 }
 
-/** New to Spanish on the setup page, then Start reading on the title page; or I know some, and Sort closed at once. */
-async function startReading(page, { knowsSome = false } = {}) {
-  if (knowsSome) {
-    await answerSetup(page, 'I know some');
-    await page.waitFor(() => document.querySelector('.sort') !== null, { message: 'Sort' });
-    await page.key('Escape');
-    await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
-    return;
-  }
-  await answerSetup(page, 'New to');
-  await startFromTitlePage(page);
-}
 const sortText = (page) => page.evaluate(() => document.querySelector('.sort')?.innerText ?? '');
 const onScreen = (page, words, message) => page.waitFor((w) => w.every((x) => document.querySelector('.sort')?.innerText.includes(x)), { message }, words);
 const cardWord = (page) => page.evaluate(() => document.querySelector('.sort-card:not(.under) .sort-word, .sort-list li.now .sort-list-word')?.textContent ?? null);
@@ -55,30 +43,18 @@ async function answerRound(page, { keys = false } = {}) {
   }
 }
 
-export async function phoneSetupPageOpensARound(ctx) {
+export async function phoneFiveKnownWordsOfferARound(ctx) {
   const page = await openRaton(ctx);
-  // SP5: the question is a page of its own before the book, never a box inside it.
-  await waitForSetup(page);
-  const text = await setupText(page);
-  // It says it is for the Spanish books (R23 nina-6), and a new reader is asked what a tap does too, for every book.
-  assert.match(text, /^Before you startFor your Spanish books.*How much Spanish do you know\?/);
-  assert.match(text, /A tap on a word, in every book/);
-  // No promise in grey under the choice (GR4): the samples show what each answer does.
-  assert.doesNotMatch(text, /Every word is underlined until you mark it\./);
-  assert.equal(await page.evaluate(() => window.__e2e.root().querySelector('.hl-lead-row')), null, 'nothing inside the book');
-  assert.equal(await page.evaluate(() => document.querySelector('.slip-tip')), null, 'no tip while the page is there');
-  // Nothing is chosen for the reader: Open the book waits for an answer.
-  assert.equal((await setupButton(page, 'Open the book')).disabled, true, 'Open the book waits for an answer');
-  await shot(page, 'sf4-setup');
+  await startFromTitlePage(page);
   const firstWord = () => page.evaluate(() => window.__e2e.words().indexOf(window.__e2e.firstVisible()));
-  const under = await firstWord();
+  // Nothing asks before the reader has shown that they know some of the language (interviews, 24 Dec 2026).
+  assert.equal(await page.evaluate(`(${roundOffer})()`), null, 'no offer before a word is marked');
 
-  // With "I know some" chosen, the main button says what comes next (GR4).
-  await page.evaluate(() => [...document.querySelectorAll('dialog.before-page button')].find((b) => b.textContent.trim() === 'I know some').click());
-  await page.waitFor(() => document.querySelector('dialog.before-page .before-open')?.textContent.trim() === 'Sort 20 common words', { message: 'the button names the round' });
-  await shot(page, 'sf4-setup-knows-some');
-  // Sort first goes straight to the first word: no start screen.
-  await answerSetup(page, 'I know some');
+  // The round goes straight to the first word: no start screen.
+  await markKnownByHand(page);
+  await page.waitFor(`(${roundOffer})() !== null`, { message: 'the offer of a round of common words' });
+  const under = await firstWord();
+  await page.evaluate(`(${roundOffer})().click()`);
   await onScreen(page, ['Know it', 'Not sure'], 'the first word of the round');
   assert.ok(!(await sortText(page)).includes('Which words'), 'no start screen');
   await shot(page, 'sf4-round');
@@ -129,8 +105,7 @@ export async function phoneSetupPageOpensARound(ctx) {
   await page.clickButton('Start reading', { partial: true });
   await page.waitFor(() => !document.querySelector('.sort'), { message: 'Sort closed' });
   assert.equal(await page.evaluate(titlePage), null, 'no title page after Sort');
-  // The story's first paragraph is at the top (Sofia landed in the contents).
-  assert.ok(Math.abs((await firstWord()) - under) <= 12, `the page starts at the story: word ${await firstWord()}, was ${under}`);
+  assert.ok(Math.abs((await firstWord()) - under) <= 12, `the page stays where the reader was: word ${await firstWord()}, was ${under}`);
   await page.reload();
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the book again' });
   await page.openPlace('Sort words');
@@ -138,37 +113,9 @@ export async function phoneSetupPageOpensARound(ctx) {
   await page.close();
 }
 
-/** In a language written without spaces the setup page's sample words stand together, as in the book, each underlined apart. */
-export async function phoneSetupSampleKeepsChineseWithoutSpaces(ctx) {
-  const page = await ctx.newPage({ sortFirst: true });
-  await page.goto(ctx.appUrl);
-  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
-  await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.chinese]);
-  await page.waitFor(() => document.querySelector('.word-list-question'), { timeout: 10_000, message: 'the language pack question' });
-  await page.clickButton('Start without it', { within: '.word-list-question' });
-  await waitForSetup(page);
-  const sample = await page.evaluate(() => {
-    const line = document.querySelector('dialog.before-page[open] .before-samples > span');
-    const word = line?.querySelector('.before-sample-unknown');
-    return { text: line?.textContent ?? '', image: word ? getComputedStyle(word).backgroundImage : '' };
-  });
-  assert.ok(sample.text.length > 1, 'a sample under the answers');
-  assert.ok(!/\s/.test(sample.text), `no spaces between the words: "${sample.text}"`);
-  assert.match(sample.image, /gradient/, 'each word underlined apart, the line stopping short of its ends');
-  // The underline is drawn under the word, inside the box that clips it (red team 21 Dec, S-2: cut off completely).
-  const room = await page.evaluate(() => {
-    const line = document.querySelector('dialog.before-page[open] .before-samples > span');
-    const word = line.querySelector('.before-sample-unknown');
-    return { word: word.getBoundingClientRect().bottom, clip: line.getBoundingClientRect().bottom };
-  });
-  assert.ok(room.word <= room.clip, `the underline is in sight (${JSON.stringify(room)})`);
-  await page.close();
-}
-
-/** New to Spanish: the book opens on its title page, Start reading at the bottom; the question is put away (SP5). */
+/** A reader's own book opens on its title page, Start reading at the bottom (SP5), with no question before it. */
 export async function phoneNewReaderGetsTheTitlePage(ctx) {
   const page = await openRaton(ctx);
-  await answerSetup(page, 'New to');
   await page.waitFor(titlePage, { message: 'the title page' });
   const face = await page.evaluate(() => {
     const t = window.__e2e.root().querySelector('.hl-lead-row').shadowRoot.querySelector('.hl-title-page');
@@ -186,7 +133,6 @@ export async function phoneNewReaderGetsTheTitlePage(ctx) {
   assert.equal(face.ornament, '❦');
   assert.ok(face.startLow, 'Start reading at the bottom of the screen, in the thumb zone');
   assert.ok(Math.abs(face.top) <= 2, `the title page fills the screen from its top (${face.top})`);
-  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-sort-first-shown'))), ['es'], 'shown in Spanish');
   // Nothing is read while the title page covers the text (walk of 21 Dec 2026: the first chapter was ticked read).
   await page.settled({ atLeast: 1500 });
   const read = await page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).flatMap((entry) => entry.read ?? []));
@@ -202,7 +148,6 @@ export async function phoneNewReaderGetsTheTitlePage(ctx) {
  */
 export async function phoneStartReadingDoesNotMoveTheTextAfter(ctx) {
   const page = await openRaton(ctx);
-  await answerSetup(page, 'New to');
   await page.waitFor(titlePage, { message: 'the title page' });
   const offsets = await page.evaluate(
     (source) =>
@@ -226,37 +171,10 @@ export async function phoneStartReadingDoesNotMoveTheTextAfter(ctx) {
   await page.close();
 }
 
-/** Closed without an answer, the setup page opens the book as for a new reader and is not asked again (SP5). */
-export async function phoneClosingTheSetupPageOpensTheBook(ctx) {
-  const page = await openRaton(ctx);
-  await waitForSetup(page);
-  await page.clickButton('Close', { within: 'dialog.before-page' });
-  await page.waitFor(() => !document.querySelector('dialog.before-page[open]'), { message: 'the setup page closed' });
-  await startFromTitlePage(page);
-  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('hilight-sort-first-shown'))), ['es'], 'not asked again in Spanish');
-  await page.close();
-}
-
-/** A reader who said "New to Spanish" is not offered to mark a chapter's words Known, nor to sort them (R18, Q4). */
-export async function phoneNewReaderIsNotOfferedToMarkTheChapterKnown(ctx) {
-  const page = await openRaton(ctx, { book: ctx.books.spanish });
-  await startReading(page);
-  await page.evaluate(() => {
-    const s = window.__e2e.scroller();
-    s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
-    s.scrollTop = s.scrollHeight;
-  });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-chapter-end') && window.__e2e.root().querySelector('.hl-end-banner:not([hidden])'), { message: 'the chapter end' });
-  await page.settled({ atLeast: 600 });
-  const offered = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-chapter-end button')].map((b) => b.textContent.trim()));
-  assert.ok(!offered.some((b) => /Mark (them|it)|Sort the most used/.test(b)), `no Mark them Known or Sort: ${offered}`);
-  await page.close();
-}
-
 /** A round from Sort's start screen: "Before you read" first at the book's start, 20 words, no How many row. */
 export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   const page = await openRaton(ctx);
-  await startReading(page);
+  await startFromTitlePage(page);
   await page.openPlace('Sort words');
   await onScreen(page, ['Most common in this book', 'The words this book uses most, most used first'], 'the source');
   const first = await page.evaluate(() => document.querySelector('.sort-sources button')?.innerText ?? '');
@@ -276,20 +194,20 @@ export async function phoneBeforeYouReadIsFirstAtTheStart(ctx) {
   await page.close();
 }
 
-/** At a chapter end: Sort them now beside Mark them Known (Ane, 10 Dec, in place of SF5's numbered Sort the most used first). */
+/** At a chapter end: Check them one by one beside Mark them Known (Ane, 10 Dec, in place of SF5's numbered Sort the most used first). */
 export async function phoneChapterEndSortsThemNow(ctx) {
   const page = await openRaton(ctx);
-  await startReading(page, { knowsSome: true });
+  await startFromTitlePage(page);
   // A reader's own scroll (a wheel here) ends the hold on the place that opening the book keeps.
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
     s.scrollTop = s.scrollHeight;
   });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Sort them now' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Check them one by one' });
   // One under the other, 8 px or more apart, Mark them Known first.
   const pair = await page.evaluate(() => [...window.__e2e.root().querySelectorAll('.hl-mark-rest .hl-end-stack button')].map((b) => ({ text: b.textContent.trim(), ...b.getBoundingClientRect().toJSON() })));
-  assert.deepEqual(pair.map((b) => b.text), ['Mark them Known', 'Sort them now']);
+  assert.deepEqual(pair.map((b) => b.text), ['Mark them Known', 'Check them one by one']);
   assert.ok(pair[1].top - pair[0].bottom >= 8, 'one under the other, 8 px apart');
   const before = await page.evaluate(() => Number(window.__e2e.root().querySelector('.hl-mark-rest p').textContent.match(/\d+/)[0]));
   // One main button at the chapter end (round B, S1): Go on to … under it (R18, Q4); Sort and Warm up are ordinary buttons.
@@ -329,13 +247,13 @@ export async function phoneChapterEndSortsThemNow(ctx) {
 export async function phoneChapterEndRoundMarksTheRest(ctx) {
   // A book of several chapters: the round's end has a next chapter to go on to.
   const page = await openRaton(ctx, { book: ctx.books.spanish });
-  await startReading(page, { knowsSome: true });
+  await startFromTitlePage(page);
   await page.evaluate(() => {
     const s = window.__e2e.scroller();
     s.dispatchEvent(new WheelEvent('wheel', { deltaY: 100 }));
     s.scrollTop = s.scrollHeight;
   });
-  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Sort them now' });
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-mark-rest-sort:not(:disabled)'), { message: 'Check them one by one' });
   await page.evaluate(() => window.__e2e.root().querySelector('.hl-mark-rest-sort').click());
   await onScreen(page, ['Know it'], 'the round');
   for (let i = 0; i < 20; i++) {
@@ -365,7 +283,7 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
   // The card says what it marked, with Undo (round A, MA4); the next step brings the note of where to look them over.
   await page.waitFor(() => /^Marked \d+ words? Known.*Undo$/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the card says what it marked' });
   const box = await rect('.sort-round-rest');
-  // Read first: a press within half a second of a message leaves it up (state.ts, READ_BEFORE_STEP_MS).
+  // Read first: a press within half a second of a message leaves it up (message-steps.ts, READ_BEFORE_STEP_MS).
   await page.settled({ atLeast: 600 });
   await page.click(box.left + 3, box.top + 3);
   await page.waitFor(() => /kept a note of/.test(document.querySelector('.sort-round-rest')?.textContent ?? ''), { message: 'the note after marking' });
@@ -381,9 +299,8 @@ export async function phoneChapterEndRoundMarksTheRest(ctx) {
 /** On a computer: the next page above the list (Ane, 8 Dec: it was under twenty rows); Enter presses the ink Start reading, Space sorts 20 more (SF6, study F1). */
 export async function desktopRoundEndWithKeys(ctx) {
   const page = await openRaton(ctx, { size: DESKTOP });
-  await waitForSetup(page);
-  await shot(page, 'sf6-desktop-setup');
-  await answerSetup(page, 'I know some');
+  await startFromTitlePage(page);
+  await takeTheRound(page);
   await onScreen(page, ['Know it'], 'the first word');
   await answerRound(page, { keys: true });
   await onScreen(page, ['Review before saving'], 'the check');
@@ -411,9 +328,8 @@ async function roundEndIn(ctx, book, name) {
   // The browser's own word splitting, as marks.e2e does: the analyser's data is not fetched here.
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ja: 'no' })));
   await page.openBook(book);
-  await waitForSetup(page);
-  await shot(page, `sf7-${name}-setup`);
-  await answerSetup(page, 'I know some');
+  await startFromTitlePage(page);
+  await takeTheRound(page);
   await onScreen(page, ['Know it'], 'the first word');
   for (let i = 0; i < 20; i++) {
     const word = await cardWord(page);
@@ -445,7 +361,8 @@ export async function phoneNextPageFollowsTheBooksDirection(ctx) {
 export async function desktopMostCommonGoesOnByUseAndKeepsWordsWhole(ctx) {
   for (const theme of ['light', 'sepia', 'dark']) {
     const page = await openRaton(ctx, { size: DESKTOP, theme });
-    await answerSetup(page, 'I know some');
+    await startFromTitlePage(page);
+    await takeTheRound(page);
     await onScreen(page, ['Know it'], 'the first word');
     const listWords = () => page.evaluate(() => [...document.querySelectorAll('.sort-list .sort-list-word')].map((w) => w.textContent));
     const first = await listWords();
@@ -490,7 +407,7 @@ export async function phoneStartReadingPagesLeftAgreeWithContents(ctx) {
       sections: [{ file: 'c1.xhtml', title: 'Uno', body: `<h1>Uno</h1>\n${paragraphs(all.slice(0, count))}` }, { file: 'c2.xhtml', title: 'Dos', body: `<h1>Dos</h1>\n${paragraphs(all.slice(count, count + 4))}` }],
       toc: [{ label: 'Uno', href: 'c1.xhtml' }, { label: 'Dos', href: 'c2.xhtml' }] }));
     const page = await openRaton(ctx, { book: file });
-    await startReading(page);
+    await startFromTitlePage(page);
     await page.settled({ atLeast: 800 });
     const bar = await page.evaluate(() => document.querySelector('#footline .footline-how')?.textContent ?? '');
     await page.openPlace('Contents');
@@ -515,8 +432,6 @@ export async function phoneVerticalTitlePageFitsTheColumns(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.setInputFiles('input[type="file"][accept*=".epub"]', [ctx.books.japanese]);
-  await waitForSetup(page);
-  await answerSetup(page, 'New to');
   await page.waitFor(titlePage, { timeout: 20_000, message: 'the title page' });
   await page.settled({ quietMs: 300 });
   const box = await page.evaluate(`(() => {
@@ -528,3 +443,37 @@ export async function phoneVerticalTitlePageFitsTheColumns(ctx) {
   assert.ok(box.buttonLeft >= box.left && box.buttonRight <= box.right, `Start reading is inside the columns (${JSON.stringify(box)})`);
 }
 
+/** The offer lay over the buttons at a chapter's end: it goes as the reader comes to them, and comes again in the text. */
+export async function phoneTheRoundIsNotOfferedOverTheChaptersEnd(ctx) {
+  const page = await openRaton(ctx);
+  await startFromTitlePage(page);
+  await markKnownByHand(page);
+  await page.waitFor(`(${roundOffer})() !== null`, { message: 'the offer' });
+  const readAt = await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    const at = s.scrollTop;
+    s.scrollTop = s.scrollHeight;
+    return at;
+  });
+  await page.waitFor(`(${roundOffer})() === null`, { message: 'the offer gone at the chapter end' });
+  // Back in the text, it comes once the next word is closed.
+  await page.evaluate((at) => (window.__e2e.scroller().scrollTop = at), readAt);
+  await page.settled({ atLeast: 300 });
+  await markKnownByHand(page, 1);
+  await page.waitFor(`(${roundOffer})() !== null`, { message: 'the offer, back in the text' });
+}
+
+/** The offer comes once in a language: put away, five more Known words do not bring it back. */
+export async function phoneTheRoundIsOfferedOnce(ctx) {
+  const page = await openRaton(ctx);
+  await startFromTitlePage(page);
+  await markKnownByHand(page);
+  await page.waitFor(`(${roundOffer})() !== null`, { message: 'the offer' });
+  // Its × takes no press in the first moment after it comes (press-guard.ts).
+  await page.settled({ atLeast: 800 });
+  await page.clickButton('Dismiss');
+  await page.waitFor(`(${roundOffer})() === null`, { message: 'the offer put away' });
+  await markKnownByHand(page);
+  await page.settled({ atLeast: 1200 });
+  assert.equal(await page.evaluate(`(${roundOffer})() === null`), true, 'not offered again');
+}

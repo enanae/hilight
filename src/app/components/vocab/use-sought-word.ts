@@ -14,7 +14,7 @@ import type { useWordPageStack } from './use-word-page-stack';
 export function useSoughtWord(
   { open, book, lang }: { open: boolean; book: Book | null; lang: string },
   { kind, setKind, setSearch, setFilter }: ListChoices,
-  { setLimit, setGoingTo, setFocused, listScroll, returningTo, seekedOnOpening, seeking, wasOpen }: ListPosition,
+  { setLimit, setGoingTo, setFocused, listScroll, returningTo, seekedOnOpening, seeking, seekMarks, wasOpen }: ListPosition,
   { entries, setEntry, setEntries, openOver }: ReturnType<typeof useWordPageStack>,
   refilter: (change: () => void) => void,
 ) {
@@ -101,6 +101,7 @@ export function useSoughtWord(
     setKind('words');
     setSearch('');
     seeking.current = seek.word;
+    seekMarks.current = seek.marking === true;
     returningTo.current = null;
     setGoingTo(seek.word);
     // A tap on a word outside the book opens its page too (R18 Q5).

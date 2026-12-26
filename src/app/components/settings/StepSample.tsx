@@ -3,10 +3,13 @@
  * shows what each asks"), under the steps of Practice settings: a small practice card in place of a sentence that
  * would explain the step.
  *
- * - Recognise: the word in a few words of its sentence, and three meanings, the right one ringed green.
- * - Remember: the word in its sentence, and the room where its meaning will come.
- * - Choose: the sentence with a gap, the meaning small under it, and three words, the right one ringed green.
- * - Produce: the meaning, and the sentence with a gap.
+ * - Recognise: the word in a few words of its sentence, and three meanings, the right one filled green.
+ * - Remember: the word in its sentence, and Show the definition.
+ * - Choose: the sentence with a gap, the meaning small under it, and three words, the right one filled green.
+ * - Produce: the meaning, the sentence with a gap, and Show the word.
+ *
+ * The answers, the gap and the buttons wear the practice card's own classes, only smaller here
+ * (settings-details.css), so they follow the card.
  *
  * The word is one of the reader's saved words whose definition this device already has, at the level being chosen
  * where one is, and it wears its level's mark as in the book. A picture only: a screen reader has the step's name on
@@ -16,6 +19,7 @@ import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { isDefinitionCached, peekDefinition } from '../../../dictionary/definition-memory';
 import { shortMeaning } from '../../../practice/choices';
+import { SHOW_THE_DEFINITION, SHOW_THE_WORD } from '../../../practice/show-labels';
 import { CHOOSE, PRODUCE, RECOGNISE, REMEMBER, type Step } from '../../../practice/steps';
 import { standsFor } from '../../../vocab/stands-for';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -115,7 +119,7 @@ export function StepSample({ lang, level, step, find = cardSentence }: { lang: s
   if (!sample) return null;
   const around = sentence?.word === sample.word && sentence.text ? aroundWord(sentence.text, sample.word, lang) : null;
   const answer = around?.word ?? sample.word;
-  const gap = <span class="step-sample-gap" />;
+  const gap = <span class="practice-blank" />;
   const marked = (
     <LevelMark level={sample.level}>
       <span lang={lang}>{answer}</span>
@@ -134,15 +138,16 @@ export function StepSample({ lang, level, step, find = cardSentence }: { lang: s
   const three = (right: string, rest: string[], inBook: boolean) => {
     const all = rest.length > 0 ? [rest[0]!, right, ...rest.slice(1)] : [right];
     return (
-      <div class={`step-sample-choices${inBook ? ' book-lang' : ''}`} lang={inBook ? lang : undefined}>
+      <div class={`practice-choices${inBook ? ' practice-choice-words' : ''}`} lang={inBook ? lang : undefined}>
         {all.map((choice) => (
-          <span key={choice} class={`step-sample-choice${choice === right ? ' right' : ''}`}>
-            {choice}
+          <span key={choice} class={`practice-choice${inBook ? ' book-lang' : ''}${choice === right ? ' right' : ''}`}>
+            <span class="practice-choice-text">{choice}</span>
           </span>
         ))}
       </div>
     );
   };
+  const showButton = (says: string) => <span class="btn-primary step-sample-show">{says}</span>;
   let body: JSX.Element;
   if (step === RECOGNISE) {
     body = (
@@ -153,10 +158,10 @@ export function StepSample({ lang, level, step, find = cardSentence }: { lang: s
     );
   } else if (step === REMEMBER) {
     body = (
-      <div class="step-sample-front">
-        {line(false)}
-        <span class="step-sample-room" />
-      </div>
+      <>
+        <div class="step-sample-front">{line(false)}</div>
+        {showButton(SHOW_THE_DEFINITION)}
+      </>
     );
   } else if (step === CHOOSE) {
     body = (
@@ -170,10 +175,13 @@ export function StepSample({ lang, level, step, find = cardSentence }: { lang: s
     );
   } else {
     body = (
-      <div class="step-sample-front">
-        <p class="step-sample-asks">{sample.meaning}</p>
-        {line(step === PRODUCE)}
-      </div>
+      <>
+        <div class="step-sample-front">
+          <p class="step-sample-asks">{sample.meaning}</p>
+          {line(step === PRODUCE)}
+        </div>
+        {showButton(SHOW_THE_WORD)}
+      </>
     );
   }
   return (

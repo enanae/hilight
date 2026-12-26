@@ -35,6 +35,18 @@ It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chr
 
 `PROBE_LANGUAGE=ar node e2e/run.mjs --files=chapter-ahead-probe.e2e.mjs` reads a starter book chapter after chapter as a new reader: it taps a chapter's first word, steps on with Next word, stays at the chapter's end a moment, goes on with the button under the text, and prints how long each word waited for its definition and a `PROBE` line with the median for a chapter's first word and for all words. Answers come from the recorded dictionary, and a request not recorded is answered from Wiktionary's rendered page and kept in `PROBE_RECORD` (default a copy in /tmp), so run it twice for times: the first run waits for Wiktionary. `PROBE_CHAPTERS`, `PROBE_WORDS`, `PROBE_STAY_MS` (at the chapter's end, default 2500), `PROBE_LOOK_MS` (before the first tap, default 800), `PROBE_LOG=1` (every request). The run behind the next chapter's first words looked up at a chapter's end (src/app/next-chapter-words.ts, 18 Dec 2026).
 
+## How soon every press shows
+
+`node e2e/run.mjs --files=answers-probe.e2e.mjs phoneData` presses every button of a part of the app, one by one, with every save, file, request and worker held back (`lib/answers.mjs`), and prints an `ANSWER` line for each: `LATE` showed nothing until they were let go, `PART` showed a little at once and much more later. The parts are `WordPanel`, `Vocabulary`, `Study`, `Settings`, `Data`, `Places`, `Book` and `Start`, each as `phone…` and `laptop…`. Pictures of the `LATE` and `PART` presses go to `ANSWERS_OUT` (default `e2e/.artifacts/answers`). `ANSWERS_MODE=slow` holds nothing back and slows the processor four times instead, and prints how long each press took, the longest time the page was `held` in one piece, and how long all its work took `in all`. `answers-at-once.e2e.mjs` is the test.
+
+`node e2e/run.mjs --files=press-steps-probe.e2e.mjs phonePlaces` films the big steps (opening Vocabulary, splitting a word, the next chapter) on a device four times slower, with the well-used reader, and prints a `STEP` line for each, in ms from the moment the finger comes down: `first` is the first change on screen, `result` the first picture that shows most of what the press leads to, `done` the last change. The parts are `WordAndVocabulary` and `Places`, each as `phone…` and `laptop…`; `STEPS_ONLY=split,undo` takes single steps, `STEPS_ROUNDS=3` repeats them and `STEPS_PROFILE=1` prints where the time went. Run nothing else meanwhile. `STEPS_FILM=<folder>` keeps the pictures of every press, and `python3 tools/film-presses.py <folder> <out.mp4> "tap-a-word=Tap a word" …` puts them together as one film, each press as it happened and then four times slower.
+
+## Devices tested least
+
+`node e2e/run.mjs --files=other-devices-probe.e2e.mjs foldOpen` walks every place at the size of an Android phone or tablet, a folding phone, an iPad in split view, a zoomed Windows laptop or a very large screen (the names are in the file), then turns, folds or splits the screen with a word and with Contents open. It prints a `PROBE` line for what does not fit, what cannot be pressed and how far the book moved. `DEVICE_SHOTS=<dir>` writes the screens, `DEVICE_TURNS_ONLY=1` leaves out the places. `turned-screen.e2e.mjs` is the test. It is Chrome at those sizes, so what only Safari's or Firefox's engine does wrong does not show in it.
+
+`weak-device-probe.e2e.mjs weakPhone` times a reader's usual presses with the processor eight times slower. For a browser that is no longer updated, set `CHROME_PATH` to an old Chromium: Google keeps every build at `commondatastorage.googleapis.com/chromium-browser-snapshots/Linux_x64/<revision>/chrome-linux.zip` (1036826 is Chrome 106, 972732 is Chrome 100; as root it needs a small script that adds `--no-sandbox`).
+
 ## How it works
 
 1. `run.mjs` builds the app with `vite build` into `e2e/.artifacts/build` (not `dist/`, which may hold other files), serves it with `vite preview` on a free port, and writes the test books into a temp folder (`fixtures/books.mjs`, texts written for the tests).
@@ -58,29 +70,45 @@ Export an `async function` from a file `e2e/<area>.e2e.mjs`; tests run in the or
 
 In the page, `window.__e2e` has small helpers for the reader's shadow root: `words(text)`, `rect(el)`, `inView(el)`, `firstVisible()`, `counts()`, `levelsOf(word)`, `button(name, within)`, `popup()`.
 
+**Is there a test already?** Search for what the reader presses or reads: `grep -rlF "Back up now" e2e`. The file names say the place, and the first comment in each file says what it holds true. `lib/most-used.mjs` lists the files by what readers do most.
+
+**Easy to get wrong:**
+
+- `page.click` waits a moment between two clicks, as a reader does, so two clicks in a row are not a double press. For that, give the second one `{ quick: true }`.
+- Chrome writes a second download of the same name over the first in these tests. A test that counts the files in the folder finds one, also when the app made two. Count them as the page hands them over (`URL.createObjectURL`, as in `backup-notice.e2e.mjs`).
+- See a new test fail without your fix before you trust it.
+
+**A test that fails now and then:** make it fail often, and then look for the cause.
+
+```bash
+node e2e/run.mjs --reuse --files=notes.e2e.mjs --slow=5 --times=8 aNoteTypedJustBeforeAReloadIsKept
+```
+
+It runs the test 8 times in a page slowed down 5 times. On 25 December 2026, five of seven such tests failed within minutes this way, though each passed alone every time. Four looked or pressed before the page had come to rest: wait for what the reader would see, not for a time. The fifth had found a real fault, a note lost on a slow phone. So do not call a test unsteady before you know why it failed.
+
 Find elements by role, accessible name and data attributes (`.hl-word`, `data-level`, `data-name`, `role="dialog"`), not by layout classes. A test that shows an app defect stays as it should be and is listed in its file's `knownDefects` export with the reason: it is reported as `KNOWN` and does not fail the run, and once it passes it is reported as `FIXED?` and fails the run until the entry is removed.
 
 ## The full-size book and a well-used reader
 
 The other test books are short and every test starts as a new reader, so a list never grows past its screen and a long book's numbers are never compared. `fixtures/full-book.mjs` makes a Spanish novel of 17 chapters and about 82,000 words (a title page and a dedication before the chapters, an editor's note after them, and a Contents that lists the chapters under the book's title, as many real downloads do) and a backup of a reader with months of use: 4,000 saved words in five levels, 120 phrases, 150 notes, lookups, practice, two months of reading, chapters 1 to 8 read and the place in chapter 9. Both are made from a fixed seed at run time (`ctx.books.fullBook`, `ctx.books.fullProfile`). `lib/full-reader.mjs` opens them as a reader moving to a new device does (Restore from backup on the start screen, then Continue reading).
 
-- `full-reader.e2e.mjs`: at phone and laptop size, every place of the menu scrolled to its end and back with a finger or the wheel (the part that scrolls must get most of the height, its end must come into view uncovered), a word's page, every edge that can be dragged dragged both ways, and the book left where it was after each place closes. `laptopScanEveryPlaceAtEverySize` does the same at 1024, 1280 and 1920 px; with `HILIGHT_FULL_SHOTS=<folder>` it also photographs each place at its top and scrolled, in light, sepia and dark.
+- `full-reader-phone.e2e.mjs` and `full-reader-laptop.e2e.mjs`: every place of the menu scrolled to its end and back with a finger or the wheel (the part that scrolls must get most of the height, its end must come into view uncovered), a word's page, every edge that can be dragged dragged both ways, and the book left where it was after each place closes. `full-reader-laptop-scan.e2e.mjs` does the same at 1024, 1280 and 1920 px; with `HILIGHT_FULL_SHOTS=<folder>` it also photographs each place at its top and scrolled, in light, sepia and dark.
 - `full-reader-agree.e2e.mjs`: every screen that names or counts chapters, pages left or how far through the book agrees with the others (Contents, the bottom bar in each setting, Practice, Vocabulary and a word's page, History, the start page, the chapter's end).
 
-`node tools/full-book.mjs --out <folder>` writes the book and the backup into a folder, for the simulated-reader rig (`seed-reader-state.mjs --backup … --book …`) or a look by hand.
+`node tools/full-book.mjs --out <folder>` writes the book and the backup into a folder, for a simulated reader's device ([`docs/simulated-readers.md`](../docs/simulated-readers.md), `seed-reader-state.mjs --backup … --book …`) or a look by hand.
 
 ## On GitHub
 
 `.github/workflows/browser-tests.yml` runs these tests by themselves:
 
-- **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines. The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run.
+- **After every merge into `dev`, and on a `release/` branch: all of them**, divided over six machines, with three runs side by side on each (`--jobs=3`; the tests mostly wait for the page, and take as long beside others as alone). The job "Report" gives one result for the whole set and names each failed test. Merges that come while a run is going wait for it, and only the newest of them is run. A failed test is run once more at the end (`--repeat-failures`). While a test that failed both times is on `dev`, only its fix is merged ([`docs/branches.md`](../docs/branches.md)).
 - **On every pull request: the actions readers use most.** `lib/most-used.mjs` lists those files by action.
 
-- **All of them three times on the same commit, when a pull request gets the label "all tests three times"** (`browser-tests-three-times.yml`), to find tests that give different answers. "Report" names each such test. It takes about two hours.
+- **All of them three times on the same commit, when a pull request gets the label "all tests three times"** (`browser-tests-three-times.yml`), to find tests that give different answers. "Report" names each such test. It takes about an hour.
 
 A failed job keeps the screenshots and logs of its failures as an artifact named `failures-…`. To repeat one machine's share here: `node e2e/run.mjs --machine=2/6`.
 
-The files are divided by how long each took when last timed (`file-times.json`); a file that is not in there yet is guessed from its length. When the six machines drift apart, download the `results-…` artifacts of a run on `dev` into one folder and run `node e2e/summarise-results.mjs <folder> --machines=6 --update-times`.
+No file should take more than about seven minutes, because a run cannot be shorter than its longest file: divide a longer one, with what the parts share in `lib/`. The files are divided by how long each took when last timed (`file-times.json`); a file that is not in there yet is guessed from its length. When the six machines drift apart, download the `results-…` artifacts of a run on `dev` into one folder and run `node e2e/summarise-results.mjs <folder> --machines=6 --update-times`.
 
 ## The nightly run
 

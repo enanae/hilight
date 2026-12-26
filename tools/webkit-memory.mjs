@@ -17,7 +17,8 @@
  * (exit 1) when the most WebKit's processes hold while the reader reads on passes the most they held while the book
  * was opened by more than that many MB, or the page crashes. Peak against peak: WebKit collects garbage late, so its
  * memory rises and falls by hundreds of MB while stepping (20 Dec run: 1,480-1,990 MB over 160 words, levelling off
- * below the opening's 2,140), and a low point after opening is no fair start. Linux only (`ps`). Run on every pull request that changes the app by .github/workflows/speed-budget.yml.
+ * below the opening's 2,140), and a low point after opening is no fair start. Either limit is on the most WebKit holds,
+ * so the run stops at the step that goes over it (memory-limit.mjs). Linux only (`ps`). Run on every pull request that changes the app by .github/workflows/speed-budget.yml.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -26,9 +27,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { longBookReader } from '../e2e/fixtures/long-books.mjs';
+import { memoryLimit, OverMemoryLimit } from './memory-limit.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
+/** The MB given with a limit's option, or null when the run has no such limit. */
+const limitMb = (name) => (args.includes(name) ? Number(value(name)) : null);
 
 /** The memory of WebKit's largest page process and of all its processes, in MB. */
 function webkitMb() {
@@ -44,8 +48,6 @@ async function main() {
   const app = value('--app', 'http://127.0.0.1:4173/hilight/');
   const language = value('--language', 'es');
   const steps = Number(value('--steps', '40'));
-  const budget = value('--budget', null);
-  const backupBudget = value('--backup-budget', null);
   const voice = args.includes('--voice');
   const translate = args.includes('--translate');
   const { backup } = longBookReader(language, { words: Number(value('--words', '30000')) });
@@ -79,10 +81,13 @@ async function main() {
     console.log('PAGE CRASHED');
   });
   let most = 0;
+  /** Stops the run once WebKit holds too much; there is no limit until the start it is measured from is known. */
+  let stopOver = () => {};
   const report = (label) => {
     const now = webkitMb();
     most = Math.max(most, now.all);
     console.log(`MEMORY ${label.padEnd(16)} ${JSON.stringify(now)}`);
+    stopOver(now.all, label);
     return now;
   };
 
@@ -110,11 +115,14 @@ async function main() {
   await restore.setInputFiles(path);
   await page.getByRole('button', { name: 'Add from this backup' }).first().evaluate((e) => e.click(), null, { timeout: 120_000 });
   // Sampled each second while the backup is added: its most, not only where it ends.
+  const stopOverAdding = memoryLimit({ from: start.all, allowed: limitMb('--backup-budget'), above: 'the start page', setting: '--backup-budget' });
   let adding = start.all;
   const added = page.waitForFunction(() => document.querySelector('.data-row-message')?.textContent.includes('Added from the backup'), null, { timeout: 600_000 });
   for (let done = false; !done; ) {
     done = await Promise.race([added.then(() => true), sleep(1000).then(() => false)]);
-    adding = Math.max(adding, webkitMb().all);
+    const now = webkitMb().all;
+    adding = Math.max(adding, now);
+    stopOverAdding(now, 'adding the backup');
   }
   await page.keyboard.press('Escape');
   await sleep(500);
@@ -130,6 +138,11 @@ async function main() {
   }
   let opening = most;
   most = 0;
+  /** From here on WebKit may hold only so much more than while the book was opened. */
+  const limitReadingOn = () => {
+    stopOver = memoryLimit({ from: opening, allowed: limitMb('--budget'), above: 'the most held while the book was opened', setting: '--budget' });
+  };
+  if (!voice && !translate) limitReadingOn();
 
   const centre = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
   const word = await page.evaluate(() => {
@@ -190,6 +203,7 @@ async function main() {
     if ((voice || translate) && i === 1) {
       opening = Math.max(opening, most);
       most = 0;
+      limitReadingOn();
     }
     if (translate) console.log(`  engine: ${(await page.evaluate(() => window.__engine.splice(0))).join(', ') || 'nothing'}`);
   }
@@ -213,18 +227,14 @@ async function main() {
   await browser.close();
   const grew = most - opening;
   console.log(`WebKit held at most ${most} MB while reading on and at most ${opening} MB while opening the book (${grew > 0 ? `${grew} MB more` : 'no more'}).`);
-  if (crashed || (budget !== null && grew > Number(budget))) {
-    console.log(crashed ? 'The page crashed.' : `Over the budget of ${budget} MB. See e2e/long-book-memory.e2e.mjs for the same steps in Chrome.`);
-    process.exitCode = 1;
-  }
-  if (backupBudget !== null && addGrew > Number(backupBudget)) {
-    console.log(`Adding the backup went over its budget of ${backupBudget} MB.`);
+  if (crashed) {
+    console.log('The page crashed.');
     process.exitCode = 1;
   }
 }
 
 main().catch((error) => {
   // Exit at once: an open browser would keep Node, and the CI job, waiting until its timeout.
-  console.error(error);
+  console.error(error instanceof OverMemoryLimit ? `${error.message} See e2e/long-book-memory.e2e.mjs for the same steps in Chrome.` : error);
   process.exit(1);
 });

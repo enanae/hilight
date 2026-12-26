@@ -1,0 +1,511 @@
+/* --- The level band drawn as a pick-one row (joined-row.css): a segmented control, iPhone round IN4 and IN9 --- */
+.level-band-row {
+  gap: 0;
+  padding: var(--track-inset);
+  border: none;
+  border-radius: var(--radius-track);
+  background-color: var(--fill);
+}
+
+.level-band-row > :is(button, label) {
+  border: none;
+  border-radius: calc(var(--radius-track) - var(--track-inset));
+  background-color: transparent;
+  /* The track's own padding takes the 4 px the cell gave up: the row stays 44 px tall on a phone. */
+  min-height: calc(var(--control-h) - 2 * var(--track-inset));
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .level-band-row > :is(button, label) {
+    min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  }
+}
+.level-band-row > button {
+  height: auto;
+  min-height: calc(var(--target-min) - 2 * var(--track-inset));
+  border-left: none;
+}
+
+/* A divider between two cells that are not chosen: a short line in the middle of the left edge. */
+.level-band-row:where(:not(.joined-column)) > :is(button, label, .level-band-gap):where(:is(button, label:has(> input:not(:checked)), .level-band-gap):not([aria-pressed='true'], .active, .current)) + :is(button, label):where(:is(button, label:has(> input:not(:checked))):not([aria-pressed='true'], .active, .current)) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: left center;
+  background-size: 1px 50%;
+  background-repeat: no-repeat;
+}
+
+/* The chosen cell: outlined, as every pick-one row's (joined-row.css); the tick is drawn below, beside the sample. */
+.level-band-row > :is(button[aria-pressed='true'], button.active, .current, label:has(> input:checked)) {
+  background-color: var(--chosen-cell);
+  background-image: none;
+  box-shadow: var(--chosen-cell-shadow);
+  color: var(--text);
+  font-weight: 700;
+}
+/* A level's mark keeps its own look in the outlined cell. */
+.level-band-row > :is(button[aria-pressed='true'], .current) .level-mark {
+  border-radius: var(--radius-sm);
+}
+
+/* Press: the same tint as every control under the finger (native-touch.css), over the divider too (joined-row.css). */
+.level-band-row > :is(button, label):active:not(:disabled, [aria-pressed='true'], .active, .current, :has(> input:checked)) {
+  --hover-wash: var(--surface-hover-strong);
+  background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+@media (hover: hover) {
+  .level-band-row > :is(button, label):hover:not(:disabled) {
+    --hover-wash: var(--surface-hover-strong);
+    background-image: linear-gradient(var(--hover-wash), var(--hover-wash));
+    background-position: 0 0;
+    background-size: 100% 100%;
+  }
+}
+
+/* The gap before Ignore in the level band: a little space on the track, no box. */
+.level-band-gap {
+  border-left: none;
+  background: transparent;
+}
+
+/* The keyboard's ring stands outside the cell, as in every pick-one row (joined-row.css): the chosen cell's ink line is
+   on its own edge (R23 daniel-2). */
+.level-band-row > button:focus-visible {
+  z-index: 2;
+  outline-offset: var(--focus-gap);
+}
+
+
+/* --- The level row: colour only (Ane, 6 Dec, "Row 3") ---
+   Each level is one cell showing its look on "Aa"; the line under the row names the chosen level; pressing or
+   holding a cell, or pointing at it, shows its name above it. */
+.level-band-samples .level-band-row {
+  overflow: visible;
+}
+.level-band-samples .level-band-row > button {
+  overflow: visible;
+}
+.level-band-samples .level-band-row > button > .level-mark,
+.level-names-drawing > .level-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.25rem;
+  height: 1.625rem;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: 1;
+}
+/* A level's name in a dark bubble above it, while it is hovered or held. Only a button with a name to show has one
+   (Ignore and Forget say their word already, so they have none), and such a button has no title: one tooltip each. */
+.level-band-samples .level-band-row > button[data-name]::after {
+  position: absolute;
+  bottom: calc(100% + var(--space-3));
+  left: 50%;
+  z-index: var(--z-menu);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius);
+  background-color: var(--primary-fill);
+  color: var(--on-primary);
+  font-family: var(--font-ui);
+  font-size: var(--text-base);
+  font-weight: 600;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  content: attr(data-name);
+  display: none;
+}
+.level-band-samples .level-band-row > button[data-name]:active:not(:disabled)::after {
+  display: block;
+}
+@media (hover: hover) {
+  .level-band-samples .level-band-row > button[data-name]:hover:not(:disabled)::after {
+    display: block;
+  }
+}
+/* A finger slid along the row (level-row-slide.ts): the bubble and the press tint follow it to the cell under it
+   (.held). The cell it came down on stays :active to the browser, so while sliding only the held cell shows either.
+   The row keeps a sideways move for itself instead of letting the browser start a pan. */
+.level-band-samples .level-band-row {
+  touch-action: pan-y;
+}
+.level-band-samples .level-band-row.sliding > button:active:not(.held)::after {
+  display: none;
+}
+.level-band-samples .level-band-row > button[data-name].held:not(:disabled)::after {
+  display: block;
+}
+.level-band-samples .level-band-row.sliding > button:active:not(.held) {
+  background-image: none;
+}
+/* Its divider comes back while the tint is gone (the rule for dividers above). */
+.level-band-samples .level-band-row.sliding:not(.joined-column) > :is(button, .level-band-gap) + button:active:not(.held, [aria-pressed='true']):not([aria-pressed='true'] + *) {
+  background-image: linear-gradient(var(--separator), var(--separator));
+  background-position: left center;
+  background-size: 1px 50%;
+  background-repeat: no-repeat;
+}
+.level-band-samples .level-band-row.sliding > button.held:not(:disabled, [aria-pressed='true']) {
+  background-image: linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
+  background-position: 0 0;
+  background-size: 100% 100%;
+}
+.level-band-chosen {
+  margin: var(--gap-rows) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.3;
+}
+.level-band-chosen b {
+  color: var(--text);
+}
+
+/* In vertical text the sample wears the Unknown line beside it, as the page's columns do (VR4): on the left in Japanese,
+   on the right in Chinese (VR5). */
+.word-panel .level-band[data-mark-side] .level-mark {
+  text-decoration-line: none;
+  background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-tint-image, none);
+  background-position: 0 50%, 0 100%, 0 0;
+  background-size: max(2px, var(--unknown-line-width)) 80%, 100% var(--mark-edge-width), 100% 100%;
+  background-repeat: no-repeat;
+}
+.word-panel .level-band[data-mark-side='right'] .level-mark {
+  background-position: 100% 50%, 0 100%, 0 0;
+}
+
+/* ‹ Close ›: the arrows 44 px square, Close between them as a button (round E). Placed by area, since the buttons come
+   in the order ‹ › Close (the phone's sheet reads them so). With a mouse each arrow also shows its key, P or N, and
+   grows to hold it. */
+.hl-popup-moves.panel-nav {
+  display: grid;
+  grid-template-columns: minmax(44px, auto) 1fr minmax(44px, auto);
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.hl-popup-moves.panel-nav-words {
+  grid-template-areas: 'prev close next';
+}
+/* On a card, Close stands in the row of arrows, right under what is above the row: the space between groups is above the
+   row (the band's own gap between rows makes the first half). On a phone's sheet it is above Close alone (below). */
+.hl-popup:not(.hl-popup-sheet) .word-panel-band > * + .panel-nav {
+  margin-top: calc(var(--gap-groups) - var(--gap-rows));
+}
+.panel-nav-words > .panel-nav-prev {
+  grid-area: prev;
+}
+.panel-nav-words > .panel-nav-next {
+  grid-area: next;
+}
+.panel-nav-words > .panel-nav-close {
+  grid-area: close;
+}
+.panel-nav-next-label {
+  display: none;
+}
+/* On a phone's sheet (ergonomics round, 9 Dec, 85 simulated readers, study M2): › in the bottom corner on the holding
+   side was the worst place on the phone for a thumb, bent into the palm with the wrist bent too, many times a page.
+   Next word is now a wide, named button in the middle of its row, as far from either thumb's base, so one place suits
+   a right or a left hand. ‹ is at the end away from the holding thumb, wider than before; Close is under them, wide as
+   ever, 16 px apart so that a thumb that drops a little does not close the panel. .panel-nav-sheet: the same row outside
+   the panel, on a phone (Give levels in Sort, whose Close is its frame's). */
+.hl-popup-sheet .hl-popup-moves.panel-nav-words:not(.panel-nav-vertical),
+.hl-popup-moves.panel-nav-words.panel-nav-sheet {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  grid-template-areas:
+    'prev next ignore'
+    'close close close';
+  /* 8 px between buttons side by side, as everywhere (--gap-buttons); Close is a group of its own, 16 px under. */
+  column-gap: var(--gap-buttons);
+  row-gap: var(--gap-groups);
+}
+.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next,
+.panel-nav-sheet .panel-nav-next {
+  gap: var(--gap-parts);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.hl-popup-sheet .panel-nav:not(.panel-nav-vertical) .panel-nav-next-label,
+.panel-nav-sheet .panel-nav-next-label {
+  display: inline;
+}
+.hl-popup-sheet .hl-popup-moves.panel-nav-words.panel-nav-vertical {
+  grid-template-areas:
+    'prev next'
+    'close close';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  row-gap: var(--gap-groups);
+}
+.panel-nav .panel-nav-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-parts);
+  height: var(--control-h);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--button-corners);
+  background-color: var(--fill);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Close drawn as a button between the arrows, as the arrows are (round E, CF4, CF12): a secondary button. */
+.panel-nav-close {
+  min-height: var(--control-h);
+  padding: 0 var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--button-corners);
+  background: var(--fill);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Writing a note with a phone's keyboard up: the sheet stands on the keyboard, with the field and the tabs only. */
+.word-panel-over-keyboard .word-panel-band,
+.word-panel-over-keyboard .panel-nav {
+  display: none;
+}
+/* In vertical text each step button names the word it goes to, beside its arrow (VR3): "˄ 朝", "毎日 ˅". The button
+   grows to a pill for the word; the book's face, so that the word reads as the one on the page. */
+.hl-popup-moves.panel-nav.panel-nav-vertical {
+  grid-template-columns: auto 1fr auto;
+}
+.panel-nav-vertical .panel-nav-arrow {
+  width: auto;
+  min-width: var(--target-min);
+  max-width: 7.5em;
+  padding-inline: var(--space-4);
+  gap: var(--gap-parts);
+}
+.panel-nav-word {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--book-lang-family);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+/* "This is a name" among Here's actions: a button in the row, not the old popup's link. */
+.here-actions .hl-popup-name {
+  margin: 0;
+}
+/* The word list question (O3): in the page's place before a Japanese, Chinese or Korean book's first page, with its
+   cover; the answers at the foot, in the thumb's reach. */
+.word-list-question {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-rows);
+  padding: var(--space-7) var(--space-6) var(--space-6);
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.word-list-question > .book-cover {
+  align-self: center;
+  margin-bottom: var(--gap-groups);
+}
+.word-list-lead {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+.word-list-why,
+.word-list-note {
+  margin: 0;
+}
+.word-list-note {
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+.word-list-example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap-parts) var(--gap-rows);
+  margin: 0;
+  font-size: var(--text-lg);
+}
+/* On a short screen the cover makes room, so that both answers are in sight. */
+@media (max-height: 740px) {
+  .word-list-question > .book-cover {
+    display: none;
+  }
+}
+.word-list-actions {
+  display: grid;
+  gap: var(--gap-buttons);
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+.word-list-actions > .btn {
+  width: 100%;
+}
+@media (min-width: 600.02px) {
+  .word-list-question {
+    align-items: stretch;
+    max-width: 30rem;
+    margin-inline: auto;
+  }
+}
+
+/* A file that did not open (O4): one screen in the page's place, the cause, the file, what is wrong, the next step,
+   and the buttons at the foot, the main one in the same place for every cause. */
+.open-failure {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  /* As the mockup (2A): 28 px above the heading, 10 px between its parts. */
+  gap: var(--gap-rows);
+  padding: calc(var(--space-8) + var(--space-2)) var(--space-6) var(--space-6);
+  overflow-y: auto;
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+}
+.open-failure > p {
+  margin: 0;
+}
+.open-failure-heading {
+  margin: 0;
+  font: 600 var(--text-xl)/1.25 var(--font-book);
+}
+.open-failure-file {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-rows);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  font-size: var(--text-base);
+  overflow-wrap: anywhere;
+}
+.open-failure-file > i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 42px;
+  border: 1.5px solid var(--border-control);
+  border-radius: 3px 7px 3px 3px;
+  color: var(--text-muted);
+  font: 600 10px var(--font-ui);
+  font-style: normal;
+}
+.open-failure-file small {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+.open-failure-next {
+  color: var(--text-muted);
+  font-size: var(--text-base);
+}
+.open-failure-store {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  font-size: var(--text-base);
+}
+.open-failure-store > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap-buttons);
+  padding: var(--space-3) var(--space-4);
+}
+.open-failure-store > li + li {
+  border-top: 1px solid var(--border);
+}
+.open-failure-actions {
+  display: grid;
+  gap: var(--gap-groups);
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+.open-failure-actions > .btn {
+  width: 100%;
+}
+@media (min-width: 600.02px) {
+  /* The screen covers the whole page, its column 30rem wide in the middle. */
+  .open-failure {
+    padding-inline: max(var(--space-6), calc((100% - 30rem) / 2));
+  }
+}
+
+/* --- The level row with names (level-names.ts): for new readers, each level's name in its own look ---
+   The names share one size, as large as the longest allows in its cell, so that they fit on a small phone and with
+   very large text. */
+.level-band-names {
+  container-type: inline-size;
+}
+.level-band-names .level-band-row > button {
+  padding: 0 2px;
+}
+.level-band-names .level-band-row > button > .level-mark {
+  min-width: 0;
+  padding: 0 0.25em;
+  font-size: min(var(--text-lg), calc((100cqi / var(--cells) - 10px) / (var(--longest-name) * 0.6 + 0.5)));
+}
+/* With a mouse each cell shows its key: the number stands above the name, in the middle, never on it. */
+@media (hover: hover) and (pointer: fine) {
+  .level-band-names .level-band-row > button {
+    height: auto;
+    min-height: 3rem;
+    padding: var(--space-5) 2px var(--space-1);
+  }
+  .level-band-names .level-band-row > button > .level-band-key {
+    top: 4px;
+    left: 0;
+    right: 0;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    font-size: 0.6875rem;
+    line-height: 1;
+    text-align: center;
+  }
+  .level-band-names .level-band-row > button > .level-mark {
+    height: 1.25rem;
+  }
+}
+
+/* The two drawings of the setting "Level buttons" (StudyPage.tsx). */
+.level-names-choice > button {
+  flex-direction: column;
+  gap: var(--gap-parts);
+  height: auto;
+  padding: var(--space-3) var(--space-2);
+}
+/* The marks are the level buttons' own (above), a little smaller. */
+.level-names-drawing {
+  display: flex;
+  gap: var(--gap-parts);
+}
+.level-names-drawing > .level-mark {
+  min-width: 0;
+  height: 1.375rem;
+  font-size: var(--text-base);
+}

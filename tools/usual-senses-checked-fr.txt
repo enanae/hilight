@@ -1,0 +1,629 @@
+# Usual senses of French words, in HiLight's own words (24 Dec 2026): where Wiktionary lists an older or rarer sense
+# first ("prix" as "prize" only, "côte" as "rib (bone)"). Found by counting 6,400 translated sentences of UD French GSD
+# (CC BY-SA) and by reading the first sense of the 750 most used words; each line is read by hand.
+# tools/build-usual-senses.py adds them to fr.txt.
+abandonner	Verb	to give up, to abandon
+abattre	Verb	to shoot down, to kill; to knock down, to cut down (a tree)
+abord	Noun	approach, access (d'abord: first; au premier abord: at first sight)
+abriter	Verb	to house; to shelter
+accord	Noun	agreement; chord (in music)
+actualité	Noun	current events; (in the plural) the news
+adapté	Adjective	suitable, adapted
+adhésion	Noun	membership, joining; support
+administration	Noun	administration; civil service
+adverse	Adjective	opposing
+affaire	Noun	matter, business; case; (in the plural) business, belongings
+afficher	Verb	to display, to show; to put up (a notice)
+affirmer	Verb	to state, to claim
+afin	Adverb	(afin de) in order to; (afin que) so that
+ailleurs	Adverb	elsewhere, somewhere else
+alimentation	Noun	food, diet; feeding; supply
+alimenter	Verb	to feed; to supply
+allemand	Adjective	German
+allier	Verb	to combine; to ally
+amener	Verb	to bring; to lead (to)
+aménagement	Noun	development, fitting out; layout
+américain	Adjective	American
+anglais	Adjective	English
+animateur	Noun	host, presenter; group leader
+animatrice	Noun	host, presenter; group leader (woman)
+animer	Verb	to host, to lead (a show, a group); to bring to life
+annuler	Verb	to cancel
+appellation	Noun	name, term
+approfondi	Adjective	thorough, in-depth
+appuyer	Verb	to press, to lean; to support
+arbre	Noun	tree
+arc	Noun	arch; arc; bow (weapon)
+argent	Noun	money; silver
+arranger	Verb	to arrange; to sort out; to suit
+arrêté	Noun	order, decree
+assassiner	Verb	to murder, to assassinate
+assister	Verb	to attend, to be present (at something); to assist
+attacher	Verb	to tie, to fasten; to attach
+attaquant	Noun	attacker; striker, forward (in football)
+atteindre	Verb	to reach; to affect
+attribuer	Verb	to award, to assign; to attribute
+au-delà	Adverb	beyond, further
+automobile	Adjective	car, of cars
+autoriser	Verb	to allow, to authorise
+autrement	Adverb	otherwise; differently
+avance	Noun	lead, advance (à l'avance, d'avance: in advance)
+avion	Noun	plane, aircraft
+avérer	Verb	(s'avérer) to turn out, to prove to be
+bac	Noun	baccalaureate (exam at the end of secondary school); tray, tub; ferry
+balle	Noun	ball; bullet
+bande	Noun	group, gang; strip; tape
+baptiser	Verb	to baptise; to name
+barre	Noun	bar; line, stroke
+basilique	Noun	basilica (large church)
+bateau	Noun	boat, ship
+beau	Adjective	beautiful, handsome; nice, fine
+bilan	Noun	assessment, results; balance sheet; toll (number of victims)
+blanc	Adjective	white
+blanc	Noun	white
+bonheur	Noun	happiness
+bord	Noun	edge, side (à bord: on board)
+bordel	Noun	mess, chaos; brothel (both vulgar)
+bordure	Noun	edge, border
+boulevard	Noun	boulevard, avenue
+bourg	Noun	village, market town
+boursier	Noun	student with a scholarship
+boîtier	Noun	case, casing
+britannique	Adjective	British
+bureau	Noun	office; desk
+but	Noun	goal, aim, purpose; goal (in sport)
+cabinet	Noun	office, practice (of a doctor or lawyer); cabinet (of ministers); (les cabinets) toilet
+cadre	Noun	frame; setting, framework; manager
+caisse	Noun	box, crate; till, checkout; fund
+calme	Adjective	calm, quiet
+campagne	Noun	countryside; campaign
+camping	Noun	camping; campsite
+cancer	Noun	cancer
+capacité	Noun	ability; capacity
+caractère	Noun	character, nature; letter (in print)
+carte	Noun	card; map; menu
+catastrophe	Noun	disaster
+cavalier	Noun	rider, horseman; knight (in chess)
+cavalière	Noun	rider (woman); dance partner
+certes	Adverb	admittedly, certainly
+champ	Noun	field
+champignon	Noun	mushroom; fungus
+championne	Noun	champion (woman)
+chance	Noun	luck; chance
+chant	Noun	song; singing
+charger	Verb	to load; to charge; to put in charge of
+chef-lieu	Noun	administrative centre (of a department or region)
+cher	Adjective	expensive; dear
+chercheur	Noun	researcher
+cheveu	Noun	hair (a single one); (in the plural) hair
+chiffre	Noun	figure, number; digit
+chinois	Adjective	Chinese
+chœur	Noun	choir; chorus
+coin	Noun	corner; spot, place
+col	Noun	collar; mountain pass
+colloque	Noun	conference, symposium
+commander	Verb	to order; to command
+commission	Noun	commission, committee; commission (money)
+compagnon	Noun	companion; partner
+complet	Adjective	complete, whole; full
+comporter	Verb	to include, to consist of; (se comporter) to behave
+comédienne	Noun	actress
+con	Noun	idiot (vulgar)
+con	Adjective	stupid (vulgar)
+concentrer	Verb	to concentrate, to focus
+conception	Noun	design; idea, view; conception
+concevoir	Verb	to design; to conceive
+concurrence	Noun	competition
+conduire	Verb	to drive; to lead, to take
+confier	Verb	to entrust; to confide
+connu	Adjective	known; well-known
+conscient	Adjective	aware; conscious
+conseil	Noun	advice; council, board
+conseillère	Noun	adviser, councillor (woman)
+constructeur	Noun	manufacturer, builder
+conséquent	Adjective	consistent; large (par conséquent: therefore)
+content	Adjective	happy, pleased
+contraindre	Verb	to force, to compel
+contraire	Adjective	opposite, contrary
+contraire	Noun	opposite
+contrôler	Verb	to check; to control
+convenir	Verb	to suit, to be suitable; to agree (on)
+convivial	Adjective	friendly, welcoming; user-friendly
+copieux	Adjective	large, hearty, plentiful
+couche	Noun	layer; nappy
+coup	Noun	blow, knock; shot; sudden act
+couple	Noun	couple
+cour	Noun	yard, courtyard; court
+courant	Adjective	common, usual; current; running (of water)
+cours	Noun	course, lesson; course (of events)
+course	Noun	race; running; (in the plural) shopping
+couverture	Noun	blanket; cover (of a book); coverage
+creuser	Verb	to dig
+critique	Noun	criticism, review; critic
+critique	Adjective	critical
+cuisine	Noun	kitchen; cooking, food
+culture	Noun	culture; farming, growing (of crops)
+céder	Verb	to give way, to give in; to give up, to hand over
+côte	Noun	coast; slope; rib
+dedans	Adverb	inside
+demande	Noun	request; demand; application
+demeurer	Verb	to remain, to stay; to live (somewhere)
+descendre	Verb	to go down, to come down; to get off (a train, a bus); to take down
+dessus	Noun	top, upper side
+destiner	Verb	to intend, to mean (for)
+diffuser	Verb	to broadcast; to spread
+diffusion	Noun	broadcasting; spread, distribution
+diminuer	Verb	to decrease, to reduce
+diminution	Noun	decrease, reduction
+directrice	Noun	head, director, manager (woman)
+discussion	Noun	discussion, conversation; argument
+discuter	Verb	to discuss, to talk; to argue about
+disposition	Noun	arrangement, layout; provision (in a law); (à disposition) available
+disputer	Verb	to play (a match); to compete for; (se disputer) to argue
+disque	Noun	record, disc; disk
+distribution	Noun	distribution; delivery; cast (of a film)
+domaine	Noun	field, area; estate, land
+domicile	Noun	home, place of residence
+don	Noun	gift, donation; talent
+donnée	Noun	piece of information; (in the plural) data
+dossier	Noun	file; back (of a chair)
+doter	Verb	to equip, to provide (with)
+dresser	Verb	to raise, to put up; to draw up (a list); to train (an animal)
+droit	Noun	right; law
+droit	Adjective	straight; right (not left)
+droit	Adverb	straight
+droite	Noun	right, right-hand side; the right (in politics); straight line
+durable	Adjective	lasting; sustainable
+décor	Noun	scenery, set; decoration, setting
+décrocher	Verb	to take down, to unhook; to pick up (the phone); to get, to win
+défavorable	Adjective	unfavourable
+dégradation	Noun	damage; deterioration
+délivrer	Verb	to free; to issue (a document)
+déposer	Verb	to put down; to drop off; to file (a complaint, a request)
+dépôt	Noun	deposit; depot, warehouse
+dérouler	Verb	to unroll; (se dérouler) to take place
+désolé	Adjective	sorry; desolate
+détenir	Verb	to hold, to own; to detain
+effectif	Noun	number of people; squad, staff
+effectif	Adjective	actual, real
+effectuer	Verb	to carry out, to make, to do
+effet	Noun	effect
+efforcer	Verb	(s'efforcer de) to try hard to
+emmener	Verb	to take (somebody somewhere)
+emporter	Verb	to take away; (l'emporter) to win
+emprunter	Verb	to borrow; to take (a road)
+endormir	Verb	to put to sleep; (s'endormir) to fall asleep
+engagement	Noun	commitment
+engagé	Adjective	committed (to a cause)
+enregistrement	Noun	recording; registration
+entier	Adjective	whole, entire
+entourage	Noun	circle, people close to somebody
+entraîner	Verb	to lead to, to cause; to train
+entretien	Noun	conversation, interview; maintenance
+entrée	Noun	entrance, way in; entry; starter (of a meal)
+envisager	Verb	to consider, to plan; to imagine
+espagnol	Adjective	Spanish
+esprit	Noun	mind; spirit
+essai	Noun	test, trial, attempt; essay
+essayer	Verb	to try; to try on
+essentiellement	Adverb	mainly; essentially
+estimer	Verb	to think, to consider; to estimate
+estival	Adjective	summer, of the summer
+européen	Adjective	European
+examen	Noun	exam; examination
+exercice	Noun	exercise; practice
+exigence	Noun	demand, requirement
+exploitation	Noun	running, operation (of a business); farm; exploitation
+exposition	Noun	exhibition
+expédition	Noun	expedition; sending, dispatch
+expérience	Noun	experience; experiment
+extrait	Noun	extract, excerpt
+exécutif	Adjective	executive
+faire	Verb	to do, to make
+fantastique	Adjective	fantastic; fantasy
+faute	Noun	mistake; fault
+faux	Adjective	false, wrong; fake
+fermer	Verb	to close, to shut
+feuille	Noun	leaf; sheet (of paper)
+fiche	Noun	form, card, sheet
+figurer	Verb	to appear; (se figurer) to imagine
+fil	Noun	thread, wire (au fil de: in the course of)
+fille	Noun	girl; daughter
+final	Adjective	final
+finale	Noun	final (in sport)
+fixe	Adjective	fixed, steady
+fois	Noun	time (une fois: once; deux fois: twice)
+fonctionnement	Noun	working, functioning, running
+fond	Noun	bottom; back, far end; background
+fondateur	Adjective	founding
+fondateur	Noun	founder
+force	Noun	strength, force
+forcément	Adverb	necessarily, inevitably
+formation	Noun	training, education; formation
+forme	Noun	shape, form
+formidable	Adjective	great, wonderful
+fort	Adjective	strong; loud
+fort	Adverb	very; hard; loudly
+fort	Noun	fort (building); strong point
+foutre	Verb	to do; to put, to chuck (vulgar)
+foyer	Noun	home, household; hearth
+frais	Adjective	fresh; cool
+frais	Noun	(in the plural) costs, expenses
+franchise	Noun	frankness; franchise
+français	Adjective	French
+français	Noun	French (language); (un Français) French person
+front	Noun	forehead; front (in a war)
+fréquent	Adjective	frequent, common
+fuir	Verb	to flee, to run away; to leak
+fusionner	Verb	to merge
+fête	Noun	party, celebration; festival, public holiday
+gagner	Verb	to win; to earn; to reach
+gamme	Noun	range (of products); scale (in music)
+gardien	Noun	guard, caretaker; goalkeeper
+genre	Noun	kind, type; genus (in biology)
+gens	Noun	people
+gentil	Adjective	kind, nice
+glace	Noun	ice; ice cream; mirror
+global	Adjective	overall, total; global
+gouvernemental	Adjective	government, of the government
+grâce	Noun	grace, charm; favour (grâce à: thanks to)
+gueule	Noun	mouth (of an animal); face, mouth (informal)
+génie	Noun	genius; genie; engineering
+général	Adjective	general
+général	Noun	general
+gîte	Noun	holiday cottage; shelter
+haut	Adjective	high, tall
+haut	Noun	top, upper part
+histoire	Noun	history; story
+hollandais	Adjective	Dutch
+hommage	Noun	tribute
+hors	Adverb	outside, out of
+humain	Adjective	human
+hélice	Noun	propeller; helix
+hôtel	Noun	hotel; town house, mansion
+implanter	Verb	to set up, to establish; to implant
+impliquer	Verb	to involve; to imply
+importer	Verb	to matter, to be important; to import
+incarner	Verb	to embody; to play (a part)
+indication	Noun	indication, sign; direction, instruction
+indiquer	Verb	to show, to point out, to indicate
+inscrire	Verb	to register, to enrol; to write down
+inspirer	Verb	to inspire; to breathe in
+installer	Verb	to install, to put in; to settle
+instruction	Noun	education; instruction, order; investigation (in law)
+interpellation	Noun	arrest, stop (by the police); calling out
+interpréter	Verb	to interpret; to perform, to play (a part, a piece)
+intituler	Verb	to title, to call
+intégré	Adjective	integrated, built-in
+intérieur	Adjective	inner, inside; domestic
+intérieur	Noun	inside, interior
+inverse	Noun	opposite, reverse
+issue	Noun	way out; outcome, end
+joueuse	Noun	player (woman)
+juif	Adjective	Jewish
+laitier	Adjective	dairy, milk
+lancer	Verb	to throw; to launch, to start
+langue	Noun	language; tongue
+large	Adjective	wide, broad
+large	Noun	open sea; width
+largement	Adverb	widely, largely; easily, amply
+lever	Verb	to raise, to lift; (se lever) to get up
+liaison	Noun	link, connection; love affair
+licence	Noun	licence; bachelor's degree
+lien	Noun	link, connection, tie
+local	Adjective	local
+local	Noun	room, premises
+logique	Adjective	logical
+logique	Noun	logic
+loisir	Noun	leisure, free time; hobby
+long	Adjective	long
+lors	Adverb	(lors de) during, at the time of
+lunette	Noun	(in the plural) glasses; telescope
+légèrement	Adverb	slightly; lightly
+mal	Adverb	badly, wrongly
+mal	Noun	harm, evil; pain; difficulty
+marc	Noun	grounds (of coffee); brandy made from grape skins
+marche	Noun	walking; step, stair; march
+marin	Noun	sailor
+marin	Adjective	sea, marine
+matière	Noun	material, matter; subject (at school)
+maximal	Adjective	maximum
+maître	Noun	master; teacher
+meilleur	Adjective	better; best
+meilleur	Noun	best
+mener	Verb	to lead; to carry out
+menu	Noun	menu
+merveilleux	Adjective	wonderful, marvellous
+mieux	Adverb	better
+mode	Noun	fashion; way, method
+moindre	Adjective	lesser, smaller; (le moindre) the least, the slightest
+mondial	Adjective	world, worldwide
+monsieur	Noun	Mr, sir; gentleman
+montage	Noun	assembly; editing (of a film)
+monter	Verb	to go up, to climb, to rise; to put together
+mort	Noun	death; dead person
+mort	Adjective	dead
+mourir	Verb	to die
+moyen	Adjective	average; middle, medium
+moyen	Noun	means, way
+musulman	Adjective	Muslim
+ménage	Noun	housework, cleaning; household, couple
+métrage	Noun	length (long métrage: feature film; court métrage: short film)
+métropole	Noun	big city, metropolis; mainland France
+météorologique	Adjective	weather, of the weather
+net	Adjective	clear; clean; net
+neuf	Adjective	new, brand new
+neuf	Noun	nine
+noir	Adjective	black, dark
+noir	Noun	black; dark, darkness
+nommer	Verb	to name, to call; to appoint
+notamment	Adverb	in particular, especially
+note	Noun	note; mark (at school); bill
+noter	Verb	to note, to write down; to mark (homework)
+nuance	Noun	shade (of a colour); subtle difference
+nul	Adjective	no, not any; useless, very bad; zero
+nul	Pronoun	nobody
+numérique	Adjective	digital; numerical
+objectif	Noun	goal, objective; lens
+objectif	Adjective	objective
+obligation	Noun	obligation, duty; bond (in finance)
+office	Noun	office, bureau; church service
+offre	Noun	offer
+opportunité	Noun	opportunity
+opposé	Adjective	opposite; opposed
+opération	Noun	operation
+ordonner	Verb	to order; to put in order
+organiser	Verb	to organise
+organisme	Noun	organisation, body; organism
+oriental	Adjective	eastern; oriental
+orienter	Verb	to guide, to direct; to position
+outre	Adverb	(en outre) moreover, in addition
+ouvrage	Noun	work, book; piece of work
+parce	Adverb	(parce que) because
+parcourir	Verb	to go through, to travel across; to skim (a text)
+parent	Noun	parent; relative
+pari	Noun	bet, wager
+part	Noun	share, part; piece
+partage	Noun	sharing, division
+parti	Noun	(political) party
+parvenir	Verb	to reach; (parvenir à) to manage to
+passage	Noun	passage; way through, crossing
+passer	Verb	to pass; to spend (time)
+patrimoine	Noun	heritage; property, wealth
+patte	Noun	leg, paw (of an animal)
+pays	Noun	country
+paysage	Noun	landscape, scenery
+peine	Noun	sadness, sorrow; trouble, effort; sentence (à peine: hardly)
+pensée	Noun	thought; pansy (flower)
+physique	Adjective	physical
+physique	Noun	physics; (le physique) physique, looks
+pilote	Noun	pilot; driver (in racing)
+piloter	Verb	to fly (a plane); to drive (a racing car); to run (a project)
+pire	Adjective	worse; worst
+piste	Noun	track, trail; runway; ski slope
+pièce	Noun	room; coin; play (in the theatre); piece
+plaindre	Verb	to pity; (se plaindre) to complain
+plan	Noun	plan; map; level
+plante	Noun	plant; sole (of the foot)
+plateau	Noun	tray; plateau; set (of a film or television programme)
+plupart	Noun	most (la plupart de: most of)
+point	Noun	point; full stop
+pois	Noun	pea; dot, spot (on cloth)
+politique	Noun	politics; policy
+politique	Adjective	political
+populaire	Adjective	popular; of ordinary people
+portable	Noun	mobile phone; laptop
+porter	Verb	to carry; to wear
+poser	Verb	to put down; to ask (a question)
+poste	Noun	post, job, position; post office
+postérieur	Adjective	later; back, hind
+pote	Noun	mate, friend
+pouce	Noun	thumb; inch
+poule	Noun	hen; pool, group (in sport)
+poursuivre	Verb	to continue; to chase, to pursue
+pratique	Adjective	practical, useful
+pratique	Noun	practice
+pratiquement	Adverb	practically, almost
+pratiquer	Verb	to practise, to do (a sport, a job)
+prestation	Noun	service; performance; benefit (money paid)
+prise	Noun	hold, grip; taking, capture; socket, plug
+prix	Noun	price; prize, award
+prochain	Adjective	next
+procurer	Verb	to provide, to give; (se procurer) to get
+procès	Noun	trial (in court)
+procéder	Verb	to proceed; (procéder à) to carry out
+procédé	Noun	process, method
+professeur	Noun	teacher; professor
+promotion	Noun	promotion; special offer; year group (at a school)
+propos	Noun	words, remarks; subject (à propos de: about)
+proposition	Noun	proposal, suggestion; clause (in grammar)
+provenir	Verb	to come (from)
+provoquer	Verb	to cause; to provoke
+près	Adverb	near, close (près de: near; nearly)
+préciser	Verb	to specify, to make clear
+précisément	Adverb	precisely, exactly
+préféré	Adjective	favourite
+présent	Adjective	present
+présent	Noun	present (time)
+présentation	Noun	presentation; introduction
+présentatrice	Noun	presenter (woman)
+présidente	Noun	president, chairwoman
+prévoir	Verb	to plan; to predict, to foresee
+public	Adjective	public
+public	Noun	public; audience
+quai	Noun	platform (at a station); quay
+question	Noun	question; matter, issue
+quinzaine	Noun	about fifteen; two weeks
+quotidien	Adjective	daily, everyday
+quotidien	Noun	daily life; daily paper
+race	Noun	breed (of animal); race
+randonnée	Noun	hike, walk, ride; hiking
+rang	Noun	row; rank
+rapide	Adjective	fast, quick
+rappeler	Verb	to call back; to remind; (se rappeler) to remember
+rapport	Noun	report; connection, relationship; ratio
+rapporter	Verb	to bring back; to report; to bring in (money)
+rapprochement	Noun	coming together, closer ties; link
+rassembler	Verb	to gather, to bring together
+recenser	Verb	to count, to list
+reconnaître	Verb	to recognise; to admit
+reconstruire	Verb	to rebuild
+recueillir	Verb	to collect, to gather; to take in (a person)
+regrouper	Verb	to group together, to bring together
+rejet	Noun	rejection; discharge (of waste)
+relever	Verb	to raise, to lift; to notice, to point out; (relever de) to come under
+remarquer	Verb	to notice; to remark
+remettre	Verb	to put back; to hand over; (se remettre) to recover
+remontée	Noun	rise, going back up; ski lift
+remporter	Verb	to win (a prize, a victory)
+rencontre	Noun	meeting; match, game
+rendez-vous	Noun	appointment, meeting; date
+rendre	Verb	to give back; to make (happy, famous and so on)
+renseignement	Noun	piece of information; (in the plural) information, intelligence
+rentrée	Noun	return; start of the school year
+renvoyer	Verb	to send back; to dismiss, to fire; to refer (to)
+reposer	Verb	to rest; (reposer sur) to be based on; to put back down
+reprendre	Verb	to take back; to take up again, to resume
+reprise	Noun	return, resumption; recovery; cover (of a song) (à plusieurs reprises: several times)
+responsable	Adjective	responsible
+responsable	Noun	person in charge, manager
+rester	Verb	to stay, to remain; to be left
+retirer	Verb	to take off, to remove; to withdraw
+retourner	Verb	to go back, to return; to turn over
+retracer	Verb	to recount, to tell (the story of)
+retraite	Noun	retirement; pension; retreat
+revanche	Noun	revenge; return match (en revanche: on the other hand)
+revenu	Noun	income
+roman	Noun	novel
+roman	Adjective	Romanesque (in art); Romance (of languages)
+rouge	Adjective	red
+russe	Adjective	Russian
+rythme	Noun	rhythm; pace
+réalisatrice	Noun	film director (woman)
+réaliser	Verb	to carry out, to achieve; to direct (a film); to realise
+réclamer	Verb	to ask for, to demand, to claim
+récompense	Noun	reward; award
+réduit	Adjective	reduced, small
+réel	Adjective	real
+réflexion	Noun	thought, reflection; remark
+répertorier	Verb	to list
+réserve	Noun	reserve, stock; nature reserve; reservation (doubt)
+révolution	Noun	revolution
+saisir	Verb	to seize, to grab; to grasp (an idea)
+salle	Noun	room, hall
+salon	Noun	living room; show, fair
+scénario	Noun	script, screenplay; scenario
+second	Adjective	second
+second	Noun	second; assistant, deputy
+secours	Noun	help, aid, rescue
+secteur	Noun	sector, area
+sensible	Adjective	sensitive; noticeable
+sentiment	Noun	feeling
+sentir	Verb	to feel; to smell
+serbe	Noun	Serbian (language)
+servante	Noun	maid, servant
+serveur	Noun	waiter; server (computer)
+service	Noun	service; department; favour
+seul	Adjective	only, single; alone
+seul	Adverb	alone; only
+sien	Pronoun	(le sien) his, hers, its
+simple	Adjective	simple, easy; single, mere
+sinon	Adverb	otherwise, if not
+situer	Verb	to place, to locate; (se situer) to be located
+siège	Noun	seat; head office; siege
+société	Noun	society; company
+soigné	Adjective	neat, tidy; careful
+sortie	Noun	way out, exit; going out; release (of a film, a book)
+souligner	Verb	to stress, to point out; to underline
+spatial	Adjective	space, of space; spatial
+stade	Noun	stadium; stage (of a process)
+subsister	Verb	to remain, to survive
+suite	Noun	what follows, the rest; result
+suivre	Verb	to follow
+superficie	Noun	area, surface area
+supplémentaire	Adjective	additional, extra
+supprimer	Verb	to delete, to remove, to abolish
+supérieur	Adjective	upper, higher; superior
+surtout	Adverb	especially, above all
+susciter	Verb	to arouse, to give rise to
+syndicat	Noun	trade union
+tandis	Adverb	(tandis que) while, whereas
+tant	Adverb	so much, so many
+tard	Adverb	late
+tarder	Verb	to delay, to take a long time
+tarif	Noun	price, rate, fare
+tension	Noun	tension; voltage; blood pressure
+tentative	Noun	attempt
+tenter	Verb	to try, to attempt; to tempt
+terrain	Noun	ground, land; pitch, field (for sport)
+terre	Noun	earth, soil; land; the Earth
+terroriste	Adjective	terrorist
+test	Noun	test
+thème	Noun	theme, topic
+tiers	Noun	third (one of three equal parts); third party
+tir	Noun	shot; shooting
+tirer	Verb	to pull; to shoot, to fire; to draw (from)
+toile	Noun	cloth, canvas; painting; web
+tombe	Noun	grave, tomb
+top	Noun	top; signal
+totalité	Noun	whole, all
+toucher	Verb	to touch; to receive (money); to affect
+tour	Noun	turn; trip, tour; (la tour) tower
+tourner	Verb	to turn; to shoot (a film)
+tracé	Noun	route, course; outline
+trait	Noun	line; feature
+traité	Noun	treaty; treatise
+travers	Noun	failing, fault (à travers: through; de travers: crooked)
+type	Noun	type, kind; guy, man (informal)
+télévisé	Adjective	televised, on television
+témoigner	Verb	to testify; (témoigner de) to show
+tôt	Adverb	early; soon
+unité	Noun	unit; unity
+vacance	Noun	(in the plural) holidays; vacancy
+vain	Adjective	vain, useless
+van	Noun	van
+verser	Verb	to pour; to pay (money)
+vert	Adjective	green
+vigueur	Noun	strength, vigour (en vigueur: in force)
+vite	Adverb	quickly, fast
+vivement	Adverb	strongly, warmly; quickly
+voisine	Noun	neighbour (woman)
+voix	Noun	voice; vote
+vol	Noun	flight; theft
+voler	Verb	to fly; to steal
+volonté	Noun	will; wish
+vrai	Adjective	true, real
+vue	Noun	view; sight
+vérifier	Verb	to check, to verify
+véritable	Adjective	real, true
+échelle	Noun	ladder; scale
+écraser	Verb	to crush, to squash; (s'écraser) to crash
+écurie	Noun	stable; racing team
+édifier	Verb	to build
+également	Adverb	also, too; equally
+élaborer	Verb	to work out, to draw up, to develop
+élevage	Noun	farming, breeding (of animals)
+élever	Verb	to raise, to bring up; to lift
+éloigner	Verb	to move away, to take away
+élu	Noun	elected representative; chosen one
+élu	Adjective	elected; chosen
+élève	Noun	pupil, student
+émettre	Verb	to issue; to give out, to emit; to broadcast
+émission	Noun	programme, broadcast; emission
+éolien	Adjective	wind, of the wind
+épreuve	Noun	test; event (in sport); ordeal
+équiper	Verb	to equip, to fit out
+étendue	Noun	area, expanse; extent
+étranger	Adjective	foreign; unknown
+étranger	Noun	foreigner, stranger; foreign countries (à l'étranger: abroad)
+étroitement	Adverb	closely, tightly
+étudiant	Noun	student
+étudiant	Adjective	student
+évidence	Noun	obvious fact, obviousness (en évidence: in plain view)
+évoluer	Verb	to change, to develop; to play (in a team)
+évènement	Noun	event
+événement	Noun	event
+nouvelle	Noun	news, piece of news; short story
+devoir	Verb	must, to have to; to owe
+tenir	Verb	to hold, to keep; (se tenir) to stand, to be held; (tenir à) to care about
+plié	Adjective	folded, bent

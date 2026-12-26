@@ -29,8 +29,19 @@ export function scrollerOf(element: Element): HTMLElement | null {
   return null;
 }
 
-/** Extra room given at the foot of what a panel scrolls, in px: in which element, and its own inline bottom padding to put back after. */
-const rooms = new WeakMap<HTMLElement, { box: HTMLElement; px: number; inline: string; base: number }>();
+interface Room {
+  /** The element whose foot it is under, and that element's own bottom padding: inline, to put back after, and in px. */
+  box: HTMLElement;
+  inline: string;
+  base: number;
+  px: number;
+  /** Where the scroll the room was made for ends, and where the scroller last was on its way there. */
+  target: number;
+  seen: number;
+}
+
+/** Extra room given at the foot of what a panel scrolls. */
+const rooms = new WeakMap<HTMLElement, Room>();
 
 function setRoom(scroller: HTMLElement, px: number): void {
   const room = rooms.get(scroller);
@@ -50,23 +61,38 @@ function onRoomScroll(event: Event): void {
   const scroller = event.currentTarget as HTMLElement;
   const room = rooms.get(scroller);
   if (!room) return;
+  const at = scroller.scrollTop;
+  // On its way down to what the room was made for: the room is not in view yet, and still needed.
+  if (at >= room.seen && at < room.target - TOLERANCE_PX) {
+    room.seen = at;
+    return;
+  }
+  room.target = 0;
   const ownHeight = scroller.scrollHeight - room.px;
-  const needed = scroller.scrollTop + scroller.clientHeight - ownHeight;
+  const needed = at + scroller.clientHeight - ownHeight;
   if (needed < room.px - TOLERANCE_PX) setRoom(scroller, needed);
 }
 
-/** Scroll `scroller` to `top`, giving it room at the foot of `box` first if it is not tall enough to get there. */
-function scrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
+/** Lets `scroller` scroll as far as `top`: room at the foot of `box`, if it is not tall enough to get there. */
+export function makeRoomToScrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
   const most = scroller.scrollHeight - scroller.clientHeight;
   if (top > most + TOLERANCE_PX) {
     let room = rooms.get(scroller);
-    if (!room) {
-      room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0 };
+    // What had the room is gone from the panel, and its room with it (Practice's next card).
+    if (!room?.box.isConnected) {
+      scroller.removeEventListener('scroll', onRoomScroll);
+      room = { box, px: 0, inline: box.style.paddingBottom, base: parseFloat(getComputedStyle(box).paddingBottom) || 0, target: 0, seen: 0 };
       rooms.set(scroller, room);
       scroller.addEventListener('scroll', onRoomScroll, { passive: true });
     }
+    room.target = top;
+    room.seen = scroller.scrollTop;
     setRoom(scroller, room.px + top - most);
   }
+}
+
+function scrollTo(scroller: HTMLElement, top: number, box: HTMLElement): void {
+  makeRoomToScrollTo(scroller, top, box);
   scroller.scrollTop = top;
 }
 
@@ -154,6 +180,7 @@ function keepInPlace(event: Event): void {
       return null;
     },
     forMs: WATCH_MS,
+    roomIn: () => roomAbovePinnedBar(scroller),
     onEnd() {
       if (endWatch !== end) return;
       endWatch = null;
@@ -162,6 +189,18 @@ function keepInPlace(event: Event): void {
   });
   endWatch = end;
   watched = target;
+}
+
+/**
+ * What gets the room at a panel's foot. A bar pinned there (position: sticky) stops where the panel's own padding
+ * begins, so room in that padding would lift the bar off the panel's edge: the room then goes above the bar. In Practice
+ * the bar stayed lifted for a whole session (first-hour visits, 25 Dec 2026).
+ */
+function roomAbovePinnedBar(scroller: HTMLElement): HTMLElement | null {
+  for (let last = scroller.lastElementChild; last; last = last.lastElementChild) {
+    if (getComputedStyle(last).position === 'sticky') return last.previousElementSibling as HTMLElement | null;
+  }
+  return null;
 }
 
 /** Start keeping pressed buttons in place in every scrolling panel; called once when the app starts. */

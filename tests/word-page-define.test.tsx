@@ -149,6 +149,17 @@ describe('the Define tab', () => {
     await waitFor(() => expect([...document.querySelectorAll('.vt-history-word')].map((w) => w.textContent)).toEqual(['bassus', 'bajo']));
   });
 
+  it('a definition of the dictionary word, chosen on a form, is the dictionary word\'s pick too, and one of the form\'s own is not', async () => {
+    page();
+    fireEvent.click(await screen.findByRole('button', { name: 'to go down' }));
+    expect(pickedSense('es', 'bajar')).toBe('to go down');
+    fireEvent.click(screen.getByRole('button', { name: 'under' }));
+    expect(pickedSense('es', 'bajar')).toBe('to go down');
+    pickSense('es', 'bajar', 'to lower');
+    fireEvent.click(screen.getByRole('button', { name: 'to go down' }));
+    expect(pickedSense('es', 'bajar')).toBe('to go down');
+  });
+
   it('opens on the definition a link was drawn with, closest in words ("under" for "underneath"), without saving it', async () => {
     page('underneath');
     await waitFor(() => expect(chosenRow()).toBe('under'));

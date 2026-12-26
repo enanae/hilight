@@ -247,3 +247,113 @@ without a doubt	certainly
 would you mind	a polite request
 you got it	certainly
 you name it	anything
+# Found in 176,000 words of web text (UD English EWT) on 25 Dec 2026 and meant as the expression there, but kept off the page
+# until then because nobody had read their uses:
+be born	to come into the world, to start life
+be the case	to be true, to be so
+get away with	to do something wrong and not be punished for it
+get around to	to do something at last, after meaning to for some time
+get hold of	to find or get; to reach (someone, by phone for example)
+come to an end	to finish, to stop
+come into play	to begin to have an effect
+come a long way	to make a lot of progress
+come down to	to depend mostly on; to go down to (a lower place)
+add up to	to make, to come to (a total)
+bring back	to return with; to make you remember
+believe it or not	it may be surprising, but it is true
+better known as	usually called (used before a more familiar name)
+by way of	passing through; as a kind of
+count on	to rely on, to trust in
+check on	to see whether someone or something is all right
+day after day	every day, for many days
+day and night	all the time, without stopping
+do the right thing	to do what is fair or honest
+dress up	to put on smart clothes, or a costume
+drop off	to take someone or something to a place and leave them there; to fall asleep; to become less
+early on	near the beginning
+face to face	in person, in the same place; opposite each other
+fall for	to be tricked by; to start to love
+fall in love	to start to love someone
+finish off	to finish completely; to kill
+fit the bill	to be just what is needed
+follow through	to finish what you started
+follow up	to do something more about; to find out more about
+foot the bill	to pay for everything
+for better or worse	whether the result is good or bad
+for fun	because you enjoy it, not for a serious reason
+for sale	that can be bought
+for the record	so that it is known or written down
+for what it's worth	I am not sure this will help, but (said before an opinion)
+get to work	to start working; to arrive at work
+grow out of	to become too big or too old for; to develop from
+hold off	to wait before doing something; to keep away
+in no time	very soon, very quickly
+in order that	so that
+in reference to	about, in connection with
+in stock	in the shop and ready to be sold
+in the event of	if (something) happens
+in the event that	if
+in the making	being made, becoming
+in case of	if there is (in case of fire: if there is a fire)
+keep on	to continue
+leave the door open	to let something still be possible
+live through	to be alive during; to survive
+look down on	to think that you are better than
+make a decision	to decide
+make a living	to earn enough money to live on
+mean well	to want to help, even if it does not work
+name after	to give the same name as (someone or something else)
+nothing more than	only
+no big deal	not important, not a problem
+of all time	ever, that has ever been
+on file	kept with other records
+on hold	waiting, stopped for now
+on purpose	deliberately, not by accident
+on sale	that can be bought; at a lower price than usual
+on the go	busy, moving around
+on top of that	also, in addition
+on track	going as planned
+once or twice	one or two times
+one at a time	separately, not together
+one way or another	in some way, though it is not certain how
+out of control	that nobody can control
+out of date	old, no longer correct or useful
+over and above	more than, in addition to
+put a stop to	to make (something) stop
+put away	to put something back in its usual place
+provided that	if, only if
+pay off	to bring a good result; to finish paying (money you owe)
+rule out	to decide that something is not possible
+send for	to ask someone to come; to ask for something to be sent
+shut off	to turn off, to stop
+side with	to support one person or group against another
+single out	to choose one from a group
+sit up	to move from lying to sitting; to sit with a straight back
+so to speak	used after words that are not meant exactly as they are said
+sort out	to put in order; to solve
+speak out	to say in public what you think
+speak up	to speak louder; to say what you think
+speed up	to go faster; to make faster
+stand in the way	to stop something from happening
+stand out	to be easy to notice; to be much better than others
+stand up to	to defend yourself against; to stay in good condition in spite of
+start out	to begin; to set off on a journey
+state of the art	the newest and best of its kind
+stock up	to buy a lot of something, to use later
+take at face value	to believe something as it seems, without questioning it
+take time off	to stop working for a while
+talk down to	to speak to someone as if they were less clever than you
+that is to say	in other words
+the other way around	in the opposite order or direction
+time and time again	many times, very often
+to start with	at first; as the first reason
+try out	to test something, to see if it is good
+under the influence	affected by drink or drugs
+wait and see	to be patient until you know what happens
+at all costs	whatever it takes, no matter what must be done or paid
+at all times	always
+ahead of time	early, before the planned time
+at this rate	if things continue in this way
+break the bank	to cost too much
+a great many	a large number of
+as you go	while you are doing it

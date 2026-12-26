@@ -18,6 +18,7 @@ import { addShelfBooks, closeDatabases, putWords, type ShelfBook } from '../src/
 
 vi.mock('../src/app/later-actions', () => ({
   changeLanguage: vi.fn(async () => {}),
+  fetchWordLists: vi.fn(),
   openBookFile: vi.fn(async () => {}),
   openShelfBook: vi.fn(async () => {}),
   removeFromShelf: vi.fn(async () => {}),

@@ -16,29 +16,38 @@ const MAJORITY = 0.6;
 /** Share of kana among kana and Han from which a text counts as Japanese. */
 const KANA_SHARE = 0.1;
 
+/** Letters Ukrainian has and Russian has not, and the other way round: they part the two languages in Cyrillic. */
+const UKRAINIAN_LETTER = /[іїєґ]/iu;
+const RUSSIAN_LETTER = /[ыэёъ]/iu;
+
 const LETTER = /\p{L}/u;
 const KANA = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 /**
  * The language a text's writing system points to, or null when it is
  * Latin-script or mixed without a clear majority: 'ko' for Hangul, 'ja' when
- * kana is present, 'zh' for Han without kana, 'ar' Arabic, 'ru' Cyrillic,
- * 'th' Thai, 'hi' Devanagari. Letters are counted one per character, so a
+ * kana is present, 'zh' for Han without kana, 'ar' Arabic, 'ru' or 'uk'
+ * Cyrillic, by the letters only one of the two has, 'th' Thai, 'hi' Devanagari. Letters are counted one per character, so a
  * Hangul syllable or a Han character weighs as much as one Latin letter.
  */
 export function languageOfScript(sample: string): string | null {
   const counts = new Map<string, number>();
   let letters = 0;
   let kana = 0;
+  let ukrainian = 0;
+  let russian = 0;
   for (const char of sample) {
     if (!LETTER.test(char)) continue;
     letters++;
     if (KANA.test(char)) kana++;
+    if (UKRAINIAN_LETTER.test(char)) ukrainian++;
+    if (RUSSIAN_LETTER.test(char)) russian++;
     const script = SCRIPTS.find((s) => s.pattern.test(char));
     if (script) counts.set(script.language, (counts.get(script.language) ?? 0) + 1);
   }
   for (const [language, count] of counts) {
     if (count < letters * MAJORITY) continue;
+    if (language === 'ru' && ukrainian > russian) return 'uk';
     return language === 'zh' && kana >= count * KANA_SHARE ? 'ja' : language;
   }
   return null;

@@ -40,6 +40,7 @@ vi.mock('../src/app/book-reader', async () => {
       position: () => null,
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
     },
   };
 });

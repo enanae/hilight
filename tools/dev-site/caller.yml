@@ -1,0 +1,18 @@
+# The one file in the dev site's own repository, as .github/workflows/dev-site.yml. All the work is in
+# https://github.com/enanae/hilight/blob/dev/.github/workflows/dev-site.yml, so this file need not change with it.
+name: Dev site
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/dev-site.yml']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: dev-site
+jobs:
+  dev-site:
+    uses: enanae/hilight/.github/workflows/dev-site.yml@dev

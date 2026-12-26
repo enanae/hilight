@@ -11,9 +11,11 @@ vi.mock('../src/vocab/vocabulary', async (actual) => {
   return { ...real, vocabulary: real.createVocabulary({ forms }) };
 });
 
-const { cardHeading, restoreWords, saveOutcomes } = await import('../src/app/sort');
+const { cardHeading, restoreWords, saveAnswersFromLastVisit, saveOutcomes, sort, sortBeforeReading } = await import('../src/app/sort');
 const { unmarkedLine } = await import('../src/app/components/sort/NextPage');
 const { vocabulary } = await import('../src/vocab/vocabulary');
+const { modal } = await import('../src/app/state');
+const { answer, startSort } = await import('../src/pile/pile');
 
 beforeEach(async () => {
   await closeDatabases();
@@ -49,5 +51,34 @@ describe('the line under the next page', () => {
     expect(unmarkedLine(page('niños', 'casa'), 'es', roundTook)).toBe('1 word in these lines is still unknown, down from 2 before this round. That is few enough to learn as you read.');
     expect(unmarkedLine(page('niños', 'casa'), 'es')).toBe('1 word in these lines is still unknown. That is few enough to learn as you read.');
     expect(unmarkedLine(page('niños'), 'es', roundTook)).toBe('Every word in these lines has a level now. 1 had none before this round.');
+  });
+});
+
+describe('a sort HiLight was closed in the middle of', () => {
+  const item = (word: string) => ({ word, met: 1, ahead: 0, looked: 0, sentence: null, stretches: [], readTo: null });
+  const halfDone = () => answer(startSort('es', 'libro', 'before', [item('casa'), item('perro')]), 'know');
+
+  beforeEach(() => {
+    modal.value = null;
+    sort.value = halfDone();
+  });
+
+  it('has its answers saved at the next start, and keeps the words not reached for Carry on', async () => {
+    await saveAnswersFromLastVisit();
+    await vi.waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
+    expect(sort.value?.items.map(({ word }) => word)).toEqual(['perro']);
+  });
+
+  it('is left alone when the reader is already sorting again', async () => {
+    modal.value = 'sort';
+    await saveAnswersFromLastVisit();
+    expect(sort.value?.items).toHaveLength(2);
+  });
+
+  it('has its answers saved when a round before reading takes its place', async () => {
+    await vocabulary.load('es');
+    sortBeforeReading();
+    await vi.waitFor(() => expect(vocabulary.level('es', 'casa')).toBe(2));
+    expect(sort.value).toBeNull();
   });
 });

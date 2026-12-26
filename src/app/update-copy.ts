@@ -77,9 +77,12 @@ function storedValues(): Record<string, string> {
   return values;
 }
 
-/** Every row of a store as it is, or none where the database or store is missing; no database is made. */
+/**
+ * Every row of a store as it is, or none where the database or store is missing; no database is made. Rejects when the
+ * rows are there and cannot be read: a copy without them would pass for a whole one.
+ */
 function rowsOf(name: string, store: string): Promise<unknown[]> {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     let request: IDBOpenDBRequest;
     try {
       request = indexedDB.open(name);
@@ -87,8 +90,12 @@ function rowsOf(name: string, store: string): Promise<unknown[]> {
       resolve([]);
       return;
     }
-    request.onupgradeneeded = () => request.transaction?.abort();
-    request.onerror = () => resolve([]);
+    let missing = false;
+    request.onupgradeneeded = () => {
+      missing = true;
+      request.transaction?.abort();
+    };
+    request.onerror = () => (missing ? resolve([]) : reject(request.error));
     request.onsuccess = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains(store)) {
@@ -96,15 +103,20 @@ function rowsOf(name: string, store: string): Promise<unknown[]> {
         resolve([]);
         return;
       }
-      const all = db.transaction(store, 'readonly').objectStore(store).getAll();
-      all.onsuccess = () => {
+      const failed = (error: unknown) => {
         db.close();
-        resolve(all.result);
+        reject(error);
       };
-      all.onerror = () => {
-        db.close();
-        resolve([]);
-      };
+      try {
+        const all = db.transaction(store, 'readonly').objectStore(store).getAll();
+        all.onsuccess = () => {
+          db.close();
+          resolve(all.result);
+        };
+        all.onerror = () => failed(all.error);
+      } catch (error) {
+        failed(error);
+      }
     };
   });
 }

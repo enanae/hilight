@@ -19,21 +19,21 @@ const { analyserDownloaded, analyserStates, language } = await import('../src/ap
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
 
-it('waits for a pack that starts from the device, and not for one being downloaded', () => {
+it('waits for a pack that starts from the device, and not for one being downloaded', async () => {
   language.value = 'zh';
   analyserDownloaded.value = { zh: true };
   analyserStates.value = { zh: { kind: 'loading', progress: 0.5 } };
   watchOpenBook();
   (reader.book as { value: unknown }).value = { title: '', sectionCount: 0 };
-  vi.advanceTimersByTime(20_000);
+  await vi.advanceTimersByTimeAsync(20_000);
   expect(readBook).not.toHaveBeenCalled();
   analyserStates.value = { zh: { kind: 'on' } };
-  vi.advanceTimersByTime(2000);
+  await vi.advanceTimersByTimeAsync(2000);
   expect(readBook).toHaveBeenCalledTimes(1);
 
   analyserDownloaded.value = { zh: false };
   analyserStates.value = { zh: { kind: 'loading', progress: 0 } };
   (reader.book as { value: unknown }).value = { title: '', sectionCount: 0 };
-  vi.advanceTimersByTime(2000);
+  await vi.advanceTimersByTimeAsync(2000);
   expect(readBook).toHaveBeenCalledTimes(2);
 });

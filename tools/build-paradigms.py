@@ -21,7 +21,7 @@ as rare, dated, archaic, dialectal or nonstandard. Nothing is made up: a cell Wi
 apart from an adjective that is the same for both genders, whose feminine singular is the word itself.
 
 Spellings are written as the app's word keys write them (src/text/word-key.ts): lower case, apart from German, whose
-nouns keep their capital (Haus); Russian without its stress marks.
+nouns keep their capital (Haus); Russian and Ukrainian without their stress marks.
 
 Korean (ko): verbs and adjectives take the forms of the first table on their page (the forms without the honorific
 -시-, which a second table holds), each cell by its speech level and sentence type. Korean nouns do not change; they
@@ -208,7 +208,7 @@ EN = {
     'adj': [word_cell('base'), Cell('comp', {'comparative'}), Cell('sup', {'superlative'})],
 }
 
-# ---- Russian, Polish -------------------------------------------------------------------------------------------------
+# ---- Russian, Ukrainian, Polish -------------------------------------------------------------------------------------------------
 
 RU_CASES = [('nom', {'nominative'}), ('gen', {'genitive'}), ('dat', {'dative'}), ('acc', {'accusative'}), ('ins', {'instrumental'}), ('prep', {'prepositional'})]
 RU = {
@@ -224,6 +224,21 @@ RU = {
            [Cell('acc.m.anim', {'accusative', 'animate', 'masculine'}), Cell('acc.pl.anim', {'accusative', 'animate', 'plural'})] +
            [Cell(f'short.{g}', {'short-form'} | gt) for g, gt in [('m', {'masculine'}), ('n', {'neuter'}), ('f', {'feminine'}), ('pl', {'plural'})]] +
            [Cell('comp', {'comparative'})],
+}
+
+UK_CASES = RU_CASES[:5] + [('loc', {'locative'}), ('voc', {'vocative'})]
+UK = {
+    'verb': [Cell('inf', {'infinitive'})] + tense('pres', {'present'}) + tense('fut', {'future'}) +
+            [Cell('past.m', {'masculine', 'past', 'singular'}), Cell('past.f', {'feminine', 'past', 'singular'}), Cell('past.n', {'neuter', 'past', 'singular'}),
+             Cell('past.pl', {'past', 'plural'}), Cell('imp.2s', {'imperative', 'second-person', 'singular'}),
+             Cell('imp.1p', {'imperative', 'first-person', 'plural'}), Cell('imp.2p', {'imperative', 'second-person', 'plural'}),
+             Cell('part.act', {'active', 'past'}), Cell('part.pass', {'passive', 'past'}),
+             Cell('adv.pres', {'adverbial', 'present'}), Cell('adv.past', {'adverbial', 'past'})],
+    'noun': [Cell(f'{c}.{n}', ct | nt) for c, ct in UK_CASES for n, nt in [('sg', {'singular'}), ('pl', {'plural'})]],
+    'adj': [Cell(f'{c}.{g}', ct | gt, skip) for c, ct in UK_CASES[:6] for g, gt, skip in
+            [('m', {'masculine'}, {'animate'}), ('n', {'neuter'}, set()), ('f', {'feminine'}, set()), ('pl', {'plural'}, {'animate'})]] +
+           [Cell('acc.m.anim', {'accusative', 'animate', 'masculine'}), Cell('acc.pl.anim', {'accusative', 'animate', 'plural'})] +
+           [Cell('comp', {'comparative'}), Cell('sup', {'superlative'})],
 }
 
 PL_CASES = RU_CASES[:4] + [('ins', {'instrumental'}), ('loc', {'locative'}), ('voc', {'vocative'})]
@@ -709,7 +724,7 @@ PRONOUNS = {
     # English is left out: its export's pronoun pages give tables for we and she but none for I or he.
     'nl': SUBJECT_OBJECT_POSSESSIVE,
     'de': [Cell(c, {t}, {'possessive'}) for c, t in [('nom', 'nominative'), ('acc', 'accusative'), ('dat', 'dative'), ('gen', 'genitive')]],
-    'ru': RU_PRONOUN, 'pl': PL_PRONOUN,
+    'ru': RU_PRONOUN, 'uk': PL_PRONOUN, 'pl': PL_PRONOUN,
 }
 
 
@@ -856,7 +871,16 @@ def romance_gender(d):
     return None
 
 
-SENSE_GENDERS = {'masculine': 'm', 'feminine': 'f', 'neuter': 'n', 'common': 'c'}
+SENSE_GENDERS = {'masculine': 'm', 'feminine': 'f', 'neuter': 'n', 'common': 'c', 'common-gender': 'c'}
+
+
+def first_gender(d):
+    """The gender a noun's head line gives first ("värme c or n"); None when the line gives none."""
+    word = re.escape(d['word'])
+    for h in d.get('head_templates', []):
+        m = re.match(rf'{word}\s+(m|f|n|c)\b', h.get('expansion') or '')
+        if m: return m.group(1)
+    return None
 
 
 def gender_from(d, head_codes, joined=None):
@@ -865,6 +889,11 @@ def gender_from(d, head_codes, joined=None):
     found = set()
     for s in d.get('senses', []):
         found |= {SENSE_GENDERS[t] for t in s.get('tags', []) if t in SENSE_GENDERS}
+    # Some Swedish, Danish and Dutch nouns are both (en värme, ett värme), and were all given the neuter one. It stays
+    # where the head line gives it first (blod n or c); the others get none, as every noun of two genders (24 Dec 2026).
+    if {'c', 'n'} <= found:
+        if first_gender(d) != 'n': return None
+        found = {'n'}
     if not found:
         for h in d.get('head_templates', []):
             args = h.get('args') or {}
@@ -918,6 +947,7 @@ LANGS = {
     'nb': Lang(NB, min_verb=4, gender=nb_gender, prefer=NB_PREFER),
     'en': Lang(EN, min_verb=3, min_senses=2),
     'ru': Lang(RU, strip_marks='̀́', gender=lambda d: gender_from(d, GENDER_CODES)),
+    'uk': Lang(UK, strip_marks='̀́', gender=lambda d: gender_from(d, GENDER_CODES)),
     'pl': Lang(PL, gender=lambda d: gender_from(d, GENDER_CODES)),
     # Finnish: compounds give Wiktionary over 120,000 nouns; those with one sense are left out (5 MB otherwise).
     'fi': Lang(FI, min_senses=2),

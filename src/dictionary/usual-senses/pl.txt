@@ -238,6 +238,7 @@ zwalić	knock
 zwrot	return
 zwykle	usually
 zyskać	gain
+łańcuch	Noun	chain
 śmiało	boldly
 świadczenie	benefit
 żałosny	pathetic

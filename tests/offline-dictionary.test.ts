@@ -19,6 +19,7 @@ import {
   dictionaryBuild,
   type DictionaryIndex,
   type DictionaryStorage,
+  definitionHtml,
 } from '../src/dictionary/offline-dictionary';
 import { dictionaryBuildOnSite, dropDictionary, updateDictionary } from '../src/app/offline-dictionaries';
 
@@ -284,6 +285,95 @@ describe('a form looked up offline', () => {
     expect(result.ok && result.entry.lemma).toBe('دستوري');
     expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['constitutional']);
   });
+
+  // Until 24 Dec 2026 6,700 Ukrainian and 400 Russian lines gave the verb's aspect as part of its name.
+  it.each([
+    ['uk', 'знає', 'знати', '@зна́ти impf@third-person singular present of зна́ти impf (znáty)'],
+    ['ru', 'купила', 'купить', '@купи́ть pf@feminine singular past indicative of купи́ть pf (kupítʹ)'],
+    ['uk', 'ефектував', 'ефектувати', '@ефектува́ти impf or pf@masculine singular past of ефектува́ти impf or pf (efektuváty)'],
+  ])('leads to the verb when the line prints its aspect after it (%s %s)', async (language, form, verb, line) => {
+    serveOnePart(language, [`${verb}\tVerb\tto do it`, `${form}\tVerb\t${line}`]);
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, form);
+    expect(result.ok && result.entry.lemma).toBe(verb);
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['to do it']);
+  });
+
+  it('keeps a second word that is no grammar mark', () => {
+    expect(definitionHtml('@denkst du@contraction of denkst du', 'German', 'de')).toContain('title="denkst du"');
+  });
+
+  it('reads a line the export marked already once, without showing its marks (24 Dec 2026)', () => {
+    expect(definitionHtml('@är@pronunciation spelling of är', 'Swedish', 'sv')).not.toContain('@');
+    expect(definitionHtml('@अंदर@alternative spelling of अंदर (andar)', 'Hindi', 'hi')).toContain('title="अंदर"');
+  });
+
+  it('leaves out the gender printed after a Swedish sense', () => {
+    expect(definitionHtml('heat, warmth (high temperature) c', 'Swedish', 'sv')).toBe('heat, warmth (high temperature)');
+    expect(definitionHtml('the letter c', 'English', 'en')).toBe('the letter c');
+  });
+});
+
+describe('a name in another case than its page, offline', () => {
+  // "в Барселоні" showed "No definition was found" though Барселона has a page (new text, 24 Dec 2026).
+  it.each([
+    ['uk', 'Барселоні', 'Барселона\tProper noun\tBarcelona (a city in Spain)', 'Barcelona (a city in Spain)'],
+    ['ru', 'Лондоном', 'Лондон\tProper noun\tLondon (the capital city of the United Kingdom)', 'London (the capital city of the United Kingdom)'],
+  ])('is found by its dictionary form (%s %s)', async (language, printed, line, text) => {
+    serveOnePart(language, [line]);
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, printed.toLocaleLowerCase(), { printed, opening: false });
+    expect(result.ok && result.entry.definitions.map((d) => d.text)).toEqual([text]);
+  });
+});
+
+describe('a line that only says which form of a word this is, offline', () => {
+  it.each([
+    ['uk', 'пліткуватиме', 'пліткувати', 'third-person singular synthetic future indicative of пліткува́ти impf (plitkuváty)'],
+    ['pl', 'serwisie', 'serwis', 'vocative/locative singular of serwis'],
+    ['id', 'merenggang', 'renggang', 'active of renggang'],
+    ['fi', 'puin', 'puida', 'first-person singular present/past indicative of puida'],
+    ['tr', 'halatımıza', 'halat', 'first-person plural single-possession possessive dative of halat'],
+  ])('leads to the word it names, though the export does not mark it (%s %s)', async (language, form, word, line) => {
+    serveOnePart(language, [`${word}\tNoun\tits meaning`, `${form}\tNoun\t${line}`]);
+    expect(await downloadDictionary(language)).toBe('done');
+    const result = await lookupWord(language, form);
+    expect(result.ok && result.entry.lemma).toBe(word);
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['its meaning']);
+  });
+
+  it.each(['degree of purity', 'plural of the same kind', 'past of a country', 'first of all', 'possession of weapons'])('keeps "%s" as a definition', (line) => {
+    expect(definitionHtml(line, 'X', 'xx')).not.toContain('form-of-definition');
+  });
+});
+
+describe('a line that only names another spelling of the word, offline', () => {
+  // The export does not mark these as pointers, so "văn hóa" showed the name of a spelling and no meaning (24 Dec 2026).
+  it('leads to the word it names, as on Wiktionary\'s page', async () => {
+    serveOnePart('vi', ['văn hoá\tNoun\tculture', 'văn hóa\tNoun\tTraditional tone placement spelling of văn hoá.']);
+    expect(await downloadDictionary('vi')).toBe('done');
+    const result = await lookupWord('vi', 'văn hóa');
+    expect(result.ok && result.entry.lemma).toBe('văn hoá');
+    expect(result.ok && result.entry.lemmaDefinitions?.map((d) => d.text)).toEqual(['culture']);
+  });
+
+  it.each([
+    ['post-1990 spelling of naître', 'naître'],
+    ['(informal) nuqtaless form of आख़री (āxrī)', 'आख़री'],
+    ['Traditional tone placement spelling of cộng hoà liên bang (“federal republic”).', 'cộng hoà liên bang'],
+    ['Former spelling of Akt which is no longer standard.', 'Akt'],
+    ['(Mandarin) erhua form of 雜貨鋪／杂货铺 (záhuòpù)', '雜貨鋪'],
+  ])('reads %s as naming %s', (line, word) => {
+    const link = /form-of-definition-link.*title="([^"]*)"/u.exec(definitionHtml(line, 'X', 'xx'));
+    expect(link?.[1]).toBe(word);
+  });
+
+  it.each(['a form of punishment', 'to sterilize a woman as a form of punishment', 'system of government, form of government', 'respectful form of address for any elder man', 'Combined form of oby + -m'])(
+    'keeps %s as a definition',
+    (line) => {
+      expect(definitionHtml(line, 'X', 'xx')).not.toContain('form-of');
+    },
+  );
 });
 
 describe('an Arabic word printed with its vowels, offline', () => {
@@ -331,9 +421,9 @@ describe('a dictionary downloaded before the site rebuilt it', () => {
     expect(old).not.toBe(dictionaryBuildOnSite('es'));
     Object.assign(state, build(LINES, 4, 'b'));
     state.fail = 'b1.txt.gz';
-    // A failed update says nothing and keeps the stored dictionary whole.
+    // A failed update says nothing and keeps the stored dictionary whole, with what arrived of the new one for next time.
     expect(await updateDictionary('es')).toBe('failed');
-    expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/index.json']);
+    expect(cache.stored()).toEqual(['es/a0.txt.gz', 'es/a1.txt.gz', 'es/a2.txt.gz', 'es/b0.txt.gz', 'es/index.json']);
     expect((await offlineSections('es', 'casar'))?.[0]?.definitions).toEqual(['to marry']);
     state.fail = null;
     expect(await updateDictionary('es')).toBe('done');

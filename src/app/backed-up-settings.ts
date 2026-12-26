@@ -28,6 +28,7 @@ import { cleanSorted, mergeSorted, SORT_SIZE_KEY, sortSize, SORTED_KEY } from '.
 import { LISTEN_VOICE_KEY, listenVoiceChoice, READ_ALOUD_KEY, readsAloud, SOUNDS_KEY, soundsOn, VIBRATION_KEY, vibrationOn } from '../sound/settings';
 import { GESTURE_SCHEME_KEY, gestureScheme, OFFERED_SCHEMES } from './gesture-scheme';
 import type { GestureScheme } from '../reader/gestures';
+import { isStoredLevelNames, keepLevelNames, LEVEL_NAMES_KEY, type StoredLevelNames } from './level-names';
 import { READ_PAST_KEY, readPastKnown } from './read-past';
 import { mergeShown, SORT_FIRST_KEY } from './sort-first';
 import { cleanQuickMarks, mergeQuickMarks, QUICK_MARKS_KEY } from '../vocab/quick-marks';
@@ -391,6 +392,14 @@ export const SETTINGS: Setting[] = [
     apply: (v) => {
       readingHand.value = v === 'left' ? 'left' : 'right';
     },
+  },
+  {
+    name: 'levelNames',
+    said: 'the names on the level buttons',
+    key: LEVEL_NAMES_KEY,
+    format: 'text',
+    clean: (v) => (isStoredLevelNames(v) ? v : undefined),
+    apply: (v) => keepLevelNames(v as StoredLevelNames),
   },
   {
     name: 'practiceStartSteps',

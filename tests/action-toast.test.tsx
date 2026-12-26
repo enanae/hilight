@@ -4,7 +4,8 @@ import { Toasts } from '../src/app/components/Toasts';
 import { PanelMessage } from '../src/app/components/word-panel/PanelHead';
 import { sheetOverSlip, updateOffer } from '../src/app/offers';
 import { ask, putAway, waitingRequests, addReadingTime, READING_CAP_MS } from '../src/app/requests';
-import { actionToast, showUndo, toasts } from '../src/app/state';
+import { clearHeaderNote, showHeaderNote } from '../src/app/panel-state';
+import { actionToast, showError, showUndo, toasts } from '../src/app/state';
 
 afterEach(() => {
   cleanup();
@@ -13,6 +14,7 @@ afterEach(() => {
   waitingRequests.value = [];
   toasts.value = [];
   sheetOverSlip.value = false;
+  clearHeaderNote();
 });
 
 describe('the offer of a new version (R22 ruth-3)', () => {
@@ -92,5 +94,51 @@ describe('the message with a button', () => {
     expect(back[0]!.closest('.hl-popup')).toBeNull();
     fireEvent.click(back[0]!);
     expect(run).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('a failure while a word is open on a phone (25 Dec 2026: it was shown behind the word panel)', () => {
+  const overAWord = () => {
+    sheetOverSlip.value = true;
+    render(
+      <>
+        <Toasts />
+        <div class="hl-popup">
+          <PanelMessage />
+        </div>
+      </>,
+    );
+  };
+  const inPanel = (element: Element) => element.closest('.hl-popup') !== null;
+
+  it('shows once, above the word sheet, where Try again can be pressed', () => {
+    const retry = vi.fn();
+    overAWord();
+    act(() => showError('The download stopped before it finished. Try again.', retry));
+    const shown = screen.getAllByRole('alert');
+    expect(shown).toHaveLength(1);
+    expect(inPanel(shown[0]!)).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('can be put away, and comes before what was just done in the panel', () => {
+    overAWord();
+    act(() => showHeaderNote({ text: 'End of the note' }));
+    act(() => showError('The download stopped before it finished.'));
+    expect(screen.queryByText('End of the note')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.getByText('End of the note')).toBeTruthy();
+  });
+
+  it('goes back to the page once the word is closed, and leaves an Undo of the page where it was', () => {
+    overAWord();
+    act(() => showUndo('Done', async () => {}));
+    expect(inPanel(screen.getByRole('button', { name: 'Undo' }))).toBe(false);
+    act(() => showError('The download stopped before it finished.'));
+    act(() => void (sheetOverSlip.value = false));
+    expect(inPanel(screen.getByRole('alert'))).toBe(false);
   });
 });

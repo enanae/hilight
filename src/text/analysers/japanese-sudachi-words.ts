@@ -43,6 +43,7 @@
  */
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
+import { withSuffixSenses } from './japanese-suffixes';
 import { japaneseWordClass } from './japanese-word-class';
 import { hasKanji } from '../furigana';
 
@@ -335,7 +336,7 @@ export function sudachiTokens(text: string, allPieces: readonly SudachiPiece[]):
   }
   flushRun();
   if (position < text.length) tokens.push({ text: text.slice(position), isWord: false });
-  return tokens;
+  return withSuffixSenses(tokens);
 }
 
 /** A synchronous analyser over Sudachi in the same thread (for tests; the app runs Sudachi in a worker). */

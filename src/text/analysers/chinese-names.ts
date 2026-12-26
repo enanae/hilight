@@ -121,3 +121,24 @@ export function spelledNames(single: readonly (string | null)[]): [number, numbe
   }
   return out;
 }
+
+/**
+ * Family names a person's name starts with, most used first, in Simplified spelling. Those that begin many other words
+ * (高 "tall", 白 "white", 方, 石, 万, 文, 金, 于) are left out.
+ */
+const FAMILY_NAMES = new Set(
+  Array.from('王李张刘陈杨赵黄周吴徐孙胡朱林何郭罗梁宋郑谢韩唐冯董萧肖程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎潘杜戴夏钟汪姜范姚谭廖邹熊陆郝孔崔康邱秦江顾侯邵孟龙段雷钱汤尹黎乔贺赖龚齐霍聂宁裴庄颜俞章鲁葛韦毕倪严牛温芦季樊兰殷施陶洪翟骆谷'),
+);
+/** The longest name of a person that starts with a family name: 諸葛 and other family names of two are rare. */
+const LONGEST_PERSON = 3;
+
+/**
+ * What to say of a word no dictionary has, kept whole because it is a name (spelledNames, bookNames); undefined where
+ * nothing tells. Its characters' own meanings said "together, complete + lucky + ordinary" of 齐瑞凡 (25 Dec 2026).
+ */
+export function nameGloss(word: string): string | undefined {
+  const characters = Array.from(keyOf(word));
+  if (characters.length < SHORTEST) return undefined;
+  if (FAMILY_NAMES.has(characters[0]!) && characters.length <= LONGEST_PERSON) return "probably a person's name";
+  return characters.every((character) => SPELLING.has(character)) ? 'a foreign name, written as it sounds' : undefined;
+}

@@ -1,8 +1,8 @@
 /**
  * The book card at the top of "Try on your book" (story S2): a few lines of
  * the reader's own book, from the first word on screen, set as the book is
- * (its size, line spacing, edge and colours), with a small copy of the
- * toolbar at its top or bottom, where the reader put it. A chapter's number
+ * (its size, line spacing, edge and colours), between the
+ * reading screen's own top and bottom bar, drawn small (page-picture.tsx). A chapter's number
  * and title are left out, so that it shows running text. The text scrolls up
  * and down, in a frame that ends at a whole line. Without a book open, the language's sample sentence.
  *
@@ -31,7 +31,9 @@ import { clickChangesLevel, closeRing, hoverRing, levelRing, pinRing, showRing }
 import { levelSetBy } from '../../level-source';
 import { LINE_SPACINGS, fontSample, fontSize, justify, language, levels, lineSpacing, showError, vocabularyVersion } from '../../state';
 import { shortGloss, useLookup } from '../vocab/meaning';
-import { titleOf } from '../../book-titles';
+import { useWordTypes } from '../../../dictionary/word-types';
+import { bottomBarShows } from '../../bottom-bar';
+import { OpenBookFoot, OpenBookHead } from '../page-picture';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 
 /** What a gesture on the card does: the definition, one level along (a click), the tap rule (QM3), or the strip of levels. */
@@ -74,7 +76,7 @@ export function BookCard(): JSX.Element {
 
   return (
     <div class="book-card">
-      <MiniRunningHead />
+      <OpenBookHead />
       <div ref={frame} class="book-card-text">
         <div
           ref={host}
@@ -82,31 +84,8 @@ export function BookCard(): JSX.Element {
           style={{ '--hl-font-size': `${fontSize.value}px`, '--hl-line-factor': String(LINE_SPACINGS[lineSpacing.value]) }}
         />
       </div>
-      <MiniFootline />
+      <OpenBookFoot shows={bottomBarShows.value} />
       {meaningOf !== null && <MeaningBubble key={meaningOf} word={meaningOf} lang={lang} onClose={() => setMeaningOf(null)} />}
-    </div>
-  );
-}
-
-/** The reading screen's top line, small: the book's title. Only a picture of the page around the text. */
-function MiniRunningHead(): JSX.Element {
-  const title = (reader.book.value && titleOf(reader.book.value)) ?? 'Your book';
-  return (
-    <div class="book-card-head" aria-hidden="true">
-      <span class="book-card-title">
-        {title}
-        <Icon name="chevron-down" class="book-card-caret" />
-      </span>
-    </div>
-  );
-}
-
-/** The footline's look, small: a bar and ⋯ (Footline.tsx). Only a picture of where the footline is. */
-function MiniFootline(): JSX.Element {
-  return (
-    <div class="book-card-foot" aria-hidden="true">
-      <span class="book-card-bar" />
-      <span>⋯</span>
     </div>
   );
 }
@@ -114,7 +93,8 @@ function MiniFootline(): JSX.Element {
 /** The word's short definition. */
 function MeaningBubble({ word, lang, onClose }: { word: string; lang: string; onClose(): void }): JSX.Element {
   const result = useLookup(lang, word, 0);
-  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry) || 'No short definition' : NO_DEFINITION;
+  const types = useWordTypes(lang);
+  const gloss = result === null ? '…' : result.ok ? shortGloss(result.entry, { language: lang, word }, types) || 'No short definition' : NO_DEFINITION;
   return (
     <div class="book-card-bubble" role="status">
       <button type="button" class="book-card-bubble-close" aria-label="Close the definition" onClick={onClose}>

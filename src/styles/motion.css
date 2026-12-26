@@ -19,7 +19,7 @@
       follows a finger: a drag moves with the finger, and on letting go carries on at the finger's speed
       (drag-motion.ts). Nothing pressed moves out from under the finger (2.1).
    6. A message fades in where it appears; it does not travel.
-   7. With reduced motion everything is at once (style.css turns every transition and animation off; motion.ts checks
+   7. With reduced motion everything is at once (base.css turns every transition and animation off; motion.ts checks
       the same wish for motion started from code).
 
    Only transform, translate and opacity move: they do not lay the book out again (drag-lag rules), and no value is
@@ -131,7 +131,7 @@
 }
 /* Except the first screen, which takes over from the same page drawn before the script ran (index.html): fading it in
    from nothing flashed the whole screen pale (Ane, 17 Dec, "the korean book loads a bit glitchily"). A book's loading
-   page then lifts off the finished page in one fade (style.css, .lifting). The start page too: on a first visit it
+   page then lifts off the finished page in one fade (loading.css, .lifting). The start page too: on a first visit it
    faded in once under the header drawn before the script ran (launch checklist F2, 20 Dec). */
 [data-first-screen] .upload-area:not(.hidden),
 [data-first-screen] .reader-area.open {

@@ -11,7 +11,7 @@
  */
 import type { Token } from '../tokenizer';
 import type { JapaneseWordData } from './index';
-import type { KeptPart } from './kept-splits';
+import type { ReadPart } from './kept-splits';
 import { tokensBetween } from './tokens-between';
 
 /** The words marked while one pack was in use. */
@@ -37,16 +37,16 @@ export type Otherwise = (stretch: readonly Token[], words: ReadonlySet<string>, 
 const ENDS_SENTENCE = /[。！？!?…」』）]$/u;
 
 /** The other pack's reading of a book, from what was kept of it. A paragraph is made into words when it is first asked for. */
-export function otherReadingOf<Piece>(parts: readonly KeptPart<Piece>[], toTokens: (text: string, pieces: readonly Piece[]) => Token[]): OtherReading | null {
-  const pieces = new Map<string, readonly Piece[]>();
-  for (const part of parts) if (!part.forms) part.texts.forEach((text, i) => pieces.set(text, part.pieces[i] ?? []));
+export function otherReadingOf<Piece>(parts: readonly ReadPart<Piece>[], toTokens: (text: string, pieces: readonly Piece[]) => Token[]): OtherReading | null {
+  const pieces = new Map<string, () => readonly Piece[]>();
+  for (const part of parts) if (!part.forms) part.texts.forEach((text, i) => pieces.set(text, () => part.piecesOf(i)));
   if (pieces.size === 0) return null;
   const made = new Map<string, Token[]>();
   const whole = (text: string): Token[] | undefined => {
     const known = made.get(text);
     const kept = pieces.get(text);
     if (known || !kept) return known;
-    const tokens = toTokens(text, kept);
+    const tokens = toTokens(text, kept());
     made.set(text, tokens);
     return tokens;
   };

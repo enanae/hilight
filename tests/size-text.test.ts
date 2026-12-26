@@ -1,6 +1,6 @@
 // Sizes in Settings › Data, as a reader reads them (design check, 17 Dec: "about 10737 MB more").
 import { describe, expect, it } from 'vitest';
-import { sizeText } from '../src/app/components/settings/DataPage';
+import { sizeText } from '../src/app/size-text';
 
 describe('sizeText', () => {
   it('says kilobytes, megabytes and gigabytes', () => {

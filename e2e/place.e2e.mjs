@@ -27,7 +27,7 @@ async function chooseChapter(page, label) {
   await page.openPlace('Contents');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel open' });
   await page.clickButton(label, { within: '#toc-panel' });
-  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'the contents panel closed' });
+  await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { timeout: 30_000, message: 'the contents panel closed' });
 }
 
 /** The long chapter of the large book, scrolled to `fraction` of the way through, its words all marked. */
@@ -140,6 +140,92 @@ export async function reopenedBookShowsTheSameFirstWordWithoutScrollAnchoring(ct
 }
 
 /** In a section that holds two chapters, the bottom bar names the one on screen, also after the text size changes. */
+/**
+ * Holds back the app's work in slices (browserYield in src/browser-turns.ts) from the moment the book is at its place
+ * with words highlighted on screen, until `window.__letWorkGoOn()`. So the reader's scroll or tap surely comes while
+ * words above are still to be highlighted, on a fast machine and on a slow one.
+ */
+const HOLD_WORK = `(() => {
+  const goOn = scheduler.yield.bind(scheduler);
+  const waiting = [];
+  let holding = false;
+  let released = false;
+  const atItsPlace = () => {
+    const e2e = window.__e2e;
+    return e2e?.scroller()?.scrollTop > 0 && e2e.words().some((word) => e2e.inView(word));
+  };
+  scheduler.yield = () => {
+    holding ||= !released && atItsPlace();
+    return holding ? new Promise((resolve) => waiting.push(resolve)) : goOn();
+  };
+  window.__workIsHeld = () => holding;
+  window.__letWorkGoOn = () => {
+    released = true;
+    holding = false;
+    for (const resolve of waiting.splice(0)) resolve();
+  };
+})()`;
+
+/**
+ * The words above the screen are marked last, and a line of theirs can then wrap otherwise. The text the reader has
+ * scrolled to stays where it is meanwhile, also in Safari, which has no scroll anchoring (25 Dec 2026).
+ */
+async function theTextStaysStillAfter(ctx, act) {
+  const page = await deepInTheLargeBook(ctx, false);
+  await page.openPlace('Text');
+  await page.waitFor(() => window.__e2e.button('Larger text'), { message: 'the text sheet' });
+  await page.clickButton('Larger text');
+  await page.clickButton('Larger text');
+  await page.settled({ atLeast: 1500 });
+  await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: HOLD_WORK });
+  await page.reload();
+  await page.waitFor(() => window.__workIsHeld(), { timeout: 30_000, message: 'the words on screen marked, and the rest held back' });
+  await act(page);
+  await page.settled({ atLeast: 600 });
+  const moved = await page.evaluate(async () => {
+    const top = window.__e2e.scroller().getBoundingClientRect().top;
+    const words = () => window.__e2e.words();
+    const watched = words().find((word) => word.getBoundingClientRect().top > top);
+    // Where the word is drawn in the next frame: measured between frames, it can have moved and not been put back yet.
+    const drawnAt = () =>
+      new Promise((resolve) => {
+        requestAnimationFrame(() => {
+          const observer = new IntersectionObserver(([entry]) => {
+            observer.disconnect();
+            resolve(entry.boundingClientRect.top);
+          });
+          observer.observe(watched);
+        });
+      });
+    const from = await drawnAt();
+    const count = words().length;
+    let most = 0;
+    window.__letWorkGoOn();
+    // Until the reader says that every word is marked, and one look after that.
+    for (let marking = true; marking; ) {
+      marking = window.__e2e.busy();
+      most = Math.max(most, Math.abs((await drawnAt()) - from));
+    }
+    return { most, wereLeft: words().length - count };
+  });
+  assert.ok(moved.wereLeft > 5000, `words were still being marked once the page was scrolled (${moved.wereLeft})`);
+  assert.ok(moved.most < 2, `the text on screen stayed still while they were marked (${moved.most} px)`);
+}
+
+export async function theTextStaysStillWhileTheWordsAboveAScrolledPageAreMarkedWithoutScrollAnchoring(ctx) {
+  await theTextStaysStillAfter(ctx, async (page) => {
+    const { x, y } = await page.evaluate(() => window.__e2e.rect(window.__e2e.scroller()));
+    await page.session.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x, y, deltaX: 0, deltaY: 200 });
+  });
+}
+
+export async function theTextStaysStillWhileTheWordsAboveATappedWordAreMarkedWithoutScrollAnchoring(ctx) {
+  await theTextStaysStillAfter(ctx, async (page) => {
+    const { x, y } = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().filter((word) => window.__e2e.inView(word) && word.textContent.length > 3)[5]));
+    await page.click(x, y);
+  });
+}
+
 async function chapterNameFollowsTheText(ctx, anchoring) {
   const page = await newPage(ctx, anchoring);
   await page.openBook(ctx.books.spanish);

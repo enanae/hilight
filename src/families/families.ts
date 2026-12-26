@@ -101,7 +101,7 @@ export interface CharactersData {
 export type FamilyData = RootsData | SyllablesData | LettersData | CharactersData;
 
 /** The languages that have a family file. */
-export const FAMILY_LANGUAGES: readonly string[] = ['ar', 'es', 'ko', 'nb', 'da', 'de', 'en', 'fi', 'fr', 'hi', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'zh'];
+export const FAMILY_LANGUAGES: readonly string[] = ['ar', 'es', 'ko', 'nb', 'da', 'de', 'en', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk', 'zh'];
 
 /** A word of a family, with what the file says about it. */
 export interface Relative extends WordFacts {

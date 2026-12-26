@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { whileWorking } from '../while-working';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { percentText } from '../../percent';
 import { noTranslationLine } from '../../phrases/why-none';
@@ -268,7 +269,7 @@ export function PhraseTranslation({
             To translate {languageName(from)} into {languageName(to)} on this device, a one-time download is needed.
           </p>
           <div class="phrase-translation-actions">
-            <button type="button" class="btn-secondary" onClick={() => void go(true)}>
+            <button type="button" class="btn-secondary" onClick={whileWorking(() => go(true))}>
               Download and translate
             </button>
             <button
@@ -303,7 +304,7 @@ export function PhraseTranslation({
           <p class="hint">{noTranslationLine(state.kind === 'offline' ? { kind: 'offline' } : { kind: 'download', mb: state.downloadMb }, languageName(from), saved)}</p>
           <div class="phrase-translation-actions">
             {state.kind === 'declined' && (
-              <button type="button" class="btn btn-secondary btn-small" onClick={() => void go(true)}>
+              <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => go(true))}>
                 Download
               </button>
             )}
@@ -319,7 +320,7 @@ export function PhraseTranslation({
             {compact ? 'HiLight could not translate this.' : state.message}
           </p>
           <div class="phrase-translation-actions">
-            <button type="button" class="btn btn-secondary btn-small" onClick={() => void (state.message === TRANSLATION_TOO_SLOW ? run() : go(true))}>
+            <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => (state.message === TRANSLATION_TOO_SLOW ? run() : go(true)))}>
               Try again
             </button>
             {link}
@@ -336,7 +337,7 @@ export function PhraseTranslation({
             {link}
             {extra?.('link')}
             {!compact && offersShare() && (
-              <button type="button" class="btn btn-secondary btn-small" onClick={() => void navigator.share({ text }).catch(() => {})}>
+              <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => navigator.share({ text }).catch(() => {}))}>
                 {/* It opens the share sheet, where the reader picks an app: said as that (promise A-017). */}
                 {`Share the ${noun} with another app`}
               </button>

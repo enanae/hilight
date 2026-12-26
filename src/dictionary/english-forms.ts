@@ -56,6 +56,9 @@ const IRREGULAR: Record<string, string> = (() => {
   return table;
 })();
 
+/** The irregular forms that are a verb's own: "went", "going"; not "men" or "could". */
+const VERB_FORMS: Record<string, string> = Object.fromEntries(Object.entries(IRREGULAR).filter(([form]) => !(form in OTHER_FORMS) || form.endsWith('ing')));
+
 /** "stopp" → "stop"; "liv" stays (the -e taken off with -ed is matched by `sameBase`). */
 const undouble = (stem: string) => (/([b-df-hj-np-tv-z])\1$/.test(stem) && !/(?:ll|ss|ff|zz)$/.test(stem) ? stem.slice(0, -1) : stem);
 
@@ -74,3 +77,33 @@ export function englishBase(word: string): string {
 
 /** Two base forms that are the same word: "liv" (from "lived") and "live". */
 export const sameBase = (a: string, b: string) => a === b || `${a}e` === b || `${b}e` === a;
+
+/** A stem that is a whole verb once its ending is off: "walk", "fill", "look", "open"; not "liv" or "decid", which lack an -e. */
+const WHOLE_STEM = /(?<!cr)(?!ui)[aeiou][aeiou][dfklmnprt]$|(?:[aeo]w|[aeo]y|[^aeiou]y)$|[aeiou].*[^aeiou](?:en|er)$|[aeiou].*(?:ll|ss|ff|zz|ck|sh|ch|lk|nk|rk|sk|ld|nd|rd|lt|nt|rt|st|ct|pt|lp|mp|rm|rn|wn|xt)$/;
+
+/** A stem that lacks its -e: "liv", "forc", "creat", "decid", "requir", "rais", "chang", "handl", "hop". */
+const LACKS_E = /(?:[vcuz]|[^aeio]at|[iu]at|creat|[^ao]id|[^a]ir|[^o]ur|[iou]s|[ae]ng|[dr]g|[bdgkpt]l|[lnr]s)$|^[^aeiou]*[aeiou][bdkmnprt]$/;
+
+/**
+ * The verb the words start with in its dictionary form, where its spelling shows it: "planned the trip" is "plan the
+ * trip", "went" is "go". The words themselves where it does not ("visited": visit, but "invited": invite) or where the
+ * first word is no such form.
+ */
+export function startingInBaseForm(words: string): string {
+  const [, first = '', rest = ''] = /^([a-z]+)(.*)$/su.exec(words) ?? [];
+  const base = VERB_FORMS[first] ?? regularBase(first);
+  return base ? base + rest : words;
+}
+
+/** Nouns and pronouns in -ing or -ed that are no verb's form. */
+const NO_VERB = new Set(['morning', 'evening', 'nothing', 'something', 'anything', 'everything', 'during', 'ceiling', 'wedding', 'hundred', 'sacred', 'naked', 'wicked', 'indeed', 'according']);
+
+function regularBase(word: string): string | null {
+  if (NO_VERB.has(word)) return null;
+  if (/[^aeiou]ied$/.test(word) && word.length > 4) return `${word.slice(0, -3)}y`;
+  const stem = /^(.{2,})(?:ed|ing)$/.exec(word)?.[1];
+  if (!stem) return null;
+  if (WHOLE_STEM.test(stem)) return stem;
+  if (undouble(stem) !== stem) return undouble(stem);
+  return LACKS_E.test(stem) ? `${stem}e` : null;
+}

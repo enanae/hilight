@@ -57,7 +57,7 @@ const TOTAL_LINE = /^#total\t(\d+)$/u;
  * Read a word list: one word per line, followed by a tab and its count when the
  * corpus has it; a first line "#total<TAB>count" gives the corpus's total.
  */
-export function parseWordCounts(text: string): WordCounts {
+export function parseWordCounts(text: string): WordCounts & { counts: Map<string, number> } {
   const counts = new Map<string, number>();
   let total = NO_TOTAL;
   for (const line of text.split('\n')) {
@@ -88,7 +88,7 @@ export function keysOf(pieces: readonly string[], between = ''): (start: number,
 }
 
 /** How good a word found `count` times is in a split: higher is better. */
-function scoreOf(count: number | undefined, list: WordCounts): number {
+export function scoreOf(count: number | undefined, list: WordCounts): number {
   return Math.log(((count ?? 0) + UNSEEN) / list.total) + (list.perWord ?? PER_WORD);
 }
 

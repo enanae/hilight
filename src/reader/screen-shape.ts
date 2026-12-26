@@ -2,7 +2,7 @@
 
 import { PHONE_WIDTH } from '../screen-size';
 
-/** The screens on which vertical text turns whole pages (story VR7): phones, as the foot margin (style.css). */
+/** The screens on which vertical text turns whole pages (story VR7): phones, as the foot margin (reader-area.css). */
 export const PAGED_SCREEN = PHONE_WIDTH; // as PAGED_SCREEN in app/vertical-foot.ts
 
 /** Whether the screen is wide enough for two pages side by side (not a paged screen). */

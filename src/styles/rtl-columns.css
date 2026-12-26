@@ -25,7 +25,7 @@
     transform: translateX(calc(-100% - var(--layers-gap)));
   }
   :root[data-book-dir='rtl'] .modal.frame-column {
-    inset: calc(var(--frame-top) + var(--layers-gap)) auto calc(var(--frame-last-h) + var(--layers-gap)) var(--layers-gap);
+    inset: calc(var(--frame-top) + var(--layers-gap)) auto calc(var(--hl-foot-h) + var(--layers-gap)) var(--layers-gap);
     box-shadow: var(--shadow-panel-left);
   }
   :root[data-book-dir='rtl'] .modal.frame-column[open] {

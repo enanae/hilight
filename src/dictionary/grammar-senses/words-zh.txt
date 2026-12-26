@@ -1,0 +1,1486 @@
+# Chinese: HiLight's own short definitions of common words that are not grammar words (25 Dec 2026), mostly single
+# characters. CC-CEDICT lists a character's senses by their history, so 張 "sheet" was "to open up", 帶 "to take along"
+# "band; belt; girdle" and 曾 "once" "great-grandfather". Chosen from what each word became in 10,539 translated sentences of
+# news, Wikipedia and novels, and written by hand. A measure word has a line of the class Classifier, which is read
+# where the word follows a number or 這, 那, 每 (src/text/chinese-class-in-context.ts), and stands after its other uses.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them. Traditional, then Simplified.
+張	Proper noun	Zhang (a family name)
+張	Verb	to open, to spread
+張	Classifier	sheet, piece (for flat things: paper, photos, tables)
+张	Proper noun	Zhang (a family name)
+张	Verb	to open, to spread
+张	Classifier	sheet, piece (for flat things: paper, photos, tables)
+條	Noun	strip, long thin piece
+條	Classifier	counts long, thin things: roads, fish, trousers
+条	Noun	strip, long thin piece
+条	Classifier	counts long, thin things: roads, fish, trousers
+名	Noun	name
+名	Classifier	counts people by their job or role
+場	Noun	place, field
+場	Classifier	counts events: matches, shows, wars, rain
+场	Noun	place, field
+场	Classifier	counts events: matches, shows, wars, rain
+件	Classifier	piece, item (for clothes, matters, things)
+座	Noun	seat
+座	Classifier	counts mountains, cities, bridges, buildings
+項	Classifier	item (for projects, tasks, rules)
+项	Classifier	item (for projects, tasks, rules)
+部	Noun	part, section, department
+部	Classifier	counts films, books, machines
+家	Noun	home, family
+家	Suffix	-ist, -er (an expert: 科學家 scientist)
+家	Classifier	counts shops, companies, families
+層	Classifier	floor, layer
+层	Classifier	floor, layer
+屆	Classifier	counts events held at set times: the 5th Games, this year's class
+届	Classifier	counts events held at set times: the 5th Games, this year's class
+份	Noun	share, part
+份	Classifier	portion, copy (for shares, papers, meals, gifts)
+顆	Classifier	counts small round things: stars, teeth, hearts
+颗	Classifier	counts small round things: stars, teeth, hearts
+片	Noun	film; flat, thin piece
+片	Classifier	slice, piece, stretch (for flat pieces and wide areas)
+輛	Classifier	counts cars and bicycles
+辆	Classifier	counts cars and bicycles
+支	Verb	to support, to pay
+支	Classifier	counts pens, songs, teams
+枝	Noun	branch
+枝	Classifier	counts pens, flowers on a stem
+枚	Classifier	counts small things: coins, medals, stamps, bombs
+艘	Classifier	counts ships
+架	Noun	stand, shelf
+架	Classifier	counts planes, pianos, machines
+番	Classifier	time, round (for turns and efforts)
+篇	Classifier	counts articles, essays, stories
+集	Verb	to gather
+集	Classifier	episode, volume
+台	Noun	stage, platform
+台	Proper noun	Taiwan
+台	Classifier	counts machines: computers, televisions
+臺	Noun	stage, platform
+臺	Proper noun	Taiwan
+臺	Classifier	counts machines: computers, televisions
+處	Noun	place, part
+處	Classifier	counts places and spots
+处	Noun	place, part
+处	Classifier	counts places and spots
+棟	Classifier	counts buildings
+栋	Classifier	counts buildings
+幢	Classifier	counts buildings
+期	Noun	period of time
+期	Classifier	issue, term (for magazines, courses, stages)
+句	Classifier	sentence, line (for things said)
+雙	Adjective	double, both
+雙	Classifier	pair
+双	Adjective	double, both
+双	Classifier	pair
+首	Adjective	first
+首	Classifier	counts songs and poems
+款	Noun	money, sum
+款	Classifier	model, style (for products)
+塊	Noun	lump, block
+塊	Classifier	piece, lump
+塊	Classifier	yuan (money, as people say it)
+块	Noun	lump, block
+块	Classifier	piece, lump
+块	Classifier	yuan (money, as people say it)
+批	Verb	to criticise, to approve in writing
+批	Classifier	group, batch
+套	Verb	to put over, to cover
+套	Classifier	set, suit
+代	Noun	period, dynasty
+代	Verb	to do in place of someone
+代	Classifier	generation
+副	Adjective	vice-, deputy
+副	Classifier	pair, set (for glasses, gloves, cards)
+封	Verb	to seal, to close
+封	Classifier	counts letters
+棵	Classifier	counts trees and plants
+頂	Noun	top
+頂	Verb	to push against, to replace
+頂	Classifier	counts hats and tents
+顶	Noun	top
+顶	Verb	to push against, to replace
+顶	Classifier	counts hats and tents
+股	Noun	share (in a company)
+股	Classifier	stream, burst (for smells, forces, currents of air)
+局	Noun	office, bureau
+局	Noun	situation
+局	Classifier	round, game (for matches)
+筆	Noun	pen
+筆	Classifier	sum (for money and deals)
+笔	Noun	pen
+笔	Classifier	sum (for money and deals)
+趟	Classifier	trip, time (for journeys)
+輪	Noun	wheel
+輪	Verb	to take turns
+輪	Classifier	round (of a match or of talks)
+轮	Noun	wheel
+轮	Verb	to take turns
+轮	Classifier	round (of a match or of talks)
+道	Verb	to say (after 說 or before a quotation)
+道	Noun	road, way
+道	Classifier	counts lines, doors, dishes, questions
+尊	Verb	to respect
+尊	Classifier	counts statues and cannons
+頭	Noun	head
+頭	Adjective	first (before a number)
+頭	Classifier	counts cattle, pigs, elephants
+头	Noun	head
+头	Adjective	first (before a number)
+头	Classifier	counts cattle, pigs, elephants
+卷	Verb	to roll up
+卷	Classifier	volume, roll
+捲	Verb	to roll up
+幅	Classifier	counts paintings and pictures
+席	Noun	seat, feast, mat
+席	Classifier	seat (in a parliament)
+頓	Verb	to pause, to stop for a moment
+頓	Classifier	counts meals and beatings
+顿	Verb	to pause, to stop for a moment
+顿	Classifier	counts meals and beatings
+根	Noun	root
+根	Classifier	counts long, thin things: sticks, hairs, cigarettes
+口	Noun	mouth
+口	Classifier	mouthful (for bites, breaths, people in a family)
+頁	Classifier	page
+页	Classifier	page
+陣	Classifier	burst, spell (for winds, rains, sounds)
+阵	Classifier	burst, spell (for winds, rains, sounds)
+杯	Noun	cup
+杯	Classifier	cup, glass
+瓶	Classifier	bottle
+碗	Noun	bowl
+碗	Classifier	bowl
+盤	Noun	plate
+盤	Classifier	plate; game (of chess)
+盘	Noun	plate
+盘	Classifier	plate; game (of chess)
+盒	Classifier	box
+包	Verb	to wrap, to include
+包	Noun	bag
+包	Classifier	packet, bag
+袋	Classifier	bag
+滴	Verb	to drip
+滴	Classifier	drop
+堆	Verb	to pile up
+堆	Classifier	pile, heap
+排	Verb	to line up, to arrange
+排	Classifier	row, line
+行	Adjective	all right, OK
+行	Verb	to go, to travel
+行	Noun	trade, line of work
+行	Classifier	line, row
+串	Classifier	string, bunch
+群	Noun	group, crowd
+群	Classifier	group, crowd, herd
+段	Classifier	section, stretch (of road, time or text)
+聲	Noun	sound, voice
+聲	Classifier	counts sounds and calls
+声	Noun	sound, voice
+声	Classifier	counts sounds and calls
+眼	Noun	eye
+眼	Classifier	glance (for looks)
+腳	Noun	foot
+腳	Classifier	kick
+脚	Noun	foot
+脚	Classifier	kick
+號	Noun	number; day (of the month)
+號	Noun	size, sign
+号	Noun	number; day (of the month)
+号	Noun	size, sign
+分	Verb	to divide, to share
+分	Noun	point; minute; cent
+分	Classifier	minute; point
+歲	Noun	year (of age)
+歲	Classifier	years old
+岁	Noun	year (of age)
+岁	Classifier	years old
+米	Noun	rice
+米	Classifier	metre
+元	Classifier	yuan, dollar
+步	Noun	step
+步	Classifier	step
+級	Noun	level, grade
+級	Classifier	level, grade, step
+级	Noun	level, grade
+级	Classifier	level, grade, step
+樓	Noun	building
+樓	Classifier	floor
+楼	Noun	building
+楼	Classifier	floor
+組	Noun	group
+組	Classifier	set, group
+组	Noun	group
+组	Classifier	set, group
+類	Noun	kind, type
+類	Classifier	kind, type
+类	Noun	kind, type
+类	Classifier	kind, type
+圈	Noun	circle
+圈	Classifier	lap, turn (for rounds)
+倍	Classifier	times (three times as many)
+秒	Classifier	second
+戶	Noun	household, door
+戶	Classifier	household
+户	Noun	household, door
+户	Classifier	household
+門	Noun	door, gate
+門	Classifier	counts school subjects, skills, cannons
+门	Noun	door, gate
+门	Classifier	counts school subjects, skills, cannons
+任	Verb	to appoint, to take a post
+任	Verb	to let, to allow
+任	Classifier	counts terms of office
+線	Noun	line, thread
+线	Noun	line, thread
+節	Noun	festival; joint
+節	Classifier	section, lesson (for classes, train carriages)
+节	Noun	festival; joint
+节	Classifier	section, lesson (for classes, train carriages)
+匹	Classifier	counts horses, and rolls of cloth
+束	Classifier	bunch, beam
+粒	Classifier	grain (for small round things: rice, pills)
+朵	Classifier	counts flowers and clouds
+扇	Noun	fan
+扇	Classifier	counts doors and windows
+身	Noun	body
+身	Classifier	suit (for sets of clothes)
+間	Postposition	between, among
+間	Noun	room
+間	Classifier	counts rooms
+间	Postposition	between, among
+间	Noun	room
+间	Classifier	counts rooms
+點	Noun	a little, a bit
+點	Verb	to light; to order (food); to nod
+點	Classifier	o'clock; point
+点	Noun	a little, a bit
+点	Verb	to light; to order (food); to nod
+点	Classifier	o'clock; point
+樣	Noun	way, look
+樣	Classifier	kind, thing
+样	Noun	way, look
+样	Classifier	kind, thing
+帶	Verb	to take along, to bring, to lead
+帶	Noun	belt, band, area
+带	Verb	to take along, to bring, to lead
+带	Noun	belt, band, area
+說	Verb	to say, to speak
+说	Verb	to say, to speak
+到	Verb	to arrive, to reach
+到	Preposition	to, until
+到	Particle	managed to (after a verb: 看到 saw)
+月	Noun	month
+月	Noun	moon
+日	Noun	day
+日	Noun	sun
+日	Proper noun	Japan
+兩	Numeral	two
+两	Numeral	two
+第	Prefix	makes numbers into first, second and so on (第一 first)
+曾	Adverb	once, before (in the past)
+李	Proper noun	Li (a family name)
+李	Noun	plum
+王	Noun	king
+王	Proper noun	Wang (a family name)
+用	Verb	to use
+用	Preposition	with, using
+好	Adjective	good, fine, well
+好	Adverb	very, so
+好	Particle	done, ready (after a verb: 做好 finished)
+好	Interjection	all right, OK
+出	Verb	to go out, to come out
+出	Particle	out (after a verb: 拿出 take out)
+球	Noun	ball
+稱	Verb	to call, to say, to state
+称	Verb	to call, to say, to state
+者	Suffix	-er, person who (記者 reporter)
+做	Verb	to do, to make
+站	Verb	to stand
+站	Noun	station, stop
+長	Adjective	long
+長	Verb	to grow
+長	Noun	head, chief
+长	Adjective	long
+长	Verb	to grow
+长	Noun	head, chief
+軍	Noun	army, troops
+军	Noun	army, troops
+總	Adjective	general, chief, total
+總	Adverb	always, in the end
+总	Adjective	general, chief, total
+总	Adverb	always, in the end
+市	Noun	city
+市	Noun	market
+們	Suffix	-s (makes a word for people plural: 孩子們 children)
+们	Suffix	-s (makes a word for people plural: 孩子們 children)
+約	Adverb	about, around
+約	Verb	to arrange to meet, to invite
+約	Noun	agreement
+约	Adverb	about, around
+约	Verb	to arrange to meet, to invite
+约	Noun	agreement
+像	Verb	to be like, to look like
+縣	Noun	county
+县	Noun	county
+指	Verb	to point at, to mean
+指	Noun	finger
+未	Adverb	not yet, not (formal)
+仍	Adverb	still
+仍然	Adverb	still
+成	Verb	to become, to turn into
+成	Particle	into, as (after a verb: 變成 turn into)
+滿	Adjective	full
+滿	Verb	to fill, to reach (an age or a number)
+满	Adjective	full
+满	Verb	to fill, to reach (an age or a number)
+性	Suffix	-ness, -ity (可能性 possibility)
+性	Noun	sex, nature
+如	Verb	to be like, as
+如	Conjunction	if
+東	Noun	east
+东	Noun	east
+西	Noun	west
+較	Adverb	more, rather, fairly
+較	Preposition	than, compared with
+较	Adverb	more, rather, fairly
+较	Preposition	than, compared with
+正	Adverb	just, right now
+正	Adjective	straight, upright, proper
+內	Postposition	in, inside, within
+内	Postposition	in, inside, within
+外	Postposition	outside
+外	Adjective	foreign, other
+寧	Adjective	peaceful
+寧	Adverb	would rather
+宁	Adjective	peaceful
+宁	Adverb	would rather
+川	Noun	river
+川	Proper noun	Sichuan
+數	Noun	number
+數	Numeral	several, a few
+數	Verb	to count
+数	Noun	number
+数	Numeral	several, a few
+数	Verb	to count
+加	Verb	to add
+加	Proper noun	Canada
+特	Adverb	especially, very
+受	Verb	to receive, to suffer
+受	Preposition	by (受人歡迎 liked by people)
+即	Conjunction	that is, namely
+即	Adverb	at once, immediately
+克	Verb	to overcome
+克	Classifier	gram
+英	Proper noun	Britain, England
+文	Noun	writing, language, text
+應	Auxiliary	should, ought to
+應	Verb	to answer, to respond
+應	Preposition	at (someone's request)
+应	Auxiliary	should, ought to
+应	Verb	to answer, to respond
+应	Preposition	at (someone's request)
+德	Noun	virtue
+德	Proper noun	Germany
+均	Adverb	all, both (formal)
+書	Noun	book
+书	Noun	book
+少	Adjective	few, little
+少	Verb	to be missing, to lack
+少	Adjective	young
+無	Verb	to have no, without
+无	Verb	to have no, without
+入	Verb	to enter, to join
+省	Noun	province
+省	Verb	to save
+屬	Verb	to belong to, to be one of
+属	Verb	to belong to, to be one of
+作	Verb	to do, to make, to act as
+作	Noun	work (of art or writing)
+死	Verb	to die
+死	Adjective	dead
+死	Particle	to death, terribly (after a word: 累死 dead tired)
+走	Verb	to walk, to go, to leave
+主	Noun	master, owner, host
+主	Adjective	main
+利	Noun	benefit, interest, profit
+利	Adjective	sharp
+達	Verb	to reach
+达	Verb	to reach
+鎮	Noun	town
+鎮	Verb	to keep under control
+镇	Noun	town
+镇	Verb	to keep under control
+陸	Noun	land
+陸	Proper noun	mainland China
+陸	Proper noun	Lu (a family name)
+陆	Noun	land
+陆	Proper noun	mainland China
+陆	Proper noun	Lu (a family name)
+派	Verb	to send (someone)
+派	Noun	group, school, faction
+原	Adjective	original, former
+女	Adjective	female, woman
+女	Noun	woman, daughter
+男	Adjective	male, man
+子	Noun	son, child
+子	Suffix	ends many nouns: 桌子 table
+山	Noun	mountain, hill
+式	Suffix	-style, type (中式 Chinese-style)
+賽	Noun	match, race, competition
+賽	Verb	to compete
+赛	Noun	match, race, competition
+赛	Verb	to compete
+經	Preposition	through, after
+經	Noun	scripture, classic book
+经	Preposition	through, after
+经	Noun	scripture, classic book
+手	Noun	hand
+手	Suffix	-er, person (歌手 singer)
+周	Noun	week
+周	Proper noun	Zhou (a family name)
+周	Noun	circle, surroundings
+週	Noun	week
+車	Noun	car, vehicle
+车	Noun	car, vehicle
+近	Adjective	near, close
+近	Adverb	nearly, recent
+僅	Adverb	only
+仅	Adverb	only
+打	Verb	to hit, to beat, to fight
+打	Verb	to play; to make (a call)
+江	Noun	river
+江	Proper noun	Jiang (a family name)
+快	Adjective	fast, quick
+快	Adverb	soon, nearly
+快	Adverb	quickly, hurry
+科	Noun	department, subject
+生	Verb	to give birth, to be born
+生	Adjective	raw, strange
+生	Noun	life; student
+送	Verb	to give, to send, to deliver
+送	Verb	to see (someone) off
+回	Verb	to go back, to return, to answer
+回	Classifier	time (once, twice)
+型	Noun	type, model
+季	Noun	season
+據	Preposition	according to
+据	Preposition	according to
+千	Numeral	thousand
+非	Adverb	not, non-
+非	Adverb	must, have to (非…不可)
+非	Proper noun	Africa
+度	Verb	to spend, to pass
+度	Classifier	degree
+度	Classifier	time (once, twice)
+衛	Verb	to guard, to defend
+卫	Verb	to guard, to defend
+豬	Noun	pig
+猪	Noun	pig
+方	Noun	side, party
+方	Adjective	square
+方	Adverb	only then (formal)
+鄉	Noun	countryside, village
+乡	Noun	countryside, village
+案	Noun	case, plan
+開	Verb	to open, to start
+開	Verb	to drive; to turn on; to hold (a meeting)
+開	Particle	open, away (after a verb: 打開 open up)
+开	Verb	to open, to start
+开	Verb	to drive; to turn on; to hold (a meeting)
+开	Particle	open, away (after a verb: 打開 open up)
+趙	Proper noun	Zhao (a family name)
+赵	Proper noun	Zhao (a family name)
+共	Adverb	together, in all
+強	Adjective	strong
+強	Verb	to force
+强	Adjective	strong
+强	Verb	to force
+往	Preposition	to, towards
+往	Verb	to go to
+師	Noun	teacher, master
+师	Noun	teacher, master
+先	Adverb	first, earlier
+坐	Verb	to sit
+坐	Verb	to take (a bus, a train)
+美	Adjective	beautiful
+美	Proper noun	America, the US
+法	Noun	law, method, way
+法	Proper noun	France
+完	Verb	to finish
+完	Particle	finished (after a verb: 吃完 finish eating)
+報	Verb	to report
+報	Noun	newspaper
+报	Verb	to report
+报	Noun	newspaper
+劉	Proper noun	Liu (a family name)
+刘	Proper noun	Liu (a family name)
+信	Verb	to believe, to trust
+信	Noun	letter, mail
+令	Verb	to make, to cause
+令	Noun	order, command
+老	Adjective	old
+老	Adverb	always
+老	Prefix	old, dear (before the family name of a friend or colleague)
+進	Verb	to go in, to enter
+進	Particle	into (after a verb: 走進 walk into)
+进	Verb	to go in, to enter
+进	Particle	into (after a verb: 走進 walk into)
+版	Noun	edition, version
+貓	Noun	cat
+猫	Noun	cat
+制	Noun	system
+制	Verb	to make, to control
+製	Verb	to make
+連	Adverb	even
+連	Verb	to connect
+連	Adverb	in a row, one after another
+连	Adverb	even
+连	Verb	to connect
+连	Adverb	in a row, one after another
+花	Noun	flower
+花	Verb	to spend
+留	Verb	to stay, to leave behind, to keep
+黨	Noun	party (politics)
+党	Noun	party (politics)
+世	Noun	life, generation, world
+明	Adjective	bright, clear
+獲	Verb	to get, to win
+获	Verb	to get, to win
+常	Adverb	often
+住	Verb	to live, to stay
+住	Particle	firmly, to a stop (after a verb: 站住 stop!)
+重	Adjective	heavy, serious
+重	Adverb	again
+剛	Adverb	just, just now
+刚	Adverb	just, just now
+放	Verb	to put, to let go, to release
+雲	Noun	cloud
+云	Noun	cloud
+百	Numeral	hundred
+立	Verb	to stand, to set up
+立	Adverb	at once
+學	Verb	to learn, to study
+學	Suffix	-ology, study of (數學 mathematics)
+学	Verb	to learn, to study
+学	Suffix	-ology, study of (數學 mathematics)
+話	Noun	words, speech, talk
+话	Noun	words, speech, talk
+光	Noun	light
+光	Adverb	only, just
+光	Particle	all gone (after a verb: 吃光 eat up)
+字	Noun	character, word
+萬	Numeral	ten thousand
+万	Numeral	ten thousand
+見	Verb	to see, to meet
+見	Particle	to see, to hear (after a verb: 看見 see)
+见	Verb	to see, to meet
+见	Particle	to see, to hear (after a verb: 看見 see)
+劇	Noun	play, drama, TV series
+剧	Noun	play, drama, TV series
+海	Noun	sea, ocean
+難	Adjective	difficult, hard
+難	Noun	disaster, trouble
+难	Adjective	difficult, hard
+难	Noun	disaster, trouble
+真	Adverb	really, truly
+真	Adjective	real, true
+易	Adjective	easy
+提	Verb	to mention, to raise, to carry
+欲	Verb	to want to (formal)
+降	Verb	to fall, to lower
+佔	Verb	to take up, to occupy
+占	Verb	to take up, to occupy
+齊	Adjective	together, complete, even
+齊	Proper noun	Qi (a family name)
+齐	Adjective	together, complete, even
+齐	Proper noun	Qi (a family name)
+印	Verb	to print
+印	Proper noun	India
+居	Verb	to live, to be (in a place or rank)
+增	Verb	to increase
+仔	Suffix	small one, young man
+遂	Adverb	then, so (formal)
+困	Verb	to trap
+困	Adjective	sleepy; hard-pressed
+收	Verb	to receive, to accept, to collect
+引	Verb	to lead, to attract, to cause
+脫	Verb	to take off, to get away
+脱	Verb	to take off, to get away
+血	Noun	blood
+一個	Determiner	a, one
+一个	Determiner	a, one
+一下	Adverb	a little, for a moment (after a verb)
+一下	Adverb	all at once
+當時	Adverb	then, at that time
+当时	Adverb	then, at that time
+通過	Preposition	through, by means of
+通過	Verb	to pass, to get through, to adopt (a law)
+通过	Preposition	through, by means of
+通过	Verb	to pass, to get through, to adopt (a law)
+期間	Postposition	during
+期間	Noun	period
+期间	Postposition	during
+期间	Noun	period
+最後	Adverb	finally, in the end
+最後	Adjective	last, final
+最后	Adverb	finally, in the end
+最后	Adjective	last, final
+超過	Verb	to be more than, to exceed
+超過	Verb	to overtake
+超过	Verb	to be more than, to exceed
+超过	Verb	to overtake
+最終	Adverb	finally, in the end
+最終	Adjective	final
+最终	Adverb	finally, in the end
+最终	Adjective	final
+活動	Noun	activity, event
+活動	Verb	to move about, to exercise
+活动	Noun	activity, event
+活动	Verb	to move about, to exercise
+比賽	Noun	match, game, competition
+比賽	Verb	to compete
+比赛	Noun	match, game, competition
+比赛	Verb	to compete
+擔任	Verb	to serve as, to hold the post of
+担任	Verb	to serve as, to hold the post of
+表現	Noun	performance, behaviour
+表現	Verb	to show, to express
+表现	Noun	performance, behaviour
+表现	Verb	to show, to express
+無法	Adverb	cannot, unable to
+无法	Adverb	cannot, unable to
+正式	Adjective	official, formal
+正式	Adverb	officially
+地方	Noun	place
+地方	Adjective	local
+關系	Noun	relationship, connection
+關系	Verb	to matter, to concern
+关系	Noun	relationship, connection
+关系	Verb	to matter, to concern
+球員	Noun	player (in a ball game)
+球员	Noun	player (in a ball game)
+說道	Verb	to say (before or after a quotation)
+说道	Verb	to say (before or after a quotation)
+一般	Adverb	usually, generally
+一般	Adjective	ordinary, general
+經過	Verb	to go past, to go through
+經過	Preposition	after, through
+经过	Verb	to go past, to go through
+经过	Preposition	after, through
+競選	Verb	to run for office, to campaign
+竞选	Verb	to run for office, to campaign
+過去	Noun	the past
+過去	Adjective	past, last (過去五年 the last five years)
+過去	Verb	to go over, to pass by
+过去	Noun	the past
+过去	Adjective	past, last (過去五年 the last five years)
+过去	Verb	to go over, to pass by
+運動	Noun	sport, exercise
+運動	Noun	movement (political or social)
+運動	Verb	to exercise, to move
+运动	Noun	sport, exercise
+运动	Noun	movement (political or social)
+运动	Verb	to exercise, to move
+大部分	Determiner	most, most of
+作出	Verb	to make (a decision, a choice, a statement)
+做出	Verb	to make (a decision, a choice, a statement)
+時代	Noun	era, age, times
+时代	Noun	era, age, times
+先生	Noun	Mr, sir
+先生	Noun	husband
+川普	Proper noun	Trump
+領域	Noun	field, area
+领域	Noun	field, area
+有人	Pronoun	someone, some people
+推出	Verb	to launch, to bring out
+補充	Verb	to add, to supplement
+补充	Verb	to add, to supplement
+作用	Noun	effect, role, function
+下轄	Verb	to govern, to have authority over
+下辖	Verb	to govern, to have authority over
+確定	Verb	to decide on, to make sure
+確定	Adjective	certain, sure
+确定	Verb	to decide on, to make sure
+确定	Adjective	certain, sure
+教區	Noun	diocese, parish
+教区	Noun	diocese, parish
+集會	Noun	rally, gathering
+集会	Noun	rally, gathering
+眾多	Adjective	many, numerous
+众多	Adjective	many, numerous
+大陸	Noun	mainland; mainland China
+大陸	Noun	continent
+大陆	Noun	mainland; mainland China
+大陆	Noun	continent
+使得	Verb	to make, to cause
+足球	Noun	football, soccer
+預計	Verb	to expect, to estimate
+预计	Verb	to expect, to estimate
+比較	Adverb	rather, fairly, more
+比較	Verb	to compare
+比较	Adverb	rather, fairly, more
+比较	Verb	to compare
+出任	Verb	to take up the post of
+人物	Noun	person, figure, character
+流浪者	Noun	wanderer
+流浪者	Proper noun	Rangers (a football club)
+職業	Noun	job, profession
+職業	Adjective	professional
+职业	Noun	job, profession
+职业	Adjective	professional
+用於	Verb	to be used for
+用于	Verb	to be used for
+演出	Noun	performance, show
+演出	Verb	to perform
+共有	Verb	to have in all, to total
+不再	Adverb	no longer
+酒店	Noun	hotel
+酒店	Noun	bar, pub
+思想	Noun	thought, thinking, idea
+專業	Adjective	professional
+專業	Noun	major, field of study
+专业	Adjective	professional
+专业	Noun	major, field of study
+針對	Preposition	aimed at, against, in response to
+针对	Preposition	aimed at, against, in response to
+賽事	Noun	match, competition, event
+赛事	Noun	match, competition, event
+戰役	Noun	battle, campaign
+战役	Noun	battle, campaign
+高級	Adjective	senior, high-level, high-class
+高级	Adjective	senior, high-level, high-class
+制裁	Noun	sanctions
+制裁	Verb	to punish, to impose sanctions on
+多個	Determiner	several, many
+多个	Determiner	several, many
+應用	Noun	application, use
+應用	Verb	to apply, to use
+应用	Noun	application, use
+应用	Verb	to apply, to use
+成績	Noun	result, mark, grade
+成绩	Noun	result, mark, grade
+效力	Noun	effect, force
+效力	Verb	to serve, to play for (a team)
+流浪	Verb	to wander, to be homeless
+脫歐	Noun	Brexit
+脫歐	Verb	to leave the EU
+脱欧	Noun	Brexit
+脱欧	Verb	to leave the EU
+基礎	Noun	basis, foundation
+基础	Noun	basis, foundation
+遺址	Noun	site, ruins (of an ancient place)
+遗址	Noun	site, ruins (of an ancient place)
+明朝	Proper noun	Ming dynasty
+此後	Adverb	after that, since then
+此后	Adverb	after that, since then
+明確	Adjective	clear, definite
+明確	Verb	to make clear
+明确	Adjective	clear, definite
+明确	Verb	to make clear
+相當	Adverb	quite, fairly
+相當	Verb	to be equal to
+相当	Adverb	quite, fairly
+相当	Verb	to be equal to
+官方	Adjective	official
+官方	Noun	the authorities
+聯合	Verb	to unite, to join together
+聯合	Adjective	joint, united
+联合	Verb	to unite, to join together
+联合	Adjective	joint, united
+東部	Noun	the east, eastern part
+东部	Noun	the east, eastern part
+作戰	Verb	to fight
+作战	Verb	to fight
+證明	Verb	to prove
+證明	Noun	proof, certificate
+证明	Verb	to prove
+证明	Noun	proof, certificate
+言論	Noun	remarks, speech, opinion
+言论	Noun	remarks, speech, opinion
+紀錄	Noun	record
+紀錄	Verb	to record
+纪录	Noun	record
+纪录	Verb	to record
+記錄	Noun	record, notes
+記錄	Verb	to record, to write down
+记录	Noun	record, notes
+记录	Verb	to record, to write down
+經營	Verb	to run (a business)
+经营	Verb	to run (a business)
+未能	Adverb	could not, failed to
+從而	Conjunction	thereby, so that
+从而	Conjunction	thereby, so that
+展開	Verb	to launch, to carry out
+展開	Verb	to unfold
+展开	Verb	to launch, to carry out
+展开	Verb	to unfold
+大多數	Determiner	most, the majority of
+大多数	Determiner	most, the majority of
+多數	Determiner	most, the majority of
+多数	Determiner	most, the majority of
+開發	Verb	to develop
+开发	Verb	to develop
+此時	Adverb	at this moment, then
+此时	Adverb	at this moment, then
+說法	Noun	claim, version, way of putting it
+说法	Noun	claim, version, way of putting it
+適合	Verb	to suit, to be suitable for
+适合	Verb	to suit, to be suitable for
+召開	Verb	to hold (a meeting)
+召开	Verb	to hold (a meeting)
+土地	Noun	land
+所在	Noun	place, location
+火星	Proper noun	Mars
+火星	Noun	spark
+流行	Adjective	popular, fashionable
+流行	Verb	to spread
+棲息	Verb	to live, to rest (of animals and birds)
+栖息	Verb	to live, to rest (of animals and birds)
+計畫	Noun	plan, project
+計畫	Verb	to plan
+计划	Noun	plan, project
+计划	Verb	to plan
+警官	Noun	police officer
+飾演	Verb	to play (a part)
+饰演	Verb	to play (a part)
+奪得	Verb	to win
+夺得	Verb	to win
+中場	Noun	midfield, midfielder
+中場	Noun	half-time
+中场	Noun	midfield, midfielder
+中场	Noun	half-time
+中間	Noun	middle
+中間	Postposition	between, among
+中间	Noun	middle
+中间	Postposition	between, among
+建成	Verb	to finish building
+較為	Adverb	rather, relatively
+较为	Adverb	rather, relatively
+優惠	Noun	discount, special offer
+优惠	Noun	discount, special offer
+人次	Classifier	visits (each visit by a person counts once)
+動作	Noun	movement, action
+动作	Noun	movement, action
+主角	Noun	main character, leading role
+宣傳	Verb	to publicise, to promote
+宣傳	Noun	publicity, propaganda
+宣传	Verb	to publicise, to promote
+宣传	Noun	publicity, propaganda
+簡稱	Verb	to be called … for short
+簡稱	Noun	short name
+简称	Verb	to be called … for short
+简称	Noun	short name
+隊伍	Noun	team, troops, queue
+队伍	Noun	team, troops, queue
+文字	Noun	writing, text, characters
+爭取	Verb	to fight for, to try to get
+争取	Verb	to fight for, to try to get
+博士	Noun	Dr, PhD
+當然	Adverb	of course
+当然	Adverb	of course
+事業	Noun	career, cause, business
+事业	Noun	career, cause, business
+從此	Adverb	from then on, since then
+从此	Adverb	from then on, since then
+生物	Noun	living thing, biology
+一帶	Noun	area, neighbourhood
+一带	Noun	area, neighbourhood
+基於	Preposition	based on
+基于	Preposition	based on
+平原	Noun	plain
+高速	Adjective	high-speed
+高中	Noun	secondary school, high school
+就讀	Verb	to study at
+就读	Verb	to study at
+制定	Verb	to draw up (a law, a plan)
+對象	Noun	target, object
+對象	Noun	boyfriend, girlfriend, partner
+对象	Noun	target, object
+对象	Noun	boyfriend, girlfriend, partner
+意思	Noun	meaning
+意思	Noun	interest, fun (有意思 interesting)
+特大	Adjective	very large
+出口	Noun	exit
+出口	Noun	exports
+出口	Verb	to export
+選出	Verb	to elect, to pick
+选出	Verb	to elect, to pick
+出場	Verb	to play (in a match), to appear on stage
+出场	Verb	to play (in a match), to appear on stage
+順利	Adverb	smoothly, without problems
+顺利	Adverb	smoothly, without problems
+為此	Adverb	for this reason, to this end
+为此	Adverb	for this reason, to this end
+手段	Noun	means, method
+一度	Adverb	once, for a time
+看起來	Verb	to look, to seem
+看起来	Verb	to look, to seem
+一點	Adverb	a little, a bit
+一点	Adverb	a little, a bit
+連任	Verb	to be re-elected, to stay in office
+连任	Verb	to be re-elected, to stay in office
+往往	Adverb	often
+董事	Noun	director, board member
+指責	Verb	to accuse, to criticise
+指责	Verb	to accuse, to criticise
+全民	Noun	the whole people
+二世	Noun	the Second (in a ruler's name)
+三世	Noun	the Third (in a ruler's name)
+上映	Verb	to be shown in cinemas
+得知	Verb	to learn, to hear
+各地	Noun	everywhere, all parts
+徹底	Adverb	completely, thoroughly
+彻底	Adverb	completely, thoroughly
+重點	Noun	key point, focus
+重点	Noun	key point, focus
+對方	Noun	the other side, the other person
+对方	Noun	the other side, the other person
+難以	Adverb	hard to
+难以	Adverb	hard to
+前鋒	Noun	striker, forward
+前锋	Noun	striker, forward
+對外	Adjective	external, foreign
+对外	Adjective	external, foreign
+內地	Noun	mainland China
+內地	Noun	inland areas
+内地	Noun	mainland China
+内地	Noun	inland areas
+象徵	Noun	symbol
+象徵	Verb	to symbolise
+象征	Noun	symbol
+象征	Verb	to symbolise
+太平	Adjective	peaceful
+太平	Proper noun	Taiping
+攻入	Verb	to score (a goal), to break into
+公分	Classifier	centimetre
+對抗	Verb	to fight against, to resist
+对抗	Verb	to fight against, to resist
+全面	Adjective	overall, full
+全面	Adverb	fully
+年初	Noun	start of the year
+始終	Adverb	always, all along
+始终	Adverb	always, all along
+部長	Noun	minister
+部长	Noun	minister
+時刻	Noun	moment
+時刻	Adverb	always
+时刻	Noun	moment
+时刻	Adverb	always
+登上	Verb	to get on, to climb, to reach
+之際	Postposition	at the time of, when
+之际	Postposition	at the time of, when
+致力於	Verb	to work towards, to be committed to
+致力于	Verb	to work towards, to be committed to
+局長	Noun	director (of a bureau)
+局长	Noun	director (of a bureau)
+虛擬	Adjective	virtual, fictional
+虚拟	Adjective	virtual, fictional
+女僕	Noun	maid
+女仆	Noun	maid
+情節	Noun	plot, story
+情节	Noun	plot, story
+饒舌	Noun	rap (music)
+饒舌	Adjective	talkative
+饶舌	Noun	rap (music)
+饶舌	Adjective	talkative
+不好	Adjective	bad, not good
+進士	Noun	scholar who passed the highest imperial exam
+进士	Noun	scholar who passed the highest imperial exam
+輕鬆	Adjective	relaxed, easy
+輕鬆	Adverb	easily
+轻松	Adjective	relaxed, easy
+轻松	Adverb	easily
+看法	Noun	view, opinion
+粒子	Noun	particle
+藥物	Noun	drug, medicine
+药物	Noun	drug, medicine
+社交	Noun	social life
+社交	Adjective	social
+為止	Postposition	until, up to
+为止	Postposition	until, up to
+級別	Noun	level, rank
+级别	Noun	level, rank
+不要	Adverb	don't
+不要	Verb	to not want
+隨機	Adjective	random
+隨機	Adverb	at random
+随机	Adjective	random
+随机	Adverb	at random
+航程	Noun	flight, voyage, distance
+司馬	Proper noun	Sima (a family name)
+司马	Proper noun	Sima (a family name)
+感情	Noun	feeling, affection
+配合	Verb	to cooperate with, to match
+啟用	Verb	to start using, to open
+启用	Verb	to start using, to open
+太極	Noun	tai chi
+太极	Noun	tai chi
+自稱	Verb	to call yourself, to claim to be
+自称	Verb	to call yourself, to claim to be
+穿著	Verb	to be wearing
+穿著	Noun	clothes, dress
+穿着	Verb	to be wearing
+穿着	Noun	clothes, dress
+臨時	Adjective	temporary
+臨時	Adverb	at the last moment
+临时	Adjective	temporary
+临时	Adverb	at the last moment
+身邊	Noun	beside someone, nearby
+身边	Noun	beside someone, nearby
+陸續	Adverb	one after another
+陆续	Adverb	one after another
+機關	Noun	office, organisation
+機關	Noun	mechanism
+机关	Noun	office, organisation
+机关	Noun	mechanism
+自行	Adverb	on your own, by yourself
+等等	Particle	and so on, etc.
+等等	Verb	to wait a moment
+民間	Adjective	folk, non-governmental
+民间	Adjective	folk, non-governmental
+上市	Verb	to go on sale; to be listed on the stock market
+正面	Adjective	positive
+正面	Noun	front
+三分	Adverb	somewhat, to some degree
+通車	Verb	to open to traffic
+通车	Verb	to open to traffic
+根本	Adverb	at all, simply (before a negative)
+根本	Adjective	basic, fundamental
+一旦	Conjunction	once, if one day
+供奉	Verb	to worship, to make offerings to
+大同	Proper noun	Datong
+日後	Adverb	later, in the future
+日后	Adverb	later, in the future
+有利於	Verb	to be good for, to help
+有利于	Verb	to be good for, to help
+怎麽	Adverb	how
+怎麽	Adverb	why
+只要	Conjunction	as long as
+不想	Verb	to not want to
+精神	Noun	spirit, mind
+精神	Adjective	lively, full of energy
+亮相	Verb	to appear in public
+不論	Conjunction	no matter, regardless of
+不论	Conjunction	no matter, regardless of
+前後	Adverb	around, about (a time)
+前後	Noun	front and back
+前后	Adverb	around, about (a time)
+前后	Noun	front and back
+無關	Verb	to have nothing to do with
+无关	Verb	to have nothing to do with
+面前	Postposition	in front of
+盃	Noun	cup, trophy
+台灣	Proper noun	Taiwan
+台湾	Proper noun	Taiwan
+保母	Noun	nanny, babysitter
+夥伴	Noun	partner, companion
+伙伴	Noun	partner, companion
+重覆	Verb	to repeat
+重覆	Adverb	again and again
+重复	Verb	to repeat
+重复	Adverb	again and again
+愛滋病	Noun	AIDS
+爱滋病	Noun	AIDS
+櫃臺	Noun	counter, front desk
+柜台	Noun	counter, front desk
+介面	Noun	interface
+復蘇	Verb	to recover, to revive
+复苏	Verb	to recover, to revive
+傢具	Noun	furniture
+家具	Noun	furniture
+連結	Noun	link
+連結	Verb	to link, to connect
+连结	Noun	link
+连结	Verb	to link, to connect
+這裏	Pronoun	here
+身分	Noun	identity, status
+聯絡	Verb	to contact, to get in touch with
+聯絡	Noun	contact
+联络	Verb	to contact, to get in touch with
+联络	Noun	contact
+英國	Proper noun	Britain, the United Kingdom
+英國	Adjective	British
+英国	Proper noun	Britain, the United Kingdom
+英国	Adjective	British
+人	Noun	person, people
+多	Adjective	many, much, more
+多	Adverb	how (with a describing word: 多大 how big)
+多	Numeral	over, more than (after a number)
+隊	Noun	team
+隊	Noun	line, queue
+队	Noun	team
+队	Noun	line, queue
+區	Noun	district, area
+区	Noun	district, area
+州	Noun	state, prefecture
+早	Adjective	early
+早	Adverb	long ago, already
+早	Interjection	good morning
+聖	Adjective	holy, saint
+圣	Adjective	holy, saint
+問	Verb	to ask
+问	Verb	to ask
+葉	Noun	leaf
+葉	Proper noun	Ye (a family name)
+叶	Noun	leaf
+叶	Proper noun	Ye (a family name)
+馬	Noun	horse
+馬	Proper noun	Ma (a family name)
+马	Noun	horse
+马	Proper noun	Ma (a family name)
+郡	Noun	county
+界	Noun	world, circles (people in one field)
+界	Noun	border
+語	Noun	language, words
+语	Noun	language, words
+艦	Noun	warship
+舰	Noun	warship
+船	Noun	boat, ship
+初	Noun	beginning, early part
+初	Adverb	for the first time, at first
+權	Noun	right, power
+权	Noun	right, power
+熱	Adjective	hot
+熱	Verb	to heat up
+热	Adjective	hot
+热	Verb	to heat up
+勝	Verb	to win, to beat
+勝	Noun	win, victory
+胜	Verb	to win, to beat
+胜	Noun	win, victory
+吸	Verb	to breathe in, to suck, to absorb
+塔	Noun	tower, pagoda
+平	Adjective	flat, level, equal
+平	Verb	to draw (a match)
+系	Noun	department (of a university)
+系	Noun	system, series
+票	Noun	ticket
+票	Noun	vote
+現	Adverb	now
+現	Verb	to appear
+现	Adverb	now
+现	Verb	to appear
+卡	Noun	card
+卡	Verb	to get stuck
+秀	Noun	show
+秀	Verb	to show off
+核	Adjective	nuclear
+核	Noun	core, stone (of a fruit)
+莫	Adverb	do not
+超	Adverb	super, very
+超	Verb	to exceed, to overtake
+漢	Proper noun	Han, Chinese
+漢	Noun	man
+汉	Proper noun	Han, Chinese
+汉	Noun	man
+清	Adjective	clear, clean
+清	Proper noun	Qing dynasty
+除	Verb	to remove, to get rid of
+除	Preposition	except for
+業	Noun	industry, trade, work
+业	Noun	industry, trade, work
+府	Noun	government office, residence
+晚	Adjective	late
+晚	Noun	evening, night
+余	Numeral	over, more than (after a number)
+余	Noun	the rest, what is left
+餘	Numeral	over, more than (after a number)
+餘	Noun	the rest, what is left
+館	Noun	hall, building (museum, library, restaurant)
+馆	Noun	hall, building (museum, library, restaurant)
+直	Adverb	straight, all the way
+直	Adjective	straight
+率	Verb	to lead
+率	Noun	rate
+佳	Adjective	good, fine
+港	Noun	port, harbour
+港	Proper noun	Hong Kong
+請	Verb	please
+請	Verb	to ask, to invite
+请	Verb	please
+请	Verb	to ask, to invite
+香	Adjective	fragrant, nice-smelling
+香	Noun	incense
+敗	Verb	to lose, to be beaten
+敗	Verb	to defeat
+败	Verb	to lose, to be beaten
+败	Verb	to defeat
+志	Noun	will, ambition
+底	Noun	bottom; end (of a period)
+藏	Verb	to hide
+藏	Proper noun	Tibet
+蓋	Verb	to cover, to build
+蓋	Noun	lid, cover
+盖	Verb	to cover, to build
+盖	Noun	lid, cover
+切	Verb	to cut
+唐	Proper noun	Tang dynasty
+唐	Proper noun	Tang (a family name)
+曲	Noun	song, tune
+曲	Adjective	bent
+音	Noun	sound, tone
+福	Noun	good fortune, happiness
+叫	Verb	to be called
+叫	Verb	to call, to shout, to order
+叫	Preposition	by (done to someone by)
+殿	Noun	hall, palace, temple
+堡	Noun	fort, castle
+園	Noun	garden, park
+园	Noun	garden, park
+獎	Noun	prize, award
+奖	Noun	prize, award
+樂	Noun	music
+樂	Adjective	happy
+乐	Noun	music
+乐	Adjective	happy
+角	Noun	corner, angle, horn
+角	Noun	role, part
+錢	Noun	money
+錢	Proper noun	Qian (a family name)
+钱	Noun	money
+钱	Proper noun	Qian (a family name)
+辦	Verb	to do, to handle, to hold (an event)
+办	Verb	to do, to handle, to hold (an event)
+店	Noun	shop
+拿	Verb	to take, to hold, to get
+待	Verb	to stay
+待	Verb	to treat, to wait for
+工	Noun	work, worker
+禮	Noun	ceremony; gift; manners
+礼	Noun	ceremony; gift; manners
+查	Verb	to check, to look up, to investigate
+章	Noun	chapter; stamp
+院	Noun	hospital, academy, institute; courtyard
+沖	Verb	to rush, to dash
+沖	Verb	to rinse, to pour water on
+冲	Verb	to rush, to dash
+冲	Verb	to rinse, to pour water on
+衝	Verb	to rush, to dash
+負	Adjective	negative, minus
+負	Verb	to carry, to bear
+負	Verb	to lose (a match)
+负	Adjective	negative, minus
+负	Verb	to carry, to bear
+负	Verb	to lose (a match)
+落	Verb	to fall, to drop
+池	Noun	pool, pond
+須	Auxiliary	must, have to
+须	Auxiliary	must, have to
+单	Adjective	single, only
+单	Noun	list, bill
+單	Adjective	single, only
+單	Noun	list, bill
+妝	Noun	make-up
+妆	Noun	make-up
+歸	Verb	to return, to belong to
+归	Verb	to return, to belong to
+旅	Noun	brigade
+旅	Verb	to travel
+電	Noun	electricity
+电	Noun	electricity
+掛	Verb	to hang
+挂	Verb	to hang
+試	Verb	to try, to test
+试	Verb	to try, to test
+乘	Verb	to take, to ride (a bus, a train)
+既	Conjunction	since, now that
+既	Adverb	both … (and)
+亂	Adjective	messy, in disorder
+亂	Adverb	carelessly, at random
+乱	Adjective	messy, in disorder
+乱	Adverb	carelessly, at random
+京	Proper noun	Beijing
+京	Noun	capital city
+穿	Verb	to wear, to put on
+穿	Verb	to go through
+管	Verb	to look after, to be in charge of
+管	Noun	pipe, tube
+願	Verb	to be willing, to wish
+愿	Verb	to be willing, to wish
+房	Noun	house, room
+澳	Proper noun	Australia
+澳	Proper noun	Macao
+革	Verb	to reform, to remove (from office)
+論	Noun	theory, view
+論	Verb	to discuss
+论	Noun	theory, view
+论	Verb	to discuss
+容	Verb	to allow, to hold
+贏	Verb	to win
+赢	Verb	to win
+圓	Adjective	round
+圓	Noun	circle
+圆	Adjective	round
+圆	Noun	circle
+題	Noun	question, topic
+题	Noun	question, topic
+按	Preposition	according to
+按	Verb	to press
+眾	Noun	crowd, many people
+众	Noun	crowd, many people
+拒	Verb	to refuse
+簽	Verb	to sign
+签	Verb	to sign
+姓	Noun	family name
+姓	Verb	to have the family name
+養	Verb	to raise, to keep (animals)
+养	Verb	to raise, to keep (animals)
+錯	Adjective	wrong
+錯	Noun	mistake
+错	Adjective	wrong
+错	Noun	mistake
+逼	Verb	to force
+沈	Proper noun	Shen (a family name)
+酸	Noun	acid
+酸	Adjective	sour; sore
+氣	Noun	air, gas, breath
+氣	Verb	to be angry, to make angry
+气	Noun	air, gas, breath
+气	Verb	to be angry, to make angry
+稍	Adverb	slightly, a little
+旁	Postposition	beside
+迷	Noun	fan
+迷	Verb	to be lost, to be fascinated by
+授	Verb	to award, to give, to teach
+談	Verb	to talk, to discuss
+谈	Verb	to talk, to discuss
+警	Noun	police
+服	Verb	to obey, to be convinced
+服	Noun	clothes
+輕	Adjective	light
+輕	Adverb	gently
+轻	Adjective	light
+轻	Adverb	gently
+狂	Adverb	wildly, like mad
+狂	Adjective	mad, crazy
+照	Verb	to shine, to light up
+照	Verb	to take (a photo); to look in (a mirror)
+照	Preposition	according to
+臨	Verb	to be about to, just before
+臨	Verb	to face
+临	Verb	to be about to, just before
+临	Verb	to face
+載	Verb	to carry (people or goods)
+载	Verb	to carry (people or goods)
+斷	Verb	to break, to cut off
+断	Verb	to break, to cut off
+良	Adjective	good
+展	Noun	exhibition
+野	Adjective	wild
+必	Adverb	must, certainly
+端	Noun	end
+端	Verb	to hold level (a plate, a cup)
+俄	Proper noun	Russia
+尚	Adverb	still, yet
+挺	Adverb	quite, rather
+挺	Verb	to support; to stick out
+象	Noun	elephant
+議	Verb	to discuss
+议	Verb	to discuss
+解	Verb	to solve, to untie
+滾	Verb	to roll
+滾	Verb	get lost!
+滚	Verb	to roll
+滚	Verb	get lost!
+陳	Proper noun	Chen (a family name)
+陈	Proper noun	Chen (a family name)
+林	Noun	woods, forest
+林	Proper noun	Lin (a family name)
+楊	Proper noun	Yang (a family name)
+楊	Noun	poplar
+杨	Proper noun	Yang (a family name)
+杨	Noun	poplar
+孫	Proper noun	Sun (a family name)
+孫	Noun	grandson
+孙	Proper noun	Sun (a family name)
+孙	Noun	grandson
+吳	Proper noun	Wu (a family name)
+吴	Proper noun	Wu (a family name)
+朱	Proper noun	Zhu (a family name)
+胡	Proper noun	Hu (a family name)
+郭	Proper noun	Guo (a family name)
+許	Proper noun	Xu (a family name)
+許	Verb	to allow, to promise
+許	Adverb	perhaps
+许	Proper noun	Xu (a family name)
+许	Verb	to allow, to promise
+许	Adverb	perhaps
+曹	Proper noun	Cao (a family name)
+孟	Proper noun	Meng (a family name)
+傅	Proper noun	Fu (a family name)
+蕭	Proper noun	Xiao (a family name)
+萧	Proper noun	Xiao (a family name)
+魏	Proper noun	Wei (a family name)
+袁	Proper noun	Yuan (a family name)
+姚	Proper noun	Yao (a family name)
+賈	Proper noun	Jia (a family name)
+贾	Proper noun	Jia (a family name)
+呂	Proper noun	Lü (a family name)
+吕	Proper noun	Lü (a family name)
+馮	Proper noun	Feng (a family name)
+冯	Proper noun	Feng (a family name)
+杜	Proper noun	Du (a family name)
+黃	Adjective	yellow
+黃	Proper noun	Huang (a family name)
+黄	Adjective	yellow
+黄	Proper noun	Huang (a family name)
+毛	Noun	hair, fur, feather
+毛	Proper noun	Mao (a family name)
+夏	Noun	summer
+夏	Proper noun	Xia (a family name)
+令人	Verb	to make you, to make people (feel something)
+身後	Noun	behind you, behind
+身后	Noun	behind you, behind
+一聲	Adverb	once (for a sound or a call: 叫了一聲 called out)
+一声	Adverb	once (for a sound or a call: 叫了一聲 called out)
+看	Verb	to look at, to see, to read, to watch
+看	Verb	to look after
+看上去	Verb	to look, to seem
+路	Noun	road, way
+路	Classifier	route, line (for buses)
+倒	Adverb	on the contrary, actually
+倒	Verb	to fall, to fall over; to pour
+倒是	Adverb	actually, on the contrary
+鬆	Verb	to loosen, to relax
+鬆	Adjective	loose
+松	Verb	to loosen, to relax
+松	Noun	pine tree
+靠	Verb	to lean on, to depend on
+靠	Preposition	near, by; by means of
+靠	Interjection	damn!
+冷淡	Adjective	cold, indifferent
+起來	Verb	to get up, to stand up
+起來	Particle	up; begins to (after a verb)
+起来	Verb	to get up, to stand up
+起来	Particle	up; begins to (after a verb)
+出來	Verb	to come out
+出來	Particle	out (after a verb)
+出来	Verb	to come out
+出来	Particle	out (after a verb)
+下來	Verb	to come down
+下來	Particle	down (after a verb)
+下来	Verb	to come down
+下来	Particle	down (after a verb)
+上來	Verb	to come up
+上來	Particle	up (after a verb)
+上来	Verb	to come up
+上来	Particle	up (after a verb)
+下去	Verb	to go down
+下去	Particle	down; to go on, to continue (after a verb)
+過來	Verb	to come over
+過來	Particle	over, here (after a verb)
+过来	Verb	to come over
+过来	Particle	over, here (after a verb)
+點頭	Verb	to nod
+点头	Verb	to nod
+不同	Adjective	different
+東西	Noun	thing
+东西	Noun	thing
+從前	Adverb	once upon a time, in the past
+从前	Adverb	once upon a time, in the past
+以前	Adverb	before, in the past
+奶奶	Noun	grandmother (your father's mother); old lady
+小妹妹	Noun	little sister; little girl
+念	Verb	to read aloud; to miss, to think of

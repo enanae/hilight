@@ -15,7 +15,7 @@
  * The launch pictures are the app's own first frame, taken from the built page (dist/) by headless Chrome
  * (the e2e suite's own, e2e/lib/chrome.mjs) at each device's size, pixel ratio and safe areas, under the black
  * status bar (index.html's apple-mobile-web-app-status-bar-style): index.html's
- * frame before the script (#boot-frame, style.css), as it shows when a book was open last time, with the
+ * frame before the script (#boot-frame, loading.css), as it shows when a book was open last time, with the
  * book's name and the opening steps left out. The app's script is not served, so the frame stays as it is.
  * So the picture changes with the app's look: before, a hand-drawn copy of the frame fell behind the 15 Dec look
  * and the app jumped from the old frame to the new one as it opened (design check 17 Dec, I1; launch checklist F3).
@@ -156,7 +156,7 @@ const SCREENS = [
   { name: 'ipad-9-7', width: 768, height: 1024, ratio: 2, top: 20, bottom: 0, side: 0, landBottom: 0 },
 ];
 
-/** style.css's --top-blur in a Home Screen app on an iPhone or iPad, in CSS px. */
+/** base.css's --top-blur in a Home Screen app on an iPhone or iPad, in CSS px. */
 const TOP_BLUR = 24;
 
 /** The built app, served at /hilight/ as on the site, without its scripts: what shows before they run. */
@@ -179,7 +179,7 @@ function serveFrame() {
 const BOOK_WAS_OPEN = `try { localStorage.setItem('hilight-last-title', ' '); } catch (e) {}`;
 
 /**
- * After it loads: the band a Home Screen app leaves under the status bar (style.css sets it only in a Home Screen app
+ * After it loads: the band a Home Screen app leaves under the status bar (base.css sets it only in a Home Screen app
  * on iOS, which Chrome is not), and the frame without the book's name and the opening steps, which differ by book.
  */
 const EMPTY_FRAME = `(() => {

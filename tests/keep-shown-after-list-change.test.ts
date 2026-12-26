@@ -107,3 +107,29 @@ describe('after a change of the list of usual words', () => {
     expect(level(WORD)).toBe(1);
   });
 });
+
+describe('after participles moved under their verbs', () => {
+  it('"considerata" keeps the level given while it followed considerato', async () => {
+    vi.resetModules();
+    await closeDatabases();
+    indexedDB = new IDBFactory();
+    localStorage.setItem(KEPT_SHOWN_KEY, JSON.stringify({ it: '2026-12-23T15:00:00.000Z' }));
+    const table = parseFormTable('#hilight-forms 1 lemma-edits\nconsiderare 9to|0\nconsiderato aa ae b|1\n');
+    const [db, { recordEncounter }, { tableInUse, loadUsualForms }, { setFormTable }, { vocabulary }, { keepShownLevels }] = await Promise.all([
+      import('../src/vocab/db'),
+      import('../src/app/encounters'),
+      import('../src/forms/usual'),
+      import('../src/forms/registry'),
+      import('../src/vocab/vocabulary'),
+      import('../src/app/keep-shown-levels'),
+    ]);
+    await db.putWords([{ language: 'it', word: 'considerato', level: 1 }]);
+    recordEncounter('it', 'considerata', { sentence: 'È considerata bella.', book: 'Libro', at: 1 });
+    setFormTable('it', tableInUse(table, 'it', await loadUsualForms('it')));
+    await vocabulary.load('it');
+    expect(vocabulary.level('it', 'considerata')).toBe(0);
+    expect(await keepShownLevels('it')).toBe(1);
+    // One the reader never met follows the verb.
+    expect([vocabulary.level('it', 'considerata'), vocabulary.level('it', 'considerate')]).toEqual([1, 0]);
+  });
+});

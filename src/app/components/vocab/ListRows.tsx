@@ -38,8 +38,9 @@ interface Props {
 }
 
 /** The list: the saved phrases, or the words in the order chosen, or why there are none. */
-export function ListRows(props: Props): JSX.Element {
+export function ListRows(props: Props): JSX.Element | null {
   const { choices, phrases, refilter } = props;
+  if (props.listed.pageOnly) return null;
   return (
     <>
       <PlacedMessage place="vocab-row" itemKey={ALL_ROWS} class="vb-row-message vb-all-message" />
@@ -59,11 +60,11 @@ function PhraseRows({ lang, bookMode, choices, phrases, phraseForm, shownPhrase,
   return <PhraseList phrases={phrases.visible} formOf={phraseForm} language={lang} onOpen={onOpenPhrase} shown={shownPhrase} missingView={missingView} />;
 }
 
-function WordRows(props: Props): JSX.Element {
+function WordRows(props: Props): JSX.Element | null {
   const { listed, position, scroll, days, rowProps, onMore } = props;
   const { view, groups } = listed;
   const { from, limit } = position;
-  if (groups.length === 0) return <NoWords {...props} />;
+  if (groups.length === 0) return listed.stillSearching ? null : <NoWords {...props} />;
   const lead = view.lead.length;
   return (
     <>

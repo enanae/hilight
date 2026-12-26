@@ -583,8 +583,9 @@ function german() {
  * A book of one short chapter: Russian and Polish, each with an adjective whose table is a wide grid (story CH8: four
  * and three gender columns), and Norwegian, with a strong verb, a weak verb and a noun in its definite form.
  */
-function oneChapterBook(lang, title, text) {
+function oneChapterBook(lang, title, text, layout = {}) {
   return epub({
+    ...layout,
     id: `e2e-${lang}-0001`,
     title,
     author: 'Test E2E',
@@ -617,9 +618,12 @@ export function writeBooks(dir) {
     // A long compound as the chapter's first word, named first when the chapter is marked Known (design check, 17 Dec:
     // the message line's word may not run under "See N").
     germanLongWord: oneChapterBook('de', 'Geschwindigkeitsbegrenzung', 'Geschwindigkeitsbegrenzung gilt hier nicht. Der Mann fährt schnell nach Hause.'),
+    // A word wider than the list of Vocabulary on a laptop.
+    germanLongestWord: oneChapterBook('de', 'Kapitel eins', 'Der Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen glänzt. Der Mann fährt schnell nach Hause.'),
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
+    spanishIdiom: oneChapterBook('es', 'Capítulo uno', 'Marta bajó la cabeza y salió del cuarto. El caballo tiene una cabeza muy grande.'),
     spanishAguanta: oneChapterBook('es', 'Capítulo uno', 'Podemos llamar a Marge. No seas tonto, ella no aguanta al chico.'),
     // The same word with a long definition deep in a long paragraph, so that a test can bring it to the screen's foot.
     spanishAguantaDeep: oneChapterBook('es', 'Capítulo uno', `${'La casa era pequeña y la tarde era larga. '.repeat(60)}No seas tonto, ella no aguanta al chico. ${'La casa era pequeña y la tarde era larga. '.repeat(60)}`),
@@ -659,6 +663,13 @@ export function writeBooks(dir) {
     chineseStroll: oneChapterBook('zh', '第一章', '河馬在河邊閒逛，兔子在草地上吃草。'.repeat(4)),
     // A grammar pattern around a word with a definition of its own (Ane, 13 Dec: tratando de mantener).
     spanishTratarDe: oneChapterBook('es', 'Capítulo uno', 'Seguía tratando de pasar la tarde aquí. Luego se fue a casa.'),
+    // Patterns marked and left without a highlight (Ane, 25 Dec): "fue" is ser or ir; 講給 and 給……聽 share a word.
+    spanishFueVolando: oneChapterBook('es', 'Capítulo uno', 'El pájaro fue volando a su casa. Luego durmió.'),
+    // Ane's own case, the same day: "olisin voinut" and "voinut suunnitella" share a word.
+    finnishVoinut: oneChapterBook('fi', 'Luku yksi', 'Jos olisin nuorempi, olisin voinut suunnitella tulevaisuuden. Sitten hän lähti kotiin.'),
+    chineseSharedWord: oneChapterBook('zh', '第一章', '媽媽，你講給誰聽？我講給自己聽。'),
+    koreanWant: oneChapterBook('ko', '제1장', '나는 집에 가고 싶다. 너도 학교에 가고 싶었다.'),
+    japanesePatternVertical: oneChapterBook('ja', '第一章', '明日は早く行かなければならない。今日も勉強しなければなりませんでした。', { spineDir: 'rtl', css: 'html { writing-mode: vertical-rl; -epub-writing-mode: vertical-rl; }' }),
     // A pattern in a compound tense, picked by hand, and one met by its other verb (Ane, 13 Dec, Harry Potter).
     spanishVolverA: oneChapterBook('es', 'Capítulo uno', 'Abuelita, he vuelto a perder mi sapo. Luego comenzó a pasar la tarde aquí.'),
     spanishBajoPasar: oneChapterBook('es', 'Capítulo uno', 'Bajo la mesa duerme el gato. Quiero pasar la tarde aquí.'),
@@ -667,8 +678,6 @@ export function writeBooks(dir) {
     spanishPiel: oneChapterBook('es', 'Capítulo uno', 'Dudley permaneció con la nariz apretada contra el vidrio, contemplando el brillo de su piel. Luego se fue a la cocina.'),
     // Four verbs, one of whose definitions lists another's meaning (Ane, 10 Dec: deslizar and "to pass, to hand, to slip").
     spanishDeslizar: oneChapterBook('es', 'Capítulo uno', 'La serpiente se deslizaba ante él sin hacer ruido. Luego Tomás pasaba el pan a su hermana. Después subía la escalera despacio. Por la noche comía sopa caliente.'),
-    // A word the book prints only with a capital, in mid-sentence (Ane, 10 Dec: el Apagador).
-    spanishApagador: oneChapterBook('es', 'Capítulo uno', 'Dumbledore le dejó el Apagador a Ron en su testamento. Ron lo guardó en el bolsillo de la chaqueta.'),
     norwegian: oneChapterBook('nb', 'Kapittel en', 'Gutten gikk til den lille jenta med et brev. Så åpnet han døra og løp ut.'),
     // A compound with no entry of its own, shown as its parts (Ane, 11 Dec: "voks wax + barn child" in one face).
     // Forms the old tables missed (12 Dec): a second spelling (sengen, not senga), a past tense with two spellings (lagde),
@@ -682,9 +691,7 @@ export function writeBooks(dir) {
     // Compounds joined by a linking s whose head could also start with s (12 Dec): landsveien is land + vei, not land + svei.
     // Norwegian forms and an expression for Practice (12 Dec, story N6): a past tense, a definite plural, a comparative, a compound.
     norwegianPractice: oneChapterBook('nb', 'Kapittel 1', 'Han gikk hjem etter skolen. Husene i gata var gamle. Huset vårt var større enn de andre. Barna lekte ute hele dagen. Vi kjørte langs landsveien. De gikk seg vill i skogen.'),
-    norwegianOwnGlosses: oneChapterBook('nb', 'Kapittel 1', 'Hun var nødt til å gå dit, men han sa tvert nei. Det var tross alt hans samvittighet det gjaldt.'),
     norwegianNounOrVerb: oneChapterBook('nb', 'Kapittel 1', 'Regjeringen frykter krig. Folket levde lenge i frykt.'),
-    norwegianModern: oneChapterBook('nb', 'Kapittel 1', 'Rakel sto i døren og så på ham. Hun var trøtt, men hun gjorde det likevel. Hans jakke hang på stolen, og Rakel fant ikke nøklene.'),
     norwegianLinkingS: oneChapterBook('nb', 'Kapittel 1', 'Vi gikk langs landsveien hele dagen. Arbeidslaget sto ved steinen.'),
   };
   const others = { pdf: ['la-casa-del-rio.pdf', PDF], passwordPdf: ['con-clave.pdf', PASSWORD_PDF], damagedPdf: ['cortado.pdf', DAMAGED_PDF], scannedPdf: ['escaneado.pdf', SCANNED_PDF], kindle: ['La casa del rio.azw3', kindle()] };

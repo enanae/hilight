@@ -92,8 +92,12 @@ function closedElsewhere(layer: Layer): void {
   syncHistory();
 }
 
-/** A computer's screen (screen-size.ts, which imports nothing, so this module still imports nothing of the app's). */
-const wideScreen = () => screenMatches(COMPUTER_SCREEN);
+/**
+ * A computer: its screen, and no finger as the main way to point (screen-size.ts imports nothing, so this module still
+ * imports nothing of the app's). A tablet's screen is as large, but it has the back gesture: told apart by
+ * size alone, Back with a word open left HiLight for the tablet's home screen (Android emulator, 25 Dec 2026).
+ */
+const onAComputer = () => screenMatches(COMPUTER_SCREEN) && !screenMatches('(pointer: coarse)');
 
 /** While `open`, a step back closes it (`close` is read when that happens). */
 export function useBackCloses(open: boolean, close: () => void): void {
@@ -101,7 +105,7 @@ export function useBackCloses(open: boolean, close: () => void): void {
   latest.current = close;
   useEffect(() => {
     // On a computer the browser's Back leaves HiLight, as on any web page; Escape is the one step there (CF8).
-    if (!open || wideScreen()) return;
+    if (!open || onAComputer()) return;
     let wentBack = false;
     const layer: Layer = {
       close: () => {

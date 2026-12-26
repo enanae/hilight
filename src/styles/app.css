@@ -1,0 +1,104 @@
+/* Every style sheet of the app, in the order the browser reads them. The order matters: of two rules of equal weight the
+   later one wins, so a file further down may add to or replace what a file above it says. The book's own text is styled
+   apart (book-theme.css and book-words.css, put in the book's shadow root by reader/section-view.ts). */
+
+/* The tokens and the small shared parts every screen draws with. */
+@import './theme-tokens.css';
+@import './joined-row.css';
+@import './book-lang-faces.css';
+@import './ink-pill.css';
+@import './native-touch.css';
+@import './message-line.css';
+@import './place-tabs.css';
+
+/* The page itself, the start page's drop area, the book's area, dialogs, buttons, waits and the definition's
+   contents. */
+@import './base.css';
+@import './upload-area.css';
+@import './reader-area.css';
+@import './contents.css';
+@import './dialogs.css';
+@import './buttons.css';
+@import './text-fields.css';
+@import './help.css';
+@import './loading.css';
+@import './definition-popup.css';
+@import './scrollbars-and-narrow-screens.css';
+@import './word-corrections.css';
+@import './phrase-panel.css';
+@import './tips.css';
+@import './level-ring.css';
+@import './large-text.css';
+@import './shared-parts.css';
+@import './panel-tap-hint.css';
+@import './known-share.css';
+
+/* The reading screen: the book's name, the footline, the word panel and what opens over the text. */
+@import './running-head.css';
+@import './footline.css';
+@import './page-room.css';
+@import './slip.css';
+@import './word-panel.css';
+@import './level-band.css';
+@import './word-panel-low.css';
+@import './fix-tab.css';
+@import './language-pack.css';
+@import './phrase-definition.css';
+@import './vertical-text.css';
+@import './word-panel-details.css';
+@import './grammar-pattern.css';
+
+/* The start screen. */
+@import './start-screen.css';
+@import './pinned-band.css';
+
+/* Vocabulary. */
+@import './vocab-list.css';
+@import './word-family.css';
+@import './vocab-panel.css';
+@import './vocab-word-page.css';
+@import './vocab-layout.css';
+@import './word-parts.css';
+@import './vocab-bars.css';
+
+/* Practice and Sort. */
+@import './practice.css';
+@import './practice-card.css';
+@import './practice-start-and-end.css';
+@import './practice-band.css';
+@import './practice-definition.css';
+@import './practice-answers.css';
+@import './practice-sessions.css';
+@import './sort.css';
+
+/* Settings and Help. */
+@import './page-picture.css';
+@import './settings-book.css';
+@import './settings-text.css';
+@import './settings-levels.css';
+@import './settings-words-and-data.css';
+@import './settings-rows.css';
+@import './help-rows.css';
+@import './settings-details.css';
+
+/* Small screens on their side, History and Backups. */
+@import './sizes.css';
+@import './diary.css';
+@import './copies.css';
+
+/* The one frame of every panel and page, then, on a laptop, the book and the places as paper cards on the desk. */
+@import './panel-frame.css';
+@import './laptop-layers.css';
+
+/* The looks shared by many screens, which win over the files above: filled controls and the greyed-out look, the mark
+   of a list's row, hover with a mouse, how things come and go. */
+@import './iphone-controls.css';
+@import './row-mark.css';
+@import './hover.css';
+@import './motion.css';
+
+/* Last: in a right-to-left book on a computer, the places open on the left. */
+@import './rtl-columns.css';
+
+/* After every rule it stands in for. */
+@import './old-browsers.css';

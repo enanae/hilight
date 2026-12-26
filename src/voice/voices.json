@@ -1,5 +1,5 @@
 {
- "source": "sherpa-onnx GitHub releases, tag tts-models (https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models), read 2026-12-17",
+ "source": "sherpa-onnx GitHub releases, tag tts-models (https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models), read 2026-12-24",
  "languages": {
   "en": "en_GB-alba-medium",
   "es": "es_ES-davefx-medium",
@@ -19,7 +19,8 @@
   "hi": "supertonic-3",
   "it": "supertonic-3",
   "ko": "supertonic-3",
-  "ja": "supertonic-3"
+  "ja": "supertonic-3",
+  "uk": "uk_UA-lada-x_low"
  },
  "voices": {
   "en_GB-alba-medium": {
@@ -374,6 +375,38 @@
      "name": "LICENSE",
      "size": 1070,
      "sha256": "0dfe0d0ba84416fe3879d9a34f4909d8d0137c78d1e95834177b0414ac096fa2"
+    }
+   ]
+  },
+  "uk_UA-lada-x_low": {
+   "engine": "piper",
+   "site": 1,
+   "licence": "Apache 2.0",
+   "files": [
+    {
+     "name": "uk_UA-lada-x_low.onnx",
+     "size": 20576273,
+     "sha256": "eb3d4b60e41b8af92ae6e208d66a55e564a8eb1e0f4eca0f00bea85ccc8eeb65"
+    },
+    {
+     "name": "uk_UA-lada-x_low.onnx.json",
+     "size": 4186,
+     "sha256": "2df74b622e78930e8a62432d1cc8380f79f34f02c8c58ebd68e6ccbc857d80aa"
+    },
+    {
+     "name": "MODEL_CARD",
+     "size": 267,
+     "sha256": "e573364d00e4497e2aa96475d785887eb3ce901b3af9fda49f7f772c3cc5ff4a"
+    },
+    {
+     "name": "stress.txt",
+     "size": 2413882,
+     "sha256": "e5a28443733bcdc9244648ac1a0a94b1161aba33e617fb65588c1badd4c15b73"
+    },
+    {
+     "name": "LICENSE",
+     "size": 10760,
+     "sha256": "f0d99857d1a5a706f7c06cb9ff2dbb7e379ed0d50a012a756aa3855836d48dea"
     }
    ]
   }

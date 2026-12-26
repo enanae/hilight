@@ -19,7 +19,13 @@
   /* The level's highlight made solid and bright, as a highlighter pen (the mockup's #f8cf4a for Learning), so that a
      small dot and a thin bar show on paper and on ink alike, in every scheme. */
   background-color: color-mix(in srgb, var(--level-band) 80%, var(--level-text));
-  background-color: oklch(from var(--level-band) 0.84 calc(c * 2.2) h / 1);
+}
+/* Asked for, not left to the line above: a rule with a var() is not skipped by a browser that does not know the form
+   (Chrome before 119, Firefox before 128), and the bar had no colours there. */
+@supports (color: oklch(from red l c h)) {
+  .known-share-bar i {
+    background-color: oklch(from var(--level-band) 0.84 calc(c * 2.2) h / 1);
+  }
 }
 .known-share-bar i {
   height: 100%;
@@ -44,14 +50,14 @@
 .known-share-key li {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: var(--gap-rows);
 }
 /* The middle levels' samples sit side by side, touching as in the mockup (flex gap 6px less 6px). */
 .known-share-middle {
   margin-inline-start: auto;
 }
 .known-share-middle > .known-share-sample + .known-share-sample {
-  margin-inline-start: -6px;
+  margin-inline-start: calc(-1 * var(--gap-rows));
 }
 .known-share-middle > .known-share-sample {
   min-width: 0;
@@ -76,8 +82,8 @@
   font: 400 var(--text-base) / 1.2 var(--font-book);
 }
 .known-share-sample > .level-mark {
-  padding: 1px 3px;
-  /* As style.css draws .level-mark, repeated here for the book's own shadow root (the chapter end's warm-up card). */
+  padding: 1px 4px;
+  /* As base.css draws .level-mark, repeated here for the book's own shadow root (the chapter end's warm-up card). */
   text-decoration-line: var(--mark-decoration, none);
   text-decoration-color: var(--mark-line, transparent);
   text-decoration-thickness: var(--unknown-line-width);

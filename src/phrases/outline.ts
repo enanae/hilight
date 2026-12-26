@@ -95,6 +95,9 @@ export function outlineShapes(lines: Fragment[], pad = PAD_PX, padAlong = pad): 
 /** The corners' radius, as the mockup's (Study 3). */
 const RADIUS_PX = 7;
 
+/** The fill of the word in focus, in px, for a picture of it (FocusFill.tsx). */
+export const WORD_FILL = { pad: PAD_PX, radius: RADIUS_PX } as const;
+
 /**
  * An SVG path through a closed polygon with rounded corners: repeated points
  * and points on a straight edge are dropped, and each corner is cut by a
@@ -182,6 +185,13 @@ export function redrawOutlines(): void {
   for (const over of [phraseOverlay, wordOverlay, guessOverlay]) over.drawn?.redraw();
 }
 
+/**
+ * Draws the fills again whenever the text they lie over has another size. The window's resize alone is not enough: an
+ * Android tablet turned with a word open laid its text out a moment after it, and the fill stayed two lines away from
+ * the word (Android emulator, 25 Dec 2026).
+ */
+const textSize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(redrawOutlines);
+
 /** Remove the phrase's fill. */
 export function clearOutline(): void {
   clear(phraseOverlay);
@@ -250,6 +260,7 @@ function clear(over: Overlay): void {
   over.drawn.element.remove();
   over.drawn = null;
   window.removeEventListener('resize', over.onResize);
+  if ([phraseOverlay, wordOverlay, guessOverlay].every((other) => !other.drawn)) textSize?.disconnect();
 }
 
 function draw(over: Overlay, first: HTMLElement, last: HTMLElement): void {
@@ -269,6 +280,7 @@ function draw(over: Overlay, first: HTMLElement, last: HTMLElement): void {
     element.append(svg);
     content.append(element);
     window.addEventListener('resize', over.onResize);
+    textSize?.observe(content);
   }
   const redraw = () => {
     if (typeof doc.createRange().getClientRects !== 'function') return;

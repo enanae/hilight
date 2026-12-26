@@ -1,0 +1,115 @@
+/* --- The slip (story Q10): the one place for news on the page, just above the footline, never moving the text. A tip
+   (TipLine.tsx) or a toast (Toasts.tsx), one at a time, drawn as the message line (message-line.css). --- */
+.slip-tip {
+  position: absolute;
+  bottom: var(--hl-foot-h);
+  inset-inline: 0;
+  z-index: var(--z-menu);
+}
+
+/* A tip's looping drawing in a small round frame, as Help shows it beside a part of the reading screen. */
+.slip-demo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.slip-demo svg.tip-demo {
+  width: 30px;
+  height: 20px;
+}
+
+.slip-demo .tip-demo-key {
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+/* What changed (WhatChanged.tsx, story Q12, mockup 1G): one card over the bottom of the page, footline and all. */
+.what-changed {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: calc(var(--z-menu) + 1);
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100% - var(--hl-head-h));
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-up);
+  font: 15px/1.4 var(--font-ui);
+  color: var(--text);
+}
+.what-changed-rows {
+  /* One picture column for every row, as wide as the widest picture, so the words of all rows start at one edge. */
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-content: start;
+  min-height: 0;
+  padding: var(--space-4) var(--space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.what-changed > .frame-last {
+  padding-inline: var(--space-6);
+}
+.what-changed-rows > * {
+  grid-column: 1 / -1;
+}
+
+.what-changed-row {
+  display: grid;
+  /* The card's columns ("2 pages left · ⋯" ran out of a fixed 64 px column on Ane's iPhone, 15 Dec). */
+  grid-template-columns: subgrid;
+  gap: var(--gap-groups);
+  align-items: center;
+  padding: 8px 0;
+}
+.what-changed-row + .what-changed-row {
+  border-top: 1px solid var(--border);
+}
+
+/* A change an update made to the reader's words (an Undo or its own button with it) is a row of its own: its text,
+   then the button, not the picture-and-words grid of the rows below, which put the text in the 64 px picture column. */
+.what-changed-change {
+  display: flex;
+  align-items: center;
+  gap: var(--gap-groups);
+  margin: 0;
+}
+.what-changed-change-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.what-changed-picture {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Wider than a phone: a card at the foot of the page, as wide as a line of the slip. */
+@media (min-width: 600.02px) {
+  .what-changed {
+    inset-inline: 0;
+    bottom: 8px;
+    width: min(26rem, calc(100% - 16px));
+    margin-inline: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+}

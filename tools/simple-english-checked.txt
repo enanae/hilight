@@ -1,0 +1,76 @@
+# Corrections to Simple English Wiktionary, read by hand (tools/build-simple-english.py uses them on each build).
+# A line is: first, keep or leave-out, the word, its class, and how the definition begins; the parts are separated by tabs.
+#   first      this definition goes above the word's others: it is how the word is mostly used today.
+#   keep       this definition is shown although tools/simple_english_check.py stops it.
+#   leave-out  this definition is not shown: it is vandalism, wrong or needlessly crude. * leaves out the whole class,
+#              where the definitions are worse than those of the full dictionary.
+# The build stops at a line that fits no definition, so that a new export is read again where its page has changed.
+first	good	Adjective	If something is good it is useful
+first	great	Adjective	A great person or object is very good
+first	call	Verb	If you call someone or something x
+first	right	Noun	When you have the right for something
+first	gay	Adjective	A gay person is usually
+first	operation	Noun	an action of a group of people
+first	bill	Noun	a piece of paper telling you
+first	bill	Noun	a proposed law
+first	result	Noun	The situation at the end
+first	letter	Noun	a written message
+first	institution	Noun	a large group of people
+first	impact	Noun	the effect of
+first	fantastic	Adjective	Wonderful
+first	web	Noun	The Internet
+first	loophole	Noun	a method of escape
+first	loophole	Verb	If you loophole a rule
+first	hub	Noun	a place where a large amount
+first	church	Noun	a building where Christians
+first	critical	Adjective	If something is critical, it is very important
+first	relate	Verb	if you relate, you make a connection
+first	demonstration	Noun	a gathering of people
+first	pressure	Noun	If a person is under pressure
+first	launch	Verb	If you launch something, you start it
+first	admit	Verb	If you admit something, you say
+first	miss	Verb	If you miss someone or something when they are gone
+first	active	Adjective	If someone is active
+first	vessel	Noun	a ship
+first	strain	Noun	Extreme effort
+first	tear	Noun	a drop of water
+first	turnout	Noun	the number of people
+first	complex	Noun	A group of buildings
+first	toll	Noun	a cost, or something bad
+first	burn	Verb	Things on fire
+first	follow	Verb	If a first thing goes behind
+first	execution	Noun	the carrying out of a sentence of death
+first	digital	Adjective	Property of representing values
+leave-out	rule	Noun	*
+leave-out	gay	Adjective	Stupid, not cool
+leave-out	decision	Noun	*
+leave-out	condition	Noun	*
+leave-out	case	Noun	*
+leave-out	mess	Verb	*
+leave-out	eat	Verb	If you eat someone
+leave-out	ride	Verb	If you ride someone
+leave-out	tasty	Adjective	Appealing; when applied to persons
+leave-out	loose	Adjective	If a woman is has loose morals
+leave-out	ball	Noun	the testicles
+leave-out	fist	Verb	To fist-fuck
+leave-out	sow	Noun	an ugly, promiscuous woman
+leave-out	slope	Noun	an extremely offensive word
+leave-out	nigger	Noun	A black person who acts badly
+keep	way	Noun	how someone does something
+keep	goal	Noun	something you want to do
+keep	construction	Noun	the way that something is made
+keep	person	Noun	A person is someone
+keep	necessarily	Adverb	If something
+keep	offense	Noun	an action that breaks the law
+keep	organisation	Noun	a group of people
+keep	infertile	Adjective	If
+keep	complaint	Noun	an expression of dissatisfaction
+keep	salon	Noun	a place where people go
+keep	wrongdoing	Noun	an illegal
+keep	means	Noun	a way to do something
+keep	have	Verb	If you have to do something
+keep	half	Noun	1/2
+keep	fairly	Adverb	when something is between
+keep	sentence	Noun	In grammar
+keep	offer	Verb	If I offer
+keep	experience	Verb	If I experience

@@ -16,15 +16,16 @@ import { knownShare } from '../../vocab/coverage';
 import { useBookCoverage } from '../book-coverage';
 import { closeBook } from '../open-book';
 import { reader } from '../book-reader';
+import { ChapterOf, HowFar, KnownWords, MenuDots, PagesLeft, ShareOfBook } from './bottom-bar-parts';
 import { HiMark } from './HiMark';
 import { deskOpen, textSheetOpen } from '../light-surfaces';
 import { analyserStates, closeDialog, language, languageName, levels, modal, openPractice, openVocabulary, panel } from '../state';
 import { columnPlace } from './frame/frame-place';
 import { bottomBarKnown, bottomBarShows, type BottomBarShows } from '../bottom-bar';
 import { readingOf } from '../book-reading';
-import { bookFinished, readShareText } from '../shelf';
-import { chapterPlace, pagesLeftOnScreen, pagesLeftText } from '../chapter-place';
-import { formatCount } from '../format';
+import { bookFinished } from '../shelf';
+import { titlePageShown } from '../sort-first';
+import { chapterPlace, pagesLeftOnScreen } from '../chapter-place';
 import { percentText } from '../../percent';
 import { storyProgress } from '../story-range';
 import { openCopies } from '../copies';
@@ -44,8 +45,8 @@ interface Place {
   name: string;
   title: string;
   run(): void;
-  /** Its key on a computer (shortcuts.ts), shown at the row's end. */
-  key?: string;
+  /** Its key on a computer (shortcuts.ts), shown at the row's end: every place has one (Ane, 25 Dec 2026). */
+  key: string;
 }
 
 /**
@@ -63,15 +64,15 @@ const GROUPS: Place[][] = [
     { icon: 'sort', name: 'Sort words', title: 'Go through the words you read past without marking, a few at a time', run: () => openSort(), key: 'S' },
   ],
   [
-    { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true) },
+    { icon: 'text', name: 'Text', title: 'Text size, colour scheme and line spacing', run: () => (textSheetOpen.value = true), key: 'A' },
     { icon: 'contents', name: 'Contents', title: 'Go to another chapter', run: () => (panel.value = 'toc'), key: 'T' },
   ],
   [
-    { icon: 'tab-history', name: 'Reading log', title: 'Where you read and the words you saw', run: () => openDiary() },
+    { icon: 'tab-history', name: 'Reading log', title: 'Where you read and the words you saw', run: () => openDiary(), key: 'G' },
     // Copies of your words and the changes to many words at once (story KW5): found from the book, not only in Settings.
     // Named as the place it opens is titled (GR5).
-    { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies() },
-    { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings') },
+    { icon: 'copies', name: 'Backups', title: 'Back up or restore your words, and undo changes to many words at once', run: () => openCopies(), key: 'B' },
+    { icon: 'settings', name: 'Settings', title: 'Appearance, gestures, levels, language and dictionary', run: () => (modal.value = 'settings'), key: ',' },
     { icon: 'help', name: 'Help', title: 'Help with reading, gestures and keys', run: () => (modal.value = 'help'), key: '?' },
     // The way home (R21 D): the book keeps its place, as the shelf's Start page tile keeps it.
     { icon: 'hi', name: 'Home', title: 'Go to Home. HiLight keeps your place in this book.', run: () => closeBook(), key: 'H' },
@@ -186,7 +187,7 @@ export function Footline() {
                   {place.icon === 'hi' ? <HiMark class="desk-icon" /> : <Icon name={place.icon} size={22} class="desk-icon" />}
                   <span class="desk-place-name">{place.name}</span>
                   {/* The key is drawn from its attribute, so that the row's text stays its name. */}
-                  {keys && place.key && <kbd aria-hidden="true" data-key={place.key} />}
+                  {keys && <kbd aria-hidden="true" data-key={place.key} />}
                 </button>
               ))}
             </Fragment>
@@ -214,7 +215,7 @@ export function Footline() {
         <span hidden class="footline-counts" data-hl-counts={JSON.stringify(reader.counts.value)} />
         {/* Close is drawn as a button, in ⋯'s place (round E, CF2 and CF11): the whole line still presses it. */}
         <span class={closes ? 'footline-end footline-close' : 'footline-end'} aria-hidden="true">
-          {closes ? <span dir="ltr">Close</span> : <Icon name="more" class="footline-end-icon" />}
+          {closes ? <span dir="ltr">Close</span> : <MenuDots />}
         </span>
       </button>
       <AnalyserAnnouncer />
@@ -259,7 +260,7 @@ function finishedHere(): boolean {
  * number, or nothing. "in this chapter" is never cut: readers read "1 page left" alone as the book. While the
  * language's word analyser downloads, how far that has got stands in its place.
  */
-function Position() {
+export function Position() {
   // Under the loading page the bar is empty, as the page is: it fills with it when the page is finished (cover.ts).
   if (pageCovered.value) return <span class="footline-place" />;
   const download = analyserStates.value[language.value];
@@ -293,11 +294,7 @@ function Position() {
       )}
       {/* The app's own words keep their direction in a right-to-left book's line (R23 youssef-3: "page left in this
           chapter 1"): the line follows the book, its sentences stay as they are written. */}
-      {how && (
-        <span class="footline-how" dir="ltr">
-          {how}
-        </span>
-      )}
+      {how && <HowFar>{how}</HowFar>}
     </span>
   );
 }
@@ -313,7 +310,7 @@ const OPENING_STEP_SHORT: Record<OpeningStep, string> = {
  * What the footline says while a chapter, or a book over the one on screen, opens (motion round 8, 1C): the page is no
  * longer dimmed, and readers wanted the wait in words, at the foot of the screen where the thumb is. It lies over the
  * place and "64% known", short of ⋯, and is drawn as soon as the wait starts, before the work fills the main thread;
- * it shows only from 200 ms on (reading-screen.css), so a quick chapter turn changes nothing on screen.
+ * it shows only from 200 ms on (word-panel-details.css), so a quick chapter turn changes nothing on screen.
  */
 function WaitLine(): JSX.Element | null {
   const open = opening.value;
@@ -332,30 +329,17 @@ function WaitLine(): JSX.Element | null {
 function howFar(shows: BottomBarShows, story: number | null): JSX.Element | null {
   if (shows === 'none') return null;
   if (shows === 'book') {
-    return story === null ? null : (
-      <>
-        <b>{readShareText(story)}</b> of the book
-      </>
-    );
+    return story === null ? null : <ShareOfBook share={story} />;
   }
+  // The title page stands before the first chapter: "1 page left in this chapter" there made a reader doubt that there
+  // was a book after it (interviews, 24 Dec 2026).
+  if (titlePageShown.value) return null;
   const place = chapterPlace();
-  if (shows === 'chapter-of') return place.number ? <>Chapter {formatCount(place.number.at)} of {formatCount(place.number.of)}</> : null;
+  if (shows === 'chapter-of') return place.number ? <ChapterOf at={place.number.at} of={place.number.of} /> : null;
   // Counted as Contents counts them (chapter-place.ts): the reader's own screens.
   const left = place.facts?.pagesLeft ?? pagesLeftOnScreen(null);
   if (left === null || left === undefined) return null;
-  // "Less than a page left in this chapter" does not fit beside "64% known" on a phone: on the last page it says so.
-  if (left < 1) {
-    return (
-      <>
-        <b>Last page</b> of this chapter
-      </>
-    );
-  }
-  return (
-    <>
-      <b>{pagesLeftText(left)}</b> in this chapter
-    </>
-  );
+  return <PagesLeft pages={left} />;
 }
 
 /** "Downloading the Japanese word data", then "Japanese word data is ready"; not every percent. A failure is said by a notice. */
@@ -383,7 +367,7 @@ function AnalyserAnnouncer() {
  * how often each word comes up (the Vocabulary panel's top line says so). Nothing until the book's words are counted:
  * the chapter's words would give another kind of number.
  */
-function KnownShare(): JSX.Element | null {
+export function KnownShare(): JSX.Element | null {
   const config = levels.value;
   const coverage = useBookCoverage();
   // While the book is counted, its room is kept, hidden, and the share fades in there: before, it popped in beside
@@ -399,22 +383,10 @@ function KnownShare(): JSX.Element | null {
   }
   if (coverage.total === 0) return null;
   const order = [...config].reverse().map((level) => displayLevel(config, level.id));
-  return (
-    <span class={arrived ? 'footline-words hl-arrived' : 'footline-words'}>
-      {/* In vertical text it fills from the right, the way the book goes (story V2). */}
-      <span class="footline-bar" aria-hidden="true" dir={reader.vertical?.value === true ? 'rtl' : undefined}>
-        {order.map((level) => {
-          const n = coverage.shares.find((share) => share.level === level)?.words ?? 0;
-          return n > 0 ? <i key={level} data-level={level} style={{ flexGrow: n }} /> : null;
-        })}
-      </span>
-      <span class="footline-known" dir="ltr">
-        <bdi dir="ltr">{percentText(knownShare(coverage))}</bdi> known
-      </span>
-    </span>
-  );
+  const parts = order.map((level) => ({ level, size: coverage.shares.find((share) => share.level === level)?.words ?? 0 }));
+  // In vertical text it fills from the right, the way the book goes (story V2).
+  return <KnownWords parts={parts} known={knownShare(coverage)} fromRight={reader.vertical?.value === true} arrived={arrived} />;
 }
-
 
 /**
  * Where a key moves focus on the open desk (story RT7), or null to leave the key alone. `at`: the focused place,

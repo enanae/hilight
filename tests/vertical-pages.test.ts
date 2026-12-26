@@ -53,6 +53,38 @@ describe('whole pages of vertical text (story VR7)', () => {
     expect(pageAt([0, 840, 1660], 1500, 1600)).toBe(1);
   });
 
+  it('cuts the pages both ways from the page the reader is on, with every column whole on one page', () => {
+    const all = columns(40);
+    for (const from of [646, 650, 656, 660]) {
+      const starts = pageStarts(all, 200, Infinity, from);
+      expect(starts[0]).toBe(0);
+      expect(starts.some((start) => Math.abs(start - from) <= 40)).toBe(true);
+      expect([...starts].sort((a, b) => a - b)).toEqual(starts);
+      expect(new Set(starts).size).toBe(starts.length);
+      starts.forEach((start, page) => {
+        const next = starts[page + 1] ?? Infinity;
+        for (const column of all.filter(({ to, from: at }) => to > start && at < next)) {
+          expect(column.from).toBeGreaterThanOrEqual(start);
+          expect(column.to).toBeLessThanOrEqual(Math.min(next, start + 200));
+        }
+      });
+    }
+  });
+
+  it('starts a page exactly where the reader is, between two columns', () => {
+    expect(pageStarts(columns(40), 200, Infinity, 650)).toContain(650);
+    expect(pageStarts(columns(40), 200, Infinity, 656)).toContain(656);
+    // 1 px into the column before, which rounding can leave: just after that column.
+    expect(pageStarts(columns(40), 200, Infinity, 645)).toContain(646);
+  });
+
+  it('counts empty paper that stands for text left out as the pages that text fills', () => {
+    const paper = [{ from: 0, to: 2000 }, ...columns(10).map(({ from, to }) => ({ from: from + 2000, to: to + 2000 }))];
+    const starts = pageStarts(paper, 200, Infinity, 2006);
+    expect(starts.indexOf(2006)).toBeGreaterThanOrEqual(10);
+    expect(starts.indexOf(2006)).toBeLessThanOrEqual(12);
+  });
+
   it('hides the next page’s column past the page’s end, and on a last page the page before’s', () => {
     const all = columns(10);
     const starts = pageStarts(all, 200);

@@ -1,0 +1,23 @@
+# Vietnamese: common words and abbreviations of news Wiktionary lacks, in our own words (25 Dec 2026).
+km	Abbreviation	kilometre
+kg	Abbreviation	kilogram
+m2	Abbreviation	square metre
+v.v	Abbreviation	etc.
+internet	Noun	the internet
+virus	Noun	virus
+karaoke	Noun	karaoke
+logo	Noun	logo
+taxi	Noun	taxi
+fax	Noun	fax
+csgt	Abbreviation	traffic police (cảnh sát giao thông)
+hcm	Abbreviation	Ho Chi Minh (in TP HCM: Ho Chi Minh City)
+tnhh	Abbreviation	limited company (trách nhiệm hữu hạn)
+pgs	Abbreviation	associate professor (phó giáo sư)
+sv	Abbreviation	student (sinh viên)
+usd	Abbreviation	US dollar
+hiv	Abbreviation	HIV
+đưa tin	Verb	to report (news)
+nhà trắng	Proper noun	the White House
+cựu	Adjective	former
+phi hạt nhân hoá	Verb	to get rid of nuclear weapons
+phi hạt nhân hóa	Verb	to get rid of nuclear weapons

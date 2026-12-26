@@ -120,8 +120,7 @@ export function freshBlock(run: TextRun, root: Node, wrappers: string): FreshBlo
   if (!first) return null;
   const block = blockOf(first.parentElement!, root);
   if (!block.querySelector(wrappers)) return { run, commit: () => null };
-  const nested = [...BLOCKS].some((name) => block.getElementsByTagName(name).length > 0);
-  if (nested) {
+  if (holdsBlocks(block)) {
     const around = new Set<Element>();
     for (const node of run.nodes) {
       for (let element = node.parentElement; element && element !== block; element = element.parentElement) if (element.matches(wrappers)) around.add(element);
@@ -149,6 +148,9 @@ export function freshBlock(run: TextRun, root: Node, wrappers: string): FreshBlo
     },
   };
 }
+
+/** Whether other blocks stand inside this one: freshBlock then takes its marking off on the page itself. */
+export const holdsBlocks = (block: Element): boolean => [...BLOCKS].some((name) => block.getElementsByTagName(name).length > 0);
 
 /** Attributes that change while the page is read, not with the split: a drawn phrase's serial, and a word's state (pressed, open). */
 const PASSING = new Set(['data-chunk', 'style']);

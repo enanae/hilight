@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addFromCopy, openCopies } from './lib/settings.mjs';
+import { addFromCopy, openCopies, openSettingsAt } from './lib/settings.mjs';
 import { downloadedJson } from './lib/downloads.mjs';
 
 export const knownDefects = {};
@@ -79,4 +79,47 @@ export async function replaceThenUndoLeavesDatesAndTheCountAsTheyWere(ctx) {
   // The next backup holds every word as the first did: levels and dates.
   const after = await backUp(page, downloads);
   assert.deepEqual(after, before, 'after Replace and Undo, the backup holds the same levels and dates');
+}
+
+/** `count` made-up Spanish words that start with `start`, set to Learning yesterday. */
+function manyWords(start, count) {
+  const letter = (n) => String.fromCharCode(97 + n);
+  return Array.from({ length: count }, (_, i) => ({ word: `${start}${letter(Math.floor(i / 26))}${letter(i % 26)}`, level: 1, changed: Date.now() - DAY }));
+}
+
+/** Whether the middle of the button's lower edge is on screen with nothing over it. */
+const buttonInSight = (page, text) =>
+  page.evaluate((label) => {
+    const button = [...document.querySelectorAll('.copies-undo-question button')].find((b) => b.textContent === label);
+    const { left, width, bottom } = button.getBoundingClientRect();
+    return document.elementFromPoint(left + width / 2, bottom - 2)?.closest('button') === button;
+  }, text);
+
+/**
+ * Undo asks its question where the reader pressed: under a change's long list of words, out of sight, it was taken for
+ * done (25 Dec 2026). So too for a change whose Undo is at the foot of the screen.
+ */
+export async function undoAsksItsQuestionInSight(ctx) {
+  const page = await ctx.newPage();
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const files = ctx.tempDir('files');
+  await openCopies(page);
+  await addFromCopy(page, backupFile(files, 'older.json', Date.now(), manyWords('mesa', 30)));
+  await addFromCopy(page, backupFile(files, 'newer.json', Date.now(), manyWords('silla', 80)));
+  await page.escapeOut();
+  await openSettingsAt(page, 'changes');
+
+  await page.clickButton('Show words', { within: '.copies-change', reveal: true });
+  await page.waitFor(() => document.querySelector('.copies-change-words'), { message: 'the words shown' });
+  await page.clickButton('Undo', { within: '.copies-change:first-child' });
+  await page.waitFor(() => document.querySelector('.copies-change:first-child .copies-undo-question'), { message: 'the question of the newer change' });
+  await page.settled();
+  assert.ok(await buttonInSight(page, 'Undo 80'), 'with the words shown, the answers to the question are on screen');
+
+  await page.evaluate(() => window.__e2e.button('Undo', '.copies-change:last-child').scrollIntoView({ block: 'end' }));
+  await page.clickButton('Undo', { within: '.copies-change:last-child' });
+  await page.waitFor(() => document.querySelector('.copies-change:last-child .copies-undo-question'), { message: 'the question of the older change' });
+  await page.settled();
+  assert.ok(await buttonInSight(page, 'Undo 30'), 'pressed at the foot of the screen, the answers to the question are on screen');
 }

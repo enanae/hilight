@@ -2,7 +2,7 @@
 # "Report" names each test that passed in one round and failed in another.
 #
 # Started by putting the label "all tests three times" on a pull request, or by hand on the Actions page. It takes
-# about two hours, because the full set never uses more than six machines at a time (browser-tests.yml).
+# about an hour, because the full set never uses more than six machines at a time (browser-tests.yml).
 name: Browser tests, three times
 on:
   workflow_dispatch:
@@ -13,6 +13,11 @@ permissions:
 jobs:
   three-rounds:
     if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'all tests three times'
+    # As much as the job "Report" asks for in browser-tests.yml: GitHub does not start a run that asks for more.
+    permissions:
+      contents: read
+      statuses: write
+      pull-requests: read
     uses: ./.github/workflows/browser-tests.yml
     with:
       rounds: 3

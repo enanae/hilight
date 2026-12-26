@@ -15,12 +15,12 @@
  */
 import type { ComponentChildren, JSX } from 'preact';
 import { Icon } from '../Icon';
+import { deviceNoun } from '../../../device-kind';
 import { getDictionarySetting } from '../../../dictionary/settings';
 import { browserAsksNotToTrack, setVisitCount, visitCountOn } from '../../visit-count';
 import { pressWord } from '../../input-modality';
 import { language } from '../../state';
 import { DictionaryLinkField, DictionaryPill, FetchAheadPill, OWN_DICTIONARY, looksUpOwnDictionary, usesOwnDictionary } from './DictionaryChoices';
-import { deviceNoun } from './DataPage';
 
 export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX.Element {
   const noun = deviceNoun();
@@ -34,7 +34,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
         </p>
         <ul class="data-device-items">
           <li>
-            <BookIcon />
+            <Icon name="open-book" size={22} />
             Books
           </li>
           <li>
@@ -44,7 +44,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
             Your words and their levels
           </li>
           <li>
-            <NoteIcon />
+            <Icon name="note" size={22} />
             Notes
           </li>
           <li>
@@ -53,7 +53,7 @@ export function WhereDataGoes({ controls = false }: { controls?: boolean }): JSX
           </li>
         </ul>
         <p class="data-device-stays">
-          <LockIcon />
+          <Icon name="lock" size={18} />
           These stay on this {noun} unless you share a backup yourself
         </p>
         <p class="data-device-stays data-device-none">
@@ -190,35 +190,10 @@ function DeviceIcon(): JSX.Element {
   );
 }
 
-function BookIcon(): JSX.Element {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...LINE}>
-      <path d="M4 5.5c3-1 5.5-.5 8 1.5 2.5-2 5-2.5 8-1.5V18c-3-1-5.5-.5-8 1.5-2.5-2-5-2.5-8-1.5Z M12 7v12.5" />
-    </svg>
-  );
-}
-
-function NoteIcon(): JSX.Element {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...LINE}>
-      <path d="M6 4h9l3 3v13H6Z M9 10h6 M9 14h6" />
-    </svg>
-  );
-}
-
 function TranslateIcon(): JSX.Element {
   return (
     <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" {...LINE}>
       <path d="M4 6h9 M8.5 4v2 M6 6c.5 3 2.5 5.5 5 6.5 M11 6c-.5 3-2.5 5.5-5 7 M13 20l3.5-8 3.5 8 M14.2 17.5h4.6" />
-    </svg>
-  );
-}
-
-function LockIcon(): JSX.Element {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" {...LINE}>
-      <rect x="5" y="10.5" width="14" height="10" rx="2" />
-      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
     </svg>
   );
 }

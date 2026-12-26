@@ -87,11 +87,16 @@ const BOUND_NOUNS: Record<string, readonly [string, string]> = {
   탓: ['because of (blame)', 'because of (blame)'],
 };
 
+/** A month, a year or an age, whose beginning 초 is (이번 달 초 "early this month"), not a second. */
+const HAS_A_BEGINNING = /(?:달|월|년|해|년대|세기|시대|학기|분기)$/u;
+
 /**
  * The gloss of a bound noun or counter in its place, or undefined when the list leaves it to the dictionary.
  * `afterVerb`: whether the word before it is a verb's -ㄴ/-ㄹ/-는 form (진 채), not a number or noun (두 채).
+ * `before`: the dictionary form of the word before it, where there is one.
  */
-export function boundNounGloss(noun: string, afterVerb: boolean): string | undefined {
+export function boundNounGloss(noun: string, afterVerb: boolean, before?: string): string | undefined {
+  if (noun === '초' && before && HAS_A_BEGINNING.test(before)) return 'beginning, early part';
   const senses = BOUND_NOUNS[noun];
   if (!senses) return undefined;
   return senses[afterVerb ? 0 : 1] || undefined;

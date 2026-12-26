@@ -168,7 +168,8 @@ export async function aChineseCompoundWithNoHistoryOnItsPageShowsItsCharactersIn
 export async function aSinoKoreanWordShowsItsHanjaInTheFamilyAndHistoryTabs(ctx) {
   // 보통 普通 "usually": Wiktionary also has an entry for it without Hanja, so before 14 Dec 2026 it had no family and
   // no History tab. The Korean Learners' Dictionary gives every entry of it Hanja (tools/build-families.mjs).
-  const page = await openBook(ctx, new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname, 'ko', { width: 1280, height: 900, mobile: false });
+  // For a reader who has chosen to see hanja: they stay off until the question in the word panel is answered.
+  const page = await openBook(ctx, new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname, 'ko', { width: 1280, height: 900, mobile: false }, { 'hilight-show-hanja': 'yes' });
   await page.waitFor(() => window.__e2e.words('보통').some((s) => window.__e2e.inView(s)), { message: '보통 on the first page', timeout: 20_000 });
   const tab = await openFamily(page, '보통', { laptop: true });
   assert.ok(tab, 'the Family tab');

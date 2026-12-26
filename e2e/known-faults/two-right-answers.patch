@@ -1,0 +1,24 @@
+diff --git a/src/app/components/practice/use-session-cards.ts b/src/app/components/practice/use-session-cards.ts
+index ed27914..14bb5ae 100644
+--- a/src/app/components/practice/use-session-cards.ts
++++ b/src/app/components/practice/use-session-cards.ts
+@@ -14,7 +14,7 @@ import { practiceGloss } from '../../../practice/phrase-definition';
+ import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
+ import { ALL_STEPS, CHOOSE, PRODUCE, RECOGNISE, REMEMBER, WITHOUT_CHOOSE, stepNow, type Step } from '../../../practice/steps';
+ import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
+-import { echoesWord, entryClass, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../../practice/word-class';
++import { echoesWord, entryClass, meaningsIn, ofClass, PHRASE_CLASS, type ClassedOption, type WordClass } from '../../../practice/word-class';
+ import type { DictionaryEntry, LookupResult } from '../../../types';
+ import { shownForm } from '../../../vocab/shown-forms';
+ import { vocabulary } from '../../../vocab/vocabulary';
+@@ -203,7 +203,9 @@ export function useSessionCards({ lang, config, starts, savedWords, allPhrases,
+     const senses = result?.ok ? [...result.entry.definitions, ...(result.entry.lemmaDefinitions ?? [])].filter((d) => !d.formOf).map((d) => d.text) : [];
+     const showing = `${target}#${shownBefore(target)}`;
+     const choices = meaning && !shownWithout.current.has(showing) ? threeChoices(meaning, meaningsBesides(target, wanted, [meaning, ...senses]), target, roundMeaningsBesides(target), shownBefore(target)) : null;
+-    if (choices) return { step: RECOGNISE, choices, right: meaning };
++    const alsoRight = [meaning ?? '', ...senses].flatMap(meaningsIn).find((part) => part !== meaning && !choices?.includes(part));
++    const wrong = choices?.find((choice) => choice !== meaning);
++    if (choices) return { step: RECOGNISE, choices: choices.map((choice) => (choice === wrong && alsoRight ? alsoRight : choice)), right: meaning };
+     // Too few wrong choices of its kind so far, while more may come: the card waits for them.
+     if (id === null && meaning && moreMayCome()) return { ...recogniseToCome(), waiting: true };
+     // A phrase with no definition is practised from its sentence's gap (PD7): at Recognise, one step easier than

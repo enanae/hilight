@@ -1,6 +1,6 @@
 # Language scorecard
 
-How well each of HiLight's 21 languages works for a reader, on the same columns for every language (story A1 of the
+How well each of HiLight's languages works for a reader, on the same columns for every language (story A1 of the
 six-week launch plan, 10 Dec 2026): words split right, a definition on the starter's first page, phrases with a
 dictionary entry, form table, word family, word history, sentence translation on the device, starter book, book font,
 Listen voice, and right-to-left or vertical text.

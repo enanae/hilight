@@ -9,6 +9,8 @@
     "fi": [{ "repo": "UD_Finnish-TDT", "licence": "CC BY-SA 4.0" }],
     "fr": [{ "repo": "UD_French-GSD", "licence": "CC BY-SA 4.0" }],
     "hi": [{ "repo": "UD_Hindi-PUD", "licence": "CC BY-SA 3.0" }],
+    "uk": [{ "repo": "UD_Ukrainian-ParlaMint", "licence": "CC BY-SA 4.0" }],
+    "id": [{ "repo": "UD_Indonesian-GSD", "licence": "CC BY-SA 4.0" }, { "repo": "UD_Indonesian-CSUI", "licence": "CC BY-SA 4.0" }],
     "it": [{ "repo": "UD_Italian-MarkIT", "licence": "CC BY 4.0" }, { "repo": "UD_Italian-ParlaMint", "licence": "CC BY-SA 4.0" }, { "repo": "UD_Italian-PUD", "licence": "CC BY-SA 3.0" }],
     "ja": [{ "repo": "UD_Japanese-GSD", "licence": "CC BY-SA 4.0" }],
     "ko": [{ "repo": "UD_Korean-Kaist", "licence": "CC BY-SA 4.0" }],

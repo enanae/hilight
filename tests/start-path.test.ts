@@ -224,7 +224,7 @@ describe('a book with no text, and several files at once', () => {
     await openBookFile(new File(['PK'], 'grande.epub'));
     await vi.waitFor(() => expect(openFailure.value?.cause).toBe('full'));
     expect(await openFailure.value!.retry!()).toBe(true);
-    expect(saveBook).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'grande.epub' }));
+    expect(saveBook).toHaveBeenLastCalledWith(expect.objectContaining({ name: 'grande.epub' }), expect.any(Function));
   });
 
   it('a file chosen after a damaged one: what was said about that one goes', async () => {

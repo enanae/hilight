@@ -619,6 +619,102 @@
     }
    ]
   },
+  "iden": {
+   "version": "1.0",
+   "memoryMb": 130,
+   "files": [
+    {
+     "type": "model",
+     "name": "model.iden.intgemm.alphas.bin",
+     "size": 17141051,
+     "sha256": "eeed3d8c2c78ec7011b31b2419e1d2dfdf2a7cc0ee0dbb1fcd164c934cb5d328"
+    },
+    {
+     "type": "lex",
+     "name": "lex.50.50.iden.s2t.bin",
+     "size": 4050348,
+     "sha256": "7a543087d4e9c1fe2f6b6f735b5e31aeadab80235e734c0388278722042ee3a2"
+    },
+    {
+     "type": "vocab",
+     "name": "vocab.iden.spm",
+     "size": 772941,
+     "sha256": "a2dd1462abd17cccbbf3fefc562131f06b293f8ff6a5efad73ebb0176810d835"
+    }
+   ]
+  },
+  "uken": {
+   "version": "1.0",
+   "memoryMb": 130,
+   "files": [
+    {
+     "type": "model",
+     "name": "model.uken.intgemm.alphas.bin",
+     "size": 17141051,
+     "sha256": "2e7b8bc9d2569d8b4ae244e964cdc343a0aa3735cc83ecb664be84a37cb45f48"
+    },
+    {
+     "type": "lex",
+     "name": "lex.50.50.uken.s2t.bin",
+     "size": 3914120,
+     "sha256": "32b5e0df493671a223cb5cb32430181cbb7fe6b5562c91dbc3d35410d37e5ff6"
+    },
+    {
+     "type": "vocab",
+     "name": "vocab.uken.spm",
+     "size": 886410,
+     "sha256": "8b51480dfc4ca2d7a08d2bfdaa9e57353ca97e6cf3d5f9aba4c0179d3665bfc0"
+    }
+   ]
+  },
+  "enuk": {
+   "version": "1.0",
+   "memoryMb": 130,
+   "files": [
+    {
+     "type": "model",
+     "name": "model.enuk.intgemm.alphas.bin",
+     "size": 17141051,
+     "sha256": "66d2bc90cf1079743afb8c71e95182007c884c8f8a511685c1d47edda4a3e8af"
+    },
+    {
+     "type": "lex",
+     "name": "lex.50.50.enuk.s2t.bin",
+     "size": 2822044,
+     "sha256": "8f63978540e82a2cae89101cab9a35e7ea0abd3de1fe234b2f769ed378b894f9"
+    },
+    {
+     "type": "vocab",
+     "name": "vocab.enuk.spm",
+     "size": 885736,
+     "sha256": "330fe40da410c7a41fcbf6aa98a2e619600b235b278c186c0f04c8ad1c2fbb7d"
+    }
+   ]
+  },
+  "enid": {
+   "version": "1.0",
+   "memoryMb": 130,
+   "files": [
+    {
+     "type": "model",
+     "name": "model.enid.intgemm.alphas.bin",
+     "size": 17141051,
+     "sha256": "f81f13eef703a4e0650ffc3138a0f4bab7b6c8bfd173ef1b7bda68d16b8bc7e8"
+    },
+    {
+     "type": "lex",
+     "name": "lex.50.50.enid.s2t.bin",
+     "size": 3515428,
+     "sha256": "d37f72bcab6e7bc52fd223350f95521b5810bb2486a97275f86077988fced3f4"
+    },
+    {
+     "type": "vocab",
+     "name": "vocab.enid.spm",
+     "size": 773211,
+     "sha256": "61bc7db24d3b6de638a02a280580a273fe0c942ecbe8a8204b2f81978211db22"
+    }
+   ]
+  },
   "envi": {
    "version": "2.0",
    "memoryMb": 196,

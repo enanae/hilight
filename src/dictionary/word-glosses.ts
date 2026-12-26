@@ -4,11 +4,13 @@
  * (12 Dec 2026; tools/build-word-glosses.mjs); for Korean, adjectives said twice (크디크다 "to be very big", 14 Dec 2026) and the words the Korean Learners' Dictionary
  * has that Wiktionary does not (고스란히, 능청스럽다; Ane, 14 Dec 2026: their definitions had been read off the sentence's translation as "caught" and "and"),
  * and, from Kengdic, words neither has (천운, 부지하다; Ane, 15 Dec 2026); for Danish, about 2,500 words DanNet links to
- * English ones (stråle "ray, beam", kampagne; 18 Dec 2026). A word Wiktionary does not have, in any form, is found here by itself
- * or by its dictionary form in the table of forms (avgifter: avgift). Kept with the app, so they are there offline too.
+ * English ones (stråle "ray, beam", kampagne; 18 Dec 2026). A word without a page of its own is found here by its dictionary
+ * form in the table of forms (avgifter: avgift) before Wiktionary is asked for a shorter word (lookup.ts). Kept with the app, so they are there offline too.
  */
 import type { Definition, DictionaryEntry } from '../types';
+import { primaryLanguage } from '../text/word-key';
 import { wordLists } from '../text/word-lists';
+import { turkishStems } from './turkish-endings';
 
 /** A file's lines: word to its definitions, most useful first. */
 export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
@@ -33,10 +35,24 @@ export function parseGlosses(text: string): ReadonlyMap<string, Definition[]> {
  * - Korean: adjectives said twice (tools/build-korean-headwords.ts); about 25,000 words from the Korean Learners'
  *   Dictionary (tools/build-korean-learner-glosses.mjs); about 5,400 from Kengdic
  *   (tools/build-korean-kengdic-glosses.mjs); and four-character idioms none of them has (주객전도), in our own words.
+ * - Thai: about 1,300 common words Wiktionary lacks (ส่วนใหญ่ "most of", ลดลง "to fall, to decrease"), in our own words
+ *   (24 Dec 2026).
+ * - Indonesian: about 1,500 common words Wiktionary lacks, most of them verbs built with me-, ber- and -kan
+ *   (menentukan "to decide"), in our own words (24 Dec 2026).
+ * - Ukrainian: about 300 common words Wiktionary lacks (поєдинок "match", завантаження "download"), in our own words, with
+ *   their forms in tools/own-forms-uk.txt (24 Dec 2026).
+ * - Hindi: about 480 common words Wiktionary lacks, many of them taken from English (संचालन "management", कॉलेज "college"),
+ *   in our own words (25 Dec 2026).
+ * - Turkish: about 150 common words Wiktionary lacks, many of them borrowed (forvet "forward", yaklaşım "approach"), in
+ *   our own words (25 Dec 2026).
+ * - Vietnamese: abbreviations and borrowed words of news (km, TP HCM, virus), in our own words (25 Dec 2026).
+ * - German: a few abbreviations Wiktionary has only with their full stop (bzw, usw), in our own words (24 Dec 2026).
+ * - Swedish: spoken forms, abbreviations and other common words Wiktionary lacks (nån, imorgon, osv), in our own words
+ *   (24 Dec 2026).
  */
 const files = wordLists(import.meta.glob('./glosses/*.txt', { query: '?raw', import: 'default' }), parseGlosses, {
   da: ['glosses-da-own', 'glosses-da'],
-  ko: ['glosses-ko', 'glosses-ko-learners', 'glosses-ko-kengdic', 'glosses-ko-idioms'],
+  ko: ['glosses-ko', 'glosses-ko-learners', 'glosses-ko-kengdic', 'glosses-ko-idioms', 'glosses-ko-more'],
 });
 
 /** Whether a language has definitions of its own. */
@@ -49,7 +65,9 @@ export const hasWordGlosses = files.has;
 export async function glossEntry(language: string, word: string, dictionaryForms: readonly string[] = []): Promise<DictionaryEntry | null> {
   const glosses = await files.load(language);
   if (!glosses) return null;
-  for (const form of [word, ...dictionaryForms]) {
+  // No table of forms has the words of these files: a Turkish one is found by what it is built on (forvetler: forvet).
+  const stems = primaryLanguage(language) === 'tr' ? turkishStems(word) : [];
+  for (const form of [word, ...dictionaryForms, ...stems]) {
     const definitions = glosses.get(form.toLowerCase());
     if (definitions) return { word: form, phonetic: '', definitions: definitions.map((d) => ({ ...d })) };
   }

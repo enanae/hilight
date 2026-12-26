@@ -3,7 +3,7 @@ import { h, type ComponentChildren, type ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Modal } from './components/Modal';
 import { PartGuard } from './components/PartGuard';
-import { afterOpening } from './opening';
+import { prepareAhead } from './prepare-ahead';
 import { showError } from './state';
 
 /**
@@ -29,8 +29,8 @@ function scheduleTryAgain(): void {
   againPending = again;
 }
 
-/** Starts every registered loader, so that the first use of a lazy part finds its code already fetched. */
-const loaders: (() => Promise<unknown>)[] = [];
+/** What fetches the code of each lazy part, by what the reader needs it for, so that its first use finds it fetched already. */
+const loaders: Record<'word panel' | 'places', (() => Promise<unknown>)[]> = { 'word panel': [], places: [] };
 
 /** A dialog's frame, shown while its code is fetched: its title and how it closes. */
 export interface DialogFrame {
@@ -60,7 +60,7 @@ export interface DialogFrame {
  */
 export function lazyComponent<P extends object>(
   load: () => Promise<ComponentType<P>>,
-  options: { frame?: DialogFrame; waiting?: ComponentType; name?: string } = {},
+  options: { frame?: DialogFrame; waiting?: ComponentType; name?: string; neededFor?: keyof typeof loaders } = {},
 ): ComponentType<P & { when?: boolean; onFail?: () => void }> {
   let component: ComponentType<P> | null = null;
   let pending: Promise<unknown> | null = null;
@@ -75,7 +75,7 @@ export function lazyComponent<P extends object>(
         throw error;
       },
     ));
-  loaders.push(start);
+  loaders[options.neededFor ?? 'places'].push(start);
   preloadWhenIdle();
 
   return function Lazy({ when = true, onFail, ...props }) {
@@ -139,7 +139,7 @@ export function lazyComponent<P extends object>(
   };
 }
 
-/** A dialog's title bar and close button over a body of grey bars (style.css, .hl-ph-line), for a screen reader "Loading". */
+/** A dialog's title bar and close button over a body of grey bars (definition-popup.css, .hl-ph-line), for a screen reader "Loading". */
 function FramePlaceholder({ title, onClose, shell: Shell }: DialogFrame) {
   const body = (
     <div class="modal-frame-body">
@@ -163,20 +163,10 @@ function FramePlaceholder({ title, onClose, shell: Shell }: DialogFrame) {
   );
 }
 
-/**
- * Starts every loader; each fetches its code once, and a failed one is tried again on the next call. While a book is
- * opening they wait until it is open: its file and the reader's code go first on a slow connection (felt speed, 9 Dec).
- */
-function startAll(): void {
-  afterOpening(() => {
-    for (const start of loaders) start().catch(() => {});
-  });
-}
-
-/** Fetches the code of every lazy part once the browser is idle, ignoring failures: a later use tries again. */
+/** Fetches the code of every lazy part, one after another, the word panel first. One that fails is tried again when it is used. */
 export function preloadLazyParts(): void {
-  if ('requestIdleCallback' in window) window.requestIdleCallback(startAll);
-  else setTimeout(startAll, 1000);
+  prepareAhead('word panel', loaders['word panel']);
+  prepareAhead('places', loaders.places);
 }
 
 let idleScheduled = false;
@@ -195,7 +185,7 @@ function preloadWhenIdle(): void {
   idleScheduled = true;
   // A few seconds after loading: a first visit's start page is still fetching the reader, and a book tapped at once
   // goes before these (felt speed, 9 Dec).
-  const schedule = () => setTimeout(() => window.requestIdleCallback(startAll, { timeout: 3000 }), PRELOAD_AFTER_LOAD_MS);
+  const schedule = () => setTimeout(preloadLazyParts, PRELOAD_AFTER_LOAD_MS);
   if (document.readyState === 'complete') schedule();
   else window.addEventListener('load', schedule, { once: true });
 }

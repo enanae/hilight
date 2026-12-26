@@ -28,6 +28,12 @@ describe('a gap and the punctuation touching it', () => {
     expect(definition.querySelector('.practice-kept')!.textContent).toBe('___.');
   });
 
+  it('stop at the nearest letter in a script without spaces, so that the sentence can go on to the next line', () => {
+    const { container } = render(<CardSentence text="４羽の鳥も水を飲もうとしている。" word="鳥" lang="ja" level={1} blank={false} />);
+    expect(container.querySelector('.practice-kept')).toBeNull();
+    expect(container.querySelector('.practice-sentence')!.textContent).toBe('４羽の鳥も水を飲もうとしている。');
+  });
+
   it('leave a gap between spaces as it was', () => {
     const { container } = render(<CardSentence text="la piel blanca" word="piel" lang="es" level={1} blank />);
     expect(container.querySelector('.practice-kept')).toBeNull();

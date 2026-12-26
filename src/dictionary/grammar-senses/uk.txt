@@ -1,0 +1,295 @@
+# Ukrainian: HiLight's own short definitions of the most used grammar words, written 24 Dec 2026 for the app
+# (src/dictionary/grammar-senses.ts). Words chosen by their counts in Universal Dependencies treebanks
+# (src/text/grammar/uk.txt, CC BY-SA) where the language has them. The definitions are HiLight's own,
+# checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+і	Conjunction	and
+і	Particle	also, too, even
+й	Conjunction	and
+й	Particle	also, too, even
+та	Conjunction	and
+та	Conjunction	but
+та	Pronoun	that (with a feminine noun)
+а	Conjunction	and, but (a contrast)
+але	Conjunction	but
+або	Conjunction	or
+чи	Particle	(asks a yes or no question)
+чи	Conjunction	or
+чи	Conjunction	whether, if
+що	Conjunction	that
+що	Pronoun	what
+що	Pronoun	which, that (as in the house that ...)
+щоб	Conjunction	in order to, so that
+щоб	Conjunction	that (after want, ask)
+щоби	Conjunction	in order to, so that
+як	Adverb	how
+як	Conjunction	as, like
+як	Conjunction	when, if
+коли	Conjunction	when
+коли	Adverb	when (in a question)
+якщо	Conjunction	if
+якби	Conjunction	if (something not real)
+ніж	Conjunction	than
+ніж	Noun	knife
+хоча	Conjunction	although
+хоч	Conjunction	although
+хоч	Particle	at least
+проте	Conjunction	however, but
+однак	Conjunction	however, but
+поки	Conjunction	while; until
+доки	Conjunction	while; until
+наче	Conjunction	as if, like
+ніби	Conjunction	as if, like
+мов	Conjunction	as if, like
+немов	Conjunction	as if, like
+неначе	Conjunction	as if, like
+бо	Conjunction	because
+адже	Particle	after all, because
+тож	Conjunction	so, therefore
+отже	Adverb	so, therefore
+то	Particle	then, so
+то	Pronoun	that, it
+не	Particle	not
+ні	Particle	no
+ані	Conjunction	not even, nor
+би	Particle	would
+б	Particle	would
+же	Particle	(stresses the word before it)
+ж	Particle	(stresses the word before it)
+ось	Particle	here is, here
+от	Particle	here, so, well
+навіть	Particle	even
+ну	Interjection	well
+уже	Adverb	already
+вже	Adverb	already
+ще	Adverb	still, yet
+ще	Adverb	more, another
+теж	Adverb	also, too
+також	Adverb	also, too
+тільки	Adverb	only
+лише	Particle	only
+просто	Adverb	simply, just
+саме	Particle	exactly, just
+так	Adverb	so, like this
+так	Particle	yes
+там	Adverb	there
+тут	Adverb	here
+де	Adverb	where
+куди	Adverb	where (to what place)
+звідки	Adverb	from where
+чому	Adverb	why
+навіщо	Adverb	why, what for
+потім	Adverb	then, afterwards
+тепер	Adverb	now
+зараз	Adverb	now
+дуже	Adverb	very, very much
+завжди	Adverb	always
+тоді	Adverb	then, at that time
+тому	Adverb	so, that is why
+тому	Postposition	ago
+можна	Adverb	you can, it is allowed
+треба	Adverb	you need to, it is necessary
+потрібно	Adverb	you need to, it is necessary
+слід	Adverb	you should
+слід	Noun	trace, footprint
+варто	Adverb	it is worth, you should
+немає	Verb	there is no; does not have
+нема	Verb	there is no; does not have
+хай	Particle	let
+нехай	Particle	let
+хіба	Particle	really? (the speaker doubts it)
+хіба	Conjunction	except, unless
+невже	Particle	really? (the speaker is surprised)
+в	Preposition	in, at
+в	Preposition	to, into
+у	Preposition	in, at
+у	Preposition	to, into
+у	Preposition	(у мене є: I have)
+на	Preposition	on, at
+на	Preposition	onto, to
+на	Preposition	for (an amount of time, a purpose)
+з	Preposition	with
+з	Preposition	from, out of
+із	Preposition	with
+із	Preposition	from, out of
+зі	Preposition	with
+зі	Preposition	from, out of
+до	Preposition	to
+до	Preposition	until, before
+від	Preposition	from
+від	Preposition	than (in a comparison)
+за	Preposition	behind
+за	Preposition	for (in exchange, in favour of)
+за	Preposition	in, during (an amount of time)
+за	Preposition	by, according to
+по	Preposition	along, around, on
+про	Preposition	about
+для	Preposition	for
+при	Preposition	at, by, with
+без	Preposition	without
+під	Preposition	under
+під	Preposition	during
+після	Preposition	after
+перед	Preposition	in front of; before
+між	Preposition	between
+через	Preposition	because of
+через	Preposition	through, across
+через	Preposition	in (after some time)
+над	Preposition	above, over
+серед	Preposition	among, in the middle of
+крім	Preposition	except, besides
+біля	Preposition	near, next to
+коло	Preposition	near, next to
+коло	Noun	circle
+проти	Preposition	against
+замість	Preposition	instead of
+щодо	Preposition	about, concerning
+я	Pronoun	I
+мене	Pronoun	me
+мені	Pronoun	to me, me
+мною	Pronoun	me (after with, by)
+ти	Pronoun	you (one person)
+тебе	Pronoun	you
+тобі	Pronoun	to you, you
+тобою	Pronoun	you (after with, by)
+він	Pronoun	he, it
+вона	Pronoun	she, it
+воно	Pronoun	it
+ми	Pronoun	we
+нас	Pronoun	us
+нам	Pronoun	to us, us
+нами	Pronoun	us (after with, by)
+ви	Pronoun	you (several people, or polite)
+вас	Pronoun	you
+вам	Pronoun	to you, you
+вами	Pronoun	you (after with, by)
+вони	Pronoun	they
+його	Pronoun	him, it
+його	Determiner	his, its
+йому	Pronoun	to him, him
+ним	Pronoun	him, it (after with, by)
+нього	Pronoun	him, it (after a preposition)
+ньому	Pronoun	him, it (after in, on)
+її	Pronoun	her, it
+її	Determiner	her, its
+їй	Pronoun	to her, her
+нею	Pronoun	her, it (after with, by)
+неї	Pronoun	her, it (after a preposition)
+ній	Pronoun	her, it (after in, on)
+їх	Pronoun	them
+їх	Determiner	their
+їм	Pronoun	to them, them
+ними	Pronoun	them (after with, by)
+них	Pronoun	them (after a preposition)
+їхній	Determiner	their
+себе	Pronoun	myself, yourself, himself … (whoever is doing it)
+собі	Pronoun	to yourself, for yourself (myself, himself …)
+собою	Pronoun	yourself, myself, himself … (after with, by)
+сам	Pronoun	myself, yourself, himself …; alone
+сама	Pronoun	herself; alone
+самі	Pronoun	themselves; alone
+хто	Pronoun	who
+кого	Pronoun	whom, who
+кому	Pronoun	to whom
+ким	Pronoun	whom (after with, by)
+чого	Pronoun	what (of what)
+чим	Pronoun	with what, what
+чим	Conjunction	than
+ніхто	Pronoun	nobody
+нічого	Pronoun	nothing
+ніщо	Pronoun	nothing
+хтось	Pronoun	someone
+щось	Pronoun	something
+мій	Determiner	my
+моя	Determiner	my
+моє	Determiner	my
+мої	Determiner	my
+твій	Determiner	your
+твоя	Determiner	your
+твої	Determiner	your
+наш	Determiner	our
+наша	Determiner	our
+наші	Determiner	our
+ваш	Determiner	your
+ваша	Determiner	your
+ваші	Determiner	your
+свій	Determiner	own (my own, your own, his own …)
+свою	Determiner	own (my own, your own, his own …)
+свої	Determiner	own (my own, your own, his own …)
+своє	Determiner	own (my own, your own, his own …)
+своїх	Determiner	own (my own, your own, his own …)
+своєї	Determiner	own (my own, your own, his own …)
+своєму	Determiner	own (my own, your own, his own …)
+своїм	Determiner	own (my own, your own, his own …)
+своїй	Determiner	own (my own, your own, his own …)
+це	Pronoun	this, it
+це	Determiner	this
+цей	Determiner	this
+ця	Determiner	this
+цю	Determiner	this
+ці	Determiner	these
+цього	Determiner	this, of this
+цьому	Determiner	this
+цим	Determiner	this
+цієї	Determiner	this, of this
+цій	Determiner	this
+цією	Determiner	this
+цих	Determiner	these
+цими	Determiner	these
+той	Determiner	that
+ту	Determiner	that
+ті	Determiner	those
+того	Pronoun	that, of that
+тим	Pronoun	that
+тих	Determiner	those
+тій	Determiner	that
+тієї	Determiner	that, of that
+те	Pronoun	that
+такий	Determiner	such, like this
+така	Determiner	such, like this
+таке	Determiner	such, like this
+такі	Determiner	such, like this
+який	Pronoun	which, that, who
+який	Determiner	which, what kind of
+яка	Pronoun	which, that, who
+яка	Determiner	which, what kind of
+яке	Pronoun	which, that
+яке	Determiner	which, what kind of
+які	Pronoun	which, that, who
+які	Determiner	which, what kind of
+якого	Pronoun	which, whom
+якої	Pronoun	which, whom
+якому	Pronoun	which, whom
+якій	Pronoun	which, whom
+яку	Pronoun	which, that, whom
+яким	Pronoun	which, whom
+якою	Pronoun	which, whom
+яких	Pronoun	which, whom
+якими	Pronoun	which, whom
+весь	Determiner	all, the whole
+увесь	Determiner	all, the whole
+вся	Determiner	all, the whole
+всю	Determiner	all, the whole
+усе	Pronoun	everything
+все	Pronoun	everything
+все	Determiner	all
+все	Adverb	always, still
+всі	Pronoun	everyone, all
+усі	Pronoun	everyone, all
+всіх	Pronoun	everyone, all
+усіх	Pronoun	everyone, all
+всього	Pronoun	everything, all
+всього	Adverb	only, in total
+всім	Pronoun	everyone, all
+кожен	Determiner	every, each
+кожний	Determiner	every, each
+інший	Determiner	other, another
+інші	Determiner	other, others
+був	Verb	was
+була	Verb	was
+було	Verb	was
+були	Verb	were
+бути	Verb	to be
+буде	Verb	will be, will
+будуть	Verb	will be, will
+є	Verb	is, are; there is, there are

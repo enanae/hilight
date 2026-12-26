@@ -10,14 +10,13 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
-import { getDictionarySetting } from '../../../dictionary/settings';
-import { wiktionaryPageUrl } from '../../../dictionary/wiktionary';
 import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import type { DictionaryEntry, LookupResult } from '../../../types';
 import { offerUndo } from '../../popup-undo';
 import { cardHolding, placeWords, tablesFor } from '../word-panel/FormCard';
 import { DefinitionText, NamingText } from '../BookPieces';
+import { DictionaryCredit } from '../DictionaryCredit';
 import { NoteBox } from '../word-panel/NoteTab';
 import { formLines } from '../word-panel/senses';
 import type { ChosenSense, DefineGroup } from './define-groups';
@@ -79,14 +78,7 @@ export function DefineTab(props: {
           );
         })
       )}
-      {entry && getDictionarySetting(language) === null && (
-        <p class="vt-define-source">
-          From{' '}
-          <a href={wiktionaryPageUrl(entry.word, language)} target="_blank" rel="noopener noreferrer">
-            Wiktionary
-          </a>
-        </p>
-      )}
+      <DictionaryCredit entry={entry} lang={language} class="vt-define-source" />
     </div>
   );
 }

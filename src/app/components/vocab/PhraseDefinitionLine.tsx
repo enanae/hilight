@@ -7,6 +7,7 @@
  * download first where one is needed; what comes is kept with the phrase.
  */
 import type { JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { useState } from 'preact/hooks';
 import { definitionOf, ownDefinition, withFound, type Found } from '../../../phrases/definition';
 import { lookUpPhrase } from '../../../phrases/dictionary';
@@ -146,7 +147,7 @@ export function PhraseDefinitionLine({
           </span>
           {!box && (
             <span class="phrase-definition-actions" onClick={stop}>
-              <button type="button" class="panel-button" disabled={getting.kind === 'looking'} onClick={() => void getIt()}>
+              <button type="button" class="panel-button" disabled={getting.kind === 'looking'} onClick={whileWorking(() => getIt())}>
                 Get definition
               </button>
               {(addAlways || nothing || getting.kind === 'offline') && add}

@@ -53,6 +53,8 @@ interface Props {
   available: number;
   /** How many of them are due, for Words due today (the rest were never practised); all of them for the other sources. */
   due?: number;
+  /** Whether none of the words are due and all were never practised: the first row then says so (a returning simulated reader, 25 Dec 2026). */
+  onlyNew?: boolean;
   /** The language's name, said in the due line, so a reader of two languages sees which one this is (R22 hana-4). */
   languageName?: string;
   /** When the longest-waiting due word fell due: said when that was weeks ago, after time away (R22 hana-4). */
@@ -69,7 +71,7 @@ interface Props {
   onResume?(): void;
 }
 
-export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
+export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhrases = false, available, due = available, onlyNew = false, languageName = '', oldestDue = null, own = [], onMake, onRemove = null, onStart, paused = null, onResume }: Props): JSX.Element {
   const any = source === 'any' || source === 'phrases';
   const unit = source === 'phrases' ? 'phrases' : source === 'any' && mixesPhrases ? 'words and phrases' : 'words';
   const verb = source === 'ahead' ? 'Warm up' : 'Start';
@@ -121,10 +123,10 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
             class: 'practice-source',
             labelClass: 'practice-source-name',
             // With phrases practised, the phrases due come too (B2 leftover: phrases were counted as "words").
-            label: mixesPhrases ? 'Words due today, with phrases' : 'Words due today',
+            label: anyName(onlyNew, mixesPhrases),
             detail: (
               <>
-                <span class="practice-source-detail">Most overdue first</span>
+                <span class="practice-source-detail">{onlyNew ? 'No words are due today.' : 'Most overdue first'}</span>
               </>
             ),
           },
@@ -211,6 +213,12 @@ export function StartChoice({ source, onSource, ahead, missed, phrases, mixesPhr
 
 /** What a session holds, as the size row names it. */
 type Unit = 'words' | 'phrases' | 'words and phrases';
+
+/** The first row's name: the words due today, or, with none due, the words never practised. */
+function anyName(onlyNew: boolean, withPhrases: boolean): string {
+  if (onlyNew) return withPhrases ? 'New words and phrases to practise' : 'New words to practise';
+  return withPhrases ? 'Words due today, with phrases' : 'Words due today';
+}
 
 /** How many words? 5, 12, 20 or All due, the numbers as large as the words waiting greyed out (GP2). */
 function SizeRow({ unit, available, due, size }: { unit: Unit; available: number; due: number; size: PracticeSize }): JSX.Element {

@@ -1,18 +1,19 @@
 /** @vitest-environment jsdom */
 // The reading diary as it is kept (story RD1) and undone (RD3): a book open, a lookup and levels set go on the
 // sitting under way; Undo sets the words back unless they changed since.
-import { signal } from '@preact/signals';
+import { signal, type Signal } from '@preact/signals';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Reader } from '../src/reader/reader';
 import type { Book } from '../src/types';
 import { vocabulary } from '../src/vocab/vocabulary';
-import { currentSitting, noteDiaryLookup, noteReading, sittings, startDiary, undoSittingMarks, clearDiary } from '../src/app/diary';
+import { currentSitting, lastTime, noteDiaryLookup, noteReading, sittings, startDiary, undoSittingMarks, clearDiary } from '../src/app/diary';
 import { language } from '../src/app/state';
 
 function fakeReader(book: Book | null) {
   return {
     book: signal(book),
     sectionIndex: signal(3),
+    busy: signal(false),
     partLabel: signal<string | null>('chapter II'),
     partFragment: signal<string | null | undefined>(undefined),
     marking: signal(false),
@@ -27,6 +28,10 @@ const noted = () => new Promise((resolve) => setTimeout(resolve, 250));
 const BOOK = { title: 'Ratón Pérez', author: 'Luis Coloma' } as Book;
 let stop: () => void = () => {};
 
+/** Whether the chapter's end is on screen: jsdom lays nothing out. */
+const atEnd = vi.hoisted(() => ({ value: false }));
+vi.mock('../src/dictionary/fetch-ahead-page', async (original) => ({ ...(await original<object>()), chapterEndOnScreen: () => atEnd.value }));
+
 beforeEach(async () => {
   localStorage.clear();
   clearDiary();
@@ -36,6 +41,17 @@ beforeEach(async () => {
 afterEach(() => stop());
 
 describe('keeping the diary', () => {
+  it('at a chapter\'s end, gives its last sentence as the place where the reader stopped, not the top of the screen', () => {
+    document.body.innerHTML = '<div class="epub-scroller"></div><p>' + ['El', 'rey', 'era', 'muy', 'joven.', 'La', 'reina', 'lloraba', 'cada', 'noche.'].map((w) => `<span class="hl-word" data-word="${w}">${w}</span>`).join(' ') + '</p>';
+    const spans = [...document.querySelectorAll<HTMLElement>('.hl-word')];
+    stop = startDiary({ ...fakeReader(BOOK), firstWordOnScreen: () => spans[0]!, markedWordsFrom: () => spans, wordsOnScreen: () => spans.map((span, at) => ({ span, at })) } as unknown as Reader);
+    expect(noteReading()?.lastLine).toBe('El rey era muy joven.');
+    atEnd.value = true;
+    expect(noteReading()).toMatchObject({ firstLine: 'El rey era muy joven.', lastLine: 'La reina lloraba cada noche.' });
+    atEnd.value = false;
+    document.body.innerHTML = '';
+  });
+
   it('starts a sitting with the book and notes lookups and levels on it', async () => {
     const reader = fakeReader(BOOK);
     stop = startDiary(reader);
@@ -65,6 +81,19 @@ describe('keeping the diary', () => {
     expect([kept.lookUps, kept.walked]).toEqual([1, 2]);
     // A word reached by Next is listed as looked up in History, as before; one reached after a mark is not (R18).
     expect(kept.words.map((w) => w.word)).toEqual(['rozaba', 'brinco']);
+  });
+
+  it('closes Where you were when the reader goes on to another chapter, not while the book is opened', async () => {
+    const reader = fakeReader(BOOK) as ReturnType<typeof fakeReader> & { sectionIndex: Signal<number>; busy: Signal<boolean> };
+    reader.busy.value = true;
+    reader.sectionIndex.value = 0;
+    stop = startDiary(reader);
+    lastTime.value = noteReading();
+    reader.sectionIndex.value = 3;
+    reader.busy.value = false;
+    expect(lastTime.value).not.toBeNull();
+    reader.sectionIndex.value = 4;
+    expect(lastTime.value).toBeNull();
   });
 
   it('notes nothing while no book is open', async () => {

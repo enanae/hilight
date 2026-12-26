@@ -10,6 +10,7 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { openSettingsAt } from './lib/settings.mjs';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -27,7 +28,8 @@ async function oneChooseCard(page, ctx) {
   }
   await page.openBook(ctx.books.spanish);
   for (const word of ['hablaba', 'vivía', 'miraba']) {
-    await page.markWord(word);
+    // The first word's card has a line on its form, which comes with the form table; the others have no definition here.
+    await page.markWord(word, 'Learning', { shows: word === 'hablaba' ? 'used to do' : null });
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
   }
   await page.evaluate((day) => {
@@ -37,7 +39,7 @@ async function oneChooseCard(page, ctx) {
   }, DAY);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 1 word', { within: '.practice' });
   return page.waitFor(() => {
     const buttons = [...document.querySelectorAll('.practice-choice')];

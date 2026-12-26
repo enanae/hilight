@@ -11,9 +11,11 @@
  * sitting. ‹ and › step to the sitting before and after, in the same place.
  */
 import { bookText } from '../../../text/script';
+import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { clockTime, dayName, dayOf, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
+import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
@@ -21,6 +23,7 @@ import { bookIdOf, clearDiary, diarySitting, sittings } from '../../diary';
 import { openSort } from '../../sort';
 import { language, languageName, levels, modal, showNotice, vocabularyVersion } from '../../state';
 import { findText } from '../../editions';
+import { CannotUndo, DeleteButton } from '../DeleteButton';
 import { levelName } from '../LevelMark';
 import { Modal } from '../Modal';
 import { PanelWord } from '../vocab/PanelWord';
@@ -230,7 +233,7 @@ function OpenLine({ sitting, line, section, chapter, which }: { sitting: Sitting
     await goKeepingPlace(() => reader.returnTo({ sectionIndex: found.sectionIndex, scrollFraction: 0, textOffset: found.textOffset }), chapter ?? null);
   };
   return (
-    <button type="button" class="btn btn-secondary btn-small diary-open-line" aria-label={`Open in book where you ${which}`} onClick={() => void open()}>
+    <button type="button" class="btn btn-secondary btn-small diary-open-line" aria-label={`Open in book where you ${which}`} onClick={whileWorking(() => open())}>
       Open in book
       <Icon name="chevron-right" class="btn-arrow" />
     </button>
@@ -277,7 +280,7 @@ function Words({ sitting }: { sitting: Sitting }): JSX.Element | null {
     <p class="diary-words book-lang" lang={sitting.language}>
       {sitting.words.slice(0, LISTED_WORDS).map((w) => (
         <PanelWord key={w.word} word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
-          {w.word}
+          {shownForm(sitting.language, w.word)}
         </PanelWord>
       ))}
       {sitting.words.length === 0 ? (
@@ -320,7 +323,7 @@ function SittingPage({ sitting }: { sitting: Sitting }): JSX.Element {
               <li key={w.word}>
                 <span class="book-lang" lang={sitting.language}>
                   <PanelWord word={w.word} level={vocabulary.level(sitting.language, w.word)} lang={sitting.language} opens>
-                    {w.word}
+                    {shownForm(sitting.language, w.word)}
                   </PanelWord>
                 </span>
                 <span class="diary-did">{didOf(w)}</span>
@@ -379,7 +382,7 @@ function SearchHits({ hits, query }: { hits: { sitting: Sitting; words: string[]
             </b>
             <span>{[sitting.title, placeOf(sitting)].filter(Boolean).join(' · ')}</span>
             <span class="book-lang" lang={sitting.language}>
-              {words.join(', ')}
+              {words.map((word) => shownForm(sitting.language, word)).join(', ')}
             </span>
           </button>
         </li>
@@ -399,14 +402,12 @@ function ClearDiary(): JSX.Element {
       <p>Your reading log is kept on this device only. Your backups include it unless you turn that off in Settings, under Data.</p>
       {asking ? (
         <div class="diary-undo-ask" role="group" aria-label="Clear your reading log">
-          <p>Clear your whole reading log? Your words and their levels stay.</p>
+          <p>Clear your whole reading log? Your words and levels stay as they are. <CannotUndo /></p>
           <div class="diary-undo-answers">
             <button type="button" class="btn btn-secondary" onClick={() => setAsking(false)}>
               Keep it
             </button>
-            <button type="button" class="btn btn-danger" onClick={() => (clearDiary(), setAsking(false))}>
-              Clear your reading log
-            </button>
+            <DeleteButton onClick={() => (clearDiary(), setAsking(false))}>Clear your reading log</DeleteButton>
           </div>
         </div>
       ) : (

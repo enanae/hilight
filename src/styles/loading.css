@@ -1,0 +1,303 @@
+/* === Frame before the script ===
+   index.html's #boot-frame shows until the app has rendered into #app: the start screen's header,
+   or with html[data-boot='book'] the reading screen's bars with the last book's title and the step,
+   at the heights the app's own bars have, so that nothing moves when the app takes over. */
+#boot-frame {
+  position: fixed;
+  inset: var(--top-blur) 0 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+#app:not(:empty) + #boot-frame,
+#boot-frame .boot-book,
+[data-boot='book'] #boot-frame .boot-header {
+  display: none;
+}
+
+[data-boot='book'] #boot-frame .boot-book {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.boot-header {
+  min-height: 57px;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .boot-header {
+    min-height: 61px;
+  }
+}
+
+/* The reading screen's frame as the app draws it (running-head.css, footline.css), from the same tokens, so that nothing moves or
+   changes colour when the app takes over (cover.ts; e2e/loading-page.e2e.mjs measures both): the book's name on the
+   desk tone, the page's paper rounded at its top, and the footline's darker card over its foot. */
+[data-boot='book'] #boot-frame {
+  background: var(--desk);
+}
+
+.boot-book .boot-page {
+  flex: 1;
+}
+
+.boot-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 2rem;
+  padding: 0 var(--space-6);
+}
+
+.boot-toolbar .boot-title {
+  overflow: hidden;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The book's progress strip under its name makes the head taller by --hl-strip-room (running-head.css, footline.css). */
+[data-boot-strip] .boot-toolbar {
+  height: calc(2rem + var(--hl-strip-room));
+  padding-bottom: var(--hl-strip-room);
+}
+
+.boot-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-rows);
+  padding: 0 var(--space-7);
+  border-radius: 20px 20px 0 0;
+  background: var(--bg);
+}
+
+/* The footline's card lies on the page's paper: the paper shows round its corners. */
+.boot-bottom {
+  position: relative;
+  height: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+  background: var(--bg);
+}
+.boot-bottom::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px 20px 0 0;
+  background: var(--desk);
+  box-shadow: var(--shadow-up);
+}
+
+/* === Loading Overlay ===
+   While a section or a book loads, the veil dims the page on screen at once; the spinner and the
+   step join it after 200 ms, so that a short wait shows only the dimming (ReaderArea.tsx, Waiting).
+   With no book on screen yet (.first) the title and the step show from the start, on the page's
+   own background. */
+.hl-loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-rows);
+  padding: 0 var(--space-7);
+  background: var(--veil);
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast);
+}
+
+.hl-loading-overlay.visible {
+  opacity: 1;
+  pointer-events: auto;
+  /* After 200 ms, as the spinner: a chapter turned at once shows no flash of the veil. */
+  transition: opacity var(--dur-fast) 200ms;
+}
+
+.hl-loading-overlay.first {
+  background: var(--bg);
+  transition: none;
+}
+
+/* The loading page lifts off the finished page in one fade (cover.ts), as one screen replaces another (motion.css 4). */
+.hl-loading-overlay.first.lifting {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-panel) var(--ease-leave);
+}
+
+/* A chapter or a kept book opening over the page already shown (motion round 8, 1C): the page is not dimmed, which
+   glared in dark rooms and hid the page the reader was on. It only stops taking taps; the footline says what is
+   opening (.footline-wait). */
+.hl-loading-overlay:not(.first) {
+  background: none;
+}
+
+/* The same page while the reading screen's code is still on its way (App.tsx): index.html's frame, drawn by the app. */
+.opening-before-reader {
+  position: fixed;
+  inset: var(--top-blur) 0 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  background: var(--desk);
+}
+
+.hl-opening-title {
+  max-width: 34em;
+  margin: 0;
+  /* The interface's font, not the book's: the book's font asked for before the book is shown moves a restored place. */
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+/* While a book opens with none on screen (story O1): where it came from, a bar, and the three steps. */
+.hl-opening-from {
+  margin: 0;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-opening-bar {
+  width: 200px;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  overflow: hidden;
+}
+.hl-opening-bar > b {
+  display: block;
+  height: 100%;
+  background: var(--text);
+  transition: width var(--dur-fast);
+}
+.hl-opening-steps {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-rows);
+  margin: var(--gap-parts) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-base);
+  color: var(--text-muted);
+}
+.hl-opening-steps li::before {
+  content: '';
+  display: inline-block;
+  box-sizing: border-box;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border: 2px solid var(--border-control);
+  border-radius: 50%;
+  vertical-align: -1px;
+}
+.hl-opening-steps .done {
+  color: var(--text);
+}
+.hl-opening-steps .done::before {
+  border-color: var(--known);
+  background: var(--known);
+}
+.hl-opening-steps .now {
+  color: var(--text);
+  font-weight: 600;
+}
+.hl-opening-steps .now::before {
+  border-color: var(--text);
+  background: radial-gradient(var(--text) 35%, transparent 40%);
+}
+/* Once the page has been up a while (cover.ts, LONG_WAIT_MS): what makes opening slow. Its place is kept, unseen, from
+   the first frame (index.html too), so the page never moves; it fades in where it is (motion round 8, 3C). */
+.hl-opening-note {
+  max-width: 22em;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+  text-align: center;
+  text-wrap: balance;
+  visibility: hidden;
+}
+.hl-opening-note.shown {
+  visibility: visible;
+  animation: hl-fade-in var(--dur-fast) var(--ease-arrive);
+}
+
+/* While a long section's words are marked after it is shown: a line along the top that fills, and
+   a short label under its end, both from 200 ms on. Taps go through to the text. */
+.hl-marking {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  animation: hl-after-wait 0s linear 200ms forwards;
+}
+
+.hl-marking-line {
+  height: 2px;
+  background: var(--text);
+  transform-origin: left center;
+}
+
+.hl-marking-label {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-4);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  background: var(--bg);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+@keyframes hl-after-wait {
+  to { opacity: 1; }
+}
+
+.hl-loading-spinner {
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 3px solid var(--border);
+  border-top-color: var(--text);
+  border-radius: 50%;
+}
+/* Turning only while it can be seen: hidden, it would still be drawn again every frame. */
+.footline-wait > .hl-loading-spinner {
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* === Toasts ===
+   One stack at the bottom, lifted above the bottom bar (its height comes from Toasts.tsx). It sits above
+   dialogs (z-index 2000 against 1000) so an error or a notice is seen wherever the reader is; a dialog's
+   body scrolls, so its last lines can be moved out from under the stack. The stack itself lets taps through. */
+.toast-area {
+  position: fixed;
+  left: 0.75rem;
+  right: 0.75rem;
+  /* Above the bar, and above a pinned footer where one is under the stack (--footer-lift, set by Toasts.tsx). */
+  bottom: max(calc(var(--bar-height, 0px) + 1rem + env(safe-area-inset-bottom, 0px)), var(--footer-lift, 0px));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap-rows);
+  pointer-events: none;
+}

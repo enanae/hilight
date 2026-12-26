@@ -48,11 +48,22 @@ async function untilIdle(page) {
   throw new Error('the page is still working a minute and a half after the step');
 }
 
+/** The message that saved words are now listed under their dictionary forms lies over the menu button until it is closed. */
+async function closeWhatsNew(page) {
+  await page.waitFor(() => document.querySelector('.what-changed'), { timeout: 30_000, message: 'the What’s new message' });
+  // A press within moments of the message coming up is taken as meant for something else (unasked.ts).
+  await page.settled({ atLeast: 600 });
+  await page.clickButton('Close', { within: '.what-changed' });
+  await page.waitFor(() => document.querySelector('.what-changed') === null, { message: 'the What’s new message closed' });
+}
+
 async function openReader(ctx, { words, books }) {
   const { backup } = longBookReader('es', { words });
-  const path = join(tmpdir(), `hilight-growth-${words}-${books}.json`);
+  const path = join(tmpdir(), `hilight-growth-${process.pid}-${words}-${books}.json`);
   writeFileSync(path, JSON.stringify(withBooks(backup, books)));
-  const page = await ctx.newPage({ width: 393, height: 852 });
+  // With the tables of word forms, as on the site: held back, the Spanish one was read in whichever step the service
+  // worker first let it through, once before the counting began and once in the tap.
+  const page = await ctx.newPage({ width: 393, height: 852, formTables: 'real' });
   await page.session.send('Performance.enable');
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-back .backup-open-input'), { message: 'Restore from backup on the start screen' });
@@ -63,7 +74,9 @@ async function openReader(ctx, { words, books }) {
   await page.escapeOut({ message: 'Backups closed' });
   await page.clickButton('Continue reading', { timeout: 10_000 });
   await page.waitForBook({ timeout: 60_000 });
+  await page.waitFor(() => performance.getEntriesByType('resource').some((r) => r.name.includes('paradigms.es.txt') && r.responseStatus === 200) || null, { timeout: 30_000, message: 'the Spanish table of word forms is fetched ahead' });
   await untilIdle(page);
+  await closeWhatsNew(page);
   return page;
 }
 

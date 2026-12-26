@@ -6,6 +6,9 @@
  * chooses when it arrives; this reads the sentence alone, so that a card that cannot wait for the translation still
  * asks the sense its sentence uses.
  *
+ * And of any character that is a measure word after a number (一張 "a sheet", not "to open"), or a verb before 著 or
+ * after 會 (帶著 "taking along", not "belt"): the class says which of its senses is read first (25 Dec 2026).
+ *
  * Pure.
  */
 
@@ -18,6 +21,61 @@ const AFTER_GROUND = new Set([...'上下里裡面方区區球']);
 
 /** After 过 these make it the verb's direction, "over, past" (走过来, 转过身): the verb "pass, cross", not "has done before". */
 const AFTER_ACROSS = new Set([...'去来來身头頭']);
+
+/** The end of a number, or a word that points or counts: a measure word follows it (三張, 十多張, 一大張, 這張, 每張, 幾張, 整張). */
+const BEFORE_MEASURE_WORD = /(?:[\d０-９〇零一二三四五六七八九十百千万萬亿億两兩][多餘余]?[大小整]?|[半几幾数數这這那哪每某整首多])\s?$/u;
+
+/** Whether a measure word may follow the text. */
+export const endsInNumber = (before: string): boolean => BEFORE_MEASURE_WORD.test(before);
+
+/** What follows a verb: is doing, did, has done; 起 says it begins (下起雨). */
+const AFTER_VERB = new Set([...'着著了过過起']);
+/** What stands right before a verb: "want to", "can", "must", "did not". */
+const BEFORE_VERB = new Set([...'想能会會须須必没沒']);
+
+/**
+ * Measure words that are a word of another kind as often after 這 or 那: 這對我來說 "to me this", 那把他嚇壞了. After a number
+ * they are measure words.
+ */
+const AFTER_POINTING = new Set([...'對对把']);
+
+/** Describing words that also have a sense as a verb. */
+const DESCRIBING = new Set([...'對对滿满少長长死']);
+
+/** Words that stand between "want to" or "can" and its verb: 能在北京學習, 想給他打電話, 可能還會. */
+const BETWEEN_HELPER_AND_VERB = new Set([...'在給给為为把跟往連连被從从向還还要']);
+/** After 會 these follow a noun that ends in it: 音樂會上 "at the concert", 基金會等 "the foundation and others". */
+const AFTER_NOUN_IN_HUI = new Set([...'上等']);
+
+/** Whether "want to", "can" or "must" stands before the character and makes it the verb. */
+const helpedVerb = (word: string, last: string): boolean =>
+  BEFORE_VERB.has(last) && !DESCRIBING.has(word) && !BETWEEN_HELPER_AND_VERB.has(word) && !('會会'.includes(last) && AFTER_NOUN_IN_HUI.has(word));
+
+/** Whether the text says that something is being done or was done; 了 in 了解 is no such sign. */
+const saysHowDone = (after: string): boolean => AFTER_VERB.has([...after][0] ?? '') && !after.startsWith('了解');
+
+/**
+ * What is said of a character with no number before it: whatever it is, no measure word. A translation that gives it no
+ * word of its own took it for one: 行 in 还真行啊 "that works" was "line, row" (25 Dec 2026).
+ */
+export const NO_MEASURE_WORD = 'no measure word';
+
+/** The class of a character that is no grammar word: a measure word, a verb, or else only that it is no measure word. */
+function contentClass(word: string, before: string, last: string, after: string): string {
+  if (AFTER_FAMILY_NAME.test(after)) return 'proper noun';
+  if (endsInNumber(before) && !(AFTER_POINTING.has(word) && '这這那'.includes(last))) return 'classifier';
+  // 對了 is "right!", 滿了 "full", 好了 "all right": there 了 says something is new.
+  const describes = after.startsWith('了') && DESCRIBING.has(word);
+  return (saysHowDone(after) && !describes) || helpedVerb(word, last) ? 'verb' : NO_MEASURE_WORD;
+}
+
+/** After 上 or 下 these make it "last" or "next": 上周六 "last Saturday", 下個月 "next month". */
+const BEFORE_LAST_OR_NEXT = /^(?:一?[周週次]|[个個]?(?:月|星期|礼拜|禮拜|学期|學期|世纪|世紀))/u;
+/** What a person is called by after their family name: 江少, 林總, 李老師. */
+const AFTER_FAMILY_NAME = /^(?:先生|小姐|太太|女士|老师|老師|教授|医生|醫生|公公|某|[少总總](?:$|[\s\p{P}]))/u;
+
+/** The words for "not", which 並 stands before to say "at all". */
+const BEFORE_NOT = new Set([...'不沒没非未無无']);
 
 /** Punctuation, a space or nothing: the start or end of a clause. */
 const CLAUSE_EDGE = /^$|[\s\p{P}]/u;
@@ -45,7 +103,15 @@ export function chineseClassInContext(word: string, before: string, after: strin
     case '过':
     case '過':
       return startsClause || SUBJECT_OR_ADVERB.has(last) || AFTER_ACROSS.has(next) ? 'verb' : 'particle';
+    case '上':
+    case '下':
+      if (BEFORE_LAST_OR_NEXT.test(after)) return 'adjective';
+      return contentClass(word, before, last, after);
+    case '并':
+    case '並':
+      // 並不, 並沒有: "not at all", never "and".
+      return BEFORE_NOT.has(next) ? 'adverb' : undefined;
     default:
-      return undefined;
+      return [...word].length === 1 ? contentClass(word, before, last, after) : undefined;
   }
 }

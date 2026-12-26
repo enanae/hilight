@@ -1,0 +1,1336 @@
+กราบไหว้	Verb	to pay respect to, to worship
+กลุ้มใจ	Verb	to be worried
+กล่าวถึง	Verb	to mention, to refer to
+กว้างขวาง	Adjective	spacious, wide	influential
+กองทหาร	Noun	troops, military unit
+กันเอง	Adjective	friendly, informal
+กันเอง	Adverb	among themselves
+การคุมกำเนิด	Noun	birth control
+การดำรงชีวิต	Noun	living, way of life
+การดำรงอยู่	Noun	existence
+การดำเนินชีวิต	Noun	way of life, living
+การตอบแทน	Noun	repayment, reward
+การทำงาน	Noun	work, working
+การประกอบอาหาร	Noun	cooking
+การฟื้นฟู	Noun	recovery, restoration
+การสำรวจ	Noun	survey, exploration
+การเกษตร	Noun	agriculture, farming
+การแสดงออก	Noun	expression (of feelings or ideas)
+กาลเวลา	Noun	time, the passing of time
+กิโลวัตต์	Noun	kilowatt
+กู้ยืม	Verb	to borrow (money)
+ก่อนหน้านี้	Adverb	before this, earlier
+ก่อเหตุ	Verb	to cause an incident, to commit a crime
+ก่อให้เกิด	Verb	to cause, to bring about
+ก้าวเดิน	Verb	to step, to walk
+ขณะที่	Conjunction	while, whereas
+ขณะนั้น	Adverb	at that time, then
+ขณะเดียวกัน	Adverb	at the same time, meanwhile
+ขนาดเล็ก	Adjective	small, small-scale
+ขนาดใหญ่	Adjective	large, large-scale
+ขยายตัว	Verb	to expand, to grow
+ขยายผล	Verb	to extend the results, to follow up
+ขอบเขต	Noun	scope, limits, boundary
+ขันติ	Noun	patience, tolerance
+ขับรถ	Verb	to drive (a car)
+ขาดทุน	Verb	to lose money, to make a loss
+ขึ้นรถ	Verb	to get on, to get into (a vehicle)
+ขึ้นอยู่กับ	Verb	to depend on
+ข้อกำหนด	Noun	requirement, rule
+ข้อคิด	Noun	idea worth thinking about, moral
+ข้อบกพร่อง	Noun	fault, defect
+ข้อพิสูจน์	Noun	proof
+ข้อสรุป	Noun	conclusion
+ข้อสังเกต	Noun	remark, observation
+ข้อหา	Noun	charge, accusation
+ข้อเรียกร้อง	Noun	demand
+ข้างต้น	Adjective	above, mentioned earlier
+คณะกรรมาธิการ	Noun	commission, committee
+คนจน	Noun	poor person, the poor
+คนต่างชาติ	Noun	foreigner
+คนรวย	Noun	rich person, the rich
+คนเรา	Noun	people, we human beings
+ครบถ้วน	Adjective	complete, in full
+คริสตกาล	Noun	the time of Christ (used in dates BC)
+คริสต์ศตวรรษ	Noun	century (of the Christian era)
+ครู่หนึ่ง	Adverb	for a moment
+คละคลุ้ง	Adverb	(of a smell) filling the air
+คลี่คลาย	Verb	to ease, to resolve
+คล่องแคล่ว	Adjective	quick, fluent
+ควบคู่	Adverb	together, side by side
+ความกตัญญู	Noun	gratitude
+ความก้าวหน้า	Noun	progress, advancement
+ความจริงใจ	Noun	sincerity
+ความนิยม	Noun	popularity
+ความพ่ายแพ้	Noun	defeat
+ความภูมิใจ	Noun	pride
+ความมุ่งมั่น	Noun	determination
+ความยากลำบาก	Noun	difficulty, hardship
+ความล้มเหลว	Noun	failure
+ความวุ่นวาย	Noun	chaos, turmoil
+ความสงบ	Noun	calm, peace
+ความสามารถพิเศษ	Noun	special ability, talent
+ความสูญเสีย	Noun	loss
+ความหรูหรา	Noun	luxury
+ความอ่อนแอ	Noun	weakness
+ความเกลียดชัง	Noun	hatred
+ความเดือดร้อน	Noun	trouble, hardship
+ความเปลี่ยนแปลง	Noun	change
+ความเรียบง่าย	Noun	simplicity
+ความเหมือน	Noun	similarity, likeness
+ความแตกต่าง	Noun	difference
+ความแตกแยก	Noun	division, split
+คัดเลือก	Verb	to select
+คาดการณ์	Verb	to predict, to forecast
+คาดคะเน	Verb	to estimate, to predict
+คาดคิด	Verb	to expect
+คาดฝัน	Verb	to expect, to imagine
+คาดไม่ถึง	Adjective	unexpected
+คาถาอาคม	Noun	magic spells
+คำกล่าว	Noun	saying, statement
+คำสอน	Noun	teaching, doctrine
+คำอธิบาย	Noun	explanation
+คึกคัก	Adjective	lively, busy
+คุกคาม	Verb	to threaten, to harass
+คุณครู	Noun	teacher (polite)
+คุณตา	Noun	grandfather, mother's father (polite)
+คุณปู่	Noun	grandfather, father's father (polite)
+คุณภาพชีวิต	Noun	quality of life
+คุณย่า	Noun	grandmother, father's mother (polite)
+คุณวุฒิ	Noun	qualification
+คุณหมอ	Noun	doctor (polite)
+คุณแม่	Noun	mother (polite)
+คุ้นหู	Adjective	familiar (to the ear)
+ค่าตอบแทน	Noun	pay, compensation
+ค่าเงิน	Noun	value of a currency
+ค่าใช้จ่าย	Noun	expense, cost
+ค้ำจุน	Verb	to support, to prop up
+งานหนัก	Noun	hard work
+งานเขียน	Noun	piece of writing
+งุนงง	Verb	to be puzzled
+จนกระทั่ง	Conjunction	until
+จนถึง	Preposition	until, up to
+จัดงาน	Verb	to hold an event
+จัดตั้ง	Verb	to set up, to establish
+จัดทำ	Verb	to make, to prepare
+จัดวาง	Verb	to arrange, to set out
+จัดอันดับ	Verb	to rank
+จัดเตรียม	Verb	to prepare, to get ready
+จัดแสดง	Verb	to put on show, to exhibit
+จำแนก	Verb	to classify
+จิตสำนึก	Noun	conscience, awareness
+จิตใต้สำนึก	Noun	the subconscious
+จุดจบ	Noun	end, ending
+จุดมุ่งหมาย	Noun	aim, purpose
+จุดอ่อน	Noun	weak point
+จุดเด่น	Noun	outstanding feature
+จุดเริ่มต้น	Noun	starting point
+จุดแข็ง	Noun	strong point
+จูงมือ	Verb	to lead by the hand
+จ้างงาน	Verb	to employ, to hire
+ชดใช้	Verb	to pay for, to make up for
+ชนพื้นเมือง	Noun	indigenous people, native people
+ชอบใจ	Verb	to be pleased, to like
+ชะตากรรม	Noun	fate
+ชะลอ	Verb	to slow down, to delay
+ชั่วขณะ	Adverb	for a moment
+ชั้นนำ	Adjective	leading, top
+ชายหนุ่ม	Noun	young man
+ชาวต่างชาติ	Noun	foreigner
+ชาวยุโรป	Noun	European (person)
+ชาวไทย	Noun	Thai person, Thai people
+ชำรุด	Adjective	damaged, out of order
+ชิ้นส่วน	Noun	part, piece
+ชีวิตจริง	Noun	real life
+ชีวิตประจำวัน	Noun	daily life
+ชื่อดัง	Adjective	famous
+ชื่อว่า	Verb	to be called, to be named
+ช่วงต้น	Noun	early part, beginning (of a period)
+ช่วงเวลา	Noun	period of time, moment
+ช่วยชีวิต	Verb	to save someone's life
+ช่องทาง	Noun	channel, way
+ช้านาน	Adverb	for a long time
+ดวงจันทร์	Noun	the moon
+ดวงดาว	Noun	star
+ดอลลาร์สหรัฐ	Noun	US dollar
+ดังที่	Conjunction	as
+ดังนี้	Adverb	as follows, like this
+ดังเช่น	Conjunction	such as, like
+ดังเดิม	Adverb	as before
+ดัชนี	Noun	index
+ดาบสองคม	Noun	double-edged sword
+ดำรงชีวิต	Verb	to live, to make a living
+ดำรงตำแหน่ง	Verb	to hold a position, to serve as
+ดำเนินงาน	Verb	to carry out work, to operate
+ด้วยเหตุนี้	Conjunction	for this reason, therefore
+ด้านหน้า	Noun	front
+ตกงาน	Verb	to lose your job, to be unemployed
+ตกเป็น	Verb	to become, to fall into being (a victim, a slave)
+ตรงกันข้าม	Adjective	opposite
+ตรงกันข้าม	Adverb	on the contrary
+ตรงไปตรงมา	Adjective	straightforward, frank
+ตราบใด	Conjunction	as long as
+ตลอดจน	Conjunction	as well as, including
+ตลอดปี	Adverb	all year round
+ตลอดเวลา	Adverb	all the time
+ตอนกลาง	Noun	middle part
+ตอนหลัง	Adverb	later, afterwards
+ตอนเหนือ	Noun	northern part
+ตอนแรก	Adverb	at first
+ตักเตือน	Verb	to warn, to remind
+ตัวเรา	Pronoun	ourselves, myself
+ตั้งสติ	Verb	to pull yourself together, to calm down
+ตามลำพัง	Adverb	alone, by yourself
+ติดตัว	Verb	to carry with you, to have on you
+ติดตั้ง	Verb	to install
+ติดลบ	Adjective	negative, below zero
+ติดอาวุธ	Adjective	armed
+ตื่นตระหนก	Verb	to panic
+ต่อจากนั้น	Adverb	after that, next
+ต่อมา	Adverb	later, afterwards
+ต่อหน้า	Preposition	in front of, in the presence of
+ต่อเมื่อ	Conjunction	only when
+ต่อไปนี้	Adverb	from now on	the following
+ต้นทุน	Noun	cost (of making something)
+ต้นแบบ	Noun	model, prototype
+ถอนตัว	Verb	to withdraw, to pull out
+ถอนเงิน	Verb	to withdraw money
+ถอยหลัง	Verb	to go backwards, to step back
+ถี่ถ้วน	Adverb	carefully, thoroughly
+ถึงกับ	Adverb	to the point of, even
+ถึงขนาด	Adverb	to such an extent
+ถึงแม้	Conjunction	although, even though
+ถึงแม้ว่า	Conjunction	although, even though
+ถือกำเนิด	Verb	to be born, to come into being
+ถือดี	Verb	to be arrogant, to be too sure of yourself
+ถือว่า	Verb	to consider (that), to regard as
+ถือโอกาส	Verb	to take the opportunity
+ถูกใจ	Verb	to like, to be pleased with
+ถ่อมตน	Adjective	humble, modest
+ถ่ายทำ	Verb	to film, to shoot (a film)
+ถ่ายภาพ	Verb	to take photographs
+ถ้าหาก	Conjunction	if
+ถ้าหากว่า	Conjunction	if
+ทรัพย์สมบัติ	Noun	property, wealth
+ทรุดโทรม	Adjective	run-down, in poor condition
+ทอดทิ้ง	Verb	to abandon
+ทัพบก	Noun	army, land forces
+ทั่วประเทศ	Adverb	all over the country, nationwide
+ทั้งนั้น	Adverb	all, without exception
+ทั้งสิ้น	Adverb	all, altogether	(after "not") at all
+ทางการเงิน	Adjective	financial
+ทางการเมือง	Adjective	political
+ทำการ	Verb	to carry out, to do	to be open for business
+ทำกิจกรรม	Verb	to do activities
+ทำสงคราม	Verb	to wage war
+ทำหน้าที่	Verb	to act as, to do the duty of
+ทำอันตราย	Verb	to harm
+ทำเป็น	Verb	to pretend to
+ทำให้เกิด	Verb	to cause, to bring about
+ทำได้	Verb	to be able to do	to be possible
+ทิ้งท้าย	Verb	to end by saying
+ทีนี้	Adverb	now, this time
+ทีเดียว	Adverb	quite, really	at one go
+ที่จริง	Adverb	in fact, actually
+ที่ตั้ง	Noun	location, site
+ที่ผ่านมา	Adjective	past, last, recent
+ที่พึ่ง	Noun	someone or something to rely on
+ที่อยู่อาศัย	Noun	home, housing
+ที่แท้	Adverb	actually, in truth
+ท้องถนน	Noun	street, road
+ท้องที่	Noun	local area
+ท้อแท้	Verb	to be discouraged
+นอกจากนั้น	Adverb	besides that, in addition
+นอกจากนี้	Adverb	besides, in addition
+นอกเหนือ	Preposition	beyond, apart from
+นอบน้อม	Adjective	humble, respectful
+นักฟุตบอล	Noun	footballer
+นับตั้งแต่	Preposition	since, ever since
+นับว่า	Verb	to be considered, to count as
+นัยน์ตา	Noun	eye
+นั่นแหละ	Particle	that's it, exactly that
+นายทหาร	Noun	military officer
+นายพราน	Noun	hunter
+นายพล	Noun	general (in an army)
+นำเสนอ	Verb	to present
+นิดหนึ่ง	Adverb	a little
+นิดเดียว	Adverb	only a little
+นี่แหละ	Particle	this is it, exactly this
+นึกถึง	Verb	to think of, to recall
+นึกย้อน	Verb	to think back
+นึกออก	Verb	to remember, to manage to think of
+นึง	Number	one, a (spoken form of หนึ่ง)
+น่าสะพรึงกลัว	Adjective	terrifying
+น่าสังเกต	Adjective	worth noticing
+น้อยลง	Adverb	less, fewer
+น้ำมันดิบ	Noun	crude oil
+น้ำลด	Noun	low tide; falling water
+บทสนทนา	Noun	conversation, dialogue
+บทเพลง	Noun	song
+บรมวงศ์	Noun	(royal) member of the royal family of high rank
+บอบช้ำ	Adjective	bruised, badly hurt
+บังเกิด	Verb	to come about, to arise
+บาร์บีคิว	Noun	barbecue
+บาร์เรล	Noun	barrel (of oil)
+บำรุงรักษา	Verb	to maintain, to look after
+บีบีซี	Noun	BBC
+บุญคุณ	Noun	kindness that deserves gratitude
+บ่อนการพนัน	Noun	gambling house, casino
+บ่อยครั้ง	Adverb	often, many times
+บ้านเรือน	Noun	houses, homes
+ปฏิบัติงาน	Verb	to work, to do your job
+ปนเปื้อน	Verb	to be contaminated
+ประกอบการ	Verb	to run a business
+ประกอบด้วย	Verb	to consist of, to be made up of
+ประกอบอาชีพ	Verb	to work, to have a job
+ประกอบอาหาร	Verb	to cook
+ประการหนึ่ง	Noun	one thing, one point
+ประคบประหงม	Verb	to look after with great care
+ประจำตัว	Adjective	personal, your own
+ประจำปี	Adjective	annual, yearly
+ประจำสัปดาห์	Adjective	weekly
+ประยุกต์	Verb	to apply, to adapt
+ประสบปัญหา	Verb	to run into problems
+ประสบภัย	Verb	to suffer a disaster
+ประหนึ่ง	Conjunction	as if, like
+ประเดี๋ยว	Adverb	in a moment
+ประเทศไทย	Proper noun	Thailand
+ปรับเปลี่ยน	Verb	to change, to adapt
+ปริญญาตรี	Noun	bachelor's degree
+ปริญญาเอก	Noun	doctorate
+ปริญญาโท	Noun	master's degree
+ปัญหาสังคม	Noun	social problem
+ปานกลาง	Adjective	medium, moderate
+ปิดฉาก	Verb	to come to an end, to close
+ปีการศึกษา	Noun	academic year, school year
+ผลกำไร	Noun	profit
+ผลดี	Noun	good effect, benefit
+ผลตอบแทน	Noun	return, reward
+ผลร้าย	Noun	bad effect, harm
+ผลเสีย	Noun	bad effect, harm
+ผสมผสาน	Verb	to blend, to combine
+ผิดกฎหมาย	Adjective	illegal
+ผู้ตาย	Noun	the dead person, the deceased
+ผู้บังคับบัญชา	Noun	commander, superior
+ผู้ประสบอุทกภัย	Noun	flood victim
+ผู้รับผิดชอบ	Noun	person in charge
+ผู้อาศัย	Noun	resident, occupant
+ผู้เกี่ยวข้อง	Noun	person concerned
+ผู้เสียชีวิต	Noun	the dead, person who died
+ผู้แสดง	Noun	performer, actor
+ผ่านพ้น	Verb	to get past, to get through
+ฝนตก	Verb	to rain
+ฝึกอบรม	Verb	to train
+ฝ่ามือ	Noun	palm (of the hand)
+พญานาค	Noun	naga, a great serpent in Buddhist and Hindu stories
+พบเห็น	Verb	to see, to come across
+พระจันทร์	Noun	the moon
+พระนาง	Noun	(royal) she; title for a queen or princess
+พระนาม	Noun	(royal) name
+พระบรมราชูปถัมภ์	Noun	royal patronage
+พระผู้เป็นเจ้า	Noun	God, the Lord
+พระพุทธ	Noun	the Buddha; a Buddha image
+พระพุทธศาสนา	Noun	Buddhism
+พระภิกษุ	Noun	Buddhist monk
+พระมหากษัตริย์	Noun	king, monarch
+พระราชวัง	Noun	royal palace
+พระสงฆ์	Noun	Buddhist monk
+พระเอก	Noun	hero, leading man
+พร้อมกับ	Preposition	together with, along with
+พร้อมทั้ง	Conjunction	along with, as well as
+พลังน้ำ	Noun	water power
+พลาดพลั้ง	Verb	to make a slip, to make a mistake
+พอที่จะ	Adverb	enough to
+พักพิง	Verb	to take shelter
+พันธบัตร	Noun	bond (government debt)
+พาเหรด	Noun	parade
+พึงพอใจ	Verb	to be satisfied
+พึ่งพาอาศัย	Verb	to depend on, to rely on
+พุทธศาสนา	Noun	Buddhism
+พูดจา	Verb	to talk, to speak
+พูดถึง	Verb	to talk about, to mention
+ฟื้นตัว	Verb	to recover
+ภัยอันตราย	Noun	danger
+ภาครัฐ	Noun	the public sector, the state
+ภาคอีสาน	Noun	the Northeast (of Thailand)
+ภาคเหนือ	Noun	the North (of a country)
+ภาคใต้	Noun	the South (of a country)
+ภาพรวม	Noun	overall picture
+ภายในประเทศ	Adjective	domestic, within the country
+ภาวะถดถอย	Noun	recession, decline
+ภาวะเศรษฐกิจ	Noun	economic conditions
+ภาษาจีน	Noun	Chinese (language)
+ภาษาอังกฤษ	Noun	English (language)
+ภาษาไทย	Noun	Thai (language)
+ภูมิหลัง	Noun	background
+มวลอากาศ	Noun	air mass
+มหาศาล	Adjective	huge, enormous
+มองข้าม	Verb	to overlook, to ignore
+มองหน้า	Verb	to look someone in the face
+มัธยม	Noun	secondary school
+มั้ง	Particle	(at the end) maybe, I guess
+มายัง	Preposition	to (toward here)
+มิฉะนั้น	Conjunction	otherwise
+มิได้	Adverb	not, did not (formal)
+มีชื่อ	Verb	to be named	to be well known
+มีชื่อเสียง	Adjective	famous, well known
+ยกตัวอย่าง	Verb	to give an example
+ยกมือ	Verb	to raise your hand
+ยังชีพ	Verb	to stay alive, to make a living
+ยากลำบาก	Adjective	difficult, hard
+ยานยนต์	Noun	motor vehicle
+ยิ่งกว่านั้น	Adverb	moreover, what is more
+ยิ่งขึ้น	Adverb	even more, more and more
+ยิ้มแย้ม	Adjective	smiling, cheerful
+ยึดถือ	Verb	to hold to, to follow (a principle)
+ยึดเหนี่ยว	Verb	to hold on to
+ยุคปัจจุบัน	Noun	the present day
+ยุคสมัย	Noun	era, age
+ยุ่งยาก	Adjective	complicated, troublesome
+ย่ำแย่	Adjective	terrible, in a bad way
+ย้อนกลับ	Verb	to go back, to return
+ย้อนหลัง	Adverb	back in time, retroactively
+รถจักรยานยนต์	Noun	motorcycle
+รวมตัว	Verb	to gather, to join together
+รวมทั้ง	Conjunction	including, as well as
+รองรับ	Verb	to support, to be ready for
+รอดชีวิต	Verb	to survive
+รอดพ้น	Verb	to escape, to survive
+รอบข้าง	Adjective	surrounding, around
+ระดับชาติ	Adjective	national
+ระดับสูง	Adjective	high-level, senior
+ระบบเศรษฐกิจ	Noun	economic system, economy
+ระยะยาว	Noun	the long term
+ระยะเวลา	Noun	length of time, period
+รักษาคำพูด	Verb	to keep your word
+รับซื้อ	Verb	to buy (from people who sell)
+รับทราบ	Verb	to acknowledge, to take note
+รับมอบ	Verb	to receive, to take delivery of
+รับสารภาพ	Verb	to confess
+รากฐาน	Noun	foundation, basis
+ราชสำนัก	Noun	royal court
+รายชื่อ	Noun	list of names
+รายล้อม	Verb	to surround
+ราวกับ	Conjunction	as if, like
+รุ่นใหม่	Noun	new generation; new model
+รู้ทัน	Verb	to see through (someone's tricks)
+ร่วมงาน	Verb	to work together	to attend an event
+ร่วมสมัย	Adjective	contemporary
+ร้องขอ	Verb	to request
+ฤดูกาล	Noun	season
+ลงคะแนน	Verb	to vote	to give a score
+ลงคะแนนเสียง	Verb	to vote
+ลงนาม	Verb	to sign (your name)
+ลงมติ	Verb	to pass a resolution, to vote
+ลดลง	Verb	to fall, to decrease
+ลวดลาย	Noun	pattern, design
+ละครเพลง	Noun	musical (play)
+ละครเวที	Noun	stage play
+ละเอียดอ่อน	Adjective	delicate, sensitive
+ลักษณะนิสัย	Noun	character, personality trait
+ลำบากใจ	Verb	to feel awkward, to be troubled
+ลืมตา	Verb	to open your eyes
+ลุกขึ้น	Verb	to stand up, to get up
+ลูกตา	Noun	eyeball
+ลูกทีม	Noun	team member
+ลูกศิษย์	Noun	student, disciple
+ล่มสลาย	Verb	to collapse, to fall (of a state or system)
+ล่องเรือ	Verb	to sail, to cruise
+ล้อมรอบ	Verb	to surround
+วันหนึ่ง	Adverb	one day
+วันอาทิตย์	Noun	Sunday
+วันเดียวกัน	Noun	the same day
+วิจารณญาณ	Noun	judgement, discretion
+วิชาการ	Adjective	academic
+วิถีชีวิต	Noun	way of life
+วิถีทาง	Noun	way, means
+วิพากษ์วิจารณ์	Verb	to criticise
+ว่างเปล่า	Adjective	empty
+ว่าจ้าง	Verb	to hire
+ศาสนาพุทธ	Noun	Buddhism
+สติปัญญา	Noun	intelligence, wisdom
+สถานีโทรทัศน์	Noun	television station
+สนิทสนม	Adjective	close, on friendly terms
+สบายใจ	Adjective	at ease, happy
+สภาพการณ์	Noun	situation, conditions
+สภาพแวดล้อม	Noun	environment, surroundings
+สภาวการณ์	Noun	situation, circumstances
+สภาวะ	Noun	state, condition
+สมัยก่อน	Noun	the old days, the past
+สมัยโบราณ	Noun	ancient times
+สลับซับซ้อน	Adjective	complicated
+สะเทือนใจ	Adjective	moving, upsetting
+สักพัก	Adverb	for a while
+สังคมศาสตร์	Noun	social science
+สั่งการ	Verb	to give orders
+สั่นสะเทือน	Verb	to shake, to vibrate
+สายพันธุ์	Noun	breed, strain, species
+สารเคมี	Noun	chemical
+สำมะโนครัว	Noun	census
+สิ่งก่อสร้าง	Noun	building, structure
+สิ่งจำเป็น	Noun	necessity
+สิ่งศักดิ์สิทธิ์	Noun	sacred thing, holy power
+สิ่งสกปรก	Noun	dirt
+สิ่งใด	Pronoun	anything, whatever
+สิ้นพระชนม์	Verb	(royal) to die
+สิ้นสุดลง	Verb	to come to an end
+สีแดง	Noun	red
+สุทธิ	Adjective	net (after costs)
+สุนัขจิ้งจอก	Noun	fox; jackal
+สูงอายุ	Adjective	elderly
+สู้รบ	Verb	to fight (in battle)
+ส่งท้าย	Verb	to end with, to see off
+ส่งผล	Verb	to have an effect, to result in
+ส่งมอบ	Verb	to deliver, to hand over
+ส่วนร่วม	Noun	part, participation
+ส่วนใหญ่	Adverb	mostly, for the most part
+ส่วนใหญ่	Noun	most of, the majority
+ส่วนได้ส่วนเสีย	Noun	stake, interest (in something)
+หญิงสาว	Noun	young woman
+หนี้สิน	Noun	debt
+หมดตัว	Verb	to lose everything, to be ruined
+หมอดู	Noun	fortune-teller
+หมั่นไส้	Verb	to find (someone) annoying, to be put off by
+หมายถึง	Verb	to mean, to refer to
+หม่นหมอง	Adjective	gloomy, sad
+หรือไม่	Phrase	or not (at the end of a yes-or-no question)
+หลักธรรม	Noun	religious teaching, moral principle
+หลักเกณฑ์	Noun	rule, criterion
+หลังจากนั้น	Adverb	after that, afterwards
+หลับตา	Verb	to close your eyes
+หลั่งไหล	Verb	to pour in, to flow
+หลายครั้ง	Adverb	many times
+หันหน้า	Verb	to turn your face
+หันหลัง	Verb	to turn your back
+หัวรุนแรง	Adjective	extremist, radical
+หากว่า	Conjunction	if
+ห่างไกล	Adjective	far away, remote
+อกหัก	Verb	to be heartbroken
+องค์ประกอบ	Noun	component, element
+อนุรักษ์	Verb	to conserve, to preserve
+อยู่ดี	Adverb	anyway, all the same
+อยู่รอด	Verb	to survive
+อย่างยิ่ง	Adverb	extremely, very much
+อย่างไรก็ดี	Adverb	however, nevertheless
+อย่างไรก็ตาม	Adverb	however, nevertheless
+อวดเก่ง	Verb	to show off
+ออกกฎหมาย	Verb	to pass a law
+อัดฉีด	Verb	to inject (money or fluid)
+อันเป็น	Phrase	which is, which are
+อาหารแห้ง	Noun	dried food
+อุดมสมบูรณ์	Adjective	rich, fertile
+อุปกรณ์ไฟฟ้า	Noun	electrical equipment
+อ่อนเพลีย	Adjective	weak, tired
+อ่อนไหว	Adjective	sensitive
+อ้อนวอน	Verb	to beg, to plead
+ฯลฯ	Abbreviation	and so on, etc.
+เกรงกลัว	Verb	to fear, to be afraid of
+เกิดเหตุ	Verb	(of an incident) to happen
+เก็บรักษา	Verb	to keep, to store
+เข้าสู่	Verb	to enter, to go into
+เข้าเรียน	Verb	to attend school, to go to class
+เข้าแข่งขัน	Verb	to compete, to enter a competition
+เข้าใกล้	Verb	to approach, to come close
+เครื่องรางของขลัง	Noun	amulet, charm
+เครื่องอุปโภคบริโภค	Noun	consumer goods
+เครื่องเคียง	Noun	side dish
+เคร่งครัด	Adjective	strict
+เคร่งเครียด	Adjective	tense, stressed
+เคลื่อนย้าย	Verb	to move, to relocate
+เงินทุน	Noun	fund, capital
+เงินบาท	Noun	baht, the Thai currency
+เงียบเหงา	Adjective	quiet and lonely
+เจตจำนง	Noun	will, intention
+เจ้าตัว	Noun	the person concerned, he himself or she herself
+เฉพาะกิจ	Adjective	for a special task, ad hoc
+เชื่อมโยง	Verb	to link, to connect
+เช่นนั้น	Adverb	like that, so
+เช่นนี้	Adverb	like this, such
+เช่นไร	Adverb	how, in what way
+เซ็นสัญญา	Verb	to sign a contract
+เดียวดาย	Adjective	lonely, alone
+เด่นชัด	Adjective	clear, obvious
+เทพเจ้า	Noun	god, deity
+เทียบเท่า	Verb	to be equal to
+เท่านี้	Adverb	only this much
+เท่าใด	Adverb	how much, how many
+เนื่องด้วย	Conjunction	because of, due to
+เนื่องมาจาก	Conjunction	because of, due to
+เบี่ยงเบน	Verb	to deviate, to turn aside
+เบื่อหน่าย	Verb	to be bored, to be fed up
+เปรียบเสมือน	Verb	to be like, to be comparable to
+เปิดกว้าง	Adjective	open, open-minded
+เป็นต้นมา	Adverb	since then, from then on
+เป็นต้นไป	Adverb	from then on, onwards
+เพิ่มขึ้น	Verb	to increase, to rise
+เพิ่มพูน	Verb	to increase, to build up
+เพิ่มเติม	Adverb	further, in addition
+เพิ่มเติม	Verb	to add more
+เพียงแค่	Adverb	only, just
+เพียงแต่	Adverb	only, just	it is just that
+เพียงใด	Adverb	how much, to what extent
+เพื่อนฝูง	Noun	friends
+เมฆฝน	Noun	rain cloud
+เมื่อใด	Adverb	when, whenever
+เมื่อไม่นานมานี้	Adverb	recently, not long ago
+เยอะแยะ	Adverb	a lot, plenty
+เรียนจบ	Verb	to finish school, to graduate
+เรียบง่าย	Adjective	simple, plain
+เลขที่	Noun	number (of a house or document)
+เลิกรา	Verb	to stop; (of a couple) to separate
+เลิกเรียน	Verb	to finish school for the day
+เล็งเห็น	Verb	to foresee, to see clearly
+เสริมสร้าง	Verb	to strengthen, to build up
+เสร็จสิ้น	Verb	to be finished, to be completed
+เสียงดัง	Adjective	loud, noisy
+เสียงดัง	Adverb	loudly
+เสียงพยัญชนะ	Noun	consonant sound
+เสียที	Particle	at last, for once (after a verb)
+เสี่ยงโชค	Verb	to try your luck, to gamble
+เสื่อมโทรม	Verb	to deteriorate, to be run down
+เหตุใด	Adverb	why
+เหน็ดเหนื่อย	Adjective	tired, exhausted
+เหมือนกับ	Preposition	like, the same as
+เหมือนเดิม	Adverb	as before, the same as ever
+เหล่านั้น	Pronoun	those
+เอาไว้	Particle	(after a verb: to do and keep it so, for later)
+เอ่อ	Interjection	um, er (when you hesitate)
+เอ่อ	Verb	to rise to the brim (of water)
+แกะรอย	Verb	to track, to follow the trail of
+แกะสลัก	Verb	to carve
+แก้ปัญหา	Verb	to solve a problem
+แข็งแกร่ง	Adjective	strong, tough
+แค่นี้	Adverb	only this much
+แง่มุม	Noun	aspect, angle
+แตกแยก	Verb	to be divided, to split
+แต่งกาย	Verb	to dress, to get dressed
+แต่ทว่า	Conjunction	but, however
+แต่ละวัน	Adverb	each day
+แต่อย่างใด	Adverb	(after "not") in any way, at all
+แต่เดิม	Adverb	originally, formerly
+แถวหน้า	Noun	front row, leading position
+แทนที่	Preposition	instead of
+แทนที่	Verb	to replace
+แบกรับ	Verb	to bear, to shoulder
+แปลกหน้า	Adjective	strange, unknown (of a person)
+แพร่หลาย	Adjective	widespread, widely used
+แม้กระทั่ง	Adverb	even
+แย่งชิง	Verb	to fight over, to seize
+แววตา	Noun	look in someone's eyes
+แสวงหา	Verb	to seek, to pursue
+แหล่งข่าว	Noun	news source
+แห้งแล้ง	Adjective	dry, arid
+โดยตรง	Adverb	directly
+โดยทั่วไป	Adverb	in general, generally
+โดยที่	Conjunction	while, with
+โดยรอบ	Adverb	around, on all sides
+โดยสิ้นเชิง	Adverb	completely, entirely
+โบกมือ	Verb	to wave your hand
+โบนัส	Noun	bonus
+โยกย้าย	Verb	to move, to transfer
+ใกล้ชิด	Adjective	close, intimate
+ใช้ประโยชน์	Verb	to make use of
+ใช้หนี้	Verb	to pay a debt
+ใช้เวลา	Verb	to spend time, to take time
+ใช้ได้	Verb	to work, to be usable	to be fairly good
+ในขณะนั้น	Adverb	at that time
+ในขณะเดียวกัน	Adverb	at the same time, meanwhile
+ในปี	Phrase	in the year
+ใบหน้า	Noun	face
+ใบหุ้น	Noun	share certificate
+ใฝ่ฝัน	Verb	to dream of, to long for
+ใหญ่โต	Adjective	big, grand
+ไม่เช่นนั้น	Conjunction	otherwise
+ไร้ค่า	Adjective	worthless
+# 25 Dec 2026: words the Thai National Corpus has at least 100 times and Wiktionary does not have.
+วิกฤติ	Noun	crisis
+วิกฤติ	Adjective	critical
+เผชิญ	Verb	to face
+ก๊าซ	Noun	gas
+พ.ศ.	Noun	Buddhist Era: the Thai year, 543 years ahead of the Western year
+ค.ศ.	Noun	AD, CE: the Western year
+คนละ	Adjective	different, separate
+คนละ	Adverb	each, per person
+ความประมาท	Noun	carelessness, negligence
+มั้ย	Particle	turns the sentence into a yes-or-no question (spoken form of ไหม)
+ล่ะ	Particle	softens a question or marks a contrast: and ...?
+รีพับลิกัน	Noun	Republican (US political party)
+รีพับลิกัน	Adjective	Republican (US political party)
+เดโมแครต	Noun	Democrat (US political party)
+เดโมแครต	Adjective	Democratic (US political party)
+เซ็ต	Noun	set
+โน้ต	Noun	note, musical note
+มิใช่	Verb	is not (formal)
+นับแต่	Preposition	since, from
+แล้วแต่	Preposition	depending on, up to
+เพียงพอ	Adjective	enough, sufficient
+ผลผลิต	Noun	crop, output, product
+การคลัง	Noun	public finance
+อนุกรรมการ	Noun	subcommittee, subcommittee member
+พอสมควร	Adverb	quite, to a fair degree
+เชียว	Particle	adds force to what is said: really, so
+กระทำการ	Verb	to act, to carry out
+ประเมินผล	Verb	to evaluate, to assess
+ของเสีย	Noun	waste
+กฎกระทรวง	Noun	ministerial regulation
+วุฒิ	Noun	qualification, maturity
+จ๊ะ	Particle	a friendly word at the end of a sentence, used with friends and younger people
+เฮ้ย	Interjection	hey!
+เหมา	Verb	to buy the whole lot, to hire the whole of
+เหมา	Verb	to assume without checking
+เงินได้	Noun	income
+นี่เอง	Particle	this very one, just this
+ก่อนหน้า	Preposition	before
+ก่อนหน้า	Adverb	earlier
+แนะแนว	Verb	to give guidance
+อ่ะ	Particle	a casual sound at the end of a sentence
+วงเงิน	Noun	amount of money allowed, credit limit
+ทำเอา	Verb	to make someone feel or do something
+โอ๊ย	Interjection	ouch!, oh!
+เฮ้อ	Interjection	a sigh
+รับราชการ	Verb	to work for the government
+บริหารงาน	Verb	to manage, to run
+ตรงกัน	Verb	to match, to be the same
+ไซต์	Noun	site, website
+ราชกิจจานุเบกษา	Noun	the Royal Gazette, where Thai laws are published
+มูลฝอย	Noun	rubbish, waste
+พนักงานสอบสวน	Noun	police investigator
+ผู้ว่า	Noun	governor
+คำปรึกษา	Noun	advice
+กรี๊ด	Verb	to scream, to shriek
+ทำนา	Verb	to grow rice, to farm rice
+หลักประกัน	Noun	guarantee, security
+ตอนต้น	Noun	beginning, first part
+อนุโลม	Verb	to make an exception, to allow
+พระราชา	Noun	king
+โธ่	Interjection	oh dear!, what a pity!
+จู่	Adverb	suddenly (in จู่ ๆ)
+โอ้	Interjection	oh!
+พระเกียรติ	Noun	honour (of a king, queen or god)
+ร่ำรวย	Adjective	rich, wealthy
+รับคำ	Verb	to say yes, to agree
+ผนวก	Verb	to add, to annex
+แก่ตัว	Verb	to grow old
+เร่งรัด	Verb	to speed up, to press for
+เอ๊ะ	Interjection	eh?, huh?
+นึกคิด	Verb	to think
+ดีเอ็นเอ	Noun	DNA
+เฉพาะตัว	Adjective	individual, personal
+พินิจ	Verb	to look at carefully, to consider
+คลาสสิก	Adjective	classic, classical
+สัมพันธภาพ	Noun	relationship
+อ๋อ	Interjection	oh, I see!
+สรรหา	Verb	to search for and select
+ระนาบ	Noun	plane, level surface
+กระเทือน	Verb	to shake, to be affected
+เก๋	Adjective	stylish, chic
+แวบ	Noun	a moment, a flash
+บูรณาการ	Verb	to integrate
+บูรณาการ	Noun	integration
+ต่ำสุด	Adjective	lowest
+ลีก	Noun	league
+ชัดแจ้ง	Adjective	clear, obvious
+เบื้องหน้า	Preposition	in front of, before
+สื่อสารมวลชน	Noun	mass communication, mass media
+จ้องมอง	Verb	to stare at, to gaze at
+ขาเข้า	Noun	arrival, inbound
+ขาออก	Noun	departure, outbound
+กีดกัน	Verb	to keep out, to stand in the way of
+โต้แย้ง	Verb	to argue, to dispute
+สายลม	Noun	wind, breeze
+ปัจเจกบุคคล	Noun	individual
+ประณีต	Adjective	delicate, finely made
+คิดมาก	Verb	to worry too much
+ราชโองการ	Noun	royal command
+จ๋า	Particle	dear, darling (after a name)
+เอาเรื่อง	Verb	to take someone to task
+สืบเนื่อง	Verb	to follow from, to result from
+ร้องทุกข์	Verb	to make a complaint
+ปรัมปรา	Adjective	of old legends, handed down
+ดูงาน	Verb	to go on a study visit
+ธนาคารพาณิชย์	Noun	commercial bank
+คดีอาญา	Noun	criminal case
+คดีแพ่ง	Noun	civil case
+คดีความ	Noun	court case
+แปรเปลี่ยน	Verb	to change
+หาเรื่อง	Verb	to pick a quarrel, to look for trouble
+ดีเซล	Noun	diesel
+จำกัดความ	Verb	to define
+โต้ตอบ	Verb	to respond, to answer back
+ออมทรัพย์	Verb	to save money
+หมดสิ้น	Verb	to come to an end, to run out
+สรรพสิ่ง	Noun	all things, everything
+ภาษีเงินได้	Noun	income tax
+ภาษีมูลค่าเพิ่ม	Noun	value added tax, VAT
+พระพุทธรูป	Noun	statue of the Buddha
+บอกกล่าว	Verb	to tell, to give notice
+แน่ะ	Particle	look!, there!
+อินเดียน	Adjective	American Indian
+อินเดียน	Noun	American Indian
+สิ้นเชิง	Adverb	completely (in โดยสิ้นเชิง)
+กู้เงิน	Verb	to borrow money
+ป่านนี้	Adverb	by now
+บ่งชี้	Verb	to indicate, to point to
+ชนชั้นกลาง	Noun	middle class
+เสนอแนะ	Verb	to suggest, to recommend
+อ่อนหวาน	Adjective	sweet, gentle
+คำมั่น	Noun	promise, pledge
+ล็อค	Verb	to lock
+ปล่อยตัว	Verb	to release, to let someone go
+แสงไฟ	Noun	light, lamplight
+พระราชดำริ	Noun	idea, initiative (of a king or queen)
+พรรคพวก	Noun	friends, your own group
+เต็มที	Adverb	extremely, very nearly
+มูลเหตุ	Noun	cause, origin
+มอบอำนาจ	Verb	to give someone authority to act
+ประนอม	Verb	to compromise, to reconcile
+เฟรม	Noun	frame
+มุ่งหมาย	Verb	to aim, to intend
+ถิ่นฐาน	Noun	place where you live, home
+ส่งตัว	Verb	to send someone, to hand someone over
+ลายลักษณ์	Noun	writing (in ลายลักษณ์อักษร: in writing)
+ยื่นมือ	Verb	to hold out a hand, to offer help
+พระราชพิธี	Noun	royal ceremony
+นักหนา	Adverb	so much, extremely
+ติว	Verb	to coach for an exam
+อีกหน่อย	Adverb	a little more, before long
+บุตรบุญธรรม	Noun	adopted child
+ทุกแห่ง	Adverb	everywhere
+ข้างมาก	Noun	majority (in เสียงข้างมาก)
+เริ่มแรก	Adverb	at first, in the beginning
+เกี่ยวเนื่อง	Verb	to be connected
+สมบูรณ์แบบ	Adjective	perfect, complete
+วางตัว	Verb	to behave, to conduct yourself
+ลุ่มน้ำ	Noun	river basin
+แคร์	Verb	to care
+เล่าเรียน	Verb	to study
+เนื้อเรื่อง	Noun	story, plot
+เจ้าแม่	Noun	goddess, powerful woman
+สั่งซื้อ	Verb	to order (goods)
+ปฏิบัติธรรม	Verb	to practise the Buddha's teaching, to meditate
+บรรจง	Adverb	with great care
+ท่านหญิง	Noun	princess (title)
+ดีไซเนอร์	Noun	designer
+ดีไซน์เนอร์	Noun	designer
+ชักจูง	Verb	to persuade, to win over
+คร่าว	Adverb	roughly (in คร่าว ๆ)
+กลับกลาย	Verb	to turn into, to turn out to be
+กรรมฐาน	Noun	Buddhist meditation
+เรียงราย	Verb	to be lined up, to stand in rows
+เต็มตัว	Adverb	fully, completely
+กลางคน	Adjective	middle-aged
+โคลง	Noun	an old form of Thai poem
+โคลง	Verb	to rock, to sway
+อัธยาศัย	Noun	friendly manner, temperament
+สินสมรส	Noun	property shared by a married couple
+สายน้ำ	Noun	stream, river
+เกียรติยศ	Noun	honour, prestige
+หน้าท้อง	Noun	belly, abdomen
+รับปาก	Verb	to promise
+รักใคร่	Verb	to love, to be fond of
+มือขวา	Noun	right hand
+พระราชนิพนธ์	Noun	work written by a king or queen
+ผันผวน	Verb	to go up and down, to be unstable
+ตอกย้ำ	Verb	to stress again, to drive home
+จริงอยู่	Adverb	it is true that
+แปซิฟิก	Proper noun	Pacific
+เฉพาะหน้า	Adjective	immediate, on the spot
+หลงเหลือ	Verb	to remain, to be left
+หน้าตาเฉย	Adverb	with a straight face
+พระพุทธองค์	Noun	the Buddha
+ถือครอง	Verb	to hold, to own
+ดอกบัว	Noun	lotus flower
+ของใช้	Noun	things for everyday use
+กราบทูล	Verb	to tell (a king, queen or prince)
+แทรกซ้อน	Verb	to be a complication (of an illness)
+พิธีกร	Noun	host, presenter
+ผักชี	Noun	coriander
+ทีท่า	Noun	manner, sign
+ตัวเมือง	Noun	town centre
+ตกค้าง	Verb	to be left behind, to remain
+จับใจ	Adjective	touching, moving
+เอื้ออำนวย	Verb	to be favourable, to make possible
+สะใจ	Verb	to feel satisfied, often at someone's bad luck
+ลำน้ำ	Noun	river
+ภาพเขียน	Noun	painting
+ปาฐกถา	Noun	lecture, speech
+ปรุงแต่ง	Verb	to add to, to embellish
+ตำรับ	Noun	recipe, textbook
+เลี้ยงชีพ	Verb	to make a living
+สิ่งพิมพ์	Noun	printed matter, publication
+สายเลือด	Noun	bloodline, blood relation
+ลิฟท์	Noun	lift
+ลองดู	Verb	to try, to give it a try
+พระเจ้าแผ่นดิน	Noun	king
+ประกวดราคา	Verb	to call for bids
+บูรณะ	Verb	to restore, to repair
+ทรรศนะ	Noun	view, opinion
+ต้นทาง	Noun	starting point
+ติดขัด	Verb	to be stuck, to be held up
+ขนบธรรมเนียม	Noun	customs, traditions
+กล่าวอ้าง	Verb	to claim
+เผอิญ	Adverb	by chance
+หยิบยก	Verb	to bring up, to raise
+ศิลปวัฒนธรรม	Noun	art and culture
+นิคมอุตสาหกรรม	Noun	industrial estate
+จับคู่	Verb	to pair up, to match
+กระจายเสียง	Verb	to broadcast
+ใจหาย	Verb	to feel a pang of loss or fear
+แป๊บ	Noun	a moment (in แป๊บเดียว)
+อุทยานแห่งชาติ	Noun	national park
+รูปลักษณ์	Noun	appearance, look
+พิลึก	Adjective	strange, odd
+บอบบาง	Adjective	delicate, fragile
+ซ่อนเร้น	Verb	to hide, to be hidden
+ขบขัน	Adjective	funny, amusing
+เสื่อมเสีย	Verb	to be damaged, to be disgraced
+เทรนด์	Noun	trend
+อาชีวศึกษา	Noun	vocational education
+ออกปาก	Verb	to say, to speak up
+หนักใจ	Verb	to be worried, to feel burdened
+กำชับ	Verb	to tell someone firmly
+แนวร่วม	Noun	united front, ally
+เท่าทัน	Verb	to keep up with, to see through
+พอเหมาะ	Adjective	just right, suitable
+พระเจ้าอยู่หัว	Noun	His Majesty the King
+จับจ้อง	Verb	to stare at, to fix your eyes on
+งอกงาม	Verb	to grow well, to flourish
+คอนโด	Noun	condominium, block of flats
+คล่องตัว	Adjective	flexible, able to move freely
+โรคมะเร็ง	Noun	cancer
+เอาอย่าง	Verb	to copy, to follow someone's example
+เมล	Noun	mail, email
+หนำซ้ำ	Adverb	what is more, worse still
+ลุกลาม	Verb	to spread
+มลรัฐ	Noun	state (of a country)
+พอควร	Adverb	fairly, to a fair degree
+ผิวพรรณ	Noun	skin, complexion
+ผิวน้ำ	Noun	surface of the water
+ผละ	Verb	to break away, to leave
+บทสรุป	Noun	conclusion, summary
+ช็อป	Verb	to shop
+ชะโงก	Verb	to lean out, to crane your neck
+ข้องใจ	Verb	to have doubts, to wonder about
+การต่างประเทศ	Noun	foreign affairs
+เท่าตัว	Adverb	double, twice as much
+เขตแดน	Noun	border, boundary
+ออกแรง	Verb	to use your strength
+สะเทือน	Verb	to shake, to be moved
+ศิลปกรรม	Noun	fine arts, work of art
+รื่นเริง	Adjective	merry, cheerful
+รดน้ำ	Verb	to water (plants)
+บุกเบิก	Verb	to pioneer, to open up
+ขนลุก	Verb	to get goose bumps
+เกษียณอายุ	Verb	to retire
+อิริยาบถ	Noun	posture, movement
+สังเกตการณ์	Verb	to observe
+สะดุดตา	Adjective	eye-catching
+ฝาผนัง	Noun	wall
+ปิดกั้น	Verb	to block
+ขูดรีด	Verb	to exploit, to squeeze money out of
+เข้าท่า	Adjective	sensible, good
+ออกฤทธิ์	Verb	to take effect
+สัจธรรม	Noun	truth
+สมจริง	Adjective	realistic
+ลดหย่อน	Verb	to reduce, to make less strict
+รำพึง	Verb	to say to yourself, to muse
+ยืดยาว	Adjective	long-drawn-out, lengthy
+ซีน	Noun	scene
+คล้อยตาม	Verb	to go along with, to agree
+กึ่งหนึ่ง	Noun	half
+การกีฬา	Noun	sport
+เส้นขนาน	Noun	parallel line
+เล่นงาน	Verb	to attack, to punish
+ยากเย็น	Adjective	very difficult
+มหภาค	Adjective	macro, on a large scale
+ปวดท้อง	Verb	to have a stomach ache
+ทั้งมวล	Adjective	all, the whole
+ต่างแดน	Noun	foreign land
+ตัดบท	Verb	to cut a conversation short
+ดาวศุกร์	Proper noun	Venus (the planet)
+ดาวเสาร์	Proper noun	Saturn (the planet)
+ดาวพุธ	Proper noun	Mercury (the planet)
+ซ้ำซ้อน	Adjective	repeated, overlapping
+ชำเลือง	Verb	to glance sideways
+งดเว้น	Verb	to refrain from
+ขั้นสูง	Adjective	advanced
+ขั้นต้น	Adjective	basic, first-stage
+แท้ที่จริง	Adverb	in fact, actually
+เหมืองแร่	Noun	mine
+เครื่องแต่งกาย	Noun	clothing, costume
+สิ้นเปลือง	Adjective	wasteful, costly
+วัฏจักร	Noun	cycle
+ราบเรียบ	Adjective	smooth, flat
+พืชผล	Noun	crops
+ผูกมัด	Verb	to bind, to commit
+ผันแปร	Verb	to vary, to change
+นิ่งเงียบ	Verb	to stay silent
+นิเวศ	Noun	ecology, ecosystem (in ระบบนิเวศ)
+นาฏศิลป์	Noun	classical dance and drama
+ตวัด	Verb	to flick, to whip round
+ชมเชย	Verb	to praise
+ข้อโต้แย้ง	Noun	argument, dispute
+เย้า	Verb	to tease
+เจ้าเล่ห์	Adjective	cunning, sly
+เครื่องคอมพิวเตอร์	Noun	computer
+เข้ารอบ	Verb	to get through to the next round
+สาธารณูปโภค	Noun	public utilities
+สัญจร	Verb	to travel, to pass through
+สลัว	Adjective	dim, dusky
+ร่วมใจ	Verb	to join together, to unite
+ผลิตผล	Noun	produce, product
+ตัดใจ	Verb	to give up on, to let go of
+ตัดผม	Verb	to have your hair cut
+คำบอกเล่า	Noun	account, what someone says
+คนนอก	Noun	outsider
+สอบปากคำ	Verb	to question, to take a statement
+สนองตอบ	Verb	to respond
+ยีนส์	Noun	jeans
+บุตรสาว	Noun	daughter
+ใจอ่อน	Verb	to give in, to be soft-hearted
+เลือกสรร	Verb	to select carefully
+เปิดใจ	Verb	to open up, to speak frankly
+เซ็กซ์	Noun	sex
+เฉียบพลัน	Adjective	sudden, acute
+สวนทาง	Verb	to go in the opposite direction
+ล่วงรู้	Verb	to know in advance, to find out
+ลืมตัว	Verb	to forget yourself
+ลงสมัคร	Verb	to stand for election, to apply
+ยุ่งเกี่ยว	Verb	to get involved
+มิดชิด	Adjective	closed, well covered
+มิชชันนารี	Noun	missionary
+พระไตรปิฎก	Noun	the Buddhist scriptures
+ถ่ายโอน	Verb	to transfer
+ซ้ายมือ	Noun	left-hand side
+ขวามือ	Noun	right-hand side
+กิจวัตร	Noun	routine
+กระหน่ำ	Verb	to beat down, to batter
+เอาจริงเอาจัง	Adjective	serious, in earnest
+หายตัว	Verb	to disappear
+หยุดยั้ง	Verb	to stop, to halt
+สอดแทรก	Verb	to insert, to slip in
+สตูดิโอ	Noun	studio
+วีซ่า	Noun	visa
+วิ่งเต้น	Verb	to pull strings, to lobby
+ร่มรื่น	Adjective	shady and pleasant
+ยืดเยื้อ	Adjective	drawn-out, prolonged
+ฟังก์ชั่น	Noun	function
+พิเคราะห์	Verb	to analyse, to consider
+ผังเมือง	Noun	town plan
+ชอบกล	Adjective	odd, strange
+คู่ครอง	Noun	husband or wife, partner
+แรงผลักดัน	Noun	driving force
+แรกเริ่ม	Adverb	at first, originally
+เร่งรีบ	Verb	to hurry
+เปรย	Verb	to remark
+เก็งกำไร	Verb	to speculate, to buy in order to profit
+องอาจ	Adjective	bold, dignified
+ห้างหุ้นส่วน	Noun	business partnership
+ลงท้าย	Verb	to end
+รื้อฟื้น	Verb	to bring back, to revive
+รัดกุม	Adjective	careful, tight
+พิศวง	Verb	to be amazed, to wonder
+พร่า	Adjective	blurred
+ผิวเผิน	Adjective	superficial
+ทวิภาคี	Adjective	bilateral
+พหุภาคี	Adjective	multilateral
+ทนทาน	Adjective	durable
+ตัดเย็บ	Verb	to sew, to tailor
+ดิจิตอล	Adjective	digital
+ดิจิทัล	Adjective	digital
+ชัวร์	Adjective	sure
+ชักนำ	Verb	to lead into, to induce
+คลาสสิค	Adjective	classic, classical
+กรุ๊ป	Noun	group
+กระแสน้ำ	Noun	current
+แนบเนียน	Adjective	smooth, so well done that it is not noticed
+เบื้องบน	Noun	above; those in authority
+เบาบาง	Adjective	light, slight
+หนักหน่วง	Adjective	heavy, severe
+สังหรณ์	Verb	to have a feeling that something will happen
+รำพัน	Verb	to lament, to pour out your feelings
+ระคายเคือง	Verb	to be irritated (of skin, eyes)
+ยากไร้	Adjective	poor, needy
+ผู้ร่วมงาน	Noun	colleague
+บรรลุนิติภาวะ	Verb	to come of age
+ท้องตลาด	Noun	market, shops in general
+ถ่องแท้	Adverb	thoroughly
+ค่าครองชีพ	Noun	cost of living
+คับแคบ	Adjective	cramped, narrow
+คอร์ส	Noun	course
+ข้อกฎหมาย	Noun	point of law
+ขวัญใจ	Noun	favourite, sweetheart
+กัดฟัน	Verb	to grit your teeth
+กระโจน	Verb	to leap
+เหยียดหยาม	Verb	to look down on, to insult
+เลินเล่อ	Adjective	careless
+อ้อมแขน	Noun	arms, embrace
+หอประชุม	Noun	assembly hall
+สืบไป	Adverb	from then on, for the future
+สร้างเสริม	Verb	to build up, to strengthen
+ศาลทหาร	Noun	military court
+ล่วงเวลา	Noun	overtime
+ยางพารา	Noun	rubber, rubber tree
+ปิดท้าย	Verb	to finish off, to close
+ปราด	Adverb	in a rush, swiftly
+ตระเตรียม	Verb	to prepare
+ขอบข่าย	Noun	scope
+แน่นแฟ้น	Adjective	close, firm
+เช้าตรู่	Noun	early morning, dawn
+เชื่องช้า	Adjective	slow, sluggish
+เคลื่อนตัว	Verb	to move
+เครื่องเสียง	Noun	sound system
+ออมสิน	Verb	to save money
+ลมปราณ	Noun	breath, life force
+ร่ำเรียน	Verb	to study
+รับเชิญ	Verb	to be invited, to accept an invitation
+รอยต่อ	Noun	join, seam
+มิสเตอร์	Noun	Mr
+ผลรวม	Noun	sum, total
+ป๊อป	Noun	pop, pop music
+ประสานเสียง	Verb	to sing in harmony, to speak together
+ธนาคารกลาง	Noun	central bank
+ทำที	Verb	to pretend
+ถ่ายเท	Verb	to flow in and out, to transfer
+ต้นสังกัด	Noun	the organisation or team you belong to
+ตึกแถว	Noun	row of shophouses
+ข้อขัดแย้ง	Noun	conflict
+ขากลับ	Noun	the way back, return journey
+กว้างไกล	Adjective	far-reaching, wide
+กลางดึก	Noun	the middle of the night
+โมเดิร์น	Adjective	modern
+แข็งขัน	Adjective	active, hard-working
+เอาชีวิต	Verb	to take someone's life
+เหลวไหล	Adjective	nonsense, silly
+เร่ร่อน	Verb	to wander, to be homeless
+เปรียบเหมือน	Verb	to be like, to be compared to
+เทียบเคียง	Verb	to compare, to match
+เจริญพันธุ์	Adjective	fertile, reproductive
+ฮือฮา	Verb	to cause a stir
+อ่อนน้อม	Adjective	humble, polite
+ห่างเหิน	Adjective	distant, grown apart
+หวาดระแวง	Verb	to be suspicious, to be paranoid
+หวาดหวั่น	Verb	to be afraid
+วี่แวว	Noun	sign, trace
+วิปริต	Adjective	abnormal, perverse
+ล่วงเลย	Verb	to pass by, to go past
+พังทลาย	Verb	to collapse
+พร้อมเพรียง	Adverb	all together, in unison
+ผืนดิน	Noun	land, ground
+ปุ๋ยเคมี	Noun	chemical fertiliser
+ปฐมภูมิ	Adjective	primary
+ทันท่วงที	Adverb	in time, promptly
+ดูดซึม	Verb	to absorb
+ช็อก	Verb	to be shocked, to go into shock
+ช็อค	Verb	to be shocked, to go into shock
+จุดศูนย์กลาง	Noun	centre
+ค่าชดเชย	Noun	compensation
+คับคั่ง	Adjective	crowded
+คงเหลือ	Verb	to remain, to be left
+ขึ้นชื่อ	Verb	to be well known
+ขัดจังหวะ	Verb	to interrupt
+กำมือ	Noun	fist, handful
+กลบเกลื่อน	Verb	to cover up, to gloss over
+ไข่ไก่	Noun	hen's egg
+เศร้าหมอง	Adjective	gloomy, sad
+เปิดฉาก	Verb	to begin, to open
+เข้าคิว	Verb	to queue
+อ่อนใจ	Verb	to be weary, to feel discouraged
+หายขาด	Verb	to be completely cured
+สังคมสงเคราะห์	Noun	social work
+รุ่งเช้า	Noun	dawn, the next morning
+รากเหง้า	Noun	roots, origin
+ยัดเยียด	Verb	to force on someone
+พุทธศตวรรษ	Noun	century of the Buddhist Era
+ผ่อนชำระ	Verb	to pay in instalments
+ผู้ชำนาญการ	Noun	expert, specialist
+ปวดร้าว	Verb	to ache, to be in pain
+บีบบังคับ	Verb	to force, to pressure
+ทะนุถนอม	Verb	to treat with care, to cherish
+ตกหนัก	Verb	to fall heavily
+ชี้แนะ	Verb	to guide, to advise
+จำใจ	Verb	to be forced to, to do unwillingly
+งูเห่า	Noun	cobra
+ข้อแนะนำ	Noun	advice, suggestion
+แอปเปิ้ล	Noun	apple
+แอบแฝง	Verb	to be hidden
+แตกหัก	Verb	to break, to come to a final showdown
+เพาะเลี้ยง	Verb	to breed, to culture
+เชื้อเชิญ	Verb	to invite
+เงินก้อน	Noun	lump sum
+เคราะห์ร้าย	Adjective	unlucky
+สายสัมพันธ์	Noun	bond, tie
+สว่างไสว	Adjective	bright, brilliantly lit
+ลี้ลับ	Adjective	mysterious
+ลำคลอง	Noun	canal
+ภาคเรียน	Noun	term, semester
+พลัดพราก	Verb	to be separated
+น้ำตาลทราย	Noun	granulated sugar
+ทุกเมื่อ	Adverb	at any time
+ทัดเทียม	Verb	to be equal to
+ทริป	Noun	trip
+ต้นน้ำ	Noun	source of a river
+จารีตประเพณี	Noun	custom, tradition
+คลุกคลี	Verb	to spend a lot of time with
+กึ่งกลาง	Noun	middle, halfway point
+โพล	Noun	poll
+โปรเจกต์	Noun	project
+แจ่มชัด	Adjective	clear
+เงียบกริบ	Adjective	completely silent
+เค้าโครง	Noun	outline, plot
+เครื่องใช้ไฟฟ้า	Noun	electrical appliance
+อึกอัก	Verb	to hesitate, to stammer
+องคมนตรี	Noun	member of the Privy Council
+สำรวม	Adjective	composed, restrained
+ลึกล้ำ	Adjective	deep, profound
+ลอกเลียน	Verb	to copy, to imitate
+ระยิบระยับ	Verb	to sparkle, to twinkle
+มินิ	Adjective	mini
+พัวพัน	Verb	to be involved
+ผ่อนปรน	Verb	to relax (rules), to ease
+ปวงชน	Noun	the people
+น่าคิด	Adjective	worth thinking about
+ทะลัก	Verb	to pour out, to gush
+ตลาดสด	Noun	fresh food market
+ดอลล่าร์	Noun	dollar
+ซุกซ่อน	Verb	to hide
+ค่อยเป็นค่อยไป	Adverb	little by little, gradually
+กระแสลม	Noun	wind, air current
+กรดอะมิโน	Noun	amino acid
+ไมค์	Noun	microphone
+ไขว่คว้า	Verb	to reach for, to strive for
+เตือนใจ	Verb	to remind
+เครื่องจักรกล	Noun	machinery
+เขตเลือกตั้ง	Noun	constituency
+อุบัติภัย	Noun	accident, disaster
+อดใจ	Verb	to hold yourself back, to resist
+อดอยาก	Verb	to go hungry, to starve
+หลงลืม	Verb	to be forgetful
+ส่งกลิ่น	Verb	to give off a smell
+สกัดกั้น	Verb	to block, to intercept
+พาดพิง	Verb	to refer to, to mention
+พันธนาการ	Noun	bonds, restraint
+ผ้าขาวม้า	Noun	checked cloth worn round the waist by men
+ผลพวง	Noun	consequence, result
+ท่วงทำนอง	Noun	melody, style
+ทะเบียนบ้าน	Noun	house registration document
+ตกตะลึง	Verb	to be stunned
+ค้างคืน	Verb	to stay overnight
+คมคาย	Adjective	sharp, witty
+ข้อคิดเห็น	Noun	opinion, comment
+ขันแข็ง	Adjective	hard-working (in ขยันขันแข็ง)
+กอบกู้	Verb	to save, to restore
+กองหน้า	Noun	forward (in football), front line
+กระสับกระส่าย	Adjective	restless
+ไฮเทค	Adjective	high-tech
+ได้สติ	Verb	to come to your senses
+โรงเรือน	Noun	building, greenhouse
+โยงใย	Verb	to be linked together
+โพล่ง	Verb	to blurt out
+แทรกซึม	Verb	to seep in, to infiltrate
+แจ๊ซ	Noun	jazz
+แจ่มแจ้ง	Adjective	clear
+เคร่งขรึม	Adjective	serious, solemn
+เข้าแถว	Verb	to line up
+เกียร์	Noun	gear
+อารักขา	Verb	to guard, to protect
+ห้องแถว	Noun	row house, shophouse
+สยบ	Verb	to subdue, to give in
+สต๊อก	Noun	stock
+วิกฤติการณ์	Noun	crisis
+รถเก๋ง	Noun	car, saloon car
+มโหฬาร	Adjective	huge, grand
+มาดาม	Noun	madam
+ประลอง	Verb	to compete, to test your skill
+นิ่งเฉย	Verb	to do nothing, to stay indifferent
+ท่วมท้น	Adjective	overwhelming
+ทักท้วง	Verb	to object
+ตื่นตาตื่นใจ	Adjective	exciting, breathtaking
+ติดปาก	Verb	to say something out of habit
+ดื่มด่ำ	Verb	to enjoy deeply, to be absorbed in
+ซิม	Noun	SIM card
+คาร์บอนไดออกไซด์	Noun	carbon dioxide
+คาดคั้น	Verb	to press for an answer
+ครองชีพ	Verb	to make a living
+ผ้าขนหนู	Noun	towel
+กิตติมศักดิ์	Adjective	honorary
+โรคประสาท	Noun	neurosis
+แพร่ระบาด	Verb	to spread (of a disease)
+เวชภัณฑ์	Noun	medical supplies
+เร่าร้อน	Adjective	passionate, burning
+เรื่อยเปื่อย	Adverb	aimlessly
+เผยแผ่	Verb	to spread (a teaching)
+เตือนสติ	Verb	to bring someone to their senses
+เดิมที	Adverb	originally
+เจือปน	Verb	to be mixed in
+เกี่ยวโยง	Verb	to be connected
+ฮันนีมูน	Noun	honeymoon
+อบอวล	Verb	to fill the air (of a smell)
+ว้าว	Interjection	wow!
+ยับเยิน	Adjective	badly damaged
+พลุกพล่าน	Adjective	bustling, crowded
+พระเป็นเจ้า	Noun	God
+ผู้ต้องขัง	Noun	prisoner
+ผู้ตัดสิน	Noun	judge, referee
+ผู้ด้อยโอกาส	Noun	disadvantaged person
+ผลัดเปลี่ยน	Verb	to take turns, to change
+ปักหลัก	Verb	to settle down, to stay put
+ปลีกตัว	Verb	to get away, to withdraw
+ประจำชาติ	Adjective	national
+บ่อเกิด	Noun	source
+นักหนังสือพิมพ์	Noun	journalist
+ท้องผูก	Verb	to be constipated
+ที่มั่น	Noun	stronghold
+ทำนุบำรุง	Verb	to maintain, to look after
+ทันทีทันใด	Adverb	immediately
+ตรวจเลือด	Verb	to have a blood test
+ซิตี้	Noun	city (in names)
+ชาญฉลาด	Adjective	clever, wise
+คุมกำเนิด	Verb	to use birth control
+ความร่ำรวย	Noun	wealth
+ครู่ใหญ่	Noun	quite a while
+ขุ่นมัว	Adjective	cloudy, gloomy
+ขายปลีก	Verb	to sell retail
+ขออภัย	Verb	to apologise
+ขวนขวาย	Verb	to strive, to make an effort
+กลิ่นอาย	Noun	smell, atmosphere
+แคทวอล์ก	Noun	catwalk
+แคตวอล์ก	Noun	catwalk
+รันเวย์	Noun	runway
+คอลเลกชัน	Noun	collection
+คอลเล็กชัน	Noun	collection
+คอลเลคชั่น	Noun	collection
+โซเชียลมีเดีย	Noun	social media
+โซเชียล	Noun	social media
+มีเดีย	Noun	media
+ปรากฏตัว	Verb	to appear, to show up
+สื่อมวลชน	Noun	the media, the press
+เลขาธิการ	Noun	secretary general
+ปีหน้า	Noun	next year
+เดือนหน้า	Noun	next month
+สัปดาห์หน้า	Noun	next week
+อาทิตย์หน้า	Noun	next week
+ต้นปี	Noun	the beginning of the year
+ปลายปี	Noun	the end of the year
+กลางปี	Noun	the middle of the year
+สิ้นปี	Noun	the end of the year
+ต้นเดือน	Noun	the beginning of the month
+ปลายเดือน	Noun	the end of the month
+สิ้นเดือน	Noun	the end of the month
+การนำเสนอ	Noun	presentation
+สองเท่า	Noun	double, twice as much
+เช่นเดียวกับ	Preposition	the same as, like
+สำนักงานใหญ่	Noun	head office
+ห้างร้าน	Noun	shops and stores
+ถนนสายหลัก	Noun	main road
+ซุปเปอร์มาร์เก็ต	Noun	supermarket
+ซูเปอร์มาร์เก็ต	Noun	supermarket
+ไลฟ์สไตล์	Noun	lifestyle
+ครั้งคราว	Noun	now and then (in เป็นครั้งคราว)
+สื่อสังคมออนไลน์	Noun	social media
+ขึ้นกับ	Verb	to depend on
+ไม่สน	Verb	to not care about
+ละลานตา	Adjective	dazzling
+ตาลุกวาว	Adjective	wide-eyed, with shining eyes
+คอลเลกชั่น	Noun	collection
+คอลเล็กชั่น	Noun	collection

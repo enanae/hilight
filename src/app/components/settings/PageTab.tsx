@@ -3,17 +3,20 @@
  * and what the bottom bar says about how far you are (story RK2).
  * The first three are also the desk's Text sheet (story DD3), so the two never show the same setting differently.
  */
-import type { ComponentChildren, JSX } from 'preact';
+import type { JSX } from 'preact';
 import { useId, useRef } from 'preact/hooks';
 import { LINE_SPACINGS, THEMES, fontSize, justify, lineSpacing, theme, type LineSpacing, type Theme } from '../../state';
 import { SCHEME_COLOURS } from '../../theme';
 import { SaidOnChange } from '../SaidOnChange';
+import { BottomBarPicture, TopStripPicture } from '../page-picture';
 import { TickRow } from './parts';
 import { topStrip } from '../../top-strip';
-import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows, type BottomBarShows } from '../../bottom-bar';
+import { BOTTOM_BAR_CHOICES, BOTTOM_BAR_NAMES, bottomBarKnown, bottomBarShows } from '../../bottom-bar';
 
 const THEME_NAMES: Record<Theme, string> = { light: 'Light', sepia: 'Sepia', dark: 'Dark', system: 'Same as device' };
 const SPACING_NAMES: Record<LineSpacing, string> = { tight: 'Tight', normal: 'Normal', loose: 'Loose' };
+/** The space between two lines in the drawing of Normal line spacing, in the drawing's own units. */
+const NORMAL_LINE_GAP = 7;
 /** Phones are narrower than this: the automatic edge is ragged there (book-theme.css). */
 const WIDE_SCREEN_PX = 600;
 
@@ -78,6 +81,9 @@ function thumbStyle(choice: Theme): Record<string, string> {
 /** The sizes the stepper stops at, one dot each, from the smallest to the largest the book allows. */
 const SIZE_STOPS = [12, 14, 16, 18, 20, 22, 24, 28, 32] as const;
 
+/** How far a finger moves along the dots, in px, before it is sliding along them and not about to scroll the page. */
+const SLIDE_STARTS = 8;
+
 /** The stop nearest a size, for a size kept from before the stops (17, say). */
 function nearestStop(size: number): number {
   return SIZE_STOPS.reduce<number>((best, stop) => (Math.abs(stop - size) < Math.abs(best - size) ? stop : best), SIZE_STOPS[0]);
@@ -106,23 +112,34 @@ export function TextSizeChoice(): JSX.Element {
   const larger = SIZE_STOPS.find((stop) => stop > size);
   const smaller = [...SIZE_STOPS].reverse().find((stop) => stop < size);
   const shown = nearestStop(size);
-  const sliding = useRef<number | null>(null);
+  const sliding = useRef<{ pointer: number; from: number; taken: boolean } | null>(null);
   const take = (stop: number | null) => {
     if (stop !== null && stop !== fontSize.value) fontSize.value = stop;
   };
+  // A finger that starts on the dots may be on its way to scroll the page: it takes a size once it slides along them or
+  // is lifted where it was put down (a tap), never at the touch itself. The browser cancels the pointer when it scrolls.
   const onPointerDown = (event: PointerEvent) => {
     if (event.button !== 0) return;
     const track = event.currentTarget as HTMLElement;
-    sliding.current = event.pointerId;
+    const taken = event.pointerType !== 'touch';
+    sliding.current = { pointer: event.pointerId, from: event.clientX, taken };
     track.setPointerCapture?.(event.pointerId);
-    take(stopAt(track, event.clientX));
+    if (taken) take(stopAt(track, event.clientX));
   };
   const onPointerMove = (event: PointerEvent) => {
-    if (sliding.current !== event.pointerId) return;
-    take(stopAt(event.currentTarget as HTMLElement, event.clientX));
+    const slide = sliding.current;
+    if (slide?.pointer !== event.pointerId) return;
+    slide.taken ||= Math.abs(event.clientX - slide.from) >= SLIDE_STARTS;
+    if (slide.taken) take(stopAt(event.currentTarget as HTMLElement, event.clientX));
   };
-  const onPointerEnd = (event: PointerEvent) => {
-    if (sliding.current === event.pointerId) sliding.current = null;
+  const onPointerUp = (event: PointerEvent) => {
+    const slide = sliding.current;
+    if (slide?.pointer !== event.pointerId) return;
+    if (!slide.taken) take(stopAt(event.currentTarget as HTMLElement, event.clientX));
+    sliding.current = null;
+  };
+  const onPointerCancel = (event: PointerEvent) => {
+    if (sliding.current?.pointer === event.pointerId) sliding.current = null;
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const at = SIZE_STOPS.indexOf(shown as (typeof SIZE_STOPS)[number]);
@@ -155,8 +172,8 @@ export function TextSizeChoice(): JSX.Element {
           aria-valuetext={`${size} px`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
-          onPointerUp={onPointerEnd}
-          onPointerCancel={onPointerEnd}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerCancel}
           onKeyDown={onKeyDown}
         >
           {SIZE_STOPS.map((stop) => (
@@ -170,6 +187,14 @@ export function TextSizeChoice(): JSX.Element {
       <SaidOnChange text={`Text size ${size}`} />
     </div>
   );
+}
+
+/**
+ * The space between a cell's three lines: wider where the book's lines are (LINE_SPACINGS). The difference is drawn
+ * twice as large as in the book, where 10% more is too little to see between three short lines.
+ */
+function drawnLineGap(choice: LineSpacing): number {
+  return NORMAL_LINE_GAP * (1 + 2 * (LINE_SPACINGS[choice] - LINE_SPACINGS.normal));
 }
 
 /** Tight, Normal, Loose, each drawn as three lines at its spacing. */
@@ -186,7 +211,7 @@ export function SpacingChoice(): JSX.Element {
             <input type="radio" name={id} value={choice} aria-label={SPACING_NAMES[choice]} checked={lineSpacing.value === choice} onChange={() => (lineSpacing.value = choice)} />
             <svg viewBox="0 0 32 20" width="32" height="20" aria-hidden="true">
               {[0, 1, 2].map((i) => {
-                const gap = { tight: 5, normal: 7, loose: 9 }[choice];
+                const gap = drawnLineGap(choice);
                 const y = 10 + (i - 1) * gap;
                 return <line key={i} x1="2" x2={i === 2 ? 22 : 30} y1={y} y2={y} stroke="currentColor" stroke-width="2" stroke-linecap="round" />;
               })}
@@ -219,15 +244,6 @@ function bookIsJustified(): boolean {
   return window.innerWidth >= WIDE_SCREEN_PX;
 }
 
-/** What each choice puts in the bottom bar, drawn in its cell in the bar's own words; `strong` is the bold part, as the bar draws it. */
-const BAR_SAMPLES: Record<BottomBarShows, { strong: string; rest: string }> = {
-  'pages-left': { strong: '1 page left', rest: ' in this chapter' },
-  book: { strong: '34%', rest: ' of the book' },
-  'chapter-of': { strong: '', rest: 'Chapter 3 of 12' },
-  // With no number the bar still names the chapter (Footline.tsx): the cell draws a chapter's name, not an empty bar (F-016).
-  none: { strong: '', rest: 'The Letter' },
-};
-
 /**
  * "Bottom bar shows" (story RK2): a pick-one grid; each cell is a small drawing of the bottom of a page with what the
  * bar would show (guidelines GB4: controls show what they do). A choice changes the bar at once and Settings stays as
@@ -244,10 +260,7 @@ function BottomBarChoice(): JSX.Element {
         {BOTTOM_BAR_CHOICES.map((choice) => (
           <label key={choice} class="bar-thumb">
             <input type="radio" name={id} value={choice} aria-label={BOTTOM_BAR_NAMES[choice]} checked={bottomBarShows.value === choice} onChange={() => (bottomBarShows.value = choice)} />
-            <BarDrawing>
-              {BAR_SAMPLES[choice].strong && <b>{BAR_SAMPLES[choice].strong}</b>}
-              {BAR_SAMPLES[choice].rest}
-            </BarDrawing>
+            <BottomBarPicture shows={choice} />
           </label>
         ))}
       </div>
@@ -255,42 +268,16 @@ function BottomBarChoice(): JSX.Element {
   );
 }
 
-/** The bottom of a page: two lines of text, and the bar under them with what it says and its ··· button. */
-function BarDrawing({ children }: { children: ComponentChildren }): JSX.Element {
-  return (
-    <span class="bar-drawing" aria-hidden="true">
-      <span class="bar-drawing-lines" />
-      <span class="bar-drawing-bar">
-        <span class="bar-drawing-says">{children}</span>
-        <span class="bar-drawing-more">···</span>
-      </span>
-    </span>
-  );
-}
-
 /**
  * Whether the bottom bar also shows how much of the book is known (story PG1), a yes/no, so the one tick box. Under
- * it, the bar as it then looks: pages left, the level bar and "64% known", as Footline.tsx draws it.
+ * it, the bar as it then looks.
  */
 function KnownWhileReading(): JSX.Element {
   return (
     <div class="try-field try-card">
       <TickRow
         label="Show how much of the book you know, in the bottom bar"
-        sample={
-          <span class="bar-drawing bar-drawing-wide" aria-hidden="true">
-            <span class="bar-drawing-bar">
-              <span class="bar-drawing-says">
-                <b>1 page left</b> in this chapter
-              </span>
-              <span class="bar-drawing-known">
-                <span class="bar-drawing-level" />
-                64% known
-              </span>
-              <span class="bar-drawing-more">···</span>
-            </span>
-          </span>
-        }
+        sample={<BottomBarPicture shows={bottomBarShows.value} known />}
         checked={bottomBarKnown.value === 'show'}
         onChange={(on) => (bottomBarKnown.value = on ? 'show' : 'hide')}
       />
@@ -300,22 +287,14 @@ function KnownWhileReading(): JSX.Element {
 
 /**
  * Whether the top of the page shows the whole book's words in their levels (top-strip.ts), a yes/no, so the one tick
- * box. Under it, the top of a page as it then looks: the strip over the book's name.
+ * box. Under it, the top of a page as it then looks.
  */
 function StripAtTheTop(): JSX.Element {
   return (
     <div class="try-field try-card">
       <TickRow
         label="Show how much of the whole book you know, at the top of the page"
-        sample={
-          <span class="bar-drawing bar-drawing-wide bar-drawing-top" aria-hidden="true">
-            <span class="bar-drawing-head">
-              <span class="bar-drawing-strip" />
-              <span class="bar-drawing-name">Your book</span>
-            </span>
-            <span class="bar-drawing-lines" />
-          </span>
-        }
+        sample={<TopStripPicture />}
         checked={topStrip.value === 'show'}
         onChange={(on) => (topStrip.value = on ? 'show' : 'hide')}
       />

@@ -100,7 +100,7 @@ describe('in the app', () => {
     expect(phraseStore.get('en', "don't worry")?.words).toEqual(["don't", 'worry']);
     expect(phraseStore.get('en', 'don’t worry')).toBeUndefined();
     expect(told()?.message).toBe('Joined 1 word written with different apostrophes (“don\'t”)');
-    expect(JSON.parse(localStorage.getItem(WORDS_JOINED_KEY)!).en.version).toBe(2);
+    expect(JSON.parse(localStorage.getItem(WORDS_JOINED_KEY)!).en.version).toBe(4);
 
     await told()!.undo!();
     expect(vocabulary.saved('en').sort((a, b) => a.word.localeCompare(b.word))).toEqual([
@@ -172,12 +172,12 @@ describe('in the app', () => {
     localStorage.setItem(APOSTROPHES_JOINED_KEY, JSON.stringify({ fr: '2026-12-07T13:50:00.000Z' }));
     expect(joinedVersion('fr')).toBe(1);
     expect(joinedVersion('de')).toBe(0);
-    expect(keyVersion('fr')).toBe(2);
+    expect(keyVersion()).toBe(4);
     const { settleFormTable } = await import('../src/forms/registry');
     const { joinSameWords } = await import('../src/app/join-words');
     settleFormTable('fr');
     await joinSameWords('fr');
-    expect(joinedVersion('fr')).toBe(2);
+    expect(joinedVersion('fr')).toBe(4);
   });
 
   it('maps an older backup’s vowel marks away, keeping the vowels to show', async () => {

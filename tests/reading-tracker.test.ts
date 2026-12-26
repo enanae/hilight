@@ -3,7 +3,7 @@
  * a tick, a short chapter is read once it was on screen while reading on, and the story is finished the same way (RK3).
  */
 import { describe, expect, it } from 'vitest';
-import { readOn, withParents, type Run } from '../src/app/reading-tracker';
+import { readOn, storiesFinished, withParents, type Run } from '../src/app/reading-tracker';
 import type { TocItem } from '../src/types';
 
 // Three chapters, ending at 3,000, 4,000 (a short one) and 9,000 characters; the story ends with the third.
@@ -60,5 +60,23 @@ describe('a part with chapters under it', () => {
     expect(withParents(toc, new Set(['0/0']))).toEqual(new Set(['0/0']));
     expect(withParents(toc, new Set(['0/0', '0/1']))).toEqual(new Set(['0/0', '0/1', '0']));
     expect(withParents(toc, new Set(['1/0']))).toEqual(new Set(['1/0', '1']));
+  });
+});
+
+describe('a book of short stories', () => {
+  const stories = ['0', '1', '2', '3'];
+
+  it('is not finished by a look at its last story', () => {
+    expect(storiesFinished(stories, new Set(['3']), true)).toBe(false);
+  });
+
+  it('is finished at its last page once half of its stories are read, or when the last one left is read', () => {
+    expect(storiesFinished(stories, new Set(['0', '3']), true)).toBe(true);
+    expect(storiesFinished(stories, new Set(stories), false)).toBe(true);
+    expect(storiesFinished(stories, new Set(['0', '1', '3']), false)).toBe(false);
+  });
+
+  it('is finished at its last page while its stories are not known yet', () => {
+    expect(storiesFinished([], new Set(), true)).toBe(true);
   });
 });

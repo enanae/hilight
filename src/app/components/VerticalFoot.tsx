@@ -3,7 +3,7 @@
  * On the book's first page, until closed, it shows which way the page is read: a small page with numbered arrows down
  * the first column, on the right, then the next one, and "Start here". Elsewhere, and once closed, it shows how far
  * through the book the reader is: a thin line that fills from the right, the way the book goes, and "Page 12 of 240 in
- * the book". It is not a slider: it cannot be dragged. A message takes its place (reading-screen.css), and the word's
+ * the book". It is not a slider: it cannot be dragged. A message takes its place (vertical-text.css), and the word's
  * low panel covers it.
  */
 import { pageCovered } from '../cover';

@@ -270,3 +270,92 @@
 بالمثل	Adverb	likewise, in the same way
 توثيق	Noun	recording, documentation
 التوثيق	Noun	recording, documentation
+علينا	Preposition	on us; we must
+منهم	Preposition	of them, from them
+منا	Preposition	of us, from us
+بي	Preposition	with me, in me
+بنا	Preposition	with us, in us
+عنهم	Preposition	about them, from them
+عنا	Preposition	about us, from us
+معي	Preposition	with me
+معك	Preposition	with you
+معهم	Preposition	with them
+معنا	Preposition	with us
+فيهم	Preposition	in them, among them
+لهما	Preposition	for the two of them
+إلي	Preposition	to me
+إلينا	Preposition	to us
+إليهم	Preposition	to them
+لدينا	Preposition	we have
+لديهم	Preposition	they have
+لديها	Preposition	she has, it has
+لديه	Preposition	he has, it has
+لهذه	Preposition	for this, to this
+بهذه	Preposition	with this, in this
+لهذا	Preposition	for this, that is why
+إنهم	Particle	they are
+إننا	Particle	we are
+إنني	Particle	I am
+فإنهم	Particle	so they are
+فإننا	Particle	so we are
+أننا	Conjunction	that we
+أنني	Conjunction	that I
+أنهم	Conjunction	that they
+بأنه	Conjunction	that he, that it
+بأنها	Conjunction	that she, that it
+بأنهم	Conjunction	that they
+بأننا	Conjunction	that we
+بأنني	Conjunction	that I
+بعدها	Adverb	after that; after her, after it
+وقتها	Adverb	at that time
+عندها	Adverb	then, at that point; near her
+غيرها	Noun	others, other than it
+وغيرها	Noun	and others, and other things
+وغيرهم	Noun	and others
+بعضنا	Noun	some of us; (بعضنا البعض) each other
+وهما	Pronoun	and the two of them
+أنفسنا	Pronoun	ourselves
+بدوره	Adverb	in turn, for his part
+بدورها	Adverb	in turn, for her part
+بوصفه	Preposition	as, in his role as
+بوصفها	Preposition	as, in her role as
+بصفته	Preposition	as, in his role as
+بصفتها	Preposition	as, in her role as
+بصفتي	Preposition	as, in my role as
+باعتباره	Preposition	as, considered as
+باعتبارها	Preposition	as, considered as
+كونه	Noun	(the fact of) his being, its being
+كونها	Noun	(the fact of) her being, its being
+ابن	Noun	son
+بعكس	Preposition	unlike
+بحق	Preposition	against, towards (someone); rightly
+منك	Preposition	from you, of you
+كلاهما	Pronoun	both of them
+كلتاهما	Pronoun	both of them (women, feminine things)
+كليهما	Pronoun	both of them (after a preposition or as an object)
+منكم	Preposition	from you all, of you all
+مني	Preposition	from me, of me
+منهما	Preposition	from both of them, of both of them
+عنك	Preposition	about you, from you
+عني	Preposition	about me, from me
+عنكم	Preposition	about you all, from you all
+إليك	Preposition	to you
+إليها	Preposition	to it, to her
+فيك	Preposition	in you
+بك	Preposition	with you, by you
+بهم	Preposition	with them, by them
+عليك	Preposition	on you; you must
+يوم	Noun	day
+لذا	Conjunction	so, therefore
+لما	Conjunction	when, after; (لِمَا) for what, because of what
+باسم	Preposition	in the name of, on behalf of; called, by the name of
+بحلول	Preposition	by (a certain time)
+بيد	Preposition	by the hand of; (بيد أن) but, however
+وهم	Pronoun	and they
+د	Noun	Dr (short for دكتور)
+دعوني	Verb	let me
+يعد	Verb	(يُعَدّ) is considered; (لم يعد) no longer; (يَعِد) promises
+تعد	Verb	(تُعَدّ) is considered; (لم تعد) no longer
+لكم	Preposition	for you, to you (to several people)
+ولا	Conjunction	and not, nor
+أليس	Particle	isn't, doesn't (in questions)

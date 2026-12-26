@@ -4,6 +4,65 @@ The newest release is at the top. The version is the one in `package.json`; the 
 
 A new version comes out every Friday, with the changes from that week. Urgent fixes between Fridays change only the last number, as in 2.1.1.
 
+## HiLight 2.5.0
+
+Released on 27 December 2026, with the changes from 24 to 26 December.
+
+### New languages
+
+- You can now read in Ukrainian and Indonesian, each with a free book. You can now read in 23 languages with HiLight.
+- For Ukrainian, you can download a voice from HiLight, so you can listen even if there is no Ukrainian voice on your phone or computer.
+
+### Starting to read
+
+- If you are new to HiLight, you now start reading a free book at the first line, without having to answer questions first.
+- If you have saved only a few words, you now see the names of the levels on the level buttons, such as Learning and Known. In Settings, under Study, you can choose whether the buttons show names.
+- If you are new to HiLight on a laptop, you now see the definition when you click a word. If you used HiLight before, a click still changes the level. You can choose what a click does in Settings, under Reading.
+- The free book in Finnish is now a collection of 21 short stories in easy, modern Finnish. Before, it was a translation from 1917.
+
+### Definitions
+
+- The most common definition is now shown first much more often in Arabic, Dutch, French, German, Hindi, Italian, Japanese, Korean, Norwegian, Russian, Swedish, Thai, Turkish and Vietnamese. In a check of news articles in Arabic, the first definition was right for 93 words in 100. In 2.4.0, it was right for 84.
+- In English books, you now see a short definition in simple words first for about 23,000 words. English is no longer in beta.
+- On cards for grammar patterns, you no longer see English words that make no sense together, such as “neither corners not filled dirt nor”.
+- In Spanish, you now see “el agua”, not “la agua”, for “agua” and other feminine nouns that take “el”.
+- In Thai, HiLight no longer splits common words that stand next to a name.
+
+### Reading
+
+- When you press Continue reading, you now go to the book you read last, in the right language. When you have finished that book, you see Open a book instead.
+- If you give a grammar pattern a level, you now always see the highlight.
+- On a laptop, the word panel now stays on the same side of the line when you press W to go from a word to a phrase. The page also moves less while more information is added to the panel.
+- On a laptop, if you press the up or down arrow and then go to the previous word, you now go to the word just before. Before, you were taken back to the line you came from.
+- If you turn a tablet or phone, or open Vocabulary beside the book, you now stay at the same place in the text.
+- If you hold your phone sideways and choose a chapter in Contents, you now see the chapter at once. Before, Contents still covered the book.
+- In Safari on a slow phone, the text no longer moves down while the words above it are being highlighted.
+- On an iPhone, the page is no longer enlarged and cut off when you type in a small field. When you search in Vocabulary or write a note in Practice, you can now see what you type above the keyboard.
+- On a computer, there is now a shortcut key for every row in the menu, and you can see the key on the row.
+
+### Vocabulary and Practice
+
+- When you look up a word in a book, you now see the same definition for it in Vocabulary and Practice.
+- In Vocabulary, you can now also find a saved word by searching for the English definition or the pronunciation.
+- In Practice, you now get some new words even when other words are due, unless more than 40 words are due.
+- In Hindi and Thai, many more sentences from your books are now used in Practice.
+- Some German nouns were saved twice, with and without a capital letter, or were shown as Unknown in Vocabulary although you had marked them. HiLight now joins the two the first time you open this version, and you can undo this.
+
+### Keeping your words and books safe
+
+- If a book could not be opened because of a problem with the storage in your browser, HiLight removed it from Recent books. It now stays there, so you can try again.
+- If some of your words could not be read when you made a backup, HiLight now tells you that the backup is not complete.
+- If you press a button twice by accident, you can no longer delete a list, a level or the reading log that way.
+- If you have chosen to mark the underlined words Known when you turn the page, words are no longer marked Known when you scroll in Settings.
+- The Data page in Settings now has three parts: backups, storage and privacy, and what you can undo or delete. HiLight now asks before it sets all the words in a book back to Unknown.
+
+### Speed
+
+- When you press a button, you now see at once that it was pressed, even when the work behind it takes a while.
+- Books in Chinese, Japanese and Korean are ready to read sooner when you open them again, and a very long Korean book needs less memory.
+- If your connection is slow or stops, HiLight now opens the book after a few seconds, even before everything for the language has been downloaded.
+- If you lose the connection near the end of a dictionary download, you no longer have to start the download from the beginning.
+
 ## HiLight 2.4.0
 
 Released on 25 December 2026, with the changes from 23 to 25 December.

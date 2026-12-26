@@ -345,14 +345,14 @@ export async function keyboardReachesTheChapterAndBookEnd(ctx) {
     return (b.getAttribute('aria-label') ?? b.textContent).replace(/\s+/g, ' ').trim();
   });
   const along = await tabTo(footline);
-  assert.deepEqual(along, ['Sort them now', 'Go on to El puente', footline]);
+  assert.deepEqual(along, ['Check them one by one', 'Go on to El puente', footline]);
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'btn-desk', 'after the end, Tab goes on to the footline');
   // Shift+Tab goes back along the end.
   await page.evaluate(() => document.activeElement?.blur());
   await page.key('Tab');
   await page.waitFor(() => window.__e2e.popup(), { message: 'Tab opened a word again' });
   await tabTo('Go on to El puente');
-  await tabTo('Sort them now', { shift: true });
+  await tabTo('Check them one by one', { shift: true });
   // Enter on "Go on to …" opens the next chapter.
   await page.key('Tab');
   await page.key('Enter');
@@ -433,8 +433,11 @@ export async function shortcutsWorkWithTheKeyboardSetToAnotherAlphabet(ctx) {
   await pressOnLayout(page, 'KeyT', 'ε');
   await page.waitFor(() => !document.querySelector('#toc-panel.open'), { message: 'T on a Greek keyboard closed the contents' });
 
-  // AZERTY prints "a" where QWERTY has Q: the letter printed counts, so this is A (nothing), not Q.
+  // AZERTY prints "a" where QWERTY has Q: the letter printed counts, so this is A (Text), not Q.
   await pressOnLayout(page, 'KeyQ', 'a');
+  await page.waitFor(() => document.querySelector('#text-sheet'), { message: 'A on a French keyboard opened Text' });
+  await page.key('Escape');
+  await page.waitFor(() => !document.querySelector('#text-sheet'), { message: 'Escape closed Text' });
   // German QWERTZ prints "t" where it always is: Contents again, by the letter.
   await pressOnLayout(page, 'KeyT', 't');
   await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'T opened the contents' });

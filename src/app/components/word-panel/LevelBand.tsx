@@ -26,6 +26,7 @@ import { levelSample, markSide } from '../../../levels/sample';
 import { LevelMark } from '../LevelMark';
 import { useRef } from 'preact/hooks';
 import { useFollowFinger } from '../../level-row-slide';
+import { levelNamesFit, levelNamesShown } from '../../level-names';
 import { hasDefaultLevels, LEVEL_PURPOSE, LEVEL_PURPOSE_SHORT } from '../../level-purpose';
 
 /** More levels than this and the band takes two rows of three. */
@@ -98,10 +99,17 @@ export function LevelBand({
   const sample = levelSample(lang);
   const vertical = reader.vertical?.value === true;
   const row: (LevelDef | null)[] = ignore ? [...shown, null] : [...shown];
+  const names = levelNamesShown() && levelNamesFit(shown);
   const rowRef = useRef<HTMLDivElement>(null);
   useFollowFinger(rowRef);
   return (
-    <div class="level-band level-band-samples" role="group" aria-label={label} data-mark-side={vertical ? markSide(lang) : undefined}>
+    <div
+      class={names ? 'level-band level-band-samples level-band-names' : 'level-band level-band-samples'}
+      role="group"
+      aria-label={label}
+      data-mark-side={vertical && !names ? markSide(lang) : undefined}
+      style={names ? { '--cells': row.length, '--longest-name': Math.max(...shown.map((level) => level.name.length)) } : undefined}
+    >
       <div ref={rowRef} class="level-band-row">
         {row.map((level, i) => {
           // Null is Ignore's slot.
@@ -118,9 +126,10 @@ export function LevelBand({
               class={isOff(level) ? 'level-band-off' : undefined}
               aria-pressed={level.id === chosen}
               aria-label={level.name}
-              // Its name shows in the dark bubble above it (reading-screen.css), so it has no title: a title would
+              // Its name shows in the dark bubble above it (level-band.css), so it has no title: a title would
               // put the browser's own tooltip beside the bubble. What the chosen level is for shows under the row.
-              data-name={level.name}
+              data-name={names ? undefined : level.name}
+              data-slides=""
               aria-keyshortcuts={keys ? String(key) : undefined}
               disabled={disabled}
               onClick={() => onChoose(level.id)}
@@ -130,8 +139,9 @@ export function LevelBand({
                   {key}
                 </kbd>
               )}
-              <LevelMark level={level.id} lang={sample === 'Aa' ? undefined : lang} class="book-lang">
-                {sample}
+              {/* A new reader's buttons say the level's name in its look, in place of "Aa" (level-names.ts). */}
+              <LevelMark level={level.id} lang={names || sample === 'Aa' ? undefined : lang} class="book-lang">
+                {names ? level.name : sample}
               </LevelMark>
             </button>,
           ];

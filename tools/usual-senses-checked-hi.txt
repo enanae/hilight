@@ -1,0 +1,563 @@
+# Usual senses of hi words checked by hand (25 Dec 2026): words whose first sense in the dictionary is not how today's text
+# uses them (संस्कृत "perfect", मैदान "park"), counted in 10,672 translated sentences of news and Wikipedia (Indian Parallel Corpora,
+# NTREX and UD Hindi PUD, CC BY-SA). In HiLight's own words, one line for each meaning.
+अनुसार	Postposition	according to (के अनुसार)
+अलावा	Postposition	besides, apart from (के अलावा)
+दौरान	Postposition	during (के दौरान)
+तहत	Postposition	under (a law, plan or name)
+विश्व	Noun	world
+प्रमुख	Adjective	main
+प्रमुख	Adjective	leading, prominent
+उत्तर	Noun	north
+उत्तर	Noun	answer
+कारण	Noun	reason, cause
+कारण	Postposition	because of (के कारण)
+बीच	Postposition	between, among (के बीच)
+बीच	Noun	middle
+तरफ़	Noun	side, direction
+तरफ़	Postposition	towards (की तरफ़)
+रूप	Noun	form
+बात	Noun	thing, matter
+बात	Noun	talk
+संस्कृत	Noun	Sanskrit (language)
+प्रकार	Noun	kind, type
+प्रकार	Noun	way (इस प्रकार, in this way)
+आदि	Adverb	etc., and so on
+आदि	Adjective	first, original
+प्राप्त	Adjective	received, obtained
+लगभग	Adverb	about, almost
+प्रयोग	Noun	use
+प्रयोग	Noun	experiment
+पूरा	Adjective	whole, complete
+हेतु	Postposition	for, in order to
+आगे	Adverb	ahead, forward
+आगे	Adverb	further, later
+प्रति	Postposition	towards
+प्रति	Postposition	per, each
+प्रति	Noun	copy
+प्रदेश	Noun	state, region (of India)
+कभी	Adverb	ever
+कभी	Adverb	sometimes
+वजह	Noun	reason, cause
+वजह	Postposition	because of (की वजह से)
+शुरू	Noun	start, beginning
+शुरू	Adjective	started, begun
+तौर	Noun	way, manner
+अनेक	Adjective	many, several
+काल	Noun	time, period
+विचार	Noun	idea, thought
+ग्रंथ	Noun	book, text (often religious)
+महाभारत	Proper noun	the Mahabharata (an ancient Indian epic poem)
+स्थल	Noun	place, site
+स्थिति	Noun	situation, condition
+स्थिति	Noun	position
+क़ुरान	Proper noun	the Quran
+विभिन्न	Adjective	various, different
+अंग्रेज़	Noun	English person, British person
+पता	Noun	address
+पता	Noun	knowledge (पता होना, to know)
+सदस्य	Noun	member
+पद	Noun	post, position
+पद	Noun	verse
+कुल	Adjective	total
+कुल	Noun	family, clan
+कुल	Adverb	in total
+नामक	Adjective	named, called
+मामला	Noun	case, matter
+काव्य	Noun	poetry
+काव्य	Noun	poem
+तरीक़ा	Noun	way, method
+श्री	Noun	Mr
+सिंह	Noun	lion
+सिंह	Proper noun	Singh (a surname)
+भगवान	Noun	God, Lord
+दशक	Noun	decade
+मैदान	Noun	field, ground
+मैदान	Noun	plain
+युग	Noun	era, age
+स्थापित	Adjective	established, set up
+श्रेणी	Noun	category, class
+प्रदान	Noun	giving, providing
+भूमि	Noun	land, ground
+स्वयं	Pronoun	yourself, himself, herself, themselves
+स्वयं	Adverb	personally, yourself
+प्रदर्शन	Noun	performance, show
+प्रदर्शन	Noun	protest, demonstration
+कृष्ण	Proper noun	Krishna (a Hindu god)
+सहित	Postposition	including, together with
+अधिकांश	Adjective	most, the majority of
+भर	Adverb	throughout, all over
+भर	Adverb	full of
+शुरुआत	Noun	beginning, start
+क़ुरआन	Proper noun	the Quran
+ऊपर	Adverb	above, up
+ऊपर	Adverb	on top
+ऊपर	Postposition	above, over (के ऊपर)
+वर्ग	Noun	class, group
+वर्ग	Noun	square
+दूर	Adverb	far, away
+पूर्ण	Adjective	full, complete
+काफ़ी	Adverb	quite, very
+काफ़ी	Adverb	enough
+काफ़ी	Adjective	enough
+काफ़ी	Adjective	a lot of
+सभा	Noun	assembly, meeting
+अरब	Proper noun	Arabia
+अरब	Proper noun	Arab
+अरब	Numeral	billion
+हज़रत	Noun	Hazrat (a title of respect for holy people in Islam)
+ईसा	Proper noun	Jesus
+आम	Adjective	common, ordinary
+आम	Noun	mango
+ठीक	Adjective	right, correct
+ठीक	Adjective	fine, all right
+ठीक	Adverb	exactly
+जाँच	Noun	investigation, check
+जाँच	Noun	test
+दिखाई	Noun	being seen (दिखाई देना, to be visible)
+सामग्री	Noun	material
+सामग्री	Noun	contents
+दर्शन	Noun	philosophy
+दर्शन	Noun	seeing, visiting (a holy place or person)
+घटना	Noun	event, incident
+निर्मित	Adjective	built, made
+सत्ता	Noun	power, authority
+विरोध	Noun	opposition, protest
+हाल	Noun	state, condition
+हाल	Adjective	recent (हाल में, recently)
+वंश	Noun	dynasty, family line
+क़रीब	Adverb	about, nearly
+क़रीब	Postposition	near, close to (के क़रीब)
+बल्लेबाज़	Noun	batsman (in cricket)
+निजी	Adjective	private, personal
+करोड़	Numeral	ten million
+दृष्टि	Noun	sight, vision
+दृष्टि	Noun	point of view
+पृथ्वी	Noun	the earth
+पैदा	Adjective	born
+पैदा	Adjective	created, produced
+सामना	Noun	facing, confrontation (का सामना करना, to face)
+लागू	Adjective	in force, applied
+व्यवस्था	Noun	system
+व्यवस्था	Noun	arrangement
+अरबी	Noun	Arabic (language)
+अरबी	Adjective	Arabic, Arabian
+दल	Noun	party
+दल	Noun	team, group
+माध्यम	Noun	medium, means (के माध्यम से, through)
+मीटर	Noun	metre
+मीटर	Noun	meter (device)
+सन	Noun	year (of a date)
+सन्	Noun	year (of a date)
+सहायक	Noun	assistant, helper
+सहायक	Adjective	helpful, supporting
+किनारा	Noun	bank, shore
+किनारा	Noun	edge
+आदेश	Noun	order, command
+प्रधान	Adjective	main, chief
+प्रस्तुत	Adjective	presented
+बेहतरीन	Adjective	excellent, best
+याद	Noun	memory (याद करना, to remember)
+संघर्ष	Noun	struggle, conflict
+समान	Adjective	equal, the same
+समान	Adjective	similar
+समाप्त	Adjective	finished, ended
+महात्मा	Noun	great soul (a title, as in Mahatma Gandhi)
+गूगल	Proper noun	Google
+ज़रूरत	Noun	need
+प्रेरित	Adjective	inspired, motivated
+यात्रा	Noun	journey, trip
+राज	Noun	rule, reign
+राज	Noun	kingdom
+राय	Noun	opinion
+राय	Proper noun	Rai (a surname)
+अंग	Noun	part
+अंग	Noun	body part, organ
+जीव	Noun	living being, creature
+संग्राम	Noun	battle, struggle
+सुविधा	Noun	facility
+सुविधा	Noun	convenience
+क्षमता	Noun	ability
+क्षमता	Noun	capacity
+ख़त्म	Adjective	finished, over
+पालन	Noun	keeping, following (rules)
+पालन	Noun	upbringing
+भारी	Adjective	heavy
+भारी	Adjective	big, serious
+अंतर्गत	Postposition	under, within (के अंतर्गत)
+संबंधी	Adjective	related to, about
+संबंधी	Noun	relative
+उत्पन्न	Adjective	produced, caused
+प्रचार	Noun	promotion, publicity
+प्रचार	Noun	propaganda
+व्यापक	Adjective	wide, extensive
+सूर	Proper noun	Sur (short for Surdas, a poet)
+सूर	Noun	hero
+सूर	Noun	sun
+अत्यधिक	Adjective	extreme, excessive
+अत्यधिक	Adverb	very, extremely
+निर्धारित	Adjective	fixed, set
+पसंद	Noun	liking, preference (पसंद करना, to like)
+लक्ष्य	Noun	goal, aim
+लक्ष्य	Noun	target
+आयोजित	Adjective	held, organised (of an event)
+ई	Proper noun	the letter ई (ee)
+प्रवेश	Noun	entry, admission
+वर्षा	Noun	rain
+विश्वास	Noun	belief, trust
+विस्तार	Noun	expansion
+विस्तार	Noun	detail (विस्तार से, in detail)
+सम्मिलित	Adjective	included
+सम्मिलित	Adjective	joint
+द्वितीय	Adjective	second
+हिन्द	Proper noun	India
+इत्यादि	Adverb	etc., and so on
+पे	Postposition	on, at (spoken form of पर)
+प्रचलित	Adjective	common, popular, in use
+मुद्दा	Noun	issue, subject
+विस्तृत	Adjective	detailed
+विस्तृत	Adjective	extensive
+शिखर	Noun	peak, summit
+सीधा	Adjective	straight, direct
+सीधा	Adjective	simple
+द्वार	Noun	gate, door
+प्रारंभ	Noun	beginning, start
+विशाल	Adjective	huge, vast
+धरती	Noun	the earth
+धरती	Noun	land, ground
+नज़र	Noun	look, glance
+नज़र	Noun	sight
+बढ़िया	Adjective	excellent, very good
+मत	Adverb	do not (मत करो, do not do it)
+मत	Noun	vote
+मत	Noun	opinion
+मौसम	Noun	weather
+मौसम	Noun	season
+डॉक्टर	Noun	doctor
+दर्शक	Noun	viewer, spectator
+कर्म	Noun	deed, action
+कर्म	Noun	karma
+पटना	Proper noun	Patna (the capital of Bihar)
+कलाम	Proper noun	Kalam (a surname)
+कलाम	Noun	words, speech
+प्रायः	Adverb	often, usually
+मुनि	Noun	sage, holy man
+छोर	Noun	end, edge
+जन	Noun	people, person
+प्रकट	Adjective	visible, clear
+प्रतिबंध	Noun	ban, restriction
+बाढ़	Noun	flood
+मना	Adjective	forbidden
+मुताबिक़	Postposition	according to (के मुताबिक़)
+मेल	Noun	match, harmony
+मेल	Noun	mail, email
+विकल्प	Noun	option, choice
+सम्मानित	Adjective	honoured, respected
+साफ़	Adjective	clean
+साफ़	Adjective	clear
+साफ़	Adverb	clearly
+सूत्र	Noun	source (of news)
+सूत्र	Noun	formula
+सूत्र	Noun	thread
+स्वीकृति	Noun	approval, acceptance
+क्रिया	Noun	action, process
+क्रिया	Noun	verb
+दुर्ग	Noun	fort
+मीनार	Noun	tower, minaret
+स्वर	Noun	voice, tone
+स्वर	Noun	vowel
+उपचार	Noun	treatment
+नियमित	Adjective	regular
+निर्देश	Noun	instruction, direction
+मशहूर	Adjective	famous
+सरल	Adjective	simple, easy
+अंतर्राष्ट्रीय	Adjective	international
+आयत	Noun	verse (of the Quran)
+आयत	Noun	rectangle
+इनकार	Noun	refusal, denial
+नेपाली	Adjective	Nepali
+नेपाली	Noun	Nepali (language or person)
+भीष्म	Proper noun	Bhishma (a hero of the Mahabharata)
+मक्का	Proper noun	Mecca
+मक्का	Noun	maize, corn
+गति	Noun	speed, pace
+गति	Noun	movement
+ज़ोर	Noun	force, strength
+ज़ोर	Noun	stress, emphasis
+डाल	Verb	to put, to pour
+डाल	Noun	branch
+तभी	Adverb	only then
+तभी	Adverb	just then
+बहस	Noun	debate, argument
+बातचीत	Noun	conversation, talks
+शादी	Noun	wedding, marriage
+सामान	Noun	things, goods
+सामान	Noun	luggage
+सेंट	Noun	saint, St
+सेंट	Noun	cent
+अड्डा	Noun	base, stand (हवाई अड्डा, airport)
+गठन	Noun	formation, setting up
+देव	Noun	god
+निम्न	Adjective	low
+निम्न	Adjective	following
+पदार्थ	Noun	substance, matter
+यहूदी	Noun	Jew
+यहूदी	Adjective	Jewish
+समस्त	Adjective	all, whole
+आदमी	Noun	man
+आदमी	Noun	person
+कार्यकाल	Noun	term of office
+तेज	Adjective	fast
+तेज	Adjective	sharp, strong
+तेज	Noun	brilliance, energy
+दर्ज	Adjective	recorded, registered
+दूत	Noun	messenger, envoy
+निर्माता	Noun	maker, manufacturer
+निर्माता	Noun	producer
+प्रिय	Adjective	dear, beloved
+बाल	Noun	hair
+बाल	Noun	child
+मतभेद	Noun	difference of opinion
+शीर्षक	Noun	title, heading
+संशोधन	Noun	amendment, correction
+सतह	Noun	surface
+समृद्ध	Adjective	rich, prosperous
+सहमति	Noun	agreement, consent
+पटेल	Proper noun	Patel (a surname)
+भाँति	Noun	way, manner
+भाँति	Postposition	like (की भाँति)
+संस्कार	Noun	rite, ceremony
+संस्कार	Noun	values from your upbringing
+सहारा	Noun	support, help
+सहारा	Proper noun	the Sahara
+अपेक्षा	Noun	expectation
+अपेक्षा	Postposition	compared with (की अपेक्षा)
+उपाय	Noun	way, means
+उपाय	Noun	remedy
+गोली	Noun	bullet
+गोली	Noun	pill
+माँ	Noun	mother
+विपरीत	Adjective	opposite, contrary
+संभावित	Adjective	possible, likely
+हद	Noun	limit, extent
+हिसाब	Noun	account, calculation (के हिसाब से, according to)
+कपूर	Proper noun	Kapoor (a surname)
+कपूर	Noun	camphor
+कलश	Noun	pot, urn
+जाल	Noun	net, web
+जाल	Noun	trap
+पात्र	Noun	character (in a story)
+पात्र	Noun	container
+पात्र	Adjective	eligible
+प्रारंभिक	Adjective	early, initial
+शंकर	Proper noun	Shankar, Shiva (a Hindu god)
+अंक	Noun	point, mark
+अंक	Noun	number
+अंक	Noun	issue (of a magazine)
+उतना	Determiner	that much, as much
+कथित	Adjective	alleged, so-called
+कदम	Noun	step
+ख़र्च	Noun	expense, spending
+ग्रहण	Noun	taking, accepting
+ग्रहण	Noun	eclipse
+देर	Noun	delay
+देर	Noun	a while
+पीड़ित	Noun	victim, sufferer
+पीड़ित	Adjective	suffering
+पुष्टि	Noun	confirmation
+युक्त	Adjective	with, containing
+विधान	Noun	law, legislation
+विमान	Noun	plane, aircraft
+सहमत	Adjective	in agreement
+सैनिक	Noun	soldier
+सैनिक	Adjective	military
+दर्जा	Noun	status, rank
+धारावाहिक	Noun	television series
+बहुमूल्य	Adjective	precious, valuable
+भूभाग	Noun	area of land, territory
+सिद्ध	Adjective	proved
+आग्रह	Noun	request, urging
+तकनीक	Noun	technology
+तकनीक	Noun	technique
+निर्धारण	Noun	fixing, determination
+प्रत्यक्ष	Adjective	direct
+मान	Noun	respect, honour
+मान	Noun	value
+वार्ता	Noun	talks, negotiation
+संरक्षण	Noun	protection, conservation
+हित	Noun	interest, benefit
+हिरासत	Noun	custody
+घाट	Noun	steps down to a river, ghat
+दशा	Noun	condition, state
+परम	Adjective	supreme, highest
+प्रथा	Noun	custom, practice
+लंका	Proper noun	Lanka, Sri Lanka
+संग	Postposition	with (के संग)
+अद्भुत	Adjective	wonderful, amazing
+कठोर	Adjective	hard, harsh, strict
+खाद्य	Adjective	food, edible
+खाद्य	Noun	food
+गिरफ़्तार	Adjective	arrested
+चालक	Noun	driver, pilot
+ज़ाहिर	Adjective	clear, obvious
+परेशानी	Noun	trouble, problem
+बचाव	Noun	defence
+बचाव	Noun	rescue
+बेहद	Adverb	extremely
+विरोधी	Noun	opponent
+विरोधी	Adjective	opposing, anti-
+अखिल	Adjective	all, whole
+अनुपम	Adjective	unique, matchless
+ग्रामीण	Adjective	rural, village
+ग्रामीण	Noun	villager
+सेल	Noun	cell
+सेल	Noun	battery
+सेल	Noun	sale
+हरम	Noun	harem
+आपस	Noun	each other (आपस में, among themselves)
+ऊपरी	Adjective	upper
+ऊपरी	Adjective	superficial
+एकल	Adjective	single, solo
+औपचारिक	Adjective	formal
+किशोर	Noun	teenager
+जल्द	Adverb	soon, quickly
+ज़रिया	Noun	means (के ज़रिए, through)
+टन	Noun	ton, tonne
+निगरानी	Noun	surveillance, supervision
+पोषण	Noun	nutrition
+भयानक	Adjective	terrible, frightening
+संदेह	Noun	doubt, suspicion
+आरंभिक	Adjective	early, initial
+कोश	Noun	dictionary
+कोश	Noun	fund, treasury
+तल	Noun	floor, level
+तल	Noun	bottom
+दूरदर्शन	Noun	television
+दूरदर्शन	Noun	Doordarshan (India's public television)
+प्रतिभा	Noun	talent
+बहादुर	Adjective	brave
+सच्चाई	Noun	truth
+अवधारणा	Noun	concept, idea
+कचरा	Noun	rubbish, waste
+कमज़ोर	Adjective	weak
+चक्र	Noun	cycle
+चक्र	Noun	wheel, circle
+चालू	Adjective	running, switched on
+चालू	Adjective	current
+चित्रण	Noun	depiction, portrayal
+नंबर	Noun	number
+पकड़	Noun	grip, hold
+बोल	Noun	words (of a song)
+मध्यम	Adjective	medium, middle
+मुक़दमा	Noun	court case
+शांत	Adjective	calm, quiet
+शुरुआती	Adjective	early, initial
+समारोह	Noun	ceremony, celebration
+सांसद	Noun	member of parliament
+सुनिश्चित	Adjective	certain, ensured
+अभाव	Noun	lack, absence
+भेंट	Noun	meeting
+भेंट	Noun	gift
+भ्रमण	Noun	tour, trip
+लक्षण	Noun	symptom
+लक्षण	Noun	feature, characteristic
+वस्तु	Noun	thing, object
+वास्तु	Noun	building, architecture
+समाधि	Noun	tomb
+समाधि	Noun	deep meditation
+अनुचित	Adjective	improper, unfair
+कटौती	Noun	cut, reduction
+ख़ाली	Adjective	empty
+घेरा	Noun	circle, ring
+चरम	Noun	peak, extreme
+परिसर	Noun	campus, complex
+परीक्षण	Noun	test, trial
+हिंदी	Noun	Hindi (language)
+हिंदी	Adjective	Hindi
+हिन्दी	Noun	Hindi (language)
+हिन्दी	Adjective	Hindi
+मनाना	Verb	to celebrate
+मनाना	Verb	to persuade
+लगना	Verb	to seem, to feel
+लगना	Verb	to begin (after a verb)
+लगना	Verb	to take (time)
+लगना	Verb	to be attached
+लगाना	Verb	to put, to attach
+लगाना	Verb	to apply
+लगाना	Verb	to take (time)
+मानना	Verb	to believe, to consider
+मानना	Verb	to accept, to agree
+मिलना	Verb	to be found, to get
+मिलना	Verb	to meet
+कहलाना	Verb	to be called
+बसना	Verb	to settle, to live
+पड़ना	Verb	to fall
+पड़ना	Verb	to have to (after a verb)
+चलना	Verb	to go, to move
+चलना	Verb	to walk
+चलना	Verb	to run, to last
+चलाना	Verb	to drive, to run
+चलाना	Verb	to operate
+बचना	Verb	to be saved, to survive
+बचना	Verb	to avoid
+बचना	Verb	to be left
+जुड़ना	Verb	to be connected, joined
+कराना	Verb	to have (something) done
+करवाना	Verb	to have (something) done
+अपनाना	Verb	to adopt
+उभरना	Verb	to emerge
+सँभालना	Verb	to take care of, to handle
+सँभालना	Verb	to take over
+पहुँचाना	Verb	to take (somewhere), to deliver
+मिलाना	Verb	to mix, to combine
+मिलाना	Verb	to join
+सुनाना	Verb	to tell, to recite
+दिखना	Verb	to be seen, to appear
+चुकना	Verb	to have already (done, after a verb)
+निकलना	Verb	to come out, to go out
+निकलना	Verb	to leave
+डालना	Verb	to put, to pour
+मारना	Verb	to hit
+मारना	Verb	to kill
+बीतना	Verb	to pass (of time)
+बजाना	Verb	to play (an instrument)
+बजाना	Verb	to ring
+सकना	Verb	can, to be able to
+पाना	Verb	to get, to find
+पाना	Verb	to manage to (after a verb)
+रहना	Verb	to live, to stay
+रहना	Verb	to remain, to keep (doing)
+अधिकतर	Adverb	mostly, usually
+अधिकतर	Adjective	most
+ज़्यादातर	Adjective	most
+नाटो	Proper noun	NATO
+मत्स्य	Noun	fish
+तेज़	Adjective	fast
+तेज़	Adjective	sharp, strong
+मे	Postposition	in, at (में)
+बदला	Verb	changed
+बदला	Noun	revenge
+बदला	Noun	exchange (के बदले, in exchange for)
+लग	Verb	to seem, to feel
+लग	Verb	to begin (after a verb)
+लग	Verb	to be attached
+जानी	Verb	to go (feminine)
+जानी	Verb	(after a verb) to be done, as in की जानी है: is to be done
+पूर्व	Adjective	former
+पूर्व	Adjective	earlier
+पूर्व	Adverb	before, ago (ईसा पूर्व: BC)
+पूर्व	Noun	east
+मध्य	Noun	middle, centre
+मध्य	Adjective	central, middle
+मध्य	Postposition	between, among
+पाठ	Noun	lesson
+पाठ	Noun	text
+पाठ	Noun	reading aloud
+पता	Noun	address
+पता	Noun	knowledge (पता चलना: to find out)
+पार	Postposition	across, on the other side
+चौकी	Noun	guard post, outpost
+चौकी	Noun	low table, stool
+निपटना	Verb	to deal with, to settle
+गठबंधन	Noun	alliance, coalition
+हटना	Verb	to move away, to step back

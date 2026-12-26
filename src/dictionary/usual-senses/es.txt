@@ -429,3 +429,4 @@ volado	coin
 votante	voter
 zapatero	shoemaker
 ácido	acid
+pregonero	Noun	town crier

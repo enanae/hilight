@@ -162,7 +162,7 @@ export function PanelNav({ ignore, step: own }: { ignore?: (BandIgnore & { disab
   const close = <CloseButton keys={keys} />;
   // On a phone's sheet the row stands in two (ergonomics round, 9 Dec): Next word wide in the middle, where a right or a
   // left thumb sweeps without bending, ‹ at the end away from the holding thumb, and Close under them. Held in the left
-  // hand, ‹ moves to the right end (story LP7). A laptop's card keeps ‹ Close › in one row (reading-screen.css).
+  // hand, ‹ moves to the right end (story LP7). A laptop's card keeps ‹ Close › in one row (level-band.css).
   const classes = ['hl-popup-moves', 'panel-nav', 'panel-nav-words', vertical && 'panel-nav-vertical', readingHand.value === 'left' && 'panel-nav-left-hand'].filter(Boolean).join(' ');
   return (
     <div class={classes} role="group" aria-label={every ? 'Step through every word' : 'Step through words'} data-stops={every ? 'every' : undefined} dir={rtl ? 'rtl' : undefined}>

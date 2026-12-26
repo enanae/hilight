@@ -3,34 +3,28 @@
  * copy was last saved and how many words changed since, saves and opens copies, shows what a copy would do before it
  * changes anything, and lists the changes to many words at once, each with an Undo that lasts 30 days.
  */
-import { addToGroup } from '../../groups';
+import { whileWorking } from '../while-working';
 import { Fragment, type JSX } from 'preact';
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { CopyAnswer, CopyPreview, LanguagePreview } from '../backup';
 import type { Clash } from '../../vocab/newer-wins';
 import { levelOrder } from '../../vocab/vocabulary';
 import { PickOne } from './PickOne';
 import { backupNotes } from '../backup-settings';
-import { levelName as nameOfLevel } from './LevelMark';
-import { isStoredLevel, type Level, type WordLevel } from '../../types';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
-import { CHANGES_MESSAGE, COPY_MESSAGE, changeShown, copyQuestion, openCopyFile } from '../copies';
-import { deviceHere, sendFileStep, sendsCopies, withArticle } from '../../device-kind';
-import { formatCount } from '../format';
+import { COPY_MESSAGE, copyQuestion, openCopyFile } from '../copies';
+import { deviceHere, sendsCopies, withArticle } from '../../device-kind';
+import { formatCount, joinAnd } from '../format';
 import { pressWord } from '../input-modality';
-import { LANGUAGES, languageName, levels, modal, sayInPlace, vocabularyVersion } from '../state';
-import { KEEP_CHANGES_MS, changesVersion, listChanges, planUndo, undoChange, forgetChange, type ChangeRecord, type UndoPlan } from '../../vocab/changes';
-import { changedWords, namesOf, rowsWordCount } from '../../vocab/word-count';
-import { vocabulary } from '../../vocab/vocabulary';
-import { listUpdateCopies, updateCopies, type UpdateCopy } from '../update-copy';
+import { languageName, levels, modal, vocabularyVersion } from '../state';
 import { Modal } from './Modal';
 import { PlacedMessage } from './PlacedMessage';
+import { knownName, levelName, RecentChanges } from './copies/RecentChanges';
+import { MoveSteps, moveButtonName } from './copies/MoveSteps';
+import { namesOf } from '../../vocab/word-count';
+import { UpdateCopiesSection } from './copies/UpdateCopies';
+import { dayAndTime, shortDay } from '../day-text';
 import { BookSection } from './settings/parts';
-import { PanelTapHint } from './vocab/PanelTapHint';
-import { PanelWord } from './vocab/PanelWord';
-
-/** Changes shown before "See all". */
-const FIRST_CHANGES = 3;
 
 export function CopiesPlace(): JSX.Element {
   const question = copyQuestion.value;
@@ -63,7 +57,7 @@ function CopiesMain(): JSX.Element {
     field.value = '';
     if (file) await openCopyFile(file);
   };
-  const save = () => void import('../backup').then((m) => m.saveCopy(COPY_MESSAGE));
+  const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <div class="book-page-body copies">
       <BookSection title="Backups">
@@ -88,8 +82,20 @@ function CopiesMain(): JSX.Element {
         <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="data-row-message" />
         <p class="ink-note">{`A backup holds ${holdsText()}, with your place in each book. You save the file yourself, and HiLight never uploads it.`}</p>
       </BookSection>
-      <MoveSection onSave={save} />
-      <ChangesSection />
+      <BookSection title="Move to another device">
+        {/* On a computer, Back up now above saves it; on a phone this one goes on to Send. */}
+        <MoveSteps />
+        {sendsCopies() && (
+          <div class="copies-actions">
+            <button type="button" class="btn btn-secondary" onClick={save}>
+              {moveButtonName()}
+            </button>
+          </div>
+        )}
+      </BookSection>
+      <BookSection title="Recent changes">
+        <RecentChanges />
+      </BookSection>
       <UpdateCopiesSection />
     </div>
   );
@@ -101,31 +107,6 @@ function holdsText(): string {
   return `${parts.join(', ')} and books`;
 }
 
-/**
- * Moving to another device, for new-phone day (story KW13): three steps, and Back up now that sends on a phone (the
- * share sheet, so the reader never needs that word). Before the old phone is reset.
- */
-function MoveSection({ onSave }: { onSave(): void }): JSX.Element {
-  const phone = sendsCopies();
-  return (
-    <BookSection title="Move to another device">
-      <ol class="copies-move-steps">
-        <li>{sendFileStep()}</li>
-        <li>On the other device, open HiLight and choose Restore from backup.</li>
-        <li>Do this before you reset the old device.</li>
-      </ol>
-      {/* On a computer, Back up now above saves it; on a phone this one goes on to Send. */}
-      {phone && (
-        <div class="copies-actions">
-          <button type="button" class="btn btn-secondary" onClick={onSave}>
-            Back up and send
-          </button>
-        </div>
-      )}
-    </BookSection>
-  );
-}
-
 /** "Your last backup was on Thu 27 Nov, 21:40. Since then, 46 words have changed." */
 function lastCopyLine(): string {
   const saved = lastCopySaved();
@@ -133,397 +114,6 @@ function lastCopyLine(): string {
   const changed = changesSinceBackup();
   const since = changed === 0 ? 'No word levels have changed since then.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`;
   return `Your last backup was on ${dayAndTime(saved)}. ${since}`;
-}
-
-// ─── Changes (story KW4) ──────────────────────────────────────────────
-
-function ChangesSection(): JSX.Element {
-  const version = changesVersion.value;
-  const [list, setList] = useState<ChangeRecord[] | null>(null);
-  const [all, setAll] = useState(false);
-  useEffect(() => {
-    let live = true;
-    // Each change's words are counted under the word whose level they show: its language's words are read first.
-    void listChanges()
-      .then(async (found) => {
-        await Promise.all([...new Set(found.map((record) => record.language))].map((language) => vocabulary.load(language)));
-        return found;
-      })
-      .then((found) => live && setList(found));
-    return () => {
-      live = false;
-    };
-  }, [version]);
-  const shown = list && !all ? list.slice(0, FIRST_CHANGES) : list;
-  return (
-    <BookSection title="Recent changes">
-      <p class="try-hint">These are changes to many words at once. You can undo each one for {formatCount(KEEP_DAYS)} days. Listing forms under their dictionary form changes no levels, so it has no Undo.</p>
-      <PlacedMessage place="copies" itemKey={CHANGES_MESSAGE.key} class="data-row-message" />
-      {list && list.length === 0 && <p class="copies-none">There have been no changes to many words at once in the last {formatCount(KEEP_DAYS)} days.</p>}
-      {shown && shown.length > 0 && (
-        <ul class="copies-changes">
-          {shown.map((record) => (
-            <ChangeRow key={record.id} record={record} />
-          ))}
-        </ul>
-      )}
-      {list && !all && list.length > FIRST_CHANGES && (
-        <button type="button" class="btn btn-secondary btn-small copies-see-all" onClick={() => setAll(true)}>
-          {`See all ${formatCount(list.length)}`}
-        </button>
-      )}
-    </BookSection>
-  );
-}
-
-// ─── Copies from before updates (docs/keeping-words-safe.md, threat 4) ───
-
-/** The copies HiLight kept just before each of its last updates, each restored as a backup is; nothing until one is kept. */
-function UpdateCopiesSection(): JSX.Element | null {
-  const list = updateCopies.value;
-  // Words are counted under their dictionary form, which needs each language's words read first (N-home-01).
-  const [, setLoaded] = useState(0);
-  useEffect(() => {
-    void listUpdateCopies();
-  }, []);
-  useEffect(() => {
-    let live = true;
-    const languages = new Set(list.flatMap((copy) => [...copyRowsByLanguage(copy.backup.words).keys()]));
-    void Promise.all([...languages].map((language) => vocabulary.load(language))).then(() => live && setLoaded((n) => n + 1));
-    return () => {
-      live = false;
-    };
-  }, [list]);
-  if (list.length === 0) return null;
-  const restore = (copy: UpdateCopy) => {
-    const name = `HiLight words, before the update of ${dayAndTime(copy.saved)}.json`;
-    void openCopyFile(new File([JSON.stringify(copy.backup)], name, { type: 'application/json' }), undefined, { replaceFirst: true });
-  };
-  return (
-    <BookSection title="Before each update">
-      <p class="try-hint">Your words as they were just before each of the last updates of HiLight.</p>
-      <ul class="copies-changes copies-before-updates">
-        {list.map((copy) => (
-          <li key={copy.saved} class="copies-change">
-            <div class="copies-change-line">
-              <span class="copies-change-text">
-                {dayAndTime(copy.saved)}
-                <span class="try-hint">{wordsText(copyWordCount(copy.backup.words))}</span>
-              </span>
-              <span class="copies-change-buttons">
-                <button type="button" class="btn btn-secondary btn-small" onClick={() => restore(copy)}>
-                  Restore
-                </button>
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </BookSection>
-  );
-}
-
-const wordsText = (n: number): string => `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
-
-/** A copy's stored rows by language, those in the app's languages with a level only. */
-function copyRowsByLanguage(rows: readonly unknown[]): Map<string, WordLevel[]> {
-  const codes = new Set<string>(LANGUAGES.map(({ code }) => code));
-  const byLanguage = new Map<string, WordLevel[]>();
-  for (const row of rows) {
-    if (typeof row !== 'object' || row === null) continue;
-    const { language, word, level } = row as Record<string, unknown>;
-    if (typeof language !== 'string' || !codes.has(language) || typeof word !== 'string' || !isStoredLevel(level)) continue;
-    addToGroup(byLanguage, language, { word, level });
-  }
-  return byLanguage;
-}
-
-/**
- * The words in a copy kept before an update, counted as Vocabulary and the restore preview's "Words in it" count them
- * (N-home-01, docs/numbers.md): each word once per language, forms, names and rows at level 0 left out.
- */
-export function copyWordCount(rows: readonly unknown[]): number {
-  let total = 0;
-  for (const [language, languageRows] of copyRowsByLanguage(rows)) total += rowsWordCount(language, languageRows);
-  return total;
-}
-
-/** Words shown first when a change's words are opened; "Show all" lists the rest. */
-const SHOWN_WORDS = 60;
-
-function ChangeRow({ record }: { record: ChangeRecord }): JSX.Element {
-  const [plan, setPlan] = useState<UndoPlan | null>(null);
-  // Opened from a message about this change (R23 nina-3): its words listed, and brought into view.
-  const [open, setOpen] = useState(() => changeShown.peek() === record.id);
-  const row = useRef<HTMLLIElement>(null);
-  useLayoutEffect(() => {
-    if (changeShown.peek() !== record.id) return;
-    changeShown.value = null;
-    row.current?.scrollIntoView?.({ block: 'start' });
-  }, []);
-  const ask = async () => setPlan(await planUndo(record, vocabulary));
-  const undo = async () => {
-    const n = wordCountOf(record, await undoChange(record, vocabulary));
-    sayInPlace('copies', CHANGES_MESSAGE.key, n === 0 ? 'Nothing was undone.' : `Undid the change to ${formatCount(n)} ${n === 1 ? 'word' : 'words'}.`);
-  };
-  return (
-    <li ref={row} class="copies-change">
-      <div class="copies-change-line">
-        <span class="copies-change-text">
-          {changeTitle(record)}
-          <span class="try-hint">{changeDetail(record)}</span>
-        </span>
-        {!plan && (
-          <span class="copies-change-buttons">
-            {/* Which words, each with its level as everywhere in the app: some can be changed, the rest kept (step 1 walk, Graham). */}
-            <button type="button" class="btn btn-secondary btn-small" aria-expanded={open} onClick={() => setOpen(!open)}>
-              {open ? 'Hide words' : 'Show words'}
-            </button>
-            {/* Forms joined at one level are one word: there is nothing to give back (R22 hana-1). */}
-            {record.cause.kind !== 'joined' && (
-              <button type="button" class="btn btn-secondary btn-small" onClick={() => void ask()}>
-                Undo
-              </button>
-            )}
-          </span>
-        )}
-      </div>
-      {open && <ChangeWords record={record} />}
-      {plan && (
-        <UndoQuestion
-          back={wordCountOf(record, plan.back)}
-          total={wordCountOf(record, record.words)}
-          onCancel={() => setPlan(null)}
-          onUndo={() => void undo()}
-          onForget={() => void forgetChange(record.id)}
-        />
-      )}
-    </li>
-  );
-}
-
-/** The words of a change at their levels now; a tap on one does what it does in the book. */
-function ChangeWords({ record }: { record: ChangeRecord }): JSX.Element {
-  void vocabularyVersion.value;
-  const [all, setAll] = useState(false);
-  const lang = record.language;
-  const shown = all ? record.words.length : SHOWN_WORDS;
-  // Words from a backup come in groups, each word with its level (R22, stefan-3): new ones apart from changed ones.
-  if (record.cause.kind === 'copy') {
-    let left = shown;
-    const groups = copyGroups(record).map((group) => {
-      const words = group.words.slice(0, Math.max(0, left));
-      left -= words.length;
-      return { ...group, words };
-    });
-    return (
-      <div class="copies-change-words">
-        <PanelTapHint />
-        {groups.map(
-          (group) =>
-            group.words.length > 0 && (
-              <Fragment key={group.title}>
-                <h4 class="diary-label copies-words-head">{`${group.title} (${formatCount(group.total)})`}</h4>
-                <ul class="diary-word-rows">
-                  {group.words.map((w) => {
-                    const now = vocabulary.level(lang, w.word);
-                    return (
-                      <li key={w.word}>
-                        <span class="book-lang" lang={lang}>
-                          <PanelWord word={w.word} level={now} lang={lang} opens>
-                            {w.word}
-                          </PanelWord>
-                        </span>
-                        <span class="diary-did">{wordLevelText(w, now)}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </Fragment>
-            ),
-        )}
-        {shown < record.words.length && (
-          <button type="button" class="btn btn-secondary btn-small copies-see-all" onClick={() => setAll(true)}>
-            {`See all ${formatCount(record.words.length)} words`}
-          </button>
-        )}
-      </div>
-    );
-  }
-  const named = namedWords(record, record.words);
-  const words = named.slice(0, shown);
-  const left = named.length - words.length;
-  return (
-    <div class="copies-change-words">
-      <PanelTapHint />
-      <p class="diary-words book-lang" lang={lang}>
-        {words.map((w) => (
-          <PanelWord key={w.word} word={w.word} level={vocabulary.level(lang, w.word)} lang={lang} opens>
-            {w.word}
-          </PanelWord>
-        ))}
-      </p>
-      {left > 0 && (
-        <button type="button" class="btn btn-secondary btn-small copies-see-all" onClick={() => setAll(true)}>
-          {`See all ${formatCount(named.length)} words`}
-        </button>
-      )}
-    </div>
-  );
-}
-
-/**
- * The words a change named, as the reader's lists name them (changedWords, rule 8): a word's form whose level went to its
- * dictionary form is the same word, and names are not counted. A join lists the saved forms it joined, and a backup
- * the rows it brought, as they are.
- */
-function namedWords<T extends { word: string }>(record: ChangeRecord, rows: readonly T[]): T[] {
-  return record.cause.kind === 'joined' || record.cause.kind === 'copy' ? [...rows] : changedWords(record.language, rows);
-}
-
-/** How many words of a change `rows` are, counted as the change's own line counts them. */
-function wordCountOf(record: ChangeRecord, rows: readonly { word: string }[]): number {
-  return namedWords(record, rows).length;
-}
-
-/** A change from a backup, in groups: words new here, words that took the backup's newer level, words a Replace removed. */
-export function copyGroups(record: ChangeRecord): { title: string; total: number; words: ChangeRecord['words'] }[] {
-  const order = (a: { word: string }, b: { word: string }) => a.word.localeCompare(b.word, record.language);
-  const added = record.words.filter((w) => w.before === 0).sort(order);
-  const removed = record.words.filter((w) => w.before !== 0 && w.after === 0).sort(order);
-  const took = record.words.filter((w) => w.before !== 0 && w.after !== 0).sort(order);
-  const replace = record.cause.kind === 'copy' && record.cause.replace;
-  return [
-    { title: 'New words', total: added.length, words: added },
-    { title: replace ? 'Level from the backup' : 'Newer level from the backup', total: took.length, words: took },
-    { title: 'Removed', total: removed.length, words: removed },
-  ];
-}
-
-/** A word's level now, and the one it had before the change: "Known, was Learning"; a new word's alone: "Learning". */
-function wordLevelText(w: ChangeRecord['words'][number], now: Level): string {
-  return w.before === 0 ? levelName(now) : `${levelName(now)}, was ${levelName(w.before)}`;
-}
-
-/** Undo asks first, with numbers: "Undo 40 words? You have changed 3 of them since then, so those stay as they are." */
-function UndoQuestion({
-  back,
-  total,
-  onCancel,
-  onUndo,
-  onForget,
-}: {
-  /** Words that still have the level the change gave them. */
-  back: number;
-  total: number;
-  onCancel(): void;
-  onUndo(): void;
-  onForget(): void;
-}): JSX.Element {
-  const n = back;
-  // The words changed since: every word of the change that does not go back.
-  const stay = Math.max(0, total - n);
-  if (n === 0) {
-    return (
-      <div class="copies-undo-question" role="group">
-        <p>{`You have changed ${total === 1 ? 'this word' : `all ${formatCount(total)} words`} since then, so Undo would change nothing.`}</p>
-        <span class="copies-actions">
-          <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
-            Cancel
-          </button>
-          <button type="button" class="btn btn-secondary btn-small" onClick={onForget}>
-            Take it off the list
-          </button>
-        </span>
-      </div>
-    );
-  }
-  const words = (k: number) => `${formatCount(k)} ${k === 1 ? 'word' : 'words'}`;
-  const stayText = stay === 0 ? '' : ` You have changed ${formatCount(stay)} of them since then, so ${stay === 1 ? 'it stays as it is' : 'those stay as they are'}.`;
-  return (
-    <div class="copies-undo-question" role="group">
-      <p>{`Undo ${words(total)}?${stayText}`}</p>
-      <span class="copies-actions">
-        <button type="button" class="btn btn-secondary btn-small" onClick={onCancel}>
-          Cancel
-        </button>
-        <button type="button" class="btn btn-primary btn-small" onClick={onUndo}>
-          {`Undo ${formatCount(n)}`}
-        </button>
-      </span>
-    </div>
-  );
-}
-
-/** How many days a change can be undone, as the changes store keeps them (B2 leftover: the text said 30 on its own). */
-export const KEEP_DAYS = Math.round(KEEP_CHANGES_MS / (24 * 60 * 60 * 1000));
-
-const knownName = (): string => levels.value.at(-1)!.name;
-/** A level's name as the reader set it, for any stored id (one the levels leave out has the level it is shown at). */
-const levelName = (id: Level): string => nameOfLevel(levels.value, id);
-
-/** The line in the reader's words: what changed, not how. */
-export function changeTitle(record: ChangeRecord): string {
-  const n = wordCountOf(record, record.words);
-  const words = `${formatCount(n)} ${n === 1 ? 'word' : 'words'}`;
-  const cause = record.cause;
-  switch (cause.kind) {
-    case 'copy':
-      if (cause.replace) return `Words replaced with the ${cause.savedAt !== undefined ? `${shortDay(cause.savedAt)} ` : ''}backup`;
-      return cause.savedAt !== undefined ? `Added from the ${shortDay(cause.savedAt)} backup` : 'Added from a backup';
-    case 'forms':
-      // The levels changed too (promise D-048): the line says so, not only that the listing changed.
-      if (cause.into && cause.forms && cause.forms.length > 0) return `${joinAnd(cause.forms)} now listed under ${cause.into}, at one level`;
-      return `Forms of ${words} now listed under one word each, at one level`;
-    case 'joined':
-      return n === 1 ? '1 saved form of a word now listed under its dictionary form' : `${formatCount(n)} saved forms of words now listed under their dictionary forms`;
-    case 'read-past':
-      return `${words} marked ${knownName()} when you turned the page`;
-    case 'rest-of-chapter':
-      return `Rest of a chapter marked ${knownName()}`;
-    case 'forget':
-      return `${words} set back to Unknown`;
-  }
-}
-
-/** When, which language, and what else helps to recognise it. */
-export function changeDetail(record: ChangeRecord, now = Date.now()): string {
-  const parts = [whenText(record.at, now), languageName(record.language)];
-  const cause = record.cause;
-  const n = wordCountOf(record, record.words);
-  switch (cause.kind) {
-    case 'copy': {
-      const added = record.words.filter((w) => w.before === 0).length;
-      const took = n - added;
-      const removed = record.words.filter((w) => w.after === 0).length;
-      if (cause.replace) parts.push(`${formatCount(n - removed)} took the backup's level${removed > 0 ? `, ${formatCount(removed)} removed` : ''}`);
-      else parts.push([added > 0 ? `${formatCount(added)} added` : '', took > 0 ? `${formatCount(took)} took the backup's level` : ''].filter(Boolean).join(', '));
-      if (cause.device) parts.push(`saved on ${withArticle(cause.device as Parameters<typeof withArticle>[0])}`);
-      break;
-    }
-    case 'forms':
-      if (cause.into && n === 1)
-        parts.push(`${cause.into} kept ${levelName(record.words[0]!.after)}${cause.kept === 'set' ? ', which you set last' : ', the higher level'}`);
-      else parts.push(cause.kept === 'set' ? 'each kept the level you set last' : cause.kept === 'further' ? 'each kept the higher level' : 'each kept the level you set last, or else the higher one');
-      break;
-    case 'joined':
-      if (cause.example) parts.push(`such as ${cause.example.from} under ${cause.example.to}`);
-      break;
-    case 'read-past':
-    case 'forget':
-      if (cause.book) parts.push(cause.book);
-      break;
-    case 'rest-of-chapter':
-      parts.push(`${formatCount(n)} ${n === 1 ? 'word' : 'words'}`);
-      if (cause.book) parts.push(cause.book);
-      break;
-  }
-  return parts.filter(Boolean).join(' · ');
-}
-
-function joinAnd(items: readonly string[]): string {
-  if (items.length <= 1) return items[0] ?? '';
-  return `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
 // ─── Opening a copy (story KW3) ───────────────────────────────────────
@@ -792,44 +382,6 @@ function Rows({ rows }: { rows: [string, string][] }): JSX.Element {
       ))}
     </dl>
   );
-}
-
-// ─── Dates ────────────────────────────────────────────────────────────
-
-/** "Thu 27 Nov, 21:40"; with the year when it is not this year's. */
-export function dayAndTime(at: number, now = Date.now()): string {
-  const date = new Date(at);
-  const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  const day = date.toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    ...(!sameYear && { year: 'numeric' }),
-  });
-  const time = date.toLocaleTimeString('en-GB', {
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-  return `${day}, ${time}`;
-}
-
-/** "13 Oct". */
-function shortDay(at: number): string {
-  return new Date(at).toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-  });
-}
-
-/** "Today, 11:02", "Yesterday", "5 Dec". */
-export function whenText(at: number, now = Date.now()): string {
-  const date = new Date(at);
-  const today = new Date(now);
-  if (date.toDateString() === today.toDateString()) return `Today, ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
-  const yesterday = new Date(now);
-  yesterday.setDate(today.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
-  return shortDay(at);
 }
 
 /** "3 days", "7 weeks", "5 months". */

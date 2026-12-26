@@ -1,0 +1,136 @@
+/* === Practice: what a card shows with its answer, and going back to one === */
+
+/* At a session's end with nothing to go on to, Previous alone keeps the band's start, where it stands on every card. */
+.practice-end-actions > .practice-prev:only-child {
+  margin-inline-end: auto;
+}
+
+/* Produce's gap names the form it asks for (Ane, 10 Dec), as a worksheet prints it: small grey letters in the gap,
+   in the interface's type, so that they read as the question and never as part of the sentence. */
+.practice-blank-hinted {
+  min-width: 0;
+  padding: 0 var(--space-2);
+  color: var(--text-muted);
+  font: 400 var(--text-sm) / 1.6 var(--font-ui);
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+.practice-blank-hint {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--gap-parts);
+  color: var(--text-muted);
+}
+/* Each person the form stands for is a small chip, so that "yo" "él" reads as "either of these", never as "say it
+   twice" (tense-hint round, 10 Dec). Ink on a faint fill: a label, never a button. */
+.practice-person {
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--fill-strong);
+  color: var(--text);
+  font-weight: 600;
+}
+.practice-blank-form {
+  margin-inline-start: var(--gap-parts);
+}
+/* With the answer, the tense or grid it came from, a step under the word's parts. */
+.practice-answer .practice-form-card {
+  margin-top: var(--gap-rows);
+  font-size: var(--text-base);
+}
+/* The card's column is narrow beside the book on a laptop: each form keeps its word whole ("hablábamos" never
+   breaks), the two columns as wide as their forms. */
+.practice-form-card .forms-card-paired {
+  grid-template-columns: repeat(2, auto);
+  justify-content: start;
+  column-gap: var(--gap-groups);
+}
+.practice-form-card .forms-card-form,
+.practice-form-card .forms-card-form.forms-this {
+  font-size: var(--text-base);
+  overflow-wrap: normal;
+}
+
+/* A card with no sentence from the chapters read says why where the sentence would be (Ane, 10 Dec), in the card's
+   small type, with a button that shows one from later in the book; with no sentence in the book at all, calmly in the
+   same muted type (Ane, 10 Dec: the word may come from another book, so it is no error). */
+.practice-no-sentence {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--gap-parts);
+}
+.modal-body .practice-no-sentence > p,
+.modal-body p.practice-no-sentence {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+/* Alone at a session's end, Previous names the card it goes back to ("‹ Back to hablar"; walkthrough, 10 Dec): as
+   wide as its name, from the same place at the band's start. */
+.practice-actions > .practice-prev.practice-prev-named {
+  flex: 0 1 auto;
+  gap: var(--gap-parts);
+  padding: 0 var(--space-5) 0 var(--space-4);
+}
+
+/* On a phone, Practice's buttons sit apart from the page they answer (Ane, 10 Dec: the page ran on under the band and
+   was cut off there). The band and the Close row are one darker card lying on the page (pinned-band.css; Ane, 15 Dec:
+   the card lies on the page, not the page on the bar). What scrolls
+   on the page is cut cleanly at its edge. */
+.practice-content.frame-page:not(.frame-low) :is(.practice-actions, .sort-band:not(:where(.sort-lap *))) {
+  --band-bg: var(--desk);
+  /* Sort's band too: on an iPad held upright it reached 16 px below the page, and Ignore was cut in half (24 Dec).
+     The band ends where the page's body ends, with no padding under it to reach into: on an iPhone the band stopped
+     short of its negative margin and a strip of paper showed between it and "‹ Practice" (Ane, 10 Dec: "what's the
+     ugly line at the bottom"). */
+  --band-bottom: 0px;
+  margin-bottom: 0;
+}
+.practice-content.frame-page:not(.frame-low) > .modal-body {
+  padding-bottom: 0;
+}
+.practice-content.frame-page:not(.frame-low) > .frame-last {
+  background: var(--desk);
+}
+
+/* Produce's one hint (tense-hint round, 10 Dec): a small ordinary button under the sentence; once pressed, the
+   sentence in English in its place, the word's own words picked out with the selection's ink tint. */
+.practice-hint-button {
+  align-self: flex-start;
+  width: auto;
+  margin-top: var(--gap-rows);
+}
+.practice-hint-button kbd {
+  font-weight: 400;
+}
+@media (hover: none), (pointer: coarse) {
+  .practice-hint-button kbd {
+    display: none;
+  }
+}
+.practice-hint,
+.modal-body p.practice-hint {
+  margin: var(--gap-rows) 0 0;
+  color: var(--text-muted);
+  font: 400 var(--text-base) / 1.45 var(--font-ui);
+}
+.practice-hint-word {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--fill-strong);
+  color: var(--text);
+}
+
+/* Back on a card with Previous (Ane, 10 Dec: "what i picked should be marked"): the button pressed before, Did not know
+   or Knew it, is outlined as a pick is, in its session dot's colour. Shadows only, so nothing moves. */
+.practice-actions > .practice-missed.practice-given {
+  border-color: var(--missed);
+  box-shadow: inset 0 0 0 1px var(--missed);
+}
+.practice-actions > .practice-knew.practice-given {
+  border-color: var(--known);
+  box-shadow: inset 0 0 0 1px var(--known);
+}

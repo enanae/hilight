@@ -13,6 +13,7 @@ import { reader } from './book-reader';
 import { asRead } from './book-as-read';
 import { bookReading, readingOf, storyEdgesOf, updateReading, type StoryEdge } from './book-reading';
 import type { StoryChars } from './contents';
+import { prepareAhead } from './prepare-ahead';
 import { language } from './state';
 import { storyChars, storyShare } from './story-share';
 
@@ -73,17 +74,11 @@ const FIND_AFTER_MS = 1500;
 
 /** The open book's story edges are looked for once its text is measured, when it has none kept. */
 export function watchStoryEdges(): () => void {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const stop = effect(() => {
+  return effect(() => {
     const book = reader.book.value;
     const measured = reader.sectionLengths.value !== null;
-    clearTimeout(timer);
     if (!book || !measured || readingOf(book).found) return;
     const lang = language.peek();
-    timer = setTimeout(() => void findEdges(book, lang), FIND_AFTER_MS);
+    return prepareAhead('where the story starts and ends', () => findEdges(book, lang), { afterMs: FIND_AFTER_MS });
   });
-  return () => {
-    clearTimeout(timer);
-    stop();
-  };
 }

@@ -37,7 +37,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-5);
+  gap: var(--gap-groups);
   min-height: var(--row-h);
   padding-block: var(--space-3);
   border-bottom: 1px solid var(--border);
@@ -65,7 +65,7 @@
 .copies-change {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   padding-block: var(--space-3);
   border-bottom: 1px solid var(--border);
 }
@@ -77,7 +77,7 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3) var(--space-5);
+  gap: var(--gap-rows) var(--gap-groups);
 }
 /* The title keeps its line; the buttons go under it when both do not fit (a phone). */
 .copies-change-line > .copies-change-text {
@@ -86,7 +86,7 @@
 .copies-change-text {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   min-width: 0;
   font-size: var(--text-lg);
 }
@@ -96,7 +96,7 @@
 .copies-undo-question {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .copies-undo-question > p {
   color: var(--text);
@@ -116,29 +116,29 @@
 .copies-change-words {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
 }
 .copies-change-words > .diary-words {
   margin: 0;
 }
 /* Words from a backup in groups (R22): each group's heading as the diary's, closer to the rows it names. */
 .copies-change-words > .copies-words-head {
-  margin: var(--space-4) 0 0;
+  margin: var(--gap-rows) 0 0;
 }
 
 /* Words with another level in a backup (story KW10): the word, then its two levels as a pick-one row. */
 .copies-clashes {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  margin: var(--space-3) 0;
+  gap: var(--gap-rows);
+  margin: var(--gap-rows) 0;
   padding: 0;
   list-style: none;
 }
 .copies-clash {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
 }
 .copies-clash-word {
   font: 400 var(--text-lg) / 1.4 var(--font-book);
@@ -156,7 +156,7 @@
 .copies-move-steps {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-4);
+  gap: var(--gap-parts);
+  margin: 0 0 var(--gap-rows);
   padding-inline-start: 1.4em;
 }

@@ -67,7 +67,7 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
     const patterns = cache.get(language);
     if (!ready.has(language) || !patterns) return;
     // A table of forms came or went: every saved phrase may match differently.
-    const matters = all === true || words.some((word) => patterns.words.has(word) || patterns.forms.has(forms.formOf(language, word)));
+    const matters = all === true || words.some((word) => patterns.words.has(word) || patterns.formsForPatterns(word, word).some((form) => patterns.forms.has(form)));
     if (!matters) return;
     // Only the blocks holding a word whose form arrived can match differently: the reader matches those again, not
     // the whole section (each word looked up ahead of Next word did that in a chapter of thousands of blocks).
@@ -104,7 +104,7 @@ export function createChunkSource(store: PhraseStore, forms: FormStore, settleMs
         load(language);
         return null;
       }
-      if (!cache.has(language)) cache.set(language, chunkPatterns(store.list(language), (word) => forms.formOf(language, word), language));
+      if (!cache.has(language)) cache.set(language, chunkPatterns(store.list(language), (word) => forms.formOf(language, word), language, (printed) => forms.candidates(language, printed)));
       return cache.get(language) ?? null;
     },
     subscribe(listener) {

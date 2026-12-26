@@ -9,12 +9,14 @@
  * (levels/path.ts). Then: add a level, Stronger marks, and a way back to the defaults.
  */
 import type { JSX } from 'preact';
+import { whileWorking } from '../../while-working';
 import { Icon } from '../Icon';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
   CURATED_COLOURS,
   DEFAULT_LEVELS,
   isDefaultLevels,
+  isGivenName,
   LEVEL_STYLES,
   MAX_READER_LEVELS,
   NAME_MAX,
@@ -31,8 +33,10 @@ import { pressWord } from '../../input-modality';
 import { fontSample, language, levels, messageAt, showUndo } from '../../state';
 import { UNKNOWN } from '../../../types';
 import { addReaderLevel, removedLevelAt, removeReaderLevel, wordCountsAtLevel, wordsInLanguages } from '../../word-levels';
+import { DeleteButton } from '../DeleteButton';
 import { PlacedMessage } from '../PlacedMessage';
 import { LevelMark } from '../LevelMark';
+import { LevelSample } from '../LevelSample';
 import { TickRow, SmallAction } from './parts';
 import { LEFT_OUT, StartCircle } from './PracticeStart';
 
@@ -116,7 +120,7 @@ export function MarksTab(): JSX.Element {
         );
       })()}
       {canAdd && (
-        <button type="button" class="btn btn-secondary level-add" disabled={adding} onClick={() => void add()}>
+        <button type="button" class="btn btn-secondary level-add" disabled={adding} onClick={whileWorking(() => add())}>
           + Add a level before {config.at(-1)!.name}
         </button>
       )}
@@ -216,7 +220,7 @@ function LevelCard({ level, index, count, sample, editing, removing, onEdit, onA
         </button>
         {own ? (
           <button type="button" class="level-bin" aria-label={`Remove the level ${level.name}`} onClick={onAskRemove}>
-            <BinIcon />
+            <Icon name="trash" size={20} />
           </button>
         ) : (
           <span class="level-bin-space" />
@@ -228,15 +232,7 @@ function LevelCard({ level, index, count, sample, editing, removing, onEdit, onA
   );
 }
 
-function BinIcon(): JSX.Element {
-  return (
-    <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-      <path d="M3 5h12M7 5V3h4v2M5 5l1 10h6l1-10M8 8v5M10 8v5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-    </svg>
-  );
-}
-
-/** Asked inside the card before a level goes; the list then says what moved, with Undo. "Keep it" is on the right, under the thumb. */
+/** Asked inside the card before a level goes; the list then says what moved, with Undo. */
 function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous: LevelDef; onKeep(): void }): JSX.Element {
   const [words, setWords] = useState<{ language: string; n: number }[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -255,20 +251,18 @@ function RemoveQuestion({ level, previous, onKeep }: { level: LevelDef; previous
         <strong>Remove “{level.name}”?</strong> {what}
       </p>
       <div class="level-remove-answers">
-        <button
-          type="button"
-          class="btn-danger"
-          disabled={busy || words === null}
-          onClick={async () => {
-            setBusy(true);
-            await removeReaderLevel(level.id, previous.id);
-          }}
-        >
-          Remove level
-        </button>
         <button type="button" class="btn-secondary" onClick={onKeep}>
           Keep it
         </button>
+        <DeleteButton
+          disabled={busy || words === null}
+          onClick={whileWorking(async () => {
+            setBusy(true);
+            await removeReaderLevel(level.id, previous.id);
+          })}
+        >
+          Remove level
+        </DeleteButton>
       </div>
     </div>
   );
@@ -290,6 +284,8 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
         maxLength={NAME_MAX}
         enterKeyHint="done"
         value={draft}
+        // The name HiLight gave a level just added is there to be replaced: typing writes over it.
+        onFocus={(event) => isGivenName(draft) && event.currentTarget.select()}
         onInput={(event) => {
           const value = event.currentTarget.value;
           setDraft(value);
@@ -392,16 +388,16 @@ function useDrag(card: { current: HTMLElement | null }, level: LevelDef, own: bo
 
 /**
  * "Aa Aa → Aa Aa": an underlined and a highlighted word as they are, then as Thicker underlines draws them (F-025:
- * readers saw only the line change): a thin pale line becomes a thick one in the text colour, and the highlight gains
- * a 1.5 px line along its lower edge, the values of data-marks="strong" (theme-tokens.css).
+ * readers saw only the line change). The second pair takes the strong marks' own values (.marks-strong,
+ * theme-tokens.css).
  */
 function StrongerSample(): JSX.Element {
   // The tinted level beside the line, so the sample shows both kinds of mark: the first level with a highlight.
   const tinted = levels.value.find((level) => level.style === 'highlight')?.id;
   const marks = (when: 'before' | 'after') => (
-    <span class={`stronger-sample-${when}`} aria-hidden="true">
-      <LevelMark level={UNKNOWN}>Aa</LevelMark>
-      {tinted !== undefined && <LevelMark level={tinted}>Aa</LevelMark>}
+    <span class={when === 'after' ? 'stronger-sample-after marks-strong' : 'stronger-sample-before'} aria-hidden="true">
+      <LevelSample level={UNKNOWN} />
+      {tinted !== undefined && <LevelSample level={tinted} />}
     </span>
   );
   return (

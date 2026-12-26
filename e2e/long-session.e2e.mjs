@@ -10,6 +10,7 @@
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 export const timeouts = { memoryStaysFlatOverALongSession: 15 * 60_000 };
@@ -81,7 +82,7 @@ async function openDefinitions(page, count) {
       return span ? { ...h.rect(span), text: span.textContent } : null;
     }, i);
     assert.ok(word, 'a word on screen');
-    await page.longPress(word.x, word.y, { ms: 550 });
+    await page.longPress(word.x, word.y);
     await page.waitFor(() => window.__e2e.popup() !== null, { message: `definition ${i + 1} (${word.text})` });
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popup() === null, { message: `definition ${i + 1} closed` });
@@ -93,7 +94,7 @@ async function openDefinitions(page, count) {
 async function practise(page) {
   await page.key('l');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the practice start' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a practice session' });
   for (let card = 0; card < 40; card++) {

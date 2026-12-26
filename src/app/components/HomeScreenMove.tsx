@@ -3,6 +3,7 @@ import { signal } from '@preact/signals';
 import { hasSavedWords, shelfBooks } from '../../vocab/db';
 import { changeLanguage, openShelfBook } from '../later-actions';
 import { currentPlace, hideHomeScreenNote, homeScreenNoteHidden } from '../../home-screen';
+import { whileWorking } from '../while-working';
 import { Icon } from './Icon';
 
 /**
@@ -13,7 +14,7 @@ import { Icon } from './Icon';
  */
 
 /** The backup code is fetched only when a button needs it. */
-const saveWordsAndBooks = () => void import('../backup').then((m) => m.downloadBackup({ withBooks: true }));
+const saveWordsAndBooks = whileWorking(() => import('../backup').then((m) => m.downloadBackup({ withBooks: true })));
 /** On the start screen no book is open, so the restored language can be switched to at once (see restoreBackupFile). */
 const restoreFile = (file: File, onStartScreen: boolean) =>
   import('../backup').then((m) => m.restoreBackupFile(file, onStartScreen ? changeLanguage : undefined));
@@ -100,8 +101,7 @@ export function useHomeScreenWelcome(): WelcomeState {
 /** Restore the file made in Safari, then open the book read last there, at its place. */
 async function bringFromSafari(file: File): Promise<void> {
   await restoreFile(file, true);
-  const books = await shelfBooks().catch(() => []);
-  const latest = books.reduce<(typeof books)[number] | null>((last, book) => (last === null || book.openedAt > last.openedAt ? book : last), null);
+  const [latest] = await shelfBooks().catch(() => []);
   if (latest) {
     welcomePutAway.value = true;
     await openShelfBook(latest);

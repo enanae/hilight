@@ -50,6 +50,7 @@ vi.mock('../src/app/book-reader', async () => {
       rtl: signal(false),
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
       goTo: vi.fn(async () => {}),
       nextSection: vi.fn(async () => {}),
@@ -158,7 +159,7 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     await save(['casa', 'perro', 'gato']);
     await loadPractice();
     const round = practiceRound('es', NOW)!;
-    expect(round.kind).toBe('new');
+    expect(round).toMatchObject({ due: 0, waiting: 3 });
     expect(round.words).toHaveLength(3);
     expect(roundLabel(round)).toBe('Review the 3 new words from your reading');
     practiceRoundWords.value = round.words;
@@ -174,11 +175,65 @@ describe('practice: the start page round (walks of 21 Dec 2026)', () => {
     for (const word of words) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
     await loadPractice();
     const round = practiceRound('es', NOW)!;
-    expect(round).toMatchObject({ kind: 'due' });
+    expect(round).toMatchObject({ due: 20 });
     expect(roundLabel(round)).toBe('Review 20 words that are due');
-    expect(roundLabel({ kind: 'new', words: words.slice(0, 20), waiting: 34 })).toBe('Review 20 new words from your reading');
-    expect(roundLabel({ kind: 'new', words: ['casa'], waiting: 1 })).toBe('Review the new word from your reading');
-    expect(roundLabel({ kind: 'due', words: ['casa'], waiting: 3 })).toBe('Review 1 word that is due');
+    expect(roundLabel({ due: 0, words: words.slice(0, 20), waiting: 34 })).toBe('Review 20 new words from your reading');
+    expect(roundLabel({ due: 0, words: ['casa'], waiting: 1 })).toBe('Review the new word from your reading');
+    expect(roundLabel({ due: 1, words: ['casa'], waiting: 3 })).toBe('Review 1 word that is due');
+  });
+
+  describe('with words due and new words waiting', () => {
+    const named = (name: string, count: number) => Array.from({ length: count }, (_, i) => `${name}${i}`);
+
+    async function roundWith(dueCount: number, newCount: number) {
+      const due = named('repaso', dueCount);
+      await save([...due, ...named('nueva', newCount)]);
+      for (const word of due) saveRecord('es', word, { box: 1, due: NOW - DAY_MS, step: 0, level: 1 });
+      await loadPractice();
+      const round = practiceRound('es', NOW)!;
+      return { round, due: round.words.filter((w) => w.startsWith('repaso')).length, fresh: round.words.filter((w) => w.startsWith('nueva')).length };
+    }
+
+    it('fills the places the due words leave with new ones, after them', async () => {
+      const { round, due, fresh } = await roundWith(3, 30);
+      expect({ due, fresh }).toEqual({ due: 3, fresh: 17 });
+      expect(round.words.slice(0, 3).every((w) => w.startsWith('repaso'))).toBe(true);
+      expect(roundLabel(round)).toBe('Review 3 words that are due and 17 new words');
+    });
+
+    it('keeps 5 places for new words when the due ones would fill the round', async () => {
+      expect(await roundWith(40, 30)).toMatchObject({ due: 15, fresh: 5 });
+    });
+
+    it('gives the places not needed for new words to due ones', async () => {
+      expect(await roundWith(30, 2)).toMatchObject({ due: 18, fresh: 2 });
+    });
+
+    it('leaves a word missed today for another day, as the end of Practice says', async () => {
+      await save(['casa', 'gato']);
+      saveRecord('es', 'casa', { box: 0, due: NOW - 60_000, missed: true, step: 0, level: 1 });
+      await loadPractice();
+      expect(practiceRound('es', NOW)!.words).toEqual(['gato']);
+      expect(practiceRound('es', NOW + DAY_MS)!.words).toEqual(['casa', 'gato']);
+    });
+
+    it('names one word of a kind as one', () => {
+      expect(roundLabel({ due: 1, words: ['casa', 'gato'], waiting: 2 })).toBe('Review 1 word that is due and 1 new word');
+    });
+
+    it('takes only due words while more than two rounds of them wait, so that they do not pile up', async () => {
+      const { round, due, fresh } = await roundWith(41, 30);
+      expect({ due, fresh }).toEqual({ due: 20, fresh: 0 });
+      expect(roundLabel(round)).toBe('Review 20 words that are due');
+    });
+  });
+
+  it('leaves a word missed today for another day, as "Nothing more due today" says', async () => {
+    await save(['casa']);
+    saveRecord('es', 'casa', { box: 0, due: NOW, missed: true, step: 0, level: 1 });
+    await loadPractice();
+    expect(practiceRound('es', NOW)).toBeNull();
+    expect(practiceRound('es', NOW + DAY_MS)).toMatchObject({ words: ['casa'], due: 1 });
   });
 
   it('offers nothing with nothing to practise', async () => {
@@ -196,13 +251,13 @@ describe('practice: the start', () => {
     expect(await findDialog('Practice')).toBeTruthy();
   });
 
-  it('offers the words due today without a book, 5, 12, 20 or All, and names on Start the number it gives (story M8, R21 D)', async () => {
+  it('offers the words never practised, named so while none are due, without a book, 5, 12, 20 or All, and names on Start the number it gives (story M8, R21 D)', async () => {
     await save(['casa', 'perro', 'gato']);
     await open();
     expect(screen.queryByRole('button', { name: /Warm up for the next pages/ })).toBeNull();
     // Nothing missed often yet: that source is not offered.
     expect(screen.queryByRole('button', { name: /Words you often miss/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /Words due today/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
     const sizes = screen.getByRole('group', { name: 'How many words?' });
     // Three are waiting, never practised: none is due, so All takes all three, and 5, 12 and 20 would give no more,
     // so they are greyed out (GP2). All was greyed out here before, so a tap on it did nothing (walks of 21 Dec 2026).

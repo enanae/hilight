@@ -4,7 +4,7 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 
 **[Open HiLight](https://enanae.github.io/hilight/)**: free, no account, works offline.
 
-[Features](https://enanae.github.io/hilight/features/) · [Languages](https://enanae.github.io/hilight/languages/) · [Compare with LingQ, Readlang and Vocab Tracker](https://enanae.github.io/hilight/compare/) · [Help](https://enanae.github.io/hilight/help/) · [Privacy](https://enanae.github.io/hilight/privacy/)
+[Features](https://enanae.github.io/hilight/features/) · [Compare with LingQ, Readlang and Vocab Tracker](https://enanae.github.io/hilight/compare/) · [Help](https://enanae.github.io/hilight/help/) · [Privacy](https://enanae.github.io/hilight/privacy/)
 
 <p>
   <img src="docs/readme/marking.gif" width="300" alt="Tapping words on a phone: a word's definition opens, it is marked Learning and turns highlighted, the next words are marked Known." />
@@ -19,7 +19,7 @@ Read books (EPUB, PDF, Kindle, text and subtitle files) in the language you are 
 
 Underlined: unknown. Highlighted: learning. Plain: known.
 
-Works in 21 languages; 20 are well tested, and English is in beta. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
+Works in 23 languages. A little take on [Vocab Tracker](https://chromewebstore.google.com/detail/vocab-tracker/dmnblpfefmpaflamlfgmimhkmdmhlcda), itself inspired by [LingQ](https://www.lingq.com/).
 
 This is the hobby project of one person with a Claude subscription too big for themselves, so expect bugs and things to change. [Report a problem](https://github.com/enanae/hilight/issues) · [Say hello](https://github.com/enanae/hilight/discussions)
 
@@ -32,14 +32,14 @@ The rest of this page is for developers.
 How to use the app is in its own Help (⋯, then Help) and on the [Help page](https://enanae.github.io/hilight/help/). In short:
 
 - **Open your own books**: EPUB, PDF, Kindle books that are not locked (MOBI, AZW3), text files and subtitles, or a free starter book in your language. Your last six books are kept on the device, and HiLight remembers your place in every book.
-- **Words marked by how well you know them**: new words are underlined, learning words highlighted, known words plain. On a phone, a tap opens a word's definition and a long-press lets you slide up to a level (Settings can make a tap mark the word instead). With a mouse, a click changes the level and a right-click opens the definition.
+- **Words marked by how well you know them**: unknown words are underlined, learning words highlighted, known words plain. On a phone, a tap on a word opens the definition, and a long press lets you slide up to a level (in Settings you can make a tap mark the word instead). With a mouse, a click opens the definition and a right-click changes the level (in Settings you can swap the two).
 - **Definitions** from Wiktionary, with the dictionary form of an inflected word, its other forms and, in most languages, its word family. A sentence or phrase can be translated, on the device where the browser allows it.
 - **Phrases**: slide along a line (or drag with a mouse) to select up to 12 words and save them as one phrase.
 - **Practice** with flashcards in up to four steps (Recognise, Remember, Choose, Produce), with spaced repetition.
 - **Sort words**: go through a book's most common words, or the words you read past, a few at a time.
 - **Vocabulary**: all your saved words and phrases, by language, with filters, search and each word's page.
 - **Levels of your own**: up to four between Unknown and Known, with your own names and looks.
-- **21 languages**, each with its own vocabulary. HiLight takes the language from the book file when the file names one, and otherwise from the text.
+- **23 languages**, each with its own vocabulary. HiLight takes the language from the book file when the file names one, and otherwise from the text.
 - **Works offline** once opened, and can be added to a phone's home screen.
 - **No server, no account**: your words stay in your browser (IndexedDB). Words from your book go to the dictionary (Wiktionary, unless you set your own), including words on your page that are looked up ahead (Settings can turn this off). Once a day an anonymous visit count goes to GoatCounter (Settings can turn this off too). Help and Settings, on the Data tab, explain this in plain words.
 - **Backups**: a file with your words and settings, made and restored from Backups (in the ⋯ menu, and on Home). A weekly reminder offers one when 20 or more words changed.
@@ -51,7 +51,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173/hilight/` and drop an epub file. Press `?` for the keyboard shortcuts.
+Open `http://localhost:5173/hilight/` and drop a book file on the page. Press `?` for the keyboard shortcuts.
 
 A test epub with English, Spanish, Korean, Arabic and Chinese samples is at `public/test-multilingual.epub`.
 
@@ -80,9 +80,11 @@ Each of these steps costs requests, so a word with no entry takes longer to answ
 | Russian, Hindi, Finnish, Turkish | The browser | Search in Wiktionary |
 | Thai | The browser, then a Thai word list that joins pieces it cut | None |
 | Vietnamese | Syllables joined into words from a word list | None |
+| Indonesian | The browser | The word a verb is made from (membuat: buat), -nya, -ku, -mu and doubled words |
+| Ukrainian | The browser | The verb behind a participle (зроблений: зробити) and behind a verb in -ся (планується: планувати) |
 | English, Spanish, French, Italian, Portuguese, Dutch, Polish | The browser | None; the entries Wiktionary has for inflected forms |
 
-"The browser" means `Intl.Segmenter`, which splits Thai and other scripts without spaces too. In French and Italian, an elided article or pronoun ("l'", "qu'", "dell'") is split from its word. The analyser for each language is described under Word analysis. The language list is in `src/app/state.ts`.
+"The browser" means `Intl.Segmenter`, which splits Thai and other scripts without spaces too. In French and Italian, an elided article or pronoun ("l'", "qu'", "dell'") is split from its word. The analyser for each language is described under Word analysis. The language list is in `src/app/languages.ts`.
 
 ## Backup and restore
 
@@ -106,9 +108,10 @@ Credits and licences:
 - IPADIC, the Japanese dictionary (Nara Institute of Science and Technology, IPADIC licence)
 - [CC-CEDICT](https://cc-cedict.org/), the Chinese dictionary (MDBG, CC BY-SA 4.0)
 - Definitions come from Wiktionary (CC BY-SA)
+- For English words, the simple definitions shown first come from [Simple English Wiktionary](https://simple.wiktionary.org/), through the Wiktextract export (kaikki.org), under CC BY-SA 4.0; see `public/dictionaries/NOTICE.txt` and `tools/build-simple-english.py`
 - Korean verbs and adjectives the analysers would cut short (듯싶다, 가벼워지다) and the definitions of adjectives said twice (크디크다 "to be very big") are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0; see `tools/build-korean-headwords.ts`
 - Definitions of Korean words Wiktionary has no entry for (고스란히, 능청스럽다) come from the Korean Learners' Dictionary (한국어기초사전) of the National Institute of Korean Language (krdict.korean.go.kr), CC BY-SA 2.0 KR; see `tools/build-korean-learner-glosses.mjs`; so do the Hanja of about 8,000 words in the Korean family file (`tools/build-families.mjs ko <kaikki> <krdict folder>`)
-- Word families (the tree on a word's page, in 19 languages) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
+- Word families (the family tree beside a definition, in 21 languages) are built from Wiktionary through the Wiktextract export (kaikki.org), CC BY-SA 4.0, and for Norwegian compounds also from Bokmålsordboka's open data (Språkrådet and the University of Bergen, ord.uib.no); see `public/families/NOTICE.txt` and `tools/build-families.mjs`
 
 ## Sentence translation
 
@@ -141,7 +144,7 @@ VITE_TRANSLATION_MODELS=https://<user>.github.io/hilight-translation-models/ npm
 
 When only some pairs are hosted, list them in `VITE_TRANSLATION_PAIRS` (comma-separated pair folders, for example `esen,jaen,ennb`). A pair that is not listed is treated as unavailable, so the app goes to the link instead of asking for a download that would fail. Without the variable, every pair in `models.json` is assumed to be hosted.
 
-This project's models are in the repository `hilight-translation-models`, served by GitHub Pages, with 21 pairs: every language the app supports into English, and English into Norwegian (about 730 MB in all). `.env.production` and `.env.development` hold its address and that list, so `npm run build` and `npm run dev` use it without further setup. In the GitHub Actions workflow the same two variables can be set on the build step instead. `removeTranslationData()` in `src/translate/translator.ts` deletes the stored engine and models; Settings does not offer it yet.
+This project's models are in the repository `hilight-translation-models`, served by GitHub Pages, with 23 pairs: every language the app supports into English, and English into Norwegian (about 730 MB in all). `.env.production` and `.env.development` hold its address and that list, so `npm run build` and `npm run dev` use it without further setup. In the GitHub Actions workflow the same two variables can be set on the build step instead. `removeTranslationData()` in `src/translate/translator.ts` deletes the stored engine and models; Settings does not offer it yet.
 
 Credits and licences:
 
@@ -150,9 +153,10 @@ Credits and licences:
 
 ## Built-in voices
 
-**Listen** reads a word aloud with the device's own voice. Where the device has no voice of its own for the book's language (an online voice sends the text to its maker, so it does not count), or where the reader chose HiLight's voice in Settings, Reading, it uses a voice built into HiLight instead (`src/voice/`). The first time, the reader is asked before the download (about 63 MB for a Piper voice, 145 MB for Supertonic, plus about 34 MB of engine, shared by all voices). The files are checked against their SHA-256, kept in the browser's cache storage (`hilight-voice-data`), used offline afterwards, and listed with a Remove button on Settings, Data.
+**Listen** reads a word aloud with the device's own voice. Where the device has no voice of its own for the book's language (an online voice sends the text to its maker, so it does not count), or where the reader chose HiLight's voice in Settings, Reading, it uses a voice built into HiLight instead (`src/voice/`). The first time, the reader is asked before the download (about 63 MB for most Piper voices, 23 MB for the Ukrainian one, 145 MB for Supertonic, plus about 34 MB of engine, shared by all voices). The files are checked against their SHA-256, kept in the browser's cache storage (`hilight-voice-data`), used offline afterwards, and listed with a Remove button on Settings, Data.
 
 - Piper voices (VITS, one voice per language), run with ONNX Runtime Web; espeak-ng (in `@diffusionstudio/piper-wasm`) turns the text into phonemes. About 0.2 to 0.5 s for a word or sentence on a laptop, about 250 MB of memory while it speaks.
+- The Ukrainian voice comes with a list of the stressed vowel in about 129,000 common words (`scripts/voice-stress/uk.txt`, made from Wiktionary by `tools/build-voice-stress.py`): without the list, espeak-ng puts the stress in the right place in only 61 of every 100 of the 3,000 commonest words. `src/voice/stress.ts` moves the stress before the voice speaks.
 - Supertonic 3 for Arabic, Hindi, Italian, Japanese and Korean, which have no Piper voice with an open licence. It takes about 2 s a word on a laptop, at its normal quality (8 steps; fewer steps sound clearly worse), so the sound of the next words is made ahead while the reader is listening, and about 450 MB of memory.
 - Chinese and Thai have no voice yet: no open-licence voice was found.
 
@@ -207,13 +211,13 @@ To install it on a phone: on Android, open the site in Chrome and choose **Add t
 
 ## Deploy to GitHub Pages
 
-Push to `main` and the GitHub Actions workflow tests, builds and deploys the site. Set GitHub Pages to deploy from **GitHub Actions** in the repository settings.
+Work goes into the branch `dev`, and `dev` goes into `main` when a version is ready (see `docs/branches.md`). A push to `main` makes the GitHub Actions workflow test, build and deploy the site. Set GitHub Pages to deploy from **GitHub Actions** in the repository settings.
 
 Your site will be at `https://<username>.github.io/hilight/`.
 
 ## Dictionary setup
 
-Definitions come from [Wiktionary](https://en.wiktionary.org/), which gives definitions in English for words of many languages. To use another dictionary for a language, open Settings, the Data tab, press **Use another dictionary**, choose **your own dictionary link**, and enter a URL template with `{word}` (and optionally `{lang}`) as placeholders:
+Definitions come from [Wiktionary](https://en.wiktionary.org/), which gives definitions in English for words of many languages. For an English word, simple definitions from [Simple English Wiktionary](https://simple.wiktionary.org/) are shown first. To use another dictionary for a language, open Settings, the Data tab, press **Use another dictionary**, choose **your own dictionary link**, and enter a URL template with `{word}` (and optionally `{lang}`) as placeholders:
 
 ```
 https://api.example.com/{lang}/{word}
@@ -223,17 +227,85 @@ The API should return JSON; hilight tries to parse common response formats.
 
 ## How the code is organised
 
-TypeScript, [Preact](https://preactjs.com/) with signals for the interface, Vite for the build. `src/types.ts` holds the types the modules exchange.
+TypeScript, [Preact](https://preactjs.com/) with signals for the interface, Vite for the build. Vitest runs the unit tests.
 
-| Folder | What it does |
+The folders in the repository:
+
+| Folder | What it holds |
 |---|---|
-| `src/epub/` | Opens an epub (unzip, metadata, reading order, table of contents) and returns each chapter as sanitised HTML plus the chapter's own CSS. No rendering. |
-| `src/text/` | The one rule for what a word and a sentence are (`Intl.Segmenter`) and how a word is normalised. |
-| `src/vocab/` | Word levels (0 unknown, 1 learning, 2 known). `vocabulary.ts` keeps each language's saved words in memory and writes changes through to IndexedDB (`db.ts`); everything else reads levels from it and subscribes to its changes. Also whole-book scans and grouping by dictionary form. |
-| `src/practice/` | Practice with cards: the boxes and due dates (`schedule.ts`, pure, time passed in), where they are stored (`store.ts`), and the practice settings. The cards themselves are `src/app/components/PracticeView.tsx`. |
-| `src/dictionary/` | Lookups on Wiktionary or a custom URL, with a cache, and the dictionary forms of words. |
-| `src/reader/` | The book on screen, without any framework: a chapter is inserted into a shadow root (so the book's CSS and the app's cannot affect each other), every word is wrapped in a span, and `reader.ts` handles navigation and taps. It exposes its state as signals. |
-| `src/app/` | The interface. `state.ts` holds what is open and the settings, `actions.ts` the operations behind buttons and shortcuts, `shortcuts.ts` the one table that drives both the keyboard and the help dialog, `components/` the Preact components. |
+| `src/` | The app itself (next table) |
+| `public/` | Files the site serves as they are: starter books, dictionaries, word families, tables of word forms, and the pages for Help, Privacy and so on |
+| `tests/` | Unit tests |
+| `e2e/` | Browser tests, and the tools that take and compare screenshots |
+| `tools/` | Scripts run by hand: they build the data in `public/` and `src/`, measure how well a language works, and check releases |
+| `scripts/` | More build scripts, for the Chinese and Vietnamese word tables, the translation models, the voices and the test book |
+| `docs/` | How we design, write, test and release |
+| `.github/workflows/` | What GitHub runs on each pull request, after each merge and each night |
+
+Build steps for Vite, such as the service worker (`offline-plugin.ts`) and the content security policy (`csp-plugin.ts`), are at the top of the repository.
+
+### The folders in `src/`
+
+| To change... | Look in |
+|---|---|
+| how an epub is opened, cleaned and divided into chapters | `src/epub/`. It draws nothing on screen. |
+| how a PDF, Kindle, text or subtitle file becomes a book | `src/import/`, which writes each of them out as an epub |
+| the page of the book: showing a chapter, turning pages, keeping the reader's place, taps and swipes on words | `src/reader/`. It uses no interface framework. |
+| what counts as a word or a sentence, and how each language's text is split | `src/text/`, with the language packs in `src/text/analysers/` and the lists of grammar words in `src/text/grammar/` |
+| looking up a word: Wiktionary, the downloadable dictionaries, which definition comes first | `src/dictionary/` |
+| tables of word forms, and which dictionary word a form belongs to | `src/forms/` |
+| the family tree and the parts of a word | `src/families/` |
+| phrases, fixed expressions and grammar patterns, and finding them in the text | `src/phrases/` |
+| saved words and their levels, the books kept on the device, and counts over a whole book | `src/vocab/` |
+| the reader's own levels: their names, their looks and their order | `src/levels/` |
+| notes on words | `src/notes/` |
+| Practice: which card comes next, when a word is due, the wrong answers to choose from | `src/practice/` |
+| Sort words: which words wait, and one round of sorting | `src/pile/` |
+| the reading history | `src/diary/` |
+| translating a sentence on the device | `src/translate/` |
+| HiLight's own voices for Listen | `src/voice/` |
+| sounds, vibration and the device's own voice | `src/sound/` |
+| colours, type and spacing | `src/styles/`. `app.css` lists every style sheet in the order the browser reads them, and a later sheet wins over an earlier one. |
+| what every kind of download shares | `src/downloads/` |
+| screens, buttons, messages, settings and backups | `src/app/` (next section) |
+
+A few files lie directly in `src/`. `main.tsx` starts the app, `types.ts` holds the types the folders share, and `storage.ts` is the way to localStorage. The others are small helpers.
+
+**One rule holds between the folders:** `src/app/` may use all the others, but none of them may use `src/app/`. When code in another folder needs something from the app, the app hands it over. A test checks this (`tests/guards/general-code.test.ts`).
+
+### Inside `src/app/`
+
+The screens are in `src/app/components/`. Its folders are `word-panel/`, `vocab/`, `practice/`, `sort/`, `settings/`, `diary/` (History), `copies/` (Backups) and `frame/` (what every panel shares). The start page is `StartScreen.tsx`, Contents is `TocPanel.tsx` and Help is `HelpModal.tsx`.
+
+The code behind the screens lies side by side in `src/app/`. Most files have one job, described in the comment at the top. These are good places to start:
+
+| Job | Start with |
+|---|---|
+| The reading page, joined to the rest of the app | `book-reader.ts` (makes the one reader the whole app uses), `reading-part.tsx` (what is drawn while a book is open) |
+| What is on screen, and the reader's settings | `state.ts`, which passes on everything from the files that hold it, such as `what-is-open.ts` and `reading-settings.ts`. New state goes into the file for its job. |
+| Opening a book | `open-book.ts`, `book-language.ts`, `reading-place.ts` |
+| What a tap, a click or a drag on a word does | `taps.ts`, `gesture-scheme.ts`, `phrase-selection.ts` |
+| Opening a definition | `open-word.ts`, `definition-card.ts`, `pressed-word.ts` |
+| Going from word to word | `word-mode.ts`, `next-words-ahead.ts` |
+| What follows when words, the language or the book change | `actions.ts` |
+| Chapters: names, counts, how far the reader is | `book-chapters.ts`, `chapter-place.ts`, `chapter-end.tsx`, `reading-tracker.ts` |
+| Keyboard shortcuts | `shortcuts.ts`, the one table that the keys and the Help page both use |
+| Messages and Undo | `toasts.ts`, `offer-undo.ts`, `message-words.ts` |
+| Backups | `backup.ts`, which passes on what `make-backup.ts`, `restore-backup.ts` and `preview-backup.ts` do |
+| Language packs | `analysers.ts` |
+| Work done ahead of time | `prepare-ahead.ts`, the one place that decides when |
+
+### What happens when a reader marks a word
+
+This path goes through most of the parts above:
+
+1. `src/reader/gestures.ts` turns the touch into a tap on a word.
+2. `src/app/taps.ts` decides what a tap does under the reader's settings. It opens the definition, or gives the word a level.
+3. The level is set in `src/vocab/vocabulary.ts`, usually on the word's dictionary form, so that its other forms get it too. The saved words of each language are kept in memory.
+4. `vocabulary.ts` tells everything that listens. The reader draws the new highlight (`src/reader/level-paint.ts`), and counts and lists follow.
+5. Then the change is written to the browser's database (`src/vocab/db.ts`). If that fails, the reader is told, and the change is tried again.
+
+### Rules for showing a book
 
 Two reading rules follow from showing a chapter as one scrolling page. A book's own page layout is not applied, except vertical text: a Japanese or Chinese book set in vertical lines is shown that way, unless the reader chooses Across for it. And a word is whatever `Intl.Segmenter` finds in a block of text that contains a letter: numbers are not words, furigana is not text, and in French and Italian an elided article or pronoun ("l'", "qu'", "dell'") is split from its word.
 
@@ -262,9 +334,16 @@ npm run preview      # serve dist/ locally
 
 `node scripts/make-test-epub.js` rebuilds the test epub.
 
-Tests are in `tests/`, one file per area (`reader.test.ts`, `dictionary.test.ts`, `vocabulary.test.ts`). Files ending in `.test.tsx` render components with Testing Library and jsdom, some of them the whole `<App />`. IndexedDB is replaced by `fake-indexeddb`, and `tests/setup.ts` holds the shared set-up. The word analysers run in Node through the `-nodejs` builds of lindera in the dev dependencies. Network calls to Wiktionary are replaced by test doubles; no test needs a network.
+Unit tests are in `tests/`, one file per area (`reader.test.ts`, `dictionary.test.ts`, `vocabulary.test.ts`). `tests/guards/` checks the code itself, for example that no function grows too long. Files ending in `.test.tsx` render components with Testing Library and jsdom, some of them the whole `<App />`. IndexedDB is replaced by `fake-indexeddb`, and `tests/setup.ts` holds the shared set-up. The word analysers run in Node through the `-nodejs` builds of lindera in the dev dependencies. Network calls to Wiktionary are replaced by test doubles; no test needs a network.
 
-`npm run e2e` runs the end-to-end tests in `e2e/`: it builds the app, serves it, and drives the installed Google Chrome or Chromium headless over the DevTools protocol, with real taps, long presses and keys at phone and desktop size. It covers what jsdom cannot check: where words and the popup are on screen, paging, vertical and right-to-left text, word-by-word stepping, the backup file, and the offline reload. It needs no npm packages and no network (Wiktionary is answered from canned files), takes about 30 seconds, and is not part of `npm test`. See `e2e/README.md`.
+`npm run e2e` runs the browser tests in `e2e/`: it builds the app, serves it, and drives the installed Google Chrome or Chromium headless over the DevTools protocol, with real taps, long presses and keys at phone and desktop size. It covers what jsdom cannot check: where words and the popup are on screen, paging, vertical and right-to-left text, word-by-word stepping, the backup file, and the offline reload. It needs no npm packages and no network (Wiktionary is answered from recorded files), and is not part of `npm test`. There are more than 1,000 of these tests, and all of them together take two to three hours on one computer. While you work, run only the files your change touches:
+
+```bash
+node e2e/run.mjs --files=menus.e2e.mjs,keyboard.e2e.mjs   # only these files
+node e2e/run.mjs --most-used                              # what readers do most
+```
+
+GitHub runs the second set on every pull request. After each merge into `dev` it runs all of them, divided over six machines. See `e2e/README.md`.
 
 The build writes `dist/sw.js`, the service worker, from `src/service-worker.js` (see `offline-plugin.ts`). It lists every JavaScript and CSS file the build emits, so a part of the app that loads on demand is kept for offline use without further steps. The settings, help, vocabulary and contents panels and the analyser question are such parts, and `src/app/lazy.tsx` loads them.
 

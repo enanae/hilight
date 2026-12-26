@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, describe, expect, it } from 'vitest';
 import { otherReadingOf, readAsShownBefore, type MarkedWith } from '../src/text/analysers/japanese-both-readings';
+import { asRead } from '../src/text/analysers/kept-splits';
 import { readBesideOtherPack, readByMarkedWords } from '../src/text/analysers/japanese-marked-words';
 import { setAnalyser, tokenize, type Token } from '../src/text/tokenizer';
 
@@ -72,7 +73,7 @@ describe("the other pack's reading of the book", () => {
     { texts: ['雨だ。遊びに行く。'], pieces: [['雨', 'だ', '。', '遊び', 'に', '行く', '。']] },
     { texts: ['遊ぶ'], pieces: [['遊ぶ']], forms: true as const },
   ];
-  const reading = otherReadingOf<string>(parts, (_text, pieces) => pieces.map((text) => (text === '。' ? gap(text) : word(text))))!;
+  const reading = otherReadingOf<string>(parts.map(asRead), (_text, pieces) => pieces.map((text) => (text === '。' ? gap(text) : word(text))))!;
 
   it('has its paragraphs and their sentences, and no dictionary forms', () => {
     expect(reading(' 雨だ。遊びに行く。\n')).toHaveLength(7);

@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { reader } from '../src/app/book-reader';
 import { VocabPanel } from '../src/app/components/VocabPanel';
 import { correctionsOf, removeName } from '../src/app/corrections';
+import { clickChangesLevel } from '../src/app/level-ring';
 import { language, openVocabularyAt, panel, placedMessage, toasts, vocabFilter, vocabularySeek } from '../src/app/state';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { phraseStore, type SavedPhrase } from '../src/phrases/store';
@@ -12,6 +13,7 @@ import type { Book } from '../src/types';
 import { notForMe, setNotForMe } from '../src/vocab/not-for-me';
 import { vocabulary } from '../src/vocab/vocabulary';
 import { createList, deleteList, wordLists } from '../src/vocab/word-lists';
+import { pressesAreDeliberate } from './support/deliberate-press';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: vi.fn() }));
 
@@ -169,6 +171,7 @@ describe('the lists a reader made', () => {
     fireEvent.click(button('Keep it'));
     expect(wordLists('es')).toHaveLength(1);
     await pickInMenu('Delete this list');
+    pressesAreDeliberate();
     fireEvent.click(button('Delete'));
     expect(wordLists('es')).toEqual([]);
     expect(listed()).toEqual(WORDS);
@@ -230,7 +233,8 @@ it('says so when a level cannot be saved, and leaves the word as it was', async 
   await openPanel();
   vi.spyOn(vocabulary, 'set').mockRejectedValueOnce(new Error('full'));
   const word = screen.getByText('casa', { selector: '.vb-row-word' });
-  // A mouse click on a marked word moves it to its next level.
+  // A mouse click on a marked word moves it to its next level, for a reader whose clicks mark.
+  clickChangesLevel.value = true;
   fireEvent.pointerDown(word, { pointerType: 'mouse', button: 0, pointerId: 1 });
   fireEvent.pointerUp(word, { pointerType: 'mouse', button: 0, pointerId: 1 });
   fireEvent.click(word, { detail: 1 });

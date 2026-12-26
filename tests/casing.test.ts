@@ -7,7 +7,7 @@ import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import type { DictionaryEntry } from '../src/types';
 
 // These tests read the dictionary's own answers, so HiLight's definitions of common grammar words (grammar-senses.ts) stay out.
-for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'vi', 'zh']) {
+for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh']) {
   useGrammarSenses(language, '');
 }
 
@@ -41,6 +41,13 @@ const PAGES: Record<string, unknown> = {
   feuern: german('Verb', 'to fire'),
   Court: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'A surname.' }] }] },
   court: { en: [{ partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'a tribunal' }] }] },
+  China: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'a country in Asia' }] }] },
+  china: { en: [{ partOfSpeech: 'Noun', language: 'English', definitions: [{ definition: 'fine dishes' }] }] },
+  'Hà Nội': { vi: [{ partOfSpeech: 'Proper noun', language: 'Vietnamese', definitions: [{ definition: 'Hanoi' }] }] },
+  USA: { sv: [{ partOfSpeech: 'Proper noun', language: 'Swedish', definitions: [{ definition: 'United States' }] }] },
+  'Valko-Venäjä': { fi: [{ partOfSpeech: 'Proper noun', language: 'Finnish', definitions: [{ definition: 'Belarus' }] }] },
+  SE: { es: [{ partOfSpeech: 'Noun', language: 'Spanish', definitions: [{ definition: 'south-east' }] }] },
+  se: { es: [{ partOfSpeech: 'Pronoun', language: 'Spanish', definitions: [{ definition: 'himself' }] }] },
   May: { en: [{ partOfSpeech: 'Proper noun', language: 'English', definitions: [{ definition: 'the fifth month' }] }] },
   may: { en: [{ partOfSpeech: 'Verb', language: 'English', definitions: [{ definition: 'to be able to' }] }] },
 };
@@ -162,6 +169,11 @@ describe('an English word printed with a capital inside a sentence', () => {
     expect(meanings(await lookupWord('en', 'may', { printed: 'May', opening: true }))).toEqual(['to be able to']);
   });
 
+  it('looks a possessive up without its ’s, with the capital it is printed with', async () => {
+    expect(meanings(await lookupWord('en', 'china’s', { printed: 'China’s', opening: false }))).toEqual(['a country in Asia']);
+    expect(meanings(await lookupWord('en', 'china’s', { printed: 'china’s', opening: false }))).toEqual(['fine dishes']);
+  });
+
   it('keeps the lower-case answer apart, so a capitalised word is not taken for an ordinary word of the book (Pat McGrath)', async () => {
     await lookupWord('en', 'court', { printed: 'Court', opening: false });
     expect(peekDefinition('en', 'court')).toBeNull();
@@ -188,3 +200,52 @@ describe('an English word printed with a capital inside a sentence', () => {
   });
 });
 
+
+describe('a word with more than one capital', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', fetchMock);
+    routeFetch();
+    forgetMisses();
+    forgetRemembered();
+    forgetCompounds();
+  });
+  const said = async (language: string, word: string, printed: string, before: string) => {
+    const result = await lookupWord(language, word, { printed, opening: opensSentence(before), before });
+    return result.ok ? result.entry.definitions[0]!.text : result.reason;
+  };
+
+  it('is looked up as printed: Hà Nội, not Hà nội', async () => {
+    expect(await said('vi', 'hà nội', 'Hà Nội', 'Tôi sống ở ')).toBe('Hanoi');
+    expect(askedFor()[0]).toBe('Hà Nội');
+  });
+
+  it('is found at the start of a sentence too', async () => {
+    expect(await said('vi', 'hà nội', 'Hà Nội', '')).toBe('Hanoi');
+    expect(await said('sv', 'usa', 'USA', '')).toBe('United States');
+  });
+
+  it('keeps its capitals in its other forms', async () => {
+    expect(await said('fi', 'valko-venäjän', 'Valko-Venäjän', 'Hän asuu ')).toBe('Belarus');
+  });
+
+  it('is a short form after words in lower case, and any word in a heading in capitals', async () => {
+    expect(await said('es', 'se', 'SE', 'Viento del ')).toBe('south-east');
+    forgetRemembered();
+    expect(await said('es', 'se', 'SE', 'AQUÍ ')).toBe('himself');
+  });
+
+  it('is found from the Vocabulary list, which does not know how it was printed', async () => {
+    const saved = async (language: string, word: string) => {
+      const result = await lookupWord(language, word);
+      return result.ok ? result.entry.definitions[0]!.text : result.reason;
+    };
+    expect(await saved('vi', 'hà nội')).toBe('Hanoi');
+    expect(await saved('sv', 'usa')).toBe('United States');
+    expect(await saved('es', 'se')).toBe('himself');
+  });
+
+  it('is asked for as before when the printed word is not the saved one with capitals', () => {
+    expect(lookupCasing('vi', 'nội', 'Hà Nội', false)).toEqual({ casing: 'capital', capital: 'Nội' });
+    expect(lookupCasing('fr', 'claire', 'Claire', false)).toEqual({ casing: 'capital', capital: 'Claire' });
+  });
+});

@@ -30,7 +30,7 @@ export interface OwnWords {
 const DESCRIBES = /\b(the|with|after|before|and|see|literally|slang|colloquial|abbreviation|formal|written|politely|especially)\b/iu;
 
 /** The languages written in Latin letters, whose examples look like an English description but for their words. */
-const LATIN_SCRIPT: ReadonlySet<string> = new Set(['da', 'de', 'en', 'es', 'fi', 'fr', 'it', 'nb', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']);
+const LATIN_SCRIPT: ReadonlySet<string> = new Set(['da', 'de', 'en', 'es', 'fi', 'fr', 'id', 'it', 'nb', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']);
 
 /** A letter of a script other than Latin: in an English definition, only an example's or a reference's words use one. */
 const OTHER_SCRIPT = /[^\P{L}\p{Script=Latin}]/u;

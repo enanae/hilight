@@ -22,7 +22,7 @@
 〜ことができる	can, be able to	… こと|事 が|も|の|は? =できる|=出来る
 〜ことにする	decide to	… こと|事 に =する|=致す|=いたす
 〜ことになる	it is decided that; it turns out that, amounts to; (〜ことになっている) is supposed to	… こと|事 に =なる
-〜ようになる	come to do, reach the point where; (as 〜ようになっている) is made so that	!の|!な よう|様 に も? =なる
+〜ようになる	come to (do), reach the point where; (as 〜ようになっている) is made so that	!の|!な よう|様 に も? =なる
 〜ようにする	make sure to, try to	… よう|様 に =する
 〜ほうがいい	had better, should	… ほう|方 が =いい|=よい|=好い|=良い|=宜しい
 〜かもしれない	might, may, perhaps	… かも =しれる|=知れる
@@ -170,7 +170,7 @@
 〜こととなる	it is decided that; it turns out that, ends up (so)	… こと|事 と =なる
 〜感じがする	feel (as if) …, have a feeling that …	… 感じ が =する
 〜にかけて	from … through …, over (a time or place); (〜にかけては) when it comes to …	… に かけて|かけては
-〜のみ	(written) only …	… のみ
+〜のみ	only … (written)	… のみ
 〜を中心に	centred on …, mainly …	… を 中心 に|と
 〜まま	as it is, still …, left as it was	-る|-い|-ない|の|この|その|あの まま|儘
 〜を受けて	in response to …, following …; (literally) receives …	… を 受けて|受け
@@ -178,7 +178,7 @@
 〜に比べて	compared with …	… に 比べて|比べ|比べる|比べると|くらべて|較べて
 〜けれども	but, although …	… けれども|けれど|けど|けども
 〜ではない	is not	… で|じゃ は? ない|ありません|なかった|ありませんでした|ないです
-お〜になる (polite)	(polite, about someone else) does …: お帰りになる goes home, お考えになる thinks	お|御|ご|お-|ご-|!お金|!お茶|!お湯|!お腹|!ご飯|!お客|!お客さん|!お母さん|!お父さん|!お兄さん|!お姉さん|!お前|!お嫁|!ご主人|!お世話|!ご馳走|!お手本|!お手伝い|!お友達|!お家|!おばさん|!おじさん|!おばあさん|!おじいさん|!お嬢さん|!お姫様|!お兄ちゃん|!お姉ちゃん|!お母様|!お父様|!お嫁さん …1? に =なる
+お〜になる (polite)	does … (polite, about someone else): お帰りになる goes home, お考えになる thinks	お|御|ご|お-|ご-|!お金|!お茶|!お湯|!お腹|!ご飯|!お客|!お客さん|!お母さん|!お父さん|!お兄さん|!お姉さん|!お前|!お嫁|!ご主人|!お世話|!ご馳走|!お手本|!お手伝い|!お友達|!お家|!おばさん|!おじさん|!おばあさん|!おじいさん|!お嬢さん|!お姫様|!お兄ちゃん|!お姉ちゃん|!お母様|!お父様|!お嫁さん …1? に =なる
 〜になる	becomes …, turns into …	… に =なる|=成る
 〜にする	decides on …, makes it …; (after a describing word) acts …: 親切にする be kind	… !気|!手|!耳|!目|!口|!馬鹿|!ばか|!大事|!大切 に =する
 〜かける	half-done, in the middle of (doing); about to	-み=む|-き=く|-し=す|-い=う|-り=る|-べ=る|-け=る|-え=る|-め=る|-ち=つ|-び=ぶ|-ぎ=ぐ|-かけ=かける|-かけた=かける|-かける かけ|かける|かけた|かけの
@@ -1218,7 +1218,7 @@
 なぜ・誰・何〜か	why, who, what … as part of a sentence: なぜ来たか分からない don't know why he came, 誰が来るか知らない don't know who is coming	どの|どんな|なぜ|どうして|何故|どこ|誰|何|いつ|どう|どっち|どちら|どれ …6 か は|を|が|=分かる|=分る|=わかる|=解る|=判る|=知る|=しる|どう|=聞く|=尋ねる
 だんだん〜なる	gradually becomes …	だんだん|段々|次第に|しだいに …4 =なる
 いくら〜ても	no matter how …, however much …	いくら|幾ら …5? -て|-で も
-いくら〜たって	(spoken) no matter how …, however much …	いくら|幾ら …5 たって|だって
+いくら〜たって	no matter how …, however much … (spoken)	いくら|幾ら …5 たって|だって
 あまり〜ない	not very …, not much	あまり|余り|あんまり …4? -ない|-ません|-なかった|-ませんでした|-なくて|-ないだろう|-ないでしょう
 〜よりほかない	there is nothing to do but …, no choice but to …	… より ほか|外|他 に? ない|仕方|しかた|は
 ことによると	possibly, perhaps, it might be that …	ことに よる|よれ と|ば
@@ -1243,10 +1243,10 @@
 〜たい (split)	wants to …	!そう たい|たく|たくて|たかっ|たけれ
 〜そうなんだ	it looks like …, it seems …	… そうなん だ|です
 少し も〜ない	not at all, not in the least	少し|すこし も …4? -ない|-なかった|-ません|-ず|-ぬ|-ん
-いくら〜たって (split)	(spoken) no matter how …, however much …	いくら|幾ら …5? -た|-だ って
+いくら〜たって (split)	no matter how …, however much … (spoken)	いくら|幾ら …5? -た|-だ って
 〜にもかかわらず (old spelling)	despite …, although …	… に も 関 ら ず
 〜にかけて (one word)	through …, over a period or area	… にかけて|にかけては
-〜のごとく	(literary) like …, as …: 例のごとく as usual	… の|が =ごとし|=如し|ごとく|ごとき|如く|如き
+〜のごとく	like …, as … (literary): 例のごとく as usual	… の|が =ごとし|=如し|ごとく|ごとき|如く|如き
 〜から〜まで	from … to …, from … until …: 朝から晩まで from morning till night	… から …3 まで
 さすがの〜も	even someone as able as …: さすがの彼も困った even he was at a loss	さすが の …3 も
 無理もない	no wonder, it is only natural	=無理 も|は =ない
@@ -1261,10 +1261,10 @@
 〜よりむしろ	rather … than …: 映画よりむしろ社会 society rather than the film	… より も? むしろ
 〜より〜のほうが	… is more … than …: 犬より猫の方が好き I like cats better than dogs	… より も? …4 ほう|方 が
 あまり〜ので	because it was so …, so … that: あまり寒いので because it was so cold	あまり|余り|あんまり に? …4 ので
-〜だい	(male, casual) ends a question that has a question word: どこへ行くんだい where are you going?	どこ|誰|何|なに|どう|いつ|どんな|どうして|なぜ|どれ|どっち …6? だい $
-〜んだって	(spoken) they say …, I hear …: 雨なんだって I hear it's raining	… ん|の だ|です って $
-〜んだって (written together)	(spoken) they say …, I hear …: 来たんだって I hear you came	… ん|の だって $
-誰〜たって	(spoken) no matter who, what or how …: 誰が見たって whoever looks at it	何|なに|誰|だれ|どこ|どう|どんな|いつ …4 -た|-だ って
+〜だい	ends a question that has a question word (male, casual): どこへ行くんだい where are you going?	どこ|誰|何|なに|どう|いつ|どんな|どうして|なぜ|どれ|どっち …6? だい $
+〜んだって	they say …, I hear … (spoken): 雨なんだって I hear it's raining	… ん|の だ|です って $
+〜んだって (written together)	they say …, I hear … (spoken): 来たんだって I hear you came	… ん|の だって $
+誰〜たって	no matter who, what or how … (spoken): 誰が見たって whoever looks at it	何|なに|誰|だれ|どこ|どう|どんな|いつ …4 -た|-だ って
 いくら〜でも	no matter how …, however …: いくら丈夫でも however strong it is	いくら|幾ら …5 でも
 どうでもいい, どっちでもいい	any … will do, … does not matter: どっちでもいい either is fine	どう|どっち|どちら|どこ|どれ|いつ で? も|でも =いい|=よい|=好い|=良い|=構う|=かまう
 どんな〜でも	any … at all, whatever …: どんな時でも at any time	どんな …3 でも
@@ -1274,7 +1274,7 @@
 〜可能性がある	there is a chance that …, may …	… 可能 性 が|も|は =ある|=高い|=低い|=ない
 ついこの間	just the other day, only recently	つい この間|このあいだ|この前
 物は言いよう	it all depends on how you put it	=物|=もの は 云いよう|言いよう|いいよう|見よう
-〜たまえ	(male, old-fashioned, to an equal or junior) do …: 坐りたまえ sit down	… たまえ|給え
+〜たまえ	do … (male, old-fashioned, to an equal or junior): 坐りたまえ sit down	… たまえ|給え
 〜るところだ	be about to …, be just going to …; after -ている, be in the middle of …: これから出るところだ I am just about to leave	-る|-う|-く|-す|-つ|-む|-ぶ|-ぐ|-ぬ ところ|所 だ|です|だった|でした|である|であった
 役にも立たない	of no use at all	=役 に も =立つ
 口を切る	break the silence, be the first to speak; open (a bottle, a cigar)	=口 を =切る
@@ -1290,9 +1290,9 @@
 朝から晩まで	from morning till night, all day long	=朝 =から =晩 =まで
 時によると	sometimes, depending on the occasion; perhaps	時に よる|よれ と|ば
 〜気遣いはない	there is no fear that …, no danger of …	気遣い|気づかい|遣 は|も =ない|ありません|あるまい
-〜んだい	(casual, mostly male) asks for an explanation: どうしたんだい what's the matter?	… ん|の だい
-〜なもし	(Matsuyama dialect, polite) sentence ending, softening like ね or よ	な もし
-〜やしない	(spoken, emphatic) not … at all: 構やしない doesn't matter a bit	… や しない|しません|しなかった|せん|せぬ
+〜んだい	asks for an explanation (casual, mostly male): どうしたんだい what's the matter?	… ん|の だい
+〜なもし	(sentence ending, softening like ね or よ; Matsuyama dialect, polite)	な もし
+〜やしない	not … at all (spoken, emphatic): 構やしない doesn't matter a bit	… や しない|しません|しなかった|せん|せぬ
 どうしていいか	what to do, when at a loss: どうしていいか分からない don't know what to do	どうして =いい|=よい か
 そこへ行くと	in that respect, by comparison, whereas	=そこ =へ =行く|=いく と
 ようやくの事で	at last, with great difficulty, barely	=ようやく|=漸く|=やっと =の =事|=こと =で
@@ -1306,8 +1306,8 @@
 惜しいことをした	what a shame, that's a real loss	=惜しい =こと|=事 =を =する
 どうかこうか	somehow or other, barely	どう かこう か
 何という	what a …!, how …!: 何という美しさ what beauty	=何|なん という
-おいでになる	(polite) comes, goes, is here	=おいで|=お出で に =なる
-お〜なさい	(polite) please do …: お休みなさい good night, お掛けなさい do sit down	お|御 …1 なさい|なさいまし|なさいませ
+おいでになる	comes, goes, is here (polite)	=おいで|=お出で に =なる
+お〜なさい	please do … (polite): お休みなさい good night, お掛けなさい do sit down	お|御 …1 なさい|なさいまし|なさいませ
 〜だの〜だの	things like … and …, often when complaining	… だの …4 だの
 まるで〜ない	not … at all	まるで|丸で …4? -ない|-ません|-なかった
 〜な顔をする	looks …, wears a … face: 嫌な顔をする look annoyed	… な|の? 顔 を =する
@@ -1395,16 +1395,16 @@
 耳が遠い	hard of hearing	=耳 が =遠い
 〜って何	what is …?, what does … mean?	… って 何|なん|なに
 大変なことになる	get into serious trouble	大変 な こと|事 に =なる
-〜とした (how it looks)	(after a word like 黒々 or ふんわり) looking …, feeling …: ふんわりとした soft and fluffy	-々|-り|晴れ晴れ|生き生き|いきいき と した|して|している
+〜とした (how it looks)	looking …, feeling … (after a word like 黒々 or ふんわり): ふんわりとした soft and fluffy	-々|-り|晴れ晴れ|生き生き|いきいき と した|して|している
 〜じゃだめ	… won't do, … is no good	… じゃ|では だめ|ダメ|駄目
 # Added 17 Dec 2026 evening (held-out Kakuyomu stories): what the judges found missing
 〜と申します	my name is …, I am called …, said humbly	… と 申し|申す ます?
-〜がる	(after a feeling word) shows signs of …, acts …: 嫌がる is reluctant, 欲しがる wants, 怖がる is scared	… がる|がっ|がら|がり|がれ
+〜がる	shows signs of …, acts … (after a feeling word): 嫌がる is reluctant, 欲しがる wants, 怖がる is scared	… がる|がっ|がら|がり|がれ
 〜への	to …, toward … (before a noun): 人々への贈り物 a gift to people	… へ の
 〜とは思えない	hard to believe that …, doesn't seem like …	… と は 思え =ない
 〜のか	is it that …?, so …?, when asking or wondering	-る|-た|-い|-ない|だ の か $
 〜だけでも (written together)	even just …, … alone	… だけ でも
-〜だって (even)	(spoken) even …, … too: 誰だって anyone at all, ぼくだって me too	… だって
+〜だって (even)	even …, … too (spoken): 誰だって anyone at all, ぼくだって me too	… だって
 ため息をつく	to sigh	ため息|溜息|溜め息 を =つく|=吐く
 音がする, 匂いがする	there is a sound, … can be heard; there is a smell	音|におい|匂い|声 が =する
 それはない	no way, that's not it, that can't be	それ は =ない
@@ -1412,12 +1412,12 @@
 何でもない	it's nothing, nothing at all	何|なん で|でも も? ない|ありません|なかった
 〜でも (even)	even …: 雨の日でも even on a rainy day	!何|!なん|!誰|!どこ|!いつ で も >!ある|!あり-|!あっ-|!ない|!なく-
 〜ものなのだ	that's just how it is, … is like that	もの|もん な の だ|です|でした
-〜のこと (about)	(after a person) him, her; about …: 彼のことが好き likes him	… の こと|事 を|が|は|も
+〜のこと (about)	him, her (after a person); about …: 彼のことが好き likes him	… の こと|事 を|が|は|も
 # Added 17 Dec 2026 evening, round 22 (held-out Kakuyomu stories)
 あまりの〜に	because of the sheer …: あまりの衝撃に from the sheer shock	あまり の …2 に
 どうしたら	what should I do, how can we …	どう し たら|ば
 なんてことだ	what a thing!, oh no!	なんて こと|事 だ|です
-〜もの (sentence end)	(spoken, at the end) because, after all: 入れませんものね because you can't get in, after all	-ん|-ない|-だ|-い|-る|-た もの|もん ね|な? $
+〜もの (sentence end)	because, after all (spoken, at the end): 入れませんものね because you can't get in, after all	-ん|-ない|-だ|-い|-る|-た もの|もん ね|な? $
 〜って言う	is called …, they say …	… って =言う|=いう
 いびきをかく	to snore	いびき|鼾 を =かく
 〜というのか	what on earth …?, is it …?	… という の か $
@@ -1451,7 +1451,7 @@
 # Added 17 Dec 2026 evening, round 26 (held-out Kakuyomu stories)
 〜てたまらない	so … I can't stand it, unbearably …	-て|-で =たまらない|=堪らない|たまりません
 〜たらだめ	must not …, you shouldn't …	-たら|-ては|-ちゃ|-じゃ =駄目|=だめ|=ダメ
-〜ないと (have to)	(spoken) have to …, must …	-ない と ね|な|よ|ねえ|なあ
+〜ないと (have to)	have to …, must … (spoken)	-ない と ね|な|よ|ねえ|なあ
 〜てくれてありがとう	thank you for …ing	-てくれて|-でくれて ありがとう|ありがとう-
 手に入る	to come into your hands, to get hold of	手 に =入る|=はいる
 身に着ける	to wear, put on; to learn a skill	身 に =着ける|=付ける|=つける

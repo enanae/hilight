@@ -2,7 +2,8 @@
  * Other forms of a word to look up when the dictionary has no entry for the
  * form found in the text: per language, most likely first.
  */
-import { ARABIC_MARKS } from '../text/word-key';
+import { turkishForms } from './turkish-endings';
+import { ARABIC_MARKS, primaryLanguage } from '../text/word-key';
 import { analysedHead } from '../text/tokenizer';
 import { koreanForms } from './korean-particles';
 import { tableForm } from '../forms/registry';
@@ -56,6 +57,9 @@ const letters = (word: string) => [...word].length;
 /** The feminine, dual and plural endings of an adjective in ـيّ (وحشية, وحشيات, وحشيتان, وحشيين), after its ي. */
 const NISBA_ENDING = /ي(?:ة|ات|تان|تين|ين|ون)$/;
 
+/** A word printed with a written tanween (شبهًا "a likeness"): no pronoun is ever joined to it, so its ـها is its own. */
+const TANWEEN_END = /\u064Bا?$|ا\u064B$/u;
+
 /** A word printed ending in a doubled ي (a shadda on it), as عَلَيَّ "on me" and إِلَيَّ "to me" are. */
 const DOUBLED_YA_END = /ي[\u064B-\u0650\u0652]*\u0651[\u064B-\u0650\u0652]*$/u;
 
@@ -78,9 +82,25 @@ function withoutPronoun(word: string, doubledYa = false): string[] {
   return withoutPronounStem(stem, pronoun, doubledYa);
 }
 
+/**
+ * A stem in ت is a noun in ة (وفاتها is وفاة "her death"), a word that ends in ت itself (صوتها is صوت "her voice") or a
+ * verb's past (جعلتها "she made her"). The noun in ة goes first when it is a dictionary word and the stem is not one.
+ */
+function feminineFirst(stem: string): string[] {
+  const noun = `${stem.slice(0, -1)}ة`;
+  return tableForm('ar', noun) === noun && tableForm('ar', stem) !== stem ? [noun, stem] : [stem, noun];
+}
+
+/** A stem in ا is mostly a verb in ى (ارتداها is ارتدى "to wear" with ـها, not the dual ارتدا), unless the word in ا is one itself (عصاها "her stick"). */
+function endingInYaFirst(stem: string): string[] {
+  const inYa = `${stem.slice(0, -1)}ى`;
+  return tableForm('ar', inYa) !== null && tableForm('ar', stem) !== stem ? [inYa, stem] : [stem];
+}
+
 /** The stem left once the pronoun is taken off, and the stem as the dictionary writes it (see withoutPronoun). */
 function withoutPronounStem(stem: string, pronoun: string, doubledYa: boolean): string[] {
-  if (stem.endsWith('ت')) return [stem, `${stem.slice(0, -1)}ة`];
+  if (stem.endsWith('ت')) return feminineFirst(stem);
+  if (stem.endsWith('ا')) return endingInYaFirst(stem);
   if (/[ئؤ]$/u.test(stem)) return [`${stem.slice(0, -1)}ء`, stem];
   if (stem.endsWith('ي')) return [stem, `${stem.slice(0, -1)}ى`];
   // A printed doubled ي is the ى and the pronoun as one (عَلَيَّ): that form first, before a stem without it (عل).
@@ -123,11 +143,25 @@ function withoutFront(word: string): string {
 }
 
 /** The word, then its forms without a joined pronoun and without an ending, most likely first. */
-function withoutBack(word: string, doubledYa = false): string[] {
-  const forms = [word, ...withoutPronoun(word, doubledYa)];
+function withoutBack(word: string, doubledYa = false, tanween = false): string[] {
+  const forms = [word, ...(tanween ? [] : withoutPronoun(word, doubledYa))];
   const ended = withoutEnding(forms[forms.length - 1]!);
   return ended === forms[forms.length - 1] ? forms : [...forms, ended];
 }
+
+/**
+ * The fewest letters of a stem whose first و or ف is taken for its own. A shorter one is more often "and" with a short
+ * word: وكلهم is و + كلهم "and all of them", not وكل "to authorise".
+ */
+const MIN_OWN_FIRST_LETTER = 4;
+
+/**
+ * The word without its pronoun when the table of forms knows it with its first و or ف: وصوله is وصول "his arrival",
+ * not و + صوله (new text, 24 Dec 2026). Not asked where the rest is a
+ * word with the article: والتي is و + التي "and which", but والدها is والد "her father".
+ */
+const ownFirstLetter = (bare: string): string[] =>
+  withoutPronoun(bare).filter((stem) => letters(stem) >= MIN_OWN_FIRST_LETTER && tableForm('ar', stem) !== null);
 
 /**
  * Other forms of an Arabic word, most likely first: without its marks and a conjunction, then without what else is
@@ -139,6 +173,7 @@ function withoutBack(word: string, doubledYa = false): string[] {
  */
 function arabicForms(word: string): string[] {
   const doubledYa = DOUBLED_YA_END.test(word.normalize('NFC'));
+  const tanween = TANWEEN_END.test(word.normalize('NFC'));
   const bare = word.replace(ARABIC_MARKS, '');
   const unjoined = withoutConjunction(word);
   const base = letters(unjoined) >= MIN_ARABIC_LETTERS ? unjoined : bare;
@@ -146,13 +181,14 @@ function arabicForms(word: string): string[] {
   // A first و or ف the table of forms knows as the word's own letter goes before the word without it: فكرتي "my idea"
   // is فكرة, not ف + كرتي, a form of كرى "to dig" (hand check of modern Arabic pages, 18 Dec 2026).
   const own = base !== bare ? tableForm('ar', bare) : null;
+  const ownBeforePronoun = base !== bare && !(ARABIC_ARTICLE.test(base) && tableForm('ar', base) !== null) ? ownFirstLetter(bare) : [];
   // A word with the article has no pronoun on its end: without the article it is most likely the word itself
   // (الياباني is ياباني "Japanese", not اليابان "Japan" with ـي), so that form comes before any end is taken off.
   const article = ARABIC_ARTICLE.test(base) ? [base, front, ...withOwnLam(base)] : [];
   // A first و with a fatha may still be the word's own when the word is an adjective in ـيّ with its feminine or plural
   // ending: وَحْشِيَّةٍ is وحشي "wild", not و "and" with حشية (Arabic starter check, 18 Dec 2026).
   const nisba = base !== bare && NISBA_ENDING.test(bare) ? [bare.replace(NISBA_ENDING, 'ي')] : [];
-  const forms = [bare, ...(own ? [own] : []), ...nisba, ...article, ...withoutBack(base, doubledYa), ...(front === base ? [] : withoutBack(front, doubledYa))];
+  const forms = [bare, ...(own ? [own] : []), ...ownBeforePronoun, ...nisba, ...article, ...withoutBack(base, doubledYa, tanween), ...(front === base ? [] : withoutBack(front, doubledYa, tanween))];
   forms.push(...[...forms].reverse().flatMap(withoutPluralAt).slice(0, 1));
   return [...[...new Set(forms)].filter((form) => letters(form) >= MIN_ARABIC_LETTERS), ...prepositionOnly(base)];
 }
@@ -417,28 +453,6 @@ function portugueseForms(word: string): string[] {
   return ending && stem.length > 0 ? [stem + ending] : [];
 }
 
-/**
- * Turkish endings written onto a noun or adjective, longest first: plural, then "my", "your", "our", "its" (first-page
- * check, 9 Dec: babam "my father" and meşguller "they are busy" had no definition while baba and meşgul had one).
- */
-const TURKISH_ENDINGS = [
-  'ımız', 'imiz', 'umuz', 'ümüz', 'ınız', 'iniz', 'unuz', 'ünüz', 'ları', 'leri', 'lar', 'ler',
-  'sı', 'si', 'su', 'sü', 'ım', 'im', 'um', 'üm', 'm', 'ı', 'i', 'u', 'ü',
-];
-const MIN_TURKISH_STEM = 2;
-
-/** The Turkish word without one ending, then without a plural before it (kitaplarım: kitaplar, kitap). */
-function turkishForms(word: string): string[] {
-  const cut = (w: string) => {
-    const ending = TURKISH_ENDINGS.find((e) => w.endsWith(e) && [...w].length - [...e].length >= MIN_TURKISH_STEM);
-    return ending ? w.slice(0, -ending.length) : null;
-  };
-  const once = cut(word);
-  if (once === null) return [];
-  const twice = /l[ae]r$/u.test(once) && [...once].length - 3 >= MIN_TURKISH_STEM ? once.slice(0, -3) : null;
-  return twice ? [once, twice] : [once];
-}
-
 /** Dutch words shorter than this are not cut: their ending is likely part of the word (bede, rede). */
 const MIN_DUTCH_STEM = 3;
 
@@ -520,11 +534,75 @@ function withoutFinnishOwner(word: string): string | null {
   return longVowel ? (longVowel[1] ?? null) : null;
 }
 
+/** The 's of an English possessive ("the bank's closure"), with either apostrophe. */
+const ENGLISH_OWNER = /['’]s$/iu;
+
+/** The word before an English possessive's 's, as printed (China's: China); null for any other word. */
+export const englishOwner = (language: string, word: string): string | null =>
+  primaryLanguage(language) === 'en' && ENGLISH_OWNER.test(word) ? word.replace(ENGLISH_OWNER, '') : null;
+
+/** Wiktionary has pages for it's and who's, and none for bank's. */
+function englishForms(word: string): string[] {
+  const owner = englishOwner('en', word);
+  return owner ? [owner] : [];
+}
+
+/** The fewest letters an Indonesian root has once a front or an ending is taken off (ber|temu, but not be|ras). */
+const MIN_INDONESIAN_ROOT = 4;
+/**
+ * What Indonesian builds words with: the fronts ber- "having, doing", ter- "most, happens to be", se- "one, as … as",
+ * pe- and me- (which change a verb's first letter: pemilih from pilih, penulis from tulis) and ke-, and the endings
+ * -kan, -i and -an. Each front with the letters its word may have lost.
+ */
+const INDONESIAN_FRONTS: readonly (readonly [front: string, ...lost: string[]])[] = [
+  ['memper', ''],
+  ['diper', ''],
+  ['pember', ''],
+  ['meny', 's'],
+  ['peny', 's'],
+  ['meng', '', 'k'],
+  ['peng', '', 'k'],
+  ['mem', '', 'p'],
+  ['pem', '', 'p'],
+  ['men', '', 't'],
+  ['pen', '', 't'],
+  ['ber', ''],
+  ['ter', ''],
+  ['per', ''],
+  ['me', ''],
+  ['pe', ''],
+  ['ke', ''],
+  ['se', ''],
+  ['di', ''],
+];
+const INDONESIAN_ENDINGS = ['kan', 'an', 'i'] as const;
+
+/**
+ * The words an Indonesian word may be built from, for one no dictionary and no table has: berkompetisi "to compete" is
+ * built on kompetisi "competition", kebisingan "noise" on bising "noisy". The root's definition says most of what the
+ * word means, where the reader otherwise got none. A word the table reads whole (kepalanya: kepala) is that word alone:
+ * taking more off finds others (pala "nutmeg").
+ */
+function indonesianForms(word: string): string[] {
+  const read = tableForm('id', word);
+  if (read !== null) return [read];
+  const lower = word.toLowerCase().replace(/(?:nya|ku|mu)?(?:lah|kah|pun)?$/u, '');
+  const ending = INDONESIAN_ENDINGS.find((e) => lower.endsWith(e));
+  const stems = ending ? [lower, lower.slice(0, -ending.length)] : [lower];
+  const roots = stems.flatMap((stem) => {
+    const front = INDONESIAN_FRONTS.find(([f]) => stem.startsWith(f));
+    return front ? front.slice(1).map((lost) => lost + stem.slice(front[0].length)) : [];
+  });
+  return [...roots, ...stems.slice(1)].filter((root) => root.length >= MIN_INDONESIAN_ROOT && tableForm('id', root) !== null);
+}
+
 const FORMS: Record<string, (word: string) => string[]> = {
+  id: indonesianForms,
   fi: finnishForms,
   ar: arabicForms,
   da: (word) => nordicForms('da', word),
   de: germanForms,
+  en: englishForms,
   ko: koreanForms,
   nl: dutchForms,
   nb: (word) => nordicForms('nb', word),

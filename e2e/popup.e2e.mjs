@@ -456,3 +456,106 @@ export async function laptopCardLevelsStayPutAsTheAnswerArrives(ctx) {
     await page.close();
   }
 }
+
+/** Where the level buttons stand, in whole px. */
+const levelRow = (page) =>
+  page.evaluate(() => {
+    const buttons = [...window.__e2e.popup().querySelectorAll('.level-band button')];
+    return buttons.map((button) => {
+      const r = button.getBoundingClientRect();
+      return { name: button.getAttribute('aria-label') ?? button.textContent, x: Math.round(r.left), y: Math.round(r.top) };
+    });
+  });
+
+/** Opens the panel of a word at this share of the screen's height, as a reader does on the device. */
+async function openWordAt(page, text, fraction, press) {
+  const rect = await page.evaluate(
+    (wanted, f) => {
+      const span = window.__e2e.words().find((word) => word.textContent === wanted);
+      span.scrollIntoView({ block: 'center' });
+      document.querySelector('.epub-scroller').scrollBy(0, span.getBoundingClientRect().top - f * innerHeight);
+      return window.__e2e.rect(span);
+    },
+    text,
+    fraction,
+  );
+  await page[press](rect.x, rect.y);
+}
+
+/**
+ * The first word after a book is opened: its definition shows before the table of forms is in use, and the line on its
+ * form (or a noun's article and plural) comes a moment later. The level buttons stay where they are all the while, so
+ * a press already on its way lands on them. On a laptop they moved 28 to 34 px down (found on 2.4.0, 24 Dec 2026). A
+ * word on the screen's first lines, and one in a chapter too short to scroll, cannot be scrolled up for it.
+ */
+export async function levelsStayPutAsTheFormsArrive(ctx) {
+  const laptop = [{ width: 1280, height: 800, mobile: false }, 'rightClick'];
+  const tablet = [{ width: 820, height: 1180, mobile: true }, 'longPress'];
+  const phone = [{ width: 375, height: 812, mobile: true }, 'click'];
+  const verb = ['spanish', 'hablaba', 'was doing'];
+  const noun = ['germanLongWord', 'Geschwindigkeitsbegrenzung', 'plural'];
+  const openings = [
+    [...laptop, ...verb, 0.08],
+    [...laptop, ...verb, 0.4],
+    [...laptop, ...noun, 0.3],
+    [...tablet, ...verb, 0.08],
+    [...tablet, ...noun, 0.3],
+    [...phone, ...verb, 0.3],
+  ];
+  for (const [size, press, book, word, lateText, fraction] of openings) {
+    const which = `${word} at ${fraction * 100} % of a screen ${size.width} px wide`;
+    const page = await ctx.newPage({ ...size, formTables: 'real' });
+    const release = page.holdRequests('/forms/');
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books[book]);
+    await page.settled({ atLeast: 600 });
+    await openWordAt(page, word, fraction, press);
+    await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band') && !/Looking up/.test(window.__e2e.popup().textContent), { message: `the definition of ${which}` });
+    await page.settled({ atLeast: 600 });
+    const before = await levelRow(page);
+    release();
+    await page.waitFor((text) => window.__e2e.popup()?.textContent.includes(text), { timeout: 15_000, message: `the line that comes late for ${which}` }, lateText);
+    await page.settled({ atLeast: 400 });
+    const after = await levelRow(page);
+    const moved = before.filter((button, i) => Math.abs(button.y - after[i].y) > 1 || button.x !== after[i].x);
+    assert.deepEqual(moved, [], `the level buttons stay where they are for ${which}`);
+    await page.close();
+  }
+}
+
+/**
+ * A second word opened on a laptop leaves the page where it is, but for what its own card grows by (the rule above). The
+ * card is first drawn where the last word's stood, and measured there the page was scrolled by the distance between the
+ * two cards (up to 214 px, 24 Dec 2026).
+ */
+export async function laptopASecondWordLeavesThePageWhereItIs(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  const now = () =>
+    page.evaluate(() => {
+      const { top, bottom } = window.__e2e.popup().getBoundingClientRect();
+      return { scrolled: document.querySelector('.epub-scroller').scrollTop, card: bottom - top };
+    });
+  for (const down of [0.2, 0.5]) {
+    const word = await page.evaluate((share) => {
+      const span = window.__e2e.words().find((w) => w.getBoundingClientRect().top >= share * innerHeight && w.textContent.length > 4);
+      return { text: span.textContent, ...window.__e2e.rect(span) };
+    }, down);
+    // Its definition is still on its way as the card is drawn.
+    const release = page.holdRequests(encodeURIComponent(word.text));
+    const start = await page.evaluate(() => document.querySelector('.epub-scroller').scrollTop);
+    await page.rightClick(word.x, word.y);
+    await page.waitFor((w) => window.__e2e.popupLabel()?.endsWith(w), { message: `the card on ${word.text}` }, word.text);
+    await page.settled({ atLeast: 300 });
+    const drawn = await now();
+    assert.equal(drawn.scrolled, start, `opening ${word.text} scrolls nothing`);
+    release();
+    await page.settled({ atLeast: 400 });
+    const answered = await now();
+    const grown = Math.max(0, answered.card - drawn.card);
+    assert.ok(answered.scrolled - start <= grown + 1, `the page moved ${answered.scrolled - start} px for ${word.text}, whose card grew ${grown} px`);
+    await page.key('Escape');
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the card closed' });
+  }
+}

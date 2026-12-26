@@ -1,0 +1,428 @@
+/**
+ * The word panel and the phrase panel on a phone: the pressed word stays in view, one phrase outline at a time, Previous
+ * and Next from a phrase, and room for three lines of the part that scrolls with five and six levels on a small phone
+ * (375 × 667). Found on an iPhone with a real novel (docs/real-book-test-report.md).
+ *
+ * With E2E_SHOTS set to a folder, the panels are also photographed there (five levels in light and dark, at 375 × 667
+ * and 375 × 812, and six levels).
+ */
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+import { pointsAlong } from './lib/points.mjs';
+
+export const knownDefects = {};
+
+const SHOTS = process.env.E2E_SHOTS ?? '';
+const SMALL = { width: 375, height: 667 };
+const TALL = { width: 375, height: 812 };
+const DESKTOP = { width: 1280, height: 800, mobile: false };
+
+/** The owner's five levels, and six. */
+const LEVELS = {
+  3: [
+    { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+    { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+    { id: 2, name: 'Known', color: 'green', style: 'none' },
+  ],
+  5: [
+    { id: 0, name: 'Unknown', color: 'red', style: 'underline' },
+    { id: 1, name: 'Learning', color: 'orange', style: 'highlight' },
+    { id: 3, name: 'Familiar', color: 'amber', style: 'highlight' },
+    { id: 4, name: 'Almost there…', color: 'teal', style: 'highlight' },
+    { id: 2, name: 'Known', color: 'green', style: 'none' },
+  ],
+  6: [
+    { id: 0, name: 'Unknown', color: 'violet', style: 'underline' },
+    { id: 1, name: 'Learning', color: 'amber', style: 'highlight' },
+    { id: 3, name: 'Learning 2', color: 'blue', style: 'highlight' },
+    { id: 4, name: 'Seen often', color: 'teal', style: 'text' },
+    { id: 5, name: 'Almost known to me', color: 'orange', style: 'underline' },
+    { id: 2, name: 'Known', color: 'green', style: 'none' },
+  ],
+};
+
+const section = (partOfSpeech, senses) => ({ partOfSpeech, language: 'Spanish', definitions: senses.map((definition) => ({ definition, examples: [] })) });
+/** A long entry, more than the sheet's default height holds. */
+const LONG_ENTRY = {
+  es: [
+    section('Noun', [
+      'time (the indefinite continued progress of existence and events in the past, present and future regarded as a whole)',
+      'weather (the state of the atmosphere at a given place and time, with respect to temperature, wind and cloudiness)',
+      'tense (a grammatical category that places the action or state expressed by a verb in the past, present or future)',
+    ]),
+    section('Noun', [
+      'half (one of the two equal periods into which a football, basketball or hockey match is divided)',
+      'movement (one of the main sections of a symphony, sonata or other long musical work)',
+      "stage (a distinct period in the development or course of a process, a project or a person's life)",
+    ]),
+  ],
+};
+
+async function withLongEntries(ctx, words, run) {
+  const saved = words.map((w) => ctx.fixtures.definitions[w]);
+  for (const w of words) ctx.fixtures.definitions[w] = LONG_ENTRY;
+  try {
+    return await run();
+  } finally {
+    words.forEach((w, i) => {
+      if (saved[i] === undefined) delete ctx.fixtures.definitions[w];
+      else ctx.fixtures.definitions[w] = saved[i];
+    });
+  }
+}
+
+/** A page with the Spanish book, `count` levels, a theme, and the chapter "La montaña" when `mountain`. */
+async function openBook(ctx, { size = TALL, count = 3, theme = '', mountain = false, gestures = 'ring' } = {}) {
+  assert.ok(LEVELS[count].every((l) => ['violet', 'blue', 'teal', 'green', 'amber', 'orange', 'red', 'grey'].includes(l.color)), 'curated colours only');
+  const page = await ctx.newPage({ ...size, formTables: 'small', gestures });
+  await page.goto(ctx.appUrl);
+  await page.evaluate(
+    (levels, t) => {
+      localStorage.setItem('hilight-fetch-ahead', 'off');
+      localStorage.setItem('hilight-levels', JSON.stringify(levels));
+      // The page closed before may still store its reading place after this page's storage was cleared, which would
+      // show What changed (what-changed.ts) over the footline: these tests are not about it.
+      localStorage.setItem('hilight-told-quieter-screen', '1');
+      if (t) localStorage.setItem('hilight-theme', t);
+    },
+    LEVELS[count],
+    theme,
+  );
+  await page.reload();
+  await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
+  await page.openBook(ctx.books.spanish);
+  const shown = await page.evaluate(() => window.__e2e.popup() === null && Object.keys(JSON.parse(document.querySelector('#footline .footline-counts').dataset.hlCounts)).length);
+  assert.ok(shown >= count, `the ${count} levels are in use (${shown} levels counted under the footline)`);
+  if (mountain) {
+    await page.waitFor(() => performance.getEntriesByName('hilight forms es', 'measure').length > 0, { timeout: 15_000, message: 'the Spanish table in use' });
+    // The book settled first: on a busy machine a press on Menu made while it was still settling sometimes opened
+    // nothing (seen with the page opening on the last chapter, a place left by the page closed just before).
+    await page.waitFor(() => !window.__e2e.busy(), { message: 'the book settled' });
+    await page.settled({ atLeast: 500 });
+    await page.openPlace('Contents');
+    await page.waitFor(() => document.querySelector('#toc-panel.open'), { message: 'the contents panel' });
+    await page.clickButton('La montaña', { within: '#toc-panel' });
+    await page.waitFor(() => !document.querySelector('#toc-panel.open') && !window.__e2e.busy(), { message: 'La montaña shown' });
+  }
+  return page;
+}
+
+/** Long press a word and wait until its entry shows and the sheet has settled. */
+async function define(page, text, nth = 0) {
+  const rect = await page.wordRect(text, nth, { scroll: true });
+  assert.ok(rect, `"${text}" is in the book`);
+  if (page.mobile) await page.longPress(rect.x, rect.y);
+  else await page.rightClick(rect.x, rect.y);
+  await page.waitFor(
+    (t) => {
+      const popup = window.__e2e.popup();
+      return window.__e2e.labelOf(popup) === `Definition of ${t}` && !popup.querySelector('.hl-popup-loading') && popup.querySelector('.hl-popup-controls');
+    },
+    { message: `the definition of ${text}`, timeout: 8000 },
+    text,
+  );
+  await page.settled({ atLeast: 300 });
+}
+
+/** The centres of `count` words from the nth word `first`, scrolled into the middle. */
+function wordsFrom(page, first, count, nth = 0) {
+  return page.evaluate(
+    (f, n, k) => {
+      const h = window.__e2e;
+      const words = h.words();
+      const at = words.indexOf(words.filter((s) => s.textContent === f)[k]);
+      words[at].scrollIntoView({ block: 'center' });
+      return words.slice(at, at + n).map((s) => ({ ...h.rect(s), text: s.textContent }));
+    },
+    first,
+    count,
+    nth,
+  );
+}
+
+/** Drag a finger (or the mouse) over words, and wait for the phrase's sheet. */
+async function select(page, words) {
+  await page.settled({ atLeast: 150 });
+  await page.drag(pointsAlong(words[0], words.at(-1)));
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Phrase: '), { message: 'the phrase sheet' });
+  await page.settled({ atLeast: 400 });
+}
+
+/** Choose a level in the open sheet's level row. */
+async function choose(page, name) {
+  const rect = await page.evaluate((n) => {
+    const b = [...window.__e2e.popup().querySelectorAll('.level-band button')].find((x) => (x.getAttribute('aria-label') ?? window.__e2e.text(x).trim()) === n);
+    return b ? window.__e2e.rect(b) : null;
+  }, name);
+  assert.ok(rect, `the level ${name}`);
+  await page.click(rect.x, rect.y);
+}
+
+const popupLabel = (page) => page.evaluate(() => window.__e2e.popupLabel() ?? null);
+const outlines = (page) =>
+  page.evaluate(() => [...(window.__e2e.root()?.querySelectorAll('.hl-phrase-outline') ?? [])].map((o) => (o.classList.contains('hl-phrase-outline-quiet') ? 'quiet' : 'dark')));
+
+/** The scrolling part and the parts that do not scroll, measured. */
+function sheetRoom(page) {
+  return page.evaluate(() => {
+    const popup = window.__e2e.popup();
+    const body = popup.querySelector('.hl-popup-body');
+    const style = getComputedStyle(body);
+    const line = parseFloat(style.lineHeight);
+    const b = body.getBoundingClientRect();
+    const fixed = [...popup.querySelectorAll('.hl-popup-controls > *, .hl-popup-head')].map((el) => ({ cls: el.className, top: el.getBoundingClientRect().top, bottom: el.getBoundingClientRect().bottom }));
+    return {
+      line,
+      room: body.clientHeight - (parseFloat(style.paddingBottom) || 0),
+      top: b.top,
+      bottom: b.bottom,
+      scrolls: body.scrollHeight > body.clientHeight + 1,
+      cue: body.classList.contains('hl-popup-body-more'),
+      sheet: popup.getBoundingClientRect().height,
+      visible: window.visualViewport?.height ?? innerHeight,
+      fixed,
+    };
+  });
+}
+
+function assertRoom(r, label) {
+  assert.ok(r.room >= 3 * r.line - 0.5, `${label}: three lines of room in the scrolling part (${r.room} px for lines of ${r.line} px)`);
+  for (const f of r.fixed) {
+    const overlap = Math.min(f.bottom, r.bottom) - Math.max(f.top, r.top);
+    assert.ok(overlap <= 0.5, `${label}: "${f.cls}" does not overlap the scrolling part`);
+  }
+  if (r.scrolls) assert.ok(r.cue, `${label}: a cue at the lower edge while more is below`);
+}
+
+async function shot(page, name) {
+  if (!SHOTS) return;
+  mkdirSync(SHOTS, { recursive: true });
+  await page.settled({ atLeast: 300 });
+  await page.screenshot(`${SHOTS}/${name}.png`);
+}
+
+/**
+ * Story RT1 (design rule 1): a word low on the page that the panel would cover is scrolled up only as far as the
+ * panel as drawn needs: it ends just above the panel, not at the height the panel could grow to.
+ */
+export async function aWordLowOnThePageEndsJustAboveThePanel(ctx) {
+  const page = await openBook(ctx);
+  const low = await page.evaluate(() => {
+    const h = window.__e2e;
+    const footline = document.querySelector('#footline').getBoundingClientRect().top;
+    const words = h.words().filter((s) => s.dataset.word && s.getBoundingClientRect().bottom < footline - 4);
+    const word = words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+    word.setAttribute('data-e2e-low', '');
+    const r = word.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  });
+  await page.longPress(low.x, low.y);
+  await page.waitFor(() => window.__e2e.popup()?.querySelector('.hl-popup-controls') && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the panel', timeout: 8000 });
+  await page.settled({ atLeast: 600 });
+  const gap = await page.evaluate(() => {
+    const word = window.__e2e.root().querySelector('[data-e2e-low]').getBoundingClientRect();
+    return window.__e2e.popup().getBoundingClientRect().top - word.bottom;
+  });
+  assert.ok(gap >= 0 && gap <= 16, `the word ends ${gap.toFixed(0)} px above the panel (wanted 0 to 16)`);
+}
+
+/**
+ * Bug check (4 Dec): the panel is drawn for a new word at first with the last one's height. A word opened low on the
+ * page after a tall panel was scrolled by that height and went up behind the book's name. It never goes above it.
+ */
+export async function aWordOpenedAfterATallPanelStaysBelowTheBooksName(ctx) {
+  const page = await openBook(ctx);
+  // A phrase's panel is taller than a word's.
+  await select(page, await wordsFrom(page, 'vivía', 3));
+  await page.settled({ atLeast: 800 });
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await page.settled({ atLeast: 300 });
+  const low = await page.evaluate(() => {
+    // Above the footline and anything over the page's foot (the toast that says the phrase was kept).
+    const covers = [...document.querySelectorAll('#footline, .toast, .message-line, [role="status"]')].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0 && r.top > innerHeight / 2);
+    const foot = Math.min(...covers.map((r) => r.top), innerHeight);
+    const words = window.__e2e.words().filter((s) => s.dataset.word && s.getBoundingClientRect().bottom < foot - 4);
+    const word = words.sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+    word.setAttribute('data-e2e-low', '');
+    const r = word.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, foot, text: word.textContent };
+  });
+  await page.longPress(low.x, low.y);
+  await page.waitFor(() => window.__e2e.popupLabel()?.startsWith('Definition of'), { message: `the panel for the low word (${JSON.stringify(low)})` });
+  await page.settled({ atLeast: 800 });
+  const at = await page.evaluate(() => ({
+    word: window.__e2e.root().querySelector('[data-e2e-low]').getBoundingClientRect().top,
+    bar: document.querySelector('.running-head-title').getBoundingClientRect().bottom,
+  }));
+  assert.ok(at.word >= at.bar, `the word (top ${at.word.toFixed(0)}) is below the book's name (${at.bar.toFixed(0)})`);
+}
+
+/** Bug check (4 Dec): a scroll that starts on the page between words leaves the panel open; a tap there closes it. */
+export async function aScrollStartingBetweenWordsLeavesThePanelOpen(ctx) {
+  const page = await openBook(ctx);
+  const casa = await page.wordRect('casa', 0);
+  await page.longPress(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'casa' });
+  await page.settled({ atLeast: 300 });
+  // A point between two words, above the panel.
+  const gap = await page.evaluate(() => {
+    const h = window.__e2e;
+    const top = h.popup().getBoundingClientRect().top;
+    const words = h.words().filter((s) => h.inView(s) && s.getBoundingClientRect().bottom < top - 40);
+    for (let i = 0; i + 1 < words.length; i++) {
+      const a = words[i].getBoundingClientRect();
+      const b = words[i + 1].getBoundingClientRect();
+      if (Math.abs(a.top - b.top) < 4 && b.left - a.right >= 3) return { x: (a.right + b.left) / 2, y: (a.top + a.bottom) / 2 };
+    }
+    return null;
+  });
+  assert.ok(gap, 'a space between words above the panel');
+  await page.dragFinger(pointsAlong(gap, { x: gap.x, y: gap.y + 96 }, { count: 8 }));
+  await page.settled({ atLeast: 400 });
+  assert.equal(await page.evaluate(() => window.__e2e.popupLabel()), 'Definition of casa', 'the scroll left the panel open');
+  await page.tapOutsidePopup();
+}
+
+/** RT5: a translation that cannot start ends with a message, and Translate the sentence stays where it was (rule 2). */
+export async function aTranslationThatCannotStartSaysSoWithoutMovingTheButton(ctx) {
+  for (const size of [TALL, DESKTOP]) {
+    const page = await openBook(ctx, { size });
+    await define(page, 'vivía');
+    await page.waitFor(() => window.__e2e.popup() && !window.__e2e.popup().querySelector('.hl-popup-loading'), { message: 'the panel' });
+    await page.clickButton('Translate the sentence', { within: '.hl-popup', partial: true });
+    const button = () => page.evaluate(() => window.__e2e.rect(window.__e2e.popup().querySelector('.word-panel-low-translate')));
+    await page.waitFor(() => window.__e2e.popup().querySelector('.word-panel-low-translate')?.getAttribute('aria-pressed') === 'true', { message: 'Translate the sentence pressed' });
+    await page.settled({ atLeast: 400 });
+    const before = await button();
+    await page.waitFor(() => window.__e2e.popup().querySelector('.phrase-translation-compact .phrase-translation-actions'), { message: 'the message', timeout: 12_000 });
+    await page.settled({ atLeast: 400 });
+    await shot(page, `rt5-no-translation-${size.mobile === false ? 'desktop' : 'phone'}`);
+    const after = await button();
+    const texts = await page.evaluate(() => window.__e2e.popup().querySelector('.phrase-translation-compact').textContent);
+    assert.match(texts, /HiLight could not translate this\./);
+    assert.match(texts, /Google Translate/);
+    assert.ok(Math.abs(after.y - before.y) <= 1 && Math.abs(after.x - before.x) <= 1, `Translate the sentence stays put (${before.x},${before.y} → ${after.x},${after.y})`);
+    await page.close();
+  }
+}
+
+// ─── 7. One outline at a time ─────────────────────────────────────────
+
+export async function oneOutlineAfterSteppingAwayFromAPhrase(ctx) {
+  const page = await openBook(ctx);
+  await select(page, await wordsFrom(page, 'vivía', 3));
+  assert.deepEqual(await outlines(page), ['dark'], 'the phrase is outlined');
+  // Next from the phrase: the word after it, and the phrase's outline goes.
+  await page.clickButton('Next', { within: '.hl-popup', partial: true });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Definition of'), { message: 'a word after the phrase' });
+  assert.deepEqual(await outlines(page), [], 'no phrase outline once a word outside it is open');
+  // Closing does not bring the phrase back.
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  await page.settled({ atLeast: 200 });
+  assert.equal(await popupLabel(page), null, 'the phrase sheet does not come back');
+
+  // A long press on another word while the phrase's sheet is open.
+  await select(page, await wordsFrom(page, 'vivía', 3));
+  const casa = await page.wordRect('casa', 0);
+  await page.longPress(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'casa' });
+  assert.deepEqual(await outlines(page), [], 'a long press elsewhere: no phrase outline');
+  await page.key('Escape');
+
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+}
+
+// ─── 5. Previous and Next from a phrase ───────────────────────────────
+
+/** Where Next (1) or Previous (-1) goes from a phrase, and where it goes from the phrase's last (first) word in the word-by-word mode. */
+async function stepsFromPhrase(page, dir, byKey) {
+  const run = await wordsFrom(page, 'vivía', 3);
+  await select(page, run);
+  const name = dir === 1 ? 'Next' : 'Previous';
+  if (byKey) await page.key(dir === 1 ? 'n' : 'p');
+  else await page.clickButton(name, { within: '.hl-popup', partial: true });
+  await page.waitFor(() => (window.__e2e.popupLabel() ?? '').startsWith('Definition of'), { message: `${name} from the phrase` });
+  const fromPhrase = await popupLabel(page);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  // Closed without a level, the phrase was not saved (Ane, 4 Dec): nothing to undo.
+  // The same step from the phrase's end word, in the word-by-word mode.
+  const end = dir === 1 ? run.at(-1) : run[0];
+  await define(page, end.text);
+  if (byKey) await page.key(dir === 1 ? 'n' : 'p');
+  else await page.clickButton(name, { within: '.hl-popup', partial: true });
+  await page.waitFor((t) => window.__e2e.popupLabel() !== `Definition of ${t}`, { message: `${name} from ${end.text}` }, end.text);
+  const fromWord = await popupLabel(page);
+  await page.key('Escape');
+  await page.waitFor(() => window.__e2e.popup() === null, { message: 'closed' });
+  return { fromPhrase, fromWord };
+}
+
+export async function previousAndNextFromAPhraseByTouchAndKeys(ctx) {
+  for (const [size, byKey] of [[TALL, false], [DESKTOP, true]]) {
+    const page = await openBook(ctx, { size });
+    for (const dir of [1, -1]) {
+      const { fromPhrase, fromWord } = await stepsFromPhrase(page, dir, byKey);
+      assert.equal(fromPhrase, fromWord, `${byKey ? 'key' : 'button'} ${dir === 1 ? 'Next' : 'Previous'}: the same stop as from the phrase's end word`);
+    }
+    await page.close();
+  }
+}
+
+// ─── 4. Room for three lines on a small phone ─────────────────────────
+
+export async function threeLinesOfRoomOnASmallPhone(ctx) {
+  await withLongEntries(ctx, ['cabaña'], async () => {
+    for (const count of [3, 5, 6]) {
+      for (const size of [SMALL, TALL]) {
+        const label = `${count} levels, ${size.width} × ${size.height}`;
+        const page = await openBook(ctx, { size, count, mountain: true });
+        // A word with a long entry.
+        await define(page, 'cabaña');
+        assertRoom(await sheetRoom(page), `${label}, word`);
+        const word = await sheetRoom(page);
+        // Two rows of levels (5 or 6, study 3B) take a row more than the 70 % the sheet otherwise keeps to on the smallest phone.
+        assert.ok(word.sheet <= 0.75 * word.visible + 1, `${label}: the word's sheet is at most 75 % of the screen (${word.sheet})`);
+        await page.key('Escape');
+        // A new phrase, then saved.
+        await select(page, await wordsFrom(page, 'Sin', 3));
+        assertRoom(await sheetRoom(page), `${label}, new phrase`);
+        await choose(page, 'Learning');
+        await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved' });
+        await page.settled({ atLeast: 200 });
+        assertRoom(await sheetRoom(page), `${label}, saved phrase`);
+        await page.close();
+      }
+    }
+  });
+}
+
+// ─── Screenshots for the owner's review ───────────────────────────────
+
+export async function screenshotsForTheOwner(ctx) {
+  if (!SHOTS) return;
+  await withLongEntries(ctx, ['cabaña'], async () => {
+    for (const theme of ['light', 'dark']) {
+      for (const size of [SMALL, TALL]) {
+        for (const count of theme === 'light' ? [5, 6] : [5]) {
+          const tag = `${size.height}-${count}lv-${theme}`;
+          const page = await openBook(ctx, { size, count, theme, mountain: true });
+          await define(page, 'cabaña');
+          await shot(page, `${tag}-01-word-long`);
+          await page.key('Escape');
+          await define(page, 'mostraba');
+          await shot(page, `${tag}-02-word`);
+          await page.key('Escape');
+          await select(page, await wordsFrom(page, 'Sin', 3));
+          await shot(page, `${tag}-03-phrase-new`);
+          await choose(page, 'Learning');
+          await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band button[aria-pressed="true"]')?.getAttribute('aria-label') === 'Learning', { message: 'saved' });
+          await shot(page, `${tag}-06-phrase-saved`);
+          await page.close();
+        }
+      }
+    }
+  });
+}

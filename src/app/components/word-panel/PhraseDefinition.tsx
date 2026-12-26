@@ -4,6 +4,7 @@
  * the reader's own definition, and the wait for the reader to come back from Google Translate.
  */
 import { translatePhrase } from '../../../phrases/translate-phrase';
+import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { PhraseDefinition } from '../../../phrases/db';
@@ -155,7 +156,7 @@ export function DefinitionBox({
         }}
       />
       {canPaste() && (
-        <button type="button" class={buttonClass} onClick={() => void paste()}>
+        <button type="button" class={buttonClass} onClick={whileWorking(() => paste())}>
           Paste
         </button>
       )}

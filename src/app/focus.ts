@@ -47,7 +47,7 @@ function returnTarget(opener: Element | null, openerTabbedTo: boolean): HTMLElem
 }
 
 /** The open book's text (the reader's scroller, which takes focus without being a Tab stop), or null with no book on screen. */
-function openText(): HTMLElement | null {
+export function openText(): HTMLElement | null {
   return document.querySelector<HTMLElement>('.reader-area.open .epub-scroller');
 }
 

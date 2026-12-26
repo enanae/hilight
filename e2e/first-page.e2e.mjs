@@ -20,6 +20,7 @@
  * FIRST_PAGE_ENGINE=<dir> translates with the app's own engine while the check runs (tools/translation-engine.mjs), from
  * the model files in <dir>/<lang>en, in place of the stand-in translations: every sentence, and the sentence without
  * the word that the panel reads the word's part from, as on a device that translates.
+ * FIRST_PAGE_ONLY=<file> opens only the words in the file, one a line, in lower case.
  * FIRST_PAGE_TABS=define reads only the tabs named beside Context (define, forms, fix), which is much faster.
  * FIRST_PAGE_CHAPTERS=<n> stops after the book's first n chapters, and FIRST_PAGE_EVERY=1 opens every word on those
  * pages, repeats included, as a reader tapping word after word would (Ane, 18 Dec 2026: the Arabic starter's first
@@ -33,13 +34,27 @@ import { pointsAlong } from './lib/points.mjs';
 
 export const knownDefects = {};
 
+/** With FIRST_PAGE_ONLY=<file>: the words to open, one a line, in lower case; the others are passed over. */
+const ONLY = process.env.FIRST_PAGE_ONLY ? new Set(readFileSync(process.env.FIRST_PAGE_ONLY, 'utf8').split('\n').filter(Boolean)) : null;
+
 const STARTER = (lang) => process.env.FIRST_PAGE_BOOKS ? `${process.env.FIRST_PAGE_BOOKS}/${lang}.epub` : new URL(`../public/starters/${lang}.epub`, import.meta.url).pathname;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** The panel body's text once it has stopped changing and no dictionary request is open. */
+/** When the engine (FIRST_PAGE_ENGINE) last answered a translation. */
+let engineAnswered = 0;
+/**
+ * How long the engine must have been asked nothing before a panel counts as finished. Without this wait, a panel whose
+ * definitions were all recorded was read before its translation came, and said "No definition was found." where a
+ * reader sees "smear campaign" (Danish smædekampagne, 23 Dec 2026).
+ */
+const ENGINE_REST_MS = 800;
+
+/** The panel body's text once it has stopped changing, and no dictionary request or translation is open. */
 async function settledBody(page, dictionary, selector = '.hl-popup-body') {
   let last = null;
   let same = 0;
+  const from = Date.now();
+  const engineRests = () => !process.env.FIRST_PAGE_ENGINE || Date.now() - Math.max(from, engineAnswered) >= ENGINE_REST_MS;
   for (let i = 0; i < 200; i++) {
     await dictionary.quiet(250, 60_000);
     const now = await page.evaluate((sel) => {
@@ -47,7 +62,7 @@ async function settledBody(page, dictionary, selector = '.hl-popup-body') {
       const body = p?.querySelector(sel);
       return body ? body.innerText.replace(/\n{2,}/g, '\n').trim() : null;
     }, selector);
-    if (now !== null && now === last && !/^Looking up|Looking it up|Loading/m.test(now)) {
+    if (now !== null && now === last && engineRests() && !/^Looking up|Looking it up|Loading/m.test(now)) {
       if (++same >= 2) return now;
     } else same = 0;
     last = now;
@@ -253,6 +268,7 @@ async function engineAnswerer(lang, dictionary) {
     if (!request.url.startsWith(ENGINE_ADDRESS)) return answerDictionary(request);
     const text = new URL(request.url).searchParams.get('q');
     if (!known.has(text)) known.set(text, translate([text])[0]);
+    engineAnswered = Date.now();
     return [200, known.get(text)];
   };
 }
@@ -301,6 +317,7 @@ async function checkLanguage(ctx, lang, dictionary, out) {
       // With FIRST_PAGE_EVERY every word on the page is opened, as a reader tapping one after another would.
       if (printedSeen.has(printed) && !everyWord) continue;
       printedSeen.add(printed);
+      if (ONLY && !ONLY.has(printed)) continue;
       const before = page.requests.filter((u) => u.includes('wiktionary')).length;
       const started = Date.now();
       if (process.env.FIRST_PAGE_SPANS_ONLY) {

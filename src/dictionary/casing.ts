@@ -22,8 +22,25 @@ import { primaryLanguage } from '../text/word-key';
  * How a word is asked for: in lower case, capitalised first, both ways, or (`inside`) in lower case for an English
  * word printed with a capital inside a sentence, kept apart from the plain lower-case answers so that it never makes
  * the word look like an ordinary word of the book to the name guess (app/ordinary-word.ts): Pat in "Pat McGrath".
+ * `printed`: with every capital it is printed with, for a word with more than one (see ownCapitals).
  */
-export type Casing = 'lower' | 'capital' | 'either' | 'inside';
+export type Casing = 'lower' | 'capital' | 'either' | 'inside' | 'printed';
+
+/**
+ * The word as printed when it has a capital after its first letter: Hà Nội, États-Unis, Zuid-Korea, USA, GmbH. Words
+ * are saved in lower case, and with only the first capital put back (Hà nội, Usa) the dictionary has no page for them
+ * (24 Dec 2026). Null for any other word.
+ */
+export function ownCapitals(language: string, word: string, printed: string | undefined): string | null {
+  if (!printed) return null;
+  const locale = primaryLanguage(language);
+  const [, ...rest] = [...printed];
+  const after = rest.join('');
+  return after !== after.toLocaleLowerCase(locale) && printed.toLocaleLowerCase(locale) === word ? printed : null;
+}
+
+/** Whether every letter is a capital: a short form (USA), or any word of a heading in capitals. */
+export const allCapitals = (text: string): boolean => /\p{Lu}/u.test(text) && !/\p{Ll}/u.test(text);
 
 /**
  * Characters that end what comes before a sentence: its end, a colon, opening quotation marks and brackets, dashes,
@@ -54,11 +71,20 @@ export function opensSentenceAt(text: string, at: number): boolean {
  * in the language (first-page check, 8 Dec: French Claire was "clear", Russian Том "volume", not the names). At the
  * start of a sentence the capital says nothing, and the word is asked for in lower case only. Every language: one of
  * the open book's names (text/book-names.ts) is asked for by its capitalised page first wherever it stands, also at
- * the start of a sentence.
+ * the start of a sentence. Every language: a word with more than one capital is asked for as printed first; one all in
+ * capitals only after words in lower case (`before`), since in a heading in capitals it may be any word.
  */
-export function lookupCasing(language: string, word: string, printed: string | undefined, opening: boolean | undefined): { casing: Casing; capital: string } | null {
+export function lookupCasing(
+  language: string,
+  word: string,
+  printed: string | undefined,
+  opening: boolean | undefined,
+  before = '',
+): { casing: Casing; capital: string } | null {
   if (!printed) return null;
   const locale = primaryLanguage(language);
+  const spelled = ownCapitals(language, word, printed);
+  if (spelled && (!allCapitals(spelled) || /\p{Ll}/u.test(before))) return { casing: 'printed', capital: spelled };
   const [first = ''] = [...printed];
   if (first === first.toLocaleLowerCase(locale)) return null;
   const [initial = '', ...rest] = [...word];

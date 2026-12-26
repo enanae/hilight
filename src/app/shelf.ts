@@ -5,11 +5,13 @@
  */
 import { computed, signal } from '@preact/signals';
 import type { Book } from '../types';
-import { setShelfLanguages, shelfBooks, shelfProgress, type ShelfBook } from '../vocab/db';
+import { putBackShelfBook, removeShelfBook, setShelfLanguages, shelfBookForUndo, shelfBooks, shelfProgress, type RemovedShelfBook, type ShelfBook } from '../vocab/db';
 import { bookReading, storyEdgesOf, type BookReading } from './book-reading';
 import { formatCount } from './format';
 import { percentOf } from '../percent';
-import { rememberedLanguage, textLengthsOf } from './state';
+import { BOOK_POSITIONS_KEY } from './remembered-places';
+import { readStored } from '../storage';
+import { rememberedLanguage, showError, showUndo, textLengthsOf } from './state';
 import { placeShare, storyChars, storyShare } from './story-share';
 import type { Strip } from './chapter-strip';
 
@@ -24,12 +26,103 @@ export const removedFromShelf = signal<{ book: ShelfBook; index: number } | null
  */
 export const openOnShelf = signal<{ book: Book; id: string } | null>(null);
 
-/** Read the shelf again; a shelf that cannot be read shows as empty. */
+/** Books the reader has taken off whose files are still being removed: a shelf read meanwhile leaves them out. */
+const beingRemoved = new Set<string>();
+
+/** Books put back with Undo whose files are not back yet, each with what ends once its file is. */
+const beingPutBack = new Map<string, Promise<void>>();
+
+/** Resolves once the file of a book just put back with Undo is on this device again; at once for any other book. */
+export async function shelfFileIsBack(id: string): Promise<void> {
+  await beingPutBack.get(id)?.catch(() => {});
+}
+
+/** Under the start page of a reader whose books could not be read, beside "Try again". */
+export const SHELF_NOT_READ = 'HiLight could not read the books you have saved in this browser.';
+
+/** Whether a book was read on this device before: a new reader has no books to miss. */
+const hasReadBefore = (): boolean => readStored(BOOK_POSITIONS_KEY) !== null;
+
+/** Read the shelf again; one that cannot be read stays as it is shown, and an empty start page says why it is empty. */
 export function refreshShelf(): void {
   shelfBooks().then(
-    (books) => (shelf.value = withChosenLanguages(books)),
-    () => (shelf.value = []),
+    (books) => (shelf.value = withChosenLanguages(books.filter((book) => !beingRemoved.has(book.id)))),
+    (error: unknown) => {
+      console.error('[hilight] could not read the shelf:', error);
+      if (shelf.peek().length === 0 && hasReadBefore()) showError(SHELF_NOT_READ, refreshShelf);
+    },
   );
+}
+
+/** What is needed to open a book kept on this device; its title, when known, is shown while it opens. */
+export type KeptBook = Pick<ShelfBook, 'id' | 'name'> & Partial<Pick<ShelfBook, 'title'>>;
+
+/** A book on the start screen whose stored copy is gone. */
+export const SHELF_BOOK_GONE = 'This book is no longer saved in the browser. Open the book file again to keep reading from where you were.';
+
+/** A book on the start screen that could not be removed. */
+export const SHELF_BOOK_NOT_REMOVED = 'HiLight could not remove this book. Reload the page and try again.';
+
+/** Remove a book's file from this device; gives what puts it back, or null when no file was kept. A file that cannot be read stays: Undo could not bring it back. */
+async function removeFile(id: string): Promise<RemovedShelfBook | null> {
+  beingRemoved.add(id);
+  try {
+    await shelfFileIsBack(id);
+    const kept = await shelfBookForUndo(id);
+    await removeShelfBook(id).catch(() => {});
+    return kept;
+  } finally {
+    beingRemoved.delete(id);
+  }
+}
+
+/** Put a removed book's file back once its removal is over. */
+async function putFileBack(removing: Promise<RemovedShelfBook | null>): Promise<void> {
+  const kept = await removing.catch(() => 'still here' as const);
+  if (kept === 'still here') return;
+  if (kept) await putBackShelfBook(kept);
+  else showError(SHELF_BOOK_GONE);
+}
+
+/**
+ * Take a book off the shelf; its words and its place are kept. Its row says so with Undo at once (Ane, 25 Dec 2026),
+ * and the file, which can be many megabytes, is removed behind it. Undo pressed meanwhile waits for that.
+ */
+export async function removeFromShelf(id: string): Promise<void> {
+  const before = shelf.peek();
+  const index = before.findIndex((book) => book.id === id);
+  const book = before[index];
+  if (!book) return;
+  shelf.value = before.filter((other) => other !== book);
+  // In the book's own row of Your books (MA4), which stays where the book was.
+  removedFromShelf.value = { book, index };
+  const removing = removeFile(id);
+  let undone = false;
+  showUndo(
+    `Removed ${book.title || book.name} from Recent books.`,
+    async () => {
+      undone = true;
+      const rest = shelf.peek().filter((other) => other.id !== id);
+      shelf.value = [...rest.slice(0, index), book, ...rest.slice(index)];
+      const puttingBack = putFileBack(removing);
+      beingPutBack.set(id, puttingBack);
+      try {
+        await puttingBack;
+      } finally {
+        if (beingPutBack.get(id) === puttingBack) beingPutBack.delete(id);
+      }
+      refreshShelf();
+    },
+    // The last book gone, the start page welcomes a new reader and has no row to say it in: the Undo is a toast then.
+    before.length <= 1 ? undefined : { place: 'shelf-row', key: id },
+  );
+  try {
+    await removing;
+  } catch (error) {
+    console.error('[hilight] could not remove a book:', error);
+    showError(SHELF_BOOK_NOT_REMOVED);
+  }
+  if (!undone) refreshShelf();
 }
 
 /**
@@ -50,7 +143,7 @@ function withChosenLanguages(books: readonly ShelfBook[]): ShelfBook[] {
 }
 
 /** The reader's choice for a shelf id: its title and author, or, for a second file of the same title, without its "\n2". */
-function chosenLanguage(id: string): string | null {
+export function chosenLanguage(id: string): string | null {
   return rememberedLanguage(id) ?? (/\n\d+$/.test(id) ? rememberedLanguage(id.replace(/\n\d+$/, '')) : null);
 }
 
@@ -132,6 +225,14 @@ export function shelfStrip(book: ShelfBook): Strip | null {
   const done = new Set(record?.read);
   const finished = shelfFinished(book);
   return { chapters: chapters.length, read: new Set(chapters.flatMap((key, i) => (finished || done.has(key) ? [i] : []))), lit: null };
+}
+
+/** How many of a shelf book's chapters are read, one by one, whatever its place says; null before they are kept. */
+export function chaptersRead(book: ShelfBook): { read: number; all: number } | null {
+  const record = bookReading.value[book.id];
+  const chapters = record?.chapters ?? [];
+  const done = new Set(record?.read);
+  return chapters.length < 2 ? null : { read: chapters.filter((key) => done.has(key)).length, all: chapters.length };
 }
 
 /**

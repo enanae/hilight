@@ -6,7 +6,7 @@
  */
 import { slicePauses } from '../reader/slices';
 import { storyBlocksOf } from '../reader/story-blocks';
-import { keysOfGoodExample, tidyExample } from '../text/examples';
+import { keysOfExample, tidyExample } from '../text/examples';
 import { isListLike, splitSentences } from '../text/tokenizer';
 import { readBook, type BookText } from './book-scan';
 
@@ -22,10 +22,11 @@ export type FormExamples = Map<string, SectionExample[]>;
 export interface WordExamples {
   examples: FormExamples;
   /**
-   * Sentences where the form stands only in a name ("Nick Casi Decapitado"): no example of it, but all there is for a
-   * word with no other (Ane, 10 Dec: el Apagador, always with a capital, was said to be nowhere in the book).
+   * All there is for a word with no better sentence: those where the form stands only in a name ("Nick Casi
+   * Decapitado"; Ane, 10 Dec: el Apagador, always with a capital, was said to be nowhere in the book), and those of only
+   * two words ("Estoy cantando.").
    */
-  inNames: FormExamples;
+  lastResort: FormExamples;
   /** Whether every section could be read (Ane, 10 Dec: a word met in other chapters was said to be nowhere in the book). */
   whole: boolean;
 }
@@ -36,7 +37,7 @@ export async function examplesInBook(text: BookText, matches: (key: string) => b
   const read = await readBook(text);
   const pause = slicePauses();
   const chosen = await read.wordsWhere(matches, pause);
-  const found: WordExamples = { examples: new Map(), inNames: new Map(), whole: read.unread.size === 0 };
+  const found: WordExamples = { examples: new Map(), lastResort: new Map(), whole: read.unread.size === 0 };
   for (const [index, section] of read.sections.entries()) {
     const holding = section.blocksHolding(chosen);
     if (holding.length === 0) continue;
@@ -63,12 +64,13 @@ export async function examplesInBook(text: BookText, matches: (key: string) => b
 function addExamples(block: string, section: number, language: string, wanted: Set<string>, found: WordExamples): void {
   for (const sentence of splitSentences(block, language)) {
     // Only whole sentences of running text: no contents line, heading or piece cut short (fix story S7).
-    const words = keysOfGoodExample(sentence, language);
-    if (!words) continue;
-    for (const [word, use] of words) {
+    const example = keysOfExample(sentence, language);
+    if (!example) continue;
+    for (const [word, use] of example.keys) {
       if (!wanted.has(word)) continue;
-      addFirst(use.onlyInNames ? found.inNames : found.examples, word, { section, sentence: tidyExample(sentence) });
-      if (!use.onlyInNames) wanted.delete(word);
+      const good = example.quality === 'good' && !use.onlyInNames;
+      addFirst(good ? found.examples : found.lastResort, word, { section, sentence: tidyExample(sentence) });
+      if (good) wanted.delete(word);
     }
     if (wanted.size === 0) return;
   }

@@ -4,6 +4,7 @@
  * and public/sitemap.xml. They must all name the same address and say the same thing.
  */
 import { describe, expect, it, vi } from 'vitest';
+import { LANGUAGE_SCORES, isBeta } from '../src/app/language-scores';
 
 const { readFileSync } = await vi.importActual<{ readFileSync(path: string): Uint8Array }>('node:fs');
 
@@ -64,6 +65,8 @@ describe('what search engines and AI assistants read', () => {
     const summary = structuredSummary();
     expect(summary['@type']).toBe('WebApplication');
     expect(summary.isAccessibleForFree).toBe(true);
-    expect((summary.featureList as string[]).join(' ')).toContain('21 languages: 19 are well tested');
+    expect((summary.featureList as string[]).join(' ')).toContain(`Works in ${Object.keys(LANGUAGE_SCORES).length} languages, all well tested`);
+    // The words say so of every language, so none may be in beta.
+    expect(Object.keys(LANGUAGE_SCORES).filter(isBeta)).toEqual([]);
   });
 });

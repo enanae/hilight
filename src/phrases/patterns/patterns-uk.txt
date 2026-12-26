@@ -1,0 +1,64 @@
+# Ukrainian grammar patterns (see src/phrases/grammar-patterns.ts). The learner's list, A1 to B2 (24 Dec 2026): HiLight's
+# own, from the points every beginner's course covers, in plain English. Points inside one word (cases, aspect, the
+# future in писатиму) are left to the word's forms.
+# @INF is an infinitive: the word and its dictionary form both end in -ти or -тися, so діти "children" is left out.
+@INF	-ти=ти|-тися=тися|-тись=тися|-ться=тися|!діти|!-ється|!-иться|!-ається|!-яться|!-уться|!-ються|!-ить|!-ляти
+#
+# A1
+у мене є	I have (and so for each person: у тебе є, you have; у мене немає, I don't have)	у|в мене|тебе|нього|неї|нас|вас|них є|був|була|було|були|буде|будуть|немає|нема|не …?
+мені подобається	I like (and so for each person: йому подобається, he likes; the thing liked is the subject)	мені|тобі|йому|їй|нам|вам|їм подобається|подобаються|подобалося|подобалось|подобався|подобалася|подобалась|подобалися|подобались|сподобалося|сподобалось|сподобався|сподобалася|сподобалась|сподобалися|сподобались …?
+хотіти + infinitive	want to (do)	=хотіти|=захотіти …2? @INF
+могти + infinitive	can, be able to (do)	=могти|=змогти …2? @INF
+бути + infinitive (future)	will (do, be doing): буду читати, I will read	буду|будеш|буде|будемо|будете|будуть …2? @INF
+вміти + infinitive	know how to, can (do)	=вміти|=уміти …2? @INF
+любити + infinitive	like to, love to (do)	=любити …2? @INF
+треба + infinitive	need to, have to (мені треба йти: I have to go)	треба|потрібно|необхідно|слід …2? @INF
+можна + infinitive	you may, you can (тут можна сісти: you can sit here)	можна …2? @INF
+мені треба	I need to, I have to (and so for each person: йому треба, he has to)	мені|тобі|йому|їй|нам|вам|їм треба|потрібно|пора !,
+давай + verb	let's (давай підемо: let's go)	давай|давайте -мо|-ти=ти|-мося|-тися=тися
+#
+# A2
+не можна + infinitive	you must not, you cannot	не можна …2? @INF
+мусити + infinitive	must, have to (do)	=мусити …2? @INF
+повинен + infinitive	must, should (вона повинна знати: she should know)	повинен|повинна|повинно|повинні …2? @INF
+мати + infinitive	be to, be supposed to, have to (я маю йти: I have to go)	=мати ще|вже|також|не|б|би|все|лише|тільки? @INF
+почати + infinitive	start to, begin to	=почати|=починати|=стати …2? @INF
+перестати + infinitive	stop (doing)	=перестати|=переставати …2? @INF
+продовжувати + infinitive	keep (doing), go on (doing)	=продовжувати …2? @INF
+намагатися + infinitive	try to	=намагатися|=спробувати|=пробувати …2? @INF
+збиратися + infinitive	be going to, plan to	=збиратися …2? @INF
+щоб + infinitive	in order to (щоб купити хліб: in order to buy bread)	щоб|щоби|аби не? @INF
+щоб + past	so that, (wanting) someone to: я хочу, щоб ти прийшов, I want you to come	щоб|щоби|аби …2? -в=ти|-ла=ти|-ло=ти|-ли=ти|-вся=тися|-лася=тися|-лося=тися|-лися=тися
+би	would (б or би with a verb in the past: я б пішов, I would go)	б|би …?
+якби	if (it were so): якби я знав, if I had known	якби …?
+ні … ні	neither … nor	ні|ані …3 ні|ані
+або … або	either … or	або …,4 або
+чи … чи	either … or, whether … or	чи …,4 чи
+нехай + verb	let (нехай він прийде: let him come)	нехай|хай …
+років тому	… years ago (and so with other times: два дні тому, two days ago)	…2 рік|роки|років|день|дні|днів|місяць|місяці|місяців|тиждень|тижні|тижнів|годину|години|годин|хвилину|хвилини|хвилин тому
+#
+# B1
+не тільки … а й	not only … but also	не тільки|лише …,8 а|але й|і
+чим … тим	the more … the more (чим більше, тим краще: the more, the better)	чим …,5 тим
+як … так і	both … and	як …,6 так і|й
+так … що	so … that	такий|така|таке|такі|настільки|стільки …,3 що
+один із	one of (один із найбільших: one of the biggest)	один|одна|одне|одного|однієї|одним|одну|одному з|із|зі …
+доводитися + infinitive	have to (because there is no choice): мені довелося піти, I had to leave	доводиться|довелося|довелось|доведеться|доводилося|доводилось …2? @INF
+вдатися + infinitive	manage to (it worked out): мені вдалося поспати, I managed to sleep	вдалося|вдалось|вдасться|вдається|вдавалося|вдавалось …2? @INF
+встигнути + infinitive	manage (in time) to	=встигнути|=встигати …2? @INF
+варто + infinitive	it is worth (doing), you should	варто …2? @INF
+все + comparative	more and more (все більше: more and more)	все|дедалі більше|менше|частіше|краще|гірше|далі|швидше|рідше|важче|більш|глибше|вище|сильніше|ближче
+#
+# B2
+незважаючи на	despite, in spite of	незважаючи|попри на …?
+незважаючи на те, що	although, despite the fact that	незважаючи на те …,1? що
+замість того, щоб	instead of (doing)	замість того …,1? щоб|аби
+для того, щоб	in order to	для того …,1? щоб|аби
+в міру того, як	as (one thing goes on, so does another)	в|у міру того …,1? як
+після того, як	after (something has happened)	після того …,1? як
+перед тим, як	before (doing something)	перед тим …,1? як
+до того, як	before (something happens)	до того …,1? як
+через те, що	because	через те …,1? що
+завдяки тому, що	thanks to the fact that, because	завдяки тому …,1? що
+що б не	whatever, whoever, wherever (що б не сталося: whatever happens)	що|хто|де|куди|як|коли|який|яка|яке|які|скільки б|би не|ні …
+справа в тому, що	the thing is that	справа|річ в|у тім|тому …,1? що

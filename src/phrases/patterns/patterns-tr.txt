@@ -16,7 +16,7 @@ kadar	as … as, as much as; until (senin kadar uzun: as tall as you)	… kadar
 #
 # A2
 -mek zorunda	have to, must (gitmek zorundayım: I have to go)	@MEK zorunda|zorundayım|zorundasın|zorundayız|zorundasınız|zorundalar|zorundaydım|zorundaydı|zorundadır =kalmak?
--mesi gerek	it is necessary that, need to (gitmem gerek: I need to go)	-mesi|-ması|-mem|-mam|-men|-man|-memiz|-mamız|-meniz|-manız|-meleri|-maları|-mak|-mek gerek|gerekir|gerekiyor|gerekti|lazım|şart
+-mesi gerek	need to, it is necessary that (gitmesi gerek: he or she needs to go)	-mesi|-ması|-mem|-mam|-men|-man|-memiz|-mamız|-meniz|-manız|-meleri|-maları|-mak|-mek gerek|gerekir|gerekiyor|gerekti|lazım|şart
 -meye başlamak	start to, begin doing (yağmur yağmaya başladı: it started to rain)	-meye|-maya =başlamak|başladı|başlıyor|başladım|başlar|başlamış
 -dıktan sonra	after (doing) (yedikten sonra: after eating)	-dıktan|-dikten|-duktan|-dükten|-tıktan|-tikten|-tuktan|-tükten sonra
 -meden önce	before (doing) (yatmadan önce: before going to bed)	-meden|-madan önce

@@ -10,7 +10,8 @@
  * - the word class and dictionary form for the header ("verb · rozar");
  * - what form of which word it is ("first-person singular imperfect of rozar").
  */
-import { partOfSpeechLabel, sameDefinition } from '../../../dictionary/wiktionary';
+import { isMadeFrom } from '../../../dictionary/arabic-word-class';
+import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import { isLetterName } from '../../../dictionary/letter-names';
 import type { Definition, DictionaryEntry, LookupResult } from '../../../types';
 
@@ -28,6 +29,10 @@ export interface Sense {
   fromAnalyser?: true;
   /** HiLight's own short definition of a common grammar word (Definition.ownSense, grammar-senses.ts). */
   ownSense?: true;
+  /** A definition in simple words (Definition.simple, simple-english.ts). */
+  simple?: true;
+  /** A meaning of the word that this one is only made from ("verbal noun of"), not a form of (sense-fit.ts). */
+  ofItsRoot?: true;
 }
 
 /** Text as compared with the gloss: lower case, without punctuation or spaces at its ends. */
@@ -58,7 +63,7 @@ export function glossSenses(gloss: string | undefined): Sense[] {
 
 const asSense = (d: Definition): Sense => {
   const partOfSpeech = partOfSpeechLabel(d.partOfSpeech);
-  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }), ...(d.of && { of: d.of }), ...(d.ownSense && { ownSense: true as const }) };
+  return { text: d.text, partOfSpeech, ...(isLetterName(d.text) && { letterName: true as const }), ...(d.of && { of: d.of }), ...(d.ownSense && { ownSense: true as const }), ...(d.simple && { simple: true as const }) };
 };
 
 /**
@@ -108,6 +113,14 @@ function followedFirst(definitions: Definition[], follows: string | undefined): 
   return [...definitions.filter(its), ...definitions.filter((d) => !its(d))];
 }
 
+const asRootSense = (d: Definition): Sense => ({ ...asSense(d), ofItsRoot: true });
+
+/**
+ * Whether the dictionary calls the word no plural, feminine or other form of its dictionary form: it is made from it
+ * (شعور "feeling", verbal noun of شعر), or only the table of forms joins the two (وطني "national", وطن "homeland").
+ */
+const onlyMadeFrom = (entry: DictionaryEntry): boolean => !entry.definitions.some((d) => d.formOf && !isMadeFrom(d));
+
 /**
  * Every meaning the panel can show for the word, with none twice: the analyser's gloss, then the senses of its
  * entry that the gloss leaves out (`more`, each on its own), then the dictionary's, the meanings of the word its
@@ -119,11 +132,13 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
   const senses = [...glossSenses(gloss), ...extra.map((text) => ({ text, partOfSpeech: '' }))];
   // What the gloss and the entry's other senses already say is not said twice.
   const said = gloss ? new Set([...glossed, ...extra.map(plain)]) : null;
-  const fresh = (d: Definition) => !said || !repeatsGloss(d.text, said);
+  // HiLight's own definition is kept, and comes first: without 坐 "to sit", which the gloss says too, its next one, "to
+  // take (a bus, a train)", was the only one of its own left and was shown for every sitting (25 Dec 2026).
+  const fresh = (d: Definition) => d.ownSense || !said || !repeatsGloss(d.text, said);
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
-    const lemmas = entry.lemma !== entry.word ? followedFirst((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)), follows).map(asSense) : [];
+    const lemmas = entry.lemma !== entry.word ? followedFirst((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)), follows).map(onlyMadeFrom(entry) ? asRootSense : asSense) : [];
     if (lemmaFirst(entry, follows)) senses.push(...lemmas, ...own);
     else senses.push(...own, ...lemmas);
   }
@@ -206,14 +221,6 @@ export function meaningParts(text: string): { gloss: string; explanation: string
   }
   if (open <= 0 || text[open - 1] !== ' ' || isMeaningBracket(text.slice(open))) return { gloss: text, explanation: '' };
   return { gloss: text.slice(0, open - 1).trimEnd(), explanation: text.slice(open + 1, -1) };
-}
-
-/** Which of the senses Here shows: the picked one when it is among them, else the first; -1 when there are none. */
-export function hereIndex(senses: readonly Sense[], picked: string | null): number {
-  if (senses.length === 0) return -1;
-  const exact = picked === null ? -1 : senses.findIndex((sense) => sense.text === picked);
-  const at = exact >= 0 || picked === null ? exact : senses.findIndex((sense) => sameDefinition(sense.text, picked));
-  return at >= 0 ? at : 0;
 }
 
 /**

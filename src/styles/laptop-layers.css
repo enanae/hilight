@@ -25,7 +25,7 @@
   }
 
   /* --- The book: a paper card with four rounded corners --- */
-  /* The running head rounds the page's top; the footline lies over its foot as a darker card (reading-screen.css). */
+  /* The running head rounds the page's top; the footline lies over its foot as a darker card (running-head.css). */
 
   /* --- A place: a card laid over the book's card, like the next card of a deck (Ane, 8 Dec: overlapping, not side by
      side). It sits 12 px in from the screen's right edge and from the book's top and foot, rounded at all four corners,
@@ -52,18 +52,20 @@
     bottom: calc(var(--hl-foot-h) + var(--layers-gap));
   }
   .modal.frame-column {
-    inset: calc(var(--frame-top) + var(--layers-gap)) var(--layers-gap) calc(var(--frame-last-h) + var(--layers-gap)) auto;
+    inset: calc(var(--frame-top) + var(--layers-gap)) var(--layers-gap) calc(var(--hl-foot-h) + var(--layers-gap)) auto;
   }
   /* Closed, a column parks past the screen's edge with no shadow on the page (R19). */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel):not(.open) {
     box-shadow: none;
     transform: translateX(calc(100% + var(--layers-gap)));
   }
-  /* The shelf of books opens above the book's card and slides it down (reading-screen.css): a place lying on the card
+  /* The shelf of books opens above the book's card and slides it down (running-head.css): a place lying on the card
      slides down with it, like a card on top of another, instead of being cut off at the card's top edge (Ane, 18 Dec).
-     --shelf-h is set on the places themselves (RunningHead.tsx). Each state keeps its own slide in and out. */
+     --shelf-shift is set on the places themselves, only while the shelf is open (RunningHead.tsx): a place with a
+     translate, even of nothing, is what a fixed part inside it is measured against. Each state keeps its own slide in
+     and out. */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel) {
-    translate: 0 var(--shelf-h, 0px);
+    translate: var(--shelf-shift, none);
     transition:
       transform var(--dur-leave) var(--ease-leave),
       translate var(--dur-panel) var(--ease-arrive);
@@ -72,6 +74,12 @@
     transition:
       transform var(--dur-panel) var(--ease-arrive),
       translate var(--dur-panel) var(--ease-arrive);
+  }
+  /* The places drawn in a dialog (Settings, Help, Practice, Sort, Reading log, Backups) come in and go by themselves
+     (motion.css), so they only need the slide with the shelf. */
+  .modal.frame-column {
+    translate: var(--shelf-shift, none);
+    transition: translate var(--dur-panel) var(--ease-arrive);
   }
   /* The column's edge to drag is the card's own left edge. */
   .reader-area.open ~ :is(.toc-panel, .vocab-panel) > .panel-resizer,

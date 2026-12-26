@@ -77,6 +77,9 @@
 
   // ?pack=ko | ja-sudachi | ja-ipadic | zh, with -used (the backup's words were saved with the pack on) and -whole: the language, its pack, and whether the page is never closed.
   const PACK = new URLSearchParams(location.search).get('pack') ?? 'ko';
+  const PRESSED_KEY = 'hilight-probe-pressed';
+  /** Seconds since Continue reading was pressed, over every page since. */
+  const sincePressed = () => Math.round((Date.now() - Number(localStorage.getItem(PRESSED_KEY))) / 1000);
   const LANGUAGE = PACK.split('-')[0];
   const WHOLE = PACK.endsWith('-whole');
   /** The kept parts of the language's splits on the device, by name. */
@@ -143,6 +146,7 @@
       await sleep(1000);
       localStorage.setItem(STEP_KEY, 'visit');
       localStorage.setItem(VISIT_KEY, '1');
+      localStorage.setItem(PRESSED_KEY, String(Date.now()));
       (await until(() => button('Continue reading'), 'Continue reading', 30000)).click();
       return visit(1, null);
     }
@@ -166,16 +170,19 @@
       const { now, peak } = await memory(true);
       post('/probe/report', { step: 'tick', visit: number, seconds: Math.round((performance.now() - t0) / 1000), memoryNowMb: now, memoryPeakMb: peak, ...(await doing()) });
     }, 5000);
-    // The book, or the start page (after two closes in a row).
-    await until(() => e2e()?.words?.().length > 0 || button('Open the book again') || null, 'the book or the start page', 300000);
+    // The book, or the start page (after two closes in a row). A page that is to be closed partway is closed while the
+    // loading page is up: a very long Korean book is split before it is shown (src/app/split-first.ts).
+    const loading = () => Boolean(document.querySelector('.hl-loading-overlay.first .hl-opening-title'));
+    await until(() => e2e()?.words?.().length > 0 || button('Open the book again') || (!WHOLE && loading()) || null, 'the book or the start page', 300000);
     const bookSeconds = Math.round((performance.now() - started) / 1000);
+    const bookSincePressed = sincePressed();
     // A message that says HiLight goes on puts itself away after a few seconds: read it first.
     await sleep(1500);
     const toasts = shown().toasts;
     await sleep(8000);
-    await report('visit', { visit: number, after, bookSeconds, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), converted: localStorage.getItem('hilight-analysers-converted'), ...shown(), toastsFirst: toasts });
+    await report('visit', { visit: number, after, bookSeconds, bookSincePressed, keptAtStart: keptAtStart.length, inUse: localStorage.getItem('hilight-in-use'), converted: localStorage.getItem('hilight-analysers-converted'), ...shown(), toastsFirst: toasts });
     await shot(`visit-${number}`);
-    if (!(e2e()?.words?.().length > 0)) {
+    if (!(e2e()?.words?.().length > 0) && !loading()) {
       localStorage.setItem(STEP_KEY, 'done');
       await report('start-page-instead-of-the-book', { visit: number });
       await post('/probe/report', { step: 'done' });
@@ -216,7 +223,7 @@
       if (!partial) break;
     }
     // Split whole (or no more parts): let the pack finish, then see the page.
-    await until(() => !document.querySelector('.language-pack-progress, [data-hl-finishing]'), 'the language pack ready', 600000).catch(() => null);
+    await until(() => e2e()?.words?.().length > 0 && !document.querySelector('.language-pack-progress, .hl-loading-overlay.first'), 'the language pack ready', 600000).catch(() => null);
     await sleep(20000);
     await report('split-whole', { visit: number, kept: (await keptKeys()).length, seconds: Math.round((performance.now() - started) / 1000), ...shown() });
     await shot('split-whole');

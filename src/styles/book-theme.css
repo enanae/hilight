@@ -31,6 +31,10 @@
     --book-size: calc(var(--hl-font-size, 18px) + 3px);
   }
 }
+/* Beside an open place the text has under 520 px (page-room.ts): ragged, as on a phone. */
+:host([data-narrow-room]) {
+  --book-narrow-align: start;
+}
 /* Per script (the :lang rules below): the size relative to the reader's, the
    line height before the reader's line spacing (--hl-line-factor), the
    measure in the text's own em, and the alignment of paragraphs. */
@@ -40,7 +44,7 @@
   --book-measure: 34em;
   --book-align: start;
   box-sizing: content-box;
-  /* Beside an open place the text rewraps to the room left of it: the host is then that wide (reading-screen.css). */
+  /* Beside an open place the text rewraps to the room left of it: the host is then that wide (page-room.css). */
   max-width: min(var(--book-measure), calc(100vw - 2 * var(--book-pad)));
   margin: 0 auto;
   padding: 1.5rem var(--book-pad) 2rem;
@@ -59,7 +63,7 @@
   -webkit-hyphenate-limit-after: 5;
   overflow-wrap: break-word;
 }
-/* Focus the app moved after a tap wears no ring (input-modality.ts, style.css). */
+/* Focus the app moved after a tap wears no ring (input-modality.ts, base.css). */
 [data-focus-quiet] {
   outline-color: transparent !important;
 }
@@ -67,7 +71,7 @@
    words; Chinese and Japanese justified at every size. */
 @media (min-width: 600.02px) {
   .book-content {
-    /* --book-narrow-align: set to start by sizes.css for a column under 520 px (beside the reference pane); it inherits from the page. */
+    /* --book-narrow-align: set to start for a column under 520 px, beside the reference pane (sizes.css) or an open place (above). */
     --book-align: var(--book-narrow-align, justify);
     -webkit-hyphens: auto;
     hyphens: auto;
@@ -352,9 +356,9 @@
 .hl-banner {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--gap-parts);
   min-height: var(--control-h-small);
-  margin-block: var(--space-4);
+  margin-block: var(--gap-rows);
   padding: 0 var(--space-5);
   border: none;
   border-radius: var(--button-corners);
@@ -439,9 +443,16 @@
   }
 }
 /* Pressed, and while the section it leads to loads (reader.ts sets aria-busy). */
-.hl-banner:not(.hl-end-banner):active,
+.hl-banner:not(.hl-end-banner):is(:active, .under-finger),
 .hl-banner:not(.hl-end-banner)[aria-busy='true'] {
   background: var(--fill-strong);
+}
+.hl-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
+  border-color: var(--primary-fill-hover);
+  background: var(--primary-fill-hover);
+}
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
+  background: var(--control) linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 /* Each row has one place on screen in every section, so that a chapter button
    pressed there is still under the finger in the section it leads to
@@ -543,7 +554,7 @@
   /* The columns' own space at the top (.book-content), none at the bottom, where what scrolls goes under the band; the
      side room is the book end's darker area's. */
   padding: var(--book-column-ends) var(--book-pad) 0;
-  margin: 0 var(--space-6) 0 0;
+  margin: 0 var(--gap-groups) 0 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -563,7 +574,7 @@
   margin: 0;
 }
 .hl-end-ornament {
-  margin: var(--space-4) 0 var(--space-2) !important;
+  margin: var(--gap-rows) 0 var(--gap-parts) !important;
   font: 400 var(--text-2xl) / 1.2 var(--font-book);
   color: var(--text-muted);
   text-align: center;
@@ -590,7 +601,7 @@
     animation: none;
   }
 }
-/* A chapter end that waited for its counts fades in whole, in its place (chapter-end.tsx; style.css .hl-arrived, which
+/* A chapter end that waited for its counts fades in whole, in its place (chapter-end.tsx; definition-popup.css .hl-arrived, which
    does not reach into the book). */
 .hl-chapter-end.hl-arrived {
   animation: hl-end-arrive var(--dur-fast) var(--ease-arrive);
@@ -606,25 +617,25 @@
   }
 }
 .hl-end-title {
-  margin: 0 0 var(--space-6) !important;
+  margin: 0 0 var(--gap-groups) !important;
   font: 600 var(--text-base) / 1.3 var(--font-ui);
   color: var(--text-muted);
   text-align: center;
 }
 .hl-end-card {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
   padding: var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
 }
 .hl-end-card > p:first-child {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-rows);
 }
 .hl-mark-rest-question {
   font-weight: 600;
 }
-/* The keyboard's ring, as on the app's own controls (style.css, :focus-visible): Tab reaches the buttons at a chapter's
+/* The keyboard's ring, as on the app's own controls (base.css, :focus-visible): Tab reaches the buttons at a chapter's
    end and "Go on to …" (shortcuts.ts). */
 .hl-chapter-end-row :focus-visible,
 .hl-banner:focus-visible {
@@ -673,7 +684,7 @@
   gap: var(--gap-buttons);
 }
 .hl-diary-ask > p {
-  margin-bottom: var(--space-4) !important;
+  margin-bottom: var(--gap-rows) !important;
 }
 /* Mark them Known with Sort them now under it; asked, "Mark 14 Known" in its place, "Leave them unknown" under it (study C1). */
 .hl-end-stack {
@@ -691,17 +702,17 @@
   color: var(--text-muted);
 }
 :host(.hl-lead-row) {
-  margin-bottom: var(--space-5) !important;
+  margin-bottom: var(--gap-groups) !important;
 }
 /* "Next: El puente" above the bar (GT1). */
 .hl-warmup-next {
   margin: 0;
 }
 .hl-warmup .known-share {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
 }
 .hl-warmup-sizes {
-  margin: var(--space-4) 0;
+  margin: var(--gap-rows) 0;
 }
 .hl-warmup-sizes > button {
   font-size: var(--text-lg);
@@ -709,7 +720,7 @@
 
 /* Once the rest is marked: where to look the words over in Sort (story SP9). */
 .hl-mark-rest-note {
-  margin: var(--space-4) 0 0 !important;
+  margin: var(--gap-rows) 0 0 !important;
   font: 13px / 1.4 var(--font-ui);
   color: var(--text-muted);
 }
@@ -723,7 +734,7 @@
 .hl-assumed-line {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--gap-rows);
   margin: 0;
   padding: var(--space-1) 0 var(--space-1) var(--space-3);
   border-left: 2px solid var(--border);
@@ -779,10 +790,10 @@
 }
 /* A request waiting for the chapter end (story MA6): what it asks, then its button and Not now. */
 .hl-request-text {
-  margin-bottom: var(--space-3) !important;
+  margin-bottom: var(--gap-rows) !important;
 }
 .hl-request > .hl-end-legend {
-  margin-bottom: var(--space-4) !important;
+  margin-bottom: var(--gap-rows) !important;
 }
 .hl-request-buttons {
   display: flex;
@@ -820,8 +831,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-5);
+  gap: var(--gap-rows);
+  margin-bottom: var(--gap-groups);
   padding: var(--space-2) 0;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
@@ -860,12 +871,12 @@
 
 /* The book's end (story PG7): the days it was read on, in the text colour; then its first page then and today. */
 .hl-end-days {
-  margin: 0 0 var(--space-5) !important;
+  margin: 0 0 var(--gap-groups) !important;
   font: 400 var(--text-lg, 1rem) / 1.45 var(--font-ui);
   color: var(--text);
 }
 .hl-first-page {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
 }
 .hl-first-page-column {
   padding: var(--space-3) var(--space-4) var(--space-4);
@@ -874,7 +885,7 @@
   background: var(--surface);
 }
 .hl-first-page-head {
-  margin: 0 0 var(--space-2) !important;
+  margin: 0 0 var(--gap-parts) !important;
   font: 600 var(--text-sm) / 1.3 var(--font-ui);
   color: var(--text-muted);
 }
@@ -894,10 +905,10 @@
   text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
   background:
-    var(--mark-edge-image, none) left var(--mark-cap) bottom 0 / calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width) no-repeat,
-    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-tint-image, none) left calc(var(--mark-cap) - 1px) bottom 0 / calc(100% - 2 * var(--mark-cap) + 2px) 60% no-repeat;
+    var(--mark-edge-image, none) left min(var(--mark-cap), 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width) no-repeat,
+    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-tint-image, none) left min(var(--mark-cap) - 1px, 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60% no-repeat;
   color: var(--mark-text, inherit);
   -webkit-touch-callout: none;
   user-select: none;
@@ -905,10 +916,10 @@
 }
 .hl-how-marked {
   align-self: stretch;
-  margin: var(--space-2) 0 0;
+  margin: var(--gap-parts) 0 0;
 }
 .hl-how-marked > .hl-end-legend {
-  margin-bottom: var(--space-4) !important;
+  margin-bottom: var(--gap-rows) !important;
 }
 
 /* === The chapter end in two steps (story SP5) ===
@@ -921,7 +932,7 @@
   align-items: center;
 }
 .hl-end-sub {
-  margin: calc(-1 * var(--space-3)) 0 0 !important;
+  margin: calc(-1 * var(--gap-rows)) 0 0 !important;
   font: 400 var(--text-lg) / 1.4 var(--font-ui);
   color: var(--ink2, var(--text));
   text-align: center !important;
@@ -933,10 +944,10 @@
 .hl-end-button.hl-end-previous {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: var(--gap-parts);
   width: auto;
   min-height: var(--control-h-small);
-  margin-top: var(--space-6);
+  margin-top: var(--gap-groups);
   padding: 0 var(--space-5) 0 var(--space-3);
   font-size: var(--text-base);
 }
@@ -949,8 +960,10 @@
 .hl-end-open {
   font-size: var(--text-base);
   /* As wide as the column plus its padding: the cards inside stay as wide as Go on below. */
-  margin: 0 calc(-1 * var(--space-4));
-  padding: var(--space-5) var(--space-4) var(--space-2);
+  margin: 0 calc(-1 * var(--gap-rows)) var(--gap-groups);
+  /* The last card's own space under it is the space at the foot, as much as there is over the first. */
+  display: flow-root;
+  padding: var(--space-6) var(--space-4) 0;
   border-radius: var(--radius-lg);
   background: var(--desk);
 }
@@ -958,7 +971,7 @@
 .hl-end-open > .hl-this-sitting,
 .hl-end-open > .hl-first-page,
 .hl-end-open > .hl-sitting-line {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--gap-groups);
 }
 .hl-end-open .hl-end-card.hl-end-card {
   padding: 0;
@@ -966,21 +979,18 @@
   background: none;
 }
 .hl-end-open .hl-end-card.hl-end-card > p:first-child {
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--gap-rows);
 }
 /* Each job of the open chapter end (what you marked, the words still unknown, a request) on its own paper card on the
    desk, a clear gap apart: the groups show by their surface, not by reading (design guidelines 12, common region). */
 .hl-chapter-end:not(.hl-book-end) .hl-end-open > :is(.hl-this-sitting, .hl-end-card, .hl-sitting-line) {
-  margin-bottom: var(--space-5);
+  margin-bottom: var(--gap-groups);
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--paper);
 }
-.hl-chapter-end:not(.hl-book-end) .hl-end-open {
-  padding-bottom: var(--space-1);
-}
 .hl-end-head {
-  margin: 0 0 var(--space-3) !important;
+  margin: 0 0 var(--gap-rows) !important;
   font: var(--heading);
   color: var(--text);
 }
@@ -989,8 +999,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  margin-bottom: var(--space-3);
+  gap: var(--gap-rows);
+  margin-bottom: var(--gap-rows);
 }
 .hl-end-head-row > .hl-end-head {
   margin: 0 !important;
@@ -1003,7 +1013,7 @@
    cards"): the marks' tints are made for the page, and on the card layer, a tone off the desk, a pale one such as
    orange "Seen before" all but vanished in light (R21 inspect-7). */
 .hl-end-list {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--gap-rows);
   padding: 0 var(--space-4);
   border-radius: var(--radius);
   background: var(--paper, var(--bg));
@@ -1036,7 +1046,7 @@
 }
 /* The sitting's words as Vocabulary rows: the word in its mark, its short definition at the end. */
 .hl-end-rows {
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--gap-rows);
   padding: 0 var(--space-4);
   list-style: none;
   border-radius: var(--radius);
@@ -1046,7 +1056,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
   min-height: var(--row-h);
   border-top: 1px solid var(--border);
 }
@@ -1062,10 +1072,10 @@
   text-decoration-thickness: var(--unknown-line-width);
   text-underline-offset: 0.22em;
   background:
-    var(--mark-edge-image, none) left var(--mark-cap) bottom 0 / calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width) no-repeat,
-    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap) 60% no-repeat,
-    var(--mark-tint-image, none) left calc(var(--mark-cap) - 1px) bottom 0 / calc(100% - 2 * var(--mark-cap) + 2px) 60% no-repeat;
+    var(--mark-edge-image, none) left min(var(--mark-cap), 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width) no-repeat,
+    var(--mark-cap-left-image, none) 0 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-cap-right-image, none) 100% 100% / var(--mark-cap-fit) 60% no-repeat,
+    var(--mark-tint-image, none) left min(var(--mark-cap) - 1px, 55%) bottom 0 / calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60% no-repeat;
   color: var(--mark-text, inherit);
   -webkit-touch-callout: none;
   user-select: none;
@@ -1091,7 +1101,7 @@
   align-items: center;
 }
 .hl-end-open > .hl-how-marked-open {
-  margin-bottom: var(--space-6);
+  margin-bottom: var(--gap-groups);
 }
 /* Only one Undo on screen: while "Marked 20 Known" shows its own, the sitting's Undo waits. */
 .hl-end-open:has(.hl-mark-rest-undo) .hl-this-sitting .diary-undo {
@@ -1099,8 +1109,8 @@
 }
 .hl-end-band {
   display: grid;
-  gap: var(--space-5);
-  margin: var(--space-6) 0 var(--space-5);
+  gap: var(--gap-groups);
+  margin: var(--gap-groups) 0;
 }
 .hl-end-band:empty {
   display: none;
@@ -1111,7 +1121,7 @@
    bar of how much of the book's text is Known, and its first lines when the reader began and today. The buttons sit
    in a band at the foot of the screen, on the same tone, and the end scrolls above them. No lines anywhere. */
 .hl-end-fin {
-  margin: var(--space-8) 0 0 !important;
+  margin: var(--gap-sections) 0 0 !important;
   font: 400 28px / 1.2 var(--font-book);
   text-align: center !important;
 }
@@ -1123,7 +1133,7 @@
   background: var(--desk-deep);
 }
 .hl-book-end-card {
-  margin: 0 0 var(--space-4);
+  margin: 0 0 var(--gap-rows);
   padding: var(--space-5);
   border-radius: var(--radius-lg);
   background: var(--paper);
@@ -1131,7 +1141,7 @@
 .hl-book-known-head {
   display: flex;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .hl-book-known-percent {
   flex: none;
@@ -1145,14 +1155,14 @@
   position: relative;
   display: flex;
   height: var(--known-bar-h);
-  margin: var(--space-4) 0 var(--space-2);
+  margin: var(--gap-rows) 0 var(--gap-parts);
   border-radius: var(--radius-pill);
   background: var(--known-bar-rest);
 }
 .hl-book-known-bar > i {
   display: block;
   height: 100%;
-  border-radius: 999px 0 0 999px;
+  border-radius: var(--radius-pill) 0 0 var(--radius-pill);
   background: var(--text);
 }
 /* Where the reader began: a short upright mark across the bar. */
@@ -1171,8 +1181,8 @@
 .hl-book-known-key {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2) var(--space-6);
-  margin-top: var(--space-3) !important;
+  gap: var(--gap-parts) var(--gap-groups);
+  margin-top: var(--gap-rows) !important;
   font: 400 var(--text-base) / 1.4 var(--font-ui);
 }
 .hl-book-known-sample {
@@ -1188,7 +1198,7 @@
 /* The first lines when the reader began and today, one under the other, each stopping at three lines. */
 .hl-book-end-card.hl-first-page {
   display: grid;
-  gap: var(--space-4);
+  gap: var(--gap-rows);
 }
 .hl-book-end-card .hl-first-page-column {
   padding: 0;
@@ -1213,13 +1223,13 @@
   background: none;
 }
 .hl-book-end .hl-first-page-again {
-  margin: 0 0 var(--space-6);
+  margin: 0 0 var(--gap-groups);
 }
 /* The buttons in a band at the foot of the screen, on the darker tone; the end scrolls under it and is cut at its
    hairline, as under every pinned band (pinned-band.css). */
 .hl-book-end .hl-end-band {
   --band-bg: var(--desk-deep);
-  margin: var(--space-2) calc(-1 * var(--book-pad)) 0;
+  margin: var(--gap-parts) calc(-1 * var(--book-pad)) 0;
   padding: var(--space-4) var(--book-pad) var(--space-5);
 }
 .hl-book-end .hl-end-band > .hl-end-toggle {
@@ -1257,12 +1267,12 @@
   overflow-wrap: break-word;
 }
 .hl-title-page-author {
-  margin-top: var(--space-3) !important;
+  margin-top: var(--gap-rows) !important;
   font: 400 var(--text-base) / 1.4 var(--font-ui);
   color: var(--ink2, var(--text-muted));
 }
 .hl-title-page .hl-end-ornament {
-  margin: var(--space-6) 0 0 !important;
+  margin: var(--gap-groups) 0 0 !important;
 }
 :host([data-writing='vertical-rl']) .hl-title-page {
   writing-mode: horizontal-tb;
@@ -1274,24 +1284,24 @@
   font-weight: 600;
 }
 .hl-forms-apart .hl-end-list {
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--gap-rows);
 }
 .hl-end-row.hl-forms-apart-row {
   justify-content: flex-start;
   flex-wrap: wrap;
-  gap: var(--space-1) var(--space-4);
+  gap: var(--gap-parts) var(--gap-rows);
   padding: var(--space-2) 0;
 }
 .hl-forms-apart.hl-request-done > .placed-message > .hl-end-small-button {
-  margin-top: var(--space-3);
+  margin-top: var(--gap-rows);
 }
 
 /* "Kept on this iPhone" with a tick, under what was marked (motion round 12, 2B). */
 .hl-end-kept {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: var(--space-3) 0 !important;
+  gap: var(--gap-parts);
+  margin: var(--gap-rows) 0 !important;
   font: 400 var(--text-base) / 1.3 var(--font-ui);
   color: var(--text);
 }

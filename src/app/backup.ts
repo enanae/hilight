@@ -8,6 +8,6 @@ export { type Backup, type BackupOptions, type RestoreSummary, type CopyAnswer, 
 export { BACKED_UP_SETTINGS, BACKED_UP_KEYS } from './backed-up-settings';
 export { wordsHere } from './backup-words';
 export { restoreMessage, describeRestore, backupFileName, describeBackup, fileSize } from './describe-backup';
-export { BACKUP_FAILED, makeBackup, downloadBackup, saveCopy } from './make-backup';
+export { BACKUP_FAILED, SECOND_PRESS_MS, makeBackup, downloadBackup, saveCopy } from './make-backup';
 export { settingsThatChange, type LanguagePreview, type CopyPreview, type AskToOpen, previewCopy } from './preview-backup';
 export { restoreBackup, restoreBackupFile } from './restore-backup';

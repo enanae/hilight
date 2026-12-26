@@ -86,7 +86,7 @@ async function checkEverything(ctx, size, { textSize = null } = {}) {
     await closeAll(page);
   }
   // Every Settings page, and the pages one step in, whose bottom row has "‹ Settings" beside Close.
-  for (const at of ['reading', 'study', 'edits', 'data', 'text', 'levels']) {
+  for (const at of ['reading', 'study', 'edits', 'data', 'text', 'levels', 'move', 'storage', 'reset', 'delete-everything']) {
     await (at === 'reading' ? openSettingsAt(page, at) : turnSettingsTo(page, at));
     await lookThrough(`Settings, ${at}`);
   }

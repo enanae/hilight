@@ -4,6 +4,7 @@
  * table. With E2E_SHOTS=<dir>, it leaves a picture of the page after "iba" is marked, for a before-and-after.
  */
 import assert from 'node:assert/strict';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -426,7 +427,7 @@ export async function phonePracticeOffersTheOtherWordsAPrintedFormCanBe(ctx) {
   await page.waitForBook();
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 1 word', { within: '.practice' });
   // One word is a Remember card: its definition shows on Show.
   await page.waitFor(() => document.querySelector('.practice-show:not(:disabled)'), { timeout: 15_000, message: 'the card' });

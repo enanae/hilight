@@ -203,13 +203,21 @@ export function createLevelPainter(options: {
   };
 }
 
+/** The spans in the text's order, read off the page in one go: sorting thousands by asking which of two comes first took a quarter of a second on a slow phone. */
+function inTextOrder(spans: HTMLElement[], root: ParentNode): HTMLElement[] {
+  const wanted = new Set(spans);
+  const onPage = [...root.querySelectorAll<HTMLElement>('[data-word]')].filter((span) => wanted.delete(span));
+  // Those not on the page now (a part of the chapter held back) come last.
+  return [...onPage, ...wanted];
+}
+
 /**
  * The spans in the order to paint them: from `first` (the first word on screen) on, in the text's order, then those
  * before it, nearest first. Without `first`, as given.
  */
 export function fromScreen(spans: HTMLElement[], first: HTMLElement | null): HTMLElement[] {
   if (!first) return spans;
-  const inOrder = [...spans].sort((a, b) => (a === b ? 0 : a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1));
+  const inOrder = inTextOrder(spans, first.getRootNode() as ParentNode & Node);
   let lo = 0;
   let hi = inOrder.length;
   while (lo < hi) {

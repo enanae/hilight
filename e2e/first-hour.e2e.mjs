@@ -1,22 +1,20 @@
 /**
- * A brand-new reader's first hour (first-hour walk, 9 Dec 2026): the free Spanish book from the start page, "New to
- * Spanish", the title page, then the first chapter.
+ * A brand-new reader's first hour (first-hour walk, 9 Dec 2026): the free Spanish book from the start page, which
+ * opens at its first line, with no question and no title page before it (interviews, 24 Dec 2026).
  *
  * - A free book from the start page opens with no "Opened at … Skipped 1 page before it." line: HiLight chose its
  *   first page itself, so nothing differs from what the reader picked.
- * - A beginner's first chapter end has nothing to look over before anything is marked (Mark the rest is not offered
- *   to a reader new to the language), so it shows no empty sheet and no "Show your words and what’s next".
- * - "Open the book" waits for an answer and says why on the line above it, as every greyed-out main button does.
+ * - The first chapter end, before anything is marked, offers to mark the chapter's unknown words, or to check them.
  * - The start page's pinned band fades the page out above it, as every pinned band does, instead of cutting it off.
  * - Practice opens on the warm-up for the next pages only when it has at least 3 words; after three first marks the
  *   reader is offered all three.
  */
 import assert from 'node:assert/strict';
-import { answerSetup, setupButton, startFromTitlePage, waitForSetup } from './lib/before-reading.mjs';
+import { titlePage } from './lib/before-reading.mjs';
 
 export const knownDefects = {};
 
-async function firstBook(ctx, checks = null) {
+async function firstBook(ctx) {
   const page = await ctx.newPage({ firstVisit: true, sortFirst: true, titlePage: true });
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]'), { message: 'the start page' });
@@ -24,10 +22,7 @@ async function firstBook(ctx, checks = null) {
   await page.waitFor(() => document.querySelector('.ink-menu'), { message: 'the language menu' });
   await page.evaluate(() => [...document.querySelectorAll('.ink-menu button, .ink-menu [role^=menuitem]')].find((x) => x.textContent.trim().startsWith('Spanish')).click());
   await page.waitFor(() => document.querySelector('[aria-label^="Language you are learning"]')?.textContent.includes('Spanish'), { message: 'Spanish chosen' });
-  await page.clickButton('Start with this book', { partial: true });
-  if (checks) await checks(page);
-  await answerSetup(page, 'New to');
-  await startFromTitlePage(page);
+  await page.clickButton('Start with a free book', { partial: true });
   await page.waitFor(() => !window.__e2e.busy() && window.__e2e.words().length > 0, { message: 'the first chapter' });
   return page;
 }
@@ -36,18 +31,6 @@ const chapterEnd = () => {
   const end = window.__e2e.root().querySelector('.hl-chapter-end');
   return end && { text: end.textContent, toggle: end.querySelector('.hl-end-toggle')?.textContent.trim() ?? null, open: end.querySelector('.hl-end-open')?.getBoundingClientRect().height ?? 0 };
 };
-
-export async function phoneOpenTheBookSaysWhyItWaits(ctx) {
-  await firstBook(ctx, async (page) => {
-    await waitForSetup(page);
-    const reason = () => document.querySelector('dialog.before-page[open] .reason-line')?.textContent ?? null;
-    assert.equal(await page.evaluate(reason), 'Choose how much Spanish you know first', 'the reason under a greyed Open the book');
-    assert.equal((await setupButton(page, 'Open the book')).disabled, true);
-    const answer = await setupButton(page, 'New to');
-    await page.click(answer.x, answer.y);
-    await page.waitFor(() => document.querySelector('dialog.before-page[open] .reason-line')?.textContent === '', { message: 'no reason once it can be pressed' });
-  });
-}
 
 export async function phoneStartPageBandIsACardWithAHardEdge(ctx) {
   const page = await ctx.newPage({ firstVisit: true });
@@ -72,8 +55,10 @@ export async function phoneStartPageBandIsACardWithAHardEdge(ctx) {
   assert.ok(edge.radius > 0, 'rounded at its top');
 }
 
-export async function phoneFreeBookOpensWithNoSkippedLineAndAnEmptyChapterEndOffersNothing(ctx) {
+export async function phoneFreeBookOpensAtItsFirstLineAndItsChapterEndSaysWhatItOffers(ctx) {
   const page = await firstBook(ctx);
+  assert.equal(await page.evaluate(() => window.__e2e.firstVisible()?.textContent), 'Me', 'the first line of the first story');
+  assert.equal(await page.evaluate(titlePage), null, 'no title page before it');
   const end = await page.waitFor(chapterEnd, { message: 'the chapter end' });
   // The book's text, with the rows of its own placed in the page (each in a shadow root of its own).
   const text = await page.evaluate(() => {
@@ -81,8 +66,10 @@ export async function phoneFreeBookOpensWithNoSkippedLineAndAnEmptyChapterEndOff
     return all(window.__e2e.root());
   });
   assert.doesNotMatch(text, /Skipped \d+ pages? before it/, 'no line about a skipped page in the free book');
-  assert.equal(end.toggle, null, `nothing to look over before a word is marked (${end.toggle})`);
-  assert.equal(end.open, 0, 'no empty sheet');
+  // The very first chapter end is open already.
+  assert.ok(end.open > 0, 'what it offers is open');
+  assert.match(end.text, /Mark them Known/, 'the unknown words can be marked together');
+  assert.match(end.text, /Check them one by one/, 'or one by one');
 }
 
 export async function phonePracticeAfterThreeFirstMarksOffersAllThree(ctx) {
@@ -101,4 +88,18 @@ export async function phonePracticeAfterThreeFirstMarksOffersAllThree(ctx) {
   const main = await page.waitFor(() => document.querySelector('.practice-start')?.textContent.trim() ?? null, { message: 'the start button' });
   assert.doesNotMatch(main, /Warm up with 1 word/, `not a warm-up of one word (${main})`);
   assert.match(main, /3 words/, `all three marked words (${main})`);
+}
+
+/** Contents of the free book says where each reading level starts, above its first story. */
+export async function phoneContentsNamesTheLevelsOfTheStories(ctx) {
+  const page = await firstBook(ctx);
+  await page.openPlace('Contents');
+  const levels = await page.waitFor(
+    () => {
+      const found = [...document.querySelectorAll('.toc-level')].map((level) => [level.textContent.trim(), level.parentElement.querySelector('.toc-number')?.textContent.trim()]);
+      return found.length > 0 ? found : null;
+    },
+    { message: 'the levels in Contents' },
+  );
+  assert.deepEqual(levels, [['Reading level 1 (easiest)', '1'], ['Reading level 2', '6'], ['Reading level 3', '16'], ['Reading level 4', '24'], ['Reading level 5', '28']]);
 }

@@ -8,6 +8,7 @@
  */
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 
 export const knownDefects = {};
 
@@ -48,7 +49,7 @@ async function oneProduceCard(page, ctx, { record = { box: 1, due: 0, step: 2, l
   await page.evaluate((hablar) => window.__e2e.givePractice({ es: { hablar } }), record);
   await page.openPlace('Practice');
   await page.waitFor(() => document.querySelector('.practice-content:is([open], .practice-column) .practice-sources'), { message: 'the start screen' });
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   await page.clickButton('Start with 1 word', { within: '.practice' });
   await page.waitFor(() => document.querySelector('.practice-card .practice-meaning:not(.hl-placeholder)'), { timeout: 15_000, message: 'a Produce card' });
 }

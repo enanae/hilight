@@ -21,7 +21,7 @@ vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn(), fetchLemmas: v
 vi.mock('../src/app/book-reader', async () => {
   const { signal } = await import('@preact/signals');
   return {
-    reader: { book: signal(null), sectionIndex: signal(0), busy: signal(false), counts: signal({ 0: 0, 1: 0, 2: 0 }), partLabel: signal(null), rtl: signal(false), mount: vi.fn(() => () => {}), firstStop: vi.fn(() => null), goTo: vi.fn(async () => {}) },
+    reader: { book: signal(null), sectionIndex: signal(0), busy: signal(false), counts: signal({ 0: 0, 1: 0, 2: 0 }), partLabel: signal(null), rtl: signal(false), mount: vi.fn(() => () => {}), firstStop: vi.fn(() => null), stepsStartAt: vi.fn(), goTo: vi.fn(async () => {}) },
     chunkSource: { patterns: () => null, subscribe: () => () => {} },
   };
 });
@@ -75,7 +75,7 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     ahead.current = await nextChapter(book('Otro sombrero.'), 'es', 0);
     await openPractice();
     expect(screen.queryByRole('button', { name: /^Warm up for the next pages/ })).toBeNull();
-    expect(screen.getByRole('button', { name: /^Words due today/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
     expect((screen.getByRole('button', { name: /^Start with/ }) as HTMLButtonElement).disabled).toBe(false);
   });
 
@@ -94,6 +94,6 @@ describe('a warm-up with nothing to practise (GP1)', () => {
     ahead.current = await nextChapter(book('El rabo y el regalo.'), 'es', 0);
     await openPractice();
     expect(screen.getByRole('button', { name: /^Warm up for the next pages/ }).getAttribute('aria-pressed')).toBe('false');
-    expect(screen.getByRole('button', { name: /^Words due today/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByRole('button', { name: /^New words to practise/ }).getAttribute('aria-pressed')).toBe('true');
   });
 });

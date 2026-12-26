@@ -11,6 +11,7 @@
  * part that holds the word (the parts are sorted, and the index names each part's first word), so it never holds the
  * whole dictionary in memory.
  */
+import { isNoRoom } from '../downloads/no-room';
 import { gunzipText } from '../forms/download';
 import { pageNameOf, primaryLanguage } from '../text/word-key';
 import { limiter } from './limit';
@@ -30,9 +31,11 @@ export interface DictionaryIndex {
   format: number;
   language: string;
   entries: number;
-  /** The parts' bytes together: the download's size. */
+  /** The bytes of the parts and the simple definitions together: the download's size. */
   bytes: number;
   parts: DictionaryPart[];
+  /** English: the parts of the definitions in simple words (simple-english.ts), downloaded with the dictionary. */
+  simple?: DictionaryPart[];
 }
 
 export interface DictionaryStorage {
@@ -105,14 +108,17 @@ function isIndex(value: unknown): value is DictionaryIndex {
   return FORMATS.includes(index.format as number) && typeof index.bytes === 'number' && Array.isArray(index.parts) && index.parts.every((part) => typeof part?.first === 'string' && typeof part.file === 'string');
 }
 
+/** Every file a dictionary is downloaded as. */
+const filesOf = <Part>(index: { parts: readonly Part[]; simple?: readonly Part[] }): Part[] => [...index.parts, ...(index.simple ?? [])];
+
 /**
  * Which build of a dictionary an index is: a hash (32-bit FNV-1a, in hex) of its parts' names, which are named by
  * their contents. tools/language-files.mjs writes each dictionary's build on the site into language-files.json the same
  * way, so the app tells a dictionary stored before a rebuild without asking the site.
  */
-export function dictionaryBuild(index: { parts: readonly Pick<DictionaryPart, 'file'>[] }): string {
+export function dictionaryBuild(index: { parts: readonly Pick<DictionaryPart, 'file'>[]; simple?: readonly Pick<DictionaryPart, 'file'>[] }): string {
   let hash = 0x811c9dc5;
-  for (const char of index.parts.map((part) => part.file).join(',')) {
+  for (const char of filesOf(index).map((part) => part.file).join(',')) {
     hash ^= char.charCodeAt(0);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }
@@ -156,10 +162,18 @@ export async function availableDictionary(language: string): Promise<DictionaryI
 
 export type DownloadResult = 'done' | 'offline' | 'failed' | 'cancelled' | 'no-room';
 
+/** Why a file could not be fetched or stored. */
+function failureOf(error: unknown, signal?: AbortSignal): Exclude<DownloadResult, 'done'> {
+  if (signal?.aborted) return 'cancelled';
+  if (isNoRoom(error)) return 'no-room';
+  return typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed';
+}
+
 /**
  * Download the language's dictionary and keep it, the parts first and the index last. `progress` hears the bytes
  * stored so far. A dictionary stored before, of another build, is replaced: its parts that the new one does not name
- * are removed once the new index is stored.
+ * are removed once the new index is stored. When the connection is lost, the parts that arrived stay, and the next
+ * download fetches only the others.
  */
 export async function downloadDictionary(
   language: string,
@@ -177,7 +191,7 @@ export async function downloadDictionary(
   let outcome: DownloadResult = 'done';
   progress?.(0, index.bytes);
   await Promise.all(
-    index.parts.map((part) =>
+    filesOf(index).map((part) =>
       limit(async () => {
         if (outcome !== 'done') return;
         if (signal?.aborted) {
@@ -194,21 +208,25 @@ export async function downloadDictionary(
           stored += part.bytes;
           progress?.(stored, index.bytes);
         } catch (error) {
-          if (signal?.aborted) outcome = 'cancelled';
-          else if (error instanceof DOMException && error.name === 'QuotaExceededError') outcome = 'no-room';
-          else outcome = typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed';
+          outcome = failureOf(error, signal);
         }
       }),
     ),
   );
   // Removed or cancelled while the last part was being stored: no index, so nothing half is trusted.
   if (outcome === 'done' && signal?.aborted) outcome = 'cancelled';
+  if (outcome === 'done') {
+    try {
+      await cache.put(indexUrl(store, code), new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
+    } catch (error) {
+      outcome = failureOf(error, signal);
+    }
+  }
   if (outcome !== 'done') {
-    // A dictionary stored before stays whole; only parts no stored index names go.
-    await removeUnnamedParts(cache, store, code, await storedDictionary(code));
+    // Not wanted, or in the way on a full device: the parts go. A dictionary stored before stays whole.
+    if (outcome === 'cancelled' || outcome === 'no-room') await removeUnnamedParts(cache, store, code, await storedDictionary(code));
     return outcome;
   }
-  await cache.put(indexUrl(store, code), new Response(JSON.stringify(index), { headers: { 'Content-Type': 'application/json' } }));
   indexes.set(code, Promise.resolve(index));
   forgetParts(code);
   await removeUnnamedParts(cache, store, code, index);
@@ -217,7 +235,7 @@ export async function downloadDictionary(
 
 /** Remove the language's parts that `index` does not name (all of them when it is null). */
 async function removeUnnamedParts(cache: Cache, store: DictionaryStorage, language: string, index: DictionaryIndex | null): Promise<void> {
-  const keep = new Set((index?.parts ?? []).map((part) => partUrl(store, language, part)));
+  const keep = new Set((index ? filesOf(index) : []).map((part) => partUrl(store, language, part)));
   const folder = `${store.base}${language}/`;
   for (const request of await cache.keys().catch(() => [] as readonly Request[])) {
     const url = request.url;
@@ -247,13 +265,16 @@ function forgetParts(language: string): void {
 }
 
 /** The part that would hold `word`: the last whose first word is not after it. */
-export function partFor(index: DictionaryIndex, word: string): DictionaryPart | null {
+export const partFor = (index: DictionaryIndex, word: string): DictionaryPart | null => partHolding(index.parts, word);
+
+/** Of parts in the order of their first words, the one that would hold `word`. */
+export function partHolding(parts: readonly DictionaryPart[], word: string): DictionaryPart | null {
   let low = 0;
-  let high = index.parts.length - 1;
+  let high = parts.length - 1;
   let found: DictionaryPart | null = null;
   while (low <= high) {
     const middle = (low + high) >> 1;
-    const part = index.parts[middle]!;
+    const part = parts[middle]!;
     if (part.first <= word) {
       found = part;
       low = middle + 1;
@@ -293,6 +314,28 @@ function readPart(store: DictionaryStorage, language: string, part: DictionaryPa
   return read;
 }
 
+/** How long a lookup waits for its simple definitions before it is answered without them. */
+const SIMPLE_PART_WAIT_MS = 1500;
+
+/**
+ * The text of a part of the English definitions in simple words (simple-english.ts): the copy on this device, else
+ * the site's, of which a copy is then kept for offline use. Null when neither can be read.
+ */
+export async function readSimplePart(part: DictionaryPart): Promise<string | null> {
+  const store = currentStorage();
+  const url = partUrl(store, 'en', part);
+  try {
+    const cache = await store.open();
+    const kept = await cache?.match(url).catch(() => undefined);
+    const response = kept ?? (await store.fetch(url, { signal: AbortSignal.timeout(SIMPLE_PART_WAIT_MS) }));
+    if (!response.ok) return null;
+    if (!kept) cache?.put(url, response.clone()).catch(() => {});
+    return await store.gunzip(new Uint8Array(await response.arrayBuffer()));
+  } catch {
+    return null;
+  }
+}
+
 const escape = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /** "[with con ‘with’]": how a sense takes its object, which Wiktionary marks as a label, not part of the definition. */
@@ -312,11 +355,52 @@ function withObjectNotes(text: string): string {
 const asPattern = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * A dictionary form followed by the gender Wiktionary prints after its link ("دُسْتُورِيّ m", "Hundert n", "öl c"), as
- * the export gives some: the link is to the word alone. Only a word of one piece, and never in English, where "soft
- * c" is a word.
+ * A dictionary form followed by the grammar marks Wiktionary prints after its link ("دُسْتُورِيّ m", "Hundert n", "öl c",
+ * "vaso m or f", "знати impf"), as the export gives some: the link is to the word alone. Without the marks of a verb's
+ * aspect, 6,700 Ukrainian and 400 Russian forms (знаю, пішов) said which form they are and nothing about what they mean
+ * (24 Dec 2026). Only a word of one piece, and never in English, where "soft c" is a word.
  */
-const GENDER_AFTER = /^(\S+) ((?:m|f|n|c)(?: (?:pl|du))?|pl)$/u;
+const GRAMMAR_MARK = '(?:pf|impf|m|f|n|c|pl|pers|inan|anim)';
+const MARKS_AFTER = new RegExp(`^(\\S+) ${GRAMMAR_MARK}(?: (?:or )?(?:${GRAMMAR_MARK}|sg|du))*$`, 'u');
+
+/**
+ * A line that only names another spelling or form of the word, which the export does not mark as one: "Traditional tone
+ * placement spelling of uỷ ban.", "post-1990 spelling of naître", "(informal) nuqtaless form of आख़री (āxrī)". On
+ * Wiktionary's page the word it names is a link, and the reader sees that word's meaning. The words before "form"
+ * have no article and no preposition, so that "a form of punishment" and "in the form of a tower" stay definitions. In
+ * the 20 downloaded dictionaries about 18,000 lines are such (24 Dec 2026): Vietnamese hóa, khóa and tòa, Portuguese
+ * crômio and Hindi आखरी showed the name of a spelling and no meaning.
+ */
+const NAMES_A_SPELLING =
+  /^(\([^()]*\) )?((?:(?!(?:an?|the|in|as|any|some|one|by|with|to|for|forms?)\b)[^\s(),;:.–]+ ){1,6}(?:spelling|form) of )((?!(?:address|the|an?|certain|common)\b)[^\s(),;:／/+[“”"][^(),;:／/+[“”"]*?)((?: ?[／/][^\s(]+)?(?: (?:which|under|used|when|before|after)\b.*| \([^()]*(?:\([^()]*\)[^()]*)*\))?\.?)$/iu;
+
+/**
+ * A line that only says which form of a word this is, which the export does not mark either: "third-person singular
+ * synthetic future indicative of ма́ти impf (máty)", "vocative/locative singular of serwis", "active of rilis". In the
+ * downloaded dictionaries about 2,300 words have one (24 Dec 2026): Polish 830, Indonesian 610, Ukrainian 460, Finnish
+ * 360, Swedish 40, French 30. Turkish writes "third-person singular single-possession possessive nominative of mahkeme".
+ * Written in grammar words alone, so that "degree of purity" and "first of all" stay definitions.
+ */
+const GRAMMAR_WORD =
+  '(?:(?:first|second|third)(?:-person| (?=singular|plural))|single-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old)';
+const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
+
+/** Languages whose nouns may have a gender for each sense, printed after it: Swedish värme "heat, warmth (high temperature) c". */
+const SENSE_GENDER_IN = new Set(['sv', 'da', 'nl']);
+const SENSE_GENDER = /(?<=[\p{Ll})]) [cn]$/u;
+
+/** The line with the word it names marked, as the export marks the others (`@word@text`), or the line itself. */
+function withNamedWord(definition: string): { label: string; definition: string } {
+  // Marked by the export already: marked twice, "@är@pronunciation spelling of är" was shown with its marks.
+  if (definition.startsWith('@')) return { label: '', definition };
+  const form = NAMES_A_FORM.exec(definition);
+  if (form) return { label: '', definition: `@${form[2]!}@${definition}` };
+  const [, label = '', lead, word, rest] = NAMES_A_SPELLING.exec(definition) ?? [];
+  if (!lead || !word || word.includes('@')) return { label: '', definition };
+  return { label: label.trim(), definition: `@${word}@${lead}${word}${rest}` };
+}
+
+const labelHtml = (label: string) => `<span class="usage-label-sense">${escape(label)}</span> `;
 
 /**
  * One definition of the dictionary's format as the HTML Wiktionary's definition endpoint gives (see wiktionary.ts).
@@ -326,22 +410,24 @@ const GENDER_AFTER = /^(\S+) ((?:m|f|n|c)(?: (?:pl|du))?|pl)$/u;
  * утихать, so almost every Russian and Arabic form had no meaning offline (17 Dec 2026).
  */
 export function definitionHtml(definition: string, languageName: string, language = ''): string {
-  const formOf = /^@([^@]+)@(.*)$/su.exec(definition);
+  const named = withNamedWord(definition);
+  const formOf = /^@([^@]+)@(.*)$/su.exec(named.definition);
   if (formOf) {
     const [, given, text] = formOf as unknown as [string, string, string];
-    const gendered = primaryLanguage(language) === 'en' ? null : GENDER_AFTER.exec(given);
-    const lemma = gendered ? gendered[1]! : given;
+    const marked = primaryLanguage(language) === 'en' ? null : MARKS_AFTER.exec(given);
+    const lemma = marked ? marked[1]! : given;
     const page = pageNameOf(lemma, language);
     const link = `<span class="form-of-definition-link"><i class="mention"><a rel="mw:WikiLink" href="/wiki/${encodeURIComponent(page)}#${encodeURIComponent(languageName)}" title="${escape(page)}">${escape(lemma)}</a></i></span>`;
     // The word it is a form of, where the line names it ("plural of terreno", "superseded spelling of rio, deprecated
     // in 2010"); a line that does not name it gets the link after it, so that the form still leads to its word.
-    const named = new RegExp(`(?<![\\p{L}\\p{M}])${asPattern(lemma)}(?![\\p{L}\\p{M}])`, 'u').exec(text);
-    const said = named ? `${escape(text.slice(0, named.index))}${link}${escape(text.slice(named.index + lemma.length))}` : `${escape(text)} ${link}`;
-    return `<span class="form-of-definition use-with-mention">${said}</span>`;
+    const place = new RegExp(`(?<![\\p{L}\\p{M}])${asPattern(lemma)}(?![\\p{L}\\p{M}])`, 'u').exec(text);
+    const said = place ? `${escape(text.slice(0, place.index))}${link}${escape(text.slice(place.index + lemma.length))}` : `${escape(text)} ${link}`;
+    return `${named.label && labelHtml(named.label)}<span class="form-of-definition use-with-mention">${said}</span>`;
   }
-  const labelled = /^\(([^()]+)\)\s+(.+)$/su.exec(definition);
-  if (labelled) return `<span class="usage-label-sense">(${escape(labelled[1]!)})</span> ${withObjectNotes(labelled[2]!)}`;
-  return withObjectNotes(definition);
+  const meaning = SENSE_GENDER_IN.has(primaryLanguage(language)) ? definition.replace(SENSE_GENDER, '') : definition;
+  const labelled = /^\(([^()]+)\)\s+(.+)$/su.exec(meaning);
+  if (labelled) return `${labelHtml(`(${labelled[1]!})`)}${withObjectNotes(labelled[2]!)}`;
+  return withObjectNotes(meaning);
 }
 
 /**

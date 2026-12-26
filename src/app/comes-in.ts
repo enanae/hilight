@@ -1,7 +1,7 @@
 import type { RefObject } from 'preact';
 import { useLayoutEffect } from 'preact/hooks';
 
-/** The class that opens a panel that comes in by a CSS transition (style.css, vocab-panel.css, panel-frame.css). */
+/** The class that opens a panel that comes in by a CSS transition (contents.css, vocab-panel.css, panel-frame.css). */
 const OPEN = 'open';
 
 /**

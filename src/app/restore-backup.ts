@@ -1,4 +1,5 @@
 /** Restoring a backup or a word list. */
+import { settleLevelNamesAfterRestore } from './level-names';
 import { mergeRecords, PHRASE_PRACTICE_KEY, PRACTICE_KEY } from '../practice/store';
 import { rememberShownForm } from '../vocab/shown-forms';
 import { spellingKeyOf } from '../text/word-key';
@@ -21,6 +22,7 @@ import { takeLookedUpForms } from './backup-looked-up';
 import { cleanBackupBooks, restoreBackupBooks, type BackupBook } from './backup-books';
 import { backupIsWhole } from './backup-check';
 import { cleanKeptShown, forgetKeptShown } from './keep-shown-levels';
+import { forgetThaiParts } from './thai-words-apart';
 import { takeInPackWords } from './marked-without-pack';
 import { refreshShelf } from './shelf';
 import { withoutCounting } from './use-record';
@@ -162,10 +164,12 @@ async function restore(data: unknown, answer?: CopyAnswer): Promise<RestoreSumma
     }
     if (setting.apply?.(value) === true) summary.reload = true;
   }
+  await settleLevelNamesAfterRestore(given.levelNames !== undefined);
   restoreUnknownMark(given);
   if (Array.isArray(data.words)) takeInPackWords(inKnownLanguage(data.words) as VocabRow[], given);
   const goneThrough = cleanKeptShown(given.levelsKeptShown) ?? {};
   forgetKeptShown(languagesOf(data.words).filter((code) => !(code in goneThrough)));
+  forgetThaiParts(languagesOf(data.words));
   return summary;
 }
 

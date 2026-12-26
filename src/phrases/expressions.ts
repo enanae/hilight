@@ -22,6 +22,7 @@ import { partsOf } from '../text/joined-words';
 import { isClauseEndParticle, separableParts } from '../text/particle-verbs';
 import { expressionMatching, verbFacts, type ReflexiveFacts } from '../text/verbs';
 import { grammarLists, type GrammarLists } from '../text/grammar-lists';
+import { verbsOf } from './english-verb-forms';
 import { forms } from './forms';
 import { grammarWords } from './grammar-words';
 import { primaryLanguage } from '../text/word-key';
@@ -296,6 +297,13 @@ function indexed(expressions: ReadonlyMap<string, string>, language: string): Re
   return index;
 }
 
+/** The dictionary forms a word may be a form of; for English, which has no table of forms, by its verbs' spelling too. */
+function dictionaryForms(word: string, language: string, formsOf: (word: string) => string | readonly string[]): readonly string[] {
+  const found = formsOf(word);
+  const forms = typeof found === 'string' ? [found] : found;
+  return primaryLanguage(language) === 'en' ? [...forms, ...verbsOf(word)] : forms;
+}
+
 /** A word read one by one: the word (lower case), the printed word it comes from, and its dictionary form. */
 interface Part {
   word: string;
@@ -387,6 +395,8 @@ function inNounPlace(words: readonly string[], at: number, language: string, lis
   const last = before(1);
   // French "en" before a verb's -ant form makes the gerund ("en jetant un coup d'œil"), no noun.
   if (primaryLanguage(language) === 'fr' && last === 'en' && /ant$/u.test(words[at]!.toLocaleLowerCase(language))) return false;
+  // So does an English preposition before -ing ("by taking part in", "without giving up").
+  if (primaryLanguage(language) === 'en' && lists.has('prepositions', last) && /ing$/iu.test(words[at]!)) return false;
   if (lists.has('articles', last) || lists.has('prepositions', last)) return true;
   if (lists.has('noun-after', last) && !lists.has('grammar', last)) return true;
   return lists.has('articles', before(2)) && lists.has('before-noun', last);
@@ -400,6 +410,15 @@ function afterNounMarker(words: readonly string[], at: number, language: string)
 
 /** Whether a definition, as stored, defines a verb ("To constitute, to compose."). */
 const isVerbs = (stored: string): boolean => /^to\s/iu.test(stored.replace(ALONE, '').replace(MACHINE, ''));
+
+/**
+ * Whether an expression starts with a verb: by the ending of its first word, or, in a language whose verbs have no
+ * ending of their own (English), by its definition ("take place": to happen; not "more or less" or "to the end").
+ */
+function startsWithVerb(first: string, text: string, expressions: ReadonlyMap<string, string>, language: string): boolean {
+  if (verbFacts(language)) return isInfinitive(first, language);
+  return isVerbs(expressions.get(text) ?? '');
+}
 
 /**
  * Whether the reflexive at `end` follows a verb that takes a bare infinitive (la, late: grammar list
@@ -490,8 +509,7 @@ export function expressionAt(
     const lower = printed.toLocaleLowerCase(language).replace('’', "'");
     const word = spellingOf(language === 'ar' ? lower.replace(ARABIC_MARKS, '') : lower);
     word.split(' ').flatMap((one) => elidedParts(one, language)).flatMap((piece) => partsOf(piece, language)).forEach((part, k, all) => {
-      const found = anyForm ? formsOf(part) : [];
-      parts.push({ word: part, from, forms: typeof found === 'string' ? [found] : found, ...(k === 0 && all.length > 1 && { joined: word }) });
+      parts.push({ word: part, from, forms: anyForm ? dictionaryForms(part, language, formsOf) : [], ...(k === 0 && all.length > 1 && { joined: word }) });
     });
   });
   const byFirst = indexed(expressions, language);
@@ -542,7 +560,7 @@ export function expressionAt(
       if (part.word !== pattern[0] && !lists.has('grammar', pattern[0]!) && inNounPlace(words, part.from, language, lists)) continue;
       if (part.word === pattern[0] && afterNounMarker(words, part.from, language) && isVerbs(expressions.get(asWritten) ?? '')) continue;
       if (part.word !== pattern[0] && !verb && matching(language).twoWordsAsPrinted && ownWords.length === 2 && grammarWords(language)(ownWords[1]!)) continue;
-      if (!verb && !writtenAs(part.word, pattern[0]!, language) && matching(language).onlyVerbsInAnyForm && !isInfinitive(pattern[0]!, language)) continue;
+      if (!verb && !writtenAs(part.word, pattern[0]!, language) && matching(language).onlyVerbsInAnyForm && !startsWithVerb(pattern[0]!, asWritten, expressions, language)) continue;
       // A "not" that is a verb (Finnish "ei", which takes the person: en, et, emme) is an expression in its own form
       // only: "ei käy" is no way, "toista kertaa en käy" is I won't go a second time (held-out Finnish, 14 Dec).
       if (part.word !== pattern[0] && lists.has('negation', pattern[0]!)) continue;

@@ -92,6 +92,7 @@ export async function recordIsOffThenCountsThenDeletes(ctx) {
   await page.waitFor(() => /Delete all your usage statistics/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question' });
   assert.ok(Object.keys((await storedRecord(page)).days).length > 0, 'nothing is deleted before the answer');
   await scrollToButton(page, 'Delete');
+  await page.waitFor(() => document.querySelector('.try-actions .btn-danger:not([aria-disabled])') !== null, { message: 'Delete takes a press' });
   await page.clickButton('Delete', { within: '.modal' });
   await page.waitFor(() => !/Delete all your usage statistics/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the question answered' });
   assert.deepEqual((await storedRecord(page)).days, {}, 'the record is empty');

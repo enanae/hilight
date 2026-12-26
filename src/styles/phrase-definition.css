@@ -1,0 +1,51 @@
+/* === A phrase's definition and where it came from (stories PD1 to PD4) ===
+   The small label beside a definition (Dictionary, Translation, Yours), as on the studies page: muted, outlined. */
+.definition-source {
+  display: inline-block;
+  margin-inline-start: var(--gap-rows);
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  color: var(--text-muted);
+  font-family: var(--font-ui, system-ui, sans-serif);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 1.5;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+/* Under the low line, when there is no definition: Download or Google Translate, and Add a definition (PD3, PD4), first
+   in the row of buttons every word has, so that a phrase's count and Open in Vocabulary stand beside them, not alone on
+   a row of their own with an empty band before them (laptop walkthrough, 14 Dec). The group is no box of its own: its
+   buttons are the row's. */
+.word-panel-low-actions > .phrase-low-actions {
+  display: contents;
+}
+/* The one-line box for the reader's own definition: the text, Paste and Done (PD4). */
+.definition-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.definition-box > input {
+  /* The box gives way, never the buttons beside it: its own width asks for no room. */
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  min-height: var(--control-h);
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius);
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  --field-text: 16px;
+}
+.definition-box > button {
+  flex: none;
+  /* In a list set in the book's face, a button keeps the app's. */
+  font-family: var(--font-ui);
+  white-space: nowrap;
+}

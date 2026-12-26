@@ -4,7 +4,7 @@ import type { Level } from '../../types';
 
 /**
  * Text wearing a level's mark, as that level's words wear it on the page
- * (style.css, .level-mark, and the generated level rules): a line, a tint,
+ * (base.css, .level-mark, and the generated level rules): a line, a tint,
  * coloured text or nothing. `level` is a stored id; one the configuration
  * does not have wears the mark of the level it is shown as.
  */

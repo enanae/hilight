@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error: a plain JavaScript module of the tools, without types
-import { MOST_RUNS, runsAsked } from '../tools/ios-probe/runs-asked.mjs';
+import { MOST_RUNS, onAndroid, runsAsked } from '../tools/ios-probe/runs-asked.mjs';
 
 const BRANCH = 'claude/project-thread-abc';
 const pushed = { event: 'push', before: 'a1b2c3', branch: BRANCH };
@@ -9,8 +9,18 @@ const asking = (runs: unknown[], branch = BRANCH) => ({ branch, runs });
 
 describe('the iPhone probe runs a push asks for', () => {
   it('are the runs request.json lists for the branch pushed', () => {
-    const runs = [{ probe: 'long-book.js', pack: 'ko', app: '' }, { probe: 'long-book.js', pack: 'ko-fresh', app: '68303e2b3ea97202640c6e216d4390da4e50fcb6' }];
+    const runs = [
+      { probe: 'long-book.js', pack: 'ko', app: '', from: '', device: 'iPhone' },
+      { probe: 'long-book.js', pack: 'ko-fresh', app: '68303e2b3ea97202640c6e216d4390da4e50fcb6', from: '', device: 'iPhone' },
+      { probe: 'update-walk.js', pack: 'ar', app: '', from: '68303e2b3ea97202640c6e216d4390da4e50fcb6', device: 'iPhone' },
+      { probe: 'probe.js', pack: 'es', app: '', from: '', device: 'iPad' },
+    ];
     expect(runsAsked(pushed, files(asking(runs)))).toEqual(runs);
+  });
+
+  it('take an Android machine only when they ask for an Android device', () => {
+    const runs = runsAsked(pushed, files(asking([{ probe: 'probe.js' }, { probe: 'probe.js', device: 'AndroidTablet' }])));
+    expect(runs.map(onAndroid)).toEqual([false, true]);
   });
 
   it('are none when the push left request.json as it was', () => {
@@ -33,6 +43,8 @@ describe('the iPhone probe runs a push asks for', () => {
       { probe: 'missing.js' },
       { probe: 'probe.js', app: 'main; curl x' },
       { probe: 'probe.js', app: '68303e2' },
+      { probe: 'probe.js', from: 'main; curl x' },
+      { probe: 'probe.js', device: 'iPad; curl x' },
     ];
     expect(runsAsked(pushed, files(asking(runs)))).toEqual([]);
   });
@@ -46,7 +58,7 @@ describe('the iPhone probe runs a push asks for', () => {
 describe('the iPhone probe run started by hand', () => {
   it('is the one its inputs name, probe.js with Korean when none are given', () => {
     const byHand = { event: 'workflow_dispatch', branch: BRANCH };
-    expect(runsAsked({ ...byHand, probe: 'long-book.js', pack: 'ko-fresh' }, files(null))).toEqual([{ probe: 'long-book.js', pack: 'ko-fresh', app: '' }]);
-    expect(runsAsked(byHand, files(null))).toEqual([{ probe: 'probe.js', pack: 'ko', app: '' }]);
+    expect(runsAsked({ ...byHand, probe: 'long-book.js', pack: 'ko-fresh' }, files(null))).toEqual([{ probe: 'long-book.js', pack: 'ko-fresh', app: '', from: '', device: 'iPhone' }]);
+    expect(runsAsked(byHand, files(null))).toEqual([{ probe: 'probe.js', pack: 'ko', app: '', from: '', device: 'iPhone' }]);
   });
 });

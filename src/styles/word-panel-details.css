@@ -1,0 +1,184 @@
+/* === What the word panel shows with the word: its article and hanja, its forms (after word-panel.css and
+   word-panel-low.css, whose rules it adds to); and the wait line while a chapter or a book is opened === */
+
+/* The noun's article before it, its German plural after it, and a Korean word's hanja in brackets (WP4): in ink and in
+   the book's face, as a dictionary prints them. The article is not bold, the word is. */
+.word-panel-low-article {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(20px * var(--book-lang-scale, 1));
+  color: var(--text);
+  margin-inline-end: -4px;
+}
+.word-panel-low-hanja {
+  font-weight: 400;
+  margin-inline-start: 1px;
+}
+.word-panel-low-plural {
+  flex: none;
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: calc(15px * var(--book-lang-scale, 1));
+  color: var(--text);
+}
+
+/* A chapter, or a book over the one on screen, opening (motion round 8, 1C): the wait in words over the place and
+   "64% known", short of ⋯, with a small turning circle; the page above is not dimmed. Drawn when the wait starts and
+   shown from 200 ms on, so a quick turn shows nothing (the work to come may hold the main thread). */
+.footline-row {
+  position: relative;
+}
+.footline-wait {
+  position: absolute;
+  inset-block: 0 env(safe-area-inset-bottom, 0px);
+  inset-inline: 16px 56px;
+  display: flex;
+  align-items: center;
+  gap: var(--gap-parts);
+  background: var(--foot-tone);
+  color: var(--text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  animation: hl-ph-show 1ms linear 200ms forwards;
+}
+:root[data-book-end-in-view] .footline-wait {
+  background: var(--desk-deep);
+}
+@media (prefers-reduced-motion: reduce) {
+  .footline-wait {
+    animation: hl-ph-show 1ms linear 200ms forwards !important;
+  }
+}
+.footline-wait > .hl-loading-spinner {
+  flex: none;
+  width: 1em;
+  height: 1em;
+  border-width: 2px;
+}
+
+/* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
+   iphone-controls.css. */
+.as-read-other.chosen,
+.panel-button[aria-pressed='true'] {
+  background-color: var(--chosen-fill);
+  background-image: none;
+  box-shadow: none;
+  color: var(--on-chosen);
+}
+/* Bold when chosen, except Translate the sentence, which keeps its weight: the chosen fill says it is on. In bold it grew
+   5 px, and on the laptop card, whose row has 1 px to spare, the round buttons went to the next line and the button just
+   pressed jumped 44 px up from under the pointer (laptop walkthrough, 14 Dec). */
+.as-read-other.chosen,
+.panel-button[aria-pressed='true']:not(.word-panel-low-translate) {
+  font-weight: 700;
+}
+
+.shelf-open-epub,
+.word-panel-say,
+.panel-button {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.as-read-field,
+.note-tab-field,
+.definition-box > input {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+.open-failure-file,
+
+.open-failure-store,
+
+.fix-row {
+  border-color: transparent;
+  background-color: var(--fill);
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .shelf-open-epub.shelf-open-epub {
+    border-radius: var(--radius-pill);
+    font-weight: 600;
+  }
+}
+
+.forms-this {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-2xl);
+}
+/* The form printed in the book: its own level's mark (never a colour of its own: Ane, 10 Dec), picked out by an ink
+   ring, as a pick is outlined in Practice. */
+.forms-this,
+.forms-card-form.forms-this > .forms-chip {
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 0 1.5px var(--text);
+}
+/* Forms: the tense or grid that holds the form in the book, as a grammar book prints it, with no ruled lines (Ane
+   rejected hairline lists in the panel): a person or a number in small grey type, each form in the book's type. */
+.forms-card {
+  margin: 0;
+}
+.forms-card-title {
+  margin: 0 0 var(--gap-rows);
+  font: var(--heading);
+  color: var(--text);
+}
+.forms-card-group {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.forms-card-cells {
+  display: grid;
+  gap: var(--gap-parts) var(--gap-groups);
+}
+.forms-card-paired {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.forms-card-cell {
+  display: flex;
+  align-items: baseline;
+  gap: var(--gap-rows);
+  margin: 0;
+  min-width: 0;
+}
+.forms-card-grid {
+  display: grid;
+  align-items: baseline;
+  gap: var(--gap-parts) var(--gap-groups);
+}
+.forms-card-label {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+.forms-card-form {
+  font-family: var(--book-lang-family, var(--font-book));
+  font-size: var(--text-lg);
+  overflow-wrap: anywhere;
+}
+.forms-card-form > .forms-chip {
+  font-size: inherit;
+}
+.forms-card-form.forms-this {
+  font-size: var(--text-lg);
+}
+.forms-card-none {
+  color: var(--text-muted);
+}
+/* An arrow showing its key (a mouse) has a little room on either side of chevron and key. */
+@media (hover: hover) and (pointer: fine) {
+  .panel-nav .panel-nav-arrow:has(> .panel-nav-key) {
+    padding-inline: var(--space-4);
+  }
+}
+/* Close showing its key (esc) beside its name, as the arrows show theirs. */
+.panel-nav-close:has(> .panel-nav-key) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--gap-parts);
+}
+
+.word-panel-low-actions-wrap > .lists-picker {
+  padding: 0 0 var(--space-4);
+}

@@ -11,9 +11,18 @@ import { answerRequest, fulfill, JSON_HEADERS, UNREACHABLE } from './network.mjs
 
 /** How long a reader's next press comes after the last at the soonest, in tests: past the app's press guard (400 ms, src/app/press-guard.ts). */
 const READER_MOMENT_MS = 410;
+/** How long Chrome may take to answer a touch, and from when a slow answer is written down, ms. */
+const TOUCH_ANSWER_MS = 20_000;
+const SLOW_TOUCH_MS = 3000;
 
 /** How long a finger is held still for the app to take it as a hold and not a tap. */
 const HOLD_MS = 650;
+
+/**
+ * How long past its own limit a wait still gives the page to answer: a page busy for some seconds answers late, and one
+ * that never answers (a database that does not open, say) must not hold the test until its whole time is used up.
+ */
+const LATE_ANSWER_MS = 30_000;
 
 /** The time between two moves of a finger or the mouse: one frame. */
 const FRAME_MS = 16;
@@ -97,6 +106,8 @@ export const PAGE_HELPERS = `(() => {
       return buttons.find((b) => label(b) === name) ?? (partial ? buttons.find((b) => label(b).includes(name)) : null) ?? null;
     },
     popup: () => document.querySelector('.hl-popup[role="dialog"]:not(.leaving)'),
+    /** The word of the text whose panel is open. */
+    openWord: () => h.root()?.querySelector('.hl-word.hl-pressed') ?? null,
     /** A dialog's accessible name as a screen reader gets it: the text of the elements its aria-labelledby names, else its aria-label. */
     labelOf: (el) => {
       if (!el) return null;
@@ -222,6 +233,17 @@ const deskPressState = () => {
     focus: document.activeElement ? `${document.activeElement.tagName}#${document.activeElement.id}` : null,
   };
 };
+
+class NoAnswer extends Error {}
+
+/** The page's answer, or a NoAnswer rejection once `ms` have passed without one. */
+function answerWithin(ms, answer) {
+  let timer;
+  const tooLate = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new NoAnswer()), ms);
+  });
+  return Promise.race([answer, tooLate]).finally(() => clearTimeout(timer));
+}
 
 export class Page {
   /**
@@ -413,17 +435,18 @@ export class Page {
   /** Poll fnOrString in the page until it returns a truthy value, which is returned. */
   async waitFor(fnOrString, { timeout = 5000, interval = 50, message = '' } = {}, ...args) {
     const deadline = Date.now() + timeout;
+    const what = message || (typeof fnOrString === 'function' ? fnOrString.toString().slice(0, 160) : fnOrString);
     let last;
     for (;;) {
       try {
-        last = await this.evaluate(fnOrString, ...args);
+        last = await answerWithin(deadline + LATE_ANSWER_MS - Date.now(), this.evaluate(fnOrString, ...args));
         if (last) return last;
       } catch (error) {
+        if (error instanceof NoAnswer) throw new Error(`waitFor: the page did not answer within ${timeout + LATE_ANSWER_MS} ms: ${what}`);
         // The document may be between two loads.
         last = error.message;
       }
       if (Date.now() > deadline) {
-        const what = message || (typeof fnOrString === 'function' ? fnOrString.toString().slice(0, 160) : fnOrString);
         throw new Error(`waitFor timed out after ${timeout} ms: ${what} (last value: ${JSON.stringify(last)})`);
       }
       await sleep(interval);
@@ -437,16 +460,20 @@ export class Page {
   }
 
   async touch(type, points) {
-    // Without focus emulation (see init), Chrome stopped acknowledging touch events after a key event: fail clearly if that comes back.
+    // Without focus emulation (see init), Chrome stopped acknowledging touch events after a key event: fail clearly if
+    // that comes back. On GitHub's busy machines an answer has taken more than 5 s, twice in one run (25 Dec 2026).
     let timer;
     const stuck = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`Chrome did not acknowledge ${type} within 5 s (is the tab's focus emulation on?)`)), 5000);
+      timer = setTimeout(() => reject(new Error(`Chrome did not acknowledge ${type} within ${TOUCH_ANSWER_MS / 1000} s (is the tab's focus emulation on?)`)), TOUCH_ANSWER_MS);
     });
+    const sent = Date.now();
     try {
       await Promise.race([this.session.send('Input.dispatchTouchEvent', { type, touchPoints: points }), stuck]);
     } finally {
       clearTimeout(timer);
     }
+    const took = Date.now() - sent;
+    if (took > SLOW_TOUCH_MS) console.log(`       ${type} was answered after ${took} ms`);
   }
 
   /**
@@ -621,6 +648,16 @@ export class Page {
   }
 
   /**
+   * Press Next word and wait until the word panel is on another word of the text. The word marked as open in the text
+   * tells them apart: the next word can read the same as the one before ("de de").
+   */
+  async nextWord({ timeout = 60_000 } = {}) {
+    await this.evaluate(() => (window.__e2e.wordLeft = window.__e2e.openWord()));
+    await this.clickButton('Next word', { partial: true });
+    await this.waitFor(() => window.__e2e.openWord() !== window.__e2e.wordLeft, { timeout, interval: 10, message: 'the next word' });
+  }
+
+  /**
    * Go to a Contents entry by its name, from the desk, and leave the page clear: on a computer Contents stays open
    * beside the page after a jump (story W4), so it is closed here; on a phone it closes by itself.
    */
@@ -770,7 +807,8 @@ export class Page {
    * reader's settings (the old settings changed the level on the tap itself); with a mouse a click changes the level
    * and a right-click opens the panel.
    */
-  async markWord(text, level = 'Learning', { nth = 0 } = {}) {
+  async markWord(text, level = 'Learning', { nth = 0, shows = null } = {}) {
+    await this.#panelHasGoneOn();
     let rect = await this.wordRect(text, nth, { scroll: true });
     if (!rect) throw new Error(`"${text}" is not on the page`);
     // A panel left open over the word (on a computer it floats by the word before) is closed first, as a reader would.
@@ -784,13 +822,65 @@ export class Page {
       await this.waitFor(() => window.__e2e.popup() === null, { message: 'the word panel closed' });
       rect = await this.wordRect(text, nth, { scroll: true });
     }
+    // The page can still be scrolling to keep the word pressed before in view: pressed once the word rests, or the press
+    // lands a line off ("y" for "vivía", 24 Dec 2026).
+    rect = await this.#wordAtRest(text, nth);
     if (this.mobile) await this.click(rect.x, rect.y);
     else await this.rightClick(rect.x, rect.y);
     // Pressed once the card has its answer, as a reader presses what they see: on a computer a card under its word grows
     // downwards as the answer arrives, and a press aimed a moment before landed on the row above the levels (full run
     // of 21 Dec 2026, practice-asked-form).
     await this.waitFor(() => !(window.__e2e.popup()?.textContent ?? '').includes('Looking up'), { message: 'the card has its answer', timeout: 10_000 });
+    // With real form tables, the line on the word's form comes when the table is in use, which can be after the answer:
+    // the card grows once more, and the levels move down (full run of 24 Dec 2026). `shows` names a part of that line.
+    if (shows) await this.waitFor((part) => (window.__e2e.popup()?.textContent ?? '').includes(part), { message: `the card shows "${shows}"`, timeout: 10_000 }, shows);
     await this.clickButton(level, { within: '.hl-popup .level-band', partial: true });
+  }
+
+  /**
+   * After a mark the panel goes on to the next word, and the book is scrolled to show that word above the panel. On a busy
+   * machine that comes late, and moved the page away under a press on another word (25 Dec 2026, practice). Nothing to
+   * wait for when no panel is open, or when it stays on its word.
+   */
+  #panelHasGoneOn() {
+    return this.evaluate(
+      (limit) =>
+        new Promise((resolve) => {
+          const started = performance.now();
+          const check = () => {
+            const word = window.__e2e.popup() && window.__e2e.words().find((w) => w.classList.contains('hl-pressed'));
+            const { x, y } = word ? window.__e2e.rect(word) : {};
+            const shown = !word || word.contains(window.__e2e.root().elementFromPoint(x, y));
+            if (shown || performance.now() - started > limit) resolve();
+            else requestAnimationFrame(check);
+          };
+          check();
+        }),
+      2000,
+    );
+  }
+
+  /** Where a word is once it has been in the same place for some frames; where it is by then after two seconds. */
+  #wordAtRest(text, nth) {
+    return this.evaluate(
+      (t, n, STILL_FRAMES) =>
+        new Promise((resolve) => {
+          const started = performance.now();
+          let last = null;
+          let still = 0;
+          const check = () => {
+            const now = window.__e2e.rect(window.__e2e.words(t)[n]);
+            still = last !== null && now.x === last.x && now.y === last.y ? still + 1 : 0;
+            last = now;
+            if (still >= STILL_FRAMES || performance.now() - started > 2000) resolve(now);
+            else requestAnimationFrame(check);
+          };
+          check();
+        }),
+      text,
+      nth,
+      6,
+    );
   }
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
@@ -925,18 +1015,25 @@ export class Page {
     );
   }
 
-  /** Wait until the place on screen is the one stored for the open book, a second after the last scroll (reading-place.ts). */
+  /**
+   * Wait until the place on screen is the one stored for the open book, a second after the last scroll (remembered-places.ts).
+   * The place is stored as a part of the chapter's length, and the length can change just after: the chapter's end is
+   * drawn once its words are counted (121 px in one book). So the place may fit any length the chapter has had meanwhile.
+   */
   async waitForPlaceKept() {
+    await this.evaluate(() => {
+      window.__e2eRanges = new Set();
+    });
+    const isKept = () => {
+      const scroller = window.__e2e.scroller();
+      const ranges = window.__e2eRanges.add(scroller.scrollHeight - scroller.clientHeight);
+      const [latest] = JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]');
+      return latest !== undefined && [...ranges].some((range) => Math.abs(latest.scrollFraction * range - scroller.scrollTop) <= 2);
+    };
+    // Looked at once before the scroll has settled, so that the length it had then counts too.
+    await this.evaluate(isKept);
     await this.scrollSettled();
-    await this.waitFor(
-      () => {
-        const scroller = window.__e2e.scroller();
-        const [latest] = JSON.parse(localStorage.getItem('hilight-book-positions') ?? '[]');
-        const range = scroller.scrollHeight - scroller.clientHeight;
-        return latest !== undefined && Math.abs(latest.scrollFraction * range - scroller.scrollTop) <= 2;
-      },
-      { message: 'the reading place stored' },
-    );
+    await this.waitFor(isKept, { message: 'the reading place stored' });
   }
 
   /** End the tab's process as a crash does, and wait until it is gone: only then can the tab load a page again. */
@@ -1063,6 +1160,9 @@ export class Page {
    * book at this one's place (place:reopenedBook…WithoutScrollAnchoring, 6 Dec).
    */
   async close() {
+    // The runner closes every page of a test at its end. One that the test closed itself sends no word of it again, and
+    // waiting for that cost 5 seconds each time: 45 minutes over all the machines of a full run (25 Dec 2026).
+    if (this.closed) return;
     this.closed = true;
     const gone = this.connection.once('Target.detachedFromTarget', { test: (e) => e.targetId === this.targetId || e.sessionId === this.sessionId, timeout: 5000 }).catch(() => {});
     await this.connection.send('Target.closeTarget', { targetId: this.targetId }).catch(() => {});

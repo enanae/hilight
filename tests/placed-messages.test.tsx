@@ -66,7 +66,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
   it('is asked for by every action MA4 lists: none of them can still raise a toast', () => {
     // Each action that says what it did in its own place passes that place to showUndo.
     const placed = {
-      'app/open-book.ts': ["place: 'shelf-row'"],
+      'app/shelf.ts': ["place: 'shelf-row'"],
       'app/actions.ts': ["place: 'practice-card'"],
       'app/mark-chapter.ts': ['markChapterKnown(atEnd'],
       'app/word-levels.ts': ["place: 'level-list'"],
@@ -75,13 +75,14 @@ describe('a message in the place it is about (round A, MA4)', () => {
       'app/noun-readings.ts': ["place: 'what-changed'"],
       'app/fold-patterns.ts': ["place: 'what-changed'"],
       'app/joined-back.ts': ["place: 'what-changed'"],
+      'app/thai-words-apart.ts': ["place: 'what-changed'"],
       'app/moved-on-reopening.ts': ["place: 'what-changed'"],
       'app/components/practice/DefinitionsSheet.tsx': ["place: 'practice-card'"],
       'app/analysers.ts': ["place: 'setting'"],
       'app/restore-backup.ts': ['showUndo(said.message, async () => {', '}, at, undefined, undefined, said.detail);'],
       'app/corrections.ts': ["place: 'corrections'"],
       'app/chapter-end.tsx': ["place: 'mark-rest'"],
-      'app/components/settings/DataPage.tsx': ["{ place: 'data', key: 'forget' }"],
+      'app/forget-words.ts': ["{ place: 'data', key: "],
       'app/components/settings/MarksTab.tsx': ["{ place: 'level-list', key: 'reset' }"],
       'app/components/sort/RoundMarkRest.tsx': ['place: "mark-rest"'],
     } as const;
@@ -92,7 +93,7 @@ describe('a message in the place it is about (round A, MA4)', () => {
     }
     // And no other file calls showUndo without being looked at here.
     const callers = Object.entries(sources)
-      .filter(([path, text]) => /\bshowUndo\(/.test(text) && !path.endsWith('/state.ts'))
+      .filter(([path, text]) => /\bshowUndo\(/.test(text) && !path.endsWith('/offer-undo.ts'))
       .map(([path]) => path.replace('../src/', ''));
     // Words read past (R19 Q4) are marked on the page itself, with no card or row of their own: a toast.
     // Practice's "Move all up a level" (R21 D) is said in the same message line above Practice's band, named with its count.

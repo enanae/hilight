@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import { springFrames } from '../../drag-motion';
 import { lowPanelDrawn } from '../../foot-margin';
 import { fixStep, wordTab } from '../../panel-state';
-import { GAP, lowDefinitionGrowth, reducedMotion, stateHeight, type SheetHeight } from '../popup-place';
+import { GAP, hasOnlyUsualParts, lowDefinitionGrowth, lowPanelShape, reducedMotion, stateHeight, type SheetHeight } from '../popup-place';
 import type { SheetPose } from '../use-sheet-drag';
 import type { OpenPanel } from './open-panel';
 
@@ -38,7 +38,7 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
     // The foot margin of a vertical page keeps room for the low panel without its state line, with a definition of
     // the most lines it shows (VR1): a longer definition than this word's then covers no text and moves none.
     const growth = lowShown && surface?.vertical ? lowDefinitionGrowth(el) : null;
-    if (growth !== null) keepWordInColumns(liveRect, liveScroller, () => lowPanelDrawn(height - stateHeight(el) + growth));
+    if (growth !== null) keepWordInColumns(liveRect, liveScroller, () => lowPanelDrawn({ height: height - stateHeight(el), growth: hasOnlyUsualParts(el) ? growth : null, shape: lowPanelShape(el) }));
     memory.drawnFor.current = surface?.anchor ?? null;
     // Drawn for a new word, or grown for a longer definition: the word is kept clear of the sheet as drawn, by the
     // least scroll (story RT1); reveal does nothing when it is clear.
@@ -94,7 +94,7 @@ export function useSheetSpring({ element, surface, popup, placement, pose, sheet
     };
     const { frames, duration } = springFrames(fromTop, to, -from.speed, poseAt);
     if (duration <= 0) return;
-    // While it settles, what does not fit in it yet is hidden (reading-screen.css).
+    // While it settles, what does not fit in it yet is hidden (word-panel-low.css).
     el.dataset.settling = '';
     const settling = el.animate(frames, { duration });
     running.current = { animation: settling, placed: JSON.stringify(placement) };

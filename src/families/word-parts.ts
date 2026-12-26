@@ -72,6 +72,8 @@ const AFFIXES: Record<string, Record<string, string>> = {
   it: { 'ri-': 'again', 'pre-': 'before', '-etto': 'small', '-etta': 'small', '-ino': 'small', '-ina': 'small', '-mente': '-ly' },
   pl: { 'nie-': 'not', '-ek': 'small', '-ik': 'small' },
   ru: { 'не-': 'not' },
+  uk: { 'не-': 'not' },
+  id: { 'ber-': 'having, doing', 'ter-': 'most; done by chance', 'se-': 'one, the same', 'tak-': 'not' },
   fi: { '-ton': 'without', '-tön': 'without' },
   tr: { '-siz': 'without', '-sız': 'without', '-suz': 'without', '-süz': 'without' },
 };

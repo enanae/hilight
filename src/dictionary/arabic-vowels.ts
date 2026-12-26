@@ -12,6 +12,7 @@
  */
 import type { Section } from './wiktionary';
 import { OWN_FORM_LINKS } from './wiktionary-page';
+import { isMadeFrom } from './arabic-word-class';
 import { primaryLanguage } from '../text/word-key';
 
 /** Short vowels, tanween, shadda and sukun (U+064B to U+0652) and the superscript alef (U+0670). */
@@ -156,6 +157,8 @@ function ownForms(html: string): string[] {
   return [...linked, ...nested].filter(Boolean);
 }
 
+const textOf = (html: string): string => (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '').trim();
+
 /** What else a shorter form's print says about the word (see lookup.ts). */
 export interface PrintRules {
   /** The last vowel must agree too: the form came after the future's سَ, so it is a present ending in -u. */
@@ -188,7 +191,10 @@ export function sectionsForPrint(sections: Section[], printed: string, { strictE
     const itsWord = verb && present && !STILL_VERBS.has(bareArabic(section.headword ?? '')) ? false : section.headword === undefined || vowelsAgree(printed, section.headword, { strictEnd: strictEnd || (verb && !endsUnmarked(printed)) });
     const definitions = section.definitions.filter((html) => {
       const forms = ownForms(html);
-      return forms.length > 0 ? forms.some((form) => vowelsAgree(printed, form, { strictEnd })) : itsWord;
+      if (forms.length === 0) return itsWord;
+      // "verbal noun of جَدَّ (to be serious)" names the verb, not this word, so the headword جِدّ must agree too: "seriousness"
+      // is not وَجَدِّي "and my grandfather" (24 Dec 2026).
+      return forms.some((form) => vowelsAgree(printed, form, { strictEnd })) && (itsWord || !isMadeFrom({ text: textOf(html) }));
     });
     return definitions.length > 0 ? [{ ...section, definitions }] : [];
   });

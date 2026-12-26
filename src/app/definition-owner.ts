@@ -1,0 +1,22 @@
+/**
+ * Which dictionary word a definition in an entry belongs to. One spelling can be several words: Italian porta is the noun
+ * "door" and a form of portare, "to carry, to wear", and its entry has the definitions of both.
+ */
+import type { Definition, DictionaryEntry } from '../types';
+
+interface Owned {
+  text: string;
+  owner: string;
+}
+
+/** The entry's definitions, each with its dictionary word; one that both words have is the entry's own. */
+function ownedDefinitions(entry: DictionaryEntry): Owned[] {
+  const owned = (definitions: readonly Definition[], word: string) => definitions.filter((d) => !d.formOf).map((d) => ({ text: d.text, owner: d.of ?? word }));
+  return [...owned(entry.definitions, entry.word), ...owned(entry.lemmaDefinitions ?? [], entry.lemma ?? entry.word)];
+}
+
+/** The dictionary word the definition belongs to; the entry's own word for one the entry does not have. */
+export const ownerOf = (entry: DictionaryEntry, text: string): string => ownedDefinitions(entry).find((one) => one.text === text)?.owner ?? entry.word;
+
+/** Every definition the entry has of the dictionary word. */
+export const definitionsOfOwner = (entry: DictionaryEntry, owner: string): string[] => ownedDefinitions(entry).filter((one) => one.owner === owner).map((one) => one.text);

@@ -4,6 +4,7 @@
  */
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Header } from '../src/app/components/Header';
 import { StartScreen, daysAgo } from '../src/app/components/StartScreen';
 import { BACKUP_REMINDER_KEY, backupMade, countChanges } from '../src/app/backup-reminder';
 import { openCopyFile } from '../src/app/copies';
@@ -36,7 +37,7 @@ describe('the start page line (story KW6)', () => {
   it('says when no backup was made, with Back up now beside it (story GS2)', async () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     const card = screen.getByRole('region', { name: 'Backups' });
-    expect(card.textContent).toContain('Your words are only in this browser on this computer.');
+    expect(card.textContent).toContain('Your words are saved only in this browser on this computer.');
     expect(card.textContent).not.toContain('No backup yet');
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await vi.waitFor(() => expect(saveCopy).toHaveBeenCalled());
@@ -74,16 +75,20 @@ describe('an empty start (story KW7)', () => {
     shelf.value = [];
   });
 
-  it('offers to bring words back beside starting fresh, and says they are not online', () => {
-    const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(screen.getByRole('heading', { name: 'Used HiLight before?' })).toBeTruthy();
-    expect(container.textContent).toContain('HiLight has no account, so your words are not online.');
-    const input = container.querySelector<HTMLInputElement>('.start-back input[type="file"]')!;
+  it('has Restore from backup in the header, and opens the file the reader picks', async () => {
+    const { container } = render(<Header />);
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
     const chooser = vi.spyOn(input, 'click').mockImplementation(() => {});
     fireEvent.click(screen.getByRole('button', { name: 'Restore from backup' }));
     expect(chooser).toHaveBeenCalled();
     const file = new File(['{}'], 'copy.json');
     fireEvent.change(input, { target: { files: [file] } });
-    expect(openCopyFile).toHaveBeenCalledWith(file, expect.any(Function));
+    await vi.waitFor(() => expect(openCopyFile).toHaveBeenCalledWith(file, expect.any(Function)));
+  });
+
+  it('has no Restore from backup in the header once there is a book on the shelf', () => {
+    shelf.value = [book];
+    render(<Header />);
+    expect(screen.queryByRole('button', { name: 'Restore from backup' })).toBeNull();
   });
 });

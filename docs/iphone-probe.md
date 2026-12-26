@@ -23,7 +23,9 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
 
    `branch` must be the branch pushed. `probe` is a script in `tools/ios-probe/`; `pack` is what the script reads from
    `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
-   built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
+   built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. `from`, if
+   given, is another full commit: the version the site has first, for `update-walk.js`. `device` is `iPhone` (when
+   left out), `iPad`, `AndroidPhone` or `AndroidTablet`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
@@ -42,7 +44,16 @@ gh api repos/enanae/hilight/actions/runs/<run id>/jobs --jq '.jobs[]|"\(.id) \(.
 gh api repos/enanae/hilight/actions/jobs/<job id>/logs | grep REPORT
 ```
 
-The figures are the Safari page's memory in the simulator. iOS closes a page at about 1,060 MB on a 4 GB iPhone.
+Each report has two figures of the Safari page's memory in the simulator. **Read `footprintPeakMb` and
+`footprintNowMb`**: the physical footprint, which iOS closes a page by. `memoryPeakMb` and `memoryNowMb` are the
+resident size, which also holds memory Safari has given up but macOS has not taken back, and files shared with other
+programs: with the Korean pack's worker ended, the footprint fell from 392 to 46 MB at once and the resident size stayed
+at 707 MB (23 Dec 2026). Figures written down before 23 December 2026 are resident sizes, about 500 MB higher for a long
+Korean book, so compare a footprint only with a footprint. The "1,060 MB" those notes give as an iPhone's limit was not
+measured on an iPhone either.
+
+GitHub drops lines from a log written fast, so a report may be missing though the run finished: the last step prints
+the highest footprint of each page process again (`HIGHEST`).
 If `report.jsonl` is missing and the memory reads 0, Safari never opened the page: ask for the run again.
 Safari is now asked to open the page again, up to three times, when no page has asked for the probe within three minutes.
 
@@ -56,3 +67,45 @@ Before reading a low figure as a saving, check that the language pack loaded: a 
 memory, each time the Korean pack has kept another part of a long book's first split. Safari loads the page again by
 itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
 message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.
+
+## The eight actions readers use most
+
+`eight-actions.js` times continuing to read, scrolling, tapping a word, giving it a level, Next word, closing the
+panel, the next chapter and opening a word in Vocabulary, from the press to the frame drawn after the answer shows.
+Safari cannot be slowed down as Chrome can, so these are the times of a fast phone. The slow phone's times come from
+`e2e/press-steps-probe.e2e.mjs`.
+
+A slow time can be the app's or the Mac's. A `stall` report names the clock that stopped: `worker` means Safari's whole
+process did, `page` without `worker` means that something kept the page busy, and `frames` alone means that Safari did
+not draw. The clock has started when a `stall` report says `"started":true`. `MAC PAUSED` in the server's log is the Mac
+itself. A `code` stall names a call that took more than 200 ms and where in the built app it was made. When a page asks
+for `/probe/beat`, the log has a `SILENT` line for each time that it fell silent, with the processor time that Safari's
+process got meanwhile. About as much as the silence: the page was busy. Far less: the Mac was overloaded.
+The workflow waits up to 10 minutes for the Mac to calm down before it opens Safari, and its log shows the load.
+
+## An iPad, upright and on its side
+
+`places-beside.js` with `"device": "iPad"` opens Vocabulary, Practice and Contents beside the book, turns the iPad and
+opens them again. `covered` in each report is how many pixels of the lines lie under the place, and must be 0.
+
+## An Android phone or tablet
+
+`android-walk.js` with `"device": "AndroidPhone"` or `"AndroidTablet"` walks a reader's steps in Chrome on an Android
+emulator. Unlike the iPhone's, its taps, swipes, typing and Back button are real input (`tools/ios-probe/android.mjs`,
+which a probe asks for at `/probe/input`). An emulator draws on a processor, without a graphics chip, so its frame
+times are slower than a real phone's.
+
+## Updating to a new version
+
+`update-walk.js` (pack `ar`, or another language of `e2e/fixtures/long-books.mjs`) starts on the version named by `from`,
+adds the backup with a long book and 30,000 saved words, opens the book and gives a word another level. The new version
+is then put on the site, and Safari is closed and opened again, as a reader does. The `updated` and `reopened` reports
+say which build runs (`build`), whether the place and the levels on screen are the same (`samePlace`, `otherLevels`)
+and whether any saved word is missing (`lost`, `changed`). Example:
+`{ "probe": "update-walk.js", "pack": "ar", "from": "<commit that is live>", "app": "<commit of the release branch>" }`.
+
+## What opening a book is made of
+
+`open-book.js` (pack `es`) opens the well-used reader's book the first time, again after Home, and by loading the app
+with the book open. For each it reports when the page naming the steps, the first word, the first highlight and the end
+of the marking came, and what was waited for meanwhile: files, answers of the database, and long gaps between frames.

@@ -1,0 +1,121 @@
+/* A tip for a new reader (TipLine.tsx, tips.ts): one line between the text and the bottom bar, or in
+   a phrase's sheet, with a small drawing of the gesture on its left. */
+
+/* The drawing: three words on a line, the middle one acted on. Each gesture
+   moves the fingertip (or the pointer), the selection behind the words and the
+   menu of levels above them on a 2.4 s loop. Still for readers who asked for
+   less motion: the gesture's end shown. */
+.tip-demo {
+  flex: none;
+  overflow: visible;
+}
+.tip-demo-word {
+  fill: var(--text-muted);
+  opacity: 0.5;
+}
+.tip-demo-target {
+  opacity: 0.9;
+}
+.tip-demo-span,
+.tip-demo-menu {
+  fill: var(--text);
+  opacity: 0;
+}
+.tip-demo-menu {
+  fill: var(--surface);
+  stroke: var(--text-muted);
+  stroke-width: 1;
+}
+.tip-demo-finger {
+  fill: var(--text);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.tip-demo-pointer {
+  fill: var(--text);
+  stroke: var(--surface-raised);
+  stroke-width: 1;
+}
+.tip-demo-key {
+  font-size: var(--text-sm);
+  padding: var(--space-1) var(--space-2);
+}
+@media not (prefers-reduced-motion: reduce) {
+  .tip-demo-tap .tip-demo-finger { animation: tip-tap 2.4s ease-out infinite; }
+  .tip-demo-hold-up .tip-demo-finger { animation: tip-hold-up 2.4s ease-in-out infinite; }
+  .tip-demo-hold-up .tip-demo-menu { animation: tip-menu 2.4s ease-in-out infinite; }
+  .tip-demo-hold .tip-demo-finger { animation: tip-hold 2.4s ease-in-out infinite; }
+  .tip-demo-hold-along .tip-demo-finger { animation: tip-hold-along 2.4s ease-in-out infinite; }
+  .tip-demo-slide-along .tip-demo-finger { animation: tip-slide-along 2.4s ease-in-out infinite; }
+  .tip-demo-hold-along .tip-demo-span,
+  .tip-demo-slide-along .tip-demo-span,
+  .tip-demo-drag .tip-demo-span,
+  .tip-demo-drag-dot .tip-demo-span { transform-box: fill-box; transform-origin: left; animation: tip-span 2.4s ease-in-out infinite; }
+  .tip-demo-drag-dot .tip-demo-finger { animation: tip-drag-dot 2.4s ease-in-out infinite; }
+  .tip-demo-click .tip-demo-target,
+  .tip-demo-right-click .tip-demo-target { animation: tip-click 2.4s ease-out infinite; }
+  .tip-demo-drag .tip-demo-pointer { animation: tip-drag 2.4s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tip-demo :is(.tip-demo-finger) { opacity: 0.8; }
+  .tip-demo-hold-up .tip-demo-menu { opacity: 1; }
+  .tip-demo:is(.tip-demo-hold-along, .tip-demo-slide-along, .tip-demo-drag, .tip-demo-drag-dot) .tip-demo-span { opacity: 0.3; }
+}
+@keyframes tip-tap {
+  0%, 10% { opacity: 0; transform: scale(1.6); }
+  20%, 35% { opacity: 0.8; transform: scale(1); }
+  50%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes tip-hold-up {
+  0%, 8% { opacity: 0; transform: translate(0, 0); }
+  15%, 45% { opacity: 0.8; transform: translate(0, 0); }
+  65%, 75% { opacity: 0.8; transform: translate(0, -14px); }
+  90%, 100% { opacity: 0; transform: translate(0, -14px); }
+}
+@keyframes tip-menu {
+  0%, 30% { opacity: 0; }
+  40%, 80% { opacity: 1; }
+  92%, 100% { opacity: 0; }
+}
+@keyframes tip-hold-along {
+  0%, 8% { opacity: 0; transform: translate(0, 0); }
+  15%, 40% { opacity: 0.8; transform: translate(0, 0); }
+  70%, 78% { opacity: 0.8; transform: translate(16px, 0); }
+  92%, 100% { opacity: 0; transform: translate(16px, 0); }
+}
+/* A finger that rests on the word, then lifts: no sliding. */
+@keyframes tip-hold {
+  0%, 8% { opacity: 0; transform: scale(1.6); }
+  15%, 70% { opacity: 0.8; transform: scale(1); }
+  85%, 100% { opacity: 0; transform: scale(1.3); }
+}
+/* A finger that slides along the line at once, without resting first. */
+@keyframes tip-slide-along {
+  0%, 25% { opacity: 0; transform: translate(0, 0); }
+  32% { opacity: 0.8; transform: translate(0, 0); }
+  70%, 78% { opacity: 0.8; transform: translate(16px, 0); }
+  92%, 100% { opacity: 0; transform: translate(16px, 0); }
+}
+@keyframes tip-span {
+  0%, 35% { opacity: 0; transform: scaleX(1); }
+  40% { opacity: 0.3; transform: scaleX(1); }
+  70%, 85% { opacity: 0.3; transform: scaleX(1.9); }
+  95%, 100% { opacity: 0; transform: scaleX(1.9); }
+}
+@keyframes tip-drag-dot {
+  0%, 30% { opacity: 0; transform: translate(8px, 0) scale(0.6); }
+  40% { opacity: 0.8; transform: translate(8px, 0) scale(0.6); }
+  70%, 85% { opacity: 0.8; transform: translate(22px, 0) scale(0.6); }
+  95%, 100% { opacity: 0; transform: translate(22px, 0) scale(0.6); }
+}
+@keyframes tip-click {
+  0%, 30% { fill: var(--text-muted); }
+  35%, 70% { fill: var(--text); }
+  80%, 100% { fill: var(--text-muted); }
+}
+@keyframes tip-drag {
+  0%, 30% { transform: translate(0, 0); }
+  70%, 85% { transform: translate(16px, 0); }
+  100% { transform: translate(0, 0); }
+}

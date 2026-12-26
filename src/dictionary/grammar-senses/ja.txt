@@ -4,7 +4,7 @@
 # checked against Wiktionary (CC BY-SA); they come before Wiktionary's senses, which stay below them.
 # word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
 の	Particle	of, 's (links two nouns)
-の	Particle	one, the one (stands for a thing)
+の	Noun	one, the one (stands for a thing)
 の	Particle	(explains, or softens a question)
 に	Particle	in, at, on (a place or time)
 に	Particle	to, into
@@ -304,3 +304,26 @@
 かえって	Adverb	on the contrary, instead, all the more
 じき	Adverb	soon, shortly
 いちばん	Adverb	most, best, number one
+# Words whose usual sense Wiktionary does not give, or lists far down (24 Dec 2026).
+以上	Noun	more than, at least (a number); the above
+無い	Adjective	not there; without
+登場	Noun	appearance (on a stage, in a story, on the market)
+非常	Adjective	extreme; an emergency (非常に: very)
+元	Noun	origin; before a title: former
+近く	Noun	the area near; near; soon
+最	Prefix	the most ... (最大: the biggest)
+現	Prefix	present, current
+前後	Noun	about (after a number); front and back
+多く	Noun	many; most
+ごと	Suffix	each, every (after a noun or a length of time)
+ビル	Noun	a building with several floors
+おかげ	Noun	thanks to, because of (something good)
+次第	Noun	depending on; as soon as
+余り	Adverb	too much; with a negative: not very
+メジャー	Adjective	major, well known
+ネタ	Noun	material (for a story, joke or article)
+同士	Suffix	among, between (people of the same kind)
+相当	Adjective	considerable, quite a lot; equal to
+得意	Adjective	good at; a strong point
+取材	Noun	collecting information for news, for example by interview
+移籍	Noun	a move to another team or company

@@ -5,11 +5,13 @@
  * language takes one entry here and one adapter file.
  */
 import { setAnalyser, type Analyser } from '../tokenizer';
-import { isDownloaded, pruneDownloads, removeDownload } from './download';
+import { isDownloaded, pruneDownloads, removeDownload, stopDownload } from './download';
 import { removeKeptSplits } from './kept-splits';
+import { StoodStillError } from '../../while-it-moves';
 // Only the URL of each file is imported here; the file itself is fetched by its adapter.
 import japaneseUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import chineseUrl from 'lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm?url';
+import type { BookSplitter } from './split-ahead';
 import { KIWI_DOWNLOAD_SHARE, kiwiUrls } from './kiwi-urls';
 import { SUDACHI_DOWNLOAD_SHARE, sudachiUrls } from './sudachi-urls';
 
@@ -44,6 +46,10 @@ export interface LoadedAnalyser {
   prepareWords?(words: string[]): Promise<void>;
   /** For an analyser whose words follow a setting (Chinese: the script, how readings are written): make them again. */
   remake?(): void;
+  /** For an analyser that keeps its splits: whether it holds the whole book of this name, with nothing left to split. */
+  holdsWhole?(name: string): boolean;
+  /** For the same: use the book kept whole under this name from now on, without its text; false when none is. */
+  openNamed?(name: string): Promise<boolean>;
 }
 
 /**
@@ -54,6 +60,11 @@ export const analyserBookText = {
   blocks: (): Promise<string[]> => Promise.resolve([]),
   /** Whether any of these texts is a block of the book shown, as far as the book has been read (set by app/actions.ts). */
   holdsAny: (_texts: readonly string[]): boolean => true,
+  /**
+   * What the book shown now is called where its splits are kept (KeptBook.keptWholeAs), asked for later too: a book
+   * just opened gets its name once it is on the shelf. Null: it has none yet, or another book is shown by then.
+   */
+  naming: (): (() => string | null) => () => null,
 };
 
 /** Told when an analyser that answers later (Kiwi) has refined words it gave the page before (set by app/analysers.ts). */
@@ -64,16 +75,29 @@ export async function prepareAnalyser(language: string, texts: string[], signal?
   await loaded.get(language)?.prepare?.(texts, signal);
 }
 
+/** Whether the language's analyser, if in use, holds the whole book shown: there is nothing to prepare for it. */
+export function analyserHoldsShownBook(language: string): boolean {
+  const name = analyserBookText.naming()();
+  return name !== null && (loaded.get(language)?.holdsWhole?.(name) ?? false);
+}
+
 /** The same for words that are not text of a book, such as saved words. */
 export async function prepareAnalyserWords(language: string, words: string[]): Promise<void> {
   await loaded.get(language)?.prepareWords?.(words);
 }
 
+/** Have the language's analyser, if in use, take up the book kept whole under this name, before its page is drawn. */
+export async function analyserOpensKeptBook(language: string, name: string): Promise<void> {
+  await loaded.get(language)?.openNamed?.(name);
+}
+
 interface Entry {
   info: AnalyserInfo;
+  /** The pack for splitting a very long book before it is shown (split-ahead.ts), where that is worth it. */
+  splitter?(): Promise<BookSplitter<unknown>>;
   /** where the adapter downloads its files from */
   urls: string[];
-  load(onProgress: (fraction: number) => void): Promise<LoadedAnalyser>;
+  load(onProgress: (fraction: number) => void, givenUp: AbortSignal): Promise<LoadedAnalyser>;
 }
 
 const KOREAN_KIWI: Entry = {
@@ -91,7 +115,8 @@ const KOREAN_KIWI: Entry = {
     benefit:
       'Without this, HiLight keeps particles and endings attached to each word. With it, HiLight separates them, so it counts each word once and looks it up by its dictionary form.',
   },
-  load: async (onProgress) => (await import('./korean-kiwi')).loadKiwi(onProgress),
+  load: async (onProgress, givenUp) => (await import('./korean-kiwi')).loadKiwi(onProgress, givenUp),
+  splitter: async () => (await import('./korean-kiwi')).kiwiSplitter() as BookSplitter<unknown>,
 };
 
 /**
@@ -118,7 +143,7 @@ const JAPANESE_SMALL: Entry = {
     keepsSplits: true,
     benefit: JAPANESE_BENEFIT,
   },
-  load: async (onProgress) => (await import('./japanese-ipadic')).loadJapanese(onProgress),
+  load: async (onProgress, givenUp) => (await import('./japanese-ipadic')).loadJapanese(onProgress, givenUp),
 };
 
 const JAPANESE_SUDACHI: Entry = {
@@ -134,7 +159,7 @@ const JAPANESE_SUDACHI: Entry = {
     keepsSplits: true,
     benefit: JAPANESE_BENEFIT,
   },
-  load: async (onProgress) => (await import('./japanese-sudachi')).loadSudachi(onProgress),
+  load: async (onProgress, givenUp) => (await import('./japanese-sudachi')).loadSudachi(onProgress, givenUp),
 };
 
 const JAPANESE: Record<JapaneseWordData, Entry> = { ipadic: JAPANESE_SMALL, sudachi: JAPANESE_SUDACHI };
@@ -194,13 +219,13 @@ const ENTRIES = new Map<string, Entry>([
         benefit:
           'Without this, HiLight uses your browser’s simpler word splitting, which often gets Chinese words wrong. With it, HiLight finds words of several characters correctly and shows their pinyin and a short definition right away, even offline.',
       },
-      load: async (onProgress) => (await import('./chinese-pack')).loadChinese(onProgress),
+      load: async (onProgress, givenUp) => (await import('./chinese-pack')).loadChinese(onProgress, givenUp),
     },
   ],
 ]);
 
 const loaded = new Map<string, LoadedAnalyser>();
-const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void> }>();
+const loading = new Map<string, { promise: Promise<void>; listeners: Set<(fraction: number) => void>; giveUp(): void }>();
 /** The analysers that finished loading at some point in this page's life: language, and for Japanese which of the two. */
 const started = new Set<string>();
 const startedKey = (language: string) => (isChoiceLanguage(language) ? `${language}-${picked[language]}` : language);
@@ -218,6 +243,11 @@ export interface AnalyserTimings {
 /** The analyser available for a language, or null. */
 export function analyserFor(language: string): AnalyserInfo | null {
   return entryOf(language)?.info ?? null;
+}
+
+/** The language's pack for splitting a very long book before it opens, or null when it has none. */
+export async function bookSplitterFor(language: string): Promise<BookSplitter<unknown> | null> {
+  return (await entryOf(language)?.splitter?.()) ?? null;
 }
 
 export function isAnalyserLoaded(language: string): boolean {
@@ -262,15 +292,17 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
   // Asked before loading starts and not awaited until it is done, so it delays nothing.
   const wasStored = allDownloaded(entry.urls);
   let downloadedAt: number | null = null;
+  const givenUp = new AbortController();
   const promise = entry
     .load((fraction) => {
       if (fraction >= 1 && downloadedAt === null) downloadedAt = performance.now();
       listeners.forEach((listener) => listener(fraction));
-    })
+    }, givenUp.signal)
     .catch(async (error: unknown) => {
       // Files stored on the device that would not start may be damaged: they are downloaded again next time, instead
-      // of failing the same way at every start (crash red team, 21 Dec 2026).
-      if (await wasStored) await Promise.all(entry.urls.map(removeDownload));
+      // of failing the same way at every start (crash red team, 21 Dec 2026). Not after a pack that only stopped
+      // answering, or was unloaded meanwhile: without a connection the reader would lose it.
+      if (!(error instanceof StoodStillError) && !givenUp.signal.aborted && (await wasStored)) await Promise.all(entry.urls.map(removeDownload));
       throw error;
     })
     .then(async (result) => {
@@ -291,7 +323,7 @@ export function loadAnalyser(language: string, onProgress?: (fraction: number) =
     .finally(() => {
       if (loading.get(language)?.promise === promise) loading.delete(language);
     });
-  loading.set(language, { promise, listeners });
+  loading.set(language, { promise, listeners, giveUp: () => givenUp.abort() });
   return promise;
 }
 
@@ -300,9 +332,15 @@ export function remakeWords(language: string): void {
   loaded.get(language)?.remake?.();
 }
 
-/** Stop using the language's analyser and release it. */
+/** Stop using the language's analyser and release it; one still loading stops downloading, so that the next load starts afresh. */
 export function unloadAnalyser(language: string): void {
-  loading.delete(language);
+  // One still loading is ended at once: a worker that had stopped answering kept its turn, and the next load waited for it.
+  const pending = loading.get(language);
+  if (pending) {
+    loading.delete(language);
+    entryOf(language)?.urls.forEach(stopDownload);
+    pending.giveUp();
+  }
   const current = loaded.get(language);
   if (!current) return;
   loaded.delete(language);

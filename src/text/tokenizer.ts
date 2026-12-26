@@ -286,11 +286,12 @@ function withoutEuphonicT(tokens: Token[]): Token[] {
 }
 
 /**
- * Languages whose spelling puts a hyphen only inside a word (Russian дефис: кто-то, по-русски, из-за, жил-был), and a
+ * Languages whose spelling puts a hyphen only inside a word (Russian and Ukrainian: кто-то, по-русски, из-за, будь-який; Indonesian
+ * words said twice: anak-anak "children", tiba-tiba "suddenly"), and a
  * dash, with spaces, between words. The browser's splitter cuts at the hyphen, so кто-то was the words кто and то, and
  * Жила-была gave жила "sinew" (first-page check, 8 Dec).
  */
-const HYPHEN_JOINS = new Set(['ru']);
+const HYPHEN_JOINS = new Set(['ru', 'uk', 'id']);
 
 /**
  * The tokens with each run of words joined by single hyphens made one word, its pieces kept as its parts: the

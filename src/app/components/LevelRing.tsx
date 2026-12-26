@@ -6,7 +6,7 @@ import { closeRing, levelRing } from '../level-ring';
 import { levels } from '../state';
 import { LevelMark } from './LevelMark';
 
-/** The grid the cells lie on: six columns, so that a row of one, two or three cells each spans a whole share (style.css). */
+/** The grid the cells lie on: six columns, so that a row of one, two or three cells each spans a whole share (level-ring.css). */
 const GRID_COLUMNS = 6;
 
 /**
@@ -22,7 +22,7 @@ const GRID_COLUMNS = 6;
  * (the finger's events go to the word, gestures.ts and PanelWord.tsx) and is hidden from
  * screen readers: the popup's buttons set the same levels. A strip a panel's word left open after the finger
  * lifted (`pick`) takes taps: its cells are buttons, and a press outside it or Escape closes it. In forced colours
- * (style.css) the edges are the system's.
+ * (level-ring.css) the edges are the system's.
  */
 export function LevelRing() {
   const ring = levelRing.value;

@@ -1,0 +1,46 @@
+/* --- Room for the column (story W1, Ane's pick 1B): when Contents or Vocabulary would cover the ends of the lines,
+   the whole page slides left once, as one piece, so nothing rewraps (page-room.ts sets --hl-page-shift). --- */
+/* Read by the element they are set on, and by nothing inside it. Registered as not inherited, a change of the shift
+   (at each move of a dragged column edge) restyles that one element, not every word of the chapter under it. */
+@property --hl-page-shift {
+  syntax: '*';
+  inherits: false;
+}
+@property --hl-block-shift {
+  syntax: '*';
+  inherits: false;
+}
+/* The room the text rewraps to (page-room.ts), set on the book's host and read by the host alone, whose width the page
+   inside it takes. Not inherited: inherited, a rewrap restyled every word of the chapter before laying it out (4,000
+   elements, a tenth of a second at 4x, as Vocabulary opened beside the book: 21 Dec 2026). The page inside took it with
+   `--hl-room-width: inherit` until 24 Dec 2026, which Safari's engine does not follow when it changes: on an iPad every
+   place opened beside the book covered the ends of its lines. No custom property is taken with inherit
+   (tests/no-inherited-custom-property.test.ts). */
+@property --hl-room-width {
+  syntax: '*';
+  inherits: false;
+}
+.book-host {
+  max-width: var(--hl-room-width, none);
+  margin-inline: auto;
+  /* No shift, no translate: the host then makes no stacking context for what lies over the text. */
+  translate: var(--hl-page-shift, none);
+  /* Back as the column leaves, with its time and curve (motion.css 1). */
+  transition: translate var(--dur-leave) var(--ease-leave);
+}
+/* Aside as the column comes in, with its time and curve. */
+.book-host[style*='--hl-page-shift'] {
+  transition: translate var(--dur-panel) var(--ease-arrive);
+}
+/* While a column's edge is dragged the page moves with the pointer, not 0.3 s behind it. */
+:root.resizing-panel .book-host,
+:root.resizing-panel .epub-scroller {
+  transition: none;
+}
+
+/* The column is as wide on every screen, Contents as Vocabulary (whose edge can still be dragged wider). */
+@media (min-width: 600.02px) {
+  .reader-area.open ~ .toc-panel {
+    width: var(--phone-width);
+  }
+}

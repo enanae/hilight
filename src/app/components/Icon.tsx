@@ -107,6 +107,30 @@ const SHAPES = {
   'arrow-up': <path d="M12 19V5.5M7 10.5l5-5 5 5" />,
   // An arrow up and out to the right: the button opens a web page outside the app, in a new tab.
   out: <path d="M7.5 16.5l9-9M9.5 7.5h7v7" />,
+  // Two devices and an arrow between them: moving to another device.
+  'to-device': (
+    <>
+      <rect x="2.5" y="5" width="7" height="14" rx="1.6" />
+      <rect x="14.5" y="5" width="7" height="14" rx="1.6" />
+      <path d="M8 12h7M12.8 9.8L15 12l-2.2 2.2" />
+    </>
+  ),
+  // Two drives, one on the other: what is stored on the device.
+  storage: (
+    <>
+      <rect x="3.5" y="4.5" width="17" height="6.75" rx="1.6" />
+      <rect x="3.5" y="12.75" width="17" height="6.75" rx="1.6" />
+      <path d="M12 7.9h5M12 16.1h5" />
+      <Dot x={7.2} y={7.9} r={1.1} />
+      <Dot x={7.2} y={16.1} r={1.1} />
+    </>
+  ),
+  lock: (
+    <>
+      <rect x="5" y="10.5" width="14" height="10" rx="2" />
+      <path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" />
+    </>
+  ),
   undo: <path d="M9 13.5L4.5 9 9 4.5M4.5 9H15a5 5 0 0 1 0 10h-4" />,
   search: <path d="M15.2 15.2L20 20M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0z" />,
   name: (

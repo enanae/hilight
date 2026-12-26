@@ -11,7 +11,7 @@ import type { Plugin } from 'vite';
 import { rewritePage, withMeta } from './built-page.ts';
 
 /** Everything these import, lists and language packs loaded later included, decides how a book is read into words. */
-const READ_BY = ['src/vocab/book-read.ts', 'src/vocab/book-scan.ts', 'src/text/splitting-key.ts', 'src/text/analysers/index.ts'];
+const READ_BY = ['src/epub/epub.ts', 'src/vocab/book-read.ts', 'src/vocab/book-scan.ts', 'src/text/splitting-key.ts', 'src/text/analysers/index.ts'];
 /** Tables of word forms and lists of words, fetched as files of their own. */
 const FETCHED = ['public/forms', 'public/words'];
 

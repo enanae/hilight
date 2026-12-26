@@ -39,6 +39,40 @@ export async function theBackGestureClosesTheSheet(ctx) {
   assert.ok(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'the book is still open');
 }
 
+/** A tablet's screen is as large as a computer's, but Back closes what is open there too: it left HiLight for the tablet's home screen (Android emulator, 25 Dec 2026). */
+export async function backOnATabletClosesTheWordAndThePlace(ctx) {
+  for (const [width, height] of [[1280, 648], [800, 1128]]) {
+    const page = await ctx.newPage({ width, height, mobile: true });
+    await page.goto(ctx.appUrl);
+    await page.openBook(ctx.books.spanish);
+    await page.openPlace('Vocabulary');
+    await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary' });
+    await page.evaluate(() => window.history.back());
+    await page.waitFor(() => !document.querySelector('#vocab-panel.open'), { message: 'Vocabulary closed by going back' });
+    const word = await page.wordRect('casa', 0, { scroll: true });
+    await page.longPress(word.x, word.y);
+    await page.waitFor(() => window.__e2e.popup() !== null, { message: 'the word card' });
+    await page.settled({ atLeast: 300 });
+    assert.ok((await history(page)).own, `at ${width} px an open word has a history entry of its own`);
+    await page.evaluate(() => window.history.back());
+    await page.waitFor(() => window.__e2e.popup() === null, { message: 'the word closed by going back' });
+    assert.equal((await history(page)).own, false, 'going back took the entry off');
+    assert.ok(await page.evaluate(() => document.querySelector('#book-title')?.textContent), 'the book is still open');
+    await page.close();
+  }
+}
+
+/** On a computer the browser's Back leaves HiLight, as on any web page (story CF8). */
+export async function aComputersBackIsLeftToTheBrowser(ctx) {
+  const page = await ctx.newPage({ width: 1280, height: 800, mobile: false });
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.openPlace('Vocabulary');
+  await page.waitFor(() => document.querySelector('#vocab-panel.open'), { message: 'Vocabulary' });
+  await page.settled({ atLeast: 300 });
+  assert.equal((await history(page)).own, false, 'an open place adds no history');
+}
+
 export async function aSheetClosedAnotherWayLeavesNoHistory(ctx) {
   const page = await openSheet(ctx);
   await page.key('Escape');

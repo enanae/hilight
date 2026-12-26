@@ -1,0 +1,12 @@
+diff --git a/src/app/components/word-panel/word-in-view.ts b/src/app/components/word-panel/word-in-view.ts
+index fde0c1ee..378175a4 100644
+--- a/src/app/components/word-panel/word-in-view.ts
++++ b/src/app/components/word-panel/word-in-view.ts
+@@ -39,6 +39,7 @@ export function revealWord(panel: OpenPanel, placeAgain: () => void): void {
+   // The start dot stands above the word's line (end-handles.ts): it is kept clear of the book's bar too (walk of 6 Dec).
+   const wanted = revealScroll(popup ? wordOrExpression(word, room.top + END_DOT_ROOM_PX, sheetTop) : word, { ...room, top: room.top + END_DOT_ROOM_PX }, sheetTop);
+   if (wanted === 0) return;
++  if (scroller.scrollHeight - scroller.clientHeight - scroller.scrollTop < scroller.clientHeight) return;
+   // Near the end of a short chapter the page ends before the word is clear of a tall sheet (a grammar pattern's card in
+   // Chinese, 25 Dec 2026): it gets the room it lacks, and gives it back as the reader scrolls up.
+   if (wanted > 0) makeRoomToScrollTo(scroller, scroller.scrollTop + wanted, chapterFoot(scroller));

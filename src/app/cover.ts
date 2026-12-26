@@ -107,7 +107,7 @@ effect(() => {
   const now = opening.value;
   const mine = ++turn;
   if (now?.first) {
-    cover.value = { open: now, pack: false, lifting: false };
+    cover.value = { open: now, pack: now.pack ?? false, lifting: false };
     return;
   }
   const held = cover.peek();

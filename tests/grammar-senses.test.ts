@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { grammarSensesOf, parseGrammarSenses, useGrammarSenses, withGrammarSenses } from '../src/dictionary/grammar-senses';
-import { entryFittingSentence } from '../src/app/sentence-help';
+import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { isOwnMeaning, shownLemma } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
 
@@ -13,7 +13,7 @@ const { readFileSync, readdirSync } = await vi.importActual<{
 const DIR = 'src/dictionary/grammar-senses';
 const CLASSES = new Set(
   'Conjunction Preposition Postposition Pronoun Article Determiner Adverb Particle Verb Auxiliary Adjective Numeral Interjection Classifier Noun Prefix Suffix'.split(' '),
-);
+).add('Proper noun');
 /** Grammar words no learner should be shown: the jargon the files promise to leave out. */
 const JARGON = /\b(?:nominative|accusative|genitive|dative|clitic|copula|enclitic|proclitic)\b/i;
 
@@ -169,5 +169,33 @@ describe("a grammar word's own senses and the sentence's translation", () => {
   it('does not let a long reading choose', () => {
     const translations = { whole: 'x', own: ['the', 'man', 'was', 'seen', 'by'], to: 'en' };
     expect(entryFittingSentence(av, translations).definitions[0]!.text).toBe('of');
+  });
+});
+
+describe('Dutch words made of er, daar, hier or waar and a preposition (24 Dec 2026)', () => {
+  it('says what the word means before what it is made of', () => {
+    useGrammarSenses('nl', readFileSync('src/dictionary/grammar-senses/nl.txt', 'utf8'));
+    const line = { partOfSpeech: 'Adverb', text: 'pronominal adverb form of met + dat; therewith', formOf: true as const, lemma: 'met' };
+    const shown = withGrammarSenses('nl', 'daarmee', { word: 'daarmee', phonetic: '', definitions: [line] });
+    expect(shown.definitions.map((d) => d.text)).toEqual(['with that', line.text]);
+  });
+});
+
+describe("Chinese words with HiLight's own definitions (25 Dec 2026)", () => {
+  const words = parseGrammarSenses(readFileSync('src/dictionary/grammar-senses/words-zh.txt', 'utf8'));
+
+  it('gives the common sense first, in both scripts', () => {
+    for (const land of ['酒店', '帶', '带']) expect(words.get(land)?.[0]?.text, land).not.toMatch(/wine shop|belt/u);
+    expect(words.get('張')).toEqual(words.get('张'));
+  });
+
+  it('has a measure word after the other uses, which only a number before it asks for', () => {
+    const first = [...words].filter(([, senses]) => senses.length > 1 && senses[0]!.partOfSpeech === 'Classifier').map(([word]) => word);
+    expect(first).toEqual([]);
+  });
+
+  it('does not read a verb\'s "to" as a word of the translation', () => {
+    const up = { word: '上', definitions: [{ partOfSpeech: 'Postposition', text: 'on, above', ownSense: true as const }, { partOfSpeech: 'Verb', text: 'to go up, to get on', ownSense: true as const }] } as unknown as DictionaryEntry;
+    expect(entryFittingSentence(up, { whole: 'He clung to the wall.', own: ['to'], to: 'en' }).definitions[0]!.text).toBe('on, above');
   });
 });

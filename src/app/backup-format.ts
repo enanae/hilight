@@ -33,6 +33,8 @@ export interface Backup {
   books?: BackupBook[];
   /** Setting name (see SETTINGS) to its cleaned value. */
   settings: Record<string, unknown>;
+  /** Some saved words, phrases or notes could not be read as the file was made, and are not in it. Absent when all were. */
+  notWhole?: true;
   /** Counts and a hash of the rest, added as the file is saved (backup-check.ts). Absent from older files. */
   check?: BackupCheck;
 }

@@ -4,15 +4,15 @@
  * stand 3:1 apart from the page. On when the reader asks for it in Settings,
  * or when the device asks for more contrast. Until the reader chooses, it is
  * on for books in a language written without spaces between words (Chinese,
- * Japanese: round B, U2), where the faint line was the only sign of where one
- * word ends and the next begins, and off for the rest. Shown as
+ * Japanese: round B, U2; Thai: Ane, 25 Dec 2026), where the faint line was the
+ * only sign of where one word ends and the next begins, and off for the rest. Shown as
  * data-marks="strong" on <html>, which theme-tokens.css turns into the
  * marks' tokens; the book's shadow root inherits them.
  */
 import { computed, effect, signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
 import { language } from './state';
-import { primaryLanguage } from '../text/word-key';
+import { writtenWithoutSpaces } from '../text/script';
 
 /** The reader's own choice, written only when they make it: 'on' or 'off'. */
 export const STRONGER_MARKS_KEY = 'hilight-marks-choice';
@@ -33,12 +33,6 @@ effect(() => {
   const chosen = chosenStrongerMarks.value;
   if (chosen !== null) writeStored(STRONGER_MARKS_KEY, chosen ? 'on' : 'off');
 });
-
-/** Whether a language is written without spaces between its words. */
-export function writtenWithoutSpaces(lang: string): boolean {
-  const base = primaryLanguage(lang);
-  return base === 'zh' || base === 'ja';
-}
 
 /** Whether the device asks for more contrast (its accessibility setting), followed while the app runs. */
 const deviceWantsMoreContrast = signal(false);

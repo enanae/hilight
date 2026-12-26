@@ -5,7 +5,7 @@
    generated level rules set per data-level (src/levels/marks.ts): a line, a
    tint, coloured text or nothing. A tint is a band with rounded ends, like a
    marker's stroke (Ane's pick, 15 Dec): two half-ellipse caps --mark-cap wide
-   and the band between them. The rules here draw them for each script;
+   (a third of the word at most, --mark-cap-fit) and the band between them. The rules here draw them for each script;
    a name has dots whatever its level. With the default levels: unknown a
    line, learning a tint, known nothing. */
 .book-content {
@@ -37,9 +37,9 @@
      no seam shows). */
   background-image: var(--mark-edge-image, none), var(--mark-cap-left-image, none), var(--mark-cap-right-image, none),
     var(--mark-tint-image, none);
-  background-size: calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%,
-    calc(100% - 2 * var(--mark-cap) + 2px) 60%;
-  background-position: left var(--mark-cap) bottom 0, 0 100%, 100% 100%, left calc(var(--mark-cap) - 1px) bottom 0;
+  background-size: calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width), var(--mark-cap-fit) 60%, var(--mark-cap-fit) 60%,
+    calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60%;
+  background-position: left min(var(--mark-cap), 55%) bottom 0, 0 100%, 100% 100%, left min(var(--mark-cap) - 1px, 55%) bottom 0;
   /* A word that wraps onto the next line is marked on each piece, each with its own round ends. */
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
@@ -81,13 +81,15 @@
    the tint stop 0.1em short of each end: neighbouring words show a break.
    Drawn as backgrounds, since a text decoration runs on across the gap. */
 #hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)) {
+  --mark-cap-fit: min(var(--mark-cap), (100% - 0.2em) / 3);
+  --mark-band-overlap: 2px + (var(--mark-cap) - var(--mark-cap-fit)) / 2;
   text-decoration-line: none;
   background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-left-image, none),
     var(--mark-cap-right-image, none), var(--mark-tint-image, none);
-  background-size: calc(100% - 0.2em) var(--unknown-line-width), calc(100% - 0.2em - 2 * var(--mark-cap)) var(--mark-edge-width),
-    var(--mark-cap) 60%, var(--mark-cap) 60%, calc(100% - 0.2em - 2 * var(--mark-cap) + 2px) 60%;
-  background-position: 50% 100%, left calc(0.1em + var(--mark-cap)) bottom 0, left 0.1em bottom 0, right 0.1em bottom 0,
-    left calc(0.1em + var(--mark-cap) - 1px) bottom 0;
+  background-size: calc(100% - 0.2em) var(--unknown-line-width), calc(100% - 0.2em - 2 * var(--mark-cap-fit)) var(--mark-edge-width),
+    var(--mark-cap-fit) 60%, var(--mark-cap-fit) 60%, calc(100% - 0.2em - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60%;
+  background-position: 50% 100%, left min(0.1em + var(--mark-cap), 55%) bottom 0, left 0.1em bottom 0, right 0.1em bottom 0,
+    left min(0.1em + var(--mark-cap) - 1px, 55%) bottom 0;
 }
 #hilight-book .hl-word:is(:lang(zh), :lang(ja), :lang(th)):is([data-name], [data-skip]) {
   text-decoration: none;
@@ -103,18 +105,20 @@
    full strength in the unknown colour, so that it shows next to dense characters; the tint over the column's width,
    its round ends at the top and bottom. */
 :host([data-writing='vertical-rl']) #hilight-book .hl-word {
+  --mark-cap-fit: min(var(--mark-cap), (100% - 0.2em) / 3);
+  --mark-band-overlap: 2px + (var(--mark-cap) - var(--mark-cap-fit)) / 2;
   text-decoration-line: none;
   background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-top-image, none),
     var(--mark-cap-bottom-image, none), var(--mark-tint-image, none);
-  background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em - 2 * var(--mark-cap)),
-    100% var(--mark-cap), 100% var(--mark-cap), 100% calc(100% - 0.2em - 2 * var(--mark-cap) + 2px);
-  background-position: 0 50%, 0 50%, left 0 top 0.1em, left 0 bottom 0.1em, left 0 top calc(0.1em + var(--mark-cap) - 1px);
+  background-size: max(2px, var(--unknown-line-width)) calc(100% - 0.2em), var(--mark-edge-width) calc(100% - 0.2em - 2 * var(--mark-cap-fit)),
+    100% var(--mark-cap-fit), 100% var(--mark-cap-fit), 100% calc(100% - 0.2em - 2 * var(--mark-cap-fit) + var(--mark-band-overlap));
+  background-position: 0 50%, 0 50%, left 0 top 0.1em, left 0 bottom 0.1em, left 0 top min(0.1em + var(--mark-cap) - 1px, 55%);
 }
 /* Vertical Chinese (story VR5): the line on the column's right, since a line on the left traditionally marks a name;
    back on the left where the word carries a reading (zhuyin or pinyin as ruby), which takes the right. */
 :host([data-writing='vertical-rl']) #hilight-book .hl-word:lang(zh):not(:has(rt)) {
   background-position: 100% 50%, 100% 50%, left 0 top 0.1em, left 0 bottom 0.1em,
-    left 0 top calc(0.1em + var(--mark-cap) - 1px);
+    left 0 top min(0.1em + var(--mark-cap) - 1px, 55%);
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-word:is([data-name], [data-skip]) {
   text-decoration: none;
@@ -177,13 +181,6 @@
   }
 }
 
-/* The word a tip on the page suggests trying (TipLine.tsx, tips.ts): a ring in ink that swells and
-   settles (round 6 mockup 1A), a glow rather than the solid box of a word chosen (fix story S14). Readers who
-   asked for less motion get it still. */
-@keyframes hl-tip-word {
-  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--text) 25%, transparent); }
-}
-
 /* Forced colours (Windows high contrast): the browser drops background colours
    and gradients and replaces other colours, so a tint, coloured text and every
    mark drawn as a gradient would vanish. Every mark becomes a text decoration
@@ -243,9 +240,9 @@
   background: none no-repeat;
   background-image: var(--mark-edge-image, none), var(--mark-cap-left-image, none), var(--mark-cap-right-image, none),
     var(--mark-tint-image, none);
-  background-size: calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%,
-    calc(100% - 2 * var(--mark-cap) + 2px) 60%;
-  background-position: left var(--mark-cap) bottom 0, 0 100%, 100% 100%, left calc(var(--mark-cap) - 1px) bottom 0;
+  background-size: calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width), var(--mark-cap-fit) 60%, var(--mark-cap-fit) 60%,
+    calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60%;
+  background-position: left min(var(--mark-cap), 55%) bottom 0, 0 100%, 100% 100%, left min(var(--mark-cap) - 1px, 55%) bottom 0;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
@@ -261,18 +258,18 @@
   text-decoration-line: none;
   background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-left-image, none),
     var(--mark-cap-right-image, none), var(--mark-tint-image, none);
-  background-size: 100% var(--unknown-line-width), calc(100% - 2 * var(--mark-cap)) var(--mark-edge-width),
-    var(--mark-cap) 60%, var(--mark-cap) 60%, calc(100% - 2 * var(--mark-cap) + 2px) 60%;
-  background-position: 0 100%, left var(--mark-cap) bottom 0, 0 100%, 100% 100%,
-    left calc(var(--mark-cap) - 1px) bottom 0;
+  background-size: 100% var(--unknown-line-width), calc(100% - 2 * var(--mark-cap-fit)) var(--mark-edge-width),
+    var(--mark-cap-fit) 60%, var(--mark-cap-fit) 60%, calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap)) 60%;
+  background-position: 0 100%, left min(var(--mark-cap), 55%) bottom 0, 0 100%, 100% 100%,
+    left min(var(--mark-cap) - 1px, 55%) bottom 0;
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-chunk {
   text-decoration-line: none;
   background-image: var(--mark-line-image, none), var(--mark-edge-image, none), var(--mark-cap-top-image, none),
     var(--mark-cap-bottom-image, none), var(--mark-tint-image, none);
-  background-size: max(2px, var(--unknown-line-width)) 100%, var(--mark-edge-width) calc(100% - 2 * var(--mark-cap)),
-    100% var(--mark-cap), 100% var(--mark-cap), 100% calc(100% - 2 * var(--mark-cap) + 2px);
-  background-position: 0 0, left 0 top var(--mark-cap), 0 0, 0 100%, left 0 top calc(var(--mark-cap) - 1px);
+  background-size: max(2px, var(--unknown-line-width)) 100%, var(--mark-edge-width) calc(100% - 2 * var(--mark-cap-fit)),
+    100% var(--mark-cap-fit), 100% var(--mark-cap-fit), 100% calc(100% - 2 * var(--mark-cap-fit) + var(--mark-band-overlap));
+  background-position: 0 0, left 0 top min(var(--mark-cap), 55%), 0 0, 0 100%, left 0 top min(var(--mark-cap) - 1px, 55%);
 }
 @media (forced-colors: active) {
   #hilight-book .hl-chunk,
@@ -304,8 +301,7 @@
    their hue. The overlay's box has no size and takes no room; the scroller is its containing block, so it
    scrolls with the text. */
 .hl-phrase-outline,
-.hl-word-fill,
-.hl-word-ring {
+.hl-word-fill {
   position: absolute;
   left: 0;
   top: 0;
@@ -324,23 +320,6 @@
   stroke: none;
   opacity: var(--selection-alpha);
   mix-blend-mode: var(--selection-blend);
-}
-/* A word whose panel closed at a page turn after its Vocabulary word page went back low (word panel story WP9): a
-   thin line in the text colour until the next tap, so the eye finds the word again. */
-.book-content .hl-word-ring svg {
-  max-width: none !important;
-  max-inline-size: none !important;
-  max-height: none !important;
-  position: absolute;
-  overflow: visible;
-  fill: none;
-  stroke: var(--text);
-  stroke-width: 1.5px;
-  stroke-linejoin: round;
-}
-/* One of the phrase's words is open (SL4): the phrase's fill at half strength, the word's own at full. */
-.book-content .hl-phrase-outline-quiet svg {
-  opacity: calc(var(--selection-alpha) / 2);
 }
 /* A name of several words that the word's line guesses (NM3, SL5): a suggestion, not a selection, so a dashed,
    muted line around all of it, the word in focus keeping its own fill inside. */
@@ -531,9 +510,9 @@
 }
 @keyframes hl-word-draw {
   from {
-    background-size: 0% var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%, 0% 60%;
-    background-position: left var(--mark-cap) bottom 0, 0 100%, left var(--mark-cap) bottom 0,
-      left calc(var(--mark-cap) - 1px) bottom 0;
+    background-size: 0% var(--mark-edge-width), var(--mark-cap-fit) 60%, var(--mark-cap-fit) 60%, 0% 60%;
+    background-position: left min(var(--mark-cap), 55%) bottom 0, 0 100%, left min(var(--mark-cap), 55%) bottom 0,
+      left min(var(--mark-cap) - 1px, 55%) bottom 0;
     text-decoration-color: transparent;
   }
 }
@@ -542,10 +521,10 @@
 }
 @keyframes hl-word-draw-spaceless {
   from {
-    background-size: 0% var(--unknown-line-width), 0% var(--mark-edge-width), var(--mark-cap) 60%, var(--mark-cap) 60%,
+    background-size: 0% var(--unknown-line-width), 0% var(--mark-edge-width), var(--mark-cap-fit) 60%, var(--mark-cap-fit) 60%,
       0% 60%;
-    background-position: 50% 100%, left calc(0.1em + var(--mark-cap)) bottom 0, left 0.1em bottom 0,
-      left calc(0.1em + var(--mark-cap)) bottom 0, left calc(0.1em + var(--mark-cap) - 1px) bottom 0;
+    background-position: 50% 100%, left min(0.1em + var(--mark-cap), 55%) bottom 0, left 0.1em bottom 0,
+      left min(0.1em + var(--mark-cap), 55%) bottom 0, left min(0.1em + var(--mark-cap) - 1px, 55%) bottom 0;
   }
 }
 :host([data-writing='vertical-rl']) #hilight-book .hl-word.hl-word-drawn {
@@ -553,7 +532,7 @@
 }
 @keyframes hl-word-draw-down {
   from {
-    background-size: max(2px, var(--unknown-line-width)) 0%, var(--mark-edge-width) 0%, 100% var(--mark-cap),
+    background-size: max(2px, var(--unknown-line-width)) 0%, var(--mark-edge-width) 0%, 100% var(--mark-cap-fit),
       100% 0%, 100% 0%;
   }
 }

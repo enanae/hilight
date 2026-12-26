@@ -2,6 +2,7 @@
 export const onlyWhenNamed = true;
 import { mkdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { chooseDueOrNew } from './lib/practice-start.mjs';
 export async function practiceSidewaysWithScroll(ctx) {
   const page = await ctx.newPage({ width: 814, height: 380 });
   await page.goto(ctx.appUrl);
@@ -37,7 +38,7 @@ export async function practiceSidewaysWithScroll(ctx) {
   console.log('PROBE scrolled to the end', JSON.stringify(max));
   mkdirSync('/tmp/probe-shots', { recursive: true });
   await page.screenshot('/tmp/probe-shots/land-practice-scrolled.png');
-  await page.clickButton('Words due today', { within: '.practice', partial: true });
+  await chooseDueOrNew(page);
   // Since PR 516, with a book open the warm-up is chosen first ("Warm up with 3 words"), as in landscape.e2e.mjs.
   await page.clickButton('with 3 words', { within: '.practice', partial: true });
   await page.waitFor(() => document.querySelector('.practice-dots'), { message: 'a card' });

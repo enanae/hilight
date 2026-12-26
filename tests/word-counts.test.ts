@@ -107,6 +107,13 @@ describe("a backup's message", () => {
     expect(describeBackup({ words, phrases: [], notes: [] }, 'f.json')).toBe('f.json holds 2 words, 0 phrases and 0 notes.');
   });
 
+  it('counts the notes on phrases with those on words', () => {
+    const phrase = { language: 'xx', id: 'a b', text: 'a b', level: 1 as const, note: 'mine' };
+    const notes = [{ language: 'xx', word: 'a', text: 'mine too' }];
+    const backup = { words: [], phrases: [phrase, { ...phrase, id: 'c d', note: undefined }], notes } as unknown as Parameters<typeof describeBackup>[0];
+    expect(describeBackup(backup, 'f.json')).toBe('f.json holds 0 words, 2 phrases and 2 notes.');
+  });
+
   it('names each language with its count when it holds more than one, the most first (R23 nina-5)', () => {
     const words = [
       { language: 'it', word: 'nonna', level: 1 as const },

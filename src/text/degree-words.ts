@@ -17,6 +17,7 @@
 import { everyForm, loadedParadigms } from '../forms/paradigms';
 import { grammarLists } from './grammar-lists';
 import { modernForm } from '../forms/registry';
+import { primaryLanguage } from './word-key';
 
 /** The class the analysers name an adjective-or-adverb slot by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_DEGREE_WORD = 'adjective or adverb';
@@ -31,8 +32,66 @@ export function afterArticleOrPronoun(before: string, lang: string): boolean {
 /** The class the analysers name a noun by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_ARTICLE = 'noun';
 
+/**
+ * The class after a preposition or "the" in the languages of numberMayStand: Spanish dos in "con dos minaretes" was
+ * "dung", a child's word, and cuatro in "con cuatro años" a guitar (26 Dec 2026).
+ */
+export const NOUN_OR_NUMBER = 'noun or number';
+
 /** The class the analysers name a verb by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const BEFORE_INFINITIVE = 'verb';
+
+/** The class of a word before a noun, after an article: its adjective or number, or its noun where it has neither ("the press conference"). */
+export const BEFORE_NOUN = 'adjective, else number, else noun';
+/** An Arabic word that describes the noun before it (class-in-sentence.ts), where the dictionary has it as an adjective. */
+export const ADJECTIVE_OF_ITS_NOUN = 'adjective, else noun';
+
+/**
+ * The languages that put an adjective between an article and its noun and write the noun with no capital. Of the words
+ * that can be a noun and an adjective or a number, after an article or a noun-after word and before an ordinary word,
+ * the share that are not nouns (Universal Dependencies, dev and test, 23 Dec 2026): English 450 of 479, Danish 45 of 47,
+ * Norwegian 228 of 240, Swedish 38 of 42, Dutch 54 of 68. German nouns are told by their capital.
+ * Russian 395 of 464, Polish 400 of 501 (UD, 24 Dec 2026: красном in "в красном песке" was "a member of the Red
+ * Guard"); not Finnish or Turkish, where the count does not say so.
+ */
+const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl', 'ru', 'uk', 'pl']);
+
+/** "A" and "some": the word after one is the noun, not a number (French "un cent", a cent). */
+const INDEFINITE: ReadonlySet<string> = new Set(['un', 'una', 'uno', 'une', 'unos', 'unas', 'um', 'uma', 'uns', 'umas', 'des']);
+
+/**
+ * Whether a number may stand after `last`, a preposition or an article. Only in the languages where a number before its
+ * noun is not already read as one (BEFORE_NOUN): Swedish "om sex" is about sex, and "om sex dagar" in six days.
+ * Italian "i venti" is the winds, "il venti maggio" and "con venti gatti" the number.
+ */
+function numberMayStand(last: string, word: string | undefined, lang: string): boolean {
+  if (ADJECTIVE_BEFORE_NOUN.has(primaryLanguage(lang)) || INDEFINITE.has(last)) return false;
+  return !(primaryLanguage(lang) === 'it' && last === 'i' && word === 'venti');
+}
+
+/** Norwegian "et tre", "et stort tre" (Nynorsk "eit tre"): a tree. "Under et tre sitter en rev" was "three" (26 Dec 2026). */
+const NORWEGIAN_A_TREE = /(?<!\p{L})ei?t\s+(?:\p{L}+t\s+|lite\s+)?$/iu;
+const isNorwegianTree = (before: string, word: string | undefined, lang: string): boolean =>
+  word === 'tre' && ['nb', 'nn', 'no'].includes(primaryLanguage(lang)) && NORWEGIAN_A_TREE.test(before);
+
+/**
+ * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the
+ * word before it is its adjective: "an annual contest" showed "a plant that only lives for one year". Of 347 such words
+ * that can be both, 332 are adjectives (UD English EWT and GUM, dev and test, 23 Dec 2026). A word that is nearly always a
+ * noun stays one: "the money belonging to them" showed money as "cool; excellent".
+ */
+function classBeforeNoun(last: string, after: string, lang: string, word?: string): string {
+  const noun = numberMayStand(last, word, lang) ? NOUN_OR_NUMBER : AFTER_ARTICLE;
+  if (!ADJECTIVE_BEFORE_NOUN.has(primaryLanguage(lang)) || mostlyNoun(word, lang)) return noun;
+  const next = /^\s+(\p{Ll}+)(?![\p{L}'’])/u.exec(after)?.[1];
+  const lists = grammarLists(lang);
+  return next !== undefined && !lists.has('grammar', next) && !lists.has('mostly-verb', next) ? BEFORE_NOUN : noun;
+}
+
+/** Whether the word is nearly always a noun in counted text, whatever stands beside it. */
+function mostlyNoun(word: string | undefined, lang: string): boolean {
+  return word !== undefined && grammarLists(lang).has('mostly-noun', word);
+}
 
 /** Whether the words before (the last two) put an infinitive next: a modal verb or å, perhaps with a short adverb after. */
 function beforeInfinitive(last: string, second: string | undefined, lang: string): boolean {
@@ -59,24 +118,28 @@ function afterSubjectAtClauseStart(before: string, last: string, lang: string): 
  * The word's class from the word before it (the sentence's text before the word), when that says it; else undefined.
  * `grammarWord`: the word is one of the language's grammar words, which an article does not make a noun ("una de las":
  * de, whose dictionary lists the letter D as a noun). `word`, when given, is the word itself: after an article, one the
- * tables of forms give only as an adjective is not made a noun ("en ny bil": ny stays "new").
+ * tables of forms give only as an adjective is not made a noun ("en ny bil": ny stays "new"). English "to" is mostly
+ * the infinitive's: of 749 words after it that can be a verb and something else, 696 are verbs (UD English EWT and GUM,
+ * dev and test, 23 Dec 2026; "used to present" showed "a gift"). A word that is nearly always a noun is left out ("to school").
  */
-export function classFromWordBefore(before: string, lang: string, grammarWord = false, word?: string): string | undefined {
+export function classFromWordBefore(before: string, lang: string, grammarWord = false, word?: string, after = ''): string | undefined {
   // In a book in an older spelling, words as spelled today ("efter": etter), as the lists are.
   const words = (before.toLowerCase().match(/\p{L}+/gu) ?? []).slice(-2).map((w) => modernForm(lang, w));
   if (!/\p{L}\s+$/u.test(before)) return undefined;
   const last = words[words.length - 1];
   const second = words.length === 2 ? words[0] : undefined;
   const lists = grammarLists(lang);
+  if (isNorwegianTree(before, word, lang)) return AFTER_ARTICLE;
   if (last && lists.has('degree', last)) return AFTER_DEGREE_WORD;
   if (!grammarWord && last && beforeInfinitive(last, second, lang)) return BEFORE_INFINITIVE;
+  if (!grammarWord && last === 'to' && primaryLanguage(lang) === 'en' && !mostlyNoun(word, lang)) return BEFORE_INFINITIVE;
   if (!grammarWord && last && afterSubjectAtClauseStart(before, last, lang)) return BEFORE_INFINITIVE;
   if (!last || grammarWord) return undefined;
   // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
   if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
-  if (lists.has('articles', last)) return AFTER_ARTICLE;
+  if (lists.has('articles', last)) return classBeforeNoun(last, after, lang, word);
   // Words after which a noun or a verb is nearly always the one, as counted in real text ("i frykt", "har landet").
-  if (lists.has('noun-after', last)) return AFTER_ARTICLE;
+  if (lists.has('noun-after', last)) return classBeforeNoun(last, after, lang, word);
   if (lists.has('verb-after', last)) return BEFORE_INFINITIVE;
   return second && lists.has('articles', second) && (lists.has('before-noun', last) || isAdjectiveForm(last, lang)) ? AFTER_ARTICLE : undefined;
 }

@@ -11,7 +11,7 @@
  */
 import { signal, type Signal } from '@preact/signals';
 import { answer, overdueRequest, putAway, type Request } from './requests';
-import { actionToast, type ActionToast } from './state';
+import { actionToast, toasts, type ActionToast, type Toast } from './state';
 
 export interface Offer {
   message: string;
@@ -63,3 +63,12 @@ export function waitingOffer(): Offer | null {
 
 /** The message with a button that goes in the line above a word's sheet, if any. */
 export const offerAboveSheet = (): Offer | null => (sheetOverSlip.value ? waitingOffer() : null);
+
+/** The newest failure the reader is told of, if any: it comes before every other message of the page. */
+export const newestError = (): Toast | null => [...toasts.value].reverse().find((toast) => toast.kind === 'error') ?? null;
+
+/**
+ * The failure that goes in the line above a word's sheet, if any. In the slip it lay behind the sheet: a voice whose
+ * download failed said so where nobody could see it, and Try again could not be pressed (25 Dec 2026).
+ */
+export const errorAboveSheet = (): Toast | null => (sheetOverSlip.value ? newestError() : null);

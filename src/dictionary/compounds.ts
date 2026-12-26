@@ -4,6 +4,7 @@
  * lacks most compounds (krigsakademiet, Modalkategorie) but has their parts.
  */
 import { fallbackForms, longEndings } from './fallback-forms';
+import { nameCaseForms } from './name-cases';
 import { withoutParticle } from './korean-particles';
 import { grammarLists, type GrammarList } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
@@ -54,8 +55,8 @@ const NAME_GENITIVES: Record<string, string[]> = {
 
 /**
  * Forms to ask for a word printed with a capital as a name, before it is split into parts: the name as printed, then
- * without a genitive ending (Russlands: Russlands, Russland). Russlands was read as rus "intoxication" + land
- * (Ane, 17 Dec 2026).
+ * without a genitive ending (Russlands: Russlands, Russland) or in its dictionary form (Барселоні: Барселона).
+ * Russlands was read as rus "intoxication" + land (Ane, 17 Dec 2026).
  */
 export function nameForms(language: string, name: string): string[] {
   const forms = [name];
@@ -64,7 +65,7 @@ export function nameForms(language: string, name: string): string[] {
   for (const ending of NAME_GENITIVES[primaryLanguage(language)] ?? []) {
     if (name.length - ending.length >= 3 && name.endsWith(ending)) forms.push(name.slice(0, -ending.length));
   }
-  return [...new Set(forms)];
+  return [...new Set([...forms, ...nameCaseForms(language, name)])];
 }
 
 /**
@@ -79,13 +80,33 @@ const PREFIXES: Record<string, ReadonlySet<string>> = {
   nn: new Set(['u', 'unn', 'mis', 'van', 'be', 'gjen', 'sam', 'bi']),
   da: new Set(['u', 'und', 'mis', 'van', 'be', 'sam']),
   sv: new Set(['o', 'und', 'miss', 'van', 'be', 'åter', 'sam']),
-  de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge']),
+  // Haupt alone is an old word for "head": Haupteingang is the "main entrance" (24 Dec 2026).
+  de: new Set(['un', 'miss', 'be', 'ver', 'zer', 'ent', 'er', 'ur', 'ge', 'haupt']),
   nl: new Set(['on', 'mis', 'be', 'ver', 'ont', 'her', 'ge']),
 };
 
 /** Whether a first part is one of the language's prefixes. */
 export function isPrefix(language: string, part: string): boolean {
   return PREFIXES[primaryLanguage(language)]?.has(part.toLocaleLowerCase()) === true;
+}
+
+/**
+ * Endings that make a word of another word, per language, which are spelled like a word of their own: a second part
+ * spelled like one is asked for as the ending first (Danish pludselig-hed "suddenness", not hed "hot"; Dutch
+ * -loos "without", not loos "false"). Only where the word hardly ever ends a compound: not Danish skab "cupboard".
+ */
+const SUFFIXES: Record<string, ReadonlySet<string>> = {
+  nb: new Set(['het', 'løs']),
+  nn: new Set(['het', 'laus']),
+  da: new Set(['hed', 'løs']),
+  sv: new Set(['het', 'lös', 'skap']),
+  de: new Set(['heit', 'keit', 'los', 'schaft']),
+  nl: new Set(['heid', 'loos', 'schap']),
+};
+
+/** Whether a second part is one of the language's endings. */
+export function isSuffix(language: string, part: string): boolean {
+  return SUFFIXES[primaryLanguage(language)]?.has(part.toLocaleLowerCase()) === true;
 }
 
 /**
@@ -165,7 +186,8 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   const linked: { first: string; at: number; linker: string }[] = [];
   for (let end = MIN_PART; end <= lower.length - MIN_PART; end++) {
     for (const linker of linkers) {
-      if (lower.startsWith(linker, end) && end + linker.length <= lower.length - MIN_PART) {
+      // An ending keeps its own letters: martelaar|schap "-ship", not martelaar + s + chap.
+      if (lower.startsWith(linker, end) && end + linker.length <= lower.length - MIN_PART && !isSuffix(language, lower.slice(end))) {
         linked.push({ first: lower.slice(0, end), at: end + linker.length, linker });
       }
     }

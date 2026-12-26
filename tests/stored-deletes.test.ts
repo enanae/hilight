@@ -17,8 +17,8 @@ const ALLOWED: Record<string, { count: number; why: string }> = {
   'src/delete-everything.ts': { count: 7, why: "the reader's own Delete everything, after they confirm it" },
   'src/app/opening.ts': { count: 1, why: "the last book's title shown while the app loads, a hint that is written again" },
   'src/app/space.ts': {
-    count: 3,
-    why: 'copies of words kept before levels followed dictionary forms: after 30 to 90 days, or when the reader frees the room; and, on the reader’s Remove, file caches no version of the app uses any more (never a database or a stored value)',
+    count: 2,
+    why: 'copies of words kept before levels followed dictionary forms: after 30 to 90 days; and, at each start, file caches of HiLight’s that this version does not use (never a database or a stored value)',
   },
   'src/translate/files.ts': { count: 3, why: 'downloaded translation models and voices, which download again when needed (the store, its type and its cache)' },
   'src/voice/built-in-voice.ts': { count: 1, why: "downloaded voices for reading aloud, on the reader's Remove in Settings, Data; they download again when needed" },

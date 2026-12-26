@@ -1,14 +1,20 @@
 # Arabic usual senses checked by hand from modern news translations (18 Dec 2026); see tools/build-usual-senses.py.
 # 23 Dec 2026: lines added and changed from 21,500 sentences of Global Voices in Arabic (CC BY), each translated by the app's own
 # model, which says which English words each Arabic word became (docs/usual-words-from-translations.md).
+# 24 Dec 2026: lines in HiLight's own words, for words whose first sense in the dictionary is not how today's news uses them
+# (هاتف was "shouting, calling loudly", سفن was "adze"), counted in 29,000 translated sentences of Global Voices (CC BY).
+آب	Noun	August
 آثار	effect
+آخذ	Adjective	(في) becoming more and more
 آخر	another
 آمن	safe
 أبحاث	research
 أبحث	look
+أبد	Noun	(إلى الأبد) forever
 أبدا	never
 أبدى	express
 أبرز	most
+أبعد	Adjective	further, beyond
 أبوي	patriarchal
 أثار	spark
 أثناء	during
@@ -16,25 +22,47 @@
 أجدادهم	ancestor
 أجدادي	ancestor
 أجرى	conduct
+أحدث	Adjective	newest, latest
+أحدث	Verb	to cause, to bring about
 أحمد	ahmed
+أخبر	Verb	to tell, to inform
 أخص	particular
 أخير	recent
+أدار	Verb	to run, to manage
 أدان	condemn
 أدخلت	introduce
+أدرج	Verb	to include, to list
+أدناه	Adverb	below
 أدنى	lowest
 أدى	lead
+أرز	Noun	rice
+أزال	Verb	to remove
+أزواج	Noun	husbands; couples, pairs
+أساء	Verb	to harm; (إساءة) abuse, insult
+أساسا	Adverb	mainly, basically
+أسرة	Noun	family
 أسرع	faster
+أسس	Verb	to found, to establish
 أسست	found
 أسفر	result
 أسفل	bottom
 أسهل	easier
+أسهم	Verb	(في) to contribute to
+أسير	Noun	prisoner (of war), captive
 أشبه	something
+أشد	Adjective	stronger, more severe; most severe
+أشرك	Verb	to involve
+أشعل	Verb	to light, to set off
 أصاب	injure
 أصعب	harder
 أضع	putting
-أطلق	launch
+أطياف	Noun	range, all kinds (of people or opinions)
+أعال	Verb	to provide for, to support (a family)
 أعدم	execute
 أعرب	express
+أعقاب	Noun	(في أعقاب) after, following
+أعلاه	Adverb	above
+أعلن	Verb	to announce, to declare
 أعلى	higher
 أعمق	deeper
 أفاد	report
@@ -42,50 +70,96 @@
 أفكار	idea
 أفكاره	idea
 أقام	hold
+أقدام	Noun	feet
 أقدم	oldest
+أقصى	Adjective	furthest; maximum, utmost
 أقل	less
 أقوى	stronger
 أكبر	largest
 أكد	confirm
+ألحق	Verb	(ضررا بـ) to cause (harm to); to attach
+ألزم	Verb	to oblige, to force
 ألغى	abolish
 أمثال	like
+أمد	Noun	period, term
 أمضى	spend
 أمين	secretary
 أنور	anwar
 أهلي	civil
 أهم	important
+أوحى	Verb	(بـ) to suggest
 أوصل	deliver
+أولاد	Noun	children, boys
 أي	any
+أيا	Conjunction	whatever, whoever
 إباحية	pornography
 إبان	during
 إبراهيم	ibrahim
+إبلاغ	Noun	reporting, informing
+إجلاء	Noun	evacuation
+إحباط	Noun	frustration; foiling (a plan)
+إخباري	Adjective	of news, news
+إدانة	Noun	condemnation; conviction
+إدراك	Noun	realising, awareness, perception
 إرث	legacy
 إسكان	housing
 إضافة	addition
+إضراب	Noun	strike (refusing to work)
+إطفاء	Noun	putting out (a fire)
+إطلاق	Noun	launch, release; firing; (على الإطلاق) at all, ever
 إعلام	media
 إعلان	announcement
 إفطار	iftar
+إقامة	Noun	stay, residence; holding, establishing
+إقرار	Noun	approval, passing (of a law); admission
+إمكان	Noun	possibility; (بإمكانه) he can
+إنجاب	Noun	having children
+إنفاذ	Noun	(إنفاذ القانون) enforcement
 إنفاق	spending
+إيجاد	Noun	finding; creating
 إيراد	revenue
 ابتدائي	elementary
+اتجه	Verb	(إلى) to head for, to turn to
+اتسم	Verb	(بـ) to be marked by, to have (a quality)
+اتصال	Noun	contact, connection; (phone) call
+اتضح	Verb	to become clear, to turn out
+اجتاح	Verb	to sweep through, to invade
+احتمالية	Noun	probability, likelihood
+احتياط	Noun	precaution; reserve
+احتياطي	Adjective	reserve, spare; (حبس احتياطي) pretrial detention
+اختراق	Noun	hacking; breakthrough; penetration
+اختصار	Noun	abbreviation; (باختصار) in short
 اختصاص	specialty
 استبعد	exclude
+استدامة	Noun	sustainability
 استضاف	host
 استعراض	review
+استعمار	Noun	colonialism, colonisation
 استغرق	take
 استقال	resign
+استقر	Verb	to settle, to become stable
+استقصائي	Adjective	investigative
+استناد	Noun	(استنادا إلى) based on
 استند	based
+استهدف	Verb	to target, to aim at
 استهلك	consume
 استوجب	require
+استياء	Noun	displeasure, resentment
+استيلاء	Noun	(على) seizure, taking over
+اشتباك	Noun	clash, fighting
 اشترك	share
+اطلاع	Noun	(على) reading, seeing, finding out about
 اعتبر	consider
+اعتداء	Noun	assault, attack
 اعترف	recognize
 اعترفت	admit
+اعتصام	Noun	sit-in
 اعتقد	believe
+اعتماد	Noun	reliance, dependence; adoption, approval
 اعتمد	rely
 افتراضي	virtual
 افتقر	lack
-اقتراع	vote
+اقتراع	Noun	vote, ballot, poll
 اكتظ	overcrowded
 الآثار	effect
 الأبحاث	research
@@ -95,6 +169,7 @@
 الأفكار	idea
 الأقمار	satellite
 الأكراد	kurd
+الأن	Adverb	now
 الأنواع	species
 الإجراء	measure
 الإنساني	humanitarian
@@ -105,29 +180,41 @@
 البحثية	research
 البحوث	research
 البلدية	municipal
+التالي	Adjective	next, following
+التالية	Adjective	next, following
 التجديف	blasphemy
 التداعيات	implication
 التشيلي	chilean
 التطور	development
 التطورات	development
+التفاف	Noun	going round; (الالتفاف على) getting round (a rule)
 التقط	take
 التميز	excellence
+التوليد	Noun	generating, producing
+التوليدي	Adjective	generative (AI)
 الثنائي	duo
+الجائر	Adjective	unjust, unfair
+الجسيمات	Noun	particles
 الجناة	perpetrator
 الجنسين	gender
+الجيران	Noun	neighbours
+الحادي	Adjective	(الحادي عشر) eleventh; (الحادي والعشرون) twenty-first
 الحاشدة	massing
 الحديقة	park
 الحسن	hassan
 الحكام	ruler
 الحلقة	episode
 الخارج	abroad
+الخاصة	Adjective	special, private
 الخصوص	particular
 الخطاب	discourse
 الدائرة	department
 الدافع	motivation
 الديون	debt
+الذات	Noun	self
 الرؤية	vision
 الرئيسة	main
+الرحل	Noun	nomads
 الرسائل	message
 الرسالة	message
 الرعاة	shepherd
@@ -135,9 +222,11 @@
 الرياضية	sports
 السابقة	previous
 السلطة	power
+السهول	Noun	plains
 السياسيون	politician
 الشعاب	reef
 الشعر	poetry
+الصادرات	Noun	exports
 الصادق	al-sadiq
 الصحيحة	correct
 الصغيرات	young
@@ -161,6 +250,7 @@
 الفنيين	technical
 القادم	next
 القلق	anxiety
+القمعية	Adjective	repressive
 القوميين	nationalist
 المادة	article
 المجالات	area
@@ -185,287 +275,554 @@
 النقد	criticism
 النقص	shortage
 النواب	representative
+الهرسك	Noun	Herzegovina
 الواسعة	broad
 الوالدين	parent
 الوحدة	unity
 الوقوف	standing
+امتحان	Noun	exam, test
 امتد	extend
+انبعاث	Noun	emission; revival
+انبغى	Verb	(ينبغي) should, ought to
 انتبه	attention
+انتشر	Verb	to spread
+انتظام	Noun	regularity; (بانتظام) regularly
 انتفاضة	uprising
 انتمى	belong
 انتهاك	violation
+انخرط	Verb	(في) to get involved in, to engage in
 انضم	joined
+انطبق	Verb	(على) to apply to
 انطوى	involve
 انعكس	reflected
 انفجر	explode
+انقطاع	Noun	interruption, outage, cut
+اهتم	Verb	(بـ) to care about, to be interested in
 بأكمله	entire
 بأكملها	entire
 بات	become
 باع	sale
 باقي	rest
 بالتجديف	blasphemy
+بالذات	Adverb	in particular
 بالذكر	mentioning
 بالسلطة	power
 بالعربية	arabic
+بالغ	Adjective	very great, serious; adult
+بالكاد	Adverb	barely, hardly
 بالنظام	order
 بالنظر	look
 بالوكالة	proxy
 باهتمام	attention
 بتحليل	analyzing
 بتنظيم	organized
+بجدية	Adverb	seriously
 بخلاف	other
+بد	Noun	(لا بد) it is necessary, must
+بدا	Verb	to seem, to appear
 بدل	instead
 بدوره	turn
 بدورها	turn
+بذل	Verb	(جهدا) to make (an effort)
+برر	Verb	to justify
+برز	Verb	to stand out, to emerge
 برنامج	program
 بطالة	unemployment
+بطولة	Noun	championship; heroism; leading role
 بعبارة	words
+بعث	Verb	to send
 بعد	dimension
 بعضنا	each
 بعمليات	operation
+بقاء	Noun	staying, remaining; survival
 بلا	without
 بمناسبة	occasion
+بموجب	Preposition	under, according to
 بنية	structure
 بهدف	aim
-تأثر	affected
+تأثر	Verb	(بـ) to be affected by, to be influenced by
 تأخر	delay
-تابع	follower
 تابعت	follow
 تاريخ	history
 تبرعات	donation
+تبنى	Verb	to adopt
+تبين	Verb	to become clear, to turn out
 تتبع	track
 تتطور	evolve
 تتوفر	available
+تثقيف	Noun	education, educating
+تجارة	Noun	trade, commerce
+تجديد	Noun	renewal, renovation
 تجربة	experience
+تجريد	Noun	(من) stripping of, taking away
+تجزأ	Verb	to be divided (لا يتجزأ: integral, inseparable)
 تحتي	infrastructure
 تحديث	update
+تحديد	Noun	identifying, determining, setting
+تحرش	Noun	harassment
+تحقق	Noun	(التحقق من) checking, verifying
+تحقق	Verb	to come true; (من) to check, to verify
 تحميل	uploading
+تحول	Noun	change, transformation, shift
 تحيز	bias
+تخصيص	Noun	allocation, setting aside
+تخلص	Noun	(التخلص من) getting rid of
+تخلص	Verb	(من) to get rid of
+تداعيات	Noun	consequences, repercussions
 تداول	circulate
 تدبير	measure
 تدخلت	intervene
 تدقيق	scrutiny
+تذكاري	Adjective	memorial
+تذكير	Noun	reminder, reminding
+تراجع	Noun	decline, fall; going back
+تراجع	Verb	to decline, to fall; to go back
+ترتب	Verb	(على) to result from
+ترحيل	Noun	deportation
 ترخيص	license
 تردد	hesitation
+ترسيخ	Noun	strengthening, establishing firmly
 ترفيه	entertainment
+ترويج	Noun	promotion, promoting
 تزايد	increase
+تزوير	Noun	forgery, fraud, rigging
+تسامح	Noun	tolerance
+تسليم	Noun	handing over, delivery
+تسيير	Noun	running, managing
+تشابه	Noun	similarity
+تشجيع	Noun	encouragement
+تشديد	Noun	tightening, making stricter; emphasis
+تشكيك	Noun	(في) questioning, casting doubt on
+تشويه	Noun	distortion, disfiguring
+تصدر	Verb	to top, to lead
 تصدى	address
 تصريح	statement
 تصوير	photography
+تضامن	Noun	solidarity
 تضامنا	solidarity
 تضخم	inflation
+تضخيم	Noun	exaggerating, inflating
 تضمن	include
 تضمين	include
+تطرف	Noun	extremism
 تطلب	require
+تطهير	Noun	cleansing, cleaning
+تطور	Noun	development, evolution
 تطورا	development
 تطورات	development
-تعامل	dealing
+تظاهرة	Noun	demonstration, protest
+تعامل	Verb	(مع) to deal with, to treat
+تعامل	Noun	dealing with, treatment
 تعبئة	mobilization
+تعديل	Noun	change, amendment
+تعرف	Verb	(على) to get to know, to recognise, to identify
+تعطيل	Noun	disruption, stopping from working
+تعقيد	Noun	complexity, complication
 تعلق	related
 تغيير	change
 تفاعل	interaction
 تفتيش	inspection
 تفسير	explanation
+تفش	Noun	spread, outbreak
 تفضل	prefer
+تفعيل	Noun	activation, putting into effect
+تفكيك	Noun	dismantling, taking apart
 تقاطع	intersection
-تقدم	progress
 تقديم	providing
 تقرر	decided
+تقريبا	Adverb	almost, nearly, approximately
 تقف	stand
+تقلب	Noun	change, fluctuation
 تقليد	tradition
 تقنيات	technique
-تقنية	technology
 تكامل	integration
 تكشف	uncovered
 تكون	consist
+تكوين	Noun	formation, forming; make-up
 تكيف	adapt
+تلاشى	Verb	to fade away, to disappear
 تلوث	pollution
-تمثل	represented
+تماشى	Verb	(مع) to fit in with, to be in line with
+تمثل	Verb	to represent; (في) to consist of
+تمحور	Verb	(حول) to centre on, to be about
+تمرد	Noun	rebellion, revolt
 تمكن	able
 تناسب	fit
+تناول	Verb	to deal with (a subject); to eat, to take
+تنقل	Noun	moving around, travel, mobility
+تنقيب	Noun	exploration (for oil), excavation, digging
 تنوع	diversity
 تهدف	aim
+تهريب	Noun	smuggling
+تهم	Noun	charges, accusations
+توازن	Noun	balance
+تواصل	Noun	communication, contact
+توال	Noun	(على التوالي) respectively, in a row
+توجه	Noun	orientation, direction, trend
+توحيد	Noun	unification, uniting
+تورط	Verb	(في) to become involved in (something bad)
 توسيع	expanding
+توصل	Verb	(إلى) to reach (an agreement, a result)
+توضيح	Noun	explanation, making clear
+توطين	Noun	settling, resettlement
 توفر	provided
+توفير	Noun	providing, making available; saving
+توليد	Noun	generating, producing
+توليدي	Adjective	generative (AI)
 ثابت	fixed
+ثنائي	Adjective	double, two-way, bilateral
+جائر	Adjective	unjust, unfair
+جار	Adjective	ongoing, current
+جار	Noun	neighbour
+جاز	Verb	(يجوز) to be allowed, to be possible
+جالية	Noun	community (of foreigners in a country)
+جامعي	Adjective	university, of a university
 جبر	force
 جبهة	front
 جثة	body
+جدارية	Noun	mural
+جدر	Verb	(يجدر) to be worth, to be proper
 جدول	schedule
-جدي	grandfather
+جدي	Adjective	serious
+جدية	Noun	seriousness; (بجدية) seriously
+جدير	Adjective	(بـ) worthy of, worth
 جذب	attract
+جراء	Preposition	as a result of, because of
 جرم	criminalize
-جرى	place
+جرى	Verb	to happen, to take place; to run
+جسيم	Adjective	serious, grave
+جسيمات	Noun	particles
+جلي	Adjective	clear, obvious
 جماع	mass
 جماعة	group
 جمعة	friday
 جمهور	public
 جمهورية	republic
 جنة	paradise
-جو	atmosphere
 جواز	passport
-جون	john
+جوفي	Adjective	(مياه جوفية) of groundwater, underground
+جولة	Noun	tour, trip; round
 جوهر	essence
+جيران	Noun	neighbours
 حادث	event
 حاشدة	massing
+حافظ	Verb	(على) to preserve, to keep, to maintain
 حالة	case
+حاوية	Noun	container
+حبيب	Noun	loved one, darling
+حجب	Noun	blocking, hiding
+حجب	Verb	to block, to hide
+حجة	Noun	argument; pretext
 حد	border
+حدة	Noun	sharpness, severity
 حدث	event
 حدثنا	tell
-حدد	identify
-حديث	modern
+حدد	Verb	to determine, to define, to set
+حديث	Adjective	modern, recent
+حديث	Noun	speech, talk
 حديثة	recent
+حديثه	Noun	his talk, what he says
+حديثها	Noun	her talk, what she says
 حديد	iron
 حذر	warn
+حذف	Verb	to delete, to remove
 حرف	letter
+حركة	Noun	movement
 حرم	deny
+حرمان	Noun	(من) being deprived of, denial
+حسم	Verb	to settle, to decide
 حسن	good
 حصار	siege
+حصد	Verb	to win, to gain; to harvest
+حصر	Verb	to limit
 حصل	obtain
+حصول	Noun	(الحصول على) getting, obtaining
 حظر	ban
+حفاظ	Noun	preservation, keeping
+حفل	Noun	ceremony, party, concert
 حق	right
+حقوقي	Adjective	of rights, legal
 حقيقة	fact
 حكام	ruler
+حكم	Noun	rule, government; judgement, sentence
+حكم	Verb	to rule, to govern; to judge, to sentence
 حكمت	rule
 حل	solution
 حلب	aleppo
+حلقة	Noun	episode; ring, link
+حليف	Noun	ally
 حماس	hamas
 حمام	bathroom
+حمل	Noun	pregnancy; load
+حمل	Verb	to carry
 حملة	campaign
 حول	around
+حي	Adjective	alive, living
+حي	Noun	neighbourhood, district
 حية	alive
 خائن	traitor
 خارجية	foreign
+خاض	Verb	to go into, to fight (a battle, an election)
+خاطئ	Adjective	wrong, false
+خال	Adjective	(من) empty, free of
+خسارة	Noun	loss
+خص	Verb	to concern, to be about
+خصوصية	Noun	privacy; special character
+خضع	Verb	(ل) to be subject to; to undergo
 خطرة	dangerous
 خطط	plan
 خطير	dangerous
+خفض	Noun	reduction, lowering
+خفض	Verb	to reduce, to lower
 خيار	choice
+خيالي	Adjective	imaginary, fictional
 خيانة	treason
+خيبة	Noun	(خيبة الأمل) disappointment
 دائم	permanent
 داخلي	internal
 دار	house
+دافع	Noun	motive, reason
 دخلهم	income
+دراية	Noun	knowledge; (على دراية بـ) familiar with
 درس	study
+دعم	Noun	support
+دعم	Verb	to support
 دعوة	call
 دعوى	lawsuit
+دفع	Verb	to push; to pay; to lead (someone to do something)
+دفع	Noun	payment; pushing
 دفعة	batch
 دفن	burying
+دلالة	Noun	meaning, sign, indication
+دمج	Noun	merging, integration
 دور	role
 دورات	course
+دوري	Noun	league
+دوري	Adjective	periodic, regular
+دوليا	Adverb	internationally
 دون	without
+ذات	Adjective	having, with; the same
+ذاته	Adjective	the same, itself
+ذاتها	Adjective	the same, itself
+ذاتي	Adjective	own, self-; personal
+ذروة	Noun	peak, height
+ذكر	Verb	to mention, to state
+ذكر	Noun	male
+ذكور	Noun	males, men and boys
 رأي	opinion
 رؤية	seeing
 رؤيتك	vision
+رئاسي	Adjective	presidential
 رئيس	president
 رائع	great
 راحة	comfort
 راحل	late
 رادع	deterrent
 راهن	current
+ربحي	Adjective	for profit
 رجح	likely
+رجع	Verb	(إلى) to return; to be due to
 رجل	man
 رحب	welcome
+رحل	Verb	to leave, to go away
+رحلة	Noun	journey, trip
 رحلتهم	journey
 رخصة	license
+رد	Noun	reply, response, reaction
+رد	Verb	to reply, to respond; to return
 رسائل	message
+رصد	Noun	monitoring, observation
+رضا	Noun	satisfaction
+رطب	Adjective	damp, wet; (أراض رطبة) wetlands
+رغب	Verb	(في) to want, to wish
 رقمي	digital
-زار	visit
+رمز	Noun	symbol
+رمز	Verb	(إلى) to stand for, to symbolise
+روج	Verb	to promote, to advertise
+زار	Verb	to visit
 زال	still
+زرع	Verb	to plant, to grow
 زعزع	destabilize
-زوج	husband
+زمني	Adjective	of time
+زوج	Noun	husband; couple, pair
 زوجي	marital
 زيف	fake
 سابق	former
+ساحة	Noun	square, open space; field, arena
+سار	Verb	to walk, to go
+ساكن	Noun	inhabitant, resident; (plural سكان) population
 سبح	swim
+سبق	Verb	to come before; (سبق أن) already, previously
+ستار	Noun	curtain; cover
 سجل	record
 سحب	withdraw
+سخرية	Noun	mockery, irony
+سرد	Noun	telling, narration
+سرقة	Noun	theft, stealing
+سريع	Adjective	fast, quick, rapid
+سعى	Verb	(إلى) to seek, to try to; to strive
+سعي	Noun	effort, pursuit, seeking
+سفينة	Noun	ship
 سقف	roof
+سكن	Noun	housing, place to live
 سل	tuberculosis
 سلامة	safety
+سلبا	Adverb	negatively
 سلسلة	series
 سلطة	authority
+سلوكيات	Noun	ways of behaving
+سليم	Adjective	healthy, sound; proper
+سم	Noun	poison
+سماح	Noun	allowing, permission
+سماع	Noun	hearing, listening
+سمة	Noun	feature, characteristic
 سن	age
+سهل	Adjective	easy
+سهل	Verb	to make easy
+سهول	Noun	plains
 سياسة	policy
+سياق	Noun	context
+سير	Noun	walking, going; course
 سيستان	sistan
 سيطر	control
 شاسع	vast
+شتوي	Adjective	of winter
+شتى	Adjective	various, all sorts of
+شخص	Noun	person
+شخصي	Adjective	personal
 شخصيات	figure
-شخصية	figure
+شرع	Verb	(في) to begin
 شرعية	legitimacy
+شريحة	Noun	segment, group; slice; chip
 شعار	slogan
 شعر	feel
 شعرها	hair
-شكل	shape
+شعور	Noun	feeling
+شفهي	Adjective	oral, spoken
+شقيق	Noun	brother
+شكل	Noun	shape, form; way
+شكل	Verb	to form, to make up
 شمال	north
-شهد	see
+شهد	Verb	to see, to witness, to experience
 شهيد	martyr
+شيخ	Noun	sheikh; old man
 صاحب	owner
+صادر	Adjective	(عن) issued by, published by
+صادرات	Noun	exports
+صارخ	Adjective	blatant, stark
+صاغ	Verb	to word, to formulate, to coin
+صالح	Adjective	good, valid, suitable
 صام	fast
 صانع	maker
 صحافة	press
 صحفي	journalist
 صحيح	true
+صدر	Verb	to be issued, to be published
+صدر	Noun	chest
 صدرت	export
+صدور	Noun	publication, being issued
 صراحة	frankly
+صرح	Verb	to state, to declare
+صرف	Noun	(صرف صحي) drainage; (سعر الصرف) exchange
+صرف	Verb	to spend; to turn away; (بصرف النظر عن) regardless of
+صعود	Noun	rise, going up
 صعيد	level
 صفق	clap
+صفقة	Noun	deal, transaction
 صمت	silence
 صمد	resist
 صمم	design
+صنع	Noun	making, manufacture
 صوت	voice
 صوتت	vote
+صور	Noun	pictures, photos, images
+صور	Verb	to photograph, to film; to portray
+صورة	Noun	picture, photo, image
 صوفي	sufi
+ضئيل	Adjective	tiny, very small
+ضخم	Adjective	huge, massive
 ضد	against
 ضعف	weakness
+ضغط	Noun	pressure
+ضم	Verb	to include; to join, to bring together
+ضمان	Noun	guarantee, ensuring
 ضمانات	guarantee
-ضمن	within
+ضمن	Preposition	within, among
 ضمنها	include
 طابع	character
 طاقة	energy
+طال	Verb	to last long; to affect, to reach
 طالبي	seeker
 طالما	as long as
+طبق	Noun	dish, plate
+طبق	Verb	to apply, to put into practice
+طبقا	Preposition	(لـ) according to
 طبيعيا	normal
 طرح	put
-طريقة	way
+طرد	Verb	to expel, to drive out, to dismiss
+طريقة	Noun	way, method
 طقوس	ritual
 طلب	request
 طلبت	ask
 طن	ton
+طيار	Noun	pilot
 طيران	aviation
 ظرف	condition
 ظهر	appear
+عادل	Adjective	just, fair
+عادل	Verb	to be equal to, to be equivalent to
+عارض	Verb	to oppose, to be against
+عاش	Verb	to live
 عال	high
 عالج	address
 عامة	public
 عاملا	factor
+عانى	Verb	(من) to suffer (from)
 عبئا	burden
 عبر	express
+عبوة	Noun	package, container; (عبوة ناسفة) bomb
 عثر	find
 عثماني	ottoman
+عجز	Noun	inability; shortage, deficit
+عجز	Verb	(عن) to be unable to
 عداء	hostility
+عدم	Noun	lack, absence; (before a noun) not, non-
 عدن	aden
 عرضة	vulnerable
 عرضت	offer
 عرق	race
+عزز	Verb	to strengthen, to promote
 عضو	member
 عظيم	great
 عقب	following
+عقد	Verb	to hold (a meeting); to conclude (an agreement)
+عقد	Noun	decade; contract
 عقدين	decade
 عقوبة	penalty
-عكس	reflect
+عقود	Noun	contracts; decades
+عكس	Noun	opposite; (بعكس) unlike
+عكس	Verb	to reflect, to show
 علاء	alaa
+علاج	Noun	treatment, therapy, cure
 علاقات	relation
 علق	comment
-علم	knowledge
+علم	Noun	science; knowledge
+علم	Verb	to know; to learn
 علي	ali
-عمل	work
-عملية	process
+عمر	Noun	age; life
+عمل	Noun	work, job
+عمل	Verb	to work
+عموم	Noun	the whole, the general public
 عوامل	factor
 عوض	instead
 غاز	gas
+غالب	Adjective	most, prevailing; (في الغالب) mostly
+غاية	Noun	aim, goal; (للغاية) very, extremely
 غجر	gypsies
 غرد	tweet
+غرض	Noun	purpose, aim; (plural أغراض) things, belongings
 غطى	cover
+فائز	Noun	winner
 فارق	difference
 فتنة	sedition
 فجوة	gap
@@ -477,20 +834,36 @@
 فسر	explain
 فشيئا	little
 فصح	easter
-فعال	effective
+فعال	Adjective	effective
+فعالة	Adjective	effective
 فعالية	event
-فعل	action act
+فعل	Noun	act, action; (بالفعل) already, indeed
+فعل	Verb	to do
+فعليا	Adverb	actually, in fact
 فقرة	paragraph
 فكرة	idea
 فني	artistic
+فهم	Noun	understanding
+فوات	Noun	passing (بعد فوات الأوان: too late)
 قائدا	commander
+قارب	Noun	boat
+قارب	Verb	to be nearly, to be close to
+قاري	Adjective	continental
 قاس	harsh
 قاضى	sue
+قاع	Noun	bottom, bed (of the sea)
 قاعدة	rule
-قبض	arrest
-قبيل	shortly before
+قبض	Noun	(القبض على) arrest, catching
+قبيل	Preposition	shortly before; (من هذا القبيل) of this kind
+قتيل	Noun	person killed, dead
+قدر	Noun	amount, extent; fate
+قدر	Verb	to be able to; to estimate, to value
 قدرة	ability
 قدرت	estimate
+قدره	Adjective	amounting to (a sum)
+قدرها	Adjective	amounting to (a sum)
+قدم	Verb	to present, to offer, to provide
+قدم	Noun	foot
 قدما	forward
 قدمته	provide
 قدمتها	provide
@@ -498,38 +871,61 @@
 قرب	near
 قروي	villager
 قريبا	soon
+قرية	Noun	village
+قسرا	Adverb	by force
+قسري	Adjective	forced, by force
 قسم	section
 قضى	spend
+قضيب	Noun	bar, rod; (خلف القضبان) behind bars
 قضية	issue
 قطر	qatar
+قل	Verb	to be less, to be few
 قلة	lack
+قمع	Noun	repression, suppression
+قمعي	Adjective	repressive
+قمعية	Adjective	repressive
 قوض	undermine
+قومي	Adjective	national; nationalist
 قياس	measuring
 قيد	restriction
 كأس	cup
 كاذب	false
+كافح	Verb	to struggle, to fight
 كاهن	priest
 كتب	writing
 كتلة	bloc
+كثب	Noun	(عن كثب) closely, from close by
+كثرة	Noun	large number; (بكثرة) a lot
 كثف	intensify
-كشف	reveal
+كرس	Verb	to devote, to dedicate; to entrench
+كشف	Verb	to reveal, to uncover
+كشف	Noun	revealing, uncovering, detection
 كفاءة	competency
+كفاح	Noun	struggle, fight
+كفالة	Noun	bail; sponsorship
 كلام	speech
 كلمة	word
+كلي	Adjective	total, complete
+كليا	Adverb	completely, entirely
 كوكب	planet
+كيفية	Noun	how, the way
 لأبحاث	research
 لأفراد	member
 لإطلاق	launching
 لائحة	regulation
-لاحقة	subsequent
 لارتفاع	high
+لاقى	Verb	to meet with, to receive
 لتأمين	securing
 لتنظيم	organized
 لتنفيذ	implement
 لجأ	resort
 لحشد	mobilize
+لزم	Verb	to be necessary
 لطالما	always
+لعب	Noun	play, playing
+لعب	Verb	to play
 لعبة	game
+لفت	Verb	(الانتباه) to draw, to attract (attention)
 لقب	title
 للأنظمة	regime
 للتو	just
@@ -541,127 +937,233 @@
 لمؤسسة	foundation
 لمطالب	demand
 لنشر	publishing
+لوحة	Noun	painting; board, sign, panel
 مؤثرة	influential
 مؤسسة	institution
 مؤكدا	assert
+ماء	Noun	water
+مائي	Adjective	of water, water
 مادي	physical
 مارس	march
-مال	money
+مال	Noun	money; (plural أموال) funds
+مال	Verb	(إلى) to tend to; to lean
 مبرر	justification
 مبررا	justifying
+متحرك	Adjective	moving; (رسوم متحركة) animation
 متحمس	excited
+متحول	Adjective	changed; (متحول جنسيا) transgender
+متداول	Adjective	circulating, in common use
 متوسط	average
 متوفر	available
+مثابة	Noun	(بمثابة) serving as, like
 مثالي	ideal
 مثل	represent
+مثلما	Conjunction	just as, like
 مثلي	like
 مثير	exciting
 مجالات	area
 مجتمع	community
 مجتمعا	society
 مجرد	abstract
-مجموعة	group
+مجرى	Noun	course, stream
+مجلس	Noun	council, board
+مجمع	Noun	complex (buildings); academy, council
+مجموع	Noun	total, sum
+محاسبة	Noun	holding to account; accounting
+محاصر	Adjective	besieged, trapped
 محافظة	province
 محدد	specific
 محرر	edited
+محل	Noun	place; shop
+محلل	Noun	analyst
 محمد	mohammed
 محمود	mahmoud
 محمول	mobile
+محمية	Noun	nature reserve
+محيط	Noun	ocean; surroundings
+مخالفة	Noun	breaking (a rule), violation
 مخطط	planned
-مدني	civil
+مدار	Noun	orbit; (على مدار) over, throughout
+مدافع	Noun	(عن) defender
+مدرج	Adjective	included, listed
+مدمر	Adjective	destructive, devastating
+مدني	Adjective	civil, civilian
 مدنيا	civilian
+مدون	Noun	blogger
+مدى	Noun	extent, range; how far
+مر	Verb	to pass
 مرتبة	rank
+مرجاني	Adjective	of coral, coral
 مرفق	facilities
+مرموق	Adjective	prestigious, important
+مروع	Adjective	horrific, terrible
+مرونة	Noun	flexibility, resilience
 مريض	patient
 مزيد	more
 مسألة	issue
 مسؤول	official
 مساحة	space
 مسار	path
+مسافر	Noun	traveller, passenger
+مساكن	Noun	homes, housing
+مسبوق	Adjective	(غير مسبوق) unprecedented, never seen before
 مستخدم	user
+مستعار	Adjective	borrowed; (اسم مستعار) pseudonym, false name
 مستقر	stable
+مستمر	Adjective	ongoing, continuous
 مستوطن	settler
+مسجل	Adjective	registered, recorded
 مسلسل	series
 مشترك	joint
 مشتركة	common
 مشكل	problem
 مصلحة	interest
+مصور	Noun	photographer
+مصور	Adjective	illustrated, filmed
 مضايقة	harassment
+مضى	Verb	to go on; to pass (of time)
+مطاف	Noun	(في نهاية المطاف) in the end, finally
 مطالب	demand
 مطالبين	demand
+مطلب	Noun	demand
 مطلق	absolute
 مظلمة	grievance
 معادلة	equation
+معارض	Noun	opponent
+معارض	Adjective	opposing, opposition
+معالجة	Noun	dealing with; treatment, processing
+معاناة	Noun	suffering
 معتقل	detainee
 معدل	rate
 معزول	isolated
-معلق	commentator
+معقول	Adjective	reasonable; affordable (of a price)
+معلق	Noun	commentator
+معلق	Adjective	hanging, suspended
+معلم	Noun	teacher; landmark; (plural معالم) sights
+معنى	Noun	meaning
 معين	specific
 مغلق	closed
+مفتاح	Noun	key
+مفضل	Adjective	favourite, preferred
 مفقود	missing
 مقاطعة	province
+مقتل	Noun	killing, death
+مقدار	Noun	amount, quantity
+مقدم	Noun	provider, presenter
+مقر	Noun	headquarters, seat
 مقربين	close
+مقرر	Adjective	planned, decided, scheduled
+مقرر	Noun	reporter, rapporteur; course (of study)
 مقطع	clip
 مكالمة	call
 مكانة	status
 مكتب	office
-مكثف	intensive
+مكثف	Adjective	intensive
+ملائم	Adjective	suitable, appropriate
+ملاوي	Noun	Malawi
 ملبس	clothing
+ملح	Adjective	urgent, pressing
+ملحوظ	Adjective	noticeable, considerable
 ملخص	summary
 ملوحة	salinity
+ممتن	Adjective	grateful
 ممثل	representative
+مملوك	Adjective	owned (by)
+مناصرة	Noun	support, advocacy
+مناهضة	Noun	opposition, being against
 منتخب	team
 منجم	mine
 مندوب	representative
 منسق	coordinator
-منشور	posted
+منشور	Noun	post (online); leaflet
 منطقة	range district
 منظر	view
 منع	prevent
 منهج	curriculum
 منهجية	methodology
 منى	mona
+مهدد	Adjective	threatened
 مهمتها	mission
+مهمش	Adjective	marginalised, pushed aside
 موازنة	budget
+مواصلة	Noun	continuing, continuation
+موال	Adjective	loyal, pro-
+موثق	Adjective	documented
+موحد	Adjective	unified, united; uniform
 موضح	explained
+موطن	Noun	home, homeland
 موقعه	website
 موقف	position
 ميل	mile
 ناء	remote
+ناتج	Noun	product, output, result
+ناج	Noun	survivor
+ناجم	Adjective	(عن) caused by, resulting from
 نادى	call
+ناري	Adjective	fiery, of fire
+ناشئ	Adjective	emerging, new; resulting
+ناشط	Noun	activist
+نام	Verb	to sleep
+نام	Adjective	growing, developing
+نباتي	Adjective	of plants; vegetarian
 نبحث	look
 نتج	result
 نجدة	help
 نجوم	star
 نحو	such
+ندد	Verb	(بـ) to condemn, to denounce
+ندم	Noun	regret
+نزع	Noun	removal, taking away
 نسبة	percentage
+نسر	Noun	eagle, vulture
 نسمة	person
 نسوية	feminist
 نشر	publish
 نشهد	witness
+نص	Noun	text
+نص	Verb	(على) to state, to lay down (of a law)
+نظافة	Noun	cleanliness, hygiene
+نظر	Noun	looking, look; consideration
 نفس	same
 نفى	deny
+نقح	Verb	to revise
+نقد	Noun	criticism; cash
 نقدم	present
 نقدي	critical
 نقص	lack
 نقف	stand
+نقل	Noun	transport, moving, transfer
+نقل	Verb	to move, to carry; to report, to pass on
 نقلت	quote
 نقله	transfer
 نقيض	contrast
+نهج	Noun	approach, method
 نواب	representative
 نوى	intend
+نيابة	Noun	(بالنيابة عن) on behalf of; prosecution
 هائل	enormous
+هاتف	Noun	telephone, phone
+هاجس	Noun	worry, concern
+هادف	Adjective	meaningful, with a purpose
+هدد	Verb	to threaten
+هدف	Noun	goal, aim, target
+هدف	Verb	to aim (at)
 هندسة	engineering
 هولندا	netherlands
+هيئة	Noun	body, authority, commission; shape, form
 هيكل	structure
+هيمن	Verb	(على) to dominate
+هيمنة	Noun	dominance, control
 وأفراد	member
 واجهتها	face
 وارتفاع	high
+واسع	Adjective	wide, broad; widespread
 واصل	continue
 وافق	agree
 واقعي	realistic
 واقعية	realism
 والخاصة	private
+والد	Noun	father; (الوالدان) parents
 والداي	parent
 والسياسة	politics
 والسياسيين	politician
@@ -670,21 +1172,41 @@
 والعلاقات	relation
 والمجتمع	society
 والنظام	order
+والهرسك	Noun	and Herzegovina
 وتحد	limit
 وتقنيات	technique
 وتيرة	pace
-وثق	document
+وثق	Verb	to document; (بـ) to trust
+وثيق	Adjective	close, strong (of a link)
+وجه	Noun	face; side, aspect
+وجه	Verb	to direct, to send, to address
+وحشي	Adjective	brutal; wild
 وحيد	only
+وخيم	Adjective	serious, dire (of consequences)
+وراء	Preposition	behind
+ورد	Verb	to come, to arrive; to be mentioned
 ورم	tumor
+وزيرة	Noun	minister (woman)
+وسائط	Noun	media
 وسط	among
-وصل	arrive
-وضع	situation
+وسم	Noun	hashtag; mark
+وصل	Verb	to arrive, to reach; to connect
+وصول	Noun	arrival; (الوصول إلى) reaching, access to
+وضع	Noun	situation, condition; putting
+وضع	Verb	to put, to place, to set
+وطني	Adjective	national
+وعد	Noun	promise
+وعد	Verb	to promise
 وفرت	provide
 وفق	according
+وقاية	Noun	prevention, protection
 وقعت	sign
 وقفت	stand
 وكثيرا	often
-ولاية	state
+ولاء	Noun	loyalty
+ولاية	Noun	state, province; term of office
+ولد	Verb	to be born; to give birth to
+ولد	Noun	boy; child
 ومؤسسة	foundation
 ومجموعة	collection
 ويؤكد	emphasize
@@ -698,10 +1220,12 @@
 يثير	raise
 يجمع	combine
 يحد	limit
+يرجى	Verb	(before a noun) please
 يشار	refer
 يطلب	ask
 يفضل	prefer
 يقدر	estimate
+يقرب	Verb	(ما يقرب من) nearly, about
 يقف	stand
 يقيم	reside
 يميني	right-wing
@@ -710,3 +1234,427 @@
 يهم	matter
 يوسف	youssef
 يوفر	provide
+جد	grandfather
+يموت	Verb	to die
+تموت	Verb	to die
+خاصة	Adjective	special, private
+خاصة	Adverb	especially
+مساعدة	Noun	help, assistance
+مساعدة	Adjective	assistant, helping
+دقيقة	Noun	minute
+دقيقة	Adjective	exact, precise
+عالمية	Adjective	world, worldwide, global
+مشاركة	Noun	participation, taking part
+مشاركة	Adjective	participating, taking part
+مشاهدة	Noun	watching, viewing
+منظمة	Noun	organisation
+منظمة	Adjective	organised, orderly
+سارة	Proper noun	Sarah (a first name)
+سارة	Adjective	pleasant, delightful
+إمبراطورية	Noun	empire
+إمبراطورية	Adjective	imperial
+نظرة	Noun	look, glance
+تاريخية	Adjective	historical, historic
+مراقبة	Noun	watching, supervision
+مماثلة	Adjective	similar
+عنصرية	Noun	racism
+عنصرية	Adjective	racial, racist
+عاصفة	Noun	storm
+عاصفة	Adjective	stormy
+تقنية	Noun	technology; technique
+تقنية	Adjective	technical
+عريضة	Noun	petition
+عريضة	Adjective	wide, broad
+مقاومة	Noun	resistance
+مقاومة	Adjective	resistant
+نقالة	Noun	stretcher (for carrying a patient)
+نقالة	Adjective	mobile, portable
+إستراتيجية	Noun	strategy
+إستراتيجية	Adjective	strategic
+كلية	Noun	college, faculty
+كلية	Adjective	total, complete
+شجاعة	Noun	courage, bravery
+شجاعة	Adjective	brave
+مسيرة	Noun	march; course, career
+مسيرة	Adjective	unmanned, remote-controlled
+ثابتة	Adjective	fixed, constant
+لاحقة	Adjective	later, following
+لاحقة	Noun	suffix; appendix
+سويدية	Adjective	Swedish
+مضادة	Adjective	opposing, anti-, counter-
+انفصالية	Adjective	separatist
+انفصالية	Noun	separatism
+أكاديمية	Noun	academy
+أكاديمية	Adjective	academic
+غريبة	Adjective	strange, unusual
+غريبة	Noun	strange thing
+غريب	Adjective	strange, unusual
+غريب	Noun	stranger
+لافتة	Noun	sign, banner
+لافتة	Adjective	striking, eye-catching
+مقدمة	Noun	introduction; front, forefront
+مقدمة	Adjective	presented, submitted
+عملية	Noun	process; operation
+عملية	Adjective	practical
+شخصية	Noun	character, personality
+شخصية	Adjective	personal
+راقية	Adjective	elegant, refined, high-class
+راقي	Adjective	elegant, refined, high-class
+مخيطة	Adjective	sewn, stitched
+صحفية	Noun	journalist (woman)
+صحفية	Adjective	press, of the press
+ارتدى	Verb	to wear, to put on
+عرض	Noun	show, display; offer; width
+مجموعة	Noun	group; collection
+حافة	Noun	edge, border
+آيس	Noun	(آيس كريم) ice cream
+شق	Verb	to split, to cut through; (شق طريقه) to make your way
+عرض	Verb	to show, to display; to offer
+قائم	Adjective	existing, standing; (قائم على) based on
+أمر	Noun	matter, thing
+أمر	Verb	to order, to command
+أمر	Noun	order, command
+اليوم	Adverb	today
+اليوم	Noun	the day
+مالية	Adjective	financial
+مالية	Noun	finance, finances
+اتحادية	Adjective	federal
+اتحادية	Noun	federation
+أهلية	Adjective	civil (war); private, not run by the state
+أهلية	Noun	competence, qualification
+شائعة	Adjective	common, widespread
+شائعة	Noun	rumour
+شبه	Verb	to resemble, to look like
+شبه	Noun	likeness, resemblance; semi-, almost
+شبه	Verb	to compare, to liken
+علنا	Adverb	publicly, openly
+امتنان	Noun	gratitude
+استهجان	Noun	disapproval
+براون	Proper noun	Brown (a family name)
+فورد	Proper noun	Ford (a name)
+قام	Verb	to stand up, to get up; (قام بـ) to do, to carry out
+يوم	Noun	day
+واقع	Noun	reality; (في الواقع) in fact
+تال	Adjective	next, following
+مقبل	Adjective	next, coming
+قادم	Adjective	next, coming
+مدير	Noun	manager, director
+مرة	Noun	time, occasion; (مرة أخرى) again
+بالمرة	Adverb	at all; all at once
+سيد	Noun	Mr; gentleman; master, lord
+قيام	Noun	(القيام بـ) doing, carrying out; rising, standing up
+حدوث	Noun	happening, occurring
+إعادة	Noun	returning, giving back; doing again, re- (إعادة البناء: rebuilding)
+تشرين	Proper noun	(تشرين الأول) October; (تشرين الثاني) November
+كانون	Proper noun	(كانون الأول) December; (كانون الثاني) January
+دورة	Noun	round, session; course; cycle
+شوط	Noun	half (of a match); stage
+تهمة	Noun	charge, accusation
+تسبب	Verb	(تسبب في) to cause, to bring about
+تنفيذ	Noun	carrying out, putting into effect
+مشاهد	Noun	viewer, spectator
+لاحق	Adjective	later, following; (لاحقًا) later
+مرمى	Noun	goal (in football); target
+مرجح	Adjective	likely; (من المرجح) it is likely
+ميلاد	Noun	birth; (عيد الميلاد) Christmas, birthday
+جزاء	Noun	(ركلة جزاء) penalty kick; punishment, reward
+عقار	Noun	property, real estate; (عَقَّار) drug, medicine
+وشك	Noun	(على وشك) about to, on the verge of
+متعلق	Adjective	(متعلق بـ) related to, about
+وزارة	Noun	ministry, government department
+استوائي	Adjective	tropical; of the equator
+فئة	Noun	category, class, group
+تابع	Adjective	(تابع لـ) belonging to, run by
+حال	Noun	state, condition; (في حال) in case, if
+طباع	Noun	character, temperament
+مصمم	Adjective	(مصمم على) determined to
+مصمم	Noun	designer
+متجه	Adjective	(متجه إلى) heading for, on the way to
+كائن	Noun	creature, being
+كائن	Adjective	(الكائن في) located in
+ارتفاع	Noun	rise, increase; height
+تجمع	Noun	gathering, group
+زي	Noun	costume, uniform; (أزياء) fashion
+حظ	Noun	luck
+بشر	Noun	people, human beings
+راب	Noun	rap (music)
+انعقد	Verb	to be held, to take place (of a meeting)
+وارد	Adjective	arriving, coming in; mentioned
+بطل	Noun	hero; champion
+تراوح	Verb	(تراوح بين) to range between
+مؤخرا	Adverb	recently, lately
+وقوع	Noun	happening, occurring; falling
+أجر	Noun	pay, wage
+إخراج	Noun	taking out, removal; directing (a film)
+اعتبار	Noun	consideration, regard; (باعتبار) as, being
+إنساني	Adjective	human; humanitarian
+صف	Noun	row, line; class (in school)
+ملك	Noun	king
+مهاجم	Noun	attacker; forward (in football)
+كون	Noun	being, the fact of being; (الكون) the universe
+شاهد	Verb	to watch, to see
+شاهد	Noun	witness
+مؤهل	Adjective	qualified, suited
+تعين	Verb	(يتعين على) to have to, must
+خطاب	Noun	speech; letter
+تغلب	Verb	(تغلب على) to overcome, to defeat
+حاكم	Noun	governor, ruler
+صدارة	Noun	lead, first place
+فار	Noun	(الفارون) people who are fleeing
+فضل	Noun	favour, credit; (بفضل) thanks to
+مؤيد	Adjective	supporting, in favour of
+مؤيد	Noun	supporter
+مبيع	Noun	(المبيعات) sales
+مباشر	Adjective	direct, live
+مضي	Noun	going on, passing (of time)
+بون	Proper noun	Bonn (a city in Germany)
+تبرز	Verb	to stand out, to appear
+حاز	Verb	(حاز على) to win, to obtain
+حلم	Noun	dream
+رهن	Noun	(رهن) subject to, depending on
+عم	Noun	uncle (your father's brother)
+فصيلة	Noun	type, blood type; family (of animals or plants); platoon
+قرش	Noun	shark; piastre (a coin)
+نشأ	Verb	to arise, to grow up
+أردف	Verb	to add, to go on to say
+أمكن	Verb	may, can, to be possible
+أطلق	Verb	to launch, to set free; (أطلق النار) to open fire
+أوجه	Noun	aspects, sides; (أوجه الشبه) similarities
+ذوو	Noun	those who have, people with
+مكافأة	Noun	reward, bonus
+مراجعة	Noun	review, checking
+شامل	Adjective	including; full, complete
+آن	Noun	time; (الآن) now
+إلقاء	Noun	throwing; (إلقاء القبض على) arresting; giving (a speech)
+اتخاذ	Noun	taking (a decision, a step)
+إصدار	Noun	issue, publication; version
+إنهاء	Noun	ending, finishing
+عثور	Noun	(العثور على) finding
+إنقاذ	Noun	rescue, saving
+حوالي	Preposition	about, around
+كونجرس	Noun	congress
+خلاف	Noun	disagreement, dispute
+آري	Proper noun	Ari (a first name)
+سيمز	Proper noun	Sims (a family name)
+وايد	Proper noun	Wade (a first name)
+هيل	Proper noun	Hill (a family name)
+جونسون	Proper noun	Johnson (a family name)
+بيتر	Proper noun	Peter (a first name)
+لويس	Proper noun	Louis, Lewis (a name)
+وارين	Proper noun	Warren (a name)
+وارن	Proper noun	Warren (a name)
+هولي	Proper noun	Holly (a first name)
+كيلي	Proper noun	Kelly (a name)
+كيت	Proper noun	Kate (a first name)
+ريان	Proper noun	Ryan (a first name)
+سكوت	Noun	silence
+سكوت	Proper noun	Scott (a name)
+روس	Noun	Russians
+روس	Proper noun	Ross (a name)
+روز	Proper noun	Rose (a first name)
+روزا	Proper noun	Rosa (a first name)
+برنستون	Proper noun	Princeton (a university and town in the United States)
+سيتي	Proper noun	City (in names of football clubs and towns)
+مارتن	Proper noun	Martin (a name)
+جيم	Proper noun	Jim (a first name)
+بايدن	Proper noun	Biden (a family name)
+هاريس	Proper noun	Harris (a family name)
+سميث	Proper noun	Smith (a family name)
+تايلور	Proper noun	Taylor (a name)
+وايت	Proper noun	White (a family name)
+بلاك	Proper noun	Black (a family name)
+ووكر	Proper noun	Walker (a family name)
+غرين	Proper noun	Green (a family name)
+بيكر	Proper noun	Baker (a family name)
+كوبر	Proper noun	Cooper (a family name)
+آدم	Proper noun	Adam (a first name)
+بن	Noun	son of (in names)
+بول	Proper noun	Paul (a first name)
+جون	Proper noun	John (a first name)
+جيمس	Proper noun	James (a first name)
+جورج	Proper noun	George (a first name)
+ديفيد	Proper noun	David (a first name)
+ستيفن	Proper noun	Stephen (a first name)
+روبرت	Proper noun	Robert (a first name)
+ريتشارد	Proper noun	Richard (a first name)
+مارك	Proper noun	Mark (a first name)
+ماري	Proper noun	Mary (a first name)
+آنا	Proper noun	Anna (a first name)
+آن	Proper noun	Anne (a first name)
+إيما	Proper noun	Emma (a first name)
+جين	Proper noun	Jane (a first name)
+جين	Noun	gene (in the cells of living things)
+لورا	Proper noun	Laura (a first name)
+كيفن	Proper noun	Kevin (a first name)
+كيفين	Proper noun	Kevin (a first name)
+براين	Proper noun	Brian (a first name)
+برايان	Proper noun	Brian (a first name)
+أنتوني	Proper noun	Anthony (a first name)
+مايك	Proper noun	Mike (a first name)
+مايكل	Proper noun	Michael (a first name)
+هنري	Proper noun	Henry (a first name)
+هاري	Proper noun	Harry (a first name)
+ألن	Proper noun	Allen (a name)
+روي	Proper noun	Roy (a first name)
+راي	Proper noun	Ray (a first name)
+لي	Proper noun	Lee, Li (a name)
+سام	Proper noun	Sam (a first name)
+بوب	Proper noun	Bob (a first name)
+بيل	Proper noun	Bill (a first name)
+جو	Proper noun	Joe (a first name)
+جو	Noun	weather, air, atmosphere
+دان	Proper noun	Dan (a first name)
+نيك	Proper noun	Nick (a first name)
+ماكس	Proper noun	Max (a first name)
+شخصا	Noun	a person
+تنفيذي	Adjective	executive
+خط	Noun	line
+أثر	Noun	effect; trace, mark
+أقسى	Adjective	harshest, toughest; harsher
+وجهة	Noun	(وجهة نظر) point of view; destination
+مورد	Noun	supplier; resource
+مضيفا	Adjective	adding, going on to say
+فور	Noun	(على الفور) at once, immediately
+مزحة	Noun	joke
+عجب	Noun	wonder, surprise; (لا عجب) no wonder
+آمي	Proper noun	Amy (a first name)
+ريك	Proper noun	Rick (a first name)
+بيري	Proper noun	Perry (a family name)
+ستريم	Proper noun	Stream (in the name Nord Stream, a gas pipeline)
+نوفاك	Proper noun	Novak (a name)
+توابع	Noun	(توابع الزلزال) aftershocks (of an earthquake)
+أبي	Noun	my father
+أقر	Verb	(أقر بـ) to admit; to approve
+إثر	Preposition	after, following
+إزاء	Preposition	towards; faced with
+أوبر	Proper noun	Uber (a taxi company)
+إغاثة	Noun	aid, relief
+إقبال	Noun	(الإقبال على) interest in, demand for; turnout
+إيواء	Noun	shelter, housing
+استبيان	Noun	survey, questionnaire
+أسباني	Adjective	Spanish
+تعاقد	Noun	contract, making a contract
+جري	Noun	running
+حشيش	Noun	grass; hashish
+سكاني	Adjective	of the population
+سند	Noun	bond (in finance); support
+شغب	Noun	riots, unrest
+شقق	Noun	flats, apartments
+صراف	Noun	cashier; (الصراف الآلي) cash machine
+طوعي	Adjective	voluntary
+عمراني	Adjective	urban, of building
+غوص	Noun	diving
+فضائي	Adjective	of space, space
+فيدرالي	Adjective	federal
+قديسة	Noun	saint (a woman)
+كلتي	Adjective	Celtic
+متبادل	Adjective	mutual
+متسم	Adjective	(متسم بـ) marked by, known for
+متعثر	Adjective	struggling, in difficulty
+مخابرات	Noun	intelligence service
+مربح	Adjective	profitable
+مسمى	Adjective	named, called
+مقترع	Noun	voter
+منتم	Adjective	(منتم إلى) belonging to
+مواجهة	Noun	confrontation
+نقاد	Noun	critics
+هاد	Adjective	(المحيط الهادي) the Pacific Ocean
+بالدوين	Proper noun	Baldwin (a family name)
+بالترو	Proper noun	Paltrow (a family name)
+بحزم	Adverb	firmly
+بغض	Preposition	(بغض النظر عن) regardless of
+بريمن	Proper noun	Bremen (a city in Germany)
+بشرط	Adverb	on condition that
+تأليف	Noun	writing; (من تأليف) written by
+تراقيا	Proper noun	Thrace (a region in south-east Europe)
+ترشيح	Noun	nomination
+تسديدة	Noun	shot (in football)
+تصور	Verb	to imagine
+تكليف	Noun	task given to someone; (تكاليف) costs
+تكمن	Verb	(تكمن في) to lie in
+تتكون	Verb	(تتكون من) to consist of, to be made up of
+تنمر	Verb	(تنمر على) to bully
+تينا	Proper noun	Tina (a first name)
+ثقافة	Noun	culture
+جان	Proper noun	Jean, Jan (a first name)
+جذري	Adjective	radical, thorough
+جلين	Proper noun	Glenn (a first name)
+خوان	Proper noun	Juan (a first name)
+دواعي	Noun	reasons, causes
+ركاب	Noun	passengers
+روري	Proper noun	Rory (a first name)
+ريغان	Proper noun	Reagan (a family name)
+زوران	Proper noun	Zoran (a first name)
+سفن	Noun	ships
+سكاي	Proper noun	Sky (a television company)
+سرعان	Adverb	(سرعان ما) soon, before long
+شرح	Noun	explanation
+شرح	Verb	to explain
+صادم	Adjective	shocking
+صقلية	Proper noun	Sicily (an island of Italy)
+طور	Verb	to develop
+طور	Noun	stage, phase
+تطوير	Noun	development
+عنصري	Adjective	racist; racial
+فاراج	Proper noun	Farage (a family name)
+فائدة	Noun	benefit, use; interest (on money)
+قبالة	Preposition	opposite, facing; off (the coast)
+قصارى	Noun	(قصارى جهده) his utmost, his best
+كاثرين	Proper noun	Catherine (a first name)
+كارين	Proper noun	Karen (a first name)
+كوتون	Proper noun	Cotton (a family name)
+كوينتين	Proper noun	Quentin (a first name)
+كيرنان	Proper noun	Kiernan (a family name)
+اشتباه	Noun	suspicion
+نوبة	Noun	fit, attack (of an illness); shift (at work)
+ليبرون	Proper noun	LeBron (a first name)
+ليندسي	Proper noun	Lindsey (a first name)
+ماكسين	Proper noun	Maxine (a first name)
+مبتكر	Adjective	innovative
+مبهر	Adjective	dazzling
+متفائل	Adjective	optimistic
+متواجد	Adjective	present, there
+مثار	Noun	(مثار جدل) subject of argument
+مخترع	Noun	inventor
+مرتديا	Adjective	wearing
+مستيقظ	Adjective	awake
+منفتح	Adjective	open, open-minded
+نورتون	Proper noun	Norton (a family name)
+نورث	Proper noun	North (in names of places)
+نيل	Noun	winning, obtaining
+نيل	Proper noun	Neil (a first name); (النيل) the Nile
+هارت	Proper noun	Hart (a family name)
+والتون	Proper noun	Walton (a family name)
+عرقلة	Noun	hindering, obstruction
+مقاول	Noun	contractor
+جزر	Noun	islands; (جَزَر) carrots
+وزن	Noun	weight
+وود	Proper noun	Wood (a family name)
+يورك	Proper noun	York (a city in England)
+يتسنى	Verb	(يتسنى له) he has the chance to, he is able to
+تطرق	Verb	(تطرق إلى) to touch on, to bring up
+تطلع	Verb	(تطلع إلى) to look forward to, to look towards
+حوى	Verb	to contain
+استقطب	Verb	to attract
+ضاعف	Verb	to double, to multiply
+حان	Verb	(حان الوقت) the time has come
+بدقة	Adverb	precisely, with care
+مزود	Adjective	(مزود بـ) fitted with, equipped with
+نتشاطر	Verb	we share
+أندي	Proper noun	Andy (a first name)
+هوليوود	Proper noun	Hollywood
+ارتدادي	Adjective	(هزات ارتدادية) aftershocks
+التقاط	Noun	picking up; taking (a picture)
+ساد	Verb	to prevail, to be widespread; to rule
+صوب	Preposition	towards
+أعاد	Verb	to give back, to bring back; to do again
+المؤيدين	Noun	supporters
+يدلي	Verb	(يدلي بـ) he gives, he makes (a statement); he casts (a vote)
+بصورة	Adverb	in a … way (بصورة مؤسفة: sadly)
+سريان	Noun	being in force; flow
+مفعول	Noun	effect
+تسريح	Noun	letting go, dismissal; release
+شارون	Proper noun	Sharon (a first name)
+هولت	Proper noun	Holt (a family name)
+تحديا	Noun	challenge
+تقدم	Noun	progress, lead

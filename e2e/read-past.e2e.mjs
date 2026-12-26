@@ -3,6 +3,8 @@
  * top of the screen (never given a level, not opened) Known, with one Undo; with it off nothing changes.
  */
 import assert from 'node:assert/strict';
+import { scrollBy, scrollerShown } from './lib/full-reader.mjs';
+import { openSettingsAt } from './lib/settings.mjs';
 
 
 async function readerWith(ctx, on) {
@@ -96,6 +98,22 @@ export async function onlyTheReadersTurnMarks(ctx) {
   await page.settled({ atLeast: 1500 });
   const after = await levelsOf(page, top);
   assert.ok(after.every((l) => l === '2'), `marked at the turn (${after.join(',')})`);
+}
+
+/** Scrolling Settings turns no page: the words the app moved off the top wait (25 Dec 2026: "ich and 5 more: Known" came up in Settings). */
+export async function scrollingSettingsMarksNothing(ctx) {
+  const page = await readerWith(ctx, true);
+  const top = await unknownNearTop(page, 0.3);
+  assert.ok(top.length >= 2, `unknown words at the top (${top.length})`);
+  await page.evaluate(() => {
+    const s = window.__e2e.scroller();
+    s.scrollTop += s.clientHeight * 0.45;
+  });
+  await page.settled({ atLeast: 1500 });
+  await openSettingsAt(page, 'study');
+  await scrollBy(page, await scrollerShown(page, '.modal'), 200);
+  await page.settled({ atLeast: 1500 });
+  assert.ok((await levelsOf(page, top)).every((l) => l === '0'), 'no word marked by scrolling Settings');
 }
 
 /** R21 design A (rosa-11): a word the panel stepped to on its own is marked like any other at the turn. */

@@ -4,7 +4,8 @@
  * dictionary in public/dictionaries/es/ (tools/build-dictionary.py), served by the test server like the app's files.
  */
 import assert from 'node:assert/strict';
-import { UNREACHABLE } from './lib/network.mjs';
+import { readFileSync } from 'node:fs';
+import { cutRequests, UNREACHABLE } from './lib/network.mjs';
 import { openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
@@ -53,16 +54,16 @@ export async function aDownloadedDictionaryAnswersWithoutWiktionary(ctx) {
   await definitionOf(page, 'ventana', /Could not reach the dictionary/);
   await page.tapOutsidePopup();
 
-  await openSettingsAt(page, 'privacy');
+  await openSettingsAt(page, 'storage');
   const row = await page.waitFor(
     () => {
       const button = window.__e2e.button('Download Spanish dictionary', '.modal');
       button?.scrollIntoView({ block: 'center' });
-      return button?.closest('.space-part')?.textContent ?? null;
+      return button?.closest('.stored-row')?.textContent ?? null;
     },
     { message: 'a Download button for the Spanish dictionary' },
   );
-  assert.match(row, /For looking up words when you are offline \(\d+(\.\d)?\sMB\)/);
+  assert.match(row, /\d+(\.\d)?\sMB.*For looking up words without the internet/);
   await page.clickButton('Download Spanish dictionary', { within: '.modal' });
   await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null, {
     message: 'the dictionary downloaded and listed with its size',
@@ -114,5 +115,39 @@ export async function aDictionaryDownloadedBeforeARebuildIsReplaced(ctx) {
   );
   assert.ok(stored.parts > 1, 'the whole dictionary is stored');
   assert.equal(stored.stored, stored.parts + 1, 'every part and the index, nothing else');
+  await page.close();
+}
+
+/**
+ * The connection is lost near the end of the download (25 Dec 2026: everything that had arrived was thrown away): the
+ * row says so, and Download fetches only what is missing.
+ */
+export async function aDictionaryDownloadCutOffGoesOnFromWhereItStopped(ctx) {
+  const index = JSON.parse(readFileSync(new URL('../public/dictionaries/es/index.json', import.meta.url), 'utf8'));
+  const last = index.parts.at(-1).file;
+  const { page } = await openSpanish(ctx);
+  const cut = cutRequests(page, last);
+  await openSettingsAt(page, 'storage');
+  const pressDownload = async () => {
+    await page.waitFor(
+      () => {
+        const button = window.__e2e.button('Download Spanish dictionary', '.modal');
+        button?.scrollIntoView({ block: 'center' });
+        return button !== null;
+      },
+      { message: 'a Download button for the Spanish dictionary' },
+    );
+    await page.clickButton('Download Spanish dictionary', { within: '.modal' });
+  };
+  await pressDownload();
+  await page.waitFor(() => /Could not download the Spanish dictionary\./.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the row says that the download failed', timeout: 60_000 });
+  const parts = () => page.evaluate(async () => (await (await caches.open('hilight-dictionaries')).keys()).filter(({ url }) => url.endsWith('.txt.gz')).length);
+  const kept = await parts();
+  assert.ok(kept >= index.parts.length - 4, `what arrived is kept: ${kept} of ${index.parts.length} parts`);
+
+  cut.restore();
+  await pressDownload();
+  await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null, { message: 'the dictionary downloaded', timeout: 60_000 });
+  assert.equal(await parts(), index.parts.length, 'every part is stored');
   await page.close();
 }

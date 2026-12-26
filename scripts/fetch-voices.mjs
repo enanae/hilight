@@ -49,6 +49,8 @@ const CHOICES = {
   nb: 'no_NO-talesyntese-medium',
   da: 'da_DK-talesyntese-medium',
   fi: 'fi_FI-harri-medium',
+  // The small one: 20 MB, and as clear to a speech recogniser as the 77 MB uk_UA-ukrainian_tts-medium (24 Dec 2026).
+  uk: 'uk_UA-lada-x_low',
   // Supertonic 3 where no Piper voice may be shared: Piper's Arabic and Italian voices name no licence, and its Hindi
   // ones allow no commercial use. Chinese and Thai have neither (the one Chinese Piper voice names no licence).
   ar: 'supertonic-3',
@@ -56,6 +58,10 @@ const CHOICES = {
   it: 'supertonic-3',
   ko: 'supertonic-3',
   ja: 'supertonic-3',
+};
+/** Files of our own that go beside a voice: the stressed vowels of its words (src/voice/stress.ts), and its licence where that asks to travel along. */
+const ADDED_FILES = {
+  'uk_UA-lada-x_low': { 'stress.txt': 'scripts/voice-stress/uk.txt', LICENSE: 'scripts/voice-licences/lada.txt' },
 };
 const SUPERTONIC = {
   archive: 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11',
@@ -101,7 +107,10 @@ async function voiceFiles(voice) {
   }
   const { folder, root } = await unpack(`vits-piper-${voice}`);
   const card = existsSync(join(root, 'MODEL_CARD')) ? readFileSync(join(root, 'MODEL_CARD'), 'utf8') : '';
-  return { folder, root, names: [`${voice}.onnx`, `${voice}.onnx.json`, 'MODEL_CARD'].filter((name) => existsSync(join(root, name))), licence: licenceOf(card) };
+  const added = ADDED_FILES[voice] ?? {};
+  for (const [name, file] of Object.entries(added)) copyFileSync(join(REPO, file), join(root, name));
+  const names = [`${voice}.onnx`, `${voice}.onnx.json`, 'MODEL_CARD', ...Object.keys(added)].filter((name) => existsSync(join(root, name)));
+  return { folder, root, names, licence: licenceOf(card) };
 }
 
 async function main() {

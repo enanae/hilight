@@ -6,7 +6,8 @@ import { closeBook } from '../src/app/open-book';
 import { Footline } from '../src/app/components/Footline';
 import { RunningHead } from '../src/app/components/RunningHead';
 import { TocPanel } from '../src/app/components/TocPanel';
-import { SHORTCUTS } from '../src/app/shortcuts';
+import { closeLightSurfaces, textSheetOpen } from '../src/app/light-surfaces';
+import { handleKeydown, SHORTCUTS } from '../src/app/shortcuts';
 import { appLanguage, modal, panel } from '../src/app/state';
 import { sectionNoun } from '../src/reader/reader';
 import type { Book, TocItem } from '../src/types';
@@ -31,6 +32,7 @@ vi.mock('../src/app/book-reader', async () => {
       returnTo: vi.fn(async () => {}),
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
     },
   };
 });
@@ -182,6 +184,36 @@ describe('the desk (R3)', () => {
     expect(document.querySelector('#desk')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(panel.value).toBeNull();
+  });
+
+  it('every place shows a key of its own, and the key opens what the row opens (Ane, 25 Dec 2026)', () => {
+    reader.book.value = book(10, []);
+    render(<Footline />);
+    const menu = () => fireEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    /** What is open after `open`, everything closed again; Home opens nothing and closes the book instead. */
+    const openedBy = (open: () => void) => {
+      vi.mocked(closeBook).mockClear();
+      act(open);
+      const opened = { panel: panel.value, modal: modal.value, text: textSheetOpen.value, home: vi.mocked(closeBook).mock.calls.length };
+      act(() => {
+        closeLightSurfaces();
+        panel.value = null;
+        modal.value = null;
+      });
+      return opened;
+    };
+    const nothing = openedBy(() => {});
+    menu();
+    const places = [...document.querySelectorAll('#desk .desk-place')].map((row) => ({ name: row.textContent!, key: row.getAttribute('aria-keyshortcuts')! }));
+    act(() => void closeLightSurfaces());
+    expect(new Set(places.map((place) => place.key)).size).toBe(places.length);
+    for (const { name, key } of places) {
+      menu();
+      const byRow = openedBy(() => void fireEvent.click(screen.getByRole('button', { name })));
+      const byKey = openedBy(() => handleKeydown(new KeyboardEvent('keydown', { key: key.toLowerCase() })));
+      expect(byKey, `${key} opens ${name}`).toEqual(byRow);
+      expect(byKey, name).not.toEqual(nothing);
+    }
   });
 
   it('Practice opens the practice start choice (Q4); other books are on the shelf, not the desk (DD7)', () => {

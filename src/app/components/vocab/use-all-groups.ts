@@ -1,9 +1,11 @@
 /** Every row of Vocabulary's word list, grouped before the search so that a row keeps all its forms whatever is typed. */
 import { useMemo } from 'preact/hooks';
 import type { WordLevel } from '../../../types';
-import { groupWords, wordsAndForms, type WordGroup } from '../../../vocab/groups';
+import { groupWords, rowKeys, wordsAndForms, type WordGroup } from '../../../vocab/groups';
 import { keptNameOrder, type NameOrder } from '../../../vocab/name-order';
 import { vocabulary } from '../../../vocab/vocabulary';
+
+const NO_LEMMAS: ReadonlyMap<string, string | null> = new Map();
 
 export interface AllGroups {
   allGroups: WordGroup[];
@@ -21,12 +23,12 @@ export interface AllGroups {
  */
 export function useAllGroups(words: WordLevel[], lemmas: ReadonlyMap<string, string | null>, lang: string, bookMode: boolean): AllGroups {
   return useMemo(() => {
-    const known = new Map(bookMode ? lemmas : []);
-    for (const w of words) {
-      const key = vocabulary.levelWord(lang, w.word);
-      if (key !== w.word) known.set(w.word, key);
-    }
-    const byName = keptNameOrder(wordsAndForms(words, known), lang);
-    return { allGroups: groupWords(words, known, undefined, byName), byName };
+    const { keys, asWritten } = rowKeys(words, bookMode ? lemmas : NO_LEMMAS, lang, (word) => vocabulary.levelWord(lang, word));
+    const byName = keptNameOrder(wordsAndForms(words, keys), lang);
+    const allGroups = groupWords(words, keys, undefined, byName).map((group) => {
+      const written = asWritten.get(group.key);
+      return written === undefined ? group : { ...group, asWritten: written };
+    });
+    return { allGroups, byName };
   }, [words, lemmas, lang, bookMode]);
 }

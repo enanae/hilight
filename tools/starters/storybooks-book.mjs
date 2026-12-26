@@ -1,7 +1,7 @@
 /**
  * Builds a starter book from Global Storybooks for one of the languages whose
  * Gutenberg starters were in the spelling of their time or badly made, or that
- * had no starter at all (Arabic, Hindi, Russian, Turkish, Vietnamese; checked
+ * had no starter at all (Arabic, Hindi, Russian, Turkish, Ukrainian, Vietnamese; checked
  * December 2026): the graded African Storybook stories in that language,
  * easiest first, as norwegian-book.mjs does for Norwegian. Only the stories
  * under a CC BY licence are taken, and the last page credits each story's
@@ -72,6 +72,22 @@ export const LANGUAGES = {
     intro: (site) => [
       `Эти истории взяты из African Storybook (https://africanstorybook.org/) и переведены на русский язык для Global Storybooks (${site}). Здесь только текст, без картинок.`,
       'У каждой истории есть лицензия Creative Commons: любой может делиться ею и изменять её, если называет тех, кто её написал и перевёл.',
+    ],
+  },
+  uk: {
+    site: 'storybooks-uk/stories/uk/',
+    // In Ukrainian, like the rest of the book, so that no English words are read as unknown Ukrainian ones.
+    title: 'Історії з Африки',
+    author: 'Африканська книга історій',
+    contents: 'Зміст',
+    level: 'Рівень',
+    about: 'Про цю книгу',
+    written: (name) => `Автор: ${name}`,
+    folkTales: ['Народна казка зулусів', 'Народна казка півдня Африки', 'Народна казка Гани'],
+    credit: (s, origin) => `${origin}, переклад: ${s.translator}. Джерело: ${s.source}. Ліцензія: ${s.licence} (${s.licenceUrl}).`,
+    intro: (site) => [
+      `Ці історії взято з African Storybook (https://africanstorybook.org/) і перекладено українською мовою для Global Storybooks (${site}). Тут лише текст, без малюнків.`,
+      'Кожна історія має ліцензію Creative Commons: будь-хто може ділитися нею і змінювати її, якщо називає тих, хто її написав і переклав.',
     ],
   },
   tr: {
@@ -303,6 +319,17 @@ export function chooseStories(language, folder) {
 /** A title as the start of a credit line: with a full stop, unless it already ends a sentence ("나는 책 읽기를 좋아해요!"). */
 const endSentence = (title) => (/[.!?。！？]$/u.test(title) ? title : `${title}.`);
 
+/** Cyrillic letters by the Latin ones that look the same. */
+const CYRILLIC_LOOKALIKES = { A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', I: 'І', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х', a: 'а', c: 'с', e: 'е', i: 'і', o: 'о', p: 'р', x: 'х', y: 'у' };
+
+/**
+ * A line with the Latin letters typed inside Cyrillic words put right: "Кому" with a Latin K looks the same on the site,
+ * but no dictionary has it (simulated reader, 25 Dec 2026).
+ */
+export function withoutLatinLookalikes(line) {
+  return line.replace(/\p{L}+/gu, (word) => (/\p{sc=Cyrillic}/u.test(word) ? word.replace(/\p{sc=Latin}/gu, (letter) => CYRILLIC_LOOKALIKES[letter] ?? letter) : word));
+}
+
 export function buildBook(language, folder) {
   const text = LANGUAGES[language];
   if (!text) throw new Error(`No Global Storybooks book is set up for ${language}`);
@@ -318,7 +345,7 @@ export function buildBook(language, folder) {
     title: story.title,
     html: page(
       story.title,
-      `<h1>${escape(story.title)}</h1>\n<p class="center">${text.level} ${story.level}</p>\n${story.pages.map((line) => `<p>${escape(line)}</p>`).join('\n')}`,
+      `<h1>${escape(story.title)}</h1>\n<p class="center">${text.level} ${story.level}</p>\n${story.pages.map((line) => `<p>${escape(withoutLatinLookalikes(line))}</p>`).join('\n')}`,
       language,
     ),
   }));

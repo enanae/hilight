@@ -45,6 +45,7 @@ vi.mock('../src/app/book-reader', async () => {
       rtl: signal(false),
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
+      stepsStartAt: vi.fn(),
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
       goTo: vi.fn(async () => {}),
       nextSection: vi.fn(async () => {}),
@@ -200,7 +201,7 @@ describe('practice start screen with targeted sessions (TP4, TP5, TP7)', () => {
     await save(['casa', 'agua', 'tarde', 'ventana', 'puerta']);
     createList('es', 'Market words', ['casa']);
     await open();
-    expect(rowNames()).toEqual(['Words due today', 'Most frequent Learning words', 'Market words']);
+    expect(rowNames()).toEqual(['New words to practise', 'Most frequent Learning words', 'Market words']);
     expect(document.querySelector('.practice-source-own-first .practice-source-name')?.textContent).toBe('Most frequent Learning words');
     // Its first four words, each in the Learning highlight, then an ellipsis.
     const samples = [...document.querySelectorAll('.practice-source-samples .level-mark')];
@@ -257,6 +258,6 @@ describe('practice start screen with targeted sessions (TP4, TP5, TP7)', () => {
     // A kept session can be taken off the start screen.
     await act(() => void fireEvent.click(screen.getByRole('button', { name: 'Remove this session' })));
     expect(rowNames()).not.toContain('Newest Familiar words');
-    expect(chosenRow()).toBe('Words due today');
+    expect(chosenRow()).toBe('New words to practise');
   });
 });

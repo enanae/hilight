@@ -1,62 +1,165 @@
 # Usual senses of sv words where Wiktionary lists another first (tools/build-usual-senses.py).
 Jehovas	jehovah's
 OS	olympics
+alldeles	Adverb	quite, completely
+allmänhet	Noun	the public
+allmänhet	Noun	general (i allmänhet: in general)
+allvar	Noun	seriousness (på allvar: seriously)
 almanacka	almanac
+angelägenhet	Noun	matter, affair
+anlag	predisposition
 anmärka	remark
 anmärkning	note
+annan	Adjective	other, another
 annorlunda	different
 ark	sheet
 avgift	fee
 avresa	depart
+avseende	Noun	respect, regard
+avsevärt	Adverb	considerably
+avsluta	Verb	to finish, to end
+avsnitt	Noun	section; episode
+avstå	Verb	to refrain, to give up
 avsugning	blowjob
 avvikelse	deviation
 avvägning	trade-off
+bakgrund	Noun	background
 bakom	behind
+band	Noun	band
+band	Noun	ribbon, tape
+band	Noun	tie, bond
 barnsäng	cot
+be	Verb	to ask
+be	Verb	to pray
+bedriva	Verb	to carry on, to conduct
+befinna	Verb	to be, to find yourself (befinna sig)
 belasta	burden
 berusad	drunk
-bestå	persist
+besked	Noun	answer, information
+bestå	Verb	to consist (of)
+bestå	Verb	to last, to remain
+besvara	Verb	to answer
+besvär	Noun	trouble, inconvenience
+betydelse	importance
+betydelsefull	Adjective	important, significant
 bevilja	grant
+bjuda	Verb	to invite, to offer
 bläckfisk	octopus
 blåsa	blow
+bok	Noun	book
+bok	Noun	beech
+bosatt	Adjective	resident, living
+bra	Adjective	good
+bra	Adverb	well
 brevlåda	mailbox
+brott	Noun	crime
+brott	Noun	break
+bruka	Verb	to usually do (hon brukar läsa: she usually reads)
+bruka	Verb	to use
+bry	Verb	to care (bry sig om)
+brygga	Noun	jetty, dock
+brygga	Noun	bridge
 bränning	burning
 bud	bid
+by	Noun	village
+byta	Verb	to change, to switch
 bår	stretcher
 böjd	bent
+data	Noun	data
 delta	participate
 deltagande	participation
+dennes	Pronoun	his, of this man
+direkt	Adverb	directly, straight away
+direkt	Adjective	direct
+direktör	Noun	director, manager
 diska	dishes
+dra	Verb	to pull; to draw
+drift	Noun	operation, running
+drift	Noun	urge, drive
+driva	Verb	to run (a business); to drive
+driva	Noun	drift (of snow)
+dryg	Adjective	just over (en dryg timme: just over an hour)
+dryg	Adjective	arrogant
 drägg	dregs
 dunkel	obscure
+dyka	Verb	to dive
+dyka	Verb	to turn up (dyka upp)
+därmed	Adverb	thus, with that
 efter	after
 egen	own
+emellertid	Adverb	however
+emot	Adverb	against (ta emot: to receive)
+enda	Adjective	only, single
 enig	unanimous
+enstaka	sporadic
 erfara	experience
 ersättning	compensation
 examen	degree
 faktor	factor
-fast	firm
+fall	Noun	case
+fall	Noun	fall
+fan	Interjection	damn (swear word)
+fan	Noun	the devil
+fara	Noun	danger
+fara	Verb	to go, to travel
+fast	Adjective	fixed, firm
+fast	Conjunction	although
+fatta	Verb	to understand, to get
+fatta	Verb	to grasp, to take
+fel	Adjective	wrong
+fel	Noun	mistake, fault
 fela	wrong
 fett	fat
+film	Noun	film, movie
+flertal	Noun	majority
+flertal	Noun	several, a number (ett flertal)
 flik	tab
+flock	Noun	flock, herd, pack
 fog	joint
+fordra	require
 fortfarande	still
+fram	Adverb	forward, out; up (to)
+framförallt	Adverb	above all, especially
+framgå	Verb	to be clear (from something)
+framhålla	Verb	to point out, to stress
+framträdande	Adjective	prominent
+framträdande	Noun	appearance, performance
+framträdanden	Noun	appearances, performances
+framåt	Adverb	forward
 frysa	freeze
+främst	Adverb	mainly, above all
+främst	Adjective	foremost
 fulländad	consummate
+fundera	Verb	to think, to wonder
 fungera	work
+fylla	Verb	to fill
+fylla	Noun	drunkenness
 fyr	lighthouse
+färg	Noun	colour
+färg	Noun	paint
 fäste	fort
 fågel	bird
+föda	Verb	to give birth to
+föda	Verb	to feed
+följd	Noun	consequence, result
+följd	Noun	series, sequence
+förband	Noun	unit (military)
+förband	Noun	bandage, dressing
 fördjupning	immersion
 före	before
 föreslå	propose
-föreställning	performance
+föreställning	Noun	idea, notion
+föreställning	Noun	performance, show
 förföljelse	persecution
 förhållande	relationship
 förlag	publishing
 förlikning	settlement
+församling	congregation
+förstöra	Verb	to destroy, to ruin
 försäljning	sale
+förutsätta	assume
+förutsättning	Noun	condition, prerequisite
+förväg	Noun	advance (i förväg: in advance)
 gavel	gable
 genomskinlig	transparent
 glimt	glimpse
@@ -64,107 +167,280 @@ glöd	embers
 godkänna	approve
 grekiska	greek
 gripa	arrest
+grov	Adjective	coarse, rough
+grov	Adjective	serious (of a crime)
 grund	basis
+grunda	base
 gränsöverskridande	cross-border
+gynnsam	favorable
+gällande	Adjective	valid, current
+gällande	Preposition	regarding
+gärna	Adverb	gladly, willingly; preferably
+gång	Noun	time (en gång: once; många gånger: many times)
+gång	Noun	walk, way of walking
+gård	Noun	farm
+gård	Noun	yard, courtyard
 gömma	hide
 göra	do
 halka	slip
 halva	half
 halvlek	half
+handla	Verb	to act
+handla	Verb	to be about (handla om)
+handla	Verb	to shop
+hastighet	Noun	speed
 haveri	breakdown
 havre	oats
 havregryn	oatmeal
-helg	weekend
 hennes	hers
+heta	Verb	to be called (jag heter Eva: my name is Eva)
+historisk	historical
+hit	Adverb	here (to this place)
+huvudsak	Noun	main thing (i huvudsak: mainly)
+hygglig	Adjective	decent, nice
 häftig	cool
+hämta	Verb	to fetch, to pick up
+händelse	Noun	event
+håll	Noun	direction, way
+hårt	Adverb	hard
+högt	Adverb	high, highly
+högt	Adverb	loudly, aloud
 höjd	height
 höjdpunkt	highlight
+höra	belong
+ihåg	Adverb	(komma ihåg: to remember)
+inbördes	mutual
 inflytande	influence
 inkörsport	gateway
+inlägg	Noun	post, contribution (to a debate)
+insats	Noun	effort, contribution
+insats	Noun	stake (in a bet)
 insikt	insight
+inslag	element
 instämma	concur
+jord	Noun	earth, soil; the Earth
+jävligt	Adverb	damn, really (swear word)
 kalk	lime
 kapital	capital
 kila	wedge
+kilogram	Noun	kilogram
 klang	sound
 klappa	pat
+klar	Adjective	clear
+klar	Adjective	ready, finished
+klara	Verb	to manage, to cope with
+klart	Adverb	clearly; of course (så klart)
+klass	Noun	class
 klotter	graffiti
+klyfta	Noun	gap, divide
+klyfta	Noun	wedge, clove
 knäppa	snap
+kol	Noun	coal
+kol	Noun	carbon
+kolla	check
+komplettera	complement
 kondition	condition
+konstatera	Verb	to note, to find
 konstruera	construct
+kraft	Noun	power, strength, force
+kraftig	Adjective	strong, powerful
+kraftig	Adjective	sharp (of a rise or fall)
+kraftigt	Adverb	strongly, sharply
 kram	hug
+krona	Noun	krona (Swedish money)
+krona	Noun	crown
 kryss	cross
+kräva	Verb	to demand; to require
 kungörelse	announcement
 kupa	hive
 kur	cure
 kvarstå	remain
+kvarter	Noun	block, neighbourhood
+kvinnlig	female
 kännedom	knowledge
 kärna	core
 laddad	charged
+lag	Noun	law
+lag	Noun	team
+laga	Verb	to repair; to cook
 lapp	note
+ledamot	member
+ledig	Adjective	free, available, vacant
+ledning	Noun	leadership, management
+ledning	Noun	wire, pipe
 leende	smile
 lekman	layman
 liga	league
+lik	Adjective	like, similar
+lik	Noun	dead body
 livskraft	life
+ljus	Adjective	light, bright
+ljus	Noun	light; candle
 lott	lottery
 lucka	hatch
 lysande	brilliant
+läge	Noun	situation; position
+lägga	Verb	to put, to lay
 län	county
 lära	learn
+lätt	Adjective	easy
+lätt	Adjective	light (not heavy)
+lätt	Adverb	easily
+lätt	Adverb	slightly
+låta	allow
 lön	salary
+manlig	male
+mark	Noun	ground, land
+massa	Noun	a lot (en massa)
+massa	Noun	mass
 matte	maths
 mecka	mecca
+meddela	Verb	to inform, to announce
 medföra	bring
+mening	Noun	meaning, sense
+mening	Noun	sentence
+mening	Noun	opinion
 mes	wimp
+middag	Noun	dinner
+middag	Noun	midday, noon
+mil	Noun	ten kilometres
 min	mine
 mindre	less
 mjäll	dandruff
+mobil	Noun	mobile phone
+mobil	Adjective	mobile
 mot	against
-motivera	motivate
+motivera	justify
+motverka	Verb	to counteract
 mummel	murmur
+människa	Noun	person, human being
+märke	Noun	mark
+märke	Noun	brand
+må	Verb	to feel (hur mår du?: how are you?)
+må	Verb	may
+mål	Noun	goal, target
+mål	Noun	meal
+mål	Noun	case (in court)
 nedgång	decline
 negativ	negative
+nivå	Noun	level
+noga	carefully
+numera	Adverb	nowadays, now
+nuvarande	Adjective	present, current
 nyliberal	neoliberal
 nämnd	committee
 närhet	proximity
+nät	Noun	net, network
 näve	handful
 någon	somebody
+nåt	Pronoun	something, anything (spoken form of något)
 oaktat	notwithstanding
 oaktsamhet	negligence
 obskyr	obscure
 obunden	unbound
 ofarlig	harmless
+offer	victim
+ok	Adjective	OK, all right
 oklar	vague
 okunnig	ignorant
+olikhet	Noun	difference
+olycklig	unfortunate
+omkring	Adverb	around, about
+område	Noun	area; field
+ond	Adjective	evil
+ordentlig	Adjective	proper; tidy
+ordentligt	Adverb	properly
 ordlista	glossary
+orka	Verb	to have the strength, to manage
+osäker	uncertain
 ovan	above
 parad	parade
+part	Noun	party (in an agreement or a dispute)
 pendla	commute
 pendling	commuting
+peng	Noun	money (in the plural, pengar)
+peng	Noun	coin
 penna	pen
+plan	Noun	plan
+plan	Noun	pitch, field (in sports)
+plan	Adjective	flat
 plugga	study
+politik	Noun	politics; policy
+precis	Adverb	exactly, just
+precis	Adjective	precise
+president	Noun	president
+prägla	characterize
 publik	audience
+punkt	Noun	point
+punkt	Noun	full stop
+pågå	Verb	to go on, to be in progress
+ram	Noun	frame, framework
+reda	Noun	order (hålla reda på: to keep track of)
+ren	Adjective	clean, pure
+ren	Noun	reindeer
+rent	Adverb	purely
+rent	Adverb	cleanly
 repetition	rehearsal
+resa	Verb	to travel
+resa	Noun	trip, journey
 resning	uprising
+respektive	Adjective	respective, each
+respektive	Adverb	respectively
 ribba	bar
+riksdag	Noun	parliament (in Sweden)
 ringa	call
 robot	missile
 rosta	roast
 runka	off
+räcka	sufficient
 rät	right
+rätt	Noun	right
+rätt	Noun	dish, course (food)
+rätt	Adverb	quite, rather
+rätt	Adverb	right, correctly
+råda	Verb	to prevail, to exist
+råda	Verb	to advise
+rådande	Adjective	prevailing, current
+röra	Verb	to touch, to move
+röra	Noun	mess
+röst	Noun	voice
+röst	Noun	vote
 sakkunnig	expert
 sakta	slowly
+samhällelig	Adjective	social, of society
+sammanlagd	Adjective	total, combined
+sammansättning	Noun	composition
+sammansättning	Noun	compound (word)
+sats	Noun	sentence, clause
+sats	Noun	batch
 serie	series
 servering	diner
+sida	Noun	page
+sida	Noun	side
 siffra	number
 sin	his
 sinnessjuk	daft
+sjunka	Verb	to sink; to fall, to drop
+själv	Pronoun	self (jag själv: I myself); alone
 ska	shall
+skada	Verb	to hurt, to damage
+skada	Noun	injury, damage
+ske	Verb	to happen, to take place
+skilja	Verb	to separate; to distinguish
+skilja	Verb	to differ (skilja sig)
 skoter	scooter
 skum	foam
 skurk	villain
 skälla	bark
-slav	slave
+skön	Adjective	nice, comfortable
+slag	Noun	kind, sort
+slag	Noun	blow, hit
+slag	Noun	battle
+slav	Noun	slave
+slav	Noun	Slav
+slippa	Verb	to not have to; to avoid
+slut	Noun	end
+slut	Adjective	over, finished
 släkte	genus
 smidig	smooth
 smälla	bang
@@ -178,16 +454,35 @@ spetsa	lace
 spiral	intrauterine
 spotta	spit
 spänd	tense
+spår	Noun	track, trail; clue
 stake	balls
 stans	punch
+station	Noun	station
 stiga	rise
 stillastående	stagnant
 sträva	strive
 stuva	stew
+styck	Noun	each, apiece
+ställa	Verb	to put, to place (so it stands)
+ställning	Noun	position
+ställning	Noun	score (in a match)
+ständigt	Adverb	constantly
 stånd	stand
 stök	mess
 svullnad	swelling
+syfte	Noun	purpose, aim
+syn	Noun	view; sight
+synas	Verb	to be visible, to show
+synas	Verb	to seem
+synd	Noun	pity (vad synd!: what a pity!)
+synd	Noun	sin
 sysselsättning	employment
+syssla	involved
+säga	Verb	to say, to tell
+säker	Adjective	sure, certain
+säker	Adjective	safe
+säkert	Adverb	certainly, surely
+säkert	Adverb	safely
 säkring	fuse
 sändebud	messenger
 sändning	broadcasting
@@ -195,40 +490,115 @@ sätt	way
 sätta	put
 sörja	grieve
 tackla	tackle
+tag	Noun	while (ett tag: a while)
+tag	Noun	grip, hold
+tal	Noun	speech
+tal	Noun	number (1970-talet: the 1970s)
+tappa	lose
+teknik	Noun	technology
+teknik	Noun	technique
 tillfälle	occasion
 tillgänglighet	accessibility
+tillgång	Noun	access
+tillgång	Noun	asset
 tiotal	tens
 tjuga	twenty
-tjäna	serve
+tjäna	Verb	to earn
+tjäna	Verb	to serve
+tjänst	Noun	service
+tjänst	Noun	favour
+tjänst	Noun	post, job
+tjänsteman	Noun	official; office worker
 torp	croft
+trafikant	user
 trampolin	trampoline
-tro	faith
+trevlig	Adjective	nice, pleasant
+trivas	Verb	to be happy, to feel at home
+tro	think
+trolig	Adjective	likely, probable
+träda	Verb	to step, to enter
+träffa	Verb	to meet
+träffa	Verb	to hit
+tråkig	Adjective	boring
+tråkig	Adjective	sad, unfortunate
 tuff	tough
 tull	customs
 tur	turn
+tyda	Verb	to suggest, to indicate (tyda på)
+tyda	Verb	to interpret
 tyngd	weight
+typ	Noun	type, kind
+typ	Adverb	like, sort of (spoken)
 tävlande	contestant
+umgänge	Noun	company, socialising
+undantagsfall	Noun	exceptional case
+underlag	basis
 underrättelse	intelligence
+undervisning	Noun	teaching
+unge	Noun	kid
+unge	Noun	young, cub
+uppfatta	Verb	to perceive, to understand
+uppfattning	Noun	view, opinion
 upphetsad	excited
+upphov	Noun	origin, cause (ge upphov till: to give rise to)
+upphäva	Verb	to abolish, to lift (a ban)
+uppkomma	Verb	to arise
 uppköp	acquisition
 upplevelse	experience
-uppstå	arise
+upplysning	information
+uppnå	Verb	to achieve, to reach
+uppstå	Verb	to arise, to occur
+upptagen	Adjective	busy, occupied
+ute	Adverb	out, outside
 utlämning	extradition
 utlösning	ejaculation
-utnyttja	exploit
+utnyttja	Verb	to use, to make use of
+utnyttja	Verb	to exploit
 uttag	withdrawal
+uttala	Verb	to pronounce
+uttala	Verb	to comment, to state (uttala sig)
+va	Interjection	what? right? (spoken form of vad)
 vaka	wake
+val	Noun	choice; election
+val	Noun	whale
 valfri	optional
+vanligen	Adverb	usually
 varaktig	durable
+varm	Adjective	warm, hot
 vars	whose
+verka	seem
 verkan	effect
+verksamhet	Noun	activity, business
+vikt	Noun	weight
+vikt	Noun	importance
+vila	Verb	to rest
+vila	Noun	rest
 vilt	game
 vinst	profit
+vis	Noun	way, manner
+vis	Adjective	wise
+visa	Verb	to show
+visa	Noun	song
+visst	Adverb	certainly, of course
 volontär	volunteer
 vän	friend
 värd	host
+värdering	Noun	value (what someone thinks is important)
+värdering	Noun	valuation
+väsentligt	Adverb	considerably, essentially
+ytterst	Adverb	extremely
+ytterst	Adverb	ultimately
+äga	Verb	to own
+ägna	Verb	to devote
 ämne	subject
 ända	end
-ändå	anyway
+ändå	Adverb	still, anyway
 ännu	yet
+åka	Verb	to go, to travel (by car, bus or train)
 årgång	vintage
+överens	Adverb	in agreement (komma överens: to agree)
+stick	Noun	sting, bite (from an insect)
+stick	Noun	trick (in a card game)
+durra	Noun	sorghum (a grain)
+ty	Conjunction	for, because
+helg	Noun	weekend; holiday

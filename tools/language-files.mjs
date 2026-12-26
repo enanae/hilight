@@ -20,7 +20,7 @@ function sizes(folder, pattern) {
 /** Which build an index is, as src/dictionary/offline-dictionary.ts dictionaryBuild says: FNV-1a of its parts' names. */
 function build(index) {
   let hash = 0x811c9dc5;
-  for (const char of index.parts.map((part) => part.file).join(',')) {
+  for (const char of [...index.parts, ...(index.simple ?? [])].map((part) => part.file).join(',')) {
     hash ^= char.charCodeAt(0);
     hash = Math.imul(hash, 0x01000193) >>> 0;
   }

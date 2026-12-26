@@ -1,0 +1,121 @@
+/* === Upload Area === */
+/* The start screen: one left-aligned column about as wide as a book's, the whole area takes a dropped file. */
+/* The column starts right under the header on every screen, with only the column's own padding above it: a gap kept
+   above it on a laptop (10% of the screen's height) left a band of empty desk and pushed the cards under the pinned
+   Continue reading button (Ane, 15 Dec). */
+.upload-area {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.upload-area.hidden {
+  display: none;
+}
+
+/* While a file is held over the screen. */
+.upload-area.drag-over {
+  background: var(--fill);
+  outline: 2px dashed var(--text-muted);
+  outline-offset: calc(-1 * var(--space-5));
+}
+
+.upload-content {
+  width: 100%;
+  max-width: 34em;
+  padding: var(--space-8);
+}
+
+.upload-headline {
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.upload-browse {
+  margin-top: var(--gap-sections);
+  min-height: var(--target-min);
+}
+
+.upload-drop {
+  margin-top: var(--gap-rows);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+/* No dropping files on a phone. */
+@media (pointer: coarse) {
+  .upload-drop {
+    display: none;
+  }
+}
+
+.upload-gutenberg {
+  margin-top: var(--gap-sections);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.upload-gutenberg a:not(.link-button) {
+  color: var(--link);
+  text-decoration: underline;
+  transition: color var(--dur-fast);
+}
+
+.upload-gutenberg a:not(.link-button):hover {
+  color: var(--text-muted);
+}
+
+/* On a touch screen each link is 44 px tall to a finger, drawn as before: padding taken back by a negative margin. */
+@media (pointer: coarse), (max-width: 600px) {
+  .upload-gutenberg a:not(.link-button) {
+    display: inline-block;
+    padding-block: 16px;
+    margin-block: calc(-1 * var(--gap-groups));
+  }
+}
+
+/* "Vocabulary · Practice": buttons drawn as the links above, 44 px tall on a touch screen. */
+.upload-links {
+  margin-top: var(--gap-rows);
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.upload-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color var(--dur-fast);
+}
+
+@media (hover: hover) {
+  .upload-link:hover {
+    color: var(--unknown);
+  }
+}
+
+@media (pointer: coarse), (max-width: 600px) {
+  .upload-link {
+    min-height: var(--target-min);
+  }
+  /* Inside a sentence (Help, Settings' privacy line) the link keeps the line's height, as the links above do. */
+  p .upload-link {
+    min-height: 0;
+    padding-block: 16px;
+    margin-block: calc(-1 * var(--gap-groups));
+  }
+}
+
+/* Hide the header while a book is open; its controls set up a session. */
+.app:has(.reader-area.open) .app-header {
+  display: none;
+}

@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { openPill } from '../src/app/components/InkPill';
 import { Toasts } from '../src/app/components/Toasts';
 import { LIVE_SETTLE_MS } from '../src/app/components/LiveRegion';
 import { resetSaid, say } from '../src/app/announce';
@@ -39,6 +40,19 @@ describe('the toast stack', () => {
     render(<Toasts place="dialog" />);
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(toasts.value).toEqual([]);
+  });
+});
+
+describe('a notice while a menu is open', () => {
+  afterEach(() => void (openPill.value = null));
+
+  it('waits until the menu closes: it covered the menu’s choices', () => {
+    render(<Toasts />);
+    act(() => void (openPill.value = 'a menu'));
+    act(() => showNotice('You are offline.'));
+    expect(screen.queryByText('You are offline.')).toBeNull();
+    act(() => void (openPill.value = null));
+    expect(screen.getByText('You are offline.')).toBeTruthy();
   });
 });
 

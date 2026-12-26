@@ -1,0 +1,16 @@
+diff --git a/src/app/components/PhraseSheet.tsx b/src/app/components/PhraseSheet.tsx
+index e9fb1c9..59c3900 100644
+--- a/src/app/components/PhraseSheet.tsx
++++ b/src/app/components/PhraseSheet.tsx
+@@ -172,8 +172,11 @@ export function PhraseSheet({
+     const removed = await phraseStore.remove(lang, id);
+     if (!removed) return;
+     say(`${removed.text} was forgotten.`);
++    left.current = removed;
+     offerUndo('The phrase is no longer saved.', () => phraseStore.put(removed), { quiet: true });
+   }
++  const left = useRef<SavedPhrase | null>(null);
++  useEffect(() => () => void (left.current && phraseStore.put(left.current)), [id]);
+ 
+   // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
+   const [tappedFor, setTappedFor] = useState<string | null>(null);

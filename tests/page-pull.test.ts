@@ -29,7 +29,7 @@ describe('the visible area for the sheet', () => {
 
 describe('the page', () => {
   it('is not pulled past its edges', () => {
-    const css = new TextDecoder().decode(readFileSync('src/styles/style.css'));
+    const css = new TextDecoder().decode(readFileSync('src/styles/base.css'));
     const root = /html, body \{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(root).toMatch(/overscroll-behavior: none/);
   });

@@ -4,6 +4,7 @@ import { refreshShelf } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { offerAnalyser } from './analysers';
 import { offerFormTable } from './form-tables';
+import { giveThaiPartsLevels } from './thai-words-apart';
 import { keepShownLevels } from './keep-shown-levels';
 import { giveBackLevelsMovedOnReopening } from './moved-on-reopening';
 import { giveBackMovedLevels } from './give-back-levels';
@@ -37,6 +38,8 @@ export async function changeLanguage(code: string): Promise<void> {
     refreshShelf();
   } else learningLanguage.value = code;
   await Promise.all([switchLanguage(code), loadGrammarLists(code)]);
+  // Another was chosen while this one's words were read.
+  if (language.peek() !== code) return;
   if (book) {
     offerAnalyser(code);
     void useFormTable(code);
@@ -45,8 +48,18 @@ export async function changeLanguage(code: string): Promise<void> {
   }
 }
 
+/** The switches asked for so far: only the last one takes effect, however long the words of each take to read. */
+let switches = 0;
+
+/** A switch still reading its words is no longer wanted: the book it was for was left. */
+export function dropLanguageSwitch(): void {
+  switches++;
+}
+
 export async function switchLanguage(code: string): Promise<void> {
+  const mine = ++switches;
   await vocabulary.load(code);
+  if (switches !== mine) return;
   if (code !== language.value) dismissUndo();
   language.value = code;
   vocabularyVersion.value++;
@@ -76,6 +89,7 @@ async function formTableWork(code: string): Promise<void> {
   await giveBackLevelsMovedOnReopening(code).catch((error: unknown) => console.error('[hilight] could not give back levels moved on reopening:', error));
   // After the moves above, which are of words that followed another one before.
   await keepShownLevels(code).catch((error: unknown) => console.error('[hilight] could not keep the levels words showed:', error));
+  await giveThaiPartsLevels(code).catch((error: unknown) => console.error('[hilight] could not give the parts of Thai words their levels:', error));
   await joinSameWords(code).catch((error: unknown) => console.error('[hilight] could not join spellings of one word:', error));
   await foldPhrasesIntoPatterns(code).catch((error: unknown) => console.error('[hilight] could not fold saved phrases into their grammar patterns:', error));
 }

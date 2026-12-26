@@ -115,10 +115,14 @@ export interface PhraseStore {
   put(row: SavedPhrase): Promise<SavedPhrase | null>;
   /** Forget a phrase. Returns what was removed, or null when it was not saved. */
   remove(language: string, id: string): Promise<SavedPhrase | null>;
+  /** Put phrases as given, by id (null: none there), in one go: many at once, or an undo. */
+  restore(language: string, rows: readonly [string, SavedPhrase | null][]): Promise<void>;
   /** Store rows from a backup: a row replaces the stored phrase with its id (its note joined to the stored one), others stay. Skips malformed rows. Returns the number of phrases that were not saved here before. */
   importRows(rows: unknown): Promise<number>;
   /** The rows of a loaded language, as a backup holds them. */
   exportRows(language: string): SavedPhrase[];
+  /** Whether the language's stored phrases could not be read: what is in memory is then only this visit's changes. */
+  couldNotRead(language: string): boolean;
   subscribe(listener: (change: PhraseChange) => void): () => void;
 }
 
@@ -208,8 +212,9 @@ export function createPhraseStore(): PhraseStore {
     const map = await phrasesOf(language);
     apply(map, changes);
     remember(language, changes);
-    await flush(language);
+    // Told before it is stored, as words are (vocabulary.ts, set): the level pressed shows at once.
     notify({ language, ids: changes.map(([id]) => id) });
+    await flush(language);
   }
 
   // Changes that waited for room are tried again (src/storage.ts), not only with the next change to their language.
@@ -236,6 +241,10 @@ export function createPhraseStore(): PhraseStore {
       if (!previous) return null;
       await change(language, [[id, null]]);
       return previous;
+    },
+
+    async restore(language, rows) {
+      if (rows.length > 0) await change(language, [...rows]);
     },
 
     async importRows(rows) {
@@ -270,6 +279,8 @@ export function createPhraseStore(): PhraseStore {
     },
 
     exportRows: (language) => [...(loaded.get(language)?.values() ?? [])],
+
+    couldNotRead: (language) => unread.has(language),
 
     subscribe(listener) {
       listeners.add(listener);

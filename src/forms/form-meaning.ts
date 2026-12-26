@@ -52,8 +52,15 @@ const BY_PLACE: Record<string, string> = {
   passive: 'is done',
 };
 
-/** By card and row, where the row's name alone would say the wrong thing: "past" on the Passive card is "was done". */
+/**
+ * By card and row, where the row's name alone would say the wrong thing: "past" on the Passive card is "was done". An
+ * empty name adds no grammar word.
+ */
 const BY_CARD_AND_PLACE: Record<string, [meaning: string, name: string]> = {
+  // Hindi (25 Dec 2026): a verb's bare stem stands before another verb far more often than as an order (बन गया "became"),
+  // and the form for तुम is an order far more often than a wish (जाओ "go!").
+  'imperative|तू': ['plain form: used before a helping verb, as in बन गया (became), or as an order (do it!)', ''],
+  'subjunctive|तुम': ['an order: do it!', 'imperative'],
   'passive|infinitive': ['be done', 'passive'],
   'passive|present': ['is done', 'passive'],
   'passive|past': ['was done', 'past passive'],
@@ -183,7 +190,7 @@ export function formMeaning(found: FoundCard, language = ''): string | null {
   if (bare(found.card.title) === 'cases') return caseMeaning(found.place);
   const place = bare(found.place);
   const byBoth = BY_CARD_AND_PLACE[`${bare(found.card.title)}|${place}`];
-  if (byBoth) return `${byBoth[0]} (${byBoth[1]})`;
+  if (byBoth) return byBoth[1] ? `${byBoth[0]} (${byBoth[1]})` : byBoth[0];
   if (BY_PLACE[place]) return `${BY_PLACE[place]} (${place})`;
   const title = titleKey(found.card.title);
   const meaning = BY_CARD[title];

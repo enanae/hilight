@@ -21,6 +21,7 @@ import { useBackCloses } from '../../back-closes';
 import { ReasonLine } from '../ReasonLine';
 import { pressWord } from '../../input-modality';
 import { language, type DefinitionPopup, type NeighbourWord } from '../../state';
+import { pressedFirst } from '../../while-working';
 import { keepWordAfter } from '../../word-mode';
 import { formChoices } from './form-choices';
 import { PickOne } from '../PickOne';
@@ -220,7 +221,7 @@ function EdgeTool({ popup }: { popup: DefinitionPopup }) {
           </p>
           <ReasonLine id={hintId} reason={cut ? null : `${pressWord()} between two letters first`} />
           <div class="fix-actions">
-            <button type="button" class="btn btn-primary fix-split" disabled={!cut} aria-describedby={cut ? undefined : hintId} onClick={() => act(() => splitWord(lang, printed, parts))}>
+            <button type="button" class="btn btn-primary fix-split" disabled={!cut} aria-describedby={cut ? undefined : hintId} onClick={pressedFirst(() => act(() => splitWord(lang, printed, parts)))}>
               Split
             </button>
           </div>

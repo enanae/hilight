@@ -46,7 +46,7 @@ göre	Postposition	according to
 ancak	Conjunction	but, however
 ancak	Adverb	only
 onun	Pronoun	his, her, its
-karşı	Postposition	against, towards
+karşı	Postposition	against; towards
 biri	Pronoun	someone, one of them
 onu	Pronoun	him, her, it
 mi	Particle	(makes a question)

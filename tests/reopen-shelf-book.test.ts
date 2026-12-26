@@ -19,17 +19,19 @@ vi.mock('../src/reader/reader', () => {
       close: () => void (book.value = null),
       setLanguage: vi.fn(),
       whenMarked: async () => {},
+      showLead: () => () => {},
     }),
   };
 });
 
 const { reader } = await import('../src/app/book-reader');
-const { restoreLastBook } = await import('../src/app/open-book');
+const { openBookFile, restoreLastBook } = await import('../src/app/open-book');
 await import('../src/app/actions');
-const { language, rememberPosition, toasts } = await import('../src/app/state');
+const { language, rememberBookLanguage, rememberPosition, toasts } = await import('../src/app/state');
 const { opening } = await import('../src/app/opening');
 const { openOnShelf } = await import('../src/app/shelf');
 const { openEpub } = await import('../src/epub/epub');
+const { vocabulary } = await import('../src/vocab/vocabulary');
 const { saveBook, shelfBooks } = await import('../src/vocab/db');
 
 const ID = 'Cuentos\nAutora';
@@ -67,6 +69,21 @@ describe('the last book, at the next visit', () => {
     expect(opening.value).toBeNull();
   });
 
+  it('is read in its own language when HiLight was closed while a book in another was opening (25 Dec 2026)', async () => {
+    language.value = 'ja';
+    vi.mocked(openEpub).mockResolvedValue(book);
+    await restoreLastBook();
+    expect(language.value).toBe('es');
+    expect(reader.open).toHaveBeenLastCalledWith(book, 'es', expect.anything());
+  });
+
+  it('is read in the language the reader chose for it, not the one it was kept in', async () => {
+    rememberBookLanguage(ID, 'pt');
+    vi.mocked(openEpub).mockResolvedValue(book);
+    await restoreLastBook();
+    expect(language.value).toBe('pt');
+  });
+
   it('opens at its start when its kept place is beyond its end', async () => {
     vi.mocked(openEpub).mockResolvedValue(book);
     rememberPosition(ID, { sectionIndex: 40, scrollFraction: 0 });
@@ -82,5 +99,20 @@ describe('the last book, at the next visit', () => {
     expect(reader.book.value).toBeNull();
     expect(opening.value).toBeNull();
     await vi.waitFor(async () => expect(await shelfBooks()).toEqual([]));
+  });
+
+  // Last in this file: once a file was chosen in a visit, the last book is not reopened.
+  it('gives way to a file chosen while the saved words are still being read (23 Dec 2026)', async () => {
+    const chosen: Book = { ...book, title: 'Otro' };
+    vi.mocked(openEpub).mockResolvedValueOnce(book).mockResolvedValue(chosen);
+    let wordsAreRead = () => {};
+    const load = vi.spyOn(vocabulary, 'load').mockImplementationOnce(() => new Promise((resolve) => (wordsAreRead = resolve)));
+    const restored = restoreLastBook();
+    await vi.waitFor(() => expect(load).toHaveBeenCalled());
+    await openBookFile(new File(['PKotro'], 'otro.epub'));
+    wordsAreRead();
+    await restored;
+    expect(reader.book.value).toBe(chosen);
+    expect(opening.value).toBeNull();
   });
 });
