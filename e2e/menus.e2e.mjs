@@ -159,3 +159,23 @@ async function assertMenusPressable(page, within, label) {
     await page.waitFor(() => !document.querySelector('.ink-menu'), { message: `${label}: menu closed` });
   }
 }
+
+/** Escape pressed in the very moment a menu opens closes it: the menu listens from when it is there to be seen. */
+export async function escapeAsAMenuOpensClosesIt(ctx) {
+  const page = await ctx.newPage({ width: 375, height: 812 });
+  await page.goto(ctx.appUrl);
+  await page.waitFor(() => document.querySelector('.ink-pill'), { message: "the start page's language menu" });
+  await page.evaluate(
+    () =>
+      new Promise((pressed) => {
+        new MutationObserver((_, observer) => {
+          if (!document.querySelector('.ink-menu')) return;
+          observer.disconnect();
+          document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+          pressed();
+        }).observe(document.body, { childList: true, subtree: true });
+        document.querySelector('.ink-pill').click();
+      }),
+  );
+  await page.waitFor(() => !document.querySelector('.ink-menu'), { message: 'Escape closes the menu that has just opened' });
+}

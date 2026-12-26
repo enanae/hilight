@@ -10,10 +10,11 @@ A browser keeps one storage for each host name, whatever comes after the slash. 
 
 ## How it is updated
 
-- The organisation's repository holds one workflow, [`tools/dev-site/caller.yml`](../tools/dev-site/caller.yml). About every fifteen minutes it runs [`dev-site.yml`](../.github/workflows/dev-site.yml) from the branch `dev` here. GitHub may start a timetable late when it is busy.
+- The organisation's repository holds one workflow, [`tools/dev-site/caller.yml`](../tools/dev-site/caller.yml). Its timetable asks for a run of [`dev-site.yml`](../.github/workflows/dev-site.yml) from the branch `dev` here every fifteen minutes, but GitHub starts far fewer: in the first night (25 to 26 Dec 2026) builds were about four hours apart. The commits "Take up dev …" in that repository show when each build began and from which commit.
 - When there is a new commit on `dev`, that commit is built, opened in a browser as a new reader, and published there. When the build or the check fails, the last dev site stays up.
 - The workflow has the rights of the organisation's repository only. It cannot change this repository or the live site.
-- To build it at once, press **Run workflow** under Actions in the organisation's repository.
+- To test something just merged, press **Run workflow** under Actions in the organisation's repository, and compare the commit on the start page.
+- If the timetable stops, commit any small change to the workflow file there. That started it on 25 Dec 2026, when it had not run once in four hours.
 
 ## What differs from the live site
 
