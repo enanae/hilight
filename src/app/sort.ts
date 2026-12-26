@@ -3,7 +3,7 @@
  * book, starts a sort, saves what each step decides at once (so the page shows it, SP8), and keeps a sort that was
  * closed half done so that the start screen can offer "Carry on". The rules of a sort are in pile/pile.ts.
  */
-import { effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
 import { keptSetting } from '../kept-setting';
 import { bulkMarksOf, metIn } from '../diary/sittings';
 import { readSessionSize, type SessionSize } from '../practice/settings';
@@ -33,19 +33,24 @@ export const SORT_SIZE_KEY = 'hilight-sort-size';
 /** How many words a sort takes: 5, 12 or 20, as in Practice, 5 unless the reader chose otherwise (Ane, 10 Dec). */
 export const sortSize = keptSetting<SessionSize>(SORT_SIZE_KEY, { read: readSessionSize, write: String });
 
-/** The sort under way, or the one closed half done; null when there is none. */
-export const sort = signal<Sort | null>(readSort());
-
-effect(() => void writeStored(SORT_KEY, sort.value ? JSON.stringify(sort.value) : ''));
+/**
+ * The sort under way, or the one closed half done; null when there is none. A sort closed or finished in another tab is
+ * this tab's too (it offered to carry on with one already finished there), but never in place of the one on screen.
+ */
+export const sort = keptSetting<Sort | null>(SORT_KEY, {
+  read: readSort,
+  write: (value) => (value ? JSON.stringify(value) : ''),
+  followsTabs: () => modal.peek() !== 'sort',
+});
 
 /** Only these words (one sitting's, from the diary, story SP10) while Sort is open; null for every word. */
 export const sortOnly = signal<ReadonlySet<string> | null>(null);
 /** The name of that sitting, as the diary heads it ("Friday 4 December, evening"), for the start screen. */
 export const sortSitting = signal<string | null>(null);
 
-function readSort(): Sort | null {
+function readSort(stored: string | null): Sort | null {
   try {
-    return cleanSort(JSON.parse(readStored(SORT_KEY) || 'null'));
+    return cleanSort(JSON.parse(stored || 'null'));
   } catch {
     return null;
   }

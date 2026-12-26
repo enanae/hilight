@@ -13,8 +13,8 @@ export interface KeptAs<T> {
   read(stored: string | null): T;
   /** What to store for a value; null leaves what is stored as it is. */
   write(value: T): string | null;
-  /** False for a setting that each tab keeps for itself until it is opened again. */
-  followsTabs?: boolean;
+  /** False for a setting that each tab keeps for itself until it is opened again; a question when that is so only at times. */
+  followsTabs?: boolean | (() => boolean);
   /** What it is at first, as it would be stored: not stored until it has been something else (see onceChosen). */
   first?: string | null;
 }
@@ -36,6 +36,7 @@ export function keptSetting<T>(key: string, { read, write, followsTabs = true, f
   });
   if (followsTabs) {
     followers.set(key, () => {
+      if (typeof followsTabs === 'function' && !followsTabs()) return;
       const stored = readStored(key);
       if (stored === null || stored === known) return;
       known = stored;

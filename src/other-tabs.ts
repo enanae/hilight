@@ -24,3 +24,25 @@ export function betweenTabs(channel: string | undefined, hear: (told: StoredRows
   });
   return (told) => others.postMessage(told);
 }
+
+/** How long a tab waits for another at the same work: a phone may have put that one to sleep. */
+const WAIT_FOR_OTHER_TAB_MS = 5000;
+
+/**
+ * Do `work` while no other tab does work of this name, in the order the tabs asked. A browser without locks does it at
+ * once, and so does a tab that has waited too long: the work must be safe to do twice.
+ */
+export async function oneTabAtATime(name: string, work: () => Promise<void>): Promise<void> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return work();
+  let started = false;
+  const now = (): Promise<void> => {
+    started = true;
+    return work();
+  };
+  try {
+    await navigator.locks.request(name, { signal: AbortSignal.timeout(WAIT_FOR_OTHER_TAB_MS) }, now);
+  } catch (error) {
+    if (started) throw error;
+    await work();
+  }
+}

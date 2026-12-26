@@ -39,6 +39,7 @@ import type { Book, WordLevel } from '../types';
 import { isKeptWhole } from '../text/analysers/kept-splits';
 import { inTime } from '../in-time';
 import { whileItMoves } from '../while-it-moves';
+import { oneTabAtATime } from '../other-tabs';
 import { keptBookName, namedAs, namingShownBook } from './shown-book-name';
 import { keepAsOneWord } from './corrections';
 import { bothPacksFromBackup, readAsThePackDoes, readByWordsMarkedBefore } from './both-japanese-packs';
@@ -459,8 +460,15 @@ async function keepMarkedWordsWhole(language: string): Promise<void> {
   keepAsOneWord(language, await splitByThePack(wordsMarkedSince(language, since), language, await analyserBookText.blocks()));
 }
 
-/** Move words saved without the pack to the keys it gives, with undo. */
+/**
+ * Move words saved without the pack to the keys it gives, with undo. One tab at a time: a new Chinese script is followed
+ * by every open tab, the one it was chosen in first, and the others then find the words moved.
+ */
 async function convertSavedWords(language: string): Promise<void> {
+  if (savedWordsToConvert(language)) await oneTabAtATime(`convert-saved-words-${language}`, () => convertHere(language));
+}
+
+async function convertHere(language: string): Promise<void> {
   if (!savedWordsToConvert(language)) return;
   const key = conversionKey(language);
   const first = !convertedLanguages().includes(key);

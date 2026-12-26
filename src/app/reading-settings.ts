@@ -73,8 +73,8 @@ export const referenceSplit = keptSetting('hilight-ref-split', { read: (stored) 
 export const CHINESE_VARIANT_KEY = 'hilight-chinese-variant';
 export const CHINESE_READING_KEY = 'hilight-chinese-reading';
 // Stored only once it is a choice (F-042): until the reader chooses, the first Chinese book sets it (chinese-from-book.ts).
-// Each tab keeps it until it is opened again: a change moves every saved Chinese word to the other script, once.
-export const chineseVariant = keptSetting(CHINESE_VARIANT_KEY, { ...onceChosen(oneOf<'tw' | 'cn'>(['tw', 'cn'], 'tw')), followsTabs: false });
+// A change moves every saved Chinese word to the other script: one open tab does it, and all follow (analysers.ts).
+export const chineseVariant = keptSetting(CHINESE_VARIANT_KEY, onceChosen(oneOf<'tw' | 'cn'>(['tw', 'cn'], 'tw')));
 /** How Chinese readings are written: pinyin, Zhuyin, or both (see text/chinese-script.ts). Pinyin unless the reader chose. */
 export const chineseReadingStyle = keptSetting(CHINESE_READING_KEY, oneOf<'pinyin' | 'zhuyin' | 'both'>(['pinyin', 'zhuyin', 'both'], 'pinyin'));
 
