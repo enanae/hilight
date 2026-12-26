@@ -72,7 +72,6 @@ get together	to meet socially
 keep in touch	to stay in contact
 stay in touch	to stay in contact
 all at once	suddenly; together
-or something	used when you are not sure
 and so on	and similar things
 and stuff	and similar things
 in the middle of nowhere	far from any town
@@ -85,7 +84,6 @@ no wonder	it is not surprising
 not at all	in no way; you are welcome
 to make matters worse	to add to the problem
 what is more	and also
-oh well	used to accept a bad result
 come on	hurry; please; stop that
 come to think of it	now that I think of it
 come across	to find by chance
@@ -170,7 +168,6 @@ fall apart	to break; to lose control
 fall behind	to be slower
 fall through	to fail
 fall into place	to become clear
-feel free	you are welcome to
 find fault with	to criticize
 for the time being	for now
 for once	this one time
@@ -185,19 +182,13 @@ give * the creeps	to make someone feel scared or uneasy
 give * the cold shoulder	to ignore someone on purpose
 give a damn	to care
 give or take	approximately
-good heavens	used to show surprise
-goodness gracious	used to show surprise
 hands down	easily
-here we go	used when something begins
-how dare you	used to express anger
 how's it going	a greeting
 what's going on	what is happening
 what's the matter	what is wrong
 what's wrong	what is the problem
 what's the deal	what is happening
 what's the point	why do it
-what the hell	used to show anger or surprise
-what on earth	used for strong surprise
 you bet	certainly
 you never know	things can be surprising
 I beg your pardon	please repeat; sorry
@@ -223,7 +214,6 @@ like I said	as I said before
 look on the bright side	to be positive
 mind your own business	do not interfere
 mind you	please note
-my goodness	used to show surprise
 my pleasure	you are welcome
 none of your business	it is private
 now and then	sometimes
@@ -250,7 +240,6 @@ you name it	anything
 # Found in 176,000 words of web text (UD English EWT) on 25 Dec 2026 and meant as the expression there, but kept off the page
 # until then because nobody had read their uses:
 be born	to come into the world, to start life
-be the case	to be true, to be so
 get away with	to do something wrong and not be punished for it
 get around to	to do something at last, after meaning to for some time
 get hold of	to find or get; to reach (someone, by phone for example)
@@ -329,7 +318,6 @@ shut off	to turn off, to stop
 side with	to support one person or group against another
 single out	to choose one from a group
 sit up	to move from lying to sitting; to sit with a straight back
-so to speak	used after words that are not meant exactly as they are said
 sort out	to put in order; to solve
 speak out	to say in public what you think
 speak up	to speak louder; to say what you think
@@ -357,3 +345,1738 @@ at this rate	if things continue in this way
 break the bank	to cost too much
 a great many	a large number of
 as you go	while you are doing it
+be like	to be similar to, to resemble
+have to	must, to need to
+need to	to have to, must
+a few	some, a small number of
+would like	to want, to wish for (a polite way to say it)
+at least	not less than; if nothing else, anyway
+look for	to try to find, to search for
+be able to	can, to have the ability to
+look at	to turn your eyes to, to watch; to think about, to examine
+according to	as said by, as shown in; in line with
+the one	the person, the thing
+come back	to return
+go back	to return; to have existed since
+such as	for example, like
+show up	to arrive, to appear
+even though	although, despite the fact that
+ask for	to say that you want, to request
+how much	what amount; what price
+find out	to discover, to learn
+this year	in the current year, the current year
+take care of	to look after; to deal with
+based on	having as a starting point, made from
+come in	to enter; to arrive
+instead of	in place of, rather than
+so many	such a large number (of)
+come from	to have as your home or origin; to be caused by
+go on	to continue; to happen; to start (a trip, a diet)
+look forward to	to be happy about something that is going to happen
+pick up	to lift; to collect; to learn without much effort
+too much	more than is good or needed
+set up	to prepare, to arrange; to start (a business)
+go out	to leave the house; to stop burning or shining; to be in a relationship
+in front of	before, facing; where someone can see or hear
+plan on	to intend to, to expect
+take the time	to make the effort, to use your time for something
+for example	as one case of many, for instance
+as a result	because of this, so
+the next day	on the day after
+speak to	to talk to
+in order to	so that you can, with the aim of
+at night	when it is dark, during the night
+good luck	I hope it goes well for you; good fortune
+hear from	to get a letter, a call or news from
+rather than	instead of, and not
+prior to	before
+you guys	you, all of you
+wait for	to stay until someone comes or something happens
+right now	at this moment; immediately
+in town	in the city, in this town
+go through	to pass from one side to the other; to experience something hard; to look at carefully
+nice and	pleasantly, as it should be
+no longer	not any more
+very much	a lot, greatly
+meet with	to have a meeting with; to get as a reaction, to experience
+every time	each time, whenever
+as much	the same amount
+at the same time	at one moment, together; but also, however
+be called	to have as a name
+like that	in that way, of that kind
+by the way	used to add something that has little to do with the subject
+every day	on each day, daily
+too many	more than is good or needed
+put in	to place inside; to spend (time, work); to install
+next to	beside, very near
+how long	how much time; what length
+in the future	at some time to come; from now on
+get on	to step into (a bus, a train); to be friends; to continue
+be right	to be correct, to have the right answer
+think about	to have in your mind, to consider
+in general	mostly, usually; as a whole
+be around	to be near, to be present; to exist
+how many	what number of
+on time	not late, when planned
+last time	on the time before this one
+take off	to remove; to leave the ground (a plane); to leave
+on the other hand	from another point of view, but
+have no idea	not to know at all
+suffer from	to be ill with, to have (a problem or pain)
+in office	having an official position, in power
+at first	in the beginning
+give up	to stop trying; to stop doing or having
+in addition	also, as well
+or something	or another thing like that
+for some reason	nobody knows why
+in my opinion	I think
+at some point	at a time that is not known exactly
+take on	to accept (work, a duty); to employ; to compete against
+great job	well done
+outside of	not in, beyond; except for
+feel free	you are welcome to, do it if you want
+get there	to arrive; to succeed in the end
+at best	even if everything goes well, and not more than that
+in charge	having control, responsible
+in advance	before it happens, ahead of time
+carry out	to do, to complete (a plan, an order)
+at this point	now, at this moment
+other than	except for, apart from
+in place	ready and working; in the right position
+grow up	to become an adult
+be the case	to be true, to be so
+if possible	if it can be done
+as follows	as listed next
+want to know	to wish to be told
+could use	to be able to use; to want, to be glad to have
+in person	by being there yourself, not by phone or letter
+on top of	on the highest part of; in addition to
+worth it	good enough for the time, money or effort
+have fun	to enjoy yourself
+right away	immediately, at once
+take care	to be careful; goodbye
+arrive at	to reach, to get to
+apart from	except for; as well as
+result in	to cause, to lead to
+almost all	nearly every one, nearly the whole
+all the time	always; very often
+run away	to escape, to leave by running
+with regard to	about, concerning
+don't worry	there is no need to be afraid or sad
+get back to	to return to; to answer later
+for instance	for example
+somewhere else	in another place, to another place
+stop in	to visit for a short time on the way
+around the world	in every part of the world; from one country to the next
+enter into	to start, to make (an agreement, a discussion)
+for the sake of	to help, for the good of; because of
+carry on	to continue
+get out	to leave, to escape; to become known
+search for	to look for, to try to find
+in particular	especially
+fall into	to drop into; to get into without meaning to
+no such thing	something that does not exist
+on the phone	talking by telephone
+go after	to chase, to try to catch or get
+in spite of	despite, without being stopped by
+wake up	to stop sleeping; to make someone stop sleeping
+do not want	not to wish to have
+for the rest	apart from that, as for everything else
+for the rest of	for all the time that is left of
+take out	to remove from inside; to go out with and pay for
+make up	to invent; to form, to be the parts of; to become friends again
+for sure	without doubt, certainly
+in time	early enough; after a while
+please find attached	I am sending with this message
+depending on	changing with, decided by
+get into	to enter; to become interested in; to end up in (trouble)
+in the end	finally, after everything
+well done	good work, congratulations; cooked all the way through
+that much	as large an amount as that
+a little bit	slightly; a small amount
+save up	to keep money until you have enough
+not to mention	and also, and even more so
+call back	to phone again, to return a call
+keep in mind	to remember, to think of
+around the corner	very near; coming very soon
+by the time	when, before the moment that
+join in	to take part
+no doubt	certainly, probably
+engage in	to take part in, to do
+take a look	to look at something for a short time
+not one	none at all
+anywhere else	in any other place, to any other place
+good thing	it is lucky that; something good
+above all	most importantly
+to death	until someone dies; extremely
+hang up	to end a phone call; to put on a hook
+in business	working as a company; ready to start
+in public	where other people can see or hear
+in the long run	after a long time, in the end
+in light of	because of, when you think of
+in mind	in your thoughts
+follow up on	to do more about something, to check again
+as soon as possible	with no delay, at the earliest time you can
+kind of	a type of; rather, somewhat
+no problem	you're welcome; sure, it is easy
+by far	by a large amount, more than any other
+by chance	without being planned
+by heart	from memory, word for word
+by hand	using your hands, not a machine
+by mistake	without meaning to
+by no means	not at all
+all of a sudden	suddenly
+all over	everywhere in; finished
+all right	good enough, OK; safe and well; yes
+as if	in a way that looks like, as it would be when
+as though	as if
+as well	also, too
+as usual	in the way that normally happens
+as for	when we talk about, about
+as yet	until now
+at once	immediately; at the same time
+at last	finally, after a long wait
+at times	sometimes
+at random	without a plan or order
+at ease	relaxed, comfortable
+at risk	in danger
+at stake	that can be won or lost
+a great deal	a lot
+a number of	several, some
+break down	to stop working; to start crying; to separate into parts
+break up	to end a relationship; to separate into pieces
+break into	to enter by force; to start suddenly (a run, a laugh)
+break out	to start suddenly (a war, a fire); to escape
+bring about	to cause
+call off	to cancel
+calm down	to become less angry or excited
+catch up	to reach the same place or level
+cheer up	to become happier, to make happier
+cut down	to reduce; to make a tree fall by cutting
+cut off	to remove by cutting; to separate; to stop
+fall asleep	to start to sleep
+fed up	annoyed and bored, tired of
+fill in	to complete with information; to replace someone
+from time to time	sometimes
+get along	to be friendly with each other; to manage
+get away	to escape; to go on holiday
+get over	to feel well again after; to stop being sad about
+get rid of	to throw away, to remove
+get up	to leave your bed; to stand up
+give away	to give for free; to show a secret
+give in	to stop fighting, to agree in the end
+give birth	to have a baby
+go over	^ to check, to look at again
+go without	to manage although you do not have
+hold on	to wait; to keep your hand round something
+hold up	to delay; to support, to lift
+in a hurry	having little time, quickly
+in a row	one after another; in a line
+in a way	partly, from one point of view
+in any case	whatever happens, anyway
+in case	because something might happen; if
+in common	shared by two or more people or things
+in detail	with all the small facts
+in favour of	for, supporting
+in favor of	for, supporting
+in front	ahead, before the others
+in order	arranged well, as it should be
+in search of	looking for
+in short	to say it in a few words
+in terms of	when you think about, as regards
+in the first place	from the beginning; as the first reason
+in the meantime	during the time before something happens
+in the middle of	in the centre of; busy with
+in the way	^ stopping someone from passing
+in touch	having contact by phone or letter
+in trouble	having problems, likely to be punished
+in turn	one after another; as a result of that
+in vain	without success
+just about	almost
+keep up	to go as fast as others; to continue
+keep an eye on	to watch, to look after
+leave behind	to go away without; to forget to take
+leave out	not to include
+let down	to disappoint
+let go	to stop holding
+little by little	slowly, a small amount at a time
+look after	to take care of
+look out	to be careful
+look up	to search for in a book or list; to raise your eyes; to get better
+look up to	to admire, to respect
+look into	to try to find the facts about
+lose weight	to become thinner
+make up your mind	to decide
+make up one's mind	to decide
+make use of	to use
+more or less	almost, about
+more and more	an amount that keeps growing
+no matter	it is not important; whatever
+now that	because now
+of its own	that belongs only to it
+on behalf of	for, as the voice of
+on board	on a ship, plane or train
+on fire	burning
+on foot	walking
+on the contrary	just the opposite is true
+on the one hand	from one point of view
+on the way	while going somewhere; coming soon
+on the whole	in general, mostly
+on the verge of	very near to, about to
+on your own	alone; without help
+on one's own	alone; without help
+once again	one more time
+once more	one more time
+once upon a time	a long time ago (at the start of a story)
+out of breath	breathing fast after running
+out of order	not working
+out of the question	not possible, not allowed
+over and over	many times
+pass away	to die
+pass out	to lose consciousness; to give to each person
+point out	to say, to show something that others may not have noticed
+put off	to delay until later; to make someone dislike
+put on	to dress yourself in; to switch on; to gain (weight)
+put out	to stop a fire or a light; to put outside
+put up with	to accept something unpleasant without complaining
+put up	to build; to fix on a wall; to give a bed to
+put down	to stop holding; to write; to insult
+regardless of	without being influenced by
+run into	to meet by chance; to hit with a car
+run out	to be used up
+run over	^ to hit with a car
+see off	to go to the station or airport to say goodbye
+set off	to start a journey; to make explode or ring
+set out	to start a journey; to start with an aim
+shake hands	to hold someone's hand as a greeting
+shut up	to stop talking (rude)
+side by side	next to each other
+so to say	as you might say
+sooner or later	at some time in the future, for certain
+stand for	to mean, to be short for; to accept
+stand up	to rise to your feet
+stand up for	to defend
+step by step	slowly, one part after another
+take advantage of	to use well; to use someone unfairly
+take after	to be like (a parent)
+take apart	to separate into pieces
+take back	^ to return; to say that you were wrong to say something
+take for granted	to expect always to have, not to value
+take into account	to think about when you decide
+take over	to get control of, to do instead of someone
+take part	to join in
+take up	to start (a hobby); to use (space, time)
+thanks to	because of, with the help of
+the other day	a few days ago
+throw away	to put in the rubbish
+throw up	to be sick, to vomit
+to some extent	partly
+to a certain extent	partly
+try on	to put on clothes to see if they fit
+turn into	to become
+turn off	to stop a machine or light; to leave a road
+turn on	to start a machine or light
+turn out	to be in the end; to be found to be
+turn up	to arrive; to make louder
+turn around	to face the other way
+up to date	modern, with the newest information
+upside down	with the top at the bottom
+used up	with nothing left
+wear out	to use until it is no longer good; to make very tired
+what about	used to suggest something or to ask about something
+whether or not	if it is true or if it is not
+with respect to	about
+with the help of	using, helped by
+without doubt	certainly
+work on	to spend time making or improving
+year after year	for many years
+one by one	separately, one after another
+nothing but	only
+anything but	not at all
+all but	almost; all except
+slow down	to go or make less fast
+look like	to seem to be, to have the same look as
+feel like	to want; to have the feeling of
+find oneself	to notice where you are or how you are
+go by	to pass; to travel by (car, train); to be known as
+go away	to leave
+go with	to accompany; to look good together with; to choose
+stay up	not to go to bed
+stick to	to continue with, not to change
+think of	to have as an idea; to have an opinion about; to remember
+think over	to consider carefully
+used to	did often in the past; familiar with
+in love	loving someone very much
+be in love	to love someone very much
+at the moment	now
+at present	now
+at the time	then, in that period
+for a while	for some time
+for ever	always, without end
+for good	^ always, without end
+for free	without paying
+for now	until something changes
+for long	for much time
+long ago	far back in the past
+ever since	from that time until now
+even so	although that is true
+even then	although that happened
+except for	not including
+according to plan	as you had planned
+in the air	above the ground; not yet decided
+in the distance	far away but still possible to see or hear
+in the dark	with no light; not told about something
+in the open	^ outside; no longer secret
+in silence	without speaking
+in tears	crying
+in pain	hurting
+in danger	likely to be hurt
+in return	as an exchange for something
+in charge of	having control of, responsible for
+in addition to	as well as
+in comparison with	when compared with
+in response to	as an answer to
+in the face of	although there is (danger, difficulty)
+in the course of	during
+on account of	because of
+by means of	using
+by virtue of	because of
+for fear of	because you are afraid of
+at the expense of	with harm to
+at the mercy of	not able to stop someone or something from hurting you
+make a difference	to change things, to have an effect
+make an effort	to try hard
+make way	to let others pass
+have a look	to look at something for a short time
+have in mind	to be thinking of, to plan
+have a point	to say something true or sensible
+take a seat	to sit down
+take a break	to rest for a short time
+take a walk	to go for a walk
+take a deep breath	to breathe in slowly and deeply
+take one's time	not to hurry
+take time	to need a long time
+take a chance	to do something although it may fail
+do one's best	to try as hard as you can
+do your best	to try as hard as you can
+change your mind	to decide something different
+keep a secret	not to tell anyone something
+tell the truth	to say what is true
+catch fire	to start to burn
+lose touch	to stop having contact
+lose one's temper	to become very angry
+catch sight of	to see suddenly
+burst into tears	to start crying suddenly
+get lost	to lose your way; as a rude order: go away
+carry away	to take to another place; to make too excited to think clearly
+clear up	to make tidy; to explain; to become sunny
+close down	to stop being open for business
+drop out	to leave a school or a race before the end
+drop by	to visit for a short time without a plan
+fall over	to fall to the ground
+get by	to have just enough to live
+get off	to leave (a bus, a train); to avoid punishment
+get down	to go lower; to make sad
+get better	to become well again; to improve
+get worse	to become less good, to become more ill
+get married	to become husband or wife
+get divorced	to end a marriage by law
+get hurt	to be injured
+give back	to return to the person who had it
+give out	to give to many people; to stop working
+give off	to send out (heat, light, a smell)
+hand out	to give one to each person
+hand over	to give to someone else
+head for	to go towards
+hold back	to stop from moving or speaking; to keep secret
+keep away	to stay far from; to make stay far from
+keep out	not to go in; to stop from coming in
+kick out	to force to leave
+knock out	to make unconscious; to beat in a competition
+knock down	to hit so that someone or something falls
+knock over	to push so that something falls
+lay off	to stop employing because there is no work
+lead to	to cause; to go as far as
+let out	to allow to leave; to make (a sound)
+live up to	to be as good as expected
+lock up	to close with a key; to put in prison
+look back	to think about the past; to turn your head to see behind you
+look through	to read quickly; to see from one side to the other
+look out for	to try to notice; to protect
+look over	to check quickly
+mess up	to do badly; to make dirty or untidy
+mix up	to think that one thing is another; to put in the wrong order
+move on	to start something new; to continue to another place
+move in	to start to live in a new home
+move out	to leave your home for good
+pass on	to give or tell to the next person; to die
+pull out	to take out; to stop taking part
+pull down	to destroy (a building); to move lower
+put together	to build from parts; to make into one
+put back	to return to where it was; to delay
+rely on	to need, to trust
+run down	to use up slowly; to hit with a car; tired and ill
+show off	to try to make people admire you
+shut down	to stop a machine; to close (a business)
+sign up	to put your name on a list, to join
+stand by	to be ready to help; to support; to watch without helping
+start over	to begin again
+stick out	to be further out than the rest; to be easy to notice
+sum up	to say the main points in a few words
+switch on	to start a machine or a light
+switch off	to stop a machine or a light
+take away	to remove; food to eat at home
+take down	to remove from a high place; to write
+talk into	to make someone agree to do something
+tear up	to pull (paper) into small pieces
+think up	to invent
+turn back	to go back the way you came
+turn away	to refuse to let in; to look in another direction
+use up	to use until nothing is left
+warm up	to become warm; to prepare your body for sport
+wipe out	to destroy completely
+believe in	to be sure that something exists or is good
+belong to	to be owned by; to be a member of
+care for	to look after; to like
+care about	to think that something is important
+consist of	to be made of
+succeed in	to manage to do what you wanted
+bring down	to make lower; to make fall
+bring in	to earn; to start using (a law); to ask to help
+bring out	to make easy to see; to publish
+back up	to support; to make a copy of files; to move backwards
+back down	to stop asking for something, to give way
+blow up	to destroy with a bomb, to explode; to fill with air
+blow out	to put out a flame with your breath
+burn down	to destroy by fire, to be destroyed by fire
+clean up	to make clean and tidy
+eat out	to have a meal in a restaurant
+go along with	to agree with, to accept
+hear of	to know that someone or something exists
+hear about	to get news of
+insist on	to say strongly that something must happen
+leave alone	not to touch or trouble
+stop by	to visit for a short time
+step down	to leave an important job
+take pity on	to feel sorry for and help
+up and down	higher and lower; from one end to the other
+back and forth	in one direction and then the other, many times
+here and there	in several places
+now and again	sometimes
+first of all	before anything else
+last but not least	last in the list, but just as important
+in a sense	partly, if you see it in one way
+in place of	instead of
+in view of	because of, when you think of
+in line with	following, agreeing with
+in accordance with	following (a rule or a wish)
+in the hope of	because you want
+in the name of	using as the reason; as the representative of
+in the long term	over a long time to come
+in the short term	over a short time to come
+in the background	behind the main things; not noticed
+in a good mood	happy
+in a bad mood	angry or sad
+in ruins	completely destroyed
+in progress	happening now, not finished
+in practice	in real life, not only as an idea
+in theory	as an idea, but perhaps not in real life
+in secret	without telling other people
+in private	with no other people there
+in full	with nothing left out
+in use	being used
+in fashion	popular at the moment
+in debt	owing money
+in demand	wanted by many people
+in control	having the power to decide
+in contrast	when compared, very different
+in contrast to	very different from
+in contact with	touching; writing or talking to
+in relation to	about; compared with
+in exchange for	given for something else
+in reality	in fact, really
+on duty	working at that time
+on holiday	away from work or school to rest
+on the edge of	at the side of; almost in
+on the point of	about to, very soon going to
+on the basis of	because of, using
+on the spot	immediately; at that same place
+on the run	trying not to be caught
+on the move	travelling, not staying in one place
+on the side	as a second job; next to the main thing
+on good terms	friendly with each other
+on second thoughts	after thinking again
+on edge	nervous
+on display	shown for people to look at
+on its own	alone; without help
+on their own	alone; without help
+on his own	alone; without help
+on her own	alone; without help
+on my own	alone; without help
+under control	working as it should, not dangerous
+under pressure	made to feel worried or hurried
+under the influence of	changed or controlled by; drunk with
+under arrest	held by the police
+under attack	being attacked or criticised
+by the side of	next to
+by then	before or at that time
+by now	before or at this moment
+by nature	from birth, as part of someone's character
+by surprise	when someone does not expect it
+for a moment	for a very short time
+for certain	without doubt
+for a change	to do something different from usual
+for the most part	mostly
+for the better	so that things improve
+for the worse	so that things become less good
+for the purpose of	in order to do
+for lack of	because there is not enough
+for want of	because there is not enough
+for the benefit of	in order to help
+for ages	for a very long time
+hardly ever	almost never
+as a rule	usually
+as of	starting from; until (now)
+as to	about
+as opposed to	and not, rather than
+as regards	about
+as it were	you could say, in a way
+as ever	the same as always
+at a time	separately, in each turn (one at a time)
+at any rate	whatever happens, at least
+at length	for a long time; in the end
+at most	not more than
+at peace	calm; not fighting
+at war	fighting against another country
+at sea	on the ocean; confused
+at large	not caught; in general
+at will	whenever you want
+at dawn	when the sun comes up
+at dusk	when the sun goes down
+at the sight of	when you see
+at the thought of	when you think about
+at the last minute	just before it is too late
+at the very least	not less than, and probably more
+at the latest	not later than
+at the time of	when something happened, during
+at the hands of	because of what someone did
+at the head of	in front of; leading
+at first sight	when you see someone or something for the first time
+at first glance	when you look quickly for the first time
+before long	soon
+from scratch	from the very beginning, with nothing ready
+from the start	since the beginning
+from the beginning	since it started
+from head to toe	over your whole body
+from afar	from a long distance
+from then on	starting at that time and continuing
+out of sight	where it cannot be seen
+out of reach	too far away to take or get
+out of place	not in the right position; not suitable
+out of work	without a job
+out of nowhere	suddenly, when nobody expects it
+out of curiosity	because you want to know
+out of the way	not blocking; far from other places; finished
+out loud	so that other people can hear
+over time	slowly, as months or years pass
+all in all	when you think of everything
+all night long	the whole night
+all day long	the whole day
+all year round	during the whole year
+after a while	some time later
+again and again	many times
+ahead of	in front of; before
+along with	together with
+aside from	except for; as well as
+better off	richer; in a better situation
+close by	near
+common sense	the ability to judge things in a practical way
+every other day	on one day, not the next, and so on
+every so often	sometimes
+few and far between	not many, hard to find
+from day to day	as each day passes
+hand in hand	holding each other's hand; closely connected
+hard of hearing	not able to hear well
+in between	in the middle of two things or times
+inside out	with the inner side on the outside; very well (to know)
+just in time	almost too late, but not
+less and less	an amount that keeps getting smaller
+long since	a long time ago
+no matter what	whatever happens
+no more than	only, at most
+only just	a very short time ago; almost not
+or else	if not; or something bad will happen
+or so	about that number
+quite a few	a fairly large number
+round and round	in circles, many times
+side effect	another result, often a bad one, of a medicine or an action
+so as to	in order to
+so called	known by this name, perhaps wrongly
+so long as	if, on condition that
+some day	at some time in the future
+straight ahead	forwards, without turning
+then again	but when you think about it differently
+through and through	completely
+to and fro	in one direction and then back, many times
+to begin with	as the first thing; at first
+together with	and also; with
+up and running	working
+ups and downs	good times and bad times
+what for	^ why, for what reason
+word for word	using exactly the same words
+worse off	poorer; in a worse situation
+would rather	to prefer to
+might as well	there is no reason not to
+may as well	there is no reason not to
+can't help	to be unable to stop yourself from
+can't stand	to dislike very much
+can't wait	to be very excited about something that is coming
+couldn't help	was unable to stop yourself from
+have got to	must
+have in common	to share, to be alike in some way
+have trouble	to find something difficult
+have a good time	to enjoy yourself
+have a sweet tooth	to like eating sweet things
+take a shower	to wash under running water
+take a bath	to wash in a tub of water
+take a nap	to sleep for a short time in the day
+take a step	to move one foot forward; to do something towards an aim
+take a risk	to do something although it may go wrong
+take action	to do something about a problem
+take effect	to begin to work
+take hold of	to put your hand round
+take notes	to write down the main points
+take notice of	to pay attention to
+take pleasure in	to enjoy
+take pride in	to be proud of
+take shape	to begin to have a clear form
+take sides	to support one person or group against another
+take the place of	to be used or be there instead of
+take someone's hand	to hold a person's hand
+make a promise	to say that you will certainly do something
+make a noise	to produce a sound
+make a fuss	to complain or worry too much
+make a fool of	to make someone look stupid
+make a wish	to hope silently for something
+make an appointment	to arrange a time to meet
+make an exception	not to follow the rule this one time
+make a phone call	to phone someone
+make ends meet	to have just enough money to live
+make fun	to laugh in an unkind way
+make love	to have sex
+make money	to earn or win money
+make peace	to stop fighting
+make progress	to get better, to move forward
+make room	to move so that there is space
+make the bed	to tidy the sheets after sleeping
+make the most of	to use as well as possible
+make trouble	to cause problems
+make it	^ to arrive in time; to succeed
+do a favour	to do something to help
+do a favor	to do something to help
+do harm	to hurt or damage
+do good	to help; to improve things
+do the dishes	to wash the plates after a meal
+do the laundry	to wash clothes
+do the shopping	to buy food and other things
+do nothing but	to do only
+come to life	to start to move; to become exciting
+come to mind	to be remembered or thought of
+come to power	to start ruling a country
+come to terms with	to accept something sad
+come into being	to start to exist
+come about	to happen
+come along	to go somewhere with someone; to appear
+come apart	to separate into pieces
+come around	to visit; to change your opinion
+come down with	to become ill with
+come to nothing	not to succeed
+come upon	to find or meet by chance
+go bad	to become too old to eat
+go for a walk	to walk outside for pleasure
+go for it	do it, try as hard as you can
+go hungry	not to have enough to eat
+go mad	to become crazy; to become very angry
+go crazy	to become crazy; to become very excited
+go to bed	to lie down to sleep
+go to sleep	to start sleeping
+go to waste	not to be used
+go shopping	to visit shops to buy things
+go too far	to do something that others cannot accept
+go on a diet	to eat less to lose weight
+go out of business	to close for ever (a company, a shop)
+go blind	to stop being able to see
+give a hand	to help
+give a speech	to talk to a group of people
+give rise to	to cause
+give way	to break; to let others go first
+give notice	to say officially that you will leave a job or home
+get dressed	to put your clothes on
+get drunk	to drink too much alcohol
+get going	to start, to leave
+get in the way	to stop something from happening
+get into trouble	to do something that you will be punished for
+get in trouble	to do something that you will be punished for
+get on with	to be friendly with; to continue doing
+get on someone's nerves	to annoy someone
+get out of	to leave; to avoid doing
+get out of hand	to become impossible to control
+get tired of	to become bored with
+get the hang of	to learn how to do
+get to know	to become familiar with
+get sick	to become ill
+get stuck	not to be able to move or go on
+get started	to begin
+get caught	to be found doing something wrong
+get up to	to do (something bad); to reach
+get in shape	to become fit
+hold hands	to have your hand in another person's hand
+hold your breath	to stop breathing for a short time
+hold one's breath	to stop breathing for a short time
+hold one's tongue	not to say anything
+keep calm	not to become excited or afraid
+keep going	to continue
+keep one's word	to do what you promised
+keep a promise	to do what you promised
+keep pace with	to move or grow as fast as
+keep silent	not to speak
+keep company	to stay with someone so that they are not alone
+keep watch	to look out for danger
+lose control	to be unable to manage; to become very angry
+lose heart	to stop hoping
+lose interest	to stop wanting to know or do
+lose consciousness	to faint
+lose sight of	to stop being able to see; to forget
+lose one's way	not to know where you are
+lose your temper	to become very angry
+lose hope	to stop believing that things will improve
+pay a visit	to go to see someone
+play a role	to be important in; to act as
+play a part	to be important in; to act as
+play a trick on	to do something to fool someone
+put an end to	to stop
+put pressure on	to try to force
+put to bed	to help a child go to sleep
+put to use	to use for something good
+put to death	to kill as a punishment
+put in charge	to give control to
+put on weight	to become fatter
+put forward	to suggest
+put aside	to save for later; to stop thinking about
+run for office	to try to be elected
+run away with	to leave secretly with
+run low	to be almost used up
+run a risk	to do something although it may go wrong
+run errands	to go out to do small jobs
+set an example	to behave in a way that others can copy
+set fire to	to make burn
+set free	to let go, to let out of prison
+set foot in	to enter
+set sail	to begin a journey by boat
+set the table	to put plates and knives on the table
+set in	to begin and seem likely to continue
+set aside	to save for a special use
+set apart	to make different from others
+set one's mind to	to decide to try hard at
+tell a lie	to say something that is not true
+tell lies	to say things that are not true
+tell off	to speak angrily to someone who did wrong
+fall ill	to become sick
+fall in love with	to begin to love
+fall to pieces	to break; to lose control
+fall silent	to stop talking
+fall victim to	to be hurt by
+fall short	not to be enough, not to be as good as hoped
+break a promise	not to do what you promised
+break off	to stop suddenly; to separate a piece from
+break through	to get past something in the way
+break the law	to do something illegal
+break one's heart	to make someone very sad
+cannot help	to be unable to stop yourself from
+cast a spell	to use magic on someone
+draw attention to	to make people notice
+drive crazy	to make very angry or excited
+drive away	to make leave; to leave by car
+earn a living	to get enough money to live
+find guilty	to decide in court that someone did a crime
+find one's way	to discover the right road or method
+follow suit	to do the same as someone else did
+follow in someone's footsteps	to do the same as someone did before you
+grow apart	to become less close as friends or a couple
+lend a hand	to help
+lie in wait	to hide, ready to attack
+look the other way	to pretend not to see something wrong
+raise one's voice	to speak louder, often in anger
+reach out	to stretch out your arm; to offer or ask for help
+shake one's head	to move your head from side to side to say no
+nod one's head	to move your head up and down to say yes
+shrug one's shoulders	to lift your shoulders to show that you do not know or care
+show around	to lead a visitor through a place
+stand in line	to wait in a row of people
+stay away	not to go near
+strike up	to start (a conversation, a friendship)
+swear in	to make someone promise officially to do a job well
+think highly of	to have a good opinion of
+think nothing of	to do easily, as if it were normal
+throw a party	to have a party at your home
+throw out	to put in the rubbish; to force to leave
+turn a blind eye	to pretend not to see something wrong
+turn pale	to lose the colour in your face
+turn red	to become red in the face because you are ashamed or angry
+turn one's back on	to refuse to help
+turn over a new leaf	to start to behave better
+in the open air	outside
+in short supply	not easy to get, less than people need
+at a time when	during the period when
+take to	^ to begin to like; to start doing often
+hand in	^ to give to a teacher or an official
+take in	^ to understand; to give a home to; to trick
+had better	^ should, would be wise to
+get even	^ to hurt someone who hurt you
+sleep in	^ to sleep longer than usual
+all along	^ the whole time
+a good deal	a lot; a good price
+call for	to demand, to need; to phone to ask for
+come out	to appear; to leave a place; to become known; to end in a certain way
+go off	to explode, to ring; to leave; to go bad (food); to happen
+hold on to	to keep, not to let go of
+keep up to date	to give or get the newest information
+make out	to see or hear with difficulty; to write (a cheque); to manage; to kiss for a long time
+put on hold	to make wait on the phone; to delay
+turn over	to move so that the other side is on top; to give to the police or an official
+caught up in	too much involved in
+as good as	equal to, no worse than; almost
+back up and running	working again
+amped up	excited, full of energy
+be suppose to	to be expected to (a wrong spelling of "be supposed to")
+clear as print	very easy to understand
+come in useful	^ to be useful
+cross the river	^ to die
+do the job	to work well
+get in touch	to contact, to write or call
+hatch up	to invent (a plan)
+in consequence	as a result
+in pampers	still a baby
+in short pants	quite young
+keep the book	^ to help actors who forget their words
+leave be	^ to leave alone; not to disturb
+leave for dust	to go much faster than someone else
+mask off	to cover so that paint does not touch
+mini splints	a kind of air conditioner (a wrong spelling of "mini splits")
+missing in time	^ having happened so long ago that it is lost or forgotten
+neck in neck	very close in a race (a wrong spelling of "neck and neck")
+nil by mouth	nothing may be eaten or drunk
+not to speak of	^ and also, and even more so
+old in the tooth	old, aged
+on horseback	on the back of a horse
+one's own master	able to decide for yourself
+out of one's wits	insane, crazy
+pull down the curtain	to bring something to an end
+pull the long bow	to exaggerate; to tell tall tales
+put in an oar	to interfere
+put in one's oar	to interfere
+put one's oar in	to interfere
+put someone's back up	to annoy someone
+put the finger on	to tell the police about; to say exactly what something is
+rolling in dough	rich
+shit with	^ to fool or try to fool someone, to be deceitful
+squeal on	to tell the police about
+take a cotton to	to become fond of something
+take a shining to	to become fond of something
+take in turn	^ to do something one after another
+tattle on	to tell a teacher or parent what someone did wrong
+this year's	of the current year
+throw the hatchet	to exaggerate; to tell tall tales
+to be truthful	honestly, to tell the truth
+truss up	to tie up
+tumble in	to lean inward; to fall in
+turn the trick	to work, to be enough
+add salt to injury	to make a bad thing even worse
+backwards and forwards	in one direction and then back, many times
+bang into	to hit by accident
+be ashamed	to feel shame
+be awake	not to be sleeping
+be based on	to have as a starting point
+be bored	to have nothing interesting to do
+be silent	not to speak
+be worried	to be afraid that something bad will happen
+beat the bushes	to look everywhere for
+bend the elbow	to drink alcohol
+between the sheets	in bed; having sex
+bitch and moan	to complain a lot (rude)
+boot out	to force to leave
+bottom drops out	everything suddenly fails
+chew on one's nails	to bite your nails because you are nervous
+clock onto	to notice, to understand
+close out	^ to finish; to sell everything that is left
+come on in	^ please enter
+cop onto	to begin to understand
+dark up	^ to become darker
+darken up	to become darker, to make darker
+despite oneself	although you try not to
+end off	^ to finish
+fat up	^ to make fat
+flay someone alive	to criticise or punish someone very hard
+for sour apples	at all (after "can't": very badly)
+from that time on	^ always after that
+freeze onto	to become stuck to because of ice
+from the gecko	from the very beginning (a wrong spelling)
+fur out	to make a wall level with strips of wood
+gee along	to go faster (said to a horse)
+give it large	^ to enjoy yourself noisily
+go down the tube	to fail completely
+go to the bad	^ to begin to live a criminal life
+head over ears	deeply (in love)
+hello there	^ hello
+here goes	^ I am going to try now
+hit and run	^ a road accident where the driver does not stop
+hold it together	^ to stay calm
+hook up on	to connect to
+in mass	^ all together, in large numbers
+in retreat	moving back, losing
+in season	^ at the best time of the year for eating or doing
+in trade	^ in exchange
+interact with	to talk to and work with; to have an effect on
+into place	^ to the right position
+janked up	broken, messy
+jell out	to become firm
+join the majority	^ to die; to do as most people do
+jump all over	to criticise strongly
+jump onto	to get quickly on top of
+kick over	^ to make fall with your foot; to start (an engine)
+knot off	to finish with a knot
+lay it on	to praise too much
+lug out	to carry something heavy outside
+make a mistake	to do something wrong
+next store	^ next door (a wrong spelling)
+nail in one's coffin	one more thing that leads to failure
+nip in the butt	to stop at an early stage (a wrong spelling of "nip in the bud")
+no biggie	it is not important
+no holes barred	with no rules or limits (a wrong spelling of "no holds barred")
+off one's own back	without being asked
+on mass	^ all together, in large numbers
+on swole	swollen, very big
+on the telephone	talking by phone
+peter out	^ to become less and less and then stop
+plunge into	to jump or fall into; to start suddenly
+pour over	to let liquid run onto; to read very carefully
+pull up short	^ to stop suddenly
+push one's way in	to enter by pushing others
+put one's back into	to work very hard at
+rail out	to complain angrily
+render off	to melt the fat from meat
+run to the hills	to run away
+set onto	^ to make attack
+sing the blues	to sing sad songs; to feel sorry for yourself
+sit upon	^ to be placed on
+smoke like a furnace	to smoke very often
+soap off	to wash with soap
+stock out	^ to have none left to sell
+storm cats and dogs	to rain very hard
+sure up	^ to make stronger (a wrong spelling of "shore up")
+swing over	to visit for a short time
+take a sight	to make a rude sign with your hand at your nose
+take the hint	to understand what someone suggests without saying it
+take to the field	^ to go out to play or to fight
+the day before	on the previous day
+the deuce	added to a question to show surprise or anger
+the hairy hell	added to a question to show anger
+this second	^ right now
+throw the bull around	to chat
+time in time again	^ again and again
+to the last man	^ including everybody
+to the manor born	from a rich family; as if you had done it all your life
+too far gone	^ in such a bad state that no help is possible
+top to tail	from one end to the other
+upon one's legs	standing up
+walk off the job	^ to stop working in protest
+walk the chalk line	to behave very correctly
+walk the chalk mark	to behave very correctly
+what's that	^ what is that?; what did you say?
+with closed doors	in private
+work away	^ to continue to work hard
+on paper	in writing; as an idea, but perhaps not in real life
+not necessarily	perhaps, but not certainly
+reflect on	to think carefully about
+tie to	to connect with; to fasten to
+followed by	and after that
+as such	exactly in that sense; in itself
+behind bars	in prison
+this way	like this; in this direction
+live on	to have as food or money to live; to continue to exist
+in power	having control of a country
+in jail	in prison
+in school	being a pupil or student; inside a school building
+dispose of	to get rid of, to throw away
+shift in	^ to change to another set of letters
+also known as	having as another name
+no way	not at all, never; no possible method
+seek out	to look for until you find
+to date	until now
+in effect	working, being used (a rule); in fact, really
+cope with	to manage something difficult
+thus far	until now
+behind closed doors	in secret, without the public
+build up	to grow little by little, to make grow
+in total	when everything is added together
+drag on	to last too long
+abide by	to obey, to follow (a rule)
+on bail	free until the trial, after paying money to the court
+go about	to start, to do in a certain way
+all the way	the whole distance; completely
+that said	^ even so, but
+to this day	even now
+shed light on	to help to explain
+pave the way	to make later progress possible
+strip away	to remove little by little
+crowd in	^ to come together closely around something
+at odds	not agreeing
+be no exception	to be the same as the others
+first and foremost	most importantly
+more often than not	^ usually
+en masse	all together, in large numbers
+every single	each, without missing one
+too bad	what a pity
+forget about	to stop thinking about, not to remember
+many thanks	thank you very much
+in the money	^ rich, having won a lot of money
+fit in	to be accepted by a group; to have enough space or time for
+in writing	written down, not only spoken
+check in	to show that you have arrived (at a hotel, an airport)
+inside of	in, within
+in essence	really, at the most basic level
+many times	often
+do business	to buy and sell, to work with as a company
+worth every penny	good enough for all the money it cost
+in part	not completely
+in agreement	thinking the same
+no need	it is not necessary
+rack up	to collect or gain many of
+slack off	to become less; to work less hard
+these days	now, at the present time
+for the best	better in the end, though it seems bad now
+take into consideration	to think about when you decide
+in error	by mistake
+all day	during the whole day
+in the hospital	being treated as a patient; inside a hospital building
+on the market	for sale
+help out	to give help
+going forward	from now on
+messed up	in bad order; having many problems
+so much for	that is the end of; that did not help much
+above and beyond	more than you have to do
+in the near future	soon
+not bad	quite good
+all together	in one group, in one place
+turned on	working, not switched off; sexually excited
+settle for	to accept something less good than you wanted
+next door	in the next house or room
+jump up	to stand or rise suddenly
+back home	in the place you come from
+good job	well done; work that pays well
+from start to finish	from the beginning to the end
+spread the word	to tell many people
+on the lookout	watching carefully for
+in tandem	working together, at the same time
+dead on	exactly right
+under way	already started, happening now
+jump to	to move quickly to
+in passing	quickly, while talking about something else
+of interest	interesting
+sink in	to be slowly understood
+in the hands of	owned or controlled by
+in comparison	when you compare the two
+in question	being talked about; not certain
+lo and behold	look, what a surprise
+beyond belief	too great or strange to believe
+on television	being shown in a television programme
+in the midst of	in the middle of, during
+in my humble opinion	I think (a modest way to say it)
+in my honest opinion	^ this is what I really think
+seize upon	to take and use eagerly
+at one time	in the past; all together
+pale in comparison	to seem small or unimportant next to something else
+do lunch	to meet for a meal in the middle of the day
+out of town	away from the town where you live
+wrap up	to cover in paper or cloth; to finish
+all set	ready
+good afternoon	a greeting after midday
+most of the time	usually
+scare up	to find with difficulty; to frighten an animal out of hiding
+with flying colors	very successfully
+with flying colours	very successfully
+heads up	a warning; watch out
+gear up	to prepare for
+best wishes	a friendly way to end a letter; I hope all goes well for you
+flesh out	to add more details to
+out of pocket	having lost money; paid with your own money
+gross up	to raise an amount so that it includes tax
+right here	in this very place
+all around	on every side; in every way
+hi there	^ hello
+sure enough	just as you would expect
+move up	to go higher; to change to an earlier time
+mixed up	confused; in the wrong order
+across the board	for everyone or everything
+in the tank	^ inside the fuel container; supporting one side
+on top	in the highest place; winning
+stressed out	very worried and tired
+no worries	it is all right, there is no problem
+just in case	to be prepared if something happens
+spread out	to move apart; to open and lay flat
+stuck up	thinking that you are better than others
+either way	in both cases, whatever happens
+chances are	it is likely that
+get back	to return; to receive again
+jump on	to get quickly onto; to criticise
+on command	when told to do it
+egg on	to encourage to do something foolish
+no more	not any longer; nothing further
+fill up	to make full, to become full
+rip off	to tear from; to make someone pay too much
+go the extra mile	to do more than you have to
+attend to	to deal with; to look after
+rip out	to tear from inside
+bottom line	the most important fact; the total, the final amount of money
+ah well	it cannot be helped
+aw well	it cannot be helped
+aim for the sky	to try to reach something very great
+aim for the stars	to try to reach something very great
+reach for the moon	to try to reach something very great
+shoot for the moon	to try to reach something very great
+ain't no telling	^ nobody can know
+alack and alas	how sad
+all bluff and bluster	talking big but doing nothing
+all hail	a greeting to praise a king or a hero
+all in one piece	^ not hurt, not broken
+all jokes aside	now seriously
+all joking aside	now seriously
+all kidding aside	now seriously
+alongside of	next to, together with
+and alike	and other things of the same kind
+and another thing	^ there is something else I want to say
+and company	^ and the others in the group or firm
+and scene	^ that is the end of the acting
+and so forth	and other things like these
+and that's final	^ I will not change my mind
+as a whole	when you think of all the parts together
+as it goes	^ by chance, actually
+as previously mentioned	^ as I said before
+as the raven flies	in a straight line
+at a fast clip	quickly
+at first hand	^ by seeing or doing it yourself
+at the outset	at the beginning
+from the outset	from the beginning
+at your service	^ ready to help you
+bang smack	exactly
+ay ay ay	oh no
+be another thing	^ to be something quite different
+be born last week	^ to believe anything you are told
+beggar off	to go away (rude)
+begger off	to go away (rude)
+booger off	to go away (rude)
+fack off	to go away (very rude)
+beneath the hood	in the part you do not see
+underneath the hood	in the part you do not see
+best of luck	^ I hope it goes well for you
+better luck next time	^ I hope you succeed the next time you try
+beyond one's depth	in a situation that is too difficult for you
+beyond someone's scope	too difficult for someone
+bigger than life	^ very impressive, noticed by everyone
+bingo bango	and it is done, just like that
+bite in the bum	to come back and cause you trouble
+bless someone's cotton socks	how sweet of them
+bless someone's heart	how kind; poor thing
+blow with the wind	to change your opinion to suit others
+float with the stream	to do as everyone else does
+bon appétit	enjoy your meal
+bon voyage	have a good journey
+bound to	certain to; having a duty to
+boy howdy	yes indeed, wow
+break the interwebs	to be talked about by everyone online
+break the web	^ to be talked about by everyone online
+bring down to size	^ to show someone that they are not so important
+knock down to size	to show someone that they are not so important
+trim down to size	to show someone that they are not so important
+whittle down to size	to show someone that they are not so important
+buck the tide	to go against what most others do
+bust into	to enter by force
+but seriously folks	now I am not joking
+buyer beware	check before you buy, the risk is yours
+by a wide margin	by a large amount
+by some distance	^ by a large amount
+by chalks	by a large amount
+by extension	and so also, as a result of the same idea
+by golly	a mild word of surprise
+by gosh	a mild word of surprise
+by heavens	a strong word of surprise
+by jingo	a strong word of surprise
+by thunder	a strong word of surprise
+call out sick	^ to tell your work that you are ill and not coming
+calm as a cucumber	very calm
+can wait	^ is not urgent
+check all the boxes	to have everything that is wanted
+check at the door	^ to leave behind before you enter
+chew the rag	to chat
+chip into	to give money or help towards
+circle up	to stand in a circle; to meet and talk
+citation needed	you have not shown where this comes from
+close the door	^ to shut the door; to stop something from being possible
+clutch at a straw	to try anything because you are desperate
+clutch at straws	to try anything because you are desperate
+grasp for straws	to try anything because you are desperate
+come again	^ please say that once more; please visit again
+come at a cost	^ to have a bad side that you must accept
+come to anchor	to stop a ship with its anchor
+come up short	^ not to reach what is needed
+coming right up	^ it will be ready very soon
+coming through	^ let me pass, please
+complete and utter	total, absolute
+connected at the hip	always together
+copy that	^ I have understood your message
+count on one hand	^ to have only very few of
+courses for horses	different things suit different people
+curiouser and curiouser	stranger and stranger
+cut the knot	to solve a hard problem in a quick, bold way
+damn and blast	said when you are angry
+damn the torpedoes	go on, never mind the danger
+dark as pitch	completely dark
+divide and rule	to keep power by making others fight each other
+do wonders	to have a very good effect
+don't look now	^ something is happening behind you, but do not turn round
+dot the i's	to be careful with every detail
+down someone's alley	just what someone likes or is good at
+right up someone's alley	just what someone likes or is good at
+down the plughole	wasted, lost
+down with	^ get rid of; agreeing with
+drill in	to look at the details; to teach by repeating
+drive someone insane	to make someone crazy or very angry
+drive someone mad	^ to make someone crazy or very angry
+drive someone nuts	to make someone crazy or very angry
+duly noted	I have heard you and will remember
+duty calls	I must go and work now
+en garde	get ready to fight (in fencing)
+end of discussion	I will not talk about it any more
+end of quote	the other person's words stop here
+end quote	the other person's words stop here
+quote unquote	as some people call it, not in my own words
+quote end quote	as some people call it, not in my own words
+quote on quote	as some people call it, not in my own words
+ever and anon	now and then
+excuse my français	sorry for the rude word
+pardon my français	sorry for the rude word
+fail up the ladder	to get a better job although you do badly
+fair play	^ well done; fair behaviour, following the rules
+fall off the twig	to die
+feed the fire	to make a bad situation worse
+ferret about	to search here and there
+fiddle about	to waste time; to keep touching without purpose
+monkey about	to play and behave in a silly way
+lark about	to play and behave in a silly way
+horse about	^ to play in a rough, noisy way
+fight one's guts out	to fight as hard as you can
+play one's guts out	to play as hard as you can
+work one's guts out	to work as hard as you can
+slog one's guts out	to work as hard as you can
+find it in oneself	to be able to make yourself do something
+fleet of foot	able to run fast
+for all intended purposes	in every way that matters, almost exactly
+for all intense purposes	in every way that matters, almost exactly
+for all intensive purposes	in every way that matters, almost exactly
+for all intrinsic purposes	in every way that matters, almost exactly
+for another thing	^ here is a second reason
+for chrissake	said when you are annoyed (rude)
+for crying out loud	said when you are annoyed or surprised
+for gosh sake	said when you are annoyed or surprised
+for love or money	^ in any way at all (after "not")
+for openers	to begin with
+for the love of	^ please, I beg you, for the sake of
+formerly known as	having as an earlier name
+from womb to tomb	for the whole of life
+full marks	the highest score; well done
+futt about	to waste time
+generally speaking	^ usually, in most cases
+get down to bedrock	to start talking about the basic facts
+get down to cases	^ to start talking about the real subject
+get it together	^ to organise yourself, to become calm
+get off one's backside	to stop being lazy
+get out of town	^ I do not believe it
+get outta here	I do not believe it; go away
+get this	^ listen, this is surprising
+get well soon	^ I hope you will be healthy again soon
+gild the pill	to make something unpleasant seem better
+sweeten the pill	to make something unpleasant seem better
+give a bugger	to care (rude)
+give a flying shit	to care (rude)
+give an inch	to agree to even a little
+give away the shop	^ to give too much in a deal
+give something a lash	to try something
+gloves are off	now the fight is serious, without rules
+go figure	^ it is hard to understand why
+go for the jugular	to attack where it hurts most
+go for the kill	^ to try to win completely
+go half and half	^ to pay the same amount each
+go out swinging	to fight until the very end
+gods willing	if nothing goes wrong
+golly gosh	a mild word of surprise
+golly gee willikers	a mild word of surprise
+good evening	a greeting in the evening
+good gravy	a mild word of surprise
+good heavens	a word of surprise
+goodness gracious	a word of surprise
+my goodness	a word of surprise
+good man	^ well done (to a man)
+good morning	a greeting before midday
+good riddance	I am glad that it is gone
+good thinking	^ that is a clever idea
+good try	^ you did not succeed, but it was worth doing
+grandfather in	to let someone keep following the old rules
+grow a custom	to become used to (a wrong spelling of "grow accustomed")
+ha ha	the sound of laughing
+hard luck	^ bad luck; I am sorry for you
+hark who's talking	you do the same thing yourself
+hasta la vista	see you later (Spanish)
+hats off	well done, I admire that
+have a whack at	to try
+take a crack at	to try
+have it both ways	^ to get two good things that do not go together
+have mercy	please be kind, do not punish; good heavens
+heaven help someone	someone will be in great trouble
+heavens above	a word of surprise
+heavens no	certainly not
+heck yeah	yes, certainly
+help wanted	^ we are looking for workers
+here we go	now it begins
+hey presto	and there it is, as if by magic
+hey up	^ hello; look out
+hold all the aces	to have every advantage
+hold the aces	to have every advantage
+holy cannoli	a word of surprise
+holy catfish	a word of surprise
+holy ravioli	a word of surprise
+holy stromboli	a word of surprise
+hooly dooly	a word of surprise
+leapin' lizards	a word of surprise
+home sweet home	^ how good it is to be home
+hoo boy	oh dear, here comes trouble
+how dare someone	someone has no right to do that
+how dare you	you have no right to do that (said in anger)
+how's that again	please say that once more
+how's that for	is that not a good example of
+huge if true	^ very important, but perhaps not true
+id est	that is, in other words
+if looks could kill	^ they looked at someone with hate
+if that's not	^ that certainly is
+in a few shakes	very soon
+in a stew	worried, in a difficult situation
+in another world	^ not noticing what is around you
+in one's own world	not noticing what is around you
+in the clouds	dreaming, not thinking about real life; high in the sky
+in between times	^ in the time between two events
+in hell's name	added to a question to show anger
+in love with	feeling strong love for
+in nappies	still a baby
+in other news	^ now to a different subject
+in the same breath	at almost the same moment, though the two do not agree
+is anyone sitting here	^ is this chair free?
+is this seat taken	^ is this chair free?
+jam on the brakes	to stop a car suddenly
+join the dots	to see how the facts belong together
+jumble up	to mix without order
+keep someone occupied	to give someone something to do
+kia ora	hello (Māori)
+kick about	^ to play with a ball; to talk about an idea
+kick the wheels	to check something before you buy it
+kill or be killed	^ if you do not fight, you will die
+knock someone's head off	to hit someone very hard
+knock someone's lights out	to hit someone so hard that they faint
+know any better	^ to understand that something is wrong or foolish
+lay a hand on	to touch in order to hurt
+lean over backwards	to try very hard to help
+learn from experience	^ to understand something because it has happened to you
+let there be light	^ God's words when the world was made
+let's say	for example, suppose
+life imitates art	real events become like those in stories
+like as two peas	looking exactly the same
+like riding a bike	once learned, never forgotten
+like robbing a baby	very easy
+log off	to stop using a computer or website
+log on	to start using a computer or website
+log onto	to start using (a website)
+loll about	to sit or lie lazily
+long long ago	^ very far back in the past
+look beyond	^ to think about more than
+mad as a brush	crazy
+make both ends meet	^ to have just enough money to live
+make bricks without clay	to work without the things you need
+make like a tree	^ to leave (a joke)
+make out with	^ to kiss for a long time
+mazel tov	congratulations (Yiddish)
+million and one	^ very many
+mind the shop	^ to be in charge while someone is away
+minus well	might as well (a wrong spelling)
+miss the bus	^ to arrive too late for the bus; to lose your chance
+mission accomplished	the job is done
+more is more	^ having a lot is good
+more power to someone	^ I hope someone succeeds
+move a finger	to make any effort to help
+raise a finger	to make any effort to help
+raise a finger against	to try to hurt
+move an inch	to move or change even a little
+move into	^ to start living or working in
+much to be said	^ many good reasons
+muddle the waters	to make things harder to understand
+nature beckons	I need the toilet
+need not	^ do not have to
+no cap	I am not lying
+no cigar	almost right, but not quite
+no harm done	nothing bad has happened
+no pun intended	I did not mean to make a joke with words
+pun intended	I meant to make a joke with words
+no relation	not from the same family, though the name is the same
+no such luck	^ sadly, it did not happen
+no trespassing	you may not enter
+none taken	^ I am not offended
+not before time	^ at last, it should have happened earlier
+not for attribution	you may not say who told you this
+not forgetting	and also
+now we're talking	^ that is much better
+now you mention it	^ now that you say it
+nuts to	I do not care about
+of a feather	of the same kind
+of a blood	^ of the same kind
+of the century	^ the greatest for a very long time
+off pat	learned so well that you need not think
+officially known as	having as its official name
+oh man	said when you are sad, annoyed or excited
+oh well	it cannot be helped
+oh yeah	yes; really? I do not believe you
+on average	usually; when you add all and divide by the number
+on condition that	^ only if
+on first-name basis	knowing someone well enough to use their first name
+on one's honor	I promise, you can trust me
+on the air	being sent out on radio or television
+one love	^ all people belong together
+one's heart bleeds	to feel great pity
+ought to	should
+overrun the constable	to spend more money than you have
+pack a wallop	to be very strong, to have a strong effect
+pass the book	^ to give the blame to someone else (usually "pass the buck")
+pay it forward	^ to be kind to others because someone was kind to you
+pick a quarrel	to start an argument on purpose
+pick up steam	to go faster, to become stronger
+pitch a tantrum	to scream and cry in anger
+play about	^ to behave in a silly way; to try different things
+play one's cards well	to use your chances cleverly
+play the system	^ to use the rules for your own gain
+work the system	^ to use the rules for your own gain
+work the angles	to use every trick to gain something
+play to the crowd	to behave so that people will like you
+please say that again	^ I did not hear, repeat it
+please speak more slowly	you are talking too fast for me
+poor as a rat	very poor
+pounce upon	to jump on and catch
+pray tell	please explain (I do not quite believe it)
+promise the earth	to say you will do more than you can
+promise the stars	to say you will do more than you can
+promise the world	to say you will do more than you can
+providing that	^ only if
+pull into	^ to drive to and stop at
+pull the wires	to control secretly
+pure as the driven	completely pure
+push along	^ to move forward by pushing; to leave
+put 'em up	raise your hands
+put out to grass	to make someone stop working because they are old
+put the heat on	^ to put pressure on
+put two fingers up	to make a rude sign
+raise the devil	to cause a lot of trouble or noise
+rattle on	to talk for too long
+read the table	^ to notice how others at the table feel
+ready to be tied	very angry
+ready to rock	^ ready to start
+remark upon	to say something about
+rest in power	^ may you be remembered (about someone who fought for others)
+return to one's senses	to become reasonable again
+revenge is sweet	it feels good to hurt someone who hurt you
+right quick	^ very soon, for a moment
+rise and shine	wake up and get out of bed
+roll in dough	to be very rich
+roll in money	^ to be very rich
+roll in one's grave	to be shocked if you were still alive
+spin in one's grave	to be shocked if you were still alive
+run about with	^ to spend a lot of time with
+run for cover	^ to hurry to a safe place
+safety first	^ being careful is the most important thing
+said no one ever	^ nobody would really say that
+scrape the barrel	to use the worst because nothing else is left
+set about	^ to begin
+set the ball rolling	to start something
+start the ball rolling	to start something
+settle upon	to choose, to decide on
+shave off	to remove with a razor; to cut a thin piece from
+shift the goalposts	to change the rules while something is going on
+sieve out	to separate and remove
+sit about	^ to sit and do nothing
+slob about	to be lazy
+six feet deep	^ dead and buried
+skip the line	to go before others who are waiting
+slam the door	to shut a door hard and noisily; to refuse completely
+slow off	^ late to start
+so to speak	not exactly, but in a way
+soft in the head	stupid, a little crazy
+sounds good	^ yes, I agree with that plan
+speak like a book	^ to talk in a very correct way
+stand out a mile	to be very easy to notice
+stare out	to look at someone until they look away
+step into someone's shoes	to take over someone's job
+stick at nothing	^ to do anything, even bad things, to get what you want
+stir a finger	to make any effort to help
+stop and frisk	a search by the police in the street
+straight as a ramrod	with a very straight back
+stuck in one's ways	not willing to change how you live
+stumble onto	to find by chance
+such is life	^ bad things happen, we must accept them
+that's life	^ bad things happen, we must accept them
+these things happen	^ it is not unusual, do not worry
+suicide letter	a message left by a person who kills themselves
+surprise surprise	^ I knew this would happen
+sweet dreams	sleep well
+take heart	^ to feel braver, to have more hope
+take some air	^ to go outside to breathe
+take the register	to check who is present in class
+take the reins	to begin to control
+teem with	to be full of (living things)
+temper temper	do not get so angry
+thank gods	I am so glad
+thank goodness	I am so glad
+thanks be	^ how glad I am
+thanks for nothing	^ you did not help me at all
+that'll do	that is enough
+that's something	^ at least that is good
+the devil	^ added to a question to show surprise or anger
+the dickens	added to a question to show surprise or anger
+the last day	^ yesterday; the final day
+there exist	^ there are
+third time lucky	^ you will succeed when you try for the third time
+third to last	^ two places before the end
+thoughts and prayers	I am thinking of those who suffer
+throw in the sponge	to give up
+throw the rulebook at	to punish as hard as possible
+thrust one's nose in	to become involved in what is not your business
+tick by	to pass slowly (of time)
+to arms	^ take your weapons and fight
+to be frank	^ to say what I really think
+to be precise	to say it exactly
+to say the least	^ and that is saying it mildly
+to the power of	^ multiplied by itself that number of times
+to the rescue	coming to save someone
+to think that	^ how surprising it is that
+tongue firmly in cheek	as a joke, not seriously
+with tongue in cheek	as a joke, not seriously
+too good to last	^ so good that it must end soon
+tough it out	^ to stay strong until a bad time is over
+tread on eggshells	to be very careful not to upset someone
+tread the stage	to work as an actor
+walk the boards	to work as an actor
+treat with kid gloves	to be very careful with
+truly yours	^ a polite way to end a letter
+yours truly	^ a polite way to end a letter; me, myself (a joke)
+warm regards	a friendly way to end a letter
+tsk tsk	that was wrong of you
+tut tut	that was wrong of you
+two for one	^ two things for the price of a single one
+under pain of	^ with the punishment of
+upon pain of	^ with the punishment of
+under the loupe	being studied very carefully
+under the magnifying glass	being studied very carefully
+under the spotlight	being watched by everyone
+under the rug	hidden so that nobody will talk about it
+until next time	^ goodbye, see you again
+unto itself	separate from everything else
+up against the ropes	close to losing
+up to one's chin	very deep in, very busy with
+up to one's neck	very deep in, very busy with
+up to the chin	very deep in, very busy with
+vacuum up	to clean with a machine that sucks in dust
+various and sundry	of many different kinds
+wait upon	^ to serve
+walk in someone's shoes	to understand what someone else's life is like
+watch out	to be careful
+wear the breeches	to be the one who decides in a couple
+wear the pants	to be the one who decides in a couple
+welcome back	I am glad you have returned
+welcome home	^ I am glad you have returned to your house
+well played	^ you did that well
+what are friends for	^ of course I help you
+what next	^ I cannot believe what is happening
+what on earth	what (said with great surprise)
+what the hell	what (said with anger or surprise, rude)
+what was someone thinking	^ why did someone do such a foolish thing
+whenever you're ready	you can begin when you want
+who knew	^ what a surprise
+who's asking	^ why do you want to know, and who are you
+who's calling	^ what is your name? (on the telephone)
+winnow grain from chaff	to separate what is good from what is bad
+with due respect	^ I do not want to be rude, but
+with every breath	all the time
+within a whisker of	very close to
+woe to	bad things will happen to
+wonder of wonders	what a wonderful surprise
+word is bond	I promise that it is true
+word to the wise	here is some good advice
+wouldn't harm a fly	is very gentle
+yield the field	to stop fighting and leave
+yippee ki-yay	hurray
+you're right	^ what you say is correct
+zone off	^ to stop paying attention; to separate as an area
+away with the fairies	dreaming, not noticing what is around you; a little crazy
+away with the pixies	dreaming, not noticing what is around you; a little crazy
+buckle in	to fasten a seat belt
+everybody and his dog	^ a very large number of people
+everybody and his grandma	a very large number of people
+everybody and his uncle	a very large number of people
+everybody and their brother	^ a very large number of people
+everybody and their cousin	a very large number of people
+everybody and their grandma	a very large number of people
+everybody and their mother	^ a very large number of people
+everybody and their uncle	a very large number of people
+everyone and his brother	^ a very large number of people
+everyone and his cousin	a very large number of people
+everyone and his dog	^ a very large number of people
+everyone and his grandma	a very large number of people
+everyone and his uncle	a very large number of people
+everyone and their brother	^ a very large number of people
+everyone and their cousin	a very large number of people
+everyone and their dog	^ a very large number of people
+everyone and their grandma	a very large number of people
+everyone and their mother	^ a very large number of people
+everyone and their uncle	a very large number of people
+at the age of	when someone was that many years old
+be careful	to take care, to watch out
+be cool	^ to stay calm, to show nothing
+be quiet	to make no noise, to say nothing
+better and better	^ improving all the time
+worse and worse	^ getting worse all the time
+bombs away	the bombs are falling; here goes
+compared with	^ next to, measured against
+depend on	to rely on; to be decided by
+flip through	to turn the pages of a book quickly, looking only here and there
+float on air	to be very happy
+frame out	to build the frame of
+gingerbread up	to decorate too much
+go on strike	to refuse to work in order to get better pay or conditions
+on strike	refusing to work in order to get better pay or conditions
+hurry up	to go faster, to be quick
+in lame man's terms	in simple words (a wrong spelling of "in layman's terms")
+in something's favor	to the advantage of something
+lay the table	to put plates, knives and forks on the table for a meal
+let along	^ much less (a wrong spelling of "let alone")
+like hot cakes	very quickly (of things being sold)
+one in the same	^ exactly the same (a wrong spelling of "one and the same")
+tow the line	to follow the rules (a wrong spelling of "toe the line")
+with baited breath	full of excitement, waiting (a wrong spelling of "with bated breath")
+pour cold water on	to say that an idea is not good, to make people lose interest
+wire in	to work hard and eagerly
+jerk one off	to masturbate (rude)
+sperg out	to lose control and talk too much (rude, and offensive to autistic people)
+duck or no dinner	take it or leave it, there is no other choice

@@ -1,11 +1,11 @@
 a ha	^ An expression of joy, approval, or delight.
 a men	^ amen
 ai ai	everyone, everybody
-ai bảo	Used to explain and blame someone for a bad thing that happened to them.
+ai bảo	serves you right, who told you to
 ai dè	^ what do you know?; who would have thought it?
 ai khảo mà xưng	to disclose something (especially secrets) unprompted
-ai mượn	Used to blame someone for doing something that should not have been done.
-ai ngờ	Indicate surprise at an unexpected thing.
+ai mượn	nobody asked you to
+ai ngờ	who would have thought, unexpectedly
 ai nấy	each and all; everybody
 ai đó	someone
 am thanh cảnh vắng	the tranquil and desolate scenery in Buddhist temples
@@ -23,7 +23,7 @@ bao xa	how far
 biết bao	“(who) knows how many/how much”; so many; so much; how (beautiful, etc.)
 biết chết liền	I don't know; no idea
 biết mấy	how (+ adj.)
-biết đâu	Used to indicate a possibility without a decisive confirmation; maybe; perhaps
+biết đâu	who knows, maybe
 buổi đực buổi cái	inconsistently
 buộc lòng	reluctantly; compulsorily; necessarily
 bà ấy	she (woman of higher social status, e.g., older)
@@ -120,12 +120,12 @@ chẳng lẽ	there is no reason; it is inconceivable that
 chẳng mấy chốc	in no time
 chẳng qua	only; merely; just
 chẳng thà	rather; preferably; better (to)
-chẳng trách	Used to demonstrate the inevitable result of what one has stated: no wonder
+chẳng trách	no wonder
 chết cha	^ doh; oops; whoops; crap
 chết tiệt	^ damn; fucking; shit (for expressing hatred and frustration)
 chễm chệ	impressively; majestically; imposingly
 chốc chốc	every short while, every moment
-chứ lị	Used to emphasize the previous statement, implying that there is no other opinion
+chứ lị	of course, certainly
 chừng nào	when; how much more
 con dại cái mang	the child's mistakes fall on the parents
 con gái con đứa	what kind of girl that...
@@ -145,7 +145,7 @@ cái này là gì	what is this?
 cám ơn rất nhiều	thank you very much
 cáo mượn oai hùm	to use powerful connections to intimidate people
 còn nước còn tát	(as long as) there's water left, it can be drained out
-có gia đình	be married, have a family
+có gia đình	to be married, to have a family
 có gì đâu	nothing, nothing important
 có khi	sometimes, once in a while
 có lẽ	maybe; perhaps; probably; possibly
@@ -249,7 +249,7 @@ hì hụi	diligently (doing hard work)
 hình như	seemingly, although not certainly
 hôm nay	today (on the current day)
 hút hồn	mesmerizingly
-hơi đâu mà	indicating the action one's about to state is not necessary: no use
+hơi đâu mà	why bother, it is not worth it
 hơn hết	above all others; most importantly
 hơn nữa	moreover, besides
 hạ hồi phân giải	that will be explained in more detail later
@@ -257,7 +257,7 @@ hầu hết	nearly all; almost all; most
 hầu như	almost, nearly
 hằng ngày	every day; daily
 hẳn nhiên	certainly; surely; of course
-hẹn gặp lại	see you later; see you
+hẹn gặp lại	see you again, see you later
 hết biết	utterly, to incomprehensible extent
 hết hền hệt	not a thing left
 hết hồn	very much
@@ -298,7 +298,7 @@ không chừng	probably
 không có chi	you're welcome; no problem; it's nothing
 không có gì	you are welcome, no problem; nothing, nothing important
 không hề	never; emphatically no or not
-không khéo	Used to express one's expectation with little certainty: probably
+không khéo	probably, if you are not careful
 không mấy	not very
 không sao	^ no problem
 không thể	cannot; impossible
@@ -314,7 +314,7 @@ kia kìa	over there
 kinh thiên động địa	world-shaking; earthshattering
 kì thực	actually; in reality
 kính coong	^ ding dong
-kính gửi	used to respectfully indicate an addressee
+kính gửi	to, dear (at the start of a formal letter)
 kính lão đắc thọ	if you respect the elderly, you'll extend your lifespan
 kĩu kịt	^ Describes the squeak made by carrying a loaded carrying pole.
 kẻ hầu người hạ	servants
@@ -352,7 +352,7 @@ lăn tăn	slightly emerging; gently rippling
 lũ lượt	consecutively
 lưỡng bại câu thương	both sides loses
 lại nữa	^ not again; not this again; oh for Pete's sake, again?
-lạy hồn	^ Used to express frustration or perplexity: dear Lord
+lạy hồn	^ dear Lord, good heavens
 lất phất	flutteringly in the wind; falling lightly and sideways in the direction of the wind
 lấy chồng	(of a woman) get married
 lấy lệ	perfunctorily (performed out of routine, with little care)
@@ -362,7 +362,7 @@ lần lượt	in turn, by roster
 lập tức	immediately
 lẳng lặng	quietly; silently
 lẻ tẻ	sporadically
-lọ mọ	be in search for something (usually in the dark)
+lọ mọ	to feel your way in the dark
 lộng giả thành chân	fantasy becomes reality
 lững thững	leisurely, unhurriedly, slowly and deliberately
 lực bất tòng tâm	the spirit is willing, but the flesh is weak
@@ -459,20 +459,20 @@ như thế	so, like that
 như thể	as if
 nhưng mà	but
 nhược bằng	if; in case; supposing that
-nhất là	Used to emphasize one's following statement over the others: especially; most importantly
+nhất là	especially, above all
 nhất tiếu thiên kim	a beautiful woman's smile is extremely precious
 nhất tề	to a man; unanimously
 nhập gia tuỳ tục	when in Rome, do as the Romans do
 nhập gia tùy tục	Traditional tone placement spelling of nhập gia tuỳ tục.
 nhắm mắt nhắm mũi	irresponsibly
 nhồm nhoàm	^ nom nom nom
-nhởn nhơ	be let roam free; carefreely
+nhởn nhơ	carefree, at ease
 nào giờ	ever; from then to now
 nào ngờ	but contrary to expectations; unexpectedly
 này kia khác nọ	this one here, that one there, something else and that other one
 này nọ	this and that; this, that, and the other
 nãy giờ	(time period) from a moment ago until now; up until now; for a short while
-nên chăng	Used to start a question and state one's decent proposal: what about
+nên chăng	should we perhaps, would it be better to
 nên hồn	for the life of one; to save one's life
 nói chung	in general, generally speaking
 nói trắng ra	to be honest
@@ -502,7 +502,7 @@ phòng khi	in case of; in case that; just in case
 phăm phăm	dashingly
 phăng phăng	instantly; immediately; straight away
 phải chi	if only; I wish
-phải cái	Used to introduce a negative statement or clause: what a shame
+phải cái	the only trouble is, unfortunately
 phải không	is that true or not?; yes?; no?
 phần nào	in a way, to a certain extent
 phọt phẹt	haphazardly
@@ -544,7 +544,7 @@ rồng đến nhà tôm	someone of high status has paid a visit to someone of lo
 rứt ruột	in such a way as if one's endurance or resistance no longer exists
 rừng vàng biển bạc	golden forests and silver seas; natural resources are precious
 sang năm	next year
-sao y bản chính	^ Used humorously to express surprise if two of something are highly similar.
+sao y bản chính	^ an exact copy (as a joke: they look just the same)
 sau cánh gà	behind the scenes; backstage
 sau cùng	in the end
 sau khi	after
@@ -620,7 +620,7 @@ thế nhưng	but then
 thế nào	how; what; in what manner; in what way; inevitably, somehow or other, one way or another
 thế thì	so; then; in that case
 thế à	^ really, truly
-thể nào	Used to emphasize the irresistible result of an event regardless: no matter what
+thể nào	sure to, no matter what; in what way, how
 thỉnh thoảng	sometimes
 thục mạng	life-threateningly recklessly
 thứ đến	secondly, next
@@ -651,7 +651,7 @@ trường sinh bất lão	to be immortal; to never age
 trầu quơ	^ good heavens; good God; good Lord; oh my God; for God's sake
 trắng trợn	barefacedly; shamelessly
 trộm nghĩ	in my humble opinion
-trộm vía	^ used before complimenting an infant
+trộm vía	^ touch wood (before praising a baby)
 trời che đất chở	all-encompassing; totally inclusive; affecting all things
 trời tru đất diệt	the person in question shall be cursed/damned; the person in question shall suffer
 trời ơi	^ good heavens; good God; good Lord; oh my God; for God's sake
@@ -727,7 +727,7 @@ uống nước nhớ nguồn	to be grateful to one's benefactor
 vong ân bội nghĩa	to forget and deny the favors of one's benefactor; to betray one's kindness
 vung vãi	scatteredly
 vân vân	et cetera
-vân vân mây mây	synonym of vân vân và mây mây
+vân vân mây mây	and so on and so forth
 vì thế	therefore; thus; hence; as a result; as such
 vì vậy	therefore; consequently; so for that reason
 ví bằng	if; supposing
@@ -737,7 +737,7 @@ vô ngần	incomparably; nonpareil; without limit
 vô thời hạn	indefinitely; sine die; perpetual
 vô điều kiện	unconditionally
 vạ lây	by association; in complicity
-vạn bất đắc dĩ	synonym of bất đắc dĩ
+vạn bất đắc dĩ	only if there is no other choice, very reluctantly
 vạn sự như ý	^ May you have all that you desire!
 vả chăng	besides; moreover; furthermore
 vả lại	besides; moreover; furthermore
@@ -811,9 +811,9 @@ y như rằng	sure enough
 điều phải chứng minh	quod erat demonstrandum
 điệu hổ li sơn	to lure an opponent out; to get rid of an opponent or a problem to achieve one's goal
 đàn gảy tai trâu	talk to a brick wall
-đành phải	have no choice but to
+đành phải	to have no choice but to
 đành rằng	admittedly; granted; I concede the fact that
-đáng kiếp	^ synonym of đáng đời
+đáng kiếp	^ serves you right
 đánh bài ngửa	lay your cards on the table
 đâu có	not at all; not in the least
 đâu ra đấy	nice and (orderly)
@@ -827,7 +827,7 @@ y như rằng	sure enough
 đăm đăm	intently or fixedly
 đơn thương độc mã	on one's own; by oneself
 đường đường chính chính	just and dignified
-được cái	Used to introduce a positive statement or clause: fortunately
+được cái	the good thing is, fortunately
 đại loại	generally speaking; basically
 đại để	for the most part; generally
 đất chật người đông	packed like sardines; overcrowding
@@ -851,7 +851,7 @@ y như rằng	sure enough
 đột nhiên	suddenly
 đời nào	never ever, no way
 đời đời	for generations
-đụ mẹ	synonym of địt mẹ (“fuck”)
+đụ mẹ	fuck, motherfucker (very rude)
 đứng ngồi không yên	to be restless; to feel uneasy; to be on tenterhooks; to fidget
 đứng như trời trồng	to be rooted to the spot; to be unable to move due to fear, surprise
 đứt ruột	as the woman broke her entrails; as the woman endured so much pain

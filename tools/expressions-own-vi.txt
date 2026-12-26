@@ -1,10 +1,34 @@
 # Vietnamese: HiLight's own expressions, written 17 Dec 2026 (tools/build-expressions.mjs): common ones the list lacked,
 # found unmarked on new text by readers acting as Vietnamese teachers. Words are parted as the page parts them.
-đành phải	have no choice but to
 nghe máy	answer the phone
 lấy vợ	(of a man) get married
 lấy chồng	(of a woman) get married
-có gia đình	be married, have a family
 không ít lần	many times, more than once
 không chịu	refuse to, won't
 đánh bài ngửa	lay your cards on the table
+ai bảo	serves you right, who told you to
+ai mượn	nobody asked you to
+ai ngờ	who would have thought, unexpectedly
+biết đâu	who knows, maybe
+chẳng trách	no wonder
+chứ lị	of course, certainly
+hơi đâu mà	why bother, it is not worth it
+hẹn gặp lại	see you again, see you later
+không khéo	probably, if you are not careful
+kính gửi	to, dear (at the start of a formal letter)
+nhất là	especially, above all
+nên chăng	should we perhaps, would it be better to
+phải cái	the only trouble is, unfortunately
+thể nào	sure to, no matter what; in what way, how
+vân vân mây mây	and so on and so forth
+vạn bất đắc dĩ	only if there is no other choice, very reluctantly
+được cái	the good thing is, fortunately
+lạy hồn	^ dear Lord, good heavens
+sao y bản chính	^ an exact copy (as a joke: they look just the same)
+trộm vía	^ touch wood (before praising a baby)
+đáng kiếp	^ serves you right
+có gia đình	to be married, to have a family
+lọ mọ	to feel your way in the dark
+nhởn nhơ	carefree, at ease
+đành phải	to have no choice but to
+đụ mẹ	fuck, motherfucker (very rude)

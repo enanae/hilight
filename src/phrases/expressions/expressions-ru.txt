@@ -62,8 +62,8 @@
 в лучшем случае	at best (in the most favorable of conditions)
 в любом случае	in any case, anyway (in any way), whatsoever
 в мгновение ока	in the blink of an eye
-в настоящее время	now, currently
-в натуре	Used other than idiomatically: see в (v) and нату́ра (natúra); usually means in kind.
+в настоящее время	at present, currently
+в натуре	really, for real; in kind; in real life
 в обратную сторону	in the opposite direction, about (to a reversed position)
 в общей сложности	in total, all told
 в общем	in general, generally, all in all, on the whole, by and large
@@ -73,7 +73,7 @@
 в основном	for the most part, by and large
 в особенности	especially, in particular
 в открытую	openly
-в отличие от	unlike, as opposed to
+в отличие от	unlike, in contrast to
 в отношении	in regards to, with regards to
 в падлу	(do/does) not want; feels lazy (to do something)
 в первую очередь	first, first of all
@@ -88,14 +88,14 @@
 в продолжение	during
 в противном случае	or else, otherwise
 в пух и прах	to smithereens, to pieces (completely, totally); to the nines (very smartly)
-в рамках	under, within (of condition); in accordance with
+в рамках	within, as part of
 в результате	as a result (consequently)
 в результате чего	therefore, as a result
 в самом деле	really, truly, indeed, quite
 в свете	in light of, in the light of (given, considering)
-в свою очередь	in turn, in (his, her, its, their, etc.) turn
+в свою очередь	in turn
 в связи с	in connection with, due to
-в силу	because of, due to, owing to, by virtue of
+в силу	because of, by virtue of
 в случае	in case of (in the event of)
 в случае если	in case, if
 в смысле	^ what do you mean
@@ -119,7 +119,7 @@
 в целости и сохранности	safe and sound; free from danger or injury
 в целях	in order to
 в частности	in particular
-в честь	in honour/honor of, after
+в честь	in honour of, after
 в чём дело	what's up?; what's the matter? what's the problem?
 в чём мать родила	stark naked, mother-naked, in the buff
 в эти дни	these days (currently, at present)
@@ -177,6 +177,8 @@
 всего хорошего	^ all the best (good luck)
 всеми правдами и неправдами	by hook or by crook
 вставать с петухами	to rise with the lark; to rise at cockcrow (to wake up early)
+вступать в силу	to come into force, to take effect
+вступить в силу	to come into force, to take effect
 всё в порядке	^ no worries, not to worry, everything is fine
 всё время	all along (duration); always, all the time
 всё же	still, all the same, nevertheless
@@ -276,7 +278,7 @@
 за счёт	at the expense of; thanks to, by means of
 за тридевять земель	very far away, beyond the ends of the earth
 заблудиться в трёх соснах	to lose one's way in broad daylight
-забор покрасьте	used as a humorous rhyming response to the greeting здра́сте (zdráste)
+забор покрасьте	a rude joke in reply to "hello", because it rhymes
 задом наперёд	back to front; backward
 заключаться в	to consist in, to lie in
 замёрзнуть как собака	to be chilled to the marrow, to feel as cold as ice
@@ -380,7 +382,7 @@
 лёгок на помине	speak of the devil; are your ears burning?
 мало ли	not little, not few; who knows, you never know
 мало того	what's more, moreover
-медведь на ухо наступил	said of someone who is tone-deaf and has no ear for music
+медведь на ухо наступил	tone-deaf, with no ear for music
 между двух огней	between a rock and a hard place
 между молотом и наковальней	between a rock and a hard place
 между прочим	by the way, incidentally
@@ -540,7 +542,7 @@
 по всем направлениям	across the board (pertaining to all categories or things); in all directions
 по идее	in theory, in principle, technically, presumably
 по иронии судьбы	ironically (evaluative (sentence-modifying))
-по кочану	Used as a humorous and dismissive rhyming response to почему́ (počemú, “why”).
+по кочану	just because (a joke in reply to "why?")
 по крайней мере	at least, at any rate
 по меньшей мере	at least (at a lower limit); at any rate
 по мере того как	as (in line with, proportionally to)
@@ -558,7 +560,7 @@
 по пятам	on someone's heels; right behind
 по словам	according to
 по совместительству	at the same time (simultaneously)
-по сравнению с	as compared with, as opposed to, in contrast with, against; versus, over against, beside
+по сравнению с	compared with
 по сути	in an essential manner; in essence; essentially, pretty much
 по умолчанию	by default
 по часовой стрелке	clockwise
@@ -685,7 +687,7 @@
 с одной стороны	on the one hand
 с первого взгляда	at first sight, at a glance, at a glimpse, at first blush; prima facie
 с поличным	red-handed (in the act of wrongdoing)
-с помощью	via, by dint of (by (means of); using (a medium))
+с помощью	with the help of, by means of, using
 с праздником	^ happy holiday! (a generic phrase used on various types of national or public holidays)
 с приездом	^ happy arrival!, welcome!
 с радостью	of course, with pleasure
@@ -710,7 +712,7 @@
 сделай сам	do-it-yourself
 седьмая вода на киселе	very distant family member (literally, “the seventh water after kissel”)
 семи пядей во лбу	highly intelligent, rocket scientist
-семь пятниц на неделе	Said of someone who keeps changing their mind, is unreliable, etc.
+семь пятниц на неделе	always changing your mind
 сию минуту	immediately, this very minute, instantly, at once; just a moment
 сию секунду	immediately, this very second, instantly, at once
 скатертью дорога	^ good riddance! (used to indicate that one welcomes the departure of someone or something)
@@ -733,7 +735,7 @@
 со своей стороны	from one's part, as far as one is concerned
 со скольки	since what time, from what time, since when, how long; since what age, from what age
 со скрипом	with difficulty; reluctantly
-со стороны	on the part of, from
+со стороны	from, on the part of; from the side, from outside
 собственно говоря	actually, as a matter of fact, in fact; strictly speaking
 собственной персоной	himself/herself/themselves, in the flesh, in person
 совсем нет	not at all
@@ -770,7 +772,7 @@
 тем паче	all the more (even more)
 терять из вида	to lose sight of
 терять из виду	to lose sight of
-то есть	that is, in other words, i.e.; what do you mean
+то есть	that is, in other words
 то и дело	now and then, every now and then; continually, incessantly, constantly
 то ли дело	much better, preferable (in contrast to something bad)
 тогда как	whereas, while
