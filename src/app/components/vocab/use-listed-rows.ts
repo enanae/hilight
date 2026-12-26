@@ -99,7 +99,7 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
   const queryKey = query !== '' ? vocabulary.levelWord(lang, query) : null;
   // Found by the definition beside the word and by its reading too, among the reader's own words.
   const typed = jumping ? '' : search.trim();
-  const details = useSearchDetails(lang, allGroups, open && typed !== '');
+  const { details, reading: stillSearching } = useSearchDetails(lang, allGroups, open && typed !== '');
   const detailsMatch = (group: WordGroup) => typed !== '' && matchesDetails(details.get(group.key), typed);
   const rowSearch: RowSearch = { query, foldedQuery, queryKey, noteQuery, jumping, foldsOfRow, noteMatches, detailsMatch };
   // With a book open, a search also finds the reader's words met in the sentences that hold the text typed (VT5).
@@ -149,5 +149,5 @@ export function useListedRows({ open, book, lang, config, index, lemmas, listVer
   );
   kept.current = view;
   const groups = view.rows;
-  return { pageOnly, view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
+  return { pageOnly, stillSearching, view, groups, words, allGroups, names, wordCount, marked, anyMarked, unknownWords, shown, query, noteQuery, foldedQuery, foldOf, foldsOfRow, levelOfGroup, countFrom };
 }
