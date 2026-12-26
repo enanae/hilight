@@ -99,11 +99,12 @@ describe('the Home Screen app on an iPhone, with nothing saved (story O6)', () =
 });
 
 describe('a Safari tab on an iPhone, for a returning reader', () => {
-  it('warns that the Home Screen app starts empty and saves the words and books to a file', async () => {
+  it('says that words are kept on the Home Screen, that there are none there at first, and saves the words and books to a file', async () => {
     placed('ios-browser');
     shelf.value = [book];
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     const note = screen.getByRole('heading', { name: 'Adding HiLight to your Home Screen?' }).closest('section')!;
+    expect(note.textContent).toContain('your words are kept even if you don’t open HiLight for a week. At first there are no words or books there');
     fireEvent.click(within(note).getByRole('button', { name: 'Back up now' }));
     await waitFor(() => expect(downloadBackup).toHaveBeenCalledWith({ withBooks: true }));
   });
