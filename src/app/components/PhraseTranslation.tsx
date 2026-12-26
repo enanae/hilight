@@ -315,10 +315,7 @@ export function PhraseTranslation({
       )}
       {state.kind === 'failed' && (
         <>
-          {/* In little room the reason is said whole by the live region and kept as the line's title. */}
-          <p class="hint" title={compact ? state.message : undefined}>
-            {compact ? 'HiLight could not translate this.' : state.message}
-          </p>
+          <p class="hint">{state.message}</p>
           <div class="phrase-translation-actions">
             <button type="button" class="btn btn-secondary btn-small" onClick={whileWorking(() => (state.message === TRANSLATION_TOO_SLOW ? run() : go(true)))}>
               Try again

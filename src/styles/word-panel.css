@@ -125,15 +125,10 @@
   font-size: var(--text-xl);
   line-height: 1.35;
 }
-/* Why there is no translation, in the sentence's own space (story RT5): one line and one row of buttons, so that
-   Show the Spanish below it does not move. */
+/* Why there is no translation, in the sentence's own space (story RT5): the reason, whole, and one row of buttons. The
+   panel grows upwards for it, so that Translate the sentence does not move. */
 .phrase-translation-compact {
   margin-top: 0;
-}
-.phrase-translation-compact .hint {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .phrase-translation-compact .phrase-translation-actions {
   flex-wrap: nowrap;
