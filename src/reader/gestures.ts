@@ -28,7 +28,7 @@
  *   and gives the meaning, as lifting a hold does. The tap gives the meaning.
  */
 import { blockOf } from '../text/blocks';
-import { LONG_PRESS_MS } from './long-press';
+import { LONG_PRESS_MS, startHold, type Hold } from './long-press';
 export { LONG_PRESS_MS };
 
 export interface WordGestureHandlers {
@@ -390,7 +390,7 @@ export function listenForWordGestures(
   scheme: () => GestureScheme = () => 'ring',
 ): () => void {
   // A press not yet decided; `held`: the word a finger has held for LONG_PRESS_MS without moving (it defines on lifting, or opens the ring on sliding).
-  let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; timer: ReturnType<typeof setTimeout>; held?: HTMLElement } | null = null;
+  let press: { x: number; y: number; target: EventTarget | null; pointer: string; id: number; hold: Hold; held?: HTMLElement } | null = null;
   // The ring of levels open under a finger.
   // `still`: where the finger came down, while a ring opened by the hold alone ('hold-menu') has not been slid in.
   // `held`: the word a 'hold-menu' finger holds while it has not slid (outlined; a slide along the line selects from it).
@@ -417,12 +417,11 @@ export function listenForWordGestures(
     glidedAt = null;
     return gliding;
   };
-  // Set by a long press or a selecting drag until the next pointerdown: the
-  // click and the touch contextmenu that follow it belong to the same gesture.
+  // Set by a long press or a selecting drag until the next pointerdown: the click and contextmenu after it belong to it.
   let longPressed = false;
 
   function cancelPress(): void {
-    if (press) clearTimeout(press.timer);
+    press?.hold.cancel();
     press?.held?.classList.remove(HELD_CLASS);
     press = null;
   }
@@ -585,7 +584,7 @@ export function listenForWordGestures(
     touchDown = event.pointerType === 'touch' ? { x, y, stopsGlide: stopGlide() } : null;
     const pointer = event.shiftKey ? '' : event.pointerType || 'mouse';
     // The word is looked for when the press has lasted, so a tap costs nothing.
-    const timer = setTimeout(() => {
+    const hold = startHold(event, () => {
       const span = wordNear(content, target, x, y);
       if (!span) cancelPress();
       // A finger is held: the word shows it was taken, and lifting or sliding decides (classifyGesture).
@@ -594,9 +593,9 @@ export function listenForWordGestures(
         span.classList.add(HELD_CLASS);
         if (scheme() === 'hold-menu') startRing(null, true);
       } else define(span);
-    }, LONG_PRESS_MS);
+    });
     // Shift+click extends a selection; it never starts a drag of its own.
-    press = { x, y, target, pointer, id: event.pointerId, timer };
+    press = { x, y, target, pointer, id: event.pointerId, hold };
   }
 
   function onPointerMove(event: PointerEvent): void {
@@ -627,6 +626,7 @@ export function listenForWordGestures(
   }
 
   function onPointerEnd(event: PointerEvent): void {
+    if (press && press.id === event.pointerId && event.type === 'pointerup') press.hold.lifted(event);
     if (endRing(event)) return;
     const lifted = press && press.id === event.pointerId && event.type === 'pointerup' && press.held ? { held: press.held, x: press.x, y: press.y } : null;
     cancelPress();

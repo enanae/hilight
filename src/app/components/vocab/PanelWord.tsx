@@ -21,7 +21,7 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import { nextLevelOnPath, shownLevels } from '../../level-order';
-import { LONG_PRESS_MS } from '../../../reader/gestures';
+import { startHold, type Hold } from '../../../reader/long-press';
 import { holdTook } from '../../sound-feedback';
 import type { Level } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
@@ -65,7 +65,7 @@ interface Press {
   pointerType: string;
   x: number;
   y: number;
-  timer: ReturnType<typeof setTimeout>;
+  hold: Hold;
   held: boolean;
 }
 
@@ -97,7 +97,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   function cancel(): void {
     const current = press.current;
     if (!current) return;
-    clearTimeout(current.timer);
+    current.hold.cancel();
     press.current = null;
     if (current.held && levelRing.value && !levelRing.value.pick) closeRing(null);
   }
@@ -157,7 +157,7 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
     if (event.button !== 0) return;
     cancel();
     swallowClick.current = false;
-    press.current = { pointerId: event.pointerId, pointerType: event.pointerType, x: event.clientX, y: event.clientY, timer: setTimeout(openStrip, LONG_PRESS_MS), held: false };
+    press.current = { pointerId: event.pointerId, pointerType: event.pointerType, x: event.clientX, y: event.clientY, hold: startHold(event, openStrip), held: false };
     // The finger's moves and its lift come here even when it slides off the word into the strip.
     element.current?.setPointerCapture?.(event.pointerId);
   };
@@ -172,7 +172,8 @@ export function PanelWord({ word, level, alsoWords = [], lang, class: className,
   const onPointerUp = (event: PointerEvent) => {
     const current = press.current;
     if (!current || current.pointerId !== event.pointerId) return;
-    clearTimeout(current.timer);
+    current.hold.lifted(event);
+    current.hold.cancel();
     press.current = null;
     if (!current.held) return;
     swallowClick.current = true;

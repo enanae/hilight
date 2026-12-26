@@ -219,3 +219,39 @@ describe('a click on a word inside a link', () => {
     expect(onLink).toHaveBeenLastCalledWith('#note2');
   });
 });
+
+describe('a hold on a page too busy to count it in time', () => {
+  const onDefine = vi.fn();
+  const onTap = vi.fn();
+  let word: HTMLElement;
+
+  beforeEach(() => {
+    stop();
+    onDefine.mockReset();
+    onTap.mockReset();
+    stop = listenForWordGestures(content, { onTap, onDefine, onEdgeTap, onLink: vi.fn() });
+    word = content.querySelector<HTMLElement>('span')!;
+  });
+
+  /** Both events reach the page at once, each with the time it really happened. */
+  function pressFor(ms: number, pointerType: string): void {
+    for (const [type, at] of [['pointerdown', 1000], ['pointerup', 1000 + ms]] as const) {
+      const event = new PointerEvent(type, { bubbles: true, button: 0, pointerType, pointerId: 3, clientX: 70, clientY: 10 });
+      Object.defineProperty(event, 'timeStamp', { value: at });
+      word.dispatchEvent(event);
+    }
+    tap(word, 70, 10);
+  }
+
+  it.each(['mouse', 'touch'])('shows the definition after 550 ms and leaves the level as it was (%s)', (pointer) => {
+    pressFor(550, pointer);
+    expect(onDefine).toHaveBeenCalledExactlyOnceWith(word);
+    expect(onTap).not.toHaveBeenCalled();
+  });
+
+  it.each(['mouse', 'touch'])('is still a tap after 450 ms (%s)', (pointer) => {
+    pressFor(450, pointer);
+    expect(onDefine).not.toHaveBeenCalled();
+    expect(onTap).toHaveBeenCalledOnce();
+  });
+});

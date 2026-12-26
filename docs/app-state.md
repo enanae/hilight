@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 372 things: 215 values in memory that screens follow, and 157 names on the device. They answer 24 questions.
+HiLight keeps 374 things: 216 values in memory that screens follow, and 158 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -284,7 +284,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### Where in the book is the reader?
 
-- **Kept in:** 3 values in memory and 4 names on the device.
+- **Kept in:** 3 values in memory and 5 names on the device.
 - **Changed in:** 3 files. **Read in:** 7 files.
 - **Can two places disagree?** Until 25 Dec 2026. The place is stored twice: at once in a small list of places, and a moment later with the book on the shelf. src/app/edition-places.ts prefers the list. While a chapter was loading, no place was stored, and closing the book stopped the loading.
 - **What a reader noticed:** A reader who picked a chapter in Contents and went Home before it was shown came back to the place before.
@@ -299,6 +299,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-book-text-lengths` on the device: named in `app/left-out-of-backup.ts`, `app/remembered-text-lengths.ts`
 - `hilight-library` on the device: named in `app/left-out-of-backup.ts`, `delete-everything.ts`, `vocab/db.ts`
 - `hilight-page-measure` on the device: named in `app/left-out-of-backup.ts`, `reader/page-measure.ts`
+- `hilight-place-left` on the device: named in `app/left-out-of-backup.ts`, `vocab/db.ts`
 
 </details>
 

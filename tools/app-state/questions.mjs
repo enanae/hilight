@@ -103,7 +103,7 @@ export const QUESTIONS = [
   },
   {
     ask: 'Where in the book is the reader?',
-    kept: ['app/kept-place.ts#keptPlace', 'app/back-to-place.ts#chosenEntry', 'reader/page-turns.ts#pageTurns', 'hilight-book-positions', 'hilight-library', 'hilight-book-text-lengths', 'hilight-page-measure'],
+    kept: ['app/kept-place.ts#keptPlace', 'app/back-to-place.ts#chosenEntry', 'reader/page-turns.ts#pageTurns', 'hilight-book-positions', 'hilight-place-left', 'hilight-library', 'hilight-book-text-lengths', 'hilight-page-measure'],
     agree: 'fixed',
     since: '25 Dec 2026',
     how: 'The place is stored twice: at once in a small list of places, and a moment later with the book on the shelf. src/app/edition-places.ts prefers the list. While a chapter was loading, no place was stored, and closing the book stopped the loading.',

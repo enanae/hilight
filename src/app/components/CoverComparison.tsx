@@ -13,7 +13,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { comparisonSaid, comparisonsWanted, compareShares, currentBookOf, currentWords, shareKnown, shortTitle, wordsOf } from '../compare-books';
 import type { Book } from '../../types';
-import { LONG_PRESS_MS } from '../../reader/long-press';
+import { startHold, type Hold } from '../../reader/long-press';
 import { percentDrawn, percentText } from '../../percent';
 import { shelf } from '../shelf';
 import { language, vocabularyVersion } from '../state';
@@ -49,7 +49,7 @@ export function useComparison(id: string, load: () => Promise<Book | null>, want
  */
 interface HoldHandlers {
   onPointerDown(event: PointerEvent): void;
-  onPointerUp(): void;
+  onPointerUp(event: PointerEvent): void;
   onPointerCancel(): void;
   onPointerEnter(event: PointerEvent): void;
   onPointerLeave(event: PointerEvent): void;
@@ -59,26 +59,29 @@ interface HoldHandlers {
 
 export function useHoldToShow(): { shown: boolean; handlers: HoldHandlers } {
   const [shown, setShown] = useState(false);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const hold = useRef<Hold | undefined>(undefined);
   const held = useRef(false);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => hold.current?.cancel(), []);
   const handlers: HoldHandlers = {
     onPointerDown: (event) => {
       held.current = false;
       if (event.pointerType === 'mouse') return;
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => {
+      hold.current?.cancel();
+      hold.current = startHold(event, () => {
         held.current = true;
         setShown(true);
-      }, LONG_PRESS_MS);
+      });
     },
-    onPointerUp: () => clearTimeout(timer.current),
-    onPointerCancel: () => clearTimeout(timer.current),
+    onPointerUp: (event) => {
+      hold.current?.lifted(event);
+      hold.current?.cancel();
+    },
+    onPointerCancel: () => hold.current?.cancel(),
     onPointerEnter: (event) => {
       if (event.pointerType === 'mouse') setShown(true);
     },
     onPointerLeave: (event) => {
-      clearTimeout(timer.current);
+      hold.current?.cancel();
       if (event.pointerType === 'mouse') setShown(false);
     },
     onContextMenu: (event) => {
