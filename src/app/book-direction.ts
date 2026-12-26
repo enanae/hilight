@@ -3,8 +3,7 @@
  * across in horizontal lines. Chosen in the Text sheet for each book; a book nobody chose for follows how it was made.
  * Kept by the book's title and author, as its language is (state.ts, bookKey), for the books opened last.
  */
-import { effect, signal } from '@preact/signals';
-import { readStored, writeStored } from '../storage';
+import { keptSetting } from '../kept-setting';
 import type { Book } from '../types';
 import { bookKey } from './state';
 
@@ -24,19 +23,18 @@ export function cleanDirections(value: unknown): Record<string, Direction> | und
   return entries.length ? Object.fromEntries(entries.slice(-BOOK_DIRECTIONS_MAX)) : undefined;
 }
 
-function stored(): Record<string, Direction> {
+function read(stored: string | null): Record<string, Direction> {
   try {
-    return cleanDirections(JSON.parse(readStored(BOOK_DIRECTIONS_KEY) ?? '{}')) ?? {};
+    return cleanDirections(JSON.parse(stored ?? '{}')) ?? {};
   } catch {
     return {};
   }
 }
 
 /** Each book's choice, by bookKey. */
-export const bookDirections = signal<Record<string, Direction>>(stored());
-effect(() => {
-  const choices = bookDirections.value;
-  if (Object.keys(choices).length) writeStored(BOOK_DIRECTIONS_KEY, JSON.stringify(choices));
+export const bookDirections = keptSetting(BOOK_DIRECTIONS_KEY, {
+  read,
+  write: (choices) => (Object.keys(choices).length > 0 ? JSON.stringify(choices) : null),
 });
 
 /** How the book is read now: the reader's choice for it, else how it was made. */

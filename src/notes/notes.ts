@@ -6,11 +6,14 @@
 import { levelForms } from '../vocab/level-forms';
 import { createNoteStore, notesVersion } from './store';
 
-export const notes = createNoteStore({
-  keyOf: (language, word) => levelForms.formOf(language, word),
-  load: (language) => levelForms.load(language),
-  subscribe: (listener) => levelForms.subscribe(listener),
-});
+export const notes = createNoteStore(
+  {
+    keyOf: (language, word) => levelForms.formOf(language, word),
+    load: (language) => levelForms.load(language),
+    subscribe: (listener) => levelForms.subscribe(listener),
+  },
+  'hilight-notes',
+);
 
 notes.subscribe(() => notesVersion.value++);
 

@@ -19,6 +19,7 @@
  */
 import { shownLevels } from './level-order';
 import { computed, effect, signal } from '@preact/signals';
+import { keptSetting, onOrOff } from '../kept-setting';
 import { isVocabularySpan } from '../reader/highlighter';
 import { closePhrase, closePopup, firstPiece, openSentence, shownPhrase } from './phrase-selection';
 import { KNOWN, UNKNOWN, type Level } from '../types';
@@ -35,7 +36,6 @@ import { sentenceAround } from './sentence';
 import { definition, language, showNotice, showUndo } from './state';
 import { wordTab } from './panel-state';
 import { undoInPopup } from './popup-undo';
-import { readStored, writeStored } from '../storage';
 import { tipDone } from './tips';
 import { placeOf, spanAt } from './word-place';
 import { leaveWordFillTrail } from '../phrases/outline';
@@ -57,7 +57,7 @@ export const MOVE_AFTER_MARK_KEY = 'hilight-word-mode-move-on';
  * and unknown words only, and word by word inside phrases. m means all words including known and unknown and levels").
  * M switches it, from the book or from the word panel, as does the tick in Settings.
  */
-export const stopAtKnown = signal(readStored(STOP_AT_KNOWN_KEY) === 'on');
+export const stopAtKnown = keptSetting(STOP_AT_KNOWN_KEY, onOrOff('off'));
 /** Switch stopAtKnown (M). From the book, with no word open, a message says which way Next goes now (`say`). */
 export function switchEveryWord(say: boolean): void {
   stopAtKnown.value = !stopAtKnown.value;
@@ -69,7 +69,7 @@ export const stepRule = computed<StopRule>(() => (stopAtKnown.value ? 'every' : 
  * Marking a word (a digit, a level button in the popup) moves on to the next word.
  * On for a new reader (launch plan A5); a reader who has used the app has 'off' or 'on' stored and keeps it.
  */
-export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) !== 'off');
+export const moveAfterMark = keptSetting(MOVE_AFTER_MARK_KEY, onOrOff('on'));
 /**
  * Whether a level button moves on to the next word: with "Go to the next word" on, after any level but Unknown, and
  * after Unknown on a word that was Unknown already (it is a way to pass it). The book and Settings' try-out share it.
@@ -77,8 +77,6 @@ export const moveAfterMark = signal(readStored(MOVE_AFTER_MARK_KEY) !== 'off');
 export function marksMoveOn(chosen: Level, current: Level | null, on: boolean = moveAfterMark.value): boolean {
   return on && (chosen !== UNKNOWN || current === UNKNOWN);
 }
-effect(() => void writeStored(STOP_AT_KNOWN_KEY, stopAtKnown.value ? 'on' : 'off'));
-effect(() => void writeStored(MOVE_AFTER_MARK_KEY, moveAfterMark.value ? 'on' : 'off'));
 
 /**
  * What the popup says after a step back: the start ('first') of the chapter was reached and Previous again goes back
