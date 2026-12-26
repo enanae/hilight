@@ -6,7 +6,7 @@
  * entry and closes the top layer. A layer closed any other way (Close, a swipe, Escape) takes an entry off again,
  * so the history holds no stale steps.
  */
-import { useEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { COMPUTER_SCREEN, screenMatches } from '../screen-size';
 
 const MARK = 'hilight-open';
@@ -104,7 +104,9 @@ const onAComputer = () => screenMatches(COMPUTER_SCREEN) && !screenMatches('(poi
 export function useBackCloses(open: boolean, close: () => void): void {
   const latest = useRef(close);
   latest.current = close;
-  useEffect(() => {
+  // Before the browser draws: a dialog that takes the place of its "Loading" frame takes over the frame's entry. Counted a
+  // moment later, the frame's step back was on its way already, and the reader's own Back went past it, out of HiLight.
+  useLayoutEffect(() => {
     // On a computer the browser's Back leaves HiLight, as on any web page; Escape is the one step there (CF8).
     if (!open || onAComputer()) return;
     let wentBack = false;

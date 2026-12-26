@@ -181,6 +181,19 @@ export async function keyboardDialogFocus(ctx) {
   assert.ok(await page.evaluate(() => document.activeElement?.matches('.epub-scroller')), `focus is back on the text (${await page.evaluate(() => document.activeElement?.outerHTML.slice(0, 120))})`);
 }
 
+/** A message that comes just before Settings takes the place of its "Loading" frame is said in Settings (26 Dec 2026: it was in neither live region). */
+export async function aMessageThatComesAsSettingsHasLoadedIsSaid(ctx) {
+  const page = await ctx.newPage();
+  const letGo = page.holdRequests('/SettingsBook-');
+  await page.goto(ctx.appUrl);
+  await page.clickButton('Settings');
+  await page.waitFor(() => document.querySelector('dialog[open] .hl-ph-line') && document.querySelector('dialog[open] .toast-area'), { message: 'the Loading frame of Settings' });
+  letGo();
+  await raiseNotice(page);
+  await page.waitFor(() => document.querySelector('dialog[open]') && !document.querySelector('dialog[open] .hl-ph-line'), { message: 'Settings loaded' });
+  await page.waitFor(() => /Only one book can open at a time/.test(document.querySelector('dialog[open] [aria-live="polite"]')?.textContent ?? ''), { message: 'the message said in Settings' });
+}
+
 /** The page behind a modal dialog is inert, so a toast that appears while Settings is open is shown inside the dialog, where it can be reached. */
 export async function dialogShowsToasts(ctx) {
   const page = await ctx.newPage();
