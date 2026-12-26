@@ -53,6 +53,7 @@ vi.mock('../src/text/analysers/index', () => ({
       : null,
   ),
   isAnalyserDownloaded: vi.fn(),
+  analyserBytesStored: vi.fn(async () => 0),
   analyserTimings: vi.fn(),
   analyserWasStarted: vi.fn(),
   removeAnalyserData: vi.fn(),
@@ -271,7 +272,7 @@ describe('asking whether to download the word list (story O3)', () => {
     expect(toasts.value).toHaveLength(1);
     // Once, when the book was opened in Japanese; not again after the failure.
     expect(reader.setLanguage).toHaveBeenCalledOnce();
-    expect(analyserStates.value.ja).toEqual({ kind: 'failed' });
+    expect(analyserStates.value.ja).toEqual({ kind: 'failed', reason: null });
 
     // Try again on the message line loads it again (launch checklist 2.6); still offline, it says so again, once.
     const first = toasts.value[0];
@@ -346,10 +347,10 @@ describe('word data on the Storage page', () => {
     language.value = 'ja';
     render(<StoragePage onGo={() => {}} />);
     act(() => void (analyserStates.value = { ja: { kind: 'loading', progress: 0.42 } }));
-    expect(row().textContent).toContain('Downloading 42%');
+    expect(row().textContent).toContain('Downloading: 42%');
 
-    act(() => void (analyserStates.value = { ja: { kind: 'failed' } }));
-    expect(row().textContent).toContain('Could not load it. Press Download to try again.');
+    act(() => void (analyserStates.value = { ja: { kind: 'failed', reason: null } }));
+    expect(row().textContent).toContain('Could not load the Japanese language pack. Press Download to try again.');
     fireEvent.click(within(row()).getByRole('button', { name: 'Download Japanese language pack' }));
     expect(loadAnalyser).toHaveBeenCalledWith('ja', expect.any(Function));
   });

@@ -11,6 +11,7 @@ import { SPLITS_CACHE } from '../text/analysers/kept-splits';
 import { deviceNoun } from '../device-kind';
 import { DICTIONARY_CACHE } from '../dictionary/offline-dictionary';
 import { FORMS_CACHE } from '../forms/download';
+import { PACK_CACHE } from '../text/analysers/download';
 import { TRANSLATION_CACHE } from '../translate/files';
 import { dropUnusableVoices, VOICE_CACHE } from '../voice/built-in-voice';
 import { storedNotes } from '../notes/store';
@@ -211,10 +212,9 @@ const APP_STATE_CACHE = 'hilight-versions';
 /** Language data files the service worker keeps for offline use (service-worker.js, DATA_CACHE). */
 const DATA_FILES_CACHE = 'hilight-data-files';
 /** The analysers' files (text/analysers/download.ts). */
-const WORD_DATA_CACHE = 'hilight-word-data';
 
 /** The caches the Downloads rows measure and remove, each its own way: translation, voices, language packs, forms, dictionaries. */
-export const DOWNLOAD_CACHES: readonly string[] = [TRANSLATION_CACHE, VOICE_CACHE, WORD_DATA_CACHE, FORMS_CACHE, DICTIONARY_CACHE];
+export const DOWNLOAD_CACHES: readonly string[] = [TRANSLATION_CACHE, VOICE_CACHE, PACK_CACHE, FORMS_CACHE, DICTIONARY_CACHE];
 
 /** Every cache this version of HiLight uses; any other one is left from an earlier version. */
 function inUse(name: string): boolean {

@@ -8,10 +8,10 @@
  * size, with a switch that turns its use off and a button that removes it.
  * Without a table, or with it off, everything works as before. A failed or
  * interrupted download stores nothing and is tried again at the next book
- * opened in the language; offline with no table nothing is said.
+ * opened in the language; only the Storage page says that it failed.
  */
 import { signal } from '@preact/signals';
-import { defaultStorage, filesFor, loadTableBytes, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
+import { defaultStorage, downloadTables, filesFor, loadTableBytes, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../forms/download';
 import { answersFor, keepAnswers, readKeptAnswers, removeKeptAnswers } from '../forms/kept-answers';
 import { formTable, formTableSettled, setFormTable, settleFormTable, tableAnswer, useKeptAnswers } from '../forms/registry';
 import { readTablesAside } from '../forms/index-aside';
@@ -22,11 +22,12 @@ import { readStored, writeStored } from '../storage';
 import { loadGrammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
 import { inTime } from '../in-time';
+import { failedWith, type DownloadState } from './download-state';
 
 /** localStorage: the languages whose table the reader turned off, { "es": "off" }. */
 export const FORM_TABLES_KEY = 'hilight-form-tables';
 
-export type FormTableLoad = 'loading' | 'on' | 'failed';
+export type FormTableLoad = DownloadState | { kind: 'on' };
 
 function storedOff(): Record<string, true> {
   try {
@@ -68,9 +69,14 @@ function setLoad(language: string, load: FormTableLoad | null): void {
 /** The load under way of each language's table, and what stops it. */
 const attempts = new Map<string, { done: Promise<void>; stop: AbortController }>();
 
+/** What stops each download the reader asked for, of a table that no book open needs (getFormTable). */
+const asked = new Map<string, AbortController>();
+
 function stopLoading(language: string): void {
   attempts.get(language)?.stop.abort();
   attempts.delete(language);
+  asked.get(language)?.abort();
+  asked.delete(language);
 }
 
 /** Whether the reader has the language's table turned on (the default). */
@@ -124,15 +130,51 @@ export async function keepTableAnswers(language: string, words: Iterable<string>
   await keepAnswers(store(), lang, answersFor(lang, words, (word) => tableAnswer(lang, word)));
 }
 
+/** Show the download as begun, and then how far it has got, until it is stopped. */
+function showProgress(language: string, signal: AbortSignal): (fraction: number) => void {
+  setLoad(language, { kind: 'loading', progress: null });
+  return (fraction) => {
+    if (!signal.aborted) setLoad(language, { kind: 'loading', progress: fraction });
+  };
+}
+
+/**
+ * The reader asked for the language's table: turn it on and download it now. It is put to use when `showing`, the
+ * language of the book open, is its language, and otherwise kept for the next book in it.
+ */
+export async function getFormTable(language: string, showing?: string): Promise<void> {
+  const lang = primaryLanguage(language);
+  setFormTablesEnabled(lang, true, showing);
+  const files = filesFor(formTablesManifest.value, lang);
+  if (attempts.has(lang) || asked.has(lang) || !files) return attempts.get(lang)?.done;
+  const stop = new AbortController();
+  asked.set(lang, stop);
+  await keepFormTable(lang, files, stop.signal);
+  if (asked.get(lang) === stop) asked.delete(lang);
+}
+
+async function keepFormTable(language: string, files: TableFile[], signal: AbortSignal): Promise<void> {
+  try {
+    await downloadTables(store(), files, showProgress(language, signal), signal);
+    // A book in it was opened meanwhile: what is said of the table follows that.
+    if (!attempts.has(language) && !formTable(language)) setLoad(language, null);
+  } catch (error) {
+    if (signal.aborted) return;
+    console.warn('[hilight] the table of word forms could not be downloaded:', error);
+    setLoad(language, failedWith(error));
+  }
+  await refreshFormTableBytes(language, files);
+}
+
 async function loadFormTable(language: string, signal: AbortSignal): Promise<void> {
   const manifest = await readManifest(store());
   if (manifest) formTablesManifest.value = manifest;
   const files = filesFor(manifest, language);
   if (!files || signal.aborted) return;
   const started = performance.now();
-  setLoad(language, 'loading');
+  const progress = showProgress(language, signal);
   try {
-    const bytes = await loadTableBytes(store(), files, { download: true, signal });
+    const bytes = await loadTableBytes(store(), files, { download: true, signal, progress });
     if (!bytes || signal.aborted) return;
     const parts = (await readTablesAside(bytes)) ?? (await readTablesHere(bytes));
     const table = tableInUse(joinTables(parts), language, await loadUsualForms(language));
@@ -146,12 +188,12 @@ async function loadFormTable(language: string, signal: AbortSignal): Promise<voi
       // Only for measuring.
     }
     setFormTable(language, table);
-    setLoad(language, 'on');
+    setLoad(language, { kind: 'on' });
   } catch (error) {
     if (signal.aborted) return;
-    // Silent: offline, or the download was cut. Nothing was stored; the next book opened in the language tries again.
+    // Said on the Storage page only: offline, or the download was cut. The next book opened in the language tries again.
     console.warn('[hilight] the table of word forms could not be loaded:', error);
-    setLoad(language, 'failed');
+    setLoad(language, failedWith(error));
   }
   await refreshFormTableBytes(language, files);
 }

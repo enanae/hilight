@@ -6,7 +6,7 @@ import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { formTable, lookUpForms } from '../forms/registry';
 import { isInfinitive, joinedLine, joinedPronouns, reflexiveOf } from './joined-pronouns';
 import { fallbackForms } from './fallback-forms';
-import type { Limit } from './limit';
+import type { Limit } from '../limiter';
 import { entryFrom, lemmaDefinitionsOfItsKind } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { withUsualLemma } from './usual-lemma';

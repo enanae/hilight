@@ -22,7 +22,7 @@
  * a word the file says nothing about, has no family: nothing is made up.
  */
 import { makeWayForPresses } from '../reader-pause';
-import { gunzipText } from '../forms/download';
+import { siteLists, type FetchFile } from '../downloads/site-lists';
 import { chineseScript } from '../text/chinese-script';
 import { syllablesText } from '../text/chinese-reading-style';
 import { primaryLanguage } from '../text/word-key';
@@ -126,14 +126,14 @@ export interface Family {
   key: string;
 }
 
-/** The fetched files, by language: a promise, so that two entries opening at once fetch once. */
-const loaded = new Map<string, Promise<FamilyData | null>>();
-
-/** The folder of the family files, ending in "/". */
-function base(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}families/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
+const families = siteLists(
+  (language) => `families/${language}.json.gz`,
+  async (text) => {
+    // Read when the browser is idle: a place opening (Vocabulary, the word page) comes in first.
+    await whenIdle(1000, 0);
+    return parseFamiliesInSlices(text);
+  },
+);
 
 /** Whether the language has a family file. */
 export function hasFamilies(language: string): boolean {
@@ -141,25 +141,8 @@ export function hasFamilies(language: string): boolean {
 }
 
 /** The language's family file, or null when it has none or it cannot be fetched (offline before it was ever fetched). */
-export function loadFamilies(language: string, fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<FamilyData | null> {
-  if (!hasFamilies(language)) return Promise.resolve(null);
-  const code = primaryLanguage(language);
-  let data = loaded.get(code);
-  if (!data) {
-    data = fetchFile(`${base()}${code}.json.gz`)
-      .then(async (response) => {
-        if (!response.ok) return null;
-        const text = await gunzipText(new Uint8Array(await response.arrayBuffer()));
-        // Read when the browser is idle: a place opening (Vocabulary, the word page) comes in first.
-        await whenIdle(1000, 0);
-        return parseFamiliesInSlices(text);
-      })
-      .catch(() => null);
-    // A failed fetch is tried again by the next entry.
-    void data.then((result) => result === null && loaded.delete(code));
-    loaded.set(code, data);
-  }
-  return data;
+export function loadFamilies(language: string, fetchFile?: FetchFile): Promise<FamilyData | null> {
+  return hasFamilies(language) ? families.load(primaryLanguage(language), fetchFile) : Promise.resolve(null);
 }
 
 /**
@@ -291,7 +274,7 @@ function withoutInheritedKeys(value: unknown, depth: number): void {
 
 /** Forget the fetched files (tests). */
 export function forgetFamilies(): void {
-  loaded.clear();
+  FAMILY_LANGUAGES.forEach(families.forget);
 }
 
 /**

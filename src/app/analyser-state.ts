@@ -1,12 +1,12 @@
 /** What each language's word analyser is doing (see analysers.ts), and when the book is split again. */
 import { computed, effect, signal, untracked } from '@preact/signals';
 import { readStored } from '../storage';
+import type { DownloadState } from './download-state';
 import { language } from './language-settings';
 
-export type AnalyserState = { kind: 'off' } | { kind: 'loading'; progress: number } | { kind: 'on' } | { kind: 'failed' };
+export type AnalyserState = { kind: 'off' } | { kind: 'loading'; progress: number } | { kind: 'on' } | Extract<DownloadState, { kind: 'failed' }>;
 /** What each language's analyser is doing; a language not listed is off. */
 export const analyserStates = signal<Readonly<Record<string, AnalyserState>>>({});
-/** Whether each language's analyser file is stored on this device; a language not listed is not, or not known yet. */
 /**
  * The language pack of the language shown is getting ready (downloading, starting, splitting the book): until it is,
  * the book's words are not split as they will be, so the page shows its progress in the book's place and nothing
@@ -15,7 +15,10 @@ export const analyserStates = signal<Readonly<Record<string, AnalyserState>>>({}
 export const languagePackLoading = computed(() => analyserStates.value[language.value]?.kind === 'loading');
 /** The language whose pack, in use already, is splitting a book opened after the first; null while none is. */
 export const shownBookSplitting = signal<{ readonly language: string } | null>(null);
+/** Whether each language's analyser files are stored on this device; a language not listed is not, or not known yet. */
 export const analyserDownloaded = signal<Readonly<Record<string, boolean>>>({});
+/** Bytes of each language's analyser files on this device when they are not all there: what a download that was cut off left. */
+export const analyserLeftovers = signal<Readonly<Record<string, number>>>({});
 /** How long an analyser's last start took: reading or downloading the file, then starting it, in ms. */
 export interface AnalyserTiming {
   downloadMs: number;

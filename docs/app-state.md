@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 374 things: 216 values in memory that screens follow, and 158 names on the device. They answer 24 questions.
+HiLight keeps 376 things: 218 values in memory that screens follow, and 158 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -449,15 +449,16 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What is on its way, and what is stored for use offline?
 
-- **Kept in:** 22 values in memory and 21 names on the device.
+- **Kept in:** 24 values in memory and 21 names on the device.
 - **Changed in:** 12 files. **Read in:** 31 files.
-- **Can two places disagree?** Each download has one file that starts it and says how far it is. The sizes in Settings are measured from what is stored.
-- **Its one home:** As now: one file for each kind of download.
+- **Can two places disagree?** Every download is fetched, checked and stored in src/downloads/, and src/app/download-state.ts says how far it is and why it failed. The sizes in Settings are measured from what is stored.
+- **Its one home:** src/downloads/ and src/app/download-state.ts (docs/downloads.md).
 
 <details><summary>Everything that holds it</summary>
 
 - `app/analyser-state.ts#analyserStates`: changed in 2 files, read in 9 files
 - `app/analyser-state.ts#analyserDownloaded`: changed in 1 file, read in 9 files
+- `app/analyser-state.ts#analyserLeftovers`: changed in 1 file, read in 3 files
 - `app/analyser-state.ts#analyserTimes`: changed in 1 file, read in 2 files
 - `app/analyser-state.ts#analyserHeld`: changed in 1 file, read in 2 files
 - `app/both-japanese-packs.ts#bothPacksFromBackup`: changed in 1 file, read in 3 files
@@ -475,6 +476,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/listen.ts#voiceWorking`: changed in 1 file, read in 3 files
 - `app/offline-dictionaries.ts#dictionaryBytes`: changed in 1 file, read in 2 files
 - `app/offline-dictionaries.ts#dictionaryLoads`: changed in 1 file, read in 2 files
+- `app/offline-dictionaries.ts#dictionaryLeftovers`: changed in 1 file, read in 2 files
 - `app/reading-part-loader.ts#readingPart`: changed in 1 file, read in 3 files
 - `downloads/no-room.ts#notKept`: changed in 1 file, read in 2 files
 - `translate/translator.ts#translationsVersion`: changed in 1 file, read in 1 file
@@ -494,7 +496,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-versions` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`
 - `hilight-voice` on the device: named in `voice/built-in-voice.ts`
 - `hilight-voice-data` on the device: named in `app/left-out-of-backup.ts`, `voice/built-in-voice.ts`
-- `hilight-word-data` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `text/analysers/download.ts`
+- `hilight-word-data` on the device: named in `app/left-out-of-backup.ts`, `text/analysers/download.ts`
 - `hilight-word-histories` on the device: named in `app/left-out-of-backup.ts`, `dictionary/word-history.ts`
 - `hilight-word-histories-2` on the device: named in `app/left-out-of-backup.ts`, `dictionary/word-history.ts`
 - `hilight-word-histories-3` on the device: named in `app/left-out-of-backup.ts`, `dictionary/word-history.ts`

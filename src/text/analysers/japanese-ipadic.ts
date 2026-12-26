@@ -3,9 +3,9 @@
  * lindera with IPADIC, its words made by japanese.ts, running in a worker
  * (ipadic.worker.ts) so that starting it never freezes the page.
  */
-import wasmUrl from 'lindera-wasm-ipadic-web/lindera_wasm_bg.wasm?url';
 import type { Token } from '../tokenizer';
-import { download } from './download';
+import { readPackFiles } from './download';
+import { IPADIC_WASM } from './lindera-urls';
 import { analyserRefined, type LoadedAnalyser } from './index';
 import type { IpadicBuildRequest } from './ipadic.worker';
 import { otherReadingOf } from './japanese-both-readings';
@@ -47,7 +47,10 @@ async function startWorker(wasm: Uint8Array): Promise<StartedWorker<Token>> {
  * worker ends when unused and starts again when needed (SleepingWorker).
  */
 export async function loadJapanese(onProgress: (fraction: number) => void, givenUp?: AbortSignal): Promise<LoadedAnalyser> {
-  const start = async (progress: (fraction: number) => void = () => {}) => startWorker(await download(wasmUrl, progress));
+  const start = async (progress: (fraction: number) => void = () => {}) => {
+    const [wasm] = await readPackFiles([IPADIC_WASM], progress);
+    return startWorker(wasm!);
+  };
   const worker = new SleepingWorker(start);
   worker.what = { kind: 'pack', language: 'ja' };
   const analyser = new PreparedIpadic(worker, (texts) => analyserRefined.notify('ja', texts));

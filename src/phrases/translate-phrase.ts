@@ -10,7 +10,7 @@
  * sentence's translation dropped most of the phrase's words (lostWords).
  */
 import { findByKey, primaryLanguage } from '../text/word-key';
-import type { DownloadProgress } from '../translate/files';
+import type { DownloadProgress } from '../downloads/file-store';
 import { translate, translateWord } from '../translate/translator';
 
 /** The phrase's part of its sentence's translation is not trusted when it has more words than this for each of the phrase's. */

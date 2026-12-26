@@ -96,7 +96,7 @@ async function download(language: string, at?: RequestAnswerAt): Promise<void> {
   } catch (error) {
     console.error('[hilight] translation download failed:', error);
     const message = error instanceof TranslationDownloadError ? error.message : `Could not download offline translation for ${name}.`;
-    // Try again fetches only what is missing: files that arrived whole were kept (translate/files.ts).
+    // Try again fetches only what is missing: files that arrived whole were kept (downloads/file-store.ts).
     if (at) sayErrorInPlace(at.place, at.key, message, () => void download(language, at));
   }
 }

@@ -4,7 +4,7 @@
  * file is fetched only when Other forms is first opened, and kept for the session; the browser's cache keeps it
  * after that, as it keeps the rest of the site.
  */
-import { gunzipText } from './download';
+import { siteLists, type FetchFile } from '../downloads/site-lists';
 import { withCompoundHeads } from './compound-heads';
 import { withLastVerbs } from './last-verb';
 import { slicePauses } from '../reader/slices';
@@ -333,8 +333,15 @@ async function languageParadigmsInSlices(language: string, text: string): Promis
   return withCompoundHeads(language, withLastVerbs(language, await parseParadigmsInSlices(text)));
 }
 
-const loads = new Map<string, Promise<ParadigmTable | null>>();
 const loaded = new Map<string, ParadigmTable>();
+const tables = siteLists(
+  (language) => `forms/paradigms.${language}.txt.gz`,
+  async (text, language) => {
+    const table = await languageParadigmsInSlices(language, text);
+    loaded.set(language, table);
+    return table;
+  },
+);
 
 /** The language's tables if they have been fetched already, else null: for a line drawn at once, that cannot wait. */
 export function loadedParadigms(tag: string): ParadigmTable | null {
@@ -343,21 +350,7 @@ export function loadedParadigms(tag: string): ParadigmTable | null {
 }
 
 /** The language's tables, fetched once; null when it has none or the file could not be fetched (tried again next time). */
-export function loadParadigms(tag: string, fetcher: typeof fetch = (url) => fetch(url)): Promise<ParadigmTable | null> {
+export function loadParadigms(tag: string, fetchFile?: FetchFile): Promise<ParadigmTable | null> {
   const language = paradigmLanguage(tag);
-  if (!language) return Promise.resolve(null);
-  let pending = loads.get(language);
-  if (!pending) {
-    const base = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-    pending = fetcher(`${base}forms/paradigms.${language}.txt.gz`)
-      .then(async (response) => (response.ok ? languageParadigmsInSlices(language, await gunzipText(new Uint8Array(await response.arrayBuffer()))) : null))
-      .catch(() => null)
-      .then((table) => {
-        if (!table) loads.delete(language);
-        else loaded.set(language, table);
-        return table;
-      });
-    loads.set(language, pending);
-  }
-  return pending;
+  return language ? tables.load(language, fetchFile) : Promise.resolve(null);
 }

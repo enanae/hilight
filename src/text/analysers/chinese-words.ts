@@ -17,7 +17,7 @@
  * classifier for birds). The list also holds the words the current CC-CEDICT has, and their entries come in a
  * file of their own (public/words/zh-entries.txt.gz, see tools/build-chinese-words.mjs).
  */
-import { gunzipText } from '../../forms/download';
+import { onceEach, siteText, type FetchFile } from '../../downloads/site-lists';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
 import { commonCharacters, namesAmong } from './chinese-names';
@@ -60,7 +60,6 @@ let names: ReadonlySet<string> = new Set();
 export function setBookNames(found: Iterable<string>): void {
   names = new Set(Array.from(found, keyOf));
 }
-let loading: Promise<boolean> | null = null;
 
 /** An entry of the current CC-CEDICT for a word lindera's dictionary lacks. */
 interface NewEntry {
@@ -94,7 +93,7 @@ export function setNewEntries(entries: ReadonlyMap<string, NewEntry>): void {
 export function setChineseWords(list: WordCounts | null): void {
   words = list && { ...list, perWord: PER_WORD };
   common = list ? commonCharacters(list) : new Set();
-  if (!list) loading = null;
+  if (!list) chineseLists.forget('zh');
 }
 
 /** The counts in use, or null before they are loaded. */
@@ -102,41 +101,22 @@ export function chineseWords(): WordCounts | null {
   return words;
 }
 
-/** Fetch the counts and the new words' entries, and use them; false when the counts cannot be fetched. */
-async function loadFiles(fetchFile: (url: string) => Promise<Response>): Promise<boolean> {
-  const text = async (name: string) => {
-    const response = await fetchFile(`${base()}${name}`);
-    return response.ok ? gunzipText(new Uint8Array(await response.arrayBuffer())) : null;
-  };
-  try {
-    // Without the new words' entries, a new word is cut as lindera cuts it, as before they were added.
-    const [counts, entries] = await Promise.all([text('zh.txt.gz'), text('zh-entries.txt.gz').catch(() => null)]);
-    if (counts === null) return false;
-    if (entries !== null) setNewEntries(parseNewEntries(entries));
-    setChineseWords(parseWordCounts(counts));
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** The folder of the word lists, ending in "/". */
-function base(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}words/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
+/** The counts and the new words' entries, put to use once fetched. */
+const chineseLists = onceEach(async (_language, fetchFile) => {
+  // Without the new words' entries, a new word is cut as lindera cuts it, as before they were added.
+  const [counts, entries] = await Promise.all([siteText('words/zh.txt.gz', fetchFile), siteText('words/zh-entries.txt.gz', fetchFile).catch(() => null)]);
+  if (counts === null) return null;
+  if (entries !== null) setNewEntries(parseNewEntries(entries));
+  setChineseWords(parseWordCounts(counts));
+  return true;
+});
 
 /**
  * Fetch the Chinese word counts and use them. Resolves to whether they are in use; false when they cannot be
  * fetched, and lindera's split is kept. Fetches once however often it is called.
  */
-export function loadChineseWords(fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<boolean> {
-  if (words) return Promise.resolve(true);
-  loading ??= loadFiles(fetchFile).then((done) => {
-    if (!done) loading = null;
-    return done;
-  });
-  return loading;
+export async function loadChineseWords(fetchFile?: FetchFile): Promise<boolean> {
+  return words !== null || (await chineseLists.load('zh', fetchFile)) !== null;
 }
 
 const isHan = (text: string, item: Placed) => HAN_ONLY.test(text.slice(item.start, item.end));

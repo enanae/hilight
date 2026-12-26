@@ -14,7 +14,7 @@
  * fetched the first time a Thai book opens, and kept for the session (and by
  * the browser's cache). Without it, Thai is split as the browser splits it.
  */
-import { gunzipText } from '../forms/download';
+import { siteLists, type FetchFile } from '../downloads/site-lists';
 import { bestSplit, keysOf, parseWordCounts, wordCountsOf, type WordCounts } from './best-split';
 import { doubledEnding } from './doubled-words';
 import { textHash } from './text-hash';
@@ -47,13 +47,22 @@ function joins(pieces: readonly string[]): boolean {
 export function parseThaiGrammarWords(text: string): ReadonlySet<string> {
   return new Set(text.split('\n').filter((line) => line && !line.startsWith('#')).map((line) => line.split('\t')[0]!.trim()));
 }
-let loading: Promise<boolean> | null = null;
+
+const thaiList = siteLists(
+  () => 'words/th.txt.gz',
+  async (text) => {
+    const grammar = await import('../dictionary/grammar-senses/th.txt?raw');
+    setThaiWords(parseWordCounts(text), parseThaiGrammarWords(grammar.default));
+    thaiListHash = textHash(text);
+    return true;
+  },
+);
 
 /** Use this word list for Thai from now on (words alone, or with counts); null goes back to the browser's splitting. */
 export function setThaiWords(words: Iterable<string> | WordCounts | null, grammar?: ReadonlySet<string>): void {
   if (grammar) grammarWords = grammar;
   thaiWords = !words ? null : { ...('counts' in words ? words : wordCountsOf(words)), listedJoins: joins };
-  if (!thaiWords) loading = null;
+  if (!thaiWords) thaiList.forget('th');
 }
 
 export function hasThaiWords(): boolean {
@@ -63,33 +72,13 @@ export function hasThaiWords(): boolean {
 /** The list in use, for Thai (for splitting-key.ts). */
 export const thaiWordsKey = (language: string): string => (language.startsWith('th') ? `${hasThaiWords()} ${thaiListHash}` : '');
 
-/** The folder of the word lists, ending in "/". */
-function base(): string {
-  const root = typeof import.meta.env?.BASE_URL === 'string' ? import.meta.env.BASE_URL : '/';
-  return new URL(`${root}words/`, typeof location === 'undefined' ? 'http://localhost/' : location.href).href;
-}
-
 /**
  * Fetch the Thai word list and use it. Resolves to whether it is in use; false
  * when it cannot be fetched (offline before it was ever fetched), which the
  * next Thai book tries again. Fetches once however often it is called.
  */
-export function loadThaiWords(fetchFile: (url: string) => Promise<Response> = (url) => fetch(url)): Promise<boolean> {
-  if (thaiWords) return Promise.resolve(true);
-  loading ??= fetchFile(`${base()}th.txt.gz`)
-    .then(async (response) => {
-      if (!response.ok) return false;
-      const [text, grammar] = await Promise.all([gunzipText(new Uint8Array(await response.arrayBuffer())), import('../dictionary/grammar-senses/th.txt?raw').then((file) => parseThaiGrammarWords(file.default))]);
-      setThaiWords(parseWordCounts(text), grammar);
-      thaiListHash = textHash(text);
-      return true;
-    })
-    .catch(() => false)
-    .then((done) => {
-      if (!done) loading = null;
-      return done;
-    });
-  return loading;
+export async function loadThaiWords(fetchFile?: FetchFile): Promise<boolean> {
+  return hasThaiWords() || (await thaiList.load('th', fetchFile)) !== null;
 }
 
 const isThaiWord = (token: Token | undefined): token is Token => token?.isWord === true && THAI.test(token.text);

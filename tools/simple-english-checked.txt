@@ -74,3 +74,12 @@ keep	fairly	Adverb	when something is between
 keep	sentence	Noun	In grammar
 keep	offer	Verb	If I offer
 keep	experience	Verb	If I experience
+first	brand	Noun	a specific type
+first	tweet	Noun	an entry in the website
+first	tweet	Verb	When you tweet, you post
+first	backlash	Noun	a negative reaction
+leave-out	February	Proper noun	The fourteenth
+leave-out	northeast	Noun	*
+leave-out	one	Determiner	ordinal first
+leave-out	reverend	Adjective	When something
+leave-out	Bob	Proper noun	In cryptography

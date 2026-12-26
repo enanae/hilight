@@ -11,7 +11,7 @@
  *   endpoint may have a few at once; the callers cap those.
  */
 import { type Fetched, fetchJson } from './fetch-json';
-import { limiter } from './limit';
+import { limiter } from '../limiter';
 
 const ACTION_API = 'https://en.wiktionary.org/w/api.php';
 /** Where Wikimedia can reach the maker: the issue tracker, which anyone can write to. */

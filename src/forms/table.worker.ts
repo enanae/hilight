@@ -5,7 +5,7 @@
  * Message in: { id, files }, the gzip bytes of each file (transferred, not copied).
  * Message out: { id, tables }, each table's text and index, the index's arrays transferred; or { id, failed }.
  */
-import { gunzipText } from './download';
+import { gunzipText } from '../downloads/site-lists';
 import { indexFormTable, type TableIndex } from './table';
 
 export interface IndexRequest {
