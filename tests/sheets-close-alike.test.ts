@@ -44,7 +44,9 @@ describe('every sheet closes in the same ways', () => {
   }
 
   it('only escape.ts and the shortcuts listen to the window for Escape', () => {
-    const listening = files.filter(({ code }) => /window\.addEventListener\('keydown'/.test(code) && /'Escape'/.test(code)).map(({ file }) => file);
+    // By itself, or through use-key-down.ts.
+    const listensToWindow = /window\.addEventListener\('keydown'|useKeyDown\([^)]*window: true/;
+    const listening = files.filter(({ code }) => listensToWindow.test(code) && /'Escape'/.test(code)).map(({ file }) => file);
     // The sheet over a practice card and the word list both let Escape through to what is open (escape.ts).
     expect(listening.sort()).toEqual(['components/practice/PracticeSheet.tsx', 'components/vocab/use-list-keys.ts', 'escape.ts']);
   });
