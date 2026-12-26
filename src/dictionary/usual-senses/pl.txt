@@ -309,3 +309,6 @@ złożyć	Verb	to submit; to put together; to fold
 śmiało	boldly
 świadczenie	benefit
 żałosny	pathetic
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+hałas	Noun	noise, racket, din
+jagoda	Noun	berry

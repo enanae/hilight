@@ -86,7 +86,6 @@ dyka	Verb	to dive
 dyka	Verb	to turn up (dyka upp)
 därmed	Adverb	thus, with that
 efter	after
-egen	own
 emellertid	Adverb	however
 emot	Adverb	against (ta emot: to receive)
 enda	Adjective	only, single
@@ -207,7 +206,6 @@ högt	Adverb	high, highly
 högt	Adverb	loudly, aloud
 höjd	height
 höjdpunkt	highlight
-höra	belong
 ihåg	Adverb	(komma ihåg: to remember)
 inbördes	mutual
 inflytande	influence
@@ -582,7 +580,6 @@ visa	Noun	song
 visst	Adverb	certainly, of course
 volontär	volunteer
 vän	friend
-värd	host
 värdering	Noun	value (what someone thinks is important)
 värdering	Noun	valuation
 väsentligt	Adverb	considerably, essentially
@@ -591,7 +588,6 @@ ytterst	Adverb	ultimately
 äga	Verb	to own
 ägna	Verb	to devote
 ämne	subject
-ända	end
 ändå	Adverb	still, anyway
 ännu	yet
 åka	Verb	to go, to travel (by car, bus or train)
@@ -602,3 +598,22 @@ stick	Noun	trick (in a card game)
 durra	Noun	sorghum (a grain)
 ty	Conjunction	for, because
 helg	Noun	weekend; holiday
+skola	Noun	school
+egen	own my
+höra	hear
+värd	worth
+störning	disruption
+ända	all the way
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+bön	Noun	prayer
+grip	Noun	griffin
+hud	Noun	skin
+hänga	Verb	to hang
+munk	Noun	monk
+neka	Verb	to deny, to say no
+nöje	Noun	enjoyment
+placera	Verb	to place
+slakta	Verb	to slaughter, to butcher
+svans	Noun	tail
+tunnel	Noun	tunnel
+önskan	Noun	wish

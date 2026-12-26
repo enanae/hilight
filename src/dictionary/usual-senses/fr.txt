@@ -1011,3 +1011,10 @@ véritable	Adjective	real, true
 devoir	Verb	must, to have to; to owe
 tenir	Verb	to hold, to keep; (se tenir) to stand, to be held; (tenir à) to care about
 plié	Adjective	folded, bent
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+chou chinois	Noun	Chinese cabbage
+conséquence	Noun	consequence
+jamais deux sans trois	Proverb	all things come in threes, things always come in threes
+patinage	Noun	skating
+recherché	Adjective	sought-after
+retenir	Verb	to hold back, to keep; to remember

@@ -945,3 +945,6 @@ kıymetli	Adjective	valuable, precious
 pişmanlık	Noun	regret, remorse
 kaynaşmak	Verb	to get on well, to become close; to merge
 hamallık	Noun	work of a porter
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+kurbağa	Noun	frog; toad
+secde etmek	Verb	to bow down to the ground (in prayer)

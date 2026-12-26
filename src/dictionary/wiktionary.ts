@@ -478,6 +478,9 @@ function bare(text: string): string {
   return out;
 }
 
+/** A note on where a spelling is still met: Portuguese projecto, "…of projeto; still used where the agreement hasn't come into effect". */
+const SAYS_WHERE_USED = /^(?:still )?used (?:where|in|by|until)\b/iu;
+
 /**
  * What a form-of line also says the word means, in words of its own: the gloss Wiktionary gives with the linked word
  * (hay: "third-person singular present indicative of haber (“there is, there are”)"; au: "contraction of à + le,
@@ -495,7 +498,11 @@ function glossBeside(body: HTMLElement, text: string, link: Element | null): str
   const linked = link?.textContent?.trim();
   if (!linked) return '';
   // Parts set off by a semicolon or a colon: "dative of ich: me, to me" means "me, to me" (first-page check of 8 Dec).
-  const own = text.split(/[;:]/).map(bare).filter((part) => !part.includes(linked) && /\p{L}{2,}/u.test(part.replace(/\([^)]*\)/g, ' ')));
+  // One inside quotation marks belongs to the gloss, which the export gives without its own mark: Norwegian kveldsmaten,
+  // "definite singular of kveldsmat (“supper; evening meal”)", was "evening meal”)" (26 Dec 2026).
+  const quoted = /“([^”]*[;:][^”]*)”/u.exec(text)?.[1];
+  if (quoted) return bare(quoted);
+  const own = text.split(/[;:]/).map(bare).filter((part) => !part.includes(linked) && !SAYS_WHERE_USED.test(part) && /\p{L}{2,}/u.test(part.replace(/\([^)]*\)/g, ' ')));
   return own.join('; ');
 }
 

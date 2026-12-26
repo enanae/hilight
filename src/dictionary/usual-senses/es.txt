@@ -819,3 +819,6 @@ zapatero	shoemaker
 ácido	acid
 árbol	Noun	tree
 único	Adjective	only; unique
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+laburo	Noun	job
+truco	Noun	trick

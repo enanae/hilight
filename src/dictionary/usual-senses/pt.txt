@@ -175,7 +175,6 @@ instante	instant
 integrar	integrate
 judeu	jew
 juntar	gather
-justamente	justly
 justo	fair
 ladeira	slope
 lance	bid
@@ -195,7 +194,6 @@ luxo	luxury
 mago	magician
 magoar	hurt
 maia	maya
-mal	barely
 mamão	papaya
 mano	bro
 manso	meek
@@ -262,7 +260,6 @@ publicidade	advertising
 puta	whore
 pálido	pale
 quadra	court
-quadro	frame
 quanto	how
 quarentena	quarantine
 questão	issue
@@ -353,3 +350,157 @@ zumbi	zombie
 ângulo	angle
 êxito	success
 útil	useful
+plano	plan
+rede	network
+terreno	land
+recurso	resources
+pedido	request
+médico	Noun	doctor
+fundo	bottom
+dado	data
+balanço	balance
+consumidor	consumer
+coordenador	coordinator
+montante	quantity
+estação	station
+computador	computer
+visitante	visitor
+atentado	attack
+autarquia	municipality
+disputar	compete
+quadro	painting
+apurar	gather facts
+indicador	indicator
+tomada	capture
+fonte	source
+risco	risk
+aliança	alliance
+atacante	attacker
+língua	language
+realizar	Verb	to carry out
+rádio	radio
+fato	Noun	fact
+sede	headquarters
+tela	screen
+preciso	necessary
+tabaco	Noun	tobacco
+anterior	previous
+apresentar	present
+negócio	business
+encontrar	find
+tornar	become
+negar	assert not true
+prefeito	mayor
+orçamento	budget
+eventual	Adjective	possible
+quarto	room
+apoiar	support
+compromisso	Noun	commitment
+cidadão	Noun	citizen
+tratado	treaty
+ambiente	environment
+demasiado	too much
+justamente	exactly
+aspecto	aspect
+sequer	even
+procura	search
+mal	badly
+meio	middle
+acima	Adverb	above
+economia	economy
+passageiro	passenger
+sustentar	support
+chance	chance
+referir	refer
+adesão	membership
+obra	work
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+análise	Noun	analysis
+armado	Adjective	armed
+atmosfera	Noun	atmosphere
+barganha	Noun	bargain
+beta	Noun	beta
+bolo	Noun	cake
+bom	Adjective	good
+brigadeiro	Noun	brigadier; a chocolate sweet (Brazil)
+brilhante	Adjective	brilliant
+básico	Adjective	basic
+cadência	Noun	cadence
+caráter	Noun	character
+casa	Noun	house
+cela	Noun	cell (small room or compartment)
+cesta	Noun	basket
+chinês	Adjective	Chinese
+clipe	Noun	clip
+coagulação	Noun	coagulation
+comer	Verb	to eat
+conceitual	Adjective	conceptual
+conquistar	Verb	to conquer
+cultura	Noun	culture
+câmbio	Noun	exchange
+dar	Verb	to give
+dia	Noun	day
+dilatação	Noun	dilation, dilatation
+dizer	Verb	to say
+doação	Noun	donation
+engraçado	Adjective	funny
+espaço	Noun	space
+esquema	Noun	scheme
+extração	Noun	extraction
+faixa preta	Noun	black belt
+fatal	Adjective	fatal
+faz favor	Interjection	please, do me a favour
+fazer	Verb	to make
+filtro	Noun	filter
+frio	Adjective	cold
+fruto proibido	Noun	forbidden fruit
+gente	Noun	people
+génio	Noun	genius
+hidráulico	Adjective	hydraulic
+império	Noun	empire
+isenção	Noun	exemption
+japonês	Adjective	Japanese
+lenda	Noun	legend
+listagem	Noun	listing
+magia	Noun	magic
+magro	Adjective	thin, lean
+mapa	Noun	map
+metrópole	Noun	metropolis
+mito	Noun	myth
+monstro	Noun	monster
+máquina	Noun	machine
+nicho	Noun	niche
+novo	Adjective	new
+pagar	Verb	to pay
+palavra	Noun	word
+parada	Noun	stop
+paridade	Noun	parity
+pegar	Verb	to catch
+peão	Noun	peon
+pirâmide	Noun	pyramid
+ponteiro	Noun	pointer
+prato	Noun	plate
+quarteto	Noun	quartet
+queimar	Verb	to burn
+recesso	Noun	recess
+reencarnação	Noun	reincarnation
+república	Noun	republic
+sacrificar	Verb	to sacrifice
+salgado	Adjective	salty
+santo	Adjective	holy, sacred
+seta	Noun	arrow
+sexo	Noun	sex
+sofrer	Verb	to suffer
+sombra	Noun	shadow
+suporte	Noun	support
+textura	Noun	texture
+tijolo	Noun	brick
+transferir	Verb	to transfer
+tribo	Noun	tribe
+título	Noun	title
+uva	Noun	grape
+vida	Noun	life
+zen	Noun	Zen
+álgebra	Noun	algebra
+ópio	Noun	opium
+privado	Adjective	private

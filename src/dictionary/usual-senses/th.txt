@@ -600,3 +600,23 @@
 ไหม	silk
 ไอ	cough
 จิตวิญญาณ	soul
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+กองทัพ	Noun	army
+ทรัสต์	Noun	trust
+บัลลังก์	Noun	throne
+พระพุทธเจ้า	Noun	Buddha
+พลเรือเอก	Noun	admiral
+มืด	Adjective	dark
+ราชญี	Noun	queen
+ราชัน	Noun	king
+ราชินี	Noun	queen
+ล็อก	Verb	to lock
+สตางค์	Noun	satang
+สลัก	Noun	bolt
+หุ่น	Noun	model
+เคลื่อน	Verb	to move
+เซอร์	Noun	Sir
+แพ	Noun	raft
+โล้น	Adjective	bald
+ไดโนเสาร์	Noun	dinosaur
+ไถ่	Verb	to redeem; to ransom

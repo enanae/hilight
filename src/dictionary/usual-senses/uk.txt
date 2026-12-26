@@ -1228,3 +1228,6 @@
 їдальня	Noun	dining room
 їдальня	Noun	canteen
 їздити	Verb	to go (by car, bus ...), to travel, to ride
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+льох	Noun	basement, cellar
+хода	Noun	walking, gait

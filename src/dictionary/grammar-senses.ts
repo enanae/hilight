@@ -34,11 +34,13 @@ export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition
   return found;
 }
 
-/** Finnish, Polish, Thai, Turkish, Vietnamese and Chinese have a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
+/** Finnish, Polish, Portuguese, Swedish, Thai, Turkish, Vietnamese and Chinese have a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
 const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?raw', import: 'default' }), parseGrammarSenses, {
   fi: ['fi', 'words-fi'],
   th: ['th', 'words-th'],
   pl: ['pl', 'words-pl'],
+  pt: ['pt', 'words-pt'],
+  sv: ['sv', 'words-sv'],
   tr: ['tr', 'words-tr'],
   vi: ['vi', 'words-vi'],
   zh: ['zh', 'words-zh'],

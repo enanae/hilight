@@ -903,3 +903,10 @@ zoccola	slut
 persa	persian
 balsamo	Noun	balm, ointment; hair conditioner
 costa	Noun	coast
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+cieco	Adjective	blind
+da parte	Adverb	aside
+farsi da parte	Verb	to step aside
+sano	Adjective	healthy
+venire fuori	Verb	to come out
+via crucis	Noun	Via Crucis
