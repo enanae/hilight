@@ -319,6 +319,17 @@ export function chooseStories(language, folder) {
 /** A title as the start of a credit line: with a full stop, unless it already ends a sentence ("나는 책 읽기를 좋아해요!"). */
 const endSentence = (title) => (/[.!?。！？]$/u.test(title) ? title : `${title}.`);
 
+/** Cyrillic letters by the Latin ones that look the same. */
+const CYRILLIC_LOOKALIKES = { A: 'А', B: 'В', C: 'С', E: 'Е', H: 'Н', I: 'І', K: 'К', M: 'М', O: 'О', P: 'Р', T: 'Т', X: 'Х', a: 'а', c: 'с', e: 'е', i: 'і', o: 'о', p: 'р', x: 'х', y: 'у' };
+
+/**
+ * A line with the Latin letters typed inside Cyrillic words put right: "Кому" with a Latin K looks the same on the site,
+ * but no dictionary has it (simulated reader, 25 Dec 2026).
+ */
+export function withoutLatinLookalikes(line) {
+  return line.replace(/\p{L}+/gu, (word) => (/\p{sc=Cyrillic}/u.test(word) ? word.replace(/\p{sc=Latin}/gu, (letter) => CYRILLIC_LOOKALIKES[letter] ?? letter) : word));
+}
+
 export function buildBook(language, folder) {
   const text = LANGUAGES[language];
   if (!text) throw new Error(`No Global Storybooks book is set up for ${language}`);
@@ -334,7 +345,7 @@ export function buildBook(language, folder) {
     title: story.title,
     html: page(
       story.title,
-      `<h1>${escape(story.title)}</h1>\n<p class="center">${text.level} ${story.level}</p>\n${story.pages.map((line) => `<p>${escape(line)}</p>`).join('\n')}`,
+      `<h1>${escape(story.title)}</h1>\n<p class="center">${text.level} ${story.level}</p>\n${story.pages.map((line) => `<p>${escape(withoutLatinLookalikes(line))}</p>`).join('\n')}`,
       language,
     ),
   }));

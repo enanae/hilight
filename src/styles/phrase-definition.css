@@ -41,8 +41,7 @@
   background: var(--control);
   color: var(--text);
   font: inherit;
-  /* 16 px: iOS zooms into a smaller field. */
-  font-size: 16px;
+  --field-text: 16px;
 }
 .definition-box > button {
   flex: none;

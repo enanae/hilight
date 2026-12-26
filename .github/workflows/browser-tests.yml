@@ -24,6 +24,10 @@ on:
         description: How many times to run all the tests on this commit, 1 or 3
         type: number
         default: 1
+      join:
+        description: From merge-line.yml, a commit of dev and the pull requests to test on it; the checkout as it is when left out
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -78,6 +82,13 @@ jobs:
         machine: [1, 2, 3, 4, 5, 6]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ inputs.join && '0' || '1' }}
+          filter: ${{ inputs.join && 'blob:none' || '' }}
+      - uses: ./.github/actions/join-pulls
+        if: inputs.join
+        with:
+          join: ${{ inputs.join }}
       - uses: ./.github/actions/browser-test-machine
       - name: This machine's share of the browser tests
         run: node e2e/run.mjs --machine=${{ matrix.machine }}/6 --jobs=3 --repeat-failures --results=results-${{ matrix.round }}-${{ matrix.machine }}.json

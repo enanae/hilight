@@ -102,6 +102,8 @@ jobs:
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # The keyboard on the screen, as a reader has it: with the Mac's own keyboard connected it stays away.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           # Its window is needed to turn it (server.mjs, /probe/turn).
           if [ "$DEVICE" = iPad ]; then open -a Simulator --args -CurrentDeviceUDID "$UDID"; fi
       # Just after the simulator starts, hundreds of its tasks want the processor at once: the page then stood still for
@@ -114,6 +116,14 @@ jobs:
             [ "$LOAD" -lt 50 ] && break
             sleep 10
           done
+      # The probes that act through a hand (tools/ios-probe/finger/): a UI test that taps and types in Safari. Built
+      # before the walk, and started beside it.
+      - name: Build the hand
+        run: |
+          if grep -qE 'window\.(hand|walk)' "tools/ios-probe/${{ matrix.probe }}"; then
+            xcodebuild build-for-testing -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build -quiet
+            echo "HAND=yes" >> "$GITHUB_ENV"
+          fi
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out
@@ -137,6 +147,9 @@ jobs:
             xcrun simctl terminate "$UDID" com.apple.mobilesafari || true
             xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" || true
           done
+          if [ "$HAND" = yes ]; then
+            (TEST_RUNNER_FINGER_FOLDER="$PWD/ios-probe-out/finger" xcodebuild test-without-building -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build > ios-probe-out/hand.log 2>&1 &)
+          fi
           for i in $(seq 1 360); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5
@@ -146,6 +159,7 @@ jobs:
       - name: Reports and memory into the log
         if: always()
         run: |
+          tail -40 ios-probe-out/hand.log || true
           echo '--- report.jsonl'; cat ios-probe-out/report.jsonl || true
           echo '--- memory.log (MB of the Safari page process, each second)'; cat ios-probe-out/memory.log || true
       - name: Screenshots into the log
@@ -161,6 +175,11 @@ jobs:
             echo
             echo "SHOT-END $f"
           done
+      # A probe that looks for faults of the page (finger/page.js) says what it found in each report: the run fails for any,
+      # and also when the probe did not get to its end.
+      - name: Nothing wrong with the page after any press or typing
+        if: env.HAND == 'yes'
+        run: node tools/ios-probe/faults-found.mjs ios-probe-out/report.jsonl
   # An Android phone or tablet: the emulator on Google's own system image, with the Chrome that comes with it.
   android:
     needs: plan

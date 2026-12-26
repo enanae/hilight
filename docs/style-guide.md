@@ -507,6 +507,7 @@ Text on any background keeps 4.5:1; `tests/tokens.test.ts` checks every pair. Le
   - At least 8 px between separate buttons.
   - Targets of 44 px or more.
 - **Row ends:** a row that opens something ends in a plain chevron.
+- **Text fields:** on a touch screen the letters in every field are at least 16 px. Safari on an iPhone enlarges the whole page when a field with smaller letters is tapped, and leaves it enlarged. One rule sets the size everywhere (`text-fields.css`); a field that needs another size sets `--field-text`.
 
 **Why:**
 - Five button heights and several button families made screens look like different apps.
@@ -588,6 +589,7 @@ Built in PR 296: `--greyed-opacity` per scheme (dark 0.42, light 0.5, sepia 0.56
 - Every place has the same title row: 56 px high, the title in Literata 20, with only the place's own switch (Vocabulary) or ⋯ beside it.
 - An optional grey line under the title names the book or says "For all books". Never a count, never the part's name.
 - Every place has the same title row and the same last row, Practice's sheet of definitions and What's new included (`frame-head`, `FrameLastRow`).
+- Every sheet closes in the same ways: Close, the phone's Back, Escape, and a swipe down where it has a handle. Each closes the sheet alone, never what is under it. A new sheet gets this from `useSheetCloses` (`use-sheet.ts`), and a menu from `useMenuCloses`; `tests/sheets-close-alike.test.ts` fails when a sheet goes its own way.
 - Section headings are 15 px 600 ink, sentence case, on phone and laptop (`--heading`). Only the days of the Reading log are in the book's face. No uppercase letters spaced out: Korean, Chinese and Japanese have no capitals, and readers heard them as a dashboard voice.
 
 **From:** shared components round, part 2 (7 Dec); INSPECT-29; component check (Ane, 22 Dec: 15 px ink everywhere; this part said 13 px grey while part 5 said 15 px ink).

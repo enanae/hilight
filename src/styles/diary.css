@@ -31,7 +31,9 @@
   border: 0;
   background: none;
   color: var(--text);
-  font: 400 1rem / 1 var(--font-ui);
+  --field-text: 1rem;
+  font-family: var(--font-ui);
+  line-height: 1;
   outline: none;
 }
 .diary-search:focus-within {

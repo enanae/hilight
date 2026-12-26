@@ -25,18 +25,22 @@ export async function ignoredWordsAreShown(ctx) {
   assert.ok(list.top >= view.top && list.top < view.bottom, `an ignored word is in view (at ${list.top}, the list shows ${view.top} to ${view.bottom})`);
 }
 
-export async function aNewLevelsNameIsWrittenOver(ctx) {
+export async function aNewLevelIsOpenedReadyForItsName(ctx) {
   const page = await ctx.newPage(PHONE);
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
   await openSettingsAt(page, 'try', 'marks');
   await page.evaluate(() => window.__e2e.button('+ Add a level before Known').scrollIntoView({ block: 'center' }));
   await page.clickButton('+ Add a level before Known');
-  await page.waitFor(() => window.__e2e.button('Change New level'), { message: 'the new level' });
-  await page.evaluate(() => window.__e2e.button('Change New level').scrollIntoView({ block: 'center' }));
-  await page.clickButton('Change New level');
-  await page.waitFor(() => document.querySelector('.level-name'), { message: 'the level open' });
-  await page.evaluate(() => document.querySelector('.level-name').focus());
+  // Its card is opened at once, whole and in view under the pinned book card, with the cursor in its name (25 Dec 2026).
+  await page.waitFor(() => document.activeElement?.matches('.level-name'), { message: 'the cursor in the name of the new level' });
+  await settle(page, 600);
+  const seen = await page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    const card = document.activeElement.closest('.level-card').getBoundingClientRect();
+    return { from: card.top - box('.try-pinned').bottom, to: box('.modal .frame-last').top - card.bottom };
+  });
+  assert.ok(seen.from >= 0 && seen.to >= 0, `the new level's card is whole in view (${JSON.stringify(seen)})`);
   await page.session.send('Input.insertText', { text: 'Half known' });
   await page.waitFor(() => [...document.querySelectorAll('.level-card-name')].some((name) => name.textContent === 'Half known'), { message: 'the level called Half known' });
 }

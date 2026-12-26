@@ -3,17 +3,18 @@
  * past. It opens low over the page, as the word panel does, from "See 4" on the message line ("homme and 3 more:
  * Known"). Each row is the word, its level before and after as "Aa" samples, and an Undo for that word alone; under
  * them "Undo all 4" and Close. Each sample has its level's name beside it, and the levels sit on their own line under
- * the word so long names never squeeze the word (D-037). Escape or a press beside it closes it too.
+ * the word so long names never squeeze the word (D-037). It closes as every sheet does (use-sheet.ts), and by a press beside it.
  */
 import type { JSX } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { changedList, levels, showError, type ChangedWords } from '../state';
 import type { Level } from '../../types';
 import { formatCount } from '../format';
 import { levelSample } from '../../levels/sample';
-import { lastInput } from '../input-modality';
+import { FrameHandle } from './frame/FrameParts';
 import { Icon } from './Icon';
 import { LevelMark, levelName } from './LevelMark';
+import { useSheetCloses } from './use-sheet';
 
 export function ChangedList(): JSX.Element | null {
   const changed = changedList.value;
@@ -27,21 +28,12 @@ function close(): void {
 
 function ListOf({ changed }: { changed: ChangedWords }): JSX.Element {
   const [undone, setUndone] = useState<ReadonlySet<string>>(new Set());
+  const sheet = useRef<HTMLElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const left = changed.words.filter(({ word }) => !undone.has(word));
   const sample = levelSample(changed.language);
 
-  useEffect(() => {
-    if (lastInput() === 'keyboard') closeButton.current?.focus({ preventScroll: true });
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      close();
-    };
-    window.addEventListener('keydown', onKey, true);
-    return () => window.removeEventListener('keydown', onKey, true);
-  }, []);
+  useSheetCloses(sheet, close, { firstFocus: closeButton });
 
   const take = (words: readonly string[]) => {
     const next = new Set([...undone, ...words]);
@@ -58,8 +50,8 @@ function ListOf({ changed }: { changed: ChangedWords }): JSX.Element {
   return (
     <>
       <div class="changed-list-dim" aria-hidden="true" onClick={close} />
-      <section class="changed-list" role="dialog" aria-modal="false" aria-labelledby="changed-list-title">
-        <div class="changed-list-handle" aria-hidden="true" />
+      <section ref={sheet} class="changed-list" role="dialog" aria-modal="false" aria-labelledby="changed-list-title">
+        <FrameHandle />
         <h2 id="changed-list-title" class="changed-list-title">
           {formatCount(count)} {count === 1 ? 'word' : 'words'} changed
         </h2>
