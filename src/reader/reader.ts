@@ -23,7 +23,7 @@ import { entriesIn } from './parts';
 import { createShownPart, type WordCounts } from './shown-part';
 import { createSectionWordIndex } from './section-word-index';
 import { createSectionView } from './section-view';
-import { afterFrame, whenIdle } from '../browser-turns';
+import { afterFrame } from '../browser-turns';
 import type { SliceOptions } from './slices';
 import { createLevelPainter, previewNextLevel } from './level-paint';
 import { createTextLengths, textProgress, type TextLengthStore } from './text-lengths';
@@ -32,18 +32,17 @@ import type { StopRule } from './word-stops';
 import { createWordSteps } from './word-steps';
 import { createSectionSearch } from './section-search';
 import { watchScreenShape } from './screen-shape';
-import { sectionSize } from './section-size';
+import { createSectionMoves } from './section-moves';
 import { markPlace } from './place-mark';
 import { markFoundWord } from './found-word';
 import { saveLevelOf } from './save-level';
 import { shownLanguageTag } from '../text/chinese-script';
 import { textFractionOf } from './text-fraction';
 import { createSectionMarking } from './section-marking';
-import { createPagePlace, type Arrival } from './page-place';
+import { createPagePlace } from './page-place';
 import { createSectionScreens } from './section-screens';
 import { createLongLayout, laysOutLate, PUT_BACK_CHARS } from './long-layout';
 import { createLeadRow } from './lead-row';
-import { turnChapter } from './chapter-turn';
 import { isRightToLeft } from '../languages/writing';
 
 export interface ReaderElements {
@@ -408,11 +407,6 @@ export interface Reader {
   finishMarking(at?: Element | null): void;
 }
 
-/**
- * A section larger than this (about 3,000 words, in any script: see section-size.ts) is shown a frame after it is read,
- * laid out as it comes near the screen, and its words are marked in slices.
- */
-const LONG_SECTION_SIZE = 20_000;
 /** Characters of text a long section opened at its top shows before the rest is laid out: the screen and the next, at small text on a computer. */
 const FIRST_SHOWN_CHARS = 10_000;
 
@@ -587,56 +581,12 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     leadShown: () => lead.shown() !== null,
   });
   const endRows = createEndRows({ shown: () => open.screen, vertical: () => vertical.value, leadHost: () => lead.shown(), layOutBefore });
-  /** The next / previous section press being loaded; a second press meanwhile does nothing. */
-  let stepping: Promise<void> | null = null;
-
-  /** Load and show a section; returns whether it was shown (false when stale or when there is no target). */
-  async function show(target: number | null | Promise<number | null>, arrival: Arrival): Promise<boolean> {
-    const b = book.value;
-    if (!b) return false;
-    open.jumped();
-    const token = open.beginMove();
-    const going = onScreenNow.goingTo(target, arrival);
-    busy.value = true;
-    try {
-      // The dimmed page and the pressed control are drawn before the work starts: a long section's
-      // work fills the main thread, and nothing would show that the press was taken until it ends.
-      // With no section on screen yet there is nothing to dim, and the app shows the opening itself.
-      if (open.shown && laidOut()) await drawFrame();
-      const index = await going;
-      if (index === null || !open.isLatest(token)) return false;
-      const section = await b.section(index);
-      if (!open.isLatest(token)) return false;
-      // Reading a long section and showing it are each a long piece of work: a frame between them.
-      const long = sectionSize(section.html) > LONG_SECTION_SIZE;
-      if (long && laidOut()) {
-        await drawFrame();
-        if (!open.isLatest(token)) return false;
-      }
-      const before = open.shown ? sectionIndex.value : null;
-      open.show({ section, arrival, long });
-      sectionIndex.value = index;
-      render();
-      if (before !== null && Math.abs(index - before) === 1) if (open.screen && laidOut()) turnChapter(open.screen.view.content, open.screen.scroller, vertical.value);
-      readAhead(b, index, token);
-      return true;
-    } finally {
-      if (open.isLatest(token)) busy.value = false;
-    }
-  }
-
-  /**
-   * Read the next section once this one is marked and the browser is idle, so that Next shows it without reading it
-   * first (a long one takes a phone a quarter of a second to read). The book keeps it (see epub.ts recentSections).
-   */
-  function readAhead(b: Book, index: number, token: number): void {
-    if (index + 1 >= b.sectionCount || !laidOut()) return;
-    void whenMarked()
-      .then(() => whenIdle())
-      .then(() => {
-        if (open.isLatest(token) && book.value === b) void b.section(index + 1).catch(() => {});
-      });
-  }
+  /** Going from one section to another (section-moves.ts). */
+  const { show, step, stepPart } = createSectionMoves({
+    open, book, sectionIndex, busy, vertical, search, part, place,
+    goingTo: (target, arrival) => onScreenNow.goingTo(target, arrival),
+    drawFrame, render, whenMarked, updateProgress,
+  });
 
   /** Lay the host out top to bottom when the setting is on and the open book asks for it; the scroller then scrolls sideways. */
   function applyLayout(): void {
@@ -818,43 +768,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     const location = b.resolve(href, sectionIndex.value);
     if (location) void reader.goTo(location);
     else if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener');
-  }
-
-  /**
-   * To the start of the next (1) or previous (-1) part of the section on screen, when the section holds several
-   * chapters (a book whose contents point into one file at several places): "Next chapter" follows the contents,
-   * not the book's files, which skipped ten stories of one book at once (bug check, 4 Dec). Returns whether it moved.
-   */
-  function stepPart(dir: 1 | -1): boolean {
-    const { spans, parts } = part.words();
-    if (!open.screen || busy.value || parts.length < 2) return false;
-    const beside = parts[part.onScreen() + dir];
-    if (!beside) return false;
-    const target = beside.start ?? spans[beside.from];
-    if (!target) return false;
-    open.jumped();
-    // The place held since the section opened is let go: paragraphs laid out late (content-visibility) would put it back.
-    place.release();
-    scrollToStartOf(target);
-    holdPlace();
-    updateProgress();
-    part.update();
-    return true;
-  }
-
-  /**
-   * The next (1) or previous (-1) section with words, at its start going forward and at its end
-   * going back, unless the arrival says otherwise; a press while one is loading does nothing.
-   */
-  function step(dir: 1 | -1, arrival: Arrival = dir === 1 ? 'top' : 'bottom'): Promise<void> {
-    if (stepping) return stepping;
-    const loading = show(search.withWords(sectionIndex.value + dir, dir), arrival).then(() => {});
-    stepping = loading;
-    const done = () => {
-      if (stepping === loading) stepping = null;
-    };
-    loading.then(done, done);
-    return loading;
   }
 
   const reader: Reader = {
