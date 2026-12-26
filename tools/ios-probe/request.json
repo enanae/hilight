@@ -1,7 +1,10 @@
 {
   "branch": "claude/project-thread-hnr5mb",
-  "why": "A tab closed by the phone comes back with its own book: kept in the history entry too, since sessionStorage was empty",
+  "why": "Why a hidden tab with a finished book grows while another tab loads the Japanese pack: with and without the service worker",
   "runs": [
-    { "probe": "two-tabs.js", "pack": "ko-ja-busy-closed" }
+    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
+    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nosw" },
+    { "probe": "two-tabs.js", "pack": "ko-ja-idle" },
+    { "probe": "two-tabs.js", "pack": "ko-ja-idle-nosw" }
   ]
 }

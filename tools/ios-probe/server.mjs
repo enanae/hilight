@@ -215,8 +215,12 @@ function body(request) {
   });
 }
 
+let serviceWorkerRefused = false;
 async function answer(request, response) {
   const url = new URL(request.url, 'http://x');
+  // A pack that ends in -nosw is measured without the app's service worker (two-tabs.js).
+  if (/-nosw\b/.test(url.searchParams.get('pack') ?? '')) serviceWorkerRefused = true;
+  if (serviceWorkerRefused && url.pathname.endsWith('/sw.js')) return response.writeHead(404).end();
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
   if (['/probe/finger/page.js', '/probe/finger/walk.js'].includes(url.pathname)) {
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./finger/${basename(url.pathname)}`, import.meta.url)));
