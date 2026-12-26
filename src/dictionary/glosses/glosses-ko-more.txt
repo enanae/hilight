@@ -9,6 +9,7 @@
 강화시키다	Verb	to strengthen
 개인용	Noun	for personal use
 객관주의	Noun	objectivism
+게시물	Noun	post (on a website)
 경제개혁	Noun	economic reform
 경제계획	Noun	economic plan
 경제구조	Noun	economic structure
@@ -25,6 +26,7 @@
 고대국가	Noun	ancient state
 고대사회	Noun	ancient society
 고려시대	Noun	the Goryeo period
+고속도로	Noun	motorway
 공화당원	Noun	member of the Republican Party
 관광자원	Noun	tourist attractions, resources for tourism
 관광지	Noun	tourist attraction, tourist destination
@@ -44,8 +46,11 @@
 그로테스크하다	Adjective	to be grotesque
 그리스도인	Noun	Christian (person)
 그리스인	Noun	Greek (person)
+근무제	Noun	working system
 기술개발	Noun	technological development
 기술혁신	Noun	technological innovation
+난소암	Noun	ovarian cancer
+남성성	Noun	masculinity
 낮시간	Noun	daytime
 노동집약적	Noun	labour-intensive
 노사관계	Noun	labour relations
@@ -68,6 +73,7 @@
 동계올림픽	Noun	the Winter Olympics
 로마인	Noun	Roman (person)
 매스미디어	Noun	mass media
+며칠간	Noun	for a few days
 면회오다	Verb	to come to visit (in hospital, prison or the army)
 모랄	Noun	morals, morality
 모바일	Noun	mobile
@@ -117,6 +123,7 @@
 사회현상	Noun	social phenomenon
 산업구조	Noun	industrial structure
 산업혁명	Noun	the Industrial Revolution
+살인미수	Noun	attempted murder
 삼국시대	Noun	the Three Kingdoms period
 상상적	Noun	imaginary, imaginative
 상호관계	Noun	mutual relationship
@@ -147,6 +154,7 @@
 심리학적	Noun	psychological
 아랍인	Noun	Arab (person)
 아침식사	Noun	breakfast
+안보리	Noun	UN Security Council
 야기시키다	Verb	to cause, to bring about
 얼음덩어리	Noun	lump of ice
 에도시대	Noun	the Edo period (in Japan)
@@ -159,11 +167,14 @@
 영상매체	Noun	visual media
 예술인	Noun	artist, person in the arts
 오락적	Noun	entertaining, for amusement
+온도차	Noun	difference in temperature
 왕립	Noun	royal, founded by a king or queen
 왜곡시키다	Verb	to distort
 외교사	Noun	history of diplomacy
+외무상	Noun	foreign minister
 원시사회	Noun	primitive society
 원장님	Noun	director (of a clinic, private school or nursery)
+웨일스어	Noun	Welsh (language)
 유물론	Noun	materialism (the belief that only matter exists)
 유의미하다	Adjective	to be meaningful, to be significant
 유체	Noun	fluid
@@ -187,6 +198,8 @@
 자유무역	Noun	free trade
 자유주의적	Noun	liberal
 자의적	Noun	arbitrary
+재시작	Noun	restart
+저격수	Noun	sniper
 저축액	Noun	amount of savings
 저항운동	Noun	resistance movement
 적용시키다	Verb	to apply
@@ -203,6 +216,7 @@
 정치제도	Noun	political system
 정치지도자	Noun	political leader
 제련	Noun	smelting, refining of metal
+제의실	Noun	room in a church where the priest dresses
 제조업체	Noun	manufacturer
 존재론적	Noun	ontological, about the nature of being
 좌지우지하다	Verb	to control, to do as you like with
@@ -234,9 +248,11 @@
 촉진시키다	Verb	to promote, to speed up
 총리직	Noun	post of prime minister
 총책임자	Noun	person in overall charge
+총투표	Noun	vote by all members
 최고위원	Noun	member of a party's supreme council
 최고치	Noun	highest value, record high
 춘추시대	Noun	the Spring and Autumn period (in ancient China)
+커리어	Noun	career
 커피전문점	Noun	coffee shop, café
 코스트	Noun	cost
 타르	Noun	tar
@@ -245,6 +261,7 @@
 통합시키다	Verb	to integrate, to unite
 투명성	Noun	transparency
 파괴시키다	Verb	to destroy
+패널티	Noun	penalty
 편차	Noun	deviation, variation
 평균연령	Noun	average age
 풍수설	Noun	feng shui, belief in lucky sites for houses and graves

@@ -220,7 +220,6 @@
 시원하다	Adjective		cool; refreshing
 시치미	Noun		feigned innocence
 시키다	Verb		to make someone do; to order (food)
-시티	Noun		CT scan; city
 시행되다	Verb		to be carried out; to come into force
 식구	Noun	食口	family member
 실리다	Verb		to be published in; to be loaded
@@ -875,3 +874,38 @@
 협상안	Noun		proposal for an agreement
 자치적	Noun		self-governing
 그렇다고	Conjunction		but that does not mean, even so
+볼	Noun		ball; cheek
+미	Noun		beauty; the US (short form)
+미	Proper noun		the US (short form)
+시티	Noun		city; CT scan
+시티	Proper noun		city
+교구	Noun		parish; teaching aid
+대표	Noun		representative; head
+성명	Noun		statement; full name
+피트	Noun		foot (unit of length)
+피트	Bound		foot (unit of length)
+홈	Noun		home; groove
+남쪽	Noun		south
+맞붙다	Verb		to compete against each other; to stick together
+메이	Proper noun		May (a name)
+포스트	Noun		post
+출전하다	Verb		to take part in a match; to go to war
+마초	Noun		macho man; fodder
+신규	Noun		new
+열대성	Noun		tropical
+인물	Noun		person, figure
+트럼프	Noun		Trump (a name); playing cards
+트럼프	Proper noun		Trump (a name)
+로사	Proper noun		Rosa (a name)
+크리스	Proper noun		Chris (a name)
+메이저	Noun		major
+보수적	Noun		conservative
+방사성	Noun		radioactive
+탈락	Noun		elimination, failure to get through
+낙관적	Noun		optimistic
+선전	Noun		publicity; propaganda
+분석가	Noun		analyst
+정상화	Noun		return to normal
+우수성	Noun		excellence
+이날	Noun		that day; this day
+포볼	Noun		fourball (in golf); a walk (in baseball)

@@ -1503,3 +1503,53 @@
 标识	Verb	to mark, to identify
 烟	Noun	smoke; cigarette
 麦克	Proper noun	Mike (a name); microphone
+作為	Preposition	as
+作為	Noun	conduct, actions
+作为	Preposition	as
+作为	Noun	conduct, actions
+一直	Adverb	all along, always; straight ahead
+一次	Adverb	once, one time
+女人	Noun	woman
+粉絲	Noun	fan (admirer); thin bean noodles
+粉丝	Noun	fan (admirer); thin bean noodles
+接著	Adverb	then, next
+接着	Adverb	then, next
+接下來	Adverb	next, after that
+接下来	Adverb	next, after that
+年前	Adverb	years ago; before the end of the year
+雨水	Noun	rain, rainwater
+分別	Adverb	separately, respectively
+分別	Verb	to part; to tell apart
+分别	Adverb	separately, respectively
+分别	Verb	to part; to tell apart
+水里	Noun	in the water
+助攻	Noun	assist (in sport)
+破門	Verb	to score a goal; to break down a door
+破门	Verb	to score a goal; to break down a door
+門將	Noun	goalkeeper
+门将	Noun	goalkeeper
+首發	Noun	starting (in the first team); first issue
+首发	Noun	starting (in the first team); first issue
+陣容	Noun	line-up, team
+阵容	Noun	line-up, team
+後衛	Noun	defender (in sport)
+后卫	Noun	defender (in sport)
+戰績	Noun	results, record (in sport or war)
+战绩	Noun	results, record (in sport or war)
+關	Verb	to close, to turn off
+關	Noun	pass, barrier
+关	Verb	to close, to turn off
+关	Noun	pass, barrier
+磅	Noun	pound (weight); scales
+機構	Noun	organisation, institution
+机构	Noun	organisation, institution
+交通	Noun	traffic, transport
+會友	Noun	member (of a church or club); to meet friends
+会友	Noun	member (of a church or club); to meet friends
+龍目島	Proper noun	Lombok (an island of Indonesia)
+龙目岛	Proper noun	Lombok (an island of Indonesia)
+下流	Adjective	vulgar; downstream
+以期	Conjunction	in the hope of
+成人	Noun	adult
+網	Noun	net; the internet
+网	Noun	net; the internet
