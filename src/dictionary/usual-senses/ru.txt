@@ -41,8 +41,6 @@
 видный	visible
 вклад	Noun	contribution
 вклад	Noun	deposit (in a bank)
-включать	Verb	to switch on
-включать	Verb	to include
 включить	Verb	to switch on
 включить	Verb	to include
 влиять	influence
@@ -62,7 +60,6 @@
 восхищаться	Verb	to admire
 восход	sunrise
 восходить	Verb	to go back to (a time); to rise
-врач	doctor
 всемирный	Adjective	world, worldwide
 вскрытие	autopsy
 встречаться	Verb	to meet; to see each other, to date
@@ -349,7 +346,6 @@
 обнаружить	discover
 обновить	update
 обойтись	do
-образ	image
 образец	example
 образный	Adjective	figurative, vivid
 образование	education
@@ -403,8 +399,6 @@
 отмечать	Verb	to note, to point out; to mark
 отмечать	Verb	to celebrate
 отмечаться	Verb	to be noted; to be celebrated
-относиться	Verb	to treat, to feel about
-относиться	Verb	to belong to, to relate to
 отозвать	withdraw
 отправиться	Verb	to set off, to go
 отправляться	Verb	to set off, to go
@@ -555,8 +549,6 @@
 приток	tributary
 причина	reason
 причёска	Noun	hairstyle
-приём	Noun	reception; appointment (with a doctor)
-приём	Noun	method, technique
 провал	failure
 провести	Verb	to spend (time)
 провести	Verb	to hold, to carry out (a meeting, a test)
@@ -619,8 +611,6 @@
 руководство	Noun	leadership, management
 руководство	Noun	guide, manual
 рулевой	helmsman
-ряд	Noun	row, line
-ряд	Noun	a number of, several
 рядовой	private
 садик	Noun	small garden
 садик	Noun	nursery school
@@ -672,7 +662,6 @@
 собрание	Noun	collection
 совершаться	Verb	to happen, to be carried out
 совершенно	Adverb	completely, absolutely
-совет	council
 совокупность	Noun	whole set, total
 современный	modern
 совсем	Adverb	completely; (with "not") at all
@@ -802,8 +791,6 @@
 формулировка	statement
 характеристика	Noun	characteristic; description
 характерный	characteristic
-хватать	Verb	to grab, to seize
-хватать	Verb	to be enough
 хватить	enough
 хлам	cruft
 ход	Noun	course, progress (of events, of work)
@@ -819,7 +806,6 @@
 черта	trait
 чертёж	Noun	technical drawing, plan
 чисто	purely
-член	member
 что	what
 чтобы	so
 чужой	stranger
@@ -841,3 +827,27 @@
 язык	Noun	tongue
 языковой	language
 ёжик	Noun	little hedgehog
+являться	Verb	to be; to appear
+считаться	to be considered
+относиться	Verb	to belong to, to relate to
+относиться	Verb	to treat, to feel about
+хватать	Verb	to be enough
+хватать	Verb	to grab, to seize
+номер	number (various
+включать	Verb	to include
+включать	Verb	to switch on
+следовать	Verb	to follow; следует: you should, it is best to
+масло	Noun	oil; butter
+художество	art
+приём	Noun	method, technique
+приём	Noun	reception; appointment (with a doctor)
+член	Noun	member; limb
+связанный	connected
+отношение	relation, regard
+образ	Noun	image; way, manner
+ряд	Noun	a number of, several
+ряд	Noun	row, line
+совет	Noun	advice; council
+лист	Noun	leaf; sheet
+врач	Noun	doctor, physician
+друг	friend

@@ -990,8 +990,8 @@
 рис	Noun	rice
 риса	Noun	feature, trait; line
 робитися	Verb	to be done, to be made; to become; to happen
-робочий	Noun	worker
 робочий	Adjective	work, working
+робочий	Noun	worker
 роз'яснення	clarification
 розвести	dilute
 розводити	breed
@@ -1231,3 +1231,6 @@
 # The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
 льох	Noun	basement, cellar
 хода	Noun	walking, gait
+являтися	Verb	to be; to appear
+перебити	Verb	to interrupt; to kill
+студент	Noun	student

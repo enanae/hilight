@@ -1,0 +1,105 @@
+# German spellings whose own page, or the word they are a form of, gives another definition first (nächste "near", spätere
+# "late"), 26 Dec 2026.
+weitere	Adjective	further, more
+weiteren	Adjective	further, more
+weiterer	Adjective	further, more
+weiteres	Adjective	further, more
+weiterem	Adjective	further, more
+nächste	Adjective	next; nearest
+nächsten	Adjective	next; nearest
+nächster	Adjective	next; nearest
+nächstes	Adjective	next; nearest
+nächstem	Adjective	next; nearest
+spätere	Adjective	later
+späteren	Adjective	later
+späterer	Adjective	later
+späteres	Adjective	later
+späterem	Adjective	later
+größte	Adjective	largest, greatest
+größten	Adjective	largest, greatest
+größter	Adjective	largest, greatest
+größtes	Adjective	largest, greatest
+größtem	Adjective	largest, greatest
+größere	Adjective	larger, greater
+größeren	Adjective	larger, greater
+größerer	Adjective	larger, greater
+größeres	Adjective	larger, greater
+größerem	Adjective	larger, greater
+höchste	Adjective	highest
+höchsten	Adjective	highest
+höchster	Adjective	highest
+höchstes	Adjective	highest
+höchstem	Adjective	highest
+höhere	Adjective	higher
+höheren	Adjective	higher
+höherer	Adjective	higher
+höheres	Adjective	higher
+höherem	Adjective	higher
+linke	Adjective	left
+linken	Adjective	left
+linker	Adjective	left
+linkes	Adjective	left
+linkem	Adjective	left
+ältere	Adjective	older
+älteren	Adjective	older
+älterer	Adjective	older
+älteres	Adjective	older
+älterem	Adjective	older
+älteste	Adjective	oldest
+ältesten	Adjective	oldest
+ältester	Adjective	oldest
+ältestes	Adjective	oldest
+ältestem	Adjective	oldest
+kleinere	Adjective	smaller
+kleineren	Adjective	smaller
+kleinerer	Adjective	smaller
+kleineres	Adjective	smaller
+kleinerem	Adjective	smaller
+wichtigste	Adjective	most important
+wichtigsten	Adjective	most important
+wichtigster	Adjective	most important
+wichtigstes	Adjective	most important
+wichtigstem	Adjective	most important
+frühere	Adjective	earlier; former
+früheren	Adjective	earlier; former
+früherer	Adjective	earlier; former
+früheres	Adjective	earlier; former
+früherem	Adjective	earlier; former
+beste	Adjective	best
+besten	Adjective	best
+bester	Adjective	best
+bestes	Adjective	best
+bestem	Adjective	best
+bestimmte	Adjective	certain, particular
+bestimmten	Adjective	certain, particular
+bestimmtes	Adjective	certain, particular
+bestimmtem	Adjective	certain, particular
+jährige	Adjective	years old
+jährigen	Adjective	years old
+jähriger	Adjective	years old
+jähriges	Adjective	years old
+jährigem	Adjective	years old
+liegende	Adjective	lying; situated
+liegenden	Adjective	lying; situated
+liegender	Adjective	lying; situated
+liegendes	Adjective	lying; situated
+liegendem	Adjective	lying; situated
+weiter	Adverb	further; on
+größer	Adjective	larger, greater
+höher	Adjective	higher
+älter	Adjective	older
+länger	Adjective	longer
+laufe	Noun	course; run
+laufe	Verb	to run; to walk
+beschäftigten	Noun	employees
+beschäftigten	Verb	to employ; to occupy
+beschäftigte	Verb	to employ; to occupy
+beschäftigte	Noun	employee
+eintritt	Noun	entry, admission
+beteiligte	Noun	person involved
+beteiligten	Noun	people involved
+beteiligte	Verb	to take part
+beteiligten	Verb	to take part
+betrieb	Noun	business, company; operation
+betriebe	Noun	businesses, companies
+betrieb	Verb	to run, to operate

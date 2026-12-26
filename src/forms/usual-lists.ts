@@ -280,9 +280,11 @@ const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_S
 const PORTUGUESE_SINCE_2_5 = ['conta', 'contas'];
 const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
 const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde'];
+const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne'];
 const FRENCH_SINCE_2_5 = ['dit', 'm'];
 const ITALIAN_SINCE_2_5 = ['americana', 'metropolitana', 'operatori'];
 const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
+const RUSSIAN_SINCE_2_5 = ['повести'];
 const DUTCH_SINCE_2_5 = ['opvallend'];
 const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'poderes'];
 
@@ -305,7 +307,11 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
     arabicBefore25Dec,
   ],
   // чаще "more often" was a form of чаща "thicket".
-  ru: [(today) => new Map(before([...RUSSIAN_SINCE_24_DEC, ...RUSSIAN_SINCE_26_DEC])(today)).set('чаще', 'чаща'), before(RUSSIAN_SINCE_26_DEC)],
+  ru: [
+    (today) => new Map(before([...RUSSIAN_SINCE_24_DEC, ...RUSSIAN_SINCE_26_DEC, ...RUSSIAN_SINCE_2_5])(today)).set('чаще', 'чаща'),
+    before([...RUSSIAN_SINCE_26_DEC, ...RUSSIAN_SINCE_2_5]),
+    before(RUSSIAN_SINCE_2_5),
+  ],
   uk: [before(UKRAINIAN_SINCE_26_DEC)],
   pl: [polishBefore26Dec],
   sv: [before([...SWEDISH_SINCE_24_DEC, ...SWEDISH_SINCE_2_5]), before(SWEDISH_SINCE_2_5)],
@@ -325,7 +331,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   ],
   nb: [(today) => before(NORWEGIAN_SINCE_24_DEC)(norwegianAt2_5(today)), norwegianAt2_5],
   // plumpste "fell with a thud" was a form of plump "dumpy" before 26 Dec 2026.
-  de: [before(['plumpste', 'plumpsten'])],
+  de: [before(['plumpste', 'plumpsten', ...GERMAN_SINCE_2_5]), before(GERMAN_SINCE_2_5)],
   es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5],
   fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC]), before(TURKISH_SINCE_26_DEC)],
