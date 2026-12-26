@@ -3,6 +3,8 @@
 // The pack input names both languages and what the first tab does when the second is opened: ko-ja-busy (still
 // splitting its book), ko-ja-idle (its book just split, the pack not ended yet). With -closed, the first tab's page
 // process is killed while it is hidden, as iOS does with a tab out of sight when memory runs short.
+// With -nosw, the server refuses the service worker, to tell its memory from the page's; with -nofetch it answers no
+// requests, and with -nokeep it makes no copies for offline use when the page asks.
 // The second tab splits its book, then closes itself, and Safari shows the first again.
 // Every report has the footprint of each page process (`pages`), and which tab is telling. Runs in the page.
 (() => {
