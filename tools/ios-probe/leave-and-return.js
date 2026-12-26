@@ -18,13 +18,15 @@
   /** What is done, then the way HiLight is left: for a page of another site or of its own, by Back, for another app (Safari is then closed), or in a second tab beside the first. */
   const ROUND = [
     ['word', 'other-site'],
-    ['word', 'own-site'],
     ['note', 'other-site'],
+    ['word', 'own-site'],
+    // Nothing is done before this one if the book stayed on "Opening the book" (run).
+    ['word', 'other-site'],
     ['word', 'back'],
+    ['note', 'other-site'],
     ['note', 'own-site'],
     ['word', 'other-site'],
     ['note', 'back'],
-    ['word', 'own-site'],
   ];
   const WAYS = [...ROUND, ...ROUND, ['word', 'app'], ['note', 'app'], ['word', 'tab'], ['word', 'other-site']];
 
@@ -218,7 +220,8 @@
     const start = performance.now();
     const isOpen = await until(opened, 'the book', OPENS_WITHIN_MS).catch(() => false);
     if (!isOpen) {
-      await report('visit', { visit, what, way, opened: false, steps: document.querySelector('.hl-opening-steps')?.textContent ?? null, onScreen: document.body.innerText.slice(0, 200) });
+      const { note } = JSON.parse(localStorage.getItem(LEFT_KEY) ?? '{}');
+      await report('visit', { visit, what, way, opened: false, ...(note && (await kept({ note }))), steps: document.querySelector('.hl-opening-steps')?.textContent ?? null, onScreen: document.body.innerText.slice(0, 200) });
       localStorage.setItem(STEP_KEY, String(visit + 1));
       return false;
     }

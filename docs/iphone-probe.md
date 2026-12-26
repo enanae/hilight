@@ -142,7 +142,7 @@ the same version was half as slow again on a busier one.
 ## HiLight left and opened anew in the same tab
 
 `leave-and-return.js` (pack `es-turns`, with an earlier version in `from`) marks a word or types a note, leaves HiLight at
-once and opens it anew: twenty times in each version, from a page of another site, a page of the same site, by Back,
+once and opens it anew: 22 times in each version, from a page of another site, a page of the same site, by Back,
 after another app was opened and Safari closed, and in a second tab beside the first. Safari keeps the page that was
 left, frozen. Each `visit` report says whether the book opened (`opened`), and whether the word, the note and the place
 were kept; a `back` report says whether Safari showed the frozen page again (`frozen`) and whether marking still worked.

@@ -5,9 +5,9 @@
  */
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { getAllWords, putWords, saveBook, saveBookPosition, shelfBooks } from '../src/vocab/db';
+import { clearBook, getAllWords, loadBook, removeShelfBook, renameShelfBook, saveBook, saveBookPosition, shelfBooks } from '../src/vocab/db';
 import { createVocabulary } from '../src/vocab/vocabulary';
-import { connectionLost, onStorageProblem, retrySaving } from '../src/storage';
+import { connectionLost } from '../src/storage';
 
 const go = (type: 'pagehide' | 'pageshow', persisted = true) => {
   const event = new Event(type);
@@ -96,19 +96,39 @@ describe('a page that Safari puts away', () => {
     expect(begun.filter(({ mode, end }) => mode === 'readwrite' && end !== 'complete')).toEqual([]);
   });
 
-  it('writes all of a long list of words or none, and tells the reader nothing', async () => {
-    const problems: string[] = [];
-    onStorageProblem((problem) => problems.push(problem));
+  it('neither ends nor makes again a long save of levels, which could replace a level given in the page opened anew', async () => {
+    const vocab = createVocabulary();
+    await vocab.load('es');
     const begun = transactionsBegun({ mode: 'readwrite', run: () => go('pagehide') });
-    const saving = putWords(many);
-    await pause();
-    expect(begun[0]!.end).toBe('abort');
-    // A page opened anew reads at once, and finds none of them: never a part.
-    expect(await getAllWords()).toHaveLength(0);
+    await vocab.set('es', many.map(({ word }) => ({ word, level: 4 as const })));
+    const anew = createVocabulary();
+    await anew.load('es');
+    await anew.set('es', [{ word: 'palabra1', level: 1 }]);
     go('pageshow');
-    await saving;
-    expect(await getAllWords()).toHaveLength(600);
-    expect(problems).toEqual([]);
+    await pause();
+    const stored = new Map((await getAllWords()).map(({ word, level }) => [word, level]));
+    expect([stored.get('palabra1'), stored.get('palabra2')]).toEqual([1, 4]);
+    expect(begun.filter(({ mode }) => mode === 'readwrite').map(({ end }) => end)).toEqual(['complete', 'complete']);
+  });
+
+  it.each([
+    ['renamed', () => renameShelfBook('casa', 'Old name')],
+    ['left at a place', () => saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa')],
+    ['taken off the shelf', () => removeShelfBook('casa')],
+    ['closed', () => clearBook('faro')],
+  ])('leaves a book alone that was %s before, and opened in the page opened anew', async (_, change) => {
+    await saveBook(aBook);
+    const begun = transactionsBegun({ mode: 'readwrite', run: () => go('pagehide') });
+    const changing = change();
+    await vi.waitFor(() => expect(begun[0]!.end).toBe('abort'));
+
+    vi.resetModules();
+    const anew = await import('../src/vocab/db');
+    await anew.saveBook({ ...aBook, sectionIndex: 7 });
+    go('pageshow');
+    await changing;
+    expect(await shelfBooks()).toMatchObject([{ id: 'casa', title: 'La casa', sectionIndex: 7 }]);
+    expect(await loadBook()).not.toBeNull();
   });
 
   it('leaves no place for a book it cannot name, and one it names goes on that book though another is open', async () => {
@@ -123,34 +143,6 @@ describe('a page that Safari puts away', () => {
     await saveBookPosition(3, 0.5, 0.4, null, undefined, 'casa');
     go('pageshow');
     expect((await shelfBooks()).map(({ id, sectionIndex }) => [id, sectionIndex])).toEqual([['faro', 0], ['casa', 3]]);
-  });
-
-  it('tries a level again that found no room as the page was left, and then tells the reader', async () => {
-    const problems: string[] = [];
-    const stop = onStorageProblem((problem) => problems.push(problem));
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-    const vocab = createVocabulary();
-    await vocab.load('es');
-    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(() => {
-      throw new DOMException('No room', 'QuotaExceededError');
-    });
-    go('pagehide');
-    const saving = vocab.set('es', [{ word: 'casa', level: 2 }]);
-    await pause();
-    const triedAsLeft = put.mock.calls.length;
-    expect(triedAsLeft).toBeGreaterThan(0);
-    expect(problems).toEqual([]);
-
-    go('pageshow');
-    await saving;
-    expect(put.mock.calls.length).toBeGreaterThan(triedAsLeft);
-    expect(problems).toEqual(['words-not-saved']);
-
-    // Once there is room, the level is stored after all.
-    put.mockRestore();
-    await retrySaving();
-    expect((await getAllWords()).map(({ word }) => word)).toEqual(['casa']);
-    stop();
   });
 
   it('lets a read end with its answer', async () => {

@@ -320,9 +320,8 @@ function openWithin<T>(name: string, version: number, upgrade: OpenDBCallbacks<T
     }).then(
       (db) => {
         stopWaiting();
-        if (gaveUp) return db.close();
-        endWhenPutAway(unwrap(db));
-        resolve(db);
+        if (gaveUp) db.close();
+        else resolve(db);
       },
       (error: unknown) => {
         stopWaiting();
@@ -363,7 +362,15 @@ function vocab(): Promise<IDBPDatabase<VocabSchema>> {
 }
 
 function library(): Promise<IDBPDatabase<LibrarySchema>> {
-  libraryDb ??= open<LibrarySchema>(
+  libraryDb ??= openLibrary().then((db) => {
+    endWhenPutAway(unwrap(db));
+    return db;
+  });
+  return libraryDb;
+}
+
+function openLibrary(): Promise<IDBPDatabase<LibrarySchema>> {
+  return open<LibrarySchema>(
     'hilight-library',
     1,
     (db) => {
@@ -375,7 +382,6 @@ function library(): Promise<IDBPDatabase<LibrarySchema>> {
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) libraryDb = null;
     throw error;
   });
-  return libraryDb;
 }
 
 /** Close both connections so the next call reopens them. For tests that replace the database. */
@@ -439,35 +445,27 @@ const ROWS_PER_STEP = 250;
 /**
  * Make the requests of one transaction a few hundred at a time, each lot once the one before is done: 4,000 deletes in
  * one go held a phone slowed four times for 0.15 s. The transaction stays open meanwhile, since a request is always
- * waiting, so all of it is written or none. Once the last is made, the browser finishes without the page (see finished).
+ * waiting, so all of it is written or none.
  */
-function inSteps(transaction: IDBTransaction, requests: readonly (() => IDBRequest)[]): void {
+function inSteps(requests: readonly (() => IDBRequest)[]): void {
   const step = (from: number) => {
     const to = Math.min(from + ROWS_PER_STEP, requests.length);
     let last: IDBRequest | null = null;
     for (let i = from; i < to; i++) last = requests[i]!();
     if (last && to < requests.length) last.addEventListener('success', () => step(to));
-    else transaction.commit?.();
   };
   step(0);
 }
 
-/** Write to the saved words in one transaction, with the requests given. */
-async function changeWords(requests: (store: IDBObjectStore) => readonly (() => IDBRequest)[]): Promise<void> {
-  const db = await vocab();
-  await whileWriting(() =>
-    againWhenShown(async () => {
-      const tx = db.transaction('words', 'readwrite');
-      queued(tx.done);
-      inSteps(unwrap(tx), requests(unwrap(tx.store)));
-      await tx.done;
-    }),
-  );
-}
-
 export async function putWords(rows: VocabRow[]): Promise<void> {
   if (rows.length === 0) return;
-  await changeWords((store) => rows.map((row) => () => store.put(row)));
+  const db = await vocab();
+  await whileWriting(async () => {
+    const tx = db.transaction('words', 'readwrite');
+    const store = unwrap(tx.store);
+    inSteps(rows.map((row) => () => store.put(row)));
+    await tx.done;
+  });
 }
 
 /**
@@ -477,12 +475,24 @@ export async function putWords(rows: VocabRow[]): Promise<void> {
  */
 export async function writeWords(language: string, rows: VocabRow[], deleted: string[]): Promise<void> {
   if (rows.length === 0 && deleted.length === 0) return;
-  await changeWords((store) => [...rows.map((row) => () => store.put(row)), ...deleted.map((word) => () => store.delete([language, word]))]);
+  const db = await vocab();
+  await whileWriting(async () => {
+    const tx = db.transaction('words', 'readwrite');
+    const store = unwrap(tx.store);
+    inSteps([...rows.map((row) => () => store.put(row)), ...deleted.map((word) => () => store.delete([language, word]))]);
+    await tx.done;
+  });
 }
 
 export async function deleteWords(language: string, words: string[]): Promise<void> {
   if (words.length === 0) return;
-  await changeWords((store) => words.map((word) => () => store.delete([language, word])));
+  const db = await vocab();
+  await whileWriting(async () => {
+    const tx = db.transaction('words', 'readwrite');
+    const store = unwrap(tx.store);
+    inSteps(words.map((word) => () => store.delete([language, word])));
+    await tx.done;
+  });
 }
 
 // ─── Lemma cache ─────────────────────────────────────────────────────
@@ -583,7 +593,6 @@ export async function deleteDefinitionsFrom(sources: readonly string[]): Promise
   if (todo.length === 0) return;
   const stale = new Set(todo.flatMap((source) => [source, SOURCE_PREFIX + source]));
   const tx = (await vocab()).transaction('definition-cache', 'readwrite');
-  queued(tx.done);
   for (let cursor = await tx.store.openCursor(); cursor; cursor = await cursor.continue()) {
     if (stale.has(cursor.value.source)) void cursor.delete();
   }
@@ -596,16 +605,22 @@ export async function deleteDefinitionsFrom(sources: readonly string[]): Promise
 
 type BooksStore = IDBPObjectStore<LibrarySchema, ['books'], 'books', 'readwrite'>;
 
-/** Change the kept books in one transaction, which `change` may read in before it writes. */
-async function changeBooks<T>(change: (store: BooksStore) => Promise<T>): Promise<T> {
-  return againWhenShown(async () => {
+/**
+ * Change the kept books in one transaction, which `change` may read in before it writes. A page put away meanwhile makes
+ * the change again when it is shown, with the time it was first made: a page opened anew may have changed a book since.
+ */
+async function changeBooks<T>(change: (store: BooksStore, firstMadeAt: number | null) => Promise<T>): Promise<T> {
+  return againWhenShown(async (firstMadeAt) => {
     const tx = (await library()).transaction('books', 'readwrite');
     queued(tx.done);
-    const changed = await change(tx.store);
+    const changed = await change(tx.store, firstMadeAt);
     await tx.done;
     return changed;
   });
 }
+
+/** Whether the reader has opened a book after a change was first made, which is made again now: the change is out of date. */
+const openedSince = (book: ShelfBook, firstMadeAt: number | null): boolean => firstMadeAt !== null && book.openedAt > firstMadeAt;
 
 /** The books on the shelf, the one the reader had open last first: every place that asks for the last book takes it from this order. */
 export async function shelfBooks(): Promise<ShelfBook[]> {
@@ -854,10 +869,10 @@ export async function saveJapaneseByPack(kept: JapaneseByPack): Promise<void> {
 
 /** Give a shelf book the title the reader chose for it (story O2). Returns whether it was on the shelf. */
 export async function renameShelfBook(id: string, title: string): Promise<boolean> {
-  return changeBooks(async (store) => {
+  return changeBooks(async (store, firstMadeAt) => {
     const shelf = await store.get(SHELF);
     const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
-    const found = books.some((b) => b.id === id);
+    const found = books.some((b) => b.id === id && !openedSince(b, firstMadeAt));
     if (found) queued(store.put(books.map((b) => (b.id === id ? { ...b, title } : b)), SHELF));
     return found;
   });
@@ -868,11 +883,12 @@ export async function renameShelfBook(id: string, title: string): Promise<boolea
  * kept in, which a later choice in the language menu did not change (R22 ruth-1). Returns whether any changed.
  */
 export async function setShelfLanguages(languages: ReadonlyMap<string, string>): Promise<boolean> {
-  return changeBooks(async (store) => {
+  return changeBooks(async (store, firstMadeAt) => {
     const shelf = await store.get(SHELF);
     const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
-    const changed = books.some((b) => languages.has(b.id) && languages.get(b.id) !== b.language);
-    if (changed) queued(store.put(books.map((b) => (languages.has(b.id) ? { ...b, language: languages.get(b.id)! } : b)), SHELF));
+    const isMeant = (b: ShelfBook) => languages.has(b.id) && !openedSince(b, firstMadeAt);
+    const changed = books.some((b) => isMeant(b) && languages.get(b.id) !== b.language);
+    if (changed) queued(store.put(books.map((b) => (isMeant(b) ? { ...b, language: languages.get(b.id)! } : b)), SHELF));
     return changed;
   });
 }
@@ -916,9 +932,11 @@ export async function shelfBookForUndo(id: string): Promise<RemovedShelfBook | n
 
 /** Put a book taken off the shelf back where it was, with its bytes (the undo of removeShelfBook). */
 export async function putBackShelfBook({ entry, bytes, index }: RemovedShelfBook): Promise<void> {
-  await changeBooks(async (store) => {
+  await changeBooks(async (store, firstMadeAt) => {
     const stored = await store.get(SHELF);
-    const shelf: ShelfBook[] = (Array.isArray(stored) ? stored : []).filter((b) => b.id !== entry.id);
+    const books: ShelfBook[] = Array.isArray(stored) ? stored : [];
+    if (books.some((b) => b.id === entry.id && openedSince(b, firstMadeAt))) return;
+    const shelf = books.filter((b) => b.id !== entry.id);
     shelf.splice(Math.min(index, shelf.length), 0, entry);
     queued(store.put(bytes, bookData(entry.id)));
     queued(store.put(shelf.slice(0, SHELF_MAX), SHELF));
@@ -927,9 +945,11 @@ export async function putBackShelfBook({ entry, bytes, index }: RemovedShelfBook
 
 /** Take a book off the shelf, with its bytes; it is no longer reopened at the next start. */
 export async function removeShelfBook(id: string): Promise<void> {
-  await changeBooks(async (store) => {
+  await changeBooks(async (store, firstMadeAt) => {
     const shelf = await store.get(SHELF);
-    queued(store.put((Array.isArray(shelf) ? shelf : []).filter((b) => b.id !== id), SHELF));
+    const books: ShelfBook[] = Array.isArray(shelf) ? shelf : [];
+    if (books.some((b) => b.id === id && openedSince(b, firstMadeAt))) return;
+    queued(store.put(books.filter((b) => b.id !== id), SHELF));
     queued(store.delete(bookData(id)));
     queued(store.delete(bookWordCounts(id)));
     queued(store.delete(bookRead(id)));
@@ -1026,7 +1046,7 @@ async function putPlaceLeft(): Promise<void> {
 }
 
 async function writeBookPosition({ sectionIndex, scrollFraction, progress, story, textOffset, bookId }: PlaceOnShelf): Promise<void> {
-  await changeBooks(async (store) => {
+  await changeBooks(async (store, firstMadeAt) => {
     const [open, shelf] = await Promise.all([store.get(OPEN_BOOK), store.get(SHELF)]);
     // The copy named, when the caller knows it: the book kept as open may still be the one before, while the book just
     // opened is not on the shelf yet, and its place went onto that other copy (R22, graham-1).
@@ -1035,7 +1055,7 @@ async function writeBookPosition({ sectionIndex, scrollFraction, progress, story
       queued(
         store.put(
           shelf.map((b) => {
-            if (b.id !== id) return b;
+            if (b.id !== id || openedSince(b, firstMadeAt)) return b;
             // The place by its word, or by the fraction alone (at a section's start or end): an old word is dropped. So is
             // how far, when it is not known here yet (the text still being measured): it was the old place's (R21).
             const { textOffset: _, progress: _progress, story: _story, ...rest } = b;
@@ -1053,7 +1073,9 @@ async function writeBookPosition({ sectionIndex, scrollFraction, progress, story
  * from then on the one they had open last, also when another was opened in another tab meanwhile.
  */
 export async function clearBook(closed: string | null = null, at = Date.now()): Promise<void> {
-  await changeBooks(async (store) => {
+  await changeBooks(async (store, firstMadeAt) => {
+    // Another book is open by now, in a page opened anew: that one is not closed.
+    if (firstMadeAt !== null && (await store.get(OPEN_BOOK)) !== (closed ?? undefined)) return;
     const shelf = closed === null ? undefined : await store.get(SHELF);
     if (Array.isArray(shelf)) queued(store.put(openLast(shelf, closed!, at), SHELF));
     queued(store.delete(OPEN_BOOK));

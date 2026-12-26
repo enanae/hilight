@@ -1,8 +1,9 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "HiLight left while 4,000 words are being saved, 2.4.0 and the correction in turn; and the correction once more with its last changes",
+  "why": "The smaller correction, which changes only how the shelf is saved: HiLight left in five ways and opened anew, with more notes than before, twice alone and once after 2.4.0 on one Mac",
   "runs": [
-    { "probe": "leave-while-saving.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
+    { "probe": "leave-and-return.js", "pack": "es" },
+    { "probe": "leave-and-return.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
     { "probe": "leave-and-return.js", "pack": "es" }
   ]
 }

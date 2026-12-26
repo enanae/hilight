@@ -5,7 +5,6 @@
  * Here an answer writes one row.
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
-import { againWhenShown } from '../put-away';
 import { DatabaseBlockedError, DatabaseTimeoutError, open, queued } from '../vocab/db';
 import type { PracticeRecord } from './schedule';
 
@@ -67,11 +66,7 @@ export async function getPracticeRows(): Promise<Record<RecordStore, PracticeRow
 const ROWS_AT_ONCE = 200;
 
 /** Store and remove these rows, in one transaction. */
-export function writePracticeRows(changes: readonly RowChange[]): Promise<void> {
-  return againWhenShown(() => writeRows(changes));
-}
-
-async function writeRows(changes: readonly RowChange[]): Promise<void> {
+export async function writePracticeRows(changes: readonly RowChange[]): Promise<void> {
   const tx = (await practice()).transaction(['words', 'phrases'], 'readwrite');
   queued(tx.done);
   for (const [i, { store, language, word, record }] of changes.entries()) {
@@ -81,7 +76,5 @@ async function writeRows(changes: readonly RowChange[]): Promise<void> {
     if ((i + 1) % ROWS_AT_ONCE === 0) await request;
     else queued(request);
   }
-  // All of it is handed over: the browser finishes it without the page (vocab/db.ts, finished).
-  tx.commit?.();
   await tx.done;
 }

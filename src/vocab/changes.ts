@@ -14,7 +14,7 @@
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { signal } from '@preact/signals';
 import type { Level } from '../types';
-import { DatabaseBlockedError, DatabaseTimeoutError, finished, open, queued } from './db';
+import { DatabaseBlockedError, DatabaseTimeoutError, open, queued } from './db';
 import { putBack } from './put-back';
 import { connectionLost, isLostConnection } from '../storage';
 
@@ -194,7 +194,7 @@ async function keepRecord(language: string, cause: ChangeCause, words: WordChang
     }
     record = { ...latest, at: now, words: [...byWord.values()] };
   } else record = { id: newId(now), at: now, language, cause, words };
-  await finished(tx, [tx.store.put(record)]);
+  await Promise.all([tx.store.put(record), tx.done]);
   changesVersion.value++;
   return record.id;
 }
