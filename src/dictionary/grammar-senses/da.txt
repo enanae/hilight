@@ -244,3 +244,4 @@ ment	Verb	thought, meant
 sundt	Adjective	healthy
 velplejede	Adjective	well-kept, well-groomed
 vidnede	Verb	gave evidence, testified
+otte	Numeral	eight

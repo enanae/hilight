@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
-import { AFTER_ARTICLE, BEFORE_NOUN, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { AFTER_ARTICLE, BEFORE_NOUN, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { loadGrammarLists } from '../src/text/grammar-lists';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
 describe('a word read by the class it nearly always has, where no translation chooses (round 18)', () => {
@@ -111,17 +112,39 @@ it('an Arabic word printed with a tanween is no verb', () => {
   expect(classInSentence('', 'ar', 'شعروا')).toBeUndefined();
 });
 
-describe('a number after a preposition or an article', () => {
+describe('a number after a preposition or "the"', () => {
   const dos: SenseLine[] = [
     { text: 'two', partOfSpeech: 'Numeral' },
     { text: 'dung, excrement', partOfSpeech: 'Noun' },
   ];
 
   it('is read as the number, not only as a noun (con dos minaretes)', () => {
-    expect(fittingSense(dos, null, AFTER_ARTICLE)).toBe(0);
+    expect(fittingSense(dos, null, NOUN_OR_NUMBER)).toBe(0);
+    expect(fittingSense(dos, null, AFTER_ARTICLE)).toBe(1);
   });
 
-  it('is still a noun where an analyser calls it one', () => {
-    expect(fittingSense(dos, null, 'Noun')).toBe(1);
+  it('may stand there in Spanish, French, Italian and Portuguese, but not after "a"', async () => {
+    await Promise.all(['es', 'fr', 'it', 'pt'].map(loadGrammarLists));
+    expect(classFromWordBefore('Vive con ', 'es', false, 'dos', ' perros.')).toBe(NOUN_OR_NUMBER);
+    expect(classFromWordBefore('El ', 'es', false, 'dos', ' de mayo')).toBe(NOUN_OR_NUMBER);
+    expect(classFromWordBefore('Il ne reste pas un ', 'fr', false, 'cent', '.')).toBe(AFTER_ARTICLE);
+  });
+
+  it('keeps the winds of Italian "i venti"', async () => {
+    await loadGrammarLists('it');
+    expect(classFromWordBefore('I ', 'it', false, 'venti', ' soffiano forte.')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('Il ', 'it', false, 'venti', ' maggio')).toBe(NOUN_OR_NUMBER);
+  });
+
+  it('keeps a noun in the languages that read a number by the noun after it (Swedish "om sex")', async () => {
+    await loadGrammarLists('sv');
+    expect(classFromWordBefore('De pratar om ', 'sv', false, 'sex', '.')).not.toBe(NOUN_OR_NUMBER);
+  });
+
+  it('reads Norwegian "et tre" as a tree, and "tre barn" as three', async () => {
+    await loadGrammarLists('nb');
+    expect(classFromWordBefore('Under et ', 'nb', false, 'tre', ' sitter en rev.')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('Fuglen bor i et stort ', 'nb', false, 'tre', ' ved elva.')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('Et hus med ', 'nb', false, 'tre', ' rom')).not.toBe(AFTER_ARTICLE);
   });
 });
