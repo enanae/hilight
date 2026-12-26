@@ -3,17 +3,17 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { loadParadigms } from '../src/forms/paradigms';
-import { AFTER_ARTICLE, classFromWordBefore } from '../src/text/degree-words';
+import { classFromWordBefore } from '../src/text/degree-words';
 import { fittingSense } from '../src/dictionary/sense-fit';
 
 describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
   it('after an article, or an article and a short adjective', () => {
-    expect(classFromWordBefore('Diez años antes, había una gran ', 'es')).toBe(AFTER_ARTICLE);
-    expect(classFromWordBefore('había una ', 'es')).toBe(AFTER_ARTICLE);
-    expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe(AFTER_ARTICLE);
-    expect(classFromWordBefore('Era uno ', 'it')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('Diez años antes, había una gran ', 'es')).toBe('noun or number');
+    expect(classFromWordBefore('había una ', 'es')).toBe('noun');
+    expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun or number');
+    expect(classFromWordBefore('Era uno ', 'it')).toBe('noun');
     expect(classFromWordBefore('muy ', 'es')).toBe('adjective or adverb');
-    expect(classFromWordBefore('Hun åpnet en ', 'nb')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('Hun åpnet en ', 'nb')).toBe('noun');
     expect(classFromWordBefore('Han ', 'nb')).toBe('verb');
   });
 
@@ -32,21 +32,21 @@ describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
   });
 
   it('after an article and a word the tables of forms give as an adjective (Norwegian, from counted text)', async () => {
-    expect(classFromWordBefore('Det var en stor ', 'nb')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('Det var en stor ', 'nb')).toBe('noun');
     const file = readFileSync('public/forms/paradigms.nb.txt.gz');
     const found = await loadParadigms('nb', async () => new Response(gunzipSync(file).toString('utf8')));
     expect(found).not.toBeNull();
-    expect(classFromWordBefore('Det var en gammel ', 'nb')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('Det var en gammel ', 'nb')).toBe('noun');
     expect(classFromWordBefore('Det var en løper ', 'nb')).toBeUndefined();
   });
 
   it('reads a Norwegian noun-or-verb spelling by the word before, as counted in real text (frykter, 12 Dec 2026)', () => {
     // After a preposition, a possessive or an adjective: the noun ("i frykt", "sine møter", "store møter").
-    expect(classFromWordBefore('De levde i ', 'nb')).toBe(AFTER_ARTICLE);
-    expect(classFromWordBefore('Han holdt sine ', 'nb')).toBe(AFTER_ARTICLE);
-    expect(classFromWordBefore('Det ble holdt store ', 'nb')).toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('De levde i ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Han holdt sine ', 'nb')).toBe('noun');
+    expect(classFromWordBefore('Det ble holdt store ', 'nb')).toBe('noun');
     // After a word a verb follows in real text ("regjeringen frykter"): the verb.
-    expect(classFromWordBefore('I dag ', 'nb')).not.toBe(AFTER_ARTICLE);
+    expect(classFromWordBefore('I dag ', 'nb')).not.toBe('noun');
     expect(classFromWordBefore('Regjeringen ', 'nb')).toBe('verb');
   });
 

@@ -20,6 +20,7 @@ Only what is on `main` reaches readers ([`branches.md`](branches.md)). While a s
 3. Set the new version in `package.json` and `package-lock.json` (`npm version <new version> --no-git-tag-version`).
 4. Open one pull request with both changes. `tests/release-notes.test.ts` checks that the notes are headed by the version in `package.json`.
 5. Once it merges, [`release.yml`](../.github/workflows/release.yml) tags the commit `v<new version>` and publishes a GitHub release with the same notes. Check it at <https://github.com/enanae/hilight/releases>.
+6. In `dev`, fetch the new tag (`git fetch origin tag v<new version>`), run `node tools/reworded-definitions.mjs --released <new version>`, and commit the file it writes. From then on, `tests/reworded-definitions.test.ts` fails when one of HiLight's own definitions gets another text and `src/dictionary/reworded/` does not say what it was before: a definition a reader picked is kept as its text, and would be lost. `node tools/reworded-definitions.mjs` prints the texts that need a line.
 
 The same run then measures the code and its tests, and adds a row to [the table of measurements](https://github.com/enanae/hilight/tree/measurements) ([`code-measures.md`](code-measures.md)).
 

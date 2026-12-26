@@ -49,7 +49,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 /** The scripts added to the app's page; the probe last, as it uses the others. */
 const SCRIPTS = ['helpers.js', 'finger/page.js', 'finger/walk.js', 'text-fields.js', 'probe.js'];
 /** The hand in the simulator (finger/Finger.swift), for the probes that act through it. */
-const giveToTheHand = handIn(join(out, 'finger'));
+const theHand = handIn(join(out, 'finger'));
 const wiktionary = JSON.parse(readFileSync(new URL('../../e2e/fixtures/wiktionary.json', import.meta.url), 'utf8'));
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
@@ -225,8 +225,8 @@ async function answer(request, response) {
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(`window.__textFields = { fields: ${JSON.stringify(TEXT_FIELDS)}, storeSomethingToRename: ${storeSomethingToRename} };`);
   }
   if (url.pathname === '/probe/finger') {
-    const answer = await giveToTheHand(JSON.parse(await body(request)));
-    return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+    const answer = request.method === 'POST' ? theHand.take(JSON.parse(await body(request))) : theHand.answerTo(Number(url.searchParams.get('answer')));
+    return response.writeHead(answer ? 200 : 202, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
   }
   // One of the browser tests' books by its name there (e2e/fixtures/books.mjs).
   if (url.pathname.startsWith('/probe/book/')) {

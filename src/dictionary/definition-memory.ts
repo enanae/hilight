@@ -12,6 +12,7 @@ import type { Definition, DictionaryEntry } from '../types';
 import { getDefinitionFrom } from '../vocab/db';
 import { getDictionarySetting } from './settings';
 import { layersSettled, loadLayers, loadLayersOfEntry, withLayers } from './definition-layers';
+import { rewordedOrLate, withRewordedTexts } from './reworded-definitions';
 import { withUsualLemma } from './usual-lemma';
 import { withLemmaDefinitionsOfItsKind } from './wiktionary';
 
@@ -88,12 +89,13 @@ function withoutPointersToWords(entry: DictionaryEntry): DictionaryEntry {
 /** The cached entry of a word from IndexedDB, or null; a storage failure counts as not cached. */
 export async function cachedEntry(language: string, word: string, source: string): Promise<DictionaryEntry | null> {
   try {
-    const stored = await storedEntry(language, word, source);
+    const [stored] = await Promise.all([storedEntry(language, word, source), rewordedOrLate(language)]);
     if (!stored || namesPhraseAsLemma(stored.entry)) return null;
     // Entries cached before their dictionary form's definitions were narrowed to the form's kind are narrowed here, and
     // letter names go last and lines that only point to the words go, in entries kept before they did; the dictionary
-    // form the table of forms takes the word for is its lemma (usual-lemma.ts: rocas, kept as a form of roco).
-    const read = withUsualLemma(language, withoutPointersToWords(withLettersLast(withLemmaDefinitionsOfItsKind(stored.entry))));
+    // form the table of forms takes the word for is its lemma (usual-lemma.ts: rocas, kept as a form of roco). HiLight's
+    // own definitions among them get the texts they have today.
+    const read = withUsualLemma(language, withoutPointersToWords(withLettersLast(withLemmaDefinitionsOfItsKind(withRewordedTexts(language, stored.entry)))));
     if (stored.earlier) earlierShape.add(read);
     return read;
   } catch {
