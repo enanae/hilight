@@ -60,3 +60,8 @@
 болят	Verb	to hurt, to ache
 болела	Verb	to hurt, to ache; to be ill
 болело	Verb	to hurt, to ache
+давай	Verb	come on, let's; to give
+давайте	Verb	come on, let's; to give
+пора	Noun	it is time (пора идти: it is time to go); time, season
+мной	Pronoun	me (after с: with me)
+тобой	Pronoun	you (after с: with you)

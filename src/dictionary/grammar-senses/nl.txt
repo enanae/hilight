@@ -38,8 +38,7 @@ heeft	Verb	has
 was	Verb	was
 door	Preposition	through
 door	Preposition	by
-als	Conjunction	as, like
-als	Conjunction	if, when
+als	Conjunction	if, when; as, like
 om	Particle	in order to (om te: to)
 om	Preposition	around
 om	Preposition	at (a time: om drie uur)

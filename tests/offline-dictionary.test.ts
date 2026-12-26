@@ -312,9 +312,10 @@ describe('a form looked up offline', () => {
 
   it.each([
     ['second/third-person singular single-possession possessive ablative of saat', 'saat'],
+    ['feminine (singular) nominative of летний', 'летний'],
     ['third singular possessive of sıra', 'sıra'],
     ['third-person singular multiple-possession locative of açık', 'açık'],
-  ])('knows a Turkish line that only names the form: %s', (line, word) => {
+  ])('knows a line that only names the form: %s', (line, word) => {
     expect(definitionHtml(line, 'Turkish', 'tr')).toContain(`title="${word}"`);
   });
 

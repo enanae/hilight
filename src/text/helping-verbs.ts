@@ -24,7 +24,8 @@ export function isNounAfterHave(last: string, lang: string, word: string | undef
 export function isParticipleAfterHelpingVerb(last: string, second: string | undefined, lang: string, word: string | undefined): boolean {
   const helping = helpingVerbsOf(lang);
   if (!helping || word === undefined || !helping.participle.test(word)) return false;
-  return helping.have.has(last) || helping.reflexiveBe.test(`${second} ${last}`) || (helping.be.test(last) && helping.afterBe.test(word));
+  const verb = second !== undefined && helping.adverbsBetween?.has(last) ? second : last;
+  return helping.have.has(verb) || helping.reflexiveBe.test(`${second} ${last}`) || (helping.be.test(verb) && helping.afterBe.test(word));
 }
 
 /** What a participle after "to be" is: the adjective, or its verb where the dictionary has none; an adverb; or not told. */

@@ -64,3 +64,5 @@ załóż	Verb	to put on; to set up
 chodź	Interjection	come here, come on
 bądź	Conjunction	or
 bądź	Verb	be (bądź cicho: be quiet)
+stało	Verb	to stand; stało się: it happened
+dobrze	Adverb	well; all right

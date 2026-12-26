@@ -547,6 +547,8 @@ export interface HelpingVerbs {
   reflexiveBe: RegExp;
   /** The forms of "to be". */
   be: RegExp;
+  /** Adverbs that may stand between the two: "est [vite] partie", "è [già] uscita". */
+  adverbsBetween?: ReadonlySet<string>;
   /** The participles of verbs that make their past with "to be" ("è entrata", she went in). */
   afterBe: RegExp;
   participle: RegExp;

@@ -317,7 +317,7 @@ const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
   nb: words('spill legg slett sett fjern start sjekk lag vis svar post søk opprett hopp hjelp ring list stopp kjøp hør kall bygg føl lukk drikk bær kast vent stå løp snakk'),
   sv: words('öppna ring sätt ställ tweeta schemalägg tysta hjälp låt försök känn håll köp spring ligg lev tag'),
   nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk hoor bel bouw drink koop vang klink lach stap loop rij luister ren'),
-  de: words('spiel spiele buche starte schreibe stelle stell schalte sage twittere lösche füge plane suche zeige frage antworte'),
+  de: words('spiel spiele buche starte schreibe stelle stell schalte sage warte lauf reich twittere lösche füge plane suche zeige frage antworte'),
   fi: words('lisää lue luo peru toista varaa tilaa mykistä'),
   es: words('tira haz borra cuenta llama toca marca busca programa'),
   fr: words('recherche commande programme réserve liste note marque montre mets'),
@@ -483,6 +483,8 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     var: [[({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb']],
   },
   nl: {
+    // "Alles komt [goed]", all will be well; never the rare verb "to supply with goods".
+    goed: [[() => true, ANY_BUT_VERB]],
     // "We zwemmen in het [meer]", but "het [meer] dan waard" and "een [meer] uitgebreide keuze".
     meer: [
       [({ last, next }) => (isIn(words('het dit'), last) && next !== 'dan') || (last === 'een' && (next === undefined || isIn(words('in van met bij en op waar'), next))), NOUN],
