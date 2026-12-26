@@ -1,7 +1,7 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Typing on the phone's side again: the field in the word's card seen while it is typed in",
+  "why": "The places with the phone turned on its side, with Safari's tip closed before the long book is opened",
   "runs": [
-    { "probe": "typing.js", "pack": "es-side" }
+    { "probe": "safari-walk.js", "pack": "es-turned" }
   ]
 }
