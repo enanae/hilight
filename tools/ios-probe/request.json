@@ -1,6 +1,6 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Every field on a phone on its side, and the menu that grows again, with a finger that reads the keyboard from one picture",
+  "why": "Every field on a phone on its side again: a list's name above the keyboard, and the dictionary link, which the finger missed",
   "runs": [
     {
       "probe": "typing.js",

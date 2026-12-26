@@ -128,33 +128,50 @@ async function openKeyboard(page, field, left) {
   }
 }
 
-/** On its side, a phone's keyboard leaves 60 to 105 px: a field in the word's card must not lie behind the card's own buttons. */
-export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
-  const LEAST_ABOVE_KEYBOARD = 61;
-  const MOST_ABOVE_KEYBOARD = 105;
-  const covered = [];
-  const inTheCard = [fieldNamed("a new list's name"), fieldNamed('another word to look up')];
-  const cases = [LEAST_ABOVE_KEYBOARD, MOST_ABOVE_KEYBOARD].flatMap((left) => inTheCard.map((entry) => ({ ...entry, left })));
+/** What a phone's keyboard leaves of the page when the phone is on its side, with and without the row over the keyboard. */
+const LEAST_ABOVE_KEYBOARD = 61;
+const MOST_ABOVE_KEYBOARD = 105;
+
+/** The fields, of these names, that cannot be seen while they are typed in on a phone on its side. */
+async function hiddenWhileTypedInOnItsSide(ctx, names) {
+  const hidden = [];
+  const cases = [LEAST_ABOVE_KEYBOARD, MOST_ABOVE_KEYBOARD].flatMap((left) => names.map((name) => ({ ...fieldNamed(name), left })));
   for (const { field, left, ...entry } of cases) {
     const page = await openField(ctx, { width: 750, height: 338, mobile: true }, { field, ...entry });
     await openKeyboard(page, field, left);
-    // The card is placed again once the visible part has changed.
+    // The place is laid out again once the visible part has changed.
     const seen = page.waitFor(
       (selector, visible) => {
         const input = document.querySelector(selector);
         const { left: x, top, width, height } = input.getBoundingClientRect();
         const shows = (y) => y > 0 && y < visible && document.elementFromPoint(x + width / 2, y) === input;
-        // The line of letters, which is the middle half of the field.
-        return shows(top + height / 4) && shows(top + (3 * height) / 4);
+        // The first line of letters: the middle half of a field of one line.
+        const line = Math.min(height, 44);
+        return shows(top + line / 4) && shows(top + (3 * line) / 4);
       },
       { message: `${entry.name} in sight`, timeout: 5_000 },
       field,
       left,
     );
-    await seen.catch(() => covered.push(`${entry.name}, ${left} px left`));
+    await seen.catch(() => hidden.push(`${entry.name}, ${left} px left`));
     await page.close();
   }
-  assert.deepEqual(covered, [], 'the fields can be seen while they are typed in');
+  return hidden;
+}
+
+/** A field in the word's card must not lie behind the card's own buttons. */
+export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ["a new list's name", 'another word to look up']), [], 'the fields can be seen while they are typed in');
+}
+
+/** The name of a list lay behind the keyboard, 359 px down the page (iPhone simulator, 26 Dec 2026). */
+export async function phoneOnItsSideFieldsInVocabularysListAreSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['search in Vocabulary', "a list's name"]), [], 'the fields can be seen while they are typed in');
+}
+
+/** The title of the sheet left the note 30 px, less than a line of it (iPhone simulator, 26 Dec 2026). */
+export async function phoneOnItsSideANoteInPracticeIsSeenWhileTyping(ctx) {
+  assert.deepEqual(await hiddenWhileTypedInOnItsSide(ctx, ['a note in Practice']), [], 'the note can be seen while it is typed');
 }
 
 /** A note in Practice stands above a phone's keyboard, which Safari lays over the page (iPhone simulator, 26 Dec 2026). */

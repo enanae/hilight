@@ -74,7 +74,9 @@
   function coveredBy(el) {
     const { x, y } = middle(el);
     const hit = el.getRootNode().elementFromPoint?.(x, y) ?? document.elementFromPoint(x, y);
-    return hit && (el.contains(hit) || hit.contains(el)) ? null : `${hit?.tagName}.${hit?.className}`;
+    // Any box around it but its own button says that it is scrolled out of sight there.
+    const touched = el.contains(hit) || hit?.closest('button, a, label')?.contains(el);
+    return touched ? null : `${hit?.tagName}.${hit?.className}`;
   }
 
   async function atRest(el) {
