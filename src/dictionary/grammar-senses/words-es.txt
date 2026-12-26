@@ -33,3 +33,10 @@ pasada	Verb	to pass; to spend (time); to happen
 basado	Adjective	based (basado en: based on)
 basada	Adjective	based (basado en: based on)
 basado	Verb	to base
+fui	Auxiliary	I was
+fui	Verb	I went
+fuimos	Auxiliary	we were
+fuimos	Verb	we went
+fuiste	Auxiliary	you were
+fuiste	Verb	you went
+date	Verb	give yourself (date prisa: hurry up)

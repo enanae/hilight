@@ -251,6 +251,7 @@ const FRENCH = romanceRules({
 const ITALIAN_AFTER_HOW_MUCH = words('costa costano dura pesa vale manca resta');
 const ITALIAN: readonly Rule[] = [
   // "Dove [abiti]?", "Quanto [costa]?"
+  [({ last, word }) => isIn(ITALIAN_OBJECT, last) && isIn(FIRST_PERSON.it ?? NO_WORDS, word), VERB],
   [({ last, word }) => last === 'dove' || (last === 'quanto' && ITALIAN_AFTER_HOW_MUCH.has(word)), VERB],
   ...romanceRules({
     articles: words("il lo i gli un uno una l'"),
@@ -364,6 +365,8 @@ const AFTER_NOUN: Readonly<Record<string, ReadonlySet<string>>> = {
 /** Portuguese "I like" and "I need", which have de after them: "Gosto de ti." */
 const VERB_BEFORE_DE = words('gosto preciso gostas precisas');
 const NOT = words('no non não nunca mai');
+/** "Ti [aiuto]", I help you: after mi, ti and vi the same words are "I" too. */
+const ITALIAN_OBJECT = words('mi ti vi');
 const isUnsaidSubject = (language: string) => (place: Place): boolean =>
   (place.startsSentence || isIn(NOT, place.last)) &&
   place.next !== undefined &&
@@ -448,6 +451,10 @@ const SWEDISH_SUBJECT_OR_ARTICLE = words('jag du han hon den det vi ni de dom ma
 const DANISH_BEFORE_A_GARDEN = words('en min din sin vores hans hendes deres');
 
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
+/** The past of "to go" and of "to be", which Spanish and Portuguese write alike: "[Fui] al mercado" (went), "[fui] feliz" (was). */
+const wentOrWas = (forms: string, isGoing: Rule[0]): Readonly<Record<string, readonly Rule[]>> =>
+  Object.fromEntries(forms.split(' ').map((form) => [form, [[isGoing, VERB], [() => true, 'auxiliary']]]));
+
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
   // "Yemekten [sonra]", after the meal; "beni [sonra] ara", call me later.
   tr: { sonra: [[({ last }) => !ends(/[dt][ae]n$/u, last), 'adverb']] },
@@ -518,8 +525,16 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   },
   // "Vivo [solo]", I live alone; inside a sentence it is "only".
   // "Eu [como] pão", I eat bread; "Mostra-me [como]", show me how.
-  pt: { como: [[({ last }) => last === 'eu', VERB], [({ last }) => ends(/-(?:me|te|nos|lhes?)$/u, last), 'adverb']] },
-  es: { como: [[({ last }) => last === 'yo', VERB]], solo: [[({ last, next }) => last !== undefined && next === undefined, 'adjective']], estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
+  pt: {
+    // Not before às, which tells the hour ("foi às 12h10").
+    ...wentOrWas('fui foi fomos foram', ({ next }) => isIn(words('ao aos à até embora ter'), next)),
+    // "Foi [embora]", went away; elsewhere "although".
+    embora: [[({ last }) => isIn(words('foi fui fomos foram ir vai vou vamos vão ia indo ido vá'), last), 'adverb']],
+    como: [[({ last }) => last === 'eu', VERB], [({ last }) => ends(/-(?:me|te|nos|lhes?)$/u, last), 'adverb']],
+  },
+  es: {
+    ...wentOrWas('fui fue fuimos fueron fuiste', ({ last, next }) => isIn(words('a al hacia'), next) || isIn(words('me te se nos os'), last)),
+    como: [[({ last }) => last === 'yo', VERB]], solo: [[({ last, next }) => last !== undefined && next === undefined, 'adjective']], estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
   it: { dai: [[({ last }) => isIn(words('mi ti ci vi gli me te glielo'), last), VERB]], stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]] },
 };
 

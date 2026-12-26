@@ -1607,3 +1607,6 @@
 一点儿	Noun	a little, a bit
 對不起	Verb	sorry, excuse me; to let someone down
 对不起	Verb	sorry, excuse me; to let someone down
+到家	Verb	to arrive home; perfect, excellent (of a skill)
+担心	Verb	to worry, to be worried
+擔心	Verb	to worry, to be worried

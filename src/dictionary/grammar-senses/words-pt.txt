@@ -8,3 +8,5 @@ costas	Noun	back
 meias	Noun	socks
 mando	Verb	to send; to order
 mando	Noun	command
+fomos	Auxiliary	we were
+fomos	Verb	we went
