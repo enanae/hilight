@@ -89,5 +89,8 @@
     for (const key of await caches.keys()) await caches.delete(key);
   }
 
+  // Now and then Safari waits for a file of the page for ever, and the walk, which starts at `load`, never does.
+  setTimeout(() => document.readyState !== 'complete' && location.reload(), 3 * A_SLOW_MAC_MS);
+
   window.walk = { sleep, post, until, report, giveFile, openTheBook, take, emptyTheDevice, answerForWiktionary };
 })();
