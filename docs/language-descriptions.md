@@ -24,6 +24,7 @@ What HiLight knows about a language stands in one place, in [`src/languages/`](.
 | Which endings to take off when no table knows the word, and how a printed word is divided into the pieces written onto it | One table or function each, which names a program per language |
 | How the tables of a word's forms are laid out | `src/forms/paradigm-layout.ts` and `src/forms/more-layouts.ts` |
 | What the words around a word say about its class, where only one language needs the step | `src/app/class-in-sentence.ts` |
+| Whether the words on both sides of a word make it a verb or a noun | `src/text/verb-or-noun.ts`, which names the rules of each language |
 | Which language packs there are, and the choice between two for Japanese | `src/text/analysers/index.ts` |
 | How earlier versions chose a dictionary form | The code that updates saved words. It is about HiLight's past |
 | How Wiktionary writes its notes, and which code another program uses for a language | Beside the code that reads the page or calls the program |
