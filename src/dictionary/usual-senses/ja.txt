@@ -387,7 +387,8 @@
 一緒	Noun	together; the same
 ハイ	Noun	high; whisky with soda
 経済	economy
-夫	husband
+夫	Noun	husband
+苦情	complaint
 どんどん	steadily
 聖	Noun	holy; saint
 連絡	keeping in contact

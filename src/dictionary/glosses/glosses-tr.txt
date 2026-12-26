@@ -547,3 +547,4 @@ titrek	Adjective	shaky, trembling
 silik	Adjective	worn away, faint
 kurs	Noun	course, class
 batım	Noun	setting, sinking (gün batımı: sunset)
+postalamak	Verb	to post, to send by post

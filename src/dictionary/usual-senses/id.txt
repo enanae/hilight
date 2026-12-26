@@ -2315,3 +2315,4 @@ berikan	Verb	to give
 setelan	Noun	suit (clothes)
 setelan	Noun	setting
 sendawa	Noun	burp, belch
+cek	Verb	to check

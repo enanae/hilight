@@ -3058,7 +3058,7 @@
 사람	Noun		person; people
 사랑	Noun		love
 사례	Noun		example, case; thanks, reward
-사료	Noun		historical materials; consideration; feed
+사료	Noun		feed, food for animals
 사르르	Adverb		of itself
 사리	Noun	事理	reason; logic; sense; coherence
 사립	Noun	私立	private
@@ -3291,7 +3291,7 @@
 서양적	Noun	西洋的	Occidental
 서양화	Noun		westernization; Western painting
 서운하다	Adjective		sad; disappointed
-서울	Noun		capital
+서울	Noun		Seoul (the capital of South Korea)
 서장	Noun	署長	head; chief
 서정적	Determiner		lyrical
 서정적	Noun		lyrical
@@ -4705,6 +4705,7 @@
 음성	Noun	音聲	voice
 음성적	Determiner	陰性的	secret
 음성적	Noun	陰性的	secrecy
+음소거	Noun		mute (sound switched off)
 음수	Noun	陰數	minus; negative value
 음악적	Determiner	音樂的	musical
 음악적	Noun	音樂的	musical
@@ -4885,6 +4886,7 @@
 인격적	Noun	人格的	based on one's personality
 인근	Noun		nearby area
 인기	Noun		popularity
+인기있다	Verb		popular
 인도	Noun	人道	pavement; sidewalk; walkway
 인도네시아	Noun		Indonesia
 인도되다	Verb		be transferred; be guided
@@ -5186,6 +5188,7 @@
 재배하다	Verb		to grow; to cultivate
 재봉	Noun	裁縫	machine sewing
 재색	Noun		talent and beauty; money and women
+재생하다	Verb		to play (music, a film); to recycle
 재수	Noun	財數	luck
 재우다	Verb		to put someone to sleep
 재원	Noun	財源	source of money; funds
@@ -6389,6 +6392,7 @@
 특진하다	Verb		to treat specially; to get a special promotion
 특징적	Determiner	特徵的	distinct; peculiar
 특징적	Noun	特徵的	distinct; peculiar
+틀다	Verb		to turn on (music, the television); to twist
 틀리다	Adjective		to be wrong; to be different
 틀리다	Verb		to be wrong; to be different
 틀림없다	Adjective		certain, without doubt

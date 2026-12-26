@@ -351,11 +351,12 @@ const NAMES_A_SPELLING =
  * downloaded dictionaries about 2,300 words have one (24 Dec 2026): Polish 830, Indonesian 610, Ukrainian 460, Finnish
  * 360, Swedish 40, French 30. Turkish writes "third-person singular single-possession possessive nominative of mahkeme"
  * and "second/third-person singular single-possession possessive ablative of saat".
- * Portuguese chegaram is "third-person plural preterite/pluperfect indicative of chegar" (26 Dec 2026).
+ * Turkish başla is "second-person singular present simple imperative positive degree of başlamak", Indonesian carikan
+ * "ditransitive/transitive of cari" (26 Dec 2026). Portuguese chegaram is "third-person plural preterite/pluperfect indicative of chegar" (26 Dec 2026).
  * Written in grammar words alone, so that "degree of purity" and "first of all" stay definitions.
  */
 const GRAMMAR_WORD =
-  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old)';
+  '(?:(?:first|second|third)(?:/(?:first|second|third))*(?:-person|(?= singular| plural))|(?:single|multiple)-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|imperfect|preterite|pluperfect|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old|transitive|ditransitive|(?:positive|negative) degree)';
 const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
 
 /**
