@@ -293,3 +293,7 @@ avrebbero	Verb	would have
 stava	Verb	was
 stavano	Verb	were
 li	Pronoun	them
+quanti	Determiner	how many
+quante	Determiner	how many
+quanti	Pronoun	how many
+quante	Pronoun	how many

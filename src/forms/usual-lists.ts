@@ -295,7 +295,7 @@ const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_2
 
 /** The Finnish spellings the list named no word for before 25 Dec 2026 (keräsi "collected" was "your ball", kirjoja "books" an embroiderer). */
 const FINNISH_SINCE_25_DEC = `
-  aikoja aita ajoin arvella arvellaan astuin asua aukeaa epäilemättä eroamme erosi erota erotin hakemista harjasi
+  voitko lähettikö aikoja aita ajoin arvella arvellaan astuin asua aukeaa epäilemättä eroamme erosi erota erotin hakemista harjasi
   havainnollista henkiin herätä hissien hissillä hissistä hissiä huomaamatta huvikseen huvista huvit hyödyt häpeämme
   hävetä ilmeistä itäisin jatkuva joogaa juoma juoman jäin jäämä jäämän kadota kampasi kannat kannatin katoa katosi
   keksisi keksiä kenkien keräsi kestävä kieliä kihisi kiinnitin kiireistä kirjoitin kirjoja koetin kohtasi kokosi

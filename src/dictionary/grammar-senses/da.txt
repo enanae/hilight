@@ -57,6 +57,7 @@ vi	Pronoun	we
 fra	Preposition	from
 man	Pronoun	one, you (people in general)
 sig	Pronoun	himself, herself, itself, themselves
+sig	Verb	say, tell
 skal	Auxiliary	will, is going to
 skal	Auxiliary	has to, is supposed to
 ved	Preposition	at, by, near

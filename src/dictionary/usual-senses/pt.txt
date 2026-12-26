@@ -505,3 +505,4 @@ zen	Noun	Zen
 ópio	Noun	opium
 privado	Adjective	private
 tarde	Noun	afternoon; late
+conseguir	be able to

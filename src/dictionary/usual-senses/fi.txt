@@ -383,3 +383,6 @@ tehokas	Adjective	efficient, effective; powerful
 vappupäivä	Noun	May Day
 herra	Noun	gentleman; Mister; lord
 isä	Noun	father
+vaihtokurssi	Noun	exchange rate
+vastaanottaa	Verb	to receive, to accept
+lontoo	Noun	London
