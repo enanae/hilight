@@ -11,7 +11,7 @@ import { openPill } from './InkPill';
 import { MessageLine, type MessageKind } from './MessageLine';
 import { useUnasked } from '../unasked';
 import { LiveRegion } from './LiveRegion';
-import { pageSaid, say } from '../announce';
+import { pageSaid, saidWithin, say } from '../announce';
 import { readingPart } from '../reading-part-loader';
 import { undoByKey } from '../undo-key';
 import { columnPlace } from './frame/frame-place';
@@ -529,6 +529,11 @@ if (typeof window !== 'undefined') {
   window.addEventListener('keydown', stepOutside, true);
 }
 
+/** A message is taken to be heard once it is this old. */
+const CUT_OFF_MS = 1000;
+/** How many dialogs have their live region in the page now. */
+let dialogRegions = 0;
+
 /** Toasts already said. */
 const said = new WeakSet<object>();
 /** Messages with an id that were read aloud: a download's progress is said once, not at every step. */
@@ -537,10 +542,17 @@ const saidIds = new Set<string>();
 /**
  * The page's live region, again inside a modal dialog: the dialog makes the page inert, which takes the page's region
  * out of what a screen reader hears, so the messages said while Sort, Practice, Help or Settings is open (undo offers,
- * notices, a level set) are said here. Only what is said after the dialog opened: not the last message before it.
+ * notices, a level set) are said here. Only what is said after the dialog opened: not the last message before
+ * it, unless that came while the "Loading" frame which this dialog takes the place of was open (lazy.tsx), and went
+ * with it before it could be heard.
  */
-function DialogLiveRegion() {
-  const [before] = useState(() => pageSaid.peek());
+export function DialogLiveRegion() {
+  const [before] = useState(() => (dialogRegions > 0 && saidWithin(CUT_OFF_MS) ? '' : pageSaid.peek()));
+  useLayoutEffect(() => {
+    dialogRegions += 1;
+    // Counted a moment longer: the frame is taken away before the dialog in its place is drawn.
+    return () => queueMicrotask(() => (dialogRegions -= 1));
+  }, []);
   const text = pageSaid.value;
   return <LiveRegion text={text === before ? '' : text} />;
 }
