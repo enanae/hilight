@@ -436,7 +436,7 @@ export async function savedPhrasesShowTheirDictionaryForm(ctx) {
   assert.equal(rows['a pesar de'], 'a pesar de', 'no verb: as read');
   assert.equal(rows['a menudo'], 'a menudo');
   await page.clickButton('dar en el clavo', { within: '#vocab-panel .vb-phrases', partial: true });
-  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase'), { message: 'the page' });
+  await page.waitFor(() => document.querySelector('#vocab-panel .vt-sheet-phrase .vt-context'), { message: 'the page, with the sentences found in the book' });
   const page2 = await page.evaluate(() => ({ title: document.querySelector('#vocab-panel .vt-phrase-word').textContent, context: document.querySelector('#vocab-panel .vt-context').textContent }));
   assert.equal(page2.title, 'dar en el clavo');
   assert.match(page2.context, /da en el clavo/, 'the sentence keeps the words as read');

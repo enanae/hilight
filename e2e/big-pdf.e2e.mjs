@@ -11,6 +11,9 @@ import { pdf } from './fixtures/books.mjs';
 
 export const timeouts = { aLongPdfWithoutParagraphGapsOpensWithoutLongFreezes: 180_000 };
 
+/** It times the app: beside two other runs on the machine, the same PDF took 15 seconds to open instead of 5. */
+export const runsAlone = true;
+
 const PAGES = 600;
 const LINES = 48;
 /** Each chapter's pages; a chapter's heading opens its first page. */
