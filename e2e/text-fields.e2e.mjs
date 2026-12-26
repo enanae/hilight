@@ -104,3 +104,80 @@ export async function wordsWithSpacesCanBeTypedInEveryField(ctx) {
   }
   assert.deepEqual(lost, [], 'every field holds what was typed');
 }
+
+const fieldNamed = (wanted) => TEXT_FIELDS.find(({ name }) => name === wanted);
+
+/** What an open keyboard does to the page in Safari: only the part above it is seen, and the page is not told a new height. */
+async function openKeyboard(page, field, left) {
+  await page.evaluate(
+    (selector, height) => {
+      document.querySelector(selector).focus();
+      Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => height });
+      window.visualViewport.dispatchEvent(new Event('resize'));
+    },
+    field,
+    left,
+  );
+  await page.settled();
+}
+
+/** On its side, a phone's keyboard leaves about 100 px: a field in the word's card must not lie behind the card's own buttons. */
+export async function phoneOnItsSideFieldsInTheCardAreSeenWhileTyping(ctx) {
+  const LEFT_ABOVE_KEYBOARD = 105;
+  const covered = [];
+  for (const { field, ...entry } of [fieldNamed("a new list's name"), fieldNamed('another word to look up')]) {
+    const page = await openField(ctx, { width: 750, height: 338, mobile: true }, { field, ...entry });
+    await openKeyboard(page, field, LEFT_ABOVE_KEYBOARD);
+    // The card is placed again once the visible part has changed.
+    const seen = page.waitFor(
+      (selector, left) => {
+        const input = document.querySelector(selector);
+        const { left: x, top, width, height } = input.getBoundingClientRect();
+        const middle = top + height / 2;
+        return middle > 0 && middle < left && document.elementFromPoint(x + width / 2, middle) === input;
+      },
+      { message: `${entry.name} in sight`, timeout: 5_000 },
+      field,
+      LEFT_ABOVE_KEYBOARD,
+    );
+    await seen.catch(() => covered.push(entry.name));
+    await page.close();
+  }
+  assert.deepEqual(covered, [], 'the fields can be seen while they are typed in');
+}
+
+/** A note in Practice stands above a phone's keyboard, which Safari lays over the page (iPhone simulator, 26 Dec 2026). */
+export async function aNoteInPracticeStandsAboveTheKeyboard(ctx) {
+  const LEFT_ABOVE_KEYBOARD = 377;
+  const entry = fieldNamed('a note in Practice');
+  const page = await openField(ctx, {}, entry);
+  await openKeyboard(page, entry.field, LEFT_ABOVE_KEYBOARD);
+  const { field, save } = await page.evaluate((selector) => {
+    const input = document.querySelector(selector);
+    return { field: input.getBoundingClientRect().toJSON(), save: window.__e2e.button('Save', input.form).getBoundingClientRect().toJSON() };
+  }, entry.field);
+  assert.ok(field.top >= 0 && field.bottom <= LEFT_ABOVE_KEYBOARD, `the note lies from ${field.top} to ${field.bottom}`);
+  assert.ok(save.bottom <= LEFT_ABOVE_KEYBOARD, `Save ends at ${save.bottom}, behind the keyboard`);
+  await page.close();
+}
+
+/** A page the reader has pinched larger shows less of it too, but no keyboard takes that room: nothing gets shorter. */
+export async function aPagePinchedLargerIsNotTakenForAKeyboard(ctx) {
+  for (const entry of [fieldNamed('search in Vocabulary'), fieldNamed('a note in Practice')]) {
+    const page = await openField(ctx, {}, entry);
+    const pinchTo = (scale) =>
+      page.evaluate((times) => {
+        Object.defineProperty(window.visualViewport, 'scale', { configurable: true, get: () => times });
+        Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => innerHeight / times });
+        window.visualViewport.dispatchEvent(new Event('resize'));
+      }, scale);
+    const shortened = () => page.evaluate(() => document.querySelector('.above-keyboard') !== null);
+    await page.evaluate((selector) => document.querySelector(selector).focus(), entry.field);
+    for (const scale of [1.5, 1]) {
+      await pinchTo(scale);
+      await page.settled();
+      assert.equal(await shortened(), false, `${entry.name}, enlarged ${scale} times`);
+    }
+    await page.close();
+  }
+}

@@ -16,7 +16,7 @@
   const SETTINGS = [{ place: 'Settings' }];
   const setting = (tab, ...rows) => [...SETTINGS, { press: tab, within: '.book-tabs' }, ...rows.map((press) => ({ press, within: '.modal', partial: true }))];
   const VOCABULARY = '#vocab-panel';
-  /** `box` is what the finger pulls, held and pictured. */
+  /** `box` is what the finger pulls, held and pictured; `page` is a page of Settings by its name in the code (tests/safari-walk.test.ts). */
   const PARTS = {
     reading: [
       { name: 'the page', box: '.epub-scroller', way: [] },
@@ -41,19 +41,26 @@
     settings: [
       { name: 'Backups', box: 'dialog[open]', way: [{ place: 'Backups' }] },
       { name: 'Reading settings', box: '.modal', way: setting('Reading') },
-      { name: 'Text settings', box: '.modal', way: setting('Reading', 'Text') },
-      { name: 'a level open', box: '.modal', way: [...setting('Reading', 'Levels and how they look'), { press: 'Change Learning', within: '.modal' }] },
-      { name: 'Study settings', box: '.modal', way: setting('Study') },
+      { name: 'Page and text', page: 'text', box: '.modal', way: setting('Reading', 'Page and text') },
+      { name: 'Opening a word', page: 'opening', box: '.modal', way: setting('Reading', 'Opening a word') },
+      { name: 'Marking words', page: 'marking', box: '.modal', way: setting('Reading', 'Marking words') },
+      { name: 'a level open', page: 'levels', box: '.modal', way: [...setting('Reading', 'Levels and how they look'), { press: 'Change Learning', within: '.modal' }] },
+      { name: 'Practice settings', box: '.modal', way: setting('Practice') },
       { name: 'Language settings', box: '.modal', way: setting('Language') },
       { name: 'Data settings', box: '.modal', way: setting('Data') },
-      { name: 'Move to another device', box: '.modal', way: setting('Data', 'Move to another device') },
-      { name: 'Restore', box: '.modal', way: setting('Data', 'Restore from backup') },
-      { name: 'Storage', box: '.modal', way: setting('Data', 'Storage') },
-      { name: 'Privacy', box: '.modal', way: setting('Data', 'Privacy') },
-      { name: 'Reset or delete', box: '.modal', way: setting('Data', 'Reset or delete') },
+      { name: 'Move to another device', page: 'move', box: '.modal', way: setting('Data', 'Move to another device') },
+      { name: 'Restore', page: 'restore', box: '.modal', way: setting('Data', 'Restore from backup') },
+      { name: 'Backup options', page: 'backup-options', box: '.modal', way: setting('Data', 'Backup options') },
+      { name: 'Storage', page: 'storage', box: '.modal', way: setting('Data', 'Storage') },
+      { name: 'kept files', page: 'kept-files', box: '.modal', way: setting('Data', 'Storage', 'HiLight and your words') },
+      { name: 'Privacy', page: 'privacy', box: '.modal', way: setting('Data', 'Privacy') },
+      { name: 'recent changes', page: 'changes', box: '.modal', way: setting('Data', 'Undo recent changes') },
+      { name: 'Reset or delete', page: 'reset', box: '.modal', way: setting('Data', 'Reset or delete') },
+      { name: 'Words in this book', page: 'reset-words', box: '.modal', way: setting('Data', 'Reset or delete', 'Words in this book') },
+      { name: 'Delete everything', page: 'delete-everything', box: '.modal', way: setting('Data', 'Reset or delete', 'Delete everything') },
     ],
   };
-  PARTS.turned = [PARTS.reading[0], PARTS.reading[3], PARTS.reading[6], ...PARTS.places, PARTS.settings[3]];
+  PARTS.turned = [PARTS.reading[0], PARTS.reading[3], PARTS.reading[6], ...PARTS.places, PARTS.settings.find(({ page }) => page === 'levels')];
 
   async function openTheReadersBook() {
     const input = await until(() => document.querySelector('.start-back .backup-open-input'), 'Restore from backup');
@@ -134,12 +141,39 @@
     }
   }
 
+  /** The height of a line of each text on screen, by its node; the book's own are in a shadow root. */
+  function textHeights() {
+    const heights = new Map();
+    for (const root of [document, e2e().root()]) {
+      const texts = document.createTreeWalker(root === document ? document.body : root, NodeFilter.SHOW_TEXT);
+      while (heights.size < 2000 && texts.nextNode()) {
+        const range = document.createRange();
+        range.selectNodeContents(texts.currentNode);
+        const box = range.getClientRects()[0];
+        if (box?.width && box.bottom > 0 && box.top < innerHeight) heights.set(texts.currentNode, box.height);
+      }
+    }
+    return heights;
+  }
+
+  /** Text that Safari made larger by itself: its height changes when Safari is told to leave the letters alone. */
+  function enlargedText() {
+    const now = textHeights();
+    document.documentElement.style.webkitTextSizeAdjust = 'none';
+    const alone = textHeights();
+    document.documentElement.style.webkitTextSizeAdjust = '';
+    const larger = [...now].filter(([node, height]) => height > alone.get(node) * 1.02);
+    if (larger.length === 0) return [];
+    const [node, height] = larger[0];
+    return [`Safari enlarged ${larger.length} of ${now.size} texts, such as "${node.data.trim().slice(0, 20)}" from ${alone.get(node)} to ${height} px`];
+  }
+
   async function turnedWith(place) {
     for (const step of place.way) await go(step);
     await until(() => shownIn(place.box), `${place.name} on screen`);
     await hand.turn('side');
     await sleep(1500);
-    await report(`${place.name}: turned`);
+    await report(`${place.name}: turned`, { faults: enlargedText() });
     await post(`/probe/shot?name=turned-${place.name.replace(/\W+/g, '-')}`);
     await pull(place.name, place.box, 'up');
     await report(`${place.name}: turned and pulled up`);
@@ -169,6 +203,7 @@
     localStorage.setItem(STEP_KEY, 'done');
     answerForWiktionary();
     await post('/probe/report', { step: 'start', ua: navigator.userAgent, screen: [screen.width, screen.height], safeBottom: getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom') });
+    await hand.closeTips();
     await openTheReadersBook();
     await hand.findThePage();
     const wanted = query.get('only');
@@ -187,5 +222,5 @@
     await post('/probe/report', { step: 'done' });
   }
 
-  addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: String(error?.stack ?? error) })));
+  addEventListener('load', () => run().catch((error) => post('/probe/report', { step: 'error', error: `${error} ${error?.stack ?? ''}` })));
 })();

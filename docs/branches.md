@@ -67,6 +67,7 @@ A job over its number waits in line and starts by itself. This is done with `con
 3. Before it merges, on that same commit:
    - every check is green;
    - the full browser test suite has passed. GitHub runs it by itself on every push to a `release/` branch (**Browser tests**);
+   - the walk through the app in the iPhone's Safari has passed, and someone has looked at its pictures ([`iphone-safari.md`](iphone-safari.md)). It also runs by itself on every push to a `release/` branch (**iPhone Safari check**);
    - an update from the version live now, with a well-used reader's data, loses nothing, also after closing and opening the app again, and after going back to the version before.
 4. A fix found on the way goes into `dev` as any other, and is cherry-picked onto the release branch. Nothing else is added to the release branch. The tests the fix touches are run again.
 5. Merge it with a merge commit, not a squash. Check that the deploy, its live check and the release are green, then merge `main` into `dev`, also with a merge commit.

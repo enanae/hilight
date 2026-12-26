@@ -7,6 +7,7 @@ import { PHRASE_PRACTICE_KEY, records } from '../../../practice/store';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { formatCount } from '../../format';
+import { practiceRound } from '../../practice-round';
 import { itemsAhead, phraseIdOf, readinessOf, scopeOf, type PagesAhead, type practisedStarts } from '../../warm-up';
 import { chooseLevel, levelOfItem } from './item-level';
 import type { Run } from './run';
@@ -52,7 +53,8 @@ export function RoundEnd({ lang, config, starts, run, ahead, bookEnd, now, moves
   const more = aheadDone ? [] : moreAfter();
   const moreCount = Math.min(MORE_SIZE, more.length);
   const atBookEnd = aheadDone && bookEnd;
-  const nothingDue = !aheadDone && moreCount === 0 && (run.source === 'any' || run.source === 'phrases');
+  // Never while the start page still offers a round, such as new words: three of six readers met both (26 Dec 2026).
+  const nothingDue = !aheadDone && moreCount === 0 && (run.source === 'any' || run.source === 'phrases') && practiceRound(lang, now()) === null;
 
   /**
    * What "Practise 5 more" would take (R21 D): the items of the same source that are due (rule 9, dueParts: never one

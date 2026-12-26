@@ -294,7 +294,7 @@
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-toast) + 1);
-  background: rgb(0 0 0 / 0.28);
+  background: var(--dim);
 }
 .changed-list {
   position: fixed;
@@ -308,7 +308,7 @@
   margin-inline: auto;
   padding: 0 var(--space-6) calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--surface);
   box-shadow: var(--shadow-up);
   color: var(--text);

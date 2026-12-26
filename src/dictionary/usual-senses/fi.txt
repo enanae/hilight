@@ -41,6 +41,7 @@ hoitaa	Verb	to take care of; to treat (an illness)
 hoito	treatment
 huomaamatta	Adverb	without noticing; unnoticed
 huomioida	consideration
+huppu	Noun	hood
 hylky	wreck
 hyväksytty	approved
 hyvästi	goodbye
