@@ -1,9 +1,24 @@
 {
-  "branch": "claude/project-thread-et4qiv",
-  "why": "Typing in every text field with a real finger and keyboard: dev before the correction of small text fields, and with it",
+  "branch": "claude/project-thread-yc1h5b",
+  "why": "Does a book open when Safari comes back to HiLight from another page? 2.4.0 did not, twice; dev first in one run",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es", "app": "5c93ae59d7c69e938b109d8bf5c1fa2c10eec6bc" },
-    { "probe": "safari-walk.js", "pack": "es-reading" }
+    {
+      "probe": "open-book.js",
+      "pack": "es-turns",
+      "from": "1b2f4399f4944d823ded55c05a6c849a261eab65",
+      "app": "f765fa974713f67699c3903fd2b2bb6d87687d3a"
+    },
+    {
+      "probe": "open-book.js",
+      "pack": "es-turns",
+      "from": "1b2f4399f4944d823ded55c05a6c849a261eab65",
+      "app": "f765fa974713f67699c3903fd2b2bb6d87687d3a"
+    },
+    {
+      "probe": "open-book.js",
+      "pack": "es-turns",
+      "from": "f765fa974713f67699c3903fd2b2bb6d87687d3a",
+      "app": "1b2f4399f4944d823ded55c05a6c849a261eab65"
+    }
   ]
 }
