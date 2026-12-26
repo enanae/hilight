@@ -22,9 +22,6 @@ export const definitionsPicked = (language: string, word: string): string[] => p
 /** Those picked for this very spelling. */
 export const ownPicks = (language: string, word: string): string[] => picksOn(language, ownSpellings(language, word));
 
-/** Whether the reader has picked a definition for the word or a form of it. */
-export const hasPick = (language: string, word: string): boolean => definitionsPicked(language, word).length > 0;
-
 /** Whether the definition shown for the word is one the reader picked. */
 export const isPicked = (language: string, word: string, text: string | undefined): boolean =>
   text !== undefined && definitionsPicked(language, word).some((pick) => sameDefinition(text, pick));
