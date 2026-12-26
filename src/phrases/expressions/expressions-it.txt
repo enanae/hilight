@@ -21,6 +21,7 @@ a buon mercato	cheap
 a buon rendere	thank you very much; I owe you one
 a caldo	in the heat of the moment
 a capo	at the beginning of a new paragraph or new line
+a capo di	at the head of, in charge of
 a capofitto	headlong, headfirst; head over heels
 a cappella	a cappella
 a carico di	against; that negatively affects
@@ -350,6 +351,7 @@ ab antico	formerly
 abbandonare al proprio destino	to become disinterested in one's fate, hardships, etc.; to let go of
 abbassare la cresta	to swallow one's pride
 abbassare la guardia	to lower one's guard
+abuso di fiducia	breach of trust
 accanto a	beside, next to
 accusare il colpo	to be visibly shaken or affected
 acqua e sapone	without makeup; fresh and natural; girl-next-door
@@ -566,6 +568,7 @@ aprire le porte	to open the door
 apriti cielo	for goodness sake
 apriti sesamo	open sesame!
 arare il mare	to plow the sands
+area di rigore	penalty area (in football)
 armato fino ai denti	armed to the teeth
 arrampicarsi sugli specchi	to try to sustain indefensible positions or achieve impossible tasks; to grasp at straws
 arricciare il naso	to turn up one's nose
@@ -641,6 +644,7 @@ cadere in piedi	to get out of a dangerous or difficult situation with minimal ha
 cadere nel vuoto	to fall on deaf ears
 calcare la mano	to overdo it; to exaggerate; to double down
 calcare le scene	to work or be an actor; to tread the boards
+calcio di rigore	penalty kick
 calmare i bollenti spiriti	to draw in one's horns; to pull in one's horns
 cambiare di mano	to change hands
 cambiare idea	to change one's mind
@@ -777,6 +781,11 @@ da nessuna parte	nowhere
 da pari a pari	as equals; on equal terms
 da parte	aside
 da parte di	from, by, of (someone), on someone's part; on behalf of (someone)
+da parte loro	on their part, from them
+da parte mia	on my part, from me
+da parte nostra	on our part, from us
+da parte sua	on his or her part, from him or her
+da parte tua	on your part, from you
 da piangere	pitiful; relating to the genre of drama
 da piccolo	when one was a child; as a kid
 da poco	trivial, trifling, insignificant
@@ -962,7 +971,7 @@ di rado	seldom, rarely, infrequently
 di recente	recently, lately, of late
 di regola	regularly, typically, normally
 di riffa	overbearingly, arrogantly; overwhelmingly
-di rigore	strictly necessary; prescribed by the circumstances; necessary, obligatory
+di rigore	penalty (in football); strictly necessary, obligatory
 di rilievo	prominent, important
 di rimando	in response, in reply; back
 di ripiego	fallback
@@ -1140,6 +1149,7 @@ fare le spese	to pay; to bear the brunt
 fare le veci	to stand in for
 fare lo gnorri	to play dumb
 fare orecchi da mercante	turn a deaf ear; to refuse to listen or hear something
+fare sì che	to make sure that; to bring it about that
 fare un buco nell'acqua	to do something useless; to fail in an enterprise
 fare un punto	to score a point; to make a point (both senses)
 fare una testa così	to talk at length and excitedly; to rave
@@ -1440,6 +1450,7 @@ in piena regola	full-blown, outright, all-out
 in pieno	fully, completely, totally, quite, entirely; exactly
 in più	more; longer
 in poche parole	in few words, in brief, in short, in a nutshell
+in poco tempo	in a short time
 in pompa magna	with great style, in full regalia
 in pratica	practically
 in precedenza	previously, before
@@ -1527,6 +1538,7 @@ in tutte le salse	in every possible way
 in tutti i modi	in every way possible; by any means necessary; at any rate
 in tutto	in all, altogether, all told
 in tutto e per tutto	entirely, completely
+in tutto il mondo	all over the world
 in ultima istanza	on the last appeal; in the last resort
 in ultimo	lastly
 in umido	cooked and served in a sauce, especially one derived from the food's own juices
@@ -1879,6 +1891,7 @@ per ora	for now; for the time being
 per partito preso	deliberately, on principle
 per piacere	please
 per poco	by a little, by a small margin, just; almost, nearly, just, narrowly (followed by non)
+per poco tempo	for a short time
 per prima cosa	first of all
 per primo	first
 per quanto	as far as, as much as, however much; as long as
@@ -2218,6 +2231,7 @@ succeda quel che succeda	no matter what
 sul campo	field; in the field
 sul colpo	instantly, right then and there, on the spot
 sul fatto	in the act
+sul fatto che	about the fact that
 sul filo del rasoio	on the knife-edge, on the edge, on thin ice
 sul filo di	by a minimal difference in quantity, space, or time; in the margin of
 sul lastrico	in poverty, ruined, with no money left

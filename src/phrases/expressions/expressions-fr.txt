@@ -117,6 +117,7 @@ au fil de	in the course of, over the course of
 au fil de l'eau	as one goes along
 au final	in the end
 au fond	deep down; in the end
+au fond de	at the bottom of; at the back of
 au four	in the oven
 au galop	at a gallop; at a gallop, quickly
 au goût de	in line with someone's tastes
@@ -560,6 +561,7 @@ coucher sous les ponts	to sleep rough, to sleep on the streets; to be homeless
 coucher sur le papier	to write down
 coude à coude	elbow to elbow; neck and neck, nip and tuck
 couler de source	to be obvious, self-evident
+coup de grâce	finishing blow
 coup sur coup	in a row, in rapid succession, one after the other
 couper dans son élan	to stop someone in their tracks, to bring someone up short
 couper la parole	to cut off, to interrupt
@@ -838,7 +840,7 @@ de quoi	What is necessary to
 de race	pedigree, purebred; (of horse) thoroughbred
 de renom	renowned
 de retour	back
-de rien	you're welcome, it's nothing
+de rien	^ you're welcome, it's nothing
 de rigueur	absolutely necessary
 de règle	customary, usual
 de sang froid	cold-blooded; cold-bloodedly; in cold blood
@@ -1780,6 +1782,7 @@ le diable aux trousses	like a bat out of hell
 le long de	along, alongside
 le mien	mine
 le moment venu	in good time, in due time, in due course
+le nombre de	the number of
 le nôtre	ours (the one belonging to us)
 le ou vers le	on or about (a date).
 le sien	his; hers; its
@@ -2180,6 +2183,7 @@ pas encore	not yet
 pas mal	not badly (reasonably well)
 pas question	no way
 pas à pas	step by step
+passe de tête	header (a pass made with the head, in football)
 passer au crible	to comb through, to comb over, to fine-tooth comb
 passer au peigne fin	to comb through, to comb over, to fine-tooth comb, to trawl
 passer aux aveux	to confess guilt, to own up
