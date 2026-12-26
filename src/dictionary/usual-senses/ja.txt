@@ -118,7 +118,6 @@
 女王	queen
 妃	queen
 妖怪	yokai
-妹	sister
 妻	wife
 姓	name
 姿勢	attitude
@@ -170,7 +169,6 @@
 手書き	handwriting
 手頃	reasonable affordable
 払う	pay
-押す	press
 招く	invite
 拡大	expansion
 掛かる	time money
@@ -181,7 +179,6 @@
 方針	policy
 日記	diary
 旦那	husband
-早い	quick
 昔	old times
 是非	all
 昼	day
@@ -288,8 +285,6 @@
 表示	display
 西暦	anno
 見守る	watch
-覚える	learn
-親切	kindness
 計	total
 設計	design
 許す	allow permit
@@ -305,7 +300,6 @@
 貧困	poverty
 貴方	you
 赤字	deficit
-起きる	occur happen
 車	car
 農家	farmer
 迷惑	nuisance
@@ -407,3 +401,27 @@
 一次	Noun	first, primary
 対応	Noun	dealing with, response
 抽出	extraction
+起きる	Verb	to get up, to wake up; to happen
+庭	Noun	garden, yard
+妹	Noun	younger sister
+覚える	Verb	to remember; to learn
+教える	Verb	to teach; to tell
+早い	Adjective	early; fast
+好き	Adjective	liked, favourite (猫が好き: I like cats)
+嫌い	Adjective	disliked (猫が嫌い: I don't like cats)
+静か	Adjective	quiet; calm
+元気	Adjective	well, healthy; lively
+元気	Noun	energy, good spirits
+電車	Noun	train
+傘	Noun	umbrella
+店	Noun	shop; restaurant
+女	Noun	woman
+靴	Noun	shoe, shoes
+果物	Noun	fruit
+安い	Adjective	cheap
+涼しい	Adjective	cool
+親切	Adjective	kind
+親切	Noun	kindness
+上手	Adjective	good at, skilful
+消す	Verb	to turn off; to put out; to erase
+押す	Verb	to push, to press

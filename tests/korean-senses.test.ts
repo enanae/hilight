@@ -47,7 +47,7 @@ describe('Korean senses picked by the words around them', () => {
     const text = '두 달 동안';
     expect(words(text, ['두/MM'], ['달/NNG'], ['동안/NNG'])[1]).toMatchObject({ gloss: 'month' });
     const moon = '달이 밝다';
-    expect(words(moon, ['달/NNG', '이/JKS'], ['밝/VA', '다/EF'])[0]).toMatchObject({ gloss: 'moon' });
+    expect(words(moon, ['달/NNG', '이/JKS'], ['밝/VA', '다/EF'])[0]).toMatchObject({ gloss: 'month; moon' });
     // 한 as 하다's "did" is no number: 한 말 is "what (he) said".
     const said = '그가 한 말';
     expect(words(said, ['그/NP', '가/JKS'], ['하/VV', 'ᆫ/ETM'], ['말/NNG'])[2]!.gloss).not.toBe('end');

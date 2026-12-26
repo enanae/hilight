@@ -8,6 +8,7 @@ import { openDB } from 'idb';
 import { vi } from 'vitest';
 import { offerFormTable, useFormsStorage } from '../../src/app/form-tables';
 import { lookupWord } from '../../src/dictionary/lookup';
+import { loadReworded } from '../../src/dictionary/reworded-definitions';
 import { Answers, readRecorded } from '../../tools/compare-lookups/answers';
 import { digestOf } from './stored-samples';
 
@@ -34,6 +35,8 @@ export async function keptDefinitions(language: string): Promise<unknown[]> {
   vi.stubGlobal('fetch', answers.fetch);
   useFormsStorage({ base: 'http://localhost/forms/', open: async () => nothingKept, gunzip: async (bytes) => gunzipSync(bytes).toString('utf8'), fetch: answers.fetch as typeof fetch });
   await offerFormTable(language);
+  // A lookup waits 150 ms at most for the reworded texts: on a busy computer it kept the earlier ones, and the record differed.
+  await loadReworded(language);
   for (const { word, ...print } of samplesOf(language)) await lookupWord(language, word, print);
   const database = await openDB('hilight-vocab');
   const rows = (await database.getAll('definition-cache')) as { language: string; word: string; source: string; definition: unknown }[];

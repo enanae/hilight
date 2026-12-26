@@ -77,8 +77,7 @@
 คืน	Verb	to return, to give back
 บริเวณ	Noun	area
 พรรค	Noun	political party
-เกิด	Verb	to happen
-เกิด	Verb	to be born
+เกิด	Verb	to happen; to be born
 สหราชอาณาจักร	Noun	United Kingdom
 ต่าง	Adjective	different
 สงบ	Adjective	calm, peaceful

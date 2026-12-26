@@ -915,3 +915,9 @@
 틀다	Verb		to turn on (music, the television); to twist
 음소거	Noun		mute (sound switched off)
 인기있다	Verb		popular
+감사하다	Verb		to thank, to be grateful
+달	Noun		month; moon
+또	Adverb		again; also
+빨갛다	Adjective		red
+생선	Noun	生鮮	fish (as food)
+저기	Interjection		over there; excuse me (to get someone's attention)

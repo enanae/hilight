@@ -224,7 +224,6 @@
 ผู้ใหญ่	mature
 ฝักบัว	shower
 ฝาด	astringent
-พบ	find
 พยาน	witness
 พยาบาล	nurse
 พรม	carpet
@@ -448,7 +447,6 @@
 อย่าง	like
 อสุจิ	sperm
 อสุรกาย	monster
-ออก	go out
 อักษร	letter
 อังคาร	tuesday
 อัศวิน	knight
@@ -500,7 +498,6 @@
 เทศกาล	festival
 เทียบ	compare
 เทียม	artificial
-เท้า	foot
 เนื้อ	meat
 เนื้อหา	content
 เบา	light
@@ -565,11 +562,10 @@
 โปรด	please
 โลก	world
 โสม	ginseng
-ใช่	yes
 ไก่	chicken
 ไข้	fever
 ไต่	climb
-ไทย	thai
+ไทย	Proper noun	Thai; Thailand
 ไฟฟ้า	electricity
 ไร่	rai
 ไวไฟ	wi-fi
@@ -712,3 +708,33 @@
 ขาด	Verb	to lack, to be missing; to be torn
 หนู	rat
 แก่	old
+มือ	Noun	hand
+หู	Noun	ear
+เท้า	Noun	foot
+รถไฟ	Noun	train
+อุ่น	Adjective	warm
+อุ่น	Verb	to warm up
+อากาศ	Noun	weather; air
+จบ	Verb	to end, to finish
+จบ	Noun	end
+ใช่	Interjection	yes, that is right
+ใช่	Verb	to be (ไม่ใช่: it is not, no)
+เปิด	Verb	to open; to turn on
+ปิด	Verb	to close; to turn off
+หิว	Verb	to be hungry
+เรือ	Noun	boat, ship
+พบ	Verb	to find; to meet
+เรียก	Verb	to call
+ออก	Verb	to go out, to leave
+กรุงเทพ	Proper noun	Bangkok
+เงียบ	Adjective	quiet, silent
+ผู้หญิง	Noun	woman
+เล่น	Verb	to play
+ห้องน้ำ	Noun	bathroom, toilet
+สามี	Noun	husband
+ภรรยา	Noun	wife
+บริษัท	Noun	company
+เดิน	Verb	to walk
+ม้า	Noun	horse
+ล้าง	Verb	to wash
+กลับบ้าน	Verb	to go home

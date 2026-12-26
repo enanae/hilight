@@ -152,7 +152,7 @@
 감사	Noun	感謝	gratitude; appreciation; thanks
 감사원	Noun		Board of Audit and Inspection of Korea; auditor
 감사하다	Adjective		thankful; grateful
-감사하다	Verb		to appreciate; to inspect
+감사하다	Verb		to thank, to be grateful
 감산	Noun		production cut; subtraction
 감상	Noun	鑑賞	appreciation
 감상적	Determiner	感傷的	sentimental; emotional
@@ -1532,7 +1532,7 @@
 단편	Noun		short story; fraction
 닫다	Verb		to shut
 달	Bound		month
-달	Noun		moon
+달	Noun		month; moon
 달다	Adjective		sweet
 달다	Verb		to hang, to attach; to ask for
 달달	Adverb		quiveringly; stirringly
@@ -1946,6 +1946,7 @@
 떫다	Adjective		astringent; puckery
 떼	Noun		group; aggregation
 떼다	Verb		to take off, to remove; to separate
+또	Adverb		again; also
 또다시	Adverb		over again
 또르르	Adverb		into a roll; rolling
 또박또박	Adverb		neatly; with clear footsteps
@@ -3004,6 +3005,7 @@
 빤짝빤짝	Adverb		in a flash
 빤짝빤짝하다	Adjective		sparkling
 빤짝빤짝하다	Verb		to sparkle
+빨갛다	Adjective		red
 빨다	Verb		to wash; to clean
 빨리다	Verb		be sucked; be washed; to suckle
 빵	Adverb		boom; bang
@@ -3251,7 +3253,7 @@
 생물	Noun		living thing, creature
 생산적	Determiner	生産的	productive
 생산적	Noun	生産的	productive
-생선	Noun	生鮮	raw fish
+생선	Noun	生鮮	fish (as food)
 생수	Noun	生水	mineral water; natural water
 생시	Noun	生時	time of birth
 생식	Noun		eating raw; reproduction
@@ -5204,7 +5206,7 @@
 저	Noun	著	author; be authored; be written
 저	Pronoun		I; that
 저곳	Pronoun		that place
-저기	Interjection		um; uh; erm
+저기	Interjection		over there; excuse me (to get someone's attention)
 저기	Pronoun		that place
 저까짓	Determiner		little; small
 저깟	Determiner		little; small

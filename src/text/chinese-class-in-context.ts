@@ -40,7 +40,7 @@ const BEFORE_VERB = new Set([...'想能会會须須必没沒']);
 const AFTER_POINTING = new Set([...'對对把']);
 
 /** Describing words that also have a sense as a verb. */
-const DESCRIBING = new Set([...'對对滿满少長长死']);
+const DESCRIBING = new Set([...'對对滿满少長长死累']);
 
 /** Words that stand between "want to" or "can" and its verb: 能在北京學習, 想給他打電話, 可能還會. */
 const BETWEEN_HELPER_AND_VERB = new Set([...'在給给為为把跟往連连被從从向還还要']);
@@ -77,6 +77,20 @@ const AFTER_FAMILY_NAME = /^(?:先生|小姐|太太|女士|老师|老師|教授|
 /** The words for "not", which 並 stands before to say "at all". */
 const BEFORE_NOT = new Set([...'不沒没非未無无']);
 
+/** What one learns to do: 會說中文 "can speak Chinese", 會游泳 "can swim"; elsewhere 會 is mostly "will". */
+const LEARNED_SKILL = /^(?:[说說讲講写寫][\p{Script=Han}]{0,2}[语語文话話字]|游泳|开车|開車|做饭|做飯|做菜|煮|唱歌|跳舞|骑|騎|弹|彈|用电脑|用電腦)/u;
+/** Before these 會 is "to know how to": 我學會了, 我很會. */
+const isLearnedSkill = (last: string, after: string): boolean => LEARNED_SKILL.test(after) || '很最真'.includes(last || ' ');
+
+/** Someone, then how much: 給我一杯茶 "give me a cup of tea"; 給我打電話 is "for me, to me". */
+const GIVES_SOMEONE = /^(?:[我你您他她它][们們]?|大家)(?:[一两兩三几幾点點些\d]|$|[\p{P}])/u;
+/** Whom one waits for, or how long: 等一下, 等我, 等到; at the end of a list it is "and so on". */
+const WAITS = /^(?:一下|一会|一會|[我你您他她它](?!们|們)|到|待|着|著|了|不)/u;
+/** What stands before a new sentence or clause, not before the next thing in a list, nor a space after a foreign name. */
+const STARTS_SENTENCE = /^$|[，。！？：“「]/u;
+/** Paper and flat things after 張 with no number: 拍張照片 "take a photo", 買張票. */
+const FLAT_THING = /^(?:照片|相片|票|纸|紙|桌|椅|床|图|圖|画|畫|脸|臉|卡|地图|地圖|支票)/u;
+
 /** Punctuation, a space or nothing: the start or end of a clause. */
 const CLAUSE_EDGE = /^$|[\s\p{P}]/u;
 
@@ -107,6 +121,18 @@ export function chineseClassInContext(word: string, before: string, after: strin
     case '下':
       if (BEFORE_LAST_OR_NEXT.test(after)) return 'adjective';
       return contentClass(word, before, last, after);
+    case '会':
+    case '會':
+      if (isLearnedSkill(last, after)) return 'verb';
+      return contentClass(word, before, last, after) === 'verb' ? 'auxiliary' : contentClass(word, before, last, after);
+    case '给':
+    case '給':
+      return GIVES_SOMEONE.test(after) ? 'verb' : contentClass(word, before, last, after);
+    case '等':
+      return WAITS.test(after) || (STARTS_SENTENCE.test(last) && !CLAUSE_EDGE.test(next)) ? 'verb' : contentClass(word, before, last, after);
+    case '张':
+    case '張':
+      return !startsClause && FLAT_THING.test(after) ? 'classifier' : contentClass(word, before, last, after);
     case '并':
     case '並':
       // 並不, 並沒有: "not at all", never "and".

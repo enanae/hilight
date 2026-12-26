@@ -441,7 +441,6 @@ reise	Noun	journey, trip
 rekke	Noun	number (en rekke: a number of); row
 relasjon	Noun	relationship
 relativ	Adjective	relative
-ren	pure
 renne	Verb	to run, to flow
 reservert	reserved
 resirkulere	recycle
@@ -485,7 +484,6 @@ sikte	Noun	aim (ta sikte på: to aim to)
 sivil	Adjective	civilian; civil
 sjelden	Adjective	rare
 sjelden	Adverb	rarely, seldom
-sjø	sea
 skade	Verb	to hurt, to damage
 skade	Noun	injury, damage
 skaffe	Verb	to get, to find
@@ -608,7 +606,6 @@ trykk	Noun	pressure; print
 trykke	Verb	to press; to print
 trøst	Noun	comfort, consolation
 tukle	tamper
-tur	tour
 tyde	Verb	to suggest, to indicate (tyde på)
 tydelig	Adjective	clear, obvious
 tydelig	Adverb	clearly
@@ -687,3 +684,20 @@ stede	Noun	place
 innstilling	Noun	attitude; recommendation
 ca	Adverb	about, approximately
 varsle	Verb	to notify, to warn
+arm	Noun	arm
+arm	Adjective	poor
+skjære	Verb	to cut
+skjære	Noun	magpie
+le	Verb	to laugh
+sky	Noun	cloud
+sky	Adjective	shy
+sky	Verb	to avoid
+ren	Adjective	clean; pure
+tur	Noun	trip; walk; turn
+bad	Noun	bathroom; bath
+bad	Verb	to ask; to pray
+ris	Noun	rice
+tak	Noun	roof; ceiling
+gå	Verb	to go; to walk; to leave
+lue	Noun	hat, cap
+sjø	Noun	sea; lake
