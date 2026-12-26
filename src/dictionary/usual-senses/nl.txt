@@ -294,7 +294,6 @@ heer	Noun	gentleman; Mr; lord
 heerlijk	Adjective	delicious; wonderful
 heffing	Noun	levy, tax
 heil	Noun	good, benefit; salvation
-helemaal	all
 heten	Verb	to be called
 hevig	Adjective	violent, intense, heavy
 hof	Noun	court
@@ -814,3 +813,11 @@ orthodox	Adjective	orthodox
 sprookje	Noun	fairy tale
 voorbeeldig	Adjective	exemplary
 wolk	Noun	cloud
+later	later
+helemaal	completely
+fractie	parliamentary party
+verkiezen	elect
+opname	recording
+boer	Noun	farmer
+toenmalig	Adjective	of that time, then
+opvallend	striking

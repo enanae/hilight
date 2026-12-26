@@ -1,0 +1,14 @@
+# Italian spellings whose own page, or the word they are a form of, gives a rarer sense first (usata "habit"),
+# 26 Dec 2026.
+porta	Verb	to bring, to carry; to wear
+porta	Noun	door
+usata	Adjective	used
+trovata	Verb	to find
+fatta	Verb	to do, to make
+fatte	Verb	to do, to make
+sentita	Verb	to feel; to hear
+considerata	Verb	to consider
+considerati	Verb	to consider
+considerato	Verb	to consider
+operatori	Noun	operator
+proposti	Verb	to propose, to suggest

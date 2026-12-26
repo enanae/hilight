@@ -43,6 +43,8 @@ export const BEFORE_INFINITIVE = 'verb';
 
 /** The class of a word before a noun, after an article: its adjective or number, or its noun where it has neither ("the press conference"). */
 export const BEFORE_NOUN = 'adjective, else number, else noun';
+/** The class of a word that is anything but a verb. */
+export const NOT_A_VERB = 'noun, adjective or adverb';
 /** An Arabic word that describes the noun before it (class-in-sentence.ts), where the dictionary has it as an adjective. */
 export const ADJECTIVE_OF_ITS_NOUN = 'adjective, else noun';
 
@@ -163,6 +165,46 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (lists.has('noun-after', last)) return classBeforeNoun(last, after, lang, word);
   if (lists.has('verb-after', last)) return BEFORE_INFINITIVE;
   return second && lists.has('articles', second) && (lists.has('before-noun', last) || isAdjectiveForm(last, lang)) ? AFTER_ARTICLE : undefined;
+}
+
+/**
+ * The languages where a word that may be "the" or "her, them" is the article unless a word that can only stand before a
+ * verb comes first: in French a verb has its subject or "ne" before the pronoun, and "sans le savoir" is "without knowing".
+ */
+const ARTICLE_UNLESS_AFTER: Readonly<Record<string, ReadonlySet<string>>> = {
+  fr: new Set(['qui', 'ne', 'n', 'on', 'sans', 'me', 'te', 'se', 'nous', 'vous', 'je', 'tu', 'il', 'elle', 'ils', 'elles']),
+  it: new Set(['che', 'non', 'me', 'te', 'se', 'ce', 've']),
+};
+/** The languages where it is surely the article only after a preposition ("de la llama"; "La llama" may be "he calls her"). */
+const ARTICLE_AFTER_PREPOSITION: ReadonlySet<string> = new Set(['es', 'pt']);
+
+/** A word that may be an article or a pronoun, right before the word: with its space, or with its apostrophe ("l'aide"). */
+const MAY_BE_ARTICLE = /(?<!\p{L})(?:(\p{L}+)[^\p{L}]+)?(\p{L}+(?:['’]|(?=\s+$)))\s*$/u;
+
+/** Italian "gli" is also "to him, to them" ("gli piace"): the article only before a plural in -i ("gli studi"). */
+const ITALIAN_AFTER_GLI = /i$/u;
+
+/**
+ * The class of the word after an article that may also be a pronoun, where the word before that tells it is the
+ * article: "La porte est fermée" showed "to carry" and "les élèves" "to raise". Of the words after one that can be a
+ * noun and a verb, those read so are nouns in French 2,225 of 2,258, Italian 174 of 180, Spanish 433 of 442 (no verb)
+ * and Portuguese 82 of 85 (Universal Dependencies, 26 Dec 2026). With an ordinary word after it, it may be that word's
+ * adjective ("los viejos barcos", "la Première Guerre"), so all that is sure is that it is no verb. `isGrammarWord`: the
+ * language's (phrases/grammar-words.ts).
+ */
+export function classAfterArticleOrPronoun(before: string, lang: string, word: string, after: string, isGrammarWord: (word: string) => boolean): string | undefined {
+  const [, earlier, printed] = MAY_BE_ARTICLE.exec(before.toLowerCase()) ?? [];
+  const lists = grammarLists(lang);
+  const last = printed?.replace('’', "'");
+  if (last === undefined || !lists.has('articles-or-pronouns', last)) return undefined;
+  if (/^-/u.test(after) || (last === 'gli' && !ITALIAN_AFTER_GLI.test(word))) return undefined;
+  const language = primaryLanguage(lang);
+  const isArticle = ARTICLE_UNLESS_AFTER[language]
+    ? earlier === undefined || !ARTICLE_UNLESS_AFTER[language].has(earlier)
+    : ARTICLE_AFTER_PREPOSITION.has(language) && earlier !== undefined && lists.has('prepositions', earlier);
+  if (!isArticle) return undefined;
+  const next = /^\s+(\p{L}+)/u.exec(after)?.[1]?.toLowerCase();
+  return next === undefined || isGrammarWord(next) || lists.has('prepositions', next) ? NOUN_OR_NUMBER : NOT_A_VERB;
 }
 
 /**

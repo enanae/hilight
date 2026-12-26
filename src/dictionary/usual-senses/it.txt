@@ -28,7 +28,6 @@ affermare	Verb	to state, to claim
 affidamento	Noun	trust; custody, foster care (of a child)
 affine	akin
 affrontare	Verb	to face, to deal with
-agente	officer
 aggregato	aggregate
 agrario	agrarian
 aiutante	helper
@@ -65,7 +64,6 @@ aspirare	aspire
 assassino	Noun	murderer, killer
 assegno	check
 assicurazione	insurance
-associazione	clique
 assoluzione	acquittal
 assomigliare	resemble
 attacco	Noun	attack
@@ -123,7 +121,6 @@ cambiare	Verb	to change
 camera	Noun	room, bedroom; chamber
 cameriera	maid
 campagna	Noun	countryside; campaign
-campione	sample
 canale	Noun	channel; canal
 cancelleria	stationery
 cane	Noun	dog
@@ -154,8 +151,8 @@ celebrità	celebrity
 cellulare	Noun	mobile phone
 centenario	centennial
 centesimo	cent
-centrale	Noun	power station; headquarters
 centrale	Adjective	central
+centrale	Noun	power station; headquarters
 cercare	Verb	to look for; to try (cercare di: to try to)
 cervello	Noun	brain
 chiarezza	clarity
@@ -455,7 +452,6 @@ lontano	Adjective	far, distant
 lontano	Adverb	far away
 lordo	gross
 losco	shady
-luna	moon
 macchina	Noun	car; machine
 madama	madam
 maestro	Noun	teacher (at primary school); master
@@ -519,7 +515,6 @@ netto	Adjective	clear, sharp; net
 nonostante	despite
 nota	Noun	note
 notizia	Noun	news, piece of news
-noto	known
 nullità	nonentity
 nullo	null
 obiettivo	Noun	goal, objective; lens
@@ -910,3 +905,27 @@ farsi da parte	Verb	to step aside
 sano	Adjective	healthy
 venire fuori	Verb	to come out
 via crucis	Noun	Via Crucis
+capoverso	paragraph
+fatti	Noun	facts, events
+digitale	digital
+invece	instead
+dinanzi	in front
+agente	agent
+associazione	association
+compromesso	compromise
+affetto	affection
+tutelare	protect
+leader	leader
+romanzo	novel
+bambina	Noun	little girl
+campione	champion
+quasi	almost
+noto	well-known
+ricco	Adjective	rich, wealthy
+luna	Noun	moon
+insegnante	teacher
+classifica	Noun	ranking, league table
+abitante	inhabitant
+statale	Adjective	state, of the state
+interrogativo	question
+legato	connected

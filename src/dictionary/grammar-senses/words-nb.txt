@@ -1,0 +1,17 @@
+# Norwegian spellings whose word gives another word class or a rarer sense first (flyr "plane", retten "right,
+# straight"), 26 Dec 2026.
+stiller	Verb	to put, to place
+stilles	Verb	to put, to place
+stilte	Verb	to put, to place
+stilt	Verb	to put, to place
+retten	Noun	court
+landets	Noun	country
+årets	Noun	year
+sluttet	Verb	to stop, to end
+dukket	Verb	to dive, to duck (dukke opp: to turn up)
+flyr	Verb	to fly
+dekket	Verb	to cover
+talt	Verb	to speak, to talk
+meste	Adjective	most
+verste	Adjective	worst
+satt	Verb	to sit; to set, to put

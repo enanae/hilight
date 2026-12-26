@@ -1,0 +1,5 @@
+# Indonesian spellings whose word gives another word first (dimaksud "purpose"), 26 Dec 2026.
+m	Noun	metre
+dimaksud	Verb	to mean, to intend
+merilis	Verb	to release
+disingkat	Verb	to shorten

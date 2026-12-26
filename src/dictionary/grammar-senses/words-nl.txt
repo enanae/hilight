@@ -1,0 +1,6 @@
+# Dutch spellings whose word gives another word or a rarer sense first (rijke "empire", troepen "mess"), 26 Dec 2026.
+rijke	Adjective	rich, wealthy
+troepen	Noun	troops
+besloten	Verb	to decide
+voorstelt	Verb	to propose; to represent
+voornaamste	Adjective	main, most important

@@ -1,0 +1,15 @@
+# French spellings whose own page, or the word they are a form of, gives a rarer sense first (moyens "average"), 26 Dec
+# 2026.
+moyenne	Noun	average
+moyenne	Adjective	average; middle
+professionnelle	Adjective	professional
+professionnelle	Noun	professional (a woman)
+suivante	Adjective	next, following
+suivante	Noun	the next one
+coulisses	Noun	wings (of a theatre), backstage
+traite	Verb	to treat; to deal with
+traite	Noun	milking; trade
+moyens	Noun	means, ways
+dit	Verb	to say, to tell
+dite	Verb	to say, to tell
+m	Noun	metre
