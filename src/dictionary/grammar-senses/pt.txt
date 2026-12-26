@@ -93,6 +93,7 @@ se	Pronoun	is done, one does (vende-se: is sold)
 que	Conjunction	that
 que	Pronoun	that, which, who
 que	Conjunction	than
+que	Pronoun	what
 quê	Pronoun	what
 como	Conjunction	as, like
 como	Adverb	how

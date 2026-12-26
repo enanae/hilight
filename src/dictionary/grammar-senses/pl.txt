@@ -258,3 +258,14 @@ gdybym	Conjunction	if I
 gdybyś	Conjunction	if you
 gdybyśmy	Conjunction	if we
 gdybyście	Conjunction	if you
+jaka	Determiner	what, what kind of
+jakie	Determiner	what, what kind of
+jakiego	Determiner	what, what kind of
+jakiej	Determiner	what, what kind of
+jakich	Determiner	what, what kind of
+jakim	Determiner	what, what kind of
+jaką	Determiner	what, what kind of
+jakimi	Determiner	what, what kind of
+jakiemu	Determiner	what, what kind of
+jacy	Determiner	what, what kind of
+ok	Interjection	OK

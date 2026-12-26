@@ -332,7 +332,7 @@ const ITALIAN_SINCE_2_5 = ['americana', 'metropolitana', 'operatori'];
 const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
 const RUSSIAN_SINCE_2_5 = ['повести'];
 const DUTCH_SINCE_2_5 = ['opvallend'];
-const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'miente', 'poderes', 'sienta', 'vete'];
+const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'miente', 'poderes', 'sienta', 'vete', 'vives'];
 
 /** buenas "good" was a form of buena "inheritance", crea "creates" of creer "to believe". */
 const spanishAt2_5 = (today: Usual): Usual => new Map(before(SPANISH_SINCE_2_5)(today)).set('buenas', 'buena').set('crea', 'creer');
