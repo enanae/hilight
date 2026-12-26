@@ -171,8 +171,8 @@
 दिया	Verb	gave
 दी	Verb	gave (feminine)
 किया	Verb	did, made
-कर	Verb	having done (after a verb stem)
-कर	Verb	do
+कर	Particle	having done, and then (खाकर: after eating)
+कर	Verb	to do
 करने	Verb	to do, doing
 करता	Verb	does (usually)
 करते	Verb	do (usually)

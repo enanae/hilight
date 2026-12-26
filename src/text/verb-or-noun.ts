@@ -282,13 +282,21 @@ const TURKISH_COMMANDS_TO_A_PLACE = words('koy bin in dokun');
 const TURKISH_TO_A_PLACE = /.[ae]$|^(?:aşağı|yukarı)$/u;
 /** The nouns et is most often "do" after ("devam [et]"); elsewhere it is "meat". */
 const TURKISH_BEFORE_DO = words(
-  'kabul devam hareket dikkat takip yardım iddia elde arz davet söz ilan belli ikram tavsiye rahatsız fark rica ziyaret tekrar dans itiraf işaret tarif idare tespit terk hizmet merak sevk muayene temin rahat müracaat muhafaza feda takdir ilave tercih teklif alay yok şikâyet şikayet park ihmal kontrol tamir isyan icat itiraz eşlik hitap teslim istifa göç dua telefon takdim tahmin ispat arzu cesaret teşvik tayin ifade tasvir talep iptal haberdar ayırt organize rezerve kayıt not test mesaj',
+  'acele kabul devam hareket dikkat takip yardım iddia elde arz davet söz ilan belli ikram tavsiye rahatsız fark rica ziyaret tekrar dans itiraf işaret tarif idare tespit terk hizmet merak sevk muayene temin rahat müracaat muhafaza feda takdir ilave tercih teklif alay yok şikâyet şikayet park ihmal kontrol tamir isyan icat itiraz eşlik hitap teslim istifa göç dua telefon takdim tahmin ispat arzu cesaret teşvik tayin ifade tasvir talep iptal haberdar ayırt organize rezerve kayıt not test mesaj',
 );
 const TURKISH: readonly Rule[] = [
   [({ word, last }) => word === 'et' && isIn(TURKISH_BEFORE_DO, last), VERB],
   [({ word, last, next }) => next === undefined && TURKISH_COMMANDS.has(word) && last !== 'gibi' && ends(TURKISH_OBJECT, last), VERB],
   [({ word, last, next }) => next === undefined && last !== undefined && TURKISH_COMMANDS_ALONE.has(word) && last !== 've', VERB],
   [({ word, last, next }) => next === undefined && TURKISH_COMMANDS_TO_A_PLACE.has(word) && ends(TURKISH_TO_A_PLACE, last), VERB],
+  // "Beni sonra [ara]", call me later.
+  [({ word, last, next }) => next === undefined && word === 'ara' && isIn(words('sonra şimdi yarın hemen tekrar'), last), VERB],
+  // "[Yaz] tatilinde", in the summer holidays; elsewhere at the start of a sentence it is "write!".
+  [({ word, next }) => word === 'yaz' && ends(/^(?:tatil|ay|gün|mevsim|gece|sıca|okul|saat)/u, next), NOUN],
+  // "[Yemekten] sonra", after the meal.
+  [({ word }) => /^yemekte|^yemeğ|^yemekler/u.test(word), NOUN],
+  // "[Yemek] çok güzeldi", the food was very good; "[yemek] istiyorum", I want to eat.
+  [({ word, next }) => word === 'yemek' && isIn(words('çok hazır nasıl güzel iyi soğuk nerede ne var'), next), NOUN],
   // "Saat yedi için alarm [kur]".
   [({ word, last, next }) => next === undefined && word === 'kur' && last !== undefined && last !== 'bir', VERB],
 ];
@@ -366,12 +374,18 @@ const isUnsaidSubject = (language: string) => (place: Place): boolean =>
 const HINDI_AFTER_SLEEP = words('रहा रही रहे जा जाओ जाइए जाना जाता जाती जाते गया गयी गई गए गये सका सकता सकती सकते');
 const HINDI_WANT = words('चाहता चाहती चाहते चाहिए');
 const HINDI_MUST = words('मुझे हमें तुम्हें उसे उन्हें आपको तुझे');
+/** To sleep and to eat, which are also "gold" and "food". */
+const HINDI_SLEEP_OR_EAT = words('सोना खाना');
+/** What follows कर "to do": "कर रहा", "कर सकते", "कर दिया", "कर लो", "कर चुके". */
+const HINDI_AFTER_DO = /^(?:रह|सक|द[ीेो]|दि|ल[ीेो]|लि|पा|चुक)/u;
 /** Hindi "[सोना] चाहता हूँ", want to sleep, and "मुझे [सोना] है"; elsewhere सोना is "gold". */
 const HINDI: readonly Rule[] = [
   // "बच्चे [खेल] रहे हैं", the children are playing.
   [({ next }) => isIn(words('रहा रही रहे'), next), VERB],
-  [({ word, next }) => word === 'सोना' && isIn(HINDI_WANT, next), VERB],
-  [({ word, last, next }) => word === 'सोना' && isIn(HINDI_MUST, last) && next === 'है', VERB],
+  [({ word, next }) => HINDI_SLEEP_OR_EAT.has(word) && isIn(HINDI_WANT, next), VERB],
+  // "मैं फ़ोन [भूल] गया", I forgot my phone; elsewhere it is "mistake".
+  [({ word, next }) => word === 'भूल' && ends(/^(?:ग[यईए]|जा)/u, next), VERB],
+  [({ word, last, next }) => HINDI_SLEEP_OR_EAT.has(word) && isIn(HINDI_MUST, last) && next === 'है', VERB],
   // "चाय में [चीनी] डालो", put sugar in the tea; elsewhere it is "Chinese".
   [({ word, last, next }) => word === 'चीनी' && (isIn(words('डालो डालना डालें डाली नहीं मत चाहिए कम मिलाओ मिलाएँ'), next) || isIn(words('कम थोड़ी ज़्यादा ज्यादा चम्मच बिना और'), last)), NOUN],
   // "मेरी बस [छूट] गई", I missed my bus; elsewhere it is "discount".
@@ -381,7 +395,11 @@ const HINDI: readonly Rule[] = [
 const HINDI_AFTER_BUS = words('से में पर का की के को आई आएगी आती जाती चल चली रुकी छूट स्टॉप अड्डा अड्डे चालक');
 const HINDI_BEFORE_BUS = words('मेरी हमारी अगली पहली आखिरी स्कूल यह वह');
 
+/** "Se on [tosi]", it is true; "[tosi] hyvä", very good. */
+const FINNISH: readonly Rule[] = [[({ word, next }) => word === 'tosi' && next === undefined, 'adjective']];
+
 const RULES: Readonly<Record<string, readonly Rule[]>> = {
+  fi: FINNISH,
   da: DANISH,
   nb: NORWEGIAN,
   nn: NORWEGIAN,
@@ -431,7 +449,11 @@ const DANISH_BEFORE_A_GARDEN = words('en min din sin vores hans hendes deres');
 
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
+  // "Yemekten [sonra]", after the meal; "beni [sonra] ara", call me later.
+  tr: { sonra: [[({ last }) => !ends(/[dt][ae]n$/u, last), 'adverb']] },
   hi: {
+    // "बंद [कर] दो", close it; "सोच [कर]" is "having thought".
+    कर: [[({ next }) => ends(HINDI_AFTER_DO, next), VERB]],
     // "मैं [आम] खाता हूँ", I eat a mango; elsewhere it is "common".
     आम: [[({ last, next }) => isIn(words('खा खाता खाती खाते खाना खाओ खाया खाए मीठा मीठे पके'), next) || isIn(words('पका पके मीठा मीठे कच्चा कच्चे'), last), NOUN]],
     सो: [[({ next }) => isIn(HINDI_AFTER_SLEEP, next), VERB]],

@@ -149,7 +149,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which sense of a word is the usual one? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which word class does a spelling have most often? | words | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |
 | What do the words around a word say about its word class? | own steps | ● | ● | ● | ? | ● | ● | ● | ● | ● | ● | ● | ● | ? | ● | ● | ? | ? | ● | ● | ● | ● | ● | ? |
-| Do the words on both sides of a word tell a verb from a noun? | own steps |  | ● | ● | ● | ● | ● |  |  |  |  |  |  | ● |  |  | ● | ● |  | ● | ● | ● | ● |  |
+| Do the words on both sides of a word tell a verb from a noun? | own steps |  | ● | ● | ● | ● | ● |  |  |  |  |  |  | ● |  |  | ● | ● |  | ● | ● | ● | ● | ● |
 | Which words are "what" or "how" in a question and "that" or "as" elsewhere? | own steps |  |  | ● | ● | ● | ● |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  | ● | ● |  |
 | Does the look-up need steps of its own? | own steps | ● |  |  |  |  |  |  |  | ● | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |
 | Which pronoun means several persons (sie)? | words | ? | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? |

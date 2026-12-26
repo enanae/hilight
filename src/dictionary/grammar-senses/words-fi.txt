@@ -213,3 +213,15 @@ varaa	Verb	to book, to reserve
 tilaa	Noun	space, room
 tilaa	Verb	to order
 mykistä	Verb	to mute
+voitko	Verb	can you
+töissä	Adverb	at work
+töissä	Noun	work, jobs
+nimesi	Noun	your name
+tosi	Adverb	very, really
+tosi	Adjective	true
+mihin	Adverb	where to; into what
+mihin	Pronoun	what, which
+maksaa	Verb	to cost; to pay
+soita	Verb	to call (by phone); to play (music)
+soitti	Verb	to call (by phone); to play (music)
+soitan	Verb	to call (by phone); to play (music)
