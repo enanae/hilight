@@ -10,7 +10,7 @@ import { keptDefinition, peekDefinition } from '../../../dictionary/definition-m
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import type { DictionaryEntry, LookupResult } from '../../../types';
-import { pickedSense } from '../../sense-picks';
+import { definitionsPicked } from '../../picked-definition';
 import { isMeaningBracket } from '../word-panel/senses';
 import { closestText } from '../../closest-text';
 import { definitionOf, firstUsuallyMeant, isRarelyMeant, type WordShown } from '../../shown-definition';
@@ -73,6 +73,8 @@ export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry 
  * (Ane, 15 Dec 2026).
  */
 export function cutShort(text: string): string {
+  // A definition that is only an explanation stays whole: 頭 in 1頭 is "(counts large animals)".
+  if (/^\([^()]*\)$/.test(text.trim())) return text.trim();
   const plain = text
     .replace(/\([^)]*\)/g, (bracket, at: number) => (at > 0 && isMeaningBracket(bracket) ? bracket : ''))
     .split(/[;:.]/)[0]!
@@ -121,7 +123,7 @@ function pumpRowLookups(): void {
  */
 export function useRowGloss(language: string, word: string, row: RefObject<HTMLElement | null>): string {
   // A pick changes the word everywhere at once (Ane, 10 Dec), also in a row already drawn.
-  const picked = pickedSense(language, word);
+  const picked = definitionsPicked(language, word)[0];
   // The word type text uses most, as the word page lists it first (src/dictionary/word-types.ts).
   const types = useWordTypes(language);
   const glossOf = (entry: DictionaryEntry) => shortGloss(entry, { language, word }, types);
