@@ -14,7 +14,7 @@ import { closeBook, openShelfBook } from '../open-book';
 import { reader } from '../book-reader';
 import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
-import { copyNote, openOnShelf, readShareText, shelf, shelfFinished, shelfOfLanguages, shelfReadShare } from '../shelf';
+import { copyNote, readShareText, shelf, shelfFinished, shelfIdOf, shelfOfLanguages, shelfReadShare } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
@@ -184,8 +184,7 @@ function StarterTile({ book }: { book: StarterBook }) {
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   // By the shelf id the open book is kept under: two copies of one book share a title and author (R22, graham-2).
-  const kept = openOnShelf.value;
-  const isCurrent = current !== null && (kept?.book === current ? kept.id === book.id : (bookKey(current) ?? '') === book.id);
+  const isCurrent = current !== null && (shelfIdOf(current) ?? bookKey(current) ?? '') === book.id;
   const note = copyNote(book, shelf.value);
   // How far through the story, as the bottom bar counts it (story RK3); Finished only once read to its end.
   // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start

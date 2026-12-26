@@ -1,4 +1,5 @@
 /** Where the reader is in the open book, saved as they read and written again when it could not be stored. */
+import { untracked } from '@preact/signals';
 import { blockOf } from '../text/blocks';
 import type { Book } from '../types';
 import { saveBookPosition } from '../vocab/db';
@@ -8,7 +9,7 @@ import { openStory, storyProgress, storyShare } from './story-range';
 import { textProgress } from '../reader/text-lengths';
 import { keptPlace } from './kept-place';
 import { onRetrySaving, saveFailed, storedOnce } from '../storage';
-import { openOnShelf } from './shelf';
+import { shelfIdOf } from './shelf';
 import { bookKey, rememberPosition } from './state';
 import { reader } from './book-reader';
 import type { ReadingPlace } from '../reader/reader';
@@ -52,9 +53,9 @@ function storePlace(book: Book, at: ReadingPlace, shown: boolean): void {
   const progress = kept ? (kept.progress ?? null) : (fresh ?? reader.progress.value);
   const story = kept ? null : fresh !== null && openStory.peek() ? storyShare(fresh, lengths!, openStory.peek()!) : storyProgress.peek();
   // On the shelf's copy of this very file: none yet while the book just opened is being kept (R22, graham-1).
-  const onShelf = openOnShelf.peek();
-  if (onShelf?.book === book) {
-    placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, story, position.textOffset, onShelf.id) };
+  const shelfId = untracked(() => shelfIdOf(book));
+  if (shelfId !== null) {
+    placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, story, position.textOffset, shelfId) };
     void writePlace();
   }
   const key = bookKey(book);

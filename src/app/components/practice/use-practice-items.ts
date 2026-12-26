@@ -12,7 +12,8 @@ import { bookWordsOf } from '../../../vocab/db';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { listsVersion, wordList, wordLists } from '../../../vocab/word-lists';
 import { openBookWords } from '../../book-words';
-import { openOnShelf } from '../../shelf';
+import { shelfIdOf } from '../../shelf';
+import { shownBook } from '../../what-is-open';
 import { inTurn, isPractised, phraseIdOf, phraseItem, practisedStarts, warmUpItems, type PagesAhead } from '../../warm-up';
 import type { Source } from './StartChoice';
 
@@ -89,7 +90,7 @@ export function usePracticeItems({ lang, config, starts, ahead, now }: PracticeI
    * "i hardly think these are the most frequent words?"). The open book's words come first among words as frequent.
    */
   const bookWordsNow = openBookWords();
-  const openId = openOnShelf.value?.id ?? null;
+  const openId = shelfIdOf(shownBook.value);
   const bookCounts = (): Map<string, number> => {
     const counts = new Map<string, number>();
     const add = (words: ReadonlyMap<string, number>) => {
