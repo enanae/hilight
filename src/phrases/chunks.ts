@@ -40,6 +40,7 @@ import { expressionOf } from './aside';
 import { commonWords, grammarWords } from './grammar-words';
 import { partsOf as joinedPartsOf } from '../text/joined-words';
 import { holdsStop } from '../text/sentence-stops';
+import { blockOf } from '../text/blocks';
 import { scratchRange } from '../text/scratch-range';
 import { everyPatternIn, formsForPatterns, isPatternWord, knownPatterns, patternWords, type GrammarPattern, type PatternWord } from './grammar-patterns';
 
@@ -511,14 +512,13 @@ function siblingRuns(first: Node, last: Node): Node[][] {
   return [...left, ...middle, ...right.reverse()];
 }
 
-/** Wrap the text from the start of `first` to the end of `last` (word pieces of one block) in elements of a class, with a serial in data-chunk. */
-function wrapRun(first: HTMLElement, last: HTMLElement, className: string, data: Record<string, string>, id = String(++serial)): HTMLElement[] {
+/** Wrap the text from the start of `first` to the end of `last` (word pieces of one block) in elements of a class. */
+function wrapRun(first: HTMLElement, last: HTMLElement, className: string, data: Record<string, string>): HTMLElement[] {
   const doc = first.ownerDocument;
   return siblingRuns(outerOf(first), outerOf(last)).map((run) => {
     const chunk = doc.createElement('span');
     chunk.className = className;
     Object.assign(chunk.dataset, data);
-    chunk.dataset.chunk = id;
     run[0]!.parentNode!.insertBefore(chunk, run[0]!);
     chunk.append(...run);
     return chunk;
@@ -527,7 +527,7 @@ function wrapRun(first: HTMLElement, last: HTMLElement, className: string, data:
 
 /** Wrap the text from the start of `first` to the end of `last` (word pieces of one block) as one chunk. */
 export function wrapChunk(first: HTMLElement, last: HTMLElement, pattern: PhrasePattern): HTMLElement[] {
-  return wrapRun(first, last, CHUNK_CLASS, { level: String(pattern.level), phrase: pattern.id });
+  return asOneChunk(wrapRun(first, last, CHUNK_CLASS, { level: String(pattern.level), phrase: pattern.id }));
 }
 
 /**
@@ -537,8 +537,28 @@ export function wrapChunk(first: HTMLElement, last: HTMLElement, pattern: Phrase
  * marking it felt like marking this one sentence (Ane). `runs` are the first and last pieces of each run of own words.
  */
 export function wrapPatternChunk(runs: readonly (readonly [HTMLElement, HTMLElement])[], pattern: PhrasePattern): HTMLElement[] {
+  return asOneChunk(runs.flatMap(([first, last]) => wrapRun(first, last, CHUNK_CLASS, { level: String(pattern.level), phrase: pattern.id })));
+}
+
+/** The elements drawn for one phrase, in order: a serial they share in data-chunk, and data-rest on all but the first. */
+function asOneChunk(elements: HTMLElement[]): HTMLElement[] {
   const id = String(++serial);
-  return runs.flatMap(([first, last]) => wrapRun(first, last, CHUNK_CLASS, { level: String(pattern.level), phrase: pattern.id }, id));
+  elements.forEach((element, at) => {
+    element.dataset.chunk = id;
+    if (at > 0) element.dataset.rest = '';
+  });
+  return elements;
+}
+
+/**
+ * The place of a word span in a saved phrase drawn on the page: the phrase's level, and whether the word is the first
+ * of the phrase's own words. Null for a word in no phrase. Read at every step of the word-by-word mode, so nothing
+ * outside the phrase is looked at.
+ */
+export function placeInChunk(span: HTMLElement): { level: string | undefined; first: boolean } | null {
+  const chunk = span.closest<HTMLElement>(`.${CHUNK_CLASS}`);
+  if (!chunk) return null;
+  return { level: chunk.dataset.level, first: chunk.dataset.rest === undefined && chunk.querySelector('.hl-word') === span };
 }
 
 /** Every element drawn for saved phrases. */
@@ -638,8 +658,8 @@ function drawnWords(span: HTMLElement, className: string): { element: HTMLElemen
   const element = span.closest<HTMLElement>(`.${className}`);
   const serialOf = element?.dataset.chunk;
   if (!element || !serialOf) return null;
-  const root = element.getRootNode() as ParentNode;
-  const words = [...root.querySelectorAll<HTMLElement>(`.${className}[data-chunk="${serialOf}"] .hl-word:not([data-cont])`)];
+  // A phrase stays inside its block: the rest of the chapter, which can be a whole novel, is not searched.
+  const words = [...blockOf(element).querySelectorAll<HTMLElement>(`.${className}[data-chunk="${serialOf}"] .hl-word:not([data-cont])`)];
   return words.length > 0 ? { element, words } : null;
 }
 

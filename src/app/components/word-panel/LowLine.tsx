@@ -7,8 +7,6 @@
 import { HanjaQuestion } from './HanjaQuestion';
 import { PackOffer, packWouldHelp } from './PackOffer';
 import { ACTION_KEYS } from '../../action-keys';
-import { listen, voiceWorking } from '../../listen';
-import { pressedFirst } from '../../while-working';
 import { isRightToLeft } from '../../../text/script';
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -18,7 +16,6 @@ import { targetLanguage, translationLink } from '../../../translate/translator';
 import { translationShown, type ShownDefinition } from '../../../phrases/definition';
 import { noTranslationLine, shortLine } from '../../../phrases/why-none';
 import { fontSize, languageName } from '../../state';
-import { formatCount } from '../../format';
 import { DefinitionText } from '../BookPieces';
 import { Icon } from '../Icon';
 import { FromSentence } from '../FromSentence';
@@ -36,6 +33,8 @@ import { useWordTypes } from '../../../dictionary/word-types';
 import type { PatternPiece, SlotWord } from '../../expression-here';
 import { ShowDefinitionButton } from './ShowDefinition';
 import { PatternCard } from './PatternCard';
+import { MarkedPhraseCard, type PhraseAround } from './MarkedPhraseCard';
+import { ListenButton, OpenInVocabulary, TimesInBook } from './LowButtons';
 import type { Level } from '../../../types';
 import { WordReading } from '../WordReading';
 import { NO_DEFINITION } from './LookupFailed';
@@ -119,10 +118,13 @@ export function LowLine(props: {
     slots?: readonly SlotWord[];
     pattern?: ShownPattern | null;
   } | null;
+  /** The phrase the reader has marked and the word is in, shown in place of an expression offered for the word. */
+  marked?: PhraseAround | null;
   /** The word's hanja, at a word that asks whether to show them. */
   asksHanja?: { word: string; hanja: string } | null;
 }) {
-  const { asksHanja = null, word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, expression = null } = props;
+  const { asksHanja = null, word, lang, facts, result, sense, ownSense = null, machine, covered, onShow, onVocabulary, name, actions = null, parts = null, marked = null } = props;
+  const expression = marked ? null : (props.expression ?? null);
   // A guessed name of several words takes the word's place: the whole name, and what the line thinks of it (NM3). Not
   // when the word has a definition of its own: the guess never hides it, and the whole name's Ignore stays under the
   // line. "Terrenos" in "Guardián de las Llaves y Terrenos de Hogwarts" showed only "Terrenos de Hogwarts, a name?",
@@ -156,7 +158,7 @@ export function LowLine(props: {
           </span>
           {/* Listen beside the word it says, as on the computer's word card (word panel focus group, 9 Dec). */}
           {actions && run === null && <ListenButton say={actions.say} lang={lang} />}
-          {run === null && facts.base && !card && (
+          {run === null && facts.base && !card && !marked && (
             <span class="word-panel-low-base book-lang" lang={lang} dir="auto">
               {facts.article && <span class="word-panel-low-article-inline">{facts.article} </span>}
               <WordReading word={facts.base} reading={facts.baseReading} lang={lang} />
@@ -212,6 +214,7 @@ export function LowLine(props: {
       </div>
       {/* A single word's Ignore and Stop ignoring are beside the levels (R18 Q7); the line keeps the whole name's Ignore. */}
       {name?.kind === 'run' && <NameButton name={name} />}
+      {marked && !name && <MarkedPhraseCard around={marked} word={word} lang={lang} covered={covered} />}
       {/* A grammar pattern's words it is built around, each with its definition, as on the pattern's own sheet: the
           meaning of "empujar" in "comenzó a empujar" is needed to read it (Ane, 13 Dec). */}
       {card && expression && <PatternCard name={card.name} pieces={card.pieces} definition={card.definition} lang={lang} level={card.level} tapped={word} onOpen={expression.onShow} />}
@@ -234,7 +237,7 @@ export function LowLine(props: {
       {/* One row under the line at most: the name comes first, as its choice is asked of the reader. The word's other
           dictionary form is chosen on the Fix screen only ("Looked up as", Ane, 10 Dec). */}
       {/* A word with no definition (asked "Is it a name?" on the line) keeps it: its grammar is all the help it has. */}
-      {parts && (!name || name.kind === 'word') && !expression && <WordPartsLine parts={parts} lang={lang} />}
+      {parts && (!name || name.kind === 'word') && !expression && !marked && <WordPartsLine parts={parts} lang={lang} />}
       {/* Above the buttons, as a translation is: either can come after the panel has opened. */}
       {!covered && !sense && !machine && result !== null && !result.ok && result.reason === 'not-found' && packWouldHelp(lang) && <PackOffer lang={lang} />}
       {asksHanja && actions && <HanjaQuestion {...asksHanja} onResize={actions.onResize} />}
@@ -257,30 +260,6 @@ export interface ShownPattern {
   pieces: readonly PatternPiece[];
   definition: string;
   level: Level | null;
-}
-
-/** Listen, a round button beside the word: its own press, which does not open the page. */
-function ListenButton({ say, lang }: { say: string; lang: string }) {
-  // While HiLight's voice downloads or speaks for the first time, the button shows it is working, its download filling it
-  // as Translate the sentence's does.
-  const working = voiceWorking.value?.lang === lang ? voiceWorking.value : null;
-  return (
-    <button
-      type="button"
-      class={working ? 'panel-button word-panel-low-listen word-panel-low-working' : 'panel-button word-panel-low-listen'}
-      aria-busy={working !== null}
-      style={working?.fraction ? { '--done': `${Math.round(working.fraction * 100)}%` } : undefined}
-      aria-label="Listen"
-      title={working?.fraction ? `Downloading the voice: ${Math.round(working.fraction * 100)}%` : `Listen (${ACTION_KEYS.listen})`}
-      aria-keyshortcuts={ACTION_KEYS.listen}
-      onClick={(event) => {
-        event.stopPropagation();
-        void listen(say, lang);
-      }}
-    >
-      <Icon name="play" />
-    </button>
-  );
 }
 
 /**
@@ -344,17 +323,7 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
         {/* The round buttons, one group at the row's end: where Translate the sentence leaves no room beside them, they
             go on the next line together. */}
         <span class="word-panel-low-round">
-          {/* A phrase's count in the book: the book's icon and a number, at the row's end beside Open in Vocabulary (Ane,
-              10 Dec: words beside Translate the sentence read as "translate it once"). On the line, not raised: no
-              superscript counts. It fades in once counted, in room the row keeps free, so nothing moves under the finger. */}
-          {times !== null && (
-            <span class="word-panel-low-times hl-arrived" role="img" aria-label={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`} title={times === 1 ? 'Once in this book' : `${formatCount(times)} times in this book`}>
-              {/* A repeat sign and "×4" (walkthrough, 10 Dec: two readers took the book's icon and "4" for a page number;
-                  four simulated readers all read this as "comes 4 times"). */}
-              <Icon name="repeat" />
-              <span aria-hidden="true">×{formatCount(times)}</span>
-            </span>
-          )}
+          {times !== null && <TimesInBook times={times} />}
           {/* Fix is drawn, as on the full panel's Fix tab: a marked word and a pencil (Ane, 10 Dec). */}
           {onFix && (
             <button type="button" class="panel-button word-panel-low-fix" aria-label="Fix" title={`Fix (${ACTION_KEYS.fix})`} aria-keyshortcuts={ACTION_KEYS.fix} onClick={onFix}>
@@ -383,28 +352,6 @@ function ActionRow({ actions, onVocabulary, times = null, lead = null }: { actio
         </span>
       </div>
     </div>
-  );
-}
-
-/**
- * Open in Vocabulary (WP3): what a tap on the line does, as a button of its own. It wears Vocabulary's icon, so it is not
- * taken for the next-word › near it.
- */
-function OpenInVocabulary({ onPress }: { onPress: () => void }) {
-  return (
-    <button
-      type="button"
-      class="panel-button word-panel-low-open"
-      aria-label="Open in Vocabulary"
-      title={`Open in Vocabulary (${ACTION_KEYS.vocabulary})`}
-      aria-keyshortcuts={ACTION_KEYS.vocabulary}
-      onClick={(event) => {
-        event.stopPropagation();
-        pressedFirst(onPress)(event);
-      }}
-    >
-      <Icon name="vocabulary" />
-    </button>
   );
 }
 

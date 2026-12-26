@@ -30,6 +30,8 @@ import { useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { targetLanguage } from '../../../translate/translator';
 import { usePronominalLookup } from '../../pronominal-senses';
 import { openPhrase } from '../../phrase-selection';
+import { openChunk } from '../../open-word';
+import { savedPhraseAround } from '../../marked-phrase';
 import { LowLine, type LowName } from './LowLine';
 import { useHeadFacts } from './use-head-facts';
 import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
@@ -151,7 +153,9 @@ export function WordPanelBody(props: {
   const headword = lowBase ?? entry?.word ?? popup.word;
   const hanjaToAsk = useHanjaToAsk(lang, low ? headword : null);
   if (low) {
-    const sense = keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
+    void phrasesVersion.value;
+    const marked = savedPhraseAround(span, lang);
+    const sense = marked && inExpression ? own.sense : keptName ? null : range !== null ? { text: range, partOfSpeech: senses[here]?.partOfSpeech ?? '' } : (senses[here] ?? null);
     // A word's two dictionary forms are chosen on the Fix screen only, never on the line (Ane, 10 Dec).
     const facts = lowFacts(popup, result, sense);
     return (
@@ -162,6 +166,7 @@ export function WordPanelBody(props: {
         result={result}
         sense={machine ? null : sense}
         ownSense={inExpression ? own.sense : null}
+        marked={marked && span && { ...marked, onOpen: () => void openChunk(span, { fromItsCard: true }) }}
         machine={machine}
         expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null}
         covered={low.covered}

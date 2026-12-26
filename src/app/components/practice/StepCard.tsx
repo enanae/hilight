@@ -43,7 +43,7 @@ import { PanelWord } from '../vocab/PanelWord';
 import { shownForm } from '../../../vocab/shown-forms';
 import { LevelMark } from '../LevelMark';
 import type { SavedPhrase } from '../../../phrases/store';
-import type { PatternPiece } from '../../../phrases/also-seen';
+import type { SentencePiece } from '../../../translate/marked';
 import { PhraseDefinitionLine } from '../vocab/PhraseDefinitionLine';
 import { PhraseName } from '../vocab/PhraseName';
 import { isSavedPattern } from '../../../phrases/chunks';
@@ -721,7 +721,7 @@ export interface PhraseCardProps extends Answers {
  * The words a pattern's Produce card asks for, hidden wherever its definition names them: the own words blanked in
  * this sentence, and the pattern's own words. Not in English, whose words an English definition uses anyway ("to").
  */
-function askedWords(lang: string, pieces: readonly PatternPiece[] | null, row: SavedPhrase | null): string[] {
+function askedWords(lang: string, pieces: readonly SentencePiece[] | null, row: SavedPhrase | null): string[] {
   if (!pieces || !row || !Array.isArray(row.words) || lang.toLowerCase().startsWith('en')) return [];
   const own = row.words.map((word) => word.replace(/^[-〜～]+|[-〜～]+$/gu, '')).filter((word) => /\p{L}/u.test(word));
   return [...new Set([...pieces.filter((piece) => piece.own).map((piece) => piece.text.trim()), ...own])];

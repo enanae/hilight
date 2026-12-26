@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { FAR } from '../src/reader/far-text';
 import { stopsAt, wordOnAdjacentLine } from '../src/reader/word-stops';
-import { CHUNK_CLASS } from '../src/phrases/chunks';
+import { CHUNK_CLASS, wrapPatternChunk } from '../src/phrases/chunks';
 import { KNOWN, UNKNOWN } from '../src/types';
 
 function word(text: string, level: number): HTMLElement {
@@ -40,20 +40,26 @@ describe('where Word by word stops', () => {
     expect(stopsAt(word('perro', UNKNOWN), 'not-known')).toBe(true);
   });
 
-  it("stops on a saved phrase that is not known, though its words are known (the owner's \"sin embargo\")", () => {
-    const sin = word('sin', KNOWN);
-    const embargo = word('embargo', KNOWN);
-    chunk(1, sin, embargo);
-    expect(stopsAt(sin, 'not-known')).toBe(true);
-    expect(stopsAt(embargo, 'not-known')).toBe(true);
+  it("stops once at a saved phrase that is not known, at its first word, though its words are known (Ane, 26 Dec: \"Stop once on the phrase\")", () => {
+    const [sin, embargo, unknown] = [word('sin', KNOWN), word('embargo', KNOWN), word('perro', UNKNOWN)];
+    chunk(1, sin, embargo, unknown);
+    expect([sin, embargo, unknown].map((span) => stopsAt(span, 'not-known'))).toEqual([true, false, false]);
+    expect([sin, embargo, unknown].map((span) => stopsAt(span, 'every'))).toEqual([true, true, true]);
   });
 
-  it('goes by the words themselves in a known saved phrase', () => {
-    const de = word('de', UNKNOWN);
-    const a = word('a', KNOWN);
+  it('passes over a known saved phrase whole, though a word of it is unknown', () => {
+    const [a, de] = [word('a', KNOWN), word('de', UNKNOWN)];
     chunk(KNOWN, a, de);
-    expect(stopsAt(de, 'not-known')).toBe(true);
-    expect(stopsAt(a, 'not-known')).toBe(false);
+    expect([a, de].map((span) => stopsAt(span, 'not-known'))).toEqual([false, false]);
+  });
+
+  it("stops at the words in a pattern's gap, and once at the pattern's own words around them", () => {
+    const [first, gap, last] = [word('一邊', UNKNOWN), word('閒逛', UNKNOWN), word('一邊', UNKNOWN)];
+    const paragraph = document.createElement('p');
+    paragraph.append(first, gap, last);
+    document.body.append(paragraph);
+    wrapPatternChunk([[first, first], [last, last]], { id: 'both', words: [], forms: [], level: 1, order: 0 });
+    expect([first, gap, last].map((span) => stopsAt(span, 'not-known'))).toEqual([true, true, false]);
   });
 });
 

@@ -123,9 +123,14 @@ function mostChars(language: string): number {
  * the word, between words where the language sets them apart by spaces.
  */
 export function clipAround(text: string, from: number, to: number, language: string): string {
-  const most = mostChars(language);
-  if (text.length <= most) return text;
-  const spaced = !hasNoSpaces(language);
+  const { start, end } = stretchAround(text, from, to, mostChars(language), !hasNoSpaces(language));
+  const middle = text.slice(start, end).trim().replace(/[\s,;:–—-]+$/u, '');
+  return end - start === text.length ? text : `${start > 0 ? ELLIPSIS : ''}${middle}${end < text.length ? ELLIPSIS : ''}`;
+}
+
+/** The stretch of at most `most` characters around from..to (see clipAround), cut between words where `spaced`; the whole text when it is no longer. */
+export function stretchAround(text: string, from: number, to: number, most: number, spaced: boolean): { start: number; end: number } {
+  if (text.length <= most) return { start: 0, end: text.length };
   let start = Math.max(0, Math.min(from - Math.floor((most - (to - from)) / 3), text.length - most));
   let end = Math.min(text.length, start + most);
   if (spaced) {
@@ -138,9 +143,11 @@ export function clipAround(text: string, from: number, to: number, language: str
       if (space > to) end = space;
     }
   }
-  const middle = text.slice(start, end).trim().replace(/[\s,;:–—-]+$/u, '');
-  return `${start > 0 ? ELLIPSIS : ''}${middle}${end < text.length ? ELLIPSIS : ''}`;
+  return { start, end };
 }
+
+/** Whether an example shows the sentence whole, uncut (clipAroundWord). */
+export const fitsExample = (sentence: string, language: string): boolean => sentence.length <= mostChars(language);
 
 /** Languages written without spaces between words: a short sentence there may still have few words. */
 function hasNoSpaces(language: string): boolean {
