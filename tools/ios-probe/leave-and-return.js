@@ -15,7 +15,7 @@
   const isEarlierVersion = inTurns && Number(location.port) === FIRST_PORT;
   const version = isEarlierVersion ? 'earlier' : 'now';
   const isSecondTab = params.get('tab') === '2';
-  /** What is done, then the way HiLight is left: for a page of another site or of its own, by Back, for another app (Safari is then closed), or by closing the tab. */
+  /** What is done, then the way HiLight is left: for a page of another site or of its own, by Back, for another app (Safari is then closed), or in a second tab beside the first. */
   const ROUND = [
     ['word', 'other-site'],
     ['word', 'own-site'],
@@ -163,7 +163,7 @@
 
   async function leave(visit) {
     const [what, way] = WAYS[visit];
-    if (way === 'tab') return leaveByTheSecondTab();
+    if (way === 'tab') return goOnInASecondTab();
     localStorage.setItem(STEP_KEY, String(visit + 1));
     const left = await act(what, visit);
     localStorage.setItem(LEFT_KEY, JSON.stringify(left));
@@ -172,29 +172,26 @@
     leaveFor(way);
   }
 
-  /** The book is opened in a second tab beside this one, which marks a word and closes itself at once; this tab then marks one too. */
-  async function leaveByTheSecondTab() {
+  /** The book is opened in a second tab, which goes on with the visits while this one stays open behind it. */
+  async function goOnInASecondTab() {
     const address = new URL(location.href);
     address.searchParams.set('tab', '2');
     localStorage.removeItem(LEFT_KEY);
     await post(`/probe/open-tab?address=${encodeURIComponent(address.href)}`);
-    const theirs = await until(() => localStorage.getItem(LEFT_KEY), 'the second tab', 90000);
-    await until(() => document.visibilityState === 'visible', 'this tab again', 60000);
-    await sleep(2000);
-    await report('tab-closed', { ...(await kept({ ...JSON.parse(theirs), at: 0 })), wordsAway: undefined });
-    await sleep(500);
-    localStorage.setItem(STEP_KEY, String(Number(localStorage.getItem(STEP_KEY)) + 1));
-    localStorage.setItem(LEFT_KEY, JSON.stringify(await markAWord()));
-    leaveFor('other-site');
+    await until(() => localStorage.getItem(LEFT_KEY), 'the second tab', 90000);
   }
 
-  async function secondTab() {
+  async function secondTab(visit) {
     await until(opened, 'the book in the second tab', OPENS_WITHIN_MS);
     await sleep(2500);
-    localStorage.setItem(LEFT_KEY, JSON.stringify(await markAWord()));
-    window.close();
-    await sleep(8000);
-    await report('second-tab-not-closed', {});
+    const left = await markAWord();
+    localStorage.setItem(STEP_KEY, String(visit + 1));
+    localStorage.setItem(LEFT_KEY, JSON.stringify(left));
+    await report('second-tab', { marked: left.word });
+    const own = new URL(location.href);
+    own.searchParams.delete('tab');
+    history.replaceState(history.state, '', own);
+    leaveFor('own-site');
   }
 
   async function restoreReader() {
@@ -245,8 +242,8 @@
   }
 
   async function run() {
-    if (isSecondTab) return secondTab();
     const step = localStorage.getItem(STEP_KEY);
+    if (isSecondTab) return secondTab(Number(step));
     if (step === 'done') return;
     if (step === null) {
       localStorage.clear();

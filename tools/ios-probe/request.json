@@ -1,8 +1,9 @@
 {
   "branch": "claude/project-thread-yc1h5b",
-  "why": "With taps that never land beside the word. Books that stay on Opening the book after HiLight is left and opened anew in the same tab: 2.4.0 and the correction in turn on one Mac",
+  "why": "The correction alone, twenty times HiLight left and opened anew: 2.4.0 is proven to stay on Opening the book, but stopped the run before the correction had its turn",
   "runs": [
-    { "probe": "leave-and-return.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "leave-and-return.js", "pack": "es-turns", "from": "1b2f4399f4944d823ded55c05a6c849a261eab65" }
+    { "probe": "leave-and-return.js", "pack": "es" },
+    { "probe": "leave-and-return.js", "pack": "es" },
+    { "probe": "leave-and-return.js", "pack": "es" }
   ]
 }
