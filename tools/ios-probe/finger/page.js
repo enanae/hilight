@@ -6,18 +6,33 @@
   let corner = null;
   let keyboard = null;
 
+  /** Asked for again and again: Safari gives up a request that waits for a minute, and a slow Mac can take that long. */
+  async function answerTo(number) {
+    for (;;) {
+      const response = await fetch(`/probe/finger?answer=${number}`).catch(() => null);
+      if (response?.status === 200) return response.json();
+      await sleep(100);
+    }
+  }
+
   async function order(action, details = {}) {
-    const response = await fetch('/probe/finger', { method: 'POST', body: JSON.stringify({ action, ...details }) });
-    const answer = await response.json();
+    const { number } = await (await fetch('/probe/finger', { method: 'POST', body: JSON.stringify({ action, ...details }) })).json();
+    const answer = await answerTo(number);
     if (!answer.ok) throw new Error(`hand, ${action}: ${answer.error} ${(answer.found ?? []).join(', ')}`);
     keyboard = answer.keyboard ?? null;
     return answer;
   }
 
+  /**
+   * Where the part of the page on screen begins, as getBoundingClientRect counts. Not visualViewport.offsetTop: when
+   * Safari has scrolled the page for a field, that says 337 while the boxes on screen begin at 0 (iOS 26.2, 26 Dec 2026).
+   */
+  const seenFrom = () => ({ x: visualViewport.pageLeft - scrollX, y: visualViewport.pageTop - scrollY });
+
   /** A place in the page as a place on the screen, also while Safari has the page enlarged or moved. */
   function onScreen(x, y) {
-    const view = visualViewport;
-    return { x: corner.x + (x - view.offsetLeft) * view.scale, y: corner.y + (y - view.offsetTop) * view.scale };
+    const from = seenFrom();
+    return { x: corner.x + (x - from.x) * visualViewport.scale, y: corner.y + (y - from.y) * visualViewport.scale };
   }
 
   /** One tap that the app does not get tells where the page is on the screen. Again after a turn. */
@@ -31,14 +46,15 @@
     };
     const KINDS = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
     for (const kind of KINDS) addEventListener(kind, taken, { capture: true, passive: false });
+    await order('close-tips');
     const at = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight / 2) };
     await order('tap', at);
     for (let i = 0; i < 100 && !touched; i++) await sleep(50);
     await sleep(500);
     for (const kind of KINDS) removeEventListener(kind, taken, { capture: true });
     if (!touched) throw new Error('hand: the tap did not reach the page');
-    const view = visualViewport;
-    corner = { x: at.x - (touched.x - view.offsetLeft) * view.scale, y: at.y - (touched.y - view.offsetTop) * view.scale };
+    const from = seenFrom();
+    corner = { x: at.x - (touched.x - from.x) * visualViewport.scale, y: at.y - (touched.y - from.y) * visualViewport.scale };
     return corner;
   }
 
@@ -82,20 +98,31 @@
   /** Close the keyboard as a reader does, with Safari's own button over it. */
   async function keyboardDone() {
     if (!keyboard) return 'was closed';
-    for (const text of ['Done', 'Fertig', 'selected']) {
-      try {
-        await order('press', { text });
-        return text;
-      } catch {}
+    try {
+      await order('close-keyboard');
+      return 'its tick';
+    } catch (error) {
+      document.activeElement?.blur();
+      return `blur: ${error.message}`;
     }
-    document.activeElement?.blur();
-    return 'blur';
+  }
+
+  /** Where a box with `position: fixed; top: 0` is, as getBoundingClientRect counts. */
+  function topOfAFixedBox() {
+    const box = document.createElement('div');
+    box.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;visibility:hidden';
+    document.body.append(box);
+    const { top } = box.getBoundingClientRect();
+    box.remove();
+    return Math.round(top);
   }
 
   /** What is on screen as Safari has it. */
   const view = () => ({
     scale: Math.round(visualViewport.scale * 1000) / 1000,
     seen: [visualViewport.offsetLeft, visualViewport.offsetTop, visualViewport.width, visualViewport.height].map(Math.round),
+    seenFrom: Object.values(seenFrom()).map(Math.round),
+    fixedAt: topOfAFixedBox(),
     window: [innerWidth, innerHeight],
     scrolled: [Math.round(scrollX), Math.round(scrollY)],
     contentWidth: document.documentElement.scrollWidth,
@@ -127,6 +154,7 @@
     faults,
     view,
     keyboardDone,
+    seenFrom,
     onScreen,
     tap: (el) => onElement('tap', el),
     doubleTap: (el) => onElement('double-tap', el),

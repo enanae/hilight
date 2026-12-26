@@ -29,11 +29,23 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
-Nothing else starts it: not a push that leaves the file as it was, not a merge that brings in another branch's
+Apart from the check of every night and every version, nothing else starts it: not a push that leaves the file as it was, not a merge that brings in another branch's
 request (the file then names the other branch), not the first push of a new branch, and not a push to `dev` or `main`.
 `tools/ios-probe/runs-asked.mjs` decides, and `tests/iphone-probe-runs.test.ts` holds it to that.
 
 The **Run workflow** button on the workflow's page still works, with the inputs `probe` and `pack`.
+
+## Acting with a real finger
+
+A tap that a script in the page makes is not a tap to Safari: no keyboard opens, and the page is never enlarged or moved. A
+probe that must see what a reader sees uses `window.hand` (`tools/ios-probe/finger/page.js`) or `window.walk`
+(`finger/walk.js`): `hand.tap(element)`, `hold`, `drag`, `type`, `keyboardDone`, `turn('side')`, `leave` and `comeBack`.
+The page works out the place on the screen, the server writes the order in a file, and a UI test in the simulator
+(`finger/Finger.swift`, built by the workflow for these probes only) does it and answers. Start with
+`hand.findThePage()` and finish with `hand.end()`.
+
+`typing.js` and `safari-walk.js` are built on it. They run every night and before each version: see
+[`iphone-safari.md`](iphone-safari.md). Both take `?only=` to try one field or place alone.
 
 ## Reading the results
 

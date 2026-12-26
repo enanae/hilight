@@ -15,6 +15,7 @@ import { InkPill } from './InkPill';
 import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
 import { PickOne } from './PickOne';
+import { LEARNED_WORD } from '../typing-help';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
@@ -112,7 +113,7 @@ export function BookAsRead() {
           <div class="frame-body as-read-rows">
             <label class="as-read-row">
               <span class="as-read-label">Title</span>
-              <input class="as-read-field" type="text" dir="auto" value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
+              <input class="as-read-field" type="text" {...LEARNED_WORD} value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
             </label>
             <div class="as-read-row" role="group" aria-label="Language">
               <span class="as-read-label" aria-hidden="true">

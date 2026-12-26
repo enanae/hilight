@@ -14,7 +14,9 @@
 
   answerForWiktionary();
 
-  async function typeIn({ name, field, book, way }, number) {
+  async function typeIn({ name, field, book, way, bookWords }, number) {
+    // Two words that an English keyboard would correct, and the space it corrects them at.
+    const typed = bookWords ? 'tueste lune ' : 'luz';
     const picture = `${String(number + 1).padStart(2, '0')}-${name.replace(/\W+/g, '-')}`;
     await openTheBook(book ?? 'spanish');
     if (onItsSide) await window.hand.turn('side');
@@ -27,15 +29,16 @@
     await window.hand.tap(input());
     await sleep(1500);
     await report(`${name}: tapped`, { letters: getComputedStyle(input()).fontSize });
-    await window.hand.type('luz');
+    await window.hand.type(typed);
     await sleep(800);
     // The field the reader types in must be on the part of the screen above the keyboard.
     const box = input().getBoundingClientRect();
-    const hidden = box.top < visualViewport.offsetTop - 1 || box.bottom > visualViewport.offsetTop + visualViewport.height + 1;
+    const from = window.hand.seenFrom().y;
+    const hidden = box.top < from - 1 || box.bottom > from + visualViewport.height + 1;
     await report(`${name}: typed`, {
       value: input().value,
       faults: [
-        ...(input().value.includes('luz') ? [] : [`the field holds "${input().value}"`]),
+        ...(input().value.includes(typed) ? [] : [`the field holds "${input().value}"`]),
         ...(hidden ? [`the field is hidden: from ${Math.round(box.top)} to ${Math.round(box.bottom)}`] : []),
       ],
     });

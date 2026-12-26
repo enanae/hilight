@@ -31,5 +31,16 @@ export function handIn(folder) {
     return JSON.parse(readFileSync(answer, 'utf8'));
   }
 
-  return (order) => (last = last.then(() => give(order)));
+  const answers = new Map();
+  let asked = 0;
+  return {
+    /** Takes the order and gives its number at once. */
+    take(order) {
+      const mine = (asked += 1);
+      last = last.then(() => give(order)).then((answer) => answers.set(mine, answer));
+      return { number: mine };
+    },
+    /** The answer to that order, once there is one. */
+    answerTo: (mine) => answers.get(mine) ?? null,
+  };
 }

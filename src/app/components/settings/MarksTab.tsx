@@ -39,6 +39,7 @@ import { LevelMark } from '../LevelMark';
 import { LevelSample } from '../LevelSample';
 import { TickRow, SmallAction } from './parts';
 import { LEFT_OUT, StartCircle } from './PracticeStart';
+import { OWN_WORDS } from '../../typing-help';
 
 const STYLE_NAMES: Record<LevelStyle, string> = { underline: 'Underline', highlight: 'Highlight', text: 'Coloured text', none: 'No mark' };
 const COLOUR_NAMES: Record<CuratedColour, string> = { violet: 'Violet', blue: 'Blue', teal: 'Teal', green: 'Green', amber: 'Amber', orange: 'Orange', red: 'Red', grey: 'Grey' };
@@ -280,6 +281,7 @@ function LevelEditor({ level }: { level: LevelDef }): JSX.Element {
       <input
         id={`level-name-${level.id}`}
         type="text"
+        {...OWN_WORDS}
         class="input-full level-name"
         maxLength={NAME_MAX}
         enterKeyHint="done"

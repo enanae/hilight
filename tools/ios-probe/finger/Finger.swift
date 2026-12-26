@@ -66,10 +66,10 @@ final class Finger: XCTestCase {
       } else {
         answer = Answer(ok: false, error: "the keyboard is not open")
       }
-    case "press":
-      // A button of Safari itself, such as Done over the keyboard, by its name.
-      let button = safari.buttons[order.text ?? ""].firstMatch
-      if button.waitForExistence(timeout: 3) { button.tap() } else { answer = Answer(ok: false, error: "no button \(order.text ?? "")", found: names()) }
+    case "close-keyboard":
+      if let tick = tickOverTheKeyboard() { tick.tap() } else { answer = Answer(ok: false, error: "no tick over the keyboard", found: names()) }
+    case "close-tips":
+      closeTips()
     case "turn":
       XCUIDevice.shared.orientation = order.text == "side" ? .landscapeLeft : .portrait
     case "leave":
@@ -82,9 +82,26 @@ final class Finger: XCTestCase {
       answer = Answer(ok: false, error: "unknown action \(order.action)")
     }
     let keyboard = safari.keyboards.firstMatch
-    if keyboard.exists { answer.keyboard = numbers(keyboard.frame) }
+    // A keyboard on its way out is still there, below the screen.
+    if keyboard.exists, keyboard.frame.minY < safari.frame.maxY { answer.keyboard = numbers(keyboard.frame) }
     answer.screen = numbers(safari.frame)
     return answer
+  }
+
+  /// Safari's own tick (Done) in the bar over the keyboard. The keyboard has a key of the same name, which types.
+  private func tickOverTheKeyboard() -> XCUIElement? {
+    let top = safari.keyboards.firstMatch.frame.minY
+    let named = safari.buttons.matching(NSPredicate(format: "label ==[c] 'done' OR label ==[c] 'selected' OR label ==[c] 'checkmark'"))
+    return named.allElementsBoundByIndex.last { $0.frame.midY < top && $0.frame.midY > top - 120 }
+  }
+
+  /// Safari's tips for a new phone lie over the page until they are closed.
+  private func closeTips() {
+    let tip = safari.staticTexts.matching(NSPredicate(format: "label CONTAINS 'View Bookmarks'")).firstMatch
+    guard tip.waitForExistence(timeout: 5) else { return }
+    // Its cross is at the right of the first line.
+    let close = safari.buttons.matching(NSPredicate(format: "label ==[c] 'close'")).allElementsBoundByIndex.first { abs($0.frame.minY - tip.frame.minY) < 40 }
+    if let close { close.tap() } else { point(tip.frame.maxX + 14, tip.frame.minY + 8).tap() }
   }
 
   private func point(_ x: Double?, _ y: Double?) -> XCUICoordinate {
