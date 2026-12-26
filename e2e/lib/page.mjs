@@ -15,6 +15,9 @@ const READER_MOMENT_MS = 410;
 const TOUCH_ANSWER_MS = 20_000;
 const SLOW_TOUCH_MS = 3000;
 
+/** How long a tap or click stays down, ms. */
+const TAP_MS = 30;
+
 /** How long a finger is held still for the app to take it as a hold and not a tap. */
 const HOLD_MS = 700;
 
@@ -484,14 +487,17 @@ export class Page {
   async click(x, y, { pointer = this.mobile ? 'touch' : 'mouse', quick = false } = {}) {
     const wait = quick ? 0 : (this.lastClickAt ?? 0) + READER_MOMENT_MS - Date.now();
     if (wait > 0) await sleep(wait);
+    // The finger or button lifts without waiting for the page's answer to the press, as a reader's does. A page busy
+    // for half a second answered so late that the tap was a long press, which shows a definition and marks nothing.
+    const liftAfterTap = (lift) => sleep(TAP_MS).then(lift);
     if (pointer === 'touch') {
-      await this.touch('touchStart', [{ x, y }]);
-      await sleep(30);
-      await this.touch('touchEnd', []);
+      await Promise.all([this.touch('touchStart', [{ x, y }]), liftAfterTap(() => this.touch('touchEnd', []))]);
     } else {
       await this.mouse('mouseMoved', x, y);
-      await this.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 });
-      await this.mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 });
+      await Promise.all([
+        this.mouse('mousePressed', x, y, { button: 'left', buttons: 1, clickCount: 1 }),
+        liftAfterTap(() => this.mouse('mouseReleased', x, y, { button: 'left', buttons: 0, clickCount: 1 })),
+      ]);
     }
     // Let the click's handlers run.
     await sleep(60);
@@ -886,6 +892,9 @@ export class Page {
   }
 
   async wordRect(text, nth = 0, { scroll = false } = {}) {
+    // Scrolled to, a word is about to be pressed. With a language pack its words can be on the page while the loading
+    // page is still over them, and takes the press.
+    if (scroll) await this.waitFor(() => document.querySelector('[data-hl-finishing]') === null, { message: 'the loading page gone', timeout: 30_000 });
     return this.evaluate(
       async (t, n, s) => {
         const span = window.__e2e.words(t)[n];
