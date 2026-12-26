@@ -7,6 +7,7 @@
  * Every word in them opens its own page, and one the reader has marked or that is in the open book wears its highlight
  * and answers a hold and a click as in the book (PanelWord); the rest are grey, as forms not seen yet are.
  */
+import { readingDescriptionOf } from '../../../languages/reading/all';
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { useStartAgain } from '../../use-start-again';
@@ -21,7 +22,6 @@ import { loadVietnameseWords, softerDoubleBase } from '../../../text/vietnamese-
 import { UNKNOWN } from '../../../types';
 import { formatCount } from '../../format';
 import { PanelWord } from './PanelWord';
-import { primaryLanguage } from '../../../text/word-key';
 
 /** How many nouns a counting word shows before "Show all": a screen's worth at 320 px. */
 const FIRST_NOUNS = 12;
@@ -70,18 +70,18 @@ function useCountingWords(language: string): CountingWords | null {
 
 /** The word a doubled word doubles, and what the doubling adds: 看看 is 看; đo đỏ is đỏ. Null for any other word. */
 function useDoubled(language: string, word: string, definition: string | null): { base: string; meaning: string } | null {
-  const lang = primaryLanguage(language);
+  const saidTwice = readingDescriptionOf(language)?.wordPage?.saidTwice;
   const [, setLoaded] = useState(0);
   useEffect(() => {
-    if (lang === 'vi') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));
-  }, [lang]);
-  if (lang === 'zh') {
+    if (saidTwice === 'softer') void loadVietnameseWords().then((fresh) => fresh && setLoaded((n) => n + 1));
+  }, [saidTwice]);
+  if (saidTwice === 'a little') {
     const ending = doubledWord(word, definition ?? undefined);
     if (!ending) return null;
     const [base, tag] = ending.split('/') as [string, string];
     return { base, meaning: doubledMeaning(tag) };
   }
-  if (lang === 'vi') {
+  if (saidTwice === 'softer') {
     const base = softerDoubleBase(word);
     return base ? { base, meaning: doubledMeaning('TWD') } : null;
   }

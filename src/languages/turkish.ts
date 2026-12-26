@@ -12,17 +12,19 @@ export const TURKISH = describe({
       wordsInSentence: ['tilki', 'köpeğin'],
       letters: 'Aa',
     },
+    definitionScore: { fit: 88, misleading: 3, measured: '2026-12-15' },
+    phraseScore: 'not checked',
   },
   writing: {
     savedSpelling: { caseLocale: 'tr' },
     commonWords: 've bir bu da de için ile ne çok gibi daha o ama var değil ben sen mi olan kadar',
+    headingWords: { chapter: ['bölüm'], part: ['kısım'] },
+  },
+  dictionaryForm: {
+    missingFromTable: 'words with several endings',
   },
   definitions: {
     nameOnWiktionary: 'Turkish',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
-  },
-  practice: {
-    chooseForm: 'not checked',
-    nounsHaveGender: 'no',
   },
 });

@@ -14,8 +14,9 @@ import { withThaiCompounds } from './thai-words';
 import { normalizeWord } from './normalize-word';
 import { skippedWordsIn } from './skipped-words';
 import { primaryLanguage } from './word-key';
-import { descriptionOf } from '../languages/all';
-import { listed } from '../languages/shape';
+import { sentenceEndsWithSpace } from '../languages/words';
+import { OFFERED, descriptionOf } from '../languages/all';
+import { listed, type Answer, type StepAfterDividing } from '../languages/shape';
 
 // Their homes are small modules of their own (launch checklist 4.7); every caller of the tokenizer still finds them here.
 export { normalizeWord } from './normalize-word';
@@ -199,10 +200,27 @@ function unglued(segment: string): string[] {
   return [whole, lead, core, tail];
 }
 
+/** The words after the step that the language needs once its text is divided, where it needs one. */
+function afterDividing(tokens: Token[], step: Answer<StepAfterDividing> | undefined): Token[] {
+  switch (step) {
+    case 'leave out the t of a-t-il':
+      return withoutEuphonicT(tokens);
+    case 'leave out printed readings':
+      return withoutPrintedReadings(tokens);
+    case 'join syllables':
+      return joinVietnameseWords(tokens);
+    case 'join compounds':
+      return withThaiCompounds(tokens);
+    default:
+      return tokens;
+  }
+}
+
 function splitWords(text: string, locale: string): Token[] {
   const language = primaryLanguage(locale);
   const analyser = analysers.get(language);
-  if (analyser) return language === 'ja' ? withoutPrintedReadings(withMarkedWords(analyser.tokenize(text), text)) : analyser.tokenize(text);
+  const step = descriptionOf(language)?.words?.afterDividing;
+  if (analyser) return step === 'leave out printed readings' ? withoutPrintedReadings(withMarkedWords(analyser.tokenize(text), text)) : analyser.tokenize(text);
   const elision = elisionFor(locale);
   const tokens: Token[] = [];
   for (const part of segmenterFor(locale, 'word').segment(text)) {
@@ -218,12 +236,9 @@ function splitWords(text: string, locale: string): Token[] {
     }
     if (tail) tokens.push({ text: tail, isWord: false });
   }
-  if (language === 'fr') return withListedHyphens(withoutEuphonicT(tokens), language);
-  if (language === 'ja') return withoutPrintedReadings(tokens);
-  if (language === 'vi') return joinVietnameseWords(tokens);
-  if (language === 'th') return withThaiCompounds(tokens);
-  if (descriptionOf(language)?.words?.hyphenJoins === 'yes') return withHyphenatedWords(tokens);
-  const whole = withListedHyphens(tokens, language);
+  const stepped = afterDividing(tokens, step);
+  if (descriptionOf(language)?.words?.hyphenJoins === 'yes') return withHyphenatedWords(stepped);
+  const whole = withListedHyphens(stepped, language);
   const proclitic = procliticFor(language);
   return proclitic ? withProclitics(whole, proclitic) : whole;
 }
@@ -346,11 +361,13 @@ export function splitSentences(text: string, locale: string): string[] {
     .filter(Boolean);
 }
 
+/** The titles of every language, as a book in one names people of others ("Mme de Staël"). */
+const TITLES = [...new Set(OFFERED.flatMap(({ words }) => listed(words.titlesWithFullStop)))].join('|');
 /**
  * A sentence's piece ends with an initial ("S. M.", "J. R. Jiménez") or a title before a name ("Mr. Dursley",
  * "Sra. López", "Dr. Watson"), not the sentence's end.
  */
-const ENDS_WITH_INITIAL = /(?:^|[\s(«"“‘])(?:\p{Lu}|Mr|Mrs|Ms|Messrs|Dr|Drs|Prof|Rev|Sr|Sra|Srta|Sres|Dña|Dn|Mme|Mlle|Mmes|Hr|Fr|Frl|Sig|Sigg|Dott|Hrn)\.\s*$/u;
+const ENDS_WITH_INITIAL = new RegExp(`(?:^|[\\s(«"“‘])(?:\\p{Lu}|${TITLES})\\.\\s*$`, 'u');
 /**
  * A piece that starts with a lowercase letter goes on the sentence before it, when that one ends with a full stop
  * (an abbreviation: "etc. y luego"). After "!" or "?" a lowercase word may start a new sentence ("¡Marta! vivía").
@@ -383,7 +400,7 @@ export function sentenceBounds(text: string, locale: string): { start: number; e
     else bounds.push({ start, end });
   }
   const whole = bounds.flatMap((bound) => (isListLike(text.slice(bound.start, bound.end)) ? atEntries(text, bound) : [bound]));
-  return primaryLanguage(locale) === 'th' ? whole.flatMap((bound) => atThaiSpaces(text, bound)) : whole;
+  return sentenceEndsWithSpace(locale) ? whole.flatMap((bound) => atThaiSpaces(text, bound)) : whole;
 }
 
 /**

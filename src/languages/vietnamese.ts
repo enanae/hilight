@@ -1,5 +1,4 @@
 import { describe } from './describe';
-import { VIETNAMESE_FAMILY_WORDS } from './vietnamese-family-words';
 
 export const VIETNAMESE = describe({
   code: 'vi',
@@ -12,20 +11,18 @@ export const VIETNAMESE = describe({
       words: ['cáo', 'chó'],
       letters: 'Aa',
     },
+    // 25 Dec 2026: 283 words of news (NTREX), after short definitions of common words. Round 1 was 327 words of other text.
+    definitionScore: { fit: 94, misleading: 3, measured: '2026-12-25' },
+    phraseScore: { right: 79, misleading: 10, missed: 9.5, grammar: true, measured: '2026-12-17' },
   },
   writing: {
     commonWords: 'và của là có không một những được người cho trong với các này đã khi như thì mà để',
+    headingWords: { chapter: ['chương'], part: ['phần'] },
+  },
+  words: {
+    afterDividing: 'join syllables',
   },
   definitions: {
     nameOnWiktionary: 'Vietnamese',
-  },
-  wordPage: {
-    familyWordsForYou: VIETNAMESE_FAMILY_WORDS,
-    measureWords: 'yes',
-  },
-  practice: {
-    chooseForm: 'no',
-    wordsNeverChange: 'yes',
-    nounsHaveGender: 'no',
   },
 });

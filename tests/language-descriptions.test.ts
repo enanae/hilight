@@ -6,10 +6,12 @@ import { describe, expect, it } from 'vitest';
 import { LANGUAGES } from '../src/app/languages';
 import { descriptionOf } from '../src/languages/all';
 import { MOST_LANGUAGES } from '../src/languages/most-languages';
+import { readingDescriptionOf } from '../src/languages/reading/all';
+import { MOST_LANGUAGES_READING } from '../src/languages/reading/most-languages';
 import { capitalisesNouns, isRightToLeft, writtenWithoutSpaces } from '../src/languages/writing';
 
 /**
- * The languages that rely on the answer of most languages (src/languages/most-languages.ts), by question. For a new
+ * The languages that rely on the answer of most languages (most-languages.ts in src/languages/ and in src/languages/reading/), by question. For a new
  * language, answer each question here: add its code where the shared answer is right for it, or answer in its own file.
  */
 const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
@@ -52,25 +54,53 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'words.startWithApostrophe': 'da de en fi fr id it nb pl pt ru sv tr uk vi',
   'words.smallWordsInNames': 'da de en fi id nb pl ru sv tr uk vi',
   'practice.chooseForm': 'da de en es fi fr hi it nb nl pl pt ru sv uk',
+  'dictionaryForm.separateParticles': 'ar en es fi fr hi id it ja ko pl pt ru th tr uk vi zh',
+  'dictionaryForm.joinedWords': 'ar en es fr hi id it ja pl pt ru th tr uk vi zh',
+  'phrases.participleAfterHelpingVerb': 'ar da de en fi hi id ja ko nb nl pl ru sv th tr uk vi zh',
+  'phrases.commonestWords': 'da fi hi id it ja ko nl pl pt ru sv th tr uk vi zh',
+  'writing.alphabet': 'da de en es fi fr id it nb nl pl pt sv tr vi',
+  'writing.ownLetters': 'ar da de en es fi fr hi id it ko nb nl pl pt sv th tr vi zh',
+  'words.afterDividing': 'ar da de en es fi hi id it ko nb nl pl pt ru sv tr uk zh',
+  'words.smallerWords': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv tr uk vi',
+  'words.sentenceEndsWithSpace': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv tr uk vi zh',
+  'words.titlesWithFullStop': 'ar fi hi id ja ko pl ru sv th tr uk vi zh',
+  'writing.shortVowelsLeftOut': 'da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'dictionaryForm.otherSpellings': 'da de en es fi fr id it ja ko nb nl pl pt sv th tr uk vi zh',
+  'dictionaryForm.missingFromTable': 'ar da de en es fi fr hi it ja ko nb nl pl pt ru sv th vi zh',
+  'definitions.adjectives': 'ar de fi hi id ja ko th tr vi zh',
+  'definitions.articleNotPronoun': 'ar da de en fi hi id ja ko nb nl pl ru sv th tr uk vi zh',
+  'definitions.determinersBeforeNoun': 'ar da de en es fi hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'definitions.nounLikeNumber': 'ar da de en es fi fr hi id it ja ko nl pl pt ru sv th tr uk vi zh',
+  'definitions.infinitiveAfter': 'ar da de es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'definitions.nounsForActs': 'da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
+  'phrases.notThisPhrase': 'ar fi hi id ja ko pl ru th tr uk vi zh',
+  'phrases.patternEndsInsideWord': 'ar da de en es fi fr hi id it ko nb nl pl pt ru sv th tr uk vi zh',
+  'wordPage.besideTheWord': 'da en es fi fr hi id it ja nb nl pt ru sv th tr uk vi zh',
+  'wordPage.saidTwice': 'ar da de en es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk',
+  'offered.formExample': 'ar en fi hi id ja ko pl ru th tr uk vi zh',
+  'words.surelyNames': 'ar da de es fi fr hi id it ja ko nb nl pl pt ru sv th tr uk vi zh',
 };
 
 const NOT_OFFERED = ['lb', 'he', 'fa', 'ur', 'yi', 'ps', 'ckb', 'dv', 'lo', 'km', 'my', 'la', 'xx'];
-/** Each language's own file, by its code. */
-const SOURCES = Object.fromEntries(
-  Object.values(import.meta.glob<string>('../src/languages/*.ts', { query: '?raw', import: 'default', eager: true })).flatMap((text) => {
-    const code = /= describe\(\{\n  code: '(\w+)'/u.exec(text)?.[1];
-    return code ? [[code, text]] : [];
-  }),
-);
+/** What each language's own two files say, by its code. */
+const SOURCES: Record<string, string> = {};
+for (const text of Object.values(import.meta.glob<string>('../src/languages/**/*.ts', { query: '?raw', import: 'default', eager: true }))) {
+  const code = /= describe(?:Reading)?\(\{\n  code: '(\w+)'/u.exec(text)?.[1];
+  if (code) SOURCES[code] = (SOURCES[code] ?? '') + text;
+}
 const codes = [...LANGUAGES.map(({ code }) => code), ...NOT_OFFERED];
 
 describe('the descriptions of the languages', () => {
   it('has one for every language the app offers', () => {
-    expect(LANGUAGES.filter(({ code }) => descriptionOf(code)?.code !== code)).toEqual([]);
+    expect(LANGUAGES.filter(({ code }) => descriptionOf(code)?.code !== code || readingDescriptionOf(code)?.code !== code)).toEqual([]);
+  });
+
+  it('is in the two lists of languages when it has files', () => {
+    expect(LANGUAGES.map(({ code }) => code).sort()).toEqual(Object.keys(SOURCES).sort());
   });
 
   it('is asked every question: a language relies on a shared answer only where that is written down', () => {
-    const relying = Object.entries(MOST_LANGUAGES).flatMap(([area, answers]) =>
+    const relying = Object.entries({ ...MOST_LANGUAGES, ...MOST_LANGUAGES_READING }).flatMap(([area, answers]) =>
       Object.keys(answers).map((question) => {
         const own = (code: string) => new RegExp(`^    ${question}: `, 'mu').test(SOURCES[code]!);
         return [`${area}.${question}`, Object.keys(SOURCES).filter((code) => !own(code)).sort().join(' ')];

@@ -13,10 +13,19 @@ export const UKRAINIAN = describe({
       wordsInSentence: ['лисиця', 'собаку'],
       letters: 'Аа',
     },
+    // 24 Dec 2026, the first measurement: 440 words of 45 sentences, each from another document (UD Ukrainian IU: news, law,
+    // fiction, letters and web posts), judged by readers who had not built the definitions. Names are left out.
+    // The definitions written later that day are not counted here: on other text (317 words of translated news) they went
+    // from 94 / 2 to 94 / 1, but the judge was the one who had written them, who counts more kindly.
+    definitionScore: { fit: 84, misleading: 4, measured: '2026-12-24' },
+    phraseScore: 'not checked',
   },
   writing: {
     savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },
     commonWords: 'no',
+    alphabet: 'Cyrillic',
+    ownLetters: { letters: /[іїєґ]/iu },
+    headingWords: { chapter: ['розділ'], part: ['частина'] },
   },
   words: {
     hyphenJoins: 'yes',
@@ -60,8 +69,10 @@ export const UKRAINIAN = describe({
       ['ва', 'в', 'во'],
       ['а', ''],
     ],
+    missingFromTable: 'verbs with -ся',
   },
   definitions: {
     nameOnWiktionary: 'Ukrainian',
+    adjectives: 'before the noun',
   },
 });

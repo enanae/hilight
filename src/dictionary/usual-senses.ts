@@ -17,9 +17,10 @@
  * to the procedures…" (24 Dec 2026). These are the word's ordinary senses, so the sentence's translation chooses among
  * them and the dictionary's alike, unlike HiLight's definitions of grammar words (grammar-senses.ts).
  */
+import { missingFromTable } from '../languages/words';
+import { shortVowelsLeftOut } from '../languages/writing';
 import type { Definition, DictionaryEntry } from '../types';
 import { wordLists } from '../text/word-lists';
-import { primaryLanguage } from '../text/word-key';
 import { isVerbFrom } from '../forms/indonesian-words';
 import { arabicBareSpellings, arabicClassBySpelling, classFirst, isMadeFrom, isOfClass, type ArabicClass } from './arabic-word-class';
 
@@ -70,12 +71,12 @@ export function withUsualSenses(language: string, word: string, entry: Dictionar
   const usual = (key: string | undefined) => (key === undefined ? undefined : (senses.get(key) ?? senses.get(key.toLocaleLowerCase(language))));
   // Arabic spells several words alike, so there the spelling says which one is meant: by its own line in the file, which
   // comes before its dictionary word's (القدم is "foot", قدم "to present"), and by its shape (arabic-word-class.ts).
-  const arabic = primaryLanguage(language) === 'ar';
+  const arabic = shortVowelsLeftOut(language);
   const printed = arabic ? (usual(word) ?? (hasOwnSenses(entry, word) ? undefined : writtenWithoutArticle(word, usual))) : undefined;
   // HiLight's own words for exactly this spelling already are of the right kind.
   const kindKnown = !arabic || (printed?.written.length ?? 0) > 0;
   // Indonesian makes a verb from any word with me- or di-: menumpuk is "to stack", though tumpuk is first "pile" (26 Dec 2026).
-  const isIndonesianVerb = (dictionaryForm: string) => primaryLanguage(language) === 'id' && isVerbFrom(word, dictionaryForm);
+  const isIndonesianVerb = (dictionaryForm: string) => missingFromTable(language) === 'words with -nya, di- or said twice' && isVerbFrom(word, dictionaryForm);
   const kindBy = (dictionaryForm: string): ArabicClass | null => {
     if (isIndonesianVerb(dictionaryForm)) return 'verb';
     return kindKnown ? null : arabicClassBySpelling(word, dictionaryForm);

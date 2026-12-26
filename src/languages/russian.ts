@@ -12,10 +12,15 @@ export const RUSSIAN = describe({
       wordsInSentence: ['лиса', 'собаку'],
       letters: 'Аа',
     },
+    definitionScore: { fit: 89, misleading: 4, measured: '2026-12-24' },
+    phraseScore: { right: 99, misleading: 1, missed: 4, grammar: true, measured: '2026-12-15' },
   },
   writing: {
     savedSpelling: { marksLeftOut: { marks: STRESS_MARKS, name: 'stress marks' } },
     commonWords: 'no',
+    alphabet: 'Cyrillic',
+    ownLetters: { letters: /[ыэёъ]/iu },
+    headingWords: { chapter: ['глава'], part: ['часть'] },
   },
   words: {
     hyphenJoins: 'yes',
@@ -55,9 +60,11 @@ export const RUSSIAN = describe({
       ['ва', 'в', 'во'],
       ['а', ''],
     ],
+    otherSpellings: 'without the dots of ё',
   },
   definitions: {
     nameOnWiktionary: 'Russian',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
+    adjectives: 'before the noun',
   },
 });

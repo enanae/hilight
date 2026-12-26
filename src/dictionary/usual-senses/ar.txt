@@ -2401,3 +2401,8 @@
 قل	Verb	to be less, to be few
 جاري	Adjective	ongoing, current
 جاري	Noun	my neighbour
+تفضل	prefer
+خيار	choice
+سحب	withdraw
+شعرها	hair
+وحيد	only

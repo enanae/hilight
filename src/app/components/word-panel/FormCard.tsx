@@ -4,6 +4,7 @@
  * shows the imperfect, yo vivía beside nosotros vivíamos; "casa" shows la casa, las casas. The whole table stays on the
  * Vocabulary word page. No ruled rows (Ane rejected hairline lists in the panel): the cells stand in a plain grid.
  */
+import { shortVowelsLeftOut } from '../../../languages/writing';
 import { Fragment, type JSX } from 'preact';
 import { layParadigm, type FoundCard, type LaidCard, type LaidCell, type LaidTable } from '../../../forms/paradigm-layout';
 import type { ParadigmTable } from '../../../forms/paradigms';
@@ -24,7 +25,7 @@ export function cardHolding(tables: readonly LaidTable[], printed: string, lang:
   // A vowelled print that no form's vowels fit is no form of this word's table: no card rather than a wrong one.
   const same = !vowelled ? sameLetters : anyAgrees ? agrees : () => false;
   // Written without vowels, one Arabic spelling is most often several persons: رفضت is "she", "I" and "you refused".
-  const severalPersons = primaryLanguage(lang) === 'ar';
+  const severalPersons = shortVowelsLeftOut(lang);
   const found = tables.flatMap((table) =>
     table.groups.flatMap((group) =>
       group.cards

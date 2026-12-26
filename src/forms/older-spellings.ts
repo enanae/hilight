@@ -14,15 +14,12 @@
  */
 
 import { descriptionOf } from '../languages/all';
-import type { OlderSpellings, SpellingChange } from '../languages/shape';
+import { known, type OlderSpellings, type SpellingChange } from '../languages/shape';
 
 const VOWELS = 'aeiouyæøå';
 
 /** The language's older spellings, or undefined where its description has none. */
-function olderSpellings(language: string): OlderSpellings | undefined {
-  const older = descriptionOf(language)?.dictionaryForm?.olderSpellings;
-  return typeof older === 'object' ? older : undefined;
-}
+const olderSpellings = (language: string): OlderSpellings | undefined => known(descriptionOf(language)?.dictionaryForm?.olderSpellings);
 
 /** Whether the language's books may be in an older spelling. */
 export const hasOlderSpellings = (language: string): boolean => olderSpellings(language) !== undefined;

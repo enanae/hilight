@@ -12,23 +12,32 @@ export const ARABIC = describe({
       words: ['الثعلب', 'الكلب'],
       letters: 'أب',
     },
+    // 24 Dec 2026: 347 words of 18 news articles from this summer, after the second round (plain definitions of common
+    // words, and words cut in the wrong place). The version before it was 87 / 6 on the same words. The first round
+    // measured 84 / 5 on other text.
+    definitionScore: { fit: 93, misleading: 4, measured: '2026-12-25' },
+    phraseScore: 'not checked',
   },
   writing: {
     savedSpelling: { marksLeftOut: { marks: ARABIC_MARKS, name: 'vowel marks' } },
     bookFont: { family: 'Scheherazade New', sample: 'ب' },
     rightToLeft: 'yes',
     commonWords: 'no',
+    alphabet: 'Arabic',
+    headingWords: { chapter: ['الفصل'], part: ['الجزء'] },
+    shortVowelsLeftOut: 'yes',
   },
   words: {
     joinedByApostrophe: 'no',
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
   },
+  dictionaryForm: {
+    otherSpellings: 'without hamza',
+  },
   definitions: {
     nameOnWiktionary: 'Arabic',
     searchFindsForm: { value: 'no', measured: '2026-11' },
-  },
-  practice: {
-    chooseForm: 'not checked',
+    nounsForActs: 'yes',
   },
 });

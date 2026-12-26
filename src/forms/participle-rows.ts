@@ -9,14 +9,12 @@
  * language's list of usual words (src/forms/usual/), and its other forms stay with it.
  */
 import { descriptionOf } from '../languages/all';
-import type { AgreeingParticiples } from '../languages/shape';
+import { known, type AgreeingParticiples } from '../languages/shape';
 import type { FormTable } from './table';
 
 /** How the language's participles agree with a noun, where they are filed apart from their verb. */
-const agreeingParticiplesOf = (language: string): AgreeingParticiples | undefined => {
-  const rule = descriptionOf(language)?.dictionaryForm?.agreeingParticiples;
-  return typeof rule === 'object' ? rule : undefined;
-};
+const agreeingParticiplesOf = (language: string): AgreeingParticiples | undefined =>
+  known(descriptionOf(language)?.dictionaryForm?.agreeingParticiples);
 
 /** The verb a participle's agreeing form belongs to, or null. `firstOf` is the dictionary form a spelling follows. */
 export function verbOfAgreeingParticiple(language: string, spelling: string, firstOf: (key: string) => string | undefined): string | null {

@@ -12,15 +12,23 @@ export const HINDI = describe({
       wordsInSentence: ['लोमड़ी', 'कुत्ते'],
       letters: 'क',
     },
+    // 16 Dec 2026: measured again on new text (Finnish on a novel), averaged with 15 Dec; Korean after its name fix.
+    definitionScore: { fit: 85, misleading: 2, measured: '2026-12-16' },
+    phraseScore: 'not checked',
   },
   writing: {
     bookFont: { family: 'Eczar', sample: 'क' },
     commonWords: 'no',
+    alphabet: 'Devanagari',
+    headingWords: { chapter: ['अध्याय'], part: ['भाग'] },
   },
   words: {
     joinedByApostrophe: 'no',
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
+  },
+  dictionaryForm: {
+    otherSpellings: 'without nukta',
   },
   definitions: {
     nameOnWiktionary: 'Hindi',

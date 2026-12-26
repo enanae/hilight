@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { TABLE_SPLITS_ONLY, compoundSplits, isPrefix, isSuffix, mayBeParts, tableSplit } from '../src/dictionary/compounds';
+import { compoundSplits, isPrefix, isSuffix, mayBeParts, readsOnlyPartsInTheTable, tableSplit } from '../src/dictionary/compounds';
 import { useGrammarLists } from '../src/text/grammar-lists';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
 
@@ -173,8 +173,8 @@ describe('Finnish compounds are read only through the table of forms', () => {
   });
 
   it('is the only way Finnish compounds are read', () => {
-    expect(TABLE_SPLITS_ONLY.has('fi')).toBe(true);
-    expect(TABLE_SPLITS_ONLY.has('nb')).toBe(false);
+    expect(readsOnlyPartsInTheTable('fi')).toBe(true);
+    expect(readsOnlyPartsInTheTable('nb')).toBe(false);
   });
 });
 

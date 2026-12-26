@@ -16,9 +16,10 @@
  */
 import { everyForm, loadedParadigms } from '../forms/paradigms';
 import { grammarLists } from './grammar-lists';
-import { isNounAfterHave, isParticipleAfterHelpingVerb, isStateAfterToBe } from './helping-verbs';
+import { afterToBe, isNounAfterHave, isParticipleAfterHelpingVerb } from './helping-verbs';
 import { modernForm } from '../forms/registry';
-import { primaryLanguage } from './word-key';
+import { descriptionOf } from '../languages/all';
+import { known } from '../languages/shape';
 
 /** The class the analysers name an adjective-or-adverb slot by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const AFTER_DEGREE_WORD = 'adjective or adverb';
@@ -51,34 +52,15 @@ export const NOT_A_VERB = 'noun, adjective or adverb';
 /** An Arabic word that describes the noun before it (class-in-sentence.ts), where the dictionary has it as an adjective. */
 export const ADJECTIVE_OF_ITS_NOUN = 'adjective, else noun';
 
-/**
- * The languages that put an adjective between an article and its noun and write the noun with no capital. Of the words
- * that can be a noun and an adjective or a number, after an article or a noun-after word and before an ordinary word,
- * the share that are not nouns (Universal Dependencies, dev and test, 23 Dec 2026): English 450 of 479, Danish 45 of 47,
- * Norwegian 228 of 240, Swedish 38 of 42, Dutch 54 of 68. German nouns are told by their capital.
- * Russian 395 of 464, Polish 400 of 501 (UD, 24 Dec 2026: красном in "в красном песке" was "a member of the Red
- * Guard"); not Finnish or Turkish, where the count does not say so.
- */
-const ADJECTIVE_BEFORE_NOUN: ReadonlySet<string> = new Set(['en', 'da', 'nb', 'nn', 'sv', 'nl', 'ru', 'uk', 'pl']);
-
-/**
- * The languages that put most adjectives after the noun, and only some before it ("un fuerte deseo", but "un deseo
- * fuerte"). There a word counted before nouns (the before-noun list) is read as the adjective, where an ordinary word
- * follows, and any other word as the noun. Such words are not nouns in Spanish 323 of 329, French 139 of 139, Italian
- * 191 of 191 and Portuguese 78 of 79 (Universal Dependencies, dev and test, 26 Dec 2026). "Sentía un fuerte deseo"
- * showed fuerte as "fort, stronghold".
- */
-const SOME_ADJECTIVES_BEFORE_NOUN: ReadonlySet<string> = new Set(['es', 'fr', 'it', 'pt']);
-
-/** French "un certain temps" is "some time": before a noun, the word is a determiner, not the adjective "sure". */
-const FRENCH_CERTAIN: ReadonlySet<string> = new Set(['certain', 'certaine']);
+/** What the language's description says about the classes of words. */
+const wordClasses = (lang: string) => descriptionOf(lang)?.definitions;
 
 /** Whether a word between an article and an ordinary word is the adjective of that word. */
 function describesNextWord(word: string | undefined, lang: string): boolean {
   if (mostlyNoun(word, lang)) return false;
-  const language = primaryLanguage(lang);
-  if (ADJECTIVE_BEFORE_NOUN.has(language)) return true;
-  return SOME_ADJECTIVES_BEFORE_NOUN.has(language) && word !== undefined && grammarLists(lang).has('before-noun', word.toLowerCase());
+  const adjectives = wordClasses(lang)?.adjectives;
+  if (adjectives === 'before the noun') return true;
+  return adjectives === 'some before the noun' && word !== undefined && grammarLists(lang).has('before-noun', word.toLowerCase());
 }
 
 /** "A" and "some": the word after one is the noun, not a number (French "un cent", a cent). */
@@ -90,18 +72,19 @@ const INDEFINITE: ReadonlySet<string> = new Set(['un', 'una', 'uno', 'une', 'uno
  * Italian "i venti" is the winds, "il venti maggio" and "con venti gatti" the number.
  */
 function numberMayStand(last: string, word: string | undefined, lang: string): boolean {
-  if (ADJECTIVE_BEFORE_NOUN.has(primaryLanguage(lang)) || INDEFINITE.has(last)) return false;
-  return !(primaryLanguage(lang) === 'it' && last === 'i' && word === 'venti');
+  if (wordClasses(lang)?.adjectives === 'before the noun' || INDEFINITE.has(last)) return false;
+  return !(last === 'i' && word === 'venti');
 }
 
-/** Norwegian "et tre", "et stort tre" (Nynorsk "eit tre"): a tree. "Under et tre sitter en rev" was "three" (26 Dec 2026). */
-const NORWEGIAN_A_TREE = /(?<!\p{L})ei?t\s+(?:\p{L}+t\s+|lite\s+)?$/iu;
-const isNorwegianTree = (before: string, word: string | undefined, lang: string): boolean =>
-  word === 'tre' && ['nb', 'nn', 'no'].includes(primaryLanguage(lang)) && NORWEGIAN_A_TREE.test(before);
+/** Whether the word is a noun that is also a number, after words that make it the noun: Norwegian "et tre", a tree. */
+function isNounLikeNumber(before: string, word: string | undefined, lang: string): boolean {
+  const fact = known(wordClasses(lang)?.nounLikeNumber);
+  return fact !== undefined && word === fact.noun && fact.after.test(before);
+}
 
 /**
- * The class after an article or another word a noun follows. In a language of ADJECTIVE_BEFORE_NOUN, where the next word is an ordinary word too, the
- * word before it is its adjective: "an annual contest" showed "a plant that only lives for one year". Of 347 such words
+ * The class after an article or another word a noun follows. Where adjectives stand before the noun
+ * and the next word is an ordinary word too, the word is its adjective: "an annual contest" showed "a plant that only lives for one year". Of 347 such words
  * that can be both, 332 are adjectives (UD English EWT and GUM, dev and test, 23 Dec 2026). A word that is nearly always a
  * noun stays one: "the money belonging to them" showed money as "cool; excellent".
  */
@@ -111,7 +94,8 @@ function classBeforeNoun(last: string, after: string, lang: string, word?: strin
   const next = /^\s+(\p{Ll}+)(?![\p{L}'’])/u.exec(after)?.[1];
   const lists = grammarLists(lang);
   if (next === undefined || lists.has('grammar', next) || lists.has('mostly-verb', next)) return noun;
-  return primaryLanguage(lang) === 'fr' && word !== undefined && FRENCH_CERTAIN.has(word.toLowerCase()) ? 'determiner' : BEFORE_NOUN;
+  const isDeterminer = word !== undefined && known(wordClasses(lang)?.determinersBeforeNoun)?.has(word.toLowerCase());
+  return isDeterminer ? 'determiner' : BEFORE_NOUN;
 }
 
 /** Whether the word is nearly always a noun in counted text, whatever stands beside it. */
@@ -141,18 +125,6 @@ function afterSubjectAtClauseStart(before: string, last: string, lang: string): 
 }
 
 /**
- * Spanish and Portuguese "to be" for how something is just now: "está [ocupado]" is "busy", where the verb "to occupy" was
- * shown (26 Dec 2026). The adjective where the dictionary has one, else the verb ("está [haciendo]"), and never a noun ("está
- * [hecho]", not "fact"); the sentence's translation chooses among both.
- */
-const FORMS_OF_ESTAR = /^(?:estoy|estás?|estamos|están|estab(?:a|as|an)|estábamos|estuv(?:o|e|ieron|imos)|estar|est(?:é|én)|estou|estão|estav(?:a|am|as)|estávamos|estev(?:e|am)|estiveram|esteja|estejam)$/u;
-/** "Está [arriba]", upstairs, not the verb "to dock"; "está [cerca]", near, not "fence"; "está [demasiado] quente", too hot. */
-const ADVERB_AFTER_ESTAR = new Set('arriba abajo cerca lejos fuera dentro acima abaixo perto longe fora demasiado medio meio'.split(' '));
-/** "Está [considerado] como un clásico", regarded, not the adjective "considerate". */
-const CONSIDERED = /^considerad[oa]s?$/u;
-const isAfterEstar = (last: string, lang: string): boolean => ['es', 'pt'].includes(primaryLanguage(lang)) && FORMS_OF_ESTAR.test(last);
-
-/**
  * The word's class from the word before it (the sentence's text before the word), when that says it; else undefined.
  * `grammarWord`: the word is one of the language's grammar words, which an article does not make a noun ("una de las":
  * de, whose dictionary lists the letter D as a noun). `word`, when given, is the word itself: after an article, one the
@@ -167,35 +139,24 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   const last = words[words.length - 1];
   const second = words.length === 2 ? words[0] : undefined;
   const lists = grammarLists(lang);
-  if (isNorwegianTree(before, word, lang)) return AFTER_ARTICLE;
+  if (isNounLikeNumber(before, word, lang)) return AFTER_ARTICLE;
   if (last && lists.has('degree', last)) return AFTER_DEGREE_WORD;
   if (!grammarWord && last && beforeInfinitive(last, second, lang)) return BEFORE_INFINITIVE;
-  if (!grammarWord && last === 'to' && primaryLanguage(lang) === 'en' && !mostlyNoun(word, lang)) return BEFORE_INFINITIVE;
+  if (!grammarWord && last && last === wordClasses(lang)?.infinitiveAfter && !mostlyNoun(word, lang)) return BEFORE_INFINITIVE;
   if (!grammarWord && last && afterSubjectAtClauseStart(before, last, lang)) return BEFORE_INFINITIVE;
   if (!last || grammarWord) return undefined;
   if (isNounAfterHave(last, lang, word)) return AFTER_ARTICLE;
   if (isParticipleAfterHelpingVerb(last, second, lang, word)) return BEFORE_INFINITIVE;
-  if (isStateAfterToBe(last, lang, word, after)) return ADJECTIVE_BEFORE_VERB;
+  const place = afterToBe(last, lang, word, after);
+  if (place) return place === 'adverb' ? place : ADJECTIVE_BEFORE_VERB;
   // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
   if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
   if (lists.has('articles', last)) return classBeforeNoun(last, after, lang, word);
   // Words after which a noun or a verb is nearly always the one, as counted in real text ("i frykt", "har landet").
   if (lists.has('noun-after', last)) return classBeforeNoun(last, after, lang, word);
-  if (isAfterEstar(last, lang) && !CONSIDERED.test(word ?? '')) return word !== undefined && ADVERB_AFTER_ESTAR.has(word) ? 'adverb' : ADJECTIVE_BEFORE_VERB;
   if (lists.has('verb-after', last)) return BEFORE_INFINITIVE;
   return second && lists.has('articles', second) && (lists.has('before-noun', last) || isAdjectiveForm(last, lang)) ? AFTER_ARTICLE : undefined;
 }
-
-/**
- * The languages where a word that may be "the" or "her, them" is the article unless a word that can only stand before a
- * verb comes first: in French a verb has its subject or "ne" before the pronoun, and "sans le savoir" is "without knowing".
- */
-const ARTICLE_UNLESS_AFTER: Readonly<Record<string, ReadonlySet<string>>> = {
-  fr: new Set(['qui', 'ne', 'n', 'on', 'sans', 'me', 'te', 'se', 'nous', 'vous', 'je', 'tu', 'il', 'elle', 'ils', 'elles']),
-  it: new Set(['che', 'non', 'me', 'te', 'se', 'ce', 've']),
-};
-/** The languages where it is surely the article only after a preposition ("de la llama"; "La llama" may be "he calls her"). */
-const ARTICLE_AFTER_PREPOSITION: ReadonlySet<string> = new Set(['es', 'pt']);
 
 /** A word that may be an article or a pronoun, right before the word: with its space, or with its apostrophe ("l'aide"). */
 const MAY_BE_ARTICLE = /(?<!\p{L})(?:(\p{L}+)[^\p{L}]+)?(\p{L}+(?:['’]|(?=\s+$)))\s*$/u;
@@ -217,10 +178,9 @@ export function classAfterArticleOrPronoun(before: string, lang: string, word: s
   const last = printed?.replace('’', "'");
   if (last === undefined || !lists.has('articles-or-pronouns', last)) return undefined;
   if (/^-/u.test(after) || (last === 'gli' && !ITALIAN_AFTER_GLI.test(word))) return undefined;
-  const language = primaryLanguage(lang);
-  const isArticle = ARTICLE_UNLESS_AFTER[language]
-    ? earlier === undefined || !ARTICLE_UNLESS_AFTER[language].has(earlier)
-    : ARTICLE_AFTER_PREPOSITION.has(language) && earlier !== undefined && lists.has('prepositions', earlier);
+  const rule = wordClasses(lang)?.articleNotPronoun;
+  const unlessAfter = typeof rule === 'object' ? rule.unlessAfter : undefined;
+  const isArticle = unlessAfter ? earlier === undefined || !unlessAfter.has(earlier) : rule === 'after a preposition' && earlier !== undefined && lists.has('prepositions', earlier);
   if (!isArticle) return undefined;
   const next = /^\s+(\p{L}+)/u.exec(after)?.[1]?.toLowerCase();
   return next === undefined || isGrammarWord(next) || lists.has('prepositions', next) ? NOUN_OR_NUMBER : NOT_A_VERB;
