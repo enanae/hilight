@@ -240,7 +240,7 @@ const UKRAINIAN_SINCE_26_DEC = ['білок', 'вія', 'капелюх', 'пл�
 
 /** The Polish spellings the list named no word for before 26 Dec 2026 (poszła "she went" was "get out", woli of wola "ox"). */
 const POLISH_SINCE_26_DEC = `
-  da dali dno dudy dziedzina dzieją dzwony jada jadać jaka kogo krzakach krzywi kur kura kury laska lepiej lewa lewy
+  padłem sprzedaj da dali dno dudy dziedzina dzieją dzwony jada jadać jaka kogo krzakach krzywi kur kura kury laska lepiej lewa lewy
   leżeli lina marka marszałka masz matura miała młodszych nożny ogródek pana pani panie panią pewna pewny poczuć podane
   podejść podobają podobać pomocy poszedł poszli poszła poszło powierzchnia powstać praktyka przestrzeń przyjaciółka
   przyznawać płynąć rany robota robotnicy robotników rosnąć rosły ruda rudy skazać starczy starczyć starsza
@@ -320,24 +320,34 @@ const SPANISH_SINCE_26_DEC = `
 const SPANISH_UNDER_VERBS: readonly (readonly [spelling: string, verb: string])[] = [['privado', 'privar'], ['privada', 'privar'], ['ocupado', 'ocupar'], ['ocupada', 'ocupar'], ['supuesto', 'suponer'], ['empleado', 'emplear'], ['empleada', 'emplear'], ['empleadas', 'emplear']];
 const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_SINCE_26_DEC)(today), ...SPANISH_UNDER_VERBS]);
 
+const words = (text: string): readonly string[] => text.split(' ');
 /** Spellings the lists named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother", dit "says" "a saying"). */
-const PORTUGUESE_SINCE_2_5 = ['conta', 'contas'];
+const PORTUGUESE_SINCE_2_5 = words(
+  'abro achas amas amo basto bata causo cobro conta contas digamos dê dêem escolho estai falo levante mando nado nego oiça olhas perca recuso saí suba tento toco tomo trago valha vario',
+);
 const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
 /** करो "do" was a form of कर "tax". */
 const HINDI_SINCE_2_5 = ['करो', 'खोजें', 'खोजो', 'बदलो', 'जोड़ो', 'भूलें', 'जांचें'];
 const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde'];
 const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne'];
 const FRENCH_SINCE_2_5 = ['dit', 'm', 'vit'];
-const ITALIAN_SINCE_2_5 = ['americana', 'metropolitana', 'operatori'];
+const ITALIAN_SINCE_2_5 = words(
+  'affronto americana ami amo cado cerco cito compro do esca feci metropolitana operatori pago passino pongo provino ricordino scrivano temo vendo',
+);
 const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
-const RUSSIAN_SINCE_2_5 = ['повести'];
+const RUSSIAN_SINCE_2_5 = ['повести', 'правь', 'помести', 'дари', 'считай'];
 const DUTCH_SINCE_2_5 = ['opvallend'];
-const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'miente', 'poderes', 'sienta', 'vete', 'vives'];
+const SPANISH_SINCE_2_5 = words(
+  'aplique añada bebo buena cante caí cierro comento considerada corro crees cruza dale detente devuelta empiece empiezo enseño entrego escapo escriba escucho invite invito luche m mala mato miente miro muera pagué poderes pongo prestas presto quedo sales sepa separo sienta toco tomo vendo verme vete vivamos vivan vives viváis',
+);
 
-/** buenas "good" was a form of buena "inheritance", crea "creates" of creer "to believe". */
-const spanishAt2_5 = (today: Usual): Usual => new Map(before(SPANISH_SINCE_2_5)(today)).set('buenas', 'buena').set('crea', 'creer');
+/** buenas "good" was a form of buena "inheritance", crea "creates" of creer "to believe", apuesto "I bet" of aponer "to appose". */
+const spanishAt2_5 = (today: Usual): Usual => new Map(before(SPANISH_SINCE_2_5)(today)).set('buenas', 'buena').set('crea', 'creer').set('apuesto', 'aponer');
 /** lot "let" was a form of late "to pretend". */
 const norwegianAt2_5 = (today: Usual): Usual => new Map(before(NORWEGIAN_SINCE_2_5)(today)).set('lot', 'late');
+
+/** guardo "I look" was a form of sguardo "glance". */
+const italianAt2_5 = (today: Usual): Usual => new Map(before(ITALIAN_SINCE_2_5)(today)).set('guardo', 'sguardo');
 
 const polishBefore26Dec = (today: Usual): Usual =>
   new Map([...before(POLISH_SINCE_26_DEC)(today)].filter(([spelling, word]) => word !== spelling || !/[nc]ie$/u.test(spelling) || POLISH_IN_NIE_BEFORE_26_DEC.includes(spelling)))
@@ -362,7 +372,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   uk: [before(UKRAINIAN_SINCE_26_DEC)],
   pl: [polishBefore26Dec],
   sv: [before([...SWEDISH_SINCE_24_DEC, ...SWEDISH_SINCE_2_5]), before(SWEDISH_SINCE_2_5)],
-  it: [before([...ITALIAN_SINCE_24_DEC, ...ITALIAN_SINCE_2_5]), before(ITALIAN_SINCE_2_5)],
+  it: [(today) => before(ITALIAN_SINCE_24_DEC)(italianAt2_5(today)), italianAt2_5],
   fr: [before([...FRENCH_SINCE_24_DEC, ...FRENCH_SINCE_2_5]), before(FRENCH_SINCE_2_5)],
   // basta "enough" was a form of bastar until 26 Dec 2026.
   pt: [
