@@ -28,6 +28,8 @@ interface Place {
   /** The word before that one; undefined where a clause starts between them. */
   earlier?: string;
   startsSentence: boolean;
+  /** Whether the sentence ends in a question mark. */
+  asks: boolean;
   /** The word right after; undefined at the end of a clause. */
   next?: string;
   nextPrinted?: string;
@@ -237,15 +239,20 @@ const FRENCH = romanceRules({
   insideClause: true,
   beforeNoun: words('mon ma mes ton ta tes son sa ses notre votre leur ce cet cette ces'),
 });
-const ITALIAN = romanceRules({
-  articles: words("il lo i gli un uno una l'"),
-  verbAfterPreposition: /[aei]r(?:e|si|l[aeio]|n?e|mi|ti|ci|vi)?$/u,
-  notPrepositions: words('come'),
-  notBeforeArticle: /[ts][oaie]$/u,
-  insideClause: false,
-  beforeNoun: words('questo questa quel quella mio mia suo sua tuo tua'),
-  conjunctions: words('e ed ma che quando se perché mentre poi'),
-});
+const ITALIAN_AFTER_HOW_MUCH = words('costa costano dura pesa vale manca resta');
+const ITALIAN: readonly Rule[] = [
+  // "Dove [abiti]?", "Quanto [costa]?"
+  [({ last, word }) => last === 'dove' || (last === 'quanto' && ITALIAN_AFTER_HOW_MUCH.has(word)), VERB],
+  ...romanceRules({
+    articles: words("il lo i gli un uno una l'"),
+    verbAfterPreposition: /[aei]r(?:e|si|l[aeio]|n?e|mi|ti|ci|vi)?$/u,
+    notPrepositions: words('come'),
+    notBeforeArticle: /[ts][oaie]$/u,
+    insideClause: false,
+    beforeNoun: words('questo questa quel quella mio mia suo sua tuo tua'),
+    conjunctions: words('e ed ma che quando se perché mentre poi'),
+  }),
+];
 const PORTUGUESE = romanceRules({
   articles: words('o os um uma as'),
   verbAfterPreposition: /[aeioô]r(?:-|em$|es$|$)|^(?:tê|vê|dá)/u,
@@ -342,6 +349,8 @@ const DUTCH_AFTER_HIS = words('eigen eerste tweede laatste grote nieuwe hele twe
 const DUTCH_PLURAL = /(?:en|s)$/u;
 const DUTCH_PAST_PARTICIPLE = /^(?:ge|be|ver|ont|her).*(?:[td]|en)$|.ge.*(?:[td]|en)$/u;
 const isPluralSubject = (place: Place): boolean => ends(DUTCH_PLURAL, place.last) && !isGrammarWord(place.last, place.lists) && !afterPreposition(place);
+/** After "were" in a question: "Var du där?" */
+const SWEDISH_SUBJECT_OR_ARTICLE = words('jag du han hon den det vi ni de dom man en ett min mitt din ditt hans hennes deras alla någon något ingen inget inte detta denna dessa');
 /** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
 const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
   da: {
@@ -353,7 +362,11 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
   },
   // Like: "just as, equally" 180 of 182; "to like" after a modal verb (classFromWordBefore).
   nb: { få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
-  sv: { få: SWEDISH_FEW_OR_GET },
+  sv: {
+    få: SWEDISH_FEW_OR_GET,
+    // "[Var] bor du?" (where); "[Var] du där?" (were).
+    var: [[({ startsSentence, asks, next }) => startsSentence && asks && next !== undefined && !SWEDISH_SUBJECT_OR_ARTICLE.has(next), 'adverb']],
+  },
   nl: {
     zijn: [
       // Right for 1,843 of 2,026; before, every one was shown as "are, be", which 981 are not.
@@ -380,6 +393,7 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
 /** The last two words before, a number counted as one ("efter 5 [mål]"). */
 const LAST_WORDS = /(?:([\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*)\s+)?([\p{L}\p{N}][\p{L}\p{M}\p{N}-]*(?:['’](?=$)|(?=\s+$)))\s*$/u;
 const SENTENCE_START = /(?:^|[.!?…:]["»”']?\s)\s*[¿¡"«“'—–-]*\s*$/u;
+const ASKS = /^[^.!?…]*\?/u;
 const NEXT_WORD = /^\s+(l['’]|\p{L}[\p{L}\p{M}-]*)/iu;
 
 function placeOf(before: string, lang: string, printed: string, after: string): Place {
@@ -393,6 +407,7 @@ function placeOf(before: string, lang: string, printed: string, after: string): 
     lastPrinted: last,
     earlier: plain(earlier),
     startsSentence: SENTENCE_START.test(before),
+    asks: ASKS.test(after),
     next: plain(next),
     nextPrinted: next,
     lists: grammarLists(lang),
