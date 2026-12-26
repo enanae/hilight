@@ -50,6 +50,14 @@ async function openPattern(page) {
   await page.click(last.x, last.y);
 }
 
+/**
+ * The Japanese page is read with the language pack and nothing covers it. The words are ready a moment before the
+ * loading page lifts, and a word held in that moment is not held in the book (1 run in 50, 26 Dec 2026).
+ */
+async function patternPageShown(page) {
+  await page.waitFor(() => window.__e2e.words('行かなければ').length > 0 && !document.querySelector('.hl-loading-overlay.first'), { message: 'the page read with the language pack', timeout: 30_000 });
+}
+
 export async function phoneTheVerbAPatternEndsInNamesThePatternInItsRowOfEndings(ctx) {
   // The coordinator's screenshot, 17 Dec 2026: 変えなければ of 変えなければならない showed its endings 〜ない + 〜ば
   // ("if not"), not "must". The verb stays its own word (Ane, 12 Dec); the row under it names the pattern its end is.
@@ -69,7 +77,7 @@ export async function phoneTheVerbAPatternEndsInNamesThePatternInItsRowOfEndings
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.japanesePattern, { timeout: 30_000 });
-  await page.waitFor(() => window.__e2e.words('行かなければ').length > 0, { message: 'the page read with the language pack', timeout: 30_000 });
+  await patternPageShown(page);
   const verb = await page.wordRect('行かなければ', 0, { scroll: true });
   await page.longPress(verb.x, verb.y);
   await page.waitFor(() => /〜なければならない/.test(window.__e2e.popup()?.querySelector('.word-panel-low-parts')?.textContent ?? ''), { message: 'the row of endings names the pattern', timeout: 10_000 });
@@ -91,7 +99,7 @@ export async function phoneAWordWithNoDefinitionKeepsItsRowOfEndings(ctx) {
   await page.reload();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden)'), { message: 'the upload screen' });
   await page.openBook(ctx.books.japanesePattern, { timeout: 30_000 });
-  await page.waitFor(() => window.__e2e.words('行かなければ').length > 0, { message: 'the page read with the language pack', timeout: 30_000 });
+  await patternPageShown(page);
   const verb = await page.wordRect('行かなければ', 0, { scroll: true });
   await page.longPress(verb.x, verb.y);
   await page.waitFor(() => /No definition was found.|Is it a name/.test(window.__e2e.popup()?.textContent ?? ''), { message: 'the line without a definition', timeout: 10_000 });
