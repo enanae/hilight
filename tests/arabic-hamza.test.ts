@@ -25,6 +25,13 @@ describe('Arabic written without its hamza (held-out checks, 14 and 15 Dec 2026)
     expect(tableForm('ar', 'كتاب')).toBeNull();
   });
 
+  it('reads a word written with a hamza the dictionary has not as the word without it (26 Dec)', () => {
+    setFormTable('ar', table('اجتماع', 'والى'));
+    expect(tableForm('ar', 'إجتماع')).toBe('اجتماع');
+    expect(tableForm('ar', 'وإلى')).toBeNull();
+    expect(tableForm('ar', 'إكس')).toBeNull();
+  });
+
   it('reads the common words news text writes without hamza as those words, before a rarer word the table has (new text, 15 Dec)', () => {
     const forms = table('مسى 0امس|0', 'ال 0ام|0', 'أن');
     setFormTable('ar', forms);

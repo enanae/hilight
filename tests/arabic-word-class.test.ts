@@ -19,6 +19,13 @@ describe('what an unvowelled Arabic spelling says about the kind of word', () =>
     for (const word of ['يضع', 'تضع', 'سيضع', 'ونضع', 'وضعت', 'وضعوا']) expect(arabicClassBySpelling(word, 'وضع'), word).toBe('verb');
   });
 
+  it('"I", a command and "me" are written onto a verb (26 Dec 2026)', () => {
+    for (const [word, dictionaryForm] of [['أشرح', 'شرح'], ['سأشرح', 'شرح'], ['أضع', 'وضع'], ['أدور', 'دار'], ['احجز', 'حجز'], ['خبرني', 'خبر'], ['وصلتني', 'وصل']] as const) {
+      expect(arabicClassBySpelling(word, dictionaryForm), word).toBe('verb');
+    }
+    expect(arabicClassBySpelling('أشهر', 'شهر')).toBeNull();
+  });
+
   it('says nothing about the dictionary form, a plural, or letters that are the word\'s own', () => {
     expect(arabicClassBySpelling('وضع', 'وضع')).toBeNull();
     expect(arabicClassBySpelling('أعمال', 'عمل')).toBeNull();

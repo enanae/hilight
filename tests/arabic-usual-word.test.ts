@@ -16,6 +16,8 @@ const PAGES: Readonly<Record<string, string>> = {
   تصبح: 'to sleep in the morning',
   أصبح: 'to become',
   عش: 'nest',
+  أسمع: 'to make hear',
+  سمع: 'to hear',
 };
 
 function wiktionary(input: RequestInfo | URL): Response {
@@ -40,6 +42,10 @@ describe('an unvowelled Arabic spelling that fits two dictionary words (23 Dec 2
   it('opens the word modern text means by it', async () => {
     expect(await firstDefinition('كتبت')).toEqual(['كتب', 'to write']);
     expect(await firstDefinition('تصبح')).toEqual(['أصبح', 'to become']);
+  });
+
+  it('opens it too after "and" and the future\'s س: وأسمع is "and I hear"', async () => {
+    for (const word of ['أسمع', 'وأسمع', 'سأسمع']) expect(await firstDefinition(word), word).toEqual(['سمع', 'to hear']);
   });
 
   it('goes by its own page as before when the list does not have it', async () => {

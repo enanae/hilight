@@ -19,6 +19,23 @@ const BEFORE_PRESENT = /^[وف]?[سل]?(?=[يتن])/u;
 /** The ending of a verb in the past: "she", "I" or "you" (وضعت), "they" (وضعوا). The plural ـات is a noun's. */
 const PAST = /(?:[^ا]ت|وا)$/u;
 
+/** The alif of a command (احجز "book!", of حجز "to book; booking"), after و or ف. */
+const COMMAND = /^[وف]?ا/u;
+
+/** The أ of "I" in the present (أشرح "I explain"), after و, ف or the future's س. */
+const I_DO = /^[وف]?س?أ/u;
+/** Plurals that begin with أ too: أشهر is "months", not "I make famous". */
+const PLURALS_IN_ALIF = new Set(['أشهر', 'أنفس', 'أعين', 'أسهم', 'أبحر', 'أسطر', 'أنهر', 'أحرف', 'أوجه', 'أرجل', 'أذرع', 'أضلع', 'ألسن', 'أنجم', 'أفرع', 'أشرع', 'أسقف', 'أحصن', 'أبرج', 'أرؤس']);
+/** The pronoun ـني "me", which is only ever written onto a verb: خبرني is "tell me", of خبر, which is also "news". */
+const WITH_ME = /ت?ني$/u;
+
+/** Whether the word is a verb said of "I": أشرح of شرح, أضع of وضع, أدور of دار. */
+function isOfI(word: string, dictionaryForm: string): boolean {
+  if (!I_DO.test(word) || PLURALS_IN_ALIF.has(word.replace(/^[وف]/u, ''))) return false;
+  const root = word.replace(I_DO, '');
+  return [root, `و${root}`, root.replace(/^(.)[وي](.)$/u, '$1ا$2')].includes(dictionaryForm);
+}
+
 /** The spelling without its marks, then without the article, or without the alif of a written tanween (شعورًا is شعور). */
 export function arabicBareSpellings(word: string): string[] {
   const bare = word.normalize('NFC').replace(ARABIC_MARKS, '');
@@ -33,6 +50,9 @@ export function arabicClassBySpelling(word: string, dictionaryForm: string): Ara
   const beginning = PRESENT.exec(word)?.[1];
   if (beginning !== undefined && word.replace(BEFORE_PRESENT, '').startsWith(beginning + dictionaryForm)) return 'verb';
   if (beginning !== undefined && !dictionaryForm.startsWith(beginning) && !dictionaryForm.startsWith(word.slice(0, 2))) return 'verb';
+  if (isOfI(word, dictionaryForm)) return 'verb';
+  if (WITH_ME.test(word) && word.replace(WITH_ME, '') === dictionaryForm) return 'verb';
+  if (COMMAND.test(word) && word.replace(COMMAND, '') === dictionaryForm) return 'verb';
   if (PAST.test(word) && !PAST.test(dictionaryForm) && !dictionaryForm.endsWith('ة')) return 'verb';
   return null;
 }

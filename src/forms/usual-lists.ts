@@ -264,9 +264,31 @@ const POLISH_IN_NIE_BEFORE_26_DEC = `
 /** Today's list without the spellings added since. */
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
-/** The Arabic list without the spellings added on 25 Dec 2026 (تشق "makes its way" was a form of أشقى "to make unhappy"). */
-const arabicBefore25Dec = before(['تشق', 'يشق', 'أشق', 'شقت', 'يداها', 'يداه', 'يداي', 'أدليا', 'أدلت', 'أدلوا', 'سيكون', 'وسيكون', 'ستكون', 'أعرف', 'المباني', 'مبان', 'مباني', 'تفعل',
-  'ليكون', 'يمر', 'ويمر', 'تمر', 'يعيد', 'تعيد', 'أعيد', 'يدلي', 'تدلي', 'تحاول', 'تزيد', 'تساعد', 'أعاني', 'ألقي', 'توجد', 'تنشر', 'تقوله', 'يتهم', 'فوزه', 'وزنه', 'وكنت', 'ستصبح', 'سيموت', 'تطلق', 'تسود', 'عينيه', 'ميلا', 'البحار', 'الطويلة', 'الكتل', 'المحلات', 'محلات', 'والمحلات', 'خيارات', 'تحولات', 'سنا', 'تلق', 'وصوب', 'يحضر', 'يخفونها']);
+/**
+ * The Arabic spellings the list named no word for before its round on 26 Dec 2026: verbs said of "I", "we" and "she" that
+ * are written like another verb (أسمع "I hear" was a form of أسمع "to make hear").
+ */
+const ARABIC_SINCE_26_DEC = `
+  اكل اخذ انت الكتروني الكترونية
+  آخذ آكل أبقى أبكي أتبع أترك أجد أجلس أجهل أحفظ أحكي أحمل أخاف أخسر أدور أذكر أذهب أرد أرفض أركض أرمي أروح أزور
+  أسكن أسمع أصبر أصدق أصرخ أصنع أضحك أضرب أضع أطلب أعض أعطنا أعطني أعلم أعمل أغضب أغير أفتح أفرح أفشل أفعل أفقد
+  أفهم أقابل أقتل أقدر أقرأ أقف أقول أكتب أكذب أكره أكون ألبس ألعب أمشي أملك أموت أنام أنجح أنسى أنظر أهدأ
+  ابعد اجمل احب احداث احسن احمد اخبار اخبرني اخر اسرع اسمع اسهل اصغر اطلب اطول اعلى افضل اقرا اقرب اقل اقول اقوى
+  اكبر اكثر الاحداث الاخبار الاسنان الان الحلول السيء السيئة الطيور العب العبي المستجدات انها بالقيم تأكل تبكي
+  تحضر تحفظ تحكي تخاف تخبرني تخرج تدخل تدخلين ترفع ترمي تزور تسكن تشكر تصدق تصعد تصنع تعزز تفتح تفكر تفهم تقدر
+  تقدري تقرأ تكذب تكره تكسر تمشي تموت تنزل تهرب تود حلول خلنا خلني خلينا سيء سيئة شفت شفتك شفته عالي عالية عطني
+  علمتني علمنا علمني فضلك فضلكم كانو لحلول مستجدات مضحكة نبدا نبكي نجري نحب نحضر نحكي نخاف ندور نزور نصل نصير
+  نضحك نفهم نقدر نقول نكره نكون نمشي نملك نموت نود والقيم وصلتنا وصلتني وصلك وصلني وقيم يبدا يخاف يخبرني يدور
+  يزور يعزز يعلم يود يومية
+`.trim().split(/\s+/);
+
+/** The Arabic list as it was on 25 Dec 2026: تدور was a form of دور "to turn in a circle". */
+const arabicBefore26Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_26_DEC)(today)).set('تدور', 'دور');
+
+/** The Arabic spellings the list named no word for before 25 Dec 2026 (تشق "makes its way" was a form of أشقى "to make unhappy"). */
+const ARABIC_SINCE_25_DEC = ['تشق', 'يشق', 'أشق', 'شقت', 'يداها', 'يداه', 'يداي', 'أدليا', 'أدلت', 'أدلوا', 'سيكون', 'وسيكون', 'ستكون', 'أعرف', 'المباني', 'مبان', 'مباني', 'تفعل',
+  'ليكون', 'يمر', 'ويمر', 'تمر', 'يعيد', 'تعيد', 'أعيد', 'يدلي', 'تدلي', 'تحاول', 'تزيد', 'تساعد', 'أعاني', 'ألقي', 'توجد', 'تنشر', 'تقوله', 'يتهم', 'فوزه', 'وزنه', 'وكنت', 'ستصبح', 'سيموت', 'تطلق', 'تسود', 'عينيه', 'ميلا', 'البحار', 'الطويلة', 'الكتل', 'المحلات', 'محلات', 'والمحلات', 'خيارات', 'تحولات', 'سنا', 'تلق', 'وصوب', 'يحضر', 'يخفونها'];
+const arabicBefore25Dec = (today: Usual): Usual => before(ARABIC_SINCE_25_DEC)(arabicBefore26Dec(today));
 /** تغطي "she covers" was a form of تغطى "to cover oneself". */
 const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(arabicBefore25Dec(today))).set('تغطي', 'تغطى');
 
@@ -326,6 +348,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
     (today) => arabicBefore24Dec(before(ARABIC_NOT_IN_TABLE)(today)),
     (today) => arabicBefore24Dec(today),
     arabicBefore25Dec,
+    arabicBefore26Dec,
   ],
   // чаще "more often" was a form of чаща "thicket".
   ru: [

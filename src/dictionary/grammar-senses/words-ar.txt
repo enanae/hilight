@@ -31,7 +31,6 @@
 خاصة	Adverb	especially
 خاصة	Adjective	special, private
 وكل	Determiner	and every, and all
-أهم	Adjective	more important; most important
 أنهما	Conjunction	that both of them
 الافتتاحية	Adjective	opening
 الافتتاحية	Noun	an editorial
@@ -43,3 +42,53 @@
 جيف	Proper noun	Jeff (a name)
 بينهم	Preposition	between them, among them
 القوم	Noun	people, nation
+علمني	Verb	teach me; he taught me
+ذكرني	Verb	remind me; he reminded me
+خبرني	Verb	tell me
+خلني	Verb	let me; leave me
+محمل	Noun	على محمل الجد: seriously
+المكرمة	Adjective	مكة المكرمة: Mecca, the holy city
+المنورة	Adjective	المدينة المنورة: Medina, the city
+النيل	Proper noun	the Nile (a river in Africa)
+برا	Adverb	outside
+صح	Adjective	right, correct
+إني	Conjunction	that I; I certainly
+ماهي	Pronoun	what is, what are
+الأضحى	Noun	عيد الأضحى: Eid al-Adha, the Feast of the Sacrifice
+وش	Pronoun	what (in spoken Arabic)
+شي	Noun	thing, something (in spoken Arabic)
+بس	Adverb	only; but; enough (in spoken Arabic)
+مو	Particle	not (in spoken Arabic)
+وين	Adverb	where (in spoken Arabic)
+مين	Pronoun	who (in spoken Arabic)
+كمان	Adverb	also, too (in spoken Arabic)
+كمان	Noun	violin
+عشان	Conjunction	because; in order to (in spoken Arabic)
+هذي	Pronoun	this (in spoken Arabic; هذه in writing)
+هاذي	Pronoun	this (in spoken Arabic; هذه in writing)
+حقي	Noun	my right; mine (in spoken Arabic)
+حقتي	Noun	mine (in spoken Arabic)
+تكفى	Interjection	please (in spoken Arabic)
+أبغى	Verb	I want (in spoken Arabic)
+اللي	Pronoun	who, which, that (in spoken Arabic)
+الحين	Adverb	now (in spoken Arabic)
+بكرة	Adverb	tomorrow (in spoken Arabic)
+بكره	Adverb	tomorrow (in spoken Arabic)
+الصبح	Noun	the morning
+اني	Conjunction	that I
+فضلك	Noun	من فضلك: please
+احنا	Pronoun	we (in spoken Arabic)
+أرني	Verb	show me
+اش	Pronoun	what (in spoken Arabic)
+آبل	Proper noun	Apple (a company)
+مناشدات	Noun	appeals, pleas
+البابا	Noun	the Pope; daddy
+هاذ	Pronoun	this (in spoken Arabic)
+سوي	Verb	to do, to make (in spoken Arabic)
+اعدادات	Noun	settings
+الاعدادات	Noun	the settings
+أولت	Verb	gave, paid; أولت اهتماما: she paid attention
+منظمو	Noun	organisers
+منظمي	Noun	organisers
+المنظمون	Noun	organisers
+المنظمين	Noun	organisers
