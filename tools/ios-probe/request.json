@@ -1,9 +1,18 @@
 {
   "branch": "claude/project-thread-wdia8b",
-  "why": "2.5.0, the release branch: the update from 2.4.0, a long Korean book's memory and the most used actions on the last commit for release/2.5.0",
+  "why": "2.5.0 with the correction for language packs just after an update: the update from 2.4.0 in Arabic and Korean",
   "runs": [
-    { "probe": "update-walk.js", "pack": "ar", "from": "c1cfb80dad78595ef361e8ba7df02c109ed6f1cb", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
-    { "probe": "long-book.js", "pack": "ko", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "0db3d42b3f59dcfd086211dfe714eb8d23ad5190" }
+    {
+      "probe": "update-walk.js",
+      "pack": "ar",
+      "from": "c1cfb80dad78595ef361e8ba7df02c109ed6f1cb",
+      "app": "5fbd064eb2aed59ada028b48d904a83aebfcc6c2"
+    },
+    {
+      "probe": "update-walk.js",
+      "pack": "ko",
+      "from": "c1cfb80dad78595ef361e8ba7df02c109ed6f1cb",
+      "app": "5fbd064eb2aed59ada028b48d904a83aebfcc6c2"
+    }
   ]
 }
