@@ -1,0 +1,356 @@
+/**
+ * Whether a word that can be a verb and something else is the verb in its sentence, read off the words on both sides of
+ * it, for the languages whose words no analyser classes. classFromWordBefore (degree-words.ts) reads the word before
+ * alone, and is asked first; these rules answer where it says nothing.
+ *
+ * Danish "mulighed for at arbejde" showed arbejde as "work, job", "Udstillingen varer til" varer as "product", Swedish
+ * "Ligg inte kvar" ligg as a noun, and Dutch "deze onderzoeken" (these studies) the verb "to investigate" (26 Dec 2026).
+ *
+ * Each rule was counted on whole Universal Dependencies treebanks, over the words the dictionary lists as a verb and as
+ * something else, and kept where it is right at least 9 times in 10, most of them 19 in 20. The counts stand beside the rules.
+ */
+import { grammarLists, type GrammarLists } from './grammar-lists';
+import { primaryLanguage } from './word-key';
+
+const VERB = 'verb';
+const NOUN = 'noun';
+/** Any class but a verb's (sense-fit.ts): the word keeps the order its other senses have, so that a number stays one. */
+export const ANY_BUT_VERB = 'any but verb';
+
+/** A word and what stands beside it in its sentence, all but `printed` in small letters. */
+interface Place {
+  word: string;
+  printed: string;
+  /** The word right before; undefined at the start of a clause. */
+  last?: string;
+  /** That word as printed. */
+  lastPrinted?: string;
+  /** The word before that one; undefined where a clause starts between them. */
+  earlier?: string;
+  startsSentence: boolean;
+  /** The word right after; undefined at the end of a clause. */
+  next?: string;
+  nextPrinted?: string;
+  lists: GrammarLists;
+}
+
+type Rule = readonly [holds: (place: Place) => boolean, wordClass: string];
+
+const words = (text: string): ReadonlySet<string> => new Set(text.split(' '));
+const isIn = (set: ReadonlySet<string>, word: string | undefined): boolean => word !== undefined && set.has(word);
+const ends = (ending: RegExp, word: string | undefined): boolean => word !== undefined && ending.test(word);
+
+/** Words of the preposition lists that also open a clause ("som [lever] i vandet", which lives in the water). */
+const ALSO_OPENS_CLAUSE = words('som end enn än før för inden innan');
+const afterPreposition = ({ last, lists }: Place): boolean => last !== undefined && lists.has('prepositions', last) && !ALSO_OPENS_CLAUSE.has(last);
+const isGrammarWord = (word: string | undefined, lists: GrammarLists): boolean => word !== undefined && lists.has('grammar', word);
+
+/** A capital inside a sentence, after a word without one: a noun or part of a name ("el Estado", "lo Stato"), never a verb: 1,226 of 1,228 in the Romance languages. */
+const hasCapitalInside = ({ printed, lastPrinted }: Place): boolean => /^\p{Lu}\p{Ll}/u.test(printed) && /^\p{Ll}/u.test(lastPrinted ?? '');
+const CAPITAL_INSIDE: Rule = [hasCapitalInside, ANY_BUT_VERB];
+
+/** What the rules of Danish, Norwegian and Swedish need to know of each language. */
+interface Nordic {
+  infinitiveMarker: string;
+  /** How an infinitive ends, where the marker is also the word "that". */
+  infinitive: RegExp;
+  /** The endings of a noun with "the" in it that no verb has. */
+  definiteNoun: RegExp;
+  /** The endings of any noun with "the" in it. */
+  anyDefiniteNoun: RegExp;
+  subjects: ReadonlySet<string>;
+  reflexives: ReadonlySet<string>;
+  /** "Not", "never", and the words for "a" and "the". */
+  opensObject: ReadonlySet<string>;
+  /** Adjectives that stand before an article ("hele det nationale kompromis"), and "how", "every", whose noun a clause follows. */
+  neverVerb: ReadonlySet<string>;
+  beforeNounWithClause: ReadonlySet<string>;
+  /** "To have", "to be" and "to become", and how a participle after them ends that is also a noun ("har [leget]"). */
+  helpingVerbs: ReadonlySet<string>;
+  participle: RegExp;
+  /** "My", "all", "three": a noun follows. */
+  beforeNoun: ReadonlySet<string>;
+}
+
+const NONE: ReadonlySet<string> = new Set();
+const PRESENT = /[aeiouyæøåäö]r$/u;
+const PRESENT_OR_PAST = /(?:[aeiouyæøåäö]r|[td]e)$/u;
+
+function nordicRules(of: Nordic): readonly Rule[] {
+  return [
+    CAPITAL_INSIDE,
+    // "Egner sig", "har vänt sig": 584 of 588.
+    [({ next }) => isIn(of.reflexives, next), VERB],
+    // "Har [leget]", "ble [skadet]", Swedish "har [ökat]": 622 of 666.
+    [({ last, word }) => isIn(of.helpingVerbs, last) && of.participle.test(word), VERB],
+    // "[Ønsker] at afvikle", "[visar] att": 212 of 216.
+    [({ word, next }) => next === of.infinitiveMarker && PRESENT.test(word) && !/^(?:i)?går$/u.test(word), VERB],
+    // "For at arbejde": 1,229 of 1,235. Norwegian å is read by classFromWordBefore already.
+    [({ last, word }) => last === of.infinitiveMarker && of.infinitive.test(word), VERB],
+    // "Etter møtet": 2,633 of 2,666.
+    [afterPreposition, ANY_BUT_VERB],
+    // "Hans [løfte]", "fem [mål]": 329 of 338.
+    [({ last }) => isIn(of.beforeNoun, last), ANY_BUT_VERB],
+    // "Stemmene", "resorna", Norwegian "rammen": 144 of 145.
+    [({ word }) => of.definiteNoun.test(word), ANY_BUT_VERB],
+    [({ word }) => of.neverVerb.has(word), ANY_BUT_VERB],
+    // "Nu [ved] jeg": 496 of 507.
+    [({ last, next }) => isIn(of.subjects, next) && !isIn(of.beforeNounWithClause, last), VERB],
+    // "Hvad han [siger]", where the pronoun does not follow a verb of its own: 406 of 413.
+    [({ last, earlier, lists, word }) => isIn(of.subjects, last) && isGrammarWord(earlier, lists) && PRESENT_OR_PAST.test(word), VERB],
+    // "Udstillingen [varer]", "Familien [kontakter] legen": 564 of 573.
+    [({ last, lists, word }) => ends(of.anyDefiniteNoun, last) && !isGrammarWord(last, lists) && PRESENT.test(word), VERB],
+    // "[Hold] det", "[Ligg] inte kvar", "Hun [åbner] en dør": 959 of 1,002.
+    [({ next, last }) => isIn(of.opensObject, next) && !isIn(of.beforeNounWithClause, last), VERB],
+  ];
+}
+
+const DANISH = nordicRules({
+  infinitiveMarker: 'at',
+  infinitive: /^(?!.+(?:.erne|ene|.{3}ede)$).*es?$|^få$/u,
+  definiteNoun: /.{3}erne$/u,
+  anyDefiniteNoun: /.{3}(?:en|et|erne|ene)$/u,
+  subjects: words('jeg du han hun vi man'),
+  reflexives: words('sig mig dig os'),
+  opensObject: words('en et den det de ikke aldrig'),
+  neverVerb: words('hel hele helt klar klart blot træt slet del'),
+  beforeNounWithClause: words('hvor hver hvert enhver ethvert første sidste eneste al alt den det de alle mange flere nogle min mit mine din dit dine sin sit sine vores hans hendes deres anden andet andre'),
+  helpingVerbs: words('har havde have haft er var blev bliver blive blevet være været'),
+  participle: /.{3}et$/u,
+  beforeNoun: words('min mit mine din dit dine sin sit sine vores hans hendes deres alle mange flere to tre fire fem seks syv otte ni ti'),
+});
+
+const NORWEGIAN = nordicRules({
+  infinitiveMarker: 'å',
+  infinitive: /./u,
+  definiteNoun: /.{2}(?:en|ene)$/u,
+  anyDefiniteNoun: /.{3}(?:en|et|ene)$/u,
+  subjects: words('jeg du han hun vi man eg ho dei'),
+  reflexives: words('seg meg deg oss'),
+  opensObject: words('en et ei den det de ikke aldri ein eit ikkje'),
+  neverVerb: words('hel hele helt klar klart'),
+  beforeNounWithClause: words('hvor hver hvert enhver ethvert første siste eneste all alt den det de alle mange flere noen min mitt mine din ditt dine sin sitt sine vår vårt våre hans hennes deres annen annet andre'),
+  helpingVerbs: words('har hadde ha hatt er var ble blir bli blitt være vært'),
+  participle: /et$/u,
+  beforeNoun: words('mitt mine ditt dine sitt sine vårt'),
+});
+
+const SWEDISH = nordicRules({
+  infinitiveMarker: 'att',
+  infinitive: /^(?!andra$).*[aå]$/u,
+  definiteNoun: /.{2}(?:orna|arna|erna|en)$/u,
+  anyDefiniteNoun: /.{3}(?:en|et|erna|arna|orna|an)$/u,
+  subjects: words('jag du han hon vi man ni'),
+  reflexives: words('sig mig dig oss'),
+  opensObject: words('en ett den det de inte aldrig'),
+  neverVerb: words('hel hela helt klar klart andra vart bort nära'),
+  beforeNounWithClause: words('hur varje varenda första sista enda all allt den det de vilken alla många flera några min mitt mina din ditt dina sin sitt sina vår vårt våra hans hennes deras annan annat andra'),
+  helpingVerbs: words('har hade ha haft är var blev blir bli blivit vara varit'),
+  participle: /(?<!^gif)t$/u,
+  beforeNoun: words('min mitt mina din ditt dina sin sitt sina vår vårt våra hans hennes deras alla många flera två tre fyra fem sex sju åtta nio tio'),
+});
+
+const DUTCH_BEFORE_NOUN = words('andere beide elke iedere hun mijn onze ons uw jouw veel vele twee drie vier vijf zes zeven acht negen tien geen haar alle enkele deze');
+/** "Er nooit over [gedacht]", "deze [moordende] tocht". */
+const DUTCH_PARTICIPLE = /^(?:ge|be|ver|ont).*[td]$|ende?$/u;
+/** Nouns spelled like an infinitive that are the noun after "the". */
+const DUTCH_NOUNS_IN_EN = words('leven vertrouwen vermogen eten wezen verleden optreden');
+const DUTCH: readonly Rule[] = [
+  CAPITAL_INSIDE,
+  // "Deze [onderzoeken]", "twaalf [sprongen]": 635 of 648.
+  [({ last, word }) => isIn(DUTCH_BEFORE_NOUN, last) && !DUTCH_PARTICIPLE.test(word), ANY_BUT_VERB],
+  // "In het [leven]", not "voor het [laden]" (for loading).
+  [({ last, word }) => last === 'het' && DUTCH_NOUNS_IN_EN.has(word), ANY_BUT_VERB],
+  // "Op [grond]": 632 of 661. Not a word in -n: "van [werken]" is the verb.
+  [(place) => afterPreposition(place) && !place.word.endsWith('n') && !DUTCH_PARTICIPLE.test(place.word), ANY_BUT_VERB],
+  // "Dan [loop] je": 172 of 176.
+  [({ last, next }) => isIn(words('ik jij je hij we wij ze men u'), next) && !isIn(words('hoe welke welk wat elke hele'), last), VERB],
+  // "[Vraag] het de minister": 68 of 69.
+  [({ word, last, next }) => last === undefined && isIn(words('de het een niet nooit zich me'), next) && !isIn(words('ruim heel getuige sterk beslist'), word), VERB],
+];
+
+/** "Das [Hamburger] Blatt": the adjective of a town, which has a capital too. */
+const isOfATown = ({ word, nextPrinted }: Place): boolean => word.endsWith('er') && /^\p{Lu}/u.test(nextPrinted ?? '');
+/** A German noun is told by its capital: "das [Unternehmen]" is "the company", not "to undertake": 1,476 of 1,479. */
+const GERMAN: readonly Rule[] = [[(place) => place.last !== undefined && /^\p{Lu}\p{Ll}/u.test(place.printed) && !isOfATown(place), NOUN]];
+
+/** What the rules of Spanish, French, Italian and Portuguese need to know of each language. */
+interface Romance {
+  /** Words that open an object and can be no preposition. */
+  articles: ReadonlySet<string>;
+  /** Forms that are a verb after a preposition ("sin hacer", "en battant"). */
+  verbAfterPreposition: RegExp;
+  /** Prepositions that are also "as" or "since", before a verb's clause ("desde hace"). */
+  notPrepositions: ReadonlySet<string>;
+  /** Words that no article makes a verb: plurals, participles, "if" and "according to". */
+  notBeforeArticle: RegExp;
+  /** Whether an article after the word tells the verb inside a clause too, not only at its start. */
+  insideClause: boolean;
+  /** "My", "this": like an article after a verb, at the start of a clause. */
+  beforeNoun: ReadonlySet<string>;
+  /** "And", "that", "when": an article after the word tells the verb behind these too. */
+  conjunctions?: ReadonlySet<string>;
+  /** Where a preposition after the first word of a sentence tells a verb ("[Miro] por la ventana"): the first words that are none. */
+  noVerbBeforePreposition?: ReadonlySet<string>;
+}
+
+function romanceRules(of: Romance): readonly Rule[] {
+  return [
+    CAPITAL_INSIDE,
+    // "De [sangre]", "na [cozinha]", "un sistema di [leggi]": 5,695 of 5,727.
+    [
+      ({ last, word, lists }) =>
+        last !== undefined && (lists.has('prepositions', last) || lists.joined(last) !== undefined) && !of.notPrepositions.has(last) && !of.verbAfterPreposition.test(word),
+      ANY_BUT_VERB,
+    ],
+    // "[Cuenta] los días", "Cet article [présente] le parcours": 1,108 of 1,159.
+    [
+      ({ last, next, word, lists }) =>
+        isIn(of.articles, next) && !of.notBeforeArticle.test(word) && (last === undefined || isIn(of.conjunctions ?? NONE, last) || (of.insideClause && !lists.has('prepositions', last) && !lists.has('articles', last) && !of.beforeNoun.has(last))),
+      VERB,
+    ],
+    // "[Cierro] mi libro", "[Canta] su repertorio": 11 of 11.
+    [({ last, next, word }) => last === undefined && isIn(of.beforeNoun, next) && !of.notBeforeArticle.test(word), VERB],
+    // Spanish "[Miro] por la ventana", "[Nacido] en Alcalá": 86 of 91.
+    [
+      ({ startsSentence, next, word, lists }) =>
+        startsSentence && of.noVerbBeforePreposition !== undefined && !of.noVerbBeforePreposition.has(word) && next !== undefined && next !== 'de' && lists.has('prepositions', next),
+      VERB,
+    ],
+  ];
+}
+
+const SPANISH = romanceRules({
+  articles: words('el los un una las'),
+  verbAfterPreposition: /[aeií]r(?:se|l[aeo]s?|me|te|nos)?$|^hace$/u,
+  notPrepositions: words('como'),
+  notBeforeArticle: /s$|[aií]d[oa]$|^(?:resultado|falta|falso|duro|tope|sentencia|detalle|reciente|completo|así|salvo|tarde|justo|parte|además|junto)$/u,
+  insideClause: true,
+  beforeNoun: words('mi mis tu tus su sus este esta ese esa aquel aquella primer primera cualquier'),
+  noVerbBeforePreposition: words('junto presente frecuente aumento así además'),
+});
+const FRENCH = romanceRules({
+  articles: words("le la les un une l'"),
+  verbAfterPreposition: /(?:er|ir|re|oir|ant)$/u,
+  notPrepositions: words('en comme'),
+  notBeforeArticle: /(?:s|ant|é|ée)$|^(?:part|soir|fait|point|issu|parfait|valide|doute|député|date)$/u,
+  insideClause: true,
+  beforeNoun: words('mon ma mes ton ta tes son sa ses notre votre leur ce cet cette ces'),
+});
+const ITALIAN = romanceRules({
+  articles: words("il lo i gli un uno una l'"),
+  verbAfterPreposition: /[aei]r(?:e|si|l[aeio]|n?e|mi|ti|ci|vi)?$/u,
+  notPrepositions: words('come'),
+  notBeforeArticle: /[ts][oaie]$/u,
+  insideClause: false,
+  beforeNoun: words('questo questa quel quella mio mia suo sua tuo tua'),
+  conjunctions: words('e ed ma che quando se perché mentre poi'),
+});
+const PORTUGUESE = romanceRules({
+  articles: words('o os um uma as'),
+  verbAfterPreposition: /[aeioô]r(?:-|em$|es$|$)|^(?:tê|vê|dá)/u,
+  notPrepositions: words('como nos'),
+  notBeforeArticle: /s$|[aií]d[oa]$|^(?:caso|forma|tarde|risco|parte|coluna|vivo|exposto|sujeito|previsto|alheio|vida)$/u,
+  insideClause: true,
+  beforeNoun: words('meu minha seu sua este esta esse essa'),
+});
+
+const RULES: Readonly<Record<string, readonly Rule[]>> = {
+  da: DANISH,
+  nb: NORWEGIAN,
+  nn: NORWEGIAN,
+  no: NORWEGIAN,
+  sv: SWEDISH,
+  nl: DUTCH,
+  de: GERMAN,
+  es: SPANISH,
+  fr: FRENCH,
+  it: ITALIAN,
+  pt: PORTUGUESE,
+};
+
+/** Before "few": "nogle få", "svært få"; elsewhere få is "to get" (right for Danish 142 of 148, Norwegian 427 of 454, Swedish 209 of 216). */
+const BEFORE_FEW = words('nogle noen några meget mycket svært ganske kun bare så om på er for af av de med end hvor efter etter rundt veldig ytterst relativt forholdsvis derfor');
+const FEW_OR_GET: readonly Rule[] = [
+  [({ last }) => last === undefined || BEFORE_FEW.has(last), 'adjective'],
+  [() => true, VERB],
+];
+/** Swedish "måste de [få]": de is the subject there. */
+const SWEDISH_FEW_OR_GET: readonly Rule[] = [[({ last }) => last === 'de', VERB], ...FEW_OR_GET];
+const OPENS_CLAUSE = words('som der hvad hva da når hvis at fordi mens');
+/** Danish and Norwegian så "saw" and Danish ved "know": after the subject of a clause; elsewhere "so" and "by". */
+const AFTER_SUBJECT: readonly Rule[] = [
+  [({ last, earlier, lists }) => isIn(words('jeg du han hun vi man'), last) && (earlier === undefined || OPENS_CLAUSE.has(earlier) || lists.has('conjunctions', earlier)), VERB],
+];
+/** Danish "[ved] ikke", "[ved] godt": "know" 8 of 8. */
+const DANISH_KNOW_OR_BY: readonly Rule[] = [...AFTER_SUBJECT, [({ next }) => isIn(words('ikke jeg ingenting'), next), VERB]];
+const NOUN_AFTER_ARTICLE: readonly Rule[] = [[({ last, lists }) => last !== undefined && (lists.has('articles', last) || lists.joined(last) !== undefined), NOUN]];
+
+/** The words before Dutch zijn as "to be, are" where an ordinary word follows ("we zijn blij"). */
+const DUTCH_BEFORE_ARE = words('te er we wij ze zij jullie wat wie het dit zou zouden zal zullen kan kunnen moet moeten mag mogen niet nodig deze beide allen beiden toch daardoor daarom');
+/** Grammar words that may follow "his" ("zijn eigen huis"). */
+const DUTCH_AFTER_HIS = words('eigen eerste tweede laatste grote nieuwe hele twee drie beide');
+/** The end of a plural ("de mensen [zijn] benauwd") and of a year, and a participle ("[zijn] verkocht"). */
+const DUTCH_PLURAL = /(?:en|s)$/u;
+const DUTCH_PAST_PARTICIPLE = /^(?:ge|be|ver|ont|her).*(?:[td]|en)$|.ge.*(?:[td]|en)$/u;
+const isPluralSubject = (place: Place): boolean => ends(DUTCH_PLURAL, place.last) && !isGrammarWord(place.last, place.lists) && !afterPreposition(place);
+/** Grammar words of two classes, whose own short definitions the class chooses among (dictionary/grammar-senses.ts). */
+const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readonly Rule[]>>>> = {
+  da: { få: FEW_OR_GET, så: AFTER_SUBJECT, ved: DANISH_KNOW_OR_BY },
+  // Like: "just as, equally" 180 of 182; "to like" after a modal verb (classFromWordBefore).
+  nb: { få: FEW_OR_GET, så: AFTER_SUBJECT, like: [[({ last, lists }) => last !== undefined && lists.has('infinitive-before', last), VERB], [() => true, 'adverb']] },
+  sv: { få: SWEDISH_FEW_OR_GET },
+  nl: {
+    zijn: [
+      // Right for 1,843 of 2,026; before, every one was shown as "are, be", which 981 are not.
+      [({ last, next, lists }) => next === undefined || (isGrammarWord(next, lists) && !DUTCH_AFTER_HIS.has(next)) || isIn(DUTCH_BEFORE_ARE, last), VERB],
+      [(place) => isPluralSubject(place) || (!afterPreposition(place) && ends(DUTCH_PAST_PARTICIPLE, place.next)), VERB],
+      [() => true, 'pronoun'],
+    ],
+  },
+  de: {
+    sein: [
+      [({ last, next, lists }) => next === undefined || isGrammarWord(next, lists) || last === 'zu', VERB],
+      [() => true, 'determiner'],
+    ],
+  },
+  fr: {
+    été: [[({ last }) => isIn(words("l' cet un en d' chaque"), last), NOUN]],
+    est: [[({ last, earlier, lists }) => last === "l'" && earlier !== undefined && lists.has('prepositions', earlier), NOUN]],
+    être: [[({ last }) => isIn(words("un cet d'un chaque tout"), last), NOUN]],
+  },
+  es: { estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
+  it: { stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]] },
+};
+
+/** The last two words before, a number counted as one ("efter 5 [mål]"). */
+const LAST_WORDS = /(?:([\p{L}\p{N}][\p{L}\p{M}\p{N}'’-]*)\s+)?([\p{L}\p{N}][\p{L}\p{M}\p{N}-]*(?:['’](?=$)|(?=\s+$)))\s*$/u;
+const SENTENCE_START = /(?:^|[.!?…:]["»”']?\s)\s*[¿¡"«“'—–-]*\s*$/u;
+const NEXT_WORD = /^\s+(l['’]|\p{L}[\p{L}\p{M}-]*)/iu;
+
+function placeOf(before: string, lang: string, printed: string, after: string): Place {
+  const plain = (word: string | undefined) => word?.toLowerCase().replace('’', "'");
+  const [, earlier, last] = LAST_WORDS.exec(before) ?? [];
+  const next = NEXT_WORD.exec(after)?.[1];
+  return {
+    word: printed.toLowerCase(),
+    printed,
+    last: plain(last),
+    lastPrinted: last,
+    earlier: plain(earlier),
+    startsSentence: SENTENCE_START.test(before),
+    next: plain(next),
+    nextPrinted: next,
+    lists: grammarLists(lang),
+  };
+}
+
+/** The class of `printed` between `before` and `after`, where the words beside it tell; else undefined. */
+export function classByNeighbours(before: string, lang: string, printed: string, after: string, grammarWord: boolean): string | undefined {
+  const language = primaryLanguage(lang);
+  const own = GRAMMAR_WORD_RULES[language]?.[printed.toLowerCase()];
+  const rules = own ?? (grammarWord ? undefined : RULES[language]);
+  if (!rules) return undefined;
+  const place = placeOf(before, lang, printed, after);
+  return rules.find(([holds]) => holds(place))?.[1];
+}

@@ -10,6 +10,7 @@ import { chineseClassInContext } from '../text/chinese-class-in-context';
 import { thaiClassInContext } from '../text/thai-class-in-context';
 import { vietnameseClassInContext } from '../text/vietnamese-class-in-context';
 import { NOT_A_VERB, classAfterArticleOrPronoun, classFromWordBefore, usualClass } from '../text/degree-words';
+import { classByNeighbours } from '../text/verb-or-noun';
 import { wordClassInSentence } from '../text/english-word-class';
 import { grammarLists } from '../text/grammar-lists';
 import { grammarWords } from '../phrases/grammar-words';
@@ -70,10 +71,11 @@ export function classInSentence(before: string, lang: string, word: string, afte
   const read = grammarWord && grammarSensesOf(lang, word) ? undefined : wordClassInSentence(before, lang, word, after);
   if (read) return read;
   const placed = classFromWordBefore(before, lang, grammarWord, lower, after);
-  if (placed || grammarWord) return placed;
+  if (placed) return placed;
+  if (grammarWord) return classByNeighbours(before, lang, word, after, true);
   // Not a name ("la Unión Europea"), whose class the dictionary's own names are no help with.
   const afterArticle = /^\p{Lu}/u.test(word) ? undefined : classAfterArticleOrPronoun(before, lang, lower, after, isGrammarWord);
-  return afterArticle ?? (untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
+  return afterArticle ?? classByNeighbours(before, lang, word, after, false) ?? (untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
 }
 
 /**
