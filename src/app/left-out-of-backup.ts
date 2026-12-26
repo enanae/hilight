@@ -22,6 +22,7 @@ export const LEFT_OUT_OF_BACKUP: Readonly<Record<string, string>> = {
   'hilight-page-measure': 'how much text fits on this screen, measured again on each device',
   'hilight-book-text-lengths': 'measured again from the book (see text-lengths.ts)',
   'hilight-last-title': 'the book this browser reopens at start: what this device holds',
+  'hilight-note-left': 'a note typed as this device’s page was left, until it is stored; a backup holds every stored note',
   'hilight-place-left': 'the place in a book this device’s page was left at, until it is on the shelf; a backup holds every book’s place',
   'hilight-use-record': 'the record of this device’s use, which is about the device (use-record.ts)',
   'hilight-backup-reminder': 'changes counted since this device’s last backup',

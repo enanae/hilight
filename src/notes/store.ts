@@ -19,6 +19,7 @@ import { onRetrySaving, saveFailed, reportStorageProblem, storedOnce } from '../
 import { betweenTabs } from '../other-tabs';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deleteNotes, getAllNotes, getNotes, putNotes, type NoteRow } from './db';
+import { leaveNote, noteLeft, settleNoteLeft } from './note-left';
 import { spellingKeyOf } from '../text/word-key';
 
 export type { NoteRow } from './db';
@@ -164,12 +165,34 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
     const wasUnread = unread.delete(language);
     // Notes on words whose dictionary form became known since they were written.
     const moved = consolidate(language, map, [...map.keys()]);
-    if (wasUnread || moved.length > 0) {
+    const left = takeNoteLeft(language, map);
+    if (wasUnread || moved.length > 0 || left) {
       await flush(language);
-      notify({ language, words: wasUnread ? [...map.keys()] : moved });
+      if (left && !isWaiting(language, left)) settleNoteLeft();
+      notify({ language, words: wasUnread ? [...map.keys()] : left ? [...moved, left] : moved });
     }
     return map;
   }
+
+  /** The note typed as a page was left (note-left.ts), noted for the next write; one written or removed since stays as it is. Returns its word. */
+  function takeNoteLeft(language: string, map: Map<string, NoteRow>): string | null {
+    const left = noteLeft('word', language);
+    if (!left) return null;
+    // Its dictionary form may have become known meanwhile.
+    const word = keyOf(language, left.key);
+    if ((map.get(word)?.text ?? null) !== left.before) {
+      settleNoteLeft();
+      return null;
+    }
+    const changes = [writing(language, word, left.text ?? '')];
+    apply(map, changes);
+    remember(language, changes);
+    return word;
+  }
+
+  const isWaiting = (language: string, word: string): boolean => unsaved.get(language)?.has(word) ?? false;
+
+  const writing = (language: string, word: string, text: string): [string, NoteRow | null] => [word, text ? { language, word, text, updated: new Date().toISOString() } : null];
 
   function remember(language: string, changes: [string, NoteRow | null][]): void {
     let pending = unsaved.get(language);
@@ -266,11 +289,13 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
       const key = keyOf(language, word);
       const previous = map.get(key)?.text ?? null;
       const clean = cleanNoteText(text);
-      const changes: [string, NoteRow | null][] = [[key, clean ? { language, word: key, text: clean, updated: new Date().toISOString() } : null]];
+      const changes: [string, NoteRow | null][] = [writing(language, key, clean)];
       // A note still kept under the printed word is taken into the one written now (it was shown with it).
       if (key !== word && map.has(word)) changes.push([word, null]);
       if (previous === (clean || null) && changes.length === 1) return previous;
+      const left = leaveNote({ about: 'word', language, key, text: clean || null, before: previous });
       await change(language, changes);
+      if (left && !isWaiting(language, key)) settleNoteLeft(left);
       return previous;
     },
 
