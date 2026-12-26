@@ -160,3 +160,24 @@ export async function aNoteInPracticeStandsAboveTheKeyboard(ctx) {
   assert.ok(save.bottom <= LEFT_ABOVE_KEYBOARD, `Save ends at ${save.bottom}, behind the keyboard`);
   await page.close();
 }
+
+/** A page the reader has pinched larger shows less of it too, but no keyboard takes that room: nothing gets shorter. */
+export async function aPagePinchedLargerIsNotTakenForAKeyboard(ctx) {
+  for (const entry of [fieldNamed('search in Vocabulary'), fieldNamed('a note in Practice')]) {
+    const page = await openField(ctx, {}, entry);
+    const pinchTo = (scale) =>
+      page.evaluate((times) => {
+        Object.defineProperty(window.visualViewport, 'scale', { configurable: true, get: () => times });
+        Object.defineProperty(window.visualViewport, 'height', { configurable: true, get: () => innerHeight / times });
+        window.visualViewport.dispatchEvent(new Event('resize'));
+      }, scale);
+    const shortened = () => page.evaluate(() => document.querySelector('.above-keyboard') !== null);
+    await page.evaluate((selector) => document.querySelector(selector).focus(), entry.field);
+    for (const scale of [1.5, 1]) {
+      await pinchTo(scale);
+      await page.settled();
+      assert.equal(await shortened(), false, `${entry.name}, enlarged ${scale} times`);
+    }
+    await page.close();
+  }
+}
