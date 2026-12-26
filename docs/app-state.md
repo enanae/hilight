@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 374 things: 217 values in memory that screens follow, and 157 names on the device. They answer 24 questions.
+HiLight keeps 375 things: 218 values in memory that screens follow, and 157 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
