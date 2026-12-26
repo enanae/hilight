@@ -15,6 +15,7 @@ export const GERMAN = describe({
     },
     definitionScore: { fit: 92, misleading: 3, measured: '2026-12-24' },
     phraseScore: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
+    formExample: ['ging', 'gehen'],
   },
   writing: {
     nounsHaveCapitals: 'yes',
@@ -90,9 +91,20 @@ export const GERMAN = describe({
       sein haben werden sagen gehen kommen sehen machen geben wissen können
       Ding Mal Zeit Tag Jahr Mann Frau Leben Welt gut groß klein neu erst ander viel
     `),
+    notThisPhrase: {
+      passive: {
+        by: 'von',
+        helpers: wordSet('ist sind bin bist seid war waren wird werden wurde wurden worden sein gewesen'),
+        participle: /^(ge|be|er|ver|zer|ent|emp|miss).*(t|en)$/u,
+      },
+      notWithCapital: { 'ein paar': 'Paar' },
+      politeYou: 'sie',
+      particleEndsClause: true,
+    },
   },
   wordPage: {
     articles: { one: byGender({ m: 'der', f: 'die', n: 'das' }), several: byGender({ m: 'die', f: 'die', n: 'die' }) },
     prefixesAndEndings: { 'un-': 'not', 'zurück-': 'back', 'wieder-': 'again', 'vor-': 'before', 'nach-': 'after', 'aus-': 'out', 'mit-': 'with', 'über-': 'over', 'unter-': 'under', '-los': 'without', '-bar': '-able', '-heit': '-ness', '-keit': '-ness', '-chen': 'small', '-lein': 'small', '-in': 'woman', '-schaft': '-ship' },
+    besideTheWord: 'plural',
   },
 });

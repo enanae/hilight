@@ -24,6 +24,9 @@ export const INDONESIAN = describe({
   words: {
     hyphenJoins: 'yes',
   },
+  dictionaryForm: {
+    missingFromTable: 'words with -nya, di- or said twice',
+  },
   definitions: {
     nameOnWiktionary: 'Indonesian',
   },

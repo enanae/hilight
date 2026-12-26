@@ -4,6 +4,7 @@
  * nothing while it loads, for a language without one, for a word the file does not split, or when the reader turned
  * the parts off in Settings. It does not wait for the dictionary: the file is on the device (walkthrough, root cause 2).
  */
+import { descriptionOf } from '../../../languages/all';
 import { useEffect, useState } from 'preact/hooks';
 import { loadFamilies, type FamilyData } from '../../../families/families';
 import { familyHanja, sharedSyllable, wordParts, type SharedSyllable, type WordPart } from '../../../families/word-parts';
@@ -13,7 +14,6 @@ import { shownEndings } from '../../../text/analysers/korean-endings';
 import { UNKNOWN } from '../../../types';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { showsHanja, showsWordParts, vocabularyVersion } from '../../state';
-import { primaryLanguage } from '../../../text/word-key';
 
 export type ShownParts = { kind: 'parts'; parts: WordPart[] } | { kind: 'shared'; shared: SharedSyllable } | null;
 
@@ -43,14 +43,14 @@ export function useWordParts(language: string, word: string | null): ShownParts 
 
 /** A Sino-Korean word's hanja from the Korean family file, for a reader who reads them; null otherwise (root cause 6). */
 export function useFamilyHanja(language: string, word: string | null): string | null {
-  const wanted = word !== null && primaryLanguage(language) === 'ko' && showsHanja.value === true;
+  const wanted = word !== null && descriptionOf(language)?.wordPage?.besideTheWord === 'hanja' && showsHanja.value === true;
   const data = useFamilyData(language, wanted);
   return wanted && data ? familyHanja(data, word) : null;
 }
 
 /** The same hanja for the question whether to show them (HanjaQuestion.tsx), at a word that asks it; null otherwise. */
 export function useHanjaToAsk(language: string, word: string | null): string | null {
-  const wanted = word !== null && primaryLanguage(language) === 'ko' && asksForHanja(word);
+  const wanted = word !== null && descriptionOf(language)?.wordPage?.besideTheWord === 'hanja' && asksForHanja(word);
   const data = useFamilyData(language, wanted);
   return wanted && data ? familyHanja(data, word) : null;
 }

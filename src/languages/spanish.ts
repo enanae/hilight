@@ -36,6 +36,7 @@ export const SPANISH = describe({
     },
     definitionScore: { fit: 92, misleading: 3, measured: '2026-12-15' },
     phraseScore: { right: 87.5, misleading: 0, missed: 4.5, grammar: true, measured: '2026-12-17' },
+    formExample: ['fuimos', 'ir'],
   },
   writing: {
     commonWords: 'el la los las de que y en un una por con para del se no su al lo como más pero sus le ya era muy',
@@ -71,6 +72,8 @@ export const SPANISH = describe({
   definitions: {
     nameOnWiktionary: 'Spanish',
     askForPageAtOnce: { value: 'no', measured: '2026-11' },
+    adjectives: 'some before the noun',
+    articleNotPronoun: 'after a preposition',
   },
   phrases: {
     verbs: {
@@ -109,6 +112,16 @@ export const SPANISH = describe({
       cosa vez tiempo día año hombre mujer vida mundo parte bien así ahora todo toda todos todas otro otra otros otras
       mismo misma bueno buena grande gran nuevo nueva primero primera mucho mucha muchos muchas poco poca
     `),
+    notThisPhrase: {
+      onlyAtEnd: new Set(['de malas']),
+      notBefore: {
+        'antes del día': new Set(['de', 'del']),
+        'al fin': new Set(['de', 'del']),
+        'de pena': new Set(['de']),
+        'de seguro': new Set(['de']),
+        'en parte': new Set(['de', 'del']),
+      },
+    },
   },
   wordPage: {
     articles: { one: spanishArticle, several: byGender({ m: 'los', f: 'las' }), masculineBeforeFeminine: takesElThoughFeminine },

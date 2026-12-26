@@ -60,10 +60,12 @@ export const RUSSIAN = describe({
       ['ва', 'в', 'во'],
       ['а', ''],
     ],
+    otherSpellings: 'without the dots of ё',
   },
   definitions: {
     nameOnWiktionary: 'Russian',
     searchFindsForm: { value: 'yes', measured: '2026-11' },
+    adjectives: 'before the noun',
   },
   phrases: {
     verbs: {

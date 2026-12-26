@@ -22,3 +22,6 @@ export const savedSpellingOf = (language: string): SavedSpelling | undefined => 
 
 /** The language's own typeface for a book, or undefined where it takes the one for the Latin alphabet. */
 export const bookFontOf = (language: string): BookFont | undefined => known(descriptionOf(language)?.writing?.bookFont);
+
+/** Whether print leaves the short vowels out, so that one spelling is several words (Arabic). */
+export const shortVowelsLeftOut = (language: string): boolean => descriptionOf(language)?.writing?.shortVowelsLeftOut === 'yes';

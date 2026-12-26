@@ -35,6 +35,7 @@ export const VIETNAMESE = describe({
     familyWordsForYou: VIETNAMESE_FAMILY_WORDS,
     measureWords: 'yes',
     prefixesAndEndings: 'not checked',
+    saidTwice: 'softer',
   },
   practice: {
     chooseForm: 'no',

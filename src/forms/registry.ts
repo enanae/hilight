@@ -209,13 +209,15 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     return { self: older, candidates: modern.length > 0 ? lettersLast(modern, older) : [older], genitive: true };
   }
   // A common word news text writes without hamza is that word, whatever rarer word the table has for the spelling.
-  const short = !piece && primaryLanguage(language) === 'ar' ? shortSpelling(key) : undefined;
+  const { otherSpellings, missingFromTable, genitiveS } = descriptionOf(language)?.dictionaryForm ?? {};
+  const mayLackHamza = !piece && otherSpellings === 'without hamza';
+  const short = mayLackHamza ? shortSpelling(key) : undefined;
   if (short !== undefined) {
     const spelled = table.candidates(short) ?? [];
     return { self: short, candidates: spelled.length > 0 ? spelled : [short], genitive: true };
   }
   const found = table.candidates(key);
-  const ya = found === null && !piece && primaryLanguage(language) === 'ar' ? withFinalYa(key) : null;
+  const ya = found === null && mayLackHamza ? withFinalYa(key) : null;
   const spelledWithYa = ya !== null ? table.candidates(ya) : null;
   if (ya !== null && spelledWithYa !== null) return { self: ya, candidates: spelledWithYa.length > 0 ? spelledWithYa : [ya], genitive: true };
   if (found !== null) {
@@ -223,12 +225,12 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     const counted = candidates[0] !== undefined && candidates[0] === table.usualWord?.(key);
     return { self: key, candidates, ...(counted && { counted: true as const }) };
   }
-  const hamza = !piece && primaryLanguage(language) === 'ar' ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
+  const hamza = mayLackHamza ? withHamza(key, (spelling) => table.candidates(spelling)) : null;
   if (hamza !== null) {
     const spelled = table.candidates(hamza) ?? [];
     return { self: hamza, candidates: spelled.length > 0 ? spelled : [hamza], genitive: true };
   }
-  if (descriptionOf(language)?.dictionaryForm?.genitiveS === 'not in the table' && key.length > 3 && key.endsWith('s')) {
+  if (genitiveS === 'not in the table' && key.length > 3 && key.endsWith('s')) {
     const stem = key.slice(0, -1);
     const stemFound = table.candidates(stem);
     if (stemFound !== null) return { self: stem, candidates: stemFound, genitive: true };
@@ -236,7 +238,7 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   const verbs = verbUnderPronouns(language, key, (form) => table.candidates(form));
   if (verbs) return { self: key, candidates: verbs, pronouns: true };
   // An Indonesian word with "his", "my" or a particle written onto it, a verb with di-, a word said twice ("bukunya" is buku).
-  if (primaryLanguage(language) === 'id') {
+  if (missingFromTable === 'words with -nya, di- or said twice') {
     const found = piece ? null : indonesianWord(key, (word) => table.candidates(word) !== null);
     return found ? { self: key, candidates: formsOf(table, found) } : null;
   }
@@ -244,12 +246,12 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
   const participle = verbOfParticiple(language, key, (form) => table.candidates(form));
   if (participle) return { self: key, candidates: participle };
   // A Ukrainian verb with -ся that has no page of its own ("планується" is планувати).
-  if (primaryLanguage(language) === 'uk') {
+  if (missingFromTable === 'verbs with -ся') {
     const verbs = verbWithoutReflexive(key, (form) => table.candidates(form));
     return verbs ? { self: key, candidates: verbs } : null;
   }
   // A Turkish word with more endings than the table lists ("edilmiştir" is etmek, "karşısına" karşı).
-  if (primaryLanguage(language) !== 'tr') return null;
+  if (missingFromTable !== 'words with several endings') return null;
   const dictionaryForm = turkishWord(table, key, piece);
   return dictionaryForm ? { self: key, candidates: [dictionaryForm] } : null;
 }

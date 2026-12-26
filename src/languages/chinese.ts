@@ -47,6 +47,7 @@ export const CHINESE = describe({
     measureWords: 'yes',
     wholeSentenceInPanel: 'yes',
     prefixesAndEndings: 'not checked',
+    saidTwice: 'a little',
   },
   practice: {
     chooseForm: 'no',

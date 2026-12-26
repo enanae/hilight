@@ -21,6 +21,7 @@
  * for the session (and by the browser's cache). A language without a file, or
  * a word the file says nothing about, has no family: nothing is made up.
  */
+import { descriptionOf } from '../languages/all';
 import { makeWayForPresses } from '../reader-pause';
 import { siteLists, type FetchFile } from '../downloads/site-lists';
 import { chineseScript } from '../text/chinese-script';
@@ -372,18 +373,21 @@ export interface CharacterFacts {
   known: boolean;
 }
 
+/** Whether readings stand over whole words, syllable by syllable: pinyin, not furigana. */
+const readingOverWords = (data: CharactersData): boolean => descriptionOf(data.language)?.writing?.readingAboveCharacters === 'words';
+
 /**
  * A reading from a Chinese or Japanese family file as the reader sees readings: Chinese pinyin in Zhuyin for a reader
  * who chose Zhuyin (Settings), Japanese kana as they are. `syllables` are one character's reading each.
  */
 export function shownReading(data: CharactersData, syllables: readonly string[]): string {
-  return data.language === 'zh' ? syllablesText(syllables) : syllables.join('');
+  return readingOverWords(data) ? syllablesText(syllables) : syllables.join('');
 }
 
 /** A word's whole reading as the reader sees readings, or undefined where the file has none. */
 export function wordReading(data: CharactersData, word: string): string | undefined {
   const facts = data.words[word];
-  if (facts?.c && data.language === 'zh') return shownReading(data, facts.c);
+  if (facts?.c && readingOverWords(data)) return shownReading(data, facts.c);
   return facts?.r;
 }
 

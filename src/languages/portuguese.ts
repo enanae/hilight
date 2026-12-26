@@ -15,6 +15,7 @@ export const PORTUGUESE = describe({
     },
     definitionScore: { fit: 91, misleading: 4, measured: '2026-12-15' },
     phraseScore: { right: 84, misleading: 16, missed: 5, grammar: true, measured: '2026-12-16' },
+    formExample: ['fomos', 'ir'],
   },
   writing: {
     commonWords: 'o a os as de que e um uma não do da em para com se por mais no na ao foi era seu sua',
@@ -63,6 +64,8 @@ export const PORTUGUESE = describe({
   },
   definitions: {
     nameOnWiktionary: 'Portuguese',
+    adjectives: 'some before the noun',
+    articleNotPronoun: 'after a preposition',
   },
   phrases: {
     verbs: {
@@ -93,6 +96,7 @@ export const PORTUGUESE = describe({
       não já muito mais menos também ainda
       há tem têm tinha foi era é são
     `),
+    notThisPhrase: { onlyAtStart: new Set(['e se']), onlyBeforeVerb: { 'como se': /ss(e|es|em|emos|eis)$/u } },
   },
   wordPage: {
     articles: { one: byGender({ m: 'o', f: 'a' }), several: byGender({ m: 'os', f: 'as' }) },

@@ -19,3 +19,9 @@ export const joinedWordsOf = (language: string): JoinedWords | undefined => know
 
 /** Whether a sentence ends with a space and has no mark after it (Thai). */
 export const sentenceEndsWithSpace = (language: string): boolean => descriptionOf(language)?.words?.sentenceEndsWithSpace === 'yes';
+
+/** The sign that print often leaves out, so that the dictionary has the word under another spelling: "without hamza". */
+export const otherSpellings = (language: string) => descriptionOf(language)?.dictionaryForm?.otherSpellings;
+
+/** Which words with something written onto them the language's table of forms does not list. */
+export const missingFromTable = (language: string) => descriptionOf(language)?.dictionaryForm?.missingFromTable;

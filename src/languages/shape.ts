@@ -1,8 +1,8 @@
 /**
  * The shape of a description of a language: one place for what HiLight knows about it. Code asks for the fact, not for
  * the language: not "is this German?" but "does this language write its nouns with a capital?", so that a new language
- * gets the right behaviour from its answers. The facts move here a question at a time; what is planned, and the rules
- * behind it, are in docs/language-description/.
+ * gets the right behaviour from its answers. The rules behind it, and what stays elsewhere, are in
+ * docs/language-descriptions.md.
  */
 
 /** Every question needs an answer, so that nobody reads a gap as a "no": 'not checked' says that nobody has looked. */
@@ -82,6 +82,8 @@ export interface Offered {
   /** Next to none: the start page then offers no link to an empty list (promise D-069; counted 17 December 2026). */
   fewBooksOnGutenberg: YesNo;
   sample: Sample;
+  /** A form met in a book and its dictionary form, where one pair says at once what the table of word forms is for. */
+  formExample: Answer<readonly [form: string, dictionaryForm: string]>;
   definitionScore: Answer<LanguageScore>;
   phraseScore: Answer<PhraseHelpScore>;
 }
@@ -125,6 +127,11 @@ export interface HeadingWords {
 
 export interface Writing {
   alphabet: Alphabet;
+  /**
+   * Print leaves the short vowels out, so that one spelling is several words and several persons of a verb: رفضت is "she",
+   * "I" and "you refused".
+   */
+  shortVowelsLeftOut: YesNo;
   /** They tell it from other languages in the same alphabet: Ukrainian has і, ї, є and ґ, Russian ы, э, ё and ъ. */
   ownLetters: Answer<OwnLetters>;
   /** 'around the number' in Chinese, Japanese and Korean: 第三章, 제3장. */
@@ -176,6 +183,11 @@ export interface Words {
   smallerWords: Answer<'its characters' | 'the words in it'>;
   /** A sentence ends with a space and has no mark after it. */
   sentenceEndsWithSpace: YesNo;
+  /**
+   * Names whose lower-case word is hardly ever printed with a capital (john "a toilet", peter "penis", mr "millirem"):
+   * they are the name wherever they stand, also in a text too short to show it (isBookName).
+   */
+  surelyNames: Answer<ReadonlySet<string>>;
   /** Short forms before a name, whose full stop does not end the sentence: Mr., Sra. */
   titlesWithFullStop: Answer<readonly string[]>;
   /** A language pack to download finds its words and their dictionary forms; without it some words are cut in the wrong place or have no definition. */
@@ -248,6 +260,11 @@ export interface AgreeingParticiples {
   readonly first: string;
   /** Whether a word in its first form is this verb's participle: a noun made from a verb ends alike (Italian canto "song", cantare). */
   readonly isParticipleOf: (word: string, verb: string) => boolean;
+  /**
+   * The feminine often has a page of its own, as a noun: Italian rotta "course" is the feminine of rotto, whose page says
+   * "past participle of rompere". The verb is two steps away from the word (dictionary/lemma-definitions.ts).
+   */
+  readonly feminineHasOwnPage?: true;
 }
 
 /** Pronouns written onto the end of a verb: Spanish dámelo is da "give" + me + lo. */
@@ -328,7 +345,21 @@ export interface SeparateParticles {
   alsoPrepositions?: ReadonlySet<string>;
 }
 
+/** A letter that print often leaves a sign of out, so that the dictionary has the word under another spelling. */
+export type LeftOutOfPrint = 'without hamza' | 'without nukta' | 'without the dots of ё';
+
+/** Words with something written onto them that their table of forms does not list, and the rule that reads them (forms/registry.ts). */
+export type MissingFromTable =
+  /** Indonesian bukunya "his book" is buku, dibaca "is read" is baca; a word said twice is the word. */
+  | 'words with -nya, di- or said twice'
+  /** Ukrainian планується is планувати. */
+  | 'verbs with -ся'
+  /** Turkish edilmiştir is etmek, karşısına is karşı. */
+  | 'words with several endings';
+
 export interface DictionaryForm {
+  otherSpellings: Answer<LeftOutOfPrint>;
+  missingFromTable: Answer<MissingFromTable>;
   separateParticles: Answer<SeparateParticles>;
   joinedWords: Answer<JoinedWords>;
   joinedPronouns: Answer<JoinedPronouns>;
@@ -346,7 +377,41 @@ export interface DictionaryForm {
   nameEndings: Answer<readonly NameEnding[]>;
 }
 
+/** When a word that is "the" or "her, them" is the article (text/degree-words.ts). */
+export type ArticleNotPronoun =
+  /**
+   * Unless a word that can only stand before a verb comes first: in French a verb has its subject or "ne" before the
+   * pronoun, and "sans le savoir" is "without knowing".
+   */
+  | { unlessAfter: ReadonlySet<string> }
+  /** Surely only after a preposition: "de la llama"; "La llama" may be "he calls her". */
+  | 'after a preposition';
+
 export interface Definitions {
+  /**
+   * Where an adjective stands, which tells the class of a word after an article.
+   *
+   * 'before the noun', which has no capital. Of the words that can be a noun and an adjective or a number, after an
+   * article or a noun-after word and before an ordinary word, the share that are not nouns (Universal Dependencies, dev
+   * and test, 23 Dec 2026): English 450 of 479, Danish 45 of 47, Norwegian 228 of 240, Swedish 38 of 42, Dutch 54 of 68,
+   * Russian 395 of 464, Polish 400 of 501 (24 Dec 2026: красном in "в красном песке" was "a member of the Red Guard").
+   * Not Finnish or Turkish, where the count does not say so; German nouns are told by their capital.
+   *
+   * 'some before the noun': most come after it ("un fuerte deseo", but "un deseo fuerte"). There a word counted before
+   * nouns (the before-noun list) is read as the adjective, where an ordinary word follows, and any other word as the
+   * noun. Such words are not nouns in Spanish 323 of 329, French 139 of 139, Italian 191 of 191 and Portuguese 78 of 79
+   * (26 Dec 2026). "Sentía un fuerte deseo" showed fuerte as "fort, stronghold".
+   */
+  adjectives: Answer<'before the noun' | 'some before the noun'>;
+  articleNotPronoun: Answer<ArticleNotPronoun>;
+  /** Adjectives that are another kind of word before a noun: French "un certain temps" is "some time", not "sure". */
+  determinersBeforeNoun: Answer<ReadonlySet<string>>;
+  /** A noun that is also a number, and the words before it that make it the noun: Norwegian "et tre" is a tree, not "three". */
+  nounLikeNumber: Answer<{ noun: string; after: RegExp }>;
+  /** A word right before a verb that is a preposition too, so it is missing from the counted list: English "to". */
+  infinitiveAfter: Answer<string>;
+  /** Whether it says with a noun what English says with a verb (SentenceTranslations.nounsForActs). */
+  nounsForActs: YesNo;
   nameOnWiktionary: string;
   /**
    * A sister written standard Wiktionary also files words of the language under, read when the language's own entry is
@@ -453,6 +518,8 @@ export interface ExpressionMatching {
   twoWordsAsPrinted?: true;
   /** Only an expression that starts with a verb is found in another form of its first word ("melhor dia" is not bom dia). */
   onlyVerbsInAnyForm?: true;
+  /** It has no table of forms, so a verb's forms are read off its spelling too (phrases/english-verb-forms.ts). */
+  verbFormsFromSpelling?: true;
   /**
    * Reflexive verbs written with their pronoun (joined, "darse cuenta", or apart, "se rendre compte") are found with
    * the pronoun before the verb in any person ("me he dado cuenta").
@@ -490,7 +557,61 @@ export interface HelpingVerbs {
   nouns: ReadonlySet<string>;
 }
 
+/** Where an expression's words stand together and are not the expression (phrases/expressions.ts). */
+export interface NotThisPhrase {
+  /** Meant only where a clause starts: Portuguese "E se chover?" is what if it rains, "e se apaixonou" and fell in love. */
+  onlyAtStart?: ReadonlySet<string>;
+  /**
+   * The last word may belong to the words after instead. Italian "in tutto" is in all, "in tutto il paese" in the whole
+   * country; "lo stesso anno" is the same year, "a due agricoltori" at two farmers, and "ci siamo innamorati" we fell in
+   * love (14 of the 15 such marks in UD Italian PUD were wrong, 26 Dec 2026).
+   */
+  onlyAtEnd?: ReadonlySet<string>;
+  /**
+   * Something else before a given word: Spanish "antes del día" is at sunrise, "antes del día de las elecciones" before
+   * election day; Danish "tale ud" is to finish speaking, "tale ud fra" to speak from.
+   */
+  notBefore?: Readonly<Record<string, ReadonlySet<string>>>;
+  /** A command or exclamation ("au pied!", to heel) is none before a word for "of" ("au pied de l'escalier"). */
+  exclamationNotBefore?: ReadonlySet<string>;
+  /**
+   * Meant only before a verb of this shape: Portuguese "como se" is "as if" before the past subjunctive ("como se
+   * fosse"), but "how one …" before any other verb ("como se chamam", what they are called; held-out novel, 15 Dec).
+   * One word may stand between ("como se ele fosse").
+   */
+  onlyBeforeVerb?: Readonly<Record<string, RegExp>>;
+  /** Another expression with this capital: German "ein Paar" is a pair, "ein paar" a few. */
+  notWithCapital?: Readonly<Record<string, string>>;
+  /**
+   * The word for "by" after a passive, the verbs a passive is made with ("be", "become"), and how the past participles
+   * end. A passive in -s ("skrives af") needs no helping verb.
+   */
+  passive?: { by: string; helpers: ReadonlySet<string>; participle: RegExp };
+  /**
+   * A printed word that does not begin as the expression's verb does is a longer verb that ends in one of its forms:
+   * "mottogs vid" is motta (received), not ta vid (held-out Swedish novel, 15 Dec). Not for these verbs, whose forms
+   * may begin with another letter ("er": være).
+   */
+  verbsWithOtherFirstLetter?: ReadonlySet<string>;
+  /**
+   * The participle of a verb with a particle is one word ("påslagen"), so a strong past participle and the particle
+   * after it ("slagen på den marken", beaten on that ground) are not the expression (held-out Swedish novel, 15 Dec).
+   */
+  strongParticiple?: RegExp;
+  /** A verb's form in this ending is no noun after this preposition, or after any: French "en jetant", English "by taking part". */
+  verbAfterPreposition?: { preposition?: string; ending: RegExp };
+  /** The polite "you", where nouns have a capital, today (German) or in older books (Danish before 1948). */
+  politeYou?: string;
+  /** A joined verb's particle stands at the end of its clause: "Ich lese mir selbst vor" is vorlesen, not sich lesen. */
+  particleEndsClause?: true;
+  /** Printed words that are mostly meant as they stand: Dutch "aan het doen" is doing, not the idiom het doen, "to work". */
+  mostlyLiteral?: RegExp;
+}
+
 export interface Phrases {
+  notThisPhrase: Answer<NotThisPhrase>;
+  /** A word can carry the end of a grammar pattern: 変えなければ of 変えなければならない, "must". */
+  patternEndsInsideWord: YesNo;
   /** What its verbs are like. 'not checked' also where a verb's dictionary form ends like many nouns (Finnish, Turkish). */
   verbs: Answer<VerbFacts>;
   expressionMatching: Answer<ExpressionMatching>;
@@ -543,6 +664,10 @@ export interface WordPage {
    */
   articles: Answer<Articles>;
   /** There is a list of the words nouns are counted with (public/counting/). */
+  /** What the word page and the panel show beside a word, besides its article: Polish shows a noun's gender or a verb's partner. */
+  besideTheWord: Answer<'plural' | 'hanja' | 'root' | 'gender or partner'>;
+  /** What a word said twice adds: 看看 is 看 "a little, give it a go", đo đỏ is a softer đỏ. */
+  saidTwice: Answer<'a little' | 'softer'>;
   measureWords: YesNo;
   /**
    * A word's history is shown as the characters it is written with, each with its reading and meaning, where its page

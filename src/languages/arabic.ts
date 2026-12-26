@@ -26,15 +26,20 @@ export const ARABIC = describe({
     commonWords: 'no',
     alphabet: 'Arabic',
     headingWords: { chapter: ['الفصل'], part: ['الجزء'] },
+    shortVowelsLeftOut: 'yes',
   },
   words: {
     joinedByApostrophe: 'no',
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
   },
+  dictionaryForm: {
+    otherSpellings: 'without hamza',
+  },
   definitions: {
     nameOnWiktionary: 'Arabic',
     searchFindsForm: { value: 'no', measured: '2026-11' },
+    nounsForActs: 'yes',
   },
   phrases: {
     grammarWords: wordSet(`
@@ -55,6 +60,7 @@ export const ARABIC = describe({
   },
   wordPage: {
     prefixesAndEndings: 'not checked',
+    besideTheWord: 'root',
   },
   practice: {
     chooseForm: 'not checked',

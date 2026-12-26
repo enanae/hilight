@@ -45,6 +45,7 @@ export const JAPANESE = describe({
     verbs: 'not checked',
     expressionMatching: 'not checked',
     grammarWords: 'not checked',
+    patternEndsInsideWord: 'yes',
   },
   wordPage: {
     historyThroughCharacters: 'as printed',

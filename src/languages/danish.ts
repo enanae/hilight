@@ -15,6 +15,7 @@ export const DANISH = describe({
     },
     definitionScore: { fit: 90, misleading: 3, measured: '2026-12-15' },
     phraseScore: { right: 93, misleading: 8, missed: 4, grammar: true, measured: '2026-12-16' },
+    formExample: ['gik', 'gå'],
   },
   writing: {
     commonWords: 'og i det som en er på af for med til den ikke har de jeg om var så han hun et at',
@@ -54,6 +55,7 @@ export const DANISH = describe({
   },
   definitions: {
     nameOnWiktionary: 'Danish',
+    adjectives: 'before the noun',
   },
   phrases: {
     verbs: {
@@ -79,6 +81,13 @@ export const DANISH = describe({
       min mit mine din dit dine sin sit sine hans hendes vores jeres deres dets dens
       er var været har havde haft bliver blev blevet kan kunne skal skulle vil ville må måtte ikke ved hos under over efter før uden mod
     `),
+    notThisPhrase: {
+      onlyAtEnd: new Set(['få på']),
+      notBefore: { 'tale ud': new Set(['fra', 'i', 'på', 'til']) },
+      passive: { by: 'af', helpers: wordSet('er var blev bliver blive blevet være været'), participle: /(et|t|d)$/u },
+      verbsWithOtherFirstLetter: new Set(['være']),
+      politeYou: 'de',
+    },
   },
   wordPage: {
     articles: { one: byGender({ n: 'et', c: 'en' }), several: 'no' },

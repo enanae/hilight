@@ -17,6 +17,7 @@ export const NORWEGIAN = describe({
     },
     definitionScore: { fit: 93, misleading: 2, measured: '2026-12-24' },
     phraseScore: { right: 95, misleading: 2.5, missed: 6.25, grammar: true, measured: '2026-12-17' },
+    formExample: ['gikk', 'gå'],
   },
   writing: {
     commonWords: 'og i det som en er på av for med til den ikke har de jeg om var så han hun et å',
@@ -54,6 +55,9 @@ export const NORWEGIAN = describe({
     nameOnWiktionary: 'Norwegian Bokmål',
     secondNameOnWiktionary: { code: 'nn', name: 'Norwegian Nynorsk' },
     searchFindsForm: { value: 'no', measured: '2026-11' },
+    adjectives: 'before the noun',
+    // Also "et stort tre", Nynorsk "eit tre": "Under et tre sitter en rev" was "three" (26 Dec 2026).
+    nounLikeNumber: { noun: 'tre', after: /(?<!\p{L})ei?t\s+(?:\p{L}+t\s+|lite\s+)?$/iu },
   },
   phrases: {
     verbs: {
@@ -88,6 +92,10 @@ export const NORWEGIAN = describe({
       være ha gjøre gå komme si se få ta gi stå ligge sitte vite tro tenke
       ting gang tid dag år mann kvinne liv verden del godt bra stor liten ny første mye mange lite annen andre samme
     `),
+    notThisPhrase: {
+      passive: { by: 'av', helpers: wordSet('er var ble blei blir bli blitt blev blevet vart være vært'), participle: /(et|t|d)$/u },
+      verbsWithOtherFirstLetter: new Set(['være']),
+    },
   },
   wordPage: {
     articles: { one: byGender({ m: 'en', f: 'ei', n: 'et' }), several: 'no' },

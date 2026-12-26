@@ -31,6 +31,7 @@ export const POLISH = describe({
   definitions: {
     nameOnWiktionary: 'Polish',
     searchFindsForm: { value: 'no', measured: '2026-11' },
+    adjectives: 'before the noun',
   },
   phrases: {
     verbs: {
@@ -58,5 +59,6 @@ export const POLISH = describe({
   },
   wordPage: {
     prefixesAndEndings: { 'nie-': 'not', '-ek': 'small', '-ik': 'small' },
+    besideTheWord: 'gender or partner',
   },
 });

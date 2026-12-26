@@ -24,15 +24,22 @@ export const ENGLISH = describe({
   },
   words: {
     titlesWithFullStop: ['Mr', 'Mrs', 'Ms', 'Messrs', 'Dr', 'Prof', 'Rev'],
+    surelyNames: wordSet(`
+      alfredo barb bernard bob bobby carol chuck craig dick don frank gary gene glen harry jack jane jay
+      jean jeff jim jimmy joan john johnny johnson kit mac mike mr mrs ms nancy nick pat paul peter rob ron sue ted thomas tim tom tommy tony wade warren
+    `),
   },
   definitions: {
     nameOnWiktionary: 'English',
+    adjectives: 'before the noun',
+    infinitiveAfter: 'to',
   },
   phrases: {
     expressionMatching: {
       // "took place" is take place, "gave up" give up.
       anyFormOfFirstWord: true,
       onlyVerbsInAnyForm: true,
+      verbFormsFromSpelling: true,
       noVerbAfter: [
         ...['the', 'a', 'an', 'my', 'your', 'his', 'its', 'our', 'their', 'this', 'these', 'those', 'every', 'each', 'another', 'some', 'any'],
         ...['of', 'in', 'on', 'at', 'for', 'with', 'from', 'by', 'about', 'into', 'over', 'under', 'through', 'without', 'upon'],
@@ -49,6 +56,7 @@ export const ENGLISH = describe({
       thing time day year man woman life world way good new first last long great little own other old big
     `),
     verbs: 'not checked',
+    notThisPhrase: { verbAfterPreposition: { ending: /ing$/iu } },
   },
   wordPage: {
     prefixesAndEndings: { 'un-': 'not', 're-': 'again', '-less': 'without', '-ness': '-ness', '-ful': 'full of' },

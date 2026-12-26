@@ -27,6 +27,7 @@ export const ITALIAN = describe({
     },
     definitionScore: { fit: 93, misleading: 4, measured: '2026-12-24' },
     phraseScore: { right: 81, misleading: 14, missed: 6, grammar: true, measured: '2026-12-17' },
+    formExample: ['andiamo', 'andare'],
   },
   writing: {
     commonWords: 'il lo la gli le di che e è un una per non con del della si da in al come ma era sono',
@@ -70,6 +71,7 @@ export const ITALIAN = describe({
     agreeingParticiples: {
       endings: ['a', 'i', 'e'],
       first: 'o',
+      feminineHasOwnPage: true,
       isParticipleOf(word, reflexiveOrNot) {
         const verb = reflexiveOrNot.replace(/rsi$/u, 're');
         // amare, amato; but fare, fatto.
@@ -81,6 +83,8 @@ export const ITALIAN = describe({
   },
   definitions: {
     nameOnWiktionary: 'Italian',
+    adjectives: 'some before the noun',
+    articleNotPronoun: { unlessAfter: wordSet('che non me te se ce ve') },
   },
   phrases: {
     verbs: {
@@ -137,6 +141,7 @@ export const ITALIAN = describe({
       non più molto già ancora
       ho hai ha abbiamo avete hanno è sono era erano
     `),
+    notThisPhrase: { onlyAtEnd: new Set(['in tutto', 'lo stesso', 'per poco', 'a due', 'per dieci', 'sulle prime', 'ci siamo']) },
   },
   wordPage: {
     articles: { one: italianArticle, several: italianPluralArticle },

@@ -5,13 +5,13 @@
  * 行かなければならない is 〜なければならない, "must". A pattern stays inside its sentence, and some run across a comma
  * (虽然……，但是……).
  */
+import { descriptionOf } from '../languages/all';
 import { expressionAt, inOneClause, knownExpressions, withElided, type ExpressionAt } from '../phrases/expressions';
 import { formsForPatterns, knownPatterns, patternAt, patternEndAt, patternsIn, type GrammarPattern, type PatternWord } from '../phrases/grammar-patterns';
 import { holdsStop } from '../text/sentence-stops';
 import { blockMemo } from '../text/block-model';
 import { forms } from '../phrases/forms';
 import { blockWordsAt, type BlockWord, type BlockWords } from './block-words';
-import { primaryLanguage } from '../text/word-key';
 
 
 /** An expression on the page: the words it takes, first and last. */
@@ -125,7 +125,7 @@ export interface PatternEnd {
  * stays its own word when tapped (Ane, 12 Dec 2026). Null for other languages, and as long as the patterns have not arrived.
  */
 export function patternEndHere(span: HTMLElement | null, language: string): PatternEnd | null {
-  if (!span || primaryLanguage(language) !== 'ja') return null;
+  if (!span || descriptionOf(language)?.phrases?.patternEndsInsideWord !== 'yes') return null;
   const patterns = knownPatterns(language);
   if (!patterns || patterns.length === 0) return null;
   const block = blockWordsAt(span.firstChild);

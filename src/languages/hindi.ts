@@ -27,6 +27,9 @@ export const HINDI = describe({
     startWithApostrophe: 'no',
     smallWordsInNames: 'no',
   },
+  dictionaryForm: {
+    otherSpellings: 'without nukta',
+  },
   definitions: {
     nameOnWiktionary: 'Hindi',
     searchFindsForm: { value: 'yes', measured: '2026-11' },

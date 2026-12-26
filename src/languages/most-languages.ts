@@ -8,10 +8,12 @@ import type { LanguageAreas } from './shape';
 export const MOST_LANGUAGES = {
   offered: {
     fewBooksOnGutenberg: 'no',
+    formExample: 'not checked',
   },
   writing: {
     alphabet: 'Latin',
     ownLetters: 'not checked',
+    shortVowelsLeftOut: 'no',
     savedSpelling: 'no',
     bookFont: 'no',
     spacesBetweenWords: 'yes',
@@ -29,6 +31,7 @@ export const MOST_LANGUAGES = {
     smallerWords: 'no',
     sentenceEndsWithSpace: 'no',
     titlesWithFullStop: 'not checked',
+    surelyNames: 'not checked',
     needsLanguagePack: 'no',
     joinedByApostrophe: 'not checked',
     startWithApostrophe: 'not checked',
@@ -37,6 +40,8 @@ export const MOST_LANGUAGES = {
     suggestNames: 'no',
   },
   dictionaryForm: {
+    otherSpellings: 'not checked',
+    missingFromTable: 'not checked',
     separateParticles: 'not checked',
     joinedWords: 'not checked',
     joinedPronouns: 'not checked',
@@ -48,17 +53,27 @@ export const MOST_LANGUAGES = {
     nameEndings: 'not checked',
   },
   definitions: {
+    adjectives: 'not checked',
+    articleNotPronoun: 'not checked',
+    determinersBeforeNoun: 'not checked',
+    nounLikeNumber: 'not checked',
+    infinitiveAfter: 'not checked',
+    nounsForActs: 'no',
     secondNameOnWiktionary: 'no',
     askForPageAtOnce: 'not checked',
     searchFindsForm: 'not checked',
   },
   phrases: {
+    notThisPhrase: 'not checked',
+    patternEndsInsideWord: 'no',
     participleAfterHelpingVerb: 'not checked',
     commonestWords: 'not checked',
     pronounForSeveral: 'not checked',
     manyShortWords: 'no',
   },
   wordPage: {
+    besideTheWord: 'not checked',
+    saidTwice: 'not checked',
     articles: 'no',
     measureWords: 'no',
     historyThroughCharacters: 'no',

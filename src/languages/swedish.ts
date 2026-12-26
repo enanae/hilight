@@ -16,6 +16,7 @@ export const SWEDISH = describe({
     },
     definitionScore: { fit: 94, misleading: 3, measured: '2026-12-24' },
     phraseScore: { right: 91, misleading: 9, missed: 5, grammar: true, measured: '2026-12-16' },
+    formExample: ['gick', 'gå'],
   },
   writing: {
     commonWords: 'och att det som en är på av för med till den inte har de jag om var så han hon ett',
@@ -23,6 +24,7 @@ export const SWEDISH = describe({
   },
   definitions: {
     nameOnWiktionary: 'Swedish',
+    adjectives: 'before the noun',
   },
   dictionaryForm: {
     genitiveS: 'in the table',
@@ -73,6 +75,11 @@ export const SWEDISH = describe({
       min mitt mina din ditt dina sin sitt sina hans hennes vår vårt våra ert era deras dess
       är var varit har hade haft blir blev blivit kan kunde ska skulle vill ville måste får fick inte vid hos under över efter före utan mot
     `),
+    notThisPhrase: {
+      passive: { by: 'av', helpers: wordSet('är var blev blir bli blivit vara varit'), participle: /(en|na|ad|ade|at|t|dd|dda)$/u },
+      verbsWithOtherFirstLetter: new Set(['vara']),
+      strongParticiple: /(en|na)$/u,
+    },
   },
   wordPage: {
     articles: { one: byGender({ n: 'ett', c: 'en' }), several: 'no' },

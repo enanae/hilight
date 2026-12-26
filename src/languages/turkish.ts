@@ -20,6 +20,9 @@ export const TURKISH = describe({
     commonWords: 've bir bu da de için ile ne çok gibi daha o ama var değil ben sen mi olan kadar',
     headingWords: { chapter: ['bölüm'], part: ['kısım'] },
   },
+  dictionaryForm: {
+    missingFromTable: 'words with several endings',
+  },
   definitions: {
     nameOnWiktionary: 'Turkish',
     searchFindsForm: { value: 'yes', measured: '2026-11' },

@@ -4,6 +4,8 @@
  * place of a page that has only rare forms of a verb. The order is the point of the list: each way's comment says why
  * it comes before the next. What no way finds may still be two words written as one (compound-parts.ts).
  */
+import { otherSpellings } from '../languages/words';
+import { shortVowelsLeftOut } from '../languages/writing';
 import type { LookupResult } from '../types';
 import { arabicLemmaByVowels } from './arabic-lemma';
 import { sectionsForPrint } from './arabic-vowels';
@@ -21,7 +23,6 @@ import { usualWordWithoutVowels } from './usual-lemma';
 import { fetchWiktionary } from './wiktionary-lookup';
 import { hasWordGlosses } from './word-glosses';
 import { straightApostrophes } from '../text/apostrophes';
-import { primaryLanguage } from '../text/word-key';
 
 /** A form asked for before the word itself: a German word printed with a capital inside a sentence, Haar for haar. */
 export interface FirstForm {
@@ -100,7 +101,7 @@ async function ownPage(attempt: Attempt): Promise<LookupResult> {
  * मन्दिर is मंदिर, लगाई is लगायी (hindi-spelling.ts).
  */
 const otherHindiSpelling: Way = {
-  when: (attempt, soFar) => missing(attempt, soFar) && primaryLanguage(attempt.language) === 'hi',
+  when: (attempt, soFar) => missing(attempt, soFar) && otherSpellings(attempt.language) === 'without nukta',
   async find(attempt) {
     const { word, signal } = attempt;
     let result: LookupResult | null = null;
@@ -177,7 +178,7 @@ const shorterForms: Way = {
  * 2026). See arabicJoinedReading.
  */
 const arabicWordWithSomethingJoined: Way = {
-  when: ({ language, vowelled, tried }, soFar) => language === 'ar' && vowelled === null && tried.length > 0 && hasOnlyVerbForms(soFar),
+  when: ({ language, vowelled, tried }, soFar) => shortVowelsLeftOut(language) && vowelled === null && tried.length > 0 && hasOnlyVerbForms(soFar),
   async find({ language, word, template, limit, signal, tried }) {
     const joined = await firstSettled(tried.map((form) => joinedReading(language, word, form, template, limit)), signal);
     return joined.ok ? joined : null;

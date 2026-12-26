@@ -2,6 +2,8 @@
  * The downloads HiLight can keep for reading offline, as the Storage page lists them: translation of sentences, voices,
  * and each language's pack, word forms and dictionary, with what each is for, its size, and how to remove it or get it.
  */
+import { known } from '../../../languages/shape';
+import { descriptionOf } from '../../../languages/all';
 import { analyserFor } from '../../../text/analysers/index';
 import { modelBase } from '../../../translate/model-base';
 import { removeTranslationData } from '../../../translate/translator';
@@ -96,21 +98,8 @@ function languagePack(code: string): Download[] {
   ];
 }
 
-/** A form met in a book and its dictionary form, for the languages where one pair says at once what word forms are for. */
-const FORM_EXAMPLES: Record<string, readonly [form: string, dictionaryForm: string]> = {
-  es: ['fuimos', 'ir'],
-  pt: ['fomos', 'ir'],
-  it: ['andiamo', 'andare'],
-  fr: ['allons', 'aller'],
-  de: ['ging', 'gehen'],
-  nl: ['ging', 'gaan'],
-  da: ['gik', 'gå'],
-  nb: ['gikk', 'gå'],
-  sv: ['gick', 'gå'],
-};
-
 function wordFormsUse(code: string): string {
-  const example = FORM_EXAMPLES[code];
+  const example = known(descriptionOf(code)?.offered?.formExample);
   return example ? `For finding “${example[1]}” when you ${pressWord().toLowerCase()} “${example[0]}”` : 'For finding the dictionary form of a word';
 }
 

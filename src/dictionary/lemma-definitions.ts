@@ -3,6 +3,8 @@
  * and what it means is on casa's page. lookup.ts finds the word; this file decides which dictionary forms its entry
  * needs (by the entry's own lines and the language's table of forms), fetches them and adds them to the entry.
  */
+import { known } from '../languages/shape';
+import { descriptionOf } from '../languages/all';
 import type { Definition, DictionaryEntry, LookupResult } from '../types';
 import { hasMeanings } from './meanings';
 import { byReflexiveRank, isReflexiveSense } from './pronominal';
@@ -12,7 +14,6 @@ import { fallbackForms, fallbackLimit } from './fallback-forms';
 import type { Limit } from '../limiter';
 import { entryFrom, lemmaDefinitionsOfItsKind } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
-import { primaryLanguage } from '../text/word-key';
 import { fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';
 
 /**
@@ -103,16 +104,11 @@ function definitionsOf(language: string, entry: DictionaryEntry, lemma: string, 
   return reflexiveFirst(language, entry.word, lemmaDefinitionsOfItsKind({ ...entry, lemma }, marked));
 }
 
-/**
- * The languages whose participles have a feminine with a page of its own, often a noun's: Italian rotta "course" is
- * the feminine of rotto, whose page says "past participle of rompere". The verb is two steps away from the word.
- */
-const FEMININE_PARTICIPLES: ReadonlySet<string> = new Set(['it', 'fr']);
 const PAST_PARTICIPLE_OF = /\bpast participle of\b/iu;
 
 /** The verb that one of the word's dictionary forms (their pages) is the participle of, when it has not been asked for yet. */
 function verbOfParticiple(language: string, entry: DictionaryEntry, lemmaPages: readonly DictionaryEntry[]): string | undefined {
-  if (!FEMININE_PARTICIPLES.has(primaryLanguage(language))) return undefined;
+  if (!known(descriptionOf(language)?.dictionaryForm?.agreeingParticiples)?.feminineHasOwnPage) return undefined;
   const asked = new Set([entry.word, ...(entry.lemmasAsked ?? [])]);
   return lemmaPages.flatMap((page) => page.definitions).find((d) => d.formOf && d.lemma && !asked.has(d.lemma) && PAST_PARTICIPLE_OF.test(d.text))?.lemma;
 }

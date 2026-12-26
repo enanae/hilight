@@ -21,6 +21,7 @@ export const FRENCH = describe({
     },
     definitionScore: { fit: 95, misleading: 2, measured: '2026-12-24' },
     phraseScore: { right: 90, misleading: 10, missed: 6, grammar: true, measured: '2026-12-16' },
+    formExample: ['allons', 'aller'],
   },
   writing: {
     commonWords: 'le la les de des et est un une du que qui dans pour pas ne il elle au sur avec se ce son sa était',
@@ -37,11 +38,15 @@ export const FRENCH = describe({
     agreeingParticiples: {
       endings: ['es', 'e', 's'],
       first: '',
+      feminineHasOwnPage: true,
       isParticipleOf: (word, verb) => (/er$/u.test(verb) ? word === verb.replace(/er$/u, 'é') : /(?:ir|re)$/u.test(verb) && /[iust]$/u.test(word) && !/ant$/u.test(word)),
     },
   },
   definitions: {
     nameOnWiktionary: 'French',
+    adjectives: 'some before the noun',
+    determinersBeforeNoun: new Set(['certain', 'certaine']),
+    articleNotPronoun: { unlessAfter: wordSet('qui ne n on sans me te se nous vous je tu il elle ils elles') },
   },
   phrases: {
     verbs: {
@@ -93,6 +98,10 @@ export const FRENCH = describe({
       être avoir faire dire aller voir savoir pouvoir vouloir venir prendre donner
       chose fois temps jour an année homme femme vie monde bon grand petit nouveau premier autre même tout
     `),
+    notThisPhrase: {
+      exclamationNotBefore: new Set(['de', "d'", 'du', 'des']),
+      verbAfterPreposition: { preposition: 'en', ending: /ant$/u },
+    },
   },
   wordPage: {
     articles: { one: frenchArticle, several: byGender({ m: 'les', f: 'les' }) },

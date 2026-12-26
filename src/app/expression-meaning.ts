@@ -19,11 +19,12 @@
  *
  * Nothing is downloaded or asked: only a translation this device can already make.
  */
+import { known } from '../languages/shape';
+import { descriptionOf } from '../languages/all';
 import { useEffect, useState } from 'preact/hooks';
 import type { ExpressionAt } from '../phrases/expressions';
 import { grammarWords } from '../phrases/grammar-words';
 import { grammarLists } from '../text/grammar-lists';
-import { primaryLanguage } from '../text/word-key';
 import { phraseInSentence } from '../phrases/translate-phrase';
 import { targetLanguage, translate, translationSupport } from '../translate/translator';
 
@@ -106,12 +107,9 @@ export function mayBeLiteral(expression: ExpressionAt, from: string): boolean {
   return plainWords(expression, from).length > 0;
 }
 
-/** A Dutch verb after het is mostly the doing itself ("aan het doen", doing), not an idiom (het doen, to work). */
-const DUTCH_DOING = /^(?:het|'t)\s\p{L}+n$/iu;
-
 /** The idiom as it is shown where no translation tells: first, unless its words are nearly always meant as they stand. */
 export function expressionUntranslated<T extends ExpressionAt>(expression: T, from: string): T {
-  return primaryLanguage(from) === 'nl' && DUTCH_DOING.test(expression.printed) ? { ...expression, uncertain: true } : expression;
+  return known(descriptionOf(from)?.phrases?.notThisPhrase)?.mostlyLiteral?.test(expression.printed) ? { ...expression, uncertain: true } : expression;
 }
 
 /**

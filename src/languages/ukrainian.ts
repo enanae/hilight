@@ -69,9 +69,11 @@ export const UKRAINIAN = describe({
       ['ва', 'в', 'во'],
       ['а', ''],
     ],
+    missingFromTable: 'verbs with -ся',
   },
   definitions: {
     nameOnWiktionary: 'Ukrainian',
+    adjectives: 'before the noun',
   },
   phrases: {
     verbs: {

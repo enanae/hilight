@@ -1,0 +1,39 @@
+# One description for each language
+
+What HiLight knows about a language stands in one file, in [`src/languages/`](../src/languages/): `spanish.ts`, `korean.ts` and so on. Adding or correcting a language means editing that file. [The table of questions](language-questions.md) shows what the code wants to know about a language, and each language's answer.
+
+- [`shape.ts`](../src/languages/shape.ts) says which questions there are, and what each one means.
+- [`most-languages.ts`](../src/languages/most-languages.ts) has the answers that more than half of the languages share.
+- [`all.ts`](../src/languages/all.ts) lists the languages. `descriptionOf(code)` gives the description of one.
+- [`others.ts`](../src/languages/others.ts) has the few facts HiLight needs about languages it does not offer, because a book can be in one of them.
+
+## The rules
+
+1. **Every question needs an answer.** The answer is a value, `'no'`, or `'not checked'`. Leaving one out is an error in the type check. A language's own file says only where it differs from the shared answers. The test `tests/language-descriptions.test.ts` lists the languages that rely on each shared answer, and it fails for a new language until each of those questions has been looked at for it.
+2. **The code asks for the fact, not for the language.** `if (language === 'de')` becomes "does this language write its nouns with a capital?". A new language then gets the right behaviour from its answers.
+3. **A fact stands in one place.**
+4. **An answer is one of four things:** a setting, a list of words, a step of code that only some languages need, or a number from a test. A number carries the day it was measured.
+5. **What a list of files already knows is not written again.** Whether there is a voice or a dictionary to download follows from the files.
+
+## What stays outside the descriptions
+
+| Fact | Where it stays |
+| --- | --- |
+| Which files there are to download (word forms, form tables, dictionary, word families, translation, voice) | The list of files, made by the build |
+| Long lists of words: HiLight's own definitions, usual senses, grammar words, set phrases, grammar patterns | One file per language, fetched with the book. Having the file is the answer |
+| Which endings to take off when no table knows the word, and how a printed word is divided into the pieces written onto it | One table or function each, which names a program per language |
+| How the tables of a word's forms are laid out | `src/forms/paradigm-layout.ts` and `src/forms/more-layouts.ts` |
+| What the words around a word say about its class, where only one language needs the step | `src/app/class-in-sentence.ts` |
+| Which language packs there are, and the choice between two for Japanese | `src/text/analysers/index.ts` |
+| How earlier versions chose a dictionary form | The code that updates saved words. It is about HiLight's past |
+| How Wiktionary writes its notes, and which code another program uses for a language | Beside the code that reads the page or calls the program |
+| Settings only one language has, such as hanja beside Korean words | The Settings page. The reader answers them |
+| How a kind of book file is written, such as Aozora's | The code that opens books |
+| How names are found in a Korean, Chinese or Thai book | The language pack, or the step after dividing |
+| Line height and spacing on the page | The style sheets, which can't read the description |
+| Which alphabet a piece of text is in | The code that looks at the text. A Spanish book can hold a Korean word |
+| What the English of a definition says | The code that reads definitions, for as long as HiLight explains words in English only |
+
+## Before a change
+
+`node tools/language-questions/build.mjs` writes the table of questions again. It fails when a new place in the code asks which language it is and nobody has said in `tools/language-questions/questions.mjs` what it wants to know. With `--count` it only says how many places and files ask. A change to an answer is measured before and after in every language it touches (`node tools/compare-lookups/compare.mjs`).

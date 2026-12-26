@@ -45,6 +45,7 @@ export const KOREAN = describe({
     historyThroughCharacters: 'as Hanja',
     measureWords: 'not checked',
     prefixesAndEndings: 'not checked',
+    besideTheWord: 'hanja',
   },
   practice: {
     chooseForm: 'not checked',

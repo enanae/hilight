@@ -15,6 +15,7 @@ export const DUTCH = describe({
     },
     definitionScore: { fit: 96, misleading: 1, measured: '2026-12-24' },
     phraseScore: 'not checked',
+    formExample: ['ging', 'gaan'],
   },
   writing: {
     commonWords: 'de het een en van ik te dat die in is niet op hij zij met voor was maar ze er aan',
@@ -52,6 +53,7 @@ export const DUTCH = describe({
   },
   definitions: {
     nameOnWiktionary: 'Dutch',
+    adjectives: 'before the noun',
   },
   phrases: {
     pronounForSeveral: {
@@ -87,6 +89,7 @@ export const DUTCH = describe({
       mijn jouw uw zijn onze ons
       is was ben bent waren heb hebt heeft had hadden word wordt werd kan kun kunt kunnen kon zal zou wil wilt moet mag niet er
     `),
+    notThisPhrase: { mostlyLiteral: /^(?:het|'t)\s\p{L}+n$/iu },
   },
   wordPage: {
     articles: { one: byGender({ n: 'het', m: 'de', f: 'de', c: 'de' }), several: byGender({ m: 'de', f: 'de', n: 'de', c: 'de' }) },
