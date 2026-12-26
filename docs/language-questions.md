@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 96 questions about a language, in 119 places in 68 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 97 questions about a language, in 120 places in 69 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. A question mark means that nobody has looked, and an empty cell means no. Where the answer is not in the descriptions in `src/languages/`, an empty cell can also mean that nobody has looked.
 
@@ -150,6 +150,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 | Which word class does a spelling have most often? | words | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |
 | What do the words around a word say about its word class? | own steps | ● | ● | ● | ? | ● | ● | ● | ● | ● | ● | ● | ● | ? | ● | ● | ? | ? | ● | ● | ● | ● | ● | ? |
 | Do the words on both sides of a word tell a verb from a noun? | own steps |  | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  | ● | ● |  | ● | ● | ● | ● |  |
+| Which words are "what" or "how" in a question and "that" or "as" elsewhere? | own steps |  |  | ● | ● | ● | ● |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  | ● | ● |  |
 | Does the look-up need steps of its own? | own steps | ● |  |  |  |  |  |  |  | ● | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |
 | Which pronoun means several persons (sie)? | words | ? | ? | ? | ● | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ? | ● | ? | ? | ? | ? |
 
@@ -167,6 +168,7 @@ A dot means yes, or that the language has words, steps or files for it. A questi
 - Which word class does a spelling have most often? Not in the descriptions: Its words stand in a file per language, and having the file is the answer. Asked in `dictionary/word-types.ts#files`, `text/english-word-class.ts#tables`; data: `word classes`
 - What do the words around a word say about its word class? Answered in `definitions.adjectives`. Also asked in `app/class-in-sentence.ts#classInSentence`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
 - Do the words on both sides of a word tell a verb from a noun? Not in the descriptions: The answer is a program for each language, and one table names them. Asked in `text/verb-or-noun.ts#RULES`, `text/verb-or-noun.ts#COMMANDS`, `text/verb-or-noun.ts#GRAMMAR_WORD_RULES`, `text/verb-or-noun.ts#SWEDISH_FEW_OR_GET`
+- Which words are "what" or "how" in a question and "that" or "as" elsewhere? Not in the descriptions: Several of its languages have a small program as part of the answer, and one table names them. Asked in `text/question-words.ts#QUESTION_WORDS`
 - Does the look-up need steps of its own? Answered in `writing.shortVowelsLeftOut`. Also asked in `dictionary/chinese-reading-order.ts#chineseInCommonReadingOrder`, `dictionary/simple-english.ts#isEnglish`
 - Which pronoun means several persons (sie)? Answered in `phrases.pronounForSeveral`. Also asked in no other place
 
