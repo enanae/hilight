@@ -90,7 +90,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/panel-state.ts#fixOpensOn`: changed in 2 files, read in 3 files
 - `app/panel-state.ts#headerNote`: changed in 1 file, read in 2 files
 - `app/panel-state.ts#recall`: changed in 1 file, read in 3 files
-- `app/phrase-selection.ts#phrase`: changed in 2 files, read in 9 files
+- `app/phrase-selection.ts#phrase`: changed in 2 files, read in 10 files
 - `app/side-panel.ts#cardBeside`: changed in 2 files, read in 4 files
 - `app/word-mode.ts#wordModeNote`: changed in 1 file, read in 4 files
 - `hilight-low-panel-height` on the device: named in `app/foot-margin.ts`, `app/left-out-of-backup.ts`

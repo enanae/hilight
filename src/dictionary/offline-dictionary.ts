@@ -13,7 +13,7 @@
  */
 import { DownloadError, downloadFailed, type DownloadFailure } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
-import { fileStoresIn, type FileAccess } from '../downloads/file-store';
+import { browserAccess, fileStoresIn, type FileAccess } from '../downloads/file-store';
 import { isNoRoom } from '../downloads/no-room';
 import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { pageNameOf, primaryLanguage } from '../text/word-key';
@@ -54,14 +54,7 @@ const PARTS_KEPT = 4;
 
 export function defaultDictionaryStorage(): DictionaryStorage {
   return {
-    open: async () => {
-      try {
-        return typeof caches === 'undefined' ? null : await caches.open(DICTIONARY_CACHE);
-      } catch {
-        return null;
-      }
-    },
-    fetch: (url, init) => fetch(url, init),
+    ...browserAccess(DICTIONARY_CACHE),
     gunzip: gunzipText,
     base: siteFolder('dictionaries'),
   };

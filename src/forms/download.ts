@@ -16,7 +16,7 @@
 
 import { downloadFailed } from '../downloads/download-failure';
 import type { ExpectedFile } from '../downloads/fetch-checked';
-import { fileStoresIn, type DownloadProgress, type FileAccess } from '../downloads/file-store';
+import { browserAccess, fileStoresIn, type DownloadProgress, type FileAccess } from '../downloads/file-store';
 import { gunzipText, siteFolder } from '../downloads/site-lists';
 import { inTime } from '../in-time';
 
@@ -55,14 +55,7 @@ export interface FormsStorage extends FileAccess {
 
 export function defaultStorage(): FormsStorage {
   return {
-    open: async () => {
-      try {
-        return typeof caches === 'undefined' ? null : await caches.open(FORMS_CACHE);
-      } catch {
-        return null;
-      }
-    },
-    fetch: (url, init) => fetch(url, init),
+    ...browserAccess(FORMS_CACHE),
     gunzip: gunzipText,
     base: siteFolder('forms'),
   };
