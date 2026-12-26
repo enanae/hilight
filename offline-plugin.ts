@@ -51,16 +51,36 @@ const LATER = /^assets\/(pdf-|pdf\.worker|convert-|mobi-|expressions-|hanzi-tabl
 export function laterFiles(files: string[], imports: ReadonlyMap<string, readonly string[]> = new Map(), languageLists: Iterable<string> = []): string[] {
   const lists = new Set(languageLists);
   const later = new Set(files.filter((name) => LATER.test(name) || lists.has(name)));
-  const needed = new Set<string>();
+  const needed = importedBy(files.filter((name) => !later.has(name)), imports);
+  return files.filter((name) => later.has(name) && !needed.has(name));
+}
+
+/** Every file that these import statically, themselves or through another. */
+function importedBy(files: readonly string[], imports: ReadonlyMap<string, readonly string[]>): Set<string> {
+  const found = new Set<string>();
   const visit = (name: string) => {
     for (const imported of imports.get(name) ?? []) {
-      if (needed.has(imported)) continue;
-      needed.add(imported);
+      if (found.has(imported)) continue;
+      found.add(imported);
       visit(imported);
     }
   };
-  for (const name of files) if (!later.has(name)) visit(name);
-  return files.filter((name) => later.has(name) && !needed.has(name));
+  files.forEach(visit);
+  return found;
+}
+
+/**
+ * For each file of `later`, the other files of `later` it cannot be loaded without: those it imports statically, itself
+ * or through another. A new version may have split off a part that the version before did not have.
+ */
+export function neededWith(later: readonly string[], imports: ReadonlyMap<string, readonly string[]>): Record<string, string[]> {
+  const isLater = new Set(later);
+  const needs: Record<string, string[]> = {};
+  for (const name of later) {
+    const needed = [...importedBy([name], imports)].filter((file) => file !== name && isLater.has(file));
+    if (needed.length > 0) needs[name] = needed.sort();
+  }
+  return needs;
 }
 
 /** The language a list is for, by its file's name: "da" for glosses-da-own.txt, "zh" for zh-characters.txt. */
@@ -107,7 +127,7 @@ export async function cacheName(files: [name: string, contents: string | Uint8Ar
 }
 
 /** The worker source with the cache name and file list filled in. */
-export function fillWorker(source: string, cache: string, files: string[], later: string[] = laterFiles(files), languages: Record<string, string[]> = {}): string {
+export function fillWorker(source: string, cache: string, files: string[], later: string[] = laterFiles(files), languages: Record<string, string[]> = {}, needs: Record<string, string[]> = {}): string {
   const values: [placeholder: string, value: unknown][] = [
     ["'__CACHE_NAME__'", cache],
     ["'__CACHE_PREFIX__'", APP_CACHE_PREFIX],
@@ -118,6 +138,7 @@ export function fillWorker(source: string, cache: string, files: string[], later
   const optional: [placeholder: string, value: unknown][] = [
     ['[/* __LATER__ */]', later],
     ['{/* __LANGUAGE_FILES__ */}', languages],
+    ['{/* __NEEDED_WITH__ */}', needs],
   ];
   const withOptional = optional.reduce((filled, [placeholder, value]) => filled.replace(placeholder, JSON.stringify(value)), source);
   return values.reduce((filled, [placeholder, value]) => {
@@ -163,7 +184,7 @@ export function offline(): Plugin {
         );
         const languages = languageFiles(modules);
         const later = laterFiles(files, imports, Object.values(languages).flat());
-        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: fillWorker(source, cache, files, later, languages) });
+        this.emitFile({ type: 'asset', fileName: WORKER_FILE, source: fillWorker(source, cache, files, later, languages, neededWith(later, imports)) });
       },
     },
   };

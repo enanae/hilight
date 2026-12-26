@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { APP_CACHE_PREFIX, cacheName, fillWorker, laterFiles, precacheFiles } from '../offline-plugin';
+import { APP_CACHE_PREFIX, cacheName, fillWorker, laterFiles, neededWith, precacheFiles } from '../offline-plugin';
 import source from '../src/service-worker.js?raw';
 
 const BUNDLE = [
@@ -115,7 +115,7 @@ describe('files only some readers need', () => {
   });
 
   /** The filled worker run against a stand-in for the browser: its caches, fetch and events. */
-  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}, { unreadable = [] as string[] } = {}) {
+  async function runWorker(files: string[], oldCaches: Record<string, string[]> = {}, { unreadable = [] as string[], imports = new Map<string, string[]>(), unreachable = [] as string[] } = {}) {
     const scope = 'https://x.test/hilight/';
     const stores = new Map<string, Map<string, string>>(Object.entries(oldCaches).map(([name, urls]) => [name, new Map(urls.map((u) => [scope + u, 'old']))]));
     const fetched: string[] = [];
@@ -141,10 +141,12 @@ describe('files only some readers need', () => {
         const href = typeof url === 'string' ? url : url.url;
         fetched.push(href.slice(scope.length));
         modes[href.slice(scope.length)] = init?.cache;
+        if (unreachable.includes(href.slice(scope.length))) throw new TypeError('Failed to fetch');
         return { ok: true, redirected: false, body: 'new', clone() { return this; } };
       },
     };
-    const code = fillWorker(source, 'hilight-app-new', files);
+    const later = laterFiles(files, imports);
+    const code = fillWorker(source, 'hilight-app-new', files, later, {}, neededWith(later, imports));
     new Function('self', 'caches', 'fetch', 'URL', 'Response', code)(env.self, env.caches, env.fetch, URL, class {});
     const waits: Promise<unknown>[] = [];
     listeners.install!({ waitUntil: (p: Promise<unknown>) => waits.push(p) });
@@ -172,6 +174,36 @@ describe('files only some readers need', () => {
   it('are stored at install when the last version had stored them, so a reader who used one keeps it offline', async () => {
     const worker = await runWorker(FILES, { 'hilight-app-old': ['index.html', 'assets/hanzi-table-OLDhash1.js'] });
     expect(worker.installed.sort()).toEqual(['assets/hanzi-table-CYrkn6NR.js', 'assets/index-a1b2c3d4.js', 'index.html']);
+  });
+
+  describe('split off in a new version from a file the reader used', () => {
+    const PACK = 'assets/korean-kiwi-BtaZTzVU.js';
+    const PART = 'assets/korean-usual-senses-DiFON1kN.js';
+    const files = ['index.html', PACK, PART];
+    const imports = new Map([[PACK, [PART]]]);
+
+    it('are stored at install with it, so that a language pack works offline after an update', async () => {
+      const worker = await runWorker(files, { 'hilight-app-old': ['index.html', 'assets/korean-kiwi-OLDhash1.js'] }, { imports });
+      expect(worker.installed.sort()).toEqual([PACK, PART, 'index.html']);
+    });
+
+    it('are left for later for a reader who did not use it', async () => {
+      const worker = await runWorker(files, { 'hilight-app-old': ['index.html'] }, { imports });
+      expect(worker.installed).toEqual(['index.html']);
+    });
+
+    it('fail the install when they cannot be fetched, which leaves the running version in place until the next try', async () => {
+      await expect(runWorker(files, { 'hilight-app-old': ['index.html', 'assets/korean-kiwi-OLDhash1.js'] }, { imports, unreachable: [PART] })).rejects.toThrow('Failed to fetch');
+    });
+  });
+
+  it('are named with every later file they need, also through a file stored at install', () => {
+    const imports = new Map([
+      ['a.js', ['shell.js']],
+      ['shell.js', ['b.js']],
+      ['b.js', ['a.js']],
+    ]);
+    expect(neededWith(['a.js', 'b.js', 'c.js'], imports)).toEqual({ 'a.js': ['b.js'], 'b.js': ['a.js'] });
   });
 
   it('are copied from the last version at an update when their content-named file is unchanged, not downloaded again', async () => {
