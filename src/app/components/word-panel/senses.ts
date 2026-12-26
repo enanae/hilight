@@ -89,7 +89,7 @@ function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolea
   const followed = follows?.toLowerCase();
   if (participleWithMeaning(entry) || activeVerbWithMeaning(entry) || differsInCapitals(entry)) return false;
   if (lemma !== undefined && followed === lemma) return true;
-  if (followed !== undefined && entry.lemmaDefinitions?.some((d) => d.of?.toLowerCase() === followed)) return true;
+  if (followed !== undefined && entry.lemmaDefinitions?.some((d) => !d.ofParticiplesVerb && d.of?.toLowerCase() === followed)) return true;
   if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
   return entry.definitions[0]?.formOf ?? false;
 }
@@ -154,9 +154,11 @@ export function wordSenses(entry: DictionaryEntry | null, gloss?: string, more: 
   if (entry) {
     const own = entry.definitions.filter((d) => !d.formOf && fresh(d)).map(asSense);
     // The dictionary form's definitions: of an inflected form, or of the word another line names it a form of.
-    const lemmas = entry.lemma !== entry.word ? followedFirst((entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)), follows).map(onlyMadeFrom(entry) ? asRootSense : asSense) : [];
+    const ofLemmas = entry.lemma !== entry.word ? (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf && fresh(d)) : [];
+    const lemmas = followedFirst(ofLemmas.filter((d) => !d.ofParticiplesVerb), follows).map(onlyMadeFrom(entry) ? asRootSense : asSense);
     if (lemmaFirst(entry, follows)) senses.push(...lemmas, ...own);
     else senses.push(...own, ...lemmas);
+    senses.push(...ofLemmas.filter((d) => d.ofParticiplesVerb).map(asSense));
   }
   const seen = new Set<string>();
   return ownSensesFirst(lettersLast(senses)).filter((sense) => {

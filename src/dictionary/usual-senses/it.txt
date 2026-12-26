@@ -790,7 +790,7 @@ spingere	Verb	to push; to drive (somebody to do something)
 spoglio	bare
 sposo	Noun	groom, husband
 squadra	team
-staccare	unyoke
+staccare	detach remove separate
 staffetta	relay
 stalla	stable
 stampa	Noun	press; printing
@@ -982,3 +982,4 @@ mansarda	Noun	attic room
 rifiutare	Verb	to refuse, to reject
 stazione	Noun	station (for trains or buses)
 distributore	Noun	dispenser, vending machine; petrol station
+sposare	Verb	to marry

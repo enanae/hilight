@@ -45,6 +45,15 @@ describe('Turkish verbs with more endings than the table lists (14 Dec 2026)', (
     expect(turkishVerb('yolda', (infinitive) => infinitive === 'yolmak')).toBeNull();
   });
 
+  it('reads göre- as görmek, though göre is "according to", and -dılar as the past (26 Dec 2026)', () => {
+    expect(turkishVerb('görerek', (infinitive) => infinitive === 'görmek')).toBe('görmek');
+    expect(turkishVerb('göre', () => true)).toBeNull();
+    expect(turkishVerb('yokladılar', (infinitive) => ['yoklamak', 'yoklatmak'].includes(infinitive))).toBe('yoklamak');
+    expect(turkishVerb('akıyordu', (infinitive) => infinitive === 'akmak', 'to the end')).toBe('akmak');
+    // A tidy word is no form of inmek "to go down".
+    expect(turkishVerb('intizamlı', (infinitive) => infinitive === 'inmek')).toBeNull();
+  });
+
   it('is what the real table answers for a spelling it does not list', () => {
     const table = parseFormTable(new TextDecoder().decode(gunzipSync(readFileSync('public/forms/forms.tr.txt.gz'))));
     expect(table.candidates('edildi')).toBeNull();

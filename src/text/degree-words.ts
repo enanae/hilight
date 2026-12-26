@@ -16,6 +16,7 @@
  */
 import { everyForm, loadedParadigms } from '../forms/paradigms';
 import { grammarLists } from './grammar-lists';
+import { isNounAfterHave, isParticipleAfterHelpingVerb } from './helping-verbs';
 import { modernForm } from '../forms/registry';
 import { primaryLanguage } from './word-key';
 
@@ -158,6 +159,8 @@ export function classFromWordBefore(before: string, lang: string, grammarWord = 
   if (!grammarWord && last === 'to' && primaryLanguage(lang) === 'en' && !mostlyNoun(word, lang)) return BEFORE_INFINITIVE;
   if (!grammarWord && last && afterSubjectAtClauseStart(before, last, lang)) return BEFORE_INFINITIVE;
   if (!last || grammarWord) return undefined;
+  if (isNounAfterHave(last, lang, word)) return AFTER_ARTICLE;
+  if (isParticipleAfterHelpingVerb(last, second, lang, word)) return BEFORE_INFINITIVE;
   // Not after an article either: "the longest hair", "a little dog" (mostly-adjective, counted where no tables are).
   if (word !== undefined && (isAdjectiveForm(word, lang) || lists.has('mostly-adjective', word))) return undefined;
   if (lists.has('articles', last)) return classBeforeNoun(last, after, lang, word);

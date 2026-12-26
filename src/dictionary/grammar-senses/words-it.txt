@@ -31,3 +31,16 @@ incastrato	Adjective	stuck
 soda	Noun	soda water
 andata	Verb	to go
 andata	Noun	outward journey (biglietto di sola andata: single ticket)
+stupendo	Adjective	wonderful
+sorpreso	Adjective	surprised
+convinto	Adjective	convinced
+punto	Noun	point
+punto	Noun	full stop
+punto	Verb	to sting, to prick
+sorpreso	Verb	to surprise
+convinto	Verb	to convince
+state	Verb	been; state attenti: be careful!
+stati	Noun	states
+stati	Verb	been
+dovuta	Adjective	due, owing
+dovute	Adjective	due, owing

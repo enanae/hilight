@@ -13,3 +13,11 @@ moyens	Noun	means, ways
 dit	Verb	to say, to tell
 dite	Verb	to say, to tell
 m	Noun	metre
+élève	Noun	pupil, student
+vivant	Adjective	alive, living
+élevé	Adjective	high
+étonné	Adjective	surprised
+impressionnant	Adjective	impressive
+élève	Verb	to raise, to bring up
+élevé	Verb	to raise, to bring up
+étonné	Verb	to surprise

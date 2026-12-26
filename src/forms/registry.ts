@@ -11,8 +11,7 @@ import { tableKey, type FormTable } from './table';
 import { verbUnderPronouns } from './enclitics';
 import { indonesianWord } from './indonesian-words';
 import { verbOfParticiple } from './participles';
-import { turkishNoun } from './turkish-nouns';
-import { turkishVerb } from './turkish-verbs';
+import { turkishWord } from './turkish-words';
 import { verbWithoutReflexive } from './ukrainian-verbs';
 import { grammarLists } from '../text/grammar-lists';
 import { primaryLanguage } from '../text/word-key';
@@ -248,16 +247,9 @@ export function lookUpForms(table: FormTable, language: string, word: string, pi
     const verbs = verbWithoutReflexive(key, (form) => table.candidates(form));
     return verbs ? { self: key, candidates: verbs } : null;
   }
-  // A Turkish verb with more endings than the table lists ("edilmiştir" is etmek).
+  // A Turkish word with more endings than the table lists ("edilmiştir" is etmek, "karşısına" karşı).
   if (primaryLanguage(language) !== 'tr') return null;
-  const ownWord = (word: string) => table.candidates(word)?.length === 0;
-  // A word the table holds both as its own and as another's form counts ("deve" camel, also dev + to; getirmek
-  // "to bring", which Wiktionary also lists as gelmek's causative, so that getirip is getirmek).
-  const dictionaryWord = (word: string) => table.candidates(word)?.some((form) => form === word) ?? false;
-  const isWord = (word: string) => ownWord(word) || dictionaryWord(word);
-  // A Turkish noun, adjective or postposition with endings the table does not list ("karşısına" is karşı).
-  const noun = () => (piece ? null : turkishNoun(key, isWord));
-  const dictionaryForm = turkishVerb(key, isWord, 'to the end') ?? noun() ?? turkishVerb(key, isWord);
+  const dictionaryForm = turkishWord(table, key, piece);
   return dictionaryForm ? { self: key, candidates: [dictionaryForm] } : null;
 }
 

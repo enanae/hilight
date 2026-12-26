@@ -140,10 +140,19 @@ function withCircumflex(word: string): string[] {
   });
 }
 
-/** The words a Turkish word may be a form of: for one the table of forms lacks, those the table knows. */
+/** Whether the spelling is the longer word with an ending, so that the shorter one is only its beginning. */
+const isOnlyTheBeginning = (shorter: string, longer: string, spelling: string): boolean =>
+  spelling.startsWith(longer) && longer.startsWith(shorter) && longer !== shorter;
+
+/**
+ * The words a Turkish word may be a form of: for one the table of forms lacks, those the table knows. For one it
+ * lists, none that is only the beginning of the word it names: servisi is servis "service" + its, no form of servi
+ * "cypress".
+ */
 export function turkishForms(word: string): string[] {
   const cut = withoutTurkishEnding(word);
-  if (tableForm('tr', word) !== null) return cut;
+  const listed = tableForm('tr', word);
+  if (listed !== null) return cut.filter((form) => !isOnlyTheBeginning(form, listed, word));
   const spelled = withCircumflex(word.toLocaleLowerCase('tr'));
   if (spelled.length > 0) return spelled;
   if (TURKISH_AFTER_NAME.test(word)) return [...turkishStems(word), ...asNameWritten(word)];
