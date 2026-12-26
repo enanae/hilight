@@ -77,11 +77,12 @@ export interface ReaderOptions {
    */
   verticalFor?: (book: Book) => boolean;
   /**
-   * The signals the reader keeps the book shown, its vertical text and its right-to-left text in, when given (state.ts
-   * holds them, so that the start page, the frame and the tips can read them before the reader's code has arrived);
+   * The signals the reader keeps the book shown, its vertical text, its right-to-left text and the marking of its words
+   * in, when given (state.ts holds them, so that the start page, the loading page, the frame and the tips can read them
+   * before the reader's code has arrived);
    * else its own.
    */
-  shownIn?: { book: Signal<Book | null>; vertical: Signal<boolean>; rtl?: Signal<boolean> };
+  shownIn?: { book: Signal<Book | null>; vertical: Signal<boolean>; rtl?: Signal<boolean>; marking?: Signal<boolean> };
   /** A tap on a word, before the reader changes its level: returns true when it took the tap (the word-by-word mode moves there). */
   onTapWord?(span: HTMLElement, finger: boolean): boolean;
   /** The ring of levels (see WordGestureHandlers): offered only for a word with a level (not a name or a grammar word). */
@@ -434,7 +435,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   const book = shownIn?.book ?? signal<Book | null>(null);
   const sectionIndex = signal(0);
   const busy = signal(false);
-  const marking = signal(false);
+  const marking = shownIn?.marking ?? signal(false);
   const pagesChanged = signal(0);
   const markProgress = signal(1);
   const progress = signal<number | null>(null);
