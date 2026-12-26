@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { finishBackup, restoreBackupFile } from '../src/app/backup';
-import { BACKUP_UNDER_WAY_KEY, backupLeftUnderWay } from '../src/app/backup-under-way';
+import { BACKUP_UNDER_WAY_KEY, backupLeftUnderWay, backupOnceKept } from '../src/app/backup-under-way';
 import * as practice from '../src/practice/store';
 import { toasts } from '../src/app/state';
 import { vocabulary } from '../src/vocab/vocabulary';
@@ -68,13 +68,35 @@ describe('a backup that HiLight was closed in the middle of adding', () => {
   });
 
   it('is told of when the device had no room to keep the file', async () => {
-    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(() => {
-      throw new DOMException('full', 'QuotaExceededError');
+    const put = IDBObjectStore.prototype.put;
+    vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementation(function (this: IDBObjectStore, ...row) {
+      if (this.name === 'backup') throw new DOMException('full', 'QuotaExceededError');
+      return put.apply(this, row);
     });
     await closedAfterTheWords(backupFile(code));
     await finishBackup(noSwitch);
     expect(messages()).toEqual([expect.stringContaining('Not all of your backup could be added')]);
     expect(levelOf(code, 'sol')).toBe(1);
+  });
+
+  it('is added whole also when the browser was closed before it wrote the stored values down', async () => {
+    await closedAfterTheWords(backupFile(code));
+    localStorage.clear();
+    expect(await backupOnceKept()).toBe(true);
+    await finishBackup(noSwitch);
+    expect(messages()).toEqual([expect.stringContaining('The rest has now been added.')]);
+    expect(practice.records(code)['sol']).toBeDefined();
+  });
+
+  it('is not said to be missing when all of it is in, though an old stored value came back', async () => {
+    await closedAfterTheWords(backupFile(code));
+    const old = localStorage.getItem(BACKUP_UNDER_WAY_KEY)!;
+    await finishBackup(noSwitch);
+    toasts.value = [];
+    localStorage.setItem(BACKUP_UNDER_WAY_KEY, old);
+    await finishBackup(noSwitch);
+    expect(messages()).toEqual([]);
+    expect(backupLeftUnderWay()).toBe(false);
   });
 
   it('replaces no words when the reader has marked some since', async () => {

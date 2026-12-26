@@ -55,7 +55,8 @@
   "hilight-backup-under-way": {
    "version": 1,
    "stores": [
-    "backup"
+    "backup",
+    "mark"
    ]
   }
  },

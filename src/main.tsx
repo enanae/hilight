@@ -20,7 +20,7 @@ import { vocabulary } from './vocab/vocabulary';
 import { settleLevelNames } from './app/level-names';
 import { loadPractice } from './practice/store';
 import { language, vocabularyVersion } from './app/state';
-import { backupLeftUnderWay } from './app/backup-under-way';
+import { backupLeftUnderWay, backupOnceKept } from './app/backup-under-way';
 import { changeLanguage } from './app/later-actions';
 import { refreshShelf } from './app/shelf';
 // The arrow keys in every pick-one row.
@@ -80,7 +80,8 @@ async function start(): Promise<void> {
   if (!root) throw new Error('index.html has no #app element');
   void readRemoteSwitches();
   // Closed while a backup was being added: the rest first, before the reader can change anything.
-  if (backupLeftUnderWay()) await finishBackupLeftUnderWay();
+  const backupLeft = backupLeftUnderWay();
+  if (backupLeft) await finishBackupLeftUnderWay();
   // With a book stored from the last visit, the reading screen comes first, not the start screen, and the reader's
   // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
   // The first screen takes over from the page index.html drew, with no fade of its own (motion.css 4; App.tsx ends it).
@@ -117,6 +118,8 @@ async function start(): Promise<void> {
   void settleLevelNames();
   tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
   reportStarted();
+  // The browser was closed before it wrote down that a backup was being added: only the database knows.
+  if (!backupLeft && (await backupOnceKept())) void finishBackupLeftUnderWay();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
   // Definitions the reader picked stay picked where HiLight has changed their text.
   void import('./app/reworded-picks').then((m) => m.followRewordedPicks());

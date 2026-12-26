@@ -5,8 +5,9 @@
  * reader's answer and the levels from before are kept here until everything is in. At the next start
  * (restore-backup.ts, finishBackup) it is added again from the beginning, which adds nothing twice.
  *
- * A stored value says that a backup is being added: it can be read at every start without opening a database, and it is
- * there also when the device has no room for the file.
+ * A mark says that a backup is being added. It is a stored value, read at every start without opening a database, and is
+ * there also when the device has no room for the file. A browser writes stored values to the device some seconds later,
+ * so a browser closed at once forgets the newest: the mark is in the database too, and that one is believed.
  */
 import type { DBSchema, IDBPDatabase } from 'idb';
 import { DatabaseBlockedError, DatabaseTimeoutError, open } from '../vocab/db';
@@ -42,9 +43,10 @@ type Row = Omit<BackupUnderWay, 'file'> & { at: number; name: string; bytes: Arr
 
 interface UnderWaySchema extends DBSchema {
   backup: { key: string; value: Row };
+  mark: { key: string; value: Mark };
 }
 
-/** The one row of the store: one backup is added at a time. */
+/** The one row of each store: one backup is added at a time. */
 const ROW = 'now';
 
 let underWayDb: Promise<IDBPDatabase<UnderWaySchema>> | null = null;
@@ -55,9 +57,10 @@ function underWay(): Promise<IDBPDatabase<UnderWaySchema>> {
     1,
     (db) => {
       if (!db.objectStoreNames.contains('backup')) db.createObjectStore('backup');
+      if (!db.objectStoreNames.contains('mark')) db.createObjectStore('mark');
     },
     () => (underWayDb = null),
-    ['backup'],
+    ['backup', 'mark'],
   ).catch((error: unknown) => {
     if (!(error instanceof DatabaseBlockedError || error instanceof DatabaseTimeoutError)) underWayDb = null;
     throw error;
@@ -74,15 +77,38 @@ function readMark(): Mark | null {
   }
 }
 
-const writeMark = (mark: Mark) => writeStored(BACKUP_UNDER_WAY_KEY, JSON.stringify(mark));
+/** Write the mark in both places. Resolves to whether the database has it. */
+async function writeMark(mark: Mark): Promise<boolean> {
+  writeStored(BACKUP_UNDER_WAY_KEY, JSON.stringify(mark));
+  try {
+    await (await underWay()).put('mark', mark, ROW);
+    return true;
+  } catch (error) {
+    console.warn('[backup] the mark of the backup being added could not be kept:', error);
+    return false;
+  }
+}
+
+/** The mark in the database, unless the stored value is of another backup, whose mark the database had no room for. */
+async function newestMark(): Promise<Mark | null> {
+  const stored = readMark();
+  const kept = await underWay().then((db) => db.get('mark', ROW)).catch(() => undefined);
+  return kept && (!stored || stored.at === kept.at) ? kept : stored;
+}
 
 /** Whether HiLight was closed before a backup was added, or before what was kept of it was deleted. */
 export const backupLeftUnderWay = (): boolean => readMark() !== null;
 
+/** Whether a backup was ever kept on this device, so that its mark in the database is worth reading at this start. */
+export async function backupOnceKept(): Promise<boolean> {
+  const databases = (await indexedDB.databases?.().catch(() => [])) ?? [];
+  return databases.some(({ name }) => name === BACKUP_UNDER_WAY_KEY);
+}
+
 /** Keep the backup until `backupAdded`. With no room for it, only the mark is kept, so that the next start can say so. */
 export async function keepBackupUnderWay({ file, ...backup }: BackupUnderWay): Promise<void> {
   const at = Date.now();
-  writeMark({ at, tries: 1 });
+  await writeMark({ at, tries: 1 });
   try {
     const bytes = await file.arrayBuffer();
     await (await underWay()).put('backup', { ...backup, at, name: file.name, bytes }, ROW);
@@ -93,16 +119,16 @@ export async function keepBackupUnderWay({ file, ...backup }: BackupUnderWay): P
 
 /** Everything is in, or nothing is to be tried again: what was kept is deleted, now or at the next start. */
 export async function backupAdded(): Promise<void> {
-  const mark = readMark();
+  const mark = await newestMark();
   if (!mark) return;
-  writeMark({ ...mark, added: true });
+  const marked = await writeMark({ ...mark, added: true });
   try {
     await (await underWay()).clear('backup');
   } catch {
     // The mark stays, and the next start deletes it.
     return;
   }
-  removeStored(BACKUP_UNDER_WAY_KEY);
+  if (marked) removeStored(BACKUP_UNDER_WAY_KEY);
 }
 
 /**
@@ -110,14 +136,14 @@ export async function backupAdded(): Promise<void> {
  * all of it was added; null when nothing was left under way.
  */
 export async function takeUpBackup(): Promise<(BackupUnderWay & { at: number }) | 'lost' | null> {
-  const mark = readMark();
+  const mark = await newestMark();
   if (!mark) return null;
   if (mark.added) {
-    await backupAdded();
+    if (backupLeftUnderWay()) await backupAdded();
     return null;
   }
   if (mark.tries >= MOST_TRIES) return 'lost';
-  writeMark({ ...mark, tries: mark.tries + 1 });
+  await writeMark({ ...mark, tries: mark.tries + 1 });
   try {
     const kept = await (await underWay()).get('backup', ROW);
     if (kept?.at !== mark.at) return 'lost';

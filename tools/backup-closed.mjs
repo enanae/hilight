@@ -2,7 +2,8 @@
 /**
  * HiLight closed while a big backup is being added, in Safari's engine: at the next start the rest is added, and WebKit
  * stays within the memory limit. e2e/restore-stopped.e2e.mjs closes Chrome at each part of a backup; here the page is
- * closed at several moments, as a reader closes it, with the 30,000 words of webkit-memory.mjs.
+ * closed at several moments, as a reader closes it, with the 30,000 words of webkit-memory.mjs. Each start is a browser
+ * of its own on the same stored data, as on an iPhone, so that memory left from the time before is not counted.
  *
  *   node tools/backup-closed.mjs --app http://127.0.0.1:4173/hilight/ --words 30000 --backup-budget 450
  *
@@ -19,6 +20,7 @@ import { longBookReader } from '../e2e/fixtures/long-books.mjs';
 import { memoryLimit } from './memory-limit.mjs';
 import { webkitMb } from './webkit-mb.mjs';
 
+const playwright = createRequire(import.meta.url)('playwright');
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 const app = value('--app', 'http://127.0.0.1:4173/hilight/');
@@ -30,17 +32,44 @@ const REST_ADDED = 'The rest has now been added.';
 const LONGEST_MS = 300_000;
 
 const messageShown = (page, said) => page.waitForFunction((text) => document.body.innerText.includes(text), said, { timeout: LONGEST_MS });
-const underWay = (page) => page.evaluate(() => localStorage.getItem('hilight-backup-under-way') !== null);
+/** Whether a backup is kept that is not all added, read from a page beside the app, before the app starts. */
+async function underWay(browser) {
+  const page = await browser.newPage();
+  const beside = new URL('/beside-the-app', app).href;
+  await page.route(beside, (route) => route.fulfill({ contentType: 'text/html', body: '<title>beside the app</title>' }));
+  await page.goto(beside);
+  const kept = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const request = indexedDB.open('hilight-backup-under-way');
+        request.onupgradeneeded = () => request.transaction.abort();
+        request.onerror = () => resolve(false);
+        request.onsuccess = () => {
+          const counted = request.result.transaction('backup').objectStore('backup').count();
+          counted.onsuccess = () => {
+            request.result.close();
+            resolve(counted.result > 0);
+          };
+        };
+      }),
+  );
+  await page.close();
+  return kept;
+}
 
-async function openApp(context) {
-  const page = await context.newPage();
+/** Start the browser on what is stored in `device`, a folder. */
+const startBrowser = (device) => playwright[value('--engine', 'webkit')].launchPersistentContext(device, { viewport: { width: 393, height: 852 } });
+const newDevice = () => mkdtempSync(join(tmpdir(), 'hilight-device-'));
+
+async function openApp(browser) {
+  const page = await browser.newPage();
   page.on('pageerror', (error) => console.log('page error:', error.message));
   await page.goto(app, { waitUntil: 'domcontentloaded', timeout: 120_000 });
   return page;
 }
 
-async function startPage(context) {
-  const page = await openApp(context);
+async function startPage(browser) {
+  const page = await openApp(browser);
   await page.locator('.start-back .backup-open-input').waitFor({ state: 'attached', timeout: 120_000 });
   // Drawn and settled, so that the memory above it is the backup's.
   await sleep(3000);
@@ -87,34 +116,41 @@ async function mostUntil(done, start) {
   return most;
 }
 
-/** What the device holds after the whole backup, and how long adding it takes. */
-async function addedWhole(browser, file) {
-  const context = await browser.newContext({ viewport: { width: 393, height: 852 } });
-  const page = await startPage(context);
-  const start = webkitMb().all;
-  await addBackup(page, file);
-  const began = Date.now();
-  await messageShown(page, 'Added from the backup');
-  const took = Date.now() - began;
-  const held = await rows(page);
-  await context.close();
-  return { start, took, held };
+/** What the device holds after the whole backup, how long adding it takes, and what WebKit holds on the start page before. */
+async function addedWhole(file) {
+  const browser = await startBrowser(newDevice());
+  try {
+    const page = await startPage(browser);
+    const start = webkitMb().all;
+    await addBackup(page, file);
+    const began = Date.now();
+    await messageShown(page, 'Added from the backup');
+    return { start, took: Date.now() - began, held: await rows(page) };
+  } finally {
+    await browser.close();
+  }
 }
 
 /** Closed after `ms`: whether anything was left to add, and what the device holds after the next start. */
-async function closedAfter(browser, file, ms, start) {
-  const context = await browser.newContext({ viewport: { width: 393, height: 852 } });
-  const page = await startPage(context);
-  await addBackup(page, file);
-  await sleep(ms);
-  await page.close();
-  const next = await openApp(context);
-  const left = await underWay(next);
-  const done = left ? messageShown(next, REST_ADDED) : next.locator('.start-back .backup-open-input, .start-books').first().waitFor({ state: 'attached', timeout: LONGEST_MS });
-  const most = await mostUntil(done, start);
-  const held = await rows(next);
-  await context.close();
-  return { left, most, held };
+async function closedAfter(file, ms, start) {
+  const device = newDevice();
+  const closed = await startBrowser(device);
+  try {
+    await addBackup(await startPage(closed), file);
+    await sleep(ms);
+  } finally {
+    await closed.close();
+  }
+  const browser = await startBrowser(device);
+  try {
+    const left = await underWay(browser);
+    const next = await openApp(browser);
+    const done = left ? messageShown(next, REST_ADDED) : next.locator('.start-back .backup-open-input, .start-books').first().waitFor({ state: 'attached', timeout: LONGEST_MS });
+    const most = await mostUntil(done, start);
+    return { left, most, held: await rows(next) };
+  } finally {
+    await browser.close();
+  }
 }
 
 /** The backup with what is added after the words: a practice record for every third word, and a note for every tenth. */
@@ -130,24 +166,19 @@ async function main() {
   const backup = withRecords(longBookReader('es', { words: Number(value('--words', '30000')) }).backup);
   const file = join(mkdtempSync(join(tmpdir(), 'hilight-closed-')), 'backup.json');
   writeFileSync(file, JSON.stringify(backup));
-  const browser = await createRequire(import.meta.url)('playwright')[value('--engine', 'webkit')].launch();
-  try {
-    const whole = await addedWhole(browser, file);
-    console.log(`The whole backup took ${whole.took} ms: ${JSON.stringify(whole.held)}`);
-    let wentOn = 0;
-    for (const part of CLOSED_AT) {
-      const ms = Math.round(whole.took * part);
-      const { left, most, held } = await closedAfter(browser, file, ms, whole.start);
-      if (left) wentOn += 1;
-      console.log(`Closed after ${ms} ms, ${left ? 'the rest added at the next start' : 'nothing was left to add'}: ${JSON.stringify(held)}, WebKit held at most ${most} MB`);
-      // Closed before the reader's press was taken, nothing of the backup is there, and nothing was begun.
-      const complete = JSON.stringify(held) === JSON.stringify(whole.held);
-      if (!complete && (left || held.words > 0)) throw new Error(`Closed after ${ms} ms, part of the backup is missing: ${JSON.stringify(held)}, not ${JSON.stringify(whole.held)}`);
-    }
-    if (wentOn === 0) throw new Error('HiLight was never closed while the backup was being added: the check tried nothing.');
-  } finally {
-    await browser.close();
+  const whole = await addedWhole(file);
+  console.log(`The whole backup took ${whole.took} ms: ${JSON.stringify(whole.held)}`);
+  let wentOn = 0;
+  for (const part of CLOSED_AT) {
+    const ms = Math.round(whole.took * part);
+    const { left, most, held } = await closedAfter(file, ms, whole.start);
+    if (left) wentOn += 1;
+    console.log(`Closed after ${ms} ms, ${left ? 'the rest added at the next start' : 'nothing was left to add'}: ${JSON.stringify(held)}, WebKit held at most ${most} MB, ${most - whole.start} MB above the start page`);
+    // Closed before the reader's press was taken, nothing of the backup is there, and nothing was begun.
+    const complete = JSON.stringify(held) === JSON.stringify(whole.held);
+    if (!complete && (left || held.words > 0)) throw new Error(`Closed after ${ms} ms, part of the backup is missing: ${JSON.stringify(held)}, not ${JSON.stringify(whole.held)}`);
   }
+  if (wentOn === 0) throw new Error('HiLight was never closed while the backup was being added: the check tried nothing.');
 }
 
 main().catch((error) => {
