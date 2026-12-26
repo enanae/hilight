@@ -75,7 +75,7 @@ export const QUESTIONS = [
   },
   {
     ask: 'What has the reader written about a word, and which phrases are saved?',
-    kept: ['notes/store.ts#notesVersion', 'phrases/store.ts#phrasesVersion', 'hilight-notes', 'hilight-phrases'],
+    kept: ['notes/store.ts#notesVersion', 'phrases/store.ts#phrasesVersion', 'hilight-note-left', 'hilight-notes', 'hilight-phrases'],
     agree: 'fixed',
     since: '25 Dec 2026',
     how: 'Each tab held the notes and phrases it had read as it opened. Words and practice answers were already told to the other tabs; notes and phrases were not.',

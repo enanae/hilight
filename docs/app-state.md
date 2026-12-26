@@ -2,7 +2,7 @@
 
 Made by `node tools/app-state/build.mjs`. Don’t edit it by hand: the questions are in `tools/app-state/questions.mjs`.
 
-HiLight keeps 376 things: 218 values in memory that screens follow, and 158 names on the device. They answer 24 questions.
+HiLight keeps 377 things: 218 values in memory that screens follow, and 159 names on the device. They answer 24 questions.
 
 The rule: each question has one place that answers it. A screen asks that place, and does not work the answer out again.
 
@@ -139,7 +139,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 ### What has the reader chosen in Settings?
 
 - **Kept in:** 38 values in memory and 41 names on the device.
-- **Changed in:** 23 files. **Read in:** 109 files.
+- **Changed in:** 23 files. **Read in:** 111 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab read the settings once, as it opened, and stored its own afterwards. With HiLight open in two tabs, a change in one was not seen in the other.
 - **What a reader noticed:** A level added in one tab was gone after a level was renamed in the other.
 - **Its one home:** src/kept-setting.ts reads, stores and follows every setting; the file of each setting says what it is at first.
@@ -157,10 +157,10 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/mark-strength.ts#chosenStrongerMarks`: changed in 2 files, read in 3 files
 - `app/mark-strength.ts#deviceWantsMoreContrast`: changed in 1 file, read in 1 file
 - `app/read-past.ts#readPastKnown`: changed in 2 files, read in 3 files
-- `app/reading-settings.ts#fontSize`: changed in 2 files, read in 8 files
+- `app/reading-settings.ts#fontSize`: changed in 2 files, read in 9 files
 - `app/reading-settings.ts#lineSpacing`: changed in 2 files, read in 7 files
 - `app/reading-settings.ts#justify`: changed in 2 files, read in 7 files
-- `app/reading-settings.ts#levels`: changed in 4 files, read in 58 files
+- `app/reading-settings.ts#levels`: changed in 4 files, read in 59 files
 - `app/reading-settings.ts#showLastSeen`: changed in 1 file, read in 2 files
 - `app/reading-settings.ts#coverLearning`: changed in 2 files, read in 5 files
 - `app/reading-settings.ts#chineseReadingStyle`: changed in 2 files, read in 4 files
@@ -247,7 +247,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ### What has the reader written about a word, and which phrases are saved?
 
-- **Kept in:** 2 values in memory and 2 names on the device.
+- **Kept in:** 2 values in memory and 3 names on the device.
 - **Changed in:** 6 files. **Read in:** 12 files.
 - **Can two places disagree?** Until 25 Dec 2026. Each tab held the notes and phrases it had read as it opened. Words and practice answers were already told to the other tabs; notes and phrases were not.
 - **What a reader noticed:** A note written in one tab was written over from the other, and a backup saved there left out the newest phrases.
@@ -257,6 +257,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 - `notes/store.ts#notesVersion`: changed in 2 files, read in 5 files
 - `phrases/store.ts#phrasesVersion`: changed in 4 files, read in 7 files
+- `hilight-note-left` on the device: named in `app/left-out-of-backup.ts`, `notes/note-left.ts`
 - `hilight-notes` on the device: named in `app/left-out-of-backup.ts`, `app/update-copy.ts`, `delete-everything.ts`, `notes/db.ts`, `notes/notes.ts`
 - `hilight-phrases` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `phrases/db.ts`, `phrases/store.ts`
 

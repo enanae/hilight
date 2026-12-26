@@ -29,6 +29,7 @@ import './app/pick-one-keys';
 import './app/corrections';
 // A note follows a dictionary form given by hand.
 import './app/note-corrections';
+import { storeNoteLeft } from './app/store-note-left';
 import { keepStoredData, tellIfDataNotKept } from './app/persist';
 import { prepareAhead } from './app/prepare-ahead';
 import { registerServiceWorker, reportStarted } from './app/service-worker';
@@ -116,6 +117,7 @@ async function start(): Promise<void> {
   else await part.restoreLastBook();
   await vocabularyLoaded;
   void settleLevelNames();
+  void storeNoteLeft();
   tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
   reportStarted();
   // The browser was closed before it wrote down that a backup was being added: only the database knows.

@@ -18,6 +18,7 @@ import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
 import { cleanAside } from './aside';
 import { cleanNoteText, joinNotes } from '../notes/store';
+import { leaveNote, noteLeft, settleNoteLeft } from '../notes/note-left';
 import { spellingKeyOf } from '../text/word-key';
 
 export type { PhraseDefinition, PhraseVariant, SavedPhrase } from './db';
@@ -126,6 +127,8 @@ export interface PhraseStore {
   exportRows(language: string): SavedPhrase[];
   /** Whether the language's stored phrases could not be read: what is in memory is then only this visit's changes. */
   couldNotRead(language: string): boolean;
+  /** Whether a change to this phrase is not stored yet. */
+  isWaiting(language: string, id: string): boolean;
   subscribe(listener: (change: PhraseChange) => void): () => void;
 }
 
@@ -194,12 +197,32 @@ export function createPhraseStore(tabs?: string): PhraseStore {
     }
     apply(map, unsaved.get(language) ?? []);
     loaded.set(language, map);
-    if (unread.delete(language)) {
+    const wasUnread = unread.delete(language);
+    const left = takeNoteLeft(language, map);
+    if (wasUnread || left) {
       await flush(language);
-      notify({ language, ids: [...map.keys()] });
+      if (left && !isWaiting(language, left)) settleNoteLeft();
+      notify({ language, ids: left && !wasUnread ? [left] : [...map.keys()] });
     }
     return map;
   }
+
+  /** The note typed on a phrase as a page was left (note-left.ts), noted for the next write; one written or removed since stays as it is. Returns the phrase's id. */
+  function takeNoteLeft(language: string, map: Map<string, SavedPhrase>): string | null {
+    const left = noteLeft('phrase', language);
+    if (!left) return null;
+    const row = map.get(left.key);
+    if (!row || (row.note ?? null) !== left.before) {
+      settleNoteLeft();
+      return null;
+    }
+    const changes: [string, SavedPhrase][] = [[row.id, withNote(row, left.text ?? '')]];
+    apply(map, changes);
+    remember(language, changes);
+    return row.id;
+  }
+
+  const isWaiting = (language: string, id: string): boolean => unsaved.get(language)?.has(id) ?? false;
 
   function remember(language: string, changes: [string, SavedPhrase | null][]): void {
     let pending = unsaved.get(language);
@@ -300,6 +323,8 @@ export function createPhraseStore(tabs?: string): PhraseStore {
 
     couldNotRead: (language) => unread.has(language),
 
+    isWaiting,
+
     subscribe(listener) {
       listeners.add(listener);
       return () => {
@@ -319,11 +344,15 @@ export async function setPhraseNote(store: PhraseStore, language: string, id: st
   const previous = row.note ?? null;
   const note = cleanNoteText(text);
   if ((note || null) === previous) return previous;
-  const next: SavedPhrase = { ...row };
-  if (note) next.note = note;
-  else delete next.note;
-  await store.put(next);
+  const left = leaveNote({ about: 'phrase', language, key: id, text: note || null, before: previous });
+  await store.put(withNote(row, note));
+  if (left && !store.isWaiting(language, id)) settleNoteLeft(left);
   return previous;
+}
+
+/** The phrase with this note; without one when it is empty. */
+function withNote({ note: _, ...row }: SavedPhrase, note: string): SavedPhrase {
+  return note ? { ...row, note } : row;
 }
 
 /** Changes whenever saved phrases change; read it to re-render on changes. */
