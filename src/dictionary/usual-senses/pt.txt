@@ -504,3 +504,4 @@ zen	Noun	Zen
 álgebra	Noun	algebra
 ópio	Noun	opium
 privado	Adjective	private
+tarde	Noun	afternoon; late

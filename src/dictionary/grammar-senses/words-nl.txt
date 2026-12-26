@@ -4,3 +4,5 @@ troepen	Noun	troops
 besloten	Verb	to decide
 voorstelt	Verb	to propose; to represent
 voornaamste	Adjective	main, most important
+besloten	Adjective	private, only for some people
+brusselse	Adjective	of or from Brussels

@@ -3,3 +3,4 @@ m	Noun	metre
 dimaksud	Verb	to mean, to intend
 merilis	Verb	to release
 disingkat	Verb	to shorten
+km	Noun	kilometre (1,000 metres)
