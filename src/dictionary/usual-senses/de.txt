@@ -662,3 +662,24 @@ gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
 fahren	Verb	to go (by car, train, bike or boat), to drive
 mal	Adverb	just (used to make a request softer); once, sometime
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+Beat	Noun	beat
+Dynastie	Noun	dynasty
+Hilfe	Noun	help, aid
+Hinterland	Noun	hinterland
+Hürde	Noun	hurdle
+Instabilität	Noun	instability
+Klasse	Noun	class; group
+Manuskript	Noun	manuscript
+Zeile	Noun	line, row
+abrupt	Adjective	abrupt
+aushalten	Verb	to stand, to endure something or someone
+bellen	Verb	to bark
+bezahlen	Verb	to pay, give money
+diskret	Adjective	discreet
+eher	Adverb	rather
+entschädigen	Verb	to compensate, to indemnify
+hallo	Interjection	hello
+hä	Interjection	huh? what?
+nackt	Adjective	naked
+neutral	Adjective	neutral

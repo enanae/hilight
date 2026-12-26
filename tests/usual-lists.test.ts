@@ -23,9 +23,9 @@ const LISTS = {
   nb: '1 53358e84830c',
   nl: '1 462ec3d5dc28',
   pl: '1 3f59feadfa16',
-  pt: '2 7057e8f4997d',
+  pt: '3 20fef9bba938',
   ru: '2 91b98552596c',
-  sv: '1 0fcc4027bb5a',
+  sv: '2 51ab9168507a',
   tr: '2 2e3664e35f88',
 };
 

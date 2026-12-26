@@ -276,6 +276,10 @@ const SPANISH_SINCE_26_DEC = `
 const SPANISH_UNDER_VERBS: readonly (readonly [spelling: string, verb: string])[] = [['privado', 'privar'], ['privada', 'privar'], ['ocupado', 'ocupar'], ['ocupada', 'ocupar'], ['supuesto', 'suponer'], ['empleado', 'emplear'], ['empleada', 'emplear'], ['empleadas', 'emplear']];
 const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_SINCE_26_DEC)(today), ...SPANISH_UNDER_VERBS]);
 
+/** Spellings the lists of Portuguese and Swedish named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother"). */
+const PORTUGUESE_SINCE_2_5 = ['conta', 'contas'];
+const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
+
 const polishBefore26Dec = (today: Usual): Usual =>
   new Map([...before(POLISH_SINCE_26_DEC)(today)].filter(([spelling, word]) => word !== spelling || !/[nc]ie$/u.test(spelling) || POLISH_IN_NIE_BEFORE_26_DEC.includes(spelling)))
     .set('powstanie', 'powstać')
@@ -293,11 +297,15 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   ru: [(today) => new Map(before([...RUSSIAN_SINCE_24_DEC, ...RUSSIAN_SINCE_26_DEC])(today)).set('чаще', 'чаща'), before(RUSSIAN_SINCE_26_DEC)],
   uk: [before(UKRAINIAN_SINCE_26_DEC)],
   pl: [polishBefore26Dec],
-  sv: [before(SWEDISH_SINCE_24_DEC)],
+  sv: [before([...SWEDISH_SINCE_24_DEC, ...SWEDISH_SINCE_2_5]), before(SWEDISH_SINCE_2_5)],
   it: [before(ITALIAN_SINCE_24_DEC)],
   fr: [before(FRENCH_SINCE_24_DEC)],
   // basta "enough" was a form of bastar until 26 Dec 2026.
-  pt: [(today) => new Map(before(PORTUGUESE_SINCE_24_DEC)(today)).set('basta', 'bastar'), (today) => new Map(today).set('basta', 'bastar')],
+  pt: [
+    (today) => new Map(before([...PORTUGUESE_SINCE_24_DEC, ...PORTUGUESE_SINCE_2_5])(today)).set('basta', 'bastar'),
+    (today) => new Map(before(PORTUGUESE_SINCE_2_5)(today)).set('basta', 'bastar'),
+    before(PORTUGUESE_SINCE_2_5),
+  ],
   nl: [before(DUTCH_SINCE_24_DEC)],
   da: [before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC]), before(DANISH_SINCE_26_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],

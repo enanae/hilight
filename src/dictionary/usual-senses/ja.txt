@@ -339,3 +339,25 @@
 食う	eat
 高度	altitude
 鬼	oni
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+キャバレー	Noun	cabaret
+グロテスク	Adjective	grotesque
+コーナー	Noun	corner
+ダンスホール	Noun	dancehall
+テクニカル	Noun	technical
+ナゲット	Noun	nugget
+ノート	Noun	notebook; note
+パターン	Noun	pattern
+ファミリー	Noun	family
+フロア	Noun	floor
+ルート	Noun	route
+動く	Verb	to move
+巨人	Noun	giant
+残念	Adjective	a pity, too bad
+混乱	Noun	confusion
+渡る	Verb	to go across, to go over, to pass through
+火	Noun	fire
+理科	Noun	science
+着る	Verb	to put on; to wear (clothing)
+精励	Noun	diligence
+郷愁	Noun	nostalgia

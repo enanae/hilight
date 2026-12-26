@@ -1,0 +1,6 @@
+# Portuguese spellings whose own page gives a rarer sense first (aberta "a sunny spell", criada "servant"): the dictionary's
+# definition of the word they are a form of, 26 Dec 2026.
+aberta	Adjective	open
+abertas	Adjective	open
+criada	Verb	created
+criadas	Verb	created

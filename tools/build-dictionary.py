@@ -81,6 +81,18 @@ def definition(sense):
     return text or None
 
 
+def over_group(sense):
+    """
+    The words over a group of senses ("day" over "period between sunrise and sunset", Portuguese dia), which the export
+    repeats with each of them: a definition of its own, as on the page. The app leaves out those that only name a use
+    ("As an auxiliary verb:", src/dictionary/wiktionary.ts). None for a sense that stands alone, or a form's line.
+    """
+    glosses = sense.get('glosses') or []
+    if len(glosses) < 2 or sense.get('form_of') or sense.get('alt_of') or SKIP_TAGS & set(sense.get('tags', [])):
+        return None
+    return clean(glosses[0]) or None
+
+
 def headword(entry):
     """The headword as the page prints it (with its vowels), or '' when it is the word itself."""
     for form in entry.get('forms', []):
@@ -119,9 +131,9 @@ def entries(paths, only_missing_from=None, spellings=None):
                             spellings.setdefault(other, []).append(word)
                 definitions = []
                 for sense in entry.get('senses', []):
-                    found = definition(sense)
-                    if found and found not in definitions:
-                        definitions.append(found.replace('\t', ' '))
+                    for found in (over_group(sense), definition(sense)):
+                        if found and found not in definitions:
+                            definitions.append(found.replace('\t', ' '))
                 if definitions:
                     yield word, HEADINGS.get(pos, pos.replace('_', ' ').capitalize()), headword(entry), definitions[:MAX_DEFINITIONS]
 
