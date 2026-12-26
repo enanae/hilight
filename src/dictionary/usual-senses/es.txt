@@ -74,6 +74,7 @@ atribuir	attribute
 atrás	Adverb	back, behind; ago
 auditorio	auditorium
 auricular	earphones
+austro	Adjective	Austro- (Austrian)
 avisar	warn
 ayudante	helper
 azul	Adjective	blue
@@ -104,11 +105,13 @@ cambiar	Verb	to change
 caminante	walker
 campanario	belfry
 campesino	peasant
+campo	Noun	field; countryside
 canal	channel
 canalla	swine
 cantante	singer
 cantina	canteen
 capacitar	train
+capital	Noun	capital (the city, or money)
 carajo	fuck
 caravana	caravan
 cargo	Noun	post, position (hacerse cargo: to take charge)
@@ -238,6 +241,7 @@ denominación	Noun	name
 deportivo	Adjective	sports, of sport
 derecho	Noun	right; law
 derecho	Adjective	right; straight
+derrumbe	Noun	collapse; landslide
 desafiar	defy
 desarrollar	Verb	to develop
 descaradamente	brazenly
@@ -278,7 +282,8 @@ donante	donor
 duelo	duel
 duende	goblin
 editar	edit
-efectivo	cash
+efectivo	Adjective	effective
+efectivo	Noun	cash
 egoísta	selfish
 elegir	Verb	to choose, to elect
 elenco	cast
@@ -299,6 +304,7 @@ encuentro	Noun	meeting; match
 encuesta	survey
 enemigo	enemy
 enfrentamiento	confrontation
+enfrentar	Verb	to face, to confront
 enmendar	amend
 enmienda	amendment
 entorno	Noun	surroundings, environment
@@ -337,6 +343,7 @@ exterior	Adjective	outer, outside
 extranjero	Adjective	foreign
 extranjero	Noun	foreigner; abroad (en el extranjero)
 extremo	Noun	end; extreme
+falla	Noun	fault; failure
 falta	Noun	lack; mistake
 faltar	Verb	to be missing (hacer falta: to be needed)
 fascículo	Noun	instalment
@@ -390,6 +397,7 @@ hecho	Noun	fact
 hecho	Adjective	made, done
 helado	ice
 herir	hurt
+hijo	Noun	son (hijos: children, sons)
 hincapié	emphasis
 histórico	Adjective	historic, historical
 hogar	Noun	home
@@ -495,6 +503,7 @@ medio	Noun	middle; means, way
 mejorar	Verb	to improve, to get better
 menor	Adjective	smaller; younger; least
 mercenario	mercenary
+metro	Noun	metre; metro, underground
 mexicano	Adjective	Mexican
 mientras	while
 milicia	militia
@@ -502,12 +511,14 @@ minero	miner
 misionero	missionary
 molar	rule
 molestar	annoy
+montar	Verb	to set up, to put together; to ride
 moreno	dark-skinned
 mostrar	Verb	to show
 mostro	excellent
 motor	Noun	engine, motor
 muelle	pier
 muestra	Noun	sample; sign
+médico	Noun	doctor; medical
 mérito	merit
 nacer	Verb	to be born
 nafta	gasoline
@@ -640,12 +651,14 @@ realidad	Noun	reality (en realidad: actually)
 realización	Noun	carrying out, making
 realizar	Verb	to carry out, to do
 recabar	collect
+rechazo	Noun	rejection, refusal
 recibir	Verb	to receive, to get
 recién	just
 reconocer	Verb	to recognise; to admit
 recuerdo	Noun	memory; souvenir
 recurso	resource
 red	network
+redacción	Noun	writing (of a text); essay
 redada	raid
 referir	refer
 regar	water
@@ -740,6 +753,7 @@ suspenso	suspense
 talar	fell
 tamaño	Noun	size
 tapado	dark
+tejido	Noun	fabric; tissue
 tema	topic
 temblor	trembling
 templado	temperate

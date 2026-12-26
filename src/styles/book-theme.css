@@ -367,7 +367,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1.4 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .hl-banner-arrow {
   flex: none;
@@ -401,7 +400,6 @@
   background: var(--control);
   color: var(--text);
   font: 600 var(--text-lg) / 1.2 var(--font-ui);
-  -webkit-tap-highlight-color: transparent;
 }
 /* "Go on to …" is the chapter end's main button (R18, Q4), unless a card above it asks a question, whose answer is then
    the one main button. */
@@ -657,7 +655,6 @@
   color: var(--text);
   font: 600 var(--text-lg) / 1.2 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .hl-end-button.hl-end-primary {
   border-color: var(--primary-fill);
@@ -766,7 +763,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* A small button of the chapter end (round A): a request's button and Not now, Open on the reading session's line. */
@@ -780,7 +776,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
   .hl-end-small-button:hover {
@@ -1129,7 +1124,7 @@
   /* The screen's whole width, under the column and its padding. */
   margin: 0 calc(-1 * var(--book-pad));
   padding: var(--space-4) var(--book-pad) 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk-deep);
 }
 .hl-book-end-card {

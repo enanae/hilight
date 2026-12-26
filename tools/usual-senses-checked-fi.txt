@@ -1,5 +1,6 @@
 # Usual senses of fi words checked by hand, in HiLight's own words where three columns stand.
 erityinen	Adjective	special, particular (erityisen before an adjective or adverb: especially)
+huppu	Noun	hood
 ihme	Noun	wonder, miracle (mitä ihmettä: what on earth)
 jännittää	Verb	to be nervous; to be exciting (minua jännittää: I am nervous)
 mielestä	Postposition	in (someone's) opinion

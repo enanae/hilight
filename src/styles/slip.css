@@ -40,7 +40,7 @@
   max-height: calc(100% - var(--hl-head-h));
   overflow: hidden;
   border-top: 1px solid var(--border);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   box-shadow: var(--shadow-up);
   font: 15px/1.4 var(--font-ui);
   color: var(--text);
