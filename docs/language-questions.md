@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 94 questions about a language, in 202 places in 94 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 94 questions about a language, in 205 places in 96 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. An empty cell means no, or that nobody has looked yet: the code doesn’t tell the two apart. Where the answer has moved to the descriptions in `src/languages/`, a question mark means that nobody has looked, and an empty cell means no.
 
@@ -115,13 +115,13 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 <details><summary>Where the code asks, and where the answer goes in a description of a language</summary>
 
 - Is there a table of word forms? Stays out of the description: The list of files made by the build already says so. Asked in the file list; data: `forms`
-- Which dictionary form is meant most often? Goes in `dictionaryForm.usualForm`. Asked in `forms/usual.ts#files`; data: `src/forms/usual`
+- Which dictionary form is meant most often? Goes in `dictionaryForm.usualForm`. Asked in `forms/usual.ts#files`, `forms/usual-lists.ts#tableReadAsAt`; data: `src/forms/usual`
 - How did earlier versions of HiLight choose that form? Stays out of the description: It is about HiLight’s past, not the language: it stays with the code that updates saved words. Asked in `forms/usual-lists.ts#EARLIER_LISTS`, `forms/usual-lists.ts#PARTICIPLES_UNDER_VERBS_SINCE`
 - Which endings can be taken off when no table knows the word? Goes in `dictionaryForm.withoutEndings`. Asked in `dictionary/fallback-forms.ts#FORMS`, `dictionary/fallback-forms.ts#NORDIC`, `dictionary/fallback-forms.ts#feminineFirst`, `dictionary/fallback-forms.ts#endingInYaFirst`, `dictionary/fallback-forms.ts#ownFirstLetter`, `dictionary/fallback-forms.ts#arabicForms`, `dictionary/fallback-forms.ts#dutchForms`, `dictionary/fallback-forms.ts#finnishForms`, `dictionary/fallback-forms.ts#englishOwner`, `dictionary/fallback-forms.ts#englishForms`, `dictionary/fallback-forms.ts#indonesianForms`, `dictionary/fallback-forms.ts#fallbackLimit`
 - Does the table need help with endings it does not list? Goes in `dictionaryForm.missingFromTable`. Asked in `forms/registry.ts#lookUpForms`
 - Does a noun take an -s that means “of”? Goes in `dictionaryForm.genitiveS`. Answered there now. Also asked in no other place
 - Which endings does a participle take, as an adjective does? Goes in `dictionaryForm.declinedParticiples`. Answered there now. Also asked in no other place
-- Do the forms of a participle that agree with a noun belong to its verb? Goes in `dictionaryForm.agreeingParticiples`. Answered there now. Also asked in no other place
+- Do the forms of a participle that agree with a noun belong to its verb? Goes in `dictionaryForm.agreeingParticiples`. Answered there now. Also asked in `dictionary/lemma-definitions.ts#FEMININE_PARTICIPLES`
 - Which older spellings should be read as today’s? Goes in `dictionaryForm.olderSpellings`. Answered there now. Also asked in no other place
 - How do names change their ending? Goes in `dictionaryForm.nameEndings`. Answered there now. Also asked in no other place
 - Which pronouns are written onto the end of a verb (dámelo)? Goes in `dictionaryForm.joinedPronouns`. Answered there now. Also asked in no other place
@@ -185,7 +185,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 
 - Which set phrases does it have? Goes in `phrases.setPhrases`. Asked in `phrases/expressions.ts#files`; data: `src/phrases/expressions` Korean’s stand among its grammar patterns (patterns-ko-phrases.txt), and many Chinese ones in the language pack.
 - Which grammar patterns are explained? Goes in `phrases.patterns`. Asked in `phrases/grammar-patterns.ts#files`, `phrases/grammar-patterns.ts#intoName`, `app/expression-here.ts#patternEndHere`; data: `src/phrases/patterns`
-- How do its verbs work (endings, pronouns, helping verbs)? Goes in `phrases.verbs`. Asked in `text/verbs.ts#FACTS`
+- How do its verbs work (endings, pronouns, helping verbs)? Goes in `phrases.verbs`. Asked in `text/verbs.ts#FACTS`, `text/helping-verbs.ts#HELPING_VERBS`
 - Can a set phrase be found when its first word changes form? Goes in `phrases.verbs`. Asked in `phrases/expressions.ts#dictionaryForms`, `text/verbs.ts#FACTS`, `text/verbs.ts#MATCHING_ONLY`
 - When do words that look like a set phrase mean something else? Goes in `phrases.notThisPhrase`. Asked in `app/expression-meaning.ts#expressionUntranslated`, `phrases/expressions.ts#ONLY_AT_START`, `phrases/expressions.ts#ONLY_AT_END`, `phrases/expressions.ts#NOT_BEFORE`, `phrases/expressions.ts#isPair`, `phrases/expressions.ts#PASSIVE`, `phrases/expressions.ts#SUPPLETIVE`, `phrases/expressions.ts#participleBeforeParticle`, `phrases/expressions.ts#MOOD_AFTER`, `phrases/expressions.ts#POLITE_YOU`, `phrases/expressions.ts#particleAtEnd`, `phrases/expressions.ts#joinedVerbAtEnd`, `phrases/expressions.ts#OF`, `phrases/expressions.ts#inNounPlace`
 - Which words are grammar words, by type? Goes in `phrases.grammarWords`. Asked in `text/grammar-lists.ts#files`; data: `src/text/grammar`
@@ -297,6 +297,6 @@ Some of these are meant. Each is worth a look before the lists become one.
 - hi: `dictionary/hindi-nukta.ts`, `dictionary/hindi-spelling.ts`, `languages/hindi.ts`
 - th: `app/thai-words-apart.ts`, `languages/thai.ts`, `text/thai-class-in-context.ts`, `text/thai-names.ts`, `text/thai-words.ts`
 - vi: `languages/vietnamese-family-words.ts`, `languages/vietnamese.ts`, `text/vietnamese-class-in-context.ts`, `text/vietnamese-describing-words.ts`, `text/vietnamese-tone-spelling.ts`, `text/vietnamese-words-list.ts`, `text/vietnamese-words.ts`
-- tr: `dictionary/turkish-endings.ts`, `forms/turkish-nouns.ts`, `forms/turkish-verbs.ts`, `languages/turkish.ts`, `text/turkish-pieces.ts`
+- tr: `dictionary/turkish-endings.ts`, `forms/turkish-nouns.ts`, `forms/turkish-verbs.ts`, `forms/turkish-words.ts`, `languages/turkish.ts`, `text/turkish-pieces.ts`
 - id: `forms/indonesian-words.ts`, `languages/indonesian.ts`, `text/indonesian-pieces.ts`
 - fi: `languages/finnish-participles.ts`, `languages/finnish.ts`, `text/finnish-pieces.ts`
