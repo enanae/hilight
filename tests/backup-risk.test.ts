@@ -3,7 +3,7 @@
  * elsewhere what a backup is for, with no warning (26 Dec 2026).
  */
 import { describe, expect, it } from 'vitest';
-import { deletesAfterSevenDays, isSafari, onceBackedUp, whereWordsAre, whyBackUp, whyBeforeALongBreak, wordsHere, type RiskClues } from '../src/app/backup-risk';
+import { aboutBackups, cardSentence, deletesAfterSevenDays, isSafari, onceBackedUp, whereWordsAre, whyBackUp, whyBeforeALongBreak, type RiskClues } from '../src/app/backup-risk';
 
 const MAC_SAFARI = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.2 Safari/605.1.15';
 const MAC_CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
@@ -26,7 +26,7 @@ describe('the risk to words in no backup', () => {
     expect(whereWordsAre(clues({}))).toBe('Your words are saved only in Safari on this computer.');
     expect(deletesAfterSevenDays(clues({ kept: true }))).toBe(true);
     expect(whyBeforeALongBreak(clues({}))).toBe('In Safari, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.');
-    expect(onceBackedUp(clues({}))).toBe('Keep a copy of the backup file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks. If your words are gone after a long break, there will be a Restore from backup button on this page.');
+    expect(onceBackedUp(clues({}))).toBe('Keep a copy of the backup file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks. If your words are gone after a long break, there will be a Restore from backup button on Home.');
   });
 
   it('names the seven days in any browser tab on an iPhone, which all share Safari’s rule', () => {
@@ -50,11 +50,21 @@ describe('the risk to words in no backup', () => {
     expect(whyBackUp(firefox)).toBe('With a backup, you can get them back if this computer is lost or breaks, or if the data in this browser is deleted.');
   });
 
-  it('counts the words while they are few', () => {
+  it('says it in one short sentence on the start page', () => {
+    const phone = clues({ userAgent: IPHONE_SAFARI, place: 'ios-browser', device: 'iPhone' });
     const firefox = clues({ userAgent: WINDOWS_FIREFOX, device: 'Windows computer' });
-    expect(wordsHere(firefox, 1)).toBe('Your word is saved only in this browser on this computer.');
-    expect(wordsHere(firefox, 12)).toBe('Your 12 words are saved only in this browser on this computer.');
-    expect(wordsHere(firefox, 0)).toBe('Your words are saved only in this browser on this computer.');
-    expect(wordsHere(firefox, 4_000)).toBe('Your words are saved only in this browser on this computer.');
+    const nineDaysAgo = Date.now() - 9 * 86_400_000;
+    expect(cardSentence(phone, undefined, 12)).toBe('Make a backup before you stay away from HiLight for more than a week, so that you don’t lose your words.');
+    expect(cardSentence(phone, nineDaysAgo, 46)).toBe('46 words have changed since your last backup. Make a new one before you stay away from HiLight for more than a week.');
+    expect(cardSentence(phone, nineDaysAgo, 0)).toBe('Your last backup was 9 days ago. All your words are in it.');
+    expect(cardSentence(firefox, undefined, 12)).toBe('With a backup, you can get your words back if this computer is lost or breaks.');
+    expect(cardSentence(firefox, nineDaysAgo, 1)).toBe('Your last backup was 9 days ago. Since then, 1 word has changed.');
+  });
+
+  it('explains the rest on the Backups page', () => {
+    const firefox = clues({ userAgent: WINDOWS_FIREFOX, device: 'Windows computer' });
+    expect(aboutBackups(clues({}), false)).toBe(whyBeforeALongBreak(clues({})));
+    expect(aboutBackups(firefox, false)).toBe(whyBackUp(firefox));
+    expect(aboutBackups(firefox, true)).toBe(onceBackedUp(firefox));
   });
 });

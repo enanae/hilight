@@ -758,7 +758,10 @@ nav.start-group-card {
   line-height: 1.45;
   color: var(--text);
 }
-.start-copies-now {
+.start-copies-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
   margin-top: var(--gap-rows);
 }
 /* Many words that the browser deletes after a week, in no backup (Ane, 15 Dec): in the warning colour, with the alert icon. */

@@ -27,13 +27,12 @@ import { pointsWithMouse, pressWord } from '../input-modality';
 import { clickChangesLevel } from '../level-ring';
 import { HomeScreenNote } from './HomeScreenMove';
 import { changesSinceBackup, copySavedVersion, lastCopySaved } from '../backup-reminder';
-import { COPY_MESSAGE } from '../copies';
-import { BEFORE_A_LONG_BREAK, deletesAfterSevenDays, MUCH_TO_LOSE, onceBackedUp, riskClues, whyBackUp, whyBeforeALongBreak, wordsHere } from '../backup-risk';
+import { COPY_MESSAGE, openCopies } from '../copies';
+import { cardSentence, deletesAfterSevenDays, MUCH_TO_LOSE, riskClues } from '../backup-risk';
 import { InkPill } from './InkPill';
 import { PlacedMessage } from './PlacedMessage';
 import { Icon } from './Icon';
 import { LevelMark } from './LevelMark';
-import { daysAgoText } from '../days-ago';
 
 /**
  * The start screen (plan A6, D1, D6), as a desk of tiles. A new reader gets
@@ -548,40 +547,35 @@ function useLanguageLoaded(): void {
 }
 
 /**
- * When a backup was last made, where the reader already looks (story KW6), with Back up now beside the state (story
- * GS2, findings-practice-sort 3): "Your words are only in Safari on this Mac." or "Your last backup was 9 days ago.
- * Since then, 46 words have changed." While some words are in no backup, why to make one (backup-risk.ts): a warning
- * only where the browser deletes them after seven days without a visit. No coloured dot: readers took one for a level's colour.
+ * The state of the reader's backups, where they already look (story KW6): one short sentence (cardSentence) with Back up
+ * now beside it (story GS2, findings-practice-sort 3), and the Backups page for the rest. In red from MUCH_TO_LOSE
+ * words, only where the browser deletes them after seven days without a visit. No coloured dot: readers took one for a
+ * level's colour.
  */
 function CopiesLine() {
   void vocabularyVersion.value;
   void copySavedVersion.value;
-  const saved = lastCopySaved();
   const changed = changesSinceBackup();
   const clues = riskClues();
-  const goInAWeek = deletesAfterSevenDays(clues);
-  const atRisk = saved === undefined || changed > 0;
-  const text =
-    saved === undefined
-      ? wordsHere(clues, changed)
-      : `Your last backup was ${daysAgoText(saved)}. ${changed === 0 ? 'All your words are in it.' : `Since then, ${formatCount(changed)} ${changed === 1 ? 'word has' : 'words have'} changed.`}`;
+  const muchToLose = changed >= MUCH_TO_LOSE && deletesAfterSevenDays(clues);
   const save = whileWorking(() => import('../backup').then((m) => m.saveCopy(COPY_MESSAGE)));
   return (
     <section class="start-tile start-copies" aria-labelledby="start-copies-title">
       <h2 id="start-copies-title" class="start-copies-title">
         Backups
       </h2>
-      <p class="start-copies-text">{text}</p>
-      {atRisk && goInAWeek && (
-        <p class={changed < MUCH_TO_LOSE ? 'start-copies-text' : 'start-copies-risk'}>
-          {changed >= MUCH_TO_LOSE && <Icon name="alert" size={20} />}
-          <span>{BEFORE_A_LONG_BREAK}</span>
-        </p>
-      )}
-      <p class="start-copies-text">{!atRisk ? onceBackedUp(clues) : goInAWeek ? whyBeforeALongBreak(clues) : whyBackUp(clues)}</p>
-      <button type="button" class="btn btn-secondary btn-small start-copies-now" onClick={save}>
-        Back up now
-      </button>
+      <p class={muchToLose ? 'start-copies-risk' : 'start-copies-text'}>
+        {muchToLose && <Icon name="alert" size={20} />}
+        <span>{cardSentence(clues, lastCopySaved(), changed)}</span>
+      </p>
+      <div class="start-copies-actions">
+        <button type="button" class="btn btn-secondary btn-small" onClick={save}>
+          Back up now
+        </button>
+        <button type="button" class="btn btn-secondary btn-small" onClick={openCopies}>
+          Open Backups
+        </button>
+      </div>
       <PlacedMessage place="copies" itemKey={COPY_MESSAGE.key} class="start-copies-message" />
     </section>
   );

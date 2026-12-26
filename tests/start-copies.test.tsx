@@ -37,8 +37,7 @@ describe('the start page line (story KW6)', () => {
   it('says when no backup was made, with Back up now beside it (story GS2)', async () => {
     render(<StartScreen hidden={false} onBrowse={() => {}} />);
     const card = screen.getByRole('region', { name: 'Backups' });
-    expect(card.textContent).toContain('Your words are saved only in this browser on this computer.');
-    expect(card.textContent).not.toContain('No backup yet');
+    expect(card.textContent).toContain('With a backup, you can get your words back if this computer is lost or breaks.');
     fireEvent.click(screen.getByRole('button', { name: 'Back up now' }));
     await vi.waitFor(() => expect(saveCopy).toHaveBeenCalled());
   });
@@ -54,25 +53,21 @@ describe('the start page line (story KW6)', () => {
     vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 });
     countChanges(12, () => true, () => {});
     const few = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(few.container.querySelector('.start-copies')?.textContent).toContain('Make a backup before you stay away from HiLight for more than a week.In Safari, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.');
+    expect(few.container.querySelector('.start-copies-text')?.textContent).toBe('Make a backup before you stay away from HiLight for more than a week, so that you don’t lose your words.');
     expect(few.container.querySelector('.start-copies-risk')).toBeNull();
     few.unmount();
     countChanges(100, () => true, () => {});
     const many = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(many.container.querySelector('.start-copies-risk')?.textContent).toBe('Make a backup before you stay away from HiLight for more than a week.');
+    expect(many.container.querySelector('.start-copies-risk')?.textContent).toBe('Make a backup before you stay away from HiLight for more than a week, so that you don’t lose your words.');
     vi.unstubAllGlobals();
   });
 
-  it('says what a backup is for while words are in none, with no warning where the browser does not delete them', () => {
-    backupMade(Date.now() - 9 * 86_400_000);
-    countChanges(46, () => true, () => {});
-    const { container, unmount } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
+  it('gives no warning where the browser does not delete the words, and opens the Backups page for the rest', () => {
+    countChanges(4_000, () => true, () => {});
+    const { container } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(container.querySelector('.start-copies-risk')).toBeNull();
-    expect(container.querySelector('.start-copies')?.textContent).toContain('With a backup, you can get them back if this computer is lost or breaks, or if the data in this browser is deleted.');
-    unmount();
-    backupMade(Date.now());
-    const after = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(after.container.querySelector('.start-copies')?.textContent).toContain('All your words are in it.Keep a copy of the backup file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks.');
+    fireEvent.click(screen.getByRole('button', { name: 'Open Backups' }));
+    expect(modal.value).toBe('copies');
   });
 
   it('counts days by the calendar', () => {
