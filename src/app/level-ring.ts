@@ -5,9 +5,9 @@
  * It was a ring, and keeps that name in the code: a strip of levels above the
  * word, like the phone's own edit menu.
  */
-import { effect, signal } from '@preact/signals';
+import { signal } from '@preact/signals';
+import { keptSetting, onOrOff } from '../kept-setting';
 import { cellAt, layoutStrip, type StripBox, type StripLayout, type StripOrientation } from '../levels/strip';
-import { readStored, writeStored } from '../storage';
 
 export interface OpenRing {
   /** Where the strip is and how its cells lie. */
@@ -62,11 +62,10 @@ export function pinRing(pick: (index: number) => void): void {
 export const TAP_CHANGES_LEVEL_KEY = 'hilight-tap-changes-level';
 
 /**
- * What a click on a word does (Settings → Reading → When you click a word): off, the default, it shows the definition,
+ * What a click on a word does (Settings → Reading → Opening a word → When you click a word): off, the default, it shows the definition,
  * as a tap does on a phone, and a right-click moves the word one level along; on, the two swap. A click marked by
  * default until 25 Dec 2026, when Ane changed it for new readers: all three laptop readers of the first-visit
  * interviews expected a definition, and two marked words Known without wanting to. The value has always been kept from
  * the first visit on, so a device that used HiLight before has 'on' and keeps it.
  */
-export const clickChangesLevel = signal(readStored(TAP_CHANGES_LEVEL_KEY) === 'on');
-effect(() => void writeStored(TAP_CHANGES_LEVEL_KEY, clickChangesLevel.value ? 'on' : 'off'));
+export const clickChangesLevel = keptSetting(TAP_CHANGES_LEVEL_KEY, onOrOff('off'));

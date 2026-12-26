@@ -367,6 +367,19 @@ const GRAMMAR_WORD =
   '(?:(?:first|second|third)(?:-person| (?=singular|plural))|single-possession|possessive|possessed(?! of)|aorist|single|simple|singular|plural|dual|nominative|genitive|dative|dat|accusative|acc|instrumental|locative|loc|vocative|ablative|masculine|feminine|neuter|virile|animate|inanimate|personal|synthetic|present|past|future|indicative|imperative|subjunctive|conditional|infinitive|perfective|imperfective|passive|active|participle|definite|indefinite|old)';
 const NAMES_A_FORM = new RegExp(`^((?:${GRAMMAR_WORD}[ /])+of )([^\\s(),;:/“”"]+)((?: ${GRAMMAR_MARK})*(?: \\(.*\\))?\\.?)$`, 'u');
 
+/**
+ * The dictionary form in what the export marks as one, where that is more than a word: Finnish "third active infinitive
+ * of ottaa" (ottamatta "without taking") and "markkinat /markkina", two spellings of one word (markkinoilla "on the
+ * market"). 2,000 Finnish forms said which form they are and nothing about what they mean (25 Dec 2026). Chinese prints
+ * its two scripts so, which has a page name of its own (pageNameOf).
+ */
+const THROUGH_A_FORM = new RegExp(`^(?:the )?(?:(?:first|second|third|fourth|fifth|long) )*(?:${GRAMMAR_WORD}[ /])+of (\\S+)$`, 'u');
+const TWO_SPELLINGS = /^([^/]+) \/\S/u;
+function dictionaryFormIn(given: string, language: string): string {
+  const word = THROUGH_A_FORM.exec(given)?.[1] ?? given;
+  return (primaryLanguage(language) !== 'zh' && TWO_SPELLINGS.exec(word)?.[1]) || word;
+}
+
 /** Languages whose nouns may have a gender for each sense, printed after it: Swedish värme "heat, warmth (high temperature) c". */
 const SENSE_GENDER_IN = new Set(['sv', 'da', 'nl']);
 const SENSE_GENDER = /(?<=[\p{Ll})]) [cn]$/u;
@@ -395,7 +408,8 @@ export function definitionHtml(definition: string, languageName: string, languag
   const named = withNamedWord(definition);
   const formOf = /^@([^@]+)@(.*)$/su.exec(named.definition);
   if (formOf) {
-    const [, given, text] = formOf as unknown as [string, string, string];
+    const [, marking, text] = formOf as unknown as [string, string, string];
+    const given = dictionaryFormIn(marking, language);
     const marked = primaryLanguage(language) === 'en' ? null : MARKS_AFTER.exec(given);
     const lemma = marked ? marked[1]! : given;
     const page = pageNameOf(lemma, language);

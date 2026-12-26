@@ -2,6 +2,7 @@
  * The iPhone probe runs asked for, for .github/workflows/iphone-probe.yml: prints `runs=<JSON list of {probe, pack, app, from, device}>`,
  * and `android=` with the runs that ask for an Android device, which take another kind of machine.
  *
+ * For the check of every night and every version (EVENT standing), the runs are those of standing-runs.json.
  * Started by hand, the run is the one its inputs name. Started by a push, the runs are those that
  * tools/ios-probe/request.json lists, only when that push changed the file and the file names the branch pushed: so a
  * merge that brings in another branch's request, or a new branch made from one that had a request, starts nothing.
@@ -13,6 +14,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 
 export const REQUEST = 'tools/ios-probe/request.json';
+/** The runs of every night and of every version (iphone-standing-check.yml). */
+export const STANDING = 'tools/ios-probe/standing-runs.json';
 /** Each run takes a hosted Mac for 15 to 40 minutes; eight is enough to compare two versions four times each. */
 export const MOST_RUNS = 8;
 const PROBE_NAME = /^[\w-]+\.js$/;
@@ -21,10 +24,11 @@ const NO_COMMIT = /^0*$/;
 /** `app`, a commit to build instead of the branch (the version measured), and `from`, the version a reader has before it; either may be empty. */
 const APP_COMMIT = /^([0-9a-f]{40})?$/;
 /** The simulator booted; an iPhone when the request names none. */
-const DEVICES = ['iPhone', 'iPad', 'AndroidPhone', 'AndroidTablet'];
+const DEVICES = ['iPhone', 'iPhoneSmall', 'iPhoneLarge', 'iPad', 'AndroidPhone', 'AndroidTablet'];
 export const onAndroid = (run) => run.device.startsWith('Android');
 
-export function runsAsked({ event, before, branch, probe, pack }, { changed, request, probeExists }) {
+export function runsAsked({ event, before, branch, probe, pack }, { changed, request, standing, probeExists }) {
+  if (event === 'standing') return checked(standing(), probeExists);
   if (event === 'workflow_dispatch') return checked([{ probe: probe || 'probe.js', pack: pack || 'ko' }], probeExists);
   if (NO_COMMIT.test(before ?? '') || !changed(before)) return [];
   const asked = request();
@@ -56,7 +60,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { EVENT, BEFORE, BRANCH, PROBE, PACK } = process.env;
   const runs = runsAsked(
     { event: EVENT, before: BEFORE, branch: BRANCH, probe: PROBE, pack: PACK },
-    { changed: changedSince, request: readRequest, probeExists: (name) => existsSync(`tools/ios-probe/${name}`) },
+    { changed: changedSince, request: readRequest, standing: () => JSON.parse(readFileSync(STANDING, 'utf8')), probeExists: (name) => existsSync(`tools/ios-probe/${name}`) },
   );
   console.log(`runs=${JSON.stringify(runs.filter((run) => !onAndroid(run)))}`);
   console.log(`android=${JSON.stringify(runs.filter(onAndroid))}`);

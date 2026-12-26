@@ -20,7 +20,7 @@
 import { onceEach, siteText, type FetchFile } from '../../downloads/site-lists';
 import { bestSplit, parseWordCounts, type WordCounts } from '../best-split';
 import { toSimplified } from '../simplified';
-import { spelledNames } from './chinese-names';
+import { commonCharacters, namesAmong } from './chinese-names';
 import { keptApart } from './chinese-apart';
 import { place, readPieces, type LinderaPiece, type LinderaTokenizer, type Placed } from './lindera';
 
@@ -51,6 +51,8 @@ const NUMERALS = /^[一二三四五六七八九十百千萬万兩两零〇]$/u;
 export const keyOf = (word: string): string => toSimplified(toSimplified(word));
 
 let words: WordCounts | null = null;
+/** The characters used most as words of their own, which no name found by its family name has (chinese-names.ts). */
+let common: ReadonlySet<string> = new Set();
 /** The names found in the book shown, by key (chinese-names.ts). */
 let names: ReadonlySet<string> = new Set();
 
@@ -90,6 +92,7 @@ export function setNewEntries(entries: ReadonlyMap<string, NewEntry>): void {
 /** Use these counts for Chinese from now on; null goes back to lindera's own split. */
 export function setChineseWords(list: WordCounts | null): void {
   words = list && { ...list, perWord: PER_WORD };
+  common = list ? commonCharacters(list) : new Set();
   if (!list) chineseLists.forget('zh');
 }
 
@@ -168,13 +171,13 @@ function splitRun(text: string, run: readonly Placed[], tokenizer: LinderaTokeni
     at += word.length;
     character += size;
   }
-  return withSpelledNames(text, out, tokenizer);
+  return withNames(text, out, tokenizer);
 }
 
-/** The pieces of a run with each foreign name spelled in single characters made one piece (chinese-names.ts). */
-function withSpelledNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
+/** The pieces of a run with each name written in single characters made one piece (chinese-names.ts). */
+function withNames(text: string, pieces: Placed[], tokenizer: LinderaTokenizer): Placed[] {
   const single = pieces.map((item) => (item.end - item.start === 1 ? keyOf(text.slice(item.start, item.end)) : null));
-  const found = spelledNames(single);
+  const found = namesAmong(single, common);
   if (found.length === 0) return pieces;
   const out: Placed[] = [];
   let next = 0;

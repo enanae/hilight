@@ -252,7 +252,8 @@ export async function phoneALevelSavedUnderTheDictionarysVariantSpellingShowsOnT
   let rows = [];
   for (let tries = 0; tries < 20; tries++) {
     rows = await store(null);
-    if (rows.length === 1) break;
+    // Stored a moment after the page shows it; until then the one row is the old one, 閑逛.
+    if (rows.length === 1 && rows[0] === '閒逛:1') break;
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
   assert.deepEqual(rows, ['閒逛:1'], `the level is kept under 閒逛 only (${JSON.stringify(rows)})`);

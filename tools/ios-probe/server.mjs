@@ -11,6 +11,8 @@
  * With an earlier version's build in dist-before/, that version is served first and the probe asks for dist/ later
  * (/probe/serve?version=now), as when a new version is put on the site (update-walk.js).
  *
+ * dist/ is on the next port meanwhile, with a storage of its own: open-book.js times the two in turn there.
+ *
  * On GitHub: .github/workflows/iphone-probe.yml (started by hand) runs this in a hosted Mac's iPhone simulator.
  */
 import { execFile, execFileSync } from 'node:child_process';
@@ -24,6 +26,9 @@ import { writeBooks } from '../../e2e/fixtures/books.mjs';
 import { writeFullBook } from '../../e2e/fixtures/full-book.mjs';
 import { inputAndroid, shootAndroid, turnAndroid } from './android.mjs';
 import { longBookReader } from '../../e2e/fixtures/long-books.mjs';
+import { pageAnswer, wiktionaryAnswer } from '../../e2e/lib/network.mjs';
+import { storeSomethingToRename, TEXT_FIELDS } from '../../e2e/lib/text-fields.mjs';
+import { handIn } from './finger/order.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
@@ -31,6 +36,8 @@ const port = Number(value('--port', '4173'));
 /** --device AndroidPhone or AndroidTablet: the emulator adb reaches, instead of the booted simulator. */
 const android = value('--device', 'iPhone').startsWith('Android');
 const out = resolve(value('--out', 'ios-probe-out'));
+/** With an earlier version in dist-before/, dist/ is on the next port too, so that a probe can time the two in turn (open-book.js). */
+const besidePort = port + 1;
 const VERSIONS = { now: resolve('dist'), before: resolve('dist-before') };
 let dist = existsSync(VERSIONS.before) ? VERSIONS.before : VERSIONS.now;
 /** The version a build names in its page (<meta name="build">). */
@@ -39,6 +46,11 @@ const SAFARI = 'com.apple.mobilesafari';
 mkdirSync(out, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.epub': 'application/epub+zip' };
+/** The scripts added to the app's page; the probe last, as it uses the others. */
+const SCRIPTS = ['helpers.js', 'finger/page.js', 'finger/walk.js', 'text-fields.js', 'probe.js'];
+/** The hand in the simulator (finger/Finger.swift), for the probes that act through it. */
+const theHand = handIn(join(out, 'finger'));
+const wiktionary = JSON.parse(readFileSync(new URL('../../e2e/fixtures/wiktionary.json', import.meta.url), 'utf8'));
 // --probe file-types.js walks another script (tools/ios-probe/<name>); probe.js by default.
 const probe = readFileSync(new URL(`./${basename(value('--probe', 'probe.js'))}`, import.meta.url), 'utf8');
 // Test files a probe can open (/probe/files/<name>): e2e/fixtures/files, and the e2e books made by books.mjs.
@@ -150,6 +162,12 @@ async function heard() {
   console.log(`SILENT for ${now - before.at} ms until ${new Date(now).toISOString().slice(11, 19)}, processor time ${beat.used - before.used} ms, load ${loadavg()[0].toFixed(1)}`);
 }
 
+/** The footprint of each page process still there, in MB, by process id: two tabs have one each (two-tabs.js). */
+function pagesNow() {
+  const latest = [...processes.values()].map(({ last }) => last).sort().at(-1);
+  return Object.fromEntries([...processes].filter(([, seen]) => seen.last === latest && seen.footprintMb !== undefined).map(([pid, seen]) => [pid, seen.footprintMb]));
+}
+
 /** A report with the footprint added, and at the end every page process seen, with the highest each ever held. */
 function withFootprint(text) {
   const report = JSON.parse(text);
@@ -157,7 +175,7 @@ function withFootprint(text) {
   footprint.peak = now;
   const ended = ['done', 'error', 'split-whole'].includes(report.step);
   if (ended) appendFileSync(join(out, 'highest.log'), `${report.step}: ${JSON.stringify(Object.fromEntries(processes))}\n`);
-  return JSON.stringify({ ...report, footprintNowMb: now, footprintPeakMb: peak, ...(ended && { processes: Object.fromEntries(processes) }) });
+  return JSON.stringify({ ...report, footprintNowMb: now, footprintPeakMb: peak, pages: pagesNow(), ...(ended && { processes: Object.fromEntries(processes) }) });
 }
 
 /** How many times a page has asked for the probe. */
@@ -197,9 +215,43 @@ function body(request) {
   });
 }
 
-createServer(async (request, response) => {
+/** The part of the service worker a run is measured without, to tell which part holds memory: all of it, its answers to requests, or its copies for offline use. */
+let leftOut = null;
+function answerServiceWorker(response) {
+  if (leftOut === 'nosw') return response.writeHead(404).end();
+  const [part, nothing] = leftOut === 'nofetch' ? ["addEventListener('fetch'", "addEventListener('nofetch'"] : ["type === 'keep'", "type === 'nokeep'"];
+  const script = readFileSync(join(dist, 'sw.js'), 'utf8');
+  if (!script.includes(part)) throw new Error(`sw.js holds no ${part}`);
+  return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(script.replace(part, nothing));
+}
+
+async function answer(request, response) {
   const url = new URL(request.url, 'http://x');
+  // What to leave out of the app's service worker is the end of the pack's name (two-tabs.js).
+  leftOut = /-(nosw|nofetch|nokeep)\b/.exec(url.searchParams.get('pack') ?? '')?.[1] ?? leftOut;
+  if (leftOut && url.pathname.endsWith('/sw.js')) return answerServiceWorker(response);
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
+  if (['/probe/finger/page.js', '/probe/finger/walk.js'].includes(url.pathname)) {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./finger/${basename(url.pathname)}`, import.meta.url)));
+  }
+  if (url.pathname === '/probe/text-fields.js') {
+    return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(`window.__textFields = { fields: ${JSON.stringify(TEXT_FIELDS)}, storeSomethingToRename: ${storeSomethingToRename} };`);
+  }
+  if (url.pathname === '/probe/finger') {
+    const answer = request.method === 'POST' ? theHand.take(JSON.parse(await body(request))) : theHand.answerTo(Number(url.searchParams.get('answer')));
+    return response.writeHead(answer ? 200 : 202, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+  }
+  // One of the browser tests' books by its name there (e2e/fixtures/books.mjs).
+  if (url.pathname.startsWith('/probe/book/')) {
+    const path = books[basename(url.pathname)];
+    return path ? response.writeHead(200, { 'content-type': TYPES['.epub'] }).end(readFileSync(path)) : response.writeHead(404).end();
+  }
+  // Wiktionary's answer in the browser tests, for a probe that must see the same definitions every time.
+  if (url.pathname === '/probe/wiktionary') {
+    const asked = new URL(url.searchParams.get('url'));
+    const [status, answer] = asked.pathname === '/w/api.php' ? pageAnswer(asked, wiktionary) : wiktionaryAnswer(asked, wiktionary);
+    return response.writeHead(status, { 'content-type': TYPES['.json'] }).end(JSON.stringify(answer));
+  }
   if (url.pathname.startsWith('/probe/files/')) {
     const path = testFile(basename(decodeURIComponent(url.pathname)));
     return path ? response.writeHead(200, { 'content-type': 'application/octet-stream' }).end(readFileSync(path)) : response.writeHead(404).end();
@@ -247,6 +299,19 @@ createServer(async (request, response) => {
     }, 500);
     return;
   }
+  // Open an address as a link from another app does: Safari shows it in a new tab (two-tabs.js).
+  if (url.pathname === '/probe/open-tab') {
+    response.writeHead(204).end();
+    void simctl('openurl', 'booted', url.searchParams.get('address'));
+    return;
+  }
+  // Close one page process, as iOS does with a tab out of sight when memory runs short (two-tabs.js).
+  if (url.pathname === '/probe/kill-process') {
+    const pid = url.searchParams.get('pid');
+    if (processes.has(pid)) process.kill(Number(pid), 'SIGKILL');
+    console.log(`KILL ${pid}: ${processes.has(pid)}`);
+    return response.writeHead(204).end();
+  }
   // Put a version on the site (update-walk.js); answers with the build it names.
   if (url.pathname === '/probe/serve') {
     const folder = VERSIONS[url.searchParams.get('version')];
@@ -268,6 +333,11 @@ createServer(async (request, response) => {
   if (url.pathname === '/probe/long-book.json') {
     const { backup } = longBookReader(url.searchParams.get('language') ?? 'es', { words: Number(url.searchParams.get('words') ?? 30_000), distinct: url.searchParams.has('distinct'), packUsed: url.searchParams.has('used') });
     return response.writeHead(200, { 'content-type': TYPES['.json'] }).end(JSON.stringify(backup));
+  }
+  // The same kind of book alone, as a file to open (two-tabs.js): every paragraph its own, as in a real book.
+  if (url.pathname === '/probe/long-book.epub') {
+    const { backup } = longBookReader(url.searchParams.get('language') ?? 'ko', { words: 1, distinct: true });
+    return response.writeHead(200, { 'content-type': TYPES['.epub'] }).end(Buffer.from(backup.books[0].data, 'base64'));
   }
   if (url.pathname === '/probe/probe.js') {
     // The workflow opens Safari again only when no page has asked for the probe (iphone-probe.yml).
@@ -313,14 +383,19 @@ createServer(async (request, response) => {
     return response.writeHead(204).end();
   }
   if (!url.pathname.startsWith('/hilight/')) return response.writeHead(302, { location: '/hilight/' }).end();
-  let path = normalize(join(dist, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
-  if (!path.startsWith(dist)) return response.writeHead(403).end();
+  const site = request.socket.localPort === besidePort ? VERSIONS.now : dist;
+  let path = normalize(join(site, decodeURIComponent(url.pathname.slice('/hilight/'.length))));
+  if (!path.startsWith(site)) return response.writeHead(403).end();
   // A built file of the other version is not on the site any more: missing, as there, never the page in its place.
   if (url.pathname.startsWith('/hilight/assets/') && !existsSync(path)) return response.writeHead(404).end();
-  if (!existsSync(path) || statSync(path).isDirectory()) path = join(dist, 'index.html');
+  if (!existsSync(path) || statSync(path).isDirectory()) path = join(site, 'index.html');
   let data = readFileSync(path);
   if (path.endsWith('.html')) {
-    data = data.toString().replace('</head>', '<script src="/probe/helpers.js"></script><script src="/probe/probe.js"></script></head>');
+    data = data.toString().replace('</head>', `${SCRIPTS.map((src) => `<script src="/probe/${src}"></script>`).join('')}</head>`);
   }
   response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
-}).listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
+}
+const server = createServer(answer);
+const besideServer = createServer(answer);
+server.listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
+if (dist === VERSIONS.before) besideServer.listen(besidePort);

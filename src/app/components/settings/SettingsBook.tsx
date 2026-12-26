@@ -1,6 +1,6 @@
 /**
- * Settings (shared parts SP2, SP3): four tabs in the bottom band, Reading, Study, Edits and Data, each a page of
- * grouped rows on cards. A row that opens a page (Text, Levels and how they look, what leaves the device) goes one
+ * Settings (shared parts SP2, SP3): four tabs in the bottom band, Reading, Practice, Edits and Data, each a page of
+ * grouped rows on cards. A row that opens a page (Page and text, Opening a word, what leaves the device) goes one
  * step in: the tabs give way to "‹ Settings | Close", and Escape or the phone's back come out again. A sideways swipe
  * on a tab's page turns to the next or previous tab, except on the book card, a level's handle, a field or an open
  * menu. On a computer with a book open it is the column beside the book.
@@ -18,24 +18,28 @@ import { BackupOptionsPage, MovePage, RecentChangesPage, RestorePage } from './B
 import { DataPage } from './DataPage';
 import { FixPage } from './FixPage';
 import { KeptFilesPage } from './KeptFilesPage';
+import { MarkingPage } from './MarkingPage';
 import { PrivacyPage } from './PrivacyPage';
+import { OpeningPage } from './OpeningPage';
+import { PracticePage } from './PracticePage';
 import { ReadingPage } from './ReadingPage';
 import { DeleteEverythingPage, ResetPage, resetWordsTitle, ResetWordsPage } from './ResetPages';
 import { StoragePage } from './StoragePage';
-import { StudyPage } from './StudyPage';
 import { TryOnPage } from './TryOnPage';
 import { useSwipeToTurn } from './use-swipe-to-turn';
 
 const TABS: readonly PlaceTab<SettingsTab>[] = [
   { id: 'reading', label: 'Reading', icon: 'tab-reading' },
-  { id: 'study', label: 'Study', icon: 'tab-study' },
+  { id: 'practice', label: 'Practice', icon: 'practice' },
   { id: 'edits', label: 'Language', icon: 'language' },
   { id: 'data', label: 'Data', icon: 'copies' },
 ];
 
 /** The title of each inner page; the tabs' pages are all "Settings". */
 const INNER_TITLES: Record<InnerPage, () => string> = {
-  text: () => 'Text',
+  text: () => 'Page and text',
+  opening: () => 'Opening a word',
+  marking: () => 'Marking words',
   levels: () => 'Levels and how they look',
   move: () => 'Move to another device',
   restore: () => 'Restore from backup',
@@ -105,8 +109,10 @@ export function SettingsBook(): JSX.Element {
       <div key={page} class={'book-page' + (place.turn === 1 ? ' turn-from-end' : place.turn === -1 ? ' turn-from-start' : '')} data-page={page}>
         {page === 'reading' && <ReadingPage onGo={go} />}
         {page === 'text' && <TryOnPage tab="page" />}
+        {page === 'opening' && <OpeningPage />}
+        {page === 'marking' && <MarkingPage />}
         {page === 'levels' && <TryOnPage tab="marks" />}
-        {page === 'study' && <StudyPage />}
+        {page === 'practice' && <PracticePage />}
         {page === 'edits' && <FixPage />}
         {page === 'data' && <DataPage onGo={go} />}
         {page === 'move' && <MovePage />}

@@ -6,7 +6,7 @@
  * reader with few saved words has names and keeps them however many words they save later, and one with more keeps "Aa".
  * After a long time away names come back, unless the reader chose in Settings.
  */
-import { signal } from '@preact/signals';
+import { keptSetting } from '../kept-setting';
 import { readStored, writeStored } from '../storage';
 import type { LevelConfig } from '../levels/config';
 import { hasAtLeastWords } from '../vocab/db';
@@ -29,17 +29,14 @@ export function isStoredLevelNames(value: unknown): value is StoredLevelNames {
   return value === 'names' || value === 'samples' || value === 'names-chosen' || value === 'samples-chosen';
 }
 
-function read(): StoredLevelNames | null {
-  const stored = readStored(LEVEL_NAMES_KEY);
-  return isStoredLevelNames(stored) ? stored : null;
-}
-
 /** Until it is known how many words the reader has saved, nothing is stored and the buttons show "Aa", as before. */
-const kept = signal<StoredLevelNames | null>(read());
+const kept = keptSetting<StoredLevelNames | null>(LEVEL_NAMES_KEY, {
+  read: (stored) => (isStoredLevelNames(stored) ? stored : null),
+  write: (names) => names,
+});
 
 export function keepLevelNames(value: StoredLevelNames): void {
   kept.value = value;
-  writeStored(LEVEL_NAMES_KEY, value);
 }
 
 /** Whether the reader has names on the level buttons, where they fit (levelNamesFit). */
@@ -65,7 +62,7 @@ export async function settleLevelNames(now = Date.now()): Promise<void> {
   if (before === null) {
     const usual = (await hasAtLeastWords(NAMES_BELOW)) ? 'samples' : 'names';
     // Chosen while the words were counted, here or in another tab: that stays.
-    keepLevelNames(kept.peek() ?? read() ?? usual);
+    keepLevelNames(kept.peek() ?? usual);
   } else if (before === 'samples' && now - last >= NAMES_AGAIN_AFTER_MS) keepLevelNames('names');
 }
 
@@ -76,5 +73,5 @@ export async function settleLevelNames(now = Date.now()): Promise<void> {
 export async function settleLevelNamesAfterRestore(backupSaysIt: boolean): Promise<void> {
   if (backupSaysIt || kept.peek() !== 'names' || !(await hasAtLeastWords(NAMES_BELOW))) return;
   // Chosen in Settings while the words were counted, here or in another tab: that stays.
-  if (kept.peek() === 'names' && read() === 'names') keepLevelNames('samples');
+  if (kept.peek() === 'names') keepLevelNames('samples');
 }

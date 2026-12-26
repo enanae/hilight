@@ -11,7 +11,7 @@ import { keepFillingIn } from '../phrases/fill-in';
 import './actions';
 import { reader } from './book-reader';
 import { restoreLastBook } from './open-book';
-import { saveReadingPosition } from './reading-place';
+import { savePlaceOnLeaving, saveReadingPosition } from './reading-place';
 import { ChangedList } from './components/ChangedList';
 import { handleKeydown } from './shortcuts';
 import { language } from './state';
@@ -61,7 +61,7 @@ export function startReading(): void {
 
   // Keep the reading position, so that a reload reopens the book where it was left. Phones hide a page more
   // reliably than they fire pagehide; and a second after scrolling stops, so that a killed tab loses little.
-  saveWhenLeaving(saveReadingPosition);
+  saveWhenLeaving(savePlaceOnLeaving);
   let scrollSave: ReturnType<typeof setTimeout> | undefined;
   // Scroll events do not bubble; the reader's scroller is reached in the capture phase.
   window.addEventListener(

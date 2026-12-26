@@ -22,18 +22,18 @@ export async function settingsStepKeepsTheFocus(ctx) {
   await page.openBook(ctx.books.spanish);
   await openSettingsAt(page, 'reading');
   // From the keyboard: the Text row, then Enter.
-  await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Text/.test(b.textContent.trim())).focus());
+  await page.evaluate(() => [...document.querySelectorAll('.modal .settings-row-page')].find((b) => /^Page and text/.test(b.textContent.trim())).focus());
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.book-page[data-page="text"]'), { message: 'the Text page' });
   const inside = await focused(page);
   assert.equal(inside?.tag, 'H2', `focus is on the page's title, not the body (${JSON.stringify(inside)})`);
-  assert.equal(inside.text, 'Text');
+  assert.equal(inside.text, 'Page and text');
   assert.ok(inside.visible, 'and its ring shows');
   // Escape goes back to the tabs, with focus on the row the step was taken from.
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('.book-page[data-page="reading"]'), { message: 'back on the Reading tab' });
   const back = await focused(page);
-  assert.match(back?.text ?? '', /^Text/, `focus is back on the Text row (${JSON.stringify(back)})`);
+  assert.match(back?.text ?? '', /^Page and text/, `focus is back on the Text row (${JSON.stringify(back)})`);
   assert.ok(back.visible, 'with its ring');
   // "‹ Settings" works the same as Escape.
   await page.key('Enter');
@@ -41,7 +41,7 @@ export async function settingsStepKeepsTheFocus(ctx) {
   await page.evaluate(() => document.querySelector('.modal .frame-back')?.focus());
   await page.key('Enter');
   await page.waitFor(() => document.querySelector('.book-page[data-page="reading"]'), { message: 'back by ‹ Settings' });
-  assert.match((await focused(page))?.text ?? '', /^Text/, 'focus is back on the Text row after ‹ Settings');
+  assert.match((await focused(page))?.text ?? '', /^Page and text/, 'focus is back on the Text row after ‹ Settings');
 }
 
 export async function focusRingIsNotTheChosenLine(ctx) {
@@ -49,7 +49,7 @@ export async function focusRingIsNotTheChosenLine(ctx) {
   await page.session.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('hilight-theme', 'dark'); } catch {}` });
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'marking');
   const LEVEL_BUTTONS = '.modal .level-names-choice > button';
   await page.waitFor((s) => document.querySelectorAll(s).length === 2, { message: 'With names and Without names' }, LEVEL_BUTTONS);
   const cells = () =>

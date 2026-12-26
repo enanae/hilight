@@ -131,7 +131,7 @@
   font-size: var(--text-sm);
 }
 
-/* "Practice settings" folds out the Study page's practice choices under it (pattern B8): the chevron turns, the
+/* "Practice settings" folds out the Practice page's choices under it (pattern B8): the chevron turns, the
    button stays where it was pressed. */
 .practice-settings-link .icon {
   margin-inline-start: var(--gap-parts);

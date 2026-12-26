@@ -12,6 +12,7 @@
 import { onlyPointsToWords } from '../dictionary/meanings';
 import { signal } from '@preact/signals';
 import { onRetrySaving, saveFailed, reportStorageProblem, storedOnce } from '../storage';
+import { betweenTabs } from '../other-tabs';
 import { isStoredLevel } from '../types';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deletePhrases, getAllPhrases, getPhrases, putPhrases, type PhraseDefinition, type PhraseVariant, type SavedPhrase } from './db';
@@ -103,6 +104,8 @@ function cleanVariant(value: unknown): PhraseVariant | null {
 export interface PhraseChange {
   language: string;
   ids: string[];
+  /** Another tab of the app made the change. */
+  elsewhere?: true;
 }
 
 export interface PhraseStore {
@@ -126,7 +129,7 @@ export interface PhraseStore {
   subscribe(listener: (change: PhraseChange) => void): () => void;
 }
 
-export function createPhraseStore(): PhraseStore {
+export function createPhraseStore(tabs?: string): PhraseStore {
   const loaded = new Map<string, Map<string, SavedPhrase>>();
   const reading = new Map<string, Promise<Map<string, SavedPhrase>>>();
   /** Languages whose saved phrases could not be read: their map holds only this session's changes. */
@@ -134,6 +137,20 @@ export function createPhraseStore(): PhraseStore {
   /** Per language, changes not stored yet (null deletes the phrase). */
   const unsaved = new Map<string, Map<string, SavedPhrase | null>>();
   const listeners = new Set<(change: PhraseChange) => void>();
+
+  /** What another tab stored is shown here too; a phrase changed here and not stored yet stays as it is here. */
+  const tellOtherTabs = betweenTabs(tabs, ({ language, rows }) => {
+    const map = loaded.get(language);
+    if (!map || unread.has(language)) return;
+    const news = rows.flatMap(([id, row]): [string, SavedPhrase | null][] => {
+      const clean = row === null ? null : cleanPhrase(row);
+      const readable = row === null || clean !== null;
+      return readable && !unsaved.get(language)?.has(id) ? [[id, clean]] : [];
+    });
+    if (news.length === 0) return;
+    apply(map, news);
+    notify({ language, ids: news.map(([id]) => id), elsewhere: true });
+  });
 
   const notify = (change: PhraseChange) => {
     for (const listener of [...listeners]) listener(change);
@@ -205,6 +222,7 @@ export function createPhraseStore(): PhraseStore {
     }
     // A phrase changed again during the write is left for the next one.
     for (const [id, row] of batch) if (pending.get(id) === row) pending.delete(id);
+    tellOtherTabs({ language, rows: batch });
     storedOnce();
   }
 
@@ -291,7 +309,7 @@ export function createPhraseStore(): PhraseStore {
   };
 }
 
-export const phraseStore: PhraseStore = createPhraseStore();
+export const phraseStore: PhraseStore = createPhraseStore('hilight-phrases');
 
 /** Write a saved phrase's note; empty text removes it. Returns the note it replaced, or null (also when the phrase is not saved). */
 export async function setPhraseNote(store: PhraseStore, language: string, id: string, text: string): Promise<string | null> {

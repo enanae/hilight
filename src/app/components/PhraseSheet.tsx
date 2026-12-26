@@ -175,7 +175,7 @@ export function PhraseSheet({
     offerUndo('The phrase is no longer saved.', () => phraseStore.put(removed), { quiet: true });
   }
 
-  // "Show the definition: When I tap" (Study page) covers a phrase's translation in the low line too, until it is shown.
+  // "Show the definition: When I tap" (Settings, Opening a word) covers a phrase's translation in the low line too, until it is shown.
   const [tappedFor, setTappedFor] = useState<string | null>(null);
   // Ignore beside the levels (R18 Q7): a phrase of several words not saved yet, such as a name, is set aside whole.
   const ignorable = phrase.words.length > 1 && !phrase.saved && !phrase.savedId && !phrase.sentence && !pattern;

@@ -23,6 +23,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useStartAgain } from '../../use-start-again';
 import { characterFacts, familyOf, isAffix, lettersFamily, wordReading, loadFamilies, splitShared, syllableFacts, syllablesOf, type CharactersData, type Family, type FamilyData, type LettersData, type Relative } from '../../../families/families';
 import { readingOf } from '../../../text/word-reading';
 import { rootLetterPlaces, rootLetters } from '../../../families/root-letters';
@@ -55,7 +56,7 @@ import { WordPartsLine } from '../word-panel/WordPartsLine';
 import { UNKNOWN } from '../../../types';
 import { showsHanja } from '../../state';
 import { likelyChoice, wordChoices, type WordChoice } from '../../../families/word-choice';
-import { pickedSense } from '../../sense-picks';
+import { definitionsPicked } from '../../picked-definition';
 import { splitAtWord, useSentenceTranslations } from '../../sentence-help';
 
 /** The language's family file once fetched; null while it is fetched, or when the language has none. */
@@ -114,7 +115,7 @@ export function FamilyTree({ data, word: shown, language, book, splitting, posit
   const choices = table ? wordChoices(data, shown, table.lemmasOf(shown)) : [];
   const likely = useLikelyChoice(choices, shown, language, book, splitting, position, groupOf, definition);
   const [chosenWord, setChosenWord] = useState<string | null>(null);
-  useEffect(() => setChosenWord(null), [shown, data]);
+  useStartAgain(() => setChosenWord(null), [shown, data]);
   // The dictionary's own dictionary form, for a form no table holds (Turkish babası: baba); the page has looked it up.
   const lookup = useLookup(language, shown, 0);
   const dictionaryForm = lookup?.ok ? lemmaOf(lookup.entry, shown) : null;
@@ -289,7 +290,7 @@ function useLikelyChoice(
   const members = new Set(group.words.map((w) => w.word));
   const around = sentence ? splitAtWord(sentence, language, (key) => members.has(key) || standsFor(key, group.key, language)) : null;
   const translations = useSentenceTranslations(around, language);
-  return choosing ? likelyChoice(choices, definition ?? pickedSense(language, shown), translations) : 0;
+  return choosing ? likelyChoice(choices, definition ?? definitionsPicked(language, shown)[0] ?? null, translations) : 0;
 }
 
 /**

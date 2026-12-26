@@ -26,6 +26,7 @@ import {
   longAgo,
   marksOf,
   loadSittings,
+  onSittingsElsewhere,
   readSittings,
   shortLine,
   withBulk,
@@ -50,6 +51,7 @@ import { bookKey, language, modal } from './state';
 export const sittings = signal<Sitting[]>(readSittings());
 // Read from the database (R22 mats-2: no longer in localStorage), with any sitting begun meanwhile on top.
 void loadSittings().then((all) => void (sittings.value = all));
+onSittingsElsewhere((all) => void (sittings.value = all));
 /** The sitting the diary book opens at; null for its list. */
 export const diarySitting = signal<string | null>(null);
 /** The book's last sitting, when the book is opened again after a long gap (story RD7, Last time); null once read on. */
@@ -445,7 +447,9 @@ export function startDiary(reader: Reader): () => void {
     levelsToNote.push(() => noteLevels(change.language, change.entries, before));
     void afterFrame().then(noteWaitingLevels);
   });
-  const stopPhrases = phraseStore.subscribe((change) => notePhrases(change.language, change.ids));
+  const stopPhrases = phraseStore.subscribe((change) => {
+    if (!change.elsewhere) notePhrases(change.language, change.ids);
+  });
   const events = ['scroll', 'pointerdown', 'keydown'] as const;
   for (const name of events) window.addEventListener(name, onActivity, { capture: true, passive: true });
   return () => {

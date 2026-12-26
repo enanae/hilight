@@ -23,7 +23,6 @@
   line-height: 1.3;
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 /* A tool on a computer's card: closer parts, so that it shows whole above a word low on the page. */
 .hl-popup:not(.hl-popup-sheet) .fix-tool {

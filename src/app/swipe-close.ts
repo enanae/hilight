@@ -76,6 +76,9 @@ export function swipeCloses(down: number, speed: number): boolean {
   return down >= SWIPE_PX || (speed > FLICK_SPEED && down >= FLICK_LEAST_PX);
 }
 
+/** The touches that came down in a panel that a swipe closes: the innermost one hears each first, and keeps it. */
+const taken = new WeakSet<TouchEvent>();
+
 /** Close `root` on a finger's swipe down; returns a function that stops listening. */
 export function listenForSwipeDown(root: HTMLElement, close: () => void): () => void {
   /** The press: where it came down, and once it goes down straight, the panel follows it. */
@@ -101,7 +104,9 @@ export function listenForSwipeDown(root: HTMLElement, close: () => void): () => 
   function onStart(event: TouchEvent): void {
     const touch = event.touches[0];
     press = null;
-    if (!swipesDown(root)) return;
+    // A sheet inside a place (Practice's definitions): the finger is the sheet's, never the place's under it as well.
+    if (taken.has(event) || !swipesDown(root)) return;
+    taken.add(event);
     if (event.touches.length !== 1 || !touch || inField(event.target) || inScroller(event.target, root)) return;
     press = { x: touch.clientX, y: touch.clientY, following: false, down: 0, speed: new FingerSpeed() };
     press.speed.add(touch.clientY, event.timeStamp);

@@ -1,4 +1,5 @@
 /** Where the reader is in the open book, saved as they read and written again when it could not be stored. */
+import { untracked } from '@preact/signals';
 import { blockOf } from '../text/blocks';
 import type { Book } from '../types';
 import { saveBookPosition } from '../vocab/db';
@@ -8,9 +9,10 @@ import { openStory, storyProgress, storyShare } from './story-range';
 import { textProgress } from '../reader/text-lengths';
 import { keptPlace } from './kept-place';
 import { onRetrySaving, saveFailed, storedOnce } from '../storage';
-import { openOnShelf } from './shelf';
+import { shelfIdOf } from './shelf';
 import { bookKey, rememberPosition } from './state';
 import { reader } from './book-reader';
+import type { ReadingPlace } from '../reader/reader';
 
 /** Remember where the reader is, for restoreLastBook() and the shelf, and per book for opening it again (see openBookFile). */
 export function saveReadingPosition(): void {
@@ -25,23 +27,39 @@ export function saveReadingPosition(): void {
     });
     return;
   }
+  storePlace(book, reader.position(), true);
+}
+
+/**
+ * As saveReadingPosition, for a reader who leaves the book. A chapter chosen in Contents, or the next one, may still be
+ * loading: it is the place they go on from, and closing the book stops the loading that saveReadingPosition waits for.
+ */
+export function savePlaceOnLeaving(): void {
+  const book = reader.book.value;
+  const headed = book ? reader.headedFor() : null;
+  if (book && headed) storePlace(book, headed, false);
+  saveReadingPosition();
+}
+
+/** Store a place in the open book. `shown`: it is the one on screen, so the text there is kept with it. */
+function storePlace(book: Book, at: ReadingPlace, shown: boolean): void {
   // After a look the reader has not read on from (Open in book), the place left stays the saved one (R21, graham-7).
   const kept = keptPlace.peek()?.onlyLooking ? keptPlace.peek() : null;
-  const position = kept?.place ?? reader.position();
+  const position = kept?.place ?? at;
   // How far, counted by the text now (reader.ts, textFraction): the bar's figure may still be the one counted by the
   // scroll while the section's words were being found, when the reader has not scrolled since (R23 nina-10).
   const lengths = reader.sectionLengths?.peek() ?? null;
-  const fresh = !kept && lengths && reader.placeInSection ? textProgress(lengths, position.sectionIndex, reader.placeInSection()) : null;
+  const fresh = !kept && lengths && reader.placeInSection ? textProgress(lengths, position.sectionIndex, shown ? reader.placeInSection() : position.scrollFraction) : null;
   const progress = kept ? (kept.progress ?? null) : (fresh ?? reader.progress.value);
   const story = kept ? null : fresh !== null && openStory.peek() ? storyShare(fresh, lengths!, openStory.peek()!) : storyProgress.peek();
   // On the shelf's copy of this very file: none yet while the book just opened is being kept (R22, graham-1).
-  const onShelf = openOnShelf.peek();
-  if (onShelf?.book === book) {
-    placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, story, position.textOffset, onShelf.id) };
+  const shelfId = untracked(() => shelfIdOf(book));
+  if (shelfId !== null) {
+    placeWaiting = { book, write: () => saveBookPosition(position.sectionIndex, position.scrollFraction, progress, story, position.textOffset, shelfId) };
     void writePlace();
   }
   const key = bookKey(book);
-  if (key) rememberPosition(key, position, { edition: editionOfBook(book), ...(kept ? {} : textOnScreen()) });
+  if (key) rememberPosition(key, position, { edition: editionOfBook(book), ...(kept || !shown ? {} : textOnScreen()) });
 }
 
 /** The text at the top of the screen and its chapter, kept with the place to find it in another edition (R22, graham-1). */

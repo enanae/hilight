@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fetchLemmas, forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { listsForm, SEARCH_LANGUAGES, searchCandidates } from '../src/dictionary/wiktionary-search';

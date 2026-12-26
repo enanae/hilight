@@ -96,7 +96,7 @@ describe('Backups', () => {
     };
     expect(file.words.map((w) => `${w.language}:${w.word}`).sort()).toEqual(['es:casa', 'fr:chat']);
     await waitFor(() => expect(said()).toMatch(/\.json holds \d+ words?.* \(\d+ KB\)\.$/));
-    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Your last backup was on \w{3} \d{1,2} \w{3}, \d\d:\d\d\. No word levels have changed since then\.$/);
+    expect(document.querySelector('.copies-last')?.textContent).toMatch(/^Your last backup was on \w{3} \d{1,2} \w{3}, \d\d:\d\d\. All your words are in it\.$/);
   });
 
   it('shows what a copy would do before anything changes, and Cancel changes nothing', async () => {

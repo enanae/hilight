@@ -6,13 +6,11 @@ import { chooseDirection, directionOf, type Direction } from '../book-direction'
 import { keepInView } from '../fit-in-view';
 import { focusReturn } from '../focus';
 import { textSheetOpen } from '../light-surfaces';
-import { lastInput } from '../input-modality';
 import { openSettingsAt } from '../state';
 import { ColourChoice, SpacingChoice, TextSizeChoice } from './settings/PageTab';
 import { Icon } from './Icon';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
-import { useSwipeDownToClose } from '../swipe-close';
-import { useBackCloses } from '../back-closes';
+import { useSheetCloses } from './use-sheet';
 import { COMPUTER_SCREEN } from '../../screen-size';
 
 /**
@@ -51,30 +49,15 @@ function OpenTextSheet() {
       leaveAfterRemoval(box, window.matchMedia?.(CARD_QUERY).matches ? 'sink' : 'down', TEXT);
     };
   }, []);
-  // Swipe down and the phone's back close it too (CF7, CF8).
-  useSwipeDownToClose(sheet, closeTextSheet);
-  useBackCloses(true, closeTextSheet);
+  useSheetCloses(sheet, closeTextSheet);
   useEffect(() => {
-    // Opened from the keyboard, the sheet's first control takes focus; opened by a pointer, the page keeps it.
-    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button, input')?.focus({ preventScroll: true });
-    const close = closeTextSheet;
     const onClick = (event: MouseEvent) => {
       const path = event.composedPath();
       const footline = document.getElementById('footline');
-      if (!((sheet.current && path.includes(sheet.current)) || (footline && path.includes(footline)))) close();
-    };
-    // Captured before the shortcut handler, so that this Escape only closes the sheet.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      close();
+      if (!((sheet.current && path.includes(sheet.current)) || (footline && path.includes(footline)))) closeTextSheet();
     };
     document.addEventListener('click', onClick);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      document.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
+    return () => document.removeEventListener('click', onClick);
   }, []);
   return (
     <div ref={sheet} id="text-sheet" class="text-sheet frame-sheet frame-footline-closes open" role="group" aria-labelledby="text-sheet-title">

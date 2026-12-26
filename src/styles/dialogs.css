@@ -82,18 +82,6 @@
   display: block;
   width: 100%;
   margin-top: var(--gap-parts);
-  padding: var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  font-size: var(--text-base);
-  background: var(--control);
-  color: var(--text);
-  transition: border-color var(--dur-fast);
-}
-
-.input-full:focus {
-  outline: none;
-  border-color: var(--focus-ring);
 }
 
 /* The hint in every field, a search field without a box of its own too. */
@@ -141,10 +129,6 @@
   opacity: 0.4;
   cursor: default;
 }
-.tick-box:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-gap);
-}
 /* Forced colours draw no shadows: give the box its edge back. */
 @media (forced-colors: active) {
   .tick-box {
@@ -163,14 +147,6 @@
 .settings-book .field-error {
   margin: 0;
   font-size: var(--text-sm);
-}
-
-/* A finger gets 44 px for the vocabulary panel's search field. */
-@media (pointer: coarse), (max-width: 600px) {
-  .vocab-panel .vocab-search {
-    min-height: var(--target-min);
-  }
-
 }
 
 /* The main answer last on the right, so it comes first in the markup and in Tab order. */

@@ -20,11 +20,22 @@ export const shelf = signal<readonly ShelfBook[]>([]);
 /** The book just taken off the shelf and where it was, so that its row can say "Removed" with Undo (MA4). */
 export const removedFromShelf = signal<{ book: ShelfBook; index: number } | null>(null);
 
+/** The book opened last and the id it is kept under. It may be closed since, so it is only asked about a book (shelfIdOf). */
+const keptAs = signal<{ book: Book; id: string } | null>(null);
+
+/** The book just opened is kept on the shelf under this id. */
+export function noteShelfId(book: Book, id: string): void {
+  keptAs.value = { book, id };
+}
+
 /**
- * The open book and the id it is kept under on the shelf, once it is kept. Not always its title and author: two
- * files with the same title are kept under two ids (story M5).
+ * The id a book open in the reader is kept under on the shelf; null with no book, or one not kept yet. Not always its
+ * title and author: two files with the same title are kept under two ids (story M5).
  */
-export const openOnShelf = signal<{ book: Book; id: string } | null>(null);
+export function shelfIdOf(book: Book | null): string | null {
+  const kept = keptAs.value;
+  return book !== null && kept?.book === book ? kept.id : null;
+}
 
 /** Books the reader has taken off whose files are still being removed: a shelf read meanwhile leaves them out. */
 const beingRemoved = new Set<string>();

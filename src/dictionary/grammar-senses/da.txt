@@ -237,3 +237,11 @@ nej	Interjection	no
 mange	Determiner	many
 flere	Determiner	more, several
 mest	Adverb	most
+# Forms whose page is another word's (sundt was "a sound, strait", ment "but, catch"), 26 Dec 2026.
+initiativtagerne	Noun	the initiators
+initiativtagere	Noun	initiators
+ment	Verb	thought, meant
+sundt	Adjective	healthy
+velplejede	Adjective	well-kept, well-groomed
+vidnede	Verb	gave evidence, testified
+otte	Numeral	eight

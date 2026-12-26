@@ -39,35 +39,3 @@ export function ChooseBar({ count, reviewing, covered, onSelectAll, onCancel }: 
   );
 }
 
-/** Vocabulary's search field, with the same clear × on every device while it holds text (CS22). */
-export function SearchField({ search, hint, phrases, onSearch }: { search: string; hint: string; phrases: boolean; onSearch: (text: string) => void }) {
-  return (
-    <div class="vocab-search-field">
-      <Icon name="search" size={18} />
-      <input
-        type="search"
-        class="vocab-search input-full"
-        // Arabic typed here runs and lines up from the right (R23 youssef-15), as in every field a reader types book words in.
-        dir="auto"
-        placeholder={hint}
-        aria-label={phrases ? 'Search phrases' : 'Search words'}
-        value={search}
-        onInput={(e) => onSearch(e.currentTarget.value)}
-      />
-      {search && (
-        <button
-          type="button"
-          class="vocab-search-clear"
-          aria-label="Clear the search"
-          title="Clear the search"
-          onClick={(e) => {
-            onSearch('');
-            (e.currentTarget.parentElement?.querySelector('input') as HTMLInputElement | null)?.focus();
-          }}
-        >
-          <Icon name="close" size={18} />
-        </button>
-      )}
-    </div>
-  );
-}

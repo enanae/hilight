@@ -4,7 +4,8 @@
  */
 import { gunzipSync } from 'fflate';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
 import { resetNetworkState } from '../src/dictionary/network';
 import { downloadDictionary, offlineSections, useDictionaryStorage, type DictionaryIndex } from '../src/dictionary/offline-dictionary';

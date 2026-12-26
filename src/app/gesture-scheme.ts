@@ -15,9 +15,9 @@
  * A reader who stored a scheme no longer offered (the trial's 'phone',
  * 'tap-opens' and 'mix') gets the default.
  */
-import { effect, signal } from '@preact/signals';
+import { keptSetting, onceChosen, oneOf } from '../kept-setting';
 import type { GestureScheme } from '../reader/gestures';
-import { readStored, writeStored } from '../storage';
+import { writeStored } from '../storage';
 import { pointsWithMouse } from './input-modality';
 import { clickChangesLevel } from './level-ring';
 
@@ -25,24 +25,10 @@ export const GESTURE_SCHEME_KEY = 'hilight-touch-gestures';
 const DEFAULT_SCHEME: GestureScheme = 'hold-menu';
 export const OFFERED_SCHEMES: readonly GestureScheme[] = ['hold-menu', 'ring'];
 
-const isOffered = (value: unknown): value is GestureScheme => OFFERED_SCHEMES.includes(value as GestureScheme);
-
-function storedScheme(): GestureScheme {
-  const stored = readStored(GESTURE_SCHEME_KEY);
-  return isOffered(stored) ? stored : DEFAULT_SCHEME;
-}
-
 /** The scheme where a tap marks the word (QM3); kept under its earlier stored name, so a reader's choice carries over. */
 export const TAP_MARKS: GestureScheme = 'ring';
 
-export const gestureScheme = signal<GestureScheme>(storedScheme());
-// Stored only once chosen.
-let loaded = false;
-effect(() => {
-  const scheme = gestureScheme.value;
-  if (loaded) writeStored(GESTURE_SCHEME_KEY, scheme);
-  loaded = true;
-});
+export const gestureScheme = keptSetting(GESTURE_SCHEME_KEY, onceChosen(oneOf(OFFERED_SCHEMES, DEFAULT_SCHEME)));
 
 /** Whether a tap on a word gives its definition (else it marks the word, tap-marks.ts). */
 export function tapGivesMeaning(scheme: GestureScheme): boolean {

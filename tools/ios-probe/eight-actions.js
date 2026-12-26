@@ -145,7 +145,7 @@
     const word = wordOnScreen(round % 3) ?? e2e().words().find((s) => e2e().inView(s));
     await measure('tap a word', () => tap(word), () => panelWord() !== null);
     const marked = e2e().root().querySelector('.hl-pressed');
-    const level = [...document.querySelectorAll('.hl-popup .level-band button[data-slides]')].find((b) => b.getAttribute('aria-pressed') !== 'true' && shown(b));
+    const level = [...document.querySelectorAll('.hl-popup .level-band-row > button')].find((b) => b.getAttribute('aria-pressed') !== 'true' && shown(b));
     await measure('give it a level', () => tap(level), () => marked.dataset.level !== '0');
     const before = panelWord();
     await measure('next word', () => tap(document.querySelector('.panel-nav-next')), () => panelWord() !== before);

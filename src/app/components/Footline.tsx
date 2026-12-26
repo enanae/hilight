@@ -34,6 +34,7 @@ import { pageCovered } from '../cover';
 import { pointsWithMouse } from '../input-modality';
 import { readingHand } from '../word-sheet';
 import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { Icon, type IconName } from './Icon';
 import { useMediaQuery } from '../use-media';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
@@ -110,6 +111,10 @@ export function Footline() {
   const pagedScreen = useMediaQuery(PAGED_SCREEN);
   // The phone's back closes the menu (CF8).
   useBackCloses(open, () => (deskOpen.value = false));
+  useEscapeCloses(open, () => {
+    if (root.current?.contains(document.activeElement)) button.current?.focus();
+    deskOpen.value = false;
+  });
 
   // The desk goes with the book; a click outside it or Escape closes it.
   useEffect(() => () => void (deskOpen.value = false), []);
@@ -120,14 +125,8 @@ export function Footline() {
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Node && root.current?.contains(event.target))) deskOpen.value = false;
     };
-    // Captured before the shortcut handler, so that this Escape only closes the desk.
+    // Captured before the shortcut handler, so that the desk's keys move only in it.
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        if (root.current?.contains(document.activeElement)) button.current?.focus();
-        deskOpen.value = false;
-        return;
-      }
       const places = [...(root.current?.querySelectorAll<HTMLButtonElement>('.desk-place') ?? [])];
       const to = deskKeyTarget(event, places.indexOf(document.activeElement as HTMLButtonElement), places.length, document.activeElement === button.current);
       if (to === null) return;

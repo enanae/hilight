@@ -4,11 +4,13 @@
  * so it has a handle; the list behind it is dimmed. After either, an Undo stays at the top of the list.
  */
 import type { JSX } from 'preact';
-import { useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { Level } from '../../../types';
 import { writtenWord, type WordGroup } from '../../../vocab/groups';
 import { formatCount } from '../../format';
 import { LevelMark } from '../LevelMark';
+import { FrameHandle } from '../frame/FrameParts';
+import { useSheetCloses } from '../use-sheet';
 import { LevelRow } from './SheetFrame';
 import { ReasonLine } from '../ReasonLine';
 import { usePressDrawn } from '../../use-press-drawn';
@@ -26,13 +28,15 @@ export function ReviewSheet(props: {
 }): JSX.Element {
   const { rows, language } = props;
   const [level, setLevel] = useState<Level | null>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  useSheetCloses(sheet, props.onCancel);
   const drawn = usePressDrawn() ? rows : rows.slice(0, WORDS_FIRST);
   const count = `${formatCount(rows.length)} ${rows.length === 1 ? 'word' : 'words'}`;
   return (
     <>
       <div class="vt-review-dim" aria-hidden="true" onClick={props.onCancel} />
-      <div class="vt-review" role="dialog" aria-labelledby="vt-review-title">
-        <div class="vt-review-handle" aria-hidden="true" />
+      <div ref={sheet} class="vt-review" role="dialog" aria-labelledby="vt-review-title">
+        <FrameHandle />
         <h3 id="vt-review-title" class="vt-review-title">
           Review before saving
         </h3>

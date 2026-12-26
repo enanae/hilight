@@ -17,7 +17,7 @@ import { entryOf, isOwnMeaning, shownLemma } from './senses';
 import { followHere } from '../../context-word';
 import { sentenceParts, sentenceWindow } from './sentence-window';
 import { definitionsFromFix, fixOpensOn, wordTab } from '../../panel-state';
-import { pickedSense } from '../../sense-picks';
+import { isPicked } from '../../picked-definition';
 import { onlyRareSenses, translationFitsNoSense, translationKeepsName, translationKeepsWord } from '../../../dictionary/sense-fit';
 import { expressionHere, expressionWords, patternEndHere, patternPiecesHere, slotWordsHere, type ExpressionOnPage } from '../../expression-here';
 import { phraseId, phraseStore, phrasesVersion } from '../../../phrases/store';
@@ -35,10 +35,11 @@ import { useHeadFacts } from './use-head-facts';
 import { lowRow, useFamilyHanja, useHanjaToAsk, useWordParts } from './use-word-parts';
 import { joinedRow, joinedSplit } from './joined-row';
 import { useFormRow } from './use-form-row';
+import { useRememberedDefinition } from './use-remembered-definition';
 import { storedName } from '../../corrections';
 import { isNotForMe } from '../../../vocab/not-for-me';
 import { wordLookedUp } from '../../translation-invite';
-import { looksLikeName, lowFacts, ownSenseHere, panelSenses } from './panel-senses';
+import { looksLikeName, lowFacts, ownSenseHere, panelSenses, unusualReading } from './panel-senses';
 
 /**
  * The panel's body: the low line (LP2), or in the Fix step the Fix list and the definitions or the note it opened.
@@ -94,6 +95,9 @@ export function WordPanelBody(props: {
     followHere(lang, span, chosen);
   }, [lang, span, chosen, vocabularyNow]);
   useEffect(() => () => followHere(lang, null, null), [lang]);
+  // Inside an expression the line still says what the word itself means.
+  const own = inExpression ? ownSenseHere(popup, result, around) : { sense: shown, chosen: senseChosen };
+  const picked = isPicked(lang, popup.word, own.sense?.text);
   // Whatever kept the dictionary from giving a definition, the sentence translation stands in where there is one.
   // So does it where every definition is one hardly used now and the translation's word for it fits none (través
   // outside "a través de": "(uncommon) bend, turn").
@@ -101,8 +105,8 @@ export function WordPanelBody(props: {
   // the translation's word for it stands in whenever it fits none of its senses and can be a preposition's meaning, and
   // with no translation to choose, its usual senses show side by side instead of one as if it were certain
   // (preposition-senses.ts).
-  const preposition = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && isPreposition(lang, popup.word, senses);
-  const fitsNone = !inExpression && pickedSense(lang, popup.word) === null && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
+  const preposition = !inExpression && !picked && entry !== null && isPreposition(lang, popup.word, senses);
+  const fitsNone = !inExpression && !picked && entry !== null && (preposition ? saysPreposition(wordFromSentence(translations), targetLanguage(lang)) : onlyRareSenses([...entry.definitions, ...(entry.lemmaDefinitions ?? [])])) && translationFitsNoSense(senses, translations);
   const range = preposition && !senseChosen ? prepositionRange(senses) : null;
   const printed = popup.printed ?? popup.context?.printed.trim() ?? popup.word;
   // The translation keeps the word as printed and none of its senses fits there: a name, which the line offers as one
@@ -115,10 +119,13 @@ export function WordPanelBody(props: {
   // So is a capitalised word the dictionary knows only as two words written together: the English singer Peniston is not
   // "penis + clay". Of 1,202 German words kept so in 14,612 translated sentences, 1,082 were names (24 Dec 2026).
   const keptWhole = entry === null && senses.length > 0 && !inExpression && translationKeepsWord(printed, translations);
-  const keptAlone = lowerPage && inside && !inExpression && pickedSense(lang, popup.word) === null && translationKeepsName(printed, senses, translations);
+  const keptAlone = lowerPage && inside && !inExpression && !picked && translationKeepsName(printed, senses, translations);
   const keptName = keptAlone || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
   const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations)) : null;
+  // A picked one too: the dictionary may not have it (頭 as a counter is HiLight's own), and Vocabulary then has it from here.
+  const remembers = own.sense !== null && !keptName && machine === null && range === null;
+  useRememberedDefinition(lang, popup.word, around?.sentence ?? null, remembers ? { text: own.sense!.text, settled: own.chosen, reading: unusualReading(popup) } : null);
   const name = useLineName(popup, span, low ? result : null, keptName || keptWhole ? false : senses.length > 0 || definitionFound(result));
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep
   // their capital). Asked for here, before the branches, so that the hooks run in the same order every time.
@@ -154,7 +161,7 @@ export function WordPanelBody(props: {
         facts={{ ...facts, ...head, hanja: shownHanja(popup.hanja, head.hanja ?? fileHanja) }}
         result={result}
         sense={machine ? null : sense}
-        ownSense={inExpression ? ownSenseHere(popup, result, around) : null}
+        ownSense={inExpression ? own.sense : null}
         machine={machine}
         expression={inExpression ? { text: expression.text, printed: expression.printed, definition: expression.definition, slots: slotWordsHere(expression, lang), pattern: shownPattern(expression, lang), onShow: () => showWholePhrase(expression) } : null}
         covered={low.covered}

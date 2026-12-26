@@ -17,6 +17,7 @@ Arbeitsplatz	job
 Aufgabe	assignment
 Auftrag	order
 Aussage	statement
+Ausschau	Noun	lookout (Ausschau halten: to look out for)
 Auszeichnung	award
 Bank	Noun	bank (for money)
 Bank	Noun	bench
@@ -199,6 +200,7 @@ berufen	appoint
 beruhen	based
 beschließen	decide
 beschweren	complain
+beschäftigt	Adjective	busy; employed
 bestehen	consist
 beteiligen	participate
 bewältigen	handle
@@ -222,7 +224,6 @@ erledigen	finish
 erlöschen	die out
 erst	only
 eventuell	perhaps
-fahren	drive
 falsch	wrong
 fertig	finished
 freilich	of course
@@ -250,6 +251,8 @@ klappen	succeed
 klingen	sound
 knapp	just
 kurzzeitig	Adverb	briefly, for a short time
+laut	Adjective	loud
+laut	Preposition	according to
 leistungsfähig	powerful
 liegen	located
 lösen	solve
@@ -275,6 +278,7 @@ stoßen	come across
 umfassen	comprise
 umgehend	immediately
 unbedingt	absolutely
+unterhalten	Verb	to entertain (sich unterhalten: to talk, to chat)
 verfallen	fall into
 vergeben	award
 verhaften	Verb	to arrest
@@ -321,3 +325,8 @@ gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
 vorlesen	Verb	to read aloud (to someone)
 gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
+fahren	Verb	to go (by car, train, bike or boat), to drive
+mal	Adverb	just (used to make a request softer); once, sometime
+entzwei	Adverb	in two, broken
+rauschen	Verb	to rustle, to roar; to rush
+plumpsen	Verb	to fall with a thud

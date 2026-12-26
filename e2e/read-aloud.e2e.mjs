@@ -1,11 +1,11 @@
 /**
- * "Read words aloud when you open them" (Settings → Reading; Ane, 17 Dec: as in Vocab Tracker, to tie a Chinese
+ * "Read words aloud when you open them" (Settings → Opening a word; Ane, 17 Dec: as in Vocab Tracker, to tie a Chinese
  * character to its sound). Off for a new reader; once ticked, each word the panel opens on is read aloud, the word
  * Next word steps to included. The browser's voice is replaced by a recorder, so the test hears what would be said,
  * and the browser lists a Spanish voice of its own, so Listen uses it rather than offering HiLight's built-in voice.
  */
 import assert from 'node:assert/strict';
-import { openSettingsAt } from './lib/settings.mjs';
+import { closeSettings, openSettingsAt } from './lib/settings.mjs';
 
 export const knownDefects = {};
 
@@ -48,18 +48,17 @@ export async function aNewReaderHearsNothingWhenAWordOpens(ctx) {
 
 export async function tickedInSettingsEachOpenedWordIsReadAloud(ctx) {
   const page = await openSpanish(ctx);
-  await openSettingsAt(page, 'reading');
+  await openSettingsAt(page, 'opening');
   const box = await page.evaluate((label) => {
     const name = [...document.querySelectorAll('.book-switch-label')].find((one) => one.textContent === label);
     const input = name && document.getElementById(name.htmlFor);
     return input ? { checked: input.checked, ...window.__e2e.rect(input) } : null;
   }, LABEL);
-  assert.ok(box, `Settings → Reading has "${LABEL}"`);
+  assert.ok(box, `Settings → Opening a word has "${LABEL}"`);
   assert.equal(box.checked, false, 'it is off for a new reader');
   await page.click(box.x, box.y);
   assert.equal(await page.evaluate(() => localStorage.getItem('hilight-read-aloud')), 'on', 'the choice is kept');
-  await page.key('Escape');
-  await page.waitFor(() => !document.querySelector('.modal .book-tabs'), { message: 'Settings closed' });
+  await closeSettings(page);
 
   await tapWord(page, 0);
   const first = await page.evaluate(() => window.__e2e.words()[0].textContent.trim());

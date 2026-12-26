@@ -18,10 +18,12 @@ import type { LookupResult } from '../../../types';
 import { shownWord, unsure, type Outcome, type Sort, type SortItem } from '../../../pile/pile';
 import { CardDefinitions, CardPlaceholder } from '../practice/card-parts';
 import { standsFor } from '../../../vocab/stands-for';
-import { entryFittingSentence, splitAtWord, useSentenceTranslations, withExpressionFirst, wordFromSentence, type WordInSentence } from '../../sentence-help';
+import { entryShowing } from '../../shown-definition';
+import { useWordTypes } from '../../../dictionary/word-types';
+import { splitAtWord, useSentenceTranslations, withExpressionFirst, wordFromSentence, type WordInSentence } from '../../sentence-help';
 import { expressionInSentence } from '../../../phrases/expressions';
 import { useExpressionForSentence } from '../../expression-meaning';
-import { classAfterPronoun, entryWithPronominal, knownPronominal, usePronominalLookup } from '../../pronominal-senses';
+import { entryWithPronominal, knownPronominal, usePronominalLookup } from '../../pronominal-senses';
 import type { SentenceTranslations } from '../../../dictionary/sense-fit';
 import { FromSentence } from '../FromSentence';
 import { LevelBand } from '../word-panel/LevelBand';
@@ -117,6 +119,7 @@ function Definition(props: { word: string; heading: string; lang: string; transl
   const { word, heading, lang, translations, around } = props;
   const [result, setResult] = useState<LookupResult | null>(null);
   const found = result?.ok ? result.entry : null;
+  const types = useWordTypes(lang);
   usePronominalLookup(around, lang, found);
   // Inside a fixed expression the word means the expression's meaning there, first ("lette etter mat": lete etter).
   const expression = useExpressionForSentence(around ? expressionInSentence(around.sentence, around.word, lang, (key) => standsFor(key, word, lang)) : null, around?.sentence ?? null, lang);
@@ -138,7 +141,7 @@ function Definition(props: { word: string; heading: string; lang: string; transl
       ) : result.ok && hasMeanings(result.entry) ? (
         <CardDefinitions
           lang={lang}
-          entry={expression ? withExpressionFirst(result.entry, expression) : entryFittingSentence(entryWithPronominal(result.entry, knownPronominal(around, lang, result.entry), translations), translations, classAfterPronoun(around, lang, result.entry))}
+          entry={expression ? withExpressionFirst(result.entry, expression) : entryShowing(entryWithPronominal(result.entry, knownPronominal(around, lang, result.entry), translations), { language: lang, word, around, translations }, types)}
           hide={[]}
           heading={heading}
         />

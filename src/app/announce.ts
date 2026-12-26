@@ -31,6 +31,9 @@ export function say(text: string, now = Date.now()): void {
   pageSaid.value = joined === bare(before) && !before.endsWith(' ') ? `${joined} ` : joined;
 }
 
+/** Whether something was said in the last `ms`: a dialog that opens now may have cut it off. */
+export const saidWithin = (ms: number, now = Date.now()): boolean => now - lastAt < ms;
+
 /** Forget what was said (for tests, and when the page is reset). */
 export function resetSaid(): void {
   pageSaid.value = '';

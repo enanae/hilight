@@ -47,6 +47,23 @@ describe('a participle with an ending', () => {
     expect(verbsOf('pl', ['siedzącego', 'zbudowanych'], polish)).toEqual({ siedzącego: ['siedzieć', 'siedzący'], zbudowanych: ['zbudować'] });
   });
 
+  it('follows its verb in Finnish, where the stem changes before an ending', () => {
+    const finnish = table({ oleva: ['olla'], koskeva: ['koskea'], annettu: ['antaa'], tehty: ['tehdä'], tapahtunut: ['tapahtua'], esittämä: ['esittää'], Varsova: ['Varsova'] });
+    expect(verbsOf('fi', ['olevien', 'koskevasta', 'annetun', 'tehdyissä', 'tapahtuneen', 'esittämät'], finnish)).toEqual({
+      olevien: ['olla'],
+      koskevasta: ['koskea'],
+      annetun: ['antaa'],
+      tehdyissä: ['tehdä'],
+      tapahtuneen: ['tapahtua'],
+      esittämät: ['esittää'],
+    });
+  });
+
+  it('finds the "more" and "most" of a Finnish adjective, which are no verb', () => {
+    const finnish = table({ suurempi: [], uusin: ['uusi'] });
+    expect(verbsOf('fi', ['suurempaa', 'uusimman'], finnish)).toEqual({ suurempaa: ['suurempi'], uusimman: ['uusi'] });
+  });
+
   it('is left alone in a language without rules', () => {
     expect(verbOfParticiple('es', 'построенные', russian)).toBeNull();
   });

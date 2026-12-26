@@ -367,7 +367,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1.4 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .hl-banner-arrow {
   flex: none;
@@ -401,10 +400,9 @@
   background: var(--control);
   color: var(--text);
   font: 600 var(--text-lg) / 1.2 var(--font-ui);
-  -webkit-tap-highlight-color: transparent;
 }
 /* "Go on to …" is the chapter end's main button (R18, Q4), unless a card above it asks a question, whose answer is then
-   the one main button. */
+   the one main button, or the book has ended, where that is "Choose your next book". */
 .hl-banner.hl-end-banner {
   border-color: var(--primary-fill);
   background: var(--primary-fill);
@@ -412,10 +410,18 @@
 }
 /* Only the text and the chapter's end are looked into (the elements before the row's button): a :has() with no element
    before it is asked of every element, and each change in the chapter then restyled all of it (21 Dec 2026). */
-:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner {
   border-color: var(--border-control);
   background: var(--control);
   color: var(--text);
+}
+/* Pages after the book's end (a free book's "About this book"): the way to them stands on the end's darker tone, which
+   otherwise stopped above it and left a strip of the page (26 Dec 2026). */
+.hl-chapter-end-row:has(.hl-book-end) ~ .hl-banner-row-end {
+  /* Over the foot of the band's shadow. */
+  position: relative;
+  z-index: 1;
+  background: var(--desk-deep);
 }
 /* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */
 .hl-banner[hidden] {
@@ -435,7 +441,7 @@
     background: var(--primary-fill-hover);
     color: var(--on-primary);
   }
-  :is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
+  :is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner:hover {
     border-color: var(--border-control);
     --hover-wash: var(--surface-hover-strong);
     background: var(--control) linear-gradient(var(--hover-wash), var(--hover-wash));
@@ -451,7 +457,7 @@
   border-color: var(--primary-fill-hover);
   background: var(--primary-fill-hover);
 }
-:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner:is(:active, .under-finger, [aria-busy='true']) {
   background: var(--control) linear-gradient(var(--surface-hover-strong), var(--surface-hover-strong));
 }
 /* Each row has one place on screen in every section, so that a chapter button
@@ -657,7 +663,6 @@
   color: var(--text);
   font: 600 var(--text-lg) / 1.2 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .hl-end-button.hl-end-primary {
   border-color: var(--primary-fill);
@@ -766,7 +771,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* A small button of the chapter end (round A): a request's button and Not now, Open on the reading session's line. */
@@ -780,7 +784,6 @@
   color: var(--text);
   font: 600 var(--text-base) / 1 var(--font-ui);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 @media (hover: hover) {
   .hl-end-small-button:hover {
@@ -1129,7 +1132,7 @@
   /* The screen's whole width, under the column and its padding. */
   margin: 0 calc(-1 * var(--book-pad));
   padding: var(--space-4) var(--book-pad) 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--desk-deep);
 }
 .hl-book-end-card {
@@ -1324,7 +1327,7 @@
 
 .hl-assumed-change.hl-assumed-change,
 
-:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary:not(.hl-end-next-book)) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
+:is(.book-content, .hl-chapter-end-row):has(.hl-end-primary) ~ .hl-banner-row-end .hl-banner.hl-end-banner.hl-end-banner {
   border-color: transparent;
   background-color: var(--fill);
 }

@@ -3,8 +3,6 @@ import { homeScreenHowOpen } from '../light-surfaces';
 import { Icon, type IconName } from './Icon';
 import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
-import { useSwipeDownToClose } from '../swipe-close';
-import { useBackCloses } from '../back-closes';
 import { whileWorking } from '../while-working';
 
 /** WHY was checked against WebKit's storage rules (3 Dec 2026): Safari deletes a
@@ -32,8 +30,6 @@ export function HomeScreenHow() {
   const titleId = useId();
   useEffect(() => () => void (homeScreenHowOpen.value = false), []);
   useSheet(open, sheet, close);
-  useSwipeDownToClose(sheet, close, open);
-  useBackCloses(open, close);
 
   function close(): void {
     homeScreenHowOpen.value = false;

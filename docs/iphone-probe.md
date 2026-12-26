@@ -25,15 +25,27 @@ Ane asked on 22 Dec 2026 that she no longer start these by hand. A thread asks f
    `?pack=` (see the top of each script). `app`, if given, is a full 40-character commit: that version of the app is
    built and measured with this branch's probes, for example what is live (`main`) beside a release candidate. `from`, if
    given, is another full commit: the version the site has first, for `update-walk.js`. `device` is `iPhone` (when
-   left out), `iPad`, `AndroidPhone` or `AndroidTablet`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
+   left out), `iPhoneSmall` (iPhone SE), `iPhoneLarge` (iPhone 16 Pro Max), `iPad`, `AndroidPhone` or `AndroidTablet`. At most eight runs are started; each takes a hosted Mac for 15 to 40 minutes.
 2. Commit and push. The runs start within a minute.
 3. To run the same again, change the file (for example `why`) and push again.
 
-Nothing else starts it: not a push that leaves the file as it was, not a merge that brings in another branch's
+Apart from the check of every night and every version, nothing else starts it: not a push that leaves the file as it was, not a merge that brings in another branch's
 request (the file then names the other branch), not the first push of a new branch, and not a push to `dev` or `main`.
 `tools/ios-probe/runs-asked.mjs` decides, and `tests/iphone-probe-runs.test.ts` holds it to that.
 
 The **Run workflow** button on the workflow's page still works, with the inputs `probe` and `pack`.
+
+## Acting with a real finger
+
+A tap that a script in the page makes is not a tap to Safari: no keyboard opens, and the page is never enlarged or moved. A
+probe that must see what a reader sees uses `window.hand` (`tools/ios-probe/finger/page.js`) or `window.walk`
+(`finger/walk.js`): `hand.tap(element)`, `hold`, `drag`, `type`, `keyboardDone`, `turn('side')`, `leave` and `comeBack`.
+The page works out the place on the screen, the server writes the order in a file, and a UI test in the simulator
+(`finger/Finger.swift`, built by the workflow for these probes only) does it and answers. Start with
+`hand.findThePage()` and finish with `hand.end()`.
+
+`typing.js` and `safari-walk.js` are built on it. They run every night and before each version: see
+[`iphone-safari.md`](iphone-safari.md). Both take `?only=` to try one field or place alone.
 
 ## Reading the results
 
@@ -67,6 +79,24 @@ Before reading a low figure as a saving, check that the language pack loaded: a 
 memory, each time the Korean pack has kept another part of a long book's first split. Safari loads the page again by
 itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
 message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.
+
+## Two tabs with language packs
+
+`two-tabs.js` opens a long book in each of two tabs of Safari. The pack names both languages and what the first tab does
+when the second is opened: `ko-ja-busy` (it is still splitting its book) or `ko-ja-idle` (its book is just split). `ko-zh`
+and `ko-ko` work the same way. With `-closed` at the end, the server ends the first tab's process while it is out of
+sight, as iOS does when memory runs short. Every report names the tab, and `pages` gives the footprint of each page
+process, so add those up for what both tabs hold.
+
+The simulator has a Mac's memory: it neither freezes nor closes a tab out of sight, so it cannot show which of two tabs
+a real iPhone closes. Firefox and WebKitGTK can be measured in a cloud session itself (geckodriver and WebKitWebDriver).
+
+To measure without the app's service worker, end the pack with `-nosw`. With `-nofetch` the worker answers no requests,
+and with `-nokeep` it stores no word lists when the page asks. On 26 December 2026 a hidden tab with a finished Korean
+book grew by 135 to 195 MB in three runs with the whole worker, while the other tab loaded Japanese. It grew by about
+10 to 60 MB in one run without the worker, about 0 to 15 MB in one run with `-nofetch`, and 15 to 25 MB in one run with
+`-nokeep`. The worker is therefore the likely cause, but each kind of run without a part was made only once, and either
+part left out was enough. The lists stored for Japanese are only 149 KB, so they are not what fills the memory.
 
 ## The eight actions readers use most
 
@@ -109,3 +139,9 @@ and whether any saved word is missing (`lost`, `changed`). Example:
 `open-book.js` (pack `es`) opens the well-used reader's book the first time, again after Home, and by loading the app
 with the book open. For each it reports when the page naming the steps, the first word, the first highlight and the end
 of the marking came, and what was waited for meanwhile: files, answers of the database, and long gaps between frames.
+
+To compare two versions, let them take turns on one Mac:
+`{ "probe": "open-book.js", "pack": "es-turns", "from": "<earlier commit>", "app": "<commit measured>" }`. The earlier
+version is on port 4173 and the other on 4174, each with its own storage, and Safari goes from one to the other after
+every load. `version` in each report is `earlier` or `now`. Do not compare figures from two Macs: on 25 December 2026
+the same version was half as slow again on a busier one.

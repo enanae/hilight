@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { LIST_NAME_MAX, type WordList } from '../../../vocab/word-lists';
 import { ActionMenu } from '../ActionMenu';
 import { CannotUndo, DeleteButton } from '../DeleteButton';
+import { OWN_WORDS } from '../../typing-help';
 
 export function ListFilter({ lists, shown, onShow }: { lists: readonly WordList[]; shown: string | null; onShow(id: string | null): void }): JSX.Element | null {
   if (lists.length === 0) return null;
@@ -54,7 +55,7 @@ export function ListEditLine(props: { list: WordList; edit: 'rename' | 'delete';
         props.onRename(name);
       }}
     >
-      <input ref={field} class="lists-picker-field" type="text" aria-label="Name of the list" maxLength={LIST_NAME_MAX} value={name} onInput={(event) => setName(event.currentTarget.value)} />
+      <input ref={field} class="lists-picker-field" type="text" {...OWN_WORDS} aria-label="Name of the list" maxLength={LIST_NAME_MAX} value={name} onInput={(event) => setName(event.currentTarget.value)} />
       <button type="submit" class="btn btn-secondary btn-small" disabled={name.trim() === ''}>
         Save
       </button>

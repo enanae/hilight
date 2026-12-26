@@ -8,6 +8,7 @@
  * no connection open, and an open asked for later waits behind the delete.
  */
 
+import { noteTabBook } from './tab-book';
 import { forgetLaterWrites } from './storage';
 
 /** Kept for one reload, in the tab that asked. */
@@ -36,6 +37,7 @@ export function askToDeleteEverything(): void {
 function clearStoredValues(): void {
   // A store's write that waits would put its key back after the page goes.
   forgetLaterWrites();
+  noteTabBook(null);
   for (const store of [localStorage, sessionStorage]) {
     try {
       for (const key of Object.keys(store)) if (key.startsWith('hilight')) store.removeItem(key);

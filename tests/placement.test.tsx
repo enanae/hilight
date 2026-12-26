@@ -38,6 +38,7 @@ vi.mock('../src/app/book-reader', async () => {
       jumps: signal(0),
       screenSpan: () => null,
       position: () => null,
+      headedFor: () => null,
       mount: vi.fn(() => () => {}),
       firstStop: vi.fn(() => null),
       stepsStartAt: vi.fn(),
@@ -211,7 +212,7 @@ describe('practice settings from the practice dialog', () => {
     await act(() => void fireEvent.click(button));
     expect(modal.value).toBe('practice');
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    // The Study page's practice choices, here.
+    // The Practice page's practice choices, here.
     expect(within(document.getElementById('practice-settings')!).getByRole('checkbox', { name: 'Include saved phrases in practice' })).toBeTruthy();
     await act(() => void fireEvent.click(button));
     expect(document.getElementById('practice-settings')).toBeNull();

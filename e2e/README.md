@@ -15,6 +15,21 @@ E2E_DEBUG=1 node e2e/run.mjs …  # print every DevTools command
 
 It needs Google Chrome or Chromium: the macOS application, `google-chrome`, `chromium` or `chromium-browser` on the PATH, or `CHROME_PATH`. Without one it prints a message and exits with code 77, which CI can treat as skipped. Exit codes: 0 passed, 1 a test failed, 2 the setup failed, 130 interrupted.
 
+## Before you open a pull request
+
+`node tools/tests-for.mjs` runs the tests that your change is most likely to break: every test in the test files you changed, and about five minutes of others. `--list` only names them, `--minutes=20` takes more. It compares your work, committed or not, with where your branch left `dev`.
+
+It knows which functions of the app each test runs, from a record of a full run (`used-code.json.gz`). Most of the app runs in nearly every test, so a changed function that few tests run counts for more. For a changed list of words it takes the tests that mention those words, and for a changed style those that mention the class. How they are chosen is in `lib/affected-tests.mjs`.
+
+Measured on 14 faults that reached `dev` from 23 to 25 December 2026: five minutes found 9 of them, ten minutes 10. In two of these the failing test was in a file that the change itself touched. The others were missed mostly because the changed code is run by nearly every test. All browser tests therefore still run before a merge ([`docs/branches.md`](../docs/branches.md)).
+
+The record still fits when lines have moved, but knows nothing of functions and tests that are newer than it. Renew it about once a month, from the app as it is on `dev` (about an hour and a half):
+
+```bash
+node e2e/run.mjs --used-code=/tmp/used-code --jobs=3
+node tools/tests-for.mjs record /tmp/used-code
+```
+
 ## Measuring drags
 
 `node e2e/run.mjs --files=drag-probe.e2e.mjs` drags every edge, sheet, panel and handle with a 30,000-word chapter open and 3,000 saved words, on a laptop (mouse) and a phone (touch, processor slowed 4×), and prints one `PROBE` line per drag: the main thread's work, layouts and style recalculations per pointer move, the longest gap between frames, and how far the dragged thing still moved after the pointer stopped. `PROBE_PROFILE=1` adds the busiest functions of each drag. It is a measuring run, not a test (`export const onlyWhenNamed = true`), so a full run leaves it out.

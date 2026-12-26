@@ -16,6 +16,7 @@
  */
 import { signal } from '@preact/signals';
 import { onRetrySaving, saveFailed, reportStorageProblem, storedOnce } from '../storage';
+import { betweenTabs } from '../other-tabs';
 import { DatabaseBlockedError } from '../vocab/db';
 import { deleteNotes, getAllNotes, getNotes, putNotes, type NoteRow } from './db';
 import { spellingKeyOf } from '../text/word-key';
@@ -67,6 +68,8 @@ export interface NoteForms {
 export interface NoteChange {
   language: string;
   words: string[];
+  /** Another tab of the app made the change. */
+  elsewhere?: true;
 }
 
 export interface NoteStore {
@@ -93,7 +96,7 @@ export interface NoteStore {
   subscribe(listener: (change: NoteChange) => void): () => void;
 }
 
-export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) => word }): NoteStore {
+export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) => word }, tabs?: string): NoteStore {
   const loaded = new Map<string, Map<string, NoteRow>>();
   const reading = new Map<string, Promise<Map<string, NoteRow>>>();
   /** Languages whose notes could not be read: their map holds only this session's changes. */
@@ -101,6 +104,20 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
   /** Per language, changes not stored yet (null deletes the note). */
   const unsaved = new Map<string, Map<string, NoteRow | null>>();
   const listeners = new Set<(change: NoteChange) => void>();
+
+  /** What another tab stored is shown here too; a word changed here and not stored yet stays as it is here. */
+  const tellOtherTabs = betweenTabs(tabs, ({ language, rows }) => {
+    const map = loaded.get(language);
+    if (!map || unread.has(language)) return;
+    const news = rows.flatMap(([word, row]): [string, NoteRow | null][] => {
+      const clean = row === null ? null : cleanNote(row);
+      const readable = row === null || clean !== null;
+      return readable && !unsaved.get(language)?.has(word) ? [[word, clean]] : [];
+    });
+    if (news.length === 0) return;
+    apply(map, news);
+    notify({ language, words: news.map(([word]) => word), elsewhere: true });
+  });
 
   const notify = (change: NoteChange) => {
     for (const listener of [...listeners]) listener(change);
@@ -175,6 +192,7 @@ export function createNoteStore(forms: NoteForms = { keyOf: (_language, word) =>
     }
     // A note changed again during the write is left for the next one.
     for (const [word, row] of batch) if (pending.get(word) === row) pending.delete(word);
+    tellOtherTabs({ language, rows: batch });
     storedOnce();
   }
 

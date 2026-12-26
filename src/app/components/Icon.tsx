@@ -189,16 +189,6 @@ const SHAPES = {
       <rect x="14.06" y="9.43" width="4.73" height="3.91" rx="1.03" fill="currentColor" fill-opacity=".3" stroke="none" />
     </>
   ),
-  // Study: a word card over the practice dots.
-  'tab-study': (
-    <>
-      <rect x="3.69" y="3.25" width="16.63" height="11.25" rx="2.15" />
-      <path d="M8.09 8.92h7.82" />
-      <circle cx="7.11" cy="19.19" r="1.56" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="19.19" r="1.56" fill="currentColor" stroke="none" />
-      <circle cx="16.89" cy="19.19" r="1.56" />
-    </>
-  ),
   // Edits: a page with the Fix tab's pencil.
   'tab-edits': (
     <>

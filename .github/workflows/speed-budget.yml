@@ -150,8 +150,8 @@ jobs:
     # without end in WebKit, or might: a long book with the Korean, Chinese or Japanese language pack
     # (the Korean one with 100,000 saved words, the most stacked at once), the translation on the
     # device (grew about 80 MB a word until 21 Dec), the Piper voice reading each word, and a big backup being added.
-    # tools/webkit-memory.mjs fails when reading on holds more than --budget MB above the most held while the book was
-    # opened (and the voice or engine loaded), or adding the backup more than --backup-budget MB above the start page.
+    # tools/webkit-memory.mjs fails when WebKit holds more than --most MB in all, or while adding the backup more than
+    # --backup-budget MB above the start page. docs/speed-budget.md says where the numbers come from.
     # The translation and the voice are fetched from their hosts (enanae.github.io), as on a reader's phone.
     # Two stacks on each machine, one after the other: getting a machine ready takes as long as half a check.
     needs: same-change
@@ -168,14 +168,14 @@ jobs:
       matrix:
         include:
           - line: 1
-            first: { name: Korean pack, run: --language ko --words 100000 --steps 120 --budget 300 }
+            first: { name: Korean pack, run: --language ko --words 100000 --steps 120 --most 2100 }
             second: { name: 'a backup of 30,000 words', run: --language es --words 30000 --steps 10 --backup-budget 450 }
           - line: 2
-            first: { name: Chinese pack, run: --language zh --words 30000 --steps 60 --budget 300 }
-            second: { name: Japanese pack, run: --language ja --words 30000 --steps 60 --budget 300 }
+            first: { name: Chinese pack, run: --language zh --words 30000 --steps 60 --most 2100 }
+            second: { name: Japanese pack, run: --language ja --words 30000 --steps 60 --most 2100 }
           - line: 3
-            first: { name: translation on the device, run: --language es --words 1000 --steps 30 --online --translate --budget 250 }
-            second: { name: Piper voice, run: --language es --words 1000 --steps 30 --online --voice --budget 250 }
+            first: { name: translation on the device, run: --language es --words 1000 --steps 30 --online --translate --most 1850 }
+            second: { name: Piper voice, run: --language es --words 1000 --steps 30 --online --voice --most 2050 }
     name: webkit-memory (${{ matrix.first.name }}, ${{ matrix.second.name }})
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

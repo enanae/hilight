@@ -1,0 +1,141 @@
+# Finnish: HiLight's own short definitions of forms whose usual sense is another word's or another form's (25 Dec 2026):
+# tuli "came" before "fire", naiset "women" before a toilet's sign, omia "own" before "to possess". Read on Finnish news
+# and essays. A word meant in every form belongs in usual-senses/fi.txt instead.
+# word<TAB>Word class<TAB>definition, a word's uses in the order a reader meets them.
+maan	Noun	of the country; of the land
+maata	Noun	land, country (a form of maa)
+maata	Verb	to lie (down)
+maissa	Noun	in countries, in lands
+tuli	Verb	came
+tuli	Noun	fire
+muassa	Adverb	muun muassa: among other things
+juuri	Adverb	just, exactly
+juuri	Noun	root
+uusia	Adjective	new (more than one)
+uusia	Verb	to renew
+suuria	Adjective	large, great (more than one)
+omia	Adjective	own (more than one)
+pieniä	Adjective	small (more than one)
+naiset	Noun	women
+miehet	Noun	men
+ota	Verb	take (ei ota: does not take)
+toi	Verb	brought
+toi	Pronoun	that (in speech)
+alusta	Noun	from the beginning
+alusta	Noun	base, platform
+käsin	Adverb	by hand
+alalla	Noun	in the field (of work or study)
+lasta	Noun	child (a form of lapsi)
+laski	Verb	counted; lowered
+kahden	Noun	of two
+käy	Verb	goes; suits, is all right
+lisäsi	Verb	added
+korkein	Adjective	highest
+muutakin	Pronoun	something else too
+ai	Interjection	oh; ouch
+henkeä	Noun	people (sata henkeä: a hundred people); breath
+ehdi	Verb	have time (en ehdi: I do not have time)
+tein	Verb	I did, I made
+viittasi	Verb	referred; waved
+uransa	Noun	his, her or their career
+mulla	Pronoun	I have; on me (minulla, in speech)
+pienessä	Adjective	in a small
+pientä	Adjective	small
+pitkällä	Adjective	far; on a long
+päähän	Noun	to (a certain) distance; into the head
+sun	Pronoun	your (in speech)
+tietä	Noun	road, way (a form of tie)
+useimmat	Adjective	most
+vauhtia	Noun	speed
+asetti	Verb	set, placed
+menemään	Verb	to go
+määräsi	Verb	ordered
+nato	Noun	NATO
+oo	Verb	be (ei oo: is not, in speech)
+otin	Verb	I took
+otettu	Verb	taken
+pyysi	Verb	asked
+turkin	Noun	of Turkey; Turkish
+turkki	Noun	Turkish; Turkey; fur
+kappaleen	Noun	of the piece
+kasvatti	Verb	raised, grew
+katselin	Verb	I watched, I looked at
+kesti	Verb	lasted, took (time)
+kerroin	Verb	I told
+kerroin	Noun	factor
+lue	Verb	read
+kuule	Verb	listen; hear
+nuorempi	Adjective	younger
+sijaitseva	Adjective	located
+muutettava	Adjective	to be changed
+käsiteltävä	Adjective	to be dealt with
+varoja	Noun	funds, money
+vietti	Verb	spent (time)
+yötä	Noun	night (hyvää yötä: good night)
+iltaa	Noun	evening (hyvää iltaa: good evening)
+aikoja	Noun	times
+julkaistaan	Verb	is published
+lehtiä	Noun	newspapers, magazines; leaves
+hauskaa	Adjective	fun, nice
+hauskaa	Noun	fun (pitää hauskaa: to have fun)
+myy	Verb	sells
+määritellään	Verb	is defined
+määrätään	Verb	is ordered, is decided
+kuvasi	Verb	described; filmed
+kuvasi	Noun	your picture
+kolmen	Noun	of three
+san	Verb	say (in speech)
+ohjasi	Verb	directed, guided
+omista	Adjective	from your own
+pidin	Verb	I liked; I held
+kato	Verb	look (in speech)
+verta	Noun	blood
+juures	Noun	root vegetable
+kyseessä	Noun	in question
+vois	Verb	could (in speech)
+vastaavaan	Adjective	corresponding, similar
+oppiaineen	Noun	of the school subject
+tähden	Noun	of the star
+tähden	Postposition	because of
+lontoo	Noun	London
+lontoossa	Noun	in London
+wales	Noun	Wales
+walesin	Noun	of Wales
+päivää	Noun	day; hello
+viestin	Noun	of the message; medium
+arvon	Noun	of the value
+ajassa	Noun	in the time, in time
+palin	Proper noun	Palin (a family name)
+vuotiaan	Adjective	years old (kymmenvuotiaan: of a ten-year-old)
+vuotiaana	Adjective	at the age of (kymmenvuotiaana: at the age of ten)
+vuotiaita	Adjective	years old (more than one)
+vaaleissa	Noun	in the election
+luo	Verb	creates
+luo	Postposition	to (somebody's place)
+tapahtuneen	Verb	happened (a form of tapahtunut)
+kyseisen	Adjective	in question, this
+päätä	Noun	head (a form of pää)
+alkaen	Postposition	from, starting from
+kesällä	Noun	in the summer
+norjassa	Noun	in Norway
+pitävät	Verb	they keep, they hold; they like (pitävät siitä: they like it)
+varaa	Noun	room (for); money for (minulla ei ole varaa: I cannot afford it)
+kuiville	Adjective	to dry (kuiville alueille: to dry areas)
+kuiville	Adverb	onto dry land (päästä kuiville: to get out of trouble)
+kampasi	Verb	combed
+keräsi	Verb	collected, gathered
+kohtasi	Verb	met
+kruunasi	Verb	crowned
+laukkasi	Verb	galloped
+matkasi	Verb	travelled
+murhasi	Verb	murdered
+sekosi	Verb	went mad; got mixed up
+surmasi	Verb	killed
+tilasi	Verb	ordered (food, a taxi)
+tuumasi	Verb	said, thought
+uhkasi	Verb	threatened
+valtasi	Verb	conquered, took over
+vihasi	Verb	hated
+lain	Noun	of the law
+luvulla	Noun	in the years of (1990-luvulla: in the 1990s)
+luvulta	Noun	from the years of (1990-luvulta: from the 1990s)

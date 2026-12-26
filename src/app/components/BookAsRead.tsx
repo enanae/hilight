@@ -1,5 +1,6 @@
 import { useSignal } from '@preact/signals';
-import { useEffect, useId, useRef } from 'preact/hooks';
+import type { JSX } from 'preact';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { changeLanguage } from '../book-language';
 import { reader } from '../book-reader';
 import { renameOpenBook } from '../open-book';
@@ -11,12 +12,11 @@ import type { Book } from '../../types';
 import { titleOf } from '../book-titles';
 import { bookAsReadOpen } from '../light-surfaces';
 import { LANGUAGES, appLanguage, language, languageName, panel } from '../state';
-import { InkPill, openPill } from './InkPill';
+import { InkPill } from './InkPill';
 import { useSheet } from './use-sheet';
 import { FrameHandle, FrameLastRow } from './frame/FrameParts';
-import { useSwipeDownToClose } from '../swipe-close';
-import { useBackCloses } from '../back-closes';
 import { PickOne } from './PickOne';
+import { LEARNED_WORD } from '../typing-help';
 
 const LANGUAGE_OPTIONS = LANGUAGES.map(({ code, name }) => ({ value: code, label: name }));
 
@@ -39,6 +39,28 @@ function endName(book: Book, end: Exclude<StoryEdge, 'file'>): string {
 /** Why HiLight chose the language, under the language row: "The file is marked as English, but the text looks like Spanish." */
 export function languageHint(read: AsRead): string | null {
   return languageAssumed(read) ? saidLanguage(read) : null;
+}
+
+/**
+ * The book's title, kept as it is typed. The field shows what was typed, not the title kept: that one has no space at
+ * its end, so a second word could not be begun (iPhone simulator, 26 Dec), and an emptied field got the old title back.
+ */
+function TitleField({ book }: { book: Book }): JSX.Element {
+  const [typed, setTyped] = useState<string | null>(null);
+  return (
+    <input
+      class="as-read-field"
+      type="text"
+      {...LEARNED_WORD}
+      value={typed ?? titleOf(book)}
+      onInput={(event) => {
+        setTyped(event.currentTarget.value);
+        renameOpenBook(event.currentTarget.value);
+      }}
+      onBlur={() => setTyped(null)}
+      enterKeyHint="done"
+    />
+  );
 }
 
 /**
@@ -66,10 +88,7 @@ export function BookAsRead() {
     const chosen = readingOf(reader.book.peek()).start;
     startAt.value = chosen === undefined ? (read?.start ? 'story' : 'first') : chosen === 'file' ? 'first' : 'other';
   }, [read]);
-  // A language menu open in it takes Escape first.
-  useSheet(open, sheet, close, () => openPill.value !== null);
-  useSwipeDownToClose(sheet, close, Boolean(open && read && book));
-  useBackCloses(Boolean(open && read && book), close);
+  useSheet(Boolean(open && read && book), sheet, close);
 
   function close(): void {
     bookAsReadOpen.value = false;
@@ -117,7 +136,7 @@ export function BookAsRead() {
           <div class="frame-body as-read-rows">
             <label class="as-read-row">
               <span class="as-read-label">Title</span>
-              <input class="as-read-field" type="text" dir="auto" value={titleOf(book)} onInput={(event) => renameOpenBook(event.currentTarget.value)} enterKeyHint="done" />
+              <TitleField book={book} />
             </label>
             <div class="as-read-row" role="group" aria-label="Language">
               <span class="as-read-label" aria-hidden="true">

@@ -56,7 +56,8 @@ export async function chooseOnAPhone(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.practice-step').textContent), 'Choose');
   // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
   // stacked, one full-width row each, so a long word never breaks in the middle (Ane, 10 Dec).
-  assert.equal(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), 'to speak');
+  // The start only: the list of everyday definitions is still being improved ("to speak, to talk" since 26 Dec 2026).
+  assert.match(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), /^to speak\b/);
   assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
   const layout = await page.evaluate(() => ({
     meaningUnder: document.querySelector('.practice-choose-meaning').getBoundingClientRect().top >= document.querySelector('.practice-sentence').getBoundingClientRect().bottom - 1,
@@ -160,7 +161,7 @@ export async function chooseIsAStartingStepInSettings(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'practice');
   // CH7, R21 C: the five choices are circles in one joined row, each named for a screen reader, none cut off on a
   // 375 px phone; the sentence above ends with the chosen step's name.
   const rows = await page.waitFor(() => {

@@ -24,6 +24,7 @@ import { PanelResizer } from './PanelResizer';
 import { VOCAB_WORD_PLACE } from '../panel-width';
 import { FrameLastRow } from './frame/FrameParts';
 import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { vocabulary } from '../../vocab/vocabulary';
 import { reader } from '../book-reader';
 import { useDayStacks } from './vocab/use-day-stacks';
@@ -36,10 +37,12 @@ import { PhraseView } from './vocab/PhraseView';
 import { usePhraseForms } from './vocab/use-phrase-forms';
 import { useCompactBar } from './vocab/use-fold';
 import { useFoldingBars } from './vocab/use-folding-bars';
+import { usePartBehindKeyboard } from './use-part-behind-keyboard';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { LevelFilter } from './vocab/LevelFilter';
 import { ListFilter } from './vocab/ListFilter';
-import { KindRow, SearchField } from './vocab/TopBars';
+import { SearchField } from './SearchField';
+import { KindRow } from './vocab/TopBars';
 import { type RowProps } from './vocab/WordList';
 import { notes } from '../../notes/notes';
 import { lastInput } from '../input-modality';
@@ -105,8 +108,8 @@ export function VocabPanel(): JSX.Element {
   const { openPhraseId, setOpenPhraseId, setShownPhrase, openedFromCard, phraseFromBook, closePhrasePage } = sought;
   // The phone's back and the browser's: one step from an entry to the list, then to the book (CF8).
   useBackCloses(open, () => (panel.value = null));
-  useBackCloses(open && chosen !== null && !reviewing, () => setChosen(null));
-  useBackCloses(open && reviewing, () => setReviewing(false));
+  useBackCloses(open && chosen !== null, () => setChosen(null));
+  useEscapeCloses(open && chosen !== null, () => setChosen(null));
   useBackCloses(open && openPhraseId !== null, closePhrasePage);
   useBackCloses(open && entries.length > 0, stepBack);
 
@@ -220,7 +223,7 @@ export function VocabPanel(): JSX.Element {
   // The list's keys (story W2): vocab/use-list-keys.ts. A phrase's page is an entry too: Escape goes back from it to
   // the list (R19), as from a word's.
   const keyRows = showingPhrases ? [] : groups.slice(from, limit).map((group) => group.key);
-  useListKeys(open, {
+  useListKeys(open && !reviewing, {
     view: { rows: keyRows, focused, peeked: null, entry: entryGroup !== null || openPhrase !== null },
     search,
     clearSearch: () => setSearch(''),
@@ -296,6 +299,7 @@ export function VocabPanel(): JSX.Element {
   const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
   // A search being typed keeps them in sight.
   const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
+  const behindKeyboard = usePartBehindKeyboard(panelElement, '.vocab-search', open);
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
@@ -325,7 +329,7 @@ export function VocabPanel(): JSX.Element {
   const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored: ignored.show }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
-      <SearchField search={search} hint={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
+      <SearchField class="vocab-search" label={showingPhrases ? 'Search phrases' : 'Search words'} search={search} placeholder={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} onSearch={(text) => refilter(() => setSearch(text))} />
       {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Back up now. */}
       <ActionMenu name="More" actions={menuActions} class="vt-more" />
     </div>
@@ -359,7 +363,8 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (behindKeyboard ? ' above-keyboard' : '')}
+      style={behindKeyboard ? { '--behind-keyboard': `${behindKeyboard}px` } : undefined}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"
@@ -396,39 +401,37 @@ export function VocabPanel(): JSX.Element {
         )}
         {!showingPhrases && <IgnoredRow lang={lang} names={listed.names} open={ignored.open} asked={ignored.asked} onToggle={ignored.toggle} />}
       </div>
-      {(
-        <div class="vt-bottom vt-bar" inert={covered || reviewing}>
-          {chosen ? (
-            <>
-              <ReasonLine reason={chosen.size === 0 ? 'Tick words in the list first' : null} />
-              <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
-                Give them a level…
-              </button>
-            </>
-          ) : (
+      <div class="vt-bottom vt-bar" inert={covered || reviewing}>
+        {chosen ? (
           <>
-          {searchBelow && (
-            <div class={barsFolded ? 'vt-thumb-bars vt-thumb-bars-folded' : 'vt-thumb-bars'} inert={barsFolded}>
-              <div class="vt-thumb-bars-inner">
-                {searchRow}
-                {kindRow}
-              </div>
-            </div>
-          )}
-          <LevelFilter
-            config={config}
-            what={showingPhrases ? 'phrases' : 'words'}
-            counts={levelCounts}
-            inBook={bookMode && !showingPhrases}
-            filter={filter}
-            onFilter={(value) => refilter(() => setFilter(value))}
-            knownLeftOut={!showingPhrases && order === 'frequent'}
-            lists={showingPhrases ? undefined : <ListFilter lists={readerLists} shown={shownList?.id ?? null} onShow={(id) => refilter(() => (setListShown(id), setListEdit(null)))} />}
-          />
+            <ReasonLine reason={chosen.size === 0 ? 'Tick words in the list first' : null} />
+            <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
+              Give them a level…
+            </button>
           </>
-          )}
-        </div>
-      )}
+        ) : (
+        <>
+        {searchBelow && (
+          <div class={barsFolded ? 'vt-thumb-bars vt-thumb-bars-folded' : 'vt-thumb-bars'} inert={barsFolded}>
+            <div class="vt-thumb-bars-inner">
+              {searchRow}
+              {kindRow}
+            </div>
+          </div>
+        )}
+        <LevelFilter
+          config={config}
+          what={showingPhrases ? 'phrases' : 'words'}
+          counts={levelCounts}
+          inBook={bookMode && !showingPhrases}
+          filter={filter}
+          onFilter={(value) => refilter(() => setFilter(value))}
+          knownLeftOut={!showingPhrases && order === 'frequent'}
+          lists={showingPhrases ? undefined : <ListFilter lists={readerLists} shown={shownList?.id ?? null} onShow={(id) => refilter(() => (setListShown(id), setListEdit(null)))} />}
+        />
+        </>
+        )}
+      </div>
       {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3). On a
           computer with a book open the footline's Close does it (Frame A): the row is not drawn there (panel-frame.css). */}
       <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />

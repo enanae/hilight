@@ -99,66 +99,6 @@
   scrollbar-color: var(--border-control) transparent;
 }
 
-/* The search field with its magnifier inside, at the start (as in the locked mockup). */
-.vocab-search-field {
-  position: relative;
-  display: flex;
-  align-items: center;
-}
-.vocab-search-field > svg {
-  position: absolute;
-  inset-inline-start: var(--space-5);
-  color: var(--text-muted);
-  pointer-events: none;
-}
-/* The clear ×: the app's own, in place of the browser's (which only some devices draw). 44 px to press. */
-.vocab-search::-webkit-search-cancel-button {
-  -webkit-appearance: none;
-  appearance: none;
-}
-.vocab-search-clear {
-  position: absolute;
-  inset-inline-end: 0;
-  display: grid;
-  place-items: center;
-  width: var(--target-min);
-  height: 100%;
-  min-height: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-.vocab-search-clear:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: -4px;
-  border-radius: var(--radius);
-}
-/* Also .input-full (dialogs.css, which loads first): these win by coming later. */
-.vocab-search {
-  min-height: var(--target-min);
-  padding: 0 44px 0 calc(var(--space-5) + 18px + var(--space-4));
-  margin-top: 0;
-  border-radius: var(--radius);
-  background: var(--control);
-  font-size: var(--text-base);
-}
-/* With a mouse the field is 40 px, like every field and control (rule C2), not a finger's 44 px. */
-@media (min-width: 600.02px) and (not (pointer: coarse)) {
-  .vocab-search {
-    min-height: var(--control-h);
-  }
-}
-
-@media (pointer: coarse), (max-width: 600px) {
-  .vocab-search {
-    min-height: var(--target-min);
-    /* Under 16 px, Safari on an iPhone zooms in on the field when tapped and leaves the page cut off (round finding). */
-    font-size: max(16px, var(--text-base));
-  }
-}
-
 /* Information, not a link: muted, and wrapping under the checkbox when the row is too narrow, never cut short. */
 .vocab-scan-status {
   min-width: 0;

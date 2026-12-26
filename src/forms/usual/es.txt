@@ -799,6 +799,8 @@ cagado cagar
 calada calar
 calcado calcar
 calendas calenda
+caliente caliente
+calientes caliente
 calificado calificar
 callado callar
 callos callo
@@ -931,6 +933,7 @@ cilindrada cilindrar
 cincelado cincelar
 cinchada cinchar
 circunstanciado circunstanciar
+cita cita
 citado citar
 citas cita
 civilizado civilizar
@@ -994,6 +997,9 @@ complacido complacer
 completa completo
 completada completar
 completado completar
+completas completo
+completo completo
+completos completo
 complicada complicar
 complicadas complicar
 complicado complicar
@@ -1699,6 +1705,8 @@ embarazada embarazar
 embarazadas embarazar
 embarazado embarazar
 embarazados embarazar
+embargo embargo
+embargos embargo
 embarques embarque
 embaucada embaucar
 embebecida embebecer
@@ -1745,9 +1753,10 @@ emperrando emperrar
 empeñado empeñar
 empinado empinar
 emplatado emplatar
-empleada emplear
-empleadas emplear
-empleado emplear
+empleada empleado
+empleadas empleado
+empleado empleado
+empleados empleado
 emplumada emplumar
 emplumadas emplumar
 emplumado emplumar
@@ -2048,6 +2057,7 @@ estriadas estriar
 estriado estriar
 estriados estriar
 estropeado estropear
+estructura estructura
 estructurado estructurar
 estructurales estructural
 estructuras estructura
@@ -2490,6 +2500,9 @@ ligado ligar
 ligando ligar
 limitado limitar
 limpia limpio
+limpias limpio
+limpio limpio
+limpios limpio
 lindis lindi
 lineado linear
 lingüística lingüístico
@@ -2502,7 +2515,11 @@ llamado llamar
 llana llano
 llegado llegar
 llegue llegar
+llena lleno
 llenado llenar
+llenas lleno
+lleno lleno
+llenos lleno
 loca loco
 localizado localizar
 logrado lograr
@@ -2741,8 +2758,10 @@ obsesionado obsesionar
 obstinado obstinar
 octava octavo
 octavos octavo
-ocupada ocupar
-ocupado ocupar
+ocupada ocupado
+ocupadas ocupado
+ocupado ocupado
+ocupados ocupado
 ocurrido ocurrir
 ofensivas ofensivo
 ofrecido ofrecer
@@ -3019,8 +3038,10 @@ pringadas pringar
 pringado pringar
 pringados pringar
 prismáticos prismático
-privada privar
-privado privar
+privada privado
+privadas privado
+privado privado
+privados privado
 privilegiado privilegiar
 probado probar
 probando probar
@@ -3442,7 +3463,9 @@ superpobladas superpoblar
 superpoblado superpoblar
 superpoblados superpoblar
 suprema supremo
-supuesto suponer
+supuesta supuesto
+supuestas supuesto
+supuesto supuesto
 supuestos supuesto
 suspendido suspender
 sé saber

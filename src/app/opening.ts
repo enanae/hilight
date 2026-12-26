@@ -6,6 +6,7 @@
  */
 import { signal } from '@preact/signals';
 import { readStored, writeStored } from '../storage';
+import { noteTabBook, tabBook } from '../tab-book';
 import { shownBook } from './what-is-open';
 
 /**
@@ -52,16 +53,19 @@ export function frameTitle(openTitle: string | null | undefined, now: Opening | 
 /** The title of the book open when the page was last left, kept so that the next start can show it before the book is read. */
 export const LAST_TITLE_KEY = 'hilight-last-title';
 
-/** The title of the book stored from the last visit, or null when that visit ended with no book open. */
+/** The title of the book this tab had open, or in a new tab that of the last visit; null when no book was open. */
 export function lastTitle(): string | null {
-  return readStored(LAST_TITLE_KEY);
+  const inThisTab = tabBook();
+  return inThisTab ? inThisTab.title : readStored(LAST_TITLE_KEY);
 }
 
 export function rememberLastTitle(title: string): void {
   writeStored(LAST_TITLE_KEY, title);
+  noteTabBook({ title, id: tabBook()?.id ?? null });
 }
 
 export function forgetLastTitle(): void {
+  noteTabBook({ title: null, id: null });
   try {
     window.localStorage.removeItem(LAST_TITLE_KEY);
   } catch {

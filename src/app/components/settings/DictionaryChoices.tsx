@@ -12,6 +12,7 @@ import { connectionKnowledge, type ConnectionInfo } from '../../../dictionary/fe
 import { fetchAheadSetting, getDictionarySetting, setDictionarySetting, type FetchAheadValue } from '../../../dictionary/settings';
 import { language } from '../../state';
 import { InkPill } from '../InkPill';
+import { WEB_ADDRESS } from '../../typing-help';
 
 /** Bumped when the dictionary setting changes, so that every pill showing it is drawn again. */
 const dictionaryVersion = signal(0);
@@ -139,9 +140,9 @@ export function DictionaryLinkField(): JSX.Element | null {
       </p>
       <input
         id={id}
-        type="url"
+        {...WEB_ADDRESS}
         class="input-full"
-        placeholder="https://api.example.com/{lang}/{word}"
+        placeholder="https://example.com/{lang}/{word}"
         value={url}
         aria-invalid={missing}
         aria-describedby={`${id}-hint`}

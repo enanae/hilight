@@ -126,11 +126,11 @@
       "files": [
         {
           "path": "forms.uk.txt.gz",
-          "bytes": 419529,
-          "sha256": "2cf4f4f4778a6c49",
-          "forms": 319198,
-          "pairs": 329611,
-          "lemmas": 26797,
+          "bytes": 419546,
+          "sha256": "93ee359df71817ca",
+          "forms": 319218,
+          "pairs": 329631,
+          "lemmas": 26799,
           "source": "English Wiktionary, through the Wiktextract export (export of 2026-10)",
           "licence": "CC BY-SA 4.0",
           "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",

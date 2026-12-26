@@ -6,6 +6,7 @@
 актуальність	Noun	relevance, being topical
 амінь	Interjection	amen
 аналог	Noun	equivalent, counterpart
+антилопа	Noun	antelope
 антитерористичний	Adjective	anti-terrorist
 антракт	Noun	interval (in a theatre)
 ану	Interjection	come on, well now
@@ -25,6 +26,7 @@
 браво	Interjection	bravo
 брезентовий	Adjective	tarpaulin, canvas
 бризки	Noun	splashes, spray
+буйвол	Noun	buffalo
 буркнути	Verb	to mutter, to grumble
 біблійний	Adjective	biblical
 важливіше	Adverb	more important

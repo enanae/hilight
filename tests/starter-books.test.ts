@@ -29,6 +29,14 @@ describe('the starter books', () => {
     expect(text.length).toBeGreaterThan(2000);
   });
 
+  // No dictionary has a word typed with a letter of another alphabet that looks the same ("Кому" with a Latin K, 25 Dec 2026).
+  it.each(STARTER_BOOKS.map((book) => [book.file, book] as const))('%s has no word with both Latin and Cyrillic letters', async (_file, starter) => {
+    const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${starter.file}`)).buffer);
+    const words: string[] = [];
+    for (let i = 0; i < book.sectionCount; i++) words.push(...((await book.textBlocks(i)).join(' ').match(/\p{L}+/gu) ?? []));
+    expect(words.filter((word) => /\p{sc=Latin}/u.test(word) && /\p{sc=Cyrillic}/u.test(word))).toEqual([]);
+  });
+
   // The start page says "4 of 29 stories read", so the number must be the book's own.
   it.each(STARTER_BOOKS.filter((book) => storyCount(book)).map((book) => [book.file, book] as const))('%s has as many stories as the start page says', async (_file, starter) => {
     const book = await openEpub(new Uint8Array(readFileSync(`public/starters/${starter.file}`)).buffer);

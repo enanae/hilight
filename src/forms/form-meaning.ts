@@ -101,6 +101,15 @@ function caseMeaning(place: string): string | null {
   return match[1] === 'plural' ? `${meaning}, more than one (${match[2]} plural)` : `${meaning} (${match[2]})`;
 }
 
+/**
+ * Finnish forms (by card and row) that follow ei "not" far more often than they are what the table calls them:
+ * "ei ehdi" was "an order: do it!" and "ei soinut" was "who did" (26 Dec 2026).
+ */
+const FINNISH_AFTER_NOT: Record<string, string> = {
+  'imperative|sinä': 'plain form: used after en, et or ei (does not), or as an order (do it!)',
+  'participles|active past': 'did: used after en, et or ei (did not) and after olen (have done); also “who did”',
+};
+
 /** "Reported past (-miş)" as "reported past"; "Past, masculine" as "past" (but "Past, not" stays whole). */
 const bare = (text: string) => text.toLowerCase().replace(/\s*\([^)]*\)/gu, '').trim();
 const titleKey = (title: string) => (BY_CARD[bare(title)] ? bare(title) : bare(title).replace(/,.*$/u, ''));
@@ -189,7 +198,9 @@ export function formMeaning(found: FoundCard, language = ''): string | null {
   if (primaryLanguage(language) === 'ar') return arabicMeaning(found);
   if (bare(found.card.title) === 'cases') return caseMeaning(found.place);
   const place = bare(found.place);
-  const byBoth = BY_CARD_AND_PLACE[`${bare(found.card.title)}|${place}`];
+  const cardAndPlace = `${bare(found.card.title)}|${place}`;
+  if (primaryLanguage(language) === 'fi' && FINNISH_AFTER_NOT[cardAndPlace]) return FINNISH_AFTER_NOT[cardAndPlace]!;
+  const byBoth = BY_CARD_AND_PLACE[cardAndPlace];
   if (byBoth) return byBoth[1] ? `${byBoth[0]} (${byBoth[1]})` : byBoth[0];
   if (BY_PLACE[place]) return `${BY_PLACE[place]} (${place})`;
   const title = titleKey(found.card.title);

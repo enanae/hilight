@@ -6,7 +6,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { Icon, type IconName } from './Icon';
-import { openPill, placeMenu, useClosesOutside } from './InkPill';
+import { openPill, placeMenu, useMenuCloses } from './InkPill';
 
 export interface MenuAction {
   label: string;
@@ -21,7 +21,7 @@ export function ActionMenu({ name, actions, class: extra, icon = 'more', pressed
   const open = openPill.value === id;
 
   useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
-  useClosesOutside(open, button, menu, id);
+  useMenuCloses(open, button, menu, id);
   useLayoutEffect(() => {
     if (!open) return;
     placeMenu(button.current!, menu.current!);
@@ -37,12 +37,7 @@ export function ActionMenu({ name, actions, class: extra, icon = 'more', pressed
   }
 
   function onMenuKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      // Kept from the panel, which Escape would close.
-      event.preventDefault();
-      event.stopPropagation();
-      close();
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const items = [...menu.current!.querySelectorAll<HTMLElement>('[role="menuitem"]')];
       const at = items.indexOf(document.activeElement as HTMLElement);

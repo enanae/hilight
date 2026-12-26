@@ -80,6 +80,11 @@ export function isStoryCollection(book: { name: string }): boolean {
   return STARTER_BOOKS.some((starter) => starter.file === book.name && storyCount(starter) !== null);
 }
 
+/** Whether the open book is a free book of short stories, by the title and author it gives itself. */
+export function isOpenStoryCollection(book: { title: string; author: string }): boolean {
+  return STARTER_BOOKS.some((starter) => starter.title === book.title && starter.author === book.author && storyCount(starter) !== null);
+}
+
 /** How many stories a free book holds, or null where it is not a book of stories. */
 export function storyCount(starter: StarterBook): number | null {
   return starter.levels?.reduce((sum, count) => sum + count, 0) ?? starter.stories ?? null;

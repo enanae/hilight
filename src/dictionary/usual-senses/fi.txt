@@ -3,52 +3,89 @@ aa	oh
 akka	bitch
 ala	industry
 alaikäinen	minor
+alainen	Adjective	under (someone's authority)
 allas	pool
 altis	susceptible
 alus	ship
 ansio	merit
 asetelma	arrangement
 asettua	settle
+asetus	Noun	regulation, decree
 aste	degree
+brittiläinen	Adjective	British
 edetä	progress
+ehtiä	Verb	to have time (to do something); to get somewhere in time
 eikä	not
 elimistö	organ
 elävästi	vividly
+epäilemättä	Adverb	undoubtedly, no doubt
 epäilys	doubt
 erehdys	error
+erityinen	Adjective	special, particular (erityisen before an adjective or adverb: especially)
+erottaa	Verb	to separate; to dismiss (from a job)
 erottua	stand
+erä	Noun	round, period (of a match); batch
+esittää	Verb	to present, to show; to perform
 hahmo	character
+halki	Postposition	across, through
+hallitus	Noun	government; board (of a company)
 harmi	too
 harrastus	hobby
-henki	spirit
+henki	Noun	breath; spirit; life
+henki	Noun	person (sata henkeä: a hundred people)
 herkästi	sensitively
 hetero	straight
 hinku	itch
+hius	Noun	hair
+hoitaa	Verb	to take care of; to treat (an illness)
 hoito	treatment
+huomaamatta	Adverb	without noticing; unnoticed
 huomioida	consideration
+huppu	Noun	hood
 hylky	wreck
 hyväksytty	approved
 hyvästi	goodbye
 härski	raunchy
 hävittää	dispose
+ihme	Noun	wonder, miracle (mitä ihmettä: what on earth)
 ihmeessä	no
+ikävä	Adjective	sad, unpleasant
+ikävä	Noun	longing (minulla on ikävä: I miss someone)
 indeksi	index
+islantilainen	Adjective	Icelandic
+japanilainen	Adjective	Japanese
+jatko	Noun	continuation
 jengi	gang
-juttu	thing
+johtaja	Noun	leader; director, manager
+joutua	Verb	to have to; to end up
+juttu	Noun	story; thing, matter
+jännittää	Verb	to be nervous; to be exciting (minua jännittää: I am nervous)
+järjestää	Verb	to organise, to arrange
+jäsen	Noun	member
 jätkä	dude
 kalja	beer
 kannanotto	statement
+kannattaa	Verb	to be worth it; to support
 kannella	rat
 kantaja	claimant
 kantti	chutzpah
+kappale	Noun	piece; paragraph; song
 karkeasti	roughly
+kastaa	Verb	to baptise; to dip
+kausi	Noun	season; period
 kehittynyt	advanced
+kehittää	Verb	to develop
+kello	Noun	clock, watch; o'clock (kello viisi: five o'clock)
 kelvollinen	eligible
+kenttä	Noun	field; pitch
+keskeinen	Adjective	central, key
 keskellä	amid
 kesken	between
 keskiarvo	average
 keskimmäinen	middle
+kieli	Noun	language; tongue
 kierrättää	recycle
+kiertää	Verb	to go round; to turn
 kiihkeä	intense
 kiimainen	horny
 kipeä	sore
@@ -57,40 +94,65 @@ kiristää	blackmail
 kita	jaws
 kivinen	rocky
 koe	test
+kohde	Noun	target, object; destination
 kohokohta	highlight
-kohta	soon
+kohta	Noun	point, place; section
+kohta	Adverb	soon
+kokenut	Adjective	experienced
 kokonaisuutena	whole
 konkari	veteran
 kontti	container
 koppi	booth
 korea	korean
 korkki	cap
+korko	Noun	interest (on money); heel (of a shoe)
+koskea	Verb	to concern, to apply to; to touch
+koti	Noun	home
 kovalevy	hard
 kuilu	gap
 kuitenkin	however
 kuivaa	dry
+kulma	Noun	corner; angle
+kulu	Noun	cost, expense
+kulua	Verb	to pass (time); to be spent, to wear out
 kumma	earth
 kumppani	partner
 kunhan	soon
 kunnossa	order
+kutsua	Verb	to call; to invite
+kuulua	Verb	to belong to; to be heard
 kuvaaja	cinematographer
+kuvata	Verb	to describe; to film
 käsikirjoitus	script
+käsittää	Verb	to include; to understand
 kävely	walking
+käydä	Verb	to go, to visit
 ladata	download
 lainaus	quote
+laki	Noun	law
 lakkauttaa	abolish
 lakki	cap
 lappu	tag
+laskea	Verb	to count, to calculate; to lower, to go down
 laskenta	calculation
 laskeva	descending
 lasku	invoice
-liittyä	join
+lause	Noun	sentence; clause
+levitä	Verb	to spread
+liikenne	Noun	traffic, transport
+liite	Noun	attachment, appendix
+liittyä	Verb	to be connected with; to join
 linjassa	line
+lippu	Noun	ticket; flag
+lisätä	Verb	to add; to increase
+lisääntyä	Verb	to increase; to reproduce
 lohko	block
 loisto	splendor
 loukata	offend
 lunastaa	redeem
+luominen	Noun	creation, creating
 luontainen	inherent
+luovuttaa	Verb	to hand over, to give up
 lyhennys	abbreviation
 lähde	source
 lähetys	transmission
@@ -98,18 +160,41 @@ lähinnä	mostly
 läpäistä	pass
 lätkä	hockey
 löysä	loose
+maa	Noun	country; land, ground
 mahdollisuus	opportunity
+mahtava	Adjective	great, magnificent; mighty
+mahtua	Verb	to fit
 maltillisesti	moderately
+matka	Noun	journey, trip; distance
+mestaruus	Noun	championship
 miehitys	occupation
+mielelläni	Adverb	gladly, with pleasure
+mielellään	Adverb	gladly, with pleasure
+mielenkiintoinen	Adjective	interesting
+mielestä	Postposition	in (someone's) opinion
+mielestämme	Postposition	in our opinion
+mielestäni	Postposition	in my opinion
+mielestänne	Postposition	in your opinion
+mielestäsi	Postposition	in your opinion
+mielestään	Postposition	in his, her or their opinion
 mieletön	insane
 mielikuva	image
+mies	Noun	man; husband
+mittainen	Adjective	long, of a certain length (kahden metrin mittainen: two metres long)
 mitä	what
 mukava	nice
 mullistaa	revolutionize
 murto	burglary
+määritellä	Verb	to define
+määrätä	Verb	to order, to prescribe
 määräys	regulation
+nainen	Noun	woman
+neljännes	Noun	quarter
+nimittää	Verb	to appoint; to call, to name
 noin	about
 nopeuttaa	accelerate
+numero	Noun	number
+näkymä	Noun	view, outlook
 näkyvästi	conspicuously
 näkökulma	perspective
 näyttö	display
@@ -119,72 +204,109 @@ ohjaus	guidance
 oho	oh
 ojentaa	pass
 olo	feeling
+osoittaa	Verb	to show, to indicate; to point
 otto	take
-paistaa	shine
+paino	Noun	weight
+paistaa	Verb	to shine; to fry, to bake
 pakka	deck
+palata	Verb	to return, to come back
 parantua	heal
 pelissä	game
 pelottaa	frighten
+pelottava	Adjective	frightening, scary
 perkele	devil
+perä	Noun	back, rear
 peräti	even
+pidättää	Verb	to arrest; to hold back
 pienentää	reduce
 piiri	district
 pistää	sting
 pito	hold
-poistaa	delete
+pitää	Verb	to keep, to hold; to like (pidän siitä: I like it)
+pitää	Verb	to have to, must (minun pitää: I must)
+pohja	Noun	bottom, base
+poikki	Postposition	across
+poistaa	Verb	to remove; to delete
 pudotus	drop
 puhelu	call
 pukea	dress
 puku	costume
 pulla	bun
 pulma	puzzle
+puoli	Noun	side; half
 päihittää	beat
 pätkä	snippet
 päästää	let
 päätellä	infer
+päättää	Verb	to decide; to end
 pönttö	toilet
 rahastaa	cash
 rajata	demarcate
 rasite	servitude
 rata	track
 rekka	truck
+riippua	Verb	to depend on; to hang
 riistää	deprive
 riisua	undress
 ristiriita	conflict
 rouva	lady
 saavuttaa	achieve
 sanonta	saying
+sataa	Verb	to rain (sataa lunta: it is snowing)
+sattua	Verb	to happen; to hurt
 se	it
+sekoittaa	Verb	to mix, to stir
 selvitellä	out
+selvittää	Verb	to find out; to clear up
 selvitä	survive
 siis	i
+sija	Noun	place, position
+sijoittaa	Verb	to place; to invest
 sivuuttaa	ignore
+soida	Verb	to ring, to sound
 soitto	call
+sopia	Verb	to agree; to suit
 sopimaton	unsuitable
+soveltaa	Verb	to apply (a rule, a method)
+suhde	Noun	relationship, relation
+suihku	Noun	shower
 sulku	block
 suoraan	directly
 syy	reason
 syöttö	input
 sävel	tune
+taloudellinen	Adjective	economic, financial; economical
+tapa	Noun	way, manner; custom, habit
 tapaaminen	meeting
+tapaus	Noun	case; event
 tarkentaa	specify
 tarpeeton	unnecessary
 tarttuva	contagious
+taso	Noun	level
 taulu	table
 tausta	background
 tavoittaa	reach
 tekosyy	excuse
+tieto	Noun	information; knowledge
 tikku	stick
+tila	Noun	state, condition; space, room
+toimi	Noun	job, post; action
+toimia	Verb	to act, to work
+toiminta	Noun	activity; operation
 toinen	another
 toistaiseksi	indefinitely
+tuki	Noun	support
 tulinen	spicy
 tulitus	fire
-tulo	income
+tulo	Noun	arrival; income
 tunnelma	atmosphere
+tunti	Noun	hour; lesson
+tuntua	Verb	to feel, to seem
 tuoppi	pint
 turpa	mouth
 turvotus	swelling
 tutkielma	thesis
+tutkimus	Noun	study, research; investigation
 tutkinto	degree
 tykki	cannon
 tylsä	boring
@@ -193,7 +315,11 @@ täsmällisesti	precisely
 täydellisesti	perfectly
 törkeä	indecent
 upea	gorgeous
+ura	Noun	career
+vaali	Noun	election
+vaatia	Verb	to demand; to require
 vahingoittaa	harm
+vahvistaa	Verb	to confirm; to strengthen
 vahvistus	confirmation
 vajaa	shy
 valitus	complaint
@@ -201,10 +327,12 @@ valmistaa	manufacture
 valmistua	graduate
 valottaa	illuminate
 valtuutettu	authorized
+valvoa	Verb	to supervise; to stay awake
 vasikka	snitch
 vastaan	against
 vastapuoli	counterparty
 veltto	sluggish
+verkko	Noun	network, net
 veto	bet
 vetovoima	attraction
 vetäjä	leader
@@ -213,21 +341,17 @@ viitta	cape
 viittaus	reference
 vinkki	tip
 voimaton	powerless
+voitto	Noun	victory, win; profit
+vuotias	Adjective	years old (kymmenvuotias: ten years old)
 vähän	little
+välinen	Adjective	between (maiden välinen: between countries)
 välittäjä	intermediary
 väylä	fairway
+yhdistynyt	Adjective	united
+yhteiskunta	Noun	society
 yksittäinen	individual
 ylivoimaisesti	far
 ylläpitäjä	administrator
 yllättäen	unexpectedly
 yritys	company
 ämmä	bitch
-mielestä	Postposition	in (someone's) opinion
-mielestäni	Postposition	in my opinion
-mielestäsi	Postposition	in your opinion
-mielestään	Postposition	in his, her or their opinion
-mielestämme	Postposition	in our opinion
-mielestänne	Postposition	in your opinion
-mielelläni	Adverb	gladly, with pleasure
-mielellään	Adverb	gladly, with pleasure
-laskea	Verb	to count, to calculate; to lower, to go down

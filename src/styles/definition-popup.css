@@ -24,7 +24,7 @@
 .hl-popup-sheet {
   border-inline: none;
   border-bottom: none;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   padding-top: var(--space-6);
   padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
 }
@@ -92,6 +92,11 @@
   bottom: 0;
   z-index: 1;
   background: inherit;
+}
+/* A phone on its side with its keyboard open leaves about 100 px: the buttons under the card, which stay in sight while
+   the rest scrolls, covered the field that is typed in (iPhone simulator, 26 Dec). They come back with the keyboard gone. */
+.hl-popup-cramped:has(input:focus, textarea:focus) > .hl-popup-controls {
+  display: none;
 }
 .hl-popup-controls:empty {
   display: none;
@@ -245,26 +250,10 @@
 }
 .hl-note-input {
   display: block;
-  box-sizing: border-box;
   width: 100%;
   min-height: calc(2 * var(--target-min));
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-lg); /* 1rem keeps iOS from zooming in on focus */
+  --field-text: var(--text-lg);
   line-height: 1.4;
-  resize: none;
-}
-.hl-note-input:focus {
-  outline: none;
-  border-color: var(--focus-ring);
-}
-.hl-note-input:focus-visible {
-  outline: var(--focus-width) solid var(--focus-ring);
-  outline-offset: var(--focus-gap);
 }
 .hl-note-actions {
   display: flex;

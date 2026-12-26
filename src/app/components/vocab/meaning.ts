@@ -4,84 +4,51 @@
  * background a few at a time (every row has its meaning, as in the locked
  * mockup); and the entry's full definition, looked up when the entry opens.
  */
-import { isLetterName } from '../../../dictionary/letter-names';
 import type { RefObject } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { keptDefinition, peekDefinition } from '../../../dictionary/definition-memory';
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
-import { partOfSpeechLabel } from '../../../dictionary/wiktionary';
 import type { DictionaryEntry, LookupResult } from '../../../types';
-import { pickedSense } from '../../sense-picks';
+import { definitionsPicked } from '../../picked-definition';
 import { isMeaningBracket } from '../word-panel/senses';
-import { defineGroups, flatSenses, type GroupRank } from './define-groups';
-import { typeRank, useWordTypes } from '../../../dictionary/word-types';
+import { closestText } from '../../closest-text';
+import { definitionOf, firstUsuallyMeant, isRarelyMeant, type WordShown } from '../../shown-definition';
+import { defineGroups, flatSenses } from './define-groups';
+import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
 
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
 
 /**
- * Parts of speech a row's gloss passes over while the entry has another: "de" is first the name of the letter D on
- * Wiktionary, and "a" the letter A, which is never what a reader met (round finding).
+ * The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. A word
+ * with a meaning of its own is no form of one with other capitals: goat was "a member of the government of all the
+ * talents" (GOAT).
  */
-const RARELY_MEANT = new Set(['letter', 'symbol', 'abbreviation', 'initialism', 'acronym']);
-
-
-function rarelyMeant(definition: MainDefinition): boolean {
-  return RARELY_MEANT.has(definition.partOfSpeech.toLowerCase()) || isLetterName(definition.text);
-}
-
-/** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
 function definitionsOf(entry: DictionaryEntry): DictionaryEntry['definitions'] {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
+  const otherCapitals = entry.lemma?.toLowerCase() === entry.word.toLowerCase() && entry.definitions.some((definition) => !definition.formOf);
+  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word && !otherCapitals;
   return inflected && entry.lemmaDefinitions?.length ? entry.lemmaDefinitions : entry.definitions;
 }
 
 /** Those of them that are meanings a reader meets: no letter names, and no "form of" lines. */
 function usualDefinitions(entry: DictionaryEntry): DictionaryEntry['definitions'] {
-  return definitionsOf(entry).filter((definition) => !rarelyMeant(definition) && !definition.formOf);
-}
-
-/** How used a word type of the entry's word is, as the word page orders it (define-groups.ts GroupRank). */
-export type TypeRank = GroupRank;
-
-/**
- * The definition a row's gloss and part of speech come from: the one the word page shows first (define-groups.ts), so
- * that the list and the page always say the same. That is the reader's pick (sense-picks.ts), wherever on the entry it
- * is (Ane, 10 Dec: a pick shows everywhere), else HiLight's own definition, the word type text uses most where `rank`
- * knows (bajo: "under"), or the entry's first. A row passes over a rarely meant kind while there is another. Until
- * 25 Dec 2026 the row chose by rules of its own: German wollen was "wool" in the list and "want (to)" on its page.
- */
-function mainDefinition(entry: DictionaryEntry, picked: string | null = null, rank?: TypeRank): MainDefinition | undefined {
-  const senses = flatSenses(defineGroups(entry, entry.word, undefined, rank)).map(({ sense }) => sense);
-  return senses.find((sense) => sense.text === picked) ?? senses.find((sense) => !rarelyMeant(sense)) ?? senses[0] ?? definitionsOf(entry)[0];
+  return definitionsOf(entry).filter((definition) => !isRarelyMeant(definition) && !definition.formOf);
 }
 
 /** What a row needs of a definition. */
 type MainDefinition = Pick<DictionaryEntry['definitions'][number], 'text' | 'partOfSpeech'>;
 
-/**
- * The main definition of the entry (the reader's pick, when given and on it; else the most used word type's, where
- * `rank` knows), cut short: "to do, to make".
- */
-export function shortGloss(entry: DictionaryEntry, picked: string | null = null, rank?: TypeRank): string {
-  return cutShort(mainDefinition(entry, picked, rank)?.text ?? '');
+/** The entry's usual definition, where nothing is known of the reader's word (a part of another word). */
+function usualDefinition(entry: DictionaryEntry): MainDefinition | undefined {
+  const senses = flatSenses(defineGroups(entry, entry.word)).map(({ sense }) => sense);
+  return senses[firstUsuallyMeant(senses)] ?? definitionsOf(entry)[0];
 }
 
-/** The English words of a definition worth comparing: lower case, without small words like "of" or "the". */
-function contentWords(text: string): string[] {
-  return (text.toLowerCase().match(/\p{L}+/gu) ?? []).filter((word) => word.length >= 3 && !SMALL_WORDS.has(word));
+/** The definition of the reader's word that every screen shows (shown-definition.ts), cut short: "to do, to make". */
+export function shortGloss(entry: DictionaryEntry, shown: WordShown, types: WordTypes | null): string {
+  return cutToRow((definitionOf(entry, shown, types)?.sense ?? definitionsOf(entry)[0])?.text ?? '');
 }
-const SMALL_WORDS = new Set(['the', 'and', 'for', 'with', 'from', 'something', 'someone', 'one', 'that', 'which', 'who', 'not', 'used', 'its', 'his', 'her', 'their']);
-
-/** Two English words share a stem: they are the same, or share a run of five letters (under, underneath; believe, unbelievable). */
-function shareStem(a: string, b: string): boolean {
-  if (a === b) return true;
-  const [short, long] = a.length <= b.length ? [a, b] : [b, a];
-  for (let start = 0; start + STEM_LETTERS <= short.length; start++) if (long.includes(short.slice(start, start + STEM_LETTERS))) return true;
-  return false;
-}
-const STEM_LETTERS = 5;
 
 /**
  * A part's definition that fits the whole word it helps build (story: debajo is de + bajo "under", not bajo "short"):
@@ -96,25 +63,18 @@ export function fittingGloss(part: DictionaryEntry, whole: DictionaryEntry | nul
 export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry | null): MainDefinition | undefined {
   const wholeWords = whole ? [...whole.definitions, ...(whole.lemmaDefinitions ?? [])].map((definition) => definition.text) : [];
   const best = closestText(usualDefinitions(part).map((definition) => definition.text), wholeWords.join(' '));
-  return best === null ? mainDefinition(part) : usualDefinitions(part).find((definition) => definition.text === best);
+  return best === null ? usualDefinition(part) : usualDefinitions(part).find((definition) => definition.text === best);
 }
 
 /**
- * Of `texts`, the one that says most what `hint` says: the same text, else the one sharing most English stems with it
- * (the first of those that share as many); null when none shares one. A link between words names the definition it
- * was drawn with ("under" for bajo in debajo); the linked word's page opens on its definition closest to it.
+ * A word's definition cut short for its row: whole where all its senses fit, else as cutShort cuts it. Spanish letra was
+ * read as "letter; handwriting; lyrics" in "la letra era elegante", and was only "letter" in Vocabulary.
  */
-export function closestText(texts: readonly string[], hint: string): string | null {
-  if (texts.includes(hint)) return hint;
-  const hintWords = contentWords(hint);
-  const shared = (text: string) => contentWords(text).filter((word) => hintWords.some((other) => shareStem(word, other))).length;
-  let best: string | null = null;
-  let bestShared = 0;
-  for (const text of texts) {
-    const count = shared(text);
-    if (count > bestShared) [best, bestShared] = [text, count];
-  }
-  return best;
+export function cutToRow(text: string): string {
+  // A colon or a full stop starts an explanation, and a semicolon in a bracket parts no senses.
+  if (/[:.]|\([^)]*;/.test(text)) return cutShort(text);
+  const senses = [...new Set(text.split(';').map(cutShort))].filter(Boolean).join('; ');
+  return senses.length <= GLOSS_MAX && !senses.includes('…') ? senses : cutShort(text);
 }
 
 /**
@@ -124,6 +84,8 @@ export function closestText(texts: readonly string[], hint: string): string | nu
  * (Ane, 15 Dec 2026).
  */
 export function cutShort(text: string): string {
+  // A definition that is only an explanation stays whole: 頭 in 1頭 is "(counts large animals)".
+  if (/^\([^()]*\)$/.test(text.trim())) return text.trim();
   const plain = text
     .replace(/\([^)]*\)/g, (bracket, at: number) => (at > 0 && isMeaningBracket(bracket) ? bracket : ''))
     .split(/[;:.]/)[0]!
@@ -134,12 +96,6 @@ export function cutShort(text: string): string {
   const cut = plain.slice(0, GLOSS_MAX);
   const at = Math.max(cut.lastIndexOf(','), cut.lastIndexOf(' '));
   return `${cut.slice(0, at > 0 ? at : GLOSS_MAX).replace(/[,\s]+$/, '')}…`;
-}
-
-/** The part of speech of the entry's main definition (the reader's pick, when given), when it says something ("verb"); else ''. */
-export function partOfSpeech(entry: DictionaryEntry, picked: string | null = null, rank?: TypeRank): string {
-  const first = mainDefinition(entry, picked, rank);
-  return first ? partOfSpeechLabel(first.partOfSpeech).toLowerCase() : '';
 }
 
 /** Background lookups for rows on screen at once: few, so that the dictionary is asked politely and taps go first. */
@@ -177,14 +133,14 @@ function pumpRowLookups(): void {
  * there is none.
  */
 export function useRowGloss(language: string, word: string, row: RefObject<HTMLElement | null>): string {
-  // The definition the reader picked shows here too (Ane, 10 Dec: a pick changes the word everywhere).
-  const picked = pickedSense(language, word);
+  // A pick changes the word everywhere at once (Ane, 10 Dec), also in a row already drawn.
+  const picked = definitionsPicked(language, word)[0];
   // The word type text uses most, as the word page lists it first (src/dictionary/word-types.ts).
   const types = useWordTypes(language);
-  const rank: TypeRank = (owner, kind) => typeRank(types, language, word, owner, kind);
+  const glossOf = (entry: DictionaryEntry) => shortGloss(entry, { language, word }, types);
   const [gloss, setGloss] = useState(() => {
     const entry = peekDefinition(language, word);
-    return entry ? shortGloss(entry, picked, rank) : '';
+    return entry ? glossOf(entry) : '';
   });
   useEffect(() => {
     let stale = false;
@@ -208,7 +164,7 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
         if (stale || !found) return;
         if (!found.ok && found.reason !== 'not-found') return tryAgainLater();
         seen?.disconnect();
-        if (found.ok) setGloss(shortGloss(found.entry, picked, rank));
+        if (found.ok) setGloss(glossOf(found.entry));
       });
       pumpRowLookups();
     };
@@ -218,10 +174,10 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
       dwell = setTimeout(() => visible && lookUp(), ROW_TRY_AGAIN_MS);
     };
     const entry = peekDefinition(language, word);
-    if (entry) setGloss(shortGloss(entry, picked, rank));
+    if (entry) setGloss(glossOf(entry));
     void keptDefinition(language, word).then((found) => {
       if (stale) return;
-      if (found) return setGloss(shortGloss(found, picked, rank));
+      if (found) return setGloss(glossOf(found));
       setGloss('');
       const element = row.current;
       if (!element || typeof IntersectionObserver === 'undefined') return;

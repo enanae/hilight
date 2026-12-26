@@ -7,6 +7,7 @@
  */
 import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { watchPackWorkers } from './lib/pack-workers.mjs';
 import { pageProcessMb } from './lib/page-memory.mjs';
 
 export const knownDefects = {};
@@ -28,21 +29,10 @@ function anEntryForEveryWord(request) {
   return [200, JSON.stringify({ ko: [{ partOfSpeech: 'Noun', language: 'ko', definitions: [{ definition: `the word ${word}` }] }] })];
 }
 
-/** Keep count of the page's language pack workers as they start and end; returns the count now. */
-async function watchAnalyserWorkers(page) {
-  const running = new Set();
-  page.session.on('Target.attachedToTarget', ({ sessionId, targetInfo }) => {
-    if (/(kiwi|sudachi)\.worker/.test(targetInfo.url)) running.add(sessionId);
-  });
-  page.session.on('Target.detachedFromTarget', ({ sessionId }) => running.delete(sessionId));
-  await page.session.send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: false, flatten: true });
-  return () => running.size;
-}
-
 export async function koreanPackGivesItsMemoryBackWhileReading(ctx) {
   const page = await ctx.newPage({ width: 393, height: 852 });
   page.answerOutside(anEntryForEveryWord);
-  const analyserWorkers = await watchAnalyserWorkers(page);
+  const analyserWorkers = await watchPackWorkers(page);
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
   await page.reload();
@@ -83,7 +73,7 @@ const firstWords = (page) => page.evaluate(() => window.__e2e.words().slice(0, 6
 export async function koreanBookOpensAgainWithoutThePack(ctx) {
   const page = await ctx.newPage({ width: 393, height: 852 });
   page.answerOutside(anEntryForEveryWord);
-  const analyserWorkers = await watchAnalyserWorkers(page);
+  const analyserWorkers = await watchPackWorkers(page);
   await page.goto(ctx.appUrl);
   await page.evaluate(() => localStorage.setItem('hilight-analysers', JSON.stringify({ ko: 'yes' })));
   await page.reload();

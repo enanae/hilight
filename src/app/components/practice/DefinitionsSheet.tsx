@@ -15,7 +15,6 @@ import { partOfSpeechLabel, wiktionaryPageUrl } from '../../../dictionary/wiktio
 import { notes } from '../../../notes/notes';
 import type { Definition, DictionaryEntry } from '../../../types';
 import { reportProblemUrl } from '../../feedback';
-import { lastInput } from '../../input-modality';
 import { simpleWordOf } from '../../../dictionary/simple-english';
 import { languageName } from '../../state';
 import { DefinitionText, NamingText } from '../BookPieces';
@@ -149,10 +148,8 @@ export function DefinitionsSheet(): JSX.Element | null {
 
 function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void }): JSX.Element {
   const { lang, word, entry, wordHidden } = check;
-  const sheet = useRef<HTMLDivElement>(null);
   const [writing, setWriting] = useState(false);
   const discard = useRef(false);
-  useSheetCloses(sheet, writing ? () => ((discard.current = true), setWriting(false)) : onClose);
   const senses = sensesOf(entry);
   const hide = wordHidden ? [word] : [];
   const labels = senseLabels(senses, word, hide);
@@ -165,8 +162,8 @@ function OpenSheet({ check, onClose }: { check: DefinitionCheck; onClose(): void
     <PracticeSheet
       titleId="practice-definitions-title"
       title={wordHidden ? 'Definitions' : <>Definitions of <span lang={lang}>{word}</span></>}
-      sheetRef={sheet}
       onClose={onClose}
+      stepBack={writing ? () => ((discard.current = true), setWriting(false)) : null}
     >
       <p class="practice-sheet-source">
         <span>From {sourceName(lang, entry)}</span>
@@ -267,26 +264,3 @@ function OtherWords({ check, onDone }: { check: DefinitionCheck; onDone(): void 
   );
 }
 
-/**
- * Escape closes the sheet (or leaves the note being written) and nothing behind it, and the card's own keys (1, 2,
- * Space) wait while it is open; opened from the keyboard, focus starts in the sheet.
- */
-function useSheetCloses(sheet: { current: HTMLElement | null }, close: () => void): void {
-  const latest = useRef(close);
-  latest.current = close;
-  useEffect(() => {
-    if (lastInput() === 'keyboard') sheet.current?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.stopPropagation();
-        event.preventDefault();
-        latest.current();
-        return;
-      }
-      // Keys pressed in the sheet do their own work there; no key reaches the card behind it.
-      if (event.key !== 'Tab' && !sheet.current?.contains(event.target as Node)) event.stopPropagation();
-    };
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => window.removeEventListener('keydown', onKeyDown, true);
-  }, []);
-}

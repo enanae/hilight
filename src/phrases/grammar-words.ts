@@ -183,6 +183,16 @@ export function grammarWords(language: string): (word: string, form?: string) =>
   return (word, form) => [...word].length === 1 || listed(word.toLowerCase()) || (form !== undefined && listed(form.toLowerCase()));
 }
 
+/**
+ * The same, but only of words that a list names: where the language has no list, a word of two letters is most often
+ * an ordinary one. Vietnamese cá "fish" was "euphemistic form of k (thousand)" and vị "taste" was "for the sake of",
+ * because their grammar sense was taken over their first (found on 25 Dec 2026).
+ */
+export function listedGrammarWords(language: string): (word: string) => boolean {
+  const code = primaryLanguage(language);
+  return GRAMMAR[code] || grammarLists(code).any('grammar') ? grammarWords(language) : () => false;
+}
+
 /** Whether a dictionary form is among the language's commonest words (or a grammar word). */
 export function commonWords(language: string): (form: string) => boolean {
   const code = primaryLanguage(language);

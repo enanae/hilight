@@ -861,7 +861,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.practice-end') === null, { message: "back at Practice's start" });
       if (await page.evaluate(() => document.querySelector('.modal') !== null)) await page.key('Escape');
       await page.waitFor(() => document.querySelector('.modal') === null, { message: 'practice closed' });
-      await openSettingsAt(page, 'study');
+      await openSettingsAt(page, 'practice');
       await page.evaluate(() => document.querySelector('.practice-choices')?.scrollIntoView({ block: 'start' }));
       await pause(page, 300);
       await ctx.capture('practice-moves-setting');
@@ -878,7 +878,7 @@ const SCENES = [
       await page.waitFor(() => document.querySelector('.modal .book-tabs'), { message: 'Settings open' });
       // Each tab, and each page one step in, from its top to its end.
       let part = 1;
-      for (const at of ['reading', 'text', 'levels', 'study', 'edits', 'data', 'move', 'restore', 'backup-options', 'storage', 'kept-files', 'privacy', 'changes', 'reset', 'delete-everything']) {
+      for (const at of ['reading', 'text', 'opening', 'marking', 'levels', 'practice', 'edits', 'data', 'move', 'restore', 'backup-options', 'storage', 'kept-files', 'privacy', 'changes', 'reset', 'delete-everything']) {
         await turnSettingsTo(page, at);
         await page.evaluate(() => document.querySelector('.modal .modal-body')?.scrollTo(0, 0));
         await pause(page, 200);

@@ -5,9 +5,12 @@
  * the line; the state line after a mark grows the sheet upwards only; held in the left hand, ‹ moves to the right end.
  */
 import assert from 'node:assert/strict';
-import { closeSettings, openSettingsAt } from './lib/settings.mjs';
+import { closeSettings, openSettingsAt, turnSettingsTo } from './lib/settings.mjs';
 
 export const knownDefects = {};
+
+/** The choices picked on the page of Settings shown. */
+const pressedIn = (page) => page.evaluate(() => [...document.querySelectorAll('.modal [aria-pressed="true"]')].map((b) => b.textContent.trim()));
 
 const wait = (page, ms) => page.evaluate((t) => new Promise((r) => setTimeout(r, t)), ms);
 
@@ -226,10 +229,12 @@ export async function theLeftHandSwapsTheArrows(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.openBook(ctx.books.spanish);
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'reading');
   await page.clickButton('Left hand', { within: '.modal' });
+  const hand = await pressedIn(page);
+  await turnSettingsTo(page, 'opening');
   await page.clickButton('After I tap Show definition', { within: '.modal' });
-  const pressed = await page.evaluate(() => [...document.querySelectorAll('.modal [aria-pressed="true"]')].map((b) => b.textContent.trim()));
+  const pressed = [...hand, ...(await pressedIn(page))];
   assert.ok(pressed.includes('Left hand') && pressed.includes('After I tap Show definition'), `both choices picked (${pressed.join(', ')})`);
   await closeSettings(page);
   await tapWord(page, 'casa', 0);

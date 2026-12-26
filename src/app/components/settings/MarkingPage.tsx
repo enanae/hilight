@@ -1,10 +1,8 @@
 /**
- * How you study (story S6). Stepping with the arrows: its two switches, then one short
- * sentence from the reader's book with a numbered dot under every word the
- * mode stops at, the first stop outlined, and a bar of levels that marks the
- * outlined word as the mode does (on to the next stop, or staying, as the
- * second switch says). Practice: one sentence with an ink pill for saved
- * phrases, and one for where each level's words start (FS3).
+ * Settings → Reading → Marking words (25 Dec 2026: readers looked for these under Reading, not under Study). What
+ * happens as words are given a level, then stepping with Next and Previous: its switch, and one short sentence from the
+ * reader's book with a numbered dot under every word the mode stops at, the first stop outlined, and a bar of levels
+ * that marks the outlined word as the mode does (on to the next stop, or staying, as the first choice says).
  */
 import { bookText } from '../../../text/script';
 import { wordKeyOf } from '../../../text/word-key';
@@ -12,59 +10,30 @@ import type { JSX } from 'preact';
 import { useId, useState } from 'preact/hooks';
 import { blockOf } from '../../../text/blocks';
 import { isVocabularySpan, wordSpans } from '../../../reader/highlighter';
-import { chosenStartSteps, practiceMovesLevels, practicePhrases } from '../../../practice/settings';
 import { KNOWN, UNKNOWN, type Level } from '../../../types';
-import { readerLevels, type LevelConfig } from '../../../levels/config';
+import { readerLevels } from '../../../levels/config';
 import { offPath } from '../../level-order';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
 import { wordPieces } from '../../pressed-word';
 import { levelSetBy } from '../../level-source';
-import { coverLearning, fontSample, language, levels, showError, vocabularyVersion } from '../../state';
+import { fontSample, language, levels, showError, vocabularyVersion } from '../../state';
 import { chooseLevelNames, levelNamesFit, levelNamesShown } from '../../level-names';
 import { marksMoveOn, moveAfterMark, stopAtKnown } from '../../word-mode';
 import { LevelMark } from '../LevelMark';
 import { FocusFill } from '../FocusFill';
 import { LevelSample } from '../LevelSample';
-import { ShowDefinitionPicture } from '../word-panel/ShowDefinition';
 import { LevelBand } from '../word-panel/LevelBand';
 import { PanelWord } from '../vocab/PanelWord';
-import { PracticeStart, sampleLevel } from './PracticeStart';
-import { sampleWords } from '../../sample-sentences';
-import { StepSample } from './StepSample';
-import { isStep, startSteps } from '../../../practice/steps';
-import { BookChoice, BookSection, TickRow } from './parts';
-import { definitionShown, readingHand, type DefinitionShown, type ReadingHand } from '../../word-sheet';
+import { BookSection, TickRow } from './parts';
+import { definitionShown } from '../../word-sheet';
 import { readPastKnown } from '../../read-past';
-import { hasTouch } from '../../input-modality';
 
-/** Stories LP6 and LP7: whether a phone's low sheet shows the definition at once, and which end › and ‹ take. */
-const DEFINITION_OPTIONS: { value: DefinitionShown; label: string }[] = [
-  { value: 'always', label: 'At once' },
-  { value: 'tap', label: 'After I tap Show definition' },
-];
-const HAND_OPTIONS: { value: ReadingHand; label: string }[] = [
-  { value: 'right', label: 'Right hand' },
-  { value: 'left', label: 'Left hand' },
-];
-
-/** The traced sentence ends at the first sentence end after this many words, or here. */
-const TRACE_MAX_WORDS = 12;
-const SENTENCE_END = /[.!?。！？]/;
-const HEADING = /^H[1-6]$/;
-
-export function StudyPage(): JSX.Element {
+export function MarkingPage(): JSX.Element {
   return (
     <div class="book-page-body">
-      <BookSection title="Next and previous word">
-        <TickRow label="Next and Previous go to every word, Known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
+      <BookSection title="Setting a level">
         <AfterMarkChoice />
-        {/* Only the phone's low panel covers the definition, so the choice is offered on touch screens only (B1, F-030). */}
-        {hasTouch() && <BookChoice label="Show the definition" options={DEFINITION_OPTIONS} value={definitionShown.value} onChange={(v) => (definitionShown.value = v)} />}
-        <BookChoice label={hasTouch() ? 'I hold my phone in my' : 'I mostly use my'} options={HAND_OPTIONS} value={readingHand.value} onChange={(v) => (readingHand.value = v)} />
-        <TracedSentence />
-      </BookSection>
-      <BookSection title="While you read">
         <LevelButtonsChoice />
         <TickRow
           label="When I turn the page, mark the underlined words on it Known"
@@ -73,33 +42,18 @@ export function StudyPage(): JSX.Element {
           onChange={(on) => (readPastKnown.value = on)}
         />
       </BookSection>
-      <BookSection title="Test yourself">
-        <TickRow
-          label={coverLabel(levels.value, offPath.value)}
-          sample={coverLearning.value && <CoveredSample />}
-          checked={coverLearning.value}
-          onChange={(on) => (coverLearning.value = on)}
-        />
-      </BookSection>
-      <BookSection title="Practice">
-        <PracticeSentence />
+      <BookSection title="Next and previous word">
+        <TickRow label="Next and Previous go to every word, Known words too" checked={stopAtKnown.value} onChange={(on) => (stopAtKnown.value = on)} />
+        <TracedSentence />
       </BookSection>
     </div>
   );
 }
 
-/**
- * The switch's label, by the reader's own levels (F-033): every level on the path between Unknown and Known is covered
- * (panel-state.ts coversLevel), so each is named as the reader named it. "Cover the definition of Learning and Familiar words".
- */
-export function coverLabel(config: LevelConfig, off: ReadonlySet<Level>): string {
-  const names = readerLevels(config)
-    .filter((level) => !off.has(level.id))
-    .map((level) => level.name);
-  if (names.length === 0) return 'Cover the definition of Learning words';
-  const list = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
-  return `Cover the definition of ${list} words`;
-}
+/** The traced sentence ends at the first sentence end after this many words, or here. */
+const TRACE_MAX_WORDS = 12;
+const SENTENCE_END = /[.!?。！？]/;
+const HEADING = /^H[1-6]$/;
 
 /** Whether the level buttons show the levels' names, each choice with a drawing of its buttons (level-names.ts). */
 function LevelButtonsChoice(): JSX.Element {
@@ -196,20 +150,6 @@ function AfterMarkChoice(): JSX.Element {
         ))}
       </div>
     </div>
-  );
-}
-
-/** What a covered definition looks like, shown while the setting is on: a Learning word, and the word panel's Show definition in its definition's place. */
-function CoveredSample(): JSX.Element {
-  const first = readerLevels(levels.value)[0];
-  const { words, lang, dir } = sampleWords(language.value);
-  return (
-    <span class="covered-sample" role="img" aria-label={`For example: a ${first?.name ?? 'Learning'} word with its definition covered, and Show definition`}>
-      <LevelMark level={first?.id ?? 1} class="covered-sample-word book-lang" lang={lang}>
-        <bdi dir={dir}>{words[1]}</bdi>
-      </LevelMark>
-      <ShowDefinitionPicture />
-    </span>
   );
 }
 
@@ -344,61 +284,4 @@ function TracedSentence(): JSX.Element {
       </p>
     </div>
   );
-}
-
-/**
- * Practice's choices here: whether saved phrases come up (a yes/no, so the one tick box), and where each level's words
- * start (only here, story DD10), so a level can be kept out of practice from here. How many words a session takes is
- * chosen at its start. The levels keep their own order, so a row doesn't move from under the finger.
- */
-export function PracticeSentence(): JSX.Element {
-  const practisable = levels.value.filter((level) => level.id !== UNKNOWN && level.id !== KNOWN);
-  return (
-    <div class="practice-choices">
-      <TickRow label="Include saved phrases in practice" checked={practicePhrases.value === 'mixed'} onChange={(on) => (practicePhrases.value = on ? 'mixed' : 'off')} />
-      <TickRow
-        label="Let Practice move words between levels"
-        hint="Up after right answers, down after misses."
-        sample={practiceMovesLevels.value && <MovesSample practisable={practisable} />}
-        checked={practiceMovesLevels.value}
-        onChange={(on) => (practiceMovesLevels.value = on)}
-      />
-      {practisable.map((level) => (
-        <PracticeStart key={level.id} level={level} />
-      ))}
-      <ChosenStepSample practisable={practisable.map((level) => level.id)} />
-    </div>
-  );
-}
-
-/**
- * What the tick box does, drawn: "Aa" in each practised level's mark and Known's, in path order, with a two-way arrow
- * between them (style guide 2.11: a control shows what it does).
- */
-function MovesSample({ practisable }: { practisable: readonly { id: Level; name: string }[] }): JSX.Element {
-  const shown = [...practisable.filter((level) => isStep(startSteps(levels.value, chosenStartSteps.value).get(level.id))), { id: KNOWN as Level, name: 'Known' }];
-  return (
-    <span class="moves-sample" aria-hidden="true">
-      {shown.map((level, i) => (
-        <span key={level.id} class="moves-sample-step">
-          {i > 0 && (
-            <svg class="moves-sample-arrow" viewBox="0 0 20 12" width="20" height="12">
-              <path d="M2 4h15m-3-3 3 3-3 3M18 8H3m3-3-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-          )}
-          <LevelSample level={level.id} />
-        </span>
-      ))}
-    </span>
-  );
-}
-
-/** The small card under the rows: what the step chosen in the row pressed last (the first row until then) asks. */
-function ChosenStepSample({ practisable }: { practisable: Level[] }): JSX.Element | null {
-  const lang = language.value;
-  const level = sampleLevel.value !== null && practisable.includes(sampleLevel.value) ? sampleLevel.value : practisable[0];
-  if (!lang || level === undefined) return null;
-  const step = startSteps(levels.value, chosenStartSteps.value).get(level);
-  if (step === undefined || step === 'off') return null;
-  return <StepSample lang={lang} level={level} step={step} />;
 }

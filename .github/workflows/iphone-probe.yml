@@ -25,6 +25,16 @@ on:
       pack:
         description: For pack-memory.js, the language pack to measure (es, ko, ja-ipadic, ja-sudachi or zh); for long-book.js, the language with -listen (Listen pressed) or -fresh (the app opened again after the words are added)
         default: ko
+  # From iphone-standing-check.yml: the runs of tools/ios-probe/standing-runs.json.
+  workflow_call:
+    inputs:
+      standing:
+        type: boolean
+        required: true
+      ref:
+        description: The commit or branch looked at
+        type: string
+        required: true
 permissions:
   contents: read
 jobs:
@@ -37,10 +47,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           fetch-depth: 0
       - id: runs
         env:
-          EVENT: ${{ github.event_name }}
+          EVENT: ${{ inputs.standing && 'standing' || github.event_name }}
           BEFORE: ${{ github.event.before }}
           BRANCH: ${{ github.ref_name }}
           PROBE: ${{ inputs.probe }}
@@ -55,9 +66,11 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.runs) }}
     name: probe (${{ matrix.probe }} ${{ matrix.pack }} ${{ matrix.device }}${{ matrix.app != '' && format(' at {0}', matrix.app) || '' }})
     runs-on: macos-15-intel
-    timeout-minutes: 50
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
@@ -90,18 +103,25 @@ jobs:
           (cd ../from && npm ci && npm run kiwi-model && npm run sudachi-files && npx vite build)
           cp -R ../from/dist dist-before
       # An iPad is the 9th generation where the machine can make one: 1,080 px wide on its side, one of the narrowest.
+      # The small iPhone is 375 px wide with a Home button, the large one 440 px.
       - name: Boot an iPhone or iPad
         env:
           DEVICE: ${{ matrix.device }}
         run: |
           UDID=""
-          if [ "$DEVICE" = iPad ]; then UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true); fi
+          case "$DEVICE" in
+            iPad) UDID=$(xcrun simctl create "HiLight iPad" "iPad (9th generation)" || true);;
+            iPhoneSmall) UDID=$(xcrun simctl create "HiLight small iPhone" "iPhone SE (3rd generation)");;
+            iPhoneLarge) UDID=$(xcrun simctl create "HiLight large iPhone" "iPhone 16 Pro Max");;
+          esac
           if [ -z "$UDID" ]; then
             UDID=$(xcrun simctl list devices available -j | node -e 'const family=process.env.DEVICE||"iPhone"; const d=JSON.parse(require("fs").readFileSync(0)).devices; const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([k,v])=>v.map(x=>({...x,rt:k}))).filter(x=>x.name.startsWith(family)).sort((a,b)=>b.rt.localeCompare(a.rt)); const pick=all.find(x=>/^iPhone \d+( Pro)?$/.test(x.name))||all[0]; console.log(pick.udid); console.error(pick.name, pick.rt)')
           fi
           echo "UDID=$UDID" >> $GITHUB_ENV
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
+          # The keyboard on the screen, as a reader has it: with the Mac's own keyboard connected it stays away.
+          defaults write com.apple.iphonesimulator ConnectHardwareKeyboard -bool false
           # Its window is needed to turn it (server.mjs, /probe/turn).
           if [ "$DEVICE" = iPad ]; then open -a Simulator --args -CurrentDeviceUDID "$UDID"; fi
       # Just after the simulator starts, hundreds of its tasks want the processor at once: the page then stood still for
@@ -114,6 +134,14 @@ jobs:
             [ "$LOAD" -lt 50 ] && break
             sleep 10
           done
+      # The probes that act through a hand (tools/ios-probe/finger/): a UI test that taps and types in Safari. Built
+      # before the walk, and started beside it.
+      - name: Build the hand
+        run: |
+          if grep -qE 'window\.(hand|walk)' "tools/ios-probe/${{ matrix.probe }}"; then
+            xcodebuild build-for-testing -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build -quiet
+            echo "HAND=yes" >> "$GITHUB_ENV"
+          fi
       - name: Walk to the chapter end in Safari
         run: |
           mkdir -p ios-probe-out
@@ -137,6 +165,9 @@ jobs:
             xcrun simctl terminate "$UDID" com.apple.mobilesafari || true
             xcrun simctl openurl "$UDID" "http://localhost:4173/hilight/?pack=${{ matrix.pack }}" || true
           done
+          if [ "$HAND" = yes ]; then
+            (TEST_RUNNER_FINGER_FOLDER="$PWD/ios-probe-out/finger" xcodebuild test-without-building -project tools/ios-probe/finger/Finger.xcodeproj -scheme Finger -destination "id=$UDID" -derivedDataPath finger-build > ios-probe-out/hand.log 2>&1 &)
+          fi
           for i in $(seq 1 360); do
             if grep -q '"step":"\(done\|error\)"' ios-probe-out/report.jsonl 2>/dev/null; then break; fi
             sleep 5
@@ -146,6 +177,7 @@ jobs:
       - name: Reports and memory into the log
         if: always()
         run: |
+          tail -40 ios-probe-out/hand.log || true
           echo '--- report.jsonl'; cat ios-probe-out/report.jsonl || true
           echo '--- memory.log (MB of the Safari page process, each second)'; cat ios-probe-out/memory.log || true
       - name: Screenshots into the log
@@ -161,6 +193,11 @@ jobs:
             echo
             echo "SHOT-END $f"
           done
+      # A probe that looks for faults of the page (finger/page.js) says what it found in each report: the run fails for any,
+      # and also when the probe did not get to its end.
+      - name: Nothing wrong with the page after any press or typing
+        if: env.HAND == 'yes'
+        run: node tools/ios-probe/faults-found.mjs ios-probe-out/report.jsonl
   # An Android phone or tablet: the emulator on Google's own system image, with the Chrome that comes with it.
   android:
     needs: plan

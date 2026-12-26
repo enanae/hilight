@@ -294,7 +294,7 @@
   position: fixed;
   inset: 0;
   z-index: calc(var(--z-toast) + 1);
-  background: rgb(0 0 0 / 0.28);
+  background: var(--dim);
 }
 .changed-list {
   position: fixed;
@@ -308,21 +308,12 @@
   margin-inline: auto;
   padding: 0 var(--space-6) calc(12px + env(safe-area-inset-bottom, 0px));
   border-top: 1px solid var(--border);
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--surface);
   box-shadow: var(--shadow-up);
   color: var(--text);
   font: 15px/1.4 var(--font-ui);
   animation: hl-arrive-up var(--dur-panel) var(--ease-arrive);
-}
-.changed-list-handle {
-  flex: none;
-  /* Only where the list rises as a sheet: on a laptop it is a card, with no handle (style guide 2.10). */
-  width: 36px;
-  height: 5px;
-  margin: 8px auto;
-  border-radius: 3px;
-  background: var(--border-control);
 }
 .changed-list-title {
   flex: none;
@@ -402,11 +393,7 @@
     bottom: 8px;
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
-  }
-  .changed-list-handle {
-    visibility: hidden;
-    height: 0;
-    margin-block: var(--gap-rows) 0;
+    padding-top: 8px;
   }
 }
 

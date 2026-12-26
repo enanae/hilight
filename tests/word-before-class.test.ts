@@ -8,13 +8,27 @@ import { fittingSense } from '../src/dictionary/sense-fit';
 
 describe('a word after an article is a noun (cantidad, 10 Dec 2026)', () => {
   it('after an article, or an article and a short adjective', () => {
-    expect(classFromWordBefore('Diez años antes, había una gran ', 'es')).toBe('noun');
+    expect(classFromWordBefore('Diez años antes, había una gran ', 'es')).toBe('noun or number');
     expect(classFromWordBefore('había una ', 'es')).toBe('noun');
-    expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun');
+    expect(classFromWordBefore('Il y avait un bon ', 'fr')).toBe('noun or number');
     expect(classFromWordBefore('Era uno ', 'it')).toBe('noun');
     expect(classFromWordBefore('muy ', 'es')).toBe('adjective or adverb');
     expect(classFromWordBefore('Hun åpnet en ', 'nb')).toBe('noun');
     expect(classFromWordBefore('Han ', 'nb')).toBe('verb');
+  });
+
+  it('not for an adjective that stands before its noun, in the languages that put only some there (fuerte, 26 Dec 2026)', () => {
+    const FORT_OR_STRONG = [{ text: 'fort, stronghold', partOfSpeech: 'Noun' }, { text: 'strong', partOfSpeech: 'Adjective' }];
+    const read = (before: string, word: string, after: string, lang: string) => fittingSense(FORT_OR_STRONG, null, classFromWordBefore(before, lang, false, word, after));
+    expect(read('sentía un ', 'fuerte', ' deseo por el sol', 'es')).toBe(1);
+    expect(read('Hacía un ', 'mal', ' tiempo', 'es')).toBe(1);
+    expect(read('avec une ', 'forte', ' pluie', 'fr')).toBe(1);
+    expect(read('sentiva un ', 'forte', ' desiderio', 'it')).toBe(1);
+    expect(read('sentia um ', 'forte', ' desejo', 'pt')).toBe(1);
+    expect(classFromWordBefore('Après un ', 'fr', false, 'certain', ' temps')).toBe('determiner');
+    // Before no other word it is the noun, as is a word not counted before nouns.
+    expect(read('Era un ', 'fuerte', '.', 'es')).toBe(0);
+    expect(read('Era un ', 'amigo', ' fuerte', 'es')).toBe(0);
   });
 
   it('after an article and a word the tables of forms give as an adjective (Norwegian, from counted text)', async () => {

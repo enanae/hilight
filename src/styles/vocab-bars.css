@@ -19,13 +19,7 @@
 
 /* The filled, outline-free look of the iPhone-native controls round (IN5, R19 Q6), moved here from
    iphone-controls.css. */
-.vocab-search {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
 .vb-step-btn,
-
 .vb-chip {
   border-color: transparent;
   background-color: var(--fill);
@@ -63,8 +57,8 @@
   min-height: 0;
   overflow: hidden;
   /* Room for the chosen tab's ring and the field's focus ring, which overflow would clip. */
-  padding: var(--space-2);
-  margin: calc(-1 * var(--gap-parts));
+  padding: var(--space-4);
+  margin: calc(-1 * var(--gap-rows));
 }
 /* Scrolling down the list (use-folding-bars.ts): the bars slide down under the level row, which never moves. */
 .vt-thumb-bars-folded {
@@ -78,6 +72,17 @@
 .vt-thumb-bars-inner > .vt-kind > .place-tab {
   flex: 1 1 0;
   justify-content: center;
+}
+
+/* While the reader types in the search with a phone's keyboard open (use-part-behind-keyboard.ts): its contents end
+   at the keyboard, and the level row and Close, which need no reach then, leave their room to the words found. */
+.vocab-panel.above-keyboard {
+  box-sizing: border-box;
+  padding-bottom: var(--behind-keyboard);
+}
+.vocab-panel.above-keyboard > .vt-bottom > .vt-levels,
+.vocab-panel.above-keyboard > .frame-last {
+  display: none;
 }
 
 /* The tray under a word's or a phrase's page (Ane, 10 Dec: the controls ran straight into the scrolling page): the
@@ -191,7 +196,6 @@
 }
 .vt-list-edit > .lists-picker-field {
   flex: 1 1 10em;
-  min-height: 36px;
 }
 /* Add to your lists on the word's page (TP3): a round icon button at the end of the word's line, as on the low word
    panel (Ane, 14 Dec: a pill alone on its own row looked out of place). Drawn 40 px wide, it takes the finger over

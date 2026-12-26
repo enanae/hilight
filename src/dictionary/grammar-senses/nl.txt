@@ -389,3 +389,4 @@ waarvolgens	Adverb	according to which
 waarvoor	Adverb	for which, before which; for what
 waarvoorbij	Adverb	past which; past what
 waarzonder	Adverb	without which
+zult	Verb	will (je zult: you will)

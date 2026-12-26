@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { fittingSense, grammarWordSense, ownWords, type SenseLine } from '../src/dictionary/sense-fit';
-import { clauseAround, entryFittingSentence, splitAtWord, translationsFrom } from '../src/app/sentence-help';
+import { clauseAround, splitAtWord, translationsFrom } from '../src/app/sentence-help';
+import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { markedSentence, markedWords, withoutTags } from '../src/translate/marked';
 import { kiwiTokens, type KiwiMorpheme } from '../src/text/analysers/korean-kiwi';
 import { koreanForms } from '../src/dictionary/korean-particles';
@@ -119,7 +120,7 @@ describe('the entry shown with the fitting sense first', () => {
       before: 'Nadaban en el ',
       word: 'estanque',
       after: '.',
-      wordClass: 'noun',
+      wordClass: 'noun or number',
     });
   });
 });

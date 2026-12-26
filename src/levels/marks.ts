@@ -38,13 +38,20 @@ export function colourValues(color: LevelColour): { line: string; tint: string; 
   return { line: color, tint: `color-mix(in srgb, ${color} ${CUSTOM_TINT_PERCENT}%, var(--bg))`, text: color };
 }
 
+/** How much of a round end is solid colour; the rest fades out, so that the curve is not jagged. */
+const SOLID_PERCENT = 90;
+/** The half-ellipse is drawn this much of its layer long beside the band, so that its solid part is as tall as the band. */
+const ALONG_THE_BAND_PERCENT = Number((50 / (SOLID_PERCENT / 100)).toFixed(2));
+
 /**
  * One round end of a tint: half an ellipse filling its layer, centred on the edge that meets the band (centre given as
- * a background position), so a --mark-cap wide layer the height of the band rounds that end off. The last 0.6 px is
- * soft so the curve is not jagged; a blur or fade would be wider than that.
+ * a background position), so a --mark-cap wide layer the height of the band rounds that end off. The solid part meets
+ * the band at its full height: with a soft edge counted in pixels it stopped a little short of it, and a small step
+ * showed at each corner on a sharp screen (Ane's iPhone, 25 Dec 2026).
  */
-function roundEnd(tint: string, centre: string): string {
-  return `radial-gradient(farthest-side at ${centre}, ${tint} calc(100% - 0.6px), transparent)`;
+function roundEnd(tint: string, centre: string, lines: 'across' | 'down'): string {
+  const size = lines === 'across' ? `100% ${ALONG_THE_BAND_PERCENT}%` : `${ALONG_THE_BAND_PERCENT}% 100%`;
+  return `radial-gradient(${size} at ${centre}, ${tint} ${SOLID_PERCENT}%, transparent)`;
 }
 
 function rule(levels: LevelConfig, id: Level): string {
@@ -59,10 +66,10 @@ function rule(levels: LevelConfig, id: Level): string {
     ['--mark-line', has('underline') ? line : 'transparent'],
     ['--mark-line-image', has('underline') ? 'linear-gradient(var(--mark-line-paint, var(--mark-line)), var(--mark-line-paint, var(--mark-line)))' : 'none'],
     ['--mark-tint-image', has('highlight') ? `linear-gradient(${tint}, ${tint})` : 'none'],
-    ['--mark-cap-left-image', has('highlight') ? roundEnd(tint, '100% 50%') : 'none'],
-    ['--mark-cap-right-image', has('highlight') ? roundEnd(tint, '0 50%') : 'none'],
-    ['--mark-cap-top-image', has('highlight') ? roundEnd(tint, '50% 100%') : 'none'],
-    ['--mark-cap-bottom-image', has('highlight') ? roundEnd(tint, '50% 0') : 'none'],
+    ['--mark-cap-left-image', has('highlight') ? roundEnd(tint, '100% 50%', 'across') : 'none'],
+    ['--mark-cap-right-image', has('highlight') ? roundEnd(tint, '0 50%', 'across') : 'none'],
+    ['--mark-cap-top-image', has('highlight') ? roundEnd(tint, '50% 100%', 'down') : 'none'],
+    ['--mark-cap-bottom-image', has('highlight') ? roundEnd(tint, '50% 0', 'down') : 'none'],
     ['--mark-edge-image', has('highlight') ? `linear-gradient(${text}, ${text})` : 'none'],
     ['--mark-text', has('text') ? text : 'initial'],
     ['--mark-forced-line', has('none') ? 'none' : 'underline'],

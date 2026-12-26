@@ -1,7 +1,7 @@
 /**
  * Where a level starts in practice (R21 C, the pick): the steps are circles in joined cells, and a small card with one
  * of the reader's own words shows what the chosen step asks. Three words of the Spanish book saved, on a phone, in
- * Settings > Study.
+ * Settings > Practice.
  *
  * E2E_SHOTS=<dir> also writes screenshots there.
  */
@@ -34,7 +34,7 @@ export async function phoneStepChooserShowsWhatEachStepAsks(ctx) {
     await page.markWord(word);
     await page.waitFor((w) => window.__e2e.levelsOf(w)[0] === '1', { message: `"${word}" set to Learning` }, word);
   }
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'practice');
   await page.waitFor(() => document.querySelector('.level-practice > .joined-row'), { message: 'the starting steps' });
   await page.evaluate(() => document.querySelector('.level-practice').scrollIntoView({ block: 'start' }));
   await page.waitFor(() => document.querySelector('.step-sample'), { timeout: 10_000, message: 'a small card with one of my words' });

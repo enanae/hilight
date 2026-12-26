@@ -623,6 +623,7 @@ export function writeBooks(dir) {
     russian: oneChapterBook('ru', 'Глава первая', 'Большой дом стоит у реки. Я говорю с другом.'),
     polish: oneChapterBook('pl', 'Rozdział pierwszy', 'Duża kobieta robi obiad w domu.'),
     spanishGoes: oneChapterBook('es', 'Capítulo uno', 'Los niños van a la escuela. La niña iba con ellos. Vino tarde a casa y bebió un vaso de vino. Quería pegar la foto. El papel quedó pegado al libro. Tío Vernon rió entre dientes.'),
+    spanishIdiom: oneChapterBook('es', 'Capítulo uno', 'Marta bajó la cabeza y salió del cuarto. El caballo tiene una cabeza muy grande.'),
     spanishAguanta: oneChapterBook('es', 'Capítulo uno', 'Podemos llamar a Marge. No seas tonto, ella no aguanta al chico.'),
     // The same word with a long definition deep in a long paragraph, so that a test can bring it to the screen's foot.
     spanishAguantaDeep: oneChapterBook('es', 'Capítulo uno', `${'La casa era pequeña y la tarde era larga. '.repeat(60)}No seas tonto, ella no aguanta al chico. ${'La casa era pequeña y la tarde era larga. '.repeat(60)}`),

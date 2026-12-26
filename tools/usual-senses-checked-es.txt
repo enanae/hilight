@@ -1,0 +1,413 @@
+# Spanish: HiLight's own short definitions of common words, read by hand on 25 Dec 2026 (tools/build-usual-senses.py).
+abierto	Adjective	open
+abrir	Verb	to open
+acceder	Verb	to get into, to access; to agree
+actuar	Verb	to act
+afirmar	Verb	to say, to claim
+alejar	Verb	to move away
+alejarse	Verb	to move away, to go away
+alemán	Adjective	German
+allá	Adverb	there, over there
+alrededor	Adverb	around
+alto	Adjective	tall, high; loud
+alto	Noun	height
+altura	Noun	height
+amarillo	Adjective	yellow
+ambiente	Noun	atmosphere; environment
+amplio	Adjective	wide, broad, spacious
+anticipar	Verb	to bring forward; to anticipate
+apoyar	Verb	to support; to lean
+aprobar	Verb	to approve; to pass (an exam)
+aproximar	Verb	to bring closer
+argentino	Adjective	Argentinian
+argumento	Noun	argument; plot
+arriba	Adverb	up, above; upstairs
+asegurar	Verb	to make sure; to assure
+atrás	Adverb	back, behind; ago
+austro	Adjective	Austro- (Austrian)
+azul	Adjective	blue
+banda	Noun	band; gang
+basar	Verb	to base
+bastante	Adverb	quite, rather; enough
+bastante	Determiner	quite a lot of; enough
+beneficio	Noun	benefit, profit
+blanco	Adjective	white
+blanco	Noun	white; target
+bueno	Adjective	good
+buscar	Verb	to look for (ir a buscar: to fetch)
+caber	Verb	to fit
+cadena	Noun	chain; channel (TV)
+caliente	Adjective	hot
+cambiar	Verb	to change
+campo	Noun	field; countryside
+capital	Noun	capital (the city, or money)
+cargo	Noun	post, position (hacerse cargo: to take charge)
+carne	Noun	meat; flesh
+caro	Adjective	expensive, dear
+carta	Noun	letter; menu; card
+casar	Verb	to marry (casarse: to get married)
+casarse	Verb	to get married
+castillo	Noun	castle
+cementerio	Noun	cemetery
+cerrar	Verb	to close, to shut
+chica	Noun	girl
+chico	Noun	boy
+científico	Adjective	scientific
+científico	Noun	scientist
+cierto	Adjective	certain; true
+cinta	Noun	tape, ribbon
+circunscripción	Noun	constituency, district
+cita	Noun	appointment; date; quote
+citar	Verb	to quote; to arrange to meet
+claro	Adjective	clear; light (in colour)
+claro	Adverb	of course
+clase	Noun	class; kind
+clásico	Adjective	classic, classical
+cocina	Noun	kitchen; cooking
+comida	Noun	food; meal
+comisión	Noun	commission; committee
+compañero	Noun	companion, classmate, colleague
+competencia	Noun	competition; skill
+completar	Verb	to complete
+completo	Adjective	complete, full
+compra	Noun	purchase; shopping
+comprar	Verb	to buy
+comprender	Verb	to understand; to include
+compuesto	Noun	compound
+comunicado	Noun	statement
+comunicar	Verb	to communicate; to tell
+concurso	Noun	contest, competition
+conjunto	Noun	set, group; outfit
+conocer	Verb	to know (a person or place); to meet
+conocido	Adjective	known, well-known
+conseguir	Verb	to get, to achieve; to manage to
+consejo	Noun	advice, piece of advice; council
+considerar	Verb	to consider
+construir	Verb	to build
+contar	Verb	to count; to tell
+control	Noun	control
+convertir	Verb	to turn into (convertirse en: to become)
+corriente	Noun	current
+corriente	Adjective	common, ordinary
+cortar	Verb	to cut
+corte	Noun	cut
+corte	Noun	court
+corto	Adjective	short
+crear	Verb	to create
+creer	Verb	to believe, to think
+cristiano	Adjective	Christian
+crítica	Noun	criticism; review
+cuarto	Noun	room; quarter
+cuarto	Adjective	fourth
+cuatro	Numeral	four
+cuenca	Noun	basin (of a river)
+cuenta	Noun	bill; account (darse cuenta: to realise)
+cuidado	Noun	care (ten cuidado: be careful)
+cultural	Adjective	cultural
+cumplir	Verb	to fulfil; to keep (a promise); to turn (an age)
+curso	Noun	course; school year
+césped	Noun	grass, lawn
+dado	Adjective	given
+dado	Noun	dice, die
+deber	Verb	must, should; to owe
+deber	Noun	duty; (in the plural) homework
+decir	Verb	to say, to tell
+dedicar	Verb	to dedicate; to spend (time)
+dejar	Verb	to leave; to let (dejar de: to stop)
+delantero	Adjective	front
+delantero	Noun	forward, striker
+demasiado	Adverb	too, too much
+demasiado	Determiner	too much, too many
+denominación	Noun	name
+deportivo	Adjective	sports, of sport
+derecho	Noun	right; law
+derecho	Adjective	right; straight
+derrumbe	Noun	collapse; landslide
+desarrollar	Verb	to develop
+destacar	Verb	to stand out; to point out
+destino	Noun	destination; fate
+determinado	Adjective	certain, particular
+diario	Adjective	daily
+diario	Noun	newspaper; diary
+dicha	Adjective	said, this
+dicha	Noun	happiness
+dicho	Adjective	said, this (dicho lugar: this place)
+diez	Numeral	ten
+difícil	Adjective	difficult, hard
+dirección	Noun	address; direction
+dirigente	Noun	leader
+dirigir	Verb	to lead, to direct
+diseñar	Verb	to design
+disponer	Verb	to arrange (disponer de: to have)
+disposición	Noun	arrangement; willingness
+dispuesto	Adjective	willing, ready
+división	Noun	division
+don	Noun	Mr (before a first name); gift, talent
+efectivo	Adjective	effective
+efectivo	Noun	cash
+elegir	Verb	to choose, to elect
+elevado	Adjective	high
+elevar	Verb	to raise
+embargo	Noun	embargo (sin embargo: however)
+empezar	Verb	to begin, to start
+empleado	Noun	employee
+encontrar	Verb	to find; to meet
+encontrarse	Verb	to be (in a place); to meet; to feel
+encuentro	Noun	meeting; match
+enfrentar	Verb	to face, to confront
+entorno	Noun	surroundings, environment
+entrada	Noun	entrance; ticket
+entrar	Verb	to go in, to come in, to enter
+entrega	Noun	delivery
+entregar	Verb	to hand over, to deliver
+entrenador	Noun	coach, trainer
+escala	Noun	scale; stopover
+escenario	Noun	stage; setting
+escribir	Verb	to write
+escrito	Adjective	written
+español	Adjective	Spanish
+espera	Noun	wait
+esperar	Verb	to wait; to hope; to expect
+esposa	Noun	wife
+estatal	Adjective	state, of the state
+estrella	Noun	star
+estructura	Noun	structure
+evidenciar	Verb	to show, to make clear
+evitar	Verb	to avoid
+explotar	Verb	to explode; to exploit
+exterior	Adjective	outer, outside
+extranjero	Adjective	foreign
+extranjero	Noun	foreigner; abroad (en el extranjero)
+extremo	Noun	end; extreme
+falla	Noun	fault; failure
+falta	Noun	lack; mistake
+faltar	Verb	to be missing (hacer falta: to be needed)
+fascículo	Noun	instalment
+ferrocarril	Noun	railway
+firma	Noun	signature; firm
+fiscal	Adjective	tax, financial
+fondo	Noun	bottom; back; fund
+francés	Adjective	French
+fruto	Noun	fruit; result
+frío	Adjective	cold
+frío	Noun	cold
+fuente	Noun	source; fountain
+fuerza	Noun	strength, force
+fundador	Noun	founder
+fundar	Verb	to found, to set up
+fácil	Adjective	easy
+física	Noun	physics
+físico	Adjective	physical
+ganar	Verb	to win; to earn
+golpe	Noun	blow, hit
+gran	Adjective	great; big
+grande	Adjective	big, large; great
+gustar	Verb	to be liked (me gusta: I like it)
+gusto	Noun	taste; pleasure
+habitual	Adjective	usual
+hablar	Verb	to speak, to talk
+hacer	Verb	to do, to make
+hecho	Noun	fact
+hecho	Adjective	made, done
+hijo	Noun	son (hijos: children, sons)
+histórico	Adjective	historic, historical
+hogar	Noun	home
+igual	Adjective	equal, the same
+importante	Adjective	important
+incluido	Adjective	included
+infantil	Adjective	children's, for children; childish
+inferior	Adjective	lower
+ingreso	Noun	income; entry, admission
+instalación	Noun	installation; (in the plural) facilities
+intentar	Verb	to try
+interior	Adjective	inner, inside
+interior	Noun	inside
+internacional	Adjective	international
+interés	Noun	interest
+ir	Verb	to go
+isla	Noun	island
+izquierdo	Adjective	left
+juego	Noun	game; play
+juicio	Noun	trial; judgement
+juntos	Adjective	together
+justo	Adjective	fair, just
+justo	Adverb	just, right
+lanzar	Verb	to throw; to launch
+largo	Adjective	long
+largo	Noun	length (a lo largo de: along, throughout)
+lengua	Noun	tongue; language
+letra	Noun	letter; handwriting; lyrics
+ley	Noun	law
+limpio	Adjective	clean
+llamar	Verb	to call (llamarse: to be called)
+llegar	Verb	to arrive, to reach
+lleno	Adjective	full
+llevar	Verb	to take, to carry; to wear
+lograr	Verb	to manage to; to achieve
+línea	Noun	line
+macho	Noun	male
+maestro	Noun	teacher; master
+malo	Adjective	bad
+mando	Noun	command; remote control
+mantener	Verb	to keep, to maintain
+marca	Noun	brand; mark
+marcha	Noun	march; gear (en marcha: under way)
+marco	Noun	frame; framework
+masa	Noun	dough; mass
+materia	Noun	matter; school subject
+material	Noun	material
+mayor	Adjective	bigger, larger; older; greatest
+mediados	Noun	middle (a mediados de: in the middle of)
+medio	Adjective	half; average
+medio	Noun	middle; means, way
+mejorar	Verb	to improve, to get better
+menor	Adjective	smaller; younger; least
+metro	Noun	metre; metro, underground
+mexicano	Adjective	Mexican
+montar	Verb	to set up, to put together; to ride
+mostrar	Verb	to show
+motor	Noun	engine, motor
+muestra	Noun	sample; sign
+médico	Noun	doctor; medical
+nacer	Verb	to be born
+negocio	Noun	business
+negro	Adjective	black
+nivel	Noun	level
+nombrar	Verb	to name, to appoint
+normal	Adjective	normal
+norte	Noun	north
+nuevamente	Adverb	again
+nuevo	Adjective	new
+ocupado	Adjective	busy; occupied
+ofrecer	Verb	to offer
+olímpico	Adjective	Olympic
+operación	Noun	operation
+orden	Noun	order
+par	Noun	pair, couple
+parecer	Verb	to seem, to look
+parecido	Adjective	similar
+partida	Noun	game; departure
+pasajero	Noun	passenger
+pata	Noun	leg, paw
+patita	Noun	little paw, little leg
+patrimonio	Noun	heritage; wealth
+pedir	Verb	to ask for, to order
+pena	Noun	sadness; pity; punishment (vale la pena: it is worth it)
+pequeño	Adjective	small, little
+periodo	Noun	period
+permitir	Verb	to allow, to let
+personaje	Noun	character (in a story)
+pista	Noun	clue; track; court
+plata	Noun	silver; money
+plato	Noun	plate; dish
+poblado	Noun	village, settlement
+poder	Verb	to be able to, can
+poder	Noun	power
+policía	Noun	police; police officer
+polémica	Noun	controversy
+político	Adjective	political
+político	Noun	politician
+portada	Noun	cover; front page
+presentar	Verb	to present, to introduce
+presente	Adjective	present
+presente	Noun	present
+presidenta	Noun	president (a woman)
+primer	Adjective	first
+primero	Adjective	first
+privado	Adjective	private
+probar	Verb	to try; to taste; to prove
+producir	Verb	to produce
+productor	Noun	producer
+profesor	Noun	teacher; professor
+pronto	Adverb	soon
+prueba	Noun	test; proof
+puesta	Noun	setting (puesta de sol: sunset; puesta en marcha: starting)
+puesto	Noun	job, position; stall
+punto	Noun	point; full stop
+quedar	Verb	to stay, to be left; to arrange to meet
+quemar	Verb	to burn
+querer	Verb	to want; to love (sin querer: by accident)
+real	Adjective	real; royal
+realidad	Noun	reality (en realidad: actually)
+realización	Noun	carrying out, making
+realizar	Verb	to carry out, to do
+rechazo	Noun	rejection, refusal
+recibir	Verb	to receive, to get
+reconocer	Verb	to recognise; to admit
+recuerdo	Noun	memory; souvenir
+redacción	Noun	writing (of a text); essay
+reserva	Noun	reserve; booking
+reservar	Verb	to book, to reserve
+resolver	Verb	to solve
+responsable	Adjective	responsible
+responsable	Noun	person in charge
+resultar	Verb	to turn out, to be
+reunión	Noun	meeting
+rey	Noun	king
+rico	Adjective	rich; tasty
+riesgo	Noun	risk
+ronda	Noun	round
+ropa	Noun	clothes
+rápido	Adjective	fast, quick
+rápido	Adverb	fast, quickly
+saber	Verb	to know; to know how to
+salir	Verb	to go out, to leave
+salón	Noun	living room; hall
+secreto	Adjective	secret
+sede	Noun	headquarters; venue
+seguir	Verb	to follow; to go on, to keep (doing)
+segundo	Adjective	second
+segundo	Noun	second (of time)
+seguro	Adjective	sure; safe
+seguro	Noun	insurance
+sencillo	Adjective	simple, easy
+sentido	Noun	sense, meaning; direction
+sentir	Verb	to feel; to be sorry (lo siento: I'm sorry)
+señal	Noun	sign, signal
+señor	Noun	Mr; man, gentleman
+significar	Verb	to mean
+siguiente	Adjective	next, following
+siquiera	Adverb	even (ni siquiera: not even)
+solar	Adjective	solar, of the sun
+soler	Verb	to usually do (suele: usually does)
+soltero	Adjective	single, unmarried
+sonido	Noun	sound
+sueño	Noun	dream; sleep
+suficiente	Adjective	enough
+superficie	Noun	surface, area
+suponer	Verb	to suppose; to mean, to involve
+supuesto	Adjective	supposed (por supuesto: of course)
+tamaño	Noun	size
+tejido	Noun	fabric; tissue
+tener	Verb	to have
+terminar	Verb	to finish, to end
+tienda	Noun	shop, store; tent
+tierra	Noun	earth, land, soil
+tipo	Noun	kind, type; guy
+titular	Noun	headline; holder
+tomar	Verb	to take; to have (food or drink)
+trasladar	Verb	to move
+tratar	Verb	to treat; to try (tratar de: to be about; to try to)
+trato	Noun	treatment; deal
+tropa	Noun	troop
+turístico	Adjective	tourist
+técnico	Adjective	technical
+técnico	Noun	technician
+término	Noun	term; end
+ubicar	Verb	to locate, to place
+usar	Verb	to use
+utilizar	Verb	to use
+valor	Noun	value; courage
+vecino	Noun	neighbour
+vender	Verb	to sell
+verse	Verb	to see yourself; to look; to see each other
+vestido	Noun	dress
+viaje	Noun	journey, trip
+viajero	Noun	traveller
+villa	Noun	small town; villa
+visitante	Noun	visitor
+visión	Noun	view; vision; eyesight
+volver	Verb	to return, to go back (volver a: to do again)
+vía	Noun	way, route; track
+árbol	Noun	tree
+único	Adjective	only; unique

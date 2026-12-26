@@ -6,8 +6,9 @@ changes meaning.
 
 ## The rules
 
-1. **Read** means the end of a chapter came on screen while you were reading on (scrolling or paging) from earlier
-   in it. A jump (Contents, search, a link, Next or Previous chapter, Back to my place, a word shown from Vocabulary)
+1. **Read** means the last word of a chapter came on screen while you were reading on (scrolling or paging) from
+   earlier in it. The buttons under the text need not be on screen. A chapter that fits on one screen is read once it
+   was there long enough to be read (40 characters a second), not after a look at it. A jump (Contents, search, a link, Next or Previous chapter, Back to my place, a word shown from Vocabulary)
    never adds or removes a tick. Code: `src/app/reading-tracker.ts`, record in `src/app/book-reading.ts`.
 2. **How far** counts the story only, from where it starts to where it ends. Title page, contents, licence and
    credits are outside it. The edges are found once per book (`src/reader/story-start.ts`, `src/reader/story-end.ts`)
@@ -71,7 +72,7 @@ changes meaning.
 | Where | What it says | What it counts |
 |---|---|---|
 | Bottom bar, left (default) | "4 pages left in this chapter", "Last page of this chapter" | The reader's whole screens at their text size below the one on screen, to the end of the Contents entry you are in (`pagesLeftOnScreen`). Text not drawn yet (a long chapter's far paragraphs) counts by its characters, at the length of a screen of paragraphs, measured once for the book, screen and text size and kept (`src/reader/guessed-text.ts`); a printed page of about 1,500 characters until it is measured. Where the screens cannot be measured, the pages after the one on screen from the characters left, rounded the same way (`pagesAfter`), so a chapter Contents calls "3 pages" says "2 pages left" on its first page either way. Settings › Try on › Page, "Bottom bar shows", can show instead: "74% of the book" (story read so far, rule 2, "Under 1% of the book" once begun and below 1%, as the start page says it), "Chapter 3 of 12" (place among the story's chapters, numbered as Contents numbers them), or no number. On a narrow phone the chapter's name is left out in the default choice. |
-| Bottom bar, left at the end | "Finished" | The book is finished (`bookFinished`, the one rule: the story's last page came on screen while reading on, rule 1), and you are at its end. Gone back to an earlier page of a finished book, the bar says the pages left there, as it says where you are; the start page and Recent books still say "Finished". |
+| Bottom bar, left at the end | "Finished" | The book is finished (`bookFinished`, the one rule: the story's last page came on screen while reading on, rule 1; a book of short stories also needs at least half of its stories read, `storiesFinished`), and you are at its end. Gone back to an earlier page of a finished book, the bar says the pages left there, as it says where you are; the start page and Recent books still say "Finished". |
 | Vertical text on a phone, foot | "Page 12 of 240 in the book" and a thin line | The story's pages as the sum of the pages Contents shows for its chapters (`chapterPages`; chapters sharing a file count their file once), and the page on screen among them from the pages left in its chapter (`bookPage` in `src/app/vertical-foot.ts`). |
 | Slip after a book first opens | "Skipped 9 pages before it." | The sections passed over before the story, in the same pages as Contents (rule 10), each at least one (`skippedPages` in `src/app/book-as-read.ts`). At a first opening the screen is rarely measured yet, so these are usually pages of about 1,500 characters. |
 | Bottom bar, right | small bar and "64% known" | Running words of the whole book at Known, out of all its running words (rule 3). Nothing is shown until the book is scanned. Hidden by default (story PG1): shown only with Settings › Try on › Page, "How much you know, while reading", set to "Show it". Readers who used the app before were told once on the What changed card. |

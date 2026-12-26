@@ -80,10 +80,10 @@ export async function phoneReadingKeepsASittingAndTheDeskOpensIt(ctx) {
 
   // "‹ Diary" in the last row goes back one step, to the list (round E, CF3); search finds the sitting by its word.
   await page.clickButton('Reading log', { within: '.diary-content .frame-last' });
-  await page.waitFor(() => document.querySelector('.diary-search input'), { message: 'the list again' });
+  await page.waitFor(() => document.querySelector('.diary-search'), { message: 'the list again' });
   const looked = sitting.words.find((w) => w.looked).word;
   await page.evaluate((q) => {
-    const input = document.querySelector('.diary-search input');
+    const input = document.querySelector('.diary-search');
     input.value = q;
     input.dispatchEvent(new Event('input', { bubbles: true }));
   }, looked.slice(0, 3));

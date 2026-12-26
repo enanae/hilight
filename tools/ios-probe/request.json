@@ -1,9 +1,7 @@
 {
-  "branch": "claude/project-thread-yc1h5b",
-  "why": "The eight most used actions before the Christmas update: dev against 2.4.0",
+  "branch": "claude/project-thread-et4qiv",
+  "why": "The note in Practice on a normal iPhone, after the finger tool stopped halfway in the last run",
   "runs": [
-    { "probe": "eight-actions.js", "pack": "es" },
-    { "probe": "eight-actions.js", "pack": "es", "app": "1b2f4399f4944d823ded55c05a6c849a261eab65" },
-    { "probe": "open-book.js", "pack": "es" }
+    { "probe": "typing.js", "pack": "es-low" }
   ]
 }

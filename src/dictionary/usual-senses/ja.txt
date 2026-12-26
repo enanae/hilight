@@ -20,6 +20,7 @@
 まるで	like
 も	too
 よし	all
+キリン	Noun	giraffe
 キング	king
 コース	course
 シート	sheet

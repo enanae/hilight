@@ -7,7 +7,6 @@
    contents (::before). The page keeps its height: nothing in the text moves or rewraps. */
 .footline {
   --foot-tone: var(--desk);
-  --foot-radius: 20px;
   /* Last on the screen, though second in the document (ReaderArea.tsx). */
   order: 1;
   position: relative;
@@ -20,7 +19,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  border-radius: var(--foot-radius) var(--foot-radius) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--foot-tone);
   box-shadow: var(--shadow-up);
   pointer-events: none;
@@ -29,6 +28,12 @@
 /* While the book's end is in view, the footline takes its darker tone: the end reads as one area (GE1). */
 :root[data-book-end-in-view] .footline {
   --foot-tone: var(--desk-deep);
+}
+/* On a phone that end is as wide as the screen, so it also shows round the card's corners. */
+@media (max-width: 600px) {
+  :root[data-book-end-in-view] .footline {
+    background: var(--desk-deep);
+  }
 }
 
 .footline-row {
@@ -186,7 +191,6 @@
   font: 400 17px / 22px var(--font-ui);
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 /* The hairline above a row, from the word on: in column-reverse the row above is the next one in the list. */
 .desk-place + .desk-place::after {
@@ -286,7 +290,7 @@
     top: max(var(--hl-head-h), calc(0.22 * var(--screen-h-small)));
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
     transform: translateY(calc(100% + var(--hl-foot-h)));
     visibility: hidden;
@@ -308,7 +312,7 @@
   width: auto;
   margin: 0;
   border-width: 1px 0 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   /* A short window (a phone's width at 400 % zoom): the sheet keeps below the running head and scrolls. */
   max-height: calc(100% - var(--hl-foot-h) - var(--hl-head-h));
   overflow-y: auto;
@@ -397,15 +401,7 @@
 }
 .as-read-field {
   width: 100%;
-  min-height: var(--control-h);
-  padding: 0 var(--space-4);
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: inherit;
-  /* 16 px: a smaller field makes Safari on a phone zoom in. */
-  font-size: var(--text-lg);
+  --field-text: var(--text-lg);
 }
 .as-read-control {
   display: grid;

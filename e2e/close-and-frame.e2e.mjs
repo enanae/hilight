@@ -194,7 +194,7 @@ export async function laptopEscapeGoesOneStepAtATime(ctx) {
   const page = await openBook(ctx, DESKTOP);
   await page.openPlace('Settings');
   await page.waitFor(() => document.querySelector('.settings-book[open] .place-tabs'), { message: 'Settings' });
-  await page.clickButton('Text', { within: '.settings-book', partial: true });
+  await page.clickButton('Page and text', { within: '.settings-book', partial: true });
   await page.waitFor(() => document.querySelector('.settings-book .frame-head-back'), { message: '"‹ Settings" opens the title row in the column' });
   await page.key('Escape');
   await page.waitFor(() => document.querySelector('.settings-book[open] .place-tabs'), { message: 'Escape: the tabs' });

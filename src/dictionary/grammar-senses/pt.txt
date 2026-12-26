@@ -263,3 +263,4 @@ daquela	Preposition	of that, from that
 desta	Preposition	of this, from this
 dessa	Preposition	of that, from that
 àquele	Preposition	to that
+saí	Verb	I left, I went out

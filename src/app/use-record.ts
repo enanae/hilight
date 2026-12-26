@@ -337,14 +337,14 @@ export function startUseRecord({ book }: UseRecordDeps): () => void {
   });
 
   stops.push(
-    phraseStore.subscribe(({ language, ids }) => {
+    phraseStore.subscribe(({ language, ids, elsewhere }) => {
       for (const id of ids) {
         const key = `${language}\n${id}`;
         const was = phraseSeen.get(key);
         const now = phraseStore.get(language, id);
         if (now) phraseSeen.set(key, now);
         else phraseSeen.delete(key);
-        if (!now || !phraseLanguages.has(language)) continue;
+        if (!now || elsewhere || !phraseLanguages.has(language)) continue;
         if (!was) count('phrase-saved');
         else {
           if ((now.variants?.length ?? 0) > (was.variants?.length ?? 0)) count('same-expression');
@@ -356,14 +356,14 @@ export function startUseRecord({ book }: UseRecordDeps): () => void {
   );
 
   stops.push(
-    notes.subscribe(({ language, words }) => {
+    notes.subscribe(({ language, words, elsewhere }) => {
       for (const word of words) {
         const key = `${language}\n${word}`;
         const was = noteSeen.get(key);
         const now = notes.get(language, word) ?? '';
         if (now) noteSeen.set(key, now);
         else noteSeen.delete(key);
-        if (now && now !== was && noteLanguages.has(language)) count('note');
+        if (now && now !== was && !elsewhere && noteLanguages.has(language)) count('note');
       }
     }),
   );

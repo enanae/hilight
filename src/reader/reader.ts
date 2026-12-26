@@ -164,6 +164,8 @@ export interface ReadingPlace {
    * to the top (six-week plan C2: a reopened tablet moved the place by 0.9 of a line).
    */
   lineShift?: number;
+  /** The mark in the section's text where the chapter chosen starts: set only by headedFor, and gone to instead of the fraction. */
+  fragment?: string;
 }
 
 /** The first word on screen within the shown section: its text offset, and its line's distance from the top in lines. */
@@ -276,6 +278,8 @@ export interface Reader {
   pageBack(): Promise<void>;
   /** Where the reader is, for saving. */
   position(): ReadingPlace;
+  /** The place chosen while its section is still being loaded, for a reader who leaves before it is shown; otherwise null. */
+  headedFor(): ReadingPlace | null;
   /** How far through the shown section the place is (0..1), by its text rather than the scroll (see textFraction). */
   placeInSection(): number;
   /**
@@ -615,20 +619,20 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
   /** The next / previous section press being loaded; a second press meanwhile does nothing. */
   let stepping: Promise<void> | null = null;
 
-
   /** Load and show a section; returns whether it was shown (false when stale or when there is no target). */
   async function show(target: number | null | Promise<number | null>, arrival: Arrival): Promise<boolean> {
     const b = book.value;
     if (!b) return false;
     jumped();
     const token = ++navigation;
+    const going = onScreenNow.goingTo(target, arrival);
     busy.value = true;
     try {
       // The dimmed page and the pressed control are drawn before the work starts: a long section's
       // work fills the main thread, and nothing would show that the press was taken until it ends.
       // With no section on screen yet there is nothing to dim, and the app shows the opening itself.
       if (shown && laidOut()) await drawFrame();
-      const index = await target;
+      const index = await going;
       if (index === null || token !== navigation) return false;
       const section = await b.section(index);
       if (token !== navigation) return false;
@@ -723,7 +727,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     }
     updateProgress();
   }
-
 
   /** The text is about to change size: its first word on screen is kept there, with only the text around it changed at once. */
   function holdPlaceForSize(): void {
@@ -836,7 +839,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
 
   /** Show a kept place, and mark its line in the margin when it is inside a section (motion round 3, place-mark.ts). */
   async function showPlace(place: ReadingPlace): Promise<void> {
-    const shownHere = await show(place.sectionIndex, { fraction: place.scrollFraction, textOffset: place.textOffset, lineShift: place.lineShift });
+    const shownHere = await show(place.sectionIndex, place.fragment ? { fragment: place.fragment } : { fraction: place.scrollFraction, textOffset: place.textOffset, lineShift: place.lineShift });
     if (shownHere && mounted && place.textOffset !== undefined && place.textOffset > 0) markPlace(mounted.view.content, mounted.scroller, place.textOffset);
   }
 
@@ -867,7 +870,6 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     if (location) void reader.goTo(location);
     else if (/^https?:/i.test(href)) window.open(href, '_blank', 'noopener');
   }
-
 
   /**
    * To the start of the next (1) or previous (-1) part of the section on screen, when the section holds several
@@ -1150,6 +1152,7 @@ export function createReader({ vocabulary, onDefine, onSelect, onSelectCancel, o
     },
 
     position: () => onScreenNow.position(),
+    headedFor: () => onScreenNow.headedFor(),
 
     charsPerScreen: () => screens.charsPerScreen(),
     screensLeft: () => screens.screensLeft(),

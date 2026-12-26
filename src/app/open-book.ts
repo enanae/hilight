@@ -1,4 +1,5 @@
 /** Opening and closing books: a file chosen or dropped, a book on the shelf, the last book read. */
+import { untracked } from '@preact/signals';
 import { followFirstChineseBook } from './chinese-from-book';
 import { OPEN_ERRORS, whyNotOpened } from './open-errors';
 import { assumedLine } from './assumed-line';
@@ -9,7 +10,7 @@ import { loadVietnameseWords } from '../text/vietnamese-words';
 import { loadHyphenatedWords } from '../text/hyphenated-words';
 import { hasThaiWords, loadThaiWords } from '../text/thai-words';
 import type { Book } from '../types';
-import { clearBook, loadBook, openLast, removeShelfBook, renameOpenShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
+import { clearBook, loadBook, openLast, removeShelfBook, renameShelfBook, saveBook, shelfBookFile, shelfIdHolding } from '../vocab/db';
 import { carriedPlace, ownPlace, type CarriedPlace } from './edition-places';
 import { asRead, assumedSlip, type AsRead } from './book-as-read';
 import { charsPerPage } from './chapter-place';
@@ -21,7 +22,7 @@ import { grammarListsKey, loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
-import { chosenLanguage, openOnShelf, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
+import { chosenLanguage, noteShelfId, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, shelfIdOf, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
@@ -58,8 +59,9 @@ import { primaryLanguage } from '../text/word-key';
 import { prepareAhead } from './prepare-ahead';
 import { reader } from './book-reader';
 import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
-import { saveReadingPosition } from './reading-place';
+import { savePlaceOnLeaving, saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
+import { noteTabBook, tabBook } from '../tab-book';
 
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen before it began. */
 let fileOpens = 0;
@@ -143,7 +145,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
   }
   openingStep('start', { title: titleOf(book) });
   // The book open now is left where the reader is.
-  saveReadingPosition();
+  savePlaceOnLeaving();
   let at: ReadingPosition | undefined;
   let keptOnShelf: (kept: boolean) => void = () => {};
   let splitFirst: SplitFirst | null = null;
@@ -212,7 +214,7 @@ export async function openBookFile(file: File, language?: string, from: OpeningF
 /** A book that is split before it is shown (split-first.ts) takes a while: the loading page stands there, not the book before. */
 function waitForSplit(): void {
   if (reader.book.peek() !== null) {
-    saveReadingPosition();
+    savePlaceOnLeaving();
     reader.close();
     panel.value = null;
     definition.value = null;
@@ -284,7 +286,9 @@ export function renameOpenBook(title: string): void {
   if (!book) return;
   nameBook(book, title);
   rememberLastTitle(titleOf(book));
-  void renameOpenShelfBook(titleOf(book)).then((found) => found && refreshShelf(), () => {});
+  // The book open in this tab: the one the device opens again may have been opened in another tab since.
+  const id = openShelfId();
+  if (id !== null) void renameShelfBook(id, titleOf(book)).then((found) => found && refreshShelf(), () => {});
 }
 
 /**
@@ -320,7 +324,10 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
   };
   return saveBook(entry, stillOpen).then(
     ({ id, removed }) => {
-      if (stillOpen()) openOnShelf.value = { book, id };
+      if (stillOpen()) {
+        noteShelfId(book, id);
+        noteTabBook({ title: titleOf(book), id });
+      }
       noteShelfFile(book, { id, bytes: file.size });
       refreshShelf();
       if (removed.length > 0) showNotice(roomMadeMessage(removed), roomMadeDetail(removed.length));
@@ -439,7 +446,7 @@ export async function restoreLastBook(): Promise<void> {
   const forget = () => {
     if (lastTitle() === title) forgetLastTitle();
   };
-  const saved = await loadBook().catch(() => null);
+  const saved = await loadBook(tabBook()?.id).catch(() => null);
   // A file the reader chose meanwhile wins; its opening and its title are left alone.
   if (overtaken()) return;
   if (!saved) {
@@ -462,7 +469,8 @@ export async function restoreLastBook(): Promise<void> {
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   if (saved.id !== undefined) {
-    openOnShelf.value = { book, id: saved.id };
+    noteShelfId(book, saved.id);
+    noteTabBook({ title: titleOf(book), id: saved.id });
     noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
   }
   // HiLight may have been closed while a book in another language was opening: the language in use was that book's
@@ -494,11 +502,12 @@ async function showSavedBook(book: Book, saved: ReadingPosition & { id?: string 
   // The per-book place is written at once when the page is hidden; the stored book's record is written in the
   // background and may not have finished before the page went away, so it can be older.
   const key = bookKey(book);
-  const { sectionIndex, scrollFraction, textOffset, lineShift } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
+  const { sectionIndex, scrollFraction, textOffset, lineShift, fragment } = (key === null ? null : await ownPlace(book, key, saved.id ?? null)) ?? saved;
   const placed = Number.isInteger(sectionIndex) && sectionIndex >= 0 && sectionIndex < book.sectionCount && Number.isFinite(scrollFraction);
   // lineShift: the first word's line sat part of a line below the top; reopening puts it back there, not at the top.
   const shift = lineShift === undefined ? {} : { lineShift };
-  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift } : undefined, overtaken);
+  const chosen = fragment === undefined ? {} : { fragment };
+  await showBook(book, placed ? { sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)), textOffset, ...shift, ...chosen } : undefined, overtaken);
 }
 
 /** A book file that would unpack to more than a device can hold (a "zip bomb"). */
@@ -615,7 +624,7 @@ export function closeBook(): void {
   // Also a book still opening: it does not come up over the start page once it is ready, nor does its language.
   turns++;
   dropLanguageSwitch();
-  saveReadingPosition();
+  savePlaceOnLeaving();
   const closed = openShelfId();
   reader.close();
   panel.value = null;
@@ -635,7 +644,4 @@ export function closeBook(): void {
 }
 
 /** The id the book on screen is kept under on the shelf, or null when no book is open or it is not kept yet. */
-function openShelfId(): string | null {
-  const kept = openOnShelf.peek();
-  return kept !== null && kept.book === reader.book.peek() ? kept.id : null;
-}
+const openShelfId = (): string | null => untracked(() => shelfIdOf(reader.book.value));

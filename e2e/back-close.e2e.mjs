@@ -69,7 +69,7 @@ export async function settingsBackLeavesNoCloseUnderTheFinger(ctx) {
     page,
     '.modal',
     async () => {
-      await page.clickButton('Text', { within: '.modal', partial: true });
+      await page.clickButton('Page and text', { within: '.modal', partial: true });
       await page.waitFor(() => document.querySelector('.modal .frame-back'), { message: 'a page of Settings' });
     },
     '.modal .frame-back',

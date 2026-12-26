@@ -32,6 +32,19 @@ function settingsOpen(page) {
   return page.waitFor(() => document.querySelector('.modal.settings-book .book-page'), { message: 'Settings open' });
 }
 
+/** How many of the app's own steps the phone's back can take before it leaves HiLight (back-closes.ts). */
+const stepsOpen = () => (window.history.state?.['hilight-open'] ? window.history.state.depth : 0);
+
+/**
+ * One step back, once the open place has its step, and until the step is taken. Chrome answers history.back() later: on
+ * a busy machine Settings was still there after a moment, and a second step back left the app (26 Dec 2026).
+ */
+async function goBack(page) {
+  const steps = await page.waitFor(stepsOpen, { message: 'a step to go back' });
+  await page.evaluate(() => window.history.back());
+  await page.waitFor(`(${stepsOpen})() < ${steps}`, { message: 'the step back taken' });
+}
+
 async function closeSettingsBy(page, how) {
   // Escape goes one step at a time (story CF8): from a page inside Settings, first to its tab, then out.
   if (how === 'escape') {
@@ -40,11 +53,9 @@ async function closeSettingsBy(page, how) {
   }
   // The phone's back gesture (back-closes.ts): one step, as Escape.
   else if (how === 'back') {
-    await page.evaluate(() => window.history.back());
+    await goBack(page);
     await page.settled();
-    if (await page.evaluate(() => document.querySelector('.modal.settings-book') !== null)) {
-      await page.evaluate(() => window.history.back());
-    }
+    if (await page.evaluate(() => document.querySelector('.modal.settings-book') !== null)) await goBack(page);
   }
   // Its own Close row on a phone and on the start page; in the column on a computer, the footline's Close (round E).
   else if (await page.buttonCenter('Close', { within: '.modal.settings-book' })) await page.clickButton('Close', { within: '.modal.settings-book' });

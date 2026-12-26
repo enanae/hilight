@@ -22,12 +22,15 @@ import { useEffect } from 'preact/hooks';
 import { classInSentence } from './class-in-sentence';
 import { normalizeWord, tokenize, wordKey } from '../text/tokenizer';
 import { knownTranslation, knownWordTranslation, targetLanguage, translate, translateWord, translationSupport, type WordTranslation } from '../translate/translator';
-import type { Definition, DictionaryEntry } from '../types';
+import type { DictionaryEntry } from '../types';
 import { lookupWord } from '../dictionary/lookup';
-import { sameDefinition } from '../dictionary/wiktionary';
+import { loadWordTypes } from '../dictionary/word-types';
 import { expressionInSentence, loadExpressions, type ExpressionAt } from '../phrases/expressions';
-import { fittingSense, ownWords, type SentenceTranslations } from '../dictionary/sense-fit';
-import { classAfterPronoun, entryWithPronominal, pronominalFor } from './pronominal-senses';
+import { ownWords, type SentenceTranslations } from '../dictionary/sense-fit';
+import { entryWithPronominal, pronominalFor } from './pronominal-senses';
+import { standsFor } from '../vocab/stands-for';
+import { entryShowing, isDefinitionKnown } from './shown-definition';
+import { primaryLanguage } from '../text/word-key';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from '../dictionary/word-by-translation';
 import { expressionForSentence, expressionUntranslated } from './expression-meaning';
 
@@ -107,12 +110,15 @@ export async function translateAround(around: WordInSentence, from: string): Pro
 }
 
 /**
- * The entry with the sense that fits the word in `sentence` first (entryFittingSentence), once the sentence is
- * translated where this device can; the entry itself where it cannot, or when the word is not in the sentence.
+ * The saved word's entry with the definition shown for it in `sentence` first (shown-definition.ts), once the sentence
+ * is translated where this device can.
  */
-export async function entryForSentence(entry: DictionaryEntry, sentence: string | null, lang: string, matches: (key: string) => boolean): Promise<DictionaryEntry> {
+export async function entryForSentence(entry: DictionaryEntry, word: string, sentence: string | null, lang: string): Promise<DictionaryEntry> {
+  const types = await loadWordTypes(lang).catch(() => null);
+  const matches = (key: string) => standsFor(key, word, lang);
   const around = sentence ? splitAtWord(sentence, lang, matches) : null;
-  if (!around) return entry;
+  const shown = { language: lang, word, around };
+  if (!around) return entryShowing(entry, shown, types);
   // Inside a fixed expression the word means the expression's meaning ("a través del vidrio": a través de, across).
   // Found before the translation is waited for: a card waits only so long for that (Practice's FIT_WAIT_MS), and the
   // expression was lost whenever the translation came later (Ane, 11 Dec: "lette etter" asked "after").
@@ -120,12 +126,12 @@ export async function entryForSentence(entry: DictionaryEntry, sentence: string 
   const expression = expressionInSentence(sentence!, around.word, lang, matches);
   // An idiom that may be meant word by word ("bajó la cabeza": lowered her head) comes after the word's own meanings where the translation says so.
   const read = expression && (await within(EXPRESSION_WAIT_MS, expressionForSentence(expression, sentence, lang), expressionUntranslated(expression, lang)));
-  if (read) return withExpressionFirst(entry, read);
+  if (read) return withExpressionFirst(read.uncertain ? entryShowing(entry, shown, types) : entry, read);
   const [translations, pronominal] = await Promise.all([
-    translateAround(around, lang).catch(() => null),
+    isDefinitionKnown(entry, shown) ? null : translateAround(around, lang).catch(() => null),
     printedEntry(around, lang, entry).then((printed) => pronominalFor(around, lang, printed)),
   ]);
-  return entryFittingSentence(entryWithPronominal(entry, pronominal, translations), translations, classAfterPronoun(around, lang, entry));
+  return entryShowing(entryWithPronominal(entry, pronominal, translations), { ...shown, translations }, types);
 }
 
 /**
@@ -170,6 +176,9 @@ function trusted(word: { sentence: string } | null | undefined, whole: string): 
   return !!word && same(word.sentence, whole);
 }
 
+/** The languages that say with a noun what English says with a verb (SentenceTranslations.nounsForActs). */
+const NOUNS_FOR_ACTS = new Set(['ar']);
+
 /** The sentence's translation and the word's part of it, as far as this page has them, translating nothing; reads translationsVersion. */
 export function knownSentenceTranslations(around: WordInSentence | null, from: string): SentenceTranslations | null {
   if (!around) return null;
@@ -177,13 +186,14 @@ export function knownSentenceTranslations(around: WordInSentence | null, from: s
   const whole = knownTranslation(around.sentence, from, to);
   if (whole === null) return null;
   const clause = clauseAround(around, from);
-  return translationsFrom({
+  const read = translationsFrom({
     whole,
     to,
     word: knownWordTranslation(around.before, around.word, around.after, from, to),
     without: knownTranslation(sentenceWithout(around.before, around.after), from, to),
     inClause: clause ? knownWordTranslation(clause.before, around.word, clause.after, from, to) : undefined,
   });
+  return NOUNS_FOR_ACTS.has(primaryLanguage(from)) ? { ...read, nounsForActs: true } : read;
 }
 
 /** What this page has translated for a word's sentence (null or undefined: not, or not yet). */
@@ -216,42 +226,4 @@ export function translationsFrom({ whole, to, word, without, inClause }: Transla
 /** The word read off its sentence's translation, for a word the dictionary has no entry for; null when it cannot be. */
 export function wordFromSentence(translations: SentenceTranslations | null): string | null {
   return ownWords(translations);
-}
-
-/**
- * The entry with the sense that fits the word in its sentence moved first (fittingSense: of its analysed class, read
- * off its sentence's translation); the entry itself when none fits. The word's own
- * senses and its dictionary form's are weighed together: "era" in "la letra era elegante" is "was", so ser's "to be"
- * comes first, before the noun "era, age"; the other senses of ser stay under ser.
- */
-export function entryFittingSentence(entry: DictionaryEntry, translations: SentenceTranslations | null, wordClass?: string | null): DictionaryEntry {
-  if (!translations && !wordClass) return entry;
-  const own = entry.definitions.filter((d) => !d.formOf);
-  const lemma = (entry.lemmaDefinitions ?? []).filter((d) => !d.formOf);
-  const senses = [...own, ...lemma];
-  if (senses.length < 2) return entry;
-  const fitted = fittingSense(senses, translations, wordClass);
-  if (fitted <= 0 || (own.length === 0 && fitted === 0)) return entry;
-  return withSenseFirst(entry, senses[fitted]!);
-}
-
-/** The entry with `first`, one of its own senses or of its dictionary form's, moved to the front of the senses it is shown with. */
-function withSenseFirst(entry: DictionaryEntry, first: Definition): DictionaryEntry {
-  const firstOf = (list: Definition[]) => [first, ...list.filter((d) => d !== first)];
-  if (entry.definitions.includes(first)) return { ...entry, definitions: firstOf(entry.definitions) };
-  if (!entry.definitions.some((d) => !d.formOf)) return { ...entry, lemmaDefinitions: firstOf(entry.lemmaDefinitions ?? []) };
-  return { ...entry, definitions: [first, ...entry.definitions], lemmaDefinitions: (entry.lemmaDefinitions ?? []).filter((d) => d !== first) };
-}
-
-/**
- * The entry with the sense the reader picked (sense-picks.ts) first, as every screen shows it: Practice asks it, as
- * the word panel's Here does. The entry itself when no pick is kept or the pick is none of its senses.
- */
-export function entryWithPick(entry: DictionaryEntry, picked: string | null): DictionaryEntry {
-  // A sense picked for the word alone says nothing about it inside an expression: "om" picked as "about" is still
-  // "be om: to ask for" in "det du ba meg om" (Ane, 11 Dec).
-  if (picked === null || entry.definitions[0]?.expression !== undefined) return entry;
-  const senses = [...entry.definitions.filter((d) => !d.formOf), ...(entry.lemmaDefinitions ?? []).filter((d) => !d.formOf)];
-  const first = senses.find((d) => d.text === picked) ?? senses.find((d) => sameDefinition(d.text, picked));
-  return first && first !== senses[0] ? withSenseFirst(entry, first) : entry;
 }

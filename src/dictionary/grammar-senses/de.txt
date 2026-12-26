@@ -76,6 +76,7 @@ für	Preposition	for
 nach	Preposition	after
 nach	Preposition	to (a town or country)
 nach	Preposition	according to
+nach	Preposition	for (suchen nach: to look for; fragen nach: to ask for)
 bei	Preposition	at, near, with (at someone's place)
 aus	Preposition	out of, from
 aus	Preposition	made of

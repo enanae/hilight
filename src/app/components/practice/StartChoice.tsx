@@ -10,7 +10,7 @@
  * choose words are not shown. The cell says "All due", not "All 34" (design rule 2); how many are due, and how many
  * were never practised, is said in a line above the row (R22 lucia-1), and "All due" takes only the due ones. "My phrases", the saved phrases alone, is reached from the words due
  * and says how many there are, or why it has nothing (fix story FS4). "Practice settings" folds out the practice
- * choices of Settings' Study page here (pattern B8), so the reader never leaves the session being set up.
+ * choices of Settings' Practice page here (pattern B8), so the reader never leaves the session being set up.
  */
 import { Icon } from '../Icon';
 import { PickOne } from '../PickOne';
@@ -20,7 +20,7 @@ import type { Readiness } from '../../../practice/ahead';
 import { AWAY_MS, pickSize, sessionSize, sizePickedAt, sizeAfterTimeAway, sizeCells, type PracticeSize } from '../../../practice/settings';
 import { formatCount, startLabel } from '../../format';
 import { ReasonLine } from '../ReasonLine';
-import { PracticeSentence } from '../settings/StudyPage';
+import { PracticeSentence } from '../settings/PracticePage';
 import { KnownShareBar } from './KnownShareBar';
 import type { Strip } from '../../chapter-strip';
 import { PracticeDot } from './PracticeDot';

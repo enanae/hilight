@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import { grammarSensesOf, parseGrammarSenses, useGrammarSenses, withGrammarSenses } from '../src/dictionary/grammar-senses';
-import { entryFittingSentence } from '../src/app/sentence-help';
+import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { isOwnMeaning, shownLemma } from '../src/app/components/word-panel/senses';
 import type { DictionaryEntry } from '../src/types';
 

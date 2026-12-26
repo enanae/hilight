@@ -45,37 +45,70 @@ function beAlone(meaning: string): boolean {
     });
 }
 
-/** The words of a meaning that can be matched: what is outside brackets, without filler unless it is all filler, as base forms. */
-function meaningWords(meaning: string, english: boolean): string[] {
+/** The words of a meaning that can be matched: what is outside brackets, without filler unless it is all filler. */
+function tellingWords(meaning: string, english: boolean): string[] {
   // A definition's 's is a possessive ("to pull someone's leg"), never "is": it would match "was" in the translation.
   const outside = words(meaning.replace(/\([^)]*\)/g, ' ')).filter((w) => !w.startsWith("'"));
   const telling = outside.filter((w) => !english || !FILLER.has(w) || w === 'be');
   // A meaning made only of such words is matched by them: the article ein is "a, an", der is "the" (first-page check of 8 Dec).
-  const own = telling.length > 0 ? telling : outside;
-  return own.map((w) => (english ? englishBase(w) : w));
+  return telling.length > 0 ? telling : outside;
 }
+
+/** The words of a meaning that can be matched (see tellingWords), as base forms. */
+const meaningWords = (meaning: string, english: boolean): string[] => tellingWords(meaning, english).map((w) => (english ? englishBase(w) : w));
+
+/**
+ * The words of a meaning by their base form, each word once: "fire; the act of firing" says fire once, and does not fit
+ * "Fire!" better than "fire" does (25 Dec 2026). The value says whether the meaning has the word only with -ing.
+ */
+function wordsOnce(meaning: string, english: boolean): Map<string, boolean> {
+  const once = new Map<string, boolean>();
+  for (const word of tellingWords(meaning, english)) {
+    const base = english ? englishBase(word) : word;
+    const known = [...once.keys()].find((other) => same(other, base)) ?? base;
+    once.set(known, (once.get(known) ?? true) && isIngForm(word, english));
+  }
+  return once;
+}
+
+/** Whether an English word is an -ing form: "burning", not "thing". */
+const isIngForm = (word: string, english: boolean) => english && word.endsWith('ing') && !same(word, englishBase(word));
+
+/** Whether a meaning is a verb's: "to burn". */
+const isVerbMeaning = (meaning: string) => /^to\s/iu.test(meaning.replace(/^\([^)]*\)\s*/u, ''));
 
 /**
  * The index of the meaning the translation fits best: the one with most of its words in the translation; the
  * dictionary's order breaks a tie. -1 when no meaning shares a word with it. `target`: the translation's language.
+ * `nounsForActs`: see SentenceTranslations.
  */
-export function senseFittingTranslation(meanings: readonly string[], translation: string, target: string, helperBe = 0.5): number {
+export function senseFittingTranslation(meanings: readonly string[], translation: string, target: string, helperBe = 0.5, nounsForActs = false): number {
   const english = target === 'en';
-  const said = words(translation).map((w) => (english ? englishBase(w) : w));
+  const said = words(translation).map((w) => ({ base: english ? englishBase(w) : w, ing: isIngForm(w, english) }));
   let best = -1;
   let bestScore = 0;
+  // Whether the best meaning has its word only with -ing, where the translation has it otherwise.
+  let bestIngOnly = false;
   meanings.forEach((meaning, i) => {
-    const own = new Set(meaningWords(meaning, english));
     let score = 0;
+    let ingOnly = false;
     // "be" beside other words is mostly a helper ("to be called", "to be different", "to be reprimanded") and matched
     // every "is" or "are": "Wat ben jij aan het doen?" ("What are you doing?") showed doen as "to be different" (first-
     // page check of 14 Dec). It counts half there, so that any word of the word's own wins; alone it still chooses
     // (stava in "stava facendo", "was doing": "to be doing something"; era: "to exist, there be").
     const helper = english && !beAlone(meaning) ? helperBe : 1;
-    for (const w of own) if (said.some((s) => same(s, w))) score += w === 'be' ? helper : 1;
-    if (score > bestScore) {
+    for (const [w, onlyIng] of wordsOnce(meaning, english)) {
+      const matching = said.filter((s) => same(s.base, w));
+      if (matching.length === 0) continue;
+      score += w === 'be' ? helper : 1;
+      if (onlyIng && !matching.some((s) => s.ing)) ingOnly = true;
+    }
+    // "El fuego quema", "Fire burns": to burn, not the noun "burning", listed first (25 Dec 2026).
+    const verbForNoun = score === bestScore && bestIngOnly && !ingOnly && !nounsForActs && isVerbMeaning(meaning);
+    if (score > bestScore || verbForNoun) {
       best = i;
       bestScore = score;
+      bestIngOnly = ingOnly;
     }
   });
   return best;
@@ -132,6 +165,11 @@ export interface SentenceTranslations {
   /** The language the translation is in. */
   to: string;
   /**
+   * Set for a language that says with a noun what English says with a verb: Arabic سماعه, "hearing it", is "to hear it" in
+   * the translation and still the noun.
+   */
+  nounsForActs?: true;
+  /**
    * The word's own words in a translation of its clause alone (the words between the punctuation marks around it),
    * when the clause is not the whole sentence: a second reading, which comes first (see fittingSense). Absent when
    * there is no such clause, or it is not translated yet.
@@ -152,6 +190,8 @@ export interface SentenceTranslations {
 /** The Wiktionary sections (lower case) each word class an analyser gives (Token.wordClass) is found under. */
 const SECTIONS_OF_CLASS: Record<string, readonly string[]> = {
   noun: ['noun', 'proper noun'],
+  // After a preposition or "the" (NOUN_OR_NUMBER, degree-words.ts).
+  'noun or number': ['noun', 'proper noun', 'numeral', 'number'],
   'proper noun': ['proper noun', 'noun'],
   pronoun: ['pronoun'],
   numeral: ['numeral', 'number'],
@@ -328,7 +368,7 @@ const SAYS_NOTHING = new Set([
 /** Of the senses, the one the translation fits (steps 1 to 3 of fittingSense); -1 when none does. */
 function senseReadOffTranslation(senses: readonly SenseLine[], translations: SentenceTranslations): number {
   if (senses.length === 0) return -1;
-  const { whole, own, to, clause } = translations;
+  const { whole, own, to, clause, nounsForActs } = translations;
   // A description of the word's use is matched by no words while a sense gives words for it: krijgen's "Used to form a
   // passive sentence with…" and não's "used to emphasise…" shared words with any sentence (first-page check, 14 Dec).
   // It is still the grammar sense of step 2.
@@ -338,19 +378,19 @@ function senseReadOffTranslation(senses: readonly SenseLine[], translations: Sen
   // be knocked out", and 됐을 "became" was "to be permissible", when the translation held "was" (25 Dec 2026).
   const helperBe = senses.some((sense) => sense.fromAnalyser) ? 0 : undefined;
   if (clause && clause.length <= MOST_WORDS && clause.some((w) => !SAYS_NOTHING.has(w.toLowerCase()))) {
-    const fit = senseFittingTranslation(meanings, clause.join(' '), to, helperBe);
+    const fit = senseFittingTranslation(meanings, clause.join(' '), to, helperBe, nounsForActs);
     if (fit >= 0) return fit;
   }
   const telling = own?.filter((w) => to !== 'en' || !FILLER.has(w.toLowerCase())) ?? null;
   if (own && telling && telling.length > 0 && own.length <= MOST_WORDS) {
-    const fit = senseFittingTranslation(meanings, own.join(' '), to, helperBe);
+    const fit = senseFittingTranslation(meanings, own.join(' '), to, helperBe, nounsForActs);
     if (fit >= 0) return fit;
   }
   if ((telling && telling.length === 0) || translations.emptyMark) return senses.findIndex(grammarSense);
   // Only when the word's own words are not known: the sentence's other words then choose, as best they can.
   // There a helper "be" counts for nothing: it is most often another clause's ("She went to the big chair… and said:
   // 'This chair is not comfortable'" chose aller's "to be going (to)" over "to go"; re-measure of 14 Dec).
-  return own === null ? senseFittingTranslation(meanings, whole, to, 0) : -1;
+  return own === null ? senseFittingTranslation(meanings, whole, to, 0, nounsForActs) : -1;
 }
 
 /** Labels of a sense the language hardly uses now. */

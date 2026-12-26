@@ -75,7 +75,7 @@ export async function theLeftHandPutsBackAtTheRightEndAndKeepsNextWordInPlace(ct
   const page = await openWord(ctx, 'casa');
   const right = await panel(page);
   await page.key('Escape');
-  await openSettingsAt(page, 'study');
+  await openSettingsAt(page, 'reading');
   await page.clickButton('Left hand', { within: '.modal' });
   await closeSettings(page);
   const word = await page.wordRect('casa', 0, { scroll: true });

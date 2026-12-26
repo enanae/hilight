@@ -492,7 +492,7 @@
   }
 }
 
-/* The two drawings of the setting "Level buttons" (StudyPage.tsx). */
+/* The two drawings of the setting "Level buttons" (MarkingPage.tsx). */
 .level-names-choice > button {
   flex-direction: column;
   gap: var(--gap-parts);
@@ -502,10 +502,14 @@
 /* The marks are the level buttons' own (above), a little smaller. */
 .level-names-drawing {
   display: flex;
+  /* A long name of the reader's own ("Half known") goes under the other, not over it. */
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--gap-parts);
 }
 .level-names-drawing > .level-mark {
   min-width: 0;
+  white-space: nowrap;
   height: 1.375rem;
   font-size: var(--text-base);
 }

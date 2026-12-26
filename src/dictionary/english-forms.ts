@@ -39,6 +39,8 @@ const OTHER_FORMS: Record<string, string> = {
   // -ing forms too short for the rule below: "What are you doing?" must match "to do" (first-page check of 14 Dec).
   doing: 'do', going: 'go', dying: 'die', lying: 'lie', tying: 'tie', eying: 'eye',
   could: 'can', would: 'will', should: 'shall', might: 'may',
+  // Not forms of "cloth", nor of "to clothe".
+  clothes: 'clothes', clothing: 'clothes',
   men: 'man', women: 'woman', children: 'child', feet: 'foot', teeth: 'tooth', mice: 'mouse', geese: 'goose', people: 'person',
 };
 

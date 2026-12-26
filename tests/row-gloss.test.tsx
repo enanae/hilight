@@ -5,7 +5,7 @@ import { ROW_DWELL_MS, ROW_TRY_AGAIN_MS, useRowGloss } from '../src/app/componen
 import { lookupWord } from '../src/dictionary/lookup';
 
 vi.mock('../src/dictionary/lookup', () => ({ lookupWord: vi.fn() }));
-vi.mock('../src/dictionary/definition-memory', () => ({ cachedEntry: async () => null, peekDefinition: () => null, keptDefinition: async () => null, sourceOf: () => ({ source: 'test' }) }));
+vi.mock('../src/dictionary/definition-memory', () => ({ cachedEntry: async () => null, peekDefinition: () => null, onRemembered: () => {}, keptDefinition: async () => null, sourceOf: () => ({ source: 'test' }) }));
 
 function Row({ word }: { word: string }) {
   const row = useRef<HTMLDivElement>(null);

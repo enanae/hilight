@@ -80,7 +80,7 @@ effect(() => {
 /** What Settings goes back to, one step back, when it was opened from inside something else: Escape and the phone's
  * back return to that place and task. Its Close closes, to the book or the page under it (R23 sam-6, margit-12: Close
  * from Settings opened in the Text sheet gave the sheet back, and a second Close was needed to read on). */
-export type SettingsReturn = 'help' | 'text-sheet';
+export type SettingsReturn = 'help' | 'text-sheet' | 'copies';
 const settingsReturn = signal<SettingsReturn | null>(null);
 
 /** Open Settings at `place`; a step back out of it goes back to `returnTo` when given. */
@@ -113,7 +113,7 @@ export function backOutOfSettings(): void {
   if (modal.value !== 'settings') return;
   const back = settingsReturn.value;
   settingsReturn.value = null;
-  modal.value = back === 'help' ? 'help' : null;
+  modal.value = back === 'help' || back === 'copies' ? back : null;
   if (back === 'text-sheet') textSheetOpen.value = true;
 }
 

@@ -59,10 +59,13 @@ export function deviceHere(kind: DeviceKind = thisDevice()): string {
   }
 }
 
-/** Phones and tablets send a saved copy on at once (their share sheet), since a copy left on the same device is not safe. */
-export function sendsCopies(kind: DeviceKind = thisDevice()): boolean {
+/** Whether the device is a phone or a tablet, not a computer. */
+export function isPhoneOrTablet(kind: DeviceKind = thisDevice()): boolean {
   return kind === 'iPhone' || kind === 'iPad' || kind === 'Android phone' || kind === 'Android tablet';
 }
+
+/** Phones and tablets send a saved copy on at once (their share sheet), since a copy left on the same device is not safe. */
+export const sendsCopies = isPhoneOrTablet;
 
 /**
  * Where a downloaded file goes, as the reader finds it (R16 D3), said without claiming the save: the page cannot know

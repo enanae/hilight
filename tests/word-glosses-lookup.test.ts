@@ -3,7 +3,8 @@
  * (word-glosses.ts): when Wiktionary answers it has no page, and when it cannot be reached at all.
  */
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetCompounds, lookupWord } from '../src/dictionary/lookup';
+import { forgetCompounds } from '../src/dictionary/compound-parts';
+import { lookupWord } from '../src/dictionary/lookup';
 import { setFormTable } from '../src/forms/registry';
 import { parseFormTable } from '../src/forms/table';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
@@ -85,5 +86,19 @@ describe('a Hindi word in the spelling its dictionary does not have (25 Dec 2026
       const result = await lookupWord('hi', printed);
       expect(result.ok && result.entry.definitions[0]?.text).toBe('dome');
     }
+  });
+});
+
+describe('an inflected Danish compound the table of forms lacks (26 Dec 2026)', () => {
+  it('is found under its dictionary form: vælgermøder and pistolmanden are not cut into two words', async () => {
+    for (const [printed, meaning] of [['vælgermøder', 'election meeting'], ['pistolmanden', 'gunman']] as const) {
+      const result = await lookupWord('da', printed);
+      expect(result.ok && result.entry.definitions[0]?.text).toBe(meaning);
+    }
+  });
+
+  it('is not looked for in short words, which may be English: "coker" is not coke "cocaine"', async () => {
+    const result = await lookupWord('da', 'coker');
+    expect(result.ok).toBe(false);
   });
 });

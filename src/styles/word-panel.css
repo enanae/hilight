@@ -26,7 +26,7 @@
   }
 }
 .hl-popup-sheet.word-panel {
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   box-shadow: var(--shadow-up);
   padding: var(--top-row) 0 0;
 }
@@ -125,15 +125,10 @@
   font-size: var(--text-xl);
   line-height: 1.35;
 }
-/* Why there is no translation, in the sentence's own space (story RT5): one line and one row of buttons, so that
-   Show the Spanish below it does not move. */
+/* Why there is no translation, in the sentence's own space (story RT5): the reason, whole, and one row of buttons. The
+   panel grows upwards for it, so that Translate the sentence does not move. */
 .phrase-translation-compact {
   margin-top: 0;
-}
-.phrase-translation-compact .hint {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .phrase-translation-compact .phrase-translation-actions {
   flex-wrap: nowrap;
@@ -210,25 +205,8 @@
 .note-tab-field {
   display: block;
   width: 100%;
-  box-sizing: border-box;
-  padding: 8px 12px;
-  border: 1px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--control);
-  color: var(--text);
-  font: 15px/1.5 var(--font-ui);
-  resize: none;
-}
-/* 16 px on a touch screen: Safari zooms the whole page in when a field under 16 px takes the focus. */
-@media (pointer: coarse) {
-  .note-tab-field {
-    font-size: 16px;
-  }
-}
-.note-tab-field:focus-visible,
-.note-tab-field:focus {
-  outline: 2px solid var(--text);
-  outline-offset: 1px;
+  --field-text: 15px;
+  line-height: 1.5;
 }
 .note-tab {
   display: flex;
@@ -264,7 +242,7 @@
    tabs, the level row and ‹ Close › sit on a paper layer with a rounded top, like a tray under the content, with no
    lines. On a phone's sheet the tray runs down under the home bar. */
 .word-panel > .word-panel-controls {
-  border-radius: 20px 20px 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--layer-tray);
 }
 .hl-popup-sheet.word-panel > .word-panel-controls {
@@ -327,7 +305,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 .level-band-row > :first-child {
   border-left: none;

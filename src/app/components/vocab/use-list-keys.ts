@@ -3,6 +3,7 @@
  * the list (the word card, a dialog, a menu) and focus is not in a field; from the search, ↓ goes into the list.
  */
 import { useEffect, useRef } from 'preact/hooks';
+import { escapeIsTaken } from '../../escape';
 import { digitOf } from '../../popup-keys';
 import { definition, modal } from '../../state';
 import { listKeyAction, type ListAction, type ListView } from './list-keys';
@@ -22,6 +23,8 @@ function takeKey(event: KeyboardEvent, { view, search, clearSearch, act }: ListK
   const target = event.target instanceof Element ? event.target : null;
   if (definition.value || modal.value || target?.closest('.hl-popup, [role="menu"], select, textarea')) return false;
   if (target?.closest('[aria-haspopup]')) return false;
+  // The words being selected, or their review, close before the list does.
+  if (event.key === 'Escape' && escapeIsTaken()) return false;
   const inSearch = target?.matches('input') ?? false;
   // Escape in the search goes back one step, as everywhere else (R19): it clears what was typed, then leaves the
   // field; it closes Vocabulary only from the list.

@@ -45,6 +45,7 @@ antar	Preposition	between
 antar	Verb	to take (someone or something somewhere)
 antara	between
 anti	Prefix	anti-
+apa-apa	Pronoun	anything (tidak apa-apa: it's all right, never mind)
 api	Noun	fire
 area	Noun	area
 aroma	Noun	smell, scent
@@ -66,6 +67,7 @@ atmosfer	Noun	atmosphere
 aula	hall
 awak	Noun	crew member (awak kapal: ship’s crew)
 awalan	Noun	prefix
+ayam	Noun	chicken
 ayat	Noun	verse
 babak	Noun	round, stage
 badan	Noun	body
@@ -191,6 +193,7 @@ bulu	Noun	feather, fur, hair
 bunga	Noun	flower	interest (on money)
 bupati	Noun	regent (head of a regency)
 bursa	Noun	stock exchange, market
+buru-buru	Adverb	in a hurry
 busana	Noun	clothing, fashion
 butuh	Verb	to need
 cabai	chili
@@ -215,6 +218,7 @@ cerita	Noun	story
 cincin	Noun	ring
 ciri	Noun	feature, characteristic
 cita	Noun	ideal (cita-cita: dream, ambition)
+cita-cita	Noun	dream, ambition
 citra	Noun	image
 cobaan	ordeal
 cokelat	Noun	chocolate
@@ -339,6 +343,7 @@ gondok	goiter
 gubernur	Noun	governor
 gue	Pronoun	I, me, my (informal)
 gugur	Verb	to fall	to die in battle
+gula-gula	Noun	sweets
 guna	Preposition	for, in order to
 guna	Noun	use, benefit
 habis	Adjective	used up, finished
@@ -354,6 +359,8 @@ haram	Adjective	forbidden (in Islam)
 harap	Verb	to hope, please
 hari	Noun	day
 hati	Noun	heart, feelings	liver
+hati-hati	Interjection	be careful!
+hati-hati	Adjective	careful
 hebat	Adjective	great, amazing
 hendak	Verb	to want to, to be about to
 hentikan	Verb	to stop (something)
@@ -530,6 +537,7 @@ kilang	factory
 kinerja	Noun	performance
 kini	now
 kira	Verb	to think, to guess
+kira-kira	Adverb	about, roughly
 kisaran	Noun	range
 kitab	Noun	book (often holy)
 klasik	Adjective	classic, classical
@@ -575,6 +583,7 @@ kuliah	Noun	lecture, university course
 kultur	Noun	culture
 kunci	Noun	key	lock
 kupon	Noun	coupon
+kura-kura	Noun	tortoise, turtle
 kutukan	Noun	curse
 laga	Noun	match, fight
 lahir	born
@@ -586,6 +595,7 @@ lambang	Noun	symbol, emblem
 lambung	Noun	stomach
 lancar	Adjective	smooth, fluent
 landasan	Noun	base, foundation	runway
+langit-langit	Noun	ceiling
 lanjut	Adjective	advanced, further
 lantaran	Conjunction	because
 lapangan	Noun	field
@@ -594,6 +604,7 @@ laris	Adjective	selling well
 larut	Adjective	late (at night)	dissolved
 latar	Noun	background, setting
 latihan	Noun	training, practice, exercise
+layang-layang	Noun	kite
 layar	Noun	screen	sail
 legenda	Noun	legend
 lemak	Noun	fat
@@ -634,6 +645,7 @@ massa	Noun	mass, crowd
 masuk	Verb	to enter, to go in
 masukan	Noun	input
 mata	Noun	eye
+mata-mata	Noun	spy
 matahari	Noun	sun
 matang	Adjective	ripe, cooked, mature
 materi	Noun	material, subject matter
@@ -881,13 +893,16 @@ militer	military
 minimum	Noun	minimum
 misi	Noun	mission
 misteri	Noun	mystery
+moga-moga	Adverb	hopefully
 mogok	strike
 mohon	beg
 motor	Noun	motorbike	motor
 moyang	ancestors
 mudah	Adjective	easy
+mudah-mudahan	Adverb	hopefully
 muka	Noun	face; front
 mula	Noun	beginning
+mula-mula	Adverb	at first
 mulai	Verb	to start, to begin
 mundur	Verb	to move back	to step down
 murid	Noun	pupil, student
@@ -915,11 +930,13 @@ nuklir	Adjective	nuclear
 nyaman	Adjective	comfortable
 nyata	Adjective	real, clear
 objek	Noun	object
+oleh-oleh	Noun	souvenir, gift from a trip
 orang tua	Noun	parents, parent
 otonomi	Noun	autonomy
 pabrik	Noun	factory
 pacar	Noun	boyfriend, girlfriend
 padat	Adjective	dense, solid	crowded
+pagi-pagi	Adverb	early in the morning
 paham	Verb	to understand
 pahlawan	Noun	hero
 pak	Noun	Mr, sir
@@ -938,6 +955,7 @@ paparan	exposure
 parasit	Noun	parasite
 paripurna	plenary
 partai	Noun	political party
+paru-paru	Noun	lungs
 pasal	Noun	article (of a law)
 pasang	Verb	to put up, to put on, to install
 pasang	Noun	pair
@@ -965,6 +983,7 @@ pemain	Noun	player
 pemakaian	usage
 pemandangan	view
 pemarah	grumpy
+pemasok	Noun	supplier
 pembaca	Noun	reader
 pemberian	Noun	gift; giving
 pembukaan	Noun	opening
@@ -1096,6 +1115,7 @@ puding	pudding
 pulp	Noun	pulp
 puncak	Noun	peak, top
 pura	Noun	Hindu temple (in Bali)
+pura-pura	Verb	to pretend
 pusat	Noun	centre
 pusing	dizzy
 putaran	Noun	round, turn
@@ -1153,6 +1173,8 @@ salah	Noun	mistake, fault (salah satu: one of)
 salib	Noun	cross
 salin	copy
 saluran	Noun	channel, pipe
+sama-sama	Adverb	together
+sama-sama	Interjection	you're welcome (said in reply to thanks)
 sambaran	Noun	swoop, strike
 sampah	Noun	rubbish
 sampai	Verb	to arrive, to reach

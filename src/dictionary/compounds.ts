@@ -110,6 +110,16 @@ export function isSuffix(language: string, part: string): boolean {
 }
 
 /**
+ * The ending that makes a noun of a verb in Norwegian, Danish and Swedish, with the noun's own endings. Its letters
+ * are no second part: Danish vedtagelse "passing (of a law)" was read as vedta + el "electricity" (25 Dec 2026).
+ */
+const VERBAL_NOUN = /^else(?:n|r|rne|rna|ne)?s?$/u;
+const HAS_VERBAL_NOUN: ReadonlySet<string> = new Set(['nb', 'nn', 'da', 'sv']);
+
+/** Whether the letters from the split on are only that ending. */
+const isVerbalNounEnding = (language: string, rest: string): boolean => HAS_VERBAL_NOUN.has(primaryLanguage(language)) && VERBAL_NOUN.test(rest);
+
+/**
  * Words that start no compound: conjunctions (Danish mod|eller is no "against" + "or"). Pronouns may: many are nouns
  * too, and start real compounds (Swedish vår|möte "spring meeting", Dutch zij|straat "side street", German ein|klagen).
  */
@@ -170,6 +180,7 @@ export function compoundSplits(language: string, word: string): CompoundSplit[] 
   const bases = allBases.slice(0, MAX_BASES);
   const endings = longEndings(language);
   const headsAt = (at: number): string[] => {
+    if (isVerbalNounEnding(language, lower.slice(at))) return [];
     const heads = [...bases.filter((base) => base.startsWith(lower.slice(0, at))).map((base) => base.slice(at)), lower.slice(at)];
     // A second part that is only an inflectional ending (buss + ene) is the word's own ending, not a head.
     return [...new Set(heads)].filter((head) => head.length >= MIN_PART && !endings.includes(head)).map((head) => asWritten(language, head));

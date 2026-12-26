@@ -10,6 +10,8 @@
 import { signal } from '@preact/signals';
 import { Fragment, type JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
+import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { Icon } from './Icon';
 
 export interface PillOption<T extends string> {
@@ -50,7 +52,7 @@ export function InkPill<T extends string>(props: {
   const chosen = options.find((o) => o.value === value) ?? options[0]!;
 
   useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
-  useClosesOutside(open, pill, menu, id);
+  useMenuCloses(open, pill, menu, id);
   useLayoutEffect(() => {
     if (!open) return;
     placeMenu(pill.current!, menu.current!);
@@ -68,13 +70,7 @@ export function InkPill<T extends string>(props: {
   }
 
   function onMenuKey(event: KeyboardEvent): void {
-    if (event.key === 'Escape') {
-      // Kept from the dialog, which Escape would close.
-      event.preventDefault();
-      event.stopPropagation();
-      openPill.value = null;
-      pill.current?.focus({ preventScroll: true });
-    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       const items = [...menu.current!.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
       const at = items.indexOf(document.activeElement as HTMLElement);
@@ -142,8 +138,17 @@ function keepInView(menu: HTMLElement, row: HTMLElement): void {
   else if (bottom > menu.scrollTop + menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
 }
 
-/** Close the open menu when a press starts outside it and its pill (the press itself does what it does). */
-export function useClosesOutside(open: boolean, pill: { current: HTMLElement | null }, menu: { current: HTMLElement | null }, id: string): void {
+/**
+ * An open menu closes by Escape and the phone's Back, the focus then going back to its button, and when a press starts
+ * outside the menu and its button (the press itself does what it does).
+ */
+export function useMenuCloses(open: boolean, pill: { current: HTMLElement | null }, menu: { current: HTMLElement | null }, id: string): void {
+  const close = () => {
+    openPill.value = null;
+    pill.current?.focus({ preventScroll: true });
+  };
+  useBackCloses(open, close);
+  useEscapeCloses(open, close);
   useEffect(() => {
     if (!open) return;
     const onDown = (event: PointerEvent) => {

@@ -158,8 +158,8 @@ describe('the generated stylesheet', () => {
     expect(prop(tint, '--mark-decoration')).toBe('none');
     expect(prop(tint, '--mark-tint-image')).toBe('linear-gradient(var(--mark-amber-tint), var(--mark-amber-tint))');
     expect(prop(tint, '--mark-edge-image')).toBe('linear-gradient(var(--mark-amber-text), var(--mark-amber-text))');
-    expect(prop(tint, '--mark-cap-left-image')).toBe('radial-gradient(farthest-side at 100% 50%, var(--mark-amber-tint) calc(100% - 0.6px), transparent)');
-    expect(prop(tint, '--mark-cap-bottom-image')).toBe('radial-gradient(farthest-side at 50% 0, var(--mark-amber-tint) calc(100% - 0.6px), transparent)');
+    expect(prop(tint, '--mark-cap-left-image')).toBe('radial-gradient(100% 55.56% at 100% 50%, var(--mark-amber-tint) 90%, transparent)');
+    expect(prop(tint, '--mark-cap-bottom-image')).toBe('radial-gradient(55.56% 100% at 50% 0, var(--mark-amber-tint) 90%, transparent)');
     expect(prop(line, '--mark-cap-right-image')).toBe('none');
     const text = rule(css, 3);
     expect(prop(text, '--mark-text')).toBe('#c2185b');

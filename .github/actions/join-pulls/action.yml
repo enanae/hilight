@@ -1,0 +1,16 @@
+name: Dev with the pull requests to test
+description: Puts the changes of pull requests on a commit of dev in this checkout, as merging them would (tools/merge-line.mjs)
+inputs:
+  join:
+    description: The commit of dev, then the newest commit of each pull request, with spaces between
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        JOIN: ${{ inputs.join }}
+      run: |
+        git fetch --quiet --filter=blob:none origin $JOIN
+        node tools/merge-line.mjs join $JOIN
+        git log --oneline -6

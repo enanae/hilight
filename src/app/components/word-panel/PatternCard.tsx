@@ -22,6 +22,7 @@ import { LevelMark } from '../LevelMark';
 import { HanReading } from '../HanReading';
 import { Icon } from '../Icon';
 import { shortGloss } from '../vocab/meaning';
+import { useWordTypes } from '../../../dictionary/word-types';
 import { glossSenses, meaningParts } from './senses';
 
 export function PatternCard(props: {
@@ -186,6 +187,7 @@ function useSlotDefinition(lang: string, slot: SlotWord | null): { text: string;
     void lookupWord(lang, word, { signal: controller.signal }).then((found) => controller.signal.aborted || setEntry(found.ok ? found.entry : null));
     return () => controller.abort();
   }, [lang, word]);
-  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(withoutSimpleEnglish(entry)) : '';
+  const types = useWordTypes(lang);
+  const definition = own ? meaningParts(own.text).gloss : entry ? shortGloss(withoutSimpleEnglish(entry), { language: lang, word: slot!.word }, types) : '';
   return { text: asFilling(definition), verb: isVerbDefinition(definition) };
 }

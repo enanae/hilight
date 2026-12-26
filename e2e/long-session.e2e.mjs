@@ -82,7 +82,7 @@ async function openDefinitions(page, count) {
       return span ? { ...h.rect(span), text: span.textContent } : null;
     }, i);
     assert.ok(word, 'a word on screen');
-    await page.longPress(word.x, word.y, { ms: 550 });
+    await page.longPress(word.x, word.y);
     await page.waitFor(() => window.__e2e.popup() !== null, { message: `definition ${i + 1} (${word.text})` });
     await page.key('Escape');
     await page.waitFor(() => window.__e2e.popup() === null, { message: `definition ${i + 1} closed` });

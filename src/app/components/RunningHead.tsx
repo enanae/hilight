@@ -8,11 +8,13 @@
 import { storyProgress } from '../story-range';
 import { Icon } from './Icon';
 import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { closeBook, openShelfBook } from '../open-book';
 import { reader } from '../book-reader';
 import { shelfOpen } from '../light-surfaces';
 import { frameTitle, opening } from '../opening';
-import { copyNote, openOnShelf, readShareText, shelf, shelfFinished, shelfOfLanguages, shelfReadShare } from '../shelf';
+import { copyNote, readShareText, shelf, shelfFinished, shelfIdOf, shelfOfLanguages, shelfReadShare } from '../shelf';
 import { bookKey, language, languageName } from '../state';
 import type { ShelfBook } from '../../vocab/db';
 import { BookCover } from './BookCover';
@@ -64,20 +66,14 @@ export function RunningHead({ onOpenBook }: { onOpenBook(): void }) {
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Node && root.current?.contains(event.target))) shelfOpen.value = false;
     };
-    // Captured before the shortcut handler, so that this Escape only folds the shelf.
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      event.stopPropagation();
-      if (root.current?.contains(document.activeElement)) button.current?.focus();
-      shelfOpen.value = false;
-    };
     document.addEventListener('click', onClick);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      document.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
+    return () => document.removeEventListener('click', onClick);
   }, [open]);
+  useBackCloses(open, () => (shelfOpen.value = false));
+  useEscapeCloses(open, () => {
+    if (root.current?.contains(document.activeElement)) button.current?.focus();
+    shelfOpen.value = false;
+  });
 
   return (
     <div ref={root} class={['running-head', open && 'shelf-open', stripRoom && 'with-strip'].filter(Boolean).join(' ')}>
@@ -188,8 +184,7 @@ function StarterTile({ book }: { book: StarterBook }) {
 function ShelfTile({ book }: { book: ShelfBook }) {
   const current = reader.book.value;
   // By the shelf id the open book is kept under: two copies of one book share a title and author (R22, graham-2).
-  const kept = openOnShelf.value;
-  const isCurrent = current !== null && (kept?.book === current ? kept.id === book.id : (bookKey(current) ?? '') === book.id);
+  const isCurrent = current !== null && (shelfIdOf(current) ?? bookKey(current) ?? '') === book.id;
   const note = copyNote(book, shelf.value);
   // How far through the story, as the bottom bar counts it (story RK3); Finished only once read to its end.
   // The open book's live place, else the place kept: both counted the one way (story-share.ts), so this tile, the start

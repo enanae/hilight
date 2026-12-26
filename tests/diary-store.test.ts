@@ -79,4 +79,18 @@ describe('the diary store', () => {
     expect(write).toHaveBeenCalledTimes(2);
     expect((await db.getSittings()).map((s) => s.id)).toEqual(['a']);
   });
+
+  it('has the sittings read in another tab, and lets go of those removed there', async () => {
+    const [here, there] = [await fresh(), await fresh()];
+    await Promise.all([here.store.loadSittings(), there.store.loadSittings()]);
+    const heard = vi.fn();
+    here.store.onSittingsElsewhere(heard);
+    here.store.writeSittings([sitting('here', 1)]);
+    await vi.waitFor(() => expect(there.store.readSittings()).toHaveLength(1));
+    there.store.writeSittings([...there.store.readSittings(), sitting('there', 2)]);
+    await vi.waitFor(() => expect(here.store.readSittings().map((s) => s.id)).toEqual(['here', 'there']));
+    expect(heard).toHaveBeenLastCalledWith(here.store.readSittings());
+    there.store.writeSittings([sitting('there', 2)]);
+    await vi.waitFor(() => expect(here.store.readSittings().map((s) => s.id)).toEqual(['there']));
+  });
 });

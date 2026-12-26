@@ -10,7 +10,8 @@
  * marks' tokens; the book's shadow root inherits them.
  */
 import { computed, effect, signal } from '@preact/signals';
-import { readStored, writeStored } from '../storage';
+import { keptSetting } from '../kept-setting';
+import { readStored } from '../storage';
 import { language } from './state';
 import { writtenWithoutSpaces } from '../text/script';
 
@@ -21,17 +22,15 @@ const OLD_KEY = 'hilight-stronger-marks';
 
 const MORE_CONTRAST_QUERY = '(prefers-contrast: more)';
 
-function storedChoice(): boolean | null {
-  const stored = readStored(STRONGER_MARKS_KEY);
+function choiceIn(stored: string | null): boolean | null {
   if (stored === 'on' || stored === 'off') return stored === 'on';
   return readStored(OLD_KEY) === 'on' ? true : null;
 }
 
 /** The reader's choice in Settings; null until they make one. */
-export const chosenStrongerMarks = signal<boolean | null>(storedChoice());
-effect(() => {
-  const chosen = chosenStrongerMarks.value;
-  if (chosen !== null) writeStored(STRONGER_MARKS_KEY, chosen ? 'on' : 'off');
+export const chosenStrongerMarks = keptSetting<boolean | null>(STRONGER_MARKS_KEY, {
+  read: choiceIn,
+  write: (chosen) => (chosen === null ? null : chosen ? 'on' : 'off'),
 });
 
 /** Whether the device asks for more contrast (its accessibility setting), followed while the app runs. */

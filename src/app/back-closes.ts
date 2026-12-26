@@ -32,7 +32,8 @@ function depthNow(): number {
   return state?.[MARK] === true ? (state.depth ?? 1) : 0;
 }
 
-const entry = (depth: number) => ({ [MARK]: true, depth });
+/** The state of the entry at `depth`; what else the current entry holds (tab-book.ts) goes along. */
+const entry = (depth: number) => ({ ...(history.state as object | null), [MARK]: true, depth });
 
 function onPopState(): void {
   if (goingBack) {

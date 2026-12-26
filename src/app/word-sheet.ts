@@ -5,8 +5,7 @@
  * - `definitionShown`: whether the low line shows the definition at once, or a Show definition button (LP6).
  * - `readingHand`: the hand the reader holds the phone in; on the left, › and ‹ swap ends (LP7).
  */
-import { effect, signal } from '@preact/signals';
-import { readStored, writeStored } from '../storage';
+import { keptSetting, oneOf } from '../kept-setting';
 
 export type DefinitionShown = 'always' | 'tap';
 export type ReadingHand = 'right' | 'left';
@@ -16,9 +15,7 @@ export const DEFINITION_SHOWN_KEY = 'hilight-word-sheet-definition';
 /** Stored as 'left' when the reader holds the phone in the left hand. */
 export const READING_HAND_KEY = 'hilight-reading-hand';
 
-export const definitionShown = signal<DefinitionShown>(readStored(DEFINITION_SHOWN_KEY) === 'tap' ? 'tap' : 'always');
-export const readingHand = signal<ReadingHand>(readStored(READING_HAND_KEY) === 'left' ? 'left' : 'right');
+export const definitionShown = keptSetting(DEFINITION_SHOWN_KEY, oneOf<DefinitionShown>(['always', 'tap'], 'always'));
+export const readingHand = keptSetting(READING_HAND_KEY, oneOf<ReadingHand>(['right', 'left'], 'right'));
 
-effect(() => void writeStored(DEFINITION_SHOWN_KEY, definitionShown.value));
-effect(() => void writeStored(READING_HAND_KEY, readingHand.value));
 

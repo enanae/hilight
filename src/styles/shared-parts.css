@@ -231,11 +231,4 @@
 .lists-picker-field {
   flex: 1 1 0;
   min-width: 0;
-  min-height: var(--target-min);
-  padding: 0 var(--space-4);
-  border: 1.5px solid var(--border-control);
-  border-radius: var(--radius);
-  background: var(--paper, var(--surface-raised));
-  color: var(--text);
-  font: inherit;
 }

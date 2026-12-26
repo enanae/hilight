@@ -52,6 +52,7 @@ vi.mock('../src/app/book-reader', async () => {
       firstStop: vi.fn(() => null),
       stepsStartAt: vi.fn(),
       position: vi.fn(() => ({ sectionIndex: 0, scrollFraction: 0 })),
+      headedFor: () => null,
       goTo: vi.fn(async () => {}),
       nextSection: vi.fn(async () => {}),
     },
@@ -879,10 +880,13 @@ describe('practice: levels set the starting step (P8)', () => {
   it('offers no "Practise N more" for words never practised: they are not due (rule 9)', async () => {
     // "Practise 4 more" offered 4 words with no card yet, while Practice's start said none of them was due.
     await save(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'a9']);
+    await loadPractice();
     await open();
     await start();
     for (let i = 0; i < 5; i++) await answer(true);
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    // The start page offers those 4 as new words, so it is not said that nothing is left today (three readers, 26 Dec 2026).
+    expect(practiceRound('es', NOW)?.words).toHaveLength(4);
+    expect(screen.getByText('Done for now')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^Practise \d+ more/ })).toBeNull();
   });
 
@@ -895,7 +899,7 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(cells).toEqual(['not saved, not practised', 'Recognise', 'Choose', 'not practised', 'not practised']);
   });
 
-  it('leaves where a level starts in practice off its card in Marks: it is chosen on the Study page (DD10)', async () => {
+  it('leaves where a level starts in practice off its card in Marks: it is chosen on the Practice page (DD10)', async () => {
     levels.value = THREE_LEVELS;
     const { requestSettingsPlace } = await import('../src/app/settings-book');
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
@@ -905,11 +909,11 @@ describe('practice: levels set the starting step (P8)', () => {
     expect(screen.queryAllByRole('button', { name: /in practice:/ })).toEqual([]);
   });
 
-  it('chooses where each of the reader\'s levels starts in practice on the Study page, stored when changed', async () => {
+  it('chooses where each of the reader\'s levels starts in practice on the Practice page, stored when changed', async () => {
     levels.value = THREE_LEVELS;
     const { requestSettingsPlace } = await import('../src/app/settings-book');
     const { SettingsBook } = await import('../src/app/components/settings/SettingsBook');
-    requestSettingsPlace({ page: 'study' });
+    requestSettingsPlace({ page: 'practice' });
     render(<SettingsBook />);
     const seen = await screen.findByRole('group', { name: 'In practice, Seen words start at' });
     expect(within(seen).getByRole('button', { name: 'Choose' }).getAttribute('aria-pressed')).toBe('true');
@@ -925,9 +929,9 @@ describe('practice: levels set the starting step (P8)', () => {
 });
 
 describe('practice settings', () => {
-  it('keep only whether saved phrases come up on the Study page', async () => {
+  it('keep only whether saved phrases come up on the Practice page', async () => {
     const { requestSettingsPlace } = await import('../src/app/settings-book');
-    requestSettingsPlace({ page: 'study' });
+    requestSettingsPlace({ page: 'practice' });
     render(<App />);
     await act(() => void (modal.value = 'settings'));
     await screen.findByRole('heading', { name: 'Practice' });
@@ -1057,6 +1061,7 @@ describe('phrases in practice (P9)', () => {
   });
 
   it('My phrases: every saved phrase, not only the due ones, with the same dots and end screen (FS4)', async () => {
+    await loadPractice();
     await save(['casa', 'perro']);
     // Answered four days ago and due in three: still taken, after the due one.
     saveRecord('es', 'de vez', { box: 3, due: NOW + 3 * DAY_MS, step: 1, level: 1 }, PHRASE_PRACTICE_KEY);
@@ -1069,7 +1074,8 @@ describe('phrases in practice (P9)', () => {
     expect(cardText()).toContain('no mostraba señales');
     await answer(true);
     await answer(true);
-    expect(screen.getByText('Nothing more due today')).toBeTruthy();
+    // casa and perro are still new words to review.
+    expect(screen.getByText('Done for now')).toBeTruthy();
     expect(document.querySelectorAll('.step-ladder-chip')).toHaveLength(2);
   });
 

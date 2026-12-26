@@ -16,6 +16,7 @@ vi.mock('../src/reader/reader', () => {
       busy: signal(false),
       open: vi.fn(async (opened: Book) => void (book.value = opened)),
       position: () => ({ sectionIndex: 0, scrollFraction: 0 }),
+      headedFor: () => null,
       close: () => void (book.value = null),
       setLanguage: vi.fn(),
       whenMarked: async () => {},
@@ -29,7 +30,7 @@ const { openBookFile, restoreLastBook } = await import('../src/app/open-book');
 await import('../src/app/actions');
 const { language, rememberBookLanguage, rememberPosition, toasts } = await import('../src/app/state');
 const { opening } = await import('../src/app/opening');
-const { openOnShelf } = await import('../src/app/shelf');
+const { shelfIdOf } = await import('../src/app/shelf');
 const { openEpub } = await import('../src/epub/epub');
 const { vocabulary } = await import('../src/vocab/vocabulary');
 const { saveBook, shelfBooks } = await import('../src/vocab/db');
@@ -53,7 +54,6 @@ beforeEach(async () => {
   localStorage.setItem('hilight-sort-first-shown', JSON.stringify(['es']));
   language.value = 'es';
   toasts.value = [];
-  openOnShelf.value = null;
   reader.close();
   vi.mocked(openEpub).mockReset();
   await saveBook({ id: ID, name: 'cuentos.epub', title: 'Cuentos', author: 'Autora', language: 'es', sectionCount: 4, sectionIndex: 2, scrollFraction: 0.5, file: new Blob(['PKcuentos']) });
@@ -65,7 +65,7 @@ describe('the last book, at the next visit', () => {
     await restoreLastBook();
     expect(await (vi.mocked(openEpub).mock.calls[0]![0] as Blob).text()).toBe('PKcuentos');
     expect(reader.open).toHaveBeenLastCalledWith(book, 'es', { sectionIndex: 2, scrollFraction: 0.5, textOffset: undefined });
-    expect(openOnShelf.value).toEqual({ book, id: ID });
+    expect(shelfIdOf(book)).toBe(ID);
     expect(opening.value).toBeNull();
   });
 

@@ -44,7 +44,7 @@ export function PracticeLevelsHelp(): JSX.Element {
         {practiceMovesLevels.value ? (
           <>
             <dt>Practice moves words between levels</dt>
-            <dd>When a word reaches the step of the next level, Practice moves it up to that level. After Produce, a word you keep getting right becomes Known. If you miss a word and it drops below its level’s step, Practice moves it down one level. You can turn this off in Settings, on the Study page, with Let Practice move words between levels.</dd>
+            <dd>When a word reaches the step of the next level, Practice moves it up to that level. After Produce, a word you keep getting right becomes Known. If you miss a word and it drops below its level’s step, Practice moves it down one level. You can turn this off in Settings, on the Practice page, with Let Practice move words between levels.</dd>
           </>
         ) : (
           <>
@@ -53,7 +53,7 @@ export function PracticeLevelsHelp(): JSX.Element {
           </>
         )}
         <dt>Levels you leave out of practice</dt>
-        <dd>In Settings, on the Study page, you can choose where words at each level start in practice. Choose Left out for a level you keep for something else, such as names. That level is then shown below Known, under the heading Left out of practice, and words at that level are not counted in how much of a book you know.</dd>
+        <dd>In Settings, on the Practice page, you can choose where words at each level start in practice. Choose Left out for a level you keep for something else, such as names. That level is then shown below Known, under the heading Left out of practice, and words at that level are not counted in how much of a book you know.</dd>
       </dl>
     </div>
   );

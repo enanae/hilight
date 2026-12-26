@@ -89,7 +89,7 @@ describe('the pronominal verb\'s senses first', () => {
     const slipped = { whole: 'As the snake slipped in front of him...', own: ['slipped'], to: 'en' };
     const steered = entryWithPronominal(deslizar, senses, slipped);
     expect(steered.definitions.map((d) => d.text)).toEqual(['to glide', 'to slip, to slither', 'to slide', 'to slip (to give discreetly)']);
-    const { entryFittingSentence } = await import('../src/app/sentence-help');
+    const { entryFittingSentence } = await import('./helpers/entry-fitting-sentence');
     expect(entryFittingSentence(steered, slipped).definitions[0]?.text).toBe('to slip, to slither');
   });
 });

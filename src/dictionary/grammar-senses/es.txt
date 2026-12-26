@@ -64,6 +64,7 @@ qué	Determiner	what, which
 quien	Pronoun	who, whom
 quién	Pronoun	who
 cual	Pronoun	which
+cuales	Pronoun	which
 cuál	Pronoun	which, what
 donde	Adverb	where
 dónde	Adverb	where

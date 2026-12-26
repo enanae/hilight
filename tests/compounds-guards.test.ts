@@ -21,6 +21,14 @@ describe('compound splits that are inflection, not compounds', () => {
     });
   }
 
+  it('reads the ending of a noun made from a verb as no second part (Danish vedtagelse was vedta + el "electricity")', () => {
+    for (const word of ['ledelse', 'vedtagelsen', 'rystelser', 'udmærkelserne']) expect(read('da', word).filter((split) => /\+els?e?/u.test(split))).toEqual([]);
+    expect(read('nb', 'bevegelsene').filter((split) => /\+els?e?/u.test(split))).toEqual([]);
+    expect(read('sv', 'rörelserna').filter((split) => /\+els?e?/u.test(split))).toEqual([]);
+    // A real compound of the same words stays.
+    expect(read('da', 'bankforbindelse')).toContain('bank+forbindelse');
+  });
+
   it('also holds in Danish, German and Dutch', () => {
     expect(read('da', 'kattene')).toEqual([]);
     expect(read('de', 'Betten')).toEqual([]);

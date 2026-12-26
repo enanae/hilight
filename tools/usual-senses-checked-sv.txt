@@ -86,6 +86,7 @@ framgå	Verb	to be clear (from something)
 framhålla	Verb	to point out, to stress
 framträdande	Adjective	prominent
 framträdande	Noun	appearance, performance
+framträdanden	Noun	appearances, performances
 framåt	Adverb	forward
 främst	Adverb	mainly, above all
 främst	Adjective	foremost

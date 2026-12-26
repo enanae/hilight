@@ -4,7 +4,7 @@
  * 吶喊 and 彷徨, never used for a check before.
  */
 import { describe, expect, it } from 'vitest';
-import { entryFittingSentence } from '../src/app/sentence-help';
+import { entryFittingSentence } from './helpers/entry-fitting-sentence';
 import { chineseClassInContext, NO_MEASURE_WORD } from '../src/text/chinese-class-in-context';
 import type { DictionaryEntry } from '../src/types';
 

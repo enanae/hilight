@@ -120,7 +120,7 @@ export async function colourCircleShowsTheShadeTheStyleDraws(ctx) {
 /**
  * Story M2: every option of every menu can be pressed where it opens, at phone size and held sideways: none sits
  * under the tab bar or past the screen's foot. Each pill is scrolled to the foot of what can be seen first, where the
- * menus used to open under the tab bar. The start page's languages: Settings › Study and Practice settings have no menus since their choices became a
+ * menus used to open under the tab bar. The start page's languages: Settings › Practice and Practice settings have no menus since their choices became a
  * tick box and joined rows (guidelines GB1).
  */
 export async function everyMenuOptionCanBePressedWhereItOpens(ctx) {

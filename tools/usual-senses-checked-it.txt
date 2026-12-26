@@ -39,7 +39,6 @@ bisogna	Verb	(it) is necessary, you have to
 brano	Noun	passage (of a text); piece, song
 bravo	Adjective	good (at something), clever
 buono	Adjective	good
-buono	Noun	voucher
 caccia	Noun	hunting; hunt
 calare	Verb	to fall, to drop; to lower
 calciatore	Noun	footballer

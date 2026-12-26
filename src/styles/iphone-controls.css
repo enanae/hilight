@@ -53,15 +53,6 @@
   background-image: none;
 }
 
-/* A bare field gets the fill. An input inside a row or inside a field that has the fill itself (History's search) sits on
-   that fill: a second fill inside it shows as a box within the box (full-size book laptop scan, 8 Dec). */
-input:is([type='text'], [type='search'], [type='url'], [type='email'], [type='number'], :not([type])):not(.joined-row input, .diary-search input),
-select,
-textarea {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-
 /* --- Greyed out: same shape and place, no fill, the label dimmed to about 3:1 (IN7; open points P1, Ane 7 Dec), and a
    faint outline that shows where the button is, so a lone label such as "Next" doesn't look out of line with the
    buttons around it (Ane, 10 Dec). At 0.32 the label nearly vanished (1.8 to 2.4:1); the live fill at low opacity read
@@ -91,18 +82,6 @@ textarea {
 .practice-choice-waiting {
   border-color: transparent;
   background-color: var(--fill);
-}
-
-/* --- Fields: a fill, no outline; the focus ring shows where you type --- */
-.input-full,
-.hl-note-input,
-.word-fix-input {
-  border-color: transparent;
-  background-color: var(--fill);
-}
-:is(.diary-search, .as-read-field, .note-tab-field, .definition-box > input, .input-full, .hl-note-input,
-    .word-fix-input, .vocab-search):focus-within {
-  box-shadow: 0 0 0 var(--focus-width) var(--focus-ring);
 }
 
 /* --- What floats (popups, menus, toasts, sheets): a shadow, no thin edge, by day; at night the edge stays, since a
@@ -145,7 +124,6 @@ textarea {
   background: var(--fill) padding-box;
   color: var(--text-muted);
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 :is(.placed-message-close, .hl-assumed-close, .hl-message-close, .reading-order-close) {
   margin-inline: -8px;
