@@ -238,3 +238,4 @@
 будет	Auxiliary	will (as in будет делать)
 есть	Verb	is, there is
 есть	Verb	eat
+сорок	Numeral	forty
