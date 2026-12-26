@@ -139,3 +139,72 @@ vihasi	Verb	hated
 lain	Noun	of the law
 luvulla	Noun	in the years of (1990-luvulla: in the 1990s)
 luvulta	Noun	from the years of (1990-luvulta: from the 1990s)
+suurin	Adjective	largest, greatest
+suurimman	Adjective	largest, greatest
+suurimmat	Adjective	largest, greatest
+suurimpia	Adjective	largest, greatest
+suurimpien	Adjective	largest, greatest
+suurimmassa	Adjective	largest, greatest
+suurempi	Adjective	larger, greater
+suuremman	Adjective	larger, greater
+suuremmat	Adjective	larger, greater
+suurempia	Adjective	larger, greater
+suurempaa	Adjective	larger, greater
+pienempi	Adjective	smaller
+pienemmän	Adjective	smaller
+pienempiä	Adjective	smaller
+vaikeampi	Adjective	more difficult
+helpompi	Adjective	easier
+vanhin	Adjective	oldest
+useammin	Adverb	more often
+huonommin	Adverb	worse
+tarkemmin	Adverb	more closely, in more detail
+vaikkapa	Adverb	for example; even
+itseni	Pronoun	myself
+niihin	Pronoun	into them, to them; those
+niille	Pronoun	to them, for them; those
+niiltä	Pronoun	from them; those
+niillä	Pronoun	on them, with them; they have
+niissä	Pronoun	in them; those
+heillä	Pronoun	they have; with them
+sinulla	Pronoun	you have; with you
+sinuun	Pronoun	to you, about you
+minuun	Pronoun	to me, about me
+minulta	Pronoun	from me
+mua	Pronoun	me
+häneltä	Pronoun	from him, from her
+hänestä	Pronoun	about him, about her; in his or her opinion
+siltä	Pronoun	from it; like that
+siks	Adverb	therefore, that is why
+eihän	Verb	not, surely not
+eikö	Verb	isn't it?, don't you? (at the start of a question that expects yes)
+älä	Verb	don't
+vasta	Adverb	only, not until
+tosin	Adverb	admittedly, it is true
+kannalta	Postposition	from the point of view of
+raskaana	Adverb	pregnant
+tulossa	Verb	coming, on the way
+välein	Postposition	every (every two hours, every ten metres)
+olemassa	Adverb	in existence; on olemassa: there is, it exists
+käytännössä	Adverb	in practice
+saattoi	Verb	might, could
+saattavat	Verb	may, might
+tulisi	Verb	should, ought to; would come
+pitäisikö	Verb	should?
+vastaava	Adjective	corresponding, similar; responsible
+toimiva	Adjective	working, functioning
+mukanani	Adverb	with me
+osin	Adverb	partly
+joidenkin	Pronoun	of some
+jonkin	Pronoun	of some, of something
+kaikille	Pronoun	to everyone, for all
+kaikissa	Pronoun	in all
+kaikilla	Pronoun	everyone has; on all
+kaikkia	Pronoun	all, everyone
+kaikkiin	Pronoun	to all, into all
+palaa	Verb	to burn; to return
+kantaa	Verb	to carry, to bear
+alan	Verb	I begin, I start; of the field, of the industry
+yhteen	Adverb	together
+pyykin	Noun	laundry
+ikään	Adverb	ikään kuin: as if, as it were

@@ -1,0 +1,26 @@
+# Hindi spellings whose own page, or the word they are a form of, gives another definition first (निकल "nickel",
+# जिसकी "who; whoever"), 26 Dec 2026.
+गैर	Prefix	non-, un-
+नाटो	Proper noun	NATO
+सी	Postposition	like, as; -ish
+निकल	Verb	to come out, to leave
+दूसरों	Pronoun	others, other people
+मार	Noun	blow, beating
+मार	Verb	to hit; to kill
+जिसका	Pronoun	whose, of which
+जिसके	Pronoun	whose, of which
+जिसकी	Pronoun	whose, of which
+जिनका	Pronoun	whose, of which
+जिनके	Pronoun	whose, of which
+जिनकी	Pronoun	whose, of which
+जिससे	Pronoun	from which, by which; so that
+जिसने	Pronoun	who, which
+जिन्होंने	Pronoun	who, which
+उससे	Pronoun	from him, from her, from it; with him, with her
+उनसे	Pronoun	from them; with them, to them
+उसमें	Pronoun	in it, in that
+उनमें	Pronoun	in them, among them
+इससे	Pronoun	from this, by this
+इनमें	Pronoun	in these, among these
+इसने	Pronoun	this, it
+गर्मियों	Noun	summer

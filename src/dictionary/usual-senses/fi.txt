@@ -258,7 +258,6 @@ se	it
 sekoittaa	Verb	to mix, to stir
 selvitellä	out
 selvittää	Verb	to find out; to clear up
-selvitä	survive
 siis	i
 sija	Noun	place, position
 sijoittaa	Verb	to place; to invest
@@ -368,3 +367,19 @@ tunnus	Noun	symbol, emblem; ID
 tyyppi	Noun	type, kind; guy (spoken)
 valtiosihteeri	Noun	secretary of state
 öljy	Noun	oil
+syntyä	Verb	to be born
+syntyä	Verb	to arise, develop
+selvitä	Verb	to become clear
+selvitä	Verb	to cope
+seulonta	vetting, screening
+käytäntö	Noun	practice; convention
+lista	Noun	list; batten
+vahinko	Noun	damage, harm; accident
+odotus	Noun	expectation; waiting
+liha	Noun	meat; flesh
+kauppa	Noun	shop, store; trade
+maali	Noun	goal; paint
+tehokas	Adjective	efficient, effective; powerful
+vappupäivä	Noun	May Day
+herra	Noun	gentleman; Mister; lord
+isä	Noun	father
