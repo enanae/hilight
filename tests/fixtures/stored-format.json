@@ -51,6 +51,12 @@
    "stores": [
     "copies"
    ]
+  },
+  "hilight-backup-under-way": {
+   "version": 1,
+   "stores": [
+    "backup"
+   ]
   }
  },
  "golden": "2026-12-22-2-1118be2",
@@ -64,6 +70,7 @@
   "hilight-backup-remind",
   "hilight-backup-reminder",
   "hilight-backup-times",
+  "hilight-backup-under-way",
   "hilight-beginner-slip-shown",
   "hilight-book",
   "hilight-book-directions",

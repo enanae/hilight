@@ -20,6 +20,8 @@ import { vocabulary } from './vocab/vocabulary';
 import { settleLevelNames } from './app/level-names';
 import { loadPractice } from './practice/store';
 import { language, vocabularyVersion } from './app/state';
+import { backupLeftUnderWay } from './app/backup-under-way';
+import { changeLanguage } from './app/later-actions';
 import { refreshShelf } from './app/shelf';
 // The arrow keys in every pick-one row.
 import './app/pick-one-keys';
@@ -64,10 +66,21 @@ window.addEventListener('unhandledrejection', (event) => {
   reportFailure(event.reason);
 });
 
+/** Short of the time after which index.html says that HiLight could not start (safe-start). */
+const LONGEST_BEFORE_FIRST_SCREEN_MS = 15_000;
+
+/** A big backup on a slow phone goes on being added behind the first screen. */
+async function finishBackupLeftUnderWay(): Promise<void> {
+  const finished = import('./app/backup').then((m) => m.finishBackup(changeLanguage));
+  await Promise.race([finished, new Promise((resolve) => setTimeout(resolve, LONGEST_BEFORE_FIRST_SCREEN_MS))]).catch(reportFailure);
+}
+
 async function start(): Promise<void> {
   const root = document.querySelector('#app');
   if (!root) throw new Error('index.html has no #app element');
   void readRemoteSwitches();
+  // Closed while a backup was being added: the rest first, before the reader can change anything.
+  if (backupLeftUnderWay()) await finishBackupLeftUnderWay();
   // With a book stored from the last visit, the reading screen comes first, not the start screen, and the reader's
   // code is fetched at once. Otherwise the start page is drawn first and the reader comes right after it (felt speed).
   // The first screen takes over from the page index.html drew, with no fade of its own (motion.css 4; App.tsx ends it).

@@ -21,7 +21,6 @@
  * it (memory-limit.mjs). A crash of the page fails the run too. Linux only (`ps`). Run on every pull request that
  * changes the app by .github/workflows/speed-budget.yml.
  */
-import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -29,19 +28,12 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { longBookReader } from '../e2e/fixtures/long-books.mjs';
 import { memoryLimit, OverMemoryLimit } from './memory-limit.mjs';
+import { webkitMb } from './webkit-mb.mjs';
 
 const args = process.argv.slice(2);
 const value = (name, fallback) => (args.includes(name) ? args[args.indexOf(name) + 1] : fallback);
 /** The MB given with a limit's option, or null when the run has no such limit. */
 const limitMb = (name) => (args.includes(name) ? Number(value(name)) : null);
-
-/** The memory of WebKit's largest page process and of all its processes, in MB. */
-function webkitMb() {
-  const lines = execFileSync('ps', ['-eo', 'rss=,args='], { encoding: 'utf8' }).split('\n').filter((line) => /WebKit|webkit/.test(line));
-  const mb = (line) => Number(line.trim().split(/\s+/)[0]) / 1024;
-  const pages = lines.filter((line) => /WebProcess/.test(line)).map(mb);
-  return { page: Math.round(Math.max(0, ...pages)), all: Math.round(lines.reduce((sum, line) => sum + mb(line), 0)) };
-}
 
 async function main() {
   const require = createRequire(import.meta.url);

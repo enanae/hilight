@@ -208,7 +208,7 @@ export const QUESTIONS = [
   },
   {
     ask: 'Is something not stored yet, and is there a copy of the reader’s words?',
-    kept: ['app/storage-warnings.ts#unsavedWarning', 'app/backup-risk.ts#dataKeptByBrowser', 'app/backup-reminder.ts#copySavedVersion', 'app/update-copy.ts#updateCopies', 'hilight-backup-reminder', 'hilight-copies', 'hilight-repaired', 'hilight-repaired-', 'hilight-delete-everything'],
+    kept: ['app/storage-warnings.ts#unsavedWarning', 'app/backup-risk.ts#dataKeptByBrowser', 'app/backup-reminder.ts#copySavedVersion', 'app/update-copy.ts#updateCopies', 'hilight-backup-under-way', 'hilight-backup-reminder', 'hilight-copies', 'hilight-repaired', 'hilight-repaired-', 'hilight-delete-everything'],
     agree: 'one',
     how: 'Every store reports a failed write to src/storage.ts, which tries again and warns the reader.',
     home: 'src/storage.ts and src/app/backup-reminder.ts.',
