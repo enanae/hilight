@@ -28,6 +28,7 @@
 ด้วย	Preposition	with, by means of
 ด้วย	Adverb	too, also
 แก่	Preposition	to (someone)
+แก่	Adjective	old (of a person)
 ต่อ	Preposition	to, toward, per
 ไม่	Adverb	not
 จะ	Particle	will, would (marks what is to come)
@@ -82,13 +83,14 @@
 ถึง	Preposition	until, up to, to
 ถึง	Verb	to reach, to arrive
 หลัง	Preposition	after, behind
+หลัง	Noun	back
 ก่อน	Adverb	before, first
 ทาง	Noun	way, road
 ทาง	Preposition	by way of, via
 อย่าง	Noun	kind, way; (makes an adverb: อย่างช้า slowly)
 เหมือน	Preposition	like, the same as
 ถูก	Particle	(marks the passive: is done to)
-ถูก	Adjective	correct, right
+ถูก	Adjective	correct, right; cheap
 โดน	Particle	(marks the passive, for something unpleasant)
 ระหว่าง	Preposition	between, during
 ตั้งแต่	Preposition	since, from

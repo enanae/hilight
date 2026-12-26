@@ -1598,3 +1598,12 @@
 口音	Noun	accent
 疼	Verb	to hurt; to love dearly
 溝通	Verb	to communicate
+累	Adjective	tired
+累	Verb	to tire out
+好吃	Adjective	delicious, tasty
+拍	Verb	to take (a photo), to film; to pat
+早上	Noun	morning
+一點兒	Noun	a little, a bit
+一点儿	Noun	a little, a bit
+對不起	Verb	sorry, excuse me; to let someone down
+对不起	Verb	sorry, excuse me; to let someone down

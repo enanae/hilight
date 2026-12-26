@@ -15,3 +15,5 @@ talt	Verb	to speak, to talk
 meste	Adjective	most
 verste	Adjective	worst
 satt	Verb	to sit; to set, to put
+lukket	Adjective	closed, shut
+stengt	Adjective	closed, shut

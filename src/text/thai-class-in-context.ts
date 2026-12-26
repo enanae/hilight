@@ -6,6 +6,8 @@
  * - ให้ before a verb is "let, have someone do" (ให้เห็น, สั่งให้ไป), not "give".
  * - ตัว counts animals and clothes beside a number or "this" (หมาสองตัว, ตัวนี้); elsewhere it is "body, self".
  * - ขึ้น and ลง after a verb or a describing word are "up, more" and "down, less"; alone they are "go up", "go down".
+ * - ถูก and แก่ before "very", "more" or the end of a clause are "cheap, right" and "old", not "is done to" and "to".
+ * - ใช่ after "not" is "to be" (ไม่ใช่อาหาร "is not food"), not "yes".
  *
  * Pure.
  */
@@ -56,6 +58,11 @@ const HOW_SHAPED = /^(?:กว้าง|กลม|สูง|เตี้ย|ย�
 const BEFORE_UP_OR_DOWN =
   /(?:มาก|น้อย|สูง|ต่ำ|ดี|แย่|เพิ่ม|ลด|ใหญ่|เล็ก|ยิ่ง|เร็ว|ช้า|แรง|หนัก|เบา|เกิด|ยก|ลุก|สร้าง|จัด|ตั้ง|ก่อ|เขียน|ผลิต|พัฒนา|ทำ|นั่ง|ล้ม|ตก|วาง|หยุด|จบ|ปิด|สิ้นสุด|ขึ้น|อีก)$/u;
 
+/** After a describing word: very, more, already, or the end: ถูกมาก "very cheap", แก่แล้ว "old now". */
+const AFTER_DESCRIBING = /^(?:$|\s*\p{P}|มาก|กว่า|แล้ว|ไหม|จัง|เกิน|ที่สุด|ลง|นะ|ครับ|ค่ะ|คะ)/u;
+/** Before หลัง these make it a part of the body: ปวดหลัง "a sore back". */
+const BEFORE_BACK = /(?:ปวด|เจ็บ|แผ่น)$/u;
+
 /** The class (as sense-fit.ts names classes) of a Thai `word` between `before` and `after`; undefined when they do not tell. */
 export function thaiClassInContext(word: string, before: string, after: string): string | undefined {
   switch (word) {
@@ -68,6 +75,13 @@ export function thaiClassInContext(word: string, before: string, after: string):
     case 'ขึ้น':
     case 'ลง':
       return BEFORE_UP_OR_DOWN.test(before) ? 'adverb' : 'verb';
+    case 'ถูก':
+    case 'แก่':
+      return AFTER_DESCRIBING.test(after) ? 'adjective' : undefined;
+    case 'ใช่':
+      return before.endsWith('ไม่') ? 'verb' : undefined;
+    case 'หลัง':
+      return BEFORE_BACK.test(before) ? 'noun' : undefined;
     case 'ทรง':
       return HOW_SHAPED.test(after) ? 'noun' : undefined;
     case 'ด้วย':

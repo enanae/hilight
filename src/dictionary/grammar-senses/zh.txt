@@ -143,10 +143,10 @@
 对于	Preposition	about, regarding, for
 對於	Preposition	about, regarding, for
 会	Auxiliary	will, would
-会	Auxiliary	can (a learned skill)
+会	Verb	can, to know how to
 会	Noun	meeting
 會	Auxiliary	will, would
-會	Auxiliary	can (a learned skill)
+會	Verb	can, to know how to
 會	Noun	meeting
 不会	Auxiliary	will not, won't
 不会	Auxiliary	cannot (a learned skill)

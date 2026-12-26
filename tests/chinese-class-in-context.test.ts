@@ -61,6 +61,21 @@ describe('a Chinese grammar character in its sentence', () => {
     expect(at('我要了解他', '要')).toBe(NO_MEASURE_WORD);
   });
 
+  it('reads 會, 給, 等 and 張 in everyday sentences by what follows them', () => {
+    expect(at('他會說中文。', '會')).toBe('verb');
+    expect(at('你會游泳嗎？', '會')).toBe('verb');
+    expect(at('教堂可能會被大樓代替', '會')).toBe('auxiliary');
+    expect(at('明天會下雨', '會')).toBe(NO_MEASURE_WORD);
+    expect(at('給我一杯茶。', '給')).toBe('verb');
+    expect(at('我給你打電話。', '給')).toBe(NO_MEASURE_WORD);
+    expect(at('請等我。', '等')).toBe('verb');
+    expect(at('蘋果、香蕉等水果', '等')).toBe(NO_MEASURE_WORD);
+    expect(at('Boots 等商店', '等')).toBe(NO_MEASURE_WORD);
+    expect(at('我們拍張照片吧', '張')).toBe('classifier');
+    expect(at('張先生來了', '張')).toBe('proper noun');
+    expect(at('他很累了', '累')).toBe(NO_MEASURE_WORD);
+  });
+
   it('does not take a word between the helper and its verb for the verb', () => {
     expect(at('我想在家吃飯', '在')).toBe(NO_MEASURE_WORD);
     expect(at('他會給我打電話', '給')).toBe(NO_MEASURE_WORD);
