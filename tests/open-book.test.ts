@@ -69,7 +69,7 @@ const { openFailure } = await import('../src/app/open-failure');
 const { opening } = await import('../src/app/opening');
 const { openCopyFile } = await import('../src/app/copies');
 const { carriedPlace } = await import('../src/app/edition-places');
-const { openOnShelf, refreshShelf, removedFromShelf, removeFromShelf, SHELF_BOOK_GONE, shelf } = await import('../src/app/shelf');
+const { refreshShelf, removedFromShelf, removeFromShelf, SHELF_BOOK_GONE, shelf, shelfIdOf } = await import('../src/app/shelf');
 const { keptPlace } = await import('../src/app/kept-place');
 const { titleOf } = await import('../src/app/book-titles');
 const { openEpub } = await import('../src/epub/epub');
@@ -103,7 +103,7 @@ const reads = (opened: Book) => vi.mocked(openEpub).mockResolvedValueOnce(opened
 const opensBook = async (opened: Book, name = `${opened.title}.epub`, ...as: [language: string, from: 'starter'] | []) => {
   reads(opened);
   await openBookFile(epub(name), ...as);
-  await vi.waitFor(() => expect(openOnShelf.value?.book).toBe(opened));
+  await vi.waitFor(() => expect(shelfIdOf(opened)).not.toBeNull());
 };
 /** The place last kept for the book (kept for its edition). */
 const placeIn = (title: string) => positionsOf(key(title))[0];
@@ -130,7 +130,6 @@ beforeEach(async () => {
   language.value = 'es';
   modal.value = null;
   openFailure.value = null;
-  openOnShelf.value = null;
   removedFromShelf.value = null;
   keptPlace.value = null;
   actionToast.value = null;

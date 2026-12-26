@@ -12,7 +12,7 @@ import { vocabulary } from '../vocab/vocabulary';
 import { reader } from './book-reader';
 import { bookKnownShare } from './known-share';
 import { prepareAhead } from './prepare-ahead';
-import { openOnShelf, refreshShelf, shelf } from './shelf';
+import { refreshShelf, shelf, shelfIdOf } from './shelf';
 import { analyserDownloaded, analyserStates, bookSplitting, language, levels, shownBookSplitting } from './state';
 import { sittings } from './diary';
 import { levelsThen } from '../diary/then-levels';
@@ -117,9 +117,9 @@ function ordinaryForNames(lang: string): (key: string) => boolean {
 
 /** A shelf book's word counts are kept, so that Practice can order the reader's words by their books with none open. */
 function keepWordCounts(book: Book, lang: string, words: ReadonlyMap<string, number>): void {
-  const kept = untracked(() => openOnShelf.value);
-  if (kept?.book !== book || words.size === 0) return;
-  void saveBookWords(kept.id, lang, words).catch(() => {});
+  const id = untracked(() => shelfIdOf(book));
+  if (id === null || words.size === 0) return;
+  void saveBookWords(id, lang, words).catch(() => {});
 }
 
 /**
@@ -142,10 +142,8 @@ export function bookStart(words: ReadonlyMap<string, number>, lang: string, sinc
  * before the day was), for "40% on 4 October"; null when the start was not kept.
  */
 export function openBookBegan(): { start: BookStart; at: number | null } | null {
-  const book = reader.book.value;
-  const kept = openOnShelf.value;
-  if (!book || kept?.book !== book) return null;
-  const entry = shelf.value.find((b) => b.id === kept.id);
+  const id = shelfIdOf(reader.book.value);
+  const entry = shelf.value.find((b) => b.id === id);
   return entry?.start ? { start: entry.start, at: entry.firstOpenedAt ?? null } : null;
 }
 
@@ -158,8 +156,7 @@ function keepBookStart(): void {
   const book = reader.book.value;
   const lang = language.value;
   if (!words || !book) return;
-  const kept = openOnShelf.value;
-  const id = kept?.book === book ? kept.id : null;
+  const id = shelfIdOf(book);
   const entry = shelf.value.find((b) => b.id === id);
   if (!id || !entry || entry.firstOpenedAt === undefined || entry.start !== undefined) return;
   void saveBookStart(id, untracked(() => bookStart(words, lang, entry.firstOpenedAt ?? null))).then((kept) => kept && refreshShelf(), () => {});

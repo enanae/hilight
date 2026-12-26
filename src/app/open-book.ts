@@ -1,4 +1,5 @@
 /** Opening and closing books: a file chosen or dropped, a book on the shelf, the last book read. */
+import { untracked } from '@preact/signals';
 import { followFirstChineseBook } from './chinese-from-book';
 import { OPEN_ERRORS, whyNotOpened } from './open-errors';
 import { assumedLine } from './assumed-line';
@@ -21,7 +22,7 @@ import { grammarListsKey, loadGrammarLists } from '../text/grammar-lists';
 import { noteShelfFile } from './shown-book-name';
 import { bringKeptAnswers } from './form-tables';
 import { inTime } from '../in-time';
-import { chosenLanguage, openOnShelf, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, type KeptBook } from './shelf';
+import { chosenLanguage, noteShelfId, refreshShelf, shelf, SHELF_BOOK_GONE, shelfFileIsBack, shelfIdOf, type KeptBook } from './shelf';
 import { vocabulary } from '../vocab/vocabulary';
 import { askForWordList, asksForWordList, dropWordListQuestion, offerAnalyser, packForKeptBook, reloadForAnalyser } from './analysers';
 import { updateDictionary } from './offline-dictionaries';
@@ -324,7 +325,7 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
   return saveBook(entry, stillOpen).then(
     ({ id, removed }) => {
       if (stillOpen()) {
-        openOnShelf.value = { book, id };
+        noteShelfId(book, id);
         noteTabBook({ title: titleOf(book), id });
       }
       noteShelfFile(book, { id, bytes: file.size });
@@ -468,7 +469,7 @@ export async function restoreLastBook(): Promise<void> {
   // Stored already: a reload opens it again.
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   if (saved.id !== undefined) {
-    openOnShelf.value = { book, id: saved.id };
+    noteShelfId(book, saved.id);
     noteTabBook({ title: titleOf(book), id: saved.id });
     noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
   }
@@ -643,7 +644,4 @@ export function closeBook(): void {
 }
 
 /** The id the book on screen is kept under on the shelf, or null when no book is open or it is not kept yet. */
-function openShelfId(): string | null {
-  const kept = openOnShelf.peek();
-  return kept !== null && kept.book === reader.book.peek() ? kept.id : null;
-}
+const openShelfId = (): string | null => untracked(() => shelfIdOf(reader.book.value));
