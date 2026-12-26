@@ -1,56 +1,162 @@
 /**
- * Two tabs of the app on one device (edge paths, rare paths finding 7): a word marked in one showed its old level in
- * the other until a reload. Each tab now tells the other the words it stored, and the other shows their levels.
+ * HiLight in two tabs at once (Ane, 25 Dec 2026: "how do multiple tabs work with memory, especially if one tab is running
+ * korean and the other another heavy language pack?"). Each tab has a page process and a language pack of its own. A tab
+ * out of sight gives its pack's memory back, on a phone even in the middle of a book, and goes on from there once it is
+ * seen; and a tab that the phone closed comes back with its own book, not with the one opened last in another tab.
+ *
+ * Headless Chrome calls every tab visible, so the tests say themselves which one the reader sees.
  */
 import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+import { longKoreanBook } from './fixtures/long-korean-book.mjs';
+import { keptKorean, koreanReader } from './lib/korean-pack.mjs';
+import { watchPackWorkers } from './lib/pack-workers.mjs';
 
 export const knownDefects = {};
+export const timeouts = { aPhoneTabOutOfSightRestsAndGoesOnFromThere: 300_000, aPhoneReaderGoingBackAndForthTenTimesGetsTheWholeBook: 300_000, aLaptopTabOutOfSightGoesOnThenGivesTheMemoryBack: 300_000 };
 
-const settle = (page, ms = 400) => page.settled({ atLeast: ms });
+const KOREAN = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
 
-/** Mark the first word on screen with no level Learning from its panel, close the panel, and return the word. */
-async function markAWord(page, nth) {
-  const word = await page.evaluate((n) => {
-    const h = window.__e2e;
-    const span = h.words().filter((s) => h.inView(s) && s.dataset.level === '0' && s.closest('p') && s.textContent.length > 3)[n];
-    return { ...h.rect(span), word: span.dataset.word };
-  }, nth);
-  await page.longPress(word.x, word.y);
-  await page.waitFor(() => window.__e2e.popup()?.querySelector('.level-band'), { message: `the panel of ${word.word}` });
-  await page.clickButton('Learning', { within: '.hl-popup .level-band', partial: true });
-  await page.waitFor((w) => window.__e2e.levelsOf(w)[0] !== '0', { message: `${word.word} marked` }, word.word);
-  await page.key('Escape');
-  await page.waitFor(() => window.__e2e.popup() === null, { message: 'the panel closed' });
-  return word.word;
+const show = (page, visibility) =>
+  page.evaluate((now) => {
+    Object.defineProperty(document, 'visibilityState', { value: now, configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  }, visibility);
+
+const title = () => document.querySelector('#book-title')?.textContent.trim() ?? '';
+const packReady = () => window.__e2e?.words?.().length > 0 && document.querySelector('.language-pack-progress, [data-hl-finishing]') === null;
+
+/** Chooses the file, without waiting for the book: its language pack is to be met while it splits it. */
+const startOpening = (page, path) => page.setInputFiles('input[type="file"][accept*=".epub"]', [path]);
+
+/** Waits in the test, not in the page, for the number of pack workers. */
+async function untilWorkers(count, wanted, message, ms = 10_000) {
+  const end = Date.now() + ms;
+  while (count() !== wanted && Date.now() < end) await sleep(50);
+  assert.equal(count(), wanted, message);
 }
 
-const levelIn = (page, word) => page.evaluate((w) => window.__e2e.levelsOf(w)[0], word);
+export async function eachTabComesBackWithItsOwnBook(ctx) {
+  // Both tabs are opened before either has a book: a new tab of a test starts with the settings of a new reader.
+  const first = await ctx.newPage();
+  await first.goto(ctx.appUrl);
+  const second = await ctx.newPage();
+  await second.goto(ctx.appUrl);
+  await first.openBook(ctx.books.spanish);
+  await first.waitForBookKept();
+  const spanish = await first.evaluate(title);
+  await second.openBook(ctx.books.german);
+  await second.waitForBookKept();
+  const german = await second.evaluate(title);
+  assert.notEqual(spanish, german);
 
-export async function aWordMarkedInOneTabShowsItsLevelInTheOther(ctx) {
-  // Both tabs first: a new tab clears the app's storage (run.mjs), the first tab's book and words too.
-  const b = await ctx.newPage();
-  const a = await ctx.newPage();
-  await a.goto(ctx.appUrl);
-  await a.openBook(ctx.books.spanish);
-  await settle(a, 300);
-  // A tab's first page clears localStorage (run.mjs), the first tab's settings too: they are put back from the first
-  // tab before the second opens the app.
-  const kept = await a.evaluate(() => JSON.stringify({ ...localStorage }));
-  await b.goto(`${ctx.appUrl}favicon-16.png`);
-  await b.evaluate((k) => {
-    for (const [key, value] of Object.entries(JSON.parse(k))) localStorage.setItem(key, value);
-  }, kept);
-  await b.goto(ctx.appUrl);
-  await b.waitForBook();
-  await settle(b, 300);
+  await first.reload();
+  await first.waitForBook();
+  assert.equal(await first.evaluate(title), spanish, 'the first tab shows its own book again');
 
-  const first = await markAWord(a, 0);
-  const level = await levelIn(a, first);
-  await b.waitFor((w, l) => window.__e2e.levelsOf(w)[0] === l, { message: `${first} shows its level in the other tab` }, first, level);
-  assert.equal(await b.evaluate((w) => window.__e2e.levelsOf(w).every((l) => l === window.__e2e.levelsOf(w)[0]), first), true, 'on every copy of the word');
+  // Closed by the phone while the other tab was in front, and loaded again.
+  await show(first, 'hidden');
+  await first.crash();
+  await first.reload();
+  await first.waitForBook();
+  assert.equal(await first.evaluate(title), spanish, 'also after its page was closed');
 
-  const second = await markAWord(b, 1);
-  await a.waitFor((w, l) => window.__e2e.levelsOf(w)[0] === l, { message: `${second} shows its level in the first tab` }, second, await levelIn(b, second));
-  await a.close();
-  await b.close();
+  // Safari on the iPhone has emptied the tab's sessionStorage then.
+  await first.evaluate(() => sessionStorage.removeItem('hilight-tab-book'));
+  await first.reload();
+  await first.waitForBook();
+  assert.equal(await first.evaluate(title), spanish, 'also without its sessionStorage');
+  await second.reload();
+  await second.waitForBook();
+  assert.equal(await second.evaluate(title), german, 'and the second tab its own');
+}
+
+export async function aPhoneTabOutOfSightRestsAndGoesOnFromThere(ctx) {
+  const page = await koreanReader(ctx);
+  await page.session.send('Emulation.setUserAgentOverride', { userAgent: IPHONE });
+  await page.reload();
+  const workers = await watchPackWorkers(page);
+  await startOpening(page, longKoreanBook());
+  await page.waitFor(`(async () => (await (${keptKorean})()).parts >= 1 || null)()`, { message: 'a part of the book kept', timeout: 120_000 });
+  await untilWorkers(workers, 1, 'the pack is splitting the book');
+
+  await show(page, 'hidden');
+  await untilWorkers(workers, 0, 'out of sight, the pack ends in the middle of the book', 2_000);
+  const kept = (await page.evaluate(keptKorean)).parts;
+  await sleep(3_000);
+  assert.equal(workers(), 0, 'and does not start again there');
+  assert.equal((await page.evaluate(keptKorean)).parts, kept, 'nothing more is split meanwhile');
+
+  await show(page, 'visible');
+  await untilWorkers(workers, 1, 'seen again, the pack goes on');
+  await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { message: 'the whole book split and kept', timeout: 200_000 });
+  await page.waitFor(packReady, { message: 'the book shown', timeout: 30_000 });
+  assert.equal(await page.evaluate(() => document.querySelector('.toast-area')?.textContent ?? ''), '', 'nothing is said of it');
+
+  await show(page, 'hidden');
+  await untilWorkers(workers, 0, 'an idle pack ends at once', 2_000);
+}
+
+/** Counts the texts handed to the language pack, and how many of them were handed over before. */
+function countTextsAsked() {
+  const asked = new Set();
+  window.__asked = { all: 0, again: 0 };
+  const post = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function (message, ...rest) {
+    for (const text of Array.isArray(message?.texts) ? message.texts : []) {
+      window.__asked.all++;
+      if (asked.has(text)) window.__asked.again++;
+      asked.add(text);
+    }
+    return post.call(this, message, ...rest);
+  };
+}
+
+export async function aPhoneReaderGoingBackAndForthTenTimesGetsTheWholeBook(ctx) {
+  const page = await koreanReader(ctx);
+  await page.session.send('Emulation.setUserAgentOverride', { userAgent: IPHONE });
+  await page.reload();
+  const workers = await watchPackWorkers(page);
+  await page.evaluate(countTextsAsked);
+  await startOpening(page, longKoreanBook());
+  await page.waitFor(`(async () => (await (${keptKorean})()).parts >= 1 || null)()`, { message: 'a part of the book kept', timeout: 120_000 });
+
+  // Away and back before the pack has started, while it starts, and once it splits again.
+  let kept = 1;
+  for (const seconds of [0.05, 0.3, 1, 2, 3, 0.05, 0.3, 1, 2, 3]) {
+    await show(page, 'hidden');
+    await sleep(100);
+    const { parts } = await page.evaluate(keptKorean);
+    assert.ok(parts >= kept, `no part is lost: ${parts} after ${kept}`);
+    kept = parts;
+    await show(page, 'visible');
+    await sleep(seconds * 1_000);
+    assert.ok(workers() <= 1, 'never two packs at once');
+  }
+
+  await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { message: 'the whole book split and kept', timeout: 200_000 });
+  await page.waitFor(packReady, { message: 'the book shown', timeout: 30_000 });
+  const asked = await page.evaluate(() => window.__asked);
+  assert.ok(asked.all > 0, 'the texts handed over were counted');
+  // Only the texts it was at when the tab went out of sight are asked for again, not the book from its beginning.
+  assert.ok(asked.again < asked.all * 0.1, `${asked.again} of ${asked.all} texts were split again`);
+  assert.equal(await page.evaluate(() => document.querySelector('.toast-area')?.textContent ?? ''), '', 'nothing is said of it');
+}
+
+export async function aLaptopTabOutOfSightGoesOnThenGivesTheMemoryBack(ctx) {
+  const page = await koreanReader(ctx);
+  const workers = await watchPackWorkers(page);
+  await startOpening(page, KOREAN);
+  await untilWorkers(workers, 1, 'the pack is splitting the book', 60_000);
+  await show(page, 'hidden');
+  await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { message: 'the book split out of sight', timeout: 120_000 });
+  await page.waitFor(packReady, { message: 'the book ready', timeout: 60_000 });
+
+  await show(page, 'visible');
+  const word = await page.evaluate(() => window.__e2e.rect(window.__e2e.words().find((w) => window.__e2e.inView(w))));
+  await page.click(word.x, word.y);
+  await page.waitFor(() => window.__e2e.popup(), { message: 'the word panel' });
+  await show(page, 'hidden');
+  await untilWorkers(workers, 0, 'an idle pack ends as soon as the tab is out of sight', 2_000);
 }

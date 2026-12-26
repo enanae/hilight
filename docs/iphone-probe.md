@@ -68,6 +68,17 @@ memory, each time the Korean pack has kept another part of a long book's first s
 itself, or the server opens it as a reader would. Each `visit` report says what the crash guard decided (`inUse`), the
 message shown (`toastsFirst`), how much of the book was kept (`keptAtStart`) and how many words on screen show a level.
 
+## Two tabs with language packs
+
+`two-tabs.js` opens a long book in each of two tabs of Safari. The pack names both languages and what the first tab does
+when the second is opened: `ko-ja-busy` (it is still splitting its book) or `ko-ja-idle` (its book is just split). `ko-zh`
+and `ko-ko` work the same way. With `-closed` at the end, the server ends the first tab's process while it is out of
+sight, as iOS does when memory runs short. Every report names the tab, and `pages` gives the footprint of each page
+process, so add those up for what both tabs hold.
+
+The simulator has a Mac's memory: it neither freezes nor closes a tab out of sight, so it cannot show which of two tabs
+a real iPhone closes. Firefox and WebKitGTK can be measured in a cloud session itself (geckodriver and WebKitWebDriver).
+
 ## The eight actions readers use most
 
 `eight-actions.js` times continuing to read, scrolling, tapping a word, giving it a level, Next word, closing the
@@ -109,3 +120,9 @@ and whether any saved word is missing (`lost`, `changed`). Example:
 `open-book.js` (pack `es`) opens the well-used reader's book the first time, again after Home, and by loading the app
 with the book open. For each it reports when the page naming the steps, the first word, the first highlight and the end
 of the marking came, and what was waited for meanwhile: files, answers of the database, and long gaps between frames.
+
+To compare two versions, let them take turns on one Mac:
+`{ "probe": "open-book.js", "pack": "es-turns", "from": "<earlier commit>", "app": "<commit measured>" }`. The earlier
+version is on port 4173 and the other on 4174, each with its own storage, and Safari goes from one to the other after
+every load. `version` in each report is `earlier` or `now`. Do not compare figures from two Macs: on 25 December 2026
+the same version was half as slow again on a busier one.

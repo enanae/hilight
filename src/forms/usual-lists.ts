@@ -105,6 +105,16 @@ const DANISH_SINCE_24_DEC = `
   skriv skændes skære skønt slås snak snit starter stave stop suk svare såre tast timers træner tusinder tvang tyve
   udstyret undskyld vend vinde voksen øv
 `.trim().split(/\s+/);
+
+/** The Danish spellings that went over to another word in the version after 2.5.0 (foruden "besides" was a form of forud "ahead"). */
+const DANISH_SINCE_26_DEC = `
+  administrerende afvigende aner anmelderne ansøgere ansøgerne aske bages bageste beboere beboerne besidder
+  beskytter bringes citeres deltagere deltagerne draget drevet egner ejer eventuelt fanget fjernet foruden gældende
+  hyldes indvandrerne kendte knasterne kommende kostet krige levende lignende manglende menes ment omfattende
+  omgående orker passende præstere puslet ramt relativt rykker sikre skiftet skinner skuffede slettet smed snavsede
+  sortere spænder stak stammer startet stående taxier tegnet tidligere tilfredsstillende tilhører tænker udvalgte
+  vaccineret vejes vides vokset
+`.trim().split(/\s+/);
 /** The Norwegian spellings the list named no word for before 24 Dec 2026 (jobber "works" was a form of jobb "job", ender "ends" of and "duck"). */
 const NORWEGIAN_SINCE_24_DEC = `
   anken bekjente besteforeldre blomstrer bommer bæsjer dekket design ender fangene fanger fans fengslet forbehold
@@ -199,6 +209,31 @@ const arabicBefore25Dec = before(['تشق', 'يشق', 'أشق', 'شقت', 'يد�
 /** تغطي "she covers" was a form of تغطى "to cover oneself". */
 const arabicBefore24Dec = (today: Usual): Usual => new Map(before(ARABIC_SINCE_24_DEC)(arabicBefore25Dec(today))).set('تغطي', 'تغطى');
 
+/** The Finnish spellings the list named no word for before 25 Dec 2026 (keräsi "collected" was "your ball", kirjoja "books" an embroiderer). */
+const FINNISH_SINCE_25_DEC = `
+  voin voit ajoin mausta suljin erosi osasi valitsin aukeaa seisoo seisomaan astuin jäin arvellaan kruunasi puin
+  uskomme häpeämme toimineen raukeaa äänestämme tunnista näytin seisoin katosi virtasi uskoin pidin pystyt laukkasi
+  nimesi tulet toimittavat suuntasi pystymme kokosi opastin katoa sekosi vaadin kiinnitin tiedostamme osaamme voinen
+  kirjoitin pystyin tarkistin soveltuvat mahdollistamme kannatin palaisi kihisi tulipa eroamme peitin kampasi neuloin
+  vedin tuumasi vihasi harjasi tuumin erotin koetin poljin matkasi tilasi pistin joogaa keksisi riidellään kruunaa
+  pieneni odotettavissa kohtasi palkkasi surmasi suosi murhasi pesivät uhkasi seistään keräsi palasi ohjasi viittasi
+  toimitamme käynnissä toimivaltaan huvikseen kyseisiin tunteina seinään hissiä hissillä hissien hissistä tasoista
+  tasoja kulut kuluksi saloihin kenkien huvista huvit juoman korvilleen korvissa korvilta toimintoihinsa toimintojen
+  perimän kannat havainnollista myöhempään jäämän luonnokseen ilmeistä kiireistä lokiin näyn syrjään hyödyt henkiin
+  murrokseen hakemista sulat riittävät syntymästä syntymän voimalla voiman kuuluisin oppien itäisin palvelukseen
+  maineen sähköistä lukeman viidettä neljättä käytökseen väärinkäytöstä kieliä kirjoja mieheen aikoja varoja lehtiä
+  lisääntyvässä norjassa vaaleissa luotettava jatkuva satama tausta mahtava voima tanssia kutsua asua koskea pala
+  nuoli hävetä herätä sanoma näkymä kestävä pelottava pelottavan pelottavaa pelottavat pelottavia huomaamatta epäilemättä
+`.trim().split(/\s+/);
+
+/** The Spanish spellings the list named no word for before 26 Dec 2026 (limpio "clean" was "to clean", embargo "to impound"). */
+const SPANISH_SINCE_26_DEC = `
+  limpio limpios limpias completo completos completas lleno llena llenos llenas privados privadas ocupados ocupadas caliente calientes estructura cita embargo embargos supuesta supuestas empleados
+`.trim().split(/\s+/);
+/** The Spanish adjectives that were forms of their verb before 26 Dec 2026 (privada "private" was "to deprive"). */
+const SPANISH_UNDER_VERBS: readonly (readonly [spelling: string, verb: string])[] = [['privado', 'privar'], ['privada', 'privar'], ['ocupado', 'ocupar'], ['ocupada', 'ocupar'], ['supuesto', 'suponer'], ['empleado', 'emplear'], ['empleada', 'emplear'], ['empleadas', 'emplear']];
+const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_SINCE_26_DEC)(today), ...SPANISH_UNDER_VERBS]);
+
 const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[]>> = {
   // There was no Arabic list before 23 Dec 2026.
   ar: [
@@ -214,8 +249,12 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   fr: [before(FRENCH_SINCE_24_DEC)],
   pt: [before(PORTUGUESE_SINCE_24_DEC)],
   nl: [before(DUTCH_SINCE_24_DEC)],
-  da: [before(DANISH_SINCE_24_DEC)],
+  da: [before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC]), before(DANISH_SINCE_26_DEC)],
   nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  // plumpste "fell with a thud" was a form of plump "dumpy" before 26 Dec 2026.
+  de: [before(['plumpste', 'plumpsten'])],
+  es: [spanishBefore26Dec],
+  fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before(TURKISH_SINCE_25_DEC)],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map()],

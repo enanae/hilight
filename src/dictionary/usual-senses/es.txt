@@ -1,46 +1,69 @@
 # Usual senses of es words where Wiktionary lists another first (tools/build-usual-senses.py).
 abarcar	encompass
+abierto	Adjective	open
 abonar	subscribe
 abono	fertilizer
 abordaje	approach
+abrir	Verb	to open
 acabado	finished
 acaso	perhaps
+acceder	Verb	to get into, to access; to agree
 acierto	success
 acogedor	welcoming
 acompañante	escort
 acorde	chord
 acta	minutes
 actitud	attitude
+actuar	Verb	to act
 admisión	admission
 aeronave	aircraft
 afición	hobby
+afirmar	Verb	to say, to claim
 afán	eagerness
 agallas	guts
 aguantar	endure
 aguante	endurance
 alegar	claim
+alejar	Verb	to move away
+alejarse	Verb	to move away, to go away
+alemán	Adjective	German
 aliviar	relieve
 allanamiento	raid
+allá	Adverb	there, over there
+alrededor	Adverb	around
+alto	Adjective	tall, high; loud
+alto	Noun	height
+altura	Noun	height
 alucinante	mind-bending
 amante	lover
+amarillo	Adjective	yellow
+ambiente	Noun	atmosphere; environment
 amoroso	loving
+amplio	Adjective	wide, broad, spacious
 anexo	annex
 animador	animator
 aniversario	anniversary
 antecedente	antecedent
 antepasado	ancestor
+anticipar	Verb	to bring forward; to anticipate
 antiguamente	formerly
 antro	dive
 apagar	off
 aparecido	ghost
 aperitivo	appetizer
+apoyar	Verb	to support; to lean
+aprobar	Verb	to approve; to pass (an exam)
 aprovechar	take
+aproximar	Verb	to bring closer
 apuro	hurry
 arduo	arduous
+argentino	Adjective	Argentinian
+argumento	Noun	argument; plot
 arrancar	start
 arrepentir	repent
-arriba	up
+arriba	Adverb	up, above; upstairs
 artefacto	artifact
+asegurar	Verb	to make sure; to assure
 aseo	toilet
 asesinato	murder
 asilo	asylum
@@ -48,172 +71,362 @@ astillero	shipyard
 atardecer	sunset
 atrapar	catch
 atribuir	attribute
-atrás	back
+atrás	Adverb	back, behind; ago
 auditorio	auditorium
 auricular	earphones
+austro	Adjective	Austro- (Austrian)
 avisar	warn
 ayudante	helper
+azul	Adjective	blue
 añadir	add
 bailarín	dancer
+banda	Noun	band; gang
+basar	Verb	to base
+bastante	Adverb	quite, rather; enough
+bastante	Determiner	quite a lot of; enough
+beneficio	Noun	benefit, profit
 benjamín	youngest
 bizarro	bizarre
+blanco	Adjective	white
+blanco	Noun	white; target
 brigada	brigade
 bronceado	tan
 bruto	gross
+bueno	Adjective	good
+buscar	Verb	to look for (ir a buscar: to fetch)
 bóveda	vault
+caber	Verb	to fit
+cadena	Noun	chain; channel (TV)
 calado	draft
+caliente	Adjective	hot
 callar	shut
 calmar	assuage
+cambiar	Verb	to change
 caminante	walker
 campanario	belfry
 campesino	peasant
+campo	Noun	field; countryside
 canal	channel
 canalla	swine
 cantante	singer
 cantina	canteen
 capacitar	train
+capital	Noun	capital (the city, or money)
 carajo	fuck
 caravana	caravan
+cargo	Noun	post, position (hacerse cargo: to take charge)
 caricatura	cartoon
 cariño	darling
+carne	Noun	meat; flesh
+caro	Adjective	expensive, dear
 carro	car
+carta	Noun	letter; menu; card
+casar	Verb	to marry (casarse: to get married)
+casarse	Verb	to get married
+castillo	Noun	castle
 cava	cellar
 cazador	hunter
 celular	cell
-cementerio	junkyard
+cementerio	Noun	cemetery
 cepa	strain
 cerdo	pig
+cerrar	Verb	to close, to shut
 cheque	check
 cheto	posh
-chico	boy
+chica	Noun	girl
+chico	Noun	boy
 choque	shock
 chorizo	thief
+científico	Adjective	scientific
+científico	Noun	scientist
+cierto	Adjective	certain; true
 cima	summit
+cinta	Noun	tape, ribbon
+circunscripción	Noun	constituency, district
+cita	Noun	appointment; date; quote
+citar	Verb	to quote; to arrange to meet
 ciudadano	citizen
-clase	class
+claro	Adjective	clear; light (in colour)
+claro	Adverb	of course
+clase	Noun	class; kind
+clásico	Adjective	classic, classical
 cobro	charge
 coca	coke
+cocina	Noun	kitchen; cooking
 coherente	coherent
 cohete	rocket
 combustible	fuel
-comisión	commission
+comida	Noun	food; meal
+comisión	Noun	commission; committee
 comodidad	comfort
+compañero	Noun	companion, classmate, colleague
+competencia	Noun	competition; skill
+completar	Verb	to complete
+completo	Adjective	complete, full
+compra	Noun	purchase; shopping
 comprador	buyer
+comprar	Verb	to buy
+comprender	Verb	to understand; to include
+compuesto	Noun	compound
+comunicado	Noun	statement
+comunicar	Verb	to communicate; to tell
 concesionario	dealer
 conciencia	consciousness
 concursante	contestant
+concurso	Noun	contest, competition
 confiable	reliable
 confiar	trust
 configurar	configure
 confinamiento	confinement
 conformar	conform
 conjetura	conjecture
+conjunto	Noun	set, group; outfit
+conocer	Verb	to know (a person or place); to meet
+conocido	Adjective	known, well-known
+conseguir	Verb	to get, to achieve; to manage to
+consejo	Noun	advice, piece of advice; council
+considerar	Verb	to consider
+construir	Verb	to build
+contar	Verb	to count; to tell
 conteo	counting
-control	remote
+control	Noun	control
+convertir	Verb	to turn into (convertirse en: to become)
 coraje	courage
 correspondiente	corresponding
-corriente	current
+corriente	Noun	current
+corriente	Adjective	common, ordinary
+cortar	Verb	to cut
+corte	Noun	cut
+corte	Noun	court
+corto	Adjective	short
 costal	gunny
 cotejo	check
 creador	creator
+crear	Verb	to create
+creer	Verb	to believe, to think
+cristiano	Adjective	Christian
+crítica	Noun	criticism; review
 cuadro	picture
+cuarto	Noun	room; quarter
+cuarto	Adjective	fourth
+cuatro	Numeral	four
 cuchilla	blade
+cuenca	Noun	basin (of a river)
+cuenta	Noun	bill; account (darse cuenta: to realise)
+cuidado	Noun	care (ten cuidado: be careful)
+cultural	Adjective	cultural
 cumplido	compliment
+cumplir	Verb	to fulfil; to keep (a promise); to turn (an age)
 curar	cure
+curso	Noun	course; school year
 cámara	camera
 cáscara	shell
 célebre	famous
-deber	duty
+césped	Noun	grass, lawn
+dado	Adjective	given
+dado	Noun	dice, die
+deber	Verb	must, should; to owe
+deber	Noun	duty; (in the plural) homework
 debido	due
 decadente	decadent
+decir	Verb	to say, to tell
 declaración	declaration
-delantero	forward
+dedicar	Verb	to dedicate; to spend (time)
+dejar	Verb	to leave; to let (dejar de: to stop)
+delantero	Adjective	front
+delantero	Noun	forward, striker
+demasiado	Adverb	too, too much
+demasiado	Determiner	too much, too many
+denominación	Noun	name
+deportivo	Adjective	sports, of sport
+derecho	Noun	right; law
+derecho	Adjective	right; straight
+derrumbe	Noun	collapse; landslide
 desafiar	defy
+desarrollar	Verb	to develop
 descaradamente	brazenly
 descuidado	careless
 desempeñar	play
 desgracia	misfortune
 desnivel	unevenness
 despliegue	deployment
+destacar	Verb	to stand out; to point out
 destapar	discover
+destino	Noun	destination; fate
 destreza	skill
 destrozado	shattered
 destructor	destroyer
+determinado	Adjective	certain, particular
+diario	Adjective	daily
+diario	Noun	newspaper; diary
+dicha	Adjective	said, this
+dicha	Noun	happiness
+dicho	Adjective	said, this (dicho lugar: this place)
 dichoso	blissful
+diez	Numeral	ten
+difícil	Adjective	difficult, hard
+dirección	Noun	address; direction
+dirigente	Noun	leader
+dirigir	Verb	to lead, to direct
 disco	disc
 disculpa	apology
+diseñar	Verb	to design
+disponer	Verb	to arrange (disponer de: to have)
+disposición	Noun	arrangement; willingness
 dispositivo	device
+dispuesto	Adjective	willing, ready
+división	Noun	division
 doctrina	doctrine
+don	Noun	Mr (before a first name); gift, talent
 donante	donor
 duelo	duel
 duende	goblin
 editar	edit
-efectivo	cash
+efectivo	Adjective	effective
+efectivo	Noun	cash
 egoísta	selfish
+elegir	Verb	to choose, to elect
 elenco	cast
+elevado	Adjective	high
+elevar	Verb	to raise
+embargo	Noun	embargo (sin embargo: however)
 emitir	broadcast
 emocionante	exciting
+empezar	Verb	to begin, to start
+empleado	Noun	employee
 emprendedor	entrepreneur
 enamorado	enamored
 encajar	fit
-encontrar	find
+encontrar	Verb	to find; to meet
+encontrarse	Verb	to be (in a place); to meet; to feel
 encubierto	undercover
+encuentro	Noun	meeting; match
 encuesta	survey
 enemigo	enemy
 enfrentamiento	confrontation
+enfrentar	Verb	to face, to confront
 enmendar	amend
 enmienda	amendment
+entorno	Noun	surroundings, environment
+entrada	Noun	entrance; ticket
+entrar	Verb	to go in, to come in, to enter
+entrega	Noun	delivery
+entregar	Verb	to hand over, to deliver
+entrenador	Noun	coach, trainer
 entretenimiento	entertainment
+escala	Noun	scale; stopover
 escape	exhaust
+escenario	Noun	stage; setting
 escocés	scots
+escribir	Verb	to write
+escrito	Adjective	written
+español	Adjective	Spanish
+espera	Noun	wait
+esperar	Verb	to wait; to hope; to expect
+esposa	Noun	wife
 esquí	skiing
 estado	status
 estante	shelf
+estatal	Adjective	state, of the state
 este	uh
 estimar	estimate
+estrella	Noun	star
 estrenar	premiere
+estructura	Noun	structure
+evidenciar	Verb	to show, to make clear
+evitar	Verb	to avoid
 excedente	surplus
+explotar	Verb	to explode; to exploit
 exponente	exponent
 extensión	extension
+exterior	Adjective	outer, outside
+extranjero	Adjective	foreign
+extranjero	Noun	foreigner; abroad (en el extranjero)
+extremo	Noun	end; extreme
+falla	Noun	fault; failure
+falta	Noun	lack; mistake
+faltar	Verb	to be missing (hacer falta: to be needed)
+fascículo	Noun	instalment
 fastidiar	bother
 favorecer	favor
+ferrocarril	Noun	railway
 fiar	trust
 filial	subsidiary
 fingir	fake
+firma	Noun	signature; firm
+fiscal	Adjective	tax, financial
+fondo	Noun	bottom; back; fund
 forjado	forged
 formación	training
 formulario	form
 fracaso	failure
+francés	Adjective	French
 fricción	friction
 friki	geek
+fruto	Noun	fruit; result
+frío	Adjective	cold
+frío	Noun	cold
+fuente	Noun	source; fountain
+fuerza	Noun	strength, force
+fundador	Noun	founder
+fundar	Verb	to found, to set up
 fusilar	crib
+fácil	Adjective	easy
+física	Noun	physics
+físico	Adjective	physical
 ganado	cattle
 ganador	winner
+ganar	Verb	to win; to earn
 ganso	goose
 gestión	management
 girar	spin
+golpe	Noun	blow, hit
+gran	Adjective	great; big
+grande	Adjective	big, large; great
 grato	pleasing
 guapo	handsome
 guardia	guard
+gustar	Verb	to be liked (me gusta: I like it)
+gusto	Noun	taste; pleasure
 género	gender
+habitual	Adjective	usual
+hablar	Verb	to speak, to talk
+hacer	Verb	to do, to make
 hechizo	spell
+hecho	Noun	fact
+hecho	Adjective	made, done
 helado	ice
 herir	hurt
+hijo	Noun	son (hijos: children, sons)
 hincapié	emphasis
+histórico	Adjective	historic, historical
+hogar	Noun	home
 hoja	sheet
 holandés	dutch
 horario	schedule
 huerto	garden
 hábil	skillful
+igual	Adjective	equal, the same
 imbécil	asshole
+importante	Adjective	important
 impuesto	tax
 impulso	impulse
+incluido	Adjective	included
 incluso	even
 individuo	individual
 infame	infamous
+infantil	Adjective	children's, for children; childish
+inferior	Adjective	lower
 ingresar	enter
+ingreso	Noun	income; entry, admission
 inseguro	unsafe
+instalación	Noun	installation; (in the plural) facilities
+intentar	Verb	to try
+interior	Adjective	inner, inside
+interior	Noun	inside
+internacional	Adjective	international
 interruptor	switch
+interés	Noun	interest
 intestino	intestine
 introducir	introduce
 inundación	flood
@@ -221,82 +434,151 @@ invasor	invader
 investigador	researcher
 invicto	undefeated
 invitado	guest
+ir	Verb	to go
+isla	Noun	island
+izquierdo	Adjective	left
 joder	fuck
 jodido	fucked
-juicio	judgment
+juego	Noun	game; play
+juicio	Noun	trial; judgement
 juntar	gather
+juntos	Adjective	together
+justo	Adjective	fair, just
+justo	Adverb	just, right
 juvenil	youthful
 labial	lipstick
 ladrón	thief
+lanzar	Verb	to throw; to launch
+largo	Adjective	long
+largo	Noun	length (a lo largo de: along, throughout)
 lazo	tie
 lector	reader
+lengua	Noun	tongue; language
+letra	Noun	letter; handwriting; lyrics
 letrado	lawyer
+ley	Noun	law
 lidiar	deal
 ligereza	levity
+limpio	Adjective	clean
 listo	ready
+llamar	Verb	to call (llamarse: to be called)
+llegar	Verb	to arrive, to reach
+lleno	Adjective	full
+llevar	Verb	to take, to carry; to wear
 locación	location
 localizar	localize
-lograr	achieve
+lograr	Verb	to manage to; to achieve
 lomo	loin
+línea	Noun	line
 lío	mess
+macho	Noun	male
 madrugada	early
+maestro	Noun	teacher; master
+malo	Adjective	bad
 mamada	blowjob
+mando	Noun	command; remote control
 manifestación	demonstration
 manteca	butter
+mantener	Verb	to keep, to maintain
 manto	mantle
 manuscrito	manuscript
+marca	Noun	brand; mark
 marcador	marker
+marcha	Noun	march; gear (en marcha: under way)
 marchar	march
+marco	Noun	frame; framework
+masa	Noun	dough; mass
 mateo	swot
+materia	Noun	matter; school subject
+material	Noun	material
 materno	maternal
 matrimonio	marriage
 matriz	matrix
+mayor	Adjective	bigger, larger; older; greatest
 meca	mecca
+mediados	Noun	middle (a mediados de: in the middle of)
 medidor	meter
-menor	minor
+medio	Adjective	half; average
+medio	Noun	middle; means, way
+mejorar	Verb	to improve, to get better
+menor	Adjective	smaller; younger; least
 mercenario	mercenary
+metro	Noun	metre; metro, underground
+mexicano	Adjective	Mexican
 mientras	while
 milicia	militia
 minero	miner
 misionero	missionary
 molar	rule
 molestar	annoy
+montar	Verb	to set up, to put together; to ride
 moreno	dark-skinned
+mostrar	Verb	to show
 mostro	excellent
+motor	Noun	engine, motor
 muelle	pier
+muestra	Noun	sample; sign
+médico	Noun	doctor; medical
 mérito	merit
+nacer	Verb	to be born
 nafta	gasoline
 necio	fool
+negocio	Noun	business
+negro	Adjective	black
 nervioso	nervous
 neto	net
+nivel	Noun	level
+nombrar	Verb	to name, to appoint
+normal	Adjective	normal
+norte	Noun	north
 noticia	news
 noticiero	newscast
+nuevamente	Adverb	again
+nuevo	Adjective	new
 nórdico	nordic
+ocupado	Adjective	busy; occupied
+ofrecer	Verb	to offer
+olímpico	Adjective	Olympic
+operación	Noun	operation
 opositor	opponent
 oración	prayer
+orden	Noun	order
 ordenamiento	ordering
 ordenanza	ordinance
 oído	ear
 padrón	pattern
+par	Noun	pair, couple
 parado	standing
-parecer	like
+parecer	Verb	to seem, to look
+parecido	Adjective	similar
 parejo	even
 paro	unemployment
 participante	participant
+partida	Noun	game; departure
 partido	party
 pasaje	passage
+pasajero	Noun	passenger
 pasar	get
 pasta	paste
 pastel	cake
+pata	Noun	leg, paw
 paterno	paternal
+patita	Noun	little paw, little leg
+patrimonio	Noun	heritage; wealth
 pauta	pattern
 pecador	sinner
 pecho	chest
+pedir	Verb	to ask for, to order
 pelotón	platoon
 película	movie
+pena	Noun	sadness; pity; punishment (vale la pena: it is worth it)
+pequeño	Adjective	small, little
 perdedor	loser
 peregrino	pilgrim
 perforación	drilling
+periodo	Noun	period
+permitir	Verb	to allow, to let
+personaje	Noun	character (in a story)
 perverso	perverse
 pesar	regret
 pescador	fisherman
@@ -304,43 +586,79 @@ pico	peak
 pila	stack
 pinza	clamp
 piropo	catcall
+pista	Noun	clue; track; court
 pizca	pinch
 placer	pleasure
 plantear	raise
 plantel	staff
+plata	Noun	silver; money
 plateado	silver
+plato	Noun	plate; dish
 plazo	term
 pluma	pen
+poblado	Noun	village, settlement
+poder	Verb	to be able to, can
+poder	Noun	power
+policía	Noun	police; police officer
+polémica	Noun	controversy
+político	Adjective	political
+político	Noun	politician
 por	through
+portada	Noun	cover; front page
 portería	goal
 postura	posture
 potro	foal
+pregonero	Noun	town crier
+presentar	Verb	to present, to introduce
+presente	Adjective	present
+presente	Noun	present
 presentimiento	feeling
+presidenta	Noun	president (a woman)
 preso	prisoner
 primario	primary
-probar	try
+primer	Adjective	first
+primero	Adjective	first
+privado	Adjective	private
+probar	Verb	to try; to taste; to prove
+producir	Verb	to produce
+productor	Noun	producer
+profesor	Noun	teacher; professor
 progre	woke
+pronto	Adverb	soon
 propicio	propitious
 propiedad	property
 propietario	owner
+prueba	Noun	test; proof
 próximo	next
 pudor	modesty
-puesto	put
+puesta	Noun	setting (puesta de sol: sunset; puesta en marcha: starting)
+puesto	Noun	job, position; stall
 pulpa	pulp
 puntero	pointer
+punto	Noun	point; full stop
 puñal	dagger
 pánico	panic
-quedar	stay
+quedar	Verb	to stay, to be left; to arrange to meet
 quema	burning
+quemar	Verb	to burn
+querer	Verb	to want; to love (sin querer: by accident)
 quiebra	bankruptcy
 ramal	branch
 rapero	rapper
 rayado	striped
-real	royal
+real	Adjective	real; royal
+realidad	Noun	reality (en realidad: actually)
+realización	Noun	carrying out, making
+realizar	Verb	to carry out, to do
 recabar	collect
+rechazo	Noun	rejection, refusal
+recibir	Verb	to receive, to get
 recién	just
+reconocer	Verb	to recognise; to admit
+recuerdo	Noun	memory; souvenir
 recurso	resource
 red	network
+redacción	Noun	writing (of a text); essay
 redada	raid
 referir	refer
 regar	water
@@ -351,82 +669,153 @@ rendir	surrender
 reparar	repair
 repartir	distribute
 repugnante	disgusting
+reserva	Noun	reserve; booking
+reservar	Verb	to book, to reserve
 reseña	review
+resolver	Verb	to solve
+responsable	Adjective	responsible
+responsable	Noun	person in charge
+resultar	Verb	to turn out, to be
 retirar	withdraw
 retiro	retreat
+reunión	Noun	meeting
 revancha	rematch
 revuelto	scrambled
+rey	Noun	king
+rico	Adjective	rich; tasty
+riesgo	Noun	risk
 rizo	curl
 rodear	surround
 romero	rosemary
+ronda	Noun	round
+ropa	Noun	clothes
 rosca	thread
 ruptura	breakup
 ruta	route
+rápido	Adjective	fast, quick
+rápido	Adverb	fast, quickly
+saber	Verb	to know; to know how to
 sabio	wise
 sable	saber
 saliente	outgoing
+salir	Verb	to go out, to leave
 salvamento	salvage
+salón	Noun	living room; hall
 sancionar	sanction
 sapo	toad
 saque	serve
+secreto	Adjective	secret
 secuela	sequel
+sede	Noun	headquarters; venue
+seguir	Verb	to follow; to go on, to keep (doing)
+segundo	Adjective	second
+segundo	Noun	second (of time)
+seguro	Adjective	sure; safe
+seguro	Noun	insurance
 sellar	seal
-sencillo	simple
+sencillo	Adjective	simple, easy
+sentido	Noun	sense, meaning; direction
+sentir	Verb	to feel; to be sorry (lo siento: I'm sorry)
 ser	being
 sesgo	bias
+señal	Noun	sign, signal
 señalar	point
 seño	miss
+señor	Noun	Mr; man, gentleman
 señorita	miss
 siembra	sowing
 significado	meaning
+significar	Verb	to mean
+siguiente	Adjective	next, following
 simular	simulate
 sindicalista	syndicalist
 sinvergüenza	scoundrel
+siquiera	Adverb	even (ni siquiera: not even)
+solar	Adjective	solar, of the sun
+soler	Verb	to usually do (suele: usually does)
+soltero	Adjective	single, unmarried
 sondeo	survey
+sonido	Noun	sound
 sostenido	sustained
 suavidad	softness
 subsuelo	subsoil
+sueño	Noun	dream; sleep
+suficiente	Adjective	enough
 sujetador	bra
 sujeto	subject
 sumamente	extremely
+superficie	Noun	surface, area
 suplir	supply
+suponer	Verb	to suppose; to mean, to involve
 supresión	deletion
+supuesto	Adjective	supposed (por supuesto: of course)
 suspenso	suspense
 talar	fell
+tamaño	Noun	size
 tapado	dark
+tejido	Noun	fabric; tissue
 tema	topic
 temblor	trembling
 templado	temperate
+tener	Verb	to have
+terminar	Verb	to finish, to end
 tic	tick
+tienda	Noun	shop, store; tent
+tierra	Noun	earth, land, soil
 tilde	acute
+tipo	Noun	kind, type; guy
 tirar	throw
 tiro	shooting
 tiroteo	shooting
-titular	headline
+titular	Noun	headline; holder
+tomar	Verb	to take; to have (food or drink)
 tontería	nonsense
 tonto	silly
 tosco	coarse
 trabajador	worker
 trago	drink
+trasladar	Verb	to move
+tratar	Verb	to treat; to try (tratar de: to be about; to try to)
+trato	Noun	treatment; deal
 trazado	layout
 tribuna	tribune
-ubicar	located
+tropa	Noun	troop
+turístico	Adjective	tourist
+técnico	Adjective	technical
+técnico	Noun	technician
+término	Noun	term; end
+ubicar	Verb	to locate, to place
 umbral	threshold
 universitario	university
+usar	Verb	to use
 utilización	use
+utilizar	Verb	to use
 vagar	roam
 valija	case
+valor	Noun	value; courage
 variante	variant
+vecino	Noun	neighbour
 vencedor	winner
+vender	Verb	to sell
 venia	consent
+verse	Verb	to see yourself; to look; to see each other
+vestido	Noun	dress
+viaje	Noun	journey, trip
+viajero	Noun	traveller
 vicioso	vicious
 vidente	seer
+villa	Noun	small town; villa
 villano	villain
 violador	rapist
+visitante	Noun	visitor
+visión	Noun	view; vision; eyesight
 vivencia	experience
 vivero	nursery
 volado	coin
+volver	Verb	to return, to go back (volver a: to do again)
 votante	voter
+vía	Noun	way, route; track
 zapatero	shoemaker
 ácido	acid
-pregonero	Noun	town crier
+árbol	Noun	tree
+único	Adjective	only; unique

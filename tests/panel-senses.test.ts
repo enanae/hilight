@@ -66,3 +66,12 @@ it('an Arabic plural is still read as the word it is a form of, as the translati
   const feeling: DictionaryEntry = { ...seas, word: 'شعور', definitions: [{ partOfSpeech: 'Noun', text: 'verbal noun of شَعَرَ' }, { partOfSpeech: 'Noun', text: 'feeling' }], lemma: 'شعر', lemmaDefinitions: [{ partOfSpeech: 'Verb', text: 'to sense', of: 'شعر' }] };
   expect(wordSenses(feeling).filter((sense) => sense.ofItsRoot).map((sense) => sense.text)).toEqual(['to sense']);
 });
+
+it('a short word of a language with no list of grammar words keeps its first definition: Vietnamese cá "fish"', () => {
+  const fish: DictionaryEntry = {
+    word: 'cá',
+    phonetic: '',
+    definitions: [{ partOfSpeech: 'Noun', text: 'fish' }, { partOfSpeech: 'Particle', text: 'euphemistic form of k (thousand)' }],
+  };
+  expect(shownFirst('vi', fish, { sentence: 'Tôi thích cá.', before: 'Tôi thích ', word: 'cá', after: '.' })).toBe('fish');
+});

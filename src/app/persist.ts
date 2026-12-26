@@ -1,7 +1,6 @@
 import { readStored, storageProblemReported, writeStored } from '../storage';
 import { changesSinceBackup } from './backup-reminder';
-import { currentPlace } from '../home-screen';
-import { dataKeptByBrowser } from './backup-risk';
+import { BEFORE_A_LONG_BREAK, dataKeptByBrowser, deletesAfterSevenDays, riskClues, whyBackUp, whyBeforeALongBreak, type RiskClues } from './backup-risk';
 import { ask, isWaiting, type RequestAnswerAt } from './requests';
 
 /**
@@ -28,7 +27,7 @@ async function askToKeep(): Promise<boolean> {
   }
 }
 
-/** Kept once the reader has been told that this browser may clear their words: it is said once per device. */
+/** Kept once the reader has been told why to back up in a browser that did not promise to keep the data: once per device. */
 export const KEEP_DATA_NOTE_KEY = 'hilight-keep-data-note';
 /**
  * The note's value once the reader answered it or put it away. Builds before 9 Dec wrote 'shown', on the 3 Dec build
@@ -36,13 +35,6 @@ export const KEEP_DATA_NOTE_KEY = 'hilight-keep-data-note';
  * through (R22 ruth-3): 'shown' is not read, so the note is asked once more.
  */
 export const KEEP_DATA_NOTE_SAID = 'answered';
-
-/** In a Safari tab on an iPhone or iPad, which deletes a site's data after seven days without a visit. */
-export const NOT_KEPT_IN_SAFARI = 'Back up now and then, or Safari may delete your words when you don’t open HiLight for seven days.';
-/** Any other browser that did not promise to keep the data. */
-export const NOT_KEPT = 'Back up now and then, or this browser may delete your words.';
-/** HiLight opened from the Home Screen, where "this browser" is not what the reader sees (R17, Jonas). */
-export const NOT_KEPT_ON_HOME_SCREEN = 'Back up now and then, or your device may delete your words.';
 
 /**
  * When the browser did not promise to keep the data (`kept` false) and there
@@ -54,24 +46,23 @@ export function tellIfDataNotKept(kept: boolean, backUp: (at?: RequestAnswerAt) 
   if (kept || readStored(KEEP_DATA_NOTE_KEY) === KEEP_DATA_NOTE_SAID || changesSinceBackup() === 0) return;
   // One storage message at a time: after a problem this page load, this waits for a later start (story M7).
   if (isWaiting('storage') || storageProblemReported()) return;
+  const clues = riskClues();
   const said = () => void writeStored(KEEP_DATA_NOTE_KEY, KEEP_DATA_NOTE_SAID);
   ask({
     id: 'storage',
-    message: notKeptMessage(),
+    message: notKeptMessage(clues),
     label: 'Back up now',
     run: (at) => {
       said();
       backUp(at);
     },
     dismissed: said,
-    atRisk: true,
+    // Only the seven days are soon enough to be said before a chapter ends.
+    atRisk: deletesAfterSevenDays(clues),
   });
 }
 
-/** What the note says, by where HiLight is open. */
-function notKeptMessage(): string {
-  const place = currentPlace();
-  if (place === 'ios-browser') return NOT_KEPT_IN_SAFARI;
-  if (place === 'ios-home-screen' || (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone)').matches)) return NOT_KEPT_ON_HOME_SCREEN;
-  return NOT_KEPT;
+/** What the note says: what to do about the seven days where they are counted, and what a backup does elsewhere. */
+export function notKeptMessage(clues: RiskClues): string {
+  return deletesAfterSevenDays(clues) ? `${BEFORE_A_LONG_BREAK} ${whyBeforeALongBreak(clues)}` : `Some of your words are not in a backup yet. ${whyBackUp(clues)}`;
 }

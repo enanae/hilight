@@ -43,8 +43,32 @@ export function createOnScreen({ shown, arrival, sectionIndex, busy, parts, inde
     return opened !== null && typeof opened === 'object' && 'fraction' in opened ? opened : {};
   }
 
+  /** The section last asked for, null until it is known which, and where in it: see headedFor. */
+  let asked: { sectionIndex: number | null; arrival: Arrival } | null = null;
+
   return {
     words,
+
+    /** A section starts to load; returns which, as it was given. */
+    goingTo(target: number | null | Promise<number | null>, to: Arrival): number | null | Promise<number | null> {
+      const going: NonNullable<typeof asked> = { sectionIndex: null, arrival: to };
+      asked = going;
+      const known = (index: number | null) => (going.sectionIndex = index);
+      return target instanceof Promise ? target.then(known) : known(target);
+    },
+
+    /** The place that will be shown once the section being loaded is there, or null when none is or the book is only being opened. */
+    headedFor(): ReadingPlace | null {
+      if (!busy() || arrival() === null) return null;
+      const { sectionIndex: going = null, arrival: to = 'top' } = asked ?? {};
+      if (going === null || going === sectionIndex()) return null;
+      if (typeof to === 'object' && 'fraction' in to) {
+        const { fraction, ...at } = to;
+        return { sectionIndex: going, scrollFraction: fraction, ...at };
+      }
+      if (typeof to === 'object' && 'fragment' in to) return { sectionIndex: going, scrollFraction: 0, fragment: to.fragment };
+      return { sectionIndex: going, scrollFraction: to === 'bottom' ? 1 : 0 };
+    },
 
     wordsFrom(from: HTMLElement, count: number): HTMLElement[] {
       const spans = shownSpans();

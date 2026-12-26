@@ -24,7 +24,7 @@
 .hl-popup-sheet {
   border-inline: none;
   border-bottom: none;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   padding-top: var(--space-6);
   padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom, 0px));
 }

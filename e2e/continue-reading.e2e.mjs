@@ -70,6 +70,33 @@ export async function afterTheKeysThatCloseABook(ctx) {
   await page.close();
 }
 
+/** A chapter that takes a while to load, as a long one does on a phone, and Home pressed meanwhile. */
+export async function inTheChapterChosenJustBeforeHome(ctx) {
+  const page = await readerOfTwoBooks(ctx);
+  await page.openPlace('Contents');
+  await page.waitFor(() => document.querySelectorAll('#toc-panel.open .toc-link').length > 2, { message: 'the chapters in Contents' });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  const leftWhileLoading = await page.evaluate(async () => {
+    const nextTask = () => new Promise((done) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = done;
+      port2.postMessage(null);
+    });
+    document.querySelectorAll('#toc-panel .toc-link')[2].click();
+    for (const deadline = performance.now() + 5000; !window.__e2e.busy() && performance.now() < deadline; ) await nextTask();
+    const loading = window.__e2e.busy();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', code: 'KeyH', bubbles: true }));
+    return loading;
+  });
+  await page.session.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  assert.ok(leftWhileLoading, 'the chapter was still loading when Home was pressed');
+  await continueOpens(page, READ_LAST, 'after a chapter was chosen');
+  await page.openPlace('Contents');
+  const at = await page.waitFor(() => document.querySelector('#toc-panel.open [aria-current="true"] .toc-name')?.textContent.trim(), { message: 'the chapter marked in Contents' });
+  assert.equal(at, 'La montaña', 'the chapter chosen is the one gone on with');
+  await page.close();
+}
+
 export async function afterAReload(ctx) {
   const page = await readerOfTwoBooks(ctx);
   await page.reload();
@@ -200,8 +227,8 @@ export async function afterTheBookIsFinished(ctx) {
   await page.close();
 }
 
-/** A look at the last story of the free book does not finish the book (simulated reader, 25 Dec 2026). */
-export async function afterALookAtTheLastStory(ctx) {
+/** The last story of the free book, opened from Contents by a new reader. */
+async function openTheLastStory(ctx) {
   const page = await ctx.newPage();
   await page.goto(ctx.appUrl);
   await page.waitFor(() => document.querySelector('.start-language .ink-pill'), { message: 'the language question' });
@@ -213,11 +240,37 @@ export async function afterALookAtTheLastStory(ctx) {
   await page.evaluate((title) => [...document.querySelectorAll('#toc-panel .toc-name')].find((name) => name.textContent.trim() === title).scrollIntoView({ block: 'center' }), last);
   await page.settled();
   await page.goToChapter(last);
+  return page;
+}
+
+/** A look at the last story of the free book does not finish the book (simulated reader, 25 Dec 2026). */
+export async function afterALookAtTheLastStory(ctx) {
+  const page = await openTheLastStory(ctx);
   // Past the time a page takes to settle after a jump, in which nothing counts as read.
   await page.settled({ atLeast: 1000 });
   await readToTheEnd(page);
   await page.waitFor(() => Object.values(JSON.parse(localStorage.getItem('hilight-book-reading') ?? '{}')).some((book) => book.read.length === 1), { message: 'the last story kept as read' });
   await page.moreBooks();
   await page.waitFor(() => document.querySelector('#upload-area:not(.hidden) .start-band')?.textContent.trim().startsWith('Continue reading'), { message: 'Continue reading as the main button' });
+  await page.close();
+}
+
+/** The free book's stories end before its "About" page: one black button there, and the way on under it on the same tone (six readers, 26 Dec 2026). */
+export async function theEndOfTheFreeBookHasOneMainButton(ctx) {
+  const page = await openTheLastStory(ctx);
+  await page.waitFor(() => window.__e2e.root().querySelector('.hl-book-end .hl-end-next-book') && window.__e2e.root().querySelector('.hl-banner-row-end:not([hidden]) .hl-end-banner:not([hidden])'), { message: 'the end of the book, with a page after it' });
+  await readToTheEnd(page);
+  await page.settled({ atLeast: 500 });
+  const end = await page.evaluate(() => {
+    const root = window.__e2e.root();
+    const fill = (selector) => getComputedStyle(root.querySelector(selector)).backgroundColor;
+    const area = root.querySelector('.hl-book-end-area').getBoundingClientRect();
+    const row = root.querySelector('.hl-banner-row-end').getBoundingClientRect();
+    return { next: fill('.hl-end-next-book'), goOn: fill('.hl-end-banner'), area: fill('.hl-book-end-area'), row: fill('.hl-banner-row-end'), gap: row.top - area.bottom, sides: [row.left - area.left, area.right - row.right] };
+  });
+  assert.notEqual(end.goOn, end.next, 'only Choose your next book is black');
+  assert.equal(end.row, end.area, 'the row under the end has its tone');
+  assert.ok(Math.abs(end.gap) <= 1, `no strip of the page between them (${end.gap} px)`);
+  assert.ok(end.sides.every((d) => Math.abs(d) <= 1), `as wide as the end (${end.sides})`);
   await page.close();
 }

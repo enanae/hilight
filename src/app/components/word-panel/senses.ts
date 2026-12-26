@@ -87,12 +87,19 @@ function lettersLast(senses: readonly Sense[]): Sense[] {
 function lemmaFirst(entry: DictionaryEntry, follows: string | undefined): boolean {
   const lemma = lemmaOf(entry, entry.word)?.toLowerCase();
   const followed = follows?.toLowerCase();
-  if (participleWithMeaning(entry)) return false;
+  if (participleWithMeaning(entry) || differsInCapitals(entry)) return false;
   if (lemma !== undefined && followed === lemma) return true;
   if (followed !== undefined && entry.lemmaDefinitions?.some((d) => d.of?.toLowerCase() === followed)) return true;
   if (followed !== undefined && followed === entry.word.toLowerCase()) return false;
   return entry.definitions[0]?.formOf ?? false;
 }
+
+/**
+ * Whether the dictionary form is only the same letters with other capitals, and the word has a meaning of its own: it is
+ * no form of the other word (goat was "a member of the government of all the talents", GOAT's; 25 Dec 2026).
+ */
+const differsInCapitals = (entry: DictionaryEntry): boolean =>
+  entry.lemma !== undefined && entry.lemma !== entry.word && entry.lemma.toLowerCase() === entry.word.toLowerCase() && entry.definitions[0]?.formOf !== true;
 
 /**
  * Whether the word is a participle with a meaning of its own under the same heading: ذَاهِب is "active participle of

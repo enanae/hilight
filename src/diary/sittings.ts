@@ -26,6 +26,7 @@
 import { searchFold } from '../text/word-key';
 import { TIME_AWAY_MS } from '../time-away';
 import { onRetrySaving, readStored, removeStored, saveFailed, storedOnce } from '../storage';
+import { betweenTabs, type StoredRows } from '../other-tabs';
 import { getSittings, writeSittingRows } from './db';
 import { isStoredLevel, UNKNOWN, type Level } from '../types';
 
@@ -397,6 +398,7 @@ let held: Sitting[] | null = null;
 let written = new Map<string, Sitting>();
 let loading: Promise<Sitting[]> | null = null;
 let loaded = false;
+const hearers = new Set<(all: Sitting[]) => void>();
 
 /** The localStorage copy kept before R22 (or put there by an older version since), or null. */
 function legacySittings(): Sitting[] | null {
@@ -444,6 +446,32 @@ export function loadSittings(): Promise<Sitting[]> {
   return loading;
 }
 
+/** Each tab holds the whole diary and writes the sittings read in it: the others take those over (see other-tabs.ts). */
+const tellOtherTabs = betweenTabs('hilight-diary', ({ rows }) => void loadSittings().then((all) => takeOver(all, rows)));
+
+function takeOver(all: readonly Sitting[], rows: StoredRows['rows']): void {
+  const byId = new Map((held ?? all).map((s) => [s.id, s]));
+  for (const [id, row] of rows) {
+    // Changed here and not written yet: this tab's own change is written over the other's.
+    if (byId.get(id) !== written.get(id)) continue;
+    const sitting = cleanSitting(row);
+    if (sitting?.id === id) {
+      byId.set(id, sitting);
+      written.set(id, sitting);
+    } else if (row === null) {
+      byId.delete(id);
+      written.delete(id);
+    }
+  }
+  held = [...byId.values()].sort((a, b) => a.start - b.start);
+  for (const hear of hearers) hear(held);
+}
+
+/** Hear when another tab has changed the diary, with every sitting there is then. */
+export function onSittingsElsewhere(hear: (all: Sitting[]) => void): void {
+  hearers.add(hear);
+}
+
 /** Keep the sittings (in memory at once, in the database after); a write that fails is said and tried again (storage.ts). */
 export function writeSittings(sittings: readonly Sitting[]): void {
   held = sittings.slice(-MAX_SITTINGS);
@@ -474,6 +502,7 @@ function writeHeld(): Promise<boolean> {
     for (const s of put) written.set(s.id, s);
     for (const id of removed) written.delete(id);
     storedOnce();
+    tellOtherTabs({ language: '', rows: [...put.map((s): [string, Sitting] => [s.id, s]), ...removed.map((id): [string, null] => [id, null])] });
     return true;
   });
   return writing;

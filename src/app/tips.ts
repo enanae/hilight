@@ -14,7 +14,8 @@
  * 2026-12-02) belongs to a reader who knows the gestures. Help turns tips on and off.
  */
 import { computed, signal } from '@preact/signals';
-import { readStored, writeStored } from '../storage';
+import { keptSetting, onceChosen } from '../kept-setting';
+import { readStored } from '../storage';
 import { gestureScheme, tapGivesMeaning } from './gesture-scheme';
 import { firstLevelName, nextLevelOnPath } from './level-order';
 import { levels, rtlShown, verticalShown } from './state';
@@ -132,8 +133,7 @@ interface Stored {
   done: TipEvent[];
 }
 
-function readTips(): Stored {
-  const raw = readStored(TIPS_KEY);
+function tipsIn(raw: string | null): Stored {
   if (raw === null) return { off: readStored(OLD_HINT_KEY) !== null, done: [] };
   try {
     const value = JSON.parse(raw) as Partial<Stored>;
@@ -143,11 +143,10 @@ function readTips(): Stored {
   }
 }
 
-const state = signal<Stored>(readTips());
+const state = keptSetting<Stored>(TIPS_KEY, onceChosen({ read: tipsIn, write: (tips) => JSON.stringify(tips) }));
 
 function save(next: Stored): void {
   state.value = next;
-  writeStored(TIPS_KEY, JSON.stringify(next));
 }
 
 /** How the reader touches the page now. */

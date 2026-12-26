@@ -16,7 +16,7 @@ const TOUCH_ANSWER_MS = 20_000;
 const SLOW_TOUCH_MS = 3000;
 
 /** How long a finger is held still for the app to take it as a hold and not a tap. */
-const HOLD_MS = 650;
+const HOLD_MS = 700;
 
 /**
  * How long past its own limit a wait still gives the page to answer: a page busy for some seconds answers late, and one

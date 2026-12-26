@@ -102,6 +102,10 @@
   --radius-sm: 4px;
   --radius: 8px;
   --radius-lg: 12px;
+  /* A sheet's top corners, and those of the page's own card. */
+  --layer-radius: 20px;
+  /* Laid over a place while a sheet inside it is open. */
+  --dim: rgb(0 0 0 / 0.28);
   --radius-pill: 999px;
   --z-panel: 100;
   --z-menu: 200;

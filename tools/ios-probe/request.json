@@ -1,9 +1,7 @@
 {
-  "branch": "claude/project-thread-et4qiv",
-  "why": "Typing in every text field with a real finger and keyboard: dev before the correction of small text fields, and with it",
+  "branch": "claude/project-thread-hnr5mb",
+  "why": "A tab closed by the phone comes back with its own book: kept in the history entry too, since sessionStorage was empty",
   "runs": [
-    { "probe": "typing.js", "pack": "es" },
-    { "probe": "typing.js", "pack": "es", "app": "5c93ae59d7c69e938b109d8bf5c1fa2c10eec6bc" },
-    { "probe": "safari-walk.js", "pack": "es-reading" }
+    { "probe": "two-tabs.js", "pack": "ko-ja-busy-closed" }
   ]
 }

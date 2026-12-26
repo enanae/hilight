@@ -20,7 +20,7 @@ import { markedLine } from '../../marked-line';
 import { useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { layParadigm, type LaidGrid, type LaidTable } from '../../../forms/paradigm-layout';
 import { ownTables, type ParadigmTable } from '../../../forms/paradigms';
-import { pickedSense, pickSense } from '../../sense-picks';
+import { definitionsPicked, pickDefinition } from '../../picked-definition';
 import { useParadigms } from './use-paradigms';
 import { registryTables } from '../../../phrases/forms';
 import type { Book, Level, LookupResult } from '../../../types';
@@ -33,15 +33,14 @@ import { formatCount } from '../../format';
 import { levelSetBy } from '../../level-source';
 import { reader } from '../../book-reader';
 import { showError, wordSplitting } from '../../state';
-import { readingOf } from '../../../text/word-reading';
 import { normalizeWord } from '../../../text/tokenizer';
 import { Reading } from '../Reading';
 import { SIDE_BY_SIDE, useMediaQuery } from '../../use-media';
 import { FromSentence } from '../FromSentence';
 import { splitAtWord, useSentenceTranslations, wordFromSentence } from '../../sentence-help';
 import { closestText } from '../../closest-text';
-import { definitionAmong, definitionOf, groupsOf } from '../../shown-definition';
-import { cutShort, useLookup } from './meaning';
+import { definitionAmong, definitionOf, groupsOf, readingShown } from '../../shown-definition';
+import { cutToRow, useLookup } from './meaning';
 import { flatSenses, type ChosenSense } from './define-groups';
 import { useWordTypes, waitsForWordTypes } from '../../../dictionary/word-types';
 import { DefineTab } from './DefineTab';
@@ -130,11 +129,7 @@ export function WordSheet(props: Props): JSX.Element {
   useStartAgain(() => setChanged(0), [group.key]);
   const choose = (text: string) => {
     if (text !== chosen?.sense.text) setChanged((count) => count + 1);
-    pickSense(language, group.key, text);
-    // Picked on the page of a form, a definition of its dictionary word is that word's too: "to provide", picked on
-    // spendet, was lost in the list, which holds spenden (first-hour visits, 25 Dec 2026). A pick it has of its own stays.
-    const owner = groups.find((one) => flatSenses([one]).some(({ sense }) => sense.text === text));
-    if (owner && !owner.own && pickedSense(language, owner.word) === null) pickSense(language, owner.word, text);
+    pickDefinition(language, group.key, text, entry);
     setLinkedTo(null);
   };
   // The chosen definition's own word: the page's word, or the word it is a form of (vino "to come": venir).
@@ -262,10 +257,10 @@ function WordHead(props: {
   // The definition chosen on Define (the reader's pick, or the one a link opened the page on), with its word type and,
   // for a definition of the word it is a form of, that word: "to come · verb · venir".
   const shown = chosen ?? (result?.ok && hasMeanings(result.entry) ? definitionOf(result.entry, { language, word: group.key }, null) : null);
-  const definition = shown && [cutShort(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
+  const definition = shown && [cutToRow(shown.sense.text), [shown.sense.partOfSpeech.toLowerCase(), shown.group.own ? '' : shown.group.word].filter(Boolean).join(' · ')];
   // Read again when the language's analyser starts or changes, which is when a reading can first be given.
   void wordSplitting.value;
-  const reading = readingOf(group.key, language);
+  const reading = readingShown(language, group.key, shown?.sense.text);
   return (
     <div class="vt-word-head">
       <div class="vt-word-title">
@@ -678,7 +673,7 @@ function formsWords(table: ParadigmTable | null, word: string): string[] {
 
 /** The one to show first: the word of the definition chosen on Define, else the dictionary word the reader's picked meaning names, else the first. */
 function likelyWord(words: readonly string[], language: string, key: string, likely: string | null): string | null {
-  const named = pickedSense(language, key)?.trim().match(/\bof\s+(\S+?)[.,;:)]*$/u)?.[1];
+  const named = definitionsPicked(language, key)[0]?.trim().match(/\bof\s+(\S+?)[.,;:)]*$/u)?.[1];
   return [likely, named].find((w): w is string => !!w && words.includes(w)) ?? words[0] ?? null;
 }
 
