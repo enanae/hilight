@@ -8,6 +8,8 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createList, LIST_NAME_MAX, listsOf, listsVersion, setOnList, wordLists } from '../../vocab/word-lists';
+import { useBackCloses } from '../back-closes';
+import { useEscapeCloses } from '../escape';
 import { OWN_WORDS } from '../typing-help';
 
 interface Props {
@@ -15,8 +17,8 @@ interface Props {
   item: string;
   /** Called after the picker's height changed, for a sheet that sizes to what it holds. */
   onResize?: () => void;
-  /** Escape: close the picker (and only the picker). */
-  onClose?: () => void;
+  /** Escape and the phone's Back: close the picker (and only the picker). */
+  onClose: () => void;
 }
 
 export function ListsPicker({ lang, item, onResize, onClose }: Props): JSX.Element {
@@ -26,6 +28,8 @@ export function ListsPicker({ lang, item, onResize, onClose }: Props): JSX.Eleme
   const [naming, setNaming] = useState(false);
   const [name, setName] = useState('');
   const field = useRef<HTMLInputElement>(null);
+  useBackCloses(true, onClose);
+  useEscapeCloses(true, onClose);
   useEffect(() => onResize?.(), [naming, lists.length]);
   useEffect(() => {
     if (naming) field.current?.focus({ preventScroll: true });
@@ -43,12 +47,6 @@ export function ListsPicker({ lang, item, onResize, onClose }: Props): JSX.Eleme
       role="group"
       aria-labelledby="lists-picker-title"
       onClick={(event) => event.stopPropagation()}
-      onKeyDown={(event) => {
-        if (event.key !== 'Escape' || !onClose) return;
-        event.preventDefault();
-        event.stopPropagation();
-        onClose();
-      }}
     >
       <p class="lists-picker-title" id="lists-picker-title">
         Add to your lists

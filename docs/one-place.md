@@ -28,6 +28,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | What every kind of word card and phrase card does | `e2e/lib/card-kinds.mjs` lists the kinds | `e2e/card-rules.e2e.mjs` |
 | How a question before deleting ends: the red button, how long it waits, and “You cannot undo this.” | `src/app/components/DeleteButton.tsx` | `tests/guards/one-place.test.ts` |
 | Whether a level goes on to the next word, for a word and a phrase | `marksMoveOn` in `src/app/word-mode.ts` | `e2e/card-rules.e2e.mjs` |
+| What Escape closes: the last thing opened, and nothing under it | `src/app/escape.ts`, and `src/app/shortcuts.ts` once only a whole place or the word card is open | `tests/sheets-close-alike.test.ts`, `e2e/sheets-close-alike.e2e.mjs` |
 | Whether a place stands beside the book or covers it | `src/app/components/frame/frame-place.ts` | `e2e/landscape.e2e.mjs` |
 | How wide and tall a phone or a computer is | `src/screen-size.ts` | `tests/guards/one-place.test.ts` |
 | Whether the reader is offline | `src/dictionary/network.ts` | `tests/guards/one-place.test.ts` |
@@ -60,8 +61,9 @@ and after, and the lines of app code (`src/`, without tests) that came and went.
 | What Next and Listen do on a guessed name | 2 | 1 | 6 | 45 |
 | How a download is fetched, checked, stored and removed | 10 | 1 folder | 1,039 | 1,149 |
 | What counts as today and yesterday | 7 | 1 | 55 | 65 |
+| What Escape closes, for “Add to your lists” | 2 | 1 | 8 | 6 |
 | Functions that nothing used, held by `tests/guards/unused-exports.test.ts` | | | 255 | 5 |
-| **Together** | | | **1,606** | **1,640** |
+| **Together** | | | **1,614** | **1,646** |
 
 ## Rules that still need one place
 
@@ -69,5 +71,4 @@ The order is the order in which to move them. The reasons are on the page
 [Where HiLight decides things](https://claude.ai/artifact/78XurUmqzuRhRGrrEhat3n).
 
 1. How long the app waits, where a reader can feel it.
-2. What Esc closes.
-3. What the places in the app are called.
+2. What the places in the app are called.

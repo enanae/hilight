@@ -45,6 +45,24 @@ const RULES: readonly Rule[] = [
     still: [],
   },
   {
+    rule: 'what Escape closes (useEscapeCloses)',
+    home: 'src/app/escape.ts',
+    decides: /'Escape'/,
+    still: [],
+    // Whole places and the word card, which come after what escape.ts closes; the names of the keys; fields that put back or keep what was typed; and a sheet that lets the key through.
+    notAbout: [
+      'src/app/shortcuts.ts',
+      'src/app/components/Modal.tsx',
+      'src/app/components/vocab/list-keys.ts',
+      'src/app/components/vocab/use-list-keys.ts',
+      'src/app/action-keys.ts',
+      'src/app/components/NoteField.tsx',
+      'src/app/components/settings/DictionaryChoices.tsx',
+      'src/app/components/word-panel/PhraseDefinition.tsx',
+      'src/app/components/practice/PracticeSheet.tsx',
+    ],
+  },
+  {
     rule: 'how a download arrives, is checked and is given up',
     home: 'src/downloads/fetch-checked.ts',
     decides: /\.getReader\(/,
