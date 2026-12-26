@@ -205,9 +205,9 @@ es	Verb	is
 son	Verb	are
 era	Verb	was
 eran	Verb	were
-fue	Verb	was
+fue	Auxiliary	was
 fue	Verb	went
-fueron	Verb	were
+fueron	Auxiliary	were
 fueron	Verb	went
 ser	Verb	to be
 ser	Noun	being

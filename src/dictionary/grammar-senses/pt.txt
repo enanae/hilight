@@ -86,6 +86,7 @@ pois	Adverb	well, so
 porém	Conjunction	however, but
 contudo	Conjunction	however
 embora	Conjunction	although
+embora	Adverb	away
 se	Conjunction	if
 se	Conjunction	whether
 se	Pronoun	himself, herself, itself, themselves
@@ -210,12 +211,12 @@ bem	Adverb	very, quite
 são	Verb	are
 era	Verb	was
 eram	Verb	were
-foi	Verb	was
+foi	Auxiliary	was
 foi	Verb	went
-foram	Verb	were
+foram	Auxiliary	were
 foram	Verb	went
-fui	Verb	was
-fui	Verb	went
+fui	Auxiliary	I was
+fui	Verb	I went
 ser	Verb	to be
 sou	Verb	am
 somos	Verb	are

@@ -59,7 +59,7 @@ export const ITALIAN = describeReading({
       reflexiveBe: /^(?:(?:mi|ti|si) (?:sono|sei|è|ero|eri|era|erano|sarà|saranno|sia|siano|fosse|fossero|sarei|sarebbe|sarebbero)|ci (?:siamo|eravamo)|vi (?:siete|eravate))$/u,
       be: /^(?:sono|sei|è|siamo|siete|ero|eri|era|eravamo|eravate|erano|sarà|saranno|sia|siano|fosse|fossero|sarebbe|sarebbero|essere)$/u,
       adverbsBetween: new Set('già mai sempre ancora appena più quasi anche'.split(' ')),
-      afterBe: /^(?:(?:ri)?(?:andat|entrat|uscit|venut|partit|salit|sces|cadut|nat)|arrivat|tornat|stat)[oaie]$/u,
+      afterBe: /^(?:(?:ri)?(?:andat|entrat|uscit|venut|partit|salit|sces|cadut|nat)|arrivat|tornat|stat|success|accadut|diventat|rimast|piaciut|riuscit|sparit|scappat)[oaie]$/u,
       participle: /[ts][oaie]$/u,
       nouns: new Set(['torto', 'costi', 'uniti']),
       state: {

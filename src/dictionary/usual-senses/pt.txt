@@ -520,3 +520,5 @@ chão	Noun	floor, ground
 grama	Noun	grass; gram
 frango	Noun	chicken
 carne	Noun	meat; flesh
+despachar	Verb	to send off, to dispatch; despachar-se: to hurry
+sentar	Verb	to sit, to sit down; to seat

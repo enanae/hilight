@@ -988,3 +988,4 @@ piatto	Noun	plate, dish
 piatto	Adjective	flat
 zuppa	Noun	soup
 arrabbiato	Adjective	angry
+ammalare	Verb	to fall ill (ammalarsi)
