@@ -10,7 +10,7 @@ import { keptDefinition, peekDefinition } from '../../../dictionary/definition-m
 import { lookupWord } from '../../../dictionary/lookup';
 import { withCompoundEntry } from '../../../dictionary/compound-entry';
 import type { DictionaryEntry, LookupResult } from '../../../types';
-import { pickedSense } from '../../sense-picks';
+import { definitionsPicked } from '../../picked-definition';
 import { isMeaningBracket } from '../word-panel/senses';
 import { closestText } from '../../closest-text';
 import { definitionOf, firstUsuallyMeant, isRarelyMeant, type WordShown } from '../../shown-definition';
@@ -20,9 +20,14 @@ import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
 
-/** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
+/**
+ * The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. A word
+ * with a meaning of its own is no form of one with other capitals: goat was "a member of the government of all the
+ * talents" (GOAT).
+ */
 function definitionsOf(entry: DictionaryEntry): DictionaryEntry['definitions'] {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
+  const otherCapitals = entry.lemma?.toLowerCase() === entry.word.toLowerCase() && entry.definitions.some((definition) => !definition.formOf);
+  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word && !otherCapitals;
   return inflected && entry.lemmaDefinitions?.length ? entry.lemmaDefinitions : entry.definitions;
 }
 
@@ -42,7 +47,7 @@ function usualDefinition(entry: DictionaryEntry): MainDefinition | undefined {
 
 /** The definition of the reader's word that every screen shows (shown-definition.ts), cut short: "to do, to make". */
 export function shortGloss(entry: DictionaryEntry, shown: WordShown, types: WordTypes | null): string {
-  return cutShort((definitionOf(entry, shown, types)?.sense ?? definitionsOf(entry)[0])?.text ?? '');
+  return cutToRow((definitionOf(entry, shown, types)?.sense ?? definitionsOf(entry)[0])?.text ?? '');
 }
 
 /**
@@ -62,12 +67,25 @@ export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry 
 }
 
 /**
+ * A word's definition cut short for its row: whole where all its senses fit, else as cutShort cuts it. Spanish letra was
+ * read as "letter; handwriting; lyrics" in "la letra era elegante", and was only "letter" in Vocabulary.
+ */
+export function cutToRow(text: string): string {
+  // A colon or a full stop starts an explanation, and a semicolon in a bracket parts no senses.
+  if (/[:.]|\([^)]*;/.test(text)) return cutShort(text);
+  const senses = [...new Set(text.split(';').map(cutShort))].filter(Boolean).join('; ');
+  return senses.length <= GLOSS_MAX && !senses.includes('…') ? senses : cutShort(text);
+}
+
+/**
  * A definition cut short for a row or a part: up to its first semicolon, at most GLOSS_MAX letters, without the
  * brackets that explain it ("short (of little height)" is "short"). A bracket of one or two words after the first
  * word is kept, as it is part of the meaning: Korean 날아오다 is "to fly (here)", and showed "to fly", which is 날다
  * (Ane, 15 Dec 2026).
  */
 export function cutShort(text: string): string {
+  // A definition that is only an explanation stays whole: 頭 in 1頭 is "(counts large animals)".
+  if (/^\([^()]*\)$/.test(text.trim())) return text.trim();
   const plain = text
     .replace(/\([^)]*\)/g, (bracket, at: number) => (at > 0 && isMeaningBracket(bracket) ? bracket : ''))
     .split(/[;:.]/)[0]!
@@ -116,7 +134,7 @@ function pumpRowLookups(): void {
  */
 export function useRowGloss(language: string, word: string, row: RefObject<HTMLElement | null>): string {
   // A pick changes the word everywhere at once (Ane, 10 Dec), also in a row already drawn.
-  const picked = pickedSense(language, word);
+  const picked = definitionsPicked(language, word)[0];
   // The word type text uses most, as the word page lists it first (src/dictionary/word-types.ts).
   const types = useWordTypes(language);
   const glossOf = (entry: DictionaryEntry) => shortGloss(entry, { language, word }, types);

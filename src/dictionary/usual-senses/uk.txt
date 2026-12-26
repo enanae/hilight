@@ -279,6 +279,7 @@
 господар	Noun	owner, host, master
 господарство	economy
 господарський	economic
+готувати	Verb	to prepare; to cook
 граната	Noun	grenade
 гриб	Noun	mushroom; fungus
 гривня	hryvnia

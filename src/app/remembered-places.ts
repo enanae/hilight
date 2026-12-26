@@ -11,6 +11,8 @@ export interface ReadingPosition {
   textOffset?: number;
   /** How far that word's line sat from the top of the page, in lines (reader.ts ReadingPlace.lineShift). */
   lineShift?: number;
+  /** The mark in the section where the chapter chosen starts, when the reader left before it was shown (reader.ts headedFor). */
+  fragment?: string;
 }
 
 export interface BookPosition extends ReadingPosition {
@@ -43,6 +45,7 @@ export function isBookPosition(value: unknown): value is BookPosition {
     e.scrollFraction <= 1 &&
     (e.textOffset === undefined || (Number.isSafeInteger(e.textOffset) && (e.textOffset as number) >= 0)) &&
     (e.lineShift === undefined || (typeof e.lineShift === 'number' && Math.abs(e.lineShift) <= 3)) &&
+    (e.fragment === undefined || typeof e.fragment === 'string') &&
     (e.edition === undefined || typeof e.edition === 'string') &&
     (e.sentence === undefined || typeof e.sentence === 'string') &&
     (e.chapter === undefined || typeof e.chapter === 'string')
@@ -66,7 +69,8 @@ function storedBookPositions(): BookPosition[] {
 export function rememberedPosition(key: string, edition?: string): ReadingPosition | null {
   const entry = storedBookPositions().find((e) => e.book === key && e.edition === edition);
   if (!entry) return null;
-  const { sectionIndex, scrollFraction, textOffset, lineShift } = entry;
+  const { sectionIndex, scrollFraction, textOffset, lineShift, fragment } = entry;
+  if (fragment !== undefined) return { sectionIndex, scrollFraction, fragment };
   if (textOffset === undefined) return { sectionIndex, scrollFraction };
   return lineShift === undefined ? { sectionIndex, scrollFraction, textOffset } : { sectionIndex, scrollFraction, textOffset, lineShift };
 }
@@ -81,7 +85,7 @@ export function positionsOf(key: string): BookPosition[] {
  * read longest ago beyond 200 are dropped. A place given without its text keeps the text kept for it, when it is the
  * same place (a look that left the place as it was, R21 graham-7).
  */
-export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset, lineShift }: ReadingPosition, anchor: PlaceAnchor = {}): void {
+export function rememberPosition(key: string, { sectionIndex, scrollFraction, textOffset, lineShift, fragment }: ReadingPosition, anchor: PlaceAnchor = {}): void {
   const stored = storedBookPositions();
   const edition = anchor.edition;
   const before = stored.find((e) => e.book === key && e.edition === edition);
@@ -90,8 +94,9 @@ export function rememberPosition(key: string, { sectionIndex, scrollFraction, te
   const entry: BookPosition = { book: key, sectionIndex, scrollFraction: Math.min(1, Math.max(0, scrollFraction)) };
   if (textOffset !== undefined) entry.textOffset = textOffset;
   if (textOffset !== undefined && lineShift !== undefined && lineShift !== 0) entry.lineShift = lineShift;
+  if (fragment !== undefined) entry.fragment = fragment;
   if (edition !== undefined) entry.edition = edition;
-  const samePlace = before !== undefined && before.sectionIndex === sectionIndex && before.textOffset === textOffset;
+  const samePlace = before !== undefined && before.sectionIndex === sectionIndex && before.textOffset === textOffset && before.fragment === fragment;
   const sentence = anchor.sentence ?? (samePlace ? before.sentence : undefined);
   const chapter = anchor.chapter ?? (samePlace ? before.chapter : undefined);
   if (sentence) entry.sentence = sentence;

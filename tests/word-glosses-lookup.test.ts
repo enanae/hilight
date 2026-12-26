@@ -88,3 +88,17 @@ describe('a Hindi word in the spelling its dictionary does not have (25 Dec 2026
     }
   });
 });
+
+describe('an inflected Danish compound the table of forms lacks (26 Dec 2026)', () => {
+  it('is found under its dictionary form: vælgermøder and pistolmanden are not cut into two words', async () => {
+    for (const [printed, meaning] of [['vælgermøder', 'election meeting'], ['pistolmanden', 'gunman']] as const) {
+      const result = await lookupWord('da', printed);
+      expect(result.ok && result.entry.definitions[0]?.text).toBe(meaning);
+    }
+  });
+
+  it('is not looked for in short words, which may be English: "coker" is not coke "cocaine"', async () => {
+    const result = await lookupWord('da', 'coker');
+    expect(result.ok).toBe(false);
+  });
+});

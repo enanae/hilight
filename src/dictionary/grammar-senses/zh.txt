@@ -296,6 +296,7 @@
 整个	Determiner	whole, entire
 整個	Determiner	whole, entire
 若	Conjunction	if (formal)
+若	Verb	to be like (formal)
 一切	Pronoun	all, everything
 之中	Postposition	in, among
 左右	Postposition	about, around (after a number)

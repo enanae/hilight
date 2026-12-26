@@ -46,6 +46,16 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(fittingSense(senses('Verb', 'Noun'), null, BEFORE_NOUN)).toBe(1);
   });
 
+  it('reads the few adjectives that stand before their noun in French, Spanish, Italian and Portuguese (une bonne idée)', () => {
+    expect(classInSentence("C'est une ", 'fr', 'bonne', ' idée')).toBe(BEFORE_NOUN);
+    expect(classInSentence('Tuvo una ', 'es', 'buena', ' idea')).toBe(BEFORE_NOUN);
+    expect(classInSentence('È un ', 'it', 'buon', ' amico')).toBe(BEFORE_NOUN);
+    expect(classInSentence('Foi uma ', 'pt', 'boa', ' ideia')).toBe(BEFORE_NOUN);
+    // Any other word there is the noun, with its adjective after it (una casa blanca), and so is a listed word the sentence ends with.
+    expect(classInSentence('Vive en una ', 'es', 'casa', ' blanca')).not.toBe(BEFORE_NOUN);
+    expect(classInSentence("C'est la ", 'fr', 'bonne', '.')).not.toBe(BEFORE_NOUN);
+  });
+
   it('does not make an adjective a noun after an article (the biggest hair)', () => {
     expect(classFromWordBefore('Cathy has the ', 'en', false, 'biggest')).toBeUndefined();
     expect(classFromWordBefore('Cathy has the ', 'en', false, 'hair')).toBe('noun');

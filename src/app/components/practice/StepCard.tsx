@@ -27,6 +27,7 @@ import { PreviousCard } from './PreviousCard';
 import { practiceAnswerHidden } from '../../state';
 import { Reading } from '../Reading';
 import { readingOf } from '../../../text/word-reading';
+import { readingShown } from '../../shown-definition';
 import { bookText } from '../../../text/script';
 import { NO_DEFINITION } from '../word-panel/LookupFailed';
 import { useWordParts } from '../word-panel/use-word-parts';
@@ -374,7 +375,7 @@ export function WordCard(props: WordCardProps): JSX.Element {
   const result = props.result;
   const meant = result?.ok && hasMeanings(result.entry);
   const fromSentence = result !== null && !meant ? wordFromSentence(translations) : null;
-  const reading = readingOf(word, lang);
+  const reading = readingShown(lang, word, meant ? result.entry.definitions[0]?.text : undefined);
   // The word's parts come with the answer, never before it, where they would give it away (WP5, study C2).
   const shownParts = useWordParts(lang, word);
   const parts = shownParts && <WordPartsLine parts={shownParts} lang={lang} class="practice-parts" />;

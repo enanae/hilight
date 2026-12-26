@@ -127,10 +127,49 @@ export function spelledNames(single: readonly (string | null)[]): [number, numbe
  * (高 "tall", 白 "white", 方, 石, 万, 文, 金, 于) are left out.
  */
 const FAMILY_NAMES = new Set(
-  Array.from('王李张刘陈杨赵黄周吴徐孙胡朱林何郭罗梁宋郑谢韩唐冯董萧肖程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎潘杜戴夏钟汪姜范姚谭廖邹熊陆郝孔崔康邱秦江顾侯邵孟龙段雷钱汤尹黎乔贺赖龚齐霍聂宁裴庄颜俞章鲁葛韦毕倪严牛温芦季樊兰殷施陶洪翟骆谷'),
+  Array.from('王李张刘陈杨赵黄周吴徐孙胡朱林何郭罗梁宋郑谢韩唐冯董萧肖程曹袁邓许傅沈曾彭吕苏卢蒋蔡贾丁魏薛叶阎潘杜戴夏钟汪姜范姚谭廖邹熊陆郝孔崔康邱秦江顾侯邵孟龙段雷钱汤尹黎乔贺赖龚齐霍聂宁裴庄颜俞章鲁葛韦毕倪严牛温芦季樊兰殷施陶洪翟骆谷尤虞柳梅祝霍耿焦庞佟'),
 );
 /** The longest name of a person that starts with a family name: 諸葛 and other family names of two are rare. */
 const LONGEST_PERSON = 3;
+
+/** Family names that begin more phrases than names where they stand alone: 曾任 "once held (a post)", 戴著紅帽 "wearing a red hat". */
+const ALSO_A_VERB = new Set(['曾', '戴']);
+/** What a place's name ends with (龙台镇, 韩浜村) and no person's does. */
+const PLACE_ENDS = new Set(Array.from('村镇乡站屯湾园陵寺第'));
+
+/**
+ * Where a family name and two more single characters are a person's name: the [from, to) ranges, over `single` (as in
+ * spelledNames). Only where no dictionary word covers them and neither is among the characters used most alone, so a
+ * family name that is also a word (何 "what", 谢 "to thank") keeps it. bookNames needs a name five times: one met less
+ * often was cut, and 虞知言 read as "surname Yu", "to participate in", "to write down" (novels, 25 Dec 2026).
+ */
+export function personNames(single: readonly (string | null)[], common: ReadonlySet<string>): [number, number][] {
+  const given = (at: number) => at < single.length && single[at] !== null && !common.has(single[at]!);
+  const out: [number, number][] = [];
+  for (let at = 0; at < single.length; at++) {
+    if (single[at] === null || !FAMILY_NAMES.has(single[at]!) || ALSO_A_VERB.has(single[at]!)) continue;
+    if (!given(at + 1) || !given(at + 2) || PLACE_ENDS.has(single[at + 2]!)) continue;
+    out.push([at, at + LONGEST_PERSON]);
+    at += LONGEST_PERSON - 1;
+  }
+  return out;
+}
+
+/**
+ * Every name among a run's single characters: [from, to) ranges in their order. A foreign name of three characters or
+ * more comes before a person's (雷切尔 "Rachel" also starts with a family name), a person's before a foreign name of
+ * two (杜泽宇 is not 杜泽 and 宇).
+ */
+export function namesAmong(single: readonly (string | null)[], common: ReadonlySet<string>): [number, number][] {
+  const free = [...single];
+  const take = (ranges: [number, number][]) => {
+    for (const [from, to] of ranges) free.fill(null, from, to);
+    return ranges;
+  };
+  const long = take(spelledNames(free).filter(([from, to]) => to - from >= LONGEST_PERSON));
+  const persons = take(personNames(free, common));
+  return [...long, ...persons, ...spelledNames(free)].sort((a, b) => a[0] - b[0]);
+}
 
 /**
  * What to say of a word no dictionary has, kept whole because it is a name (spelledNames, bookNames); undefined where

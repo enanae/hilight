@@ -10,6 +10,7 @@
  */
 import type { JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { useStartAgain } from '../../use-start-again';
 import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import type { DictionaryEntry, LookupResult } from '../../../types';
@@ -34,7 +35,7 @@ export function DefineTab(props: {
   const entry = result?.ok ? result.entry : null;
   // The groups the reader opened in full; another word starts with none.
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
-  useEffect(() => setOpened(new Set()), [word]);
+  useStartAgain(() => setOpened(new Set()), [word]);
   return (
     <div class="vt-define">
       <WordNoteTop key={word} word={word} language={language} />

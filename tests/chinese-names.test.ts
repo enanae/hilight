@@ -43,17 +43,26 @@ describe('names found in the book (Chinese splitting, 8 Dec 2026)', () => {
   });
 
   it('keeps a found name whole, read as its characters are', () => {
-    // 駱聞舟 is no foreign name spelled in characters (chinese-names.ts SPELLING), so only the book's names keep it whole.
-    expect(split('駱聞舟說')).toEqual(['駱', '聞', '舟', '說']);
-    setBookNames(['駱聞舟']);
-    expect(split('駱聞舟說')).toEqual(['駱聞舟', '說']);
-    expect(analyser.tokenize('駱聞舟說').find((t) => t.text === '駱聞舟')?.reading).toMatch(/^luò ?wén ?zhōu$/);
+    // 越雲河 is no foreign name spelled in characters (chinese-names.ts SPELLING), so nor does it start with a family name on our list, so only the book's names keep it whole.
+    expect(split('越雲河說')).toEqual(['越', '雲', '河', '說']);
+    setBookNames(['越雲河']);
+    expect(split('越雲河說')).toEqual(['越雲河', '說']);
+    expect(analyser.tokenize('越雲河說').find((t) => t.text === '越雲河')?.reading).toMatch(/^yuè ?yún ?hé$/);
   });
 
   it('keeps a foreign name spelled in characters whole without the book\'s names, read as its characters are', () => {
     setBookNames([]);
     expect(split('辛波薇亞說')).toEqual(['辛波薇亞', '說']);
     expect(analyser.tokenize('辛波薇亞說').find((t) => t.text === '辛波薇亞')?.reading).toMatch(/^xīn ?bō ?wēi ?yà$/);
+  });
+
+  it('keeps a person\'s name of three characters whole on its first page, and no phrase or place that starts like one', () => {
+    setBookNames([]);
+    expect(split('但虞知言走了')).toContain('虞知言');
+    expect(split('由许荣茂先生')).toContain('许荣茂');
+    expect(split('他戴著紅帽')).not.toContain('戴著紅');
+    expect(split('由何人說')).not.toContain('何人說');
+    expect(split('在韩浜村')).not.toContain('韩浜村');
   });
 
   it('takes the common characters from the counts: 的 is one, 薇 is not', () => {

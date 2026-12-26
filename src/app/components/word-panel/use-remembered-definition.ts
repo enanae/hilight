@@ -1,22 +1,23 @@
-import { useEffect } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import { recordDefinition } from '../../encounters';
-import { translateAround, type WordInSentence } from '../../sentence-help';
+
+/** The definition the panel shows; `settled` is false where it is only a guess, `reading` given where it is not the usual one. */
+export interface PanelDefinition {
+  text: string;
+  settled: boolean;
+  reading?: string;
+}
 
 /**
  * Remembers the definition the panel shows for a word in its sentence, so that Vocabulary and Practice show the same
- * one (shown-definition.ts); `settled` is false where it is only a guess. Null for `definition` where the panel shows
- * none of the word's own. Waits until
- * the sentence is translated, where this device can: the translation may still choose another. A panel closed before
- * then leaves nothing, and the other screens read the sentence themselves.
+ * one (shown-definition.ts); null where the panel shows none of the word's own. Remembered as soon as it is shown, and
+ * again when the sentence's translation chooses another: the translation may never come, and a panel is often closed
+ * before it does.
  */
-export function useRememberedDefinition(language: string, word: string, around: WordInSentence | null, definition: string | null, settled: boolean): void {
-  const sentence = around?.sentence ?? null;
-  useEffect(() => {
-    if (sentence === null || definition === null) return;
-    let shown = true;
-    void translateAround(around!, language)
-      .catch(() => null)
-      .then(() => shown && recordDefinition(language, word, sentence, { text: definition, settled }));
-    return () => void (shown = false);
-  }, [language, word, sentence, definition, settled]);
+export function useRememberedDefinition(language: string, word: string, sentence: string | null, definition: PanelDefinition | null): void {
+  const { text, settled, reading } = definition ?? {};
+  // As it is drawn: an effect after the drawing never ran where the reader closed the panel at once on a slow phone.
+  useLayoutEffect(() => {
+    if (sentence !== null && text !== undefined) recordDefinition(language, word, sentence, { text, settled: settled === true, ...(reading !== undefined && { reading }) });
+  }, [language, word, sentence, text, settled, reading]);
 }

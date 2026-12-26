@@ -177,7 +177,11 @@
   <script>
     (function () {
       var title = null;
-      try { title = localStorage.getItem('hilight-last-title'); } catch (e) {}
+      // The book this tab had open (src/tab-book.ts), or in a new tab the one open last.
+      try {
+        var tab = JSON.parse(sessionStorage.getItem('hilight-tab-book')) || (history.state && history.state['hilight-tab-book']);
+        title = tab ? tab.title : localStorage.getItem('hilight-last-title');
+      } catch (e) {}
       // The book's progress strip under its name makes the head taller (running-head.css, --hl-strip-room); on unless
       // hidden. Also for a book opened before the reading screen's code has come (App.tsx, the same page).
       try { if (localStorage.getItem('hilight-top-strip') !== 'hide') document.documentElement.setAttribute('data-boot-strip', ''); } catch (e) {}
