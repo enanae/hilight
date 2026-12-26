@@ -20,9 +20,14 @@ import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
 
-/** The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. */
+/**
+ * The definitions a row's gloss is chosen from: its dictionary form's, for an inflected form, else its own. A word
+ * with a meaning of its own is no form of one with other capitals: goat was "a member of the government of all the
+ * talents" (GOAT).
+ */
 function definitionsOf(entry: DictionaryEntry): DictionaryEntry['definitions'] {
-  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word;
+  const otherCapitals = entry.lemma?.toLowerCase() === entry.word.toLowerCase() && entry.definitions.some((definition) => !definition.formOf);
+  const inflected = entry.lemma !== undefined && entry.lemma !== entry.word && !otherCapitals;
   return inflected && entry.lemmaDefinitions?.length ? entry.lemmaDefinitions : entry.definitions;
 }
 
@@ -42,7 +47,7 @@ function usualDefinition(entry: DictionaryEntry): MainDefinition | undefined {
 
 /** The definition of the reader's word that every screen shows (shown-definition.ts), cut short: "to do, to make". */
 export function shortGloss(entry: DictionaryEntry, shown: WordShown, types: WordTypes | null): string {
-  return cutShort((definitionOf(entry, shown, types)?.sense ?? definitionsOf(entry)[0])?.text ?? '');
+  return cutToRow((definitionOf(entry, shown, types)?.sense ?? definitionsOf(entry)[0])?.text ?? '');
 }
 
 /**
@@ -59,6 +64,17 @@ export function fittingDefinition(part: DictionaryEntry, whole: DictionaryEntry 
   const wholeWords = whole ? [...whole.definitions, ...(whole.lemmaDefinitions ?? [])].map((definition) => definition.text) : [];
   const best = closestText(usualDefinitions(part).map((definition) => definition.text), wholeWords.join(' '));
   return best === null ? usualDefinition(part) : usualDefinitions(part).find((definition) => definition.text === best);
+}
+
+/**
+ * A word's definition cut short for its row: whole where all its senses fit, else as cutShort cuts it. Spanish letra was
+ * read as "letter; handwriting; lyrics" in "la letra era elegante", and was only "letter" in Vocabulary.
+ */
+export function cutToRow(text: string): string {
+  // A colon or a full stop starts an explanation, and a semicolon in a bracket parts no senses.
+  if (/[:.]|\([^)]*;/.test(text)) return cutShort(text);
+  const senses = [...new Set(text.split(';').map(cutShort))].filter(Boolean).join('; ');
+  return senses.length <= GLOSS_MAX && !senses.includes('…') ? senses : cutShort(text);
 }
 
 /**

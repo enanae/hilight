@@ -27,7 +27,7 @@ import { fittingSense, grammarWordSense, type SentenceTranslations } from '../di
 import { sameDefinition } from '../dictionary/wiktionary';
 import { isLetterName } from '../dictionary/letter-names';
 import { tableForm } from '../forms/registry';
-import { grammarWords } from '../phrases/grammar-words';
+import { listedGrammarWords } from '../phrases/grammar-words';
 import { spellingKeyOf } from '../text/word-key';
 import { readingOf } from '../text/word-reading';
 import type { Definition, DictionaryEntry } from '../types';
@@ -253,7 +253,7 @@ function fittingSentence(senses: readonly Sense[], { language, around, translati
 /** The usual definition, where neither the reader nor the sentence says which is meant. */
 function usualDefinition(senses: readonly Sense[], { language, word, around }: WordShown): Choice {
   // HiLight's own short definition, first in the list, already is the grammar word's (round 8).
-  const grammar = !senses[0]?.ownSense && grammarWords(language)(word) ? grammarWordSense(senses, knownLevelWord(language, word)) : -1;
+  const grammar = !senses[0]?.ownSense && listedGrammarWords(language)(word) ? grammarWordSense(senses, knownLevelWord(language, word)) : -1;
   if (grammar >= 0) return { at: grammar, settled: true };
   // A sense the dictionary gives only inside a phrase that does not stand here is not the first guess: Danish bakket
   // in "bakket ud" (backed out) is no "bakke op" (to back up), round 13 (phrase-senses.ts).

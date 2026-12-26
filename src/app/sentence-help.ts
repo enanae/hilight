@@ -30,6 +30,7 @@ import { ownWords, type SentenceTranslations } from '../dictionary/sense-fit';
 import { entryWithPronominal, pronominalFor } from './pronominal-senses';
 import { standsFor } from '../vocab/stands-for';
 import { entryShowing, isDefinitionKnown } from './shown-definition';
+import { primaryLanguage } from '../text/word-key';
 import { MOST_WORDS, sentenceWithout, wordsAdded } from '../dictionary/word-by-translation';
 import { expressionForSentence, expressionUntranslated } from './expression-meaning';
 
@@ -175,6 +176,9 @@ function trusted(word: { sentence: string } | null | undefined, whole: string): 
   return !!word && same(word.sentence, whole);
 }
 
+/** The languages that say with a noun what English says with a verb (SentenceTranslations.nounsForActs). */
+const NOUNS_FOR_ACTS = new Set(['ar']);
+
 /** The sentence's translation and the word's part of it, as far as this page has them, translating nothing; reads translationsVersion. */
 export function knownSentenceTranslations(around: WordInSentence | null, from: string): SentenceTranslations | null {
   if (!around) return null;
@@ -182,13 +186,14 @@ export function knownSentenceTranslations(around: WordInSentence | null, from: s
   const whole = knownTranslation(around.sentence, from, to);
   if (whole === null) return null;
   const clause = clauseAround(around, from);
-  return translationsFrom({
+  const read = translationsFrom({
     whole,
     to,
     word: knownWordTranslation(around.before, around.word, around.after, from, to),
     without: knownTranslation(sentenceWithout(around.before, around.after), from, to),
     inClause: clause ? knownWordTranslation(clause.before, around.word, clause.after, from, to) : undefined,
   });
+  return NOUNS_FOR_ACTS.has(primaryLanguage(from)) ? { ...read, nounsForActs: true } : read;
 }
 
 /** What this page has translated for a word's sentence (null or undefined: not, or not yet). */
