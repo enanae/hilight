@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
 import { AFTER_ARTICLE, BEFORE_NOUN, NOT_A_VERB, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { ANY_BUT_VERB } from '../src/text/verb-or-noun';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
@@ -198,7 +199,7 @@ describe('a word after an article that may also be a pronoun', () => {
     await Promise.all(['es', 'pt'].map(loadGrammarLists));
     expect(read('es', 'El calor de la ', 'llama', '.')).toBe(NOUN_OR_NUMBER);
     expect(read('es', 'La ', 'llama', ' cada noche.')).toBeUndefined();
-    expect(read('es', 'El resto de la ', 'Unión', ' Europea.')).toBeUndefined();
+    expect(read('es', 'El resto de la ', 'Unión', ' Europea.')).toBe(ANY_BUT_VERB); // a name: its senses keep their order
     expect(read('pt', 'Falou com a ', 'conta', ' na mão.')).toBe(NOUN_OR_NUMBER);
   });
 });

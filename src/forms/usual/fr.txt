@@ -318,3 +318,4 @@ vue vue
 étendue étendue
 m m
 dit dire
+vit vivre
