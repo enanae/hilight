@@ -66,13 +66,13 @@ attendre son heure	to bide one's time
 attendre un heureux événement	to be pregnant
 attendu que	given that
 attirer l'attention	to attract attention
-attraper la grosse tête	synonym of prendre la grosse tête
+attraper la grosse tête	to get big-headed
 au bas mot	at least, at the very least, at the lowest estimate
 au beau fixe	excellent, consistently good, stable, set fair, favorable
 au beau milieu de	slap bang in the middle of, smack bang in the middle of, right in the middle of
 au berceau	in (its) infancy, at an early stage
 au besoin	if need be
-au black	synonym of au noir (“off the books, cash in hand, undeclared”).
+au black	off the books, cash in hand
 au bord de	by, beside, next to, on the side of, on the edge of; on the verge of, on the brink of
 au bord du gouffre	on the brink of the abyss, on the verge of ruin
 au bout de	at the end of; (of time) after
@@ -80,7 +80,7 @@ au bout du compte	all things considered, after all, in the end
 au bout du fil	on (receiving end of) the phone
 au bout du rouleau	exhausted, on one's last legs, at the end of one's tether; broke, ruined
 au carré	with hospital corners
-au cas où	in case (+ conditional or subjunctive)
+au cas où	in case, just in case
 au cas par cas	on a case-by-case basis, individually
 au chant du coq	at cockcrow, at the crack of dawn (early in the morning)
 au chaud	in the warm, warm as toast, warm and cosy
@@ -296,7 +296,7 @@ avoir la peau de	to have someone's hide
 avoir la peau dure	to be thick-skinned, to be resilient
 avoir la poisse	to have chronic bad luck
 avoir la science infuse	to have innate knowledge, to know everything without having learnt it first
-avoir la tête ailleurs	Used to say that someone's mind is elsewhere.
+avoir la tête ailleurs	to have one's mind elsewhere
 avoir la vie dure	to die hard, to be well-ingrained, to have legs, to be difficult to get rid of
 avoir le bourdon	to be down in the dumps, to have the blues
 avoir le bras long	to be well-connected, to have influential connections or a large network of acquaintances
@@ -422,7 +422,7 @@ botte à botte	side by side
 botter en touche	to kick into touch; to kick into touch; to avoid a question
 bouche bée	open-mouthed, agape
 boucler la boucle	to come full circle
-bougre de	synonym of espèce de
+bougre de	you damned (idiot, liar)
 bout à bout	end to end
 briller de mille feux	to dazzle, to glitter, to sparkle, to shine brightly
 briller par son absence	to be conspicuous by one's absence
@@ -444,7 +444,7 @@ c'est combien	how much is it?
 c'est de l'hébreu	it's all Greek to me (a phrase indicating that something's impossible to understand)
 c'est du chinois	it's all Greek to me (a phrase indicating that something is impossible to understand)
 c'est du russe	it's all Greek to me (a phrase indicating that something is impossible to understand)
-c'est mort	said when an gathering, party, etc. fails to meet one's expectations; no longer functional
+c'est mort	it's over, there's no chance
 c'est pourquoi	that is why, this is why, which is why, for this reason, therefore
 c'est que	the thing is, it is that
 c'est ça	Confirmation of a question: that's right; that's the one
@@ -638,7 +638,7 @@ d'un seul coup	in one fell swoop
 d'un seul tenant	whole, in one piece, unsegmented
 d'une minute à l'autre	any minute now, any moment now, imminently, very soon
 d'une part	on one hand; for one thing, first, firstly
-d'une seule traite	synonym of d'une traite
+d'une seule traite	in one go
 d'une seule voix	with one voice, in unison, in chorus, unanimously
 d'égal à égal	as equals, between equals
 dal segno	dal segno
@@ -929,7 +929,7 @@ donner le sein	to breastfeed, to nurse
 donner le ton	to set the tone, to set the pace
 donner sa parole	to give one's word, to make a promise
 donner sur	to look out onto
-dont acte	Used at the end of contracts, agreements
+dont acte	duly noted
 dorer la pilule	to gild the pill, to sweeten the pill, to sugarcoat it
 dormir comme un bienheureux	to sleep like a baby, to sleep the sleep of the just
 dormir comme un bébé	to sleep like a baby
@@ -1119,7 +1119,7 @@ en filigrane	between the lines, indirectly, subtly
 en fin de compte	ultimately, at the end of the day, when all is said and done
 en finir	to put an end to something, usually something unpleasant; to commit suicide
 en flèche	sweptwing
-en foi de quoi	in witness whereof (words announcing the concluding clause in deeds)
+en foi de quoi	in witness of which
 en fonction de	as a function of, in terms of; according to, depending on, based on
 en force	in force, in droves, in large numbers
 en forme	^ in form, on form; in the shape of
@@ -1358,12 +1358,12 @@ entrer en vigueur	to come into force, to come into effect
 entrée de gamme	low-end
 envers et contre tous	despite all opposition; against all opposition
 envers et contre tout	despite all opposition; against all opposition; through thick and thin
-envoyer au bain	synonym of envoyer promener
+envoyer au bain	to send packing
 envoyer par le fond	to sink (a ship), to send (a ship) to the bottom
 envoyer son gantelet	throw down the gauntlet
 envoyer sur les roses	to send someone packing
 essuyer les plâtres	to face teething problems, to deal with teething troubles
-est-ce que	Used to introduce a yes-or-no question.
+est-ce que	begins a question (est-ce que tu viens ?: are you coming?)
 et ainsi de suite	and so on, and so forth
 et alors	and then? (asking for further explanation); so what?
 et cetera	et cetera
@@ -1606,7 +1606,7 @@ fumer à la chaîne	to chain-smoke
 fusiller du regard	to look daggers at, to stare daggers at, to throw a death stare at
 gagner du temps	to save time, to gain time
 gagner du terrain	to gain ground
-gagner sa croûte	synonym of gagner son pain (“to earn a living”)
+gagner sa croûte	to earn a living
 gagner sa vie	to earn a living, to make a living
 gagner ses éperons	to win one's spurs, to earn one's stripes
 gagner son bifteck	to bring home the bacon
@@ -2023,7 +2023,7 @@ n'avoir d'yeux que pour	to only have eyes for, to be all eyes for (someone)
 n'avoir de cesse	not to rest until, not to stop until
 n'avoir que faire	To have no interest in; to not care about
 n'avoir rien pour soi	to have nothing going for one, to have nothing
-n'est-ce pas	Used as an expression of affirmation after a statement.
+n'est-ce pas	isn't it?, right?
 n'eût été	if not for
 n'importe comment	haphazardly
 n'importe lequel	any one; no matter which; whichever
@@ -2061,7 +2061,7 @@ noir de monde	black, heaving, packed, crammed, overcrowded
 noir et blanc	black-and-white (displaying images in shades of grey/gray)
 noir sur blanc	in black and white, explicitly
 noircir le tableau	to paint a bleak picture of a situation, to make something seem worse than it really is
-nom d'un chien	synonym of nom de Dieu
+nom d'un chien	damn it!, for goodness' sake
 nom de bleu	my goodness; (oh) my God
 nombre de	quite a few
 non c'est non	no means no
@@ -2329,7 +2329,7 @@ pour être honnête	to tell the truth, truth be told, to be completely honest, t
 pourquoi non	why not? (negative question); why not? (lacking objection)
 pourquoi pas	why not? (negative question); why not? (lacking objection)
 poursuivre en justice	to sue
-poursuivre sur une lancée	synonym of continuer sur une lancée (“keep going on a path”)
+poursuivre sur une lancée	to keep going in the same way
 pourvu que	let's hope (that); provided (that), as long as
 pousser comme des champignons	to crop up all over the place, to sprout up everywhere, to spring up like mushrooms
 pousser des cris d'orfraie	to scream bloody murder, react with horror, squeal
@@ -2527,7 +2527,7 @@ quoi faire	why, how come, what for
 quoi qu'il en coûte	whatever it costs, whatever the cost, whatever it takes
 quoi qu'il en fût	at any rate, in any case, howbeit, anyway, anyhow
 quoi qu'il en soit	be that as it may, at any rate, in any case, howbeit, anyway, anyhow
-quoi que	whatever (+ subjunctive)
+quoi que	whatever, no matter what
 quoi que ce soit	anything (at all)
 raccrocher au nez	to hang up abruptly or rudely
 raccrocher les crampons	to hang up one's boots, to hang up one's fiddle
@@ -2536,7 +2536,7 @@ rafraîchir la nuque	to cut hair short
 raide comme la justice	stiff as a poker, stiff as a board
 raide comme un passe-lacet	stiff as a poker; broke, penniless
 ramasser le gantelet	take up the gauntlet
-rangé des bécanes	synonym of rangé des voitures
+rangé des bécanes	settled down (after a wild life)
 rappeler à l'ordre	to bring to heel; to reprimand
 rapport à	about; because of
 raser les murs	to hug the walls
@@ -2663,7 +2663,7 @@ s'essayer à	to try out
 s'il en est	if ever there was one
 s'inscrire en faux	to challenge, to dispute the validity of; to flatly deny
 s'occuper de	to take an interest in; to deal with, to concern oneself with
-s'offrir en spectacle	synonym of se donner en spectacle
+s'offrir en spectacle	to make a spectacle of oneself
 s'y casser les dents	to come up against a brick wall
 s'étirer les jambes	to stretch one's legs
 s'évanouir dans la nature	to vanish, disappear without a trace, usually to hide or flee something
@@ -2674,7 +2674,7 @@ sacré nom	bloody hell! for God's sake!
 sage comme une image	good as gold, quiet as a mouse
 saigner à blanc	bleed white (cause hardship by cutting supplies off)
 sain et sauf	safe and sound
-saisir aux tripes	synonym of prendre aux tripes
+saisir aux tripes	to move deeply, to hit in the gut
 sait-on jamais	you never know!
 salut l'artiste	hello there!
 sans appel	peremptory; final, indisputable
@@ -2820,7 +2820,7 @@ se prendre de passion	to develop a passion, to be seized by a passion
 se prendre en main	to get a grip on one's life, to take oneself in hand
 se prendre en photo	to take a photo of oneself, to take a selfie
 se péter la gueule	to get drunk, wasted (on drugs); to fall over
-se ranger des bécanes	synonym of se ranger des voitures
+se ranger des bécanes	to settle down (after a wild life)
 se recroqueviller	to curl up (into a ball); to snuggle
 se relaxer	to relax
 se remettre en cause	to question oneself, to engage in self-reflection
@@ -3177,11 +3177,11 @@ têtu comme une mule	stubborn as a mule
 tôt ou tard	sooner or later
 un autre	another, a different; another one, a different one
 un bout de causette	a little chat
-un coup	^ used to soften an order; once, one time
+un coup	^ once, one time; just, quickly
 un de ces jours	one of these days
 un jour	one day, someday (at unspecified time in the past or future)
 un jour ou l'autre	one day, one of these days
-un max	synonym of beaucoup (“a lot”)
+un max	loads, a lot
 un peu	a little, a bit; Used to soften an order or casualize a statement.
 un tant soit peu	a tiny bit, the least bit, the slightest bit, even remotely
 un à un	one by one
@@ -3256,7 +3256,7 @@ zut alors	darn! dang! damn! (used to express mild surprise)
 à bloc	flat out; riding as hard as possible
 à bon compte	cheaply, at a good price, without paying too much; lightly, without much damage
 à bon droit	with good reason, deservedly, legitimately, rightly (so)
-à bon entendeur	Used as an encouragement to the listener to make good use of the information provided.
+à bon entendeur	a word to the wise
 à bon entendeur salut	word to the wise
 à bon escient	wisely, using one's best judgement
 à bon marché	cheaply, at a good price, without paying too much; lightly, without much damage

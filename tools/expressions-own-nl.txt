@@ -66,3 +66,17 @@ op de hoogte zijn	to know about, to be informed
 de voorkeur geven aan	to prefer
 ondanks het feit dat	despite the fact that
 zij het	albeit, although
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+beneden de rivieren	in the south of the Netherlands
+de pineut zijn	to be the one who suffers, to be in trouble
+een kopje kleiner maken	to kill, to bump off
+geen zuivere koffie	fishy, suspicious
+in blijde verwachting	pregnant, expecting
+klop klop	^ knock knock
+naast het net vissen	to miss out, to miss the boat
+om het echie	for real, not just for fun
+stante pede	on the spot, immediately
+te mijnen huize	at my house
+van mijn voeten	my foot!, nonsense
+wel degelijk	definitely, really

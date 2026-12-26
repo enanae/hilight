@@ -643,6 +643,36 @@ describe('a verb before "by" and a verb mood that change what a phrase means (15
     expect(at('poi ci siamo innamorati', 'siamo')).toBeUndefined();
   });
 
+  it('takes a German noun for no verb spelt the same, and "ein Paar" for no "ein paar"', () => {
+    const de = formsOf({ kam: 'kommen' });
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'de', list('de'), de)?.text;
+    expect(at('das Abkommen von Paris gilt', 'Abkommen')).toBeUndefined();
+    expect(at('das kulturelle Leben wird von Vereinen geprägt', 'Leben')).toBeUndefined();
+    expect(at('sie leben von der Rente', 'leben')).toBe('von leben');
+    expect(at('dort stand ein Paar', 'Paar')).toBeUndefined();
+    expect(at('dort standen ein paar Leute', 'paar')).toBe('ein paar');
+  });
+
+  it('finds a German reflexive phrase with words between its pronoun and the rest', () => {
+    const de = formsOf({ macht: 'machen', machte: 'machen' });
+    const at = (sentence: string) => expressionAt(sentence.split(' '), 1, 'de', list('de'), de)?.text;
+    expect(at('er macht sich über sie lustig')).toBe('sich lustig machen');
+    expect(at('sie machte sich große Sorgen')).toBe('sich sorgen machen');
+  });
+
+  it('finds a Spanish phrase of more than six words when joined ones are read as two', () => {
+    expect(expressionAt('Al fin y al cabo es suyo'.split(' '), 1, 'es', list('es'))?.text).toBe('al fin y al cabo');
+  });
+
+  it('leaves a Spanish or Danish phrase that means something else before the next word', () => {
+    const at = (language: string, sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), language, list(language))?.text;
+    expect(at('es', 'votaron antes del día de las elecciones', 'antes')).not.toBe('antes del día');
+    expect(at('es', 'salieron antes del día', 'antes')).toBe('antes del día');
+    expect(at('es', 'una sucesión de malas inversiones', 'malas')).toBeUndefined();
+    expect(at('da', 'han vil tale ud', 'tale')).toBe('tale ud');
+    expect(at('da', 'han vil tale ud på torsdag', 'tale')).toBeUndefined();
+  });
+
   it('reads Portuguese "como se" as "as if" only before the past subjunctive', () => {
     expect(expressionAt(['como', 'se', 'chamam'], 0, 'pt', list('pt'))).toBeNull();
     expect(expressionAt(['como', 'se', 'fosse', 'rei'], 0, 'pt', list('pt'))?.text).toBe('como se');

@@ -668,3 +668,48 @@ så * som möjligt	as … as possible
 # Added 26 Dec 2026: read in 1,000 sentences of modern text (UD PUD), where a shorter one was found in their place.
 en del av	part of; some of
 en del i	a part of
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+där omkring	around there, thereabouts
+fan i mig	damn it, I swear (rude)
+flika in	to put in, to interject
+fälla in	to fold in; to fit in, to insert
+gå på nerverna	to get on someone's nerves
+gå åt helvete	to go to hell, to go badly wrong (rude)
+hinna upp	to catch up with
+hoppsan hejsan	^ whoops, oops
+inte sant	isn't it?, right?
+ja jävlar	^ bloody hell (rude)
+jo tjena	^ yeah right, as if
+jäklar och anåda	^ good heavens, wow
+knyckla till	to crumple up
+larva sig	to fool around, to be silly
+ligga pyrt till	to be in trouble
+ligga risigt till	to be in trouble
+lika goda kålsupare	as bad as each other
+lätta på	to loosen, to ease, to relax
+låt gå	all right then, let it be
+mums filibabba	^ yum, yummy
+nu jävlar	^ now we're really going (rude)
+prutat och klart	and that's final (of a price)
+på senaste tiden	lately, recently
+på sista tiden	lately, recently
+på tok	wrong; far too
+se där	^ look at that, there you are
+skälva som ett asplöv	to shake like a leaf
+slänga sig i väggen	to give up, to be no match
+spä ut	to dilute, to water down
+svimma av	to faint, to pass out
+så in i vassen	terribly, awfully
+ta det piano	to take it easy
+tvi vale	^ ugh, yuck
+undan för undan	little by little, gradually
+utav fan	as hell, extremely (rude)
+utav helvete	as hell, extremely (rude)
+vara till lags	to please (someone)
+vete fan	^ who the hell knows (rude)
+vete fasen	^ who knows, heaven knows
+vette fan	^ who the hell knows (rude)
+vette fasen	^ who knows, heaven knows
+visst fan	^ oh right, damn it (rude)
+vyssan lull	^ hush-a-bye, lullaby

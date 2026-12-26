@@ -122,3 +122,9 @@ hver gang	every time, whenever
 nok en	yet another
 i nærheten av	near, in the vicinity of
 noen gang	ever, at some time
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+fortellende hovedsetning	statement, sentence that tells something
+jo visst	certainly, indeed, of course
+takk og farvel	thanks and goodbye, that's the end of it
+takke fanden	of course, no wonder; thank goodness

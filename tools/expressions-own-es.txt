@@ -77,3 +77,67 @@ contar con	to have, to count on (cuenta con dos piscinas: it has two pools)
 estar de vacaciones	to be on holiday
 no obstante	however, nevertheless
 por tanto	therefore, so
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+verdad es que	the truth is that, actually
+la verdad	the truth; honestly, to be honest
+al día siguiente	the next day, the following day
+de la mano de	hand in hand with; with the help of
+junto con	together with, along with
+junto a	next to, beside; together with
+a la hora de	when it comes to; at the time of
+del mismo	of the same; of it, of him
+dolor de espalda	back pain, backache
+de moda	in fashion, trendy; fashion (a designer, a show)
+en donde	where
+en dónde	where
+así de	this, so (big, tired, simple)
+a cielo descubierto	in the open air
+a full	^ at full speed, flat out
+a las primeras	at the first opportunity
+a mayor abundamiento	furthermore, in addition
+a resultas de	as a result of
+adivina adivinico	riddle me this
+aflojar la lengua	to loosen someone's tongue, to get talking
+ambos a dos	both
+ambos dos	both
+armar un lío	to cause trouble, to make a mess
+ay ay ay	oh dear, oh no
+coger de pendejo	to take for a fool
+dar el tostón	to pester, to bore
+dar lo mismo	to be all the same, to make no difference
+dar por descontado	to take for granted
+de a devis	really, truly
+de a mentis	as a joke, not for real
+de ajuste	^ in addition, on top of that
+de algún modo	somehow, in some way
+de chemís	in addition, on top of that
+de cuña	in addition, on top of that
+de chuparse los dedos	finger-licking good, delicious
+de lo más	incredibly, extremely
+de narices	huge; awfully
+echar a la cara	to throw in someone's face, to reproach
+echar una vista	to have a look, to glance
+en alta voz	out loud
+en andas	carried on people's shoulders; swiftly
+favor de	^ please, kindly
+gratis et amore	for free, for nothing
+hacer la pelotilla	to suck up (to someone)
+lo cual	which
+menda lerenda	yours truly, me
+menos lobos	come off it, don't exaggerate
+mentira cochina	a dirty lie
+para ayer	as soon as possible, right away
+pasa palabra	pass, I don't know
+poco más o menos	more or less, roughly
+reducir a la memoria	to call to mind, to remember
+saltar a la comba	to skip, to jump rope
+sí soy	that's so me
+y bien	^ so?, well?
+írsele el avión	to lose one's train of thought
+írsele el pájaro	to lose one's train of thought
+ítem más	also, furthermore
+póliza de seguro	insurance policy
+seguro de vida	life insurance
+pena de muerte	death penalty
+dar cuenta de	to report, to give an account of; to finish off

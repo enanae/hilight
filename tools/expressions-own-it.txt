@@ -107,3 +107,15 @@ da parte tua	on your part, from you
 da parte sua	on his or her part, from him or her
 da parte nostra	on our part, from us
 da parte loro	on their part, from them
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+a dir tanto	at the very most
+di bello	nice, good (che fai di bello?: what are you up to?)
+er più	the top dog, the best of all
+fare del proprio meglio	to do one's best
+fino da	since, right from
+per l'appunto	exactly, precisely
+quasi quasi	I might just, maybe
+senza che	without
+stare a	to stay and, to keep on
+sì che	really, certainly

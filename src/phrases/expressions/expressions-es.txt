@@ -45,7 +45,7 @@ a cero	^ empty
 a cholón	by the ton; galore
 a ciegas	blindly
 a cielo abierto	in the open (not under a roof)
-a cielo descubierto	synonym of al descubierto (“uncovered”)
+a cielo descubierto	in the open air
 a cien	^ at speed; at top speed
 a ciencia cierta	for sure, for certain, without doubt
 a cobro revertido	collect, reverse-charge (phone call)
@@ -139,7 +139,7 @@ a fuego lento	on a low heat, letting [something] simmer
 a fuego manso	on a low heat, letting [something] simmer
 a fuer de	by virtue of
 a fuerza de	as a result of; by dint of, by
-a full	^ synonym of a tope
+a full	^ at full speed, flat out
 a gatas	crawling
 a gloria	nice; delicious
 a golpe de	by dint of, through lots of
@@ -188,7 +188,7 @@ a la final	^ in the end
 a la fuerza	^ against one's will; forcibly
 a la garduña	at random; randomly or haphazardly
 a la greña	at loggerheads
-a la hora de	with regard to (concerning); when it comes to
+a la hora de	when it comes to; at the time of
 a la inclemencia	exposed to the elements
 a la inglesa	sidesaddle
 a la intemperie	out in the open, outdoors, under the stars
@@ -237,7 +237,7 @@ a las bravas	recklessly
 a las claras	clearly
 a las justas	barely, hardly, scarcely, by the skin of one's teeth
 a las maravillas	marvelously, swimmingly
-a las primeras	synonym of a las primeras de cambio
+a las primeras	at the first opportunity
 a las quinientas	occasionally; every now and then; very late or tardily
 a lo bestia	to the full; hard; like crazy
 a lo bobo	without a care in the world
@@ -279,7 +279,7 @@ a marchas forzadas	against the clock; as quickly as possible
 a mares	In great quantity
 a matacaballo	like a bat out of hell
 a matar	^ at each other's throats
-a mayor abundamiento	synonym of además
+a mayor abundamiento	furthermore, in addition
 a media asta	at half-mast
 a media ración	on limited rations
 a media voz	under one's breath, quietly
@@ -392,7 +392,7 @@ a remolque	on tow; by force
 a renglón seguido	next, thereafter; after that
 a renta	rented; in a rental
 a reserva de	save; except
-a resultas de	synonym of de resultas de (“as a result of”)
+a resultas de	as a result of
 a riesgo de	at the risk of; risking; on the verge of
 a riesgo de que	at the risk of; for fear that
 a rompe y raja	by storm most violently
@@ -535,13 +535,13 @@ ad pédem lítterae	to the letter
 adelantado a su época	ahead of one's time
 además de	as well as; in addition to, besides, along with
 adentro de	within, inside
-adivina adivinico	Used when introducing a riddle: riddle me this
+adivina adivinico	riddle me this
 adivina qué	guess what
 adiós cará	oh my God, ay, chihuahua, bloody hell; wow, dammit
 adornar la frente	to cheat on somebody
 aflojar el bolsillo	to cough up; to pay up
 aflojar la bolsa	to pay up; to cough up
-aflojar la lengua	synonym of soltar la lengua
+aflojar la lengua	to loosen someone's tongue, to get talking
 aflojar las riendas	to loosen up (act less seriously)
 agarrar de pato	to mock (someone)
 agarrar el gusto	to take a liking
@@ -601,6 +601,7 @@ al detalle	in detail
 al dinero	in cash
 al doble	doubly
 al día	a day, per day; up to date
+al día siguiente	the next day, the following day
 al exterior	outside, outwards (without a certain confine; outside the house); abroad
 al favor	please
 al filo de	around (a time)
@@ -698,8 +699,8 @@ alrededor de	about, approximately; around
 alterar los nervios	to get on someone's nerves; to put on edge; [with le] to become on edge
 alzar el dedo	to give the finger (make an obscene gesture)
 alzar el vuelo	to take flight (of a bird)
-ambos a dos	synonym of ambos (“both”)
-ambos dos	synonym of ambos (“both”)
+ambos a dos	both
+ambos dos	both
 amén de	as well as, not to mention
 anda que no	hell yes, hell yeah, you'd better believe it
 andando el tiempo	down the line (at a later date)
@@ -739,7 +740,7 @@ aquí hay tema	someone could well be in (with a chance of having sex)
 aquí y allí	here and there
 arar en el mar	to plow the sands
 armar hasta los dientes	to arm to the teeth
-armar un lío	synonym of armarse un lío (“to get into a mess”)
+armar un lío	to cause trouble, to make a mess
 armarse la gorda	to raise Cain; to raise hell
 armarse la marimorena	to throw a tantrum, to blow one's top, to blow a fuse
 armarse un lío	to get into a mess
@@ -755,7 +756,7 @@ así así	so-so
 así como	as well as; just as
 así como así	willy-nilly; just like that
 así como me ves	believe it or not
-así de	loads of; lots of
+así de	this, so (big, tired, simple)
 así es	that's right; that's how it is
 así o asá	willy-nilly; just like that
 así por así	just like that
@@ -778,7 +779,7 @@ aun así	even so, regardless, anyway, even then, even in that case
 aun cuando	even if; although
 aunque más	^ no matter how, as much as
 avivar el paso	to pick up the pace
-ay ay ay	used to acknowledge a mistake or surprise; whoops-a-daisy
+ay ay ay	oh dear, oh no
 ay de mí	woe is me
 ay ve vos	it's up to you
 añadir leña al fuego	to add fuel to the fire, to pour gasoline on the fire
@@ -953,7 +954,7 @@ claro está	of course, obviously
 codo a codo	side by side
 codo con codo	side by side
 coger con pinzas	to take with a grain of salt
-coger de pendejo	synonym of engañar
+coger de pendejo	to take for a fool
 coger el teléfono	to pick up the phone
 coger la delantera	to take the lead; to overtake
 coger la palabra	to take someone's word for it
@@ -1191,7 +1192,7 @@ dar al público	to release; to drop (a publication etc.)
 dar al traste	to mess up, spoil, ruin
 dar buena cuenta de	to make short work of; to polish off (especially food); to communicate
 dar con sus huesos	to end up, wind up (go to somewhere, especially somewhere not desired)
-dar cuenta de	to finish off
+dar cuenta de	to report, to give an account of; to finish off
 dar de alta	to discharge (to release a patient from the hospital)
 dar de baja	to expel
 dar de comer	to feed
@@ -1207,7 +1208,7 @@ dar el pie	to give the cue; to take the first step; make the first move
 dar el piné	to be cut out for something
 dar el primer paso	to take the first step
 dar el soplo	to blow the whistle, to tip off, to squeal
-dar el tostón	synonym of dar la chapa (“to bug, annoy”)
+dar el tostón	to pester, to bore
 dar en cara	to reproach
 dar en el blanco	to hit the target; to hit the nail on the head
 dar en el clavo	to hit the nail on the head
@@ -1242,12 +1243,12 @@ dar la última pincelada	to give the finishing touches
 dar las gracias	to thank
 dar las tantas	to cause someone to take a long time
 dar las uvas	to cause to take a long time or to go slowly
-dar lo mismo	synonym of dar igual
+dar lo mismo	to be all the same, to make no difference
 dar los buenos días	to greet in the morning; to say hello to (in the morning)
 dar lugar	to give rise to
 dar palos de ciego	to lash out; to stab in the dark
 dar por concluido	to finalise; terminate
-dar por descontado	synonym of dar por supuesto (“to take for granted”)
+dar por descontado	to take for granted
 dar por hecho	to take for granted, assume
 dar por sentado	to take for granted, to assume
 dar por supuesto	to assume, take for granted that something is true, without checking for proof
@@ -1295,9 +1296,9 @@ darse por sentado	to take for granted, to assume
 darse por vencido	to give up, quit, admit defeat
 darse postín	to show off
 darse prisa	to hurry, to hurry up, to get a move on, to be quick, to make haste (to speed up the rate)
-de a devis	synonym of de veras (“really, truly”)
+de a devis	really, truly
 de a mentiras	jokingly; as a joke
-de a mentis	synonym of de a mentiras (“jokingly, as a joke”)
+de a mentis	as a joke, not for real
 de a pie	on foot; rank and file (ordinary or average)
 de a poco	bit by bit; gradually
 de a poquitos	little by little
@@ -1315,10 +1316,10 @@ de ahora en adelante	from now on, henceforth
 de ahora para ahorita	urgently
 de ahí	hence, so, thus; then, next
 de ahí que	thus, for this reason
-de ajuste	^ synonym of además
+de ajuste	^ in addition, on top of that
 de alambre	^ wiry; spindly
 de alguna manera	somehow
-de algún modo	synonym of de alguna manera (“somehow”)
+de algún modo	somehow, in some way
 de alquiler	rented; rental; for rent
 de alto abajo	up and down; from top to bottom
 de alto coturno	upper-crust; high-rate
@@ -1387,12 +1388,12 @@ de categoría	^ important; established; of note
 de ceca en meca	here and there; back and forth
 de cerca	closely, up close
 de ceremonia	ceremonially
-de chemís	synonym of además
+de chemís	in addition, on top of that
 de chichinabo	of little importance
 de chill	relaxed, chill, chilling
 de chiripa	slightly, just, by a small margin, by a little
 de choque	shock; emergency (plan de choque: emergency plan)
-de chuparse los dedos	synonym of para chuparse los dedos (“finger-licking good”)
+de chuparse los dedos	finger-licking good, delicious
 de ciencia ficción	science-fiction (film, story); far-fetched
 de ciento a viento	once in a blue moon
 de ciento en viento	once in a blue moon
@@ -1428,7 +1429,7 @@ de cuenta	important; of stature
 de cuidado	^ real; total; absolute
 de culumbrón	prostrately, especially with hips raised, kneeling, and leaning flatly on the elbows
 de curso legal	of legal tender
-de cuña	synonym of además
+de cuña	in addition, on top of that
 de derecha	right; right-wing; right-leaning
 de derechas	right-wing
 de diario	everyday; daily-use
@@ -1497,6 +1498,7 @@ de juro	fully; soundly; certainly
 de juzgado de guardia	outrageous; unacceptable
 de la hostia	helluva
 de la mano	hand in hand
+de la mano de	hand in hand with; with the help of
 de la misma manera	in the same way, likewise; by the same token
 de la nada	out of nowhere, out of the blue, out of thin air, from nowhere; out of the woodwork
 de la tierra	^ locally made
@@ -1511,7 +1513,7 @@ de llano en llano	loud and clear
 de lleno	totally; fully; right; smack bang
 de lo contrario	otherwise, under different circumstances
 de lo lindo	a great deal
-de lo más	incredibly; hugely (used before an adjective or adverb)
+de lo más	incredibly, extremely
 de locos	crazy; awesome, very good
 de locura	^ extraordinary; out of this world
 de lujo	deluxe, high-end, top-of-the-range; very well, right on
@@ -1547,7 +1549,7 @@ de mil amores	with pleasure; more than happily
 de mil demonios	helluva; brutal
 de milagro	miraculously
 de miranda	^ shirking
-de moda	in fashion; trendy
+de moda	in fashion, trendy; fashion (a designer, a show)
 de modo que	so that, in order that, in such a way as/that, so as to, such that; so
 de modo tal que	such that
 de molde	printed
@@ -1558,7 +1560,7 @@ de más	^ extra; too much, too many
 de mérito	noteworthy; praiseworthy
 de nacimiento	^ from/since birth
 de nada	^ it's nothing, think nothing of it
-de narices	used as an intensifier; huge, big
+de narices	huge; awfully
 de natura	naturally
 de necesidad	out of necessity
 de ninguna forma	by no means; no way
@@ -1781,7 +1783,7 @@ del brazo	by the arm; arm in arm
 del copón	a helluva; mighty
 del demonio	helluva; brutal
 del lado de	on the side of, on someone's side
-del mismo	of it, them (substantive, refers back to a previous word in the text [see usage notes])
+del mismo	of the same; of it, of him
 del mismo modo	similarly, in the same vein
 del montón	common, average, ordinary
 del nabo	unwell, awful; terrible, crappy
@@ -1817,6 +1819,7 @@ doblar la cabeza	to pass away (die)
 doblar la calle	To turn the corner
 doblar la esquina	to go round the corner
 doble o nada	double or quits
+dolor de espalda	back pain, backache
 dorar la píldora	to gild the pill, to sugarcoat the pill
 dormir a pata ancha	to sleep like a log
 dormir a pierna suelta	to sleep like a log
@@ -1844,7 +1847,7 @@ dónde va a parar	by a mile; easily
 echando hostias	extremely fast
 echar a andar	to launch, set up, set in motion
 echar a la calle	to dismiss or fire someone; to evict someone
-echar a la cara	synonym of echar en cara (“to reproach”)
+echar a la cara	to throw in someone's face, to reproach
 echar a perder	to spoil, ruin
 echar a pique	to ruin something; to sink a ship
 echar a suertes	to draw lots
@@ -1894,7 +1897,7 @@ echar un vistazo	to glance, to have a look
 echar una cuerda	to make a rough measurement; to get an idea of the lay of the land
 echar una mano	to lend a hand
 echar una meada	to take a leak, to take a piss
-echar una vista	synonym of echar un vistazo (“to glance, to take a look”)
+echar una vista	to have a look, to glance
 echarse a dormir	to fall asleep
 echarse al agua	to jump/dive into water; to take a leap of faith, to jump in head-first
 echarse al monte	to take to the hills; to go underground
@@ -1926,10 +1929,10 @@ en adelante	from now on, going forward
 en administración	in administration
 en agraz	under development
 en alas de cucaracha	in a difficult situation; tense; uneasy
-en alta voz	synonym of en voz alta (“out loud”)
+en alta voz	out loud
 en alto	high up; upwards
 en alza	on the rise
-en andas	synonym of en volandas (“swiftly, quickly”)
+en andas	carried on people's shoulders; swiftly
 en antecedentes	in the loop; in the know
 en antena	on air
 en apariencia	seemingly; apparently
@@ -2036,12 +2039,12 @@ en detrimento de	at the expense of
 en diferido	pre-recorded/prerecorded, recorded, taped; rebroadcast
 en dirección a	towards
 en directo	live (in real time)
-en donde	synonym of donde (“where”)
+en donde	where
 en dos	^ asunder; in two
 en dos palabras	in a word; in a jiffy
 en dos patadas	effortlessly
 en dos tiempos	two-stroke
-en dónde	synonym of dónde (“where”)
+en dónde	where
 en efectivo	cash, in cash
 en efecto	indeed, in fact, actually
 en ejercicio	incumbent
@@ -2429,7 +2432,7 @@ faltarle un hervor	to be a few sandwiches short of a picnic
 faltarle un tornillo	to have a screw loose
 faltarle un verano	to be a few sandwiches short of a picnic
 faltaría más	don't mention it; you're welcome; of course; for sure
-favor de	^ please (used before the infinitive of a verb); kindly
+favor de	^ please, kindly
 feliz año nuevo	happy New Year
 feliz como un regaliz	happy as a clam, happy as Larry
 feliz como una perdiz	happy as a clam, happy as Larry
@@ -2480,7 +2483,7 @@ gracias a	thanks to, due to
 gracias a dios	thank God
 gracias de antemano	thank you in advance, thanks in advance
 gracias por nada	thanks for nothing
-gratis et amore	synonym of gratuitamente
+gratis et amore	for free, for nothing
 grosso modo	grosso modo
 guardar el bulto	to duck out
 guardar la casa	to hold the fort (at home)
@@ -2550,7 +2553,7 @@ hacer la finta	to pretend
 hacer la gamba	to play the fool; piss around
 hacer la maleta	to pack one's bags; to pack
 hacer la pata	to suck up (to someone)
-hacer la pelotilla	synonym of hacer la pelota
+hacer la pelotilla	to suck up (to someone)
 hacer la pifia	to skip school
 hacer la plancha	to do nothing; to do the bare minimum, to coast
 hacer la puñeta	to bug; piss off; get someone's goat
@@ -2765,13 +2768,13 @@ jugar la última carta	to shoot one's load (expend one's resources)
 jugarse el pellejo	to risk one's life by doing something risky
 jugarse el tipo	to risk life and limb; to risk one's neck
 jugarse la cabeza	to risk one's neck
-junto a	next to, alongside
-junto con	alongside
+junto a	next to, beside; together with
+junto con	together with, along with
 jurar en falso	to lie under oath; to commit perjury
 justo a tiempo	just in time; right on time; right on cue, in the nick of time, right on schedule
 la mar	very; a lot
 la neta	honestly, to be honest
-la verdad	honestly, to be honest
+la verdad	the truth; honestly, to be honest
 ladrar a la luna	to howl at the moon
 ladrar pero no morder	to be all bark and no bite
 lanza en ristre	ready for action; ready to go
@@ -2839,7 +2842,7 @@ llover sobre mojado	to be one thing after another
 llovido del cielo	out of thin air
 llueva o truene	come rain or shine (regardless of the circumstances)
 lo antes posible	as soon as possible
-lo cual	which (referring to a clause, for nouns see el cual)
+lo cual	which
 lo más mínimo	(not) in the slightest, not in the least
 lo que sea	whatever
 lo quieras o no	whether you like it or not
@@ -2896,15 +2899,15 @@ mearse de risa	to piss oneself (laughing)
 media vez	as long as, so long as; once, when, after, as soon as
 medio medio	so-so
 mejor que mejor	much better; even better; better still
-menda lerenda	synonym of menda; yours truly, muggins
+menda lerenda	yours truly, me
 menor de edad	underage (under the age of majority); underage (under 18 years old)
-menos lobos	synonym of menos lobos, Caperucita
+menos lobos	come off it, don't exaggerate
 menos mal	just as well; thank God, luckily
 mentar la madre	to insult someone through the person's mother; to insult seriously; to tear into
 mentir como un bellaco	to lie like a dog
 mentir más que hablar	to lie like a cheap rug; lie like a dog
 mentir por la barba	to lie through one's teeth
-mentira cochina	Used to say something is not true.
+mentira cochina	a dirty lie
 merced a	thanks to
 meter con calzador	to shoehorn
 meter el dedo	to deceive
@@ -3169,7 +3172,7 @@ palmo a palmo	step by step
 para abajo	down; downward
 para aburrir	galore; a shedload
 para andar por casa	quick-fix; shoddy
-para ayer	Used especially when doing a request, asking for something. immediately, without delay
+para ayer	as soon as possible, right away
 para chuparse los dedos	finger-lickin' good
 para colmo	to top it off, to top it all off
 para dar y tomar	all over the place
@@ -3207,7 +3210,7 @@ partirse de risa	to laugh one's head off
 partirse el lomo	to bust one's chops (to work hard)
 partirse los codos	to slog one's guts out; to work one's ass off
 parársele los pelos	for one's hair to straighten up
-pasa palabra	Said when one can't or doesn't want to answer a question.
+pasa palabra	pass, I don't know
 pasado de moda	old-fashioned
 pasado mañana	day after tomorrow
 pasar a cuchillo	to put to the sword
@@ -3250,6 +3253,7 @@ pelar el ajo	to kick the bucket, die; to work hard
 pelar el gallo	kick the bucket; snuff it
 pelar la pava	to gossip; to chitchat
 pelos de punta	hairs of any kind standing on end for any reason
+pena de muerte	death penalty
 pender de un hilo	to hang by a thread; to hang in the balance
 pensar con la cabeza	To use one's head
 pensar en las avutardas	to be away with the fairies
@@ -3286,7 +3290,7 @@ plus ultra	further beyond
 pobre de mí	woe is me!
 poco a poco	little by little, bit by bit, step by step, gradually
 poco a poquito	little by little, bit by bit, step by step, gradually
-poco más o menos	synonym of sobre poco más o menos
+poco más o menos	more or less, roughly
 poco o nada	hardly at all; barely at all
 poder con	to manage; to cope
 poner a caldo	to tell off, scold
@@ -3568,6 +3572,7 @@ punto pelota	end of story, end of discussion
 punto por punto	in detail; meticulously
 puro y duro	downright; plain; out-and-out
 puros dieces	very well
+póliza de seguro	insurance policy
 que aproveche	bon appétit, enjoy your meal
 que chuta	brilliantly; sweetly; damn well perfectly
 que conste	for the record
@@ -3637,7 +3642,7 @@ recoger el guante	to take up the gauntlet
 reconocer el terreno	To do fieldwork; to put out feelers
 recorrer la memoria	to jog one's memory
 redondear el presupuesto	To get by; to make ends meet
-reducir a la memoria	synonym of hacer memoria
+reducir a la memoria	to call to mind, to remember
 referente a	referring to, regarding, concerning
 refrescar la memoria	to refresh someone's memory
 regulín regulán	so-so; not bad; okayish
@@ -3712,7 +3717,7 @@ salirse con la suya	to get one's way, to have one's way
 salirse de madre	to spiral out of control
 salirse del tiesto	to cross the line
 saltar a la cara	to jump out (at you)
-saltar a la comba	synonym of saltar la cuerda (“to jump rope”)
+saltar a la comba	to skip, to jump rope
 saltar de la cama	to jump out of bed
 saltar la cuerda	to jump rope
 saltar por los aires	to explode
@@ -3730,6 +3735,7 @@ sea cual fuere	whatever it is
 seguir el juego	to play along
 seguir el rollo	to go along with, play along with (something)
 seguir la corriente	to go with the flow; to play along, to humor, to humour
+seguro de vida	life insurance
 según y como	exactly in that way; in the exact same way; it depends
 según y conforme	exactly in that way; in the exact same way; it depends
 sentar la cabeza	to get one's act together
@@ -3862,7 +3868,7 @@ sumar peras con manzanas	to mix apples and oranges
 supuesto que	since, inasmuch as
 sálvese quien pueda	every man for himself
 sí mismo	oneself
-sí soy	used as a response when relating to something; that's me, me, relatable
+sí soy	that's so me
 tal como	just as, exactly as; such as
 tal cual	as is, just like that
 tal día como hoy	on this very day (but another year)
@@ -4043,7 +4049,7 @@ ver con buenos ojos	to look favourably on
 ver con malos ojos	To look down on; to be scornful of
 ver el cielo abierto	to see an opportunity; see one's chance
 ver la cara	to trick, to deceive, to hoodwink
-verdad es que	it may be true that; it may be the case that
+verdad es que	the truth is that, actually
 vestirse por los pies	to be a real man
 viajar en el tiempo	to time-travel, to time travel
 viento en popa	auspiciously, smoothly, successfully
@@ -4069,7 +4075,7 @@ vuelta de campana	somersault; (of a car) rollover
 vérselas y deseárselas	to have a tough time (doing something); to find it tough going (to do something)
 vérsele el plumero	to be blindingly obvious
 y así sucesivamente	and so forth
-y bien	^ used to introduce a question, so
+y bien	^ so?, well?
 y gracias	you're welcome! (especially used ironically, when someone doesn't say gracias (“thanks”))
 y medio	and a half; more than (one and a half times)
 y para de contar	and that's all, and that's it, period
@@ -4089,11 +4095,11 @@ ya que estoy	while one is at it
 ya veremos	we'll see; let's see
 ábrete sésamo	open sesame!
 águila o sol	heads or tails
-írsele el avión	synonym of írsele la onda (several senses)
+írsele el avión	to lose one's train of thought
 írsele el baifo	to forget what one was going to say, to lose one's train of thought
-írsele el pájaro	synonym of írsele la onda (several senses)
+írsele el pájaro	to lose one's train of thought
 írsele la olla	to lose one's marbles
 írsele la onda	to lose the plot; to lose sight of an important objective or principle; to forget
-ítem más	synonym of además
+ítem más	also, furthermore
 ñam ñam ñam	nom nom nom
 único e inigualable	one and only

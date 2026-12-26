@@ -5,7 +5,6 @@ den her	this (one)
 det her	this
 være ved at	to be about to; to be busy (doing)
 lægge til side	to put aside
-i forhold til	compared with, in relation to
 det vrimler med	it is swarming with
 når det gælder	when it comes to, as regards
 i løbet af	during, in the course of
@@ -72,7 +71,6 @@ få tag i	to get hold of
 al ære værd	deserving full credit
 langt hen ad vejen	to a large extent
 # Added 15 Dec 2026: Wiktionary phrases the build left out (first definition only points elsewhere, tagged archaic, or grammar words only), ranked by how often they occur in real text and read by hand.
-godt nok	admittedly
 med tiden	in time, gradually
 i sig selv	in itself, per se
 så godt som	as good as, practically
@@ -107,7 +105,6 @@ skifte ud	to replace, to change
 røre i	to stir in
 holde ud	to stand, to bear
 slå fast	to establish, to state firmly
-få på	to put on clothes
 slippe løs	to let loose
 sige fra	to say no, to object
 gøre op	to settle; to sum up
@@ -486,3 +483,47 @@ følges ad	to go together, to keep each other company
 en sur mine	a sour face
 vende om	to turn back
 så * som muligt	as … as possible
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+få lyst til at	to feel like, to want to
+få mod til at	to find the courage to
+få pligt til at	to have to, to be required to
+få tilladelse til at	to be given permission to
+få tid til at	to find time to
+få ordre til at	to be ordered to
+få bemyndigelse til at	to be given the authority to
+få hjælp til at	to get help to
+få besked på at	to be told to
+få mulighed for at	to get the chance to
+få på	to put on (clothes)
+gå af led	to be dislocated (of a joint)
+hvad sker der	what's happening?; what's wrong?
+på sin plads	in its place, in place; appropriate
+slippe af sted med	to get away with
+tale ud fra	to speak from, to speak on the basis of
+ked af det	sad, upset; sorry
+være ked af det	to be sad, to be upset; to be sorry
+være ked af	to be sad about, to be sorry about; to be tired of
+afhænge af	to depend on
+høre til	to belong to, to be one of
+trække sig tilbage	to withdraw, to retreat; to retire
+godt nok	admittedly, it's true; good enough
+ganske vist	admittedly, it's true that
+vel at mærke	mind you, it should be noted
+de damer	ladies
+de herrer	gentlemen
+den dame	that lady; the lady (speaking to her)
+den herre	that gentleman; the gentleman (speaking to him)
+du gamle	old friend, mate
+knald i låget	not right in the head, crazy
+på tro og love	on one's word of honour, solemnly
+finde sig i	to put up with
+bestå af	to consist of
+bryde sig om	to like; to care about
+bryde sig ikke om	to not like, to dislike
+tale ud	to finish speaking; to talk things out
+efterhånden som	as (little by little), while
+tage på	to put on (clothes, weight); to go on, to go to
+tage på ferie	to go on holiday
+i forhold til	compared with; in relation to, regarding
+se ud	to look, to appear, to seem

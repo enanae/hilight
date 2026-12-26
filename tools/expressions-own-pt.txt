@@ -139,3 +139,22 @@ de primeira linha	front-line; first-rate
 anos de idade	years old
 em todo o mundo	all over the world
 nada de novo	nothing new
+# Added 26 Dec 2026: phrases whose definition gave a rare sense only, or only named another phrase, found by reading
+# every phrase explained in modern text, or by reading the list.
+acontecer nas melhores famílias	to happen to the best of us
+até parece	as if!, yeah right
+beber uma	to have a drink
+bem haja	bless you, thank you
+com todas as letras	in so many words, plainly
+e lá vai fumaça	and then some, and a bit
+e tudo	and everything
+nem tchum	not caring at all
+ninguém merece	nobody deserves this, how annoying
+ninguém é de ferro	nobody's made of iron, everyone needs a break
+não está no gibi	incredible, out of this world
+o que quer que	whatever
+podia dormir sem essa	could have done without that
+que meda	ooh, I'm so scared (meant as a joke)
+quero ver	I'd like to see that
+se bem que	although, even though
+só que	but, except that
