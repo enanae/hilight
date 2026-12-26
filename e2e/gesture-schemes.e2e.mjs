@@ -191,3 +191,33 @@ export async function laptopHoldOnABusyPageShowsTheDefinition(ctx) {
 export async function phoneHoldOnABusyPageShowsTheDefinition(ctx) {
   await busyPageHoldShowsTheDefinition(ctx, (page, { x, y }) => pressABusyPage((...event) => page.touch(...event), page, ['touchStart', [{ x, y }]], ['touchEnd', []]));
 }
+
+/**
+ * A quick tap that the page only gets to after the time of a hold, as in a long chapter on a slow phone, is still a
+ * tap: it marks the word. The first test to find this was large:largeSectionTimings (26 Dec 2026), whose click lifted
+ * only once the page had answered, and so was a hold (page.click).
+ */
+async function busyPageTapMarksTheWord(ctx) {
+  const page = await openBook(ctx, 'ring');
+  const casa = await page.wordRect('casa', 0, { scroll: true });
+  await page.evaluate(() => {
+    const LONGER_THAN_A_HOLD_MS = 700;
+    const busy = () => {
+      const until = performance.now() + LONGER_THAN_A_HOLD_MS;
+      while (performance.now() < until);
+    };
+    addEventListener('pointerdown', busy, { capture: true, once: true });
+  });
+  await page.click(casa.x, casa.y);
+  await page.waitFor(() => window.__e2e.levelsOf('casa')[0] === '1', { message: 'the word marked' });
+  assert.equal(await page.evaluate(() => window.__e2e.popup()), null, 'no definition: it was not a hold');
+  await page.close();
+}
+
+export async function laptopTapOnABusyPageMarksTheWord(ctx) {
+  await busyPageTapMarksTheWord(ctx);
+}
+
+export async function phoneTapOnABusyPageMarksTheWord(ctx) {
+  await busyPageTapMarksTheWord(ctx);
+}
