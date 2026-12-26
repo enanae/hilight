@@ -46,11 +46,11 @@
   justify-content: flex-end;
   background: var(--dim);
 }
-/* While the reader writes in the sheet with a phone's keyboard open (use-part-behind-keyboard.ts): it stands on the
+/* While the reader writes in the sheet with a phone's keyboard open (use-out-of-sight.ts): it stands on the
    keyboard, and the row with Close leaves its room to the field; Save and Cancel stay. */
 .practice-sheet-scrim.above-keyboard {
   box-sizing: border-box;
-  padding-bottom: var(--behind-keyboard);
+  padding-block: var(--above-screen) var(--behind-keyboard);
 }
 .above-keyboard > .practice-definitions-sheet {
   max-height: 100%;

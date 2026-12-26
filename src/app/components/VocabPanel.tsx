@@ -37,7 +37,7 @@ import { PhraseView } from './vocab/PhraseView';
 import { usePhraseForms } from './vocab/use-phrase-forms';
 import { useCompactBar } from './vocab/use-fold';
 import { useFoldingBars } from './vocab/use-folding-bars';
-import { usePartBehindKeyboard } from './use-part-behind-keyboard';
+import { useOutOfSight } from './use-out-of-sight';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { LevelFilter } from './vocab/LevelFilter';
 import { ListFilter } from './vocab/ListFilter';
@@ -302,7 +302,7 @@ export function VocabPanel(): JSX.Element {
   const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
   // A search being typed keeps them in sight.
   const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
-  const behindKeyboard = usePartBehindKeyboard(panelElement, FIELDS_IN_THE_LIST, open);
+  const outOfSight = useOutOfSight(panelElement, FIELDS_IN_THE_LIST, open);
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
@@ -366,8 +366,8 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (behindKeyboard ? ' above-keyboard' : '')}
-      style={behindKeyboard ? { '--behind-keyboard': `${behindKeyboard}px` } : undefined}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (outOfSight ? ' above-keyboard' : '')}
+      style={outOfSight ?? undefined}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"

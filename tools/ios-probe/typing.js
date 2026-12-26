@@ -10,7 +10,7 @@
   const only = new URLSearchParams(location.search).get('only');
   const pack = new URLSearchParams(location.search).get('pack');
   const onItsSide = pack === 'es-side';
-  /** The fields low on the screen, whose place must end where the keyboard begins (use-part-behind-keyboard.ts). */
+  /** The fields low on the screen, whose place must end where the keyboard begins (use-out-of-sight.ts). */
   const LOW = ['search in Vocabulary', 'a note in Practice'];
   const fields = pack === 'es-low' ? everyField.filter(({ name }) => LOW.includes(name)) : everyField;
   const { sleep, post, until, report, openTheBook, take, emptyTheDevice, answerForWiktionary } = window.walk;
