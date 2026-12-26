@@ -402,3 +402,32 @@
 مدقع	Adjective	(فقر مدقع) extreme poverty
 كواليس	Noun	(خلف الكواليس) behind the scenes
 إكسسوارات	Noun	accessories
+مستجد	Adjective	new, recent; مستجدات: new developments
+مستجدات	Noun	new developments
+مخرجات	Noun	results, output
+إيش	Pronoun	what (in spoken Arabic)
+ايش	Pronoun	what (in spoken Arabic)
+شنو	Pronoun	what (in spoken Arabic)
+شو	Pronoun	what (in spoken Arabic)
+ليش	Adverb	why (in spoken Arabic)
+شلون	Adverb	how (in spoken Arabic)
+هيك	Adverb	like this, so (in spoken Arabic)
+هلا	Adverb	now; hello (in spoken Arabic)
+لسه	Adverb	still, not yet (in spoken Arabic)
+علشان	Conjunction	because; in order to (in spoken Arabic)
+ابي	Verb	I want (in spoken Arabic)
+ابغى	Verb	I want (in spoken Arabic)
+الجاي	Adjective	next, coming (in spoken Arabic)
+الجاية	Adjective	next, coming (in spoken Arabic)
+إيميل	Noun	email
+ايميل	Noun	email
+إيميلات	Noun	emails
+ايميلات	Noun	emails
+بودكاست	Noun	podcast
+آيفون	Proper noun	iPhone
+سامسونغ	Proper noun	Samsung (a company)
+عبدالله	Proper noun	Abdullah (a first name)
+مكرونة	Noun	pasta, macaroni
+شوربة	Noun	soup
+بلكونة	Noun	balcony
+طلال	Proper noun	Talal (a first name)

@@ -1,7 +1,6 @@
 # Usual senses of ar words where Wiktionary lists another first (tools/build-usual-senses.py).
 آب	Noun	August
 آثار	effect
-آخذ	Adjective	(في) becoming more and more
 آخر	another
 آلة	machine
 آمن	safe
@@ -2332,3 +2331,46 @@
 سيحلق	Verb	to fly, to soar
 دي	Particle	de (in names from other languages)
 دو	Particle	de, du (in names from other languages)
+راح	Verb	to go, to leave
+شاف	Verb	to see
+قابل	Verb	to meet; to interview
+وقف	Verb	to stand; to stop
+شغل	Noun	work, job
+شغل	Verb	to switch on, to operate; to occupy
+مسح	Verb	to wipe, to wipe off; to delete
+سهم	Noun	arrow; share (in a company)
+كتم	Verb	to hide, to keep secret; to mute (a sound)
+حجز	Verb	to book, to reserve; to hold back
+ساعة	Noun	hour; clock, watch
+ظهر	Noun	back; الظهر: noon
+تردد	Verb	to hesitate; to be heard again (of an echo)
+مجسم	Adjective	three-dimensional
+محيط	Adjective	surrounding
+محروم	Adjective	deprived (of something)
+نسخ	Noun	copies; copying
+سلم	Verb	to hand over; to greet
+سلم	Noun	peace; ladder, stairs
+مخرج	Noun	exit; director (of a film)
+طبيعة	Noun	nature; character
+خالد	Proper noun	Khalid (a first name)
+زيد	Proper noun	Zaid (a first name)
+سعد	Proper noun	Saad (a first name)
+فيصل	Proper noun	Faisal (a first name)
+كاظم	Proper noun	Kazim (a first name)
+فهد	Proper noun	Fahd (a first name)
+ناصر	Proper noun	Nasser (a first name)
+وليد	Proper noun	Walid (a first name)
+مهند	Proper noun	Muhannad (a first name)
+نور	Noun	light
+كمل	Verb	to complete, to finish
+خضار	Noun	vegetables
+جنب	Noun	side
+خبز	Noun	bread
+كرم	Noun	generosity
+يومي	Adjective	daily
+ود	Verb	to like, to wish
+أهم	Adjective	more important; most important
+ممثل	Noun	actor; representative
+تاريخ	Noun	history; date
+أجمل	Adjective	more beautiful; most beautiful
+تواصل	Verb	to keep in touch, to communicate; to go on, to continue

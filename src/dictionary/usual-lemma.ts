@@ -51,9 +51,13 @@ const WRITTEN_WITHOUT_VOWELS = new Set(['ar']);
  */
 export async function usualWordWithoutVowels(language: string, spelling: string): Promise<string | null> {
   if (!WRITTEN_WITHOUT_VOWELS.has(primaryLanguage(language))) return null;
-  const word = (await loadUsualForms(language)).get(spelling);
+  const usual = await loadUsualForms(language);
+  const word = usual.get(spelling) ?? usual.get(spelling.replace(BEFORE_A_PRESENT_VERB, ''));
   return word === undefined || word === spelling ? null : word;
 }
+
+/** "And" and the future's س, written onto a verb in the present: وأسمع "and I hear", سأسمع "I will hear". */
+const BEFORE_A_PRESENT_VERB = /^[وف]?س?(?=[أآيتن])/u;
 
 /** How many letters two words share at their start, case ignored. */
 function sharedStart(a: string, b: string): number {
