@@ -92,7 +92,7 @@ rise is no failure. The most held varies a lot between runs of the same code: ad
 
 Found this way (21 Dec 2026): with the translation on the device, each word checked twice whether the engine and its
 model were stored, and Safari loaded those 40 MB of files into memory at each check: about 80 MB more for each word,
-up to 3 GB. Stored files are now looked up once a visit (`src/translate/files.ts`). Rule: never read the Cache API for
+up to 3 GB. Stored files are now looked up once a visit (`src/downloads/file-store.ts`). Rule: never read the Cache API for
 a large file just to see whether it is there more than once a visit.
 
 ## The same work for a small and a large library

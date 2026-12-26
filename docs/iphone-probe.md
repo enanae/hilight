@@ -145,3 +145,18 @@ To compare two versions, let them take turns on one Mac:
 version is on port 4173 and the other on 4174, each with its own storage, and Safari goes from one to the other after
 every load. `version` in each report is `earlier` or `now`. Do not compare figures from two Macs: on 25 December 2026
 the same version was half as slow again on a busier one.
+
+## HiLight left and opened anew in the same tab
+
+`leave-and-return.js` (pack `es-turns`, with an earlier version in `from`) marks a word or types a note, leaves HiLight at
+once and opens it anew: 22 times in each version, from a page of another site, a page of the same site, by Back,
+after another app was opened and Safari closed, and in a second tab beside the first. Safari keeps the page that was
+left, frozen. Each `visit` report says whether the book opened (`opened`), and whether the word, the note and the place
+were kept; a `back` report says whether Safari showed the frozen page again (`frozen`) and whether marking still worked.
+Pack `es-notes` types 40 notes, each in the moment of leaving. Pack `es-notes-turns` does so in two versions that take
+turns at every visit, 0 to 600 ms after the last key; its `lot` reports hold eight visits each. The trace says when, in ms
+after the last key: `put` (the save was begun), `complete`, `pagehide-kept` (Safari keeps the page).
+
+`leave-while-saving.js` (pack `es-turns`, with an earlier version in `from`) leaves HiLight 20 to 1,500 ms after a backup
+of 4,000 words is added, and counts the stored words when HiLight is opened anew or shown again by Back (`saved`: all of
+them or none, and after Back all). `held` means that the page left behind still holds a database.

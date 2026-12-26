@@ -7,7 +7,7 @@ import { closeDatabases, getWords, putWords } from '../src/vocab/db';
 import { loadTableTexts, readManifest, removeTableFiles, storedBytes, type FormsManifest, type FormsStorage, type TableFile } from '../src/forms/download';
 import { formTable, setFormTable } from '../src/forms/registry';
 import { parseFormTable, type FormTable } from '../src/forms/table';
-import { formTableLoads, formTablesManifest, offerFormTable, removeFormTableData, setFormTablesEnabled, useFormsStorage, formTableBytes } from '../src/app/form-tables';
+import { getFormTable, formTableLoads, formTablesManifest, offerFormTable, removeFormTableData, setFormTablesEnabled, useFormsStorage, formTableBytes } from '../src/app/form-tables';
 import { createFormStore, type FormTables } from '../src/phrases/forms';
 import { lookUpForms } from '../src/forms/registry';
 import { useGrammarLists } from '../src/text/grammar-lists';
@@ -137,23 +137,31 @@ describe('downloading a table', () => {
   it('stores nothing from a download that was cut short', async () => {
     const { manifest, storage, cache, state } = await server();
     state.cut = 'forms.es.txt.gz';
-    await expect(loadTableTexts(storage, manifest.languages.es!.files, { download: true })).rejects.toThrow(/received/);
+    await expect(loadTableTexts(storage, manifest.languages.es!.files, { download: true })).rejects.toMatchObject({ reason: 'interrupted' });
     expect(cache.tableFiles()).toEqual([]);
   });
 
-  it('leaves nothing half-stored when the device refuses the second file, and works this time all the same', async () => {
-    const { manifest, storage, cache } = await server();
+  it('works when the device has no room for the second file, which alone is downloaded again the next time', async () => {
+    const { manifest, storage, cache, state } = await server();
     cache.failPuts = 0;
     const files = manifest.languages.nb!.files;
-    // The first put works, the second is refused.
+    // The second file is refused once, whichever of the two arrives first.
     const put = cache.put.bind(cache);
-    let calls = 0;
+    let refused = false;
     cache.put = async (request, response) => {
-      if (++calls === 2) throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      if (!refused && String(request).includes(files[1]!.path)) {
+        refused = true;
+        throw new DOMException('The quota has been exceeded.', 'QuotaExceededError');
+      }
       return put(request, response);
     };
     expect(await loadTableTexts(storage, files, { download: true })).toEqual([NORWEGIAN_WIKTIONARY, NORWEGIAN]);
-    expect(cache.tableFiles()).toEqual([]);
+    expect(cache.tableFiles()).toHaveLength(1);
+    // Half of a table is never taken for the whole.
+    expect(await loadTableTexts(storage, files, { download: false })).toBeNull();
+    state.requests = [];
+    expect(await loadTableTexts(storage, files, { download: true })).toEqual([NORWEGIAN_WIKTIONARY, NORWEGIAN]);
+    expect(state.requests).toEqual([expect.stringContaining(files[1]!.path)]);
   });
 
   it('reads from the device afterwards, without the network, and is removed on request', async () => {
@@ -197,11 +205,11 @@ describe('the table of a book\'s language', () => {
     state.fail = 'forms.es.txt.gz';
     await offerFormTable('es');
     expect(formTable('es')).toBeNull();
-    expect(formTableLoads.value.es).toBe('failed');
+    expect(formTableLoads.value.es).toMatchObject({ kind: 'failed' });
     state.fail = null;
     await offerFormTable('es-ES');
     expect(formTable('es')?.candidates('podía')).toEqual(['poder']);
-    expect(formTableLoads.value.es).toBe('on');
+    expect(formTableLoads.value.es).toEqual({ kind: 'on' });
     expect(formTableBytes.value.es).toBeGreaterThan(0);
   });
 
@@ -406,5 +414,34 @@ describe('a personal pronoun or a preposition is a word of its own', () => {
 
   it('a possessive stays a form of its word, like an adjective', () => {
     expect(lookUpForms(table, 'it', 'sua')?.candidates[0]).toBe('suo');
+  });
+});
+
+describe('a table the reader asks for on the Storage page', () => {
+  it('is downloaded at once, though no book in its language is open, and says how that goes', async () => {
+    const { manifest, storage, cache, state } = await server();
+    useFormsStorage(storage);
+    formTablesManifest.value = manifest;
+    state.offline = true;
+    await getFormTable('es');
+    expect(formTableLoads.value.es).toEqual({ kind: 'failed', reason: 'unreachable' });
+    state.offline = false;
+    const download = getFormTable('es');
+    expect(formTableLoads.value.es).toEqual({ kind: 'loading', progress: null });
+    await download;
+    expect(formTableLoads.value.es).toBeUndefined();
+    expect(cache.tableFiles()).toHaveLength(1);
+    expect(formTableBytes.value.es).toBe(manifest.languages.es!.files[0]!.bytes);
+  });
+
+  it('is not kept when it is removed while it downloads', async () => {
+    const { manifest, storage, cache } = await server();
+    useFormsStorage(storage);
+    formTablesManifest.value = manifest;
+    const download = getFormTable('es');
+    await removeFormTableData('es');
+    await download;
+    expect(cache.tableFiles()).toEqual([]);
+    expect(formTableLoads.value.es).toBeUndefined();
   });
 });

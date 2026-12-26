@@ -18,7 +18,7 @@ describe('the offer of the language pack', () => {
     expect(packWouldHelp('ko')).toBe(true);
     packIs({ kind: 'loading', progress: 0.5 });
     expect(packWouldHelp('ko')).toBe(true);
-    packIs({ kind: 'failed' });
+    packIs({ kind: 'failed', reason: null });
     expect(packWouldHelp('ko')).toBe(true);
     packIs({ kind: 'on' });
     expect(packWouldHelp('ko')).toBe(false);
@@ -29,7 +29,7 @@ describe('the offer of the language pack', () => {
   });
 
   it('has its Download button again after a download that failed', () => {
-    packIs({ kind: 'failed' });
+    packIs({ kind: 'failed', reason: null });
     render(<PackOffer lang="ko" />);
     expect(screen.getByRole('button', { name: /^Download \(\d+ MB\)$/ })).toBeTruthy();
   });

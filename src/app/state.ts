@@ -182,6 +182,7 @@ export {
   languagePackLoading,
   shownBookSplitting,
   analyserDownloaded,
+  analyserLeftovers,
   type AnalyserTiming,
   ANALYSER_TIMINGS_KEY,
   storedTimings,

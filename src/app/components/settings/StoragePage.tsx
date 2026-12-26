@@ -19,7 +19,7 @@ import { PlacedMessage } from '../PlacedMessage';
 import { CardSection, FactRow, SmallAction } from './parts';
 import { RemoveButtons } from './RemoveButtons';
 import { allDownloads, bytesOf, keptBooks, keptFiles, measureStorage, removeDownload, removePart, spaceWith } from './storage-use';
-import type { Download } from './stored-downloads';
+import { bytesTaken, type Download } from './stored-downloads';
 import { useRemoval, type Removal } from './use-removal';
 
 /** The key under which "Remove all" asks, beside the keys of the rows. */
@@ -47,7 +47,7 @@ function Stored({ onGo, files }: { onGo(page: SettingsPage): void; files: readon
   const noun = deviceNoun();
   return (
     <div class="book-page-body settings-rows">
-      <SpaceCard downloads={bytesOf([...here, ...elsewhere])} books={bytesOf(books ?? [])} files={bytesOf(files)} />
+      <SpaceCard downloads={bytesTaken([...here, ...elsewhere])} books={bytesOf(books ?? [])} files={bytesOf(files)} />
       <CardSection title="Downloads for reading offline">
         {here.length === 0 && <p class="storage-none">{`There are no downloads on this ${noun}.`}</p>}
         {here.map((download) => (
@@ -140,12 +140,27 @@ function HintOrQuestion({ hint, question, asking }: { hint: string; question: st
 }
 
 function DownloadRow({ download, removal, onRemove }: { download: Download; removal: Removal; onRemove(): void }): JSX.Element {
-  const { key, name, use, bytes, size, note, get } = download;
+  const { key, name, use, bytes, partly = 0, size, note, get } = download;
   const asking = removal.asking === key;
   if (bytes > 0) {
     return (
       <StoredRow name={name} size={bytes} hint={<HintOrQuestion hint={note ?? use} question={comesByItself(download) ? 'HiLight downloads it again when you need it.' : 'You can download it again here.'} asking={asking} />}>
         <RemoveButtons label={`Remove ${name}`} asking={asking} onAsk={() => removal.ask(key)} onKeep={removal.keep} onRemove={onRemove}>
+          Remove
+        </RemoveButtons>
+      </StoredRow>
+    );
+  }
+  const downloadButton = get && (
+    <SmallAction label={`Download ${name}`} onClick={get}>
+      Download
+    </SmallAction>
+  );
+  if (partly > 0) {
+    const hint = note ?? `Part of it is on this ${deviceNoun()}. Press Download to get the rest.`;
+    return (
+      <StoredRow name={name} size={size} hint={<HintOrQuestion hint={hint} question="You can download it again here." asking={asking} />}>
+        <RemoveButtons label={`Remove ${name}`} asking={asking} onAsk={() => removal.ask(key)} onKeep={removal.keep} onRemove={onRemove} beside={downloadButton}>
           Remove
         </RemoveButtons>
       </StoredRow>
@@ -161,13 +176,7 @@ function DownloadRow({ download, removal, onRemove }: { download: Download; remo
         </span>
       }
     >
-      {get && (
-        <span class="space-part-actions">
-          <SmallAction label={`Download ${name}`} onClick={get}>
-            Download
-          </SmallAction>
-        </span>
-      )}
+      {downloadButton && <span class="space-part-actions">{downloadButton}</span>}
     </StoredRow>
   );
 }
@@ -195,11 +204,11 @@ function useDownloadList(removal: Removal): DownloadList {
   const now = new Map(allDownloads.value.map((download) => [download.key, download]));
   const shown = (before: Download): Download => {
     const download = now.get(before.key);
-    const removed = { ...before, bytes: 0, size: before.bytes, note: removedText(before), get: undefined };
+    const removed = { ...before, bytes: 0, partly: 0, size: before.bytes, note: removedText(before), get: undefined };
     if (removal.isGoing(before.key)) return removed;
     if (download && download.bytes > 0) return download;
     // Its own note says how downloading it again goes, or why that stopped.
-    return { ...removed, note: (!comesByItself(before) && download?.note) || removed.note, get: download?.get };
+    return { ...removed, note: (!comesByItself(before) && download?.note) || removed.note, get: download?.get, partly: download?.partly };
   };
   return {
     here: [...seen.values()].sort((a, b) => b.bytes - a.bytes).map(shown),
@@ -207,7 +216,7 @@ function useDownloadList(removal: Removal): DownloadList {
       .filter((download) => !seen.has(download.key) && (!download.language || download.language === language.value))
       .map((download) => {
         const { key, get } = download;
-        if (removal.isGoing(key)) return { ...download, bytes: 0, get: undefined };
+        if (removal.isGoing(key)) return { ...download, bytes: 0, partly: 0, get: undefined };
         if (download.bytes > 0) return { ...download, note: 'Downloaded. You can use it without the internet.' };
         return {
           ...download,

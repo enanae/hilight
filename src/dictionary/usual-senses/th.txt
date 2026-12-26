@@ -54,7 +54,6 @@
 ขโมย	steal
 ข่มขืน	rape
 ข้าง	beside
-คณะ	faculty
 คนทรง	shaman
 คม	sharp
 ครอบครอง	possession
@@ -96,7 +95,6 @@
 จำนำ	pledge
 จิงโจ้	kangaroo
 จืด	bland
-จุด	point
 จุดหมาย	destination
 จ่า	sergeant
 จ่าย	pay
@@ -132,7 +130,6 @@
 ตะวันตก	west
 ตัน	ton
 ตั้งใจ	intend
-ตา	eyes
 ตำนาน	legend
 ตำบล	subdistrict
 ตำรวจ	police
@@ -217,7 +214,6 @@
 ปริญญา	degree
 ปลอม	fake
 ปศุสัตว์	livestock
-ปืน	gun
 ปูน	mortar
 ป้องกัน	prevent
 ผับ	pub
@@ -230,7 +226,6 @@
 ผู้ใหญ่	mature
 ฝักบัว	shower
 ฝาด	astringent
-พนักงาน	staff
 พบ	find
 พยาน	witness
 พยาบาล	nurse
@@ -318,9 +313,7 @@
 รูป	image
 ร่อน	hover
 ร้องเรียน	complain
-ร้าน	shop
 ลงโทษ	punish
-ลบ	negative
 ลวด	wire
 ละเมิด	violate
 ลับ	secret
@@ -424,7 +417,6 @@
 หน	time
 หนวด	antenna
 หนัง	movie
-หนังสือ	books
 หนี้	debt
 หนู	rat
 หน้าที่	duty
@@ -490,7 +482,6 @@
 เกสร	pollen
 เก็บ	keep
 เก้า	nine
-เขต	district
 เข้าถึง	access
 เครื่อง	machine
 เครื่องเล่น	player
@@ -527,9 +518,7 @@
 เพราะ	because
 เพลา	shaft
 เพิ่ม	increase
-เพื่อน	friend
 เมีย	wife
-เมือง	city
 เมื่อ	when
 เยือกเย็น	cool
 เย็ด	fuck
@@ -538,7 +527,6 @@
 เลน	lane
 เลี้ยง	raise
 เลือกตั้ง	election
-เวที	stage
 เสมอ	always
 เสาร์	saturday
 เสี่ยง	risk
@@ -553,7 +541,6 @@
 แก้	solve
 แก้ตัว	excuses
 แก้ไข	fix
-แจ้ง	inform
 แชร์	share
 แต่	but
 แถลง	announce
@@ -588,12 +575,10 @@
 โสม	ginseng
 ใช่	yes
 ไก่	chicken
-ไข่	eggs
 ไข้	fever
 ไต่	climb
 ไทย	thai
 ไฟฟ้า	electricity
-ไม้	wood
 ไร่	rai
 ไวไฟ	wi-fi
 ไว้	keep
@@ -620,3 +605,55 @@
 โล้น	Adjective	bald
 ไดโนเสาร์	Noun	dinosaur
 ไถ่	Verb	to redeem; to ransom
+เขต	Noun	area, zone; district
+ตา	Noun	eye; grandfather (mother's father)
+ประธาน	Noun	president, chairperson; head
+เมือง	Noun	city, town
+คณะ	Noun	group, team; faculty (of a university)
+ยุโรป	Proper noun	Europe
+อินโดนีเซีย	Proper noun	Indonesia
+ฤดู	Noun	season
+หนังสือ	Noun	book; written document
+ร้าน	Noun	shop, restaurant
+แจ้ง	Verb	to inform, to report
+นิ้ว	Noun	finger, toe; inch
+อภัย	Verb	to forgive, to pardon
+ทำเนียบ	Noun	official residence, government house; list
+ค่อน	Adverb	rather, quite (in ค่อนข้าง)
+วัด	Noun	temple
+วัด	Verb	to measure
+ไข่	Noun	egg
+ไข่	Verb	to lay an egg
+บาร์	Noun	bar, pub
+ภาพพจน์	Noun	image, reputation; figure of speech
+ปืน	Noun	gun
+ตั๋ว	Noun	ticket
+เวที	Noun	stage; forum
+ไม้	Noun	wood; tree; stick
+เหย้า	Noun	home (in เจ้าเหย้า: the home team); house
+ตีน	Noun	foot (rude)
+ล่าช้า	Adjective	delayed, slow
+ชู้	Noun	lover (outside a marriage)
+เตียน	Adjective	cleared, bare; flat
+เช้า	Noun	morning
+พนักงาน	Noun	employee, member of staff
+ทหาร	Noun	soldier; the military
+เพื่อน	Noun	friend
+ทนาย	Noun	lawyer
+หมาย	Verb	to mean; to intend
+จุด	Noun	point, dot, spot
+จุด	Verb	to light (a fire)
+เกี่ยว	Verb	to concern, to be about; to hook
+หมวก	Noun	hat, cap
+ลบ	Verb	to delete, to erase; to subtract
+ลบ	Adjective	negative; below zero
+เยี่ยม	Verb	to visit
+เยี่ยม	Adjective	excellent, great
+บุคลิก	Noun	personality
+นิติบัญญัติ	Adjective	legislative
+ประชุม	Verb	to meet, to hold a meeting
+รายงาน	Verb	to report
+รายงาน	Noun	report
+ตน	Pronoun	self (myself, yourself, himself …)
+ต้องหา	Verb	to be accused of a crime
+เหรียญ	Noun	coin; medal; dollar

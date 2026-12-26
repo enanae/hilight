@@ -14,7 +14,9 @@
  */
 import type { WorkerReply, WorkerRequest } from './bergamot.worker';
 import { endTurn, someoneWaits, takeTurn, type BigWorker, type BigWorkerKind } from '../big-workers';
-import { fetchFiles, pruneStored, removeStored, storedOf, type DownloadProgress, type ExpectedFile } from './files';
+import type { ExpectedFile } from '../downloads/fetch-checked';
+import type { DownloadProgress } from '../downloads/file-store';
+import { fetchFiles, pruneStored, removeStored, storedOf } from './files';
 import { allModelKeys, modelFiles, modelMemoryMb, modelSteps } from './models';
 import { asEngineReadsIt } from './model-text';
 

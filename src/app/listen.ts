@@ -12,7 +12,7 @@ import { lightVisit } from './crash-guard';
 import { canSpeak, listenVoice, speak as speakWithDevice } from '../sound/speech';
 import { builtInVoice, voiceName } from '../voice/voice-table';
 import { play, sayAhead, soundOf, stopVoiceDownload, unlockAudio, voiceDownloadMb, voiceStored } from '../voice/built-in-voice';
-import type { DownloadBytes } from '../translate/files';
+import type { DownloadBytes } from '../downloads/file-store';
 
 /** The language whose voice is being downloaded or is speaking, and how far the download has got (0 to 1); null when idle. */
 export const voiceWorking = signal<{ lang: string; fraction: number | null } | null>(null);

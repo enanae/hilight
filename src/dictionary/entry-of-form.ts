@@ -5,7 +5,7 @@
 import type { DictionaryEntry } from '../types';
 import { putDefinition } from '../vocab/db';
 import { cachedEntry } from './definition-memory';
-import type { Limit } from './limit';
+import type { Limit } from '../limiter';
 import { current } from './kept-definitions';
 import { lacksLemmaDefinitions, addLemmaDefinitions } from './lemma-definitions';
 import { formLookup } from './form-lookup';

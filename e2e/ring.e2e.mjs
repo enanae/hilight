@@ -177,8 +177,16 @@ export async function phoneHoldAndLiftOpensTheDefinition(ctx) {
   const page = await openWith(ctx);
   const at = await page.wordRect('casa', 0, { scroll: true });
   await page.evaluate(() => {
-    window.__lift = { up: 0, shown: 0 };
-    addEventListener('pointerup', () => (window.__lift.up = performance.now()), { capture: true });
+    window.__lift = { up: 0, shown: 0, frames: 0 };
+    const countFrames = () => {
+      if (window.__lift.shown) return;
+      window.__lift.frames += 1;
+      requestAnimationFrame(countFrames);
+    };
+    addEventListener('pointerup', () => {
+      window.__lift.up = performance.now();
+      requestAnimationFrame(countFrames);
+    }, { capture: true });
     new MutationObserver(() => {
       if (!window.__lift.shown && window.__lift.up && document.querySelector('.hl-popup')) window.__lift.shown = performance.now();
     }).observe(document.body, { childList: true, subtree: true });
@@ -190,10 +198,11 @@ export async function phoneHoldAndLiftOpensTheDefinition(ctx) {
   await moveThrough(page, [{ x: at.x + 4, y: at.y + 3 }]);
   await lift(page);
   await page.waitFor(() => window.__e2e.popupLabel() === 'Definition of casa', { message: 'the definition of casa' });
-  const { up, shown } = await page.evaluate(() => window.__lift);
+  const { up, shown, frames } = await page.evaluate(() => window.__lift);
   assert.ok(up > 0 && shown > 0, 'timed');
   ctx.measure('definition after the finger lifts', Math.round(shown - up), 'ms');
-  assert.ok(shown - up < 100, `the definition comes within 100 ms of lifting (${Math.round(shown - up)} ms)`);
+  // Judged in frames, not milliseconds: a machine busy for a moment draws each one later.
+  assert.ok(frames <= 2, `the definition comes at once when the finger lifts, not after a pause (${frames} frames, ${Math.round(shown - up)} ms)`);
   assert.equal(await page.evaluate(() => document.querySelector('.level-ring')), null, 'no ring');
 }
 

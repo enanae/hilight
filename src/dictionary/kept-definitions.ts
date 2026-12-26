@@ -5,7 +5,8 @@
 import type { DictionaryEntry } from '../types';
 import { deleteDefinitionsFrom, putDefinition } from '../vocab/db';
 import { isEarlierShape, memoryKey, remember } from './definition-memory';
-import { limiter, MAX_CONCURRENT, counted } from './limit';
+import { limiter } from '../limiter';
+import { MAX_CONCURRENT, counted } from './limit';
 import { isOnline } from './network';
 import { whenIdle } from '../browser-turns';
 import { lacksLemmaDefinitions, addLemmaDefinitions } from './lemma-definitions';

@@ -176,23 +176,30 @@ export async function aMarkMovesOnAtOnce(ctx) {
   const vivia = await page.wordRect('vivía', 0, { scroll: true });
   await page.click(vivia.x, vivia.y);
   await page.waitFor(() => window.__e2e.labelOf(window.__e2e.popup()) === 'Definition of vivía', { message: 'the popup on vivía' });
-  // Time from the click on Learning to the first frame drawn with the popup on another word.
+  // Frames drawn from the click on Learning until the popup is on another word, with every timer the app sets meanwhile
+  // held back. Not milliseconds: a machine busy for a moment took 110 with no pause in the app (26 Dec 2026).
   await page.evaluate(() => {
-    const timing = (window.__markTiming = { clicked: 0, moved: 0 });
+    const move = (window.__move = { frames: 0, moved: false });
     window.addEventListener('click', () => {
-      timing.clicked = performance.now();
+      const setTimer = window.setTimeout;
+      const held = [];
+      window.setTimeout = (work, ms = 0, ...rest) => (ms > 0 ? held.push([work, ms, rest]) : setTimer(work, ms, ...rest));
       const look = () => {
-        if (window.__e2e.labelOf(window.__e2e.popup()) !== 'Definition of vivía') timing.moved = performance.now();
-        else requestAnimationFrame(look);
+        move.frames += 1;
+        move.moved = window.__e2e.labelOf(window.__e2e.popup()) !== 'Definition of vivía';
+        if (!move.moved && move.frames < 60) return requestAnimationFrame(look);
+        window.setTimeout = setTimer;
+        for (const [work, ms, rest] of held) setTimer(work, ms, ...rest);
+        move.done = true;
       };
       requestAnimationFrame(look);
     }, { capture: true, once: true });
   });
   const learning = await page.evaluate(() => window.__e2e.rect(window.__e2e.button('Learning', '.hl-popup')));
   await page.click(learning.x, learning.y);
-  await page.waitFor(() => window.__markTiming.moved > 0, { message: 'moved on' });
-  const lag = await page.evaluate(() => window.__markTiming.moved - window.__markTiming.clicked);
-  assert.ok(lag < 100, `the popup moves on in the next frame or so, not after a pause: ${Math.round(lag)} ms`);
+  await page.waitFor(() => window.__move.done, { message: 'moved on, or 60 frames drawn' });
+  const { moved, frames } = await page.evaluate(() => window.__move);
+  assert.ok(moved && frames <= 2, `the popup moves on in the next frame or so, not after a pause: ${frames} frames`);
   await page.waitFor(() => window.__e2e.levelsOf('vivía')[0] === '1', { message: 'vivía at Learning' });
   // A second tap marks the word now shown.
   const next = await page.evaluate(() => window.__e2e.labelOf(window.__e2e.popup()).replace('Definition of ', ''));

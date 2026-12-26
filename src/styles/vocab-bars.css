@@ -74,11 +74,11 @@
   justify-content: center;
 }
 
-/* While the reader types in the search with a phone's keyboard open (use-part-behind-keyboard.ts): its contents end
+/* While the reader types in the search with a phone's keyboard open (use-out-of-sight.ts): its contents end
    at the keyboard, and the level row and Close, which need no reach then, leave their room to the words found. */
 .vocab-panel.above-keyboard {
   box-sizing: border-box;
-  padding-bottom: var(--behind-keyboard);
+  padding-block: var(--above-screen) var(--behind-keyboard);
 }
 .vocab-panel.above-keyboard > .vt-bottom > .vt-levels,
 .vocab-panel.above-keyboard > .frame-last {

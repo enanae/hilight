@@ -5,7 +5,7 @@
  * Without the variable no language has a built-in voice, and Listen uses the device's voices only.
  */
 import { currentPlace } from '../home-screen';
-import type { ExpectedFile } from '../translate/files';
+import type { ExpectedFile } from '../downloads/fetch-checked';
 import table from './voices.json';
 import { primaryLanguage } from '../text/word-key';
 

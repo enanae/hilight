@@ -12,12 +12,13 @@ import { grammarSensesSettled, loadGrammarSenses, withGrammarSenses } from './gr
 import { loadWordClasses } from '../text/english-word-class';
 import { rewordedSettled, withRewordedTexts } from './reworded-definitions';
 import { loadSimpleEnglish, simpleEnglishSettled, withSimpleEnglish, wordsOfEntry } from './simple-english';
+import { loadPartSenses, withPartSensesRead } from './korean-parts';
 import { loadUsualSenses, usualSensesSettled, withUsualSenses } from './usual-senses';
 import { readableEntry } from './wiktionary';
 
 /** Reads what the layers need for the word. Asked for beside the lookup, so that neither waits for the other. */
 export async function loadLayers(language: string, word: string): Promise<void> {
-  await Promise.all([loadGrammarSenses(language), loadUsualSenses(language), loadSimpleEnglish(language, [word]), loadWordClasses(language)]);
+  await Promise.all([loadGrammarSenses(language), loadUsualSenses(language), loadSimpleEnglish(language, [word]), loadWordClasses(language), loadPartSenses(language)]);
 }
 
 /** Reads what the layers need for the entry's other words: its dictionary form, known only once the entry is. */
@@ -44,7 +45,9 @@ export function withLayers(language: string, word: string, entry: DictionaryEntr
  * A compound's parts, each with its usual sense first, as when the part stands alone: German Fachbuch was "compartment +
  * book" where Fach alone says "subject". Right before and after, of the compounds this changes (24 Dec 2026): German 85 of
  * 93 better; Norwegian 2 and 4 of 6; Danish 3 and 3 of 4; Dutch 3 and 5 of 5; Swedish 0 and 1 of 1; Finnish 0 and 4 of 5.
+ * A Korean or Japanese part has the sense it has at its place in a long word (korean-parts.ts), here so that Practice, Sort and
+ * the Vocabulary list say what the word panel says: 총투표 was "gun + vote" there, "total, general + vote" in the panel.
  */
 export function partsWithUsualSenses(language: string, parts: readonly DictionaryEntry[]): DictionaryEntry[] {
-  return parts.map((part) => withUsualSenses(language, part.word, part));
+  return withPartSensesRead(language, parts.map((part) => withUsualSenses(language, part.word, part)));
 }

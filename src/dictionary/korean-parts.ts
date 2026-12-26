@@ -24,7 +24,7 @@ const LAST_SYLLABLES: Readonly<Record<string, string>> = {
   관: 'building, hall; view; official',
   구: 'opening, exit; tool; district',
   국: 'country; office, bureau; soup',
-  군: 'group; army; county',
+  군: 'army; group; county',
   권: 'right; ticket; area',
   금: 'money',
   급: 'level; class',
@@ -32,7 +32,7 @@ const LAST_SYLLABLES: Readonly<Record<string, string>> = {
   난: 'shortage; difficulty',
   단: 'group',
   담: 'story',
-  대: 'range; belt; unit',
+  대: 'range; belt; stand',
   도: 'picture, map; island; degree; province',
   동: 'neighbourhood; building',
   력: 'power; ability',
@@ -84,12 +84,13 @@ const LAST_SYLLABLES: Readonly<Record<string, string>> = {
   장: 'place; head, chief; letter, certificate',
   적: 'having the quality of',
   전: 'match, battle; exhibition; before',
-  점: 'store; point',
+  점: 'point; store',
   제: 'system; festival; medicine',
   족: 'people, tribe; group',
   종: 'kind; breed',
   주: 'owner; alcohol; stock',
   증: 'symptom, illness; certificate',
+  중: 'during, in the middle of',
   지: 'place; paper; magazine',
   진: 'group (of people)',
   집: 'house; collection (book)',
@@ -106,12 +107,20 @@ const LAST_SYLLABLES: Readonly<Record<string, string>> = {
   표: 'table, chart; ticket; mark',
   품: 'goods; item',
   풍: 'style; wind',
+  하: 'under',
   학: 'study of; science',
   행: 'bound for; line',
   형: 'type; shape',
   호: 'number; name of a ship',
   화: 'becoming, making; painting; shoes; currency',
   회: 'association; meeting; time (occurrence)',
+};
+
+/** The last syllable after the name of a place: 뉴욕시 is "New York" + "city", not "when" (26 Dec 2026). */
+const LAST_SYLLABLES_AFTER_NAMES: Readonly<Record<string, string>> = {
+  시: 'city',
+  주: 'state',
+  도: 'province; island',
 };
 
 /** The sense of a syllable that starts a longer word: 총책임자 is "general" + "person in charge", not "gun" (25 Dec 2026). */
@@ -146,27 +155,45 @@ const FIRST_SYLLABLES: Record<string, string> = {
   탈: 'leaving behind, post-',
 };
 
-/** The parts of a compound with the sense each most likely has in one first; the parts themselves outside Korean and Japanese. */
-export async function withPartSenses(language: string, parts: DictionaryEntry[]): Promise<DictionaryEntry[]> {
+let koreanSenses: typeof import('../text/analysers/korean-usual-senses') | null = null;
+let japaneseSuffixes: typeof import('../text/analysers/japanese-suffixes') | null = null;
+
+/** Reads what the sense of a part is chosen from. Nothing to read outside Korean and Japanese. */
+export async function loadPartSenses(language: string): Promise<void> {
+  if (primaryLanguage(language) === 'ko') koreanSenses ??= await import('../text/analysers/korean-usual-senses');
+  if (primaryLanguage(language) === 'ja') japaneseSuffixes ??= await import('../text/analysers/japanese-suffixes');
+}
+
+/** The parts with the sense each most likely has in a compound first; as they are outside Korean and Japanese, or before loadPartSenses. */
+export function withPartSensesRead(language: string, parts: DictionaryEntry[]): DictionaryEntry[] {
   if (parts.length < 2) return parts;
   if (primaryLanguage(language) === 'ja') return withJapaneseEnding(parts);
   if (primaryLanguage(language) !== 'ko') return parts;
-  const { usualSense } = await import('../text/analysers/korean-usual-senses');
   return parts.map((part, i) => {
-    const asEnding = i === parts.length - 1 ? LAST_SYLLABLES[part.word] : undefined;
+    const asEnding = i === parts.length - 1 ? endingSense(part.word, parts[i - 1]!) : undefined;
     const asPrefix = i === 0 ? FIRST_SYLLABLES[part.word] : undefined;
     // One syllable before the last is most often a prefix (저영양 "low nutrition"), not the noun spelled like it.
     const isWord = part.word.length > 1 || i === parts.length - 1;
-    const english = asPrefix ?? asEnding ?? (isWord ? usualSense(part.word, 'Noun')?.english : undefined);
+    const english = asPrefix ?? asEnding ?? (isWord ? koreanSenses?.usualSense(part.word, 'Noun')?.english : undefined);
     return english ? withFirst(part, english) : part;
   });
 }
 
+function endingSense(syllable: string, before: DictionaryEntry): string | undefined {
+  const afterName = before.definitions[0]?.partOfSpeech === 'Proper noun' ? LAST_SYLLABLES_AFTER_NAMES[syllable] : undefined;
+  return afterName ?? LAST_SYLLABLES[syllable];
+}
+
+/** The same, once what it needs is read. */
+export async function withPartSenses(language: string, parts: DictionaryEntry[]): Promise<DictionaryEntry[]> {
+  await loadPartSenses(language);
+  return withPartSensesRead(language, parts);
+}
+
 /** A Japanese compound's last part with the sense it has at the end of a word: 速度法 is "speed" + "method". */
-async function withJapaneseEnding(parts: DictionaryEntry[]): Promise<DictionaryEntry[]> {
-  const { japaneseSuffixSense } = await import('../text/analysers/japanese-suffixes');
+function withJapaneseEnding(parts: DictionaryEntry[]): DictionaryEntry[] {
   const last = parts.at(-1)!;
-  const english = japaneseSuffixSense(last.word);
+  const english = japaneseSuffixes?.japaneseSuffixSense(last.word);
   return english ? [...parts.slice(0, -1), withFirst(last, english)] : parts;
 }
 
