@@ -82,3 +82,30 @@ describe('a sort HiLight was closed in the middle of', () => {
     expect(sort.value).toBeNull();
   });
 });
+
+describe('a sort in another tab', () => {
+  const item = (word: string) => ({ word, met: 1, ahead: 0, looked: 0, sentence: null, stretches: [], readTo: null });
+  const words = () => sort.value?.items.map(({ word }) => word);
+  const otherTabStores = (stored: string) => {
+    localStorage.setItem('hilight-sort', stored);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'hilight-sort', newValue: stored }));
+  };
+
+  beforeEach(() => {
+    modal.value = null;
+    sort.value = startSort('es', 'libro', 'before', [item('casa')]);
+  });
+
+  it('is the one to carry on with here too, and is no longer offered once it is finished there', () => {
+    otherTabStores(JSON.stringify(startSort('es', 'libro', 'before', [item('perro')])));
+    expect(words()).toEqual(['perro']);
+    otherTabStores('');
+    expect(sort.value).toBeNull();
+  });
+
+  it('never takes the place of the sort on screen', () => {
+    modal.value = 'sort';
+    otherTabStores(JSON.stringify(startSort('es', 'libro', 'before', [item('perro')])));
+    expect(words()).toEqual(['casa']);
+  });
+});

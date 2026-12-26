@@ -56,7 +56,8 @@ export async function chooseOnAPhone(ctx) {
   assert.equal(await page.evaluate(() => document.querySelector('.practice-step').textContent), 'Choose');
   // A Choose card looks like one (R21 C): the sentence with its gap leads, the meaning small under it, the three words
   // stacked, one full-width row each, so a long word never breaks in the middle (Ane, 10 Dec).
-  assert.equal(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), 'to speak, to talk');
+  // The start only: the list of everyday definitions is still being improved ("to speak, to talk" since 26 Dec 2026).
+  assert.match(await page.evaluate(() => document.querySelector('.practice-choose-meaning').textContent), /^to speak\b/);
   assert.match(await sentence(page), /^Su hermano Tomás ___ poco\.$/);
   const layout = await page.evaluate(() => ({
     meaningUnder: document.querySelector('.practice-choose-meaning').getBoundingClientRect().top >= document.querySelector('.practice-sentence').getBoundingClientRect().bottom - 1,
