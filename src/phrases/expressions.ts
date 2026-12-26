@@ -134,6 +134,16 @@ function isReflexive(word: string, language: string): boolean {
   const facts = verbFacts(language);
   return facts?.expressions?.reflexiveInAnyPerson === true && facts.reflexive?.dictionary === word;
 }
+/**
+ * Whether a printed pronoun can be the one the dictionary writes: any reflexive, but only "się" itself in Polish, where
+ * it is the same for every person ("daje mi", gives me, is not "dać się").
+ */
+function canStandForReflexive(printed: string, language: string): boolean {
+  const reflexive = verbFacts(language)?.reflexive;
+  if (!reflexive) return false;
+  const sameForEveryone = Object.keys(reflexive.pronouns).length === 1;
+  return !sameForEveryone || printed === reflexive.dictionary;
+}
 const ANY = '*';
 /** At an expression's end: no object follows ("være på #"; see tools/build-expressions.mjs). */
 const NO_OBJECT = '#';
@@ -350,7 +360,7 @@ function match(pattern: readonly string[], parts: readonly Part[], at: number, a
     return null;
   }
   const fits = (part: Part, where: number) =>
-    part.word === word || (i > 0 && primaryLanguage(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
+    part.word === word || (i > 0 && primaryLanguage(language) === 'ar' && bareArabic(part.word) === bareArabic(word)) || (isReflexive(word, language) && canStandForReflexive(part.word, language) && reflexiveHere(part.word, parts, where, own[0] ?? where, lists)) || ((i === 0 || (lastAny && i === pattern.length - 1 && !lists.has('personal', part.word))) && anyForm && part.forms.includes(word));
   for (let skipped = 0; skipped <= (i === 0 ? 0 : MAX_INSERTED) && at + skipped < parts.length; skipped++) {
     const part = parts[at + skipped]!;
     if (fits(part, at + skipped)) {

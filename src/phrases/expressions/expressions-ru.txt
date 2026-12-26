@@ -12,6 +12,7 @@
 без оглядки	hell-for-leather
 без поводка	loose, not leashed, off leash
 без посторонней помощи	unaided, alone, single-handed (without outside help)
+без сомнения	without doubt
 без толку	to no avail, to no purpose, in vain; senselessly, purposelessly
 без ума	nuts, crazy; amorous, enamored
 без утайки	frankly
@@ -21,13 +22,16 @@
 боже упаси	God forbid
 бок о бок	side by side (close to each other, together)
 более или менее	more-or-less
+более того	what is more
 более чем	more than
+больше не	no longer
 большое спасибо	^ many thanks, thank you very much
 борт о борт	abreast, side by side
 борьба с ветряными мельницами	tilt at windmills
 брать быка за рога	to take the bull by the horns
 брать на откуп	to claim, to take exclusive control over (a project, etc.)
 брать на себя смелость	to take the liberty of doing something
+брать с собой	to take with you
 брать себя в руки	to pull oneself together, to get oneself together
 бросаться в глаза	to be plain as the nose on one's face, to stick out a mile, to jump out
 бросаться на амбразуру	to fall on a grenade, to take one for the team
@@ -64,27 +68,36 @@
 в мгновение ока	in the blink of an eye
 в настоящее время	at present, currently
 в натуре	really, for real; in kind; in real life
+в области	in the field of
 в обратную сторону	in the opposite direction, about (to a reversed position)
 в общей сложности	in total, all told
 в общем	in general, generally, all in all, on the whole, by and large
+в общем-то	actually, on the whole
 в один голос	with one voice
 в одиночку	by oneself (without company)
 в окружности	around, about (circularly); in circumference
 в основном	for the most part, by and large
 в особенности	especially, in particular
+в ответ	in reply
+в ответ на	in reply to
 в открытую	openly
 в отличие от	unlike, in contrast to
 в отношении	in regards to, with regards to
 в падлу	(do/does) not want; feels lazy (to do something)
 в первую очередь	first, first of all
+в первый раз	for the first time
 в поисках	after (in pursuit of, seeking)
 в полном смысле слова	in every sense of the word
+в пользу	in favour of; for the good of
 в порядке	in order; all right, in good trim, in kilter (in good health)
 в порядке вещей	par for the course; standard, expected, normal, not uncommon
 в последнее время	lately, of late, these days (in recent times)
 в последний момент	in the nick of time
+в последний раз	for the last time
 в поте лица	by the sweat of one's brow
 в придачу	in addition, to boot, into the bargain (also; as well)
+в принципе	in principle, basically
+в присутствии	in the presence of
 в продолжение	during
 в противном случае	or else, otherwise
 в пух и прах	to smithereens, to pieces (completely, totally); to the nines (very smartly)
@@ -95,6 +108,7 @@
 в свете	in light of, in the light of (given, considering)
 в свою очередь	in turn
 в связи с	in connection with, due to
+в связи с этим	because of this
 в силу	because of, by virtue of
 в случае	in case of (in the event of)
 в случае если	in case, if
@@ -105,10 +119,13 @@
 в среднем	on average
 в ссоре	at loggerheads ((figuratively) unable to agree; opposing); at issue
 в сущности	essentially
+в таком случае	in that case
 в течение	during, within
+в то время	at that time
 в то время как	while, whereas, when
 в то же время	at the same time; on the other hand, at the same time
 в той или иной степени	to some extent, to one degree or another
+в том случае если	in case, if
 в том числе	including
 в тягость	burden
 в упор	point-blank (so close that a weapon may be aimed directly at its target)
@@ -124,14 +141,17 @@
 в чём мать родила	stark naked, mother-naked, in the buff
 в эти дни	these days (currently, at present)
 в это время	at the time, at that time; meanwhile, in the meantime
+в этом случае	in this case
 в яблоках	dappled
 в ёлочку	in herringbone pattern
 вверх дном	upside down, topsy-turvy; at sixes and sevens
 вверх ногами	upside down, head over heels
 ввести в заблуждение	to misinform, to deceive, to disorient
 ввести в курс дела	to make something clear to (someone)
+ввиду того что	because
 вводить в заблуждение	to misinform, to deceive, to disorient
 вгонять в краску	to make blush
+верить в	to believe in
 вернуться на круги своя	to get back to normal, to return to normal
 верой и правдой	faithfully
 вероятнее всего	most likely, most probably, the chances are better than even
@@ -143,7 +163,11 @@
 взять быка за рога	to take the bull by the horns
 взять на откуп	to claim, to take exclusive control over (a project, etc.)
 взять на себя смелость	to take the liberty of doing something
+взять с собой	to take with you
 взять себя в руки	to pull oneself together, to get oneself together
+влюбиться в	to fall in love with
+вместе с	together with
+вместе с тем	at the same time, but also
 вместо того чтобы	instead of
 во благо	in favor of, for the sake of, for the benefit of
 во время	during (within a given time interval)
@@ -151,9 +175,11 @@
 во всяком случае	in any case, at any rate
 во всё горло	at the top of one's lungs (very loudly)
 во всём мире	around the world, in the world
+во главе	at the head of, leading
 во главе с	headed by, led by
 во избежание	to avoid, in order to avoid
 во имя	in the name of
+во многом	in many ways, to a large degree
 вогнать в краску	to make blush
 водить за нос	to lead by the nose
 воз и маленькая тележка	lots, very much
@@ -173,23 +199,29 @@
 все права сохранены	all rights reserved (copyright notice formula)
 все равно	all the same, anyway; it makes no difference
 всего доброго	^ all the best (good luck)
+всего лишь	only, just
 всего наилучшего	^ all the best (good luck)
 всего хорошего	^ all the best (good luck)
 всеми правдами и неправдами	by hook or by crook
 вставать с петухами	to rise with the lark; to rise at cockcrow (to wake up early)
 вступать в силу	to come into force, to take effect
 вступить в силу	to come into force, to take effect
+всё больше	more and more
 всё в порядке	^ no worries, not to worry, everything is fine
 всё время	all along (duration); always, all the time
+всё ещё	still
 всё же	still, all the same, nevertheless
 всё равно	it’s all the same; it doesn’t matter; anyway; in any case
 всё равно что	as good as (almost completely)
+всё чаще	more and more often
 вход воспрещён	no admittance
 вываливать язык на плечо	to be extremely tired
 вывалить язык на плечо	to be extremely tired
 вывести из себя	to madden, to infuriate, to exasperate
 выводить из себя	to madden, to infuriate, to exasperate
 вызвать на ковёр	to call on the carpet
+выйти замуж	to get married (of a woman)
+выйти замуж за	to marry (of a woman)
 выйти из себя	to lose self-control, to get furious
 выйти из строя	to become inactive, inoperable, unfit for work
 вынести за скобки	to factor out
@@ -198,10 +230,12 @@
 высосать из пальца	to think of something, to make up
 выстрелить себе в ногу	to shoot oneself in the foot
 выходить в свет	to come out, to be published, to appear in print
+выходить замуж	to get married (of a woman)
 выходить из себя	to lose self-control, to get furious
 выходить из строя	to become inactive, inoperable, unfit for work
 выше крыши	in plenty
 где туалет	where is the toilet?
+где угодно	anywhere
 главным образом	mainly, chiefly; mostly
 глаз замыливается	(I/you/etc.) get used to seeing something and lose perspective as a result
 гнать в три шеи	to send someone packing, to run out of town
@@ -212,14 +246,20 @@
 грубо говоря	roughly speaking
 да здравствует	long live!, viva! (for a singular person or thing)
 давать на чай	to tip [with accusative ‘amount of money’ and dative ‘recepient’]
+давать понять	to let someone understand
 давно не виделись	long time no see (we haven't seen each other for a long time)
+дать знать	to let someone know
 дать на чай	to tip [with accusative ‘amount of money’ and dative ‘recepient’]
+дать понять	to let someone understand
+делать вид	to pretend
 делать из мухи слона	to make a mountain out of a molehill
+дело в том что	the thing is that
 денно и нощно	day and night (all the time)
 день за днём	from day to day, day after day
 держать за яйца	to get by the balls
 держать кулачки	fingers crossed (certainly)
 держать на коротком поводке	to keep someone on a short leash
+держать себя в руках	to stay calm, to control yourself
 для того чтобы	in order to
 днём и ночью	day and night (all the time)
 до встречи	^ see you (later), goodbye (farewell)
@@ -238,7 +278,9 @@
 до скольки	until what time, until when, how long, how late; until what age, for how many years
 до скорого	^ see you soon
 до скорой встречи	^ see you soon (goodbye)
+до тех пор	until then
 до тех пор пока	until, till; so long as, as long as, as (while)
+до того как	before
 до упаду	till one drop; till one is quite exhausted
 добро пожаловать	^ welcome!
 доброго пути	^ bon voyage!
@@ -252,8 +294,11 @@
 драть как сидорову козу	to beat the hell out of, to punish severely
 друг друга	each other, one another
 друг другу	each other, one another
+друг за другом	one after another
 друг с другом	with each other
+другими словами	in other words
 дуб дубом	(someone) very stupid, a dummy
+думать о	to think about
 думать о своём	to be minding one's own business, to be in one's own world
 дурак родился	an angel passes (used to denote an awkward pause)
 души не чаять	to adore, to worship
@@ -264,10 +309,13 @@
 есть такая партия	^ there is such a party!
 ещё нет	not yet
 ещё раз	once again
+жаловаться на	to complain about
 жребий брошен	the die is cast
 за бугром	abroad, overseas (as a location)
 за вычетом	less, minus, deducting, with the deduction (of); except for, apart from
 за глаза	behind someone's back; ample, in plenty
+за границей	abroad
+за границу	abroad (going there)
 за здоровье	^ cheers (toast when drinking, generic but less common)
 за исключением	with the exception of, except, apart from
 за неимением лучшего	faute de mieux
@@ -279,9 +327,15 @@
 за тридевять земель	very far away, beyond the ends of the earth
 заблудиться в трёх соснах	to lose one's way in broad daylight
 забор покрасьте	a rude joke in reply to "hello", because it rhymes
+заботиться о	to take care of
+зависеть от	to depend on
+задавать вопрос	to ask a question
+задавать вопросы	to ask questions
+задать вопрос	to ask a question
 задом наперёд	back to front; backward
 заключаться в	to consist in, to lie in
 замёрзнуть как собака	to be chilled to the marrow, to feel as cold as ice
+заниматься спортом	to do sport
 зарабатывать на жизнь	to make a living, to bring home the bacon
 заработать на жизнь	to make a living, to bring home the bacon
 затаив дыхание	with bated breath
@@ -295,6 +349,7 @@
 и тому подобное	and so on, and the like, and that kind of thing
 и точка	^ period!, and nothing else!, and nothing less!
 игра не стоит свеч	it's not worth it
+играть роль	to play a part
 играть с огнём	to play with fire (put oneself in a precarious situation)
 идти ко дну	to sink (the process of sinking)
 идти на всё	to be ready to do anything, to go to any length
@@ -306,12 +361,22 @@
 из года в год	year in, year out; from year to year
 из стороны в сторону	from side to side
 из угла в угол	up and down, back and forth
+из-за того что	because
 из-под палки	under duress, by sheer compulsion; forced
+избавиться от	to get rid of
 извините за выражение	pardon my French; if you'll excuse the expression
 изо всех сил	as hard as one can, with all one's might/strength
 изо дня в день	from day to day, day after day
 или же	or (else)
+именно поэтому	that is exactly why
 иметь в виду	to mean (to signify); to bear in mind, to keep in mind, to consider, to note
+иметь возможность	to be able to, to have the chance to
+иметь дело с	to deal with
+иметь значение	to matter
+иметь место	to take place, to happen
+иметь отношение к	to have to do with
+иметь право	to have the right
+иметь смысл	to make sense
 иначе говоря	in other words (stated or interpreted another way)
 иной раз	sometimes, at times
 иными словами	in other words
@@ -321,11 +386,14 @@
 к примеру	for example, for instance
 к сожалению	unfortunately
 к счастью	fortunately (it is fortunate that)
+к тому времени	by that time
+к тому же	besides, moreover
 каждый раз	every time
 казалось бы	apparently, seemingly; it would seem
 как будто	as if
 как бы	as if, as though; sort of
 как бы то ни было	be that as it may, anyway
+как всегда	as always
 как говорится	as they say
 как грибы после дождя	like mushrooms, all over the place
 как дела	how are you?; how is it going?
@@ -334,6 +402,7 @@
 как есть	as is
 как жалко	^ what a pity!
 как заведённая машина	without pause, ad nauseam, dull as dishwater, monotonously
+как известно	as everyone knows
 как кошка с собакой	at loggerheads (unable to agree; lit., like a cat and a dog)
 как минимум	at least
 как мне сказали	so they say
@@ -344,6 +413,7 @@
 как на грех	unfortunately
 как ни крути	any way one slices it, no matter how one looks at it
 как об стенку горох	(words) falling on deaf ears (said in irritation)
+как обычно	as usual
 как огурчик	an expression describing a person with a healthy, vibrant appearance
 как по маслу	without any problems; well, swimmingly, like on wheels
 как поживаете	how are you?
@@ -363,6 +433,8 @@
 какого хрена	euphemistic form of како́го ху́я (kakóvo xúja)
 какого чёрта	why the hell; what the hell
 кануть в лету	to fall into oblivion
+кивнуть головой	to nod
+когда угодно	at any time
 комар носа не подточит	impeccably, to a T, airtight
 короче говоря	in brief, in short
 который час	what time is it?
@@ -371,6 +443,7 @@
 кроме того	besides, moreover
 круглые сутки	around the clock, all day (all the time)
 кто во что горазд	each in his own way
+кто угодно	anyone
 кто-нибудь здесь говорит по-английски	does anyone here speak English?
 курам на смех	Something ridiculous, silly, or completely unsatisfactory.
 курение запрещено	no smoking
@@ -386,9 +459,12 @@
 между двух огней	between a rock and a hard place
 между молотом и наковальней	between a rock and a hard place
 между прочим	by the way, incidentally
+между собой	with each other
+между тем	meanwhile
 менее чем	less than
 мент родился	an angel passes (used to denote an awkward pause)
 метать бисер перед свиньями	to cast pearls before swine
+мечтать о	to dream of
 милостивый государь	^ dear sir; greetings
 может быть	^ maybe, perhaps, possibly
 можно войти	can I come in (phrase)
@@ -402,6 +478,7 @@
 на все руки	all-rounder, of all trades (a person who has many skills)
 на все сто	one hundred percent, completely
 на все четыре стороны	wherever one wishes
+на всю жизнь	for your whole life
 на всякий случай	just in case, to make sure, to be on the safe side
 на голубом глазу	ingenuously, acting all innocent, with feigned ignorance, playing dumb
 на грани фола	almost committing a foul
@@ -419,6 +496,7 @@
 на мой взгляд	in my view, in my opinion, to my mind
 на ногах	standing; upright; walking
 на одной волне	on the same wavelength, on the same page, in tune
+на основании	on the basis of
 на основе	on the basis of
 на память	by heart, by rote
 на первый взгляд	at first sight, at first blush, at a glance (on cursory examination); on the face of it
@@ -426,6 +504,7 @@
 на подмогу	^ help!
 на помощь	^ help!
 на попа	vertically
+на протяжении	during, throughout
 на птичьих правах	without a permit, without papers, without a contract, illegally
 на пустом месте	from scratch, from nothing, out of nothing
 на равных	as equals, on an equal footing, on equal terms
@@ -434,16 +513,22 @@
 на своих двоих	on foot
 на скорую руку	quickly, at once, immediately, without delay (e.g. make food or prepare for something)
 на славу	A-1, first rate, excellent; well done
+на следующий день	the next day
 на случай	in case (in the event (of))
 на смену	to replace, to take the place of; for (one's) shift
 на смерть	to death; utterly
 на твоём месте	if I were you (advice introduction, informal)
+на фоне	against the background of
+на ходу	while walking, on the move
 на широкую ногу	in a grand style, in opulence; on a large scale, in a big way
+на этот раз	this time
 навряд ли	hardly, unlikely, hardly likely; I don’t think so
+надеяться на	to hope for; to rely on
 назло маме отморожу уши	I'll cut off my nose to spite my face
 называть вещи своими именами	to call a spade a spade
 нападать из засады	to ambush (to attack by ambush; to waylay)
 наравне с	on a par with, along with
+наряду с	along with
 насколько хватает глаз	as far as the eye can see
 наступать на пятки	to be hot on someone's heels
 насыпать соль на рану	to add insult to injury, to rub it in (to further a loss with mockery or indignity)
@@ -452,14 +537,18 @@
 не айс	mediocre, so-so
 не ахти	mediocre, so-so
 не без основания	in a valid, well-founded, justified manner
+не более	at most, no more than
 не в ладах	at odds (in disagreement, conflicting)
 не в своей тарелке	uncomfortable with something, under the weather; out of place
+не говоря о	not to mention
 не говоря уже о	let alone, to say nothing of
 не дай бог	God forbid
 не думаю	I don't think so, I think not
+не за что	you're welcome
 не знаю	I don't know
 не к месту	out of place, out of turn
 не курить	no smoking
+не менее	at least, no less than
 не по нутру	against the grain (unwillingly, reluctantly)
 не покладая рук	non-stop, tirelessly, relentlessly
 не понимаю	I don't understand
@@ -473,6 +562,7 @@
 не суть	(that's/it's) not the point, (that/it) doesn't matter
 не суть важно	it doesn't matter, it's not important
 не считая	not counting, apart from, exclusive of, less
+не так давно	not long ago
 не то чтобы	not that, not exactly
 не только	not only
 не фонтан	so-so
@@ -487,6 +577,7 @@
 ни в коей мере	in no way, not in the least
 ни в коем случае	under no circumstances, on no account
 ни души	not a soul
+ни за что	not for anything, never
 ни крошки	none, nothing
 ни пуха ни пера	good luck, break a leg
 ни разу	not once
@@ -496,6 +587,8 @@
 ни фига	nothing at all or very little, fuck all
 никак нет	^ no sir; negative
 никоим образом	in no way, by no means
+ничего себе	wow
+ничего страшного	it does not matter
 ничтоже сумняшеся	without a shadow of a doubt; asking no question; nothing wavering
 но пасаран	^ no pasarán (slogan, "they shall not pass")
 о боже	^ oh my God!
@@ -503,6 +596,10 @@
 обводить вокруг пальца	to hoodwink, to cheat, to dupe, to swindle
 обдирать как липку	to rob blind
 ободрать как липку	to rob blind
+обратить внимание	to pay attention, to notice
+обратить внимание на	to pay attention to, to notice
+обращать внимание	to pay attention
+обращать внимание на	to pay attention to
 огород городить	to make a fuss; to initiate a troublesome but low-productive business
 один за другим	one by one (individually)
 один и тот же	the same, one and the same
@@ -511,45 +608,60 @@
 одно и то же	the same thing, the same, one and the same
 одно целое	single whole
 одну минуточку	^ wait a minute, one moment, please
+оказать влияние	to influence
+оказать помощь	to help
+оказывать влияние	to influence
+оказывать помощь	to help
 око за око	eye for an eye, tit for tat
 опять же	then again, besides
 оставаться в дураках	to lose at durak; to be made a fool of
 оставить в покое	to leave alone, to leave in peace, to let be
 остаться в дураках	to lose at durak; to be made a fool of
+остаться в живых	to survive
 от времени до времени	from time to time, at times, now and then, every now and then, now and again
 от души	from the heart, sincerely; to one's heart's content
+от имени	on behalf of
 от лица	on behalf of
 от начала	from the beginning; ab initio
 от силы	with effort, with some goodwill
 отдавать на откуп	to give exclusive control over (a project, etc., to someone)
 отдавать себе отчёт	to realize, to be or become aware, to understand
 отдать на откуп	to give exclusive control over (a project, etc., to someone)
+отказаться от	to refuse, to give up
+отказываться от	to refuse, to give up
 откладывать в долгий ящик	to shelve, to postpone indefinitely
+отличаться от	to be different from
 отложить в долгий ящик	to shelve, to postpone indefinitely
+относиться к	to treat, to feel about; to belong to
 очень приятно	^ pleased to meet you
 падать в обморок	to faint, to swoon (to lose consciousness)
 пальцем в небо	wide of the mark, barking up the wrong tree
 пан или пропал	sink or swim
 пей до дна	^ bottoms up!, cheers! (lit., drink to the bottom!)
 первым делом	first, in the first place
+перед тем как	before
 пир во время чумы	a feast in time of plague, fiddle while Rome burns
 плавать как топор	to sink like a stone; to be unable to remain afloat (of an object in water)
 по барабану	it's all the same, it's no different [with dative ‘to someone’]
 по блату	through connections, through knowing the right people, by means of cronyism
 по большому счёту	generally (without reference to specific details)
+по вечерам	in the evenings
 по воду	to get water (from a well or another water source)
 по всей видимости	apparently, seemingly, in all likelihood, most likely, it seems (from how things look)
 по всем направлениям	across the board (pertaining to all categories or things); in all directions
+по данным	according to (figures, reports)
 по идее	in theory, in principle, technically, presumably
 по иронии судьбы	ironically (evaluative (sentence-modifying))
 по кочану	just because (a joke in reply to "why?")
 по крайней мере	at least, at any rate
 по меньшей мере	at least (at a lower limit); at any rate
+по мере	as (something grows or happens)
 по мере того как	as (in line with, proportionally to)
 по мнению	in the opinion of
 по моему мнению	in my opinion, in my view, to my mind
 по мотивам	based (on) (a story), after
 по новой	again
+по ночам	at night
 по общему признанию	admittedly (by admission)
 по одному	one at a time (individually)
 по отношению к	in relation to, as regards, with respect to, vis-à-vis
@@ -557,42 +669,57 @@
 по ошибке	mistakenly, by mistake
 по поводу	about, regarding, concerning, in connection with
 по приколу	for a laugh
+по причине	because of
+по пути	on the way
 по пятам	on someone's heels; right behind
 по словам	according to
+по случаю	on the occasion of
 по совместительству	at the same time (simultaneously)
 по сравнению с	compared with
 по сути	in an essential manner; in essence; essentially, pretty much
 по умолчанию	by default
+по утрам	in the mornings
 по часовой стрелке	clockwise
 по чесноку	honestly, fairly, in an honest/fair way/manner; being honest, being frank
 повесить язык на плечо	to be extremely tired
 повторение мать учения	practice makes perfect
 под башмаком	henpecked, pussywhipped (submissive to or dominated by one's wife or other female partner)
 под вечер	towards evening
+под влиянием	under the influence of
 под каблуком	henpecked, pussywhipped (submissive to or dominated by one's wife or other female partner)
 под нос	quietly, under one's breath
 под открытым небом	open-air
+под руководством	led by
 под стать	to match, in accordance (with), proportional (to)
 под утро	towards morning
 под хмельком	slightly drunk, tipsy
+подвести итог	to sum up
+подводить итоги	to sum up
 подливать масло в огонь	to add fuel to the fire (worsen a conflict)
 подлить масло в огонь	to add fuel to the fire (worsen a conflict)
 подобным образом	similarly, in a like manner (in a similar style or manner)
 поезд ушёл	that ship has sailed; it's too late
+пожать плечами	to shrug
+пожимать плечами	to shrug
 поздравляю с днём рождения	^ happy birthday
 пойти ко дну	to begin to sink
 пойти на попятную	to back down, to back out
 пока что	for now, for the time being
+покачать головой	to shake your head
 покончить с собой	to commit suicide (to kill oneself)
 полный вперёд	^ full speed ahead
 положа руку на сердце	with all sincerity
 полтора землекопа	an obviously absurd mathematical result
 понятное дело	obviously, of course, understandably, clearly, needless to say, unsurprisingly
 поперёк горла	bothersome, fed up
+попросить прощения	to apologise
 после дождичка в четверг	when pigs fly
+после того как	after
+поставить под сомнение	to question, to doubt
 посторонним вход воспрещён	no admittance; authorized personnel only
 потерять из вида	to lose sight of
 потерять из виду	to lose sight of
+потерять сознание	to faint
 потому что	because
 почему бы и нет	why not (to state one has no objection)
 почивать на лаврах	to rest on one's laurels
@@ -604,19 +731,34 @@
 представлять собой	to be, to amount to
 прежде всего	first of all; above all
 прежде чем	previous to, before
+при виде	at the sight of
 при помощи	by means of, with the help of
 при прочих равных	all things being equal, all else being equal, ceteris paribus
 при смерти	at death's door
+при условии	on condition
+при этом	at the same time, and also
+привести к	to lead to
 приводить в замешательство	to confuse (to puzzle, to bewilder); to abash (to make ashamed, to embarrass)
+приводить к	to lead to
+привыкнуть к	to get used to
 придираться к словам	to take things too literally
 прийти в голову	to come to mind, to cross someone's mind
 прийти в замешательство	to get confused; to abash (to lose self-possession; to become ashamed)
 прийти в себя	to gather one's wits
+прийти к выводу	to come to the conclusion
 прийти на ум	to come to mind, to cross someone's mind
+принимать во внимание	to take into account
 принимать за чистую монету	to take at face value
+принимать меры	to take action
+принимать решение	to make a decision
+принимать участие	to take part
 приняв всё во внимание	all things considered (all in all)
+принять во внимание	to take into account
 принять за чистую монету	to take at face value
 принять к сведению	to take note of
+принять меры	to take action
+принять решение	to make a decision
+принять участие	to take part
 притягивать за уши	to stretch, to take far, to misapply, to reach
 притянуть за уши	to stretch, to take far, to misapply, to reach
 приходить в голову	to come to mind, to cross someone's mind
@@ -625,10 +767,15 @@
 приятно познакомиться	^ pleased to meet you, nice to meet you
 приятного аппетита	^ bon appétit
 проверять на вшивость	to test, to vet (to check for hidden flaws)
+провести время	to spend time
+проводить время	to spend time
+произвести впечатление	to make an impression
+производить впечатление	to make an impression
 прокатить на вороных	to reject (a candidate at an election); to punish
 промах есть промах	a miss is as good as a mile
 пропускать мимо ушей	to turn a deaf ear (to something), to ignore
 пропустить мимо ушей	to turn a deaf ear (to something)
+просить прощения	to apologise
 прости господи	^ forgive me
 против ветра	aback (said of sails pressed backward); upwind, windward
 против часовой стрелки	anticlockwise, counter-clockwise
@@ -667,6 +814,7 @@
 руки как крюки	all thumbs, clumsy
 руки не доходят	to be too busy with something; to procrastinate (and thus be unable to do something else)
 рукой подать	a stone's throw away, around the corner, very close
+рядом с	next to
 с богом	^ God be with you!, God speed! God go with you, speed!
 с боку на бок	from side to side
 с бухты-барахты	extempore
@@ -694,14 +842,20 @@
 с самого начала	from the start, from the very beginning
 с тех пор	since that time, since then
 с тех пор как	since
+с точки зрения	from the point of view of
 с трудом	difficultly, with difficulty (being difficult to do the action)
 с удовольствием	with pleasure (willingly, without argument)
+с учётом	taking into account
 с ходу	immediately, instantly
+с целью	in order to, for the purpose of
 с этих пор	immediately, now
 с этого момента	from now on
+с этой точки зрения	from this point of view
 салям алейкум	^ salaam alaikum (Muslim greeting)
+сам по себе	by itself; on your own
 сами с усами	wasn't born yesterday, not a babe in the woods (lit. we have mustaches ourselves)
 само собой	of course, it goes without saying
+само собой разумеется	it goes without saying
 самое большее	at most, at the outside
 свести с ума	to drive someone crazy
 свистать всех наверх	^ all hands on deck (order)
@@ -710,6 +864,7 @@
 своего рода	kind of, (a) sort of, some kind of, some sort of, somewhat of
 своими силами	on one's own, without outside help
 сделай сам	do-it-yourself
+сделать вид	to pretend
 седьмая вода на киселе	very distant family member (literally, “the seventh water after kissel”)
 семи пядей во лбу	highly intelligent, rocket scientist
 семь пятниц на неделе	always changing your mind
@@ -730,7 +885,9 @@
 слухом земля полнится	a little bird told me
 смерть как	dying for
 смеяться в кулак	to laugh in one's sleeve (to laugh in secret or to oneself, usually gloatingly)
+смотреть на	to look at
 смотреть сквозь пальцы	to turn a blind eye (to ignore or deliberately overlook)
+со временем	with time
 со всех ног	like stink, at full pelt
 со своей стороны	from one's part, as far as one is concerned
 со скольки	since what time, from what time, since when, how long; since what age, from what age
@@ -739,8 +896,10 @@
 собственно говоря	actually, as a matter of fact, in fact; strictly speaking
 собственной персоной	himself/herself/themselves, in the flesh, in person
 совсем нет	not at all
+согласно с	in agreement with
 сойти с ума	to go crazy, to lose one's mind
 сорока на хвосте принесла	a little bird told me
+состоять из	to consist of
 сплошь и рядом	all the time, very often, almost always
 споки ноки	^ nighty night, night night
 спокойной ночи	^ good night
@@ -748,14 +907,17 @@
 сражаться с ветряными мельницами	to tilt at windmills
 средь бела дня	in broad daylight
 стало быть	therefore, consequently, thus, hence; apparently, it seems
+стоить того	to be worth it
 столь же	equally
 судя по	judging by
 судя по всему	by/from the look(s) of it, by all accounts, it appears, from what I can see
 сходить с ума	to go crazy, to lose one's mind
 счастливого пути	^ bon voyage!
 сыграть в ящик	to kick the bucket (to die)
+сыграть роль	to play a part
 сыпать соль на рану	rub salt in the wound, to add insult to injury, to rub it in
 так держать	^ steady as you go, keep her so; keep it up, way to go
+так же как	just as
 так или иначе	one way or another
 так как	since, because
 так называемый	so-called (with or without any connotation)
@@ -770,9 +932,13 @@
 тем временем	in the meantime, meanwhile
 тем не менее	nevertheless
 тем паче	all the more (even more)
+тем самым	and so, by this
+терять время	to waste time
 терять из вида	to lose sight of
 терять из виду	to lose sight of
+терять сознание	to faint
 то есть	that is, in other words
+то же самое	the same thing
 то и дело	now and then, every now and then; continually, incessantly, constantly
 то ли дело	much better, preferable (in contrast to something bad)
 тогда как	whereas, while
@@ -781,6 +947,7 @@
 тому назад	ago
 топтаться на месте	to mark time, to make no headway
 тот же час	immediately, at once, instantly; without delay
+точно так же	in just the same way
 трамвай губу отдавит	a teasing rhyme for the offended person
 третьего дня	day before yesterday, two days previously
 тугой на ухо	hard of hearing (having difficulty hearing)
@@ -789,6 +956,7 @@
 тютелька в тютельку	on the dot, on the button; spot on
 тяжёлый на подъём	slow to act, sluggish, lazy
 у всех на устах	on everyone's lips
+у меня есть	I have
 у чёрта на куличках	in the middle of nowhere
 уйти из жизни	to die
 упасть в обморок	to faint, to swoon (to lose consciousness)
@@ -811,6 +979,7 @@
 чем чёрт не шутит	you never know
 чепуха на постном масле	trifle, nonsense
 через не могу	despite one's struggling with something
+через некоторое время	after some time
 честно говоря	frankly speaking, to be honest
 честное слово	^ word of honor!; on my word of honor!
 читать между строк	to read between the lines (to infer a meaning that is not stated explicitly)
@@ -819,8 +988,11 @@
 что и требовалось доказать	quod erat demonstrandum, which was to be proved; which was to be demonstrated
 что касается	as for, as to (regarding; about)
 что называется	so to speak, as they say
+что угодно	anything
 чтоб уж наверняка	better safe than sorry
+чувствовать себя	to feel
 чувствовать себя как дома	to make oneself at home (make oneself comfortable as if one were in one's own home)
+чуть было не	almost
 чуть не	nearly (almost, but not quite), virtually
 чёрным по белому	clearly, explicitly
 чёрт возьми	^ damn!, dammit! (expression of anger or disappointment)

@@ -777,6 +777,14 @@ describe('the lists of phrases (26 Dec)', () => {
     expect(at('messosi a ridere', 'messosi')?.text).toBe('mettersi a');
   });
 
+  it('take only "się" for a Polish "się", which is the same for every person', () => {
+    const polish = parseExpressions('dać się\tto be possible\n');
+    const formOf = (word: string) => ({ dajcie: ['dać'], da: ['dać'] })[word] ?? [word];
+    const at = (sentence: string, word: string) => expressionAt(sentence.split(' '), sentence.split(' ').indexOf(word), 'pl', polish, formOf);
+    expect(at('to da się zrobić', 'da')?.text).toBe('dać się');
+    expect(at('dajcie mi wody', 'dajcie')).toBeNull();
+  });
+
   it('hold the everyday English phrases in all their forms', () => {
     const english = parseExpressions(readFileSync('src/phrases/expressions/expressions-en.txt', 'utf8'));
     const formOf = (word: string) => ({ took: ['take'], looks: ['look'] })[word] ?? [word];

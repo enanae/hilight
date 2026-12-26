@@ -313,3 +313,121 @@
 зі швидкістю	at a speed of
 швидше за все	most likely
 ба більше	moreover, what is more
+мати право	to have the right
+мати сенс	to make sense
+мати справу з	to deal with
+мати намір	to intend to
+мати вплив на	to influence, to have an effect on
+звертати увагу на	to pay attention to
+звернути увагу на	to pay attention to, to notice
+брати до уваги	to take into account
+взяти до уваги	to take into account
+ухвалити рішення	to make a decision
+вживати заходів	to take action
+вжити заходів	to take action
+вийти заміж	to get married (of a woman)
+виходити заміж	to get married (of a woman)
+втратити свідомість	to faint
+втрачати час	to waste time
+гаяти час	to waste time
+проводити час	to spend time
+просити вибачення	to apologise
+попросити вибачення	to apologise
+поставити запитання	to ask a question
+робити вигляд	to pretend
+зробити вигляд	to pretend
+дати знати	to let someone know
+дати зрозуміти	to let someone understand
+взяти себе в руки	to pull yourself together
+залежати від	to depend on
+складатися з	to consist of
+ставитися до	to treat, to feel about
+піклуватися про	to take care of
+дбати про	to take care of
+думати про	to think about
+мріяти про	to dream of
+чекати на	to wait for
+дивитися на	to look at
+звикнути до	to get used to
+закохатися в	to fall in love with
+вірити в	to believe in
+відрізнятися від	to be different from
+відмовитися від	to refuse, to give up
+скаржитися на	to complain about
+призвести до	to lead to
+призводити до	to lead to
+набрати чинності	to come into force
+набути чинності	to come into force
+почувати себе	to feel
+поводити себе	to behave
+уявити собі	to imagine
+уявляти собі	to imagine
+являти собою	to be
+знизати плечима	to shrug
+похитати головою	to shake your head
+дійти висновку	to come to the conclusion
+незважаючи на те що	although
+не дивлячись на	in spite of
+у мене є	I have
+до цього часу	until now, still
+досі не	still not
+до того ж	besides, moreover
+до того як	before
+через те що	because
+як зазвичай	as usual
+як мінімум	at least
+якомога швидше	as quickly as possible
+якомога більше	as much as possible
+що завгодно	anything
+хто завгодно	anyone
+де завгодно	anywhere
+коли завгодно	at any time
+на цей раз	this time
+на наступний день	the next day
+на основі	on the basis of
+на підставі	on the basis of
+на чолі з	led by
+на всяк випадок	just in case
+ні разу	not once
+нема за що	you're welcome
+а саме	namely, that is
+один з одним	with each other
+одним словом	in a word
+те саме	the same thing
+відтоді як	since
+перед тим як	before
+після того як	after
+під керівництвом	led by
+при цьому	at the same time, and also
+разом з тим	at the same time, but also
+з погляду	from the point of view of
+з нагоди	on the occasion of
+у зв’язку з	because of, in connection with
+скоріше за все	most likely
+так само як	just as
+тим самим	and so, by this
+через деякий час	after some time
+ледь не	almost
+все більше	more and more
+все ще	still
+все частіше	more and more often
+у такому разі	in that case
+у цьому разі	in this case
+у процесі	in the course of
+у межах	within, as part of
+в межах	within, as part of
+у рамках	within, as part of
+в рамках	within, as part of
+у пошуках	in search of
+у відповідь на	in reply to
+у той час як	while, whereas
+в той час як	while, whereas
+у свою чергу	in turn
+в свою чергу	in turn
+завдяки тому що	thanks to the fact that
+замість того щоб	instead of
+всього лише	only, just
+більше не	no longer
+з тим самим	with the same
+з метою	in order to, for the purpose of
+із тим самим	with the same
