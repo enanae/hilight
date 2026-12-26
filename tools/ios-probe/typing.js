@@ -38,8 +38,7 @@
     await sleep(800);
     // The field the reader types in must be on the part of the screen above the keyboard.
     const box = input().getBoundingClientRect();
-    const from = window.hand.seenFrom().y;
-    const hidden = box.top < from - 1 || box.bottom > from + visualViewport.height + 1;
+    const hidden = !lineInSight(input());
     await report(`${name}: typed`, {
       value: input().value,
       faults: [
@@ -55,6 +54,16 @@
     // The simulator draws some seconds behind the page.
     await sleep(4000);
     await post(`/probe/shot?name=${picture}-after`);
+  }
+
+  /** The field's first line is on the screen above the keyboard, and not cut off by a box that scrolls around it. */
+  function lineInSight(field) {
+    const box = field.getBoundingClientRect();
+    const line = Math.min(box.height, 40);
+    const from = window.hand.seenFrom().y;
+    if (box.top < from - 1 || box.top + line > from + visualViewport.height + 1) return false;
+    const touched = document.elementFromPoint(box.left + box.width / 2, box.top + line / 2);
+    return touched === field;
   }
 
   /** The top of the list on the part of the screen above the keyboard, where Vocabulary's search puts what it found. */

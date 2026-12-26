@@ -150,7 +150,9 @@
     const found = [];
     if (Math.abs(v.scale - 1) > 0.005) found.push(`the page is enlarged ${v.scale} times`);
     if (v.contentWidth > v.window[0]) found.push(`the page is ${v.contentWidth} px wide in a window of ${v.window[0]}`);
-    if (v.scrolled[0] !== 0 || v.app[0] !== 0) found.push(`the page is moved sideways by ${v.scrolled[0] || -v.app[0]} px`);
+    // On its side the phone's notch takes a strip at each side, which the page keeps clear of (base.css).
+    const besideNotch = Math.round(parseFloat(getComputedStyle(document.body).paddingLeft) || 0);
+    if (v.scrolled[0] !== 0 || v.app[0] !== besideNotch) found.push(`the page is moved sideways by ${v.scrolled[0] || besideNotch - v.app[0]} px`);
     if (!v.keyboard && (v.scrolled[1] !== 0 || v.seen[1] !== 0 || v.app[1] !== 0)) found.push(`the page is moved up by ${Math.max(v.scrolled[1], v.seen[1], -v.app[1])} px with the keyboard closed`);
     if (!v.keyboard && Math.abs(v.app[3] - v.window[1]) > 1) found.push(`the app is ${v.app[3]} px high in a window of ${v.window[1]}`);
     return [...found, ...widerThanItsBox()];

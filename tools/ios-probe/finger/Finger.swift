@@ -76,7 +76,9 @@ final class Finger: XCTestCase {
     case "close-tab":
       answer = order.text == "overview" ? closeTabInOverview() : closeTabFromMenu()
     case "turn":
-      XCUIDevice.shared.orientation = order.text == "side" ? .landscapeLeft : .portrait
+      // Turned again to the way it is, the simulator sometimes never answered (26 Dec 2026).
+      let wanted: UIDeviceOrientation = order.text == "side" ? .landscapeLeft : .portrait
+      if XCUIDevice.shared.orientation != wanted { XCUIDevice.shared.orientation = wanted }
     case "leave":
       XCUIDevice.shared.press(.home)
     case "come-back":
