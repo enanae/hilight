@@ -68,3 +68,7 @@ mengecat	Verb	to paint
 mengencang	Verb	to tighten
 disensor	Verb	to be censored
 curiga	Adjective	suspicious
+pukul	Noun	o'clock
+pukul	Verb	to hit
+dimanakah	Adverb	where
+carikan	Verb	to look for something for someone

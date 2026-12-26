@@ -377,3 +377,5 @@ yemeklerden	Noun	meals, dishes
 yemeklerinin	Noun	meals, dishes
 yemeklerine	Noun	meals, dishes
 yemeklerimiz	Noun	meals, dishes
+doğrudan	Adverb	directly
+verin	Verb	to give

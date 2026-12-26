@@ -255,6 +255,26 @@ const PORTUGUESE = romanceRules({
   beforeNoun: words('meu minha seu sua este esta esse essa'),
 });
 
+/** Turkish commands that are spelled like a noun or an adjective: aç "open", hungry; kur "set up", exchange rate; koy "put", bay; ara "look for", break. */
+const TURKISH_COMMANDS = words('aç kur koy ara');
+/** How a definite object ends ("listemi [aç]", "kapıyı [aç]"), but not the -lı, -cı and -dı of adjectives and verbs. */
+const TURKISH_OBJECT = /[aeıioöuü][myn][ıiuü]$|[^lcçdt][ıiuü]$/u;
+/** The nouns et is most often "do" after ("devam [et]"); elsewhere it is "meat". */
+const TURKISH_BEFORE_DO = words(
+  'kabul devam hareket dikkat takip yardım iddia elde arz davet söz ilan belli ikram tavsiye rahatsız fark rica ziyaret tekrar dans itiraf işaret tarif idare tespit terk hizmet merak sevk muayene temin rahat müracaat muhafaza feda takdir ilave tercih teklif alay yok şikâyet şikayet park ihmal kontrol tamir isyan icat itiraz eşlik hitap teslim istifa göç dua telefon takdim tahmin ispat arzu cesaret teşvik tayin ifade tasvir talep iptal haberdar ayırt organize rezerve kayıt not test mesaj',
+);
+const TURKISH: readonly Rule[] = [
+  [({ word, last }) => word === 'et' && isIn(TURKISH_BEFORE_DO, last), VERB],
+  [({ word, last, next }) => next === undefined && TURKISH_COMMANDS.has(word) && last !== 'gibi' && ends(TURKISH_OBJECT, last), VERB],
+  // "Saat yedi için alarm [kur]".
+  [({ word, last, next }) => next === undefined && word === 'kur' && last !== undefined && last !== 'bir', VERB],
+];
+
+/** Indonesian verbs in -kan ("[pesankan] tiket", order a ticket), not the nouns whose own k stands before -an. */
+const INDONESIAN: readonly Rule[] = [
+  [({ word }) => /^(?!me|pe(?!san)|ke|pasukan|gerakan|masakan|tindakan|majikan|kutukan|julukan|rujukan|masukan|signifikan).{3,}kan$/u.test(word), VERB],
+];
+
 const RULES: Readonly<Record<string, readonly Rule[]>> = {
   da: DANISH,
   nb: NORWEGIAN,
@@ -267,6 +287,8 @@ const RULES: Readonly<Record<string, readonly Rule[]>> = {
   fr: FRENCH,
   it: ITALIAN,
   pt: PORTUGUESE,
+  tr: TURKISH,
+  id: INDONESIAN,
 };
 
 /** Before "few": "nogle få", "svært få"; elsewhere få is "to get" (right for Danish 142 of 148, Norwegian 427 of 454, Swedish 209 of 216). */

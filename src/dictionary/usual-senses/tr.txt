@@ -659,8 +659,8 @@ yürüyüş	Noun	walk; march
 zirve	Noun	peak, top; summit (a meeting of leaders)
 zulüm	Noun	cruelty
 çaba	Noun	effort
-çalmak	Verb	to steal
 çalmak	Verb	to play (an instrument); to ring
+çalmak	Verb	to steal
 çaylak	Noun	beginner
 çekici	Adjective	attractive
 çevre	Noun	environment; surroundings

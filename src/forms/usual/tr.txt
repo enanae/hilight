@@ -982,3 +982,12 @@ zımbalatmak zımbalatmak
 şişe şişe
 şnorkel şnorkel
 şuydu şuydu
+yanıtla yanıtlamak
+arttır artırmak
+uyandır uyandırmak
+kurdum kurmak
+listele listelemek
+güncelle güncellemek
+postala postalamak
+çalıştır çalıştırmak
+neydi ne

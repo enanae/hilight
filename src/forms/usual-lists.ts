@@ -208,6 +208,7 @@ const TURKISH_SINCE_25_DEC = `
  * themselves before too, so they are left out here.
  */
 const TURKISH_SINCE_26_DEC = `
+  yanıtla arttır uyandır kurdum listele güncelle postala çalıştır neydi
   ada anlaşılıyor ayna aynalı azaltan açı bakındı derdi dinlerken diyene dünyadaki düşürmüştü elimi elimle fesini
   görüşlerdir görüşleri görüşlerin görüşlerini içimi içinin işidir katındaki manası manasıyla oldular sallana
   titreye toplar uyandıran yarı yağıyla yaşarken yemenili yuvarlanıyorlardı çıkardığı çıkarıyor örneğini üstündeyse
@@ -322,6 +323,8 @@ const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_S
 /** Spellings the lists named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother", dit "says" "a saying"). */
 const PORTUGUESE_SINCE_2_5 = ['conta', 'contas'];
 const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
+/** करो "do" was a form of कर "tax". */
+const HINDI_SINCE_2_5 = ['करो', 'खोजें', 'खोजो', 'बदलो', 'जोड़ो', 'भूलें', 'जांचें'];
 const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde'];
 const GERMAN_SINCE_2_5 = ['gestellt', 'linke', 'm', 'pläne'];
 const FRENCH_SINCE_2_5 = ['dit', 'm', 'vit'];
@@ -380,7 +383,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC]), before(TURKISH_SINCE_26_DEC)],
   // There was no Hindi list before 25 Dec 2026.
-  hi: [() => new Map()],
+  hi: [() => new Map(), before(HINDI_SINCE_2_5)],
 };
 
 /** The number of the language's list today: how many earlier ones there were. */

@@ -909,3 +909,9 @@
 우수성	Noun		excellence
 이날	Noun		that day; this day
 포볼	Noun		fourball (in golf); a walk (in baseball)
+서울	Noun		Seoul (the capital of South Korea)
+사료	Noun		feed, food for animals
+재생하다	Verb		to play (music, a film); to recycle
+틀다	Verb		to turn on (music, the television); to twist
+음소거	Noun		mute (sound switched off)
+인기있다	Verb		popular
