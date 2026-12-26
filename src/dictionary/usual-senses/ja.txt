@@ -42,7 +42,6 @@
 マニアック	maniac
 ミル	mill
 ライト	light
-リード	reed
 レース	race
 一刻	moment
 一方	one hand
@@ -171,7 +170,6 @@
 手書き	handwriting
 手頃	reasonable affordable
 払う	pay
-投稿	post online
 押す	press
 招く	invite
 拡大	expansion
@@ -262,7 +260,6 @@
 禁	banned
 禅	zen
 移植	transplantation
-種	species
 積む	load
 空耳	soramimi
 競技	competition match
@@ -315,7 +312,6 @@
 通常	usually
 運動	movement campaign
 過失	negligence
-道	road
 邪魔	bother hindrance
 部	division
 郵便	mail
@@ -331,7 +327,6 @@
 障害	disability
 集める	collect
 離れる	away
-電子	electronic
 電話	telephone call
 需要	demand
 面	surface
@@ -361,3 +356,53 @@
 着る	Verb	to put on; to wear (clothing)
 精励	Noun	diligence
 郷愁	Noun	nostalgia
+中国	Noun	China
+米国	Noun	the United States
+トランプ	Noun	Trump (a name); playing cards
+日	Noun	day; sun
+国	Noun	country, nation
+大学	Noun	university, college
+リード	Noun	lead (in a game); leash
+党	Noun	political party
+道	Noun	road, way
+ホーム	Noun	home; platform (at a station)
+もつ	Verb	to have, to hold
+報じる	to report
+初め	Noun	beginning, start
+約	about, approximately
+つく	Verb	to be attached; to arrive
+核	Noun	nucleus, core; nuclear weapons
+一日	Noun	one day; the first day of the month
+出馬	coming forward
+種	Noun	kind, type; seed
+出場	participation
+喫す	Verb	to suffer (a defeat); to eat, to drink, to smoke
+保守	Noun	conservatism; maintenance
+共通	common, shared
+クリ	Noun	chestnut
+バリ	Bali
+投稿	Noun	post (on a website); contribution to a newspaper
+孫	grandchild
+半	Noun	half
+一緒	Noun	together; the same
+ハイ	Noun	high; whisky with soda
+経済	economy
+夫	husband
+どんどん	steadily
+聖	Noun	holy; saint
+連絡	keeping in contact
+公式	Noun	official; formula
+解体	Noun	taking apart, demolition; break-up
+駆け引き	tactics in
+フリー	Noun	free; freelance
+直前	just before
+毎日	Noun	every day
+電子	Noun	electron; electronic
+ニュー	Noun	new
+メイン	Noun	main
+シニア	Noun	senior
+パス	Noun	pass (in sport); ticket, permit
+先	Noun	ahead, in front; earlier; the tip
+一次	Noun	first, primary
+対応	Noun	dealing with, response
+抽出	extraction
