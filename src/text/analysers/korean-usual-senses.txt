@@ -722,7 +722,7 @@
 괴발개발	Noun		scrawl
 괴수	Noun		monster; ringleader
 교감	Noun	交感	unspoken connection
-교구	Noun		teaching aid; parish
+교구	Noun		parish; teaching aid
 교대	Noun	交代	rotation; shift
 교도	Noun		believer; correctional discipline
 교목	Noun		chaplain; forest tree
@@ -1243,7 +1243,7 @@
 낙	Noun	樂	joy; pleasure; delight
 낙관	Noun	樂觀	optimism
 낙관적	Determiner	樂觀的	optimistic
-낙관적	Noun	樂觀的	positive
+낙관적	Noun		optimistic
 낙동강	Noun	洛東江	Nakdonggang River
 낙서	Noun	落書	scribbling; doodling; graffiti
 낙수	Noun	落水	raindrops; eavesdrip
@@ -1275,6 +1275,7 @@
 남성적	Determiner	男性的	masculine; manly
 남성적	Noun	男性的	masculine; manliness
 남아메리카	Noun		South America
+남쪽	Noun		south
 남포	Noun		lamp
 남한	Noun	南韓	South Korea
 남해	Noun	南海	southern sea of Korea
@@ -1684,6 +1685,7 @@
 대폭	Noun	大幅	full breadth; sharply
 대폭적	Determiner	大幅的	substantial
 대폭적	Noun	大幅的	sharp; substantial
+대표	Noun		representative; head
 대표적	Determiner	代表的	representative; typical
 대표적	Noun	代表的	representative; typical
 대피	Noun	待避	taking shelter
@@ -1978,6 +1980,7 @@
 러시아	Noun		Russia
 레바논	Noun		Lebanon
 레이스	Noun		lace; race
+로사	Proper noun		Rosa (a name)
 루마니아	Noun		Romania
 루주	Noun		lipstick
 루트	Noun		route
@@ -2004,6 +2007,7 @@
 마음	Noun		heart, mind; feelings
 마이동풍	Noun	馬耳東風	complete indifference
 마지막	Noun		the last; the end
+마초	Noun		macho man; fodder
 마치	Adverb		as if, just like
 마침	Adverb		just at the right time
 마크	Noun		mark; symbol; logo
@@ -2061,6 +2065,7 @@
 망종	Noun		time of death; mangjong
 망하다	Verb		to fail, to be ruined
 맞다	Verb		to be right; to be hit; to receive
+맞붙다	Verb		to compete against each other; to stick together
 맞서다	Verb		to stand up to; to face
 맞추다	Verb		to piece together; to assemble
 맞히다	Verb		be correct; to give the correct answer
@@ -2140,6 +2145,8 @@
 메다	Verb		to shoulder; to carry on one's shoulder
 메시아	Noun		Messiah
 메우다	Verb		to fill; to fill up
+메이	Proper noun		May (a name)
+메이저	Noun		major
 멕시코	Noun		Mexico
 멱	Noun		throat
 면	Noun	面	side; face
@@ -2256,7 +2263,7 @@
 무명	Noun		cotton; unknown
 무비판적	Determiner	無批判的	uncritical
 무비판적	Noun	無批判的	uncritical
-무사	Noun		warrior; safe
+무사	Noun		warrior; being safe
 무상	Noun	無償	being free of charge
 무섭다	Adjective		scary; afraid
 무술	Noun	武術	martial arts
@@ -2338,7 +2345,8 @@
 뭘	Interjection		no problem; piece of cake
 뭣하다	Adjective		awkward
 뭣하다	Verb		to serve a purpose
-미	Noun	美	beauty
+미	Noun		beauty; the US (short form)
+미	Proper noun		the US (short form)
 미간	Noun		being unpublished; middle of the forehead
 미국	Noun	美國	the United States
 미니	Noun		small; minimal
@@ -2535,6 +2543,7 @@
 방방	Adverb		with jumps
 방방	Noun	房房	all rooms
 방사	Noun	房事	sexual intercourse
+방사성	Noun		radioactive
 방석	Noun	方席	sitting cushion
 방수	Noun	防水	waterproof
 방식	Noun	方式	way; means
@@ -2706,7 +2715,7 @@
 보석	Noun	寶石	jewel
 보수	Noun	報酬	reward; repay
 보수적	Determiner	保守的	conservative
-보수적	Noun	保守的	conservativeness
+보수적	Noun		conservative
 보슬보슬	Adverb		in a crumbly state; drizzly
 보신	Noun		self-protection; invigoration of body
 보육원	Noun	保育院	orphanage
@@ -2753,7 +2762,7 @@
 본인	Pronoun	本人	I; me
 본질적	Determiner	本質的	essential; fundamental
 본질적	Noun	本質的	essential; fundamental
-볼	Noun		cheek
+볼	Noun		ball; cheek
 볼거리	Noun		attraction
 볼록하다	Adjective		bulging; protruding
 볼록하다	Verb		to bulge; to protrude
@@ -2856,6 +2865,7 @@
 분사	Noun	噴射	spraying
 분산적	Determiner	分散的	dispersed
 분산적	Noun	分散的	dispersed
+분석가	Noun		analyst
 분석적	Determiner	分析的	analytic
 분석적	Noun	分析的	analytic
 분수	Noun		judgment; fountain
@@ -3315,7 +3325,7 @@
 선의	Noun	善意	kind heart; virtuous attitude
 선인	Noun		predecessor; good man
 선임	Noun		seniority; appointing
-선전	Noun	宣傳	advertisement
+선전	Noun		publicity; propaganda
 선전하다	Verb		to advertise; to fight well
 선정	Noun	選定	selection; choice
 선정적	Determiner	煽情的	lascivious; suggestive
@@ -3359,7 +3369,7 @@
 성균관	Noun	成均館	Seonggyun-gwan Academy
 성당	Noun	聖堂	Catholic church
 성도	Noun	聖徒	follower of Christ
-성명	Noun	姓名	full name
+성명	Noun		statement; full name
 성문	Noun	城門	castle gate
 성벽	Noun		habit; rampart
 성사	Noun	成事	accomplishment; achievement
@@ -3729,7 +3739,8 @@
 시침	Noun		feigned innocence; hour hand
 시키다	Verb		to make someone do; to order (food)
 시트	Noun		sheet
-시티	Noun		CT scan; city
+시티	Noun		city; CT scan
+시티	Proper noun		city
 시행	Noun	施行	carrying out
 시행되다	Verb		to be carried out; to come into force
 시험관	Noun		grader; test tube
@@ -3749,6 +3760,7 @@
 신경질적	Determiner	神經質的	temperamental; sharp-tempered
 신경질적	Noun	神經質的	temperamental; sharp-tempered
 신곡	Noun	新曲	new song
+신규	Noun		new
 신기	Noun	神技	consummate skill; divine skill
 신기하다	Adjective		amazing; marvelous; mysterious
 신대륙	Noun	新大陸	New World
@@ -4235,6 +4247,7 @@
 열광	Noun	熱狂	extreme excitement
 열광적	Determiner	熱狂的	enthusiastic; fanatical
 열광적	Noun	熱狂的	enthusiastic; fanatical
+열대성	Noun		tropical
 열리다	Verb		to open; be unlocked; to unlock
 열부	Noun		virtuous man; virtuous woman
 열사	Noun	烈士	patriotic martyr
@@ -4487,6 +4500,7 @@
 우선	Adverb	于先	first of all; to begin with; before everything
 우선	Noun	優先	priority; preference
 우수	Noun	優秀	excellence; superiority
+우수성	Noun		excellence
 우수하다	Adjective		excellent
 우승	Noun		victory, championship
 우승하다	Verb		to win (a competition)
@@ -4744,6 +4758,7 @@
 이까짓	Determiner		such; so little; so small
 이깟	Determiner		such a
 이끌다	Verb		to lead; to draw, to attract
+이날	Noun		that day; this day
 이내	Adverb		soon; promptly; in a moment
 이내	Determiner		my
 이내	Noun	以內	within; less than; not more than
@@ -4880,6 +4895,7 @@
 인력	Noun		workforce, manpower; gravity
 인류	Noun		humanity, humankind
 인명	Noun	人命	human life
+인물	Noun		person, figure
 인분	Noun	人糞	feces; excrement
 인사	Noun	人事	greetings
 인상	Noun		impression; raise
@@ -5422,6 +5438,7 @@
 정상	Noun		the normal state; summit, top
 정상적	Determiner	正常的	normal
 정상적	Noun	正常的	normal
+정상화	Noun		return to normal
 정서적	Determiner	情緖的	emotional
 정서적	Noun	情緖的	emotional
 정세	Noun	情勢	situation
@@ -6128,6 +6145,7 @@
 출연	Noun	出演	appearing; making an appearance
 출연하다	Verb		to appear (in a film, on a show)
 출전	Noun	出戰	taking part in a competition
+출전하다	Verb		to take part in a match; to go to war
 출현	Noun		appearance, emergence
 충	Noun	忠	loyalty; allegiance
 충격	Noun		shock; impact
@@ -6242,6 +6260,7 @@
 크다	Adjective		big; large
 크다	Verb		to grow
 크로아티아	Noun		Croatia
+크리스	Proper noun		Chris (a name)
 크리스마스	Noun		Christmas Day
 크리스마스이브	Noun		Christmas Eve
 크림	Noun		cream
@@ -6279,6 +6298,7 @@
 탄자니아	Noun		Tanzania; the United Republic of Tanzania
 탄탄하다	Adjective		strong; solid
 탈	Noun		mask; accident
+탈락	Noun		elimination, failure to get through
 탈취	Noun		deodorization; capture
 탐라국	Noun	耽羅國	Tamnaguk
 탐욕적	Determiner	貪慾的	greedy; covetous
@@ -6354,7 +6374,8 @@
 튀니지	Noun		Tunisia
 트다	Verb		to open, to clear (a way); to sprout
 트랜스	Noun		transformer
-트럼프	Noun		trump; trump card
+트럼프	Noun		Trump (a name); playing cards
+트럼프	Proper noun		Trump (a name)
 트이다	Verb		to get cleared
 특급	Noun		special class; special express
 특기	Noun	特技	specialty; one's skill
@@ -6482,7 +6503,9 @@
 포대	Noun	包袋	sack
 포동포동	Adverb		chubbily
 포르투갈	Noun		Portugal
+포볼	Noun		fourball (in golf); a walk (in baseball)
 포수	Noun		catcher; hunter
+포스트	Noun		post
 포장	Noun	包裝	wrapping; gift-wrapping; package; packaging material
 포장되다	Verb		be wrapped; be paved
 포장하다	Verb		to wrap; to pave
@@ -6547,7 +6570,8 @@
 피상적	Noun	皮相的	superficial; shallow
 피지	Noun		sebum; Fiji
 피차	Noun	彼此	both; each other
-피트	Noun		A bound noun that serves as a unit of length.
+피트	Bound		foot (unit of length)
+피트	Noun		foot (unit of length)
 피폭	Noun		exposure to radiation; being bombed
 피해	Noun	被害	harm; damage; loss
 핀란드	Noun		Finland
@@ -6809,7 +6833,7 @@
 혼자	Noun		alone, by yourself
 혼전	Noun		premarital; fierce battle
 홀	Noun		hall
-홈	Noun		groove; home
+홈	Noun		home; groove
 홍	Noun	紅	red; red color
 홍길동	Noun	洪吉童	Hong Gildong
 홍콩	Noun		Hong Kong
