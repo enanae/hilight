@@ -2,7 +2,7 @@
 
 Made by `node tools/language-questions/build.mjs`. Don’t edit it by hand: the questions are in `tools/language-questions/questions.mjs`.
 
-The code asks 93 questions about a language, in 257 places in 119 files. Files that belong to one language are not counted; they are listed at the end.
+The code asks 93 questions about a language, in 264 places in 119 files. Files that belong to one language are not counted; they are listed at the end.
 
 A dot means yes, or that the language has words, steps or files for it. An empty cell means no, or that nobody has looked yet: the code doesn’t tell the two apart.
 
@@ -25,7 +25,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 | Are its characters shown with their reading? | setting |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Does a sentence need its own rule for where it ends? | own steps |  |  |  |  |  |  |  | ● | ● |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |
 | Which short forms end in a full stop inside a sentence (Mr., Sra.)? | words | ● | ● | ● | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  | ● |  | ● | ● |  |
-| What does it call a chapter? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● | ● | ● |  | ● | ● | ● | ● | ● | ● |
+| What does it call a chapter? | words |  |  |  |  |  |  | ● | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Which quotation marks does it use? | setting |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Do its free books come in a notation of their own? | own steps |  |  |  |  |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
 | Is a line broken at any character, so that a joined line needs no space? | setting |  |  |  |  |  |  |  | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |
@@ -34,7 +34,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 
 <details><summary>Where the code asks, and where the answer goes in a description of a language</summary>
 
-- Is it written without spaces between words? Goes in `writing.spacesBetweenWords`. Asked in `text/script.ts#writtenWithoutSpaces`, `text/examples.ts#hasNoSpaces`, `text/book-text.ts#NO_SPACES`, `app/mark-strength.ts#writtenWithoutSpaces`, `app/components/sort/not-a-word.ts#offersNotAWord`, `app/components/settings/MarksTab.tsx#sampleWords`, `import/join-lines.ts#NO_SPACES`, `import/join-lines.ts#HANGUL`, `import/pdf-layout.ts#NO_SPACES`, `import/pdf-layout.ts#wordCount`, `import/plain-text.ts#wordCount`, `practice/phrase-in-sentence.ts#UNSPACED`, `styles/book-words.css#styles`, `phrases/outline.ts#padAlongFor`
+- Is it written without spaces between words? Goes in `writing.spacesBetweenWords`. Asked in `text/script.ts#writtenWithoutSpaces`, `text/examples.ts#hasNoSpaces`, `text/book-text.ts#NO_SPACES`, `app/components/settings/MarksTab.tsx#sampleWords`, `app/components/practice/card-parts.tsx#UNSPACED`, `import/join-lines.ts#NO_SPACES`, `import/join-lines.ts#HANGUL`, `import/pdf-layout.ts#NO_SPACES`, `import/pdf-layout.ts#wordCount`, `import/plain-text.ts#wordCount`, `practice/phrase-in-sentence.ts#UNSPACED`, `styles/book-words.css#styles`, `phrases/outline.ts#padAlongFor`
 - Is it written from right to left? Goes in `writing.rightToLeft`. Asked in `text/script.ts#RIGHT_TO_LEFT`, `app/sample-sentences.ts#fontSample`, `app/sample-sentences.ts#sampleWords`, `app/components/BookText.tsx#LETTER`
 - Is it written in another alphabet than the Latin one? Goes in `writing.alphabet`. Asked in `text/foreign-blocks.ts#NOT_LATIN`, `practice/phrase-definition.ts#LATIN_SCRIPT`, `text/foreign-blocks.ts#LATIN_LETTER`, `text/foreign-blocks.ts#OTHER_LETTER`, `practice/phrase-definition.ts#OTHER_SCRIPT`, `text/word-key.ts#withoutAccents`
 - Does its alphabet alone tell which language a book is in? Goes in `writing.alphabet`. Asked in `text/script.ts#languageOfScript`, `text/script.ts#SCRIPTS`, `text/script.ts#KANA`, `import/text-encoding.ts#scriptOf`; data: `alphabet`
@@ -47,7 +47,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Are some words often printed in another spelling than the dictionary’s? Goes in `dictionaryForm.otherSpellings`. Asked in `phrases/expressions.ts#writtenAs`, `dictionary/hindi-nukta.ts#files`, `dictionary/hindi-nukta.ts#nuktaSpelling`, `dictionary/hindi-spelling.ts`, `forms/arabic-hamza.ts`, `text/analysers/chinese-variants.ts`, `phrases/japanese-spellings.ts`
 - Can it be written in two sets of characters? Goes in `writing.twoSetsOfCharacters`. Asked in `app/analysers.ts#conversionKey`, `app/analysers.ts#conversionMessage`, `app/analysers.ts#convertSavedWords`, `app/analysers.ts#planMoves`, `app/open-book.ts#openBookFile`, `reader/book-fonts.ts#bookFontReady`, `vocab/counting-words.ts#shownSpelling`, `vocab/both-scripts.ts#sharesScripts`, `app/variant-spellings.ts#moveVariantSpellings`, `app/chinese-from-book.ts#followFirstChineseBook`
 - Are its characters shown with their reading? Goes in `writing.readingAboveCharacters`. Asked in `app/components/HanReading.tsx#HanReading`, `app/components/HanReading.tsx#HAN_RUN`, `app/components/WordReading.tsx#WordReading`, `families/families.ts#shownReading`, `families/families.ts#wordReading`, `dictionary/wiktionary-history.ts#readingAfter`
-- Does a sentence need its own rule for where it ends? Goes in `words.divideSentences`. Asked in `text/tokenizer.ts#sentenceBounds`, `text/tokenizer.ts#THAI_SENTENCE_GAP`, `import/plain-text.ts#CJK_SENTENCE_END`, `reader/story-start.ts#hasSentence`, `reader/story-start.ts#lowercaseWords`
+- Does a sentence need its own rule for where it ends? Goes in `words.divideSentences`. Asked in `text/tokenizer.ts#sentenceBounds`, `text/tokenizer.ts#THAI_SENTENCE_GAP`, `import/plain-text.ts#CJK_SENTENCE_END`, `reader/story-start.ts#hasSentence`, `reader/story-start.ts#lowercaseWords`, `text/examples.ts#endsUnmarked`
 - Which short forms end in a full stop inside a sentence (Mr., Sra.)? Goes in `words.abbreviations`. Asked in `text/tokenizer.ts#ENDS_WITH_INITIAL`
 - What does it call a chapter? Goes in `writing.chapterWords`. Asked in `reader/story-start.ts#CHAPTER_HEADING`, `import/plain-text.ts#CHAPTER_HEADING`, `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
 - Which quotation marks does it use? Goes in `writing.quotationMarks`. Asked in `app/components/diary/DiaryBook.tsx#quoted`
@@ -80,7 +80,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Does it need a language pack to find its words? Goes in `words.languagePacks`. Asked in `app/marked-without-pack.ts#PACKED`, `vocab/level-forms.ts#ANALYSED`, `dictionary/wiktionary.ts#ANALYSED`, `app/components/WordListQuestion.tsx#WHY`, `text/analysers/index.ts#ENTRIES`, `text/analysers/index.ts#JAPANESE_SMALL`, `text/analysers/index.ts#JAPANESE_SUDACHI`, `text/analysers/index.ts#KOREAN_KIWI`, `text/analysers/index.ts#allAnalysers`, `app/open-word.ts#GLOSS_SOURCES`
 - Can the reader choose between two language packs? Goes in `words.languagePacks`. Asked in `text/analysers/index.ts#CHOICES`, `text/analysers/index.ts#picked`, `app/analysers.ts#startAnalyser`, `app/analysers.ts#takeInJapaneseWords`, `app/components/settings/FixPage.tsx#JAPANESE_OPTIONS`, `app/components/settings/FixPage.tsx#JAPANESE_MEMORY_NOTE`, `app/marked-without-pack.ts#takeInPackWords`, `app/marked-without-pack.ts#KANA_ONLY`
 - Which settings of its own does it have? Stays out of the description: The Settings page asks these questions, and the reader answers them. Asked in `app/components/settings/FixPage.tsx#LanguageSentence`, `app/analysers.ts#(file)`, `app/sort-first.tsx#offerTitlePage`
-- Does the text need a step of its own after it is divided into words? Goes in `words.afterDividing`. Asked in `text/tokenizer.ts#splitWords`, `app/open-book.ts#loadWordList`, `text/book-text.ts#tokenizeBlock`, `text/book-text.ts#KANA`, `text/tokenizer.ts#KANA_ONLY`, `text/tokenizer.ts#HAS_HAN`, `text/thai-words.ts`, `text/vietnamese-words.ts`
+- Does the text need a step of its own after it is divided into words? Goes in `words.afterDividing`. Asked in `text/tokenizer.ts#splitWords`, `app/open-book.ts#loadWordLists`, `text/book-text.ts#tokenizeBlock`, `text/book-text.ts#KANA`, `text/tokenizer.ts#KANA_ONLY`, `text/tokenizer.ts#HAS_HAN`, `text/thai-words.ts`, `text/vietnamese-words.ts`
 - Which short words are joined to the next word by an apostrophe (l’eau)? Goes in `words.joinedByApostrophe`. Asked in `text/tokenizer.ts#ELIDED_PREFIXES`
 - Which short words start with an apostrophe (’t)? Goes in `words.startWithApostrophe`. Asked in `text/tokenizer.ts#PROCLITICS`
 - Does a hyphen always join two parts of one word? Goes in `words.hyphenJoins`. Asked in `text/tokenizer.ts#HYPHEN_JOINS`
@@ -98,7 +98,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Is there a table of word forms? | file |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which dictionary form is meant most often? | words |  | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
-| How did earlier versions of HiLight choose that form? | own steps |  |  | ● |  | ● | ● |  |  |  | ● | ● |  | ● |  |  |  |  |  | ● | ● | ● | ● |  |
+| How did earlier versions of HiLight choose that form? | own steps |  |  | ● |  | ● | ● |  |  |  | ● | ● |  | ● |  |  | ● |  |  | ● | ● | ● | ● |  |
 | Which endings can be taken off when no table knows the word? | own steps | ● |  |  | ● |  | ● | ● |  |  | ● |  |  |  |  |  | ● | ● |  | ● | ● | ● | ● | ● |
 | Does the table need help with endings it does not list? | own steps |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  |  | ● | ● |  |  |  |  |  |  |
 | Does a noun take an -s that means “of”? | setting |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● | ● |  |
@@ -116,7 +116,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Is there a table of word forms? Stays out of the description: The list of files made by the build already says so. Asked in the file list; data: `forms`
 - Which dictionary form is meant most often? Goes in `dictionaryForm.usualForm`. Asked in `forms/usual.ts#files`; data: `src/forms/usual`
 - How did earlier versions of HiLight choose that form? Stays out of the description: It is about HiLight’s past, not the language: it stays with the code that updates saved words. Asked in `forms/usual-lists.ts#EARLIER_LISTS`, `forms/usual-lists.ts#PARTICIPLES_UNDER_VERBS_SINCE`
-- Which endings can be taken off when no table knows the word? Goes in `dictionaryForm.withoutEndings`. Asked in `dictionary/fallback-forms.ts#FORMS`, `dictionary/fallback-forms.ts#NORDIC`, `dictionary/fallback-forms.ts#feminineFirst`, `dictionary/fallback-forms.ts#ownFirstLetter`, `dictionary/fallback-forms.ts#arabicForms`, `dictionary/fallback-forms.ts#dutchForms`, `dictionary/fallback-forms.ts#finnishForms`, `dictionary/fallback-forms.ts#englishOwner`, `dictionary/fallback-forms.ts#englishForms`, `dictionary/fallback-forms.ts#indonesianForms`, `dictionary/fallback-forms.ts#fallbackLimit`
+- Which endings can be taken off when no table knows the word? Goes in `dictionaryForm.withoutEndings`. Asked in `dictionary/fallback-forms.ts#FORMS`, `dictionary/fallback-forms.ts#NORDIC`, `dictionary/fallback-forms.ts#feminineFirst`, `dictionary/fallback-forms.ts#endingInYaFirst`, `dictionary/fallback-forms.ts#ownFirstLetter`, `dictionary/fallback-forms.ts#arabicForms`, `dictionary/fallback-forms.ts#dutchForms`, `dictionary/fallback-forms.ts#finnishForms`, `dictionary/fallback-forms.ts#englishOwner`, `dictionary/fallback-forms.ts#englishForms`, `dictionary/fallback-forms.ts#indonesianForms`, `dictionary/fallback-forms.ts#fallbackLimit`
 - Does the table need help with endings it does not list? Goes in `dictionaryForm.missingFromTable`. Asked in `forms/registry.ts#lookUpForms`
 - Does a noun take an -s that means “of”? Goes in `dictionaryForm.genitiveS`. Asked in `forms/registry.ts#GENITIVE_S`, `forms/compound-heads.ts#S_GENITIVE`
 - How do participles change their ending? Goes in `dictionaryForm.participleEndings`. Asked in `forms/participles.ts#RULES`, `forms/participle-rows.ts#RULES`
@@ -140,11 +140,11 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 | Does searching Wiktionary find the right dictionary form? | measured |  |  |  |  |  |  |  |  |  |  | ● |  | ● |  |  | ● |  |  |  |  |  |  | ● |
 | How are Wiktionary’s notes and labels told apart from definitions? | own steps | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● |  | ● |  |
 | Is there a dictionary to download? | file | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
-| Which definitions has HiLight written itself? | words |  |  |  | ● |  |  | ● |  |  | ● |  | ● | ● | ● | ● |  | ● |  |  | ● | ● | ● |  |
+| Which definitions has HiLight written itself? | words |  |  |  | ● |  |  | ● |  |  | ● |  | ● | ● | ● | ● | ● | ● |  |  | ● | ● | ● |  |
 | Which definitions of grammar words come first? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which sense of a word is the usual one? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which word class does a spelling have most often? | words | ● | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |
-| What do the words around a word say about its word class? | own steps | ● |  |  |  |  |  | ● | ● | ● | ● | ● | ● |  | ● | ● |  |  | ● | ● | ● | ● | ● |  |
+| What do the words around a word say about its word class? | own steps | ● | ● | ● |  | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● |  |  | ● | ● | ● | ● | ● |  |
 | Does the look-up need steps of its own? | own steps | ● |  |  |  |  |  |  |  | ● | ● |  |  | ● |  |  |  |  |  |  |  |  |  |  |
 | Which pronoun means several persons (sie)? | words |  |  |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  |  | ● |  |  |  |  |
 
@@ -156,11 +156,11 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Does searching Wiktionary find the right dictionary form? Goes in `definitions.searchFindsForm`. Asked in `dictionary/wiktionary-search.ts#SEARCH_LANGUAGES`
 - How are Wiktionary’s notes and labels told apart from definitions? Stays out of the description: It is about how Wiktionary writes its pages: it stays with the code that reads them. Asked in `dictionary/wiktionary.ts#isNote`, `dictionary/wiktionary.ts#entryFrom`, `dictionary/offline-dictionary.ts#definitionHtml`, `dictionary/offline-dictionary.ts#SENSE_GENDER_IN`
 - Is there a dictionary to download? Stays out of the description: The list of files made by the build already says so. Asked in `dictionary/offline-dictionary.ts#readSimplePart`; data: `dictionaries`
-- Which definitions has HiLight written itself? Goes in `definitions.ownDefinitions`. Asked in `dictionary/word-glosses.ts#files`; data: `src/dictionary/glosses`
+- Which definitions has HiLight written itself? Goes in `definitions.ownDefinitions`. Asked in `dictionary/word-glosses.ts#files`, `dictionary/word-glosses.ts#glossEntry`; data: `src/dictionary/glosses`
 - Which definitions of grammar words come first? Goes in `definitions.grammarWords`. Asked in `dictionary/grammar-senses.ts#files`, `dictionary/grammar-senses.ts#grammarSensesOf`, `dictionary/grammar-senses.ts#inEntrysClasses`; data: `src/dictionary/grammar-senses`
 - Which sense of a word is the usual one? Goes in `definitions.usualSenses`. Asked in `dictionary/usual-senses.ts#files`, `dictionary/usual-senses.ts#withUsualSenses`, `text/analysers/korean-usual-senses.ts`, `text/analysers/korean-collocations.ts`, `text/analysers/korean-bound-nouns.ts`; data: `src/dictionary/usual-senses`
 - Which word class does a spelling have most often? Goes in `definitions.usualWordClass`. Asked in `dictionary/word-types.ts#files`, `text/english-word-class.ts#tables`; data: `word classes`
-- What do the words around a word say about its word class? Goes in `definitions.wordClassInSentence`. Asked in `app/class-in-sentence.ts#classInSentence`, `text/degree-words.ts#classFromWordBefore`, `text/degree-words.ts#ADJECTIVE_BEFORE_NOUN`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
+- What do the words around a word say about its word class? Goes in `definitions.wordClassInSentence`. Asked in `app/class-in-sentence.ts#classInSentence`, `text/degree-words.ts#classFromWordBefore`, `text/degree-words.ts#ADJECTIVE_BEFORE_NOUN`, `text/degree-words.ts#SOME_ADJECTIVES_BEFORE_NOUN`, `text/degree-words.ts#classBeforeNoun`, `text/english-word-class.ts`, `text/chinese-class-in-context.ts`, `text/analysers/japanese-word-class.ts`, `text/analysers/korean-lemma.ts`, `dictionary/arabic-word-class.ts`
 - Does the look-up need steps of its own? Goes in `definitions.lookUpSteps`. Asked in `dictionary/ways-to-find.ts#otherHindiSpelling`, `dictionary/other-ways.ts#ownGlosses`, `dictionary/usual-lemma.ts#WRITTEN_WITHOUT_VOWELS`, `dictionary/chinese-reading-order.ts#chineseInCommonReadingOrder`, `dictionary/simple-english.ts#isEnglish`
 - Which pronoun means several persons (sie)? Goes in `phrases.pronounForSeveral`. Asked in `app/pronoun-person.ts#FACTS`
 
@@ -172,7 +172,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 | --- | --- | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
 | Which set phrases does it have? | words | ● | ● | ● | ● | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
 | Which grammar patterns are explained? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● | ● |
-| How do its verbs work (endings, pronouns, helping verbs)? | words |  | ● | ● | ● | ● | ● |  |  |  |  | ● |  |  |  |  |  |  | ● | ● | ● | ● | ● |  |
+| How do its verbs work (endings, pronouns, helping verbs)? | words |  | ● | ● | ● | ● | ● |  |  |  |  | ● | ● |  |  |  |  |  | ● | ● | ● | ● | ● |  |
 | Can a set phrase be found when its first word changes form? | setting |  | ● | ● | ● | ● | ● |  |  |  |  | ● |  |  |  |  | ● |  | ● | ● | ● | ● | ● | ● |
 | When do words that look like a set phrase mean something else? | own steps |  |  | ● | ● |  | ● |  |  |  |  |  |  |  |  |  |  |  |  |  | ● | ● | ● |  |
 | Which words are grammar words, by type? | words | ● | ● | ● | ● | ● | ● | ● | ● | ● |  | ● | ● |  |  |  | ● | ● | ● | ● | ● | ● | ● | ● |
@@ -184,8 +184,8 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 - Which set phrases does it have? Goes in `phrases.setPhrases`. Asked in `phrases/expressions.ts#files`; data: `src/phrases/expressions` Korean’s stand among its grammar patterns (patterns-ko-phrases.txt), and many Chinese ones in the language pack.
 - Which grammar patterns are explained? Goes in `phrases.patterns`. Asked in `phrases/grammar-patterns.ts#files`, `phrases/grammar-patterns.ts#intoName`, `app/expression-here.ts#patternEndHere`; data: `src/phrases/patterns`
 - How do its verbs work (endings, pronouns, helping verbs)? Goes in `phrases.verbs`. Asked in `text/verbs.ts#FACTS`
-- Can a set phrase be found when its first word changes form? Goes in `phrases.verbs`. Asked in `text/verbs.ts#FACTS`, `text/verbs.ts#MATCHING_ONLY`
-- When do words that look like a set phrase mean something else? Goes in `phrases.notThisPhrase`. Asked in `phrases/expressions.ts#PASSIVE`, `phrases/expressions.ts#SUPPLETIVE`, `phrases/expressions.ts#participleBeforeParticle`, `phrases/expressions.ts#MOOD_AFTER`, `phrases/expressions.ts#POLITE_YOU`, `phrases/expressions.ts#particleAtEnd`, `phrases/expressions.ts#joinedVerbAtEnd`, `phrases/expressions.ts#OF`, `phrases/expressions.ts#inNounPlace`
+- Can a set phrase be found when its first word changes form? Goes in `phrases.verbs`. Asked in `phrases/expressions.ts#dictionaryForms`, `text/verbs.ts#FACTS`, `text/verbs.ts#MATCHING_ONLY`
+- When do words that look like a set phrase mean something else? Goes in `phrases.notThisPhrase`. Asked in `app/expression-meaning.ts#expressionUntranslated`, `phrases/expressions.ts#PASSIVE`, `phrases/expressions.ts#SUPPLETIVE`, `phrases/expressions.ts#participleBeforeParticle`, `phrases/expressions.ts#MOOD_AFTER`, `phrases/expressions.ts#POLITE_YOU`, `phrases/expressions.ts#particleAtEnd`, `phrases/expressions.ts#joinedVerbAtEnd`, `phrases/expressions.ts#OF`, `phrases/expressions.ts#inNounPlace`
 - Which words are grammar words, by type? Goes in `phrases.grammarWords`. Asked in `text/grammar-lists.ts#files`; data: `src/text/grammar`
 - Which grammar words does the older, shorter list have? Goes in `phrases.grammarWords`. Asked in `phrases/grammar-words.ts#GRAMMAR`, `phrases/grammar-words.ts#COMMON`
 - Are many of its words only one or two characters long? Goes in `phrases.manyShortWords`. Asked in `phrases/grammar-words.ts#SHORT_WORDS`
@@ -216,7 +216,7 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 
 - Is there a file with tables of its forms? Stays out of the description: The list of files made by the build already says so. Asked in `forms/paradigms.ts#PARADIGM_LANGUAGES`; data: `paradigms`
 - How are those tables laid out? Goes in `wordPage.formTables`. Asked in `forms/paradigm-layout.ts#LAYOUTS`, `forms/more-layouts.ts#MORE_LAYOUTS`, `forms/paradigm-layout.ts#GRIDS`, `forms/more-layouts.ts#MORE_GRIDS`, `forms/form-meaning.ts#formMeaning`, `forms/form-meaning.ts#PAST_IS_NOW`, `app/components/word-panel/FormCard.tsx#cardHolding`
-- Do its nouns have an article that shows their gender? Goes in `wordPage.articles`. Asked in `dictionary/head-facts.ts#ARTICLE_LANGUAGES`, `dictionary/head-facts.ts#singularArticle`, `dictionary/head-facts.ts#pluralArticle`
+- Do its nouns have an article that shows their gender? Goes in `wordPage.articles`. Asked in `dictionary/head-facts.ts#ARTICLE_LANGUAGES`, `dictionary/head-facts.ts#singularArticle`, `dictionary/head-facts.ts#pluralArticle`, `dictionary/head-facts.ts#genderBehindArticle`
 - What else is shown beside the word (plural, root, hanja)? Goes in `wordPage.besideTheWord`. Asked in `app/components/word-panel/use-head-facts.ts#wanted`, `app/components/word-panel/use-head-facts.ts#afterFor`, `app/components/word-panel/use-head-facts.ts#useHeadFacts`, `app/components/word-panel/use-word-parts.ts#useFamilyHanja`, `app/components/word-panel/use-word-parts.ts#useHanjaToAsk`, `forms/noun-facts.ts#nounFactsFromTable`
 - Is there a file of word families? Stays out of the description: The list of files made by the build already says so. Asked in `families/families.ts#FAMILY_LANGUAGES`, `families/families.ts#hanCharacters`, `families/families.ts#characterFacts`, `families/families.ts#HAN_CHARACTER`, `families/families.ts#koreanHanja`, `families/tree.ts#HAN`, `families/word-parts.ts#syllablesWithHanja`; data: `families`
 - What do its prefixes and endings mean? Goes in `wordPage.prefixesAndEndings`. Asked in `families/word-parts.ts#AFFIXES`, `dictionary/korean-parts.ts`, `text/analysers/japanese-suffixes.ts`
@@ -276,20 +276,10 @@ A dot means yes, or that the language has words, steps or files for it. An empty
 
 Some of these are meant. Each is worth a look before the lists become one.
 
-- **Is it written without spaces between words?**
-  - th: yes in `text/script.ts#writtenWithoutSpaces`, `text/examples.ts#hasNoSpaces`, `text/book-text.ts#NO_SPACES`, `app/components/settings/MarksTab.tsx#sampleWords`; no in `app/mark-strength.ts#writtenWithoutSpaces`, `app/components/sort/not-a-word.ts#offersNotAWord`
 - **What does it call a chapter?**
   - ko: yes in `import/plain-text.ts#CHAPTER_HEADING`; no in `reader/story-start.ts#CHAPTER_HEADING`, `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
   - ja: yes in `reader/story-start.ts#CHAPTER_HEADING`, `import/plain-text.ts#CHAPTER_HEADING`, `app/components/TocPanel.tsx#NAME_NUMBERED`; no in `app/editions.ts#chapterCore`
   - zh: yes in `reader/story-start.ts#CHAPTER_HEADING`, `import/plain-text.ts#CHAPTER_HEADING`, `app/components/TocPanel.tsx#NAME_NUMBERED`; no in `app/editions.ts#chapterCore`
-  - ar: yes in `import/plain-text.ts#CHAPTER_HEADING`; no in `reader/story-start.ts#CHAPTER_HEADING`, `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
-  - ru: yes in `import/plain-text.ts#CHAPTER_HEADING`, `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`; no in `reader/story-start.ts#CHAPTER_HEADING`
-  - hi: yes in `import/plain-text.ts#CHAPTER_HEADING`; no in `reader/story-start.ts#CHAPTER_HEADING`, `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
-  - th: yes in `import/plain-text.ts#CHAPTER_HEADING`; no in `reader/story-start.ts#CHAPTER_HEADING`, `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
-  - vi: yes in `reader/story-start.ts#CHAPTER_HEADING`, `import/plain-text.ts#CHAPTER_HEADING`; no in `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
-  - tr: yes in `reader/story-start.ts#CHAPTER_HEADING`, `import/plain-text.ts#CHAPTER_HEADING`; no in `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
-  - nl: yes in `reader/story-start.ts#CHAPTER_HEADING`, `import/plain-text.ts#CHAPTER_HEADING`, `app/components/TocPanel.tsx#NAME_NUMBERED`; no in `app/editions.ts#chapterCore`
-  - fi: yes in `reader/story-start.ts#CHAPTER_HEADING`, `import/plain-text.ts#CHAPTER_HEADING`; no in `app/editions.ts#chapterCore`, `app/components/TocPanel.tsx#NAME_NUMBERED`
 - **Does a noun take an -s that means “of”?**
   - sv: yes in `forms/compound-heads.ts#S_GENITIVE`; no in `forms/registry.ts#GENITIVE_S`
   - da: yes in `forms/compound-heads.ts#S_GENITIVE`; no in `forms/registry.ts#GENITIVE_S`
@@ -301,7 +291,7 @@ Some of these are meant. Each is worth a look before the lists become one.
 
 ## Files that belong to one language
 
-- en: `dictionary/english-forms.ts`, `dictionary/simple-english.ts`, `phrases/english-verb-forms.ts`, `text/english-word-class.ts`
+- en: `dictionary/english-forms.ts`, `dictionary/simple-english.ts`, `phrases/english-verb-forms.ts`, `phrases/gap-english.ts`, `text/english-word-class.ts`
 - es: `dictionary/joined-pronouns.ts`, `text/romance-pieces.ts`
 - it: `dictionary/joined-pronouns.ts`, `text/romance-pieces.ts`
 - pt: `text/romance-pieces.ts`
@@ -311,8 +301,8 @@ Some of these are meant. Each is worth a look before the lists become one.
 - ar: `dictionary/arabic-lemma.ts`, `dictionary/arabic-vowels.ts`, `dictionary/arabic-word-class.ts`, `forms/arabic-hamza.ts`, `text/arabic-marks.ts`, `text/arabic-pieces.ts`
 - uk: `forms/ukrainian-verbs.ts`
 - hi: `dictionary/hindi-nukta.ts`, `dictionary/hindi-spelling.ts`
-- th: `text/thai-class-in-context.ts`, `text/thai-names.ts`, `text/thai-words.ts`
+- th: `app/thai-words-apart.ts`, `text/thai-class-in-context.ts`, `text/thai-names.ts`, `text/thai-words.ts`
 - vi: `text/vietnamese-class-in-context.ts`, `text/vietnamese-describing-words.ts`, `text/vietnamese-tone-spelling.ts`, `text/vietnamese-words-list.ts`, `text/vietnamese-words.ts`, `vocab/address-words.ts`
-- tr: `forms/turkish-nouns.ts`, `forms/turkish-verbs.ts`, `text/turkish-pieces.ts`
+- tr: `dictionary/turkish-endings.ts`, `forms/turkish-nouns.ts`, `forms/turkish-verbs.ts`, `text/turkish-pieces.ts`
 - id: `forms/indonesian-words.ts`, `text/indonesian-pieces.ts`
 - fi: `text/finnish-pieces.ts`
