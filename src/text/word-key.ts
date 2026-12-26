@@ -26,16 +26,10 @@
  * the tatweel (U+0640), as Wiktionary's page names and the tables of forms write it. Hamza forms (أ إ آ ؤ ئ) and
  * the alef variants (ا ى) are letters of their own and stay. The page keeps the printed text.
  *
- * KEY_VERSION goes up for a language whenever its rule changes in a way that can make two saved words one: the
- * saved words are then joined once (src/app/join-words.ts).
- *   1: apostrophes (7 Dec 2026).
- *   2: NFC, İ as i in languages other than Turkish, Arabic vowel marks, Russian stress marks (8 Dec 2026).
- *   3: German and Luxembourgish dictionary forms in lower case (9 Dec 2026): Büffel and büffel are one word.
- *      Thai: sara am typed in two parts is the one letter ำ (9 Dec 2026): ทํา and ทำ are one word.
- *   4: every language, with no change of rule (25 Dec 2026): from the 9th on, a word's page in Vocabulary could save the
- *      word again as the dictionary writes it (German Schwester beside schwester, Arabic with its vowel marks).
+ * When the rule changes so that two saved words can become one, WORD_KEYS_VERSION goes up (src/stored-versions.ts).
  */
 import { straightApostrophes } from './apostrophes';
+import { WORD_KEYS_VERSION } from '../stored-versions';
 import { ARABIC_MARKS } from './arabic-marks';
 
 export { ARABIC_MARKS };
@@ -62,9 +56,6 @@ const RULES: Readonly<Record<string, KeyRule>> = {
   ru: { marks: STRESS_MARKS },
   uk: { marks: STRESS_MARKS },
 };
-
-/** The version of the key rule of every language (see above). */
-const KEY_VERSION = 4;
 
 /** Languages that write every noun with a capital: a noun's dictionary form is saved in lower case, as its key. */
 const CAPITALISED_NOUNS = new Set(['de', 'lb']);
@@ -93,7 +84,7 @@ export function primaryLanguage(language: string): string {
 const ruleOf = (language: string): KeyRule => RULES[primaryLanguage(language)] ?? {};
 
 /** The version of the key rule: a language's saved words are joined again when it goes up. */
-export const keyVersion = (): number => KEY_VERSION;
+export const keyVersion = (): number => WORD_KEYS_VERSION;
 
 const letterPatterns = new Map<Readonly<Record<string, string>>, RegExp>();
 function replaceLetters(text: string, letters: Readonly<Record<string, string>>): string {

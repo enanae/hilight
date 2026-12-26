@@ -6,6 +6,7 @@ import { lacksLemmaDefinitions, reflexiveFirst } from '../src/dictionary/lemma-d
 import { forgetCompounds } from '../src/dictionary/compound-parts';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { useGrammarSenses } from '../src/dictionary/grammar-senses';
 import { getDictionarySetting, setDictionarySetting } from '../src/dictionary/settings';
 import { fallbackForms } from '../src/dictionary/fallback-forms';
@@ -27,7 +28,7 @@ import { getDefinitionFrom, putDefinition } from '../src/vocab/db';
 import { setFormTable } from '../src/forms/registry';
 
 /** An entry as the cache gives it back: kept under the current Wiktionary key. */
-const kept = (entry: DictionaryEntry) => ({ entry, source: 'wiktionary:14' });
+const kept = (entry: DictionaryEntry) => ({ entry, source: WIKTIONARY_SOURCE });
 
 // These tests read the dictionary's own answers, so HiLight's definitions of common grammar words (grammar-senses.ts) stay out.
 for (const language of ['ar', 'da', 'de', 'en', 'es', 'fi', 'fr', 'hi', 'id', 'it', 'ja', 'nb', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uk', 'vi', 'zh']) {
@@ -908,14 +909,14 @@ describe('lookupWord', () => {
     const result = await lookupWord('es', 'libro');
     expect(result).toMatchObject({ ok: true, entry: { word: 'libro' } });
     expect(fetchMock).toHaveBeenCalledWith(wiktionaryUrl('libro'), expect.anything());
-    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', 'wiktionary:14', expect.objectContaining({ word: 'libro' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'libro', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'libro' }));
   });
 
   it('returns a cached entry without a request', async () => {
     const entry = { word: 'libro', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('es', 'libro')).toEqual({ ok: true, entry });
-    expect(getDefinitionFrom).toHaveBeenCalledWith('es', 'libro', expect.arrayContaining(['wiktionary:14']));
+    expect(getDefinitionFrom).toHaveBeenCalledWith('es', 'libro', expect.arrayContaining([WIKTIONARY_SOURCE]));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -1110,7 +1111,7 @@ describe('lookupWord', () => {
       const result = await lookupWord('es', 'manzanas');
       expect(result).toMatchObject({ ok: true, entry: { lemmaDefinitions: [{ text: 'apple' }, { text: 'city block' }] } });
       expect(String(fetchMock.mock.calls[0]?.[0])).toMatch(/manzana$/);
-      expect(putDefinition).toHaveBeenCalledWith('es', 'manzanas', 'wiktionary:14', expect.objectContaining({ lemmaDefinitions: expect.any(Array) }));
+      expect(putDefinition).toHaveBeenCalledWith('es', 'manzanas', WIKTIONARY_SOURCE, expect.objectContaining({ lemmaDefinitions: expect.any(Array) }));
     });
 
     it('shows the entry as stored while the dictionary cannot be reached, and tries again at the next look', async () => {
@@ -1286,7 +1287,7 @@ describe('lookupWord on the whole page', () => {
     });
     const result = await lookupWord('es', 'a');
     expect(result).toMatchObject({ ok: true, entry: { word: 'a', definitions: SPANISH_A_DEFINITIONS } });
-    expect(putDefinition).toHaveBeenCalledWith('es', 'a', 'wiktionary:14', expect.objectContaining({ word: 'a' }));
+    expect(putDefinition).toHaveBeenCalledWith('es', 'a', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'a' }));
   });
 
   it('does not read the page when the definition answer has the language', async () => {
@@ -1362,7 +1363,7 @@ describe('lookupWord with fallback forms', () => {
       'الكتاب',
       'كتاب',
     ]);
-    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', 'wiktionary:14', expect.objectContaining({ word: 'كتاب' }));
+    expect(putDefinition).toHaveBeenCalledWith('ar', 'وَالْكِتَابُ', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'كتاب' }));
   });
 
   it('asks for the other forms at once and keeps the likeliest found, even when a later one answers first', async () => {
@@ -1410,7 +1411,7 @@ describe('lookupWord with fallback forms', () => {
     const entry = { word: 'كتاب', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'book' }] };
     vi.mocked(getDefinitionFrom).mockResolvedValue(kept(entry));
     expect(await lookupWord('ar', 'والكتاب')).toEqual({ ok: true, entry });
-    expect(getDefinitionFrom).toHaveBeenCalledWith('ar', 'والكتاب', expect.arrayContaining(['wiktionary:14']));
+    expect(getDefinitionFrom).toHaveBeenCalledWith('ar', 'والكتاب', expect.arrayContaining([WIKTIONARY_SOURCE]));
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });
@@ -1434,7 +1435,7 @@ describe('lookupWord in German and Korean', () => {
       sections: () => jsonResponse(MISSING_PAGE),
     });
     expect(await lookupWord('ko', '돈을')).toMatchObject({ ok: true, entry: { word: '돈', definitions: [{ text: 'money' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', 'wiktionary:14', expect.objectContaining({ word: '돈' }));
+    expect(putDefinition).toHaveBeenCalledWith('ko', '돈을', WIKTIONARY_SOURCE, expect.objectContaining({ word: '돈' }));
   });
 });
 
@@ -1481,7 +1482,7 @@ describe('compounds without an entry', () => {
     });
     // The word, its 2 base forms, and at most 12 parts.
     expect(requested('rest').length).toBeLessThanOrEqual(15);
-    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', 'wiktionary:14', expect.objectContaining({ word: 'akademi' }));
+    expect(putDefinition).toHaveBeenCalledWith('nb', 'akademi', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'akademi' }));
 
     fetchMock.mockClear();
     expect(await lookupWord('nb', 'krigsakademiet')).toEqual(result);
@@ -1590,7 +1591,7 @@ describe('lookupWord through a "see" pointer', () => {
     });
     const result = await lookupWord('zh', '电话');
     expect(result).toMatchObject({ ok: true, entry: { word: '電話', definitions: [{ partOfSpeech: 'Noun', text: 'telephone' }] } });
-    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', 'wiktionary:14', expect.objectContaining({ word: '電話' }));
+    expect(putDefinition).toHaveBeenCalledWith('zh', '电话', WIKTIONARY_SOURCE, expect.objectContaining({ word: '電話' }));
   });
 
   it('returns the entry of the kanji spelling a kana page points to, read from its page', async () => {

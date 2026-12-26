@@ -3,6 +3,7 @@ import { forgetCompounds } from '../src/dictionary/compound-parts';
 import { fetchLemmas, lookupWord } from '../src/dictionary/lookup';
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { forgetRemembered } from '../src/dictionary/definition-memory';
+import { WIKTIONARY_SOURCE } from '../src/stored-versions';
 import { listsForm, SEARCH_LANGUAGES, searchCandidates } from '../src/dictionary/wiktionary-search';
 import { putDefinition } from '../src/vocab/db';
 
@@ -127,7 +128,7 @@ describe('lookupWord through the search', () => {
       },
     });
     expect(String(searches()[0]?.[0])).toContain(encodeURIComponent('incategory:"Russian lemmas"').replace(/%20/g, '+'));
-    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', 'wiktionary:14', expect.objectContaining({ word: 'маленький', via: 'search' }));
+    expect(putDefinition).toHaveBeenCalledWith('ru', 'маленьком', WIKTIONARY_SOURCE, expect.objectContaining({ word: 'маленький', via: 'search' }));
   });
 
   it('rejects a page that does not list the form', async () => {

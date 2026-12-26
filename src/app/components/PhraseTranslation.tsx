@@ -13,6 +13,7 @@ import { stopTranslationDownload, targetLanguage, translate, TranslationDownload
 import { language, languageName } from '../state';
 import { sheetSaid } from '../announce';
 import { Icon } from './Icon';
+import { deviceSaysOffline } from '../../dictionary/network';
 
 export type State =
   | { kind: 'idle' }
@@ -188,7 +189,7 @@ export function PhraseTranslation({
       return;
     }
     // Offline, a download cannot start: a phrase says it is added when back online (PD3, PD5).
-    if (support !== 'ready' && noun === 'phrase' && navigator.onLine === false && !dictionaryAnsweredLately()) {
+    if (support !== 'ready' && noun === 'phrase' && deviceSaysOffline() && !dictionaryAnsweredLately()) {
       setState({ kind: 'offline' });
       return;
     }

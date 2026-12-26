@@ -16,6 +16,7 @@ import { closestText } from '../../closest-text';
 import { definitionOf, firstUsuallyMeant, isRarelyMeant, type WordShown } from '../../shown-definition';
 import { defineGroups, flatSenses } from './define-groups';
 import { useWordTypes, type WordTypes } from '../../../dictionary/word-types';
+import { deviceSaysOffline } from '../../../dictionary/network';
 
 /** A gloss longer than this is cut at its last comma or space before it. */
 const GLOSS_MAX = 32;
@@ -152,7 +153,7 @@ export function useRowGloss(language: string, word: string, row: RefObject<HTMLE
     let triesLeft = ROW_TRIES_AGAIN;
     let dwell: ReturnType<typeof setTimeout> | undefined;
     const lookUp = () => {
-      if (queued || stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || (typeof navigator !== 'undefined' && !navigator.onLine)) return;
+      if (queued || stale || rowLookupsSpent >= ROW_LOOKUP_BUDGET || deviceSaysOffline()) return;
       queued = true;
       rowLookupQueue.push(async () => {
         queued = false;

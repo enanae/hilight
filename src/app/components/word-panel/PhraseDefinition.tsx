@@ -13,6 +13,7 @@ import { lookUpPhrase } from '../../../phrases/dictionary';
 import { translationState, type NoTranslation } from '../../../phrases/why-none';
 import { targetLanguage, translationSupport } from '../../../translate/translator';
 import { OWN_WORDS } from '../../typing-help';
+import { deviceSaysOffline } from '../../../dictionary/network';
 
 /** The small label beside a definition that names where it came from (PD1). */
 export function SourceLabel({ source }: { source: DefinitionSource }): JSX.Element {
@@ -67,7 +68,7 @@ export function useDictionaryEntry(lang: string, printed: string, words: readonl
 
 /** Whether the device says it is online, followed as it changes. */
 export function useOnline(): boolean {
-  const [online, setOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine !== false);
+  const [online, setOnline] = useState(() => !deviceSaysOffline());
   useEffect(() => {
     const on = () => setOnline(true);
     const off = () => setOnline(false);

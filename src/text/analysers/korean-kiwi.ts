@@ -39,11 +39,12 @@
  */
 import { boundNounGloss } from './korean-bound-nouns';
 import { senseBeforeVerb } from './korean-collocations';
-import { KIWI_PIECES_VERSION, KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
+import { KoreanNames, kiwiMorphemes, type KiwiAnswer } from './korean-names';
 import { KeptSplits } from './kept-splits';
 import list from './kiwi-files.json';
 import { endingMeaning, isEndingTag, isHelpedEnding } from './korean-endings';
 import { usualSense, type UsualSense } from './korean-usual-senses';
+import { KOREAN_SPLITS_VERSION } from '../../stored-versions';
 import type { Analyser, Token } from '../tokenizer';
 import { normalizeWord } from '../tokenizer';
 import { readPackFiles } from './download';
@@ -666,7 +667,7 @@ function letterRuns(text: string): Segment[] {
   return [...text.matchAll(RUN)].map((match) => ({ index: match.index, segment: match[0] }));
 }
 
-const VERSION = `kiwi-${list.version}-${KIWI_PIECES_VERSION}`;
+const VERSION = `kiwi-${list.version}-${KOREAN_SPLITS_VERSION}`;
 
 /** How Kiwi's morphemes become words, with the names of the book they come from. */
 function kiwiOptions(): PreparedOptions<KiwiMorpheme> {
