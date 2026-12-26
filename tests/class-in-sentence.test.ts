@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
-import { BEFORE_NOUN, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { AFTER_ARTICLE, BEFORE_NOUN, classFromWordBefore, usualClass } from '../src/text/degree-words';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
 describe('a word read by the class it nearly always has, where no translation chooses (round 18)', () => {
@@ -22,8 +22,8 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(classInSentence('joined ', 'en', 'annual', ' contest')).toBeUndefined();
     expect(classInSentence('from a ', 'en', 'caring', ' listener')).toBe(BEFORE_NOUN);
     // A word that is nearly always a noun stays one there.
-    expect(classInSentence('returned the ', 'en', 'money', ' belonging')).toBe('noun');
-    expect(classInSentence('ran the ', 'en', 'criminal', ' and')).toBe('noun');
+    expect(classInSentence('returned the ', 'en', 'money', ' belonging')).toBe(AFTER_ARTICLE);
+    expect(classInSentence('ran the ', 'en', 'criminal', ' and')).toBe(AFTER_ARTICLE);
     expect(classInSentence('I want to ', 'en', 'dress')).toBe('verb');
   });
 
@@ -39,7 +39,7 @@ describe('a word read by the class it nearly always has, where no translation ch
     expect(classInSentence('лоб весь в ', 'ru', 'красном', ' песке')).toBe(BEFORE_NOUN);
     expect(classInSentence('był w ', 'pl', 'chorym', ' sercu')).toBe(BEFORE_NOUN);
     // The end of the clause: no word of its own class follows.
-    expect(classInSentence('дело в ', 'ru', 'красном', '.')).toBe('noun');
+    expect(classInSentence('дело в ', 'ru', 'красном', '.')).toBe(AFTER_ARTICLE);
     expect(classInSentence('fabrikken betalte en ', 'da', 'ringe', ' løn')).toBe(BEFORE_NOUN);
     expect(fittingSense(senses('Noun', 'Adjective'), null, BEFORE_NOUN)).toBe(1);
     expect(fittingSense(senses('Noun', 'Numeral'), null, BEFORE_NOUN)).toBe(1);
@@ -58,7 +58,7 @@ describe('a word read by the class it nearly always has, where no translation ch
 
   it('does not make an adjective a noun after an article (the biggest hair)', () => {
     expect(classFromWordBefore('Cathy has the ', 'en', false, 'biggest')).toBeUndefined();
-    expect(classFromWordBefore('Cathy has the ', 'en', false, 'hair')).toBe('noun');
+    expect(classFromWordBefore('Cathy has the ', 'en', false, 'hair')).toBe(AFTER_ARTICLE);
   });
 
   it('leaves a book read with a translation to the translation', () => {
@@ -109,4 +109,19 @@ describe('an Arabic word with the article al- (sprint 2, 15 Dec 2026)', () => {
 it('an Arabic word printed with a tanween is no verb', () => {
   for (const word of ['شعورًا', 'شعوراً', 'معلمةٌ', 'بصوتٍ', 'هدًى']) expect(classInSentence('', 'ar', word), word).toBe('noun, adjective or adverb');
   expect(classInSentence('', 'ar', 'شعروا')).toBeUndefined();
+});
+
+describe('a number after a preposition or an article', () => {
+  const dos: SenseLine[] = [
+    { text: 'two', partOfSpeech: 'Numeral' },
+    { text: 'dung, excrement', partOfSpeech: 'Noun' },
+  ];
+
+  it('is read as the number, not only as a noun (con dos minaretes)', () => {
+    expect(fittingSense(dos, null, AFTER_ARTICLE)).toBe(0);
+  });
+
+  it('is still a noun where an analyser calls it one', () => {
+    expect(fittingSense(dos, null, 'Noun')).toBe(1);
+  });
 });
