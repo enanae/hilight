@@ -80,7 +80,8 @@
     ]);
 
   async function tapAWord() {
-    const word = await until(() => inView().find((s) => s.dataset.level === '0' && s.textContent.length > 3 && s.getBoundingClientRect().bottom < innerHeight * 0.5), 'an unknown word on screen');
+    // On one line: the middle of a word broken over two lines is another word.
+    const word = await until(() => inView().find((s) => s.getClientRects().length === 1 && s.dataset.level === '0' && s.textContent.length > 3 && s.getBoundingClientRect().bottom < innerHeight * 0.5), 'an unknown word on screen');
     tap(word);
     await until(() => popup() && [...popup().querySelectorAll('.level-band-row > button')].some(e2e().visible), 'the word panel');
     // Past the moment in which a press on a new panel is taken for a slip (press-guard.ts).
@@ -91,7 +92,8 @@
   /** Give a word a level and scroll on. */
   async function markAWord() {
     const word = await tapAWord();
-    const level = [...popup().querySelectorAll('.level-band-row > button')].find((b) => b.getAttribute('aria-pressed') !== 'true' && e2e().visible(b));
+    // Never the first, Unknown: a form whose dictionary form has a level already wears that level once the panel knows it.
+    const level = [...popup().querySelectorAll('.level-band-row > button')].filter(e2e().visible).slice(1).find((b) => b.getAttribute('aria-pressed') !== 'true');
     tap(level);
     await until(() => word.dataset.level !== '0', 'the level on the word');
     e2e().scroller().scrollTop += innerHeight * 0.4;
@@ -264,7 +266,7 @@
   }
 
   run().catch(async (error) => {
-    await report('failed', { step: 'failed', at: localStorage.getItem(STEP_KEY), error: String(error?.stack ?? error).slice(0, 600), onScreen: document.body.innerText.slice(0, 200) });
+    await report('failed', { step: 'failed', at: localStorage.getItem(STEP_KEY), panel: popup()?.innerText.slice(0, 160) ?? null, error: String(error?.stack ?? error).slice(0, 600), onScreen: document.body.innerText.slice(0, 200) });
     if (isSecondTab) return;
     const failures = Number(localStorage.getItem('hilight-probe-failures') ?? 0) + 1;
     localStorage.setItem('hilight-probe-failures', String(failures));

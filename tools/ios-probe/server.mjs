@@ -385,7 +385,8 @@ async function answer(request, response) {
   if (path.endsWith('.html')) {
     data = data.toString().replace('</head>', `${SCRIPTS.map((src) => `<script src="/probe/${src}"></script>`).join('')}</head>`);
   }
-  response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-store' }).end(data);
+  // Not no-store: a browser keeps no such page for Back, as it does HiLight's own (leave-and-return.js).
+  response.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream', 'cache-control': 'no-cache' }).end(data);
 }
 const server = createServer(answer);
 const besideServer = createServer(answer);
