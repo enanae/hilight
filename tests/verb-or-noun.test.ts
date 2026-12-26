@@ -38,8 +38,23 @@ const OTHERS: Readonly<Record<string, readonly string[]>> = {
 
 const VERB_CLASSES = ['verb'];
 
+const COMMANDS: readonly (readonly [string, string])[] = [
+  ['da', '[Spil] noget musik.'],
+  ['da', '[Slet] min aftale.'],
+  ['da', '[Sig] mig det.'],
+  ['nb', '«[Legg] boka der», sa hun.'],
+  ['sv', '[Öppna] dörren.'],
+  ['nl', '[Stuur] een brief.'],
+  ['de', '[Frage] deinen Vater.'],
+  ['fi', '[Toista] viimeinen lause.'],
+  ['es', '¡[Haz] algo!'],
+  ['fr', '[Mets] ta veste.'],
+  ['it', '[Imposta] la sveglia.'],
+  ['pt', '[Procura] outra vez.'],
+];
+
 describe('a word that can be a verb and something else, read by the words beside it', () => {
-  beforeAll(() => Promise.all([...new Set([...Object.keys(VERBS), ...Object.keys(OTHERS)])].map(loadGrammarLists)));
+  beforeAll(() => Promise.all([...new Set([...Object.keys(VERBS), ...Object.keys(OTHERS), 'fi'])].map(loadGrammarLists)));
 
   it.each(Object.entries(VERBS).flatMap(([lang, sentences]) => sentences.map((sentence) => [lang, sentence] as const)))('%s: the verb in "%s"', (lang, sentence) => {
     expect(VERB_CLASSES).toContain(read(lang, sentence));
@@ -49,6 +64,17 @@ describe('a word that can be a verb and something else, read by the words beside
     const wordClass = read(lang, sentence);
     expect(wordClass).toBeDefined();
     expect(VERB_CLASSES).not.toContain(wordClass);
+  });
+
+  it.each(COMMANDS)('%s: a command at the start of "%s"', (lang, sentence) => {
+    expect(read(lang, sentence)).toBe('verb');
+  });
+
+  it('reads no command where a noun goes on, or inside a sentence', () => {
+    expect(read('da', '[Spil] er sjove.')).not.toBe('verb');
+    expect(read('da', 'Det er [slet] ikke sandt.')).not.toBe('verb');
+    expect(read('nl', '[Begin] vorig jaar trokken zij weg.')).not.toBe('verb');
+    expect(read('da', 'Han vaskede [sig] grundigt.')).not.toBe('verb');
   });
 
   it('says nothing where the words beside it do not tell, and in other languages', () => {
