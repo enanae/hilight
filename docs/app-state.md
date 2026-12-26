@@ -83,7 +83,7 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/analyser-state.ts#analyserQuestion`: changed in 2 files, read in 3 files
 - `app/analysers.ts#wordListQuestion`: changed in 1 file, read in 2 files
 - `app/book-as-read.ts#choosingEdge`: changed in 2 files, read in 3 files
-- `app/components/InkPill.tsx#openPill`: changed in 2 files, read in 4 files
+- `app/components/InkPill.tsx#openPill`: changed in 2 files, read in 3 files
 - `app/components/frame/frame-place.ts#columnPlace`: changed in 1 file, read in 5 files
 - `app/components/frame/frame-place.ts#frameCloseIsMain`: changed in 1 file, read in 3 files
 - `app/components/practice/PracticeFrame.tsx#frameIsDialog`: changed in 1 file, read in 2 files
