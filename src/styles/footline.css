@@ -29,6 +29,12 @@
 :root[data-book-end-in-view] .footline {
   --foot-tone: var(--desk-deep);
 }
+/* On a phone that end is as wide as the screen, so it also shows round the card's corners. */
+@media (max-width: 600px) {
+  :root[data-book-end-in-view] .footline {
+    background: var(--desk-deep);
+  }
+}
 
 .footline-row {
   container-type: inline-size;
