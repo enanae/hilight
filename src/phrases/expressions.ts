@@ -605,6 +605,7 @@ export function expressionAt(
       const next = words[last + 1]?.toLocaleLowerCase(language).replace('’', "'") ?? '';
       if (/!\s*$/u.test(stored) && [next, next.replace(/'.*/u, "'")].some((word) => OF[primaryLanguage(language)]?.has(word))) continue;
       if (wantsMoodAfter(asWritten, words.slice(last + 1, last + 3), language)) continue;
+      if (outOfPlace(asWritten, first, words[last + 1], language)) continue;
       const alone = stored.startsWith(ALONE);
       // A longer one found only standing alone still keeps the shorter ones inside it away: "så godt som ingenting" is
       // as good as nothing, not "så som", such as (held-out Norwegian novel, 15 Dec).
@@ -701,6 +702,27 @@ function wantsMoodAfter(expression: string, after: readonly string[], language: 
   const shape = MOOD_AFTER[primaryLanguage(language)]?.[expression];
   if (!shape) return false;
   return !after.some((word) => shape.test(word.toLocaleLowerCase(language)));
+}
+
+/** Expressions meant only where a clause starts: Portuguese "E se chover?" is what if it rains, "e se apaixonou" and fell in love. */
+const ONLY_AT_START: Readonly<Record<string, ReadonlySet<string>>> = { pt: new Set(['e se']) };
+
+/**
+ * Expressions whose last word may belong to the words after them instead. Italian "in tutto" is in all, "in tutto il
+ * paese" in the whole country; "lo stesso anno" is the same year, "a due agricoltori" at two farmers, and "ci siamo
+ * innamorati" we fell in love (14 of the 15 such marks in UD Italian PUD were wrong, 26 Dec 2026).
+ */
+const ONLY_AT_END: Readonly<Record<string, ReadonlySet<string>>> = {
+  it: new Set(['in tutto', 'lo stesso', 'per poco', 'a due', 'per dieci', 'sulle prime', 'ci siamo']),
+};
+
+/** Whether the place of an expression in ONLY_AT_START or ONLY_AT_END shows that it is not meant: `next` is the word after it. */
+function outOfPlace(expression: string, first: number, next: string | undefined, language: string): boolean {
+  const locale = primaryLanguage(language);
+  if (first > 0 && ONLY_AT_START[locale]?.has(expression)) return true;
+  if (next === undefined || !ONLY_AT_END[locale]?.has(expression)) return false;
+  const word = next.toLocaleLowerCase(language);
+  return grammarLists(language).has('articles', word) || !grammarWords(language)(word);
 }
 
 /** Whether the counted word types know the spelling, and never as a form of `word` (nor as `word` itself). */
