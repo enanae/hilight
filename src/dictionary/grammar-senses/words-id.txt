@@ -4,3 +4,67 @@ dimaksud	Verb	to mean, to intend
 merilis	Verb	to release
 disingkat	Verb	to shorten
 km	Noun	kilometre (1,000 metres)
+hati-hati	Adverb	carefully
+hati-hati	Interjection	be careful!
+anggur	Noun	grape; wine
+perenang	Noun	swimmer
+menghasut	Verb	to stir up, to incite
+melambung	Verb	to bounce; to soar
+meresepkan	Verb	to prescribe
+menuruni	Verb	to go down
+mengolah	Verb	to process, to prepare
+tersandung	Verb	to trip, to stumble
+terpacu	Verb	to be spurred on
+mengkilat	Adjective	shiny
+terbentur	Verb	to bump, to hit
+membangun	Verb	to build
+berkemah	Verb	to camp
+mengencangkan	Verb	to tighten
+kencangkan	Verb	to tighten
+mengendur	Verb	to loosen, to slacken
+sekering	Noun	fuse
+mengepalkan	Verb	to clench (a fist)
+menyekop	Verb	to shovel
+menyemprot	Verb	to spray
+menyemprotkan	Verb	to spray
+didakwa	Verb	to be accused, to be charged
+berbisa	Adjective	venomous, poisonous
+berkompromi	Verb	to compromise
+mengklik	Verb	to click
+dideportasi	Verb	to be deported
+dievakuasi	Verb	to be evacuated
+diinterupsi	Verb	to be interrupted
+direkrut	Verb	to be recruited
+dikemas	Verb	to be packed
+mengemas	Verb	to pack
+menavigasi	Verb	to navigate
+menumpuk	Verb	to pile up
+pembasmi	Noun	exterminator
+terproyeksi	Verb	to be projected
+dijatuhi	Verb	to be given (a sentence)
+memoles	Verb	to polish
+menepuk	Verb	to clap, to pat
+mendonasikan	Verb	to donate
+mengkritik	Verb	to criticise
+terluka	Verb	to be injured
+terkontaminasi	Verb	to be contaminated
+berdenyut	Verb	to throb
+pembicara	Noun	speaker
+penculik	Noun	kidnapper
+penjudi	Noun	gambler
+berlama-lama	Verb	to take a long time, to linger
+sekamar	Noun	in the same room
+berkeringat	Verb	to sweat
+tersesat	Verb	to get lost
+frustrasi	Adjective	frustrated
+menghela	Verb	to pull; menghela napas: to sigh
+laki	Noun	man
+terlempar	Verb	to be thrown
+tertusuk	Verb	to be pricked, to be stabbed
+terbanjir	Verb	to be flooded
+mengkerut	Verb	to shrink, to wrinkle
+terpotong	Verb	to be cut, to be cut off
+mengecat	Verb	to paint
+mengencang	Verb	to tighten
+disensor	Verb	to be censored
+curiga	Adjective	suspicious

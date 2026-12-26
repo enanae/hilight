@@ -1192,8 +1192,6 @@
 馆	Noun	hall, building (museum, library, restaurant)
 直	Adverb	straight, all the way
 直	Adjective	straight
-率	Verb	to lead
-率	Noun	rate
 佳	Adjective	good, fine
 港	Noun	port, harbour
 港	Proper noun	Hong Kong
@@ -1333,8 +1331,6 @@
 错	Noun	mistake
 逼	Verb	to force
 沈	Proper noun	Shen (a family name)
-酸	Noun	acid
-酸	Adjective	sour; sore
 氣	Noun	air, gas, breath
 氣	Verb	to be angry, to make angry
 气	Noun	air, gas, breath
@@ -1553,3 +1549,52 @@
 成人	Noun	adult
 網	Noun	net; the internet
 网	Noun	net; the internet
+下麵	Noun	below, under; next
+閃	Verb	to flash; to dodge
+閃	Noun	lightning, flash
+轉向	Verb	to turn, to change direction
+寄	Verb	to send, to post
+率	Noun	rate
+率	Verb	to lead
+划	Verb	to row, to paddle
+木頭	Noun	wood, log
+戒	Verb	to give up (a habit)
+戒	Noun	ring (for a finger)
+沙	Noun	sand
+塞	Verb	to stuff in, to plug, to block
+一口	Noun	a mouthful, a bite, a sip
+掙	Verb	to earn (money); to struggle free
+捐	Verb	to donate
+響	Verb	to ring, to make a sound
+響	Adjective	loud
+同學	Noun	classmate, fellow student
+城	Noun	city, town; city wall
+鍛鍊	Verb	to exercise, to train
+酸	Adjective	sour; sore
+酸	Noun	acid
+保安	Noun	security guard
+盞	Classifier	counts lamps
+折	Verb	to fold; to break
+刺	Verb	to stab, to prick
+刺	Noun	thorn
+惡心	Adjective	feeling sick; disgusting
+馬桶	Noun	toilet
+繫帶	Noun	strap, string
+拋錨	Verb	to break down (of a car); to drop anchor
+望	Verb	to look at; to hope
+獨輪車	Noun	unicycle; wheelbarrow
+蛋卷	Noun	cone (for ice cream); egg roll
+大樹	Noun	big tree
+背心	Noun	vest, sleeveless top
+剪	Verb	to cut (with scissors)
+擰	Verb	to twist, to screw
+密碼	Noun	password, code
+項圈	Noun	collar; necklace
+水泡	Noun	blister; bubble
+耳塞	Noun	earplug
+煙火	Noun	fireworks
+聳	Verb	to shrug (your shoulders); to rise up
+鈍	Adjective	blunt
+口音	Noun	accent
+疼	Verb	to hurt; to love dearly
+溝通	Verb	to communicate

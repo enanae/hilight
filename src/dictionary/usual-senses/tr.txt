@@ -249,8 +249,6 @@ zorunda	Adjective	having to (gitmek zorunda: having to go)
 adlı	Adjective	named, called
 olmayan	Verb	that is not; without
 zorlu	Adjective	difficult, tough
-üst	Adjective	top, upper
-üst	Noun	top
 almak	Verb	to take; to get
 almak	Verb	to buy
 anlaşma	Noun	agreement, deal
@@ -948,3 +946,21 @@ hamallık	Noun	work of a porter
 # The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
 kurbağa	Noun	frog; toad
 secde etmek	Verb	to bow down to the ground (in prayer)
+varmak	Verb	to arrive; to reach
+yazıcı	Noun	printer; clerk
+koçan	Noun	cob; stub
+bar	Noun	bar, pub
+yeti	Noun	ability, skill
+sesli	Adjective	aloud, out loud; with sound
+hava	Noun	air; weather
+sigorta	Noun	insurance; fuse
+maden	Noun	mine; metal, ore
+kontak	Noun	contact; ignition (of a car)
+rehine	hostage
+zam	Noun	pay rise; price rise
+üst	Noun	top, upper part
+çakmak	Verb	to hammer in, to nail; to flash
+çakmak	Noun	lighter
+kesik	Noun	cut
+alış	Noun	buying, purchase
+düşürmek	Verb	to drop; to lower

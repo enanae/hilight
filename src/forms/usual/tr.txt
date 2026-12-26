@@ -54,6 +54,7 @@ dahi dâhi
 dağılımı dağılım
 defne defne
 derdi dert
+derindi derin
 devrimde devir
 dilimi dilim
 dinler dinlemek
@@ -68,6 +69,7 @@ doğan doğmak
 doğrultusunda doğrultu
 doğumda doğu
 dünyadaki dünya
+düşürdü düşürmek
 düşürmüştü düşürmek
 efsanesi efsane
 eksin ekmek
@@ -128,6 +130,7 @@ kopan kopmak
 koyu koyu
 kuramın kuram
 kurdu kurmak
+kurmayı kurmak
 kuru kuru
 kurulu kurul
 makine makine
@@ -138,6 +141,7 @@ neye neye
 okuma okumak
 okumaya okumak
 okur okur
+okurken okumak
 okurlar okur
 oldular olmak
 olmayan olmak
@@ -160,6 +164,7 @@ salı salı
 saran sarmak
 savunma savunmak
 sağlar sağlamak
+sağırdı sağır
 serisinin seri
 seven sevmek
 sirke sirke
@@ -176,6 +181,7 @@ tel tel
 titreye titremek
 toplantısı toplantı
 toplar toplamak
+trendeki tren
 ucuz ucuz
 uyandıran uyandırmak
 yakındı yakınmak
@@ -225,6 +231,7 @@ yükselen yükselmek
 çarptırılabilir çarptırılmak
 çekişmeli çekişmeli
 çizildi çizilmek
+çıkardım çıkarmak
 çıkardığı çıkarmak
 çıkarıyor çıkarmak
 çıkma çıkmak
@@ -241,3 +248,4 @@ yükselen yükselmek
 şarkısı şarkı
 şarkıyı şarkı
 şişe şişe
+çıkardı çıkarmak

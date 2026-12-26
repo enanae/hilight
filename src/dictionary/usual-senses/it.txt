@@ -158,7 +158,6 @@ cervello	Noun	brain
 chiarezza	clarity
 chiaro	clear
 cintura	belt
-circa	about
 circolazione	circulation
 citare	Verb	to quote, to mention; to summon (to court)
 cittadino	citizen
@@ -176,11 +175,9 @@ comandare	command
 comma	Noun	paragraph, subsection (of a law)
 commercialista	accountant
 compagnia	Noun	company
-compagno	comrade
 compensare	compensate
 compiere	Verb	to carry out, to do; to complete; to turn (an age)
 compilare	compile
-compito	task
 complesso	Adjective	complex, complicated
 complesso	Noun	whole; complex
 comportare	Verb	to involve, to entail; (comportarsi) to behave
@@ -335,7 +332,6 @@ finta	Noun	pretence (fare finta: to pretend); feint
 finzione	fiction
 fissato	set
 folle	mad
-fondo	fund
 fonte	Noun	source; spring
 formato	format
 formazione	Noun	training, education; formation
@@ -457,7 +453,6 @@ madama	madam
 maestro	Noun	teacher (at primary school); master
 magari	maybe
 maggiore	Adjective	greater, larger; older; (il maggiore) the greatest
-male	evil
 maligno	malignant
 mancare	Verb	to be missing, to be lacking (mi manchi: I miss you)
 mancato	Adjective	missed, failed
@@ -800,7 +795,6 @@ staffetta	relay
 stalla	stable
 stampa	Noun	press; printing
 stare	Verb	to stay, to be
-stazione	station
 stima	estimate
 storia	Noun	story; history
 storto	crooked
@@ -929,3 +923,62 @@ abitante	inhabitant
 statale	Adjective	state, of the state
 interrogativo	question
 legato	connected
+bentornato	welcome back
+veterano	Noun	veteran
+graffio	scratch
+capriola	somersault
+sveglia	alarm clock
+buca	hole
+impostare	set up
+bollente	boiling hot
+opprimere	to oppress
+bidone	Noun	bin, drum
+spazzatura	rubbish
+pelato	bald
+dolce	Adjective	sweet; gentle
+dolce	Noun	sweet, dessert, cake
+circa	about approximately
+indicazione	Noun	direction, instruction; sign
+affitto	Noun	rent; renting
+sandalo	sandal shoe
+cerniera	Noun	hinge; zip
+fissare	Verb	to fix, to fasten; to stare at
+accogliente	welcoming friendly
+compito	Noun	task; homework
+cacciare	Verb	to hunt; to chase away
+montare	Verb	to climb, to mount; to assemble
+stupendo	wonderful
+denuncia	Noun	complaint, report to the police
+impennare	Verb	to rear up; to soar
+eruttare	to erupt
+profumino	Noun	nice smell
+brutto	ugly bad nasty
+testare	to test
+compagna	Noun	partner, companion; classmate
+compagno	Noun	companion, mate, partner
+vantare	Verb	to praise; to boast
+penna	pen
+male	Adverb	badly
+male	Noun	evil, harm; pain
+lamentare	Verb	to lament; to complain
+stropicciare	Verb	to crumple; to rub
+torcia	torch
+assistere	Verb	to assist, to help; to witness, to attend
+asta	Noun	pole, rod; auction
+repellente	Adjective	repellent; repulsive
+fondo	Noun	bottom; fund
+tenda	Noun	curtain; tent
+calcolo	computation calculation
+scansare	dodge
+imbrogliare	cheat trick
+escursionista	hiker
+succo	Noun	juice
+bagnare	wet soak
+scala	Noun	stairs, ladder; scale
+legamento	ligament
+cuffia	Noun	headphones; cap
+vescica	Noun	bladder; blister
+mansarda	Noun	attic room
+rifiutare	Verb	to refuse, to reject
+stazione	Noun	station (for trains or buses)
+distributore	Noun	dispenser, vending machine; petrol station

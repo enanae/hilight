@@ -217,3 +217,14 @@ describe('a spelling that is a word of its own and a form of another (25 Dec 202
     expect(withUsualSenses('xx', 'floy', entry).lemmaDefinitions!.map((d) => d.text)).toEqual(['to fly']);
   });
 });
+
+describe('an Indonesian verb made from a noun (26 Dec 2026)', () => {
+  const pile: DictionaryEntry = { word: 'tumpuk', phonetic: '', definitions: [{ partOfSpeech: 'Noun', text: 'pile' }, { partOfSpeech: 'Verb', text: 'to stack' }] };
+
+  it('has the verb first: menumpuk and ditumpuk are "to stack", tumpuk "pile"', () => {
+    useUsualSenses('id', 'x\ty');
+    expect(texts(withUsualSenses('id', 'menumpuk', pile))).toEqual(['to stack', 'pile']);
+    expect(texts(withUsualSenses('id', 'ditumpuk', pile))).toEqual(['to stack', 'pile']);
+    expect(texts(withUsualSenses('id', 'tumpuk', pile))).toEqual(['pile', 'to stack']);
+  });
+});

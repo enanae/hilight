@@ -199,8 +199,6 @@ gốc	Noun	origin, base, foot (of a tree)
 gốc	Adjective	original
 hộ	Noun	household
 hộ	Verb	to do something for someone
-khỏi	Verb	to recover; to get away from
-khỏi	Adverb	no need to
 thay	Verb	to change, to replace
 thay	Adverb	instead
 cũ	Adjective	old, former
@@ -357,3 +355,7 @@ hoá	Noun	chemistry
 thư ký	Noun	secretary
 ủy viên	Noun	member of a committee
 uỷ viên	Noun	member of a committee
+khỏi	Adverb	away from, out of; no need to
+khỏi	Verb	to recover; to get away from
+đỗ	Verb	to park; to pass (an exam)
+reng	Verb	to ring

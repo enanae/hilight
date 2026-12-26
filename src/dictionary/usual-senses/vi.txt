@@ -6,7 +6,6 @@ biên bản	Noun	written record, minutes
 biến	get
 buôn	Verb	to trade, to deal in
 buổi	session
-buộc	force
 bài	Noun	lesson; article, text
 bài	Noun	playing card
 bác	uncle
@@ -21,7 +20,6 @@ bầu	Verb	to elect
 bậc	Noun	step; level
 bắp	corn
 bắt buộc	compulsory
-bể	tank
 bỏ	Verb	to leave, to give up
 bồi	waiter
 bộ	Noun	set, collection
@@ -86,7 +84,6 @@ diêm	match
 diện	Noun	appearance; category
 dành	Verb	to set aside, to spend (time, money)
 dù	although
-dại	rabies
 dần	gradually
 dở	bad
 dứa	pineapple
@@ -121,7 +118,6 @@ hãy	Adverb	(asks somebody to do something) do, please
 hình	picture
 hình như	Adverb	it seems, apparently
 hình ảnh	image
-hương	incense
 hại	harm
 hạn	Noun	time limit, deadline
 hạn	Noun	drought
@@ -175,7 +171,6 @@ lòng	heart
 lót	Verb	to line, to put underneath
 lưu	save
 lương	salary
-lạc	lose
 lạch	creek
 lạt	tasteless
 lấy	Verb	to take, to get
@@ -202,7 +197,6 @@ mấy	Determiner	a few, some
 mấy	Determiner	how many
 mắc	Verb	to get caught in, to fall into
 mắng	scold
-mọc	growing
 mối	Noun	tie, link (between people or things)
 mồi	bait
 nay	now
@@ -337,7 +331,6 @@ tuyến	route
 tuyệt	great
 tàu	Noun	ship; train
 tách	separate
-tên	Noun	name
 tìm hiểu	Verb	to find out about, to look into
 tình	Noun	love, feeling
 tí	little
@@ -442,3 +435,63 @@ bò	Verb	to crawl
 đen	Adjective	black
 thẻ	Noun	card
 bút	Noun	pen
+văng	Verb	to be thrown out, to splash
+kệ	Verb	to leave alone, never mind
+kệ	Noun	shelf
+chăn	blanket duvet
+lát	Noun	a moment; a slice
+khóa	Noun	lock; course
+khóa	Verb	to lock
+điệu	tune melody
+nhựa	plastic
+dại	Adjective	wild; foolish; mad
+ôm	embrace hug
+reo	ring
+hương	fragrance scent
+lạc	Verb	to get lost
+lạc	Noun	peanut
+hầm	basement cellar
+mụn	Noun	spot, pimple
+đậu	Verb	to park; to pass (an exam)
+đậu	Noun	bean
+kiện	Verb	to sue
+kiện	Noun	parcel, package
+mỏ	Noun	mine; beak
+nở	Verb	to bloom; to hatch
+dập	extinguish
+vô tình	unintentionally
+cúi	Verb	to bend down, to bow
+phím	Noun	key
+bớt	diminish reduce
+chiếu	Verb	to shine, to project
+chiếu	Noun	mat
+thoa	apply smear rub
+xới	turn up earth
+điều hòa	Noun	air conditioner
+điều hòa	Adjective	mild
+khoan	Verb	to drill
+khoan	Adverb	wait a moment
+bật	Verb	to switch on; to spring up
+sáng	Noun	morning
+sáng	Adjective	bright, light
+ca	Noun	case; shift; mug
+ca	Verb	to sing
+làn	lane
+tầm	Noun	range, reach, level
+tạng	Noun	organ; build
+tên	Noun	name; a, the (before a word for a criminal or an enemy, to show contempt)
+reng	Interjection	ring
+mọc	Verb	to grow, to sprout; to rise
+sầm	Adverb	with a bang; suddenly dark
+lục	Verb	to rummage
+lục	Adjective	green
+bể	Noun	tank, pool
+bể	Verb	to break, to be broken
+kỷ niệm	Noun	memory; anniversary
+kỷ niệm	Verb	to commemorate
+trông	Verb	to look at; to look after
+kim	Noun	needle
+kim	Noun	metal
+buộc	Verb	to tie; to force
+đâm	Verb	to stab; to crash into
+chọc	Verb	to poke; to tease

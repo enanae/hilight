@@ -323,3 +323,29 @@ bildiğini	Verb	to know, to be aware of
 kızarmış	Adjective	fried, roasted; red in the face
 kuralım	Verb	to set up, to establish
 idim	Verb	I was
+vardı	Verb	there was, there were; had; to arrive
+tanı	Noun	diagnosis
+tanı	Verb	to know, to recognise
+haftasonunu	Noun	weekend
+yağmaya	Verb	to rain, to fall
+yüzüne	Noun	face
+ocağa	Noun	stove, cooker, fireplace
+madeni	Adjective	metal
+madeni	Noun	mine
+çaktım	Verb	to hammer in, to nail; to flash
+rehine	Noun	hostage
+yarasını	Noun	wound
+taktı	Verb	to put on, to attach
+derimi	Noun	skin; leather
+kızardı	Verb	to turn red, to blush
+yaz	Noun	summer
+cıvata	Noun	bolt
+dizini	Noun	knee
+dizini	Noun	index
+tura	Noun	heads (of a coin); tour
+alışılmadık	Adjective	unusual
+haldeydi	Noun	state, condition
+halim	Noun	state, condition
+halim	Adjective	gentle, mild (character)
+yemek	Noun	food, meal
+yemek	Verb	to eat

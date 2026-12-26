@@ -14,3 +14,20 @@ operatori	Noun	operator
 proposti	Verb	to propose, to suggest
 sola	Adjective	alone; only, single
 soli	Adjective	alone; only
+gonfia	Adjective	swollen
+esposta	Adjective	exposed
+oppresso	Adjective	oppressed
+feci	Verb	to do, to make
+accorta	Verb	to notice
+fari	Noun	headlights, lighthouses
+condannata	Verb	to convict, to sentence
+calci	Noun	kicks
+corse	Verb	to run
+corse	Noun	race
+formata	Verb	to form
+slegati	Adjective	untied, loose
+qualificato	Adjective	qualified
+incastrato	Adjective	stuck
+soda	Noun	soda water
+andata	Verb	to go
+andata	Noun	outward journey (biglietto di sola andata: single ticket)

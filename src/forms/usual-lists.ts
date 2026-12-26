@@ -205,6 +205,7 @@ const TURKISH_SINCE_26_DEC = `
   ada anlaşılıyor ayna aynalı azaltan açı bakındı derdi dinlerken diyene dünyadaki düşürmüştü elimi elimle fesini
   görüşlerdir görüşleri görüşlerin görüşlerini içimi içinin işidir katındaki manası manasıyla oldular sallana
   titreye toplar uyandıran yarı yağıyla yaşarken yemenili yuvarlanıyorlardı çıkardığı çıkarıyor örneğini üstündeyse
+  derindi düşürdü kurmayı okurken sağırdı trendeki çıkardım çıkardı
 `.trim().split(/\s+/);
 
 /** The Russian spellings the list named no word for before 26 Dec 2026 (мистика "mysticism" was a form of мистик "mystic"). */
