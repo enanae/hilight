@@ -56,7 +56,7 @@ const RELY_ON_THE_SHARED_ANSWER: Record<string, string> = {
   'practice.chooseForm': 'da de en es fi fr hi it nb nl pl pt ru sv uk',
   'dictionaryForm.separateParticles': 'ar en es fi fr hi id it ja ko pl pt ru th tr uk vi zh',
   'dictionaryForm.joinedWords': 'ar en es fr hi id it ja pl pt ru th tr uk vi zh',
-  'phrases.participleAfterHelpingVerb': 'ar da de en fi hi id ja ko nb nl pl ru sv th tr uk vi zh',
+  'phrases.participleAfterHelpingVerb': 'ar de en fi hi id ja ko nl pl ru th tr uk vi zh',
   'phrases.commonestWords': 'da fi hi id it ja ko nl pl pt ru sv th tr uk vi zh',
   'writing.alphabet': 'da de en es fi fr id it nb nl pl pt sv tr vi',
   'writing.ownLetters': 'ar da de en es fi fr hi id it ko nb nl pl pt sv th tr vi zh',

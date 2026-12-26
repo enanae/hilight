@@ -24,3 +24,5 @@
 इनमें	Pronoun	in these, among these
 इसने	Pronoun	this, it
 गर्मियों	Noun	summer
+घटा	Noun	dark clouds
+घटा	Verb	to reduce, to turn down; minus (in sums)

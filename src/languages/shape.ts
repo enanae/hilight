@@ -560,7 +560,7 @@ export interface HelpingVerbs {
 
 /** Where a participle says how something is, not what was done: "La porte est fermée", "Estoy cansado". */
 export interface StateAfterToBe {
-  /** The forms of "to be" after which it does at the end of its clause: "est fermée par le vent" says what was done. */
+  /** The forms of "to be" (not Danish "blev", "was done") after which it does at the end of its clause: "est fermée par le vent" says what was done. */
   be: RegExp;
   /** The words that may follow it there: "and", "today". */
   followedBy: ReadonlySet<string>;
@@ -568,6 +568,11 @@ export interface StateAfterToBe {
   always?: RegExp;
   /** Words that are adverbs after that one: "está arriba" (upstairs), not the verb "to dock"; "está cerca" (near), not "fence". */
   adverbs?: ReadonlySet<string>;
+  /**
+   * Whether any word there may be the adjective, and none is its verb: Swedish "Maten är kall" (cold, not "a calling"),
+   * Danish "Han er lærer" (a teacher, not "learns"). A word that is no adjective keeps the order it has.
+   */
+  anyAdjective?: true;
   /** Participles that are the verb there too: Italian "è iniziato" has begun, not "initiated". */
   butVerb?: RegExp;
 }

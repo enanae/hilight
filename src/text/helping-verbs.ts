@@ -28,7 +28,7 @@ export function isParticipleAfterHelpingVerb(last: string, second: string | unde
 }
 
 /** What a participle after "to be" is: the adjective, or its verb where the dictionary has none; an adverb; or not told. */
-export type AfterToBe = 'state' | 'adverb' | undefined;
+export type AfterToBe = 'state' | 'adjective' | 'adverb' | undefined;
 
 /** Spanish and Portuguese participles in every gender and number ("Las puertas son [pesadas]"); after "to have" they end in -o only. */
 const REGULAR_PARTICIPLE = /[aií]d[oa]s?$/u;
@@ -45,6 +45,7 @@ export function afterToBe(last: string, lang: string, word: string | undefined, 
   const state = helping?.state;
   if (!state || word === undefined || state.butVerb?.test(word)) return undefined;
   if (state.always?.test(last)) return state.adverbs?.has(word) ? 'adverb' : 'state';
+  if (state.anyAdjective) return state.be.test(last) && endsClause(after, state.followedBy) ? 'adjective' : undefined;
   const isParticiple = helping.participle.test(word) || REGULAR_PARTICIPLE.test(word);
   return state.be.test(last) && isParticiple && !isSix(last, word) && endsClause(after, state.followedBy) ? 'state' : undefined;
 }

@@ -304,3 +304,4 @@ dali	Adverb	from there
 daqui	Adverb	from here
 consigo	Adverb	with himself, with herself, with themselves; with you (polite)
 consigo	Verb	to be able to, can; to get
+como	Verb	to eat

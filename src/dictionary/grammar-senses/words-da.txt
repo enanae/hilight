@@ -18,3 +18,7 @@ styret	Verb	to steer, to govern
 forenede	Adjective	united
 født	Adjective	born
 luk	Verb	to close, to shut
+lærer	Noun	teacher
+lærer	Verb	to learn; to teach
+dannet	Adjective	formed; well educated
+dannet	Verb	to form

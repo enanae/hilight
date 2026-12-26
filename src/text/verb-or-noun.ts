@@ -272,13 +272,13 @@ const PORTUGUESE = romanceRules({
 });
 
 /** Turkish commands that are spelled like a noun or an adjective: aç "open", hungry; kur "set up", exchange rate; koy "put", bay; ara "look for", break. */
-const TURKISH_COMMANDS = words('aç kur koy ara');
+const TURKISH_COMMANDS = words('aç kur koy ara özetle işaretle');
 /** How a definite object ends ("listemi [aç]", "kapıyı [aç]"), but not the -lı, -cı and -dı of adjectives and verbs. */
 const TURKISH_OBJECT = /[aeıioöuü][myn][ıiuü]$|[^lcçdt][ıiuü]$/u;
 /** Commands that need no object: "Yemeğini [ye]", "Su [iç]", "Beni [duy]". */
-const TURKISH_COMMANDS_ALONE = words('ye iç duy');
+const TURKISH_COMMANDS_ALONE = words('ye iç duy ayırt');
 /** Commands after the place they go to: "Masaya [koy]", "Arabaya [bin]", "Aşağı [in]". */
-const TURKISH_COMMANDS_TO_A_PLACE = words('koy bin in');
+const TURKISH_COMMANDS_TO_A_PLACE = words('koy bin in dokun');
 const TURKISH_TO_A_PLACE = /.[ae]$|^(?:aşağı|yukarı)$/u;
 /** The nouns et is most often "do" after ("devam [et]"); elsewhere it is "meat". */
 const TURKISH_BEFORE_DO = words(
@@ -310,7 +310,7 @@ const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
   sv: words('öppna ring sätt ställ tweeta schemalägg tysta hjälp låt försök känn håll köp spring ligg lev tag'),
   nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk hoor bel bouw drink koop vang klink lach stap loop rij luister ren'),
   de: words('spiel spiele buche starte schreibe stelle stell schalte sage twittere lösche füge plane suche zeige frage antworte'),
-  fi: words('lisää lue luo peru toista'),
+  fi: words('lisää lue luo peru toista varaa tilaa mykistä'),
   es: words('tira haz borra cuenta llama toca marca busca programa'),
   fr: words('recherche commande programme réserve liste note marque montre mets'),
   it: words('imposta leggi fissa attiva cerca chiama conferma modifica cambia taglia'),
@@ -437,6 +437,8 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     सो: [[({ next }) => isIn(HINDI_AFTER_SLEEP, next), VERB]],
     // "मुझे पानी [दो]", give me water; "दो" alone and "से दो" are "two".
     दो: [[({ last, next }) => next === undefined && last !== undefined && !isIn(words('सिर्फ़ सिर्फ केवल से बस और या'), last), VERB]],
+    // "काली [घटा] छाई है", dark clouds; elsewhere "[घटा] दो", turn it down, and "दस [घटा] दो", ten minus two.
+    घटा: [[({ last, next }) => isIn(words('काली घनी सावन'), last) || isIn(words('छाई छा छाने'), next), NOUN], [() => true, VERB]],
     बस: [[({ last, next }) => isIn(HINDI_AFTER_BUS, next) || isIn(HINDI_BEFORE_BUS, last), NOUN]],
   },
   da: {
@@ -485,9 +487,15 @@ const GRAMMAR_WORD_RULES: Readonly<Record<string, Readonly<Record<string, readon
     être: [[({ last }) => isIn(words("un cet d'un chaque tout"), last), NOUN]],
   },
   uk: { їм: [[({ last }) => last === 'я', VERB]] },
-  pl: { je: [[({ last }) => isIn(words('on ona ono kto nie dziecko pies kot'), last), VERB], [() => true, 'pronoun']] },
+  pl: {
+    // "[Bądź] cicho!", be quiet; elsewhere "or".
+    bądź: [[({ startsSentence, next }) => startsSentence && next !== undefined, VERB]],
+    je: [[({ last }) => isIn(words('on ona ono kto nie dziecko pies kot'), last), VERB], [() => true, 'pronoun']],
+  },
   // "Vivo [solo]", I live alone; inside a sentence it is "only".
-  es: { solo: [[({ last, next }) => last !== undefined && next === undefined, 'adjective']], estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
+  // "Eu [como] pão", I eat bread; "Mostra-me [como]", show me how.
+  pt: { como: [[({ last }) => last === 'eu', VERB], [({ last }) => ends(/-(?:me|te|nos|lhes?)$/u, last), 'adverb']] },
+  es: { como: [[({ last }) => last === 'yo', VERB]], solo: [[({ last, next }) => last !== undefined && next === undefined, 'adjective']], estado: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('de su este cada'), last), NOUN]], ser: [[({ last }) => isIn(words('el un del cada'), last), NOUN]], poder: NOUN_AFTER_ARTICLE },
   it: { dai: [[({ last }) => isIn(words('mi ti ci vi gli me te glielo'), last), VERB]], stato: [...NOUN_AFTER_ARTICLE, [({ last }) => isIn(words('lo di uno questo'), last), NOUN]] },
 };
 

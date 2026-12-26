@@ -209,3 +209,7 @@ yhteen	Adverb	together
 pyykin	Noun	laundry
 ikään	Adverb	ikään kuin: as if, as it were
 särkee	Verb	to ache, to hurt; to break
+varaa	Verb	to book, to reserve
+tilaa	Noun	space, room
+tilaa	Verb	to order
+mykistä	Verb	to mute

@@ -62,3 +62,5 @@ latek	Noun	years (the age of a child); 24-latek: a 24-year-old man or boy
 uważaj	Verb	to be careful, to watch out
 załóż	Verb	to put on; to set up
 chodź	Interjection	come here, come on
+bądź	Conjunction	or
+bądź	Verb	be (bądź cicho: be quiet)

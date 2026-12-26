@@ -389,3 +389,11 @@ adım	Noun	step; my name
 bende	Pronoun	with me, on me
 sende	Pronoun	with you, on you
 açım	Adjective	I am hungry
+özetle	Verb	to summarise
+özetle	Adverb	in short
+işaretle	Verb	to mark
+işaretle	Noun	with a sign
+ayırt	Noun	telling apart (ayırt etmek: to tell apart)
+ayırt	Verb	to book, to reserve
+dokun	Verb	to touch, to tap
+dokun	Noun	tissue (of the body)
