@@ -12,6 +12,7 @@
  * Pure: time is passed in (milliseconds since 1970), nothing is stored here.
  */
 
+import { isSameDay } from '../days';
 import { isStep, type Step } from './steps';
 
 export const DAY_MS = 24 * 60 * 60 * 1000;
@@ -145,14 +146,14 @@ export function readyForKnown(record: PracticeRecord | undefined): boolean {
 export function knownToday(record: PracticeRecord | undefined, now: number): boolean {
   if (record === undefined || record.missed || record.box === 0) return false;
   const answered = record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
-  return new Date(answered).toDateString() === new Date(now).toDateString();
+  return isSameDay(answered, now);
 }
 
 /** Whether the word's last answer, right or missed, was given on the same day as `now` (R21 D, "Nothing more due today"). */
 export function answeredToday(record: PracticeRecord | undefined, now: number): boolean {
   if (record === undefined) return false;
   const answered = record.box === 0 ? record.due : record.due - INTERVAL_DAYS[record.box - 1]! * DAY_MS;
-  return new Date(answered).toDateString() === new Date(now).toDateString();
+  return isSameDay(answered, now);
 }
 
 /** Whether the word is due: never practised, or its time has come. */

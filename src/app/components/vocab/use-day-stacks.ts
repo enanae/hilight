@@ -3,7 +3,8 @@
  * that says which chapters were read then.
  */
 import { useMemo } from 'preact/hooks';
-import { bulkWordsByDay, dayOf, dayReading } from '../../../diary/sittings';
+import { dayOf } from '../../../days';
+import { bulkWordsByDay, dayReading } from '../../../diary/sittings';
 import type { Book } from '../../../types';
 import type { WordGroup } from '../../../vocab/groups';
 import { markedBy } from '../../../vocab/marked-by';

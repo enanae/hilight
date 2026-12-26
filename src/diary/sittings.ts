@@ -23,6 +23,7 @@
  * several notes, so that every word of it can be sorted again. The words a bulk mark changed are kept in its notes
  * only, not among the sitting's words, so that a big Mark the rest known does not fill MAX_WORDS.
  */
+import { dayName, dayOf, daysBefore } from '../days';
 import { searchFold } from '../text/word-key';
 import { TIME_AWAY_MS } from '../time-away';
 import { onRetrySaving, readStored, removeStored, saveFailed, storedOnce } from '../storage';
@@ -311,13 +312,6 @@ export function longAgo(all: readonly Sitting[], book: string, now: number): Sit
   return last && now - last.end >= LONG_GAP_MS ? last : null;
 }
 
-/** The local day of a time, as "2026-12-04". */
-export function dayOf(at: number): string {
-  const d = new Date(at);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-
 /** A line kept short enough to store. */
 export const shortLine = (line: string | null | undefined): string | undefined => (line ? line.slice(0, MAX_LINE_CHARS) : undefined);
 
@@ -528,13 +522,6 @@ export function mergeSittings(stored: readonly Sitting[], restored: readonly Sit
 
 // ─── How a sitting is named ──────────────────────────────────────────
 
-/** "Thursday 3 December", with the year when it is not this year's. */
-export function dayName(at: number, now = Date.now()): string {
-  const d = new Date(at);
-  const sameYear = d.getFullYear() === new Date(now).getFullYear();
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(!sameYear && { year: 'numeric' }) });
-}
-
 /** "08:10". */
 export function clockTime(at: number): string {
   return new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
@@ -550,9 +537,9 @@ export function placeOf(sitting: Pick<Sitting, 'startChapter' | 'endChapter'>): 
 /** "this morning", "yesterday evening", "on Thursday 3 December, in the morning". */
 export function whenSaid(at: number, now = Date.now()): string {
   const part = timeOfDay(at).toLowerCase();
-  const day = dayOf(at);
-  if (day === dayOf(now)) return part === 'night' ? 'tonight' : `this ${part}`;
-  if (day === dayOf(now - 24 * 60 * 60 * 1000)) return part === 'night' ? 'last night' : `yesterday ${part}`;
+  const days = daysBefore(at, now);
+  if (days === 0) return part === 'night' ? 'tonight' : `this ${part}`;
+  if (days === 1) return part === 'night' ? 'last night' : `yesterday ${part}`;
   return `on ${dayName(at, now)}, ${part === 'night' ? 'at night' : `in the ${part}`}`;
 }
 

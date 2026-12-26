@@ -39,6 +39,7 @@ A difference between two screens can be meant. Then the one file says so, with t
 | How words are matched to a grammar pattern | `src/phrases/grammar-patterns.ts` | its unit tests |
 | How much of a text is known | `src/app/known-share.ts` | its unit tests |
 | How a percentage is written | `src/percent.ts` | its unit tests |
+| What counts as the same day, today and yesterday | `src/days.ts` | `tests/guards/one-place.test.ts`, `tests/days.test.ts` |
 | What a backup contains, for every name stored on the device | `src/app/left-out-of-backup.ts` and the backup | `tests/backup-every-key.test.ts` |
 | What HiLight knows about a language ([what stays elsewhere](language-descriptions.md)) | the language's two files, in `src/languages/` and `src/languages/reading/` | `tests/language-descriptions.test.ts` |
 | What the code asks about each language | [`language-questions.md`](language-questions.md) | `node tools/language-questions/build.mjs` |
@@ -58,8 +59,9 @@ and after, and the lines of app code (`src/`, without tests) that came and went.
 | Whether a level goes on to the next word | 2 | 1 | 22 | 50 |
 | What Next and Listen do on a guessed name | 2 | 1 | 6 | 45 |
 | How a download is fetched, checked, stored and removed | 10 | 1 folder | 1,039 | 1,149 |
+| What counts as today and yesterday | 7 | 1 | 55 | 65 |
 | Functions that nothing used, held by `tests/guards/unused-exports.test.ts` | | | 255 | 5 |
-| **Together** | | | **1,551** | **1,575** |
+| **Together** | | | **1,606** | **1,640** |
 
 ## Rules that still need one place
 
@@ -69,4 +71,3 @@ The order is the order in which to move them. The reasons are on the page
 1. How long the app waits, where a reader can feel it.
 2. What Esc closes.
 3. What the places in the app are called.
-4. What counts as today and yesterday.

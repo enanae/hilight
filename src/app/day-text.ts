@@ -1,4 +1,5 @@
 /** Days and times as Backups and Recent changes write them. */
+import { daysBefore } from '../days';
 
 /** "Thu 27 Nov, 21:40"; with the year when it is not this year's. */
 export function dayAndTime(at: number, now = Date.now()): string {
@@ -27,18 +28,8 @@ export function shortDay(at: number): string {
 
 /** "Today, 11:02", "Yesterday", "5 Dec". */
 export function whenText(at: number, now = Date.now()): string {
-  const date = new Date(at);
-  const today = new Date(now);
-  if (date.toDateString() === today.toDateString()) return `Today, ${date.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
-  const yesterday = new Date(now);
-  yesterday.setDate(today.getDate() - 1);
-  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  const days = daysBefore(at, now);
+  if (days === 0) return `Today, ${new Date(at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`;
+  if (days === 1) return 'Yesterday';
   return shortDay(at);
-}
-
-/** "Wednesday 16 December"; with the year when it is not this year's. */
-export function longDay(at: number, now = Date.now()): string {
-  const date = new Date(at);
-  const sameYear = date.getFullYear() === new Date(now).getFullYear();
-  return date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', ...(!sameYear && { year: 'numeric' }) }).replace(',', '');
 }

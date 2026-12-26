@@ -14,7 +14,8 @@ import { bookText } from '../../../text/script';
 import { whileWorking } from '../../while-working';
 import type { JSX } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
-import { clockTime, dayName, dayOf, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
+import { dayName, isSameDay } from '../../../days';
+import { clockTime, LISTED_WORDS, placeOf, sittingMarks, sittingsOf, sittingsWith, timeOfDay, type DiaryWord, type Sitting } from '../../../diary/sittings';
 import { shownForm } from '../../../vocab/shown-forms';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { reader } from '../../book-reader';
@@ -114,7 +115,7 @@ function Days({ sittings: list, showBook }: { sittings: Sitting[]; showBook: boo
   const days: Sitting[][] = [];
   for (const s of list) {
     const last = days.at(-1);
-    if (last && dayOf(last[0]!.start) === dayOf(s.start)) last.push(s);
+    if (last && isSameDay(last[0]!.start, s.start)) last.push(s);
     else days.push([s]);
   }
   return (

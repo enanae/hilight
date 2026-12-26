@@ -8,7 +8,8 @@
  */
 import { bookText } from '../../../text/script';
 import type { JSX } from 'preact';
-import { dayName, LISTED_WORDS, placeOf } from '../../../diary/sittings';
+import { dayName } from '../../../days';
+import { LISTED_WORDS, placeOf } from '../../../diary/sittings';
 import { vocabulary } from '../../../vocab/vocabulary';
 import { lastTime, openDiary } from '../../diary';
 import { vocabularyVersion } from '../../state';

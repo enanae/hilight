@@ -2,7 +2,8 @@
 // R21 B (graham-21): a day's count in Vocabulary splits the words marked one by one from those marked all at once.
 import { describe, expect, it } from 'vitest';
 import { countByHow } from '../src/vocab/recent';
-import { bulkWordsByDay, dayOf, type Sitting } from '../src/diary/sittings';
+import { bulkWordsByDay, type Sitting } from '../src/diary/sittings';
+import { dayOf } from '../src/days';
 
 describe("a day's count by how its words were marked (R21 B)", () => {
   it('counts the words marked all at once apart', () => {
