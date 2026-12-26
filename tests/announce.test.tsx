@@ -1,7 +1,8 @@
 import { cleanup, render, waitFor } from '@testing-library/preact';
 import { afterEach, describe, expect, it } from 'vitest';
 import { pageSaid, resetSaid, say } from '../src/app/announce';
-import { LiveRegion } from '../src/app/components/LiveRegion';
+import { DialogLiveRegion } from '../src/app/components/Toasts';
+import { LIVE_SETTLE_MS, LiveRegion } from '../src/app/components/LiveRegion';
 import { translationSaid, type State } from '../src/app/components/PhraseTranslation';
 
 afterEach(cleanup);
@@ -18,6 +19,24 @@ describe("the page's live region (audit findings 2 and 7)", () => {
     expect(pageSaid.value).toBe('casa: Known ');
     say('casa: Known', 13_000);
     expect(pageSaid.value).toBe('casa: Known');
+  });
+
+  it('says a message that came just before a dialog took the place of its "Loading" frame', async () => {
+    resetSaid();
+    say('Removed 3 words', Date.now() - 5000);
+    const frame = (loaded: boolean) => (loaded ? <section><DialogLiveRegion /></section> : <DialogLiveRegion />);
+    const { container, rerender } = render(frame(false));
+    say('Choose one book at a time.');
+    rerender(frame(true));
+    await waitFor(() => expect(container.textContent).toBe('Choose one book at a time.'));
+  });
+
+  it('does not say an older message again when a dialog opens over another', async () => {
+    resetSaid();
+    say('Removed 3 words', Date.now() - 5000);
+    const { container } = render(<><DialogLiveRegion /><DialogLiveRegion /></>);
+    await new Promise((resolve) => setTimeout(resolve, 2 * LIVE_SETTLE_MS));
+    expect(container.textContent).toBe('');
   });
 
   it('is drawn empty and takes its text only after it has been in the page a moment, then swaps text in place', async () => {

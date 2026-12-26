@@ -26,6 +26,8 @@ export interface Encounter {
   guessed?: true;
   /** The definition of an earlier sentence that did say which is meant, while this one's does not. */
   earlierDefinition?: string;
+  /** How the panel read the word there, where that is not its usual reading (頭 as とう in 1頭). */
+  reading?: string;
 }
 
 type Stored = Record<string, Record<string, Encounter>>;
@@ -91,22 +93,23 @@ export function isSameSentence(a: string, b: string): boolean {
 
 /**
  * Remember the definition the panel showed for the word in this sentence, where that is the sentence kept for it;
- * `settled` is false where it was only a guess.
+ * `settled` is false where it was only a guess, which never replaces what the same sentence settled before.
  */
-export function recordDefinition(language: string, word: string, sentence: string, shown: { text: string; settled: boolean }): void {
+export function recordDefinition(language: string, word: string, sentence: string, shown: { text: string; settled: boolean; reading?: string }): void {
   const met = lastEncounter(language, word);
   if (!met || !isSameSentence(met.sentence, sentence)) return;
   const definition = shown.text.slice(0, MAX_DEFINITION_CHARS);
-  if (met.definition === definition && !met.guessed === shown.settled) return;
-  const { guessed: _, earlierDefinition, ...place } = met;
-  keepEncounter(language, word, { ...place, definition, ...(shown.settled ? {} : { guessed: true, ...(earlierDefinition !== undefined && { earlierDefinition }) }) });
+  if (met.definition !== undefined && !met.guessed && !shown.settled) return;
+  if (met.definition === definition && !met.guessed === shown.settled && met.reading === shown.reading) return;
+  const { guessed: _, reading: __, earlierDefinition, ...place } = met;
+  keepEncounter(language, word, { ...place, definition, ...(shown.reading !== undefined && { reading: shown.reading }), ...(shown.settled ? {} : { guessed: true, ...(earlierDefinition !== undefined && { earlierDefinition }) }) });
 }
 
 /** What the word's last lookup says of its definition, for a new one in `sentence`: the same there, else as an earlier one. */
 function definitionKept(before: Encounter | null, sentence: string): Partial<Encounter> {
   if (!before) return {};
-  const { definition, guessed, earlierDefinition } = before;
-  if (isSameSentence(before.sentence, sentence)) return { ...(definition !== undefined && { definition }), ...(guessed && { guessed }), ...(earlierDefinition !== undefined && { earlierDefinition }) };
+  const { definition, guessed, earlierDefinition, reading } = before;
+  if (isSameSentence(before.sentence, sentence)) return { ...(definition !== undefined && { definition }), ...(guessed && { guessed }), ...(earlierDefinition !== undefined && { earlierDefinition }), ...(reading !== undefined && { reading }) };
   const settled = guessed ? earlierDefinition : (definition ?? earlierDefinition);
   return settled === undefined ? {} : { earlierDefinition: settled };
 }

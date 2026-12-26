@@ -5,20 +5,21 @@
  * million characters (e2e/fixtures/long-books.mjs) is restored from its backup at phone size; then the tool steps
  * through words, scrolls and opens Vocabulary, and prints the memory of WebKit's page process after each step.
  *
- *   node tools/webkit-memory.mjs --app http://127.0.0.1:4173/hilight/ --language ko --words 100000 --steps 120 --budget 300
+ *   node tools/webkit-memory.mjs --app http://127.0.0.1:4173/hilight/ --language ko --words 100000 --steps 120 --most 2100
  *
  * --voice reads each word aloud with the Piper voice of the language (Settings > Reading, "Voice for reading aloud"),
  * fetched from the voices' site; --translate presses "Translate the sentence" at the first word, which fetches the
- * translation models, and then every 10 words. Both need --online; with either, reading on is measured from the most
- * WebKit held once the voice or engine was loaded. --backup-budget fails the run when WebKit, while
- * the backup is added, holds more than that many MB above the start page (20 Dec 2026: about 300 MB for 30,000 words
- * in the iPhone simulator).
- * --online lets the page reach Wiktionary, as on a phone; without it, outside requests fail. --budget fails the run
- * (exit 1) when the most WebKit's processes hold while the reader reads on passes the most they held while the book
- * was opened by more than that many MB, or the page crashes. Peak against peak: WebKit collects garbage late, so its
- * memory rises and falls by hundreds of MB while stepping (20 Dec run: 1,480-1,990 MB over 160 words, levelling off
- * below the opening's 2,140), and a low point after opening is no fair start. Either limit is on the most WebKit holds,
- * so the run stops at the step that goes over it (memory-limit.mjs). Linux only (`ps`). Run on every pull request that changes the app by .github/workflows/speed-budget.yml.
+ * translation models, and then every 10 words. Both need --online, which lets the page reach Wiktionary too, as on a
+ * phone; without it, outside requests fail.
+ *
+ * --most fails the run (exit 1) once WebKit's processes together hold more than that many MB, from opening the book to
+ * the end. An iPhone closes a page for what it holds in all. Until 26 Dec 2026 the limit was on how much more reading on
+ * held than opening the book, and that changed with the opening: over 25 runs of nearly the same app the Korean pack
+ * rose 47 to 301 MB, while the most in all stayed between 1,745 and 1,957 MB. --backup-budget fails the run when WebKit,
+ * while the backup is added, holds more than that many MB above the start page (20 Dec 2026: about 300 MB for 30,000
+ * words in the iPhone simulator). Either limit is on the most WebKit holds, so the run stops at the step that goes over
+ * it (memory-limit.mjs). A crash of the page fails the run too. Linux only (`ps`). Run on every pull request that
+ * changes the app by .github/workflows/speed-budget.yml.
  */
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -81,8 +82,8 @@ async function main() {
     console.log('PAGE CRASHED');
   });
   let most = 0;
-  /** Stops the run once WebKit holds too much; there is no limit until the start it is measured from is known. */
-  let stopOver = () => {};
+  /** Stops the run once WebKit holds too much. */
+  const stopOver = memoryLimit({ allowed: limitMb('--most'), setting: '--most' });
   const report = (label) => {
     const now = webkitMb();
     most = Math.max(most, now.all);
@@ -138,11 +139,6 @@ async function main() {
   }
   let opening = most;
   most = 0;
-  /** From here on WebKit may hold only so much more than while the book was opened. */
-  const limitReadingOn = () => {
-    stopOver = memoryLimit({ from: opening, allowed: limitMb('--budget'), above: 'the most held while the book was opened', setting: '--budget' });
-  };
-  if (!voice && !translate) limitReadingOn();
 
   const centre = (b) => ({ x: b.left + b.width / 2, y: b.top + b.height / 2 });
   const word = await page.evaluate(() => {
@@ -203,7 +199,6 @@ async function main() {
     if ((voice || translate) && i === 1) {
       opening = Math.max(opening, most);
       most = 0;
-      limitReadingOn();
     }
     if (translate) console.log(`  engine: ${(await page.evaluate(() => window.__engine.splice(0))).join(', ') || 'nothing'}`);
   }

@@ -60,6 +60,7 @@ import { reader } from './book-reader';
 import { changeLanguage, dropLanguageSwitch, switchLanguage, useFormTable } from './book-language';
 import { savePlaceOnLeaving, saveReadingPosition } from './reading-place';
 import { beginSplitFirst, type SplitFirst } from './split-first';
+import { noteTabBook, tabBook } from '../tab-book';
 
 /** How many files the reader has chosen; restoreLastBook gives way to one chosen before it began. */
 let fileOpens = 0;
@@ -322,7 +323,10 @@ function keepOnShelf(book: Book, file: Blob, name: string, at?: { sectionIndex: 
   };
   return saveBook(entry, stillOpen).then(
     ({ id, removed }) => {
-      if (stillOpen()) openOnShelf.value = { book, id };
+      if (stillOpen()) {
+        openOnShelf.value = { book, id };
+        noteTabBook({ title: titleOf(book), id });
+      }
       noteShelfFile(book, { id, bytes: file.size });
       refreshShelf();
       if (removed.length > 0) showNotice(roomMadeMessage(removed), roomMadeDetail(removed.length));
@@ -441,7 +445,7 @@ export async function restoreLastBook(): Promise<void> {
   const forget = () => {
     if (lastTitle() === title) forgetLastTitle();
   };
-  const saved = await loadBook().catch(() => null);
+  const saved = await loadBook(tabBook()?.id).catch(() => null);
   // A file the reader chose meanwhile wins; its opening and its title are left alone.
   if (overtaken()) return;
   if (!saved) {
@@ -465,6 +469,7 @@ export async function restoreLastBook(): Promise<void> {
   reloadForAnalyser.shownBookKept = () => Promise.resolve(true);
   if (saved.id !== undefined) {
     openOnShelf.value = { book, id: saved.id };
+    noteTabBook({ title: titleOf(book), id: saved.id });
     noteShelfFile(book, { id: saved.id, bytes: saved.file.size });
   }
   // HiLight may have been closed while a book in another language was opening: the language in use was that book's
