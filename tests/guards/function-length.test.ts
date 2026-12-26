@@ -17,7 +17,7 @@ const MAX_LINES = 100;
 const LONG_FUNCTIONS: Readonly<Record<string, number>> = {
   'src/reader/reader.ts createReader': 672,
   'src/vocab/vocabulary.ts createVocabulary': 539,
-  'src/app/components/VocabPanel.tsx VocabPanel': 402,
+  'src/app/components/VocabPanel.tsx VocabPanel': 302,
   'src/reader/far-text.ts followFarText': 300,
   'src/reader/page-place.ts createPagePlace': 300,
   'src/app/components/use-sheet-drag.ts useSheetDrag': 296,

@@ -11,6 +11,8 @@ import { neverMarked } from './never-marked';
 import type { ListChoices } from './use-list-choices';
 import type { useWordPageStack } from './use-word-page-stack';
 
+export type SoughtWord = ReturnType<typeof useSoughtWord>;
+
 export function useSoughtWord(
   { open, book, lang }: { open: boolean; book: Book | null; lang: string },
   { kind, setKind, setSearch, setFilter }: ListChoices,

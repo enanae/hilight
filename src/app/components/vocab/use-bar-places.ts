@@ -1,0 +1,31 @@
+/** Where Vocabulary's bars sit on this screen: beside the list, above it, or by the thumb below it. */
+import { useRef } from 'preact/hooks';
+import type { RefObject } from 'preact';
+import { BARS_BESIDE_LIST, PHONE_UPRIGHT, useMediaQuery } from '../../use-media';
+import { useCompactBar } from './use-fold';
+import { useFoldingBars } from './use-folding-bars';
+
+interface Options {
+  open: boolean;
+  listScroll: RefObject<HTMLElement | null>;
+  choosing: boolean;
+  search: string;
+}
+
+export function useBarPlaces({ open, listScroll, choosing, search }: Options) {
+  // Wherever the bars sit above the list, phone or computer (VT17; Ane 8 Dec, laptop): the title row stays at the top
+  // of the list, and search, share line and order scroll away under it, so the list gets almost the whole panel.
+  // In a window too short for that the bars sit beside the list instead (S5). While words are being chosen, the title
+  // row and the choose bar stay above the list.
+  const barsBeside = useMediaQuery(BARS_BESIDE_LIST);
+  const inScroll = !barsBeside && !choosing;
+  // A phone held upright: search, ⋯ and Words / Phrases sit at the bottom above the levels, where a thumb reaches them;
+  // at the top they were out of reach of the hand holding the phone (ergonomics round 3, 9 Dec, study C). The order
+  // stays at the top of the list, as a pick-one row, and scrolls away with it.
+  const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
+  // A search being typed keeps them in sight.
+  const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
+  const shortcuts = useRef<HTMLSpanElement>(null);
+  useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
+  return { inScroll, searchBelow, barsFolded, shortcuts };
+}
