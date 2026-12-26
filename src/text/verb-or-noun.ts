@@ -39,6 +39,7 @@ interface Place {
 type Rule = readonly [holds: (place: Place) => boolean, wordClass: string];
 
 const words = (text: string): ReadonlySet<string> => new Set(text.split(' '));
+const NO_WORDS: ReadonlySet<string> = new Set();
 const isIn = (set: ReadonlySet<string>, word: string | undefined): boolean => word !== undefined && set.has(word);
 const ends = (ending: RegExp, word: string | undefined): boolean => word !== undefined && ending.test(word);
 
@@ -286,13 +287,13 @@ const INDONESIAN: readonly Rule[] = [
  * Commands that are spelled like a noun or an adjective ("[Spil] noget musik", play some music; "[Imposta] la sveglia"), read
  * off the first words of 2,500 requests to a phone in each language (MASSIVE, 26 Dec 2026). At the start of a sentence
  * they are the verb, unless a word follows that a noun or an adjective has after it ("Spil er sjove", "Svar og spørgsmål").
- * In the treebanks, where commands are rare, right 112 of 126 times.
+ * In the treebanks, where commands are rare, right 129 of 143 times.
  */
 const COMMANDS: Readonly<Record<string, ReadonlySet<string>>> = {
-  da: words('spil sæt slet fjern start sluk tjek vis lad skift tweet lav skru gem post put øg ring marker svar spol ryd list opret hjælp køb stop'),
-  nb: words('spill legg slett sett fjern start sjekk lag vis svar post søk opprett hopp hjelp ring list stopp kjøp'),
-  sv: words('öppna ring sätt ställ tweeta schemalägg tysta hjälp låt försök'),
-  nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk'),
+  da: words('spil sæt slet fjern start sluk tjek vis lad skift tweet lav skru gem post put øg ring marker svar spol ryd list opret hjælp køb stop hør kald læg byg føl luk drik bær kast løb lev hold tag'),
+  nb: words('spill legg slett sett fjern start sjekk lag vis svar post søk opprett hopp hjelp ring list stopp kjøp hør kall bygg føl lukk drikk bær kast vent stå løp snakk'),
+  sv: words('öppna ring sätt ställ tweeta schemalägg tysta hjälp låt försök känn håll köp spring ligg lev tag'),
+  nl: words('voeg open stuur start check post zoek bestel schakel begin antwoord toon sla boek plan speel zet stel laat noem werk hoor bel bouw drink koop vang klink lach stap loop rij luister ren'),
   de: words('spiel spiele buche starte schreibe stelle stell schalte sage twittere lösche füge plane suche zeige frage antworte'),
   fi: words('lisää lue luo peru toista'),
   es: words('haz borra cuenta llama toca marca busca programa'),
@@ -305,6 +306,36 @@ const NOT_AFTER_COMMAND = words(
 );
 const isCommand = (commands: ReadonlySet<string>) => ({ startsSentence, word, next }: Place): boolean =>
   startsSentence && commands.has(word) && next !== undefined && !NOT_AFTER_COMMAND.has(next);
+
+/**
+ * "I" and "you" in the languages that leave the word for them out: "[Abito] a Roma" (I live in Rome) showed "garment",
+ * "[Trabajo] en casa" "work, job" (26 Dec 2026). At the start of a sentence, or after "not", unless a word follows
+ * that a noun has after it ("Trabajo de campo"). "You" only in a question: "[Parti] domani?", but "Parti comuni".
+ */
+const FIRST_PERSON: Readonly<Record<string, ReadonlySet<string>>> = {
+  es: words('trabajo juego canto camino cuento cocino uso paso beso odio sueño saco recibo pago cambio baño viajo estudio dibujo regalo abrazo gasto deseo intento apoyo bailo entro espero'),
+  it: words('canto cammino lavoro studio gioco ascolto odio bacio abito vivo parto torno resto aspetto nuoto porto aiuto cambio sogno ballo disegno ricordo cucino guido fumo viaggio riposo suono volo salto taglio'),
+  pt: words('canto caminho trabalho estudo jogo olho beijo vivo parto encontro choro conto corro sonho gosto uso passo pinto desenho preciso espero começo gasto desejo'),
+};
+const SECOND_PERSON: Readonly<Record<string, ReadonlySet<string>>> = {
+  es: words('cuentas compras cocinas sales pasas ayudas juegas trabajas'),
+  it: words('canti giochi odi baci abiti parti resti aspetti conti nuoti sogni ricordi viaggi lavori studi balli cammini'),
+  pt: words('voltas compras partes contas procuras ajudas trabalhas jogas gostas moras precisas'),
+};
+/** What a noun at the start of a sentence has after it: "Lavoro di gruppo", "Juego y diversión". */
+const AFTER_NOUN: Readonly<Record<string, ReadonlySet<string>>> = {
+  es: words('y o u de del es era fue entre contra'),
+  it: words('e ed o di del dello della dei degli delle è era fu tra fra'),
+  pt: words('e ou de do da dos das é era foi entre contra'),
+};
+/** Portuguese "I like" and "I need", which have de after them: "Gosto de ti." */
+const VERB_BEFORE_DE = words('gosto preciso gostas precisas');
+const NOT = words('no non não nunca mai');
+const isUnsaidSubject = (language: string) => (place: Place): boolean =>
+  (place.startsSentence || isIn(NOT, place.last)) &&
+  place.next !== undefined &&
+  (!isIn(AFTER_NOUN[language] ?? NO_WORDS, place.next) || (place.next === 'de' && VERB_BEFORE_DE.has(place.word))) &&
+  (isIn(FIRST_PERSON[language] ?? NO_WORDS, place.word) || (place.asks && isIn(SECOND_PERSON[language] ?? NO_WORDS, place.word)));
 
 const RULES: Readonly<Record<string, readonly Rule[]>> = {
   da: DANISH,
@@ -422,6 +453,6 @@ export function classByNeighbours(before: string, lang: string, printed: string,
   const commands = COMMANDS[language];
   if (!rules && !commands) return undefined;
   const place = placeOf(before, lang, printed, after);
-  if (commands && isCommand(commands)(place)) return VERB;
+  if ((commands && isCommand(commands)(place)) || isUnsaidSubject(language)(place)) return VERB;
   return rules?.find(([holds]) => holds(place))?.[1];
 }

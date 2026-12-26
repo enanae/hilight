@@ -70,6 +70,25 @@ describe('a word that can be a verb and something else, read by the words beside
     expect(read(lang, sentence)).toBe('verb');
   });
 
+  it.each([
+    ['it', '[Abito] a Roma.'],
+    ['it', 'Non [gioco] più.'],
+    ['it', '[Parti] domani?'],
+    ['es', '[Trabajo] en un hospital.'],
+    ['es', '¿[Cuentas] conmigo?'],
+    ['pt', '[Jogo] futebol.'],
+    ['pt', '[Gosto] de ti.'],
+  ])('%s: "I" or "you" left unsaid in "%s"', (lang, sentence) => {
+    expect(read(lang, sentence)).toBe('verb');
+  });
+
+  it('reads a noun where a sentence starts with one', () => {
+    expect(read('it', '[Lavoro] di gruppo.')).not.toBe('verb');
+    expect(read('it', '[Parti] comuni.')).not.toBe('verb');
+    expect(read('es', '[Juego] de mesa.')).not.toBe('verb');
+    expect(read('pt', '[Trabalho] de casa.')).not.toBe('verb');
+  });
+
   it('reads no command where a noun goes on, or inside a sentence', () => {
     expect(read('da', '[Spil] er sjove.')).not.toBe('verb');
     expect(read('da', 'Det er [slet] ikke sandt.')).not.toBe('verb');
