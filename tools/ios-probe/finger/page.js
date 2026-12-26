@@ -110,6 +110,8 @@
       return 'its tick';
     } catch (error) {
       document.activeElement?.blur();
+      await sleep(2000);
+      keyboard = (await done('keyboard')).keyboard ?? null;
       return `blur: ${error.message}`;
     }
   }
@@ -177,7 +179,8 @@
     leave: () => order('leave'),
     comeBack: () => order('come-back'),
     look: () => order('look'),
-    end: () => order('end'),
+    /** Not through order(): nothing answers after this, not even where the keyboard is. */
+    end: () => done('end'),
     async turn(way) {
       await order('turn', { text: way });
       await sleep(3000);

@@ -48,6 +48,7 @@
       ],
     });
     await post(`/probe/shot?name=${picture}-typing`);
+    if (name === 'search in Vocabulary') await menuBesideTheSearch();
     const closedWith = await window.hand.keyboardDone();
     const wholePageSeen = () => visualViewport.height > document.querySelector('#app').getBoundingClientRect().height - 1;
     await until(wholePageSeen, 'the keyboard gone').catch(() => {});
@@ -56,6 +57,25 @@
     // The simulator draws some seconds behind the page.
     await sleep(4000);
     await post(`/probe/shot?name=${picture}-after`);
+  }
+
+  /** The ⋯ menu beside the search, opened while the keyboard is there, is wholly on the part of the screen above it. */
+  async function menuBesideTheSearch() {
+    const button = document.querySelector('#vocab-panel .vt-more');
+    const menu = () => document.querySelector('.action-menu');
+    await window.hand.tap(button);
+    await until(menu, 'the menu beside the search');
+    await sleep(1500);
+    const box = menu().getBoundingClientRect();
+    const from = window.hand.seenFrom().y;
+    const outside = box.top < from - 1 || box.bottom > from + visualViewport.height + 1;
+    await report('the menu beside the search', {
+      menu: [Math.round(box.top), Math.round(box.bottom)],
+      faults: outside ? [`the menu is from ${Math.round(box.top)} to ${Math.round(box.bottom)}, of ${Math.round(visualViewport.height)} px to see`] : [],
+    });
+    await post('/probe/shot?name=menu-beside-the-search');
+    await window.hand.tap(button);
+    await until(() => !menu(), 'the menu closed');
   }
 
   /** The field's first line is on the screen above the keyboard, and not cut off by a box that scrolls around it. */
