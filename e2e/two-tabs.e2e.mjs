@@ -13,7 +13,7 @@ import { keptKorean, koreanReader } from './lib/korean-pack.mjs';
 import { watchPackWorkers } from './lib/pack-workers.mjs';
 
 export const knownDefects = {};
-export const timeouts = { aPhoneTabOutOfSightRestsAndGoesOnFromThere: 300_000, aLaptopTabOutOfSightGoesOnThenGivesTheMemoryBack: 300_000 };
+export const timeouts = { aPhoneTabOutOfSightRestsAndGoesOnFromThere: 300_000, aPhoneReaderGoingBackAndForthTenTimesGetsTheWholeBook: 300_000, aLaptopTabOutOfSightGoesOnThenGivesTheMemoryBack: 300_000 };
 
 const KOREAN = new URL('../tests/fixtures/bang-jeonghwan.epub', import.meta.url).pathname;
 const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -90,6 +90,52 @@ export async function aPhoneTabOutOfSightRestsAndGoesOnFromThere(ctx) {
 
   await show(page, 'hidden');
   await untilWorkers(workers, 0, 'an idle pack ends at once', 2_000);
+}
+
+/** Counts the texts handed to the language pack, and how many of them were handed over before. */
+function countTextsAsked() {
+  const asked = new Set();
+  window.__asked = { all: 0, again: 0 };
+  const post = Worker.prototype.postMessage;
+  Worker.prototype.postMessage = function (message, ...rest) {
+    for (const text of Array.isArray(message?.texts) ? message.texts : []) {
+      window.__asked.all++;
+      if (asked.has(text)) window.__asked.again++;
+      asked.add(text);
+    }
+    return post.call(this, message, ...rest);
+  };
+}
+
+export async function aPhoneReaderGoingBackAndForthTenTimesGetsTheWholeBook(ctx) {
+  const page = await koreanReader(ctx);
+  await page.session.send('Emulation.setUserAgentOverride', { userAgent: IPHONE });
+  await page.reload();
+  const workers = await watchPackWorkers(page);
+  await page.evaluate(countTextsAsked);
+  await startOpening(page, longKoreanBook());
+  await page.waitFor(`(async () => (await (${keptKorean})()).parts >= 1 || null)()`, { message: 'a part of the book kept', timeout: 120_000 });
+
+  // Away and back before the pack has started, while it starts, and once it splits again.
+  let kept = 1;
+  for (const seconds of [0.05, 0.3, 1, 2, 3, 0.05, 0.3, 1, 2, 3]) {
+    await show(page, 'hidden');
+    await sleep(100);
+    const { parts } = await page.evaluate(keptKorean);
+    assert.ok(parts >= kept, `no part is lost: ${parts} after ${kept}`);
+    kept = parts;
+    await show(page, 'visible');
+    await sleep(seconds * 1_000);
+    assert.ok(workers() <= 1, 'never two packs at once');
+  }
+
+  await page.waitFor(`(async () => (await (${keptKorean})()).complete || null)()`, { message: 'the whole book split and kept', timeout: 200_000 });
+  await page.waitFor(packReady, { message: 'the book shown', timeout: 30_000 });
+  const asked = await page.evaluate(() => window.__asked);
+  assert.ok(asked.all > 0, 'the texts handed over were counted');
+  // Only the texts it was at when the tab went out of sight are asked for again, not the book from its beginning.
+  assert.ok(asked.again < asked.all * 0.1, `${asked.again} of ${asked.all} texts were split again`);
+  assert.equal(await page.evaluate(() => document.querySelector('.toast-area')?.textContent ?? ''), '', 'nothing is said of it');
 }
 
 export async function aLaptopTabOutOfSightGoesOnThenGivesTheMemoryBack(ctx) {
