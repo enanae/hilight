@@ -9,7 +9,7 @@
 import { chineseClassInContext } from '../text/chinese-class-in-context';
 import { thaiClassInContext } from '../text/thai-class-in-context';
 import { vietnameseClassInContext } from '../text/vietnamese-class-in-context';
-import { classFromWordBefore, usualClass } from '../text/degree-words';
+import { NOT_A_VERB, classAfterArticleOrPronoun, classFromWordBefore, usualClass } from '../text/degree-words';
 import { wordClassInSentence } from '../text/english-word-class';
 import { grammarLists } from '../text/grammar-lists';
 import { grammarWords } from '../phrases/grammar-words';
@@ -50,7 +50,6 @@ const ARABIC_TANWEEN = /[\u064B-\u064D]\u0651?ا?$|\u064B\u0651?ى$/u;
  * "from the effect of the disasters", where أثر alone was "to influence" (25 Dec 2026).
  */
 const ARABIC_BEFORE_A_NOUN = /(?<![\p{L}\p{M}])[وف]?(?:من|في|على|إلى|عن|مع|بين|بعد|قبل|خلال|منذ|حول|ضد|نحو|دون|بدون|عند|لدى|تحت|فوق|عبر|كل|بعض)\s$/u;
-const NOT_A_VERB = 'noun, adjective or adverb';
 
 /**
  * The class of `word` (as printed) after `before` (the sentence's text before it), and before `after` where known,
@@ -62,14 +61,19 @@ export function classInSentence(before: string, lang: string, word: string, afte
   const lower = word.toLowerCase();
   const vietnamese = primaryLanguage(lang) === 'vi' ? vietnameseClassInContext(lower, before, after) : undefined;
   if (vietnamese) return vietnamese;
-  const grammarWord = grammarWords(lang)(lower);
+  const isGrammarWord = grammarWords(lang);
+  const grammarWord = isGrammarWord(lower);
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return lower.startsWith('ال') && followsItsNoun(before) ? ADJECTIVE_OF_ITS_NOUN : NOUN_OR_ADJECTIVE;
   if (primaryLanguage(lang) === 'ar' && !grammarWord && (ARABIC_TANWEEN.test(word) || ARABIC_BEFORE_A_NOUN.test(before))) return NOT_A_VERB;
   // A grammar word too: "a close friend" is the adjective, not the preposition of "close to". Not one with HiLight's
   // own short definitions, which are in the order they are most often meant ("a story about": "on the subject of").
   const read = grammarWord && grammarSensesOf(lang, word) ? undefined : wordClassInSentence(before, lang, word, after);
   if (read) return read;
-  return classFromWordBefore(before, lang, grammarWord, lower, after) ?? (!grammarWord && untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
+  const placed = classFromWordBefore(before, lang, grammarWord, lower, after);
+  if (placed || grammarWord) return placed;
+  // Not a name ("la Unión Europea"), whose class the dictionary's own names are no help with.
+  const afterArticle = /^\p{Lu}/u.test(word) ? undefined : classAfterArticleOrPronoun(before, lang, lower, after, isGrammarWord);
+  return afterArticle ?? (untranslated(lang) ? usualClassHere(before, lang, lower) : undefined);
 }
 
 /**

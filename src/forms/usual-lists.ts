@@ -276,9 +276,20 @@ const SPANISH_SINCE_26_DEC = `
 const SPANISH_UNDER_VERBS: readonly (readonly [spelling: string, verb: string])[] = [['privado', 'privar'], ['privada', 'privar'], ['ocupado', 'ocupar'], ['ocupada', 'ocupar'], ['supuesto', 'suponer'], ['empleado', 'emplear'], ['empleada', 'emplear'], ['empleadas', 'emplear']];
 const spanishBefore26Dec = (today: Usual): Usual => new Map([...before(SPANISH_SINCE_26_DEC)(today), ...SPANISH_UNDER_VERBS]);
 
-/** Spellings the lists of Portuguese and Swedish named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother"). */
+/** Spellings the lists named no word for before the version after 2.5.0 (contas "accounts" was "to tell", modern "mother", dit "says" "a saying"). */
 const PORTUGUESE_SINCE_2_5 = ['conta', 'contas'];
 const SWEDISH_SINCE_2_5 = ['modern', 'snarare', 'sköts', 'vart'];
+const DANISH_SINCE_2_5 = ['døden', 'fjernes', 'fremtrædende', 'gennemgående', 'klaret', 'nævnt', 'styret', 'støttet', 'vilde'];
+const FRENCH_SINCE_2_5 = ['dit', 'm'];
+const ITALIAN_SINCE_2_5 = ['americana', 'metropolitana', 'operatori'];
+const NORWEGIAN_SINCE_2_5 = ['døde', 'faste', 'gode', 'kristne', 'landets', 'nære', 'årets'];
+const DUTCH_SINCE_2_5 = ['opvallend'];
+const SPANISH_SINCE_2_5 = ['buena', 'considerada', 'm', 'mala', 'poderes'];
+
+/** buenas "good" was a form of buena "inheritance", crea "creates" of creer "to believe". */
+const spanishAt2_5 = (today: Usual): Usual => new Map(before(SPANISH_SINCE_2_5)(today)).set('buenas', 'buena').set('crea', 'creer');
+/** lot "let" was a form of late "to pretend". */
+const norwegianAt2_5 = (today: Usual): Usual => new Map(before(NORWEGIAN_SINCE_2_5)(today)).set('lot', 'late');
 
 const polishBefore26Dec = (today: Usual): Usual =>
   new Map([...before(POLISH_SINCE_26_DEC)(today)].filter(([spelling, word]) => word !== spelling || !/[nc]ie$/u.test(spelling) || POLISH_IN_NIE_BEFORE_26_DEC.includes(spelling)))
@@ -298,20 +309,24 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   uk: [before(UKRAINIAN_SINCE_26_DEC)],
   pl: [polishBefore26Dec],
   sv: [before([...SWEDISH_SINCE_24_DEC, ...SWEDISH_SINCE_2_5]), before(SWEDISH_SINCE_2_5)],
-  it: [before(ITALIAN_SINCE_24_DEC)],
-  fr: [before(FRENCH_SINCE_24_DEC)],
+  it: [before([...ITALIAN_SINCE_24_DEC, ...ITALIAN_SINCE_2_5]), before(ITALIAN_SINCE_2_5)],
+  fr: [before([...FRENCH_SINCE_24_DEC, ...FRENCH_SINCE_2_5]), before(FRENCH_SINCE_2_5)],
   // basta "enough" was a form of bastar until 26 Dec 2026.
   pt: [
     (today) => new Map(before([...PORTUGUESE_SINCE_24_DEC, ...PORTUGUESE_SINCE_2_5])(today)).set('basta', 'bastar'),
     (today) => new Map(before(PORTUGUESE_SINCE_2_5)(today)).set('basta', 'bastar'),
     before(PORTUGUESE_SINCE_2_5),
   ],
-  nl: [before(DUTCH_SINCE_24_DEC)],
-  da: [before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC]), before(DANISH_SINCE_26_DEC)],
-  nb: [before(NORWEGIAN_SINCE_24_DEC)],
+  nl: [before([...DUTCH_SINCE_24_DEC, ...DUTCH_SINCE_2_5]), before(DUTCH_SINCE_2_5)],
+  da: [
+    before([...DANISH_SINCE_24_DEC, ...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
+    before([...DANISH_SINCE_26_DEC, ...DANISH_SINCE_2_5]),
+    before(DANISH_SINCE_2_5),
+  ],
+  nb: [(today) => before(NORWEGIAN_SINCE_24_DEC)(norwegianAt2_5(today)), norwegianAt2_5],
   // plumpste "fell with a thud" was a form of plump "dumpy" before 26 Dec 2026.
   de: [before(['plumpste', 'plumpsten'])],
-  es: [spanishBefore26Dec],
+  es: [(today) => spanishBefore26Dec(spanishAt2_5(today)), spanishAt2_5],
   fi: [before(FINNISH_SINCE_25_DEC)],
   tr: [before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC]), before(TURKISH_SINCE_26_DEC)],
   // There was no Hindi list before 25 Dec 2026.

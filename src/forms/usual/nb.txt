@@ -116,7 +116,6 @@ lista liste
 lo le
 lokalene lokale
 lommen lomme
-lot late
 lukker lukke
 lytter lytte
 løper løpe
@@ -242,3 +241,11 @@ været vær
 én én
 ønsket ønske
 øyene øye
+døde dø
+kristne kristen
+nære nær
+lot la
+landets land
+årets år
+gode god
+faste fast

@@ -1,0 +1,23 @@
+# Spanish spellings whose own page, or the word they are a form of, gives another word or a rarer sense first (buena
+# "inheritance", mala "suitcase"), 26 Dec 2026.
+san	Adjective	saint
+buena	Adjective	good
+buenas	Adjective	good
+mala	Adjective	bad
+basada	Verb	to base
+escrita	Adjective	written
+abierta	Adjective	open
+compuesta	Adjective	composed, made up
+crea	Verb	to create
+llamados	Adjective	called, named
+medios	Noun	means; media
+poderes	Noun	powers
+datos	Noun	data
+bienes	Noun	goods, property
+m	Noun	metre
+nueve	Numeral	nine
+tercera	Adjective	third
+mías	Adjective	mine, my
+pasada	Adjective	past, last
+políticas	Adjective	political
+políticas	Noun	policies; politicians (women)

@@ -773,7 +773,6 @@ bragas braga
 bronceado broncear
 brotes brote
 bruñido bruñir
-buenas buena
 burda burdo
 burra burro
 busca buscar
@@ -1097,7 +1096,6 @@ cosido coser
 cosquillas cosquilla
 costera costero
 cotizado cotizar
-crea creer
 creado crear
 crecida crecer
 crecido crecer
@@ -3710,3 +3708,10 @@ zurrido zurrir
 ñoquis ñoqui
 ónfalos ónfalo
 óptica óptico
+buena bueno
+buenas bueno
+mala malo
+crea crear
+poderes poder
+m m
+considerada considerar

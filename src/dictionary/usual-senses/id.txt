@@ -1222,7 +1222,6 @@ selama	Preposition	during, for (a length of time)
 selimut	Noun	blanket
 semacam	Noun	a kind of
 semalam	Noun	last night
-semangat	spirit
 semata	Adverb	only, merely
 sembuh	Verb	to recover, to get better
 semen	cement
@@ -1283,7 +1282,6 @@ studi	Noun	study
 studio	Noun	studio
 suara	Noun	voice, sound; vote
 subuh	dawn
-sudut	angle
 suka	Verb	to like
 suku	Noun	tribe, ethnic group
 sultan	Noun	sultan
@@ -2253,3 +2251,42 @@ divisi	Noun	division
 kiwi	Noun	kiwi
 luntur	Adjective	faded
 gama	Noun	gamma
+ditentang	Verb	to oppose
+dirintis	to start
+pengrajin	artisan
+dirujuk	Verb	to refer to; to refer (a patient)
+kedudukan	position
+digelar	hold
+dinilai	Verb	to assess, to value
+dipuja	Verb	to worship, to adore
+disamping	Preposition	beside; besides
+ditolong	to help
+sudut	corner
+meraih	achieve
+contohnya	Adverb	for example
+tiba	Verb	to arrive
+pesaing	Noun	competitor, rival
+batik	Noun	batik
+upeti	tribute
+kelainan	abnormality
+lepas	free
+ekspor	Noun	export
+daur	cycle
+mengangkut	Verb	to transport, to carry
+disusun	Verb	to arrange, to compile
+indikasi	Noun	indication, sign
+penyanyi	Noun	singer
+menyarangkan	Verb	to score (a goal)
+rasio	Noun	ratio
+impuls	Noun	impulse
+singel	Noun	single (a song)
+tautan	link
+jasa	service
+didalam	inside
+mainkan	Verb	to play
+melewati	Verb	to pass, to go through
+berganti	Verb	to change
+cerpen	Noun	short story
+distrik	Noun	district
+semangat	enthusiasm
+pengguna	Noun	user
