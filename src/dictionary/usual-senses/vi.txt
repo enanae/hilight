@@ -127,7 +127,6 @@ hạn	Noun	time limit, deadline
 hạn	Noun	drought
 hạng	Noun	class, rank
 hẳn	Adverb	certainly, surely, completely
-hề	clown
 hội	Noun	association, society
 hội	Noun	festival
 hợp tác	cooperate
@@ -424,3 +423,22 @@ yêu cầu	Noun	request, requirement
 ớt	chili
 ở	live
 ngươi	you
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+yêu	Verb	to love
+dân	Noun	people, the people
+tối	Noun	evening
+tối	Adjective	dark
+mục	Noun	section, item
+đỗ	Verb	to park; to pass an exam
+hề	Adverb	at all; không hề: not at all
+đ	Noun	dong, the money of Vietnam
+lệ	Noun	custom, rule; tears
+chút	Noun	a little, a bit
+giống	Adjective	like, similar to
+giống	Noun	breed, kind; seed
+thịt	Noun	meat; flesh
+bò	Noun	cow, ox; beef
+bò	Verb	to crawl
+đen	Adjective	black
+thẻ	Noun	card
+bút	Noun	pen

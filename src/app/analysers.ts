@@ -343,6 +343,15 @@ export function resumeAnalyser(language: string): void {
  */
 export const PACK_STANDSTILL_SECONDS = 60;
 
+/** How long the page waits for the saved words before it is split again: another tab at the same work can hold them up. */
+const SAVED_WORDS_WAIT_MS = 5000;
+
+/** The saved words moved to the pack's dictionary forms, and read as it gives them. */
+async function savedWordsMoved(language: string): Promise<void> {
+  await convertSavedWords(language);
+  if (language === 'ja') await readByMarkedJapaneseWords();
+}
+
 /** Download and start the analyser; on success convert saved words once and re-split the text, on failure say so once. */
 async function startAnalyser(language: string): Promise<void> {
   if (isAnalyserLoaded(language)) {
@@ -396,15 +405,18 @@ async function startAnalyser(language: string): Promise<void> {
     return;
   }
   if (!current()) return;
-  attempts.delete(language);
-  setState(language, { kind: 'on' });
   setHeld(language, false);
   saveTimings(language);
   void refreshAnalyserDownloaded(language);
   // Held back, the pack splits nothing new, so saved words wait to be moved until it is turned back on (resumeAnalyser).
-  if (!packsHeld()) await convertSavedWords(language);
-  if (language === 'ja' && !packsHeld()) await readByMarkedJapaneseWords();
+  const moved = packsHeld() ? Promise.resolve(true) : savedWordsMoved(language).then(() => true);
+  const movedInTime = await inTime(moved, SAVED_WORDS_WAIT_MS);
+  if (!current()) return;
+  attempts.delete(language);
+  // Together: the loading page waits for the pack, and then for the page to be split again with it (cover.ts).
+  setState(language, { kind: 'on' });
   splittingChanged(language);
+  if (!movedInTime) void moved.then(() => splittingChanged(language), () => {});
 }
 
 /** Words marked with the other Japanese pack stay the words they were marked as (both-japanese-packs.ts). */

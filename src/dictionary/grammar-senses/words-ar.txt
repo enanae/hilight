@@ -1,0 +1,41 @@
+# Arabic spellings whose own page, or the word they are a form of, gives another definition first (سيتم "to be an
+# orphan", بحاجة "pilgrim"), 26 Dec 2026.
+فإن	Conjunction	so, then
+فإني	Conjunction	so I
+ووفقا	Preposition	and according to
+سيتم	Verb	will be done, will be carried out
+وسيتم	Verb	and will be done, and will be carried out
+يتمكن	Verb	to be able to
+بحاجة	Noun	in need of
+المؤيدة	Adjective	supporting, in favour of
+بتوفير	Noun	by providing
+المتوقع	Adjective	expected
+مبيعات	Noun	sales
+المؤكد	Adjective	certain, confirmed
+العروض	Noun	offers; shows
+تغييرات	Noun	changes
+التغييرات	Noun	changes
+القوات	Noun	forces, troops
+قوات	Noun	forces, troops
+حققت	Verb	to achieve
+لتحقيق	Noun	to achieve
+يخطط	Verb	to plan
+المتطورة	Adjective	advanced, developed
+السيدة	Noun	Mrs; lady
+خمس	Numeral	five
+ثلاث	Numeral	three
+غرار	Noun	على غرار: in the manner of, like
+لمسة	Noun	a touch
+فوزا	Noun	a win, a victory
+الأيمن	Adjective	right, right-hand
+خاصة	Adverb	especially
+خاصة	Adjective	special, private
+وكل	Determiner	and every, and all
+أهم	Adjective	more important; most important
+أنهما	Conjunction	that both of them
+الافتتاحية	Adjective	opening
+الافتتاحية	Noun	an editorial
+بالإضافة	Noun	in addition
+بالقرب	Noun	near, close to
+الرسوم	Noun	drawings; fees
+الإندونيسية	Adjective	Indonesian

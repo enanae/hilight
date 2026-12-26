@@ -14,7 +14,7 @@ atestado atestado
 atriz atriz
 bancada bancada
 baseado basear
-basta bastar
+basta basta
 branco branco
 busca busca
 calçada calçada
@@ -175,3 +175,5 @@ várias várias
 vários vários
 ética ética
 últimas último
+conta conta
+contas conta

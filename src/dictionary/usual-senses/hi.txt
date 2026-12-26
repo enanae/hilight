@@ -27,7 +27,6 @@
 अपेक्षा	Noun	expectation
 अपेक्षा	Postposition	compared with (की अपेक्षा)
 अभाव	Noun	lack, absence
-अभियान	campaign
 अरब	Proper noun	Arabia
 अरब	Proper noun	Arab
 अरब	Numeral	billion
@@ -342,10 +341,6 @@
 पट्टा	strap
 पड़ना	Verb	to fall
 पड़ना	Verb	to have to (after a verb)
-पता	Noun	address
-पता	Noun	knowledge (पता होना, to know)
-पता	Noun	address
-पता	Noun	knowledge (पता चलना: to find out)
 पद	Noun	post, position
 पद	Noun	verse
 पदवी	title
@@ -770,3 +765,51 @@
 हिसाब	Noun	account, calculation (के हिसाब से, according to)
 हेतु	Postposition	for, in order to
 ॐ	om
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+सुरंग	Noun	tunnel
+अभियान	Noun	campaign, operation; expedition
+अश्वेत	black (person
+क्षेत्र	region, area
+घरेलू	domestic
+जश्न	celebration
+दिवसीय	Adjective	lasting a number of days
+पता	Noun	address; पता होना: to know; पता चलना: to find out
+प्रेस	the press
+मूर्ति	Noun	statue; religious image
+राष्ट्रपति	Noun	president
+लीक	Noun	leak
+विधि	manner, method
+विवाद	Noun	dispute, controversy
+सुनवाई	Noun	hearing, trial
+होम	Noun	home
+अनुसरण	following
+आराम	rest; leisure
+गर्मी	Noun	heat; summer
+चीनी	Adjective	Chinese
+चीनी	Noun	sugar
+झड़प	Noun	clash, fight
+नाराज़गी	Noun	anger, displeasure
+निराश	Adjective	disappointed; without hope
+परमाणु	Adjective	nuclear, atomic
+परमाणु	Noun	atom
+पाई	Verb	got, found; was able to
+प्रशांत	Adjective	peaceful, calm; Pacific
+मुठभेड़	Noun	clash, encounter
+वास्तव	Noun	reality (वास्तव में: in fact, really)
+संदर्भ	context
+सन्दर्भ	context
+आसार	sign, indication
+कांग्रेस	Noun	Congress
+गंभीरता	Noun	seriousness
+डील	Noun	deal
+तुर्की	Proper noun	Turkey
+तुर्की	Adjective	Turkish
+रोल	Noun	role; roll
+गोल	Noun	goal; circle
+गोल	Adjective	round
+पहल	Noun	initiative, first step
+भावी	Adjective	future, coming
+रूम	room
+सेव	Noun	apple; a save (in sport)
+खुलासा	Noun	disclosure, revelation
+ख़ुलासा	Noun	disclosure, revelation

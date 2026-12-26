@@ -381,7 +381,6 @@ aufhören	stop
 aufklären	enlighten
 auflösen	dissolve
 aufsteigen	ascend
-aufstellen	set
 auftauchen	appear
 aufzeichnen	record
 ausbauen	extend
@@ -416,7 +415,6 @@ beschwören	summon
 beschäftigt	Adjective	busy; employed
 besorgen	get
 bestehen	consist
-beteiligen	participate
 betroffen	affected
 bewegen	move
 beweglich	mobile
@@ -446,7 +444,6 @@ egal	no
 einbinden	involve
 einfach	simply
 einmalig	unique
-einrichten	set
 einschreiben	enroll
 einsetzen	use
 einstellen	adjust
@@ -592,7 +589,6 @@ vergeben	award
 verhaften	Verb	to arrest
 verkommen	debauched
 verlaufen	run
-verlegen	lay
 verleiten	seduce
 verlesen	read
 verlängern	extend
@@ -635,7 +631,6 @@ wobei	Adverb	although, while
 zeigen	Verb	to show
 zeigen	Verb	to point (at something)
 zugreifen	access
-zuletzt	recently
 zuordnen	assign
 zurücktreten	resign
 zuständig	responsible
@@ -662,3 +657,59 @@ gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
 fahren	Verb	to go (by car, train, bike or boat), to drive
 mal	Adverb	just (used to make a request softer); once, sometime
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+Beat	Noun	beat
+Dynastie	Noun	dynasty
+Hilfe	Noun	help, aid
+Hinterland	Noun	hinterland
+Hürde	Noun	hurdle
+Instabilität	Noun	instability
+Klasse	Noun	class; group
+Manuskript	Noun	manuscript
+Zeile	Noun	line, row
+abrupt	Adjective	abrupt
+aushalten	Verb	to stand, to endure something or someone
+bellen	Verb	to bark
+bezahlen	Verb	to pay, give money
+diskret	Adjective	discreet
+eher	Adverb	rather
+entschädigen	Verb	to compensate, to indemnify
+hallo	Interjection	hello
+hä	Interjection	huh? what?
+nackt	Adjective	naked
+neutral	Adjective	neutral
+nun	now, at this moment
+m	Noun	metre
+anschließend	afterwards
+deutlich	Adjective	clear, distinct
+abschluss	end (finish)
+marke	brand
+austragen	to stage
+aufheben	to abolish
+aufnehmen	to take in
+einrichten	to set up
+aufstellen	to arrange, to set up
+kehren	to turn
+verfügen	disposal
+verfügung	disposal
+bord	board (of a ship
+beteiligt	involved
+zuletzt	finally
+beteiligen	Verb	to involve, to give a share; to take part (sich beteiligen)
+darauf	on it
+meist	mostly
+verlegen	to transfer
+link	untrustworthy
+plan	plan (way
+männchen	a male animal
+einfluss	influence
+vermutlich	presumably
+funktion	function
+rund	Adverb	around, about
+rund	Adjective	round
+uhr	hours, o'clock
+abreißen	to demolish
+zwar	Adverb	admittedly, it is true; und zwar: namely, to be exact
+namens	by the name of
+kraft	Noun	strength, power
+kraft	Preposition	by virtue of

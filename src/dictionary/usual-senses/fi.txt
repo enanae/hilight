@@ -258,7 +258,6 @@ se	it
 sekoittaa	Verb	to mix, to stir
 selvitellä	out
 selvittää	Verb	to find out; to clear up
-selvitä	survive
 siis	i
 sija	Noun	place, position
 sijoittaa	Verb	to place; to invest
@@ -355,3 +354,32 @@ ylläpitäjä	administrator
 yllättäen	unexpectedly
 yritys	company
 ämmä	bitch
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+happo	Noun	acid
+kastike	Noun	sauce
+kivi	Noun	stone, rock
+koristaa	Verb	to decorate
+levy	Noun	plate, sheet; disc, record
+moittia	Verb	to criticise, to scold
+muokata	Verb	to shape, to change; to edit
+tiivistää	Verb	to compress; to sum up
+tunnus	Noun	symbol, emblem; ID
+tyyppi	Noun	type, kind; guy (spoken)
+valtiosihteeri	Noun	secretary of state
+öljy	Noun	oil
+syntyä	Verb	to be born
+syntyä	Verb	to arise, develop
+selvitä	Verb	to become clear
+selvitä	Verb	to cope
+seulonta	vetting, screening
+käytäntö	Noun	practice; convention
+lista	Noun	list; batten
+vahinko	Noun	damage, harm; accident
+odotus	Noun	expectation; waiting
+liha	Noun	meat; flesh
+kauppa	Noun	shop, store; trade
+maali	Noun	goal; paint
+tehokas	Adjective	efficient, effective; powerful
+vappupäivä	Noun	May Day
+herra	Noun	gentleman; Mister; lord
+isä	Noun	father

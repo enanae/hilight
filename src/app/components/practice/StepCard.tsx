@@ -59,6 +59,7 @@ import { phrasePlacesIn } from '../../../practice/phrase-in-sentence';
 import { CardDefinitions, CardPlaceholder, firstWordClass, withHidden, CardSentence, MissingSentenceLine, PatternSentence, PhraseSentence, usePatternSentence, useCardSentenceSearch, type FindSentence } from './card-parts';
 import { useArrivesAfterWait } from '../../use-arrives-after-wait';
 import { pressWord } from '../../input-modality';
+import { useKeyDown } from '../../use-key-down';
 import { loadNotes, notes } from '../../../notes/notes';
 import { notesVersion } from '../../../notes/store';
 import { DefinitionCheckButton, openDefinitionCheck, type DefinitionPicked } from './DefinitionsSheet';
@@ -111,19 +112,16 @@ export function useHidesAnswer(hidden: boolean): void {
 
 /** The keys of a card: picks at Recognise, show and answer at the other steps. */
 export function useCardKeys(handle: (key: string) => boolean): void {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const target = event.target as Element | null;
-      if (target?.closest('input, select, textarea')) return;
-      // A focused button other than the card's own (Close, say) keeps its own Space and Enter.
-      if ((event.key === ' ' || event.key === 'Enter') && target?.closest('button') && !target.closest('.practice-card, .practice-actions')) return;
-      // A digit key counts by its place: on a French keyboard the key marked 1 gives "&" without Shift.
-      const digit = digitOf(event);
-      if (handle(digit === null ? keyOf(event) : String(digit))) event.preventDefault();
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+  useKeyDown(true, (event) => {
+    // Taken already: the Enter that started Practice does not show the first card's answer as well.
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const target = event.target as Element | null;
+    if (target?.closest('input, select, textarea')) return;
+    // A focused button other than the card's own (Close, say) keeps its own Space and Enter.
+    if ((event.key === ' ' || event.key === 'Enter') && target?.closest('button') && !target.closest('.practice-card, .practice-actions')) return;
+    // A digit key counts by its place: on a French keyboard the key marked 1 gives "&" without Shift.
+    const digit = digitOf(event);
+    if (handle(digit === null ? keyOf(event) : String(digit))) event.preventDefault();
   });
 }
 

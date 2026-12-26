@@ -288,3 +288,44 @@ export async function scrollKeysMoveTheBookAfterAMenuIsClosed(ctx) {
     }
   }
 }
+
+/** Space pressed in the very moment Practice's first card is there shows its answer: the card's keys work from then on. */
+export async function spaceAsTheFirstCardComesShowsItsAnswer(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.markWord('casa', 'Learning');
+  await page.key('Escape');
+  await page.key('l');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-start'), { message: 'L opened Practice' });
+  await page.evaluate(() => {
+    const card = '#practice-column .practice-hint-button kbd, #practice-column .practice-show';
+    window.__spacePressed = false;
+    new MutationObserver((_, observer) => {
+      if (!document.querySelector(card)) return;
+      observer.disconnect();
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', code: 'Space', bubbles: true, cancelable: true }));
+      window.__spacePressed = true;
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await page.key('Enter');
+  await page.waitFor(() => window.__spacePressed, { message: 'Space was pressed as the first card came' });
+  await page.waitFor(() => document.querySelector('#practice-column .practice-knew'), { message: 'Space showed the answer' });
+}
+
+/** The Enter that starts Practice only starts it: the first card, which takes Enter too, still waits for its answer. */
+export async function enterStartsPracticeAndLeavesTheFirstCardUnanswered(ctx) {
+  const page = await ctx.newPage(LAPTOP);
+  await page.goto(ctx.appUrl);
+  await page.openBook(ctx.books.spanish);
+  await page.markWord('casa', 'Learning');
+  await page.key('Escape');
+  await page.key('l');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-start'), { message: 'L opened Practice' });
+  // From the page itself, not from a choice: there the listener on the document starts Practice (useEnterStarts).
+  await page.evaluate(() => document.activeElement.blur());
+  await page.key('Enter');
+  await page.waitFor(() => document.querySelector('#practice-column .practice-hint-button kbd, #practice-column .practice-show'), { message: 'Enter started Practice' });
+  await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
+  assert.equal(await page.evaluate(() => document.querySelector('#practice-column .practice-knew')), null, 'the first card still waits for its answer');
+}

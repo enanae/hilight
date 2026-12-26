@@ -70,7 +70,7 @@ final class Finger: XCTestCase {
         answer = Answer(ok: false, error: "the keyboard is not open")
       }
     case "close-keyboard":
-      if let tick = tickOverTheKeyboard() { point(tick.midX, tick.midY).tap() } else { answer = Answer(ok: false, error: "no tick over the keyboard", found: names()) }
+      if let tick = keyboardShown()?.tick { point(tick.midX, tick.midY).tap() } else { answer = Answer(ok: false, error: "no tick over the keyboard") }
     case "close-tips":
       closeTips()
     case "close-tab":
@@ -87,22 +87,37 @@ final class Finger: XCTestCase {
       answer.found = names()
     case "keyboard":
       // A keyboard on its way out is still there, below the screen.
-      let keyboard = safari.keyboards.firstMatch
-      if keyboard.exists, keyboard.frame.minY < safari.frame.maxY { answer.keyboard = numbers(keyboard.frame) }
+      if let place = keyboardShown()?.place, place.minY < safari.frame.maxY { answer.keyboard = numbers(place) }
     default:
       answer = Answer(ok: false, error: "unknown action \(order.action)")
     }
     return answer
   }
 
-  /// The place of Safari's own tick (Done) in the bar over the keyboard. The keyboard has a key of the same name, which
-  /// types. Keys come and go while they are looked at: asking a key that has just gone for its frame ends the whole
-  /// test, a snapshot of it only fails (26 Dec 2026).
-  private func tickOverTheKeyboard() -> CGRect? {
-    let top = safari.keyboards.firstMatch.frame.minY
-    let named = safari.buttons.matching(NSPredicate(format: "label ==[c] 'done' OR label ==[c] 'selected' OR label ==[c] 'checkmark'"))
-    let places = named.allElementsBoundByIndex.compactMap { (try? $0.snapshot())?.frame }
-    return places.last { $0.midY < top && $0.midY > top - 120 }
+  /// Where the keyboard is, and Safari's own tick (Done) in the bar over it. The keyboard has a key of the same name,
+  /// which types, so only a tick above the keys counts.
+  ///
+  /// Read from one picture of all that Safari shows. Keys come and go while the keyboard opens and closes, and asking
+  /// one that has just gone for its place ended the whole test, three runs in a row (26 Dec 2026).
+  private func keyboardShown() -> (place: CGRect, tick: CGRect?)? {
+    guard let shown = try? safari.snapshot() else { return nil }
+    let all = everything(in: shown)
+    guard let place = all.first(where: { $0.elementType == .keyboard && $0.frame.width > 0 })?.frame else { return nil }
+    // Counted from the corner of the upright phone, also while the phone is on its side.
+    let onItsSide = place.height > place.width
+    let keyboard = onItsSide ? turned(place) : place
+    let ticks = all.filter { $0.elementType == .button && ["done", "selected", "checkmark"].contains($0.label.lowercased()) }
+      .map { onItsSide ? turned($0.frame) : $0.frame }
+    return (keyboard, ticks.last { $0.midY < keyboard.minY && $0.midY > keyboard.minY - 120 })
+  }
+
+  private func everything(in shown: XCUIElementSnapshot) -> [XCUIElementSnapshot] {
+    [shown] + shown.children.flatMap { everything(in: $0) }
+  }
+
+  /// A place counted on the upright phone, as it is seen with the phone on its side.
+  private func turned(_ place: CGRect) -> CGRect {
+    CGRect(x: place.minY, y: safari.frame.height - place.maxX, width: place.height, height: place.width)
   }
 
   /// In the middle of the address bar, which has no place in the page.

@@ -31,7 +31,8 @@
     const input = () => document.querySelector(field);
     await until(() => e2e().visible(input()), `the field for ${name}`);
     await report(`${name}: before`);
-    await window.hand.tap(input());
+    // A field that has the focus as it opens can lie behind the keyboard until the first letter: a tap would hit a key.
+    if (lineInSight(input()) || document.activeElement !== input()) await window.hand.tap(input());
     await sleep(1500);
     await report(`${name}: tapped`, { letters: getComputedStyle(input()).fontSize });
     await window.hand.type(typed);
@@ -48,14 +49,38 @@
       ],
     });
     await post(`/probe/shot?name=${picture}-typing`);
+    if (name === 'search in Vocabulary') await menuBesideTheSearch();
     const closedWith = await window.hand.keyboardDone();
     const wholePageSeen = () => visualViewport.height > document.querySelector('#app').getBoundingClientRect().height - 1;
-    await until(wholePageSeen, 'the keyboard gone').catch(() => {});
+    await until(wholePageSeen, 'the keyboard gone', 20000).catch(() => {});
     await sleep(2000);
     await report(`${name}: keyboard closed`, { closedWith, faults: closeOutOfPlace() });
     // The simulator draws some seconds behind the page.
     await sleep(4000);
     await post(`/probe/shot?name=${picture}-after`);
+  }
+
+  /** The ⋯ menu beside the search, opened while the keyboard is there, is wholly on the part of the screen above it. */
+  async function menuBesideTheSearch() {
+    const button = document.querySelector('#vocab-panel .vt-more');
+    const menu = () => document.querySelector('.action-menu');
+    await window.hand.tap(button);
+    await until(menu, 'the menu beside the search');
+    await sleep(1500);
+    const box = menu().getBoundingClientRect();
+    const from = window.hand.seenFrom().y;
+    const outside = box.top < from - 1 || box.bottom > from + visualViewport.height + 1;
+    const cutTo = menu().clientHeight / menu().scrollHeight;
+    await report('the menu beside the search', {
+      menu: [Math.round(box.top), Math.round(box.bottom)],
+      faults: [
+        ...(outside ? [`the menu is from ${Math.round(box.top)} to ${Math.round(box.bottom)}, of ${Math.round(visualViewport.height)} px to see`] : []),
+        ...(cutTo < 0.99 && visualViewport.height > 2 * menu().scrollHeight ? [`the menu shows ${Math.round(100 * cutTo)}% of its lines`] : []),
+      ],
+    });
+    await post('/probe/shot?name=menu-beside-the-search');
+    await window.hand.tap(button);
+    await until(() => !menu(), 'the menu closed');
   }
 
   /** The field's first line is on the screen above the keyboard, and not cut off by a box that scrolls around it. */
@@ -68,12 +93,15 @@
     return touched === field;
   }
 
+  /** What a list may lose at its top on a phone on its side, where its first line is still seen. */
+  const LEAST_LINE_PX = 20;
+
   /** The top of the list on the part of the screen above the keyboard, where Vocabulary's search puts what it found. */
   function foundOutOfSight() {
     const list = document.querySelector('#vocab-panel.open .vocab-scroll');
     if (!document.activeElement?.matches('.vocab-search') || !list) return [];
     const hiddenBy = window.hand.seenFrom().y - list.getBoundingClientRect().top;
-    return hiddenBy > 1 ? [`the words found begin ${Math.round(hiddenBy)} px above the screen`] : [];
+    return hiddenBy > LEAST_LINE_PX ? [`the words found begin ${Math.round(hiddenBy)} px above the screen`] : [];
   }
 
   /** With the keyboard closed, the row with Close is back at the foot of every open place. */

@@ -397,5 +397,8 @@ async function answer(request, response) {
 }
 const server = createServer(answer);
 const besideServer = createServer(answer);
+// Closed after Node's usual 5 seconds, a connection that Safari was just about to use again lost the page's order to the
+// finger ("Load failed", 26 Dec 2026).
+for (const each of [server, besideServer]) each.keepAliveTimeout = 10 * 60 * 1000;
 server.listen(port, () => console.log(`probe server on http://localhost:${port}/hilight/`));
 if (dist === VERSIONS.before) besideServer.listen(besidePort);

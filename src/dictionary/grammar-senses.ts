@@ -34,12 +34,27 @@ export function parseGrammarSenses(text: string): ReadonlyMap<string, Definition
   return found;
 }
 
-/** Finnish, Thai, Turkish, Vietnamese and Chinese have a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
+/** Arabic, Danish, German, Spanish, Finnish, French, Hindi, Indonesian, Italian, Norwegian, Dutch, Polish, Portuguese, Russian, Swedish, Thai, Turkish, Ukrainian, Vietnamese and Chinese have a second file, of common words that are not grammar words: th.txt also says how Thai is split (thai-words.ts). */
 const files = wordLists(import.meta.glob('./grammar-senses/*.txt', { query: '?raw', import: 'default' }), parseGrammarSenses, {
+  ar: ['ar', 'words-ar'],
+  da: ['da', 'words-da'],
+  de: ['de', 'words-de'],
+  es: ['es', 'words-es'],
   fi: ['fi', 'words-fi'],
+  fr: ['fr', 'words-fr'],
+  hi: ['hi', 'words-hi'],
+  id: ['id', 'words-id'],
+  it: ['it', 'words-it'],
+  nb: ['nb', 'words-nb'],
+  nl: ['nl', 'words-nl'],
   th: ['th', 'words-th'],
+  pl: ['pl', 'words-pl'],
+  ru: ['ru', 'words-ru'],
+  pt: ['pt', 'words-pt'],
+  sv: ['sv', 'words-sv'],
   tr: ['tr', 'words-tr'],
   vi: ['vi', 'words-vi'],
+  uk: ['uk', 'words-uk'],
   zh: ['zh', 'words-zh'],
 });
 

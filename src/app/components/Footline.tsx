@@ -37,6 +37,7 @@ import { useBackCloses } from '../back-closes';
 import { useEscapeCloses } from '../escape';
 import { Icon, type IconName } from './Icon';
 import { useMediaQuery } from '../use-media';
+import { useKeyDown } from '../use-key-down';
 import { notePageButtonUsed, PAGED_SCREEN, pageButtonUsed } from '../vertical-foot';
 import { useArrivesAfterWait } from '../use-arrives-after-wait';
 
@@ -125,23 +126,20 @@ export function Footline() {
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Node && root.current?.contains(event.target))) deskOpen.value = false;
     };
-    // Captured before the shortcut handler, so that the desk's keys move only in it.
-    const onKeyDown = (event: KeyboardEvent) => {
-      const places = [...(root.current?.querySelectorAll<HTMLButtonElement>('.desk-place') ?? [])];
-      const to = deskKeyTarget(event, places.indexOf(document.activeElement as HTMLButtonElement), places.length, document.activeElement === button.current);
-      if (to === null) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (to === 'button') button.current?.focus();
-      else places[to]?.focus();
-    };
     document.addEventListener('click', onClick);
-    window.addEventListener('keydown', onKeyDown, true);
-    return () => {
-      document.removeEventListener('click', onClick);
-      window.removeEventListener('keydown', onKeyDown, true);
-    };
+    return () => document.removeEventListener('click', onClick);
   }, [open]);
+  // Captured before the shortcut handler, so that the desk's keys move only in it.
+  const onKeyDown = (event: KeyboardEvent) => {
+    const places = [...(root.current?.querySelectorAll<HTMLButtonElement>('.desk-place') ?? [])];
+    const to = deskKeyTarget(event, places.indexOf(document.activeElement as HTMLButtonElement), places.length, document.activeElement === button.current);
+    if (to === null) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (to === 'button') button.current?.focus();
+    else places[to]?.focus();
+  };
+  useKeyDown(open, onKeyDown, { window: true, capture: true });
 
   // Stays mounted without a book (empty and hidden with the reading screen): the toasts measure it (Toasts.tsx).
   if (!book) {

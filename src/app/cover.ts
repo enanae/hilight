@@ -9,12 +9,13 @@
  * The rule for the whole app (style guide 2.13, motion rule 4, and design guidelines): a screen that takes time to
  * get ready is shown once, finished. Until then the reader sees one loading page, never a half-drawn screen.
  */
-import { computed, effect, signal } from '@preact/signals';
+import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
 import { opening, type Opening } from './opening';
 import { openFailure } from './open-failure';
-import { languagePackLoading } from './state';
+import { languagePackLoading, wordsBeingMarked } from './state';
 import { motionMs, reducedMotion } from '../motion';
 import { afterFrame } from '../browser-turns';
+import { inTime } from '../in-time';
 
 export interface Cover {
   /** The opening the page shows: its title, where the book came from, and the step reached. */
@@ -61,17 +62,23 @@ effect(() => {
 /** Each change of opening starts a new wait; a wait that a newer one replaced does nothing. */
 let turn = 0;
 
-/** Resolves once the language pack is no longer getting ready (ready, failed or turned off). */
-function packSettled(): Promise<void> {
-  if (!languagePackLoading.peek()) return Promise.resolve();
+/** Resolves once `busy` is false: at once when it is now. */
+function over(busy: ReadonlySignal<boolean>): Promise<void> {
+  if (!busy.peek()) return Promise.resolve();
   return new Promise((resolve) => {
-    const stop = languagePackLoading.subscribe((loading) => {
-      if (loading) return;
+    const stop = busy.subscribe((still) => {
+      if (still) return;
       queueMicrotask(() => stop());
       resolve();
     });
   });
 }
+
+/**
+ * How long the page waits for the words of the section to be marked again with the pack. Only a very long section
+ * takes longer: it is shown then, with the line that says how far its words are (Waiting in ReaderArea.tsx).
+ */
+const MARKED_AGAIN_WAIT_MS = 1500;
 
 function lift(mine: number): void {
   const now = cover.peek();
@@ -94,9 +101,12 @@ async function liftWhenFinished(mine: number): Promise<void> {
   if (languagePackLoading.peek()) {
     const now = cover.peek();
     if (now) cover.value = { ...now, pack: true };
-    await packSettled();
+    await over(languagePackLoading);
+    // The page is split again with the pack's words, and marked, before it is shown (startAnalyser in analysers.ts
+    // starts that in the same task as the pack is ready).
+    await afterFrame();
+    await inTime(over(wordsBeingMarked), MARKED_AGAIN_WAIT_MS);
     if (mine !== turn) return;
-    // The page split again with the pack's words, and marked, before it is shown.
     await afterFrame();
   }
   lift(mine);

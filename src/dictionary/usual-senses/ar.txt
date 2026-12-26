@@ -146,7 +146,6 @@
 إمام	imam
 إمكان	Noun	possibility; (بإمكانه) he can
 إنجاب	Noun	having children
-إنجليزي	english
 إنجليزية	english
 إنفاذ	Noun	(إنفاذ القانون) enforcement
 إنفاق	spending
@@ -976,7 +975,6 @@
 صمم	design
 صناعة	industry
 صنع	Noun	making, manufacture
-صوت	voice
 صوتت	vote
 صور	Noun	pictures, photos, images
 صور	Verb	to photograph, to film; to portray
@@ -1522,7 +1520,6 @@
 منذ	since
 منسق	coordinator
 منشور	Noun	post (online); leaflet
-منطقة	range district
 منظر	view
 منظور	perspective
 منع	prevent
@@ -1569,7 +1566,6 @@
 نبيذ	wine
 نتج	result
 نجدة	help
-نجم	stars
 نجوم	star
 نحل	bees
 نحو	such
@@ -2158,3 +2154,19 @@
 هولت	Proper noun	Holt (a family name)
 تحديا	Noun	challenge
 تقدم	Noun	progress, lead
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+أصلح	Verb	to repair, to mend; to put right
+أهلك	Verb	to destroy, to kill
+جيب	Noun	pocket
+كتف	Noun	shoulder
+كذب	Verb	to lie, to not tell the truth
+لاح	Verb	to appear, to become visible, to begin to shine
+نقش	Verb	to emboss
+ولى	Verb	to turn away (from)
+صوت	Noun	voice, sound; vote
+صباح	Noun	morning
+ملعب	Noun	stadium, playing field
+فوضى	Noun	chaos, disorder
+نجم	Noun	star
+منطقة	Noun	area, region
+إنجليزي	Adjective	English

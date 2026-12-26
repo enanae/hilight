@@ -1,6 +1,7 @@
 aikaisemmin aikaisemmin
 aikoja aika
 ainoastaan ainoastaan
+aita aita
 aitaan aita
 ajoin ajaa
 ajoissa ajoissa
@@ -12,6 +13,7 @@ alukseen alus
 aluksi aluksi
 alun alun
 alustansa alku
+arvella arvella
 arvellaan arvella
 aseineen ase
 astuin astua
@@ -37,6 +39,7 @@ erittäin erittäin
 erityisen erityinen
 eroamme erota
 erosi erota
+erota erota
 erotin erottaa
 esiin esiin
 esille esille
@@ -93,11 +96,14 @@ joko joko
 joogaa joogata
 joskus joskus
 jotenkin jotenkin
+juoma juoma
 juoman juoma
 jäin jäädä
 jäljellä jäljellä
 jäljempänä jäljempänä
+jäämä jäämä
 jäämän jäämä
+kadota kadota
 kahdesti kahdesti
 kaikkiaan kaikkiaan
 kaikkialla kaikkialla
@@ -115,6 +121,7 @@ kauemmas kauemmas
 kaukana kaukana
 keitä keittää
 keksisi keksiä
+keksiä keksiä
 kenkien kenkä
 kerran kerran
 kertaa kerta
@@ -135,6 +142,7 @@ kohtasi kohdata
 kokonaan kokonaan
 kokosi koota
 kone kone
+koota koota
 koreihin kori
 korein kori
 korkeintaan korkeintaan
@@ -153,6 +161,7 @@ kotiin koti
 kruunaa kruunata
 kruunasi kruunata
 kukkien kukka
+kulu kulu
 kuluksi kulu
 kulut kulu
 kunnolla kunnolla
@@ -178,6 +187,7 @@ lokiin loki
 lopuksi lopuksi
 lopulta lopulta
 lujaa lujaa
+lukema lukema
 lukeman lukema
 luomista luominen
 luonnokseen luonnos
@@ -238,6 +248,7 @@ odotettavissa odottaa
 ohjasi ohjata
 oikeastaan oikeastaan
 opastin opastaa
+oppi oppi
 oppia oppia
 oppien oppi
 osaa osata
@@ -272,8 +283,10 @@ pelottavan pelottava
 pelottavat pelottava
 pelottavia pelottava
 perillä perillä
+perimä perimä
 perimän perimä
 pesivät pesiä
+pesiä pesiä
 pidin pitää
 pieneni pienetä
 pieni pieni
@@ -308,9 +321,11 @@ päälläni pää
 päällänsä pää
 päällään pää
 päältä pää
+pääty pääty
 päätä pää
 ratkaiseva ratkaiseva
 raukeaa raueta
+riidellä riidellä
 riidellään riidellä
 riippuen riippua
 riittävä riittävä
@@ -326,11 +341,13 @@ satama satama
 satamaan satama
 sataman satama
 satamassa satama
+seinä seinä
 seinään seinä
 seisoi seisoa
 seisoin seisoa
 seisomaan seisoa
 seisoo seisoa
+seistä seistä
 seistään seistä
 sekaan sekaan
 sekosi seota
@@ -363,6 +380,7 @@ suosi suosia
 surmasi surmata
 suunnilleen suunnilleen
 suuntasi suunnata
+syntymä syntymä
 syntymän syntymä
 syntymästä syntymä
 syrjään syrjä
@@ -409,11 +427,13 @@ tiedostamme tiedostaa
 tilasi tilata
 todella todella
 toi tuoda
+toimia toimia
 toimineen toimia
 toimintoihinsa toiminto
 toimintojen toiminto
 toimitamme toimittaa
 toimittavat toimittaa
+toimivalta toimivalta
 toimivaltaan toimivalta
 toisin toisin
 toisinaan toisinaan
@@ -422,6 +442,7 @@ tosin tosin
 totesi todeta
 tuen tuki
 tuet tuki
+tuki tuki
 tukien tuki
 tulemme tulla
 tulen tulla
@@ -437,6 +458,7 @@ tuolta tuolta
 turvaa turva
 turvaan turva
 tuumasi tuumata
+tuumia tuumia
 tuumin tuumia
 tällöin tällöin
 tänne tänne
@@ -446,6 +468,7 @@ uhkaa uhata
 uhkasi uhata
 ulkona ulkona
 ulos ulos
+uskoa uskoa
 uskoin uskoa
 uskomme uskoa
 uudelleen uudelleen
@@ -453,6 +476,7 @@ uudestaan uudestaan
 uusi uusi
 vaadin vaatia
 vaaleissa vaali
+vaali vaali
 vaiheessa vaihe
 valita valita
 valitsin valita

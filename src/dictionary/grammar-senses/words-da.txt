@@ -1,0 +1,18 @@
+# Danish spellings whose own page, or the word they are a form of, gives another word or a rarer sense first (kostet
+# "diet", vokset "wax"), 26 Dec 2026.
+arbejdede	Verb	to work
+klaret	Verb	to manage, to handle
+kostet	Verb	to cost
+vokset	Verb	to grow
+nævnt	Verb	to mention
+støttet	Verb	to support
+rykker	Verb	to move, to pull
+tyder	Verb	to suggest, to indicate
+fjernes	Verb	to remove
+vilde	Adjective	wild
+stemte	Verb	to vote; to be right
+døden	Noun	death
+fremtrædende	Adjective	prominent
+gennemgående	Adjective	general, all through
+styret	Verb	to steer, to govern
+forenede	Adjective	united

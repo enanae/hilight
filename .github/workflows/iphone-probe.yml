@@ -177,7 +177,7 @@ jobs:
       - name: Reports and memory into the log
         if: always()
         run: |
-          tail -40 ios-probe-out/hand.log || true
+          tail -80 ios-probe-out/hand.log || true
           echo '--- report.jsonl'; cat ios-probe-out/report.jsonl || true
           echo '--- memory.log (MB of the Safari page process, each second)'; cat ios-probe-out/memory.log || true
       - name: Screenshots into the log

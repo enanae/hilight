@@ -3,6 +3,7 @@
 # model, which says which English words each Arabic word became (docs/usual-words-from-translations.md).
 # 24 Dec 2026: lines in HiLight's own words, for words whose first sense in the dictionary is not how today's news uses them
 # (هاتف was "shouting, calling loudly", سفن was "adze"), counted in 29,000 translated sentences of Global Voices (CC BY).
+# 26 Dec 2026: صوت and منطقة in HiLight's own words, after reading the 1,800 commonest words by eye.
 آب	Noun	August
 آثار	effect
 آخذ	Adjective	(في) becoming more and more
@@ -733,7 +734,7 @@
 صمد	resist
 صمم	design
 صنع	Noun	making, manufacture
-صوت	voice
+صوت	Noun	voice, sound; vote
 صوتت	vote
 صور	Noun	pictures, photos, images
 صور	Verb	to photograph, to film; to portray
@@ -1076,7 +1077,7 @@
 مندوب	representative
 منسق	coordinator
 منشور	Noun	post (online); leaflet
-منطقة	range district
+منطقة	Noun	area, region
 منظر	view
 منع	prevent
 منهج	curriculum

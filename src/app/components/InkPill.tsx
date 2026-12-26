@@ -12,7 +12,9 @@ import { Fragment, type JSX } from 'preact';
 import { useEffect, useId, useLayoutEffect, useRef } from 'preact/hooks';
 import { useBackCloses } from '../back-closes';
 import { useEscapeCloses } from '../escape';
+import { visibleAreaOnScreen } from '../visible-area';
 import { Icon } from './Icon';
+import { useViewportChange } from './word-panel/use-viewport-change';
 
 export interface PillOption<T extends string> {
   value: T;
@@ -53,9 +55,9 @@ export function InkPill<T extends string>(props: {
 
   useEffect(() => () => void (openPill.value === id && (openPill.value = null)), []);
   useMenuCloses(open, pill, menu, id);
+  useMenuPlaced(open, () => placeMenu(pill.current!, menu.current!));
   useLayoutEffect(() => {
     if (!open) return;
-    placeMenu(pill.current!, menu.current!);
     const chosenRow = menu.current?.querySelector<HTMLElement>('[aria-checked="true"]');
     chosenRow?.focus({ preventScroll: true });
     // The chosen option is in view when the menu opens, also in a long list that scrolls inside the card (R23 nina-1:
@@ -162,6 +164,24 @@ export function useMenuCloses(open: boolean, pill: { current: HTMLElement | null
 }
 
 /**
+ * Places an open menu, and again when more or less of the page can be seen. A menu opened while a phone's keyboard is
+ * up closes the keyboard, as it takes the focus: left at the size it got then, on a phone on its side it showed one of
+ * its three lines (iPhone simulator, 26 Dec 2026).
+ */
+export function useMenuPlaced(open: boolean, place: () => void): void {
+  const frame = useRef(0);
+  useLayoutEffect(() => {
+    if (open) place();
+    return () => cancelAnimationFrame(frame.current);
+  }, [open]);
+  // Once the page around the button is drawn for its new height.
+  useViewportChange(open, () => {
+    cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(place);
+  });
+}
+
+/**
  * Under the pill, kept inside the width of its sentence's box (the menu's offset parent). Where the part of the page
  * that can be seen has no room for it below (a pill near the tab bar or the screen's foot), it opens above the pill
  * when there is more room there; either way it is no taller than the room, and scrolls inside (story M2).
@@ -187,10 +207,9 @@ export function placeMenu(pill: HTMLElement, menu: HTMLElement): void {
   menu.style.top = `${(upward ? at.top - GAP_PX - height : at.bottom + GAP_PX) - box.top}px`;
 }
 
-/** The part of the screen where what `block` holds can be seen: the window, cut by the block and every box around it that clips. */
+/** The part of the screen where what `block` holds can be seen: what a keyboard leaves of the window, cut by the block and every box around it that clips. */
 function seenArea(block: HTMLElement): { top: number; bottom: number } {
-  let top = 0;
-  let bottom = window.visualViewport?.height ?? window.innerHeight;
+  let { top, bottom } = visibleAreaOnScreen();
   for (let box: HTMLElement | null = block; box; box = box.parentElement) {
     if (getComputedStyle(box).overflowY === 'visible') continue;
     const r = box.getBoundingClientRect();

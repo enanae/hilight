@@ -7,6 +7,7 @@ import { pointsWithMouse } from '../input-modality';
 import { definitionsFromFix, wordTab } from '../panel-state';
 import { PHONE_LAYOUT_WIDTH, PHONE_MAX_WIDTH } from '../../screen-size';
 import { widthAtMost } from '../window-width';
+import { type Box } from '../visible-area';
 /** The space between the popup and the word, the bars and the screen's edges. */
 export const GAP = 8;
 /** The space between a card and the message line on its edge (message-line.css). */
@@ -69,14 +70,6 @@ export function growShare(): number {
  * while the definition loads and from word to word; a longer entry scrolls inside.
  */
 export const SHEET_BODY = 184;
-
-/** A box on screen, in the coordinates of getBoundingClientRect. */
-export interface Box {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
 
 /** Where the popup goes: its top edge, or its bottom edge when it grows upwards. */
 export type Placement = {
@@ -345,46 +338,6 @@ export function keptCardFit(box: Box, needed: number, word: Box, room: Box, area
   const up = keptCardGrowth(box, needed, word, room, area);
   const down = opened ? keptCardGrowthDown(box, up, needed, word, room, area) : 0;
   return fitted(box.bottom + down, box.bottom - box.top + up + down, needed);
-}
-
-/**
- * The part of the page on screen: smaller than the window while a phone's keyboard is open, or zoomed in, and clear
- * of a notch or rounded corner at the sides (a phone on its side).
- */
-export function visibleArea(): Box {
-  return clearOfSides(visibleAreaOf(window.visualViewport, window.innerWidth, window.innerHeight), safeSides());
-}
-
-/** The area less what the screen's sides take. */
-export function clearOfSides(area: Box, sides: { left: number; right: number }): Box {
-  return { ...area, left: area.left + sides.left, right: area.right - sides.right };
-}
-
-let sides: { left: number; right: number } | null = null;
-
-/**
- * What a notch or rounded corner takes at each side, as the body keeps clear of it (base.css, the safe-area insets).
- * Read once per window size: it changes only as the phone turns, and is not read again during a drag.
- */
-function safeSides(): { left: number; right: number } {
-  if (sides) return sides;
-  const style = getComputedStyle(document.body);
-  sides = { left: parseFloat(style.paddingLeft) || 0, right: parseFloat(style.paddingRight) || 0 };
-  window.addEventListener('resize', () => (sides = null), { once: true });
-  return sides;
-}
-
-/**
- * The visible area from the visual viewport. While iOS pulls the whole page down past its top (a drag on the sheet's
- * body that the sheet does not scroll), the offset goes below 0 and comes back when the finger lifts; the sheet must
- * not follow it, or it lifts off the bottom of the screen while the book's name drops (Ane, 4 Dec). An offset above 0
- * is real (a keyboard, a zoom; iOS may scroll the page itself then) and is followed as it is.
- */
-export function visibleAreaOf(view: Pick<VisualViewport, 'offsetLeft' | 'offsetTop' | 'width' | 'height'> | null | undefined, innerWidth: number, innerHeight: number): Box {
-  if (!view) return { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
-  const left = Math.max(0, view.offsetLeft);
-  const top = Math.max(0, view.offsetTop);
-  return { left, top, right: left + view.width, bottom: top + view.height };
 }
 
 /**

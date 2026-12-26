@@ -1222,7 +1222,6 @@ selama	Preposition	during, for (a length of time)
 selimut	Noun	blanket
 semacam	Noun	a kind of
 semalam	Noun	last night
-semangat	spirit
 semata	Adverb	only, merely
 sembuh	Verb	to recover, to get better
 semen	cement
@@ -1283,7 +1282,6 @@ studi	Noun	study
 studio	Noun	studio
 suara	Noun	voice, sound; vote
 subuh	dawn
-sudut	angle
 suka	Verb	to like
 suku	Noun	tribe, ethnic group
 sultan	Noun	sultan
@@ -1440,3 +1438,855 @@ lalu	Conjunction	then, after that
 lalu	Adjective	past, last (minggu lalu: last week)
 pagu	Noun	ceiling, upper limit
 pustaka	Noun	library; books
+# The dictionary's own words over a group of senses, which the downloaded dictionary leaves out (26 Dec 2026).
+Romawi	Adjective	Roman
+abrasi	Noun	abrasion
+absolut	Adjective	absolute
+abstraksi	Noun	abstraction
+ad hoc	Adjective	ad hoc
+adaptasi	Noun	adaptation
+adipati	Noun	duke
+administrasi publik	Noun	public administration
+administrator	Noun	administrator
+adopsi	Noun	adoption
+afiliasi	Noun	affiliation
+agregat	Noun	aggregate
+agresi	Noun	aggression
+akal	Noun	mind
+akomodasi	Noun	accommodation
+akreditasi	Noun	accreditation
+akselerasi	Noun	acceleration
+aktif	Adjective	active
+aktiva	Noun	assets
+aktor	Noun	actor
+akuisisi	Noun	acquisition
+akumulasi	Noun	accumulation
+akut	Adjective	acute
+alam semesta	Noun	universe
+alat	Noun	tool
+alfa	Noun	alpha
+aliansi	Noun	alliance
+alien	Noun	alien
+alpukat	Noun	avocado
+amanat	Noun	message
+amatir	Noun	amateur
+ambang batas	Noun	threshold
+analogi	Noun	analogy
+anarki	Noun	anarchy
+anestesi	Noun	anaesthesia
+angkat tangan	Verb	to raise your hand; to give up
+anomali	Noun	anomaly
+antagonis	Noun	antagonist
+antar jemput	Noun	shuttle
+antarmuka	Noun	interface
+antena	Noun	antenna
+antrean	Noun	queue
+aplikasi	Noun	application
+apresiasi	Noun	appreciation
+apron	Noun	apron
+arena	Noun	arena
+argumen	Noun	argument
+arsitek	Noun	architect
+artefak	Noun	artefact
+arteri	Noun	artery
+artian	Noun	meaning, sense
+artileri	Noun	artillery
+arus	Noun	current
+asosiasi	Noun	association
+aspirasi	Noun	aspiration
+astral	Adjective	astral
+atlas	Noun	atlas
+atraksi	Noun	attraction
+atribut	Noun	attribute
+atrium	Noun	atrium
+audisi	Noun	audition
+auditor	Noun	auditor
+aura	Noun	aura
+ayunan	Noun	swing
+badut	Noun	clown
+bahasa asing	Noun	foreign language
+bahasa gaul	Noun	slang
+bahasa sasaran	Noun	target language
+bahasa semu	Noun	pseudolanguage
+bahasa sumber	Noun	source language
+bahasa visual	Noun	visual language
+balasan	Noun	reply
+balkon	Noun	balcony
+bank	Noun	bank
+barometer	Noun	barometer
+bas	Noun	bass
+bayang-bayang	Noun	shadow
+bea cukai	Noun	customs
+beku	Adjective	frozen
+berciuman	Verb	to kiss
+berjuang	Verb	to struggle
+berlemak	Adjective	fatty
+berlian	Noun	diamond
+bermata	Adjective	eyed
+beroleh	Verb	to obtain
+bersih	Adjective	clean
+bertanggung jawab	Adjective	responsible
+bertempur	Verb	to fight
+bertulang	Adjective	bony
+bertutur	Verb	to say
+bias	Noun	bias
+bibit	Noun	seedling
+bilah	Noun	blade
+blackout	Noun	blackout
+bocor halus	Noun	slowly leaking
+bocoran	Noun	leak
+boks	Noun	box
+bola voli	Noun	volleyball
+borong	Verb	to buy up
+brilian	Adjective	brilliant
+brutal	Adjective	brutal
+bugar	Adjective	fit
+bundel	Noun	bundle
+bunker	Noun	bunker
+buta	Adjective	blind
+candaan	Noun	joke
+canggih	Adjective	sophisticated
+cek kosong	Noun	blank cheque
+centang biru	Noun	blue tick
+ceri	Noun	cherry
+curang	Adjective	dishonest, cheating
+daerah hitam	Noun	black spot
+dalam-dalam	Adverb	deeply
+dangkal	Adjective	shallow
+darah biru	Noun	blue blood
+data	Noun	data
+daur hidup	Noun	life cycle
+daya kuda	Noun	horsepower
+daya serap	Noun	absorbency
+dealer	Noun	dealer
+degenerasi	Noun	degeneration
+degradasi	Noun	degradation
+dekan	Noun	dean
+deklarasi	Noun	declaration
+delegasi	Noun	delegation
+delta	Noun	delta
+delusi	Noun	delusion
+demografi	Noun	demography
+demonstrasi	Noun	demonstration
+denominasi	Noun	denomination
+denyut nadi	Noun	pulse
+depresi	Noun	depression
+desimal	Noun	decimal
+destruktif	Adjective	destructive
+detektif	Noun	detective
+diabetes	Noun	diabetes
+diagnosis	Noun	diagnosis
+diagram	Noun	diagram
+dialek	Noun	dialect
+diferensiasi	Noun	differentiation
+dingin	Adjective	cold
+diploma	Noun	diploma
+diplomasi	Noun	diplomacy
+direktori	Noun	directory
+dirikan	Verb	to build
+disko	Noun	disco
+distorsi	Noun	distortion
+diversifikasi	Noun	diversification
+dobel	Adjective	double
+doktrin	Noun	doctrine
+dokumentasi	Noun	documentation
+dokumenter	Adjective	documentary
+domain	Noun	domain
+dominan	Adjective	dominant
+donor	Noun	donor
+drama	Noun	drama
+dramatis	Adjective	dramatic
+egois	Noun	selfish; a selfish person
+ekaristi	Noun	Eucharist
+ekonom	Noun	economist
+ekonomi	Noun	economy
+ekosistem	Noun	ecosystem
+eksekutor	Noun	executor
+eksotis	Adjective	exotic
+ekspatriat	Noun	expatriate
+ekspedisi	Noun	expedition
+eksplorasi	Noun	exploration
+eksponen	Noun	exponent
+ekstensi	Noun	extension
+ekstra	Noun	extra
+ekstrak	Noun	extract
+ekstraksi	Noun	extraction
+ekuitas	Noun	equity
+elastisitas	Noun	elasticity
+elevator	Noun	lift
+eliminasi	Noun	elimination
+elips	Noun	ellipse
+ember	Noun	bucket
+embrio	Noun	embryo
+emisi	Noun	emission, release
+empati	Noun	empathy
+empiris	Adjective	empirical
+entri	Noun	entry
+ereksi	Noun	erection
+eror	Noun	error
+erosi	Noun	erosion
+erupsi	Noun	eruption
+es teh	Noun	iced tea
+estetika	Noun	aesthetics
+etis	Adjective	ethical
+evakuasi	Noun	evacuation
+fantastis	Adjective	fantastic
+fasilitas	Noun	facility
+favorit	Noun	favourite
+filter	Noun	filter
+folio	Noun	folio
+front	Noun	front
+gada	Noun	mace
+gadai	Noun	pawn
+galon	Noun	gallon
+gamelan	Noun	gamelan
+ganjil	Adjective	odd
+garam	Noun	salt
+gaung	Noun	echo
+gema	Noun	echo
+gender	Noun	gender
+generik	Adjective	generic
+genetika	Noun	genetics
+gerakan	Noun	movement
+gereja	Noun	church
+gesekan	Noun	friction
+gigitan	Noun	bite
+gol	Noun	goal
+grafika	Noun	graphics
+grafis	Adjective	graphic
+gratifikasi	Noun	gratification
+gravitasi	Noun	gravity
+guling	Noun	roll
+gundul	Adjective	bald
+halal	Adjective	halal
+hampa	Adjective	empty
+hargai	Verb	to value
+harmoni	Noun	harmony
+harmonis	Adjective	harmonious
+hawa	Noun	atmosphere, air
+hibrida	Noun	hybrid
+hidup	Verb	to live
+hierarki	Noun	hierarchy
+hitam putih	Adjective	black and white
+honorer	Adjective	honorary
+horizon	Noun	horizon
+humor	Noun	humour
+iblis	Noun	devil
+idealisme	Noun	idealism
+idiom	Noun	idiom
+ilham	Noun	inspiration
+ilusi	Noun	illusion
+imajiner	Adjective	imaginary
+implikasi	Noun	implication
+imunisasi	Noun	immunisation
+induksi	Noun	induction
+informan	Noun	informant
+inisiator	Noun	initiator
+injeksi	Noun	injection
+inklusi	Noun	inclusion
+inkubasi	Noun	incubation
+inkubator	Noun	incubator
+input	Noun	input
+inspektur	Noun	inspector
+inspirasi	Noun	inspiration
+insting	Noun	instinct
+institut	Noun	institute
+instrumental	Adjective	instrumental
+integrasi	Noun	integration
+integritas	Noun	integrity
+intens	Adjective	intense
+interaktif	Adjective	interactive
+intoleran	Adjective	intolerant
+intoleransi	Noun	intolerance
+intonasi	Noun	intonation
+intro	Noun	intro
+inventaris	Noun	inventory
+iring	Verb	to accompany
+ironi	Noun	irony
+jaket	Noun	jacket
+jalan air	Noun	waterway
+jalan salib	Noun	Way of the Cross
+jari-jari	Noun	radius
+jatuh bebas	Adjective	freefall
+jembatan	Noun	bridge
+jendela	Noun	window
+jerit	Noun	scream
+jeritan	Noun	scream
+jus	Noun	juice
+kabin	Noun	cabin
+kabinet	Noun	cabinet
+kakao	Noun	cacao
+kaliber	Noun	calibre
+kalkulus	Noun	calculus
+kalor	Noun	heat
+kalori	Noun	calorie
+kalung	Noun	necklace
+kanselir	Noun	chancellor
+kapiler	Noun	capillary
+kapitalis	Adjective	capitalist
+kapitalisasi	Noun	capitalisation
+kapten	Noun	captain
+karbon	Noun	carbon
+kari	Noun	curry
+karina	Noun	carina
+karisma	Noun	charisma
+karma	Noun	karma
+kartel	Noun	cartel
+kartun	Noun	cartoon
+kas	Noun	cash
+kaset	Noun	cassette
+kasino	Noun	casino
+kata kunci	Noun	keyword
+katalog	Noun	catalogue
+katarak	Noun	cataract
+kavaleri	Noun	cavalry
+kayu manis	Noun	cinnamon
+keamanan komputer	Noun	computer security
+kebab	Noun	kebab
+kebugaran	Noun	fitness
+kecemasan	Noun	anxiety
+kecik	Adjective	little
+keledai	Noun	donkey
+keluarga	Noun	family
+kemitraan	Noun	partnership
+kemoterapi	Noun	chemotherapy
+kental	Adjective	thick, viscous
+kentang	Noun	potato
+kepintaran	Noun	cleverness
+kerajaan	Noun	kingdom
+kerentanan	Noun	vulnerability
+kesamaan	Noun	equality
+kesehatan	Noun	health
+kesempatan	Noun	opportunity
+kesuburan	Noun	fertility
+ketebalan	Noun	thickness
+ketelitian	Noun	thoroughness
+ketergantungan	Noun	dependence
+ketuhanan	Noun	divinity
+ketumbar	Noun	coriander
+kincir	Noun	wheel
+kios	Noun	kiosk
+kipas	Noun	fan
+kit	Noun	kit
+klaim	Noun	claim
+klien	Noun	client
+klimaks	Noun	climax
+klise	Noun	cliché
+knot	Noun	knot
+kobra	Noun	cobra
+kode	Noun	code
+koin	Noun	coin
+kolektor	Noun	collector
+kolesterol	Noun	cholesterol
+koloni	Noun	colony
+kompensasi	Noun	compensation
+kompeten	Adjective	competent
+kompetensi	Noun	competence
+kompilasi	Noun	compilation
+komplikasi	Noun	complication
+komposit	Noun	composite
+kompresi	Noun	compression
+komunal	Adjective	communal
+komuter	Noun	commuter
+kondominium	Noun	condominium
+konduktor	Noun	conductor
+konfigurasi	Noun	configuration
+konfrontasi	Noun	confrontation
+konglomerat	Noun	conglomerate
+konjungsi	Noun	conjunction
+konsensus	Noun	consensus
+konsistensi	Noun	consistency
+konsol	Noun	console
+konsolidasi	Noun	consolidation
+konsorsium	Noun	consortium
+konstan	Adjective	constant
+konstanta	Noun	constant
+konstelasi	Noun	constellation
+konstituen	Noun	constituent
+konstruktif	Adjective	constructive
+konsulat	Noun	consulate
+kontaminasi	Noun	contamination
+konteks	Noun	context
+kontemporer	Adjective	contemporary
+kontraksi	Noun	contraction
+kontur	Noun	contour
+konveksi	Noun	convection
+konvensi	Noun	convention
+konvensional	Adjective	conventional
+koordinasi	Noun	coordination
+kopi susu	Noun	coffee with milk
+kopral	Noun	corporal
+koreksi	Noun	correction, rectification
+korelasi	Noun	correlation
+koresponden	Noun	correspondent
+korona	Noun	corona
+korosi	Noun	corrosion
+korps	Noun	corps
+korup	Noun	corrupt
+kreasi	Noun	creation
+kredibilitas	Noun	credibility
+krim	Noun	cream
+kritis	Adjective	critical
+kronis	Adjective	chronic
+kuadran	Noun	quadrant
+kuantum	Noun	quantum
+kuis	Noun	quiz
+kurator	Noun	curator
+kurir	Noun	courier
+kursi	Noun	chair, seat
+kutil	Noun	wart
+label	Noun	label
+labirin	Noun	labyrinth
+ladang	Noun	field
+laksamana	Noun	admiral
+lalu lintas	Noun	traffic
+lamaran	Noun	proposal
+lampiran	Noun	attachment
+lampu hijau	Noun	green light
+lampu merah	Noun	red light
+langkah	Noun	step
+lapisan	Noun	layer
+laser	Noun	laser
+latar belakang	Noun	background
+lateral	Adjective	lateral
+lawakan	Noun	joke
+lebar pita	Noun	bandwidth
+lembar kerja	Noun	worksheet
+lesi	Noun	lesion
+letupan	Noun	explosion
+lewatkan	Verb	to miss
+limit	Noun	limit
+lingkaran	Noun	circle
+linier	Adjective	linear
+liputan	Noun	cover, coverage
+literasi	Noun	literacy
+lobi	Noun	lobby
+log	Noun	log
+logistik	Noun	logistics
+lokal	Adjective	local
+loker	Noun	locker
+lot	Noun	lot
+lotre	Noun	lottery
+luas	Adjective	vast
+lubang cacing	Noun	wormhole
+luka	Noun	wound
+magnitudo	Noun	magnitude
+mahkamah	Noun	court
+mahoni	Noun	mahogany
+mainan	Noun	toy
+malam pertama	Noun	first night
+mangsa	Noun	prey
+manipulasi	Noun	manipulation
+manis	Adjective	sweet
+manuver	Noun	manoeuvre
+marinir	Noun	marine
+masif	Adjective	massive
+media	Noun	medium
+median	Noun	median
+mediator	Noun	mediator
+medium	Noun	medium
+mekanika	Noun	mechanics
+memasarkan	Verb	to market
+membayar	Verb	to pay
+memberhentikan	Verb	to stop
+memberkati	Verb	to bless
+membikin	Verb	to make
+membocorkan	Verb	to leak
+menambang	Verb	to mine
+menangkap	Verb	to catch, to seize
+mencoba	Verb	to try
+mengaktifkan	Verb	to activate
+mengartikan	Verb	to interpret
+mengelilingi	Verb	to encircle
+menggali	Verb	to dig
+mengontrol	Verb	to control
+mengoreksi	Verb	to correct
+menit	Noun	minute
+menu	Noun	menu
+menyala-nyala	Verb	to blaze
+merebak	Verb	to spread
+metamorfosis	Noun	metamorphosis
+migrasi	Noun	migration
+milenium	Noun	millennium
+mineral	Noun	mineral
+misionaris	Noun	missionary
+mobilisasi	Noun	mobilisation
+mobilitas	Noun	mobility
+modal	Noun	capital
+moderat	Adjective	moderate
+moderator	Noun	moderator
+modul	Noun	module
+modus	Noun	mode
+momen	Noun	moment
+momentum	Noun	momentum
+monitor	Noun	monitor
+monopoli	Noun	monopoly
+moral	Noun	moral
+morfologi	Noun	morphology
+mortar	Noun	mortar
+motif	Noun	motif
+mulut	Noun	mouth
+murni	Adjective	pure
+nangka belanda	Noun	soursop
+narasi	Noun	narration
+natural	Adjective	natural
+neraca	Noun	balance
+neraka	Noun	hell
+netralitas	Noun	neutrality
+nominal	Adjective	nominal
+nomor	Noun	number
+notifikasi	Noun	notification
+oasis	Noun	oasis
+obligasi	Noun	bond
+obsesif	Adjective	obsessive
+ombudsman	Noun	ombudsman
+operasi	Noun	operation
+oposisi	Noun	opposition
+opsi	Noun	option
+oral	Adjective	oral
+orde	Noun	order
+organ	Noun	organ
+otak	Noun	brain
+pahit	Adjective	bitter
+pahit manis	Adjective	bittersweet
+panah	Noun	arrow
+pandu arah	Noun	navigation
+panel	Noun	panel
+pangkat	Noun	rank
+panik	Adjective	panic
+parade	Noun	parade
+parasut	Noun	parachute
+parfum	Noun	perfume
+partikel	Noun	particle
+partisi	Noun	partition
+partner	Noun	partner
+pasang surut	Noun	tide
+patroli	Noun	patrol
+pedas	Adjective	spicy
+pegawai negeri sipil	Noun	civil servant
+pejuang	Noun	warrior
+pelana	Noun	saddle
+pelari	Noun	runner
+pelarian	Noun	escape
+pemandu	Noun	guide
+pemberitahuan	Noun	announcement
+pembuahan	Noun	fertilisation
+pembuka	Noun	opener
+pemicu	Noun	trigger
+pemikir	Noun	thinker
+pemindaian	Noun	scan
+pemurah	Adjective	generous
+penalti	Noun	penalty
+penampakan	Noun	appearance
+penanda	Noun	marker
+pencetak	Noun	printer
+pencitraan	Noun	imaging
+pendengar	Noun	listener
+pendengaran	Noun	hearing
+penelitian	Noun	research
+penerima	Noun	recipient
+penetrasi	Noun	penetration
+pengambilalihan	Noun	takeover
+pengayaan	Noun	enrichment
+pengetahuan	Noun	knowledge
+penggerak	Noun	mover
+penghapus	Noun	eraser
+penglihatan	Noun	eyesight
+pengobatan tradisional	Noun	traditional medicine
+pengorbanan	Noun	sacrifice
+penguat	Noun	amplifier
+penobatan	Noun	coronation
+penyakit	Noun	disease
+penyesalan	Noun	regret
+penyesuaian	Noun	adjustment
+penyimpangan	Noun	deviation
+perampokan	Noun	robbery
+perantara	Noun	intermediary
+peraturan	Noun	rule
+perbankan	Noun	banking
+perbendaharaan	Noun	treasury
+percepatan	Noun	acceleration
+performa	Noun	performance
+perhitungan	Noun	calculation
+perisai	Noun	shield
+perkemahan	Noun	camp
+perlihatkan	Verb	to show
+perlintasan	Noun	crossing
+permukiman	Noun	settlement
+persembahan	Noun	offering
+perspektif	Noun	perspective
+perunggu	Noun	bronze
+perusahaan	Noun	company
+petisi	Noun	petition
+pikiran	Noun	thought
+pilar	Noun	pillar
+pin	Noun	pin
+pintu belakang	Noun	back door
+pipa	Noun	pipe
+piramida	Noun	pyramid
+plak	Noun	plaque
+plasenta	Noun	placenta
+plasma	Noun	plasma
+plastik	Noun	plastic
+platform	Noun	platform
+plester	Noun	plaster
+pluralisme	Noun	pluralism
+podium	Noun	podium
+politik	Noun	politics
+polo	Noun	polo
+populasi	Noun	population
+populer	Adjective	popular
+portal	Noun	portal
+positif	Adjective	positive
+praktis	Adjective	practical
+preferensi	Noun	preference
+premis	Noun	premise
+premium	Noun	premium
+preseden	Noun	precedent
+presentasi	Noun	presentation
+presenter	Noun	presenter
+presiden	Noun	president
+prevalensi	Noun	prevalence
+prima	Adjective	prime
+prisma	Noun	prism
+probabilitas	Noun	probability
+produser	Noun	producer
+profit	Noun	profit
+progresif	Adjective	progressive
+promosi	Noun	promotion
+properti	Noun	property
+proporsi	Noun	proportion
+proporsional	Adjective	proportional
+prosesi	Noun	procession
+prosesor	Noun	processor
+protagonis	Noun	protagonist
+provokasi	Noun	provocation
+provokatif	Adjective	provocative
+proyeksi	Noun	projection
+proyektor	Noun	projector
+publikasi	Noun	publication
+pukul rata	Noun	average
+pupuk	Noun	fertiliser
+radiator	Noun	radiator
+radius	Noun	radius
+ragu	Adjective	dubious
+rapi	Adjective	tidy
+rasi bintang	Noun	constellation
+rasionalisasi	Noun	rationalisation
+reaksi	Noun	reaction
+reaktor	Noun	reactor
+reduksi	Noun	reduction
+refleksi	Noun	reflection
+reflektif	Adjective	reflective
+register	Noun	register
+regresi	Noun	regression
+regulasi	Noun	regulation
+regulator	Noun	regulator
+reka cipta	Noun	invention
+rekapitulasi	Noun	recapitulation
+reklamasi	Noun	reclamation
+rekonsiliasi	Noun	reconciliation
+rekrut	Noun	recruit
+rekrutmen	Noun	recruitment
+relaksasi	Noun	relaxation
+reli	Noun	rally
+remisi	Noun	remission
+replikasi	Noun	replication
+reproduksi	Noun	reproduction
+resep	Noun	recipe
+reseptor	Noun	receptor
+residen	Noun	resident
+residu	Noun	residue
+resolusi	Noun	resolution
+resonansi	Noun	resonance
+respirasi	Noun	respiration
+retorika	Noun	rhetoric
+revolusi	Noun	revolution
+rezim	Noun	regime
+roh	Noun	spirit
+romansa	Noun	romance
+royalti	Noun	royalty
+ruang mati	Noun	dead space
+rubrik	Noun	rubric
+rumah tangga	Noun	household
+sabuk	Noun	belt
+sadap	Verb	to tap
+sagu	Noun	sago
+saing	Verb	to compete
+sejawat	Noun	peer
+seksi	Noun	section
+sektor	Noun	sector
+sekuler	Adjective	secular
+sekuritas	Noun	security
+selamatkan	Verb	to save
+semangka	Noun	watermelon
+semester	Noun	semester
+senat	Noun	senate
+senator	Noun	senator
+sendi	Noun	joint
+sensasi	Noun	sensation
+sensitif	Adjective	sensitive
+serangan	Noun	attack
+sereal	Noun	cereal
+sertifikat	Noun	certificate
+serum	Noun	serum
+servis	Noun	service
+silinder	Noun	cylinder
+sinema	Noun	cinema
+sintetik	Adjective	synthetic
+sintetis	Adjective	synthetic
+sinus	Noun	sinus
+sirsak	Noun	soursop
+sistem	Noun	system
+sistematis	Adjective	systematic
+skenario	Noun	scenario
+slip	Noun	slip
+soda	Noun	soda
+spekulasi	Noun	speculation
+spesialisasi	Noun	specialisation
+spesies	Noun	species
+spesifikasi	Noun	specification
+spirit	Noun	spirit
+sponsor	Noun	sponsor
+spontan	Adjective	spontaneous
+starter	Noun	starter
+stem	Noun	stem
+steril	Adjective	sterile
+sterilisasi	Noun	sterilisation
+steroid	Noun	steroid
+stok	Noun	stock
+stratifikasi	Noun	stratification
+stroberi	Noun	strawberry
+struktural	Adjective	structural
+subjek	Noun	subject
+substansi	Noun	substance
+substitusi	Noun	substitution
+substrat	Noun	substrate
+sugesti	Noun	suggestion
+sujud	Noun	bowing down to the ground in prayer
+suksesi	Noun	succession
+taji	Noun	spur
+tanduk	Noun	horn
+tata bahasa	Noun	grammar
+tebus	Verb	to redeem
+tebusan	Noun	ransom
+tegangan	Noun	tension
+teknik	Noun	technique
+tekuk	Verb	to bend
+telegram	Noun	telegram
+telekomunikasi	Noun	telecommunication
+televisi	Noun	television
+tenaga kerja	Noun	labour
+tendangan	Noun	kick
+tenor	Noun	tenor
+teori	Noun	theory
+terapis	Noun	therapist
+terkonsentrasi	Adjective	concentrated
+terkontrol	Adjective	controlled
+tesis	Noun	thesis
+tetanus	Noun	tetanus
+tiara	Noun	tiara
+tindak lanjut	Noun	follow-up
+tip	Noun	tip
+tipografi	Noun	typography
+tisu	Noun	tissue
+titel	Noun	title
+toga	Noun	toga
+ton	Noun	ton
+toner	Noun	toner
+topografi	Noun	topography
+topologi	Noun	topology
+total	Adjective	total
+tragedi	Noun	tragedy
+traksi	Noun	traction
+transformasi	Noun	transformation
+transisi	Noun	transition
+transit	Noun	transit
+transparansi	Noun	transparency
+trauma	Noun	trauma
+trio	Noun	trio
+trip	Noun	trip
+tubuh	Noun	body
+tulisan tangan	Noun	handwriting
+tumor	Noun	tumour
+turbulensi	Noun	turbulence
+tutor	Noun	tutor
+tutorial	Noun	tutorial
+uap air	Noun	water vapour
+umpan balik	Noun	feedback
+unit	Noun	unit
+universal	Adjective	universal
+unjuk kerja	Noun	performance
+urban	Adjective	urban
+urbanisasi	Noun	urbanisation
+utang	Noun	debt
+validitas	Noun	validity
+varietas	Noun	variety
+vegetasi	Noun	vegetation
+vektor	Noun	vector
+ventilasi	Noun	ventilation
+ventrikel	Noun	ventricle
+versi	Noun	version
+video	Noun	video
+viral	Adjective	viral
+visual	Adjective	visual
+viva	Interjection	viva
+vodka	Noun	vodka
+voli	Noun	volley
+volume	Noun	volume
+wawasan	Noun	insight
+wijen	Noun	sesame
+email	Noun	email
+preman	criminal
+pulsa	phone credit
+fail	Noun	file
+karya	Noun	work, product
+kasus	Noun	case
+kebal	Adjective	immune
+kerja	Noun	work
+masker	Noun	mask
+melepaskan	Verb	to release, to let go
+tikus	Noun	rat, mouse
+divisi	Noun	division
+kiwi	Noun	kiwi
+luntur	Adjective	faded
+gama	Noun	gamma
+ditentang	Verb	to oppose
+dirintis	to start
+pengrajin	artisan
+dirujuk	Verb	to refer to; to refer (a patient)
+kedudukan	position
+digelar	hold
+dinilai	Verb	to assess, to value
+dipuja	Verb	to worship, to adore
+disamping	Preposition	beside; besides
+ditolong	to help
+sudut	corner
+meraih	achieve
+contohnya	Adverb	for example
+tiba	Verb	to arrive
+pesaing	Noun	competitor, rival
+batik	Noun	batik
+upeti	tribute
+kelainan	abnormality
+lepas	free
+ekspor	Noun	export
+daur	cycle
+mengangkut	Verb	to transport, to carry
+disusun	Verb	to arrange, to compile
+indikasi	Noun	indication, sign
+penyanyi	Noun	singer
+menyarangkan	Verb	to score (a goal)
+rasio	Noun	ratio
+impuls	Noun	impulse
+singel	Noun	single (a song)
+tautan	link
+jasa	service
+didalam	inside
+mainkan	Verb	to play
+melewati	Verb	to pass, to go through
+berganti	Verb	to change
+cerpen	Noun	short story
+distrik	Noun	district
+semangat	enthusiasm
+pengguna	Noun	user

@@ -316,3 +316,5 @@ vue vue
 équipée équiper
 équipées équiper
 étendue étendue
+m m
+dit dire

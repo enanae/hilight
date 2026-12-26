@@ -233,7 +233,6 @@ innlede	begin
 innlegg	Noun	post, article; contribution (in a debate)
 innsats	effort
 innslag	weft
-innstilling	setting
 innvilge	grant
 is	Noun	ice; ice cream
 ivareta	Verb	to look after
@@ -560,7 +559,6 @@ strøm	Noun	stream, current
 styre	board
 styring	Noun	control, management
 styrte	Verb	to crash; to rush
-stå	stand
 støtte	Verb	to support
 støtte	Noun	support
 sukk	Noun	sigh
@@ -684,3 +682,8 @@ ytre	Verb	to express, to say
 ønske	Noun	wish
 ønske	Verb	to want, to wish
 øyeblikkelig	immediately
+stå	to stand
+stede	Noun	place
+innstilling	Noun	attitude; recommendation
+ca	Adverb	about, approximately
+varsle	Verb	to notify, to warn

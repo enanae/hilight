@@ -20,6 +20,8 @@ export const shownBook = signal<Book | null>(null);
 export const verticalShown = signal(false);
 /** Whether the book shown reads right to left (the reader keeps it here, so that light parts need not import it). */
 export const rtlShown = signal(false);
+/** Whether the words of the section shown are being marked: the loading page waits for them (cover.ts). */
+export const wordsBeingMarked = signal(false);
 /**
  * A right-to-left book open: on <html> as data-book-dir="rtl", so that on a computer the places' columns open on the
  * left, beside Close, which the bottom bar puts at the left in such a book (rtl-columns.css; product owner, 17 Dec 2026:

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { classInSentence } from '../src/app/class-in-sentence';
-import { AFTER_ARTICLE, BEFORE_NOUN, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
+import { AFTER_ARTICLE, BEFORE_NOUN, NOT_A_VERB, NOUN_OR_NUMBER, classFromWordBefore, usualClass } from '../src/text/degree-words';
 import { loadGrammarLists } from '../src/text/grammar-lists';
 import { fittingSense, type SenseLine } from '../src/dictionary/sense-fit';
 
@@ -146,5 +146,40 @@ describe('a number after a preposition or "the"', () => {
     expect(classFromWordBefore('Under et ', 'nb', false, 'tre', ' sitter en rev.')).toBe(AFTER_ARTICLE);
     expect(classFromWordBefore('Fuglen bor i et stort ', 'nb', false, 'tre', ' ved elva.')).toBe(AFTER_ARTICLE);
     expect(classFromWordBefore('Et hus med ', 'nb', false, 'tre', ' rom')).not.toBe(AFTER_ARTICLE);
+  });
+});
+
+describe('a word after an article that may also be a pronoun', () => {
+  const read = (language: string, before: string, word: string, after: string) => classInSentence(before, language, word, after);
+
+  it('is a noun in French and Italian unless the words before put a verb there (la porte, il la porte)', async () => {
+    await Promise.all(['fr', 'it'].map(loadGrammarLists));
+    expect(read('fr', 'La ', 'porte', ' est fermée.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', 'Il regarde la ', 'montre', '.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', "Il demande l'", 'aide', ' de son père.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', 'Il la ', 'porte', ' sur son dos.')).toBeUndefined();
+    expect(read('fr', 'Elle ne les ', 'marque', ' pas.')).toBeUndefined();
+    expect(read('fr', "Il l’", 'aide', ' beaucoup.')).toBeUndefined();
+    expect(read('it', 'La ', 'porta', ' è chiusa.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', "J'ai lu les ", 'marques', ' de ses pas.')).toBe(NOUN_OR_NUMBER);
+    expect(read('fr', 'Il part sans le ', 'savoir', '.')).toBeUndefined();
+    expect(read('it', 'Una donna che la ', 'porta', ' via.')).toBeUndefined();
+    expect(read('it', 'Gli ', 'piace', ' il mare.')).toBeUndefined();
+    expect(read('it', 'Gli ', 'studi', '.')).toBe(NOUN_OR_NUMBER);
+  });
+
+  it('is only no verb before an ordinary word, which it may describe (la vecchia nave)', async () => {
+    await Promise.all(['fr', 'it', 'es'].map(loadGrammarLists));
+    expect(read('fr', 'Pendant la ', 'seconde', ' Guerre mondiale.')).toBe(NOT_A_VERB);
+    expect(read('it', 'Vide le ', 'vecchie', ' navi.')).toBe(NOT_A_VERB);
+    expect(read('es', 'Uno de los ', 'viejos', ' barcos.')).toBe(NOT_A_VERB);
+  });
+
+  it('is a noun in Spanish and Portuguese only after a preposition (de la llama, but La llama)', async () => {
+    await Promise.all(['es', 'pt'].map(loadGrammarLists));
+    expect(read('es', 'El calor de la ', 'llama', '.')).toBe(NOUN_OR_NUMBER);
+    expect(read('es', 'La ', 'llama', ' cada noche.')).toBeUndefined();
+    expect(read('es', 'El resto de la ', 'Unión', ' Europea.')).toBeUndefined();
+    expect(read('pt', 'Falou com a ', 'conta', ' na mão.')).toBe(NOUN_OR_NUMBER);
   });
 });
