@@ -195,7 +195,7 @@ describe('PhraseTranslation while files are fetched', () => {
     }
   });
 
-  it('under a word, says it in one short line with Try again and Google Translate, the reason kept whole', async () => {
+  it('under a word, says why and what to do, with Try again and Google Translate', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
       language.value = 'es';
@@ -203,8 +203,7 @@ describe('PhraseTranslation while files are fetched', () => {
       route.translate.mockImplementationOnce(() => new Promise<string>(() => {}));
       render(<PhraseTranslation text="El gato duerme." noun="sentence" onResize={() => {}} compact />);
       await vi.advanceTimersByTimeAsync(6_500);
-      const line = await screen.findByText('HiLight could not translate this.');
-      expect(line.getAttribute('title')).toMatch(/Could not reach the server/);
+      expect(await screen.findByText(/^Could not reach the server .* Check your connection and try again\.$/)).toBeTruthy();
       expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
       expect(screen.getByText('Google Translate')).toBeTruthy();
     } finally {

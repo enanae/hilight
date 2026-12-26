@@ -91,6 +91,13 @@ process, so add those up for what both tabs hold.
 The simulator has a Mac's memory: it neither freezes nor closes a tab out of sight, so it cannot show which of two tabs
 a real iPhone closes. Firefox and WebKitGTK can be measured in a cloud session itself (geckodriver and WebKitWebDriver).
 
+To measure without the app's service worker, end the pack with `-nosw`. With `-nofetch` the worker answers no requests,
+and with `-nokeep` it stores no word lists when the page asks. On 26 December 2026 a hidden tab with a finished Korean
+book grew by 135 to 195 MB in three runs with the whole worker, while the other tab loaded Japanese. It grew by about
+10 to 60 MB in one run without the worker, about 0 to 15 MB in one run with `-nofetch`, and 15 to 25 MB in one run with
+`-nokeep`. The worker is therefore the likely cause, but each kind of run without a part was made only once, and either
+part left out was enough. The lists stored for Japanese are only 149 KB, so they are not what fills the memory.
+
 ## The eight actions readers use most
 
 `eight-actions.js` times continuing to read, scrolling, tapping a word, giving it a level, Next word, closing the

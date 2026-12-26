@@ -41,7 +41,8 @@ import { usePartBehindKeyboard } from './use-part-behind-keyboard';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { LevelFilter } from './vocab/LevelFilter';
 import { ListFilter } from './vocab/ListFilter';
-import { KindRow, SearchField } from './vocab/TopBars';
+import { SearchField } from './SearchField';
+import { KindRow } from './vocab/TopBars';
 import { type RowProps } from './vocab/WordList';
 import { notes } from '../../notes/notes';
 import { lastInput } from '../input-modality';
@@ -328,7 +329,7 @@ export function VocabPanel(): JSX.Element {
   const menuActions = listMenu({ book, lang, refilter, startChoosing: choosing.startChoosing, showIgnored: ignored.show }, choices, listed);
   const searchRow = (
     <div class="vt-search-row">
-      <SearchField search={search} hint={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} phrases={showingPhrases} onSearch={(text) => refilter(() => setSearch(text))} />
+      <SearchField class="vocab-search" label={showingPhrases ? 'Search phrases' : 'Search words'} search={search} placeholder={searchHint(choices, { lang, bookMode, levelCounts, savedWords: listed.wordCount.total, levelNameOf })} onSearch={(text) => refilter(() => setSearch(text))} />
       {/* ⋯ beside the search, away from Close (SP4): Choose several (VT8) and Back up now. */}
       <ActionMenu name="More" actions={menuActions} class="vt-more" />
     </div>

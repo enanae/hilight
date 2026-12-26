@@ -88,13 +88,9 @@
   gap: var(--gap-buttons);
   align-items: center;
 }
-.vt-search-row > .vocab-search-field {
+.vt-search-row > .search-field {
   flex: 1;
   min-width: 0;
-}
-.vt-search-row .vocab-search {
-  min-height: var(--target-min);
-  border-radius: var(--radius);
 }
 .vt-share-waiting {
   position: relative;

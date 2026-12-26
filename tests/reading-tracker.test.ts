@@ -14,13 +14,15 @@ const ENDS = [
 ];
 const STORY_END = 9000;
 
-/** Screens of 1,200 characters looked at in turn, each after a jump or not; the entries read. */
-function walk(screens: { from: number; jumped?: boolean }[]): { read: Set<string>; finished: boolean } {
+/** Screens of 1,200 characters looked at in turn, each after a jump or not and a minute after the last; the entries read. */
+function walk(screens: { from: number; jumped?: boolean }[], secondsEach = 60): { read: Set<string>; finished: boolean } {
   let run: Run | null = null;
   const read = new Set<string>();
   let finished = false;
+  let now = 0;
   for (const { from, jumped = false } of screens) {
-    const step = readOn(run, { from, to: from + 1200 }, jumped, ENDS, STORY_END);
+    now += secondsEach * 1000;
+    const step = readOn(run, { from, to: from + 1200 }, jumped, ENDS, STORY_END, now);
     run = step.run;
     step.read.forEach((key) => read.add(key));
     finished ||= step.finished;
@@ -44,6 +46,18 @@ describe('reading on through a chapter', () => {
   it('ticks a short chapter read on into the next, not one landed on by a jump with its end already on screen', () => {
     expect(walk([{ from: 3100, jumped: true }]).read).toEqual(new Set());
     expect(walk([{ from: 3100, jumped: true }, { from: 3300 }]).read).toEqual(new Set(['1']));
+  });
+
+  it('ticks a chapter that fits on one screen once there was time to read it, not after a look at it', () => {
+    const opened = [{ from: 3100, jumped: true }, { from: 3100 }];
+    expect(walk(opened, 2).read).toEqual(new Set());
+    expect(walk(opened, 30).read).toEqual(new Set(['1']));
+  });
+
+  it('says when to look again at a chapter that fits on one screen', () => {
+    const { run, lookAgainAt } = readOn(null, { from: 3000, to: 4200 }, true, ENDS, STORY_END, 0);
+    expect(lookAgainAt).toBe(25_000);
+    expect(readOn(run, { from: 3000, to: 4200 }, false, ENDS, STORY_END, 25_000)).toMatchObject({ read: ['1'], lookAgainAt: null });
   });
 
   it('finishes the story only by reading on to its last page', () => {

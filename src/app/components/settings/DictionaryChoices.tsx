@@ -142,7 +142,7 @@ export function DictionaryLinkField(): JSX.Element | null {
         id={id}
         {...WEB_ADDRESS}
         class="input-full"
-        placeholder="https://api.example.com/{lang}/{word}"
+        placeholder="https://example.com/{lang}/{word}"
         value={url}
         aria-invalid={missing}
         aria-describedby={`${id}-hint`}
