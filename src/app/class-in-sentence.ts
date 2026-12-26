@@ -10,6 +10,7 @@ import { chineseClassInContext } from '../text/chinese-class-in-context';
 import { thaiClassInContext } from '../text/thai-class-in-context';
 import { vietnameseClassInContext } from '../text/vietnamese-class-in-context';
 import { NOT_A_VERB, classAfterArticleOrPronoun, classFromWordBefore, usualClass } from '../text/degree-words';
+import { QUESTION_WORD, isQuestionWord } from '../text/question-words';
 import { classByNeighbours } from '../text/verb-or-noun';
 import { wordClassInSentence } from '../text/english-word-class';
 import { grammarLists } from '../text/grammar-lists';
@@ -62,6 +63,7 @@ export function classInSentence(before: string, lang: string, word: string, afte
   const lower = word.toLowerCase();
   const vietnamese = primaryLanguage(lang) === 'vi' ? vietnameseClassInContext(lower, before, after) : undefined;
   if (vietnamese) return vietnamese;
+  if (isQuestionWord(before, lang, word, after)) return QUESTION_WORD;
   const isGrammarWord = grammarWords(lang);
   const grammarWord = isGrammarWord(lower);
   if (primaryLanguage(lang) === 'ar' && !grammarWord && ARABIC_ARTICLE.test(lower) && !ARABIC_NOT_ARTICLE.has(lower)) return lower.startsWith('ال') && followsItsNoun(before) ? ADJECTIVE_OF_ITS_NOUN : NOUN_OR_ADJECTIVE;

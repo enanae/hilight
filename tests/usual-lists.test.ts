@@ -13,7 +13,7 @@ const LISTS = {
   ar: '5 a5f5587b3e07',
   da: '3 db42ce24eaaf',
   de: '2 62ea1af00cb0',
-  es: '2 5384b17008d4',
+  es: '2 2fbb7bad2d8b',
   fi: '1 2f69e43797a1',
   fr: '2 25d1fa696167',
   hi: '2 0fd2f1cbe0e9',

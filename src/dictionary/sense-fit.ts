@@ -13,6 +13,7 @@ import { englishBase, sameBase as same } from './english-forms';
 import { MOST_WORDS, farApart } from './word-by-translation';
 import { ADJECTIVE_OF_ITS_NOUN, BEFORE_NOUN } from '../text/degree-words';
 import { NO_MEASURE_WORD } from '../text/chinese-class-in-context';
+import { QUESTION_WORD } from '../text/question-words';
 import { ANY_BUT_VERB } from '../text/verb-or-noun';
 import { isMadeFrom } from './arabic-word-class';
 import { isLetterName } from './letter-names';
@@ -240,6 +241,7 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
   if (wordClass === BEFORE_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'numeral') ?? placesInClass(senses, 'noun');
   if (wordClass === ADJECTIVE_OF_ITS_NOUN) return placesInClass(senses, 'adjective') ?? placesInClass(senses, 'noun or adjective');
   if (wordClass === ANY_BUT_VERB) return orNull(senses.flatMap((sense, i) => (VERB_SECTIONS.has(sense.partOfSpeech.toLowerCase()) ? [] : [i])));
+  if (wordClass === QUESTION_WORD) return orNull(senses.flatMap((sense, i) => (sense.ownSense && ASKS.test(sense.text) ? [i] : [])));
   const sections = wordClass ? SECTIONS_OF_CLASS[wordClass.toLowerCase()] : undefined;
   if (!sections) return null;
   // The analyser's own sense was picked for the word as that class (Korean 창 "window", not the noun "spear").
@@ -249,6 +251,8 @@ function placesInClass(senses: readonly SenseLine[], wordClass: string | null | 
 }
 
 const VERB_SECTIONS: ReadonlySet<string> = new Set(['verb', 'auxiliary']);
+/** HiLight's own "what", "how", "why", "(with) what", "which, what kind of" and "who (in a question)". */
+const ASKS = /^(?:\(?with\)? )?(?:what|how|why|which, what kind|who \(in a question)\b/u;
 const orNull = (places: number[]): number[] | null => (places.length > 0 ? places : null);
 
 /**
