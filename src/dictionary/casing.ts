@@ -17,6 +17,7 @@
 import { isBookName } from '../text/book-names';
 import type { Definition, DictionaryEntry } from '../types';
 import { primaryLanguage } from '../text/word-key';
+import listedEveryday from './everyday-words-en.txt?raw';
 
 /**
  * How a word is asked for: in lower case, capitalised first, both ways, or (`inside`) in lower case for an English
@@ -65,13 +66,21 @@ export function opensSentenceAt(text: string, at: number): boolean {
 }
 
 /**
+ * English names whose lower-case word is hardly ever printed with a capital (john "a toilet", peter "penis", mr
+ * "millirem"): they are the name wherever they stand, also in a text too short to show it (isBookName).
+ */
+const SURELY_NAMES: ReadonlySet<string> = new Set(
+  'alfredo barb bernard bob bobby carol chuck craig dick don frank gary gene glen harry jack jane jay jean jeff jim jimmy joan john johnny johnson kit mac mike mr mrs ms nancy nick pat paul peter rob ron sue ted thomas tim tom tommy tony wade warren'.split(' '),
+);
+
+/**
  * How a word printed as `printed` is looked up; null without a capital in print, or where the word is asked for as
  * it is. German: as above. Other languages with capitals: a word printed with a capital inside a sentence is most
  * often a name, so its capitalised page is asked for first, then the word in lower case when that page has no entry
  * in the language (first-page check, 8 Dec: French Claire was "clear", Russian Том "volume", not the names). At the
  * start of a sentence the capital says nothing, and the word is asked for in lower case only. Every language: one of
  * the open book's names (text/book-names.ts) is asked for by its capitalised page first wherever it stands, also at
- * the start of a sentence. Every language: a word with more than one capital is asked for as printed first; one all in
+ * the start of a sentence; so are a few English names (SURELY_NAMES). Every language: a word with more than one capital is asked for as printed first; one all in
  * capitals only after words in lower case (`before`), since in a heading in capitals it may be any word.
  */
 export function lookupCasing(
@@ -95,6 +104,7 @@ export function lookupCasing(
   if (locale === 'de') return { casing: opening === false ? 'capital' : 'either', capital };
   // English gives ordinary words a capital in names of several words (Supreme Court, City Council, the Herald): both
   // pages are looked up, and ordinaryOrName says which comes first.
+  if (locale === 'en' && SURELY_NAMES.has(word)) return { casing: 'capital', capital };
   if (locale === 'en' && opening === false) return { casing: 'either', capital };
   return opening === false ? { casing: 'capital', capital } : null;
 }
@@ -117,7 +127,11 @@ const ownMeanings = (entry: DictionaryEntry) => entry.definitions.some((d) => !d
  */
 export function bothCasings(lower: DictionaryEntry | null, capital: DictionaryEntry | null): DictionaryEntry | null {
   if (!lower || !capital) return lower ?? capital;
-  const [first, second] = ownMeanings(lower) ? [lower, capital] : [capital, lower];
+  return ownMeanings(lower) ? oneAfterOther(lower, capital) : oneAfterOther(capital, lower);
+}
+
+/** The first entry, with the second's meanings and its dictionary form's after its own, then the second's form lines, without repeats. */
+function oneAfterOther(first: DictionaryEntry, second: DictionaryEntry): DictionaryEntry {
   const seen = new Set([...first.definitions, ...(first.lemmaDefinitions ?? [])].map((d) => d.text));
   const fresh = (d: Definition) => !seen.has(d.text) && (seen.add(d.text), true);
   // The other casing's lines are from other entries than the first's, whatever their place on its own page.
@@ -136,6 +150,12 @@ const NAME_LINE = /\b(?:surname|given name|nickname|diminutive|place|city|town|v
 
 const nameLine = (d: Definition) => d.partOfSpeech.toLowerCase() === 'proper noun' && NAME_LINE.test(d.text);
 
+/** The English words that are most often the ordinary word also with a capital: the Navy, Save the Children (see the file). */
+const EVERYDAY_WORDS: ReadonlySet<string> = new Set(listedEveryday.replace(/^#.*$/gmu, '').split(/\s+/u).filter(Boolean));
+
+/** Whether the entry explains the word: with meanings of its own, or those of the word it is a form of (children: child). */
+const explains = (entry: DictionaryEntry) => ownMeanings(entry) || (entry.lemmaDefinitions ?? []).length > 0;
+
 /**
  * The entry of an English word printed with a capital inside a sentence (English words review, 15 Dec 2026). English
  * prints ordinary words with a capital inside names of several words, and their capitalised pages tell only of people
@@ -143,6 +163,8 @@ const nameLine = (d: Definition) => d.partOfSpeech.toLowerCase() === 'proper nou
  * surname" before a president's name. On text never used before, the ordinary word was the help needed about three
  * times in four where the capitalised page was only names (UD GUM, 1,100 words).
  *
+ * - An everyday word (Navy, League, Children): the lower-case word first, whatever the capitalised page says, which was
+ *   "A female given name" for "the Navy" and "A surname" for "the Premier League" (26 Dec 2026).
  * - The capitalised page has other lines too (May "the fifth month", Lord, God), or none of its own: it alone, as before.
  * - Its first line is a given name (Bill, Jean, Nick): a person far more often than the word, so it alone, as before.
  * - Only names, and the lower-case page has definitions of its own: the lower-case word first (court "a tribunal"),
@@ -152,8 +174,9 @@ const nameLine = (d: Definition) => d.partOfSpeech.toLowerCase() === 'proper nou
  */
 export function ordinaryOrName(lower: DictionaryEntry | null, capital: DictionaryEntry | null): DictionaryEntry | null {
   if (!capital || !lower) return capital ?? lower;
+  if (EVERYDAY_WORDS.has(lower.word) && explains(lower)) return oneAfterOther(lower, capital);
   const own = capital.definitions.filter((d) => !d.formOf);
   const onlyNames = own.length > 0 && own.every(nameLine) && !/given name/iu.test(own[0]!.text);
-  return onlyNames && ownMeanings(lower) ? bothCasings(lower, capital) : capital;
+  return onlyNames && ownMeanings(lower) ? oneAfterOther(lower, capital) : capital;
 }
 
