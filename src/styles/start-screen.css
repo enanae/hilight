@@ -398,7 +398,6 @@
   font: inherit;
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 .start-recent-text {
@@ -685,7 +684,6 @@ nav.start-group-card {
   font: 400 17px / 22px var(--font-ui);
   text-align: start;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
 }
 
 /* The round's row (practice-round.ts) can run to two lines on a phone: room above and below them, as in iOS lists. */
@@ -758,10 +756,13 @@ nav.start-group-card {
   line-height: 1.45;
   color: var(--text);
 }
-.start-copies-now {
+.start-copies-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap-buttons);
   margin-top: var(--gap-rows);
 }
-/* The risk to words in no backup (Ane, 15 Dec): a warning, so in the warning colour, with the alert icon. */
+/* Many words that the browser deletes after a week, in no backup (Ane, 15 Dec): in the warning colour, with the alert icon. */
 .start-copies-risk {
   display: flex;
   align-items: flex-start;
@@ -770,10 +771,6 @@ nav.start-group-card {
   line-height: 1.45;
   font-weight: 600;
   color: var(--danger);
-}
-/* A new reader's few words: the same sign, in ink, as the red one frightened them (interviews, 24 Dec 2026). */
-.start-copies-risk-few {
-  color: var(--text);
 }
 .start-copies-risk .icon {
   flex: none;

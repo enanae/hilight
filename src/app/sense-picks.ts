@@ -52,6 +52,18 @@ export function cleanSensePicks(value: unknown): Picks | undefined {
 /** A stored key split into its language and word. */
 const wordOfKey = (key: string): [language: string, word: string] => [key.slice(0, key.indexOf('\u0000')), key.slice(key.indexOf('\u0000') + 1)];
 
+/** The words with a picked meaning, by language. */
+export function pickedWords(): ReadonlyMap<string, readonly string[]> {
+  const words = new Map<string, string[]>();
+  for (const key of Object.keys(picks.value)) {
+    const [language, word] = wordOfKey(key);
+    const known = words.get(language);
+    if (known) known.push(word);
+    else words.set(language, [word]);
+  }
+  return words;
+}
+
 /** The picks, each under the spelling its word is saved in (word-key.ts). Of several for one word, the pick of a spelling in `first` stays, else that of the saved spelling. */
 function keyed(all: Picks, first: ReadonlySet<string> = new Set()): Picks {
   const placed = Object.entries(all).map(([key, sense]) => {

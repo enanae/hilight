@@ -105,6 +105,8 @@ async function start(): Promise<void> {
   tellUnexpectedClose(lastTitle(), { reopen: () => void part.restoreLastBook(), resume: () => void import('./app/analysers').then((m) => m.resumeAnalyser(language.value)) });
   reportStarted();
   void keepStoredData().then((kept) => tellIfDataNotKept(kept, (at) => void import('./app/backup').then((m) => m.downloadBackup(undefined, at))));
+  // Definitions the reader picked stay picked where HiLight has changed their text.
+  void import('./app/reworded-picks').then((m) => m.followRewordedPicks());
   // Room on the device (R22 mats-2): copies of words no longer needed go, and a nearly full device is said before saves fail.
   void import('./app/space').then((m) => {
     m.dropOldWordCopies();

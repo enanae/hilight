@@ -159,7 +159,7 @@
   padding: 0;
   border: solid var(--border);
   border-width: 1px 0 0;
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  border-radius: var(--layer-radius) var(--layer-radius) 0 0;
   background: var(--surface);
   box-shadow: var(--shadow-up);
 }
@@ -264,7 +264,7 @@
     z-index: calc(var(--z-menu) + 1);
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
     transform: translateY(calc(100% + 24px));
     visibility: hidden;
@@ -315,7 +315,7 @@
     max-height: min(var(--low-sheet-max), calc(100% - var(--hl-head-h)));
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
   }
 }
@@ -448,7 +448,6 @@
    own layers in vocab-layout.css. */
 .frame-page:not(.vocab-panel),
 .frame-sheet {
-  --layer-radius: 20px;
   background: var(--desk);
 }
 .frame-page:not(.vocab-panel) > .frame-head,
@@ -463,7 +462,7 @@
 }
 /* The paper's rounded top: two desk-toned corners hung under the title row, over the paper's first 20 px. Drawn on
    the title row rather than as the scrolling part's own radius, which Chrome paints black behind a pinned (sticky)
-   child such as Text's book card. */
+   child such as Text's book card. The book's name and Vocabulary's heads draw them the same way. */
 .frame-page:not(.vocab-panel) > .frame-head,
 .frame-sheet > .frame-head {
   position: relative;
@@ -472,21 +471,33 @@
 .frame-page:not(.vocab-panel) > .frame-head::before,
 .frame-page:not(.vocab-panel) > .frame-head::after,
 .frame-sheet > .frame-head::before,
-.frame-sheet > .frame-head::after {
+.frame-sheet > .frame-head::after,
+.running-head::before,
+.running-head::after,
+.vocab-scroll > .vocab-header.frame-head::before,
+.vocab-scroll > .vocab-header.frame-head::after,
+.vt-word-top::before,
+.vt-word-top::after {
   content: '';
   position: absolute;
-  top: 100%;
+  top: calc(100% + var(--corners-down, 0px));
   width: var(--layer-radius);
   height: var(--layer-radius);
   pointer-events: none;
 }
 .frame-page:not(.vocab-panel) > .frame-head::before,
-.frame-sheet > .frame-head::before {
+.frame-sheet > .frame-head::before,
+.running-head::before,
+.vocab-scroll > .vocab-header.frame-head::before,
+.vt-word-top::before {
   left: 0;
   background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
 }
 .frame-page:not(.vocab-panel) > .frame-head::after,
-.frame-sheet > .frame-head::after {
+.frame-sheet > .frame-head::after,
+.running-head::after,
+.vocab-scroll > .vocab-header.frame-head::after,
+.vt-word-top::after {
   right: 0;
   background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
 }
@@ -606,7 +617,7 @@
     padding-top: 0;
     border: solid var(--border);
     border-width: 1px 0 0;
-    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-radius: var(--layer-radius) var(--layer-radius) 0 0;
     box-shadow: var(--shadow-up);
   }
   .frame-page.frame-low > .frame-handle {

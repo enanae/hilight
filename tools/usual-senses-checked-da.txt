@@ -521,6 +521,7 @@ overveje	Verb	to consider
 overvældende	Adjective	overwhelming
 overvære	Verb	to attend, to watch
 ovre	Adverb	over (derovre: over there)
+par	Noun	pair, couple (et par: a few)
 parti	Noun	party (political); match, game
 passe	Verb	to look after; to fit, to suit
 passende	Adjective	suitable
@@ -639,6 +640,7 @@ skønt	Conjunction	although
 skønt	Adjective	lovely
 slap	Verb	escaped, got away; let go
 slap	Adjective	loose, limp
+slappe	Verb	to loosen (slappe af: to relax)
 slet	Adverb	at all (slet ikke: not at all)
 slette	Verb	to delete
 slettet	Verb	deleted
@@ -679,6 +681,7 @@ stemme	Verb	to vote; to be right
 stige	Verb	to rise, to climb
 stige	Noun	ladder
 stigende	Adjective	rising, increasing
+stik	Noun	stab, sting; plug (holde stik: to hold true)
 stikke	Verb	to stick, to sting, to stab
 stille	Verb	to put, to place
 stille	Adjective	quiet, still

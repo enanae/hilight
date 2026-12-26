@@ -1,7 +1,7 @@
 {
-  "branch": "claude/project-thread-hnr5mb",
-  "why": "A tab closed by the phone comes back with its own book: kept in the history entry too, since sessionStorage was empty",
+  "branch": "claude/project-thread-et4qiv",
+  "why": "The note in Practice on a normal iPhone, after the finger tool stopped halfway in the last run",
   "runs": [
-    { "probe": "two-tabs.js", "pack": "ko-ja-busy-closed" }
+    { "probe": "typing.js", "pack": "es-low" }
   ]
 }

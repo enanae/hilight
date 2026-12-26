@@ -14,31 +14,17 @@
 
 /* --- The running head: the book's name in small type; it opens the shelf. ---
    Layer look A (guidelines GB2): the name sits on the desk tone with no line under it, and the page below is a sheet
-   of paper with a rounded top, drawn as two desk-toned corners hung under the head (as panel-frame.css does). */
+   of paper with a rounded top, drawn as two desk-toned corners hung under the head (panel-frame.css). */
 .running-head {
-  --layer-radius: 20px;
+  /* Under the shelf too, while it is open: the page's paper starts below the books (--shelf-h, RunningHead.tsx). */
+  --corners-down: var(--shelf-h, 0px);
   position: relative;
   z-index: var(--z-menu);
   flex: none;
 }
 .running-head::before,
 .running-head::after {
-  content: '';
-  position: absolute;
-  /* Under the shelf too, while it is open: the page's paper starts below the books (--shelf-h, RunningHead.tsx). */
-  top: calc(100% + var(--shelf-h, 0px));
-  width: var(--layer-radius);
-  height: var(--layer-radius);
-  pointer-events: none;
   transition: top var(--dur-panel) var(--ease-arrive);
-}
-.running-head::before {
-  left: 0;
-  background: radial-gradient(circle at 100% 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
-}
-.running-head::after {
-  right: 0;
-  background: radial-gradient(circle at 0 100%, transparent calc(var(--layer-radius) - 0.5px), var(--desk) var(--layer-radius));
 }
 
 .running-head-title {

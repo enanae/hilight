@@ -29,8 +29,11 @@ export function afterArticleOrPronoun(before: string, lang: string): boolean {
   return last !== undefined && grammarLists(lang).has('articles-or-pronouns', last);
 }
 
-/** The class the analysers name a noun by; see SECTIONS_OF_CLASS in sense-fit.ts. */
-export const AFTER_ARTICLE = 'noun';
+/**
+ * The class after an article or a preposition; see SECTIONS_OF_CLASS in sense-fit.ts. A number stands there too: Spanish
+ * dos in "con dos minaretes" was "dung", a child's word, and cuatro in "con cuatro años" a guitar.
+ */
+export const AFTER_ARTICLE = 'noun or number';
 
 /** The class the analysers name a verb by; see SECTIONS_OF_CLASS in sense-fit.ts. */
 export const BEFORE_INFINITIVE = 'verb';

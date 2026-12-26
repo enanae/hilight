@@ -37,6 +37,7 @@ import { PhraseView } from './vocab/PhraseView';
 import { usePhraseForms } from './vocab/use-phrase-forms';
 import { useCompactBar } from './vocab/use-fold';
 import { useFoldingBars } from './vocab/use-folding-bars';
+import { usePartBehindKeyboard } from './use-part-behind-keyboard';
 import { BARS_BESIDE_LIST, PHONE_UPRIGHT, SIDE_BY_SIDE, useMediaQuery } from '../use-media';
 import { LevelFilter } from './vocab/LevelFilter';
 import { ListFilter } from './vocab/ListFilter';
@@ -297,6 +298,7 @@ export function VocabPanel(): JSX.Element {
   const searchBelow = useMediaQuery(PHONE_UPRIGHT) && inScroll;
   // A search being typed keeps them in sight.
   const barsFolded = useFoldingBars(listScroll, open && searchBelow && search === '');
+  const behindKeyboard = usePartBehindKeyboard(panelElement, '.vocab-search', open);
   const shortcuts = useRef<HTMLSpanElement>(null);
   useCompactBar(listScroll, shortcuts, open && inScroll && !searchBelow);
   const reading = bookMode && scan && !index ? (scan.progress > 0 ? `Reading through the book… ${percentText(scan.progress)}` : 'Reading through the book…') : '';
@@ -360,7 +362,8 @@ export function VocabPanel(): JSX.Element {
     <div
       ref={panelElement}
       id="vocab-panel"
-      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '')}
+      class={'vocab-panel frame frame-page frame-footline-closes' + (open ? ' open' : '') + (entryGroup ? ' showing-entry' : '') + (wordBeside ? ' side-by-side' : '') + (behindKeyboard ? ' above-keyboard' : '')}
+      style={behindKeyboard ? { '--behind-keyboard': `${behindKeyboard}px` } : undefined}
       inert={!open}
       role="region"
       aria-labelledby="vocab-panel-title"
@@ -397,39 +400,37 @@ export function VocabPanel(): JSX.Element {
         )}
         {!showingPhrases && <IgnoredRow lang={lang} names={listed.names} open={ignored.open} asked={ignored.asked} onToggle={ignored.toggle} />}
       </div>
-      {(
-        <div class="vt-bottom vt-bar" inert={covered || reviewing}>
-          {chosen ? (
-            <>
-              <ReasonLine reason={chosen.size === 0 ? 'Tick words in the list first' : null} />
-              <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
-                Give them a level…
-              </button>
-            </>
-          ) : (
+      <div class="vt-bottom vt-bar" inert={covered || reviewing}>
+        {chosen ? (
           <>
-          {searchBelow && (
-            <div class={barsFolded ? 'vt-thumb-bars vt-thumb-bars-folded' : 'vt-thumb-bars'} inert={barsFolded}>
-              <div class="vt-thumb-bars-inner">
-                {searchRow}
-                {kindRow}
-              </div>
-            </div>
-          )}
-          <LevelFilter
-            config={config}
-            what={showingPhrases ? 'phrases' : 'words'}
-            counts={levelCounts}
-            inBook={bookMode && !showingPhrases}
-            filter={filter}
-            onFilter={(value) => refilter(() => setFilter(value))}
-            knownLeftOut={!showingPhrases && order === 'frequent'}
-            lists={showingPhrases ? undefined : <ListFilter lists={readerLists} shown={shownList?.id ?? null} onShow={(id) => refilter(() => (setListShown(id), setListEdit(null)))} />}
-          />
+            <ReasonLine reason={chosen.size === 0 ? 'Tick words in the list first' : null} />
+            <button type="button" class="btn btn-primary vt-give-level" disabled={chosen.size === 0} onClick={() => setReviewing(true)}>
+              Give them a level…
+            </button>
           </>
-          )}
-        </div>
-      )}
+        ) : (
+        <>
+        {searchBelow && (
+          <div class={barsFolded ? 'vt-thumb-bars vt-thumb-bars-folded' : 'vt-thumb-bars'} inert={barsFolded}>
+            <div class="vt-thumb-bars-inner">
+              {searchRow}
+              {kindRow}
+            </div>
+          </div>
+        )}
+        <LevelFilter
+          config={config}
+          what={showingPhrases ? 'phrases' : 'words'}
+          counts={levelCounts}
+          inBook={bookMode && !showingPhrases}
+          filter={filter}
+          onFilter={(value) => refilter(() => setFilter(value))}
+          knownLeftOut={!showingPhrases && order === 'frequent'}
+          lists={showingPhrases ? undefined : <ListFilter lists={readerLists} shown={shownList?.id ?? null} onShow={(id) => refilter(() => (setListShown(id), setListEdit(null)))} />}
+        />
+        </>
+        )}
+      </div>
       {/* The one Close, at the bottom where ⋯ was, with the step back beside it in an entry (round E, CF2, CF3). On a
           computer with a book open the footline's Close does it (Frame A): the row is not drawn there (panel-frame.css). */}
       <FrameLastRow onClose={close} back={null} closeName="Close vocabulary" />

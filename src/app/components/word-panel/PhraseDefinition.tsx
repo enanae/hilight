@@ -12,6 +12,7 @@ import type { DefinitionSource } from '../../../phrases/definition';
 import { lookUpPhrase } from '../../../phrases/dictionary';
 import { translationState, type NoTranslation } from '../../../phrases/why-none';
 import { targetLanguage, translationSupport } from '../../../translate/translator';
+import { OWN_WORDS } from '../../typing-help';
 
 /** The small label beside a definition that names where it came from (PD1). */
 export function SourceLabel({ source }: { source: DefinitionSource }): JSX.Element {
@@ -138,9 +139,8 @@ export function DefinitionBox({
         type="text"
         value={text}
         enterKeyHint="done"
-        autoComplete="off"
+        {...OWN_WORDS}
         placeholder={placeholder}
-        dir="auto"
         aria-label="Your definition"
         onInput={(event) => setText(event.currentTarget.value)}
         onKeyDown={(event) => {

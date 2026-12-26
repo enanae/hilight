@@ -33,6 +33,11 @@ describe('the fields a reader types in', () => {
     expect(editable).toEqual([]);
   });
 
+  it('leave words of the book as they are typed, whatever the language of the keyboard', () => {
+    const corrected = TEXT_FIELDS.filter((field: { bookWords?: boolean; component: string }) => field.bookWords && !fieldsIn(readFileSync(join(APP, field.component), 'utf8')).some((tag) => tag.includes('{...LEARNED_WORD}')));
+    expect(corrected).toEqual([]);
+  });
+
   it('have the size of their letters from text-fields.css alone', () => {
     const elsewhere = readdirSync(STYLES)
       .filter((file) => file.endsWith('.css') && file !== 'text-fields.css')

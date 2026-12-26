@@ -8,6 +8,7 @@
 import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { createList, LIST_NAME_MAX, listsOf, listsVersion, setOnList, wordLists } from '../../vocab/word-lists';
+import { OWN_WORDS } from '../typing-help';
 
 interface Props {
   lang: string;
@@ -76,6 +77,7 @@ export function ListsPicker({ lang, item, onResize, onClose }: Props): JSX.Eleme
             ref={field}
             class="lists-picker-field"
             type="text"
+            {...OWN_WORDS}
             aria-label="Name of the new list"
             placeholder="Name of the new list"
             maxLength={LIST_NAME_MAX}
