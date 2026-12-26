@@ -1,7 +1,7 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "The places with the phone turned on its side, again: the Mac was so slow that the walk gave up before it began",
+  "why": "Every field on a phone on its side, with the card that takes the room above the keyboard",
   "runs": [
-    { "probe": "safari-walk.js", "pack": "es-turned" }
+    { "probe": "typing.js", "pack": "es-side" }
   ]
 }
