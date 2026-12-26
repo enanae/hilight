@@ -62,14 +62,13 @@ export const BEFORE_A_LONG_BREAK = 'Make a backup before you stay away from HiLi
 
 /** Why: said under BEFORE_A_LONG_BREAK. */
 export function whyBeforeALongBreak(clues: RiskClues): string {
-  const browser = isSafari(clues.userAgent) ? 'Safari' : 'This browser';
-  return `${browser} deletes a website’s data after seven days without a visit. With a backup, you can get your words back.`;
+  return `In ${browserHere(clues)}, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.`;
 }
 
 /** Once every word is in a backup: where to keep the file, and what to do after a long break where the words are deleted. */
 export function onceBackedUp(clues: RiskClues): string {
-  const keep = `Keep a copy of the file somewhere else too, such as in an email to yourself, in case ${deviceHere(clues.device)} is lost or breaks.`;
-  return deletesAfterSevenDays(clues) ? `${keep} If your words are gone after a long break, this page will show a Restore from backup button.` : keep;
+  const keep = `Keep a copy of the backup file somewhere else too, such as in an email to yourself, in case ${deviceHere(clues.device)} is lost or breaks.`;
+  return deletesAfterSevenDays(clues) ? `${keep} If your words are gone after a long break, there will be a Restore from backup button on this page.` : keep;
 }
 
 /**
@@ -81,14 +80,14 @@ export function onceBackedUp(clues: RiskClues): string {
 export function whyBackUp({ device, place, standalone }: RiskClues): string {
   const here = deviceHere(device);
   if (place === 'ios-home-screen' || standalone) return `With a backup, you can get them back if ${here} is lost or breaks.`;
-  return `With a backup, you can get them back if ${here} is lost or breaks, or if the browser’s data is deleted.`;
+  return `With a backup, you can get them back if ${here} is lost or breaks, or if the data in this browser is deleted.`;
 }
 
 /** Where the words are, with their number while they are few: "Your 12 words are saved only in Safari on this Mac." */
 export function wordsHere(clues: RiskClues, words: number): string {
   if (words === 0 || words >= MUCH_TO_LOSE) return whereWordsAre(clues);
   const place = whereWordsAre(clues).replace(/^Your words are /, '');
-  return words === 1 ? `Your one word is ${place}` : `Your ${words} words are ${place}`;
+  return words === 1 ? `Your word is ${place}` : `Your ${words} words are ${place}`;
 }
 
 /** This page's clues. */

@@ -54,7 +54,7 @@ describe('the start page line (story KW6)', () => {
     vi.stubGlobal('navigator', { ...navigator, userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1', maxTouchPoints: 5 });
     countChanges(12, () => true, () => {});
     const few = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(few.container.querySelector('.start-copies')?.textContent).toContain('Make a backup before you stay away from HiLight for more than a week.Safari deletes a website’s data after seven days without a visit. With a backup, you can get your words back.');
+    expect(few.container.querySelector('.start-copies')?.textContent).toContain('Make a backup before you stay away from HiLight for more than a week.In Safari, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.');
     expect(few.container.querySelector('.start-copies-risk')).toBeNull();
     few.unmount();
     countChanges(100, () => true, () => {});
@@ -68,11 +68,11 @@ describe('the start page line (story KW6)', () => {
     countChanges(46, () => true, () => {});
     const { container, unmount } = render(<StartScreen hidden={false} onBrowse={() => {}} />);
     expect(container.querySelector('.start-copies-risk')).toBeNull();
-    expect(container.querySelector('.start-copies')?.textContent).toContain('With a backup, you can get them back if this computer is lost or breaks, or if the browser’s data is deleted.');
+    expect(container.querySelector('.start-copies')?.textContent).toContain('With a backup, you can get them back if this computer is lost or breaks, or if the data in this browser is deleted.');
     unmount();
     backupMade(Date.now());
     const after = render(<StartScreen hidden={false} onBrowse={() => {}} />);
-    expect(after.container.querySelector('.start-copies')?.textContent).toContain('All your words are in it.Keep a copy of the file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks.');
+    expect(after.container.querySelector('.start-copies')?.textContent).toContain('All your words are in it.Keep a copy of the backup file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks.');
   });
 
   it('counts days by the calendar', () => {

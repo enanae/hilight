@@ -420,6 +420,9 @@
 /* Pages after the book's end (a free book's "About this book"): the way to them stands on the end's darker tone, which
    otherwise stopped above it and left a strip of the page (26 Dec 2026). */
 .hl-chapter-end-row:has(.hl-book-end) ~ .hl-banner-row-end {
+  /* Over the foot of the band's shadow. */
+  position: relative;
+  z-index: 1;
   background: var(--desk-deep);
 }
 /* A button that does not apply, or is not known yet, keeps its room: the text stays where it is when the other appears. */

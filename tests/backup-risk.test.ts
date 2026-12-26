@@ -25,15 +25,15 @@ describe('the risk to words in no backup', () => {
   it('names Safari and its seven days on a Mac, even when Safari promised to keep the data', () => {
     expect(whereWordsAre(clues({}))).toBe('Your words are saved only in Safari on this computer.');
     expect(deletesAfterSevenDays(clues({ kept: true }))).toBe(true);
-    expect(whyBeforeALongBreak(clues({}))).toBe('Safari deletes a website’s data after seven days without a visit. With a backup, you can get your words back.');
-    expect(onceBackedUp(clues({}))).toBe('Keep a copy of the file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks. If your words are gone after a long break, this page will show a Restore from backup button.');
+    expect(whyBeforeALongBreak(clues({}))).toBe('In Safari, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.');
+    expect(onceBackedUp(clues({}))).toBe('Keep a copy of the backup file somewhere else too, such as in an email to yourself, in case this computer is lost or breaks. If your words are gone after a long break, there will be a Restore from backup button on this page.');
   });
 
   it('names the seven days in any browser tab on an iPhone, which all share Safari’s rule', () => {
     const chrome = clues({ userAgent: IPHONE_CHROME, place: 'ios-browser', device: 'iPhone' });
     expect(deletesAfterSevenDays(clues({ userAgent: IPHONE_SAFARI, place: 'ios-browser', device: 'iPhone' }))).toBe(true);
     expect(deletesAfterSevenDays(chrome)).toBe(true);
-    expect(whyBeforeALongBreak(chrome)).toBe('This browser deletes a website’s data after seven days without a visit. With a backup, you can get your words back.');
+    expect(whyBeforeALongBreak(chrome)).toBe('In this browser, data from a website is deleted after seven days without a visit. With a backup, you can get your words back.');
   });
 
   it('names the device alone for HiLight on the Home Screen or in the Dock, where no browser is in sight', () => {
@@ -47,12 +47,12 @@ describe('the risk to words in no backup', () => {
   it('says what a backup is for in every other browser, and never that the browser may delete the words', () => {
     const firefox = clues({ userAgent: WINDOWS_FIREFOX, device: 'Windows computer' });
     expect(deletesAfterSevenDays(firefox)).toBe(false);
-    expect(whyBackUp(firefox)).toBe('With a backup, you can get them back if this computer is lost or breaks, or if the browser’s data is deleted.');
+    expect(whyBackUp(firefox)).toBe('With a backup, you can get them back if this computer is lost or breaks, or if the data in this browser is deleted.');
   });
 
   it('counts the words while they are few', () => {
     const firefox = clues({ userAgent: WINDOWS_FIREFOX, device: 'Windows computer' });
-    expect(wordsHere(firefox, 1)).toBe('Your one word is saved only in this browser on this computer.');
+    expect(wordsHere(firefox, 1)).toBe('Your word is saved only in this browser on this computer.');
     expect(wordsHere(firefox, 12)).toBe('Your 12 words are saved only in this browser on this computer.');
     expect(wordsHere(firefox, 0)).toBe('Your words are saved only in this browser on this computer.');
     expect(wordsHere(firefox, 4_000)).toBe('Your words are saved only in this browser on this computer.');
