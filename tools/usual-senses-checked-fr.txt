@@ -317,7 +317,6 @@ logique	Adjective	logical
 logique	Noun	logic
 loisir	Noun	leisure, free time; hobby
 long	Adjective	long
-long	Noun	length (le long de: along)
 lors	Adverb	(lors de) during, at the time of
 lunette	Noun	(in the plural) glasses; telescope
 légèrement	Adverb	slightly; lightly
