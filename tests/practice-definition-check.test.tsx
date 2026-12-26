@@ -106,9 +106,9 @@ describe('checking a definition while practising (PD1 to PD7)', () => {
     const asked = { language: 'zh', word: '地' };
     pickSense('zh', '地', 'Particle indicating the preceding word is used as an adverb.');
     expect(entryShowing(DI, asked, null).definitions[0]?.readings).toEqual(['de', 'di']);
-    // One the dictionary no longer has is still the reader's.
+    // One the dictionary no longer has is not used.
     pickSense('zh', '地', 'no such sense');
-    expect(entryShowing(DI, asked, null).definitions[0]?.text).toBe('no such sense');
+    expect(entryShowing(DI, asked, null).definitions[0]?.text).toBe('earth');
     forgetPick('zh', '地');
   });
 

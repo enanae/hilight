@@ -123,8 +123,8 @@ export function WordPanelBody(props: {
   const keptName = keptAlone || (keptWhole && looksLikeName(lang, popup, printed));
   // Never for a name: the translation's words around a name are not its definition ("Thuli has short", round 9).
   const machine = result !== null && (senses.length === 0 || fitsNone || keptWhole) && !keptName && !looksLikeName(lang, popup, printed) ? (keptWhole ? printed : wordFromSentence(translations)) : null;
-  // A pick is kept by itself (picked-definition.ts).
-  const remembers = own.sense !== null && !keptName && machine === null && !picked && range === null;
+  // A picked one too: the dictionary may not have it (頭 as a counter is HiLight's own), and Vocabulary then has it from here.
+  const remembers = own.sense !== null && !keptName && machine === null && range === null;
   useRememberedDefinition(lang, popup.word, around?.sentence ?? null, remembers ? { text: own.sense!.text, settled: own.chosen, reading: unusualReading(popup) } : null);
   const name = useLineName(popup, span, low ? result : null, keptName || keptWhole ? false : senses.length > 0 || definitionFound(result));
   // The low line's head facts (WP4), from the page of the dictionary form as the dictionary spells it (German nouns keep

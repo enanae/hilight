@@ -456,6 +456,7 @@ engagieren	involved
 entfallen	lapse cancelled
 entnehmen	draw
 entwerfen	design
+entzwei	Adverb	in two, broken
 erfüllen	fulfill
 ergänzen	supplement
 erhöhen	increase
@@ -470,7 +471,6 @@ erteilen	grant
 erziehen	educate
 es	it
 eventuell	perhaps
-fahren	drive
 falsch	wrong
 feindlich	hostile
 fern	far
@@ -530,10 +530,12 @@ nennen	call
 nervig	annoying
 nämlich	namely
 peinlich	embarrassing
+plumpsen	Verb	to fall with a thud
 preiswert	cheap
 promovieren	doctorate
 prägen	shape
 psychisch	Adjective	mental, psychological
+rauschen	Verb	to rustle, to roar; to rush
 rechnen	expect
 recht	quite
 rechtens	right
@@ -653,3 +655,5 @@ gerne	Adverb	gladly, with pleasure (ich lese gerne: I like reading)
 vorlesen	Verb	to read aloud (to someone)
 gerne	gladly
 zuschlagen	Verb	to slam shut; to strike
+fahren	Verb	to go (by car, train, bike or boat), to drive
+mal	Adverb	just (used to make a request softer); once, sometime

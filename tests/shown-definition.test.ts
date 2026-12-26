@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lastEncounter, recordDefinition, recordEncounter } from '../src/app/encounters';
 import { pickDefinition } from '../src/app/picked-definition';
-import { forgetPick, pickSense } from '../src/app/sense-picks';
+import { cleanSensePicks, forgetPick, mergeSensePicks, pickSense } from '../src/app/sense-picks';
 import type { WordInSentence } from '../src/app/sentence-help';
 import { definitionOf, definitionWhileReading, entryShowing, isDefinitionKnown, readingShown } from '../src/app/shown-definition';
 import { language } from '../src/app/state';
@@ -11,7 +11,7 @@ import { panelSenses, pickSenseInPanel } from '../src/app/components/word-panel/
 import { shortGloss } from '../src/app/components/vocab/meaning';
 import { wordSenses } from '../src/app/components/word-panel/senses';
 import { parseWordTypes } from '../src/dictionary/word-types';
-import type { DictionaryEntry, LookupResult } from '../src/types';
+import type { DictionaryEntry } from '../src/types';
 import { levelForms } from '../src/vocab/level-forms';
 import { vocabulary } from '../src/vocab/vocabulary';
 
@@ -188,20 +188,29 @@ describe('a definition of an idiom that may be meant word by word', () => {
   });
 });
 
-describe('a definition the reader picked that the dictionary no longer has', () => {
-  it('stays the one shown, on every screen, until another is picked', () => {
+describe('a pick that is not among the definitions of the word', () => {
+  const popup = { word: '頭', anchor: null as unknown as DOMRect, result: null };
+  const inPanel = (expression: ExpressionAt | null = null) => {
+    const { senses, here } = panelSenses(popup, { ok: true, entry: atama }, HURTS, expression);
+    return senses[here]?.text;
+  };
+  const everywhere = () => [inPanel(), inVocabulary(), inPractice(HURTS)];
+
+  beforeEach(() => {
     language.value = 'ja';
-    const popup = { word: '頭', anchor: null as unknown as DOMRect, result: null };
-    const inPanel = (result: LookupResult | null = { ok: true, entry: atama }) => {
-      const { senses, here } = panelSenses(popup, result, HORSES);
-      return senses[here]?.text;
-    };
+  });
+
+  it('is not used on any screen, once the dictionary no longer has it', () => {
     pickSense('ja', '頭', 'the old wording');
-    expect([inPanel(), inVocabulary(), inPractice(HORSES)]).toEqual(['the old wording', 'the old wording', 'the old wording']);
-    expect(inPanel(null)).toBeUndefined();
+    expect(everywhere()).toEqual([HEAD, HEAD, HEAD]);
     pickDefinition('ja', '頭', TOP, atama);
-    expect([inPanel(), inVocabulary(), inPractice(HORSES)]).toEqual([TOP, TOP, TOP]);
-    expect(panelSenses(popup, { ok: true, entry: atama }, HORSES).senses).toHaveLength(3);
+    expect(everywhere()).toEqual([TOP, TOP, TOP]);
+  });
+
+  it('is used only in the idiom it is the definition of, as 2.4.0 kept it for the word', () => {
+    mergeSensePicks(cleanSensePicks({ 'ja\u0000頭': 'to apologise' })!);
+    expect(inPanel({ text: '頭を下げる', definition: 'to apologise', uncertain: true } as unknown as ExpressionAt)).toBe('to apologise');
+    expect(everywhere()).toEqual([HEAD, HEAD, HEAD]);
   });
 });
 
