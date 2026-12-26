@@ -71,9 +71,6 @@
 .marked-phrase > .marked-phrase-head > .marked-phrase-definition {
   margin-block-start: var(--gap-parts);
 }
-.marked-phrase-head > .word-panel-low-show {
-  margin-block-start: var(--gap-parts);
-}
 .marked-phrase > .marked-phrase-head > .marked-phrase-english {
   margin-block-start: var(--gap-rows);
 }

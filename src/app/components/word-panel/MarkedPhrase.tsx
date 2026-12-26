@@ -109,9 +109,7 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
           </PhraseLine>
         )}
         {count && (showsWords || !wordByWord || covered) && <span class="marked-phrase-count">{count}</span>}
-        {covered ? (
-          <ShowDefinitionButton onShow={onShow} />
-        ) : definition ? (
+        {covered ? null : definition ? (
           <p class="marked-phrase-definition" dir="auto">
             {row && savedPattern(row) ? mainSense(definition.shown) : definition.shown}
           </p>
@@ -155,7 +153,9 @@ export function MarkedPhrasePanel(props: MarkedPhraseProps) {
         />
       )}
       <div class="marked-phrase-buttons">
-        {!covered && (
+        {covered ? (
+          <ShowDefinitionButton onShow={onShow} />
+        ) : (
           <>
             {support !== null && support !== 'ready' ? (
               <TranslateButton pressed={open === 'translate'} working={open === 'translate' ? working : null} onPress={() => toggle('translate')} />
