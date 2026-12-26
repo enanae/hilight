@@ -2,6 +2,7 @@
  * Safari on an iPhone enlarges the whole page when a field with letters under 16 px is tapped, and leaves it enlarged
  * (Ane, 25 Dec 2026, after typing a level's name). Chrome never does, so the size of the letters is what is tested
  * here, in every field a reader types in, at each size of touch screen.
+ * Every field also has the one look of text-fields.css, and the keyboard never corrects a word being learned.
  */
 import assert from 'node:assert/strict';
 import { storeSomethingToRename, TEXT_FIELDS } from './lib/text-fields.mjs';
@@ -48,22 +49,25 @@ async function openField(ctx, screen, { name, field, book, way }) {
   return page;
 }
 
-async function sizeOfLetters(ctx, screen, entry) {
+/** Reads something about a field: `read` is run with the page and the selector. */
+async function atField(ctx, screen, entry, read) {
   const page = await openField(ctx, screen, entry);
-  const size = await page.evaluate((selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize), entry.field);
+  const found = await read(page, entry.field);
   await page.close();
-  return size;
+  return found;
 }
 
-/** The size of the letters in every field, by its name. */
-async function sizesOfLetters(ctx, screen) {
-  const sizes = {};
-  for (const field of TEXT_FIELDS) sizes[field.name] = await sizeOfLetters(ctx, screen, field);
-  return sizes;
+/** The same thing read in every field, by the name of the field. */
+async function atEveryField(ctx, screen, read) {
+  const found = {};
+  for (const field of TEXT_FIELDS) found[field.name] = await atField(ctx, screen, field, read);
+  return found;
 }
+
+const sizeOfLetters = (page, field) => page.evaluate((selector) => parseFloat(getComputedStyle(document.querySelector(selector)).fontSize), field);
 
 async function noFieldMakesSafariEnlargeThePage(ctx, screen) {
-  const sizes = await sizesOfLetters(ctx, screen);
+  const sizes = await atEveryField(ctx, screen, sizeOfLetters);
   const tooSmall = Object.entries(sizes).filter(([, size]) => size < SMALLEST_FOR_SAFARI);
   assert.deepEqual(tooSmall, [], `every field has letters of at least ${SMALLEST_FOR_SAFARI} px`);
 }
@@ -180,4 +184,51 @@ export async function aPagePinchedLargerIsNotTakenForAKeyboard(ctx) {
     }
     await page.close();
   }
+}
+
+/** How a field looks while it is typed in, and what it tells the phone's keyboard. */
+async function whileTypedIn(page, field) {
+  await page.evaluate((selector) => document.querySelector(selector).focus(), field);
+  await page.settled();
+  return page.evaluate((selector) => {
+    const element = document.querySelector(selector);
+    const { backgroundColor, borderColor, borderRadius, boxShadow, minHeight, outline, outlineOffset, paddingBlock, paddingInlineEnd } = getComputedStyle(element);
+    const ring = parseFloat(outline.match(/([\d.]+)px/)?.[1]) + parseFloat(outlineOffset);
+    const box = element.getBoundingClientRect();
+    const cutBy = [];
+    for (let around = element.parentElement; around; around = around.parentElement) {
+      if (getComputedStyle(around).overflowX === 'visible') continue;
+      const edge = around.getBoundingClientRect();
+      if (box.left - ring < edge.left || box.right + ring > edge.right) cutBy.push(around.className);
+    }
+    return {
+      look: { backgroundColor, borderColor, borderRadius, boxShadow, outline, outlineOffset },
+      // A field of one line; a note is as high as its lines, and a search field keeps room for its clear button.
+      line: element.tagName === 'INPUT' ? { minHeight, paddingBlock } : null,
+      end: element.type === 'search' ? null : paddingInlineEnd,
+      corrected: element.getAttribute('autocorrect') !== 'off',
+      cutBy,
+    };
+  }, field);
+}
+
+async function everyFieldLooksAlike(ctx, screen) {
+  const fields = await atEveryField(ctx, screen, whileTypedIn);
+  const ofBookWords = TEXT_FIELDS.filter(({ bookWords }) => bookWords).map(({ name }) => name);
+  const [first] = Object.values(fields).filter(({ line, end }) => line && end);
+  for (const [name, { look, line, end, corrected, cutBy }] of Object.entries(fields)) {
+    assert.deepEqual(look, first.look, `${name}: the look every field has`);
+    if (line) assert.deepEqual(line, first.line, `${name}: as high as every field`);
+    if (end) assert.equal(end, first.end, `${name}: as much room beside the text as in every field`);
+    assert.deepEqual(cutBy, [], `${name}: the ring round it is whole at both sides`);
+    if (ofBookWords.includes(name)) assert.ok(!corrected, `${name}: the keyboard does not correct the word`);
+  }
+}
+
+export async function phoneFieldsLookAlike(ctx) {
+  await everyFieldLooksAlike(ctx, {});
+}
+
+export async function laptopFieldsLookAlike(ctx) {
+  await everyFieldLooksAlike(ctx, { width: 1280, height: 800, mobile: false });
 }

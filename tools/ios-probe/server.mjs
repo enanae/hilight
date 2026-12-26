@@ -215,8 +215,21 @@ function body(request) {
   });
 }
 
+/** The part of the service worker a run is measured without, to tell which part holds memory: all of it, its answers to requests, or its copies for offline use. */
+let leftOut = null;
+function answerServiceWorker(response) {
+  if (leftOut === 'nosw') return response.writeHead(404).end();
+  const [part, nothing] = leftOut === 'nofetch' ? ["addEventListener('fetch'", "addEventListener('nofetch'"] : ["type === 'keep'", "type === 'nokeep'"];
+  const script = readFileSync(join(dist, 'sw.js'), 'utf8');
+  if (!script.includes(part)) throw new Error(`sw.js holds no ${part}`);
+  return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(script.replace(part, nothing));
+}
+
 async function answer(request, response) {
   const url = new URL(request.url, 'http://x');
+  // What to leave out of the app's service worker is the end of the pack's name (two-tabs.js).
+  leftOut = /-(nosw|nofetch|nokeep)\b/.exec(url.searchParams.get('pack') ?? '')?.[1] ?? leftOut;
+  if (leftOut && url.pathname.endsWith('/sw.js')) return answerServiceWorker(response);
   if (url.pathname === '/probe/helpers.js') return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(PAGE_HELPERS);
   if (['/probe/finger/page.js', '/probe/finger/walk.js'].includes(url.pathname)) {
     return response.writeHead(200, { 'content-type': TYPES['.js'] }).end(readFileSync(new URL(`./finger/${basename(url.pathname)}`, import.meta.url)));

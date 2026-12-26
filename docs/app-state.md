@@ -10,33 +10,13 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 ## Can differ, and is not settled yet
 
-### Is a second tab’s copy of the reading log, a half-done sort or a paused practice up to date?
-
-- **Kept in:** 3 values in memory and 4 names on the device.
-- **Changed in:** 4 files. **Read in:** 15 files.
-- **Can two places disagree?** What is read in one tab is told to the others since 25 Dec 2026. The half-done sort is read once, as a tab opens, and there is one on the device: the tab that sorted last keeps its own.
-- **What a reader would notice:** A sort left half done in one tab can be replaced by one in the other.
-- **The home it is to have:** The log: src/diary/sittings.ts. The half-done sort: not decided.
-
-<details><summary>Everything that holds it</summary>
-
-- `app/diary.ts#sittings`: changed in 2 files, read in 12 files
-- `app/diary.ts#currentSitting`: changed in 1 file, read in 3 files
-- `app/sort.ts#sort`: changed in 2 files, read in 3 files
-- `hilight-diary` on the device: named in `delete-everything.ts`, `diary/db.ts`, `diary/sittings.ts`, `storage.ts`
-- `hilight-practice-paused` on the device: named in `app/left-out-of-backup.ts`, `practice/paused.ts`
-- `hilight-sort` on the device: named in `app/left-out-of-backup.ts`, `app/sort.ts`
-- `hilight-sorted` on the device: named in `app/sort.ts`
-
-</details>
-
 ### Which script are Chinese words saved in, and which Japanese language pack is used?
 
 - **Kept in:** 2 values in memory and 2 names on the device.
 - **Changed in:** 3 files. **Read in:** 5 files.
-- **Can two places disagree?** These two are not followed by the other tabs, because a change moves every saved Chinese word, or downloads a pack, and two tabs would do it at once.
-- **What a reader would notice:** After a change in one tab, words marked in the other are saved in the script chosen before, until that tab is opened again.
-- **The home it is to have:** src/kept-setting.ts, once the work that follows a change is done by one tab only.
+- **Can two places disagree?** The script is followed by every tab since 26 Dec 2026, and one tab at a time moves the saved words. The Japanese pack is not followed yet: a change downloads one pack and deletes the other, which two tabs would do at once.
+- **What a reader would notice:** After the Japanese pack is changed in one tab, words marked in the other are saved as the pack before divides them, until that tab is opened again.
+- **The home it is to have:** src/kept-setting.ts. The Japanese pack too, once its download is done by one tab only.
 
 <details><summary>Everything that holds it</summary>
 
@@ -44,30 +24,6 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `app/reading-settings.ts#japaneseWordData`: changed in 1 file, read in 3 files
 - `hilight-chinese-variant` on the device: named in `app/reading-settings.ts`
 - `hilight-japanese-word-data` on the device: named in `app/left-out-of-backup.ts`, `app/reading-settings.ts`
-
-</details>
-
-### Which book is open?
-
-- **Kept in:** 7 values in memory and 4 names on the device.
-- **Changed in:** 6 files. **Read in:** 28 files.
-- **Can two places disagree?** The reader knows which book is on screen, the shelf which one it keeps it as, and the tab which one to open again after a reload (since 26 Dec 2026; before, all tabs shared one answer). The shelf’s answer stays on the closed book until another is opened, and each place that asks compares the two itself.
-- **What a reader would notice:** No fault is known since 26 Dec 2026.
-- **The home it is to have:** One answer in src/app/shelf.ts, "the open book and what it is kept as", that is empty when no book is open.
-
-<details><summary>Everything that holds it</summary>
-
-- `app/open-failure.ts#openFailure`: changed in 2 files, read in 6 files
-- `app/opening.ts#opening`: changed in 4 files, read in 12 files
-- `app/shelf.ts#openOnShelf`: changed in 1 file, read in 8 files
-- `app/what-is-open.ts#readingScreen`: changed in 1 file, read in 3 files
-- `app/what-is-open.ts#shownBook`: changed in 0 files, read in 6 files
-- `app/what-is-open.ts#verticalShown`: changed in 0 files, read in 4 files
-- `app/what-is-open.ts#rtlShown`: changed in 0 files, read in 3 files
-- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/MarkingPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
-- `hilight-last-title` on the device: named in `app/left-out-of-backup.ts`, `app/opening.ts`
-- `hilight-tab-book` on the device: named in `tab-book.ts`
-- `hilight-vocab` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `vocab/db.ts`
 
 </details>
 
@@ -306,6 +262,26 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 
 </details>
 
+### Is a second tab’s copy of the reading log, a half-done sort or a paused practice up to date?
+
+- **Kept in:** 3 values in memory and 4 names on the device.
+- **Changed in:** 4 files. **Read in:** 15 files.
+- **Can two places disagree?** Until 26 Dec 2026. Each was read once, as a tab opened. The other tabs did not hear what was read, nor that a sort was finished.
+- **What a reader noticed:** A tab offered to carry on with a sort that was already finished in another.
+- **Its one home:** The log: src/diary/sittings.ts. The half-done sort: sort in src/app/sort.ts, one for the device; a tab in the middle of a sort keeps its own until it is closed.
+
+<details><summary>Everything that holds it</summary>
+
+- `app/diary.ts#sittings`: changed in 2 files, read in 12 files
+- `app/diary.ts#currentSitting`: changed in 1 file, read in 3 files
+- `app/sort.ts#sort`: changed in 2 files, read in 3 files
+- `hilight-diary` on the device: named in `delete-everything.ts`, `diary/db.ts`, `diary/sittings.ts`, `storage.ts`
+- `hilight-practice-paused` on the device: named in `app/left-out-of-backup.ts`, `practice/paused.ts`
+- `hilight-sort` on the device: named in `app/left-out-of-backup.ts`, `app/sort.ts`
+- `hilight-sorted` on the device: named in `app/sort.ts`
+
+</details>
+
 ### Where in the book is the reader?
 
 - **Kept in:** 3 values in memory and 4 names on the device.
@@ -323,6 +299,30 @@ Not in the table: a value one file keeps to itself and no screen follows, such a
 - `hilight-book-text-lengths` on the device: named in `app/left-out-of-backup.ts`, `app/remembered-text-lengths.ts`
 - `hilight-library` on the device: named in `app/left-out-of-backup.ts`, `delete-everything.ts`, `vocab/db.ts`
 - `hilight-page-measure` on the device: named in `app/left-out-of-backup.ts`, `reader/page-measure.ts`
+
+</details>
+
+### Which book is open?
+
+- **Kept in:** 7 values in memory and 4 names on the device.
+- **Changed in:** 7 files. **Read in:** 25 files.
+- **Can two places disagree?** Until 26 Dec 2026. The device had one answer for all tabs. The shelf’s answer stayed on a closed book, and nine places compared it with the book in the reader themselves.
+- **What a reader noticed:** A tab with a book open showed the start page after a reload, when Home was pressed in another tab.
+- **Its one home:** shownBook in src/app/what-is-open.ts; its entry on the shelf by shelfIdOf in src/app/shelf.ts; what a tab opens again in src/tab-book.ts.
+
+<details><summary>Everything that holds it</summary>
+
+- `app/open-failure.ts#openFailure`: changed in 2 files, read in 6 files
+- `app/opening.ts#opening`: changed in 4 files, read in 12 files
+- `app/shelf.ts#keptAs`: changed in 1 file, read in 1 file
+- `app/what-is-open.ts#readingScreen`: changed in 1 file, read in 3 files
+- `app/what-is-open.ts#shownBook`: changed in 0 files, read in 8 files
+- `app/what-is-open.ts#verticalShown`: changed in 0 files, read in 4 files
+- `app/what-is-open.ts#rtlShown`: changed in 0 files, read in 3 files
+- `hilight-book` on the device: named in `app/components/settings/BookCard.tsx`, `app/components/settings/MarkingPage.tsx`, `app/left-out-of-backup.ts`, `reader/section-view.ts`
+- `hilight-last-title` on the device: named in `app/left-out-of-backup.ts`, `app/opening.ts`
+- `hilight-tab-book` on the device: named in `tab-book.ts`
+- `hilight-vocab` on the device: named in `app/left-out-of-backup.ts`, `app/space.ts`, `app/update-copy.ts`, `delete-everything.ts`, `vocab/db.ts`
 
 </details>
 
