@@ -22,7 +22,7 @@ import { withLemmaDefinitionsOfItsKind } from './wiktionary';
  * device keeps every word it looked up, and without a new key a fix never reaches the words it already has (Arabic
  * starter check, 18 Dec 2026: the key had stayed the same through a week of fixes to how pages are read).
  */
-export const WIKTIONARY_SOURCE = 'wiktionary:13';
+export const WIKTIONARY_SOURCE = 'wiktionary:14';
 
 /**
  * Earlier Wiktionary cache keys whose entries are still shown at once, with the fixes cachedEntry makes on reading,
@@ -31,7 +31,7 @@ export const WIKTIONARY_SOURCE = 'wiktionary:13';
  * older than these are deleted (lookup.ts OLD_WIKTIONARY_SOURCES). When WIKTIONARY_SOURCE goes up, the key it had
  * joins this list rather than the deleted ones.
  */
-export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9', 'wiktionary:10', 'wiktionary:11', 'wiktionary:12'];
+export const EARLIER_WIKTIONARY_SOURCES = ['wiktionary:6', 'wiktionary:7', 'wiktionary:8', 'wiktionary:9', 'wiktionary:10', 'wiktionary:11', 'wiktionary:12', 'wiktionary:13'];
 
 /** Entries read from an earlier key (EARLIER_WIKTIONARY_SOURCES): shown, and looked up again in the background. */
 const earlierShape = new WeakSet<DictionaryEntry>();

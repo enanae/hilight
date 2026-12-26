@@ -200,6 +200,13 @@ const TURKISH_SINCE_25_DEC = `
   acımasızlığı planlama karşılaşmanın annesiyle özelleştirme örgütlenme yetindi gelişi saran
 `.trim().split(/\s+/);
 
+/** The Turkish spellings that went over to another word in the version after 2.5.0 (elimle "with my hand" was "painful", titreye of titremek "title"). */
+const TURKISH_SINCE_26_DEC = `
+  anlaşılıyor aynalı azaltan bakındı derdi dinlerken diyene dünyadaki düşürmüştü elimi elimle fesini görüşlerdir
+  görüşleri görüşlerin görüşlerini içimi içinin işidir katındaki manası manasıyla oldular sallana titreye toplar
+  uyandıran yağıyla yaşarken yemenili yuvarlanıyorlardı çıkardığı çıkarıyor örneğini üstündeyse
+`.trim().split(/\s+/);
+
 /** Today's list without the spellings added since. */
 const before = (added: readonly string[]) => (today: Usual): Usual => new Map([...today].filter(([spelling]) => !added.includes(spelling)));
 
@@ -255,7 +262,7 @@ const EARLIER_LISTS: Readonly<Record<string, readonly ((today: Usual) => Usual)[
   de: [before(['plumpste', 'plumpsten'])],
   es: [spanishBefore26Dec],
   fi: [before(FINNISH_SINCE_25_DEC)],
-  tr: [before(TURKISH_SINCE_25_DEC)],
+  tr: [before([...TURKISH_SINCE_25_DEC, ...TURKISH_SINCE_26_DEC]), before(TURKISH_SINCE_26_DEC)],
   // There was no Hindi list before 25 Dec 2026.
   hi: [() => new Map()],
 };
