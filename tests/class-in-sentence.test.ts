@@ -66,6 +66,8 @@ describe('a word read by the class it nearly always has, where no translation ch
     // After "to be" alone, only of verbs that make their past with it.
     expect(classInSentence('La donna è ', 'it', 'entrata', ' in casa')).toBe('verb');
     expect(classInSentence('Elle est ', 'fr', 'partie')).toBe('verb');
+    expect(classInSentence('Elle est vite ', 'fr', 'partie')).toBe('verb');
+    expect(classInSentence('È già ', 'it', 'partita')).toBe('verb');
     expect(classInSentence('La lattina è stata ', 'it', 'schiacciata')).toBe('verb');
   });
 

@@ -854,3 +854,4 @@
 дедушка	grandfather
 апельсин	Noun	orange
 готовить	Verb	to cook; to prepare
+соскучиться	Verb	to miss someone; to get bored

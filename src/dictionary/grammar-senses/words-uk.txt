@@ -20,3 +20,6 @@
 ближче	Adverb	closer
 легше	Adverb	easier
 плачу	Verb	to cry, to weep; to pay (плачу за каву: I pay for the coffee)
+давай	Verb	come on, let's; to give
+давайте	Verb	come on, let's; to give
+пора	Noun	it is time (пора йти: it is time to go); time, season

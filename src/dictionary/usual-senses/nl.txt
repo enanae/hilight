@@ -825,3 +825,4 @@ kopje	Noun	cup, small cup
 vork	Noun	fork
 wortel	Noun	root; carrot
 muts	Noun	woolly hat
+missen	Verb	to miss; to do without

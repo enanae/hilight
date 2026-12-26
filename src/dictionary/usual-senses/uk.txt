@@ -1237,3 +1237,5 @@
 чистий	clean
 світити	Verb	to shine; to light
 плита	Noun	stove; slab, plate
+скучати	Verb	to miss someone; to be bored
+скучити	Verb	to miss someone; to be bored

@@ -103,3 +103,13 @@ beteiligten	Verb	to take part
 betrieb	Noun	business, company; operation
 betriebe	Noun	businesses, companies
 betrieb	Verb	to run, to operate
+warte	Verb	to wait
+warte	Noun	lookout
+lauf	Verb	to run; to walk
+lauf	Noun	run, course
+reich	Adjective	rich
+reich	Verb	to pass, to hand
+passiert	Verb	to happen
+bist	Verb	are
+bist	Auxiliary	have (as in bist gegangen: have gone)
+reich	Noun	empire, realm
