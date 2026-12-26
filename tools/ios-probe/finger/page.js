@@ -54,7 +54,6 @@
     };
     const KINDS = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click'];
     for (const kind of KINDS) addEventListener(kind, taken, { capture: true, passive: false });
-    await order('close-tips');
     const at = { x: Math.round(innerWidth / 2), y: Math.round(innerHeight / 2) };
     await order('tap', at);
     for (let i = 0; i < 100 && !touched; i++) await sleep(50);
@@ -169,6 +168,10 @@
     hold: (el, seconds = 0.8) => onElement('hold', el, { seconds }),
     drag: (from, to, seconds) => order('drag', { ...onScreen(from.x, from.y), toX: onScreen(to.x, to.y).x, toY: onScreen(to.x, to.y).y, seconds }),
     type: (text) => order('type', { text }),
+    /** Before a book is opened: on a long page Safari's own list of what is on it took two minutes to read (26 Dec 2026). */
+    closeTips: () => order('close-tips'),
+    /** Closes the tab on screen as a reader does: from the menu of the address bar (`menu`) or among all tabs (`overview`). */
+    closeTab: (way) => order('close-tab', { text: way }),
     leave: () => order('leave'),
     comeBack: () => order('come-back'),
     look: () => order('look'),

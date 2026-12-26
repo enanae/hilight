@@ -22,6 +22,8 @@ Go through it before you build anything a reader types in, drags, holds or turns
 | Drops the page's database while another app is open | `src/storage.ts` and `src/vocab/db.ts` open it again | `safari-walk.js`, part `es-reading`: Safari left and opened again |
 | Blurs the top of an app opened from the Home Screen | `--top-blur` in `src/styles/base.css` | By hand: [`phone-test-script.md`](phone-test-script.md) |
 | Closes a page that holds too much memory | [`iphone-probe.md`](iphone-probe.md) | `pack-memory.js`, `long-book.js` |
+| Empties `sessionStorage` when it loads a tab again whose process it had ended | Nothing that must survive that is kept there: only that "Delete everything" was asked for, across one reload (`src/delete-everything.ts`) | seen in the simulator, 26 Dec 2026 |
+| May tell a page nothing when its tab is closed | A tab closed by hand must not be taken for a crash (`src/app/crash-guard.ts`) | `close-tab.js` in the iPhone simulator |
 
 ## The check
 

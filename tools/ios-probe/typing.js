@@ -22,6 +22,7 @@
     // Two words that an English keyboard would correct, and the space it corrects them at.
     const typed = bookWords ? 'tueste lune ' : 'luz';
     const picture = `${String(number + 1).padStart(2, '0')}-${name.replace(/\W+/g, '-')}`;
+    await window.hand.closeTips();
     await openTheBook(book ?? 'spanish');
     if (onItsSide) await window.hand.turn('side');
     else await window.hand.findThePage();

@@ -203,6 +203,7 @@
     localStorage.setItem(STEP_KEY, 'done');
     answerForWiktionary();
     await post('/probe/report', { step: 'start', ua: navigator.userAgent, screen: [screen.width, screen.height], safeBottom: getComputedStyle(document.documentElement).getPropertyValue('--safe-bottom') });
+    await hand.closeTips();
     await openTheReadersBook();
     await hand.findThePage();
     const wanted = query.get('only');

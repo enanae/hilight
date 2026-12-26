@@ -1,8 +1,9 @@
 {
   "branch": "claude/project-thread-et4qiv",
-  "why": "Vocabulary's search and a note in Practice above the keyboard, on a small and a large iPhone",
+  "why": "The places and Settings again, with Safari's tip closed before the long book is opened, and a tab closed by hand",
   "runs": [
-    { "probe": "typing.js", "pack": "es-low", "device": "iPhoneSmall" },
-    { "probe": "typing.js", "pack": "es-low", "device": "iPhoneLarge" }
+    { "probe": "safari-walk.js", "pack": "es-places" },
+    { "probe": "safari-walk.js", "pack": "es-settings" },
+    { "probe": "close-tab.js", "pack": "es" }
   ]
 }

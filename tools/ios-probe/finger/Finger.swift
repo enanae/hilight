@@ -73,6 +73,8 @@ final class Finger: XCTestCase {
       if let tick = tickOverTheKeyboard() { tick.tap() } else { answer = Answer(ok: false, error: "no tick over the keyboard", found: names()) }
     case "close-tips":
       closeTips()
+    case "close-tab":
+      answer = order.text == "overview" ? closeTabInOverview() : closeTabFromMenu()
     case "turn":
       XCUIDevice.shared.orientation = order.text == "side" ? .landscapeLeft : .portrait
     case "leave":
@@ -96,6 +98,32 @@ final class Finger: XCTestCase {
     let top = safari.keyboards.firstMatch.frame.minY
     let named = safari.buttons.matching(NSPredicate(format: "label ==[c] 'done' OR label ==[c] 'selected' OR label ==[c] 'checkmark'"))
     return named.allElementsBoundByIndex.last { $0.frame.midY < top && $0.frame.midY > top - 120 }
+  }
+
+  /// In the middle of the address bar, which has no place in the page.
+  private var addressBar: XCUICoordinate { point(safari.frame.midX, safari.frame.maxY - 58) }
+
+  /// The address bar held, and "Close This Tab" in the menu that opens.
+  private func closeTabFromMenu() -> Answer {
+    addressBar.press(forDuration: 1.2)
+    let close = safari.buttons.matching(NSPredicate(format: "label ==[c] 'close this tab' OR label ==[c] 'close tab'")).firstMatch
+    guard close.waitForExistence(timeout: 5) else { return Answer(ok: false, error: "no Close This Tab in the menu", found: names()) }
+    close.tap()
+    return Answer()
+  }
+
+  /// The address bar pushed up shows all tabs; the cross of the last one, the tab opened last, closes it, and a tap on
+  /// the tab that is left opens that.
+  private func closeTabInOverview() -> Answer {
+    addressBar.press(forDuration: 0.05, thenDragTo: point(safari.frame.midX, safari.frame.midY), withVelocity: .default, thenHoldForDuration: 0.3)
+    Thread.sleep(forTimeInterval: 2)
+    let crosses = safari.buttons.matching(NSPredicate(format: "label ==[c] 'close' OR label ==[c] 'close tab'")).allElementsBoundByIndex
+    guard crosses.count > 1, let cross = crosses.last else { return Answer(ok: false, error: "not two tabs with a cross", found: names()) }
+    cross.tap()
+    Thread.sleep(forTimeInterval: 1.5)
+    let left = crosses[0].frame
+    point(left.midX - 40, left.midY + 100).tap()
+    return Answer()
   }
 
   /// Safari's tip for a new phone lies over the page until it is closed; it comes once. Only the first match is asked
