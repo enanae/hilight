@@ -6,8 +6,9 @@ changes meaning.
 
 ## The rules
 
-1. **Read** means the end of a chapter came on screen while you were reading on (scrolling or paging) from earlier
-   in it. A jump (Contents, search, a link, Next or Previous chapter, Back to my place, a word shown from Vocabulary)
+1. **Read** means the last word of a chapter came on screen while you were reading on (scrolling or paging) from
+   earlier in it. The buttons under the text need not be on screen. A chapter that fits on one screen is read once it
+   was there long enough to be read (40 characters a second), not after a look at it. A jump (Contents, search, a link, Next or Previous chapter, Back to my place, a word shown from Vocabulary)
    never adds or removes a tick. Code: `src/app/reading-tracker.ts`, record in `src/app/book-reading.ts`.
 2. **How far** counts the story only, from where it starts to where it ends. Title page, contents, licence and
    credits are outside it. The edges are found once per book (`src/reader/story-start.ts`, `src/reader/story-end.ts`)
