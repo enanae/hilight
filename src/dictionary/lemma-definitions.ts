@@ -9,7 +9,7 @@ import { byReflexiveRank, isReflexiveSense } from './pronominal';
 import { formTable, lookUpForms, tableForm } from '../forms/registry';
 import { joinedPronouns } from './joined-pronouns';
 import { fallbackForms, fallbackLimit } from './fallback-forms';
-import type { Limit } from './limit';
+import type { Limit } from '../limiter';
 import { entryFrom, lemmaDefinitionsOfItsKind } from './wiktionary';
 import { commonWords } from '../phrases/grammar-words';
 import { fetchWiktionary, type WiktionaryAnswer } from './wiktionary-lookup';

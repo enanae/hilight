@@ -1,8 +1,14 @@
 {
-  "branch": "claude/project-thread-yc1h5b",
-  "why": "A note typed 0 to 600 ms before HiLight is left: kept by the next page, beside dev before the correction, in turn on one Mac",
+  "branch": "claude/project-thread-y1vr5w",
+  "why": "The room above the keyboard worked out in one place: Vocabulary's search and its menu, the note in Practice, and every field on a phone on its side",
   "runs": [
-    { "probe": "leave-and-return.js", "pack": "es-notes-turns", "from": "0de252dd8b77a329619576e570393e8c15ab19c1" },
-    { "probe": "leave-and-return.js", "pack": "es-notes" }
+    {
+      "probe": "typing.js",
+      "pack": "es-low"
+    },
+    {
+      "probe": "typing.js",
+      "pack": "es-side"
+    }
   ]
 }

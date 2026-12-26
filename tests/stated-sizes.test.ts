@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { allAnalysers } from '../src/text/analysers';
 import kiwiList from '../src/text/analysers/kiwi-files.json';
 import { KIWI_WASM } from '../src/text/analysers/kiwi-urls';
+import { CEDICT_WASM, IPADIC_WASM } from '../src/text/analysers/lindera-urls';
 import sudachiList from '../src/text/analysers/sudachi-files.json';
 
 vi.mock('../src/text/analysers/japanese-ipadic', () => ({ loadJapanese: vi.fn() }));
@@ -23,12 +24,13 @@ describe('the sizes the language packs state', () => {
   const stated = (credit: string) => allAnalysers().find((info) => info.credit.includes(credit))!.sizeMb;
 
   it('Korean: the Kiwi WebAssembly and its model files', () => {
-    expect(KIWI_WASM.bytes).toBe(bytesOf('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm'));
-    expect(stated('Kiwi')).toBe(inMb(KIWI_WASM.bytes + sum(kiwiList.files)));
+    expect(KIWI_WASM.size).toBe(bytesOf('node_modules/kiwi-nlp/dist/kiwi-wasm.wasm'));
+    expect(stated('Kiwi')).toBe(inMb(KIWI_WASM.size + sum(kiwiList.files)));
   });
 
   it('Japanese, the smaller pack: the lindera IPADIC WebAssembly', () => {
-    expect(stated('IPADIC')).toBe(inMb(bytesOf('node_modules/lindera-wasm-ipadic-web/lindera_wasm_bg.wasm')));
+    expect(IPADIC_WASM.size).toBe(bytesOf('node_modules/lindera-wasm-ipadic-web/lindera_wasm_bg.wasm'));
+    expect(stated('IPADIC')).toBe(inMb(IPADIC_WASM.size));
   });
 
   it('Japanese, the larger pack: Sudachi and its dictionary', () => {
@@ -36,7 +38,8 @@ describe('the sizes the language packs state', () => {
   });
 
   it('Chinese: the lindera CC-CEDICT WebAssembly', () => {
-    expect(stated('CC-CEDICT')).toBe(inMb(bytesOf('node_modules/lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm')));
+    expect(CEDICT_WASM.size).toBe(bytesOf('node_modules/lindera-wasm-cc-cedict-web/lindera_wasm_bg.wasm'));
+    expect(stated('CC-CEDICT')).toBe(inMb(CEDICT_WASM.size));
   });
 
   // The README said 102.8 MB for Kiwi and 750 MB of memory for Korean for days after the app said 46.9 and 370 (20 Dec).

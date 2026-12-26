@@ -13,7 +13,7 @@ import { entryFrom, lemmaDefinitionsOfItsKind, lemmaOf, sectionsFor, splitAtLate
 import { forgetMisses } from '../src/dictionary/wiktionary-lookup';
 import { seeSections, seeTarget } from '../src/dictionary/wiktionary-see';
 import type { Definition, DictionaryEntry } from '../src/types';
-import { limiter } from '../src/dictionary/limit';
+import { limiter } from '../src/limiter';
 import {
   isSplitPage,
   languageSectionIndex,

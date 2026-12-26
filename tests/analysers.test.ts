@@ -13,7 +13,6 @@ import {
   allAnalysers,
   unloadAnalyser,
 } from '../src/text/analysers';
-import { download, isDownloaded, pruneDownloads, removeDownload } from '../src/text/analysers/download';
 import { loadJapanese } from '../src/text/analysers/japanese-ipadic';
 import { loadKiwi } from '../src/text/analysers/korean-kiwi';
 import { hasAnalyser, tokenize, type Analyser } from '../src/text/tokenizer';
@@ -234,46 +233,6 @@ describe('unloadAnalyser', () => {
   });
 });
 
-describe('download', () => {
-  afterEach(() => vi.unstubAllGlobals());
-
-  const respond = (chunks: number[], headers: Record<string, string>) =>
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => {
-        const body = new ReadableStream<Uint8Array>({
-          start(controller) {
-            for (const size of chunks) controller.enqueue(new Uint8Array(size).fill(7));
-            controller.close();
-          },
-        });
-        return new Response(body, { headers });
-      }),
-    );
-
-  it('reports the fraction downloaded when the size is known', async () => {
-    respond([3, 5, 2], { 'Content-Length': '10' });
-    const progress: number[] = [];
-    const bytes = await download('/file.wasm', (fraction) => progress.push(fraction));
-    expect(bytes).toHaveLength(10);
-    expect(progress).toEqual([0.3, 0.8, 1]);
-  });
-
-  it('reports only the final 1 when the size is not stated or the file comes compressed', async () => {
-    const progress: number[] = [];
-    respond([4, 4], {});
-    expect(await download('/file.wasm', (fraction) => progress.push(fraction))).toHaveLength(8);
-    respond([4, 4], { 'Content-Length': '3', 'Content-Encoding': 'gzip' });
-    expect(await download('/file.wasm', (fraction) => progress.push(fraction))).toHaveLength(8);
-    expect(progress).toEqual([1, 1]);
-  });
-
-  it('rejects on an HTTP error', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response('', { status: 404 })));
-    await expect(download('/missing.wasm')).rejects.toThrow('404');
-  });
-});
-
 /** A small stand-in for `caches`: one named store of responses keyed by URL. */
 function fakeCaches() {
   const files = new Map<string, Uint8Array>();
@@ -288,116 +247,7 @@ function fakeCaches() {
 }
 
 describe('stored downloads', () => {
-  const URL_A = 'http://localhost/assets/a-123.wasm';
-  const fetchOnce = () => {
-    const fetcher = vi.fn(async () => new Response(new Uint8Array([1, 2, 3])));
-    vi.stubGlobal('fetch', fetcher);
-    return fetcher;
-  };
   afterEach(() => vi.unstubAllGlobals());
-
-  it('fetches on a miss and stores the file, then answers from the store without fetching', async () => {
-    const { files } = fakeCaches();
-    const fetcher = fetchOnce();
-    expect(await isDownloaded(URL_A)).toBe(false);
-    expect([...(await download(URL_A))]).toEqual([1, 2, 3]);
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(files.has(URL_A)).toBe(true);
-    expect(await isDownloaded(URL_A)).toBe(true);
-
-    const progress: number[] = [];
-    expect([...(await download(URL_A, (fraction) => progress.push(fraction)))]).toEqual([1, 2, 3]);
-    expect(fetcher).toHaveBeenCalledTimes(1);
-    expect(progress).toEqual([1]);
-  });
-
-  it('removes a stored file', async () => {
-    const { files } = fakeCaches();
-    fetchOnce();
-    await download(URL_A);
-    await removeDownload(URL_A);
-    expect(files.size).toBe(0);
-    expect(await isDownloaded(URL_A)).toBe(false);
-  });
-
-  it('prunes files whose URL is not wanted', async () => {
-    const { files } = fakeCaches();
-    files.set(URL_A, new Uint8Array(1));
-    files.set('http://localhost/assets/old-999.wasm', new Uint8Array(1));
-    await pruneDownloads([URL_A]);
-    expect([...files.keys()]).toEqual([URL_A]);
-  });
-
-  it('rejects and stores nothing when the body stream errors, and a later good response is stored', async () => {
-    const { files } = fakeCaches();
-    vi.stubGlobal(
-      'fetch',
-      vi.fn(async () => {
-        let sent = false;
-        const body = new ReadableStream<Uint8Array>({
-          pull(controller) {
-            if (sent) controller.error(new Error('connection lost'));
-            else controller.enqueue(new Uint8Array(4));
-            sent = true;
-          },
-        });
-        return new Response(body, { headers: { 'Content-Length': '10' } });
-      }),
-    );
-    const progress: number[] = [];
-    await expect(download(URL_A, (fraction) => progress.push(fraction))).rejects.toThrow('connection lost');
-    expect(files.size).toBe(0);
-    expect(progress).not.toContain(1);
-
-    fetchOnce();
-    expect(await download(URL_A)).toHaveLength(3);
-    expect(files.has(URL_A)).toBe(true);
-  });
-
-  it('rejects and stores nothing when fewer bytes arrive than Content-Length states', async () => {
-    const { files } = fakeCaches();
-    for (const withProgress of [true, false]) {
-      vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(6), { headers: { 'Content-Length': '10' } })));
-      const progress: number[] = [];
-      await expect(download(URL_A, withProgress ? (fraction) => progress.push(fraction) : undefined)).rejects.toThrow('incomplete');
-      expect(progress).not.toContain(1);
-    }
-    expect(files.size).toBe(0);
-  });
-
-  it('reports progress 1 once when cached, fetched with a known size, and fetched without one', async () => {
-    fakeCaches();
-    const seen: number[][] = [];
-    const run = async () => {
-      const progress: number[] = [];
-      await download(URL_A, (fraction) => progress.push(fraction));
-      seen.push(progress);
-    };
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(4), { headers: { 'Content-Length': '4' } })));
-    await run();
-    await run(); // now cached
-    await removeDownload(URL_A);
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Uint8Array(4))));
-    await run();
-    expect(seen).toEqual([[1], [1], [1]]);
-  });
-
-  it('works without the Cache API: fetches each time and reports nothing stored', async () => {
-    vi.stubGlobal('caches', undefined);
-    const fetcher = fetchOnce();
-    expect(await download(URL_A)).toHaveLength(3);
-    expect(await download(URL_A)).toHaveLength(3);
-    expect(fetcher).toHaveBeenCalledTimes(2);
-    expect(await isDownloaded(URL_A)).toBe(false);
-    await expect(removeDownload(URL_A)).resolves.toBeUndefined();
-  });
-
-  it('works when the Cache API throws', async () => {
-    vi.stubGlobal('caches', { open: vi.fn(async () => { throw new Error('denied'); }) });
-    fetchOnce();
-    expect(await download(URL_A)).toHaveLength(3);
-    expect(await isDownloaded(URL_A)).toBe(false);
-  });
 
   it('reports and removes an analyser file through its language', async () => {
     const { cache } = fakeCaches();

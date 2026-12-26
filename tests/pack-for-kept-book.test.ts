@@ -5,6 +5,7 @@ vi.mock('../src/text/analysers/index', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/text/analysers/index')>()),
   isAnalyserLoaded: vi.fn(() => false),
   isAnalyserDownloaded: vi.fn(async () => true),
+  analyserBytesStored: vi.fn(async () => 0),
   loadAnalyser: vi.fn(),
   analyserOpensKeptBook: vi.fn(),
 }));

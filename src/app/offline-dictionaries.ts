@@ -5,23 +5,24 @@
  */
 import { signal } from '@preact/signals';
 import { isOnline } from '../dictionary/network';
-import { availableDictionary, dictionaryBuild, downloadDictionary, removeDictionary, storedDictionary, type DownloadResult } from '../dictionary/offline-dictionary';
+import { availableDictionary, dictionaryBuild, downloadDictionary, leftoverDictionaryBytes, removeDictionary, storedDictionary, type DownloadResult } from '../dictionary/offline-dictionary';
+import type { DownloadState } from './download-state';
 import languageFiles from './language-files.json';
 import { primaryLanguage } from '../text/word-key';
-
-export type DictionaryLoad = { kind: 'loading'; progress: number } | { kind: 'failed'; reason: Exclude<DownloadResult, 'done' | 'cancelled'> };
 
 /** Bytes of each language's dictionary stored on this device, as last checked (absent: not checked yet). */
 export const dictionaryBytes = signal<Record<string, number>>({});
 /** A download running or failed in this session, by language. */
-export const dictionaryLoads = signal<Record<string, DictionaryLoad>>({});
+export const dictionaryLoads = signal<Record<string, DownloadState>>({});
+/** Bytes of each language's dictionary left by a download that was cut off, as last checked. */
+export const dictionaryLeftovers = signal<Record<string, number>>({});
 
 /** The size of the language's dictionary on the site, in bytes (tools/language-files.mjs), or 0 when it has none. */
 export function dictionarySize(language: string): number {
   return (languageFiles.dictionaries as Record<string, number>)[language] ?? 0;
 }
 
-function setLoad(language: string, load: DictionaryLoad | null): void {
+function setLoad(language: string, load: DownloadState | null): void {
   const next = { ...dictionaryLoads.value };
   if (load) next[language] = load;
   else delete next[language];
@@ -32,6 +33,7 @@ function setLoad(language: string, load: DictionaryLoad | null): void {
 export async function refreshDictionary(language: string): Promise<void> {
   const index = await storedDictionary(language).catch(() => null);
   dictionaryBytes.value = { ...dictionaryBytes.value, [language]: index?.bytes ?? 0 };
+  dictionaryLeftovers.value = { ...dictionaryLeftovers.value, [language]: await leftoverDictionaryBytes(language).catch(() => 0) };
 }
 
 /** Which build of the language's dictionary this version of the app came with (tools/language-files.mjs), or null. */

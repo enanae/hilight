@@ -145,9 +145,15 @@ export async function aDictionaryDownloadCutOffGoesOnFromWhereItStopped(ctx) {
   const kept = await parts();
   assert.ok(kept >= index.parts.length - 4, `what arrived is kept: ${kept} of ${index.parts.length} parts`);
 
+  // Opened again: the row says that a part is there, which can be removed too, and Download goes on from it.
+  await page.reload();
+  await openSettingsAt(page, 'storage');
+  await page.waitFor(() => /Part of it is on this .*Press Download to get the rest/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the row says that a part is there' });
+  assert.ok(await page.evaluate(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null), 'what is there can be removed');
+
   cut.restore();
   await pressDownload();
-  await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null, { message: 'the dictionary downloaded', timeout: 60_000 });
+  await page.waitFor(() => window.__e2e.button('Remove Spanish dictionary', '.modal') !== null && window.__e2e.button('Download Spanish dictionary', '.modal') === null && !/Downloading/.test(document.querySelector('.modal')?.textContent ?? ''), { message: 'the dictionary downloaded', timeout: 60_000 });
   assert.equal(await parts(), index.parts.length, 'every part is stored');
   await page.close();
 }
