@@ -13,6 +13,7 @@
  */
 import { type DBSchema, type IDBPDatabase } from 'idb';
 import { signal } from '@preact/signals';
+import { isSameDay } from '../days';
 import type { Level } from '../types';
 import { DatabaseBlockedError, DatabaseTimeoutError, open, queued } from './db';
 import { putBack } from './put-back';
@@ -121,11 +122,6 @@ function newId(now: number): string {
   return String(lastId);
 }
 
-/** One calendar day, in the reader's time zone. */
-function sameDay(a: number, b: number): boolean {
-  return new Date(a).toDateString() === new Date(b).toDateString();
-}
-
 /** Whether a new change of this cause joins the record before it (pages turned in one book on one day are one line). */
 function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: number): boolean {
   return (
@@ -133,7 +129,7 @@ function joins(record: ChangeRecord, language: string, cause: ChangeCause, now: 
     record.cause.kind === 'read-past' &&
     cause.kind === 'read-past' &&
     record.cause.book === cause.book &&
-    sameDay(record.at, now)
+    isSameDay(record.at, now)
   );
 }
 

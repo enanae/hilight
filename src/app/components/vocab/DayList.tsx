@@ -1,7 +1,7 @@
 import type { JSX } from 'preact';
 import type { WordGroup } from '../../../vocab/groups';
 import { countByHow, type DayPart } from '../../../vocab/recent';
-import { dayName, dayOf } from '../../../diary/sittings';
+import { dayName, daysBefore } from '../../../days';
 import { formatCount } from '../../format';
 import { WordList, type RowProps } from './WordList';
 import { withBookText } from '../BookText';
@@ -72,7 +72,8 @@ function DayCount({ count }: { count: { oneByOne: number; atOnce: number } }): J
 function dayTitle(part: DayPart<unknown>, now: number): string {
   if (part.unmarked) return 'Not marked yet';
   if (part.day === null || part.at === null) return 'Earlier';
-  if (part.day === dayOf(now)) return 'Today';
-  if (part.day === dayOf(now - 24 * 60 * 60 * 1000)) return 'Yesterday';
+  const days = daysBefore(part.at, now);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
   return dayName(part.at, now);
 }

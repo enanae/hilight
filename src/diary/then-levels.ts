@@ -5,7 +5,8 @@
  * before, unless a sitting noted another. Also how many days the book was read on, and between which dates.
  */
 import { UNKNOWN, type Level } from '../types';
-import { dayOf, type Sitting } from './sittings';
+import { dayOf } from '../days';
+import { type Sitting } from './sittings';
 
 /** Each word's level at the first opening, for the words asked; `today` gives the level of a word never changed since. */
 export function levelsThen(all: readonly Sitting[], language: string, since: number, words: Iterable<string>, today: (word: string) => Level): Map<string, Level> {

@@ -4,15 +4,15 @@ import { deviceNoun } from '../device-kind';
 import { storedNotes } from '../notes/store';
 import { changesSinceBackup, lastCopySaved } from './backup-reminder';
 import { backupNotes } from './backup-settings';
-import { longDay } from './day-text';
+import { dayName, isSameDay } from '../days';
 import { formatCount } from './format';
 
 /** "Your last backup was on Wednesday 16 December." */
 export function lastBackupLine(now = Date.now()): string {
   const saved = lastCopySaved();
   if (saved === undefined) return 'You have not backed up yet.';
-  if (new Date(saved).toDateString() === new Date(now).toDateString()) return 'You backed up your words today.';
-  return `Your last backup was on ${longDay(saved, now)}.`;
+  if (isSameDay(saved, now)) return 'You backed up your words today.';
+  return `Your last backup was on ${dayName(saved, now)}.`;
 }
 
 /** What is only on this device; `words` is how many words the reader has, needed only before the first backup (null while counted). */

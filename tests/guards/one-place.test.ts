@@ -39,6 +39,12 @@ const RULES: readonly Rule[] = [
     still: ['src/app/components/settings/parts.tsx'],
   },
   {
+    rule: 'what counts as the same day, today and yesterday',
+    home: 'src/days.ts',
+    decides: /Date\.UTC\(|\.toDateString\(|\.setDate\(|\bnow - (?:DAY_MS|24 \* 60 \* 60 \* 1000)\b/,
+    still: [],
+  },
+  {
     rule: 'how a download arrives, is checked and is given up',
     home: 'src/downloads/fetch-checked.ts',
     decides: /\.getReader\(/,
