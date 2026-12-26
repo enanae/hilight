@@ -45,12 +45,26 @@
 
   /** Every answer of the database that took long, by its store and question. */
   const answers = [];
+  /** What the database has been asked and has not answered: what a book that does not open waits for. */
+  const unanswered = new Set();
+  const awaited = (request, what) => {
+    const question = { from: performance.now(), what };
+    unanswered.add(question);
+    for (const answer of ['success', 'error']) request.addEventListener(answer, () => unanswered.delete(question), { once: true });
+  };
+  const openDatabase = IDBFactory.prototype.open;
+  IDBFactory.prototype.open = function (...given) {
+    const request = openDatabase.apply(this, given);
+    awaited(request, `open ${given[0]}`);
+    return request;
+  };
   for (const name of ['get', 'getAll', 'getAllKeys', 'count', 'put', 'openCursor']) {
     const asked = IDBObjectStore.prototype[name];
     IDBObjectStore.prototype[name] = function (...given) {
       const from = performance.now();
       const request = asked.apply(this, given);
       const store = this.name;
+      awaited(request, `${store}.${name}`);
       request.addEventListener('success', () => answers.push({ from, ms: performance.now() - from, what: `${store}.${name}` }), { once: true });
       return request;
     };
@@ -89,7 +103,15 @@
       .slice(0, LISTED)
       .map((wait) => `${wait.what} ${Math.round(wait.from - from)}+${Math.round(wait.ms)}`);
 
+  /** A book that did not open: what is on screen and what is still waited for. */
+  async function reportStuck(from) {
+    const waitingFor = [...unanswered].map(({ from: at, what }) => `${what} ${Math.round(at - from)}`);
+    const steps = document.querySelector('.hl-opening-steps')?.textContent ?? null;
+    await post('/probe/report', { step: 'stuck', version, waitingFor, steps, visible: document.visibilityState, onScreen: document.body.innerText.slice(0, 300) });
+  }
+
   async function reportOpening(way, from, { seen, frames }) {
+    if (!('done' in seen)) await reportStuck(from);
     const to = from + (seen.done ?? 40000);
     const files = performance.getEntriesByType('resource').map((file) => ({ from: file.startTime, ms: file.duration, what: file.name.split('/').pop().slice(0, 50) }));
     await post('/probe/report', { step: 'opened', version, way, ...seen, frames, files: during(files, from, to), database: during(answers, from, to) });
@@ -151,10 +173,17 @@
       await restoreReader();
       await pressContinue('first');
     } else {
-      await reportOpening('loaded', 0, await watchOpening(0));
+      const watched = await watchOpening(0);
+      await reportOpening('loaded', 0, watched);
+      // A book that did not open says so, and the other version still has its turn.
+      if (!('done' in watched.seen)) return nextTurn(visit);
       await sleep(restMs);
     }
     await openAgain(OPENED_AGAIN_EACH_TURN);
+    return nextTurn(visit);
+  }
+
+  async function nextTurn(visit) {
     if (visit < TURNS || isEarlierVersion) return otherVersionsTurn(visit + 1);
     localStorage.setItem(STEP_KEY, 'done');
     await post('/probe/report', { step: 'done', errors });
